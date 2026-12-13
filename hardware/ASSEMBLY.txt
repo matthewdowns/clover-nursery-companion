@@ -1,0 +1,44 @@
+Heat-set the four M3 x 5 inserts into the four tray posts from the open
+side, narrow end down. Seat flush, let cool and check all four threads.
+Leave the lid clearance holes and the central wall screw hole unthreaded.
+
+1. With power unplugged, dry-fit the board first. The long edge runs north
+   to south. Center it on the two pads with the micro-USB port pointing out
+   of the small bottom opening. Slide the board toward the bottom until your
+   actual cable seats completely without hitting the wall of the case. Then
+   mark the position. The board measures 25.5 x 48.25 with a 0.25 port lip.
+   The opening is 10.4 x 5.6, centered 9.8 above the wall-facing surface.
+   The center is 3.6 above the pads, assuming 0.6 tape and a port center
+   3.0 above the PCB underside. The plug must enter the 2.6 wall since
+   the socket protrudes only 0.25. CAD checked a rounded 9.8 x 5.0 tip.
+   Both the port center and the plastic tip are assumptions.
+
+2. Check pins clear the floor and nothing contacts the board components.
+   The pads stand 3 above the floor. There is 28.2 from pad tops to the
+   inside face before tape. With 0.6 tape and a 12 high board, 15.6 remains
+   above that envelope. Route wires sideways. Check the actual installed
+   pin, jumper and bend heights before closing. Mount the tray through the
+   upper center hole and secure the board to the pads with insulating tape.
+
+3. From behind the face, put the 15.33 x 20.29 white DHT body through the
+   16 x 21 window. Point the wire end down. The 13.05 x 36.5 x 1.39 PCB is
+   narrower than the window. Attach its solid end tabs or use adhesive
+   across the ends where they meet the face. Keep the grille and vents clear.
+   Confirm the actual tab and header positions before bonding. With the PCB
+   flush, the 7 high body projects 4.4 beyond the white front.
+
+4. Center a 5 mm LED behind each light aperture beside the sensor. The two 2 mm
+   light openings are 32 mm apart. They mask the LED tips. Keep the bodies
+   inside the lid and use adhesive around each body, clear of the openings.
+   Allow slack to lift off the face.
+
+5. Close without squeezing wires. Align the four clearance holes with the corner
+   posts. Start all four M3 x 8 machine screws by hand, then tighten gently in a diagonal
+   pattern only until snug. The cover screws remain visible.
+   The single wall mounting screw is hidden. Route the cable into your runner.
+
+6. Print Label-29mm.svg on paper at 100%, preserving the white border.
+   Check the square is 29 x 29 and scan it before gluing it on the flat lid.
+   It points to http://nursery-companion.local/ on the home network.
+   If your phone does not resolve that name, use the dashboard QR tool with
+   the address that works on your phone.

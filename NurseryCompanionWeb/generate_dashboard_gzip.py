@@ -1,0 +1,127 @@
+"""Generate the embedded dashboard and its matching gzip representation."""
+
+from argparse import ArgumentParser
+from gzip import compress
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+
+
+import unicodedata
+import json
+import re
+from html import escape
+from shutil import copyfile
+
+LIMITS = dict(child=24, author1=20, author2=20, sender=24, signature=60,
+              envelope=22, dedication=300, closing=60)
+
+
+def personalize(html, path):
+    profile = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(profile, dict) or set(profile) != set(LIMITS):
+        raise SystemExit("Use the fields in profile.example.json.")
+    for key, limit in LIMITS.items():
+        value = profile[key]
+        if not isinstance(value, str) or not 1 <= len(value.strip()) <= limit:
+            raise SystemExit(f"Enter 1 to {limit} characters for {key}.")
+        value = profile[key] = value.strip()
+        if key in ("child", "author1", "author2", "sender"):
+            if not all(c.isalnum() or c in " ’'.-" or unicodedata.category(c).startswith("M") for c in value):
+                raise SystemExit(f"Use letters, spaces, digits, periods, apostrophes or hyphens in {key}.")
+    profile["title_size"] = str(min(56, max(24, 610 // (len(profile["child"])+7))))
+    # Replace once, in the correct HTML or JavaScript context. Names also appear
+    # inside offline book markup and are restricted to plain name characters.
+    def substitute(match):
+        key = match[1]
+        value = profile[key]
+        if key in ("envelope", "dedication", "closing"):
+            return escape(value)
+        if key == "signature":
+            return json.dumps(value, ensure_ascii=True)[1:-1].replace("'", r"\u0027").replace("<", r"\u003c")
+        if match.start() > html.rindex("<script>"):
+            return value.replace("'", r"\u0027")
+        return escape(value)
+    return re.sub(r"\[\[(" + "|".join(profile) + r")\]\]", substitute, html)
+
+
+def build_dashboard(folder, tailwind, target, profile):
+    assets = folder / "dashboard"
+    html = (assets / "index.html").read_text(encoding="utf-8")
+    for script in ("garden", "stories", "lights", "book"):
+        marker = f"/* {script.upper()}_JS */"
+        if html.count(marker) != 1:
+            raise SystemExit(f"Expected one {marker} insertion point.")
+        html = html.replace(marker, (assets / f"{script}.js").read_text(encoding="utf-8"))
+    marker = "/* DASHBOARD_CSS */"
+    if html.count(marker) != 1:
+        raise SystemExit("The dashboard needs one CSS insertion point.")
+
+    if tailwind:
+        with TemporaryDirectory() as temp:
+            output = Path(temp) / "dashboard.css"
+            run([tailwind, "-i", str(assets / "dashboard.css"), "-o", str(output), "--minify"],
+                check=True, cwd=assets)
+            css = output.read_text(encoding="utf-8").strip()
+    else:
+        # A family build can reuse the shipped, compiled stylesheet without Node or Tailwind.
+        css = (folder / "Dashboard.h").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
+    page = personalize(html.replace(marker, css), profile)
+    if ')HTML"' in page:
+        raise SystemExit("The dashboard includes its own C++ raw string terminator.")
+
+    header = ('#pragma once\n\n'
+              '// Generated from dashboard/index.html and dashboard/dashboard.css.\n'
+              'constexpr char dashboardHtml[] PROGMEM = R"HTML(' + page.rstrip() + ')HTML";\n')
+    (target / "Dashboard.h").write_text(header, encoding="utf-8", newline="\n")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--tailwind", metavar="PATH",
+                        help="compile dashboard sources using the Tailwind CSS CLI")
+    parser.add_argument("--profile", type=Path, help="build a private sketch with a family JSON profile")
+    args = parser.parse_args()
+    folder = Path(__file__).resolve().parent
+    target = folder
+    if args.profile:
+        target = folder.parent / "build" / folder.name
+        target.mkdir(parents=True, exist_ok=True)
+        for src in folder.iterdir():
+            if src.suffix in (".ino", ".h") and src.name not in ("Dashboard.h", "DashboardGzip.h", "LocalWifi.h"):
+                copyfile(src, target / src.name)
+    cli = None
+    if args.tailwind:
+        executable = Path(args.tailwind)
+        cli = str(executable.resolve()) if executable.exists() else args.tailwind
+    build_dashboard(folder, cli, target, args.profile or folder.parent / "profile.example.json")
+    folder = target
+    print("Arduino sketch:", target / (target.name + ".ino"))
+    source = (folder / "Dashboard.h").read_text(encoding="utf-8")
+    _, opening, content = source.partition('R"HTML(')
+    html, closing, _ = content.rpartition(')HTML";')
+    if not opening or not closing:
+        raise SystemExit("Dashboard.h is missing its HTML raw string.")
+
+    page = html.encode("utf-8")
+    packed = compress(page, compresslevel=9, mtime=0)
+    checksum = 2166136261
+    for byte in page:
+        checksum = ((checksum ^ byte) * 16777619) & 0xFFFFFFFF
+
+    lines = [
+        "#pragma once",
+        "",
+        "// Generated by generate_dashboard_gzip.py from Dashboard.h.",
+        f"constexpr uint32_t dashboardGzipSourceHash = 0x{checksum:08x};",
+        "const uint8_t dashboardGzip[] PROGMEM = {",
+    ]
+    for start in range(0, len(packed), 16):
+        lines.append("  " + ", ".join(f"0x{byte:02x}" for byte in packed[start:start + 16]) + ",")
+    lines.extend(["};", ""])
+    (folder / "DashboardGzip.h").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print(f"Dashboard HTML: {len(page):,} bytes. Gzip: {len(packed):,} bytes.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.3mf binary
+*.zip binary
+*.png binary
+*.pdf binary
+*.stl binary
+NurseryCompanionWeb/Dashboard*.h linguist-generated=true
+NurseryCompanionWeb/DashboardQr.h linguist-generated=false

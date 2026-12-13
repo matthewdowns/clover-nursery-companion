@@ -1,0 +1,39 @@
+# Local network settings and secrets
+.env
+.env.*
+LocalWifi.h
+*.key
+*.pem
+web-wifi.*
+web-ap.*
+# Keep device backups and family records outside Git
+*.csv
+*.bin
+*.bak
+*.backup
+*.json
+*.jsonl
+*.ndjson
+backups/
+exports/
+data/
+*firsts*.html
+*Firsts*.html
+# Local development and generated render meshes
+*.log
+*.elf
+*.map
+*.pyc
+__pycache__/
+.venv/
+build/
+.pio/
+node_modules/
+preview-meshes/
+.DS_Store
+Thumbs.db
+
+!profile.example.json
+*.pdf
+*.zip
+**/profile.local.json
