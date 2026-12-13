@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role="img" aria-labelledby="title desc">
+<title id="title">Clover Nursery Companion wiring schematic</title>
+<desc id="desc">Power NodeMCU over USB. DHT22 VCC to 3V3, DATA to D5 and ground to GND. Use a 10 kilohm pull-up only if absent. D7 and D6 each feed a separate 2.2 kilohm resistor and LED anode. Both cathodes return to ground.</desc>
+<defs>
+  <style>
+    text{font:500 21px 'Segoe UI',Arial,sans-serif;fill:#352946}
+    .big{font:italic 46px Georgia,serif}
+    .label{font-weight:700;font-size:23px}
+    .tag{font-size:16px;letter-spacing:2.8px;font-weight:700;fill:#715584}
+    .small{font-size:18px;fill:#665972}
+    .pin{fill:#fff;font-weight:650}
+    .sub{fill:#d9cce7;font-size:18px}
+    .wire{fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <linearGradient id="pcb" x2="1" y2="1"><stop stop-color="#493762"/><stop offset="1" stop-color="#2c223f"/></linearGradient>
+  <g id="pad"><circle r="9" fill="#f7d38e"/><circle r="4.5" fill="#2d203b"/></g>
+  <g id="led">
+    <circle r="36" fill="#ffefd0"/>
+    <path class="wire" d="M-40 0H-17M17 0H40M17-21V21"/>
+    <path d="M-17-21L17 0L-17 21Z" fill="currentColor"/>
+    <path d="M0-21l21-21m-7 25 21-21" fill="none" stroke="#ae6a0f" stroke-width="3"/>
+    <path d="M22-44l-3 12-9-9zm14 4-3 12-9-9z" fill="#ae6a0f"/>
+    <text x="-51" y="-15" class="small" text-anchor="middle">+</text>
+    <text x="51" y="-15" class="small" text-anchor="middle">−</text>
+  </g>
+  <g id="branch">
+    <path class="wire" d="M0 0H116l8-14 16 28 16-28 16 28 16-28 16 28 8-14H358"/>
+    <use href="#led" x="398"/>
+    <path class="wire" d="M438 0H478"/>
+    <path class="wire" color="#433d50" d="M478 0H706"/>
+    <circle cx="706" r="7" fill="#433d50"/>
+    <use href="#pad"/>
+  </g>
+  <g id="grille" fill="#c5bace"><rect width="12" height="14" rx="2"/><rect x="20" width="12" height="14" rx="2"/><rect x="40" width="12" height="14" rx="2"/><rect x="60" width="12" height="14" rx="2"/></g>
+</defs>
+<rect width="1200" height="820" fill="#fcf9ff" rx="22"/>
+<text x="57" y="54" class="tag">CLOVER  /  NURSERY COMPANION</text>
+<text x="55" y="109" class="big">Sensor and flower lights</text>
+<text x="1140" y="64" text-anchor="end" class="small">ESP8266  ·  USB power</text>
+<text x="1140" y="97" text-anchor="end" class="small">Connections by label, not pin position</text>
+<rect x="58" y="155" width="321" height="548" rx="26" fill="url(#pcb)"/>
+<path d="M80 195v-21h24v21h24v-21h24v21h24v-21h28v21" fill="none" stroke="#c5a376" stroke-width="4"/>
+<text x="86" y="267" class="pin" style="font-size:29px">NodeMCU</text>
+<text x="86" y="296" class="sub">ESP8266</text>
+<path d="M86 347H344" stroke="#776589"/>
+<g text-anchor="end" class="pin">
+  <text x="350" y="203" class="pin">3V3</text><text x="350" y="291" class="pin">D5</text>
+  <text x="350" y="319" class="sub">GPIO14</text>
+  <text x="350" y="469" class="pin">D7</text><text x="350" y="496" class="sub">GPIO13</text>
+  <text x="350" y="579" class="pin">D6</text><text x="350" y="606" class="sub">GPIO12</text>
+  <text x="350" y="669" class="pin">GND</text>
+</g>
+<rect x="92" y="396" width="130" height="144" rx="9" fill="#756688" stroke="#b09dc6" stroke-width="2"/>
+<path d="M110 418h94m-94 12h94m-94 12h94" fill="none" stroke="#a898bc" stroke-width="4"/>
+<text x="157" y="499" text-anchor="middle" class="sub">ESP-12E</text>
+<text x="157" y="617" class="pin" text-anchor="middle">USB</text>
+<rect x="107" y="643" width="100" height="68" rx="8" fill="#b5a9c7" stroke="#796a89" stroke-width="3"/>
+<rect x="121" y="676" width="72" height="24" rx="5" fill="#463b52"/>
+<rect x="815" y="155" width="325" height="208" rx="18" fill="#eee7f6" stroke="#b6a3cc" stroke-width="2"/>
+<text x="842" y="204" class="label">VCC</text>
+<text x="842" y="293" class="label">DATA / S</text>
+<text x="974" y="338" class="label">GND</text>
+<text x="1060" y="190" text-anchor="middle" class="label">DHT22</text>
+<rect x="1008" y="205" width="104" height="94" rx="8" fill="#fff" stroke="#c5bace"/>
+<use href="#grille" x="1024" y="216"/><use href="#grille" x="1024" y="236"/><use href="#grille" x="1024" y="256"/><use href="#grille" x="1024" y="276"/>
+<g class="wire">
+  <path stroke="#bb3856" d="M379 196H815"/>
+  <path stroke="#087d79" d="M379 284H815"/>
+  <path stroke="#75519e" stroke-dasharray="5 6" d="M570 196v17m0 54v17"/>
+  <path stroke="#75519e" d="M570 213l-11 5 22 9-22 9 22 9-22 9 11 6v7"/>
+  <path stroke="#433d50" d="M1085 363V662H379"/>
+</g>
+<circle cx="570" cy="196" r="7" fill="#bb3856"/><circle cx="570" cy="284" r="7" fill="#087d79"/>
+<text x="603" y="236" class="label">10 kΩ *</text><text x="603" y="261" class="small">Pull-up</text>
+<use href="#pad" x="379" y="196"/><use href="#pad" x="379" y="284"/><use href="#pad" x="815" y="196"/><use href="#pad" x="815" y="284"/>
+<use href="#pad" x="1085" y="363"/><use href="#pad" x="379" y="662"/>
+<text x="415" y="323" class="small">* Only if the sensor has no pull-up.</text>
+<text x="415" y="389" class="tag">LED PAIR  /  FRONT VIEW</text>
+<use href="#branch" color="#693ea1" x="379" y="462"/><use href="#branch" color="#a34d13" x="379" y="572"/>
+<text x="543" y="432" text-anchor="middle">2.2 kΩ</text><text x="543" y="542" text-anchor="middle">2.2 kΩ</text>
+<text x="947" y="442" text-anchor="middle" class="label">Left LED</text><text x="947" y="552" text-anchor="middle" class="label">Right LED</text>
+<text x="968" y="699" class="small" text-anchor="middle">Common ground</text>
+<path stroke="#dbd1e4" d="M58 736H1140"/>
+<text x="58" y="781" class="label">LED polarity</text>
+<text x="255" y="781">Long lead (+) to resistor</text>
+<text x="578" y="781">Short lead (−) to GND</text>
+<text x="1140" y="781" class="tag" text-anchor="end">3.3 V LOGIC</text>
+</svg>
