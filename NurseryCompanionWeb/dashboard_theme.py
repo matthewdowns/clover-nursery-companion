@@ -12,6 +12,7 @@ Colours outside the brand list, such as illustration details, keep their values.
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 COLOR = re.compile(r"#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b"
@@ -118,6 +119,10 @@ def load_theme(path, palette):
         if parse(old) not in brand:
             raise SystemExit(f"{old} is not a brand colour. See dashboard/theme.json.")
         mapping[parse(old)] = parse(new)
+    missing = sorted(brand - set(mapping))
+    if missing:
+        listed = " ".join("#%02x%02x%02x" % rgb for rgb in missing)
+        print(f"Warning: the theme leaves {len(missing)} brand colours unchanged: {listed}", file=sys.stderr)
     return mapping
 
 

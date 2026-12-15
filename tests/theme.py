@@ -57,6 +57,9 @@ with TemporaryDirectory() as temp:
     assert result.returncode == 0, result.stderr
     exact = colors(page_of(header))
     assert parse(first) not in exact and (0x12, 0x34, 0x56) in exact
+    assert f"leaves {len(brand) - 1} brand colours unchanged" in result.stderr
+    result, _ = build({"hue": 20})
+    assert "Warning" not in result.stderr
 
     for bad in [{"hue": 400}, {"hue": True}, {"tint": 1}, {}, {"colors": {first: "red"}},
                 {"colors": {"#ffffff": "#000000"}}, {"colors": []}]:
