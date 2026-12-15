@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Set up, build, check and upload Clover on Windows, macOS or Linux.
+
+Run it from a clone of Clover, or from a family repository that includes Clover as the
+`clover` submodule. A family repository supplies profile.json and an optional theme.json
+next to the submodule and keeps every generated file in its own build/ folder.
+"""
+from argparse import ArgumentParser
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from urllib.error import URLError
+
+if sys.version_info < (3, 10):
+    sys.exit("Use Python 3.10 or newer.")
+
+CLOVER = Path(__file__).resolve().parent.parent
+SKETCH_NAME = "NurseryCompanionWeb"
+BOARD = "esp8266:esp8266:nodemcuv2:baud=115200,eesz=4M2M,wipe=none"
+CORE = "esp8266:esp8266@3.1.2"
+CORE_INDEX = "https://arduino.esp8266.com/stable/package_esp8266com_index.json"
+LIBRARIES = ("DHT sensor library", "Adafruit Unified Sensor")
+DEFAULT_ADDRESS = "http://nursery-companion.local"
+# USB-to-serial bridges found on NodeMCU boards: CP210x, CH340 and FTDI.
+USB_SERIAL = {("10C4", "EA60"), ("1A86", "7523"), ("1A86", "55D4"), ("0403", "6001")}
+
+
+def run(*command, capture=False, check=True):
+    """Run a program. Stop with its exit code if it fails and check is set."""
+    sys.stdout.flush()
+    result = subprocess.run([str(part) for part in command], text=True,
+                            stdout=subprocess.PIPE if capture else None)
+    if check and result.returncode:
+        sys.exit(f"{Path(str(command[0])).name} failed with exit code {result.returncode}")
+    return (result.stdout or "").strip() if capture else result.returncode
+
+
+# Project layout ------------------------------------------------------------------------
+
+def family_root():
+    """The family repository that includes this Clover checkout as a submodule, if any."""
+    if not shutil.which("git"):
+        return None
+    try:
+        found = subprocess.run(["git", "-C", str(CLOVER), "rev-parse", "--show-superproject-working-tree"],
+                               text=True, capture_output=True).stdout.strip()
+    except OSError:
+        return None
+    return Path(found) if found else None
+
+
+def layout(args):
+    """Resolve the profile, theme and build folder for this checkout."""
+    family = family_root()
+    root = family or CLOVER
+    if family:
+        profile = args.profile or root / "profile.json"
+        if not Path(profile).is_file():
+            sys.exit(f"Add {profile}. Copy clover/profile.example.json to start.")
+        theme = args.theme or (root / "theme.json" if (root / "theme.json").is_file() else None)
+    else:
+        local = root / "profile.local.json"
+        profile = args.profile or (local if local.is_file() else None)
+        local_theme = root / "theme.local.json"
+        theme = args.theme or (local_theme if local_theme.is_file() else None)
+    return family, root / "build", profile, theme
+
+
+def confirm_pin(family):
+    """In a family repository, require the submodule to sit cleanly at the recorded commit."""
+    pin = run("git", "-C", family, "rev-parse", ":clover", capture=True, check=False)
+    actual = run("git", "-C", CLOVER, "rev-parse", "HEAD", capture=True)
+    dirty = run("git", "-C", CLOVER, "status", "--porcelain", "--ignored", "--", SKETCH_NAME, capture=True)
+    if pin != actual or run("git", "-C", CLOVER, "status", "--porcelain", capture=True) or dirty:
+        sys.exit("Clover has local changes or is not at the recorded pin. "
+                 "Run git submodule update --init, then inspect git -C clover status --ignored.")
+    return pin
+
+
+# Arduino CLI ------------------------------------------------------------------------------
+
+def arduino_ide_candidates():
+    """Arduino IDE 2 bundles arduino-cli. List its usual install locations on this OS."""
+    bundled = Path("resources/app/lib/backend/resources")
+    system = platform.system()
+    if system == "Windows":
+        for base in (os.environ.get("LOCALAPPDATA"), os.environ.get("ProgramFiles")):
+            if base:
+                for folder in ("Programs/Arduino IDE", "Arduino IDE"):
+                    yield Path(base) / folder / bundled / "arduino-cli.exe"
+    elif system == "Darwin":
+        for apps in (Path("/Applications"), Path.home() / "Applications"):
+            yield apps / "Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
+    else:
+        for base in (Path("/opt/arduino-ide"), Path("/usr/share/arduino-ide"), Path.home() / "arduino-ide"):
+            yield base / bundled / "arduino-cli"
+
+
+def arduino_cli():
+    found = os.environ.get("ARDUINO_CLI") or shutil.which("arduino-cli")
+    if found:
+        return found
+    for candidate in arduino_ide_candidates():
+        if candidate.is_file():
+            return str(candidate)
+    sys.exit("Install arduino-cli or set ARDUINO_CLI to the executable path.")
+
+
+def detect_port():
+    """Return the one connected USB serial port that looks like a NodeMCU."""
+    listing = json.loads(run(arduino_cli(), "board", "list", "--format", "json", capture=True) or "{}")
+    entries = listing.get("detected_ports", []) if isinstance(listing, dict) else listing
+    usb = []
+    for entry in entries:
+        port = entry.get("port", {})
+        props = port.get("properties") or {}
+        if port.get("protocol") != "serial" or "vid" not in props:
+            continue
+        ident = (props["vid"].upper().removeprefix("0X"), props.get("pid", "").upper().removeprefix("0X"))
+        usb.append((ident in USB_SERIAL, port["address"]))
+    choices = [address for match, address in usb if match] or [address for _, address in usb]
+    if len(choices) == 1:
+        return choices[0]
+    if not choices:
+        sys.exit("No USB serial port found. Connect the board with a data cable or pass --port.")
+    sys.exit("Several serial ports found. Pass one with --port: " + ", ".join(choices))
+
+
+# Device checks -------------------------------------------------------------------------------
+
+_client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def fetch(base, path):
+    request = urllib.request.Request(base.rstrip("/") + path, headers={"Accept-Encoding": "identity"})
+    with _client.open(request, timeout=30) as response:
+        return response.read()
+
+
+def fingerprint(base):
+    """Hash the device's records without printing them. Refuses while a feed timer runs."""
+    status = json.loads(fetch(base, "/api/status"))
+    if not status["storageReady"] or status["setupMode"]:
+        sys.exit("Check device storage and home Wi-Fi before uploading.")
+    if json.loads(fetch(base, "/api/feed-timer"))["timerId"]:
+        sys.exit("A shared timer is running. Wait until the feed is finished.")
+    digest = hashlib.sha256(fetch(base, "/api/export.csv"))
+    family = json.loads(fetch(base, "/api/family"))
+    digest.update(json.dumps([status["dataGeneration"], status["lights"][1:7],
+                              family["birth"], family["letters"]]).encode())
+    before = 0
+    while True:
+        page = json.loads(fetch(base, f"/api/firsts?before={before}"))
+        if page["before"] + len(page["firsts"]) != (before or page["count"]):
+            sys.exit("Incomplete Firsts page.")
+        digest.update(json.dumps(page["firsts"]).encode())
+        before = page["before"]
+        if not before:
+            break
+        if not page["firsts"]:
+            sys.exit("Invalid Firsts cursor.")
+    return digest.hexdigest()
+
+
+def confirm_device(base, baseline, dashboard_h):
+    for attempt in range(8):
+        try:
+            current = fingerprint(base)
+            break
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt == 7:
+                raise
+            time.sleep(3)
+    if current != baseline:
+        sys.exit("Data changed during verification. Check the journal, Firsts and settings.")
+    expected = Path(dashboard_h).read_bytes().split(b'R"HTML(', 1)[1].rsplit(b')HTML"', 1)[0]
+    if fetch(base, "/") != expected:
+        sys.exit("The served dashboard differs from this build.")
+    print("Dashboard matches. Care export, Firsts, family data and light settings verified.")
+
+
+# Commands ------------------------------------------------------------------------------
+
+def setup(args):
+    cli = arduino_cli()
+    print(f"Using {cli}")
+    run(cli, "core", "update-index", "--additional-urls", CORE_INDEX)
+    run(cli, "core", "install", CORE, "--additional-urls", CORE_INDEX)
+    run(cli, "lib", "install", *LIBRARIES)
+    print("Arduino dependencies installed.")
+
+
+def build(args):
+    """Generate the sketch, personalized when a profile or theme applies, and compile it."""
+    family, out, profile, theme = layout(args)
+    if family:
+        print(f"Building Clover {confirm_pin(family)} for {family.name}")
+    sketch = CLOVER / SKETCH_NAME
+    if profile or theme:
+        if out.is_symlink():
+            sys.exit("Unexpected build link.")
+        sketch = out / SKETCH_NAME
+        command = [sys.executable, CLOVER / SKETCH_NAME / "generate_dashboard_gzip.py", "--output", sketch]
+        command += ["--profile", profile] if profile else []
+        command += ["--theme", theme] if theme else []
+        run(*command)
+    if not args.sketch_only:
+        compiled = out / "compiled"
+        run(arduino_cli(), "compile", "--fqbn", BOARD, "--build-path", compiled, sketch)
+        print(f"Compiled at {compiled}")
+    return out, sketch
+
+
+def upload(args):
+    # Find the port before building so a missing board fails fast.
+    port = None if args.verify_only else (args.port or detect_port())
+    args.sketch_only = args.verify_only
+    out, sketch = build(args)
+    baseline = fingerprint(args.address)
+    if port:
+        print(f"Uploading to {port}")
+        run(arduino_cli(), "upload", "--port", port, "--fqbn", BOARD, "--input-dir", out / "compiled", sketch)
+        time.sleep(8)
+    confirm_device(args.address, baseline, sketch / "Dashboard.h")
+
+
+def pin(args):
+    family = family_root()
+    if not family:
+        sys.exit("pin only applies in a family repository that includes Clover as a submodule.")
+    if not re.fullmatch(r"[0-9a-fA-F]{40}|v\d+\.\d+\.\d+", args.revision):
+        sys.exit("Use a full 40-character commit hash or a vX.Y.Z tag.")
+    old = confirm_pin(family)
+    run("git", "-C", CLOVER, "fetch", "--tags", "origin", "main")
+    target = run("git", "-C", CLOVER, "rev-parse", "--verify", args.revision + "^{commit}", capture=True)
+    if old == target:
+        print(f"Already pinned to {target}")
+        return
+    run("git", "-C", CLOVER, "checkout", "--detach", target)
+    run("git", "-C", family, "add", "--", "clover")
+    print(f"Staged Clover {old} -> {target}. Review git diff --cached --submodule, build and commit the pin.")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__.split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    commands.add_parser("setup", help="install the ESP8266 core and libraries").set_defaults(run=setup)
+
+    def personal(command):
+        command.add_argument("--profile", type=Path, help="family profile (default: profile.json "
+                             "in a family repository, profile.local.json in a Clover clone)")
+        command.add_argument("--theme", type=Path, help="colour theme (default: theme.json or theme.local.json if present)")
+
+    command = commands.add_parser("build", help="generate and compile the sketch; never flashes")
+    personal(command)
+    command.add_argument("--sketch-only", action="store_true", help="generate the Arduino IDE sketch without compiling")
+    command.set_defaults(run=build)
+
+    command = commands.add_parser("upload", help="build, upload over USB and confirm the device kept its data")
+    personal(command)
+    command.add_argument("--port", help="serial port such as COM3 or /dev/ttyUSB0 (detected when omitted)")
+    command.add_argument("--address", default=DEFAULT_ADDRESS, help=f"device address (default {DEFAULT_ADDRESS})")
+    command.add_argument("--verify-only", action="store_true", help="compare the device with this build without flashing")
+    command.set_defaults(run=upload)
+
+    command = commands.add_parser("pin", help="stage a new Clover commit in a family repository; never commits")
+    command.add_argument("revision", help="full commit hash or vX.Y.Z tag")
+    command.set_defaults(run=pin)
+
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()

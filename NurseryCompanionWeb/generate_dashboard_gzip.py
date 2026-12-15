@@ -93,11 +93,15 @@ def main():
     parser.add_argument("--tailwind", metavar="PATH",
                         help="compile dashboard sources using the Tailwind CSS CLI")
     parser.add_argument("--profile", type=Path, help="build a private sketch with a family JSON profile")
+    parser.add_argument("--output", type=Path, metavar="FOLDER",
+                        help="private sketch folder (default: build/NurseryCompanionWeb)")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent
     target = folder
-    if args.profile:
-        target = folder.parent / "build" / folder.name
+    if args.profile or args.output:
+        target = (args.output or folder.parent / "build" / folder.name).resolve()
+        if target == folder or target.name != folder.name:
+            raise SystemExit(f"Use a separate output folder named {folder.name}.")
         target.mkdir(parents=True, exist_ok=True)
         for src in folder.iterdir():
             if src.suffix in (".ino", ".h") and src.name not in ("Dashboard.h", "DashboardGzip.h", "LocalWifi.h"):

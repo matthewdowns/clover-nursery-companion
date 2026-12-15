@@ -54,12 +54,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
       - uses: arduino/setup-arduino-cli@v2
       - name: Install the ESP8266 core and libraries
-        run: |
-          index=https://arduino.esp8266.com/stable/package_esp8266com_index.json
-          arduino-cli core update-index --additional-urls "$index"
-          arduino-cli core install esp8266:esp8266@3.1.2 --additional-urls "$index"
-          arduino-cli lib install "DHT sensor library" "Adafruit Unified Sensor"
-      - name: Compile
-        run: arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2:baud=115200,eesz=4M2M,wipe=none NurseryCompanionWeb
+        run: python tools/clover.py setup
+      - name: Compile the generic sketch
+        run: python tools/clover.py build
+      - name: Compile a personalized sketch
+        run: python tools/clover.py build --profile profile.example.json
