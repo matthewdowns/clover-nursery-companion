@@ -6,10 +6,10 @@ function illustratedBook(rows, duplex=false) {
   const use=(id,x,y,scale=1,angle=0)=>`<use href="#${id}" transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})"/>`;
   const mirror=shape=>shape+'<g transform="scale(-1 1)">'+shape+'</g>';
   const definitions=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${art}
-    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#29254d"/><stop offset=".58" stop-color="#765392"/><stop offset="1" stop-color="#f4b29e"/></linearGradient>
-    <radialGradient id="silken"><stop stop-color="#f5e7fc"/><stop offset="1" stop-color="#9572b7"/></radialGradient>
-    <g id="pet"><path d="M0 0C-10-3-22-16-12-23Q-6-28 0-24C9-31 22-19 11-9Q6-3 0 0" fill="url(#silken)" stroke="#71528d" stroke-width=".8"/>
-      <path d="M0 0V-17M0-3L-7-14M1-4L7-13" fill="none" stroke="#654279" stroke-width=".65"/></g>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#213204"/><stop offset=".58" stop-color="#307545"/><stop offset="1" stop-color="#f4b29e"/></linearGradient>
+    <radialGradient id="silken"><stop stop-color="#ddf4e4"/><stop offset="1" stop-color="#51965f"/></radialGradient>
+    <g id="pet"><path d="M0 0C-10-3-22-16-12-23Q-6-28 0-24C9-31 22-19 11-9Q6-3 0 0" fill="url(#silken)" stroke="#347143" stroke-width=".8"/>
+      <path d="M0 0V-17M0-3L-7-14M1-4L7-13" fill="none" stroke="#1b623a" stroke-width=".65"/></g>
     <g id="viola">${[34,-34,108,-108,180].map(a=>use('pet',0,0,1,a)).join('')}
       <circle r="5.5" fill="#ffe5a4" stroke="#ad7638"/><circle r="2.8" fill="#b67c31"/></g>
     <g id="leaf"><path d="M0 0Q-23-15-6-41Q12-22 0 0" fill="#91a690" stroke="#527261"/>
@@ -32,9 +32,9 @@ function illustratedBook(rows, duplex=false) {
         <path d="M65-102a33 33 0 1 0 28 42A31 31 0 0 1 65-102" fill="#ffdfa1"/>
         <g fill="#ffe8b2">${[[-70,-64,1.1],[-100,-17,.58],[10,-107,.8],[101,-16,1.1],[-33,-85,.44],[44,-40,.5]].map(a=>use('spark',...a)).join('')}
         ${Array.from({length:40},(_,i)=>`<circle cx="${i*71%242-121}" cy="${-i*47%137}" r="${i%3*.46+.56}"/>`).join('')}</g>
-        <path d="M-140 6Q-90-10 20 45T140 0V140H-140" fill="#b791b4"/>
-        <path d="M140 10Q76 4-26 53T-140 31V140H140" fill="#74558b"/>
-        <path d="M-140 60Q-70 87 0 68T140 48V140H-140" fill="#433562"/>
+        <path d="M-140 6Q-90-10 20 45T140 0V140H-140" fill="#74ad9a"/>
+        <path d="M140 10Q76 4-26 53T-140 31V140H140" fill="#37734a"/>
+        <path d="M-140 60Q-70 87 0 68T140 48V140H-140" fill="#28481f"/>
         ${use('little-rabbit',0,20,.88)}
       </g>
       ${mirror(use('vine',0,137))}${use('viola',0,129,1.1)}
@@ -51,8 +51,8 @@ function illustratedBook(rows, duplex=false) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[[child]]’s Story</title><style>
 *{box-sizing:border-box}
-body{margin:0;background:#efeaf1;color:#392a44;font:14pt/1.4 Georgia,"Times New Roman",serif}
-.sheet{margin:1em auto;width:8.5in;height:10.98in;padding:.55in .55in .55in 1.05in;background:white;box-shadow:0 5px 22px #43335924;break-after:page}
+body{margin:0;background:#e6eee9;color:#1c3825;font:14pt/1.4 Georgia,"Times New Roman",serif}
+.sheet{margin:1em auto;width:8.5in;height:10.98in;padding:.55in .55in .55in 1.05in;background:white;box-shadow:0 5px 22px #24452524;break-after:page}
 .sheet:last-child{break-after:auto}
 .duplex .sheet:nth-child(even){padding-inline:.55in 1.05in}
 .frame{position:relative;height:100%;border:1px solid #c5a368;outline:1px solid #e3d1af;outline-offset:-6px;text-align:center;padding:.44in .5in .35in;display:flex;flex-direction:column;align-items:center}
@@ -63,25 +63,25 @@ svg{display:block;flex:none}
 .flourish{width:3.5in;fill:#b38b4d}.flourish:last-child{transform:rotate(180deg)}.plate{width:5.3in}.rule{width:2in;fill:#b18848;margin:.09in auto}
 .cover .frame{justify-content:center;gap:.18in}
 h1,h2,h3,p{margin:0;font-weight:400}
-h1,h2{overflow-wrap:anywhere;max-width:100%;font-family:"Palatino Linotype",Palatino,Georgia,serif;font-style:italic;font-size:56pt;line-height:1.08;color:#4e355f;letter-spacing:-.045em}
+h1,h2{overflow-wrap:anywhere;max-width:100%;font-family:"Palatino Linotype",Palatino,Georgia,serif;font-style:italic;font-size:56pt;line-height:1.08;color:#1c4d2d;letter-spacing:-.045em}
 h1{font-size:[[title_size]]pt}h2{font-size:32pt;margin:.1in auto 0}
-h3{font-size:17pt;line-height:1.2;color:#694378;margin-bottom:.04in}
+h3{font-size:17pt;line-height:1.2;color:#166440;margin-bottom:.04in}
 small,footer{font:600 8.5pt/1.45 "Segoe UI",Arial,sans-serif;color:#705237;letter-spacing:.2em;text-transform:uppercase}
-.cover small{letter-spacing:.32em}.cover p{font-size:18pt;font-style:italic;color:#6b5277}
+.cover small{letter-spacing:.32em}.cover p{font-size:18pt;font-style:italic;color:#3c684e}
 .entries{width:100%;display:flex;flex-direction:column;flex:1;justify-content:space-evenly;min-height:0}
 article{display:grid;grid-template-columns:.95in 1fr;gap:.23in;text-align:left;align-items:center;position:relative;min-width:0;break-inside:avoid;padding-block:.11in}
 article+article:before{content:"";position:absolute;top:0;width:75%;left:12.5%;border-top:1px solid #e3d5be}
 article small{display:block;letter-spacing:.095em;font-size:9pt;margin-bottom:.055in;color:#755d6c}
 article p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14pt;line-height:1.36}
 article div{min-width:0}
-article:not(.award) p{font-style:italic;font-size:16pt;color:#4b315c}
-.award p{font-size:13pt;color:#524358}
+article:not(.award) p{font-style:italic;font-size:16pt;color:#15492a}
+.award p{font-size:13pt;color:#375041}
 aside{position:relative;padding-bottom:.14in}.tails{position:absolute;width:.68in;bottom:0;left:50%;transform:translateX(-50%)}
 .badge{position:relative;background:white;width:.68in;padding:.135in;color:#976323;border:3px double #c79e5a;border-radius:50%;margin:auto}
 .memory{width:.95in}
 footer{margin-top:auto;width:100%;display:flex;justify-content:center;align-items:center;gap:.15in;font-size:7.5pt}
 footer svg{width:.2in}
-.notes{width:88%;color:#775486;font-style:italic;margin:.22in auto .35in}
+.notes{width:88%;color:#327350;font-style:italic;margin:.22in auto .35in}
 .notes div{height:.38in;border-bottom:1px solid #ded1d9}
 @page{size:letter portrait;margin:0}
 @media print{body{background:white}.sheet{margin:0;box-shadow:none}}
@@ -111,7 +111,7 @@ footer svg{width:.2in}
         const title=document.createElement('h3');
         title.textContent=medal[0];
         const seal=document.createElement('aside');
-        seal.innerHTML=svg('tails','-40 0 80 24',mirror('<path d="M-8 0L-26 0L-34 22L-21 17L-13 24Z" fill="#8b638e"/><path d="M-22 2L-28 18M-13 2L-18 18" stroke="#f4cc83" fill="none"/>'));
+        seal.innerHTML=svg('tails','-40 0 80 24',mirror('<path d="M-8 0L-26 0L-34 22L-21 17L-13 24Z" fill="#3f8269"/><path d="M-22 2L-28 18M-13 2L-18 18" stroke="#f4cc83" fill="none"/>'));
         seal.append(journalIcon(medal[1],'badge'));
         item.append(seal);
         copy.append(title);

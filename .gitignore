@@ -36,6 +36,7 @@ flowers-test.exe
 Thumbs.db
 
 !profile.example.json
+!NurseryCompanionWeb/dashboard/palette.json
 *.pdf
 *.zip
 **/profile.local.json

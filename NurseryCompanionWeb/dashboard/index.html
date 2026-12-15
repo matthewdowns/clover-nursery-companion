@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta id="theme-color" name="theme-color" content="#f8f5fb">
+<meta id="theme-color" name="theme-color" content="#f3f8f4">
 <title>Clover Nursery Companion</title>
 <script>
 const appearanceKey = 'nursery-appearance';
@@ -14,7 +14,7 @@ function applyAppearance(value) {
     (preference === 'system' && darkPreference.matches);
   document.documentElement.dataset.appearance = preference;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.getElementById('theme-color').content = dark ? '#19151d' : '#f8f5fb';
+  document.getElementById('theme-color').content = dark ? '#121913' : '#f3f8f4';
 }
 let savedAppearance;
 try {
@@ -40,17 +40,17 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <symbol id="i-dirty" viewBox="0 0 24 24"><path d="M6 14a3 3 0 0 0 0 6h12a3 3 0 0 0 0-6Zm2 0a3 3 0 0 1 0-6h8a3 3 0 0 1 0 6M9 8q4-2 2-6 6 1 5 6"/></symbol>
     <symbol id="i-both" viewBox="0 0 24 24"><use href="#i-diaper" width="19" height="19" y="4"/><use href="#i-drop" x="12" width="12" height="14"/></symbol>
     <g id="meadow">
-      <path fill="#b28cd2" opacity=".45" d="M-50 196Q145 89 232 118V230H-50Z"/>
-      <path fill="#6d4a91" d="M-50 173Q73 128 226 202V235H-50Z"/>
-      <path fill="#392151" d="M-50 224Q86 165 234 156V235H-50Z"/>
-      <path fill="#29183c" d="M0 220Q97 148 209 184V230H0Z"/>
-      <svg x="115" y="50" width="92" height="150" color="#f3c9ed" viewBox="45 20 200 205" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path fill="#6ab27c" opacity=".45" d="M-50 196Q145 89 232 118V230H-50Z"/>
+      <path fill="#256e34" d="M-50 173Q73 128 226 202V235H-50Z"/>
+      <path fill="#043a12" d="M-50 224Q86 165 234 156V235H-50Z"/>
+      <path fill="#062a0b" d="M0 220Q97 148 209 184V230H0Z"/>
+      <svg x="115" y="50" width="92" height="150" color="#abe7d4" viewBox="45 20 200 205" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M83 222c27-29 49-72 54-147m-29 122c5-40-6-73-40-91m52 65c22-24 48-47 78-59m-54 27c16-25 25-54 23-82m-36 127c32-19 57-32 98-36"/>
-      <path fill="#ad8ac63b" d="M112 180c-10-22-20-32-43-33 7 18 19 33 43 33Zm16-31c-12-12-19-26-18-44 17 7 23 25 18 44Zm30 10c6-16 18-28 37-28-7 16-18 29-37 28Zm8-74c-7-10-8-22-4-33 7 7 9 18 4 33Zm16 79c12-4 26-2 41 8-17 6-33 3-41-8Z"/>
-      <path fill="#f7ebfb" d="M138 74c-7 4-13-1-11-7-8 2-12-5-8-10-8-3-8-12-1-14-4-6 0-12 7-10 0-8 8-11 13-5 6-7 15-3 14 4 8-2 13 4 9 11 8 2 9 10 1 15 4 5 1 12-7 11 0 7-11 9-17 5Z"/>
-      <path stroke-opacity=".78" d="M139 52c-11-8-15-12-15-18m15 18c1-10 6-16 13-20m-13 20c13-4 20-5 23-8m-23 8c8 7 14 13 16 17m-16-17c-9 4-13 10-12 15m12-15c-1 9-2 16-1 22"/><circle cx="139" cy="52" r="4.2" fill="#bc91cf"/>
-      <path fill="#faedf5" d="M70 109c-5 1-9-3-8-8-6 1-10-4-7-9-5-3-4-9 2-11-1-6 5-10 10-6 5-4 11-1 11 4 6-1 10 5 6 10 5 3 4 10-3 12 0 6-7 10-11 8Z"/><path d="M69 92l-8-11m8 11 8-12m-8 12 13 8m-13-8 1 16"/><circle cx="69" cy="92" r="3" fill="#c899c5"/>
-      <path fill="#faedf5" d="M199 115c-7 1-11-4-8-9-6-2-5-9 0-11-2-6 5-10 9-6 4-5 10-3 12 3 7 0 9 6 5 10 4 5-1 10-7 10-1 6-8 7-11 3Z"/><path d="m203 102-3-13m3 13 10-8m-10 8 7 10m-7-10-12 4"/><circle cx="203" cy="102" r="3" fill="#c899c5"/>
+      <path fill="#6bac7f3b" d="M112 180c-10-22-20-32-43-33 7 18 19 33 43 33Zm16-31c-12-12-19-26-18-44 17 7 23 25 18 44Zm30 10c6-16 18-28 37-28-7 16-18 29-37 28Zm8-74c-7-10-8-22-4-33 7 7 9 18 4 33Zm16 79c12-4 26-2 41 8-17 6-33 3-41-8Z"/>
+      <path fill="#e2f5ea" d="M138 74c-7 4-13-1-11-7-8 2-12-5-8-10-8-3-8-12-1-14-4-6 0-12 7-10 0-8 8-11 13-5 6-7 15-3 14 4 8-2 13 4 9 11 8 2 9 10 1 15 4 5 1 12-7 11 0 7-11 9-17 5Z"/>
+      <path stroke-opacity=".78" d="M139 52c-11-8-15-12-15-18m15 18c1-10 6-16 13-20m-13 20c13-4 20-5 23-8m-23 8c8 7 14 13 16 17m-16-17c-9 4-13 10-12 15m12-15c-1 9-2 16-1 22"/><circle cx="139" cy="52" r="4.2" fill="#6bb78c"/>
+      <path fill="#faedf5" d="M70 109c-5 1-9-3-8-8-6 1-10-4-7-9-5-3-4-9 2-11-1-6 5-10 10-6 5-4 11-1 11 4 6-1 10 5 6 10 5 3 4 10-3 12 0 6-7 10-11 8Z"/><path d="M69 92l-8-11m8 11 8-12m-8 12 13 8m-13-8 1 16"/><circle cx="69" cy="92" r="3" fill="#74bca4"/>
+      <path fill="#faedf5" d="M199 115c-7 1-11-4-8-9-6-2-5-9 0-11-2-6 5-10 9-6 4-5 10-3 12 3 7 0 9 6 5 10 4 5-1 10-7 10-1 6-8 7-11 3Z"/><path d="m203 102-3-13m3 13 10-8m-10 8 7 10m-7-10-12 4"/><circle cx="203" cy="102" r="3" fill="#74bca4"/>
       <path d="M222 150c-1-6 3-11 10-11 6 0 10 5 8 10-2 7-12 7-18 1Zm-55-94c-2-4-1-9 2-12 5-3 12 0 12 5 0 6-8 10-14 7Z"/>
       </svg>
     </g>
@@ -279,7 +279,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <div class="welcome book-cover" data-sky="night">
       <svg class="book-bloom" viewBox="-70 -70 140 140" aria-hidden="true">
         <g id="petal-pair">
-          <path id="silk" fill="#f5c9fc" stroke="#ffefcd" d="M0 0C-43-34-13-57 0-47C13-57 43-34 0 0Z"/>
+          <path id="silk" fill="#a7edcc" stroke="#ffefcd" d="M0 0C-43-34-13-57 0-47C13-57 43-34 0 0Z"/>
           <use href="#silk" transform="rotate(180)"/>
         </g>
         <use href="#petal-pair" transform="rotate(60)"/><use href="#petal-pair" transform="rotate(120)"/>
@@ -350,7 +350,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
   <div class="burst" aria-hidden="true"></div>
   <div class="prize">
     <svg class="keepsake" viewBox="-150 -120 300 240" aria-hidden="true">
-      <circle r="96" fill="#421c4a" stroke="#edb379"/>
+      <circle r="96" fill="#003824" stroke="#edb379"/>
       <circle r="89" fill="none" stroke="#ffdfa4" stroke-dasharray="1 5" stroke-width="2"/>
       <g class="laurel" color="#ffdf96">
         <use href="#sprig" transform="translate(0 102) scale(2.2)"/>
@@ -425,7 +425,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <path d="M-25 36L0 55 25 36" fill="#ffddb9"/>
         <circle cy="54" r="6" fill="#c84d71"/>
       </g>
-      <g class="bottle"><g transform="translate(0 52) rotate(24)" stroke="#684771" stroke-width="2">
+      <g class="bottle"><g transform="translate(0 52) rotate(24)" stroke="#266347" stroke-width="2">
         <path d="M-8-20q-3-5 4-8v-4a4 4 0 0 1 8 0v4q7 3 4 8" fill="#ffceb0"/>
         <rect x="-13" y="-18" width="26" height="46" rx="8" fill="#fdf1d1"/>
         <rect x="-13" y="-22" width="26" height="8" rx="3" fill="#88d6d3"/>
@@ -467,10 +467,10 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <div class="letter-sky" aria-hidden="true">
     <div class="horizon">
     <svg viewBox="0 0 400 160" preserveAspectRatio="none">
-      <path fill="#8c659b" d="M0 9Q95 7 220 96T400 68V160H0Z"/>
-      <path fill="#604781" d="M400 0Q349 51 270 54T0 138V160H400Z"/>
-      <path fill="#382755" d="M0 38C96 39 111 102 241 96S337 48 400 55V160H0Z"/>
-      <path fill="#211637" d="M0 97Q109 160 224 112T400 83V160H0Z"/>
+      <path fill="#408762" d="M0 9Q95 7 220 96T400 68V160H0Z"/>
+      <path fill="#2f6332" d="M400 0Q349 51 270 54T0 138V160H400Z"/>
+      <path fill="#173c11" d="M0 38C96 39 111 102 241 96S337 48 400 55V160H0Z"/>
+      <path fill="#0c2405" d="M0 97Q109 160 224 112T400 83V160H0Z"/>
     </svg>
   </div>
     <svg class="moonrise" viewBox="-160 -130 320 260" aria-hidden="true">
@@ -482,7 +482,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <use href="#spark" transform="translate(74 -82) scale(1.6)"/>
         <use href="#spark" transform="translate(-75 76) scale(1.4)"/>
       </g>
-      <g fill="#39264f">
+      <g fill="#133a18">
         <path d="M-78 31Q-45 38-6 31T78 31A84 84 0 0 1-78 31Z"/>
         <ellipse cy="16" rx="20" ry="26"/><circle cy="-12" r="17"/>
         <ellipse rx="5" ry="20" transform="translate(-10 -38) rotate(-11)"/>
@@ -644,13 +644,13 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
           <div class="firefly-card" data-mode="0">
             <svg viewBox="0 0 320 94" aria-hidden="true">
               <use href="#sky-stars" transform="translate(26 0) scale(1.5 .7)"/>
-              <g stroke="#c7b5e6" stroke-width="2" fill="#9272ae">
+              <g stroke="#a4cca3" stroke-width="2" fill="#559264">
                 <path d="M100 40Q104 79 126 98M111 81q-22-1-26-16 19 2 26 16M220 40Q216 79 194 98M209 81q22-1 26-16-19 2-26 16"/>
               </g>
-              <g id="light-flower"><use href="#blossom" transform="translate(100 38) scale(.55)"/><circle cx="100" cy="38" r="7" fill="#674569"/></g>
+              <g id="light-flower"><use href="#blossom" transform="translate(100 38) scale(.55)"/><circle cx="100" cy="38" r="7" fill="#24604b"/></g>
               <use href="#light-flower" x="120"/>
-              <path d="M0 92Q73 63 181 88T320 68V98H0Z" fill="#986eac" opacity=".42"/>
-              <path d="M0 82Q92 107 211 81T320 92V98H0Z" fill="#6d4c88" opacity=".62"/>
+              <path d="M0 92Q73 63 181 88T320 68V98H0Z" fill="#469468" opacity=".42"/>
+              <path d="M0 82Q92 107 211 81T320 92V98H0Z" fill="#2a6d3e" opacity=".62"/>
               <g id="glints" fill="#fff2ae"><circle cx="100" cy="38" r="7"/><circle cx="220" cy="38" r="7"/></g>
             </svg>
             <p id="light-state">Connecting…</p>

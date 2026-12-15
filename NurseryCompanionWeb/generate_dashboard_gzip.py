@@ -14,6 +14,8 @@ import re
 from html import escape
 from shutil import copyfile, which
 
+from dashboard_theme import apply_theme, load_theme
+
 LIMITS = dict(child=24, author1=20, author2=20, sender=24, signature=60,
               envelope=22, dedication=300, closing=60)
 
@@ -46,7 +48,7 @@ def personalize(html, path):
     return re.sub(r"\[\[(" + "|".join(profile) + r")\]\]", substitute, html)
 
 
-def build_dashboard(folder, tailwind, target, profile):
+def build_dashboard(folder, tailwind, target, profile, theme=None):
     assets = folder / "dashboard"
     html = (assets / "index.html").read_text(encoding="utf-8")
     for script in ("garden", "stories", "lights", "book"):
@@ -68,6 +70,9 @@ def build_dashboard(folder, tailwind, target, profile):
         # A family build can reuse the shipped, compiled stylesheet without Node or Tailwind.
         css = (folder / "Dashboard.h").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
     page = personalize(html.replace(marker, css), profile)
+    if theme:
+        palette = json.loads((assets / "palette.json").read_text(encoding="utf-8"))
+        page = apply_theme(page, load_theme(theme, palette))
     if ')HTML"' in page:
         raise SystemExit("The dashboard includes its own C++ raw string terminator.")
 
@@ -93,12 +98,13 @@ def main():
     parser.add_argument("--tailwind", metavar="PATH",
                         help="compile dashboard sources using the Tailwind CSS CLI")
     parser.add_argument("--profile", type=Path, help="build a private sketch with a family JSON profile")
+    parser.add_argument("--theme", type=Path, help="recolour a private sketch with a family JSON theme")
     parser.add_argument("--output", type=Path, metavar="FOLDER",
                         help="private sketch folder (default: build/NurseryCompanionWeb)")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent
     target = folder
-    if args.profile or args.output:
+    if args.profile or args.theme or args.output:
         target = (args.output or folder.parent / "build" / folder.name).resolve()
         if target == folder or target.name != folder.name:
             raise SystemExit(f"Use a separate output folder named {folder.name}.")
@@ -113,7 +119,7 @@ def main():
         cli = str(executable.resolve()) if executable.is_file() else which(args.tailwind)
         if not cli:
             raise SystemExit(f"Tailwind CLI not found: {args.tailwind}")
-    build_dashboard(folder, cli, target, args.profile or folder.parent / "profile.example.json")
+    build_dashboard(folder, cli, target, args.profile or folder.parent / "profile.example.json", args.theme)
     folder = target
     print("Arduino sketch:", target / (target.name + ".ino"))
     source = (folder / "Dashboard.h").read_text(encoding="utf-8")
