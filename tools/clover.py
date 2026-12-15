@@ -7,6 +7,7 @@ next to the submodule and keeps every generated file in its own build/ folder.
 """
 from argparse import ArgumentParser
 import hashlib
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
@@ -172,19 +173,25 @@ def fingerprint(base):
     return digest.hexdigest()
 
 
-def confirm_device(base, baseline, dashboard_h):
-    for attempt in range(8):
+NETWORK_ERRORS = (URLError, TimeoutError, ConnectionError, IncompleteRead)
+
+
+def retry(action, attempts=8):
+    """The board restarts after an upload and can drop a large transfer, so try again."""
+    for attempt in range(attempts):
         try:
-            current = fingerprint(base)
-            break
-        except (URLError, TimeoutError, ConnectionError):
-            if attempt == 7:
+            return action()
+        except NETWORK_ERRORS:
+            if attempt == attempts - 1:
                 raise
             time.sleep(3)
-    if current != baseline:
+
+
+def confirm_device(base, baseline, dashboard_h):
+    if retry(lambda: fingerprint(base)) != baseline:
         sys.exit("Data changed during verification. Check the journal, Firsts and settings.")
     expected = Path(dashboard_h).read_bytes().split(b'R"HTML(', 1)[1].rsplit(b')HTML"', 1)[0]
-    if fetch(base, "/") != expected:
+    if retry(lambda: fetch(base, "/"), 3) != expected:
         sys.exit("The served dashboard differs from this build.")
     print("Dashboard matches. Care export, Firsts, family data and light settings verified.")
 
