@@ -232,6 +232,42 @@ def upload(args):
     confirm_device(args.address, baseline, sketch / "Dashboard.h")
 
 
+def blender():
+    found = os.environ.get("BLENDER") or shutil.which("blender")
+    if found:
+        return found
+    system = platform.system()
+    if system == "Darwin":
+        candidates = [Path(a) / "Blender.app/Contents/MacOS/Blender" for a in ("/Applications", Path.home() / "Applications")]
+    elif system == "Windows":
+        base = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Blender Foundation"
+        candidates = sorted(base.glob("Blender*/blender.exe"), reverse=True)
+    else:
+        candidates = [Path("/snap/bin/blender"), Path("/opt/blender/blender")]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    sys.exit("Install Blender 5.2 or set BLENDER to its executable, or pass --no-render.")
+
+
+def case(args):
+    """Generate the printable case, plain or with a family lid, then render it."""
+    family = family_root()
+    if family and not args.art:
+        sys.exit("In a family repository, pass your lid art file, such as hardware/<kit>/art.py.")
+    hardware = CLOVER / "hardware"
+    env = (family or CLOVER) / "build" / "cad"
+    python = env / ("Scripts/python.exe" if platform.system() == "Windows" else "bin/python")
+    if not python.is_file():
+        print(f"Creating the CAD environment in {env}")
+        run(sys.executable, "-m", "venv", env)
+    run(python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", hardware / "requirements.txt")
+    art = Path(args.art).resolve() if args.art else None
+    run(python, hardware / "enclosure.py", *(["--art", art] if art else []))
+    if not args.no_render:
+        run(blender(), "--background", "--python", hardware / "render.py", "--", art.parent if art else hardware)
+
+
 def pin(args):
     family = family_root()
     if not family:
@@ -271,6 +307,11 @@ def main():
     command.add_argument("--address", default=DEFAULT_ADDRESS, help=f"device address (default {DEFAULT_ADDRESS})")
     command.add_argument("--verify-only", action="store_true", help="compare the device with this build without flashing")
     command.set_defaults(run=upload)
+
+    command = commands.add_parser("case", help="generate the printable case and its renders")
+    command.add_argument("art", nargs="?", help="lid art module, such as hardware/<kit>/art.py (default: blank lid)")
+    command.add_argument("--no-render", action="store_true", help="skip the Blender renders")
+    command.set_defaults(run=case)
 
     command = commands.add_parser("pin", help="stage a new Clover commit in a family repository; never commits")
     command.add_argument("revision", help="full commit hash or vX.Y.Z tag")
