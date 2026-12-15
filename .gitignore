@@ -30,6 +30,8 @@ build/
 .pio/
 node_modules/
 preview-meshes/
+flowers-test
+flowers-test.exe
 .DS_Store
 Thumbs.db
 

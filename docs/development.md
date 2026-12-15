@@ -24,7 +24,7 @@ Edit the dashboard sources. From the repository root, run the [generator](../Nur
 python NurseryCompanionWeb/generate_dashboard_gzip.py --tailwind tailwindcss
 ```
 
-Commit both generated headers with the source edits. `Dashboard.h` embeds the generic HTML. `DashboardGzip.h` contains the matching compressed page and hash. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile` only for a private output under `build/`.
+Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit both generated headers with the source edits. `Dashboard.h` embeds the generic HTML. `DashboardGzip.h` contains the matching compressed page and hash. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile` only for a private output under `build/`.
 
 ## Test locally
 
@@ -41,14 +41,14 @@ node tests/lights.cjs
 python tests/profile.py
 ```
 
-Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile test builds in a temporary folder. The lighting engine has a separate host test for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound.
+The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile test builds in a temporary folder. The lighting engine has a separate host test for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound.
 
 ```sh
 c++ -std=c++14 tests/flowers.cpp -o flowers-test
 ./flowers-test
 ```
 
-Remove the local executable before committing. For a board build, install the [Arduino dependencies](getting-started.md#1-prepare-arduino-ide) and compile in Arduino IDE or with Arduino CLI.
+On Windows, use the `c++` from MinGW-w64 or LLVM. Git ignores the executable. For a board build, install the [Arduino dependencies](getting-started.md#1-prepare-arduino-ide) and compile in Arduino IDE or with Arduino CLI.
 
 ```sh
 arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2:baud=115200,eesz=4M2M,wipe=none NurseryCompanionWeb

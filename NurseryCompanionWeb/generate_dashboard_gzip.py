@@ -1,7 +1,8 @@
 """Generate the embedded dashboard and its matching gzip representation."""
 
 from argparse import ArgumentParser
-from gzip import compress
+from gzip import compress, decompress
+from zlib import error as zlib_error
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -11,7 +12,7 @@ import unicodedata
 import json
 import re
 from html import escape
-from shutil import copyfile
+from shutil import copyfile, which
 
 LIMITS = dict(child=24, author1=20, author2=20, sender=24, signature=60,
               envelope=22, dedication=300, closing=60)
@@ -76,6 +77,17 @@ def build_dashboard(folder, tailwind, target, profile):
     (target / "Dashboard.h").write_text(header, encoding="utf-8", newline="\n")
 
 
+def existing_gzip(header, page):
+    if not header.is_file():
+        return None
+    data = header.read_text(encoding="utf-8").partition("PROGMEM = {")[2]
+    packed = bytes(int(n, 16) for n in re.findall(r"0x([0-9a-f]{2})", data))
+    try:
+        return packed if decompress(packed) == page else None
+    except (OSError, EOFError, zlib_error):
+        return None
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--tailwind", metavar="PATH",
@@ -92,8 +104,11 @@ def main():
                 copyfile(src, target / src.name)
     cli = None
     if args.tailwind:
+        # which() also finds npm's tailwindcss.cmd shim on Windows.
         executable = Path(args.tailwind)
-        cli = str(executable.resolve()) if executable.exists() else args.tailwind
+        cli = str(executable.resolve()) if executable.is_file() else which(args.tailwind)
+        if not cli:
+            raise SystemExit(f"Tailwind CLI not found: {args.tailwind}")
     build_dashboard(folder, cli, target, args.profile or folder.parent / "profile.example.json")
     folder = target
     print("Arduino sketch:", target / (target.name + ".ino"))
@@ -104,7 +119,10 @@ def main():
         raise SystemExit("Dashboard.h is missing its HTML raw string.")
 
     page = html.encode("utf-8")
-    packed = compress(page, compresslevel=9, mtime=0)
+    output = folder / "DashboardGzip.h"
+    # zlib builds differ between platforms and Python releases, so equal pages can compress
+    # to different bytes. Keep the committed stream when it still expands to this page.
+    packed = existing_gzip(output, page) or compress(page, compresslevel=9, mtime=0)
     checksum = 2166136261
     for byte in page:
         checksum = ((checksum ^ byte) * 16777619) & 0xFFFFFFFF
@@ -119,7 +137,7 @@ def main():
     for start in range(0, len(packed), 16):
         lines.append("  " + ", ".join(f"0x{byte:02x}" for byte in packed[start:start + 16]) + ",")
     lines.extend(["};", ""])
-    (folder / "DashboardGzip.h").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    output.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"Dashboard HTML: {len(page):,} bytes. Gzip: {len(packed):,} bytes.")
 
 
