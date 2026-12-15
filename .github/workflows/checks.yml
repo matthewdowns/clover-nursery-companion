@@ -66,3 +66,23 @@ jobs:
         run: python tools/clover.py build
       - name: Compile a personalized sketch
         run: python tools/clover.py build --profile profile.example.json
+
+  enclosure:
+    name: Enclosure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r hardware/requirements.txt
+      - name: Committed models match the generator
+        run: |
+          python hardware/enclosure.py
+          git diff --exit-code -- hardware
+      - name: The documented lid example builds
+        run: |
+          mkdir -p "$RUNNER_TEMP/lid"
+          sed -n '/^```python$/,/^```$/p' hardware/README.md | sed '1d;$d' > "$RUNNER_TEMP/lid/art.py"
+          python hardware/enclosure.py --art "$RUNNER_TEMP/lid/art.py"
+          test -f "$RUNNER_TEMP/lid/Rowan-P1S.3mf"

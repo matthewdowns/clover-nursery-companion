@@ -30,7 +30,7 @@ Clover serves its own mobile dashboard over Wi-Fi. Two caregivers can use the sa
 
 | I want to… | Guide |
 | --- | --- |
-| Change the name, caregivers, and sealed letter | [Personalize a build](docs/personalization.md) |
+| Change the name, letters, colors, or lid art | [Make a family build](docs/personalization.md) |
 | Add temperature, humidity, and gentle lights | [Wiring guide](docs/wiring.md) · [Printable schematic](docs/images/wiring.pdf) |
 | Print a plain case or design a custom lid | [Fit, printing, and assembly](docs/enclosure.md) · [3MF](hardware/Clover.3mf) |
 | Use the journal or bind the storybook | [Daily use](docs/dashboard.md) · [Printing the book](docs/dashboard.md#print-the-keepsake-book) |

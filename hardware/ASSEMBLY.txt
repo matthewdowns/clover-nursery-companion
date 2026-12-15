@@ -2,23 +2,22 @@ Heat-set the four M3 x 5 inserts into the four tray posts from the open
 side, narrow end down. Seat flush, let cool and check all four threads.
 Leave the lid clearance holes and the central wall screw hole unthreaded.
 
-1. With power unplugged, dry-fit the board first. The long edge runs north
-   to south. Center it on the two pads with the micro-USB port pointing out
-   of the small bottom opening. Slide the board toward the bottom until your
-   actual cable seats completely without hitting the wall of the case. Then
-   mark the position. The board measures 25.5 x 48.25 with a 0.25 port lip.
-   The opening is 10.4 x 5.6, centered 9.8 above the wall-facing surface.
-   The center is 3.6 above the pads, assuming 0.6 tape and a port center
-   3.0 above the PCB underside. The plug must enter the 2.6 wall since
-   the socket protrudes only 0.25. CAD checked a rounded 9.8 x 5.0 tip.
-   Both the port center and the plastic tip are assumptions.
+1. With the tray empty, install four M2 x 3 heat-set inserts in the
+   2.8 mm blind bores, flush with the NodeMCU standoffs. The PCB support
+   surface is 3.6 above the tray floor. The mounting pattern is 21 x 44
+   center-to-center and assumes the holes are centered on the PCB.
 
-2. Check pins clear the floor and nothing contacts the board components.
-   The pads stand 3 above the floor. There is 28.2 from pad tops to the
-   inside face before tape. With 0.6 tape and a 12 high board, 15.6 remains
-   above that envelope. Route wires sideways. Check the actual installed
-   pin, jumper and bend heights before closing. Mount the tray through the
-   upper center hole and secure the board to the pads with insulating tape.
+2. Mount the tray through the upper center hole. Set the board on the
+   standoffs with the micro-USB port facing the 10.4 x 5.6 bottom opening,
+   centered 9.8 above the wall-facing surface. The design assumes a port
+   center 3.0 above the PCB underside and a rounded 9.8 x 5.0 plug tip.
+   Check the plug seats fully and the pins and solder joints clear the
+   tray. Use four M2 pan-head screws and tighten gently. Start with M2 x 5
+   for a 1.6 mm PCB and keep 2.5 to 4 mm of thread in the insert. Select a
+   head wider than the 3 mm PCB holes that clears nearby components. There
+   is 27.6 from the standoff tops to the inside face. With a 12 high board,
+   15.6 remains above it. Route wires sideways and check the actual pin,
+   jumper and bend heights before closing.
 
 3. From behind the face, put the 15.33 x 20.29 white DHT body through the
    16 x 21 window. Point the wire end down. The 13.05 x 36.5 x 1.39 PCB is
@@ -37,8 +36,9 @@ Leave the lid clearance holes and the central wall screw hole unthreaded.
    pattern only until snug. The cover screws remain visible.
    The single wall mounting screw is hidden. Route the cable into your runner.
 
-6. Print Label-29mm.svg on paper at 100%, preserving the white border.
-   Check the square is 29 x 29 and scan it before gluing it on the flat lid.
-   It points to http://nursery-companion.local/ on the home network.
+6. Print Label-29mm.svg at actual size (100%). Measure 30.2 mm across
+   the center of the gray outline, then cut on the rounded line. Scan the
+   code before gluing the label on the lid, centered 4 below the middle.
+   It opens http://nursery-companion.local/ on the home network.
    If your phone does not resolve that name, use the dashboard QR tool with
    the address that works on your phone.

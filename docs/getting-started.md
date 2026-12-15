@@ -6,6 +6,8 @@ You can try the whole journal before buying a sensor or printing a case. Start w
 
 ## 1. Prepare Arduino IDE
 
+Prefer a terminal? After step 1, with the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) installed, `python3 tools/clover.py setup` replaces steps 2–4 and `python3 tools/clover.py upload --new-board` replaces the next section. Both work on Windows, macOS and Linux. Use `py` in place of `python3` on Windows.
+
 1. [Download the project ZIP](https://github.com/matthewdowns/clover-nursery-companion/archive/refs/heads/main.zip) and extract it, or clone the repository. Keep the sketch folder and all its headers together.
 2. Open Arduino IDE preferences and add this line under **Additional Boards Manager URLs**.
 

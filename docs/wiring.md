@@ -19,7 +19,7 @@ The drawing groups connections by function. Match the **printed pin labels** on 
 | 2 | Ordinary two-lead LEDs | The lid accommodates 5 mm LEDs behind 2 mm openings. Diffused amber or warm white works well. |
 | 2 | 2.2 kΩ resistors | One in series with each LED |
 | 1 if needed | 10 kΩ resistor | DATA pull-up if the sensor lacks one |
-| As needed | Jumpers, insulated wire and mounting tape | Leave slack between lid and tray. |
+| As needed | Jumpers, insulated wire, M2 screws and inserts for the board | Leave slack between lid and tray. |
 
 ## Pin map
 

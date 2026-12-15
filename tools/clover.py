@@ -223,12 +223,17 @@ def upload(args):
     # Find the port before building so a missing board fails fast.
     port = None if args.verify_only else (args.port or detect_port())
     args.sketch_only = args.verify_only
+    if args.new_board and args.verify_only:
+        sys.exit("Use --new-board or --verify-only, not both.")
     out, sketch = build(args)
-    baseline = fingerprint(args.address)
+    baseline = None if args.new_board else fingerprint(args.address)
     if port:
         print(f"Uploading to {port}")
         run(arduino_cli(), "upload", "--port", port, "--fqbn", BOARD, "--input-dir", out / "compiled", sketch)
-        time.sleep(8)
+    if args.new_board:
+        print("Uploaded. Send ? in a serial monitor at 115200 baud for the hotspot details.")
+        return
+    time.sleep(8)
     confirm_device(args.address, baseline, sketch / "Dashboard.h")
 
 
@@ -306,6 +311,7 @@ def main():
     command.add_argument("--port", help="serial port such as COM3 or /dev/ttyUSB0 (detected when omitted)")
     command.add_argument("--address", default=DEFAULT_ADDRESS, help=f"device address (default {DEFAULT_ADDRESS})")
     command.add_argument("--verify-only", action="store_true", help="compare the device with this build without flashing")
+    command.add_argument("--new-board", action="store_true", help="flash a board that is not running Clover yet, without data checks")
     command.set_defaults(run=upload)
 
     command = commands.add_parser("case", help="generate the printable case and its renders")

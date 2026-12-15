@@ -5,7 +5,7 @@
 ## Build a Clover
 
 1. [Get the dashboard running](getting-started.md) with only a USB cable and an ESP8266 NodeMCU.
-2. [Personalize the firmware](personalization.md) with a private family profile.
+2. [Make a family build](personalization.md) with your child's name, your colors and your own lid art.
 3. [Wire the sensor and lights](wiring.md) and test each one before closing the case.
 4. [Print and assemble the housing](enclosure.md) or modify the flat lid.
 

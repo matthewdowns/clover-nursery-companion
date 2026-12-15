@@ -2,7 +2,7 @@
 
 # Develop and test Clover
 
-For a name or dedication change, use a [private profile](personalization.md). A stock firmware upload needs no frontend tooling.
+For a name, color or lid change, make a [family build](personalization.md). A stock firmware upload needs no frontend tooling.
 
 ## Source map
 
@@ -13,6 +13,8 @@ For a name or dedication change, use a [private profile](personalization.md). A 
 | [ClimateArchive.h](../NurseryCompanionWeb/ClimateArchive.h) · [Flowers.h](../NurseryCompanionWeb/Flowers.h) | Room trends and lighting engine |
 | [FamilyJournal.h](../NurseryCompanionWeb/FamilyJournal.h) · [Garden.h](../NurseryCompanionWeb/Garden.h) | Firsts, letters and earned dates |
 | [dashboard/](../NurseryCompanionWeb/dashboard/) | HTML, CSS and JavaScript for stories, lights, garden and book |
+| [generate_dashboard_gzip.py](../NurseryCompanionWeb/generate_dashboard_gzip.py) · [dashboard_theme.py](../NurseryCompanionWeb/dashboard_theme.py) · [palette.json](../NurseryCompanionWeb/dashboard/palette.json) | Embedded page, family profiles and color themes |
+| [tools/clover.py](../tools/clover.py) | Cross-platform setup, build, upload, case and pin commands |
 | [hardware/](../hardware/) | Case generator, Blender render script and print files |
 | [tests/](../tests/) | Browser, profile and lighting regression checks |
 
@@ -24,7 +26,7 @@ Edit the dashboard sources. From the repository root, run the [generator](../Nur
 python NurseryCompanionWeb/generate_dashboard_gzip.py --tailwind tailwindcss
 ```
 
-Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit both generated headers with the source edits. `Dashboard.h` embeds the generic HTML. `DashboardGzip.h` contains the matching compressed page and hash. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile` only for a private output under `build/`.
+Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit both generated headers with the source edits. When you add or change a brand color, the green family that themes recolor, list it in `palette.json`. Leave illustration colors out of the list. `Dashboard.h` embeds the generic HTML. `DashboardGzip.h` contains the matching compressed page and hash. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile` only for a private output under `build/`.
 
 ## Test locally
 
@@ -39,19 +41,21 @@ node tests/garden.cjs
 node tests/stories.cjs
 node tests/lights.cjs
 python tests/profile.py
+python tests/theme.py
 ```
 
-The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile test builds in a temporary folder. The lighting engine has a separate host test for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound.
+The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile and theme tests build in a temporary folder. The lighting engine has a separate host test for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound.
 
 ```sh
 c++ -std=c++14 tests/flowers.cpp -o flowers-test
 ./flowers-test
 ```
 
-On Windows, use the `c++` from MinGW-w64 or LLVM. Git ignores the executable. For a board build, install the [Arduino dependencies](getting-started.md#1-prepare-arduino-ide) and compile in Arduino IDE or with Arduino CLI.
+On Windows, use the `c++` from MinGW-w64 or LLVM. Git ignores the executable. For a board build, install the Arduino dependencies once, then compile the generic sketch. Neither command flashes a board.
 
 ```sh
-arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2:baud=115200,eesz=4M2M,wipe=none NurseryCompanionWeb
+python tools/clover.py setup
+python tools/clover.py build
 ```
 
 ## Contributing
