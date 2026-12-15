@@ -78,7 +78,9 @@ def confirm_pin(family):
     """In a family repository, require the submodule to sit cleanly at the recorded commit."""
     pin = run("git", "-C", family, "rev-parse", ":clover", capture=True, check=False)
     actual = run("git", "-C", CLOVER, "rev-parse", "HEAD", capture=True)
-    dirty = run("git", "-C", CLOVER, "status", "--porcelain", "--ignored", "--", SKETCH_NAME, capture=True)
+    # Ignored files in the sketch folder would be copied into the build. Python caches are harmless.
+    dirty = [line for line in run("git", "-C", CLOVER, "status", "--porcelain", "--ignored", "--", SKETCH_NAME,
+                                  capture=True).splitlines() if "__pycache__" not in line]
     if pin != actual or run("git", "-C", CLOVER, "status", "--porcelain", capture=True) or dirty:
         sys.exit("Clover has local changes or is not at the recorded pin. "
                  "Run git submodule update --init, then inspect git -C clover status --ignored.")
@@ -208,7 +210,7 @@ def build(args):
         if out.is_symlink():
             sys.exit("Unexpected build link.")
         sketch = out / SKETCH_NAME
-        command = [sys.executable, CLOVER / SKETCH_NAME / "generate_dashboard_gzip.py", "--output", sketch]
+        command = [sys.executable, "-B", CLOVER / SKETCH_NAME / "generate_dashboard_gzip.py", "--output", sketch]
         command += ["--profile", profile] if profile else []
         command += ["--theme", theme] if theme else []
         run(*command)
