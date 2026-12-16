@@ -30,6 +30,7 @@ struct CareRecord {
   uint16_t quantity;
   EventKind kind;
   uint8_t subtype;
+  // A diaper's fullness, or the side of a breastfeed: 1 left, 2 right, 3 both. Zero is not recorded.
   uint8_t fullness;
   // The low bits hold the stool colour and bits 6-7 who logged the entry: 0 unknown or a guest, 1 or 2
   // the profile's authors. Bit 7 of stoolDetails preserves the ID when an entry is undone.
@@ -37,6 +38,7 @@ struct CareRecord {
   uint8_t stoolDetails;
   uint8_t noteLength;
 
+  uint8_t side() const { return kind == EventKind::Feed && subtype == 1 ? fullness : 0; }
   uint8_t stoolColor() const { return colorAndCaregiver & 0x0f; }
   uint8_t caregiver() const { return colorAndCaregiver >> 6; }
   uint8_t stoolTexture() const { return stoolDetails & 0x0f; }
@@ -59,6 +61,13 @@ struct BottleSummary {
   uint32_t epoch;
   uint16_t quantity;
   uint8_t subtype;
+};
+
+// The newest breastfeed, so the next one can start on the other side.
+struct NursingSummary {
+  uint32_t id;
+  uint32_t epoch;
+  uint8_t side;
 };
 
 struct RecentCareEvent {
@@ -130,6 +139,7 @@ class Timeline {
   uint32_t latest(EventKind kind) const { return latest_[static_cast<size_t>(kind)].epoch; }
   const CareRecord& latestRecord(EventKind kind) const { return latest_[static_cast<size_t>(kind)]; }
   const BottleSummary& latestBottle() const { return latestBottle_; }
+  const NursingSummary& latestNursing() const { return latestNursing_; }
   const std::array<RecentCareEvent, 3>& recentCare() const { return recentCare_; }
   size_t size() const { return count_; }
   static constexpr size_t capacity() { return segmentRecords * segmentLimit; }
@@ -414,6 +424,7 @@ class Timeline {
   uint32_t lastId_ = 0;
   CareRecord latest_[2]{};
   BottleSummary latestBottle_{};
+  NursingSummary latestNursing_{};
   std::array<RecentCareEvent, 3> recentCare_{};
 
   bool restoring_ = false;
@@ -428,6 +439,7 @@ class Timeline {
     lastId_ = 0;
     latest_[0] = latest_[1] = CareRecord{};
     latestBottle_ = BottleSummary{};
+    latestNursing_ = NursingSummary{};
     recentCare_ = {};
     restoring_ = false;
     restoreFilled_ = restoreNoteLeft_ = restoreCount_ = restoreNotesSize_ = 0;
@@ -613,7 +625,7 @@ class Timeline {
   }
 
   bool mentioned(uint32_t id) const {
-    if (latest_[0].id == id || latest_[1].id == id || latestBottle_.id == id) return true;
+    if (latest_[0].id == id || latest_[1].id == id || latestBottle_.id == id || latestNursing_.id == id) return true;
     for (const auto& entry : recentCare_) {
       if (entry.id == id) return true;
     }
@@ -623,6 +635,7 @@ class Timeline {
   void rebuild() {
     latest_[0] = latest_[1] = CareRecord{};
     latestBottle_ = BottleSummary{};
+    latestNursing_ = NursingSummary{};
     recentCare_ = {};
     Reader reader(*this);
     CareEvent event{};
@@ -639,6 +652,9 @@ class Timeline {
     if (event.kind == EventKind::Feed && (event.subtype == 2 || event.subtype == 3) &&
         event.newerThan(latestBottle_.epoch, latestBottle_.id)) {
       latestBottle_ = {event.id, event.epoch, event.quantity, event.subtype};
+    }
+    if (event.kind == EventKind::Feed && event.subtype == 1 && event.newerThan(latestNursing_.epoch, latestNursing_.id)) {
+      latestNursing_ = {event.id, event.epoch, event.side()};
     }
     for (size_t index = 0; index < recentCare_.size(); ++index) {
       if (!event.newerThan(recentCare_[index].epoch, recentCare_[index].id)) continue;

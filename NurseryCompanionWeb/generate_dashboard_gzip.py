@@ -16,6 +16,7 @@ from html import escape
 from shutil import copyfile, which
 
 from dashboard_extras import load_extras
+from dashboard_icon import write_header as write_icon
 from dashboard_theme import apply_theme, load_theme
 
 LIMITS = dict(child=24, author1=20, author2=20, sender=24, signature=60,
@@ -128,7 +129,7 @@ def main():
             raise SystemExit(f"Use a separate output folder named {folder.name}.")
         target.mkdir(parents=True, exist_ok=True)
         for src in folder.iterdir():
-            if src.suffix in (".ino", ".h") and src.name not in ("Dashboard.h", "DashboardGzip.h", "LocalWifi.h"):
+            if src.suffix in (".ino", ".h") and src.name not in ("Dashboard.h", "DashboardGzip.h", "DashboardIcon.h", "LocalWifi.h"):
                 copyfile(src, target / src.name)
     cli = None
     if args.tailwind:
@@ -167,7 +168,8 @@ def main():
         lines.append("  " + ", ".join(f"0x{byte:02x}" for byte in packed[start:start + 16]) + ",")
     lines.extend(["};", ""])
     output.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print(f"Dashboard HTML: {len(page):,} bytes. Gzip: {len(packed):,} bytes.")
+    icon = write_icon(folder / "DashboardIcon.h", html)
+    print(f"Dashboard HTML: {len(page):,} bytes. Gzip: {len(packed):,} bytes. Home-screen icon: {icon:,} bytes.")
 
 
 if __name__ == "__main__":

@@ -161,6 +161,32 @@ void basics() {
   assert(reloaded.backupBytes() == timeline.backupBytes());
 }
 
+// The newest breastfeed's side survives a bottle after it, an undo and a restart.
+void nursingSide() {
+  mockFiles().files.clear();
+  Timeline timeline;
+  assert(timeline.begin());
+  auto left = entry(day, 31);
+  left.fullness = 1;
+  assert(timeline.append(left) == SaveResult::Saved);
+  auto bottle = entry(day + 3600, 32, EventKind::Feed, "", 2);
+  assert(timeline.append(bottle) == SaveResult::Saved);
+  assert(timeline.latestNursing().id == left.id && timeline.latestNursing().side == 1);
+  assert(timeline.latestRecord(EventKind::Feed).side() == 0);
+  auto right = entry(day + 7200, 33);
+  right.fullness = 2;
+  assert(timeline.append(right) == SaveResult::Saved);
+  assert(timeline.latestNursing().side == 2 && timeline.latestNursing().epoch == day + 7200);
+  assert(timeline.latestRecord(EventKind::Feed).side() == 2);
+  CareEvent undo{};
+  undo.id = right.id;
+  undo.requestId = 34;
+  assert(timeline.update(undo, 33, true) == SaveResult::Saved);
+  assert(timeline.latestNursing().id == left.id && timeline.latestNursing().side == 1);
+  Timeline reloaded;
+  assert(reloaded.begin() && reloaded.latestNursing().id == left.id && reloaded.latestNursing().side == 1);
+}
+
 void segmentsAndRollover() {
   mockFiles().files.clear();
   Timeline timeline;
@@ -326,6 +352,7 @@ void recovery() {
 
 int main() {
   basics();
+  nursingSide();
   segmentsAndRollover();
   notesBudget();
   restore();

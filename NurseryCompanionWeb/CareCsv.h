@@ -10,13 +10,14 @@ class CareCsv {
   CareCsv(void (*send)(const char*, size_t), const char* const* caregivers) : send_(send), caregivers_(caregivers) {}
 
   void header() {
-    append("\xef\xbb\xbf" "record_id,timestamp_utc,event,feeding_type,feeding_amount,feeding_unit,diaper_type,diaper_amount,notes,stool_color,stool_texture,stool_seediness,logged_by\r\n");
+    append("\xef\xbb\xbf" "record_id,timestamp_utc,event,feeding_type,breast_side,feeding_amount,feeding_unit,diaper_type,diaper_amount,notes,stool_color,stool_texture,stool_seediness,logged_by\r\n");
   }
 
   bool row(const CareEvent& event) {
     static constexpr const char* feeding[] = {"", "Breastfeeding", "Bottled breast milk", "Formula"};
     static constexpr const char* diaper[] = {"", "Wet (pee)", "Dirty (poo)", "Wet and dirty"};
     static constexpr const char* fullness[] = {"", "Light", "Medium", "Heavy"};
+    static constexpr const char* sides[] = {"", "Left", "Right", "Both"};
     static constexpr const char* colors[] = {"", "Yellow", "Brown", "Green", "Orange", "Tan", "Black", "Red", "White or gray"};
     static constexpr const char* textures[] = {"", "Watery", "Loose or mushy", "Soft", "Formed", "Firm or hard", "Sticky or pasty"};
     static constexpr const char* seeds[] = {"", "No seeds seen", "Some seeds", "Many seeds"};
@@ -44,9 +45,9 @@ class CareCsv {
       }
     }
     char fields[130];
-    snprintf(fields, sizeof(fields), "%lu,%s,%s,%s,%s,%s,%s,%s,",
+    snprintf(fields, sizeof(fields), "%lu,%s,%s,%s,%s,%s,%s,%s,%s,",
              static_cast<unsigned long>(event.id), timestamp, feed ? "Feed" : "Diaper change",
-             feed ? feeding[subtype] : "", amount, unit, feed ? "" : diaper[subtype],
+             feed ? feeding[subtype] : "", sides[event.side() <= 3 ? event.side() : 0], amount, unit, feed ? "" : diaper[subtype],
              feed ? "" : fullness[level]);
     append(fields);
     writeNote(event.notes);

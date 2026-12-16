@@ -135,7 +135,7 @@
   :is(#entry-time,#entry-journal-time)::-webkit-date-and-time-value{text-align:left}
   @media(min-width:470px){.stool-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stool-fields .stool-color{grid-column:1/-1}}
   @keyframes sheet-in{from{opacity:0;translate:0 .3rem}to{opacity:1;translate:none}}
-  @media(max-width:540px){dialog{margin:auto auto max(.6rem,env(safe-area-inset-bottom));max-height:calc(100dvh - max(.6rem,env(safe-area-inset-bottom)) - .8rem)}}
+  @media(max-width:540px){dialog{margin:auto auto max(.6rem,env(safe-area-inset-bottom));max-height:calc(100dvh - max(.6rem,env(safe-area-inset-bottom)) - max(.8rem,env(safe-area-inset-top)))}}
   @media(max-width:350px){.shell{width:calc(100% - 1.25rem)}.entry{gap:.4rem;padding:.56rem}.entry .icon-pad{width:1.95rem;height:1.95rem}.action{padding-inline:.45rem}.entry .action .icon{display:none}.entry .action[data-state=saved] .success{display:none}}
   @media(min-width:640px){.shell{padding-top:1.75rem}.mast{margin-bottom:1.55rem}.hero{padding:1.2rem}.readings{gap:.65rem}.entries{grid-template-columns:1fr 1fr;gap:.9rem}.entry{padding:.9rem;gap:.75rem}.icon-pad{width:2.6rem;height:2.6rem}.action{padding-inline:.7rem}.trend-content{grid-template-columns:1fr 1fr}.day-nav .day-arrow{width:52px}}
   :is(.action,.icon-button,.pill,.text-button,.export-link,summary,.event-open,.revisit,.choices label,#medals button,.profile-choices button){transition:background-color var(--motion-quick) var(--motion-ease),border-color var(--motion-quick) var(--motion-ease),box-shadow var(--motion-quick) var(--motion-ease),color var(--motion-quick) var(--motion-ease),scale var(--motion-quick) var(--motion-settle)}
@@ -573,7 +573,8 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 :is(#storybook,#dedication) {
   --sheet-time:.36s; --sky:#30184b; --glow:#a965bc; --gold:#ffe1a2;
   position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
-  border:0; border-radius:0; margin:0; padding:1rem;
+  border:0; border-radius:0; margin:0;
+  padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
   background:transparent; color:#fff8ee; text-align:center; isolation:isolate;
 }
 :is(#storybook,#dedication)[open] { display:flex; }
@@ -682,7 +683,7 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 }
 .settings-body {
   --inset:clamp(.72rem,3vw,1.1rem);
-  height:min(44rem,100dvh - 1.65rem - env(safe-area-inset-bottom));
+  height:min(44rem,100dvh - 1.65rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   display:grid; grid-template-rows:auto auto auto minmax(0,1fr);
 }
 .settings-body:focus { outline:0; }
@@ -1171,3 +1172,35 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .heart-button { display:inline-flex; align-items:center; gap:.35rem; }
 .heart-button[aria-pressed=true] .icon { animation:heart-fill .6s var(--motion-settle); }
 @keyframes heart-fill { 40% { scale:1.2; } }
+
+/* Opened from the home screen the page runs full screen, so it keeps clear of the notch and home bar. */
+body { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right); }
+.shell { padding-top:calc(1rem + env(safe-area-inset-top)); }
+
+/* What the last feed suggests for the next one. */
+.feed-next { color:var(--primary); font-size:.71rem; font-weight:650; line-height:1.32; margin-top:.2rem; }
+.feed-next:empty { display:none; }
+
+/* Breast side and the quick when choices sit with the feed type. */
+.side-choices label { min-height:44px; }
+.when-title { color:var(--muted); font-size:.85rem; margin-bottom:-.4rem; }
+.when-chips { display:flex; flex-wrap:wrap; gap:.35rem; }
+.when-chips label {
+  position:relative; display:inline-flex; align-items:center; min-height:40px; padding:.3rem .75rem;
+  border:1px solid var(--line); border-radius:2rem; background:var(--paper); color:var(--primary);
+  font-size:.78rem; font-weight:650; cursor:pointer;
+  transition:background-color var(--motion-quick) var(--motion-ease),color var(--motion-quick) var(--motion-ease),scale var(--motion-quick) var(--motion-settle);
+}
+.when-chips input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; padding:0; }
+.when-chips label:has(input:checked) { background:var(--button); border-color:var(--button); color:var(--on-button); }
+.when-chips label:has(input:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; }
+.when-chips label:active { scale:.97; }
+#entry-when { margin:0; }
+#entry-side:not([hidden]) { animation:card-arrive .4s var(--motion-settle) backwards; }
+
+/* Turning a journal day slides the page the way it went. */
+.turn-back { animation:turn-back .45s var(--motion-settle); }
+.turn-forward { animation:turn-forward .45s var(--motion-settle); }
+@keyframes turn-back { from { opacity:.25; translate:-1.4rem 0; } }
+@keyframes turn-forward { from { opacity:.25; translate:1.4rem 0; } }
+@media (min-width:48rem) { .shell { padding-top:calc(1.35rem + env(safe-area-inset-top)); } }

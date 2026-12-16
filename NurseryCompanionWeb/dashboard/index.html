@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clover">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="manifest" href="/app.webmanifest">
 <meta id="theme-color" name="theme-color" content="#f3f8f4">
 <title>Clover Nursery Companion</title>
 <script>
@@ -163,7 +169,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <div class="entries grid grid-cols-2">
       <div class="entry" data-entry="feed">
         <span class="icon-pad"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-feed"/></svg></span>
-        <div id="last-feed-summary" class="entry-summary"><h2><button class="entry-jump" data-jump-kind="feed" type="button" aria-controls="timeline" disabled>Last feed<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#i-chevron"/></svg></button></h2><p id="feed" class="age">&mdash;</p><p id="feed-meta" class="event-meta"></p></div>
+        <div id="last-feed-summary" class="entry-summary"><h2><button class="entry-jump" data-jump-kind="feed" type="button" aria-controls="timeline" disabled>Last feed<svg class="icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#i-chevron"/></svg></button></h2><p id="feed" class="age">&mdash;</p><p id="feed-meta" class="event-meta"></p><p id="feed-next" class="feed-next"></p></div>
         <div id="feed-timer-summary" hidden><h2 id="feed-timer-state">Feed in progress</h2><p class="age" id="feed-timer-elapsed"></p><p class="event-meta">Breastfeeding</p></div>
         <button class="action" type="button" data-event="feed" aria-label="Log feed"><svg class="icon plus" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="#i-plus"/></svg><svg class="icon success" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#i-check"/></svg><span>Log feed</span></button>
         <p id="shared-feed-timer" class="shared-feed-timer" hidden></p>
@@ -831,6 +837,11 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <h2 id="entry-title">Log feed</h2>
     <fieldset id="entry-fields" aria-label="Care details">
       <div id="entry-kind" class="choices" role="group" aria-label="Feeding type"></div>
+      <div id="entry-side" class="choices side-choices" role="group" aria-label="Breast side" hidden>
+        <label><input type="radio" name="side" value="1">Left</label>
+        <label><input type="radio" name="side" value="2">Right</label>
+        <label><input type="radio" name="side" value="3">Both</label>
+      </div>
       <button id="repeat-bottle" class="pill repeat-bottle" type="button" hidden>
         <span>Use last bottle</span><small id="repeat-bottle-details"></small>
       </button>
@@ -854,10 +865,17 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
           <div><label for="seediness">Seediness</label><select id="seediness"></select></div>
         </fieldset>
       </details>
+      <p id="when-title" class="when-title">When</p>
+      <div id="entry-ago" class="when-chips" role="radiogroup" aria-labelledby="when-title">
+        <label><input type="radio" name="ago" value="0" checked>Now</label>
+        <label><input type="radio" name="ago" value="10">10 min ago</label>
+        <label><input type="radio" name="ago" value="30">30 min ago</label>
+        <label><input type="radio" name="ago" value="60">1 hr ago</label>
+        <label><input type="radio" name="ago" value="other">Other time</label>
+      </div>
+      <div id="entry-when" hidden><label for="entry-time">Date and time</label><input id="entry-time" type="datetime-local" aria-describedby="entry-time-hint"><p id="entry-time-hint">Clear the field to use the current time.</p></div>
       <details id="more-details">
         <summary>Add details</summary>
-        <button id="when-toggle" class="pill" type="button" aria-controls="entry-when" aria-expanded="false">When · Now</button>
-        <div id="entry-when" hidden><label for="entry-time">When (optional)</label><input id="entry-time" type="datetime-local" aria-describedby="entry-time-hint"><p id="entry-time-hint">Clear the field to use the current time.</p></div>
         <label for="entry-notes">Notes</label><textarea id="entry-notes" aria-describedby="note-count" maxlength="160" rows="2" placeholder="Optional"></textarea><p id="note-count" class="note-count"></p>
       </details>
     </fieldset>
@@ -1022,7 +1040,10 @@ const journalWhen = document.getElementById('entry-journal-when');
 const journalDayLabel = document.getElementById('entry-journal-day');
 const journalTime = document.getElementById('entry-journal-time');
 const moreDetails = document.getElementById('more-details');
-const whenToggle = document.getElementById('when-toggle');
+const entryAgo = document.getElementById('entry-ago');
+const whenTitle = document.getElementById('when-title');
+const entrySide = document.getElementById('entry-side');
+const feedNext = document.getElementById('feed-next');
 const entryWhen = document.getElementById('entry-when');
 const entryNotes = document.getElementById('entry-notes');
 const noteCount = document.getElementById('note-count');
@@ -1294,7 +1315,7 @@ function reveal(kind, entry, previewIndex) {
   const first = kind === 'first';
   const label = storyLabel(kind,entry,preview);
   const details = first ? [familyNames[entry.author]] : eventDetails(kind, Number(entry.subtype),
-    Number(kind === 'feed' ? entry.quantity : entry.fullness));
+    Number(kind === 'feed' ? entry.quantity : entry.fullness), Number(entry.side) || 0);
   if (preview) details.push('Nothing saved');
   else if (first) details.push(memoryDate.format(new Date(entry.epoch * 1000)));
   else details.unshift(dateFormat.format(new Date(entry.epoch * 1000)));
@@ -1375,11 +1396,12 @@ function celebrateCare(kind, caption) {
   celebrationTimer = setTimeout(closeCelebration, kind === 'first' ? 3650 : 2850);
 }
 
-function eventDetails(kind, subtype, amount) {
+const sideLabels = ['', 'Left side', 'Right side', 'Both sides'];
+function eventDetails(kind, subtype, amount, side = 0) {
   const type = (kind === 'feed' ? feedTypes : diaperTypes)[subtype];
   const quantity = kind === 'diaper' ? fullnessLabels[amount] : amount &&
     (subtype === 1 ? `${amount} min` : `${roomNumber.format(amount / 10)} fl oz`);
-  return [type, quantity].filter(Boolean);
+  return [type, kind === 'feed' && subtype === 1 && sideLabels[side], quantity].filter(Boolean);
 }
 
 function showEvent(event, epoch, details = []) {
@@ -1391,7 +1413,7 @@ function showEvent(event, epoch, details = []) {
   }
   const saved = new Date(epoch * 1000);
   const today = saved.toDateString() === new Date().toDateString();
-  setText(meta, [(today ? timeFormat : dateFormat).format(saved), ...eventDetails(event, details[0], details[1]),
+  setText(meta, [(today ? timeFormat : dateFormat).format(saved), ...eventDetails(event, details[0], details[1], event === 'feed' ? details[3] : 0),
     familyNames[details[2]]].filter(Boolean).join(' · '));
   const minutes = Math.floor((Date.now() / 1000 - epoch) / 60);
   let age = 'Recorded';
@@ -1405,6 +1427,51 @@ function showEvent(event, epoch, details = []) {
     }
   }
   setText(elements[event], age);
+}
+
+// Feeding rhythm: the usual gap between feeds over the past day, to help plan rather than to alarm.
+let rhythm = {gap:0, version:null, slot:null, loading:false};
+function feedGap(epochs) {
+  // A feed within 45 minutes of the one before, like a top-up, belongs to the same sitting.
+  const starts = [];
+  let previous = -Infinity;
+  for (const epoch of [...epochs].sort((a, b) => a - b)) {
+    if (epoch - previous > 2700) starts.push(epoch);
+    previous = epoch;
+  }
+  // Gaps over eight hours are usually a missed entry, not the rhythm.
+  const gaps = starts.slice(1).map((epoch, index) => epoch - starts[index]).filter(gap => gap <= 28800).sort((a, b) => a - b);
+  if (gaps.length < 3) return 0;
+  const middle = Math.floor(gaps.length / 2);
+  const median = gaps.length % 2 ? gaps[middle] : (gaps[middle - 1] + gaps[middle]) / 2;
+  return Math.round(median / 300) * 300;
+}
+function gapLabel(seconds) {
+  const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60);
+  return hours ? `${hours}h${minutes % 60 ? ` ${minutes % 60}m` : ''}` : `${minutes}m`;
+}
+async function loadRhythm() {
+  // Look again after a save, or every quarter hour as the day moves on.
+  const slot = Math.floor(Date.now() / 900000);
+  if (rhythm.loading || document.hidden || !connected || !state?.storageReady ||
+      (rhythm.version === state.historyVersion && rhythm.slot === slot)) return;
+  const version = state.historyVersion, generation = careGeneration;
+  rhythm.loading = true;
+  try {
+    const end = Math.floor(Date.now() / 1000) + 1;
+    const rows = await request(`/api/today?start=${end - 86400}&end=${end}`);
+    if (generation !== careGeneration) return;
+    rhythm.gap = feedGap(rows.filter(row => row[1] === 0).map(row => row[0]));
+    rhythm.version = version;
+    rhythm.slot = slot;
+    renderFeedNext();
+  } catch { /* The hint waits for the next refresh. */ }
+  finally { rhythm.loading = false; }
+}
+function renderFeedNext() {
+  const side = suggestedSide();
+  setText(feedNext, [rhythm.gap && `Every ~${gapLabel(rhythm.gap)}`, side && `${side === 1 ? 'Left' : 'Right'} side next`]
+    .filter(Boolean).join(' · '));
 }
 
 function render() {
@@ -1502,6 +1569,8 @@ function render() {
   setText(roomStatus, elements['sensor-note'].textContent);
   showEvent('feed', lastFeed, state.feedDetails);
   showEvent('diaper', lastDiaper, state.diaperDetails);
+  renderFeedNext();
+  loadRhythm();
   if (!viewPanels.journal.hidden) updateToday(now);
   renderLights();
   renderGarden(now);
@@ -1656,7 +1725,7 @@ settingsDialog.addEventListener('close', () => {
   openingWifiSetup = false;
 });
 
-function careRow(event, subtype, amount, date, dated, who) {
+function careRow(event, subtype, amount, date, dated, who, side = 0) {
   const item = document.createElement('li');
   const action = document.createElement('button');
   const body = document.createElement('span');
@@ -1672,7 +1741,7 @@ function careRow(event, subtype, amount, date, dated, who) {
   icon.className = 'icon-pad';
   icon.append(journalIcon(event, 'icon'));
   line.className = 'event-line';
-  line.textContent = [...eventDetails(event, subtype, amount), familyNames[who]].filter(Boolean).join(' · ');
+  line.textContent = [...eventDetails(event, subtype, amount, side), familyNames[who]].filter(Boolean).join(' · ');
   time.className = dated ? 'event-time event-time-dated' : 'event-time';
   time.dateTime = date.toISOString();
   time.textContent = (dated ? dateFormat : timeFormat).format(date);
@@ -1751,7 +1820,7 @@ function renderToday() {
       }
       const event = kind === 0 ? 'feed' : 'diaper';
       const {item, action} = careRow(event, subtype, kind === 0 ? quantity : fullness,
-        new Date(epoch * 1000), today.rolling, who);
+        new Date(epoch * 1000), today.rolling, who, kind === 0 ? fullness : 0);
       item.dataset.id = key;
       item.dataset.revision = String(revision);
       item.dataset.who = String(who);
@@ -2336,6 +2405,8 @@ function updateEntryFields() {
   if (!dirty) stoolDetails.open = false;
   quantityField.hidden = draft.event !== 'feed' || !subtype;
   fullnessField.hidden = draft.event !== 'diaper' || !subtype;
+  entrySide.hidden = draft.event !== 'feed' || !nursing;
+  for (const input of entrySide.querySelectorAll('input')) input.disabled = entrySide.hidden;
   const timerAvailable = nursing && draft.event === 'feed' && !draft.record && !draft.skipTimer;
   timerPanel.hidden = !timerAvailable;
   entryQuantity.disabled = quantityField.hidden || Boolean(timerAvailable && feedTimer && !feedTimer.stoppedAt);
@@ -2382,11 +2453,24 @@ function populateTypes(kind, selected) {
   }));
 }
 
+// The when chips cover the usual late log. A set time, from an edit, a timer or Other time, shows the field.
 function setWhen(open) {
-  entryWhen.hidden = !open;
-  whenToggle.setAttribute('aria-expanded', String(open));
-  setText(whenToggle, open ? 'Hide time field' :
-    entryTime.value ? `When · ${dateFormat.format(new Date(entryTime.value))}` : 'When · Now');
+  const other = open || Boolean(entryTime.value);
+  entryWhen.hidden = !other;
+  const value = other ? 'other' : String(draft?.ago || 0);
+  for (const input of entryAgo.querySelectorAll('input')) input.checked = input.value === value;
+}
+
+function selectedSide() {
+  return Number(entrySide.querySelector('input:checked')?.value) || 0;
+}
+function setSide(side) {
+  for (const input of entrySide.querySelectorAll('input')) input.checked = Number(input.value) === side;
+}
+// The side to suggest: the other one after a single side, within half a day.
+function suggestedSide() {
+  const [epoch, side] = state?.nursing || [];
+  return side === 1 || side === 2 ? (Date.now() / 1000 - epoch < 43200 ? 3 - side : 0) : 0;
 }
 
 function newRequestId() {
@@ -2482,7 +2566,7 @@ function renderPendingReview() {
     const details = document.createElement('span');
     details.className = 'event-line';
     details.textContent = [dateFormat.format(new Date(payload.epoch * 1000)),
-      ...eventDetails(event, Number(payload.subtype), Number(feed ? payload.quantity : payload.fullness)),
+      ...eventDetails(event, Number(payload.subtype), Number(feed ? payload.quantity : payload.fullness), Number(payload.side) || 0),
       familyNames[payload.caregiver]].filter(Boolean).join(' · ');
     const copy = document.createElement('span');
     copy.append(title, details);
@@ -2640,6 +2724,7 @@ function parsePendingTransfer(data) {
       subtype,
       quantity:integer(source.quantity ?? 0, 0, event === 'feed' ? (subtype === 1 ? 1440 : 999) : 0),
       fullness:integer(source.fullness ?? 0, 0, event === 'diaper' ? 3 : 0),
+      side:integer(source.side ?? 0, 0, event === 'feed' && subtype === 1 ? 3 : 0),
       notes:source.notes,
       stoolColor:integer(source.stoolColor ?? 0, 0, dirty ? 8 : 0),
       stoolTexture:integer(source.stoolTexture ?? 0, 0, dirty ? 6 : 0),
@@ -2725,6 +2810,7 @@ function applyPendingCare({key, payload}) {
   const quantity = Number(payload.quantity);
   entryQuantity.value = quantity ? String(subtype === 1 ? quantity : quantity / 10) : '';
   entryFullness.value = String(payload.fullness);
+  setSide(Number(payload.side) || 0);
   stoolColorInput.value = String(payload.stoolColor);
   stoolTextureInput.value = String(payload.stoolTexture);
   seedinessInput.value = String(payload.seediness);
@@ -2846,10 +2932,12 @@ function openEntry(event, button, record, {another = false, selectedPending, jou
   entryFields.disabled = false;
   entrySave.disabled = entryCancel.disabled = false;
   discardPending.hidden = true;
-  populateTypes(event, pending ? Number(pending.payload.subtype) : resuming ? 1 : record?.[3]);
+  const lastType = event === 'feed' && !record ? state?.feedDetails?.[0] || undefined : undefined;
+  populateTypes(event, pending ? Number(pending.payload.subtype) : resuming ? 1 : record?.[3] ?? lastType);
+  setSide(pending ? Number(pending.payload.side) || 0 : record ? (event === 'feed' ? record[5] : 0) : suggestedSide());
   moreDetails.open = Boolean(record);
   stoolDetails.open = false;
-  whenToggle.hidden = Boolean(journalDay);
+  entryAgo.hidden = whenTitle.hidden = Boolean(journalDay);
   journalWhen.hidden = journalTime.disabled = !journalDay;
   journalTime.required = Boolean(journalDay);
   if (journalDay) setText(journalDayLabel, dayFormat.format(new Date(`${journalDay}T00:00:00`)));
@@ -2943,7 +3031,19 @@ window.addEventListener('storage', event => {
   }
   render();
 });
-whenToggle.addEventListener('click', () => setWhen(entryWhen.hidden));
+entryAgo.addEventListener('change', () => {
+  const value = entryAgo.querySelector('input:checked')?.value;
+  if (value === 'other') {
+    // Start from the current minute, which is easier to adjust than an empty field.
+    draft.ago = 0;
+    if (!entryTime.value) entryTime.value = localInput(new Date());
+    entryWhen.hidden = false;
+    return;
+  }
+  draft.ago = Number(value) || 0;
+  entryTime.value = '';
+  entryWhen.hidden = true;
+});
 entryTime.addEventListener('change', () => setWhen(true));
 entryNotes.addEventListener('input', checkNotes);
 entryNotes.addEventListener('invalid', () => { moreDetails.open = true; });
@@ -3060,7 +3160,7 @@ function openDelete(button, record) {
   const stamp = dateFormat.format(new Date(epoch * 1000));
   deletion = {id, kind, revision:record[10] || 0, requestId:newRequestId(), button, row, who:record[11] || 0};
   setText(document.getElementById('delete-title'), kind === 0 ? 'Delete this feed?' : 'Delete this diaper change?');
-  setText(document.getElementById('delete-summary'), [stamp, ...eventDetails(event, subtype, kind === 0 ? quantity : fullness),
+  setText(document.getElementById('delete-summary'), [stamp, ...eventDetails(event, subtype, kind === 0 ? quantity : fullness, kind === 0 ? fullness : 0),
     familyNames[record[11]]].filter(Boolean).join(' · '));
   setText(deleteError, '');
   setText(deleteConfirm, 'Delete entry');
@@ -3149,7 +3249,8 @@ entryForm.addEventListener('submit', async submitEvent => {
   const backdated = journalDay ? `${journalDay}T${journalTime.value}` : '';
   const selected = backdated ? new Date(backdated).getTime() :
     record && entryTime.value === draft.originalTime ? record[1] * 1000 :
-    timed && entryTime.value === draft.timerTime ? feedTimer.startedAt : entryTime.value ? new Date(entryTime.value).getTime() : now;
+    timed && entryTime.value === draft.timerTime ? feedTimer.startedAt : entryTime.value ? new Date(entryTime.value).getTime() :
+    now - (draft.ago || 0) * 60000;
   if (!draft.retry && (!Number.isFinite(selected) || selected < 1704067200000 ||
       selected > Math.max(now, record ? record[1] * 1000 : 0) ||
       (backdated && localInput(new Date(selected)) !== backdated))) {
@@ -3159,7 +3260,8 @@ entryForm.addEventListener('submit', async submitEvent => {
   }
   const quantity = entryQuantity.disabled ? 0 : Math.round(Number(entryQuantity.value) * (subtype === 1 ? 1 : 10));
   const payload = draft.retry || {epoch:Math.floor(selected / 1000), requestId, subtype, quantity,
-    fullness:event === 'diaper' ? entryFullness.value : '0', notes:entryNotes.value.trim(),
+    fullness:event === 'diaper' ? entryFullness.value : '0', side:String(event === 'feed' && subtype === 1 ? selectedSide() : 0),
+    notes:entryNotes.value.trim(),
     stoolColor:stoolFields.disabled ? '0' : stoolColorInput.value,
     stoolTexture:stoolFields.disabled ? '0' : stoolTextureInput.value,
     seediness:stoolFields.disabled ? '0' : seedinessInput.value, caregiver:String(draft.caregiver ?? caregiver())};
@@ -3381,6 +3483,33 @@ function dashboardView() {
 }
 
 const journalLink = viewLinks.find(link => link.dataset.view === 'journal');
+function turnPage(direction) {
+  if (reducedMotion.matches) return;
+  for (const node of [timelineList, dayNav.querySelector('.date-trigger')]) {
+    node.classList.remove('turn-back', 'turn-forward');
+    void node.offsetWidth;
+    node.classList.add('turn-' + direction);
+  }
+}
+previousDay.addEventListener('click', () => turnPage('back'));
+nextDay.addEventListener('click', () => turnPage('forward'));
+// A quick sideways swipe on the journal works like the day arrows. Swipes from the screen edge
+// stay with the browser, and form fields keep their own gestures.
+let swipe;
+viewPanels.journal.addEventListener('touchstart', event => {
+  const touch = event.touches[0];
+  swipe = event.touches.length === 1 && touch.clientX > 24 && touch.clientX < innerWidth - 24 &&
+    !event.target.closest('input,textarea,select,dialog') ? {x:touch.clientX, y:touch.clientY, at:Date.now()} : null;
+}, {passive:true});
+viewPanels.journal.addEventListener('touchend', event => {
+  if (!swipe) return;
+  const touch = event.changedTouches[0], dx = touch.clientX - swipe.x, dy = touch.clientY - swipe.y;
+  const quick = Date.now() - swipe.at < 700;
+  swipe = null;
+  if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || dayNav.dataset.rolling === 'true') return;
+  const arrow = dx > 0 ? previousDay : nextDay;
+  if (!arrow.disabled) arrow.click();
+}, {passive:true});
 let journalPlace;
 function showDashboardView(view, focus = false) {
   if (view !== 'journal' && !viewPanels.journal.hidden) {

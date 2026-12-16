@@ -27,7 +27,7 @@ Edit the dashboard sources. From the repository root, run the [generator](../Nur
 python NurseryCompanionWeb/generate_dashboard_gzip.py --tailwind tailwindcss
 ```
 
-Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit both generated headers with the source edits. When you add or change a brand color, the green family that themes recolor, list it in `palette.json`. Leave illustration colors out of the list. `Dashboard.h` holds the readable generic page for review and tests. The board stores only `DashboardGzip.h`, the matching compressed page. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile`, `--theme` and `--extras` only for a private output under `build/`.
+Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit the three generated headers with the source edits. When you add or change a brand color, the green family that themes recolor, list it in `palette.json`. Leave illustration colors out of the list. `Dashboard.h` holds the readable generic page for review and tests. The board stores only `DashboardGzip.h`, the matching compressed page. `DashboardIcon.h` holds the home-screen icon and app manifest, drawn by `dashboard_icon.py` in the page's own colors. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile`, `--theme` and `--extras` only for a private output under `build/`.
 
 ## Test locally
 

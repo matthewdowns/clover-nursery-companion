@@ -292,7 +292,7 @@ function renderAway() {
   setText(keepsakeEl('away-summary'), `${name} looked after ${[feeds && plural(feeds,'feed'), changes && plural(changes,'change')]
     .filter(Boolean).join(' and ')} since ${(since.toDateString()===new Date().toDateString() ? timeFormat : dateFormat).format(since)}.`);
   keepsakeEl('away-list').replaceChildren(...visit.rows.slice(-6).map(([,epoch,kind,subtype,quantity,fullness])=>listItem(
-    [timeFormat.format(new Date(epoch*1000)), kind ? 'Change' : 'Feed', ...eventDetails(kind ? 'diaper' : 'feed', subtype, kind ? fullness : quantity)].join(' · '))));
+    [timeFormat.format(new Date(epoch*1000)), kind ? 'Change' : 'Feed', ...eventDetails(kind ? 'diaper' : 'feed', subtype, kind ? fullness : quantity, kind ? 0 : fullness)].join(' · '))));
   setText(keepsakeEl('away-heart').lastChild, 'Send '+name+' a heart');
 }
 function finishAway() {

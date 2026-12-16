@@ -9,18 +9,24 @@
 The first time a browser opens Clover, it asks who is here with your child. Choose one of the two authors from the profile, or **Someone else** for a visitor or helper. The browser remembers the choice, so every feed, change, First and letter saved there carries that name without asking. Tap the name in the header, or **Settings → Style → You**, to switch.
 
 - **Today** greets you by name. The last-care cards and recent activity show who logged each entry, and another phone's nursing timer shows who started it.
-- **Journal** rows show who logged them, and the day's totals show how the care was shared. Edits keep the original name. The CSV export adds a `logged_by` column.
+- **Journal** rows show who logged them, and the day's totals show how the care was shared. Edits keep the original name. The CSV export adds a `logged_by` column, and a `breast_side` column for nursing.
 - **Letters** go from one parent to the other. See [family letters](#book-firsts-growing-and-family-letters).
 
 There is no password. The choice is a convenience stored in this browser, not a lock. Entries from earlier firmware, and from a guest, have no name.
 
+### On the home screen
+
+Add Clover to the phone's home screen to open it full screen with its own icon. On an iPhone, open the dashboard in Safari, tap **Share**, then **Add to Home Screen**. On Android, use Chrome's menu and **Add to Home screen**. The home-screen app keeps its own storage, so it asks who you are once, and plays the dedication once, the first time it opens.
+
 ## Today
 
-Tap **Log feed** or **Log diaper**. Choose the type and any details you know. **Add details** lets you add notes or change the time. Leave the time blank to use the current time.
+Tap **Log feed** or **Log diaper**. Choose the type and any details you know. A new feed starts on the type of the last feed. Under **When**, keep **Now**, or tap **10 min ago**, **30 min ago** or **1 hr ago** when you log late. **Other time** opens a date and time field. **Add details** holds the notes.
 
 - **Bottle** · **Use last bottle** fills in the previous type and amount. Review both before saving.
-- **Nursing** · Choose **Start timer**. The browser that starts it controls and saves the session. Other connected phones can see that a timer is running. Use the original browser and dashboard address to resume. **Stop timer** fills in the start time and rounded minutes.
+- **Nursing** · Choose **Left**, **Right** or **Both**. Within half a day of a one-sided feed, the other side is already chosen, and the Last feed card shows which side is next. Choose **Start timer**. The browser that starts it controls and saves the session. Other connected phones can see that a timer is running. Use the original browser and dashboard address to resume. **Stop timer** fills in the start time and rounded minutes.
 - **Diaper** · For dirty or wet-and-dirty changes, **Poo details** includes color, texture, and seediness.
+
+Once the past day has a few feeds, the Last feed card also shows the usual gap between them, such as **Every ~2h 40m**. A top-up within 45 minutes counts with its feed, and gaps over eight hours are left out.
 
 **Recent activity** lists the three latest saves. Tap a row or a last-care card to see the journal. If a save is interrupted, see [pending entries](data.md#pending-entries).
 
@@ -36,7 +42,7 @@ Below the garden, a few cards come and go:
 
 ## Journal
 
-Open the date picker to review a day or the last 24 hours. Filter by **All**, **Feeds**, or **Diapers**. **Export view** keeps the selected date range and filter.
+Open the date picker to review a day or the last 24 hours. Swipe sideways on the journal, or use the arrows, to move a day at a time. Filter by **All**, **Feeds**, or **Diapers**. **Export view** keeps the selected date range and filter.
 
 To catch up, choose the day and **Add missed entry**. To correct a record, open the row and choose **Edit** or **Delete**. The journal offers **Undo** after a save. The browser remembers the date and filter in the address.
 

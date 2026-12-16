@@ -13,6 +13,7 @@
 #include "ClimateArchive.h"
 #include "DashboardGzip.h"
 #include "DashboardQr.h"
+#include "DashboardIcon.h"
 #include "FamilyJournal.h"
 #include "Garden.h"
 #include "Flowers.h"
@@ -415,7 +416,7 @@ void sendStatus(uint32_t savedId = 0) {
         static_cast<unsigned>(entry.caregiver));
   }
   strcpy(recent + length, "]");
-  char response[860], lightData[96], timerData[70];
+  char response[900], lightData[96], timerData[70];
   lightingState(lightData,sizeof(lightData));
   sharedTimerFields(timerData, sizeof(timerData));
   const auto& bottle = timeline.latestBottle();
@@ -425,12 +426,14 @@ void sendStatus(uint32_t savedId = 0) {
            "{\"temperatureC\":%s,\"humidity\":%s,\"sensorError\":%s,\"sampleAgeSeconds\":%s,"
            "\"storageReady\":%s,\"lastFeed\":%lu,\"lastDiaper\":%lu,"
            "\"setupMode\":%s,\"homeJoinFailed\":%s,\"historyVersion\":%lu,\"familyVersion\":%lu,\"keepsakeVersion\":%lu,"
-           "\"feedDetails\":[%u,%u,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s,%s}",
+           "\"feedDetails\":[%u,%u,%u,%u],\"nursing\":[%lu,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s,%s}",
            degrees, relativeHumidity, sensorError ? "true" : "false", sampleAge,
            timelineReady ? "true" : "false", static_cast<unsigned long>(timeline.latest(EventKind::Feed)),
            static_cast<unsigned long>(timeline.latest(EventKind::Diaper)), homeMode ? "false" : "true",
            homeJoinFailed ? "true" : "false", static_cast<unsigned long>(historyVersion), static_cast<unsigned long>(familyVersion), static_cast<unsigned long>(keepsakeVersion),
            static_cast<unsigned>(feed.subtype), static_cast<unsigned>(feed.quantity), static_cast<unsigned>(feed.caregiver()),
+           static_cast<unsigned>(feed.side()), static_cast<unsigned long>(timeline.latestNursing().epoch),
+           static_cast<unsigned>(timeline.latestNursing().side),
            static_cast<unsigned>(bottle.subtype), static_cast<unsigned>(bottle.quantity),
            static_cast<unsigned>(diaper.subtype), static_cast<unsigned>(diaper.fullness), static_cast<unsigned>(diaper.caregiver()), static_cast<unsigned long>(savedId),
            trendEpochOffset ? "true" : "false", static_cast<unsigned long>(dataGeneration), recent, lightData, timerData);
@@ -665,6 +668,17 @@ void saveFirst() {
 
 // Only the compressed page is stored. Every browser accepts gzip, and keeping one copy leaves
 // flash for features. Phones keep the page and download it again only after a firmware update.
+// Adding Clover to a phone's home screen opens it full screen, with this name and icon.
+void sendAppIcon() {
+  server.sendHeader(F("Cache-Control"), F("max-age=604800"));
+  server.send_P(200, PSTR("image/png"), reinterpret_cast<PGM_P>(appIcon), sizeof(appIcon));
+}
+
+void sendAppManifest() {
+  server.sendHeader(F("Cache-Control"), F("no-cache"));
+  server.send_P(200, PSTR("application/manifest+json"), appManifest);
+}
+
 void sendDashboard() {
   server.sendHeader(F("Cache-Control"), F("no-cache"));
   server.sendHeader(F("ETag"), dashboardTag);
@@ -1657,15 +1671,17 @@ void recordEvent(EventKind kind) {
     server.send(400, F("text/plain"), F("Check your phone's date and time."));
     return;
   }
-  uint32_t subtype, quantity, fullness, stoolColor, stoolTexture, seediness, caregiver;
+  uint32_t subtype, quantity, fullness, stoolColor, stoolTexture, seediness, caregiver, side = 0;
   const String notes = server.arg("notes");
+  // A breastfeed may record its side. The field is optional.
+  if (server.hasArg("side") && !parseNumber(server.arg("side"), side)) side = 4;
   if (!parseNumber(server.arg("subtype"), subtype) || !parseNumber(server.arg("quantity"), quantity) ||
       !parseNumber(server.arg("fullness"), fullness) || !parseNumber(server.arg("requestId"), event.requestId) ||
       !parseNumber(server.arg("stoolColor"), stoolColor) || !parseNumber(server.arg("stoolTexture"), stoolTexture) ||
       !parseNumber(server.arg("seediness"), seediness) || !parseNumber(server.arg("caregiver"), caregiver) ||
       stoolColor > stoolColorLimit || caregiver > caregiverLimit ||
       stoolTexture > stoolTextureLimit || seediness > seedinessLimit ||
-      subtype > 3 || fullness > 3 ||
+      subtype > 3 || fullness > 3 || side > 3 || (side && (kind != EventKind::Feed || subtype != 1)) ||
       (kind == EventKind::Feed && (fullness || quantity > (subtype == 1 ? 1440u : 999u) || (quantity && !subtype))) ||
       (kind == EventKind::Diaper && quantity) || notes.length() > noteLimit ||
       strlen(notes.c_str()) != notes.length()) {
@@ -1678,7 +1694,7 @@ void recordEvent(EventKind kind) {
   }
   event.subtype = subtype;
   event.quantity = quantity;
-  event.fullness = fullness;
+  event.fullness = kind == EventKind::Feed ? side : fullness;
   event.colorAndCaregiver = static_cast<uint8_t>(stoolColor | (caregiver << 6));
   event.stoolDetails = static_cast<uint8_t>(stoolTexture | (seediness << 4));
   notes.toCharArray(event.notes, sizeof(event.notes));
@@ -1873,6 +1889,9 @@ void setup() {
   server.collectHeaders(clientHeader, restoreHeader, "If-None-Match", updateDigestHeader, updateSizeHeader,
                         updateProofHeader);
   server.on(F("/"), HTTP_GET, sendDashboard);
+  server.on(F("/icon.png"), HTTP_GET, sendAppIcon);
+  server.on(F("/apple-touch-icon.png"), HTTP_GET, sendAppIcon);
+  server.on(F("/app.webmanifest"), HTTP_GET, sendAppManifest);
   server.on(F("/api/lights"), HTTP_POST, changeLights);
   server.on(F("/api/status"), HTTP_GET, [] { sendStatus(); });
   server.on(F("/api/reset/prepare"), HTTP_POST, prepareDeviceReset);

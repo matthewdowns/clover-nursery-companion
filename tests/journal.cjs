@@ -32,7 +32,10 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
         lastFeed:rows[0]?.[1] || 0,lastDiaper:rows[1]?.[1] || 0,
         recentCare:rows.slice(0,3).map(([id,epoch,kind,subtype,quantity,fullness])=>[id,epoch,kind,subtype,kind ? fullness : quantity])}});
       if (url.pathname === '/api/today') {
-        reads++; const start = Number(url.searchParams.get('start'));
+        // The journal's own reads ask for details. The feeding rhythm reads a light day.
+        const start = Number(url.searchParams.get('start'));
+        if (!url.searchParams.has('details')) return route.fulfill({json:rows.filter(([,epoch]) => epoch >= start).map(([,epoch,kind]) => [epoch,kind,0,0,0])});
+        reads++;
         const end = Number(url.searchParams.get('end'));
         const events = rows.filter(([,epoch]) => epoch >= start && epoch < end);
         return route.fulfill({json:{events,before:0,beforeEpoch:0,totals:[1,2]}});
@@ -43,6 +46,11 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.goto('http://nursery.test/');
     await page.locator('#temperature').getByText(/°F/).waitFor();
     assert.equal(reads,0);
+    // The usual gap between sittings: a top-up joins its feed and overnight gaps are left out.
+    assert.deepEqual(await page.evaluate(() => {
+      const hour = 3600;
+      return [gapLabel(feedGap([0, 2 * hour, 2 * hour + 1200, 5 * hour, 7.67 * hour, 18 * hour])), feedGap([0, hour, 2 * hour])];
+    }), ['2h 40m', 0]);
     const view = async name => {
       await page.locator('[data-view='+name+']').tap();
       await page.locator('#view-'+name).waitFor();
@@ -96,6 +104,23 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.waitForTimeout(450);
     await page.touchscreen.tap(160,8);
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    // A sideways swipe turns the journal day like the arrows; a mostly vertical drag does not.
+    await view('journal');
+    const swipeDay = (dx, dy = 0) => page.evaluate(([dx, dy]) => {
+      const target = document.getElementById('timeline');
+      const point = (x, y) => new Touch({identifier:1, target, clientX:x, clientY:y});
+      target.dispatchEvent(new TouchEvent('touchstart', {bubbles:true, touches:[point(160, 300)], changedTouches:[point(160, 300)]}));
+      target.dispatchEvent(new TouchEvent('touchend', {bubbles:true, touches:[], changedTouches:[point(160 + dx, 300 + dy)]}));
+    }, [dx, dy]);
+    await swipeDay(100, 80);
+    assert.equal(await page.textContent('#today'), 'Today');
+    await swipeDay(100);
+    assert.equal(await page.textContent('#today'), 'Yesterday');
+    await swipeDay(-100);
+    assert.equal(await page.textContent('#today'), 'Today');
+    await swipeDay(-100);
+    assert.equal(await page.textContent('#today'), 'Today');
+    await view('today');
     // A backup in the board's format: two records, the first with a note, the second removed.
     const backup = await page.evaluate(() => {
       const note = new TextEncoder().encode('Hi');
@@ -119,6 +144,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     });
     assert.deepEqual(backup, [{slots:2, records:1, earliest:1781000000, latest:1781000000}, 'Invalid record', 'Invalid backup size']);
     assert.deepEqual(errors,[]);
-    console.log('Hidden journal stays idle, date, filter, scroll, open row, recent shortcut, unsaved-note protection, tap-outside closing and backup checks passed.');
+    console.log('Hidden journal stays idle, date, filter, scroll, open row, recent shortcut, unsaved-note protection, tap-outside closing, day swipes, feeding rhythm and backup checks passed.');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

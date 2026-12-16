@@ -101,7 +101,8 @@ async function personal(browser, rows, base) {
       [66,stamp('2026-12-12T15:31:00Z'),1,3,0,3,'',0,0,0,1,0]
     ];
     const status = {temperatureC:21,humidity:43,storageReady:true,trendClockReady:true,historyVersion:1,dataGeneration:0,
-      lastFeed:rows[0][1],lastDiaper:rows[1][1],feedDetails:[2,35,1],diaperDetails:[1,2,2],
+      lastFeed:rows[0][1],lastDiaper:rows[1][1],feedDetails:[2,35,1,0],diaperDetails:[1,2,2],
+      nursing:[stamp('2026-12-12T16:50:00Z'),1],
       recentCare:rows.map(([id,epoch,kind,subtype,quantity,fullness,,,,,,who])=>[id,epoch,kind,subtype,kind ? fullness : quantity,who])};
     page.on('pageerror', error => errors.push(error.message));
     await page.route('http://nursery.test/**', route => {
@@ -156,6 +157,39 @@ async function personal(browser, rows, base) {
     await page.locator('#storybook').waitFor();
     await page.locator('#storybook button').first().tap();
     await page.locator('#storybook').waitFor({state:'hidden'});
+
+    // A new feed starts on the last type, suggests the other breast and takes a quick time.
+    assert.equal(await page.locator('#feed-next').textContent(), 'Right side next');
+    await page.locator('[data-event=feed]').first().tap();
+    assert.equal(await page.locator('#entry-kind input:checked').getAttribute('value'), '2');
+    assert.ok(await page.locator('#entry-side').isHidden());
+    await page.locator('#entry-kind label').first().tap();
+    assert.equal(await page.locator('#entry-side input:checked').getAttribute('value'), '2');
+    await page.locator('#entry-ago label', {hasText:'30 min ago'}).tap();
+    assert.ok(await page.locator('#entry-when').isHidden());
+    await page.locator('#entry-save').tap();
+    await page.waitForFunction(() => document.querySelector('#entry-dialog').open === false);
+    assert.equal(writes[1].get('subtype'), '1');
+    assert.equal(writes[1].get('side'), '2');
+    assert.equal(Number(writes[1].get('epoch')), stamp('2026-12-12T17:30:00Z'));
+    await page.locator('#storybook').waitFor();
+    assert.match(await page.locator('#award-record').textContent(), /Breastfeeding · Right side/);
+    await page.locator('#storybook button').first().tap();
+    await page.locator('#storybook').waitFor({state:'hidden'});
+    // Other time opens the field; an edit shows its saved time.
+    await page.locator('[data-event=feed]').first().tap();
+    await page.locator('#entry-ago label', {hasText:'Other time'}).tap();
+    assert.ok(await page.locator('#entry-when').isVisible());
+    await page.locator('#entry-cancel').tap();
+    await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    assert.deepEqual(await page.evaluate(() => {
+      const now = Date.now() / 1000, results = [];
+      for (const nursing of [[now - 3600, 2], [now - 50000, 1], [now - 60, 3]]) {
+        state.nursing = nursing;
+        results.push(suggestedSide());
+      }
+      return [...results, eventDetails('feed', 1, 14, 3).join(' · '), eventDetails('feed', 2, 30, 1).join(' · ')];
+    }), [1, 0, 0, 'Breastfeeding · Both sides · 14 min', 'Bottled breast milk · 3 fl oz']);
 
     // Firsts are signed by the same profile; the author choice is only for a guest.
     await page.locator('[data-view=firsts]').tap();
