@@ -45,7 +45,7 @@ def personalize(html, path):
         if match.start() > html.rindex("<script>"):
             return value.replace("'", r"\u0027")
         return escape(value)
-    return re.sub(r"\[\[(" + "|".join(profile) + r")\]\]", substitute, html)
+    return re.sub(r"\[\[(" + "|".join(profile) + r")\]\]", substitute, html), profile
 
 
 def build_dashboard(folder, tailwind, target, profile, theme=None):
@@ -69,7 +69,7 @@ def build_dashboard(folder, tailwind, target, profile, theme=None):
     else:
         # A family build can reuse the shipped, compiled stylesheet without Node or Tailwind.
         css = (folder / "Dashboard.h").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
-    page = personalize(html.replace(marker, css), profile)
+    page, names = personalize(html.replace(marker, css), profile)
     if theme:
         palette = json.loads((assets / "palette.json").read_text(encoding="utf-8"))
         page = apply_theme(page, load_theme(theme, palette))
@@ -78,6 +78,8 @@ def build_dashboard(folder, tailwind, target, profile, theme=None):
 
     header = ('#pragma once\n\n'
               '// Generated from dashboard/index.html and dashboard/dashboard.css.\n'
+              # Name characters are limited, so they need no C escaping. The care export labels entries with them.
+              f'constexpr const char* caregiverNames[] = {{"", "{names["author1"]}", "{names["author2"]}"}};\n'
               'constexpr char dashboardHtml[] PROGMEM = R"HTML(' + page.rstrip() + ')HTML";\n')
     (target / "Dashboard.h").write_text(header, encoding="utf-8", newline="\n")
 

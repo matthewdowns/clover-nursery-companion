@@ -86,18 +86,35 @@ function setFamilyControls() {
   }
 }
 
+// Letter rows are [slot, id, when, trigger, text, from, to]. From and to are 0 for anyone, or an author.
+// Older letters have no writer. When the profile's sender is one of the authors, they are that author's.
+const letterFrom = row => row?.[5] || Math.max(0, familyNames.indexOf('[[sender]]'));
+const letterTo = row => row?.[6] || 0;
+const letterAuthor = row => familyNames[letterFrom(row)] || '[[sender]]';
+// A letter waiting for the person on this phone stays sealed in the editor until it arrives.
+function sealed(row) {
+  return Boolean(row && letterTo(row) && letterTo(row) === caregiver() && !progress.delivered.includes(row[1]));
+}
+function letterChoice(i) {
+  const row = letterAt(i+1);
+  const label = !row ? 'Empty' : sealed(row) ? 'Sealed for you' :
+    [letterTo(row) ? 'For '+familyNames[letterTo(row)] : 'For everyone', dateFormat.format(new Date(row[2]*1000))].join(' · ');
+  const option = new Option('Letter '+(i+1)+' · '+label, String(i+1));
+  option.disabled = sealed(row);
+  return option;
+}
 function displayProfile(data) {
   const pendingSlot = mailDirty && mailFields.slot.value;
   if (!profile) setText(familyNote,'');
   profile = data;
   if (!birthDirty) birthForm.elements.birth.value = birthday();
   birthForm.elements.birth.max = localDay(new Date());
-  mailFields.slot.replaceChildren(...Array.from({length:8},(_,i) => {
-    const existing = data.letters.find(row => row[0]===i+1);
-    return new Option('Letter '+(i+1)+(existing?' · '+dateFormat.format(new Date(existing[2]*1000)):' · Empty'),String(i+1));
-  }));
-  mailFields.slot.value = [...mailFields.slot.options].find(option=>!letterAt(option.value))?.value || '1';
-  if (pendingSlot) mailFields.slot.value = pendingSlot;
+  mailFields.slot.replaceChildren(...Array.from({length:8},(_,i) => letterChoice(i)));
+  const me = caregiver();
+  for (const option of mailFields.to.options) option.hidden = option.disabled = Boolean(me) && Number(option.value) === me;
+  mailFields.slot.value = [...mailFields.slot.options].find(option=>!letterAt(option.value))?.value ||
+    [...mailFields.slot.options].find(option=>!option.disabled)?.value || '';
+  if (pendingSlot && !mailFields.slot.querySelector(`[value="${pendingSlot}"]`).disabled) mailFields.slot.value = pendingSlot;
   else loadLetter();
   for (const row of firstsList.children) annotateAge(row);
   setFamilyControls();
@@ -108,6 +125,9 @@ function letterAt(slot) {
   return profile?.letters.find(row=>row[0]===Number(slot));
 }
 function letterHint() {
+  const reader = familyNames[Number(mailFields.to.value)];
+  setText(mailFields.trigger.options[1], reader ? `After ${reader}’s next feed` : 'After the next feed');
+  setText(mailFields.trigger.options[2], reader ? `After ${reader}’s next change` : 'After the next change');
   const scheduled = mailFields.trigger.value==='0';
   gardenEl('send-time').hidden = mailFields.when.disabled = !scheduled;
   const length = encoder.encode(mailFields.words.value.trim()).length;
@@ -115,9 +135,21 @@ function letterHint() {
   mailFields.words.setCustomValidity(invalid);
   setText(gardenEl('letter-count'),invalid || (length ? (400-length)+' bytes left.' : 'A few words from you can make a long night feel shorter.'));
 }
+// New letters go to the other parent by default.
+function defaultRecipient() {
+  return caregiver() ? 3 - caregiver() : 0;
+}
+function lettersForProfile() {
+  if (!profile) return;
+  mailStamp = '';
+  renderMail();
+  if (!mailDirty) displayProfile(profile);
+}
 function loadLetter() {
   const row = letterAt(mailFields.slot.value);
   mailFields.slot.dataset.current = mailFields.slot.value;
+  mailFields.to.value = String(row ? letterTo(row) : defaultRecipient());
+  if (mailFields.to.selectedOptions[0]?.disabled) mailFields.to.value = '0';
   mailFields.trigger.value = String(row?.[3] || 0);
   mailFields.words.value = row?.[4] || '';
   mailFields.when.value = localInput(row ? new Date(row[2]*1000) : new Date());
@@ -175,9 +207,13 @@ letterForm.addEventListener('submit', event=>{
   event.preventDefault();
   const text = mailFields.words.value.trim();
   if (!text) return setText(familyNote,'Write a message before saving.');
+  if (!mailFields.slot.value) return setText(familyNote,'All eight letters are in use.');
   const trigger = Number(mailFields.trigger.value);
   const when = Math.floor((trigger ? Date.now() : new Date(mailFields.when.value).getTime())/1000);
-  writeProfile({slot:mailFields.slot.value,when,trigger,text});
+  // Editing keeps the original writer. A new letter is signed by the person on this phone.
+  const existing = letterAt(mailFields.slot.value);
+  const from = existing ? letterFrom(existing) : caregiver();
+  writeProfile({slot:mailFields.slot.value,when,trigger,text,from,to:Number(mailFields.to.value)});
 });
 gardenEl('remove-letter').addEventListener('click',()=>{
   const slot = mailFields.slot.value;
@@ -190,7 +226,11 @@ function openLetter(row) {
   const text = preview ? mailFields.words.value.trim() : row[4];
   if (!text) return mailFields.words.focus();
   if (!preview) sendLightCue(4);
-  showStory('letter',preview?'Preview · Nothing saved':'A letter from [[sender]]','For you',text,'[[signature]]');
+  const from = preview ? letterAt(mailFields.slot.value) ? letterFrom(letterAt(mailFields.slot.value)) : caregiver() : letterFrom(row);
+  const author = familyNames[from] || '[[sender]]';
+  // The profile's signature belongs to the sender. A letter from the other parent signs with their name.
+  const signature = author === '[[sender]]' ? '[[signature]]' : 'With love, '+author;
+  showStory('letter',preview?'Preview · Nothing saved':'A letter from '+author,'For you',text,signature);
   if (!preview && !progress.read.includes(row[1])) {
     progress.read.push(row[1]);
     keepProgress();
@@ -198,26 +238,40 @@ function openLetter(row) {
   }
 }
 gardenEl('preview-letter').addEventListener('click',()=>openLetter());
+// A letter for one parent waits for that parent's next feed or change. Letters for everyone skip
+// the phones of the person who wrote them.
+function forThisPhone(row) {
+  const me = caregiver();
+  return (!letterTo(row) || letterTo(row) === me) && !(letterFrom(row) && letterFrom(row) === me);
+}
+function letterArrived([,id,when,trigger], to) {
+  if (progress.delivered.includes(id)) return true;
+  if (when > Date.now()/1000) return false;
+  if (!trigger) return true;
+  const latest = trigger===1 ? state.lastFeed : state.lastDiaper;
+  const by = (trigger===1 ? state.feedDetails : state.diaperDetails)?.[2];
+  return latest>=when && (!to || by===to);
+}
 function renderMail() {
   if (!profile) return;
-  const now = Date.now()/1000;
-  const ready = profile.letters.filter(([,id,when,trigger])=>
-    progress.delivered.includes(id) || (when<=now && (!trigger || (trigger===1 ? state.lastFeed : state.lastDiaper)>=when)));
-  const stamp = ready.map(row=>row[1]+':'+progress.read.includes(row[1])).join(',')+'-'+profile.revision;
+  const arrived = profile.letters.filter(row=>letterArrived(row, letterTo(row)));
+  const ready = arrived.filter(forThisPhone);
+  const stamp = ready.map(row=>row[1]+':'+progress.read.includes(row[1])).join(',')+'-'+profile.revision+'-'+caregiver();
   if (mailStamp===stamp) return;
   mailStamp=stamp;
-  progress.delivered = ready.map(row=>row[1]);
+  progress.delivered = arrived.map(row=>row[1]);
   progress.read = progress.read.filter(id=>progress.delivered.includes(id));
   keepProgress();
   const unread = ready.filter(row=>!progress.read.includes(row[1]));
   mailAlert.hidden = !unread.length;
   mailAlert.onclick = ()=>openLetter(unread[0]);
+  if (unread.length) setText(mailAlert.lastElementChild, 'A letter from '+letterAuthor(unread[0]));
   gardenEl('mailbox').hidden = !ready.length;
   gardenEl('letters').replaceChildren(...ready.map(row=>{
     const button = document.createElement('button');
     button.type='button';
     button.className='text-button';
-    button.append(journalIcon('letter','icon'), 'Letter '+row[0]+(progress.read.includes(row[1])?'':' · New'));
+    button.append(journalIcon('letter','icon'), 'From '+letterAuthor(row)+(progress.read.includes(row[1])?'':' · New'));
     button.onclick=()=>openLetter(row);
     return button;
   }));

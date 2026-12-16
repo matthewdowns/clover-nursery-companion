@@ -4,6 +4,16 @@
 
 <img src="demo.png" width="250" align="right" alt="Today with the room, last feed, last diaper and garden">
 
+## Who's using this phone
+
+The first time a browser opens Clover, it asks who is here with your child. Choose one of the two authors from the profile, or **Someone else** for a visitor or helper. The browser remembers the choice, so every feed, change, First and letter saved there carries that name without asking. Tap the name in the header, or **Settings → Style → You**, to switch.
+
+- **Today** greets you by name. The last-care cards and recent activity show who logged each entry, and another phone's nursing timer shows who started it.
+- **Journal** rows show who logged them, and the day's totals show how the care was shared. Edits keep the original name. The CSV export adds a `logged_by` column.
+- **Letters** go from one parent to the other. See [family letters](#firsts-and-family-letters).
+
+There is no password. The choice is a convenience stored in this browser, not a lock. Entries from earlier firmware, and from a guest, have no name.
+
 ## Today
 
 Tap **Log feed** or **Log diaper**. Choose the type and any details you know. **Add details** lets you add notes or change the time. Leave the time blank to use the current time.
@@ -32,7 +42,7 @@ Clover keeps 24 hours of 10-minute samples. The dashboard supplies the local clo
 
 <img src="bloom-public.png" width="218" align="right" alt="Celebration for a saved First">
 
-Choose a writer and enter a memory. **Happened on** defaults to today and accepts earlier dates. Drafts survive reloads in that tab when session storage is available. **Revisit** replays a memory without saving a duplicate.
+Enter a memory. It is signed with the name chosen for this browser. A guest chooses who is writing. **Happened on** defaults to today and accepts earlier dates. Drafts survive reloads in that tab when session storage is available. **Revisit** replays a memory without saving a duplicate.
 
 Add a birthday under **Settings → Style** for age captions. The medal collection shows the latest achievements first. Tap a medal to replay it. The board remembers 13 care and memory milestones even after log rollover. Five age milestones follow the birthday, including corrections.
 
@@ -40,7 +50,7 @@ The first sync uses retained events in save order and dates a medal with the qua
 
 <br clear="right">
 
-Under **Style**, write up to eight letters of 400 UTF-8 bytes each. Schedule a time or choose the next qualifying feed or change. Clover checks delivery while the dashboard is open. The letter appears on Today and stays in Firsts. Editing reschedules it. Scheduling does not hide letters from others with dashboard access.
+Under **Settings → Style → Letters**, write up to eight letters of 400 UTF-8 bytes each. A new letter is from you and, by default, for the other parent. Choose **Everyone** to share it with every phone except your own. Schedule a time, or deliver it after the reader's next feed or change. Clover checks delivery while the dashboard is open. The letter appears on Today and stays in **Letters for you**. Editing reschedules it and keeps the original writer. A letter waiting for you shows as **Sealed for you** in the editor. That keeps the surprise, but anyone who chooses your name can open it.
 
 ## Print the keepsake book
 

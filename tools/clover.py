@@ -155,7 +155,9 @@ def fingerprint(base):
         sys.exit("Check device storage and home Wi-Fi before uploading.")
     if json.loads(fetch(base, "/api/feed-timer"))["timerId"]:
         sys.exit("A shared timer is running. Wait until the feed is finished.")
-    digest = hashlib.sha256(fetch(base, "/api/export.csv"))
+    # The raw backup is the stored care records byte for byte, so a firmware change to the CSV
+    # layout cannot look like lost data.
+    digest = hashlib.sha256(fetch(base, "/api/backup"))
     family = json.loads(fetch(base, "/api/family"))
     digest.update(json.dumps([status["dataGeneration"], status["lights"][1:7],
                               family["birth"], family["letters"]]).encode())
@@ -193,7 +195,7 @@ def confirm_device(base, baseline, dashboard_h):
     expected = Path(dashboard_h).read_bytes().split(b'R"HTML(', 1)[1].rsplit(b')HTML"', 1)[0]
     if retry(lambda: fetch(base, "/"), 3) != expected:
         sys.exit("The served dashboard differs from this build.")
-    print("Dashboard matches. Care export, Firsts, family data and light settings verified.")
+    print("Dashboard matches. Care records, Firsts, family data and light settings verified.")
 
 
 # Commands ------------------------------------------------------------------------------

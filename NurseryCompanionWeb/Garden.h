@@ -9,8 +9,13 @@ constexpr unsigned limit = 400;
 struct Letter {
   uint32_t id;
   uint32_t when;
+  // Bits 0-3: 0 at a time, 1 after the next feed, 2 after the next change. Bits 4-5: who wrote it and
+  // bits 6-7: who it is for, each 0 for anyone or 1-2 for the profile's authors. Older letters are 0.
   uint8_t trigger;
   char text[limit + 1];
+  uint8_t delivery() const { return trigger & 0x0f; }
+  uint8_t from() const { return (trigger >> 4) & 0x03; }
+  uint8_t to() const { return trigger >> 6; }
 };
 
 inline String path(unsigned slot) {

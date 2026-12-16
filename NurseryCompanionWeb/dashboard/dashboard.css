@@ -62,7 +62,7 @@
   .today-note{color:var(--muted);font-size:.83rem;padding:.7rem 0}.today-note:empty{display:none}.earlier{border:0;border-radius:.6rem;background:transparent;color:var(--primary);min-height:44px;padding:0 .15rem;font-size:.8rem;font-weight:650;cursor:pointer}.earlier:hover{text-decoration:underline}
   .journal-empty{padding:.25rem .9rem;border:1px solid var(--line);border-radius:.95rem;background:var(--paper)}.journal-empty:has(.today-note:empty){display:none}
   .history-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:end;padding:.6rem;border:1px solid var(--line);border-radius:.85rem;background:var(--paper)}.history-tools input{display:block;min-width:0;max-width:100%}
-  #last-24-hours{grid-column:1/-1;text-align:left}.journal-totals{padding:.22rem .25rem 0;color:var(--muted);font-size:.78rem}.journal-totals:empty{display:none}
+  #last-24-hours{grid-column:1/-1;text-align:left}.journal-totals{white-space:pre-line;padding:.22rem .25rem 0;color:var(--muted);font-size:.78rem}.journal-totals:empty{display:none}
   .journal-toolbar{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.12rem .65rem;margin:.55rem 0 .3rem}
   .journal-filters{display:flex;flex-wrap:wrap;gap:.25rem;padding:.2rem;border-radius:.8rem;background:var(--accent)}
   .journal-filters .pill{padding-inline:.8rem;background:transparent;border-color:transparent}.journal-filters .pill:hover:not(:disabled):not([aria-pressed=true]){background:var(--paper)}.journal-filters .pill[aria-pressed=true]{background:var(--button);color:var(--on-button);border-color:var(--button)}
@@ -1026,3 +1026,19 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .brand>span:last-child{font-size:1.4rem}
 .screen-title,#award-title,#dedication-title,.address,#medals button{overflow-wrap:anywhere}
 #dedication-message{white-space:pre-line;overflow-wrap:anywhere}
+
+/* Who is using this phone: a chip in the header and a one-time picker. */
+.profile-chip{display:flex;align-items:center;gap:.42rem;min-height:44px;max-width:9.5rem;padding:.25rem .8rem .25rem .3rem;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:600 .82rem/1.1 system-ui,sans-serif;cursor:pointer}
+.profile-chip:hover{background:var(--accent)}
+.profile-chip #profile-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-initial{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--button);color:var(--on-button);font:normal 1rem/1 var(--serif)}
+.profile-initial:empty{display:none}
+.profile-chip:has(.profile-initial:empty){padding-left:.8rem}
+#profile-dialog form{display:grid;gap:.9rem;outline:0}
+#profile-dialog p{color:var(--muted);line-height:1.45;margin:0}
+.profile-choices{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.profile-choices button{display:grid;width:100%;justify-items:center;gap:.55rem;min-height:8.5rem;padding:1rem .6rem;border:1px solid var(--line);border-radius:1.1rem;background:var(--accent);color:var(--ink);font:normal clamp(1.15rem,5vw,1.45rem)/1.15 var(--serif);overflow-wrap:anywhere;cursor:pointer;align-content:center}
+.profile-choices button:hover{border-color:var(--primary)}
+.profile-choices button[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset}
+.profile-choices .profile-initial{width:3.3rem;height:3.3rem;font-size:1.6rem}
+#profile-dialog .text-button{justify-self:center}

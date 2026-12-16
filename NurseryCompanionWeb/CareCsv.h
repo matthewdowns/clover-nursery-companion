@@ -7,10 +7,10 @@
 
 class CareCsv {
  public:
-  explicit CareCsv(void (*send)(const char*, size_t)) : send_(send) {}
+  CareCsv(void (*send)(const char*, size_t), const char* const* caregivers) : send_(send), caregivers_(caregivers) {}
 
   void header() {
-    append("\xef\xbb\xbf" "record_id,timestamp_utc,event,feeding_type,feeding_amount,feeding_unit,diaper_type,diaper_amount,notes,stool_color,stool_texture,stool_seediness\r\n");
+    append("\xef\xbb\xbf" "record_id,timestamp_utc,event,feeding_type,feeding_amount,feeding_unit,diaper_type,diaper_amount,notes,stool_color,stool_texture,stool_seediness,logged_by\r\n");
   }
 
   bool row(const CareEvent& event) {
@@ -52,11 +52,13 @@ class CareCsv {
     writeNote(event.notes);
     const bool dirty = !feed && subtype >= 2;
     add(',');
-    if (dirty && event.stoolColor <= stoolColorLimit) append(colors[event.stoolColor]);
+    if (dirty && event.stoolColor() <= stoolColorLimit) append(colors[event.stoolColor()]);
     add(',');
     if (dirty && event.stoolTexture() <= stoolTextureLimit) append(textures[event.stoolTexture()]);
     add(',');
     if (dirty && event.seediness() <= seedinessLimit) append(seeds[event.seediness()]);
+    add(',');
+    if (event.caregiver() && event.caregiver() <= caregiverLimit) append(caregivers_[event.caregiver()]);
     append("\r\n");
     return true;
   }
@@ -68,6 +70,7 @@ class CareCsv {
 
  private:
   void (*send_)(const char*, size_t);
+  const char* const* caregivers_;
   char buffer_[768];
   size_t used_ = 0;
 

@@ -8,7 +8,7 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true});
   try {
     const page = await browser.newPage({viewport:{width:320,height:730},isMobile:true,hasTouch:true});
-    await page.addInitScript(() => localStorage.setItem('nursery-dedication-seen','seen'));
+    await page.addInitScript(() => { localStorage.setItem('nursery-dedication-seen','seen'); localStorage.setItem('nursery-profile','1'); });
     const errors = [];
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('http://nursery.test/**',route=>route.request().url().endsWith('/') ?

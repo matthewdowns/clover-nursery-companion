@@ -16,7 +16,7 @@ with TemporaryDirectory() as temp:
     public = (base / "Dashboard.h").read_bytes()
     sample = json.loads((root / "profile.example.json").read_text(encoding="utf-8"))
     sample.update(child="Renée O'Neil", author1="Gran", author2="Papa",
-                  sender="Papa", signature="It's you & me",
+                  sender="Nana", signature="It's you & me",
                   dedication="For you & me <always>", closing="Love you!")
     profile = project / "profile.json"
     profile.write_text(json.dumps(sample), encoding="utf-8")
@@ -26,8 +26,10 @@ with TemporaryDirectory() as temp:
     packed = (custom / "DashboardGzip.h").read_text().split("PROGMEM = {")[1]
     page = gzip.decompress(bytes(int(n, 16) for n in re.findall(r"0x([0-9a-f]{2})", packed))).decode()
     assert "Renée O&#x27;Neil" in page and r"Renée O\u0027Neil" in page
-    assert "For you &amp; me &lt;always&gt;" in page and "Letters from Papa" in page
+    assert "For you &amp; me &lt;always&gt;" in page and "|| 'Nana'" in page
     assert "Gran and Papa" in page and "Love you!" in page
+    names = (custom / "Dashboard.h").read_text(encoding="utf-8").split("\n")[3]
+    assert names == 'constexpr const char* caregiverNames[] = {"", "Gran", "Papa"};'
     assert (base / "Dashboard.h").read_bytes() == public
     assert not re.search(r"\[\[[a-z_]+\]\]", page)
     sample["child"] = "<invalid>"

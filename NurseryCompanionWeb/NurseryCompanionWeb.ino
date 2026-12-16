@@ -72,6 +72,7 @@ Timeline timeline;
 uint32_t sharedTimerId;
 uint32_t sharedTimerStart;
 uint32_t sharedTimerSeen;
+uint8_t sharedTimerBy;
 enum class RestoreStatus { Idle, Receiving, Ready, Invalid, Unavailable, NotEmpty };
 RestoreStatus restoreStatus = RestoreStatus::Idle;
 File restoreFile;
@@ -398,15 +399,16 @@ void sendStatus(uint32_t savedId = 0) {
     snprintf(relativeHumidity, sizeof(relativeHumidity), "%.1f", humidity);
     snprintf(sampleAge, sizeof(sampleAge), "%lu", static_cast<unsigned long>((millis() - lastGoodSample) / 1000));
   }
-  // Each compact recent row is at most 37 bytes, plus the separators.
-  char recent[120] = "[";
+  // Each compact recent row is at most 39 bytes, plus the separators.
+  char recent[128] = "[";
   size_t length = 1;
   for (const auto& entry : timeline.recentCare()) {
     if (!entry.id) break;
-    length += snprintf(recent + length, sizeof(recent) - length, "%s[%lu,%lu,%u,%u,%u]",
+    length += snprintf(recent + length, sizeof(recent) - length, "%s[%lu,%lu,%u,%u,%u,%u]",
         length == 1 ? "" : ",", static_cast<unsigned long>(entry.id),
         static_cast<unsigned long>(entry.epoch), static_cast<unsigned>(entry.kind),
-        static_cast<unsigned>(entry.subtype), static_cast<unsigned>(entry.amount));
+        static_cast<unsigned>(entry.subtype), static_cast<unsigned>(entry.amount),
+        static_cast<unsigned>(entry.caregiver));
   }
   strcpy(recent + length, "]");
   char response[800], lightData[96];
@@ -418,14 +420,14 @@ void sendStatus(uint32_t savedId = 0) {
            "{\"temperatureC\":%s,\"humidity\":%s,\"sensorError\":%s,\"sampleAgeSeconds\":%s,"
            "\"storageReady\":%s,\"lastFeed\":%lu,\"lastDiaper\":%lu,"
            "\"setupMode\":%s,\"homeJoinFailed\":%s,\"historyVersion\":%lu,\"familyVersion\":%lu,"
-           "\"feedDetails\":[%u,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s}",
+           "\"feedDetails\":[%u,%u,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s}",
            degrees, relativeHumidity, sensorError ? "true" : "false", sampleAge,
            timelineReady ? "true" : "false", static_cast<unsigned long>(timeline.latest(EventKind::Feed)),
            static_cast<unsigned long>(timeline.latest(EventKind::Diaper)), homeMode ? "false" : "true",
            homeJoinFailed ? "true" : "false", static_cast<unsigned long>(historyVersion), static_cast<unsigned long>(familyVersion),
-           static_cast<unsigned>(feed.subtype), static_cast<unsigned>(feed.quantity),
+           static_cast<unsigned>(feed.subtype), static_cast<unsigned>(feed.quantity), static_cast<unsigned>(feed.caregiver()),
            static_cast<unsigned>(bottle.subtype), static_cast<unsigned>(bottle.quantity),
-           static_cast<unsigned>(diaper.subtype), static_cast<unsigned>(diaper.fullness), static_cast<unsigned long>(savedId),
+           static_cast<unsigned>(diaper.subtype), static_cast<unsigned>(diaper.fullness), static_cast<unsigned>(diaper.caregiver()), static_cast<unsigned long>(savedId),
            trendEpochOffset ? "true" : "false", static_cast<unsigned long>(dataGeneration), recent,lightData);
   server.sendHeader(F("Cache-Control"), F("no-store"));
   server.send(200, F("application/json"), response);
@@ -567,18 +569,20 @@ void changeLights() {
 void sendSharedTimer() {
   constexpr unsigned long timerLifetime = 2UL * 60 * 60 * 1000;
   const bool timerFresh = sharedTimerId && millis() - sharedTimerSeen < timerLifetime;
-  char response[64];
-  snprintf(response, sizeof(response), "{\"timerId\":%lu,\"timerSince\":%lu}",
+  char response[72];
+  snprintf(response, sizeof(response), "{\"timerId\":%lu,\"timerSince\":%lu,\"timerBy\":%u}",
       timerFresh ? static_cast<unsigned long>(sharedTimerId) : 0UL,
-      timerFresh ? static_cast<unsigned long>(sharedTimerStart) : 0UL);
+      timerFresh ? static_cast<unsigned long>(sharedTimerStart) : 0UL,
+      timerFresh ? static_cast<unsigned>(sharedTimerBy) : 0U);
   server.sendHeader(F("Cache-Control"), F("no-store"));
   server.send(200, F("application/json"), response);
 }
 
 void updateSharedTimer() {
   if (!requireDashboardClient() || !requireCurrentDataGeneration()) return;
-  uint32_t id, epoch;
+  uint32_t id, epoch, by;
   if (!parseNumber(server.arg("id"), id) || !id || !parseNumber(server.arg("epoch"), epoch) ||
+      !parseNumber(server.arg("caregiver"), by) || by > caregiverLimit ||
       (epoch && (epoch < minimumTimestamp || epoch > maximumTimestamp))) {
     server.send(400, F("text/plain"), F("Invalid timer."));
     return;
@@ -587,6 +591,8 @@ void updateSharedTimer() {
     if (sharedTimerId == id) sharedTimerId = sharedTimerStart = 0;
   } else if (!sharedTimerId || sharedTimerId == id || epoch > sharedTimerStart ||
       millis() - sharedTimerSeen >= 2UL * 60 * 60 * 1000) {
+    // A refresh from the same phone keeps the person who started the feed.
+    if (sharedTimerId != id || by) sharedTimerBy = by;
     sharedTimerId = id;
     sharedTimerStart = epoch;
     sharedTimerSeen = millis();
@@ -738,9 +744,9 @@ void sendCareRow(const CareEvent& event, bool comma) {
            static_cast<unsigned>(event.quantity), static_cast<unsigned>(event.fullness));
   server.sendContent(chunk);
   sendJsonString(event.notes);
-  snprintf(chunk, sizeof(chunk), ",%u,%u,%u,%lu]", static_cast<unsigned>(event.stoolColor),
+  snprintf(chunk, sizeof(chunk), ",%u,%u,%u,%lu,%u]", static_cast<unsigned>(event.stoolColor()),
            static_cast<unsigned>(event.stoolTexture()), static_cast<unsigned>(event.seediness()),
-           static_cast<unsigned long>(event.requestId));
+           static_cast<unsigned long>(event.requestId), static_cast<unsigned>(event.caregiver()));
   server.sendContent(chunk);
 }
 
@@ -765,7 +771,7 @@ void sendChronologicalPage(File& file, uint32_t start, uint32_t end, CarePositio
                           const char* query = "", size_t queryLength = 0) {
   constexpr size_t pageSize = 12;
   CarePosition positions[pageSize + 1]{};
-  unsigned totals[2]{};
+  unsigned totals[2]{}, people[4]{};
   for (size_t index = 0; index < timeline.size(); ++index) {
     CareEvent event{};
     if (!Timeline::read(file, event)) { server.chunkedResponseFinalize(); return; }
@@ -774,6 +780,7 @@ void sendChronologicalPage(File& file, uint32_t start, uint32_t end, CarePositio
     if (event.removed() || event.epoch < start || event.epoch >= end || !noteMatches(event.notes, query, queryLength)) continue;
     ++totals[static_cast<size_t>(event.kind)];
     if (filterKind >= 0 && static_cast<int>(event.kind) != filterKind) continue;
+    ++people[event.caregiver()];
     if ((cursor.id && !cursor.newerThan(point)) || !point.newerThan(positions[pageSize])) continue;
     size_t place = pageSize;
     while (place > 0 && point.newerThan(positions[place - 1])) {
@@ -789,9 +796,10 @@ void sendChronologicalPage(File& file, uint32_t start, uint32_t end, CarePositio
     sendCareRow(event, i != 0);
   }
   const auto next = positions[pageSize].id ? positions[pageSize - 1] : CarePosition{};
-  char chunk[96];
-  snprintf(chunk, sizeof(chunk), "],\"before\":%lu,\"beforeEpoch\":%lu,\"totals\":[%u,%u]}",
-           static_cast<unsigned long>(next.id), static_cast<unsigned long>(next.epoch), totals[0], totals[1]);
+  char chunk[128];
+  snprintf(chunk, sizeof(chunk), "],\"before\":%lu,\"beforeEpoch\":%lu,\"totals\":[%u,%u],\"people\":[%u,%u,%u]}",
+           static_cast<unsigned long>(next.id), static_cast<unsigned long>(next.epoch), totals[0], totals[1],
+           people[0], people[1], people[2]);
   server.sendContent(chunk);
   server.chunkedResponseFinalize();
 }
@@ -831,10 +839,11 @@ void sendFamily() {
       return;
     }
     snprintf(part,sizeof(part),"%s[%u,%lu,%lu,%u,", comma ? "," : "", slot,
-      (unsigned long)letter.id, (unsigned long)letter.when, (unsigned)letter.trigger);
+      (unsigned long)letter.id, (unsigned long)letter.when, (unsigned)letter.delivery());
     server.sendContent(part);
     sendJsonString(letter.text);
-    server.sendContent("]");
+    snprintf(part,sizeof(part),",%u,%u]",(unsigned)letter.from(),(unsigned)letter.to());
+    server.sendContent(part);
     comma = true;
   }
   server.sendContent("]}");
@@ -861,14 +870,16 @@ void saveFamily() {
       if (server.arg("remove") != "1") {
         String text = server.arg("text");
         text.trim();
-        uint32_t trigger;
+        uint32_t trigger, from, to;
         if (!parseNumber(server.arg("when"),letter.when) || letter.when < minimumTimestamp ||
             letter.when > maximumTimestamp || !parseNumber(server.arg("trigger"),trigger) || trigger > 2 ||
+            !parseNumber(server.arg("from"),from) || from > caregiverLimit ||
+            !parseNumber(server.arg("to"),to) || to > caregiverLimit ||
             !text.length() || text.length() > Garden::limit || strlen(text.c_str()) != text.length()) {
           server.send(400,F("text/plain"),F("Check the letter and delivery time."));
           return;
         }
-        letter.trigger = trigger;
+        letter.trigger = static_cast<uint8_t>(trigger | from << 4 | to << 6);
         do { letter.id = ESP.random(); } while (!letter.id);
         text.toCharArray(letter.text,sizeof(letter.text));
       }
@@ -1170,7 +1181,7 @@ void exportCsv() {
     server.send(505, F("text/plain"), F("CSV export requires HTTP/1.1."));
     return;
   }
-  CareCsv csv([](const char* data, size_t bytes) { server.sendContent(data, bytes); });
+  CareCsv csv([](const char* data, size_t bytes) { server.sendContent(data, bytes); }, caregiverNames);
   csv.header();
   for (size_t index = 0; index < timeline.size(); ++index) {
     CareEvent event{};
@@ -1300,12 +1311,13 @@ void recordEvent(EventKind kind) {
     server.send(400, F("text/plain"), F("Check your phone's date and time."));
     return;
   }
-  uint32_t subtype, quantity, fullness, stoolColor, stoolTexture, seediness;
+  uint32_t subtype, quantity, fullness, stoolColor, stoolTexture, seediness, caregiver;
   const String notes = server.arg("notes");
   if (!parseNumber(server.arg("subtype"), subtype) || !parseNumber(server.arg("quantity"), quantity) ||
       !parseNumber(server.arg("fullness"), fullness) || !parseNumber(server.arg("requestId"), event.requestId) ||
       !parseNumber(server.arg("stoolColor"), stoolColor) || !parseNumber(server.arg("stoolTexture"), stoolTexture) ||
-      !parseNumber(server.arg("seediness"), seediness) || stoolColor > stoolColorLimit ||
+      !parseNumber(server.arg("seediness"), seediness) || !parseNumber(server.arg("caregiver"), caregiver) ||
+      stoolColor > stoolColorLimit || caregiver > caregiverLimit ||
       stoolTexture > stoolTextureLimit || seediness > seedinessLimit ||
       subtype > 3 || fullness > 3 ||
       (kind == EventKind::Feed && (fullness || quantity > (subtype == 1 ? 1440u : 999u) || (quantity && !subtype))) ||
@@ -1321,7 +1333,7 @@ void recordEvent(EventKind kind) {
   event.subtype = subtype;
   event.quantity = quantity;
   event.fullness = fullness;
-  event.stoolColor = stoolColor;
+  event.colorAndCaregiver = static_cast<uint8_t>(stoolColor | (caregiver << 6));
   event.stoolDetails = static_cast<uint8_t>(stoolTexture | (seediness << 4));
   notes.toCharArray(event.notes, sizeof(event.notes));
   if (event.id && (!server.hasArg("revision") || !event.requestId)) {

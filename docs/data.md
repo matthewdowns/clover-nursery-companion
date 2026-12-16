@@ -13,7 +13,7 @@
 | Birthday and up to eight letters | NodeMCU flash | Keep your own copy. The birthday determines age milestones. |
 | Room readings | NodeMCU flash and recent samples in RAM | **Room → Export room readings** |
 | Wi-Fi and shared light settings | NodeMCU flash | Record settings separately if replacing the board |
-| Unsynced entries, timer controls, appearance and letter receipts | Browser at the original dashboard address | Sync or transfer pending entries before changing addresses |
+| Unsynced entries, timer controls, who is using the browser, appearance and letter receipts | Browser at the original dashboard address | Sync or transfer pending entries before changing addresses |
 | Name, dedication and author labels | [Local profile](personalization.md) and firmware | Keep the profile outside public version control |
 
 The care log holds **4,096 slots**. The next successful new save after it fills clears the oldest 512 slots. Deleted records still use slots until rollover. See **Settings → Data → Local storage**. Firsts have a separate limit of 256 memories.

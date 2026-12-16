@@ -44,14 +44,14 @@ Edit the profile with a UTF-8 text editor. Keep all eight fields and supply a no
 | Field | Where it appears | Maximum characters |
 | --- | --- | ---: |
 | `child` | Today, celebrations, Firsts and the printed cover | 24 |
-| `author1`, `author2` | Memory bylines and the two-author medal | 20 each |
-| `sender` | Letter notifications and mailbox | 24 |
-| `signature` | Sign-off on letters | 60 |
+| `author1`, `author2` | The two people who can sign in, and the name on their entries, memories and letters | 20 each |
+| `sender` | Writer of letters saved by a guest or before sign-in existed. Use one author's name to make those letters theirs. | 24 |
+| `signature` | Sign-off on the sender's letters. Letters from an author whose name differs from `sender` sign with that name instead. | 60 |
 | `envelope` | Address on the sealed envelope | 22 |
 | `dedication` | Main message on the parchment | 300 |
 | `closing` | Final line on the parchment | 60 |
 
-Use letters, digits, spaces, periods, apostrophes and hyphens for names. Keep the two authors in the same order when updating. Memories store numeric author IDs.
+Use letters, digits, spaces, periods, apostrophes and hyphens for names. Keep the two authors in the same order when updating. Memories, care entries, letters and each browser's sign-in store numeric author IDs.
 
 ## Pick colors
 

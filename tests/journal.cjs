@@ -10,7 +10,7 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
   try {
     const page = await browser.newPage({viewport:{width:320,height:730},isMobile:true,hasTouch:true,timezoneId:'America/Chicago'});
     await page.clock.setFixedTime(new Date('2026-12-12T18:00:00Z'));
-    await page.addInitScript(() => localStorage.setItem('nursery-dedication-seen','seen'));
+    await page.addInitScript(() => { localStorage.setItem('nursery-dedication-seen','seen'); localStorage.setItem('nursery-profile','1'); });
     const errors = [];
     const stamp = value => Date.parse(value) / 1000;
     let rows = [

@@ -10,6 +10,7 @@ constexpr size_t noteLimit = 160;
 constexpr uint8_t stoolColorLimit = 8;
 constexpr uint8_t stoolTextureLimit = 6;
 constexpr uint8_t seedinessLimit = 3;
+constexpr uint8_t caregiverLimit = 2;
 
 enum class EventKind : uint8_t { Feed, Diaper };
 enum class SaveResult { Saved, AlreadySaved, Conflict, Missing, Failed };
@@ -23,12 +24,16 @@ struct CareEvent {
   uint8_t subtype;
   uint8_t fullness;
   char notes[noteLimit + 1];
-  // Older records zero-filled both bytes. Bit 7 preserves the ID when an entry is undone.
-  uint8_t stoolColor;
+  // Older records zero-filled both bytes. The low bits of the first hold the stool colour and bits 6-7
+  // who logged the entry: 0 unknown, 1 or 2 the profile's authors. Bit 7 of stoolDetails preserves the
+  // ID when an entry is undone.
+  uint8_t colorAndCaregiver;
   uint8_t stoolDetails;
   uint32_t createRequestId;
   uint32_t createEpoch;
 
+  uint8_t stoolColor() const { return colorAndCaregiver & 0x0f; }
+  uint8_t caregiver() const { return colorAndCaregiver >> 6; }
   uint8_t stoolTexture() const { return stoolDetails & 0x0f; }
   uint8_t seediness() const { return (stoolDetails >> 4) & 0x03; }
   bool removed() const { return stoolDetails & 0x80; }
@@ -51,6 +56,7 @@ struct RecentCareEvent {
   uint16_t amount;
   EventKind kind;
   uint8_t subtype;
+  uint8_t caregiver;
 };
 
 class Timeline {
@@ -208,6 +214,8 @@ class Timeline {
     }
     event.createRequestId = original.createRequestId;
     event.createEpoch = original.createEpoch;
+    // An edit keeps the person who logged the entry.
+    if (!remove) event.colorAndCaregiver = (event.colorAndCaregiver & 0x3f) | (original.colorAndCaregiver & 0xc0);
     if (original.requestId == event.requestId) {
       return memcmp(&event, &original, sizeof(event)) == 0 ? SaveResult::AlreadySaved : SaveResult::Conflict;
     }
@@ -259,7 +267,7 @@ class Timeline {
           recentCare_[following] = recentCare_[following - 1];
         }
         const uint16_t amount = event.kind == EventKind::Feed ? event.quantity : event.fullness;
-        recentCare_[index] = {event.id, event.epoch, amount, event.kind, event.subtype};
+        recentCare_[index] = {event.id, event.epoch, amount, event.kind, event.subtype, event.caregiver()};
         break;
       }
     }

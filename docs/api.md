@@ -20,7 +20,7 @@ The API uses HTTP without account authentication. The `X-Nursery-Client: 1` head
 
 ## Device and network
 
-- `GET /api/status` returns `temperatureC` and `humidity` (numbers or `null`), `sensorError` and `storageReady` (booleans), and `lastFeed` and `lastDiaper` (UTC Unix seconds, or `0` if empty). The `sampleAgeSeconds` field gives the age of the last successful sample, or `null` before the first. When a sensor read fails, the last good sample is returned with `sensorError: true`. `historyVersion` changes after successful writes. `feedDetails` contains the latest feed subtype and quantity. `bottleDetails` contains those values for the latest bottle feed, or zeroes when none is recorded. `recentCare` lists up to three newest retained care events as `[id, epoch, kind, subtype, amount]`. Amount uses the feed quantity or diaper fullness. `diaperDetails` contains the latest diaper subtype and fullness.
+- `GET /api/status` returns `temperatureC` and `humidity` (numbers or `null`), `sensorError` and `storageReady` (booleans), and `lastFeed` and `lastDiaper` (UTC Unix seconds, or `0` if empty). The `sampleAgeSeconds` field gives the age of the last successful sample, or `null` before the first. When a sensor read fails, the last good sample is returned with `sensorError: true`. `historyVersion` changes after successful writes. `feedDetails` contains the latest feed subtype, quantity and caregiver. `bottleDetails` contains those values for the latest bottle feed, or zeroes when none is recorded. `recentCare` lists up to three newest retained care events as `[id, epoch, kind, subtype, amount, caregiver]`. Amount uses the feed quantity or diaper fullness. `diaperDetails` contains the latest diaper subtype, fullness and caregiver. Caregiver `0` is unknown, `1` is the profile's first author and `2` the second.
 
 - `GET /api/device` reports the connection mode, network name, IP address, signal when on home Wi-Fi, sensor model and state, uptime, flash size and free RAM, and filesystem capacity and free space. Filesystem byte values are zero if unavailable. `careSlotsUsed` includes deleted entries and is null if the log is unavailable. `careSlotLimit` and `careEvictBatch` give the capacity and the number of slots cleared per rollover. `dashboardUrl` is the local dashboard URL after the name is registered, or an empty string.
 
@@ -29,7 +29,7 @@ The API uses HTTP without account authentication. The `X-Nursery-Client: 1` head
 
 ## Reading the journal
 
-- `GET /api/today?start=<epoch>&end=<epoch>` returns `[epoch, kind]` entries in the given UTC range, including the start and excluding the end. Kind `0` is a feed and kind `1` is a diaper change. Add `details=1` for a page of up to 12 detailed rows in `{events,before}`. Pass the returned `before` ID to fetch the next page. For chronological pagination, add `order=time` and pass both `before` and `beforeEpoch` from the response. Use `kind=feed` or `kind=diaper` to filter entries before pagination. Chronological responses include `totals` as [feeds, diapers] across the entire requested range, regardless of the type filter. The detailed rows are `[id,epoch,kind,subtype,quantity,fullness,notes,stoolColor,stoolTexture,seediness,revision]`.
+- `GET /api/today?start=<epoch>&end=<epoch>` returns `[epoch, kind]` entries in the given UTC range, including the start and excluding the end. Kind `0` is a feed and kind `1` is a diaper change. Add `details=1` for a page of up to 12 detailed rows in `{events,before}`. Pass the returned `before` ID to fetch the next page. For chronological pagination, add `order=time` and pass both `before` and `beforeEpoch` from the response. Use `kind=feed` or `kind=diaper` to filter entries before pagination. Chronological responses include `totals` as [feeds, diapers] across the entire requested range, regardless of the type filter. `people` counts the filtered entries as [unknown, first author, second author]. The detailed rows are `[id,epoch,kind,subtype,quantity,fullness,notes,stoolColor,stoolTexture,seediness,revision,caregiver]`.
 - `GET /api/search?q=<note text>` searches retained care notes for a substring. ASCII letter case is ignored. Results use the chronological history format, newest first, with the same `before` and `beforeEpoch` pagination.
 - `GET /api/week?edges=<eight comma-separated UTC Unix seconds>` returns seven `[feeds, diapers]` pairs from oldest day to newest. Each bucket includes its starting boundary and excludes its ending boundary. Pass local midnights converted to UTC to keep the right dates through daylight saving changes.
 
@@ -48,6 +48,7 @@ Send `POST /api/feed` or `POST /api/diaper` with the client header and form enco
 | `fullness` | 1 light, 2 medium, 3 heavy |
 | `stoolColor`, `stoolTexture`, `seediness` | For dirty or mixed diapers. Use 1–8, 1–6, and 1–3 respectively, in dashboard option order. |
 | `notes` | Up to 160 UTF-8 bytes |
+| `caregiver` | Who logged it: 1 for the first author, 2 for the second, 0 or omitted when unknown. An edit keeps the original value. |
 
 Zero means unspecified for optional numeric details. Retry a new entry with its original `requestId` and `epoch`. The device retains this identity across edits and restarts while the entry remains in the log. An earlier generation returns HTTP 412 after reset.
 
@@ -60,15 +61,15 @@ To edit, send the updated fields to the original endpoint with the entry's `id`,
 
 ## Nursing timer
 
-- `GET /api/feed-timer` returns the shared timer ID and start time, or zeroes when no timer is active.
+- `GET /api/feed-timer` returns the shared `timerId`, `timerSince` start time and `timerBy` caregiver, or zeroes when no timer is active.
 
-- `POST /api/feed-timer` takes `id`, `epoch`, and `generation`. Reuse the timer ID when refreshing. A zero epoch stops the matching timer. The shared state expires after two hours without a refresh. The phone that started the timer retains the session.
+- `POST /api/feed-timer` takes `id`, `epoch`, `generation` and an optional `caregiver` (0–2) for who started it. Reuse the timer ID when refreshing. A zero epoch stops the matching timer. The shared state expires after two hours without a refresh. The phone that started the timer retains the session.
 
 ## Firsts, family and garden
 
-- `GET /api/family` returns birth (YYYYMMDD or zero), revision, generation and letters as [slot, id, Unix seconds, trigger, text]. POST with X-Nursery-Client set to 1 and current revision and generation. Use slot 0 and birth for the birthday, slots 1…8 with when, trigger (0 scheduled, 1 feed, 2 diaper) and text for letters, or slot and remove=1 for deletion.
+- `GET /api/family` returns birth (YYYYMMDD or zero), revision, generation and letters as [slot, id, Unix seconds, trigger, text, from, to]. From and to are 0 for anyone, or 1–2 for an author. POST with X-Nursery-Client set to 1 and current revision and generation. Use slot 0 and birth for the birthday, slots 1…8 with when, trigger (0 scheduled, 1 feed, 2 diaper), text, from and to for letters, or slot and remove=1 for deletion.
 - `GET /api/firsts?before=0` returns the newest 12 memories as `[id, epoch, author, text]` rows in `firsts`. Request the returned `before` cursor until it is zero.
-- `POST /api/firsts` requires `X-Nursery-Client: 1` and form fields `id` (nonzero 32-bit unsigned integer), `epoch` (Unix seconds), `author` (1 for Mom or 2 for Dad), `text` (up to 240 UTF-8 bytes), and `generation` from the current status. Reuse the entire payload for retries. An outdated or missing generation returns 412.
+- `POST /api/firsts` requires `X-Nursery-Client: 1` and form fields `id` (nonzero 32-bit unsigned integer), `epoch` (Unix seconds), `author` (1 or 2 for the profile's first or second author), `text` (up to 240 UTF-8 bytes), and `generation` from the current status. Reuse the entire payload for retries. An outdated or missing generation returns 412.
 
 - `GET /api/garden?start=…&end=…&night=…` accepts local midnight, next midnight and 5 am as Unix seconds. Returns daily counts, retained milestone evidence and generation/version stamps.
 
@@ -93,7 +94,7 @@ Use `action=clock` with `seconds` since local midnight. For `action=save` includ
 
 ## Export, restore and reset
 
-- `GET /api/export.csv` downloads all retained care entries, oldest first, with UTC timestamps, details, and notes. Optional `start` and `end` select a range of up to 26 hours. Add `kind=feed` or `kind=diaper` to export only that type. Spreadsheet-style formula prefixes in notes are escaped in the export.
+- `GET /api/export.csv` downloads all retained care entries, oldest first, with UTC timestamps, details, notes and who logged each one. Optional `start` and `end` select a range of up to 26 hours. Add `kind=feed` or `kind=diaper` to export only that type. Spreadsheet-style formula prefixes in notes are escaped in the export.
 - `GET /api/backup` downloads a versioned care log backup with an integrity check.
 - `POST /api/restore` accepts the backup as a multipart file named `backup` for an empty log. Send `X-Nursery-Client: 1` and a unique nonzero numeric `X-Nursery-Restore` value for the upload. A nonempty destination returns 409.
 

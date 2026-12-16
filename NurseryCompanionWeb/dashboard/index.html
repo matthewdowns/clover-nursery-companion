@@ -87,6 +87,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <div class="brand"><span class="mark"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><use href="#i-flower"/></svg></span><span>Clover<small>Nursery Companion</small></span></div>
     <p class="sr-only" id="network" role="status">Connecting</p>
     <div class="mast-actions">
+      <button id="profile-open" class="profile-chip" type="button" aria-haspopup="dialog" hidden><span class="profile-initial" aria-hidden="true"></span><span id="profile-name"></span></button>
       <button id="settings-open" class="icon-button" type="button" aria-label="Settings" aria-haspopup="dialog" data-state="connecting"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true"><use href="#i-settings"/></svg></button>
     </div>
   </header>
@@ -304,7 +305,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       <p>Newest first. Tap a medal to relive the moment.</p>
       <div id="medals"></div>
     </details>
-    <details id="mailbox" class="today-card" hidden><summary>Letters from [[sender]]</summary><div id="letters"></div></details>
+    <details id="mailbox" class="today-card" hidden><summary>Letters for you</summary><div id="letters"></div></details>
   </div>
   <details id="firsts" class="today-card">
     <summary>[[child]]’s firsts</summary>
@@ -312,7 +313,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       <summary>Write a new First</summary>
       <form id="firsts-form">
       <div class="memory-fields">
-      <label>Written by<select name="author" required><option value="">Choose</option><option value="1">[[author1]]</option><option value="2">[[author2]]</option></select></label>
+      <label id="memory-author">Written by<select name="author" required><option value="">Choose</option><option value="1">[[author1]]</option><option value="2">[[author2]]</option></select></label>
       <label>Happened on<input name="day" type="date" min="2024-01-01" required></label>
       </div>
       <label>A memory<textarea name="text" aria-describedby="memory-limit" placeholder="The first time you…" maxlength="240" rows="2" required></textarea></label>
@@ -531,6 +532,17 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     </div>
   </div>
 </dialog>
+<dialog id="profile-dialog" aria-labelledby="profile-title" aria-describedby="profile-help">
+  <form id="profile-form" tabindex="-1">
+    <h2 id="profile-title">Who’s here with [[child]]?</h2>
+    <p id="profile-help">This phone will remember you, so the feeds, changes and memories you add carry your name. Tap your name at the top to switch.</p>
+    <div class="profile-choices">
+      <button type="submit" value="1"><span class="profile-initial" aria-hidden="true"></span>[[author1]]</button>
+      <button type="submit" value="2"><span class="profile-initial" aria-hidden="true"></span>[[author2]]</button>
+    </div>
+    <button type="submit" value="guest" class="text-button">Someone else, like a visitor or helper</button>
+  </form>
+</dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
   <div id="settings-body" class="settings-body" tabindex="-1" autofocus>
     <div class="settings-header">
@@ -553,6 +565,11 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       <p id="device-notice" class="device-help" role="status"></p>
     </div>
     <div role="tabpanel" id="prefs-style" aria-labelledby="tab-style" tabindex="0">
+      <section class="settings-section" id="you-settings">
+        <h3>You</h3>
+        <p id="you-summary" class="device-help"></p>
+        <button id="you-switch" class="pill" type="button">Switch person</button>
+      </section>
       <section class="settings-section">
       <h3 id="appearance-title">Appearance</h3>
       <div id="appearance-options" class="choices" role="group" aria-labelledby="appearance-title">
@@ -587,10 +604,11 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
             <button type="submit" class="action" disabled>Save birthday</button>
           </form>
         </details>
-        <details class="pending-transfer" id="letter-settings"><summary>Letters from [[sender]]</summary>
-          <p class="device-help">Write up to eight letters. Anyone who can open this dashboard can read or change them here, including scheduled letters.</p>
+        <details class="pending-transfer" id="letter-settings"><summary>Letters</summary>
+          <p class="device-help">Write up to eight letters to each other. A letter arrives only on the phones of the person it’s for, and letters waiting for you stay sealed here. This keeps surprises, but it isn’t a lock: anyone who chooses your name can read them.</p>
           <form id="letter-form">
             <label>Letter<select name="slot"></select></label>
+            <label>For<select name="to"><option value="0">Everyone</option><option value="1">[[author1]]</option><option value="2">[[author2]]</option></select></label>
             <label>Deliver<select name="trigger"><option value="0">On a date and time</option><option value="1">After the next feed</option><option value="2">After the next change</option></select></label>
             <label id="send-time">Local time<input type="datetime-local" name="when" required></label>
             <label>Your words<textarea name="words" rows="4" maxlength="400" required placeholder="A little note to keep…" aria-describedby="letter-count"></textarea></label>
@@ -820,6 +838,14 @@ const fullnessLabels = ['', 'Light', 'Medium', 'Heavy'];
 const stoolColors = ['', 'Yellow', 'Brown', 'Green', 'Orange', 'Tan', 'Black', 'Red', 'White or gray'];
 const stoolTextures = ['', 'Watery', 'Loose or mushy', 'Soft', 'Formed', 'Firm or hard', 'Sticky or pasty'];
 const seedinessLabels = ['', 'No seeds seen', 'Some seeds', 'Many seeds'];
+const familyNames = ['', '[[author1]]', '[[author2]]'];
+// Who uses this browser: '1' or '2' for the profile's authors, 'guest' for anyone else. Entries
+// saved here carry it, so nobody has to say who they are on each form.
+const profileKey = 'nursery-profile';
+function caregiver() {
+  const value = Number(familyPreference(profileKey));
+  return value === 1 || value === 2 ? value : 0;
+}
 const dateFormat = new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'numeric'});
 const dayFormat = new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', year:'numeric'});
 const weekdayFormat = new Intl.DateTimeFormat(undefined, {weekday:'long'});
@@ -1295,7 +1321,8 @@ function showEvent(event, epoch, details = []) {
   }
   const saved = new Date(epoch * 1000);
   const today = saved.toDateString() === new Date().toDateString();
-  setText(meta, [(today ? timeFormat : dateFormat).format(saved), ...eventDetails(event, ...details)].join(' · '));
+  setText(meta, [(today ? timeFormat : dateFormat).format(saved), ...eventDetails(event, details[0], details[1]),
+    familyNames[details[2]]].filter(Boolean).join(' · '));
   const minutes = Math.floor((Date.now() / 1000 - epoch) / 60);
   let age = 'Recorded';
   if (minutes >= 0) {
@@ -1314,13 +1341,15 @@ function render() {
   for (const button of resetButtons) button.disabled = !connected || Boolean(saving);
   renderSharedTimer();
   const now = new Date();
-  setText(todayDate, dashboardDate.format(now));
   if (firsts.open && memoryFields.day.max !== localInput(now).slice(0,10)) {
     if (!memoryFields.text.value && memoryFields.day.value === memoryFields.day.max) memoryFields.day.value = '';
     updateMemoryDate();
   }
   const hour = now.getHours();
   const sky = hour < 5 || hour >= 21 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'day' : 'evening';
+  const name = familyNames[caregiver()];
+  setText(todayDate, name ? `${{night:'Hello', morning:'Good morning', day:'Good afternoon', evening:'Good evening'}[sky]}, ${name} · ${greetingDate.format(now)}` :
+    dashboardDate.format(now));
   if (todayDate.parentElement.dataset.sky !== sky) {
     todayDate.parentElement.dataset.sky = sky;
     setText(document.getElementById('chapter'), {
@@ -1556,7 +1585,7 @@ settingsDialog.addEventListener('close', () => {
   openingWifiSetup = false;
 });
 
-function careRow(event, subtype, amount, date, dated) {
+function careRow(event, subtype, amount, date, dated, who) {
   const item = document.createElement('li');
   const action = document.createElement('button');
   const body = document.createElement('span');
@@ -1572,7 +1601,7 @@ function careRow(event, subtype, amount, date, dated) {
   icon.className = 'icon-pad';
   icon.append(journalIcon(event, 'icon'));
   line.className = 'event-line';
-  line.textContent = eventDetails(event, subtype, amount).join(' · ');
+  line.textContent = [...eventDetails(event, subtype, amount), familyNames[who]].filter(Boolean).join(' · ');
   time.className = dated ? 'event-time event-time-dated' : 'event-time';
   time.dateTime = date.toISOString();
   time.textContent = (dated ? dateFormat : timeFormat).format(date);
@@ -1589,11 +1618,11 @@ function renderRecentCare(now) {
   const signature = JSON.stringify([now.toDateString(), entries]);
   if (signature !== recentCareSignature) {
     const focused = document.activeElement?.closest('#recent-care-list [data-id]')?.dataset.id;
-    const rows = entries.map(([id, epoch, kind, subtype, amount]) => {
+    const rows = entries.map(([id, epoch, kind, subtype, amount, who]) => {
       const event = kind === 0 ? 'feed' : 'diaper';
       const date = new Date(epoch * 1000);
       const day = localInput(date).slice(0,10);
-      const {item, action} = careRow(event, subtype, amount, date, date.toDateString() !== now.toDateString());
+      const {item, action} = careRow(event, subtype, amount, date, date.toDateString() !== now.toDateString(), who);
       item.dataset.id = String(id);
       action.addEventListener('click', () => {
         jumpToJournal(day, '');
@@ -1641,18 +1670,19 @@ function renderToday() {
     const anchorTop = anchor?.getBoundingClientRect().top;
     let focusRow;
     const rows = (events || []).map(record => {
-      const [id, epoch, kind, subtype, quantity, fullness, notes, stoolColor, stoolTexture, seediness, revision] = record;
+      const [id, epoch, kind, subtype, quantity, fullness, notes, stoolColor, stoolTexture, seediness, revision, who] = record;
       const key = String(id);
       const reusable = today === displayedDay && existing.get(key);
-      if (reusable && reusable.dataset.revision === String(revision)) {
+      if (reusable && reusable.dataset.revision === String(revision) && reusable.dataset.who === String(who)) {
         existing.delete(key);
         return reusable;
       }
       const event = kind === 0 ? 'feed' : 'diaper';
       const {item, action} = careRow(event, subtype, kind === 0 ? quantity : fullness,
-        new Date(epoch * 1000), today.rolling);
+        new Date(epoch * 1000), today.rolling, who);
       item.dataset.id = key;
       item.dataset.revision = String(revision);
+      item.dataset.who = String(who);
       const detail = document.createElement('div');
       detail.className = 'event-detail-drawer';
       detail.id = `journal-entry-${key}`;
@@ -1727,7 +1757,8 @@ function renderToday() {
     const kind = journalKinds[index];
     return !today.kind || today.kind === kind ? [`${count} ${kind}${count === 1 ? '' : 's'}`] : [];
   });
-  setText(journalTotals, totalLabels?.join(' · ') || '');
+  const shares = totals && today.people?.slice(1).flatMap((count, index) => count ? [`${familyNames[index + 1]} ${count}`] : []);
+  setText(journalTotals, [totalLabels?.join(' · '), shares?.length ? 'Shared: ' + shares.join(' · ') : ''].filter(Boolean).join('\n'));
   let note = '';
   if (!state.storageReady) note = 'Care history is unavailable on the NodeMCU.';
   else if (!connected) note = events ? 'Offline. Showing the last entries received.' : 'Reconnect to see care entries.';
@@ -1825,11 +1856,12 @@ async function loadToday(day, version, before = 0, beforeEpoch = 0) {
     const events = new Map(before ? day.events.map(row => [row[0], row]) : []);
     let cursor = before;
     let cursorEpoch = beforeEpoch;
-    let totals;
+    let totals, people;
     do {
       const result = await request(`/api/today?start=${start}&end=${end}&details=1&order=time&before=${cursor}&beforeEpoch=${cursorEpoch}&kind=${day.kind}`, undefined, 10000);
       for (const row of result.events) events.set(row[0], row);
       totals = result.totals;
+      people = result.people;
       cursor = result.before;
       cursorEpoch = result.beforeEpoch;
     } while (cursor && oldest && (cursorEpoch > oldest[1] || (cursorEpoch === oldest[1] && cursor > oldest[0])) &&
@@ -1842,6 +1874,7 @@ async function loadToday(day, version, before = 0, beforeEpoch = 0) {
     day.before = cursor;
     day.beforeEpoch = cursorEpoch;
     day.totals = totals;
+    day.people = people;
     if (newWindow) {
       day.start = start;
       day.end = end;
@@ -2373,7 +2406,8 @@ function renderPendingReview() {
     const details = document.createElement('span');
     details.className = 'event-line';
     details.textContent = [dateFormat.format(new Date(payload.epoch * 1000)),
-      ...eventDetails(event, Number(payload.subtype), Number(feed ? payload.quantity : payload.fullness))].join(' · ');
+      ...eventDetails(event, Number(payload.subtype), Number(feed ? payload.quantity : payload.fullness)),
+      familyNames[payload.caregiver]].filter(Boolean).join(' · ');
     const copy = document.createElement('span');
     copy.append(title, details);
     button.append(copy, journalIcon('chevron', 'event-chevron'));
@@ -2524,7 +2558,8 @@ function parsePendingTransfer(data) {
       notes:source.notes,
       stoolColor:integer(source.stoolColor ?? 0, 0, dirty ? 8 : 0),
       stoolTexture:integer(source.stoolTexture ?? 0, 0, dirty ? 6 : 0),
-      seediness:integer(source.seediness ?? 0, 0, dirty ? 3 : 0)
+      seediness:integer(source.seediness ?? 0, 0, dirty ? 3 : 0),
+      caregiver:integer(source.caregiver ?? 0, 0, 2)
     };
     return {event, payload, savedAt:Number.isSafeInteger(savedAt) ? savedAt : payload.epoch * 1000};
   });
@@ -2599,6 +2634,7 @@ function applyPendingCare({key, payload}) {
   draft.pendingKey = key;
   draft.requestId = payload.requestId;
   draft.retry = payload;
+  draft.caregiver = Number(payload.caregiver) || 0;
   const subtype = Number(payload.subtype);
   entryTime.value = localInput(new Date(payload.epoch * 1000));
   const quantity = Number(payload.quantity);
@@ -2937,9 +2973,10 @@ function openDelete(button, record) {
   const row = button.closest('li');
   const event = kind === 0 ? 'feed' : 'diaper';
   const stamp = dateFormat.format(new Date(epoch * 1000));
-  deletion = {id, kind, revision:record[10] || 0, requestId:newRequestId(), button, row};
+  deletion = {id, kind, revision:record[10] || 0, requestId:newRequestId(), button, row, who:record[11] || 0};
   setText(document.getElementById('delete-title'), kind === 0 ? 'Delete this feed?' : 'Delete this diaper change?');
-  setText(document.getElementById('delete-summary'), [stamp, ...eventDetails(event, subtype, kind === 0 ? quantity : fullness)].join(' · '));
+  setText(document.getElementById('delete-summary'), [stamp, ...eventDetails(event, subtype, kind === 0 ? quantity : fullness),
+    familyNames[record[11]]].filter(Boolean).join(' · '));
   setText(deleteError, '');
   setText(deleteConfirm, 'Delete entry');
   deleteConfirm.disabled = false;
@@ -2974,6 +3011,7 @@ document.getElementById('delete-form').addEventListener('submit', async event =>
     if (today?.events?.some(entry => entry[0] === id)) {
       today.events = today.events.filter(entry => entry[0] !== id);
       if (today.totals) today.totals[kind] = Math.max(0, today.totals[kind] - 1);
+      if (today.people?.[deletion.who]) today.people[deletion.who]--;
     }
     if (receipt?.id === id) {
       if (receipt.inJournal) setText(journalSaveFeedback, '');
@@ -3039,7 +3077,7 @@ entryForm.addEventListener('submit', async submitEvent => {
     fullness:event === 'diaper' ? entryFullness.value : '0', notes:entryNotes.value.trim(),
     stoolColor:stoolFields.disabled ? '0' : stoolColorInput.value,
     stoolTexture:stoolFields.disabled ? '0' : stoolTextureInput.value,
-    seediness:stoolFields.disabled ? '0' : seedinessInput.value};
+    seediness:stoolFields.disabled ? '0' : seedinessInput.value, caregiver:String(draft.caregiver ?? caregiver())};
   if (record) { payload.id = record[0]; payload.revision = record[10] || 0; }
   if (timed) storeTimer({...feedTimer, pending:payload});
   if (!record && !timed && !draft.pendingKey) draft.pendingKey = rememberCare(event, payload);
@@ -3213,12 +3251,11 @@ const viewLinks = [...document.querySelectorAll('[data-view]')];
 const viewPanels = Object.fromEntries(viewLinks.map(link => [link.dataset.view, document.getElementById(`view-${link.dataset.view}`)]));
 const todayDate = document.getElementById('today-date');
 const dashboardDate = new Intl.DateTimeFormat(undefined, {weekday:'long', month:'long', day:'numeric'});
+const greetingDate = new Intl.DateTimeFormat(undefined, {weekday:'long', month:'short', day:'numeric'});
 const roomTemperature = document.getElementById('room-temperature');
 const roomHumidity = document.getElementById('room-humidity');
 const roomStatus = document.getElementById('room-status');
 const memoryDate = new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric',year:'numeric'});
-const familyNames = ['', '[[author1]]', '[[author2]]'];
-const familyAuthorKey = 'nursery-caregiver';
 const sharedFeedTimer = document.getElementById('shared-feed-timer');
 let sharedTimer;
 let sharedTimerCheckedAt = -Infinity;
@@ -3350,6 +3387,7 @@ dedication.addEventListener('close', () => {
   setText(dedicationStatus, '');
   if (dedication.hasAttribute('data-unsealed')) rememberFamily(dedicationKey, 'seen');
   delete dedication.dataset.unsealed;
+  if (!familyPreference(profileKey) && familyPreference(dedicationKey)) askProfile();
   parchment.inert = true;
   wax.parentElement.inert = false;
   wax.removeAttribute('aria-disabled');
@@ -3359,6 +3397,64 @@ document.getElementById('read-dedication').addEventListener('click', async () =>
   await dismissSheet(settingsDialog);
   showCeremony(dedication);
 });
+
+const profileDialog = document.getElementById('profile-dialog');
+const profileOpen = document.getElementById('profile-open');
+const memoryAuthor = document.getElementById('memory-author');
+function initial(name) {
+  return [...name][0] || '';
+}
+for (const button of profileDialog.querySelectorAll('.profile-choices button')) {
+  button.querySelector('.profile-initial').textContent = initial(familyNames[button.value]);
+}
+
+function renderProfile() {
+  const chosen = familyPreference(profileKey);
+  const id = caregiver();
+  const name = familyNames[id] || 'Guest';
+  setText(document.getElementById('you-summary'), id ?
+    `This browser knows you as ${name}. Feeds, changes, memories and letters saved here carry your name.` :
+    chosen ? 'This browser is set up for a guest. Entries saved here have no name, and letters for a parent stay sealed.' :
+    'Choose who uses this browser so your entries carry your name.');
+  document.getElementById('you-switch').textContent = chosen ? 'Switch person' : 'Choose who you are';
+  profileOpen.hidden = !chosen;
+  profileOpen.firstElementChild.textContent = id ? initial(name) : '';
+  setText(document.getElementById('profile-name'), name);
+  profileOpen.setAttribute('aria-label', `Using Clover as ${name}. Switch person`);
+  for (const button of profileDialog.querySelectorAll('button[value]')) {
+    button.setAttribute('aria-pressed', String(button.value === chosen));
+  }
+  // Memories are signed by the person on this phone. A guest still picks a name.
+  memoryAuthor.hidden = Boolean(id);
+  if (id) memoryFields.author.value = String(id);
+  else if (memoryAuthor.dataset.signed) memoryFields.author.value = '';
+  memoryAuthor.dataset.signed = id ? 'true' : '';
+  lettersForProfile();
+  if (state) render();
+}
+
+function askProfile() {
+  if (profileDialog.open || closingSheets.has(profileDialog)) return;
+  profileDialog.showModal();
+  // Nobody is preselected on a first visit, so focus the form rather than a name.
+  (profileDialog.querySelector('button[aria-pressed=true]') || profileDialog.querySelector('form')).focus({preventScroll:true});
+}
+
+document.getElementById('profile-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const value = event.submitter?.value;
+  if (value !== '1' && value !== '2' && value !== 'guest') return;
+  rememberFamily(profileKey, value);
+  renderProfile();
+  dismissSheet(profileDialog);
+});
+profileOpen.addEventListener('click', askProfile);
+document.getElementById('you-switch').addEventListener('click', async () => {
+  if (closingSheets.has(settingsDialog)) return;
+  await dismissSheet(settingsDialog);
+  askProfile();
+});
+window.addEventListener('storage', event => { if (event.key === profileKey || event.key === null) renderProfile(); });
 
 function familyPost(path, data) {
   return request(path, {method:'POST', headers:{'X-Nursery-Client':'1'}, body:new URLSearchParams(data)});
@@ -3455,14 +3551,14 @@ resetForm.addEventListener('submit', async event => {
 });
 
 function renderSharedTimer() {
-  const {timerId, timerSince} = sharedTimer || {};
+  const {timerId, timerSince, timerBy} = sharedTimer || {};
   const seconds = timerSince ? Math.floor(Date.now() / 1000 - timerSince) : -1;
   const visible = Boolean(connected && timerId && seconds >= 0 && seconds < 7200 &&
     !(feedTimer?.requestId === timerId && !feedTimer.stoppedAt));
   sharedFeedTimer.hidden = !visible;
   if (visible) {
     const elapsed = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    setText(sharedFeedTimer, `Breastfeeding timer · ${elapsed}`);
+    setText(sharedFeedTimer, ['Breastfeeding timer', elapsed, familyNames[timerBy]].filter(Boolean).join(' · '));
   }
 }
 
@@ -3487,7 +3583,8 @@ async function refreshSharedTimer() {
 
 function queueSharedTimer(timer, active) {
   if (!timer) return;
-  mirrorPending = {id:timer.requestId, epoch:active ? Math.floor(timer.startedAt / 1000) : 0, generation:careGeneration};
+  mirrorPending = {id:timer.requestId, epoch:active ? Math.floor(timer.startedAt / 1000) : 0, generation:careGeneration,
+    caregiver:caregiver()};
   rememberFamily(timerClearKey, active ? '' : String(timer.requestId));
   publishTimer();
 }
@@ -3637,9 +3734,9 @@ async function loadFirsts(before = 0) {
 
 firsts.addEventListener('toggle', () => {
   if (!firsts.open) return;
-  if (!memoryFields.author.value) memoryFields.author.value = familyPreference(familyAuthorKey) || '';
   updateMemoryDate();
   if (!memoryFields.text.value) restoreMemoryDraft();
+  renderProfile();
   loadFirsts();
 });
 firstsMore.addEventListener('click', () => { if (firstsBefore) loadFirsts(firstsBefore); });
@@ -3656,7 +3753,6 @@ firstsForm.addEventListener('submit', async event => {
     return;
   }
   if (!text || encoder.encode(text).length > 240) { setText(firstsStatus, 'Enter a short memory to save.'); return; }
-  rememberFamily(familyAuthorKey, author);
   if (!firstDraft || firstDraft.text !== text || firstDraft.author !== author || firstDraft.day !== day) {
     // Noon avoids shifting a past calendar day at a daylight-saving boundary.
     const epoch = Math.floor((day === localInput(now).slice(0,10) ? now : happened).getTime() / 1000);
@@ -3756,7 +3852,9 @@ for (const sheet of document.querySelectorAll('dialog')) {
     dismissSheet(sheet);
   });
 }
+renderProfile();
 if (!familyPreference(dedicationKey)) showCeremony(dedication);
+else if (!familyPreference(profileKey)) askProfile();
 showDashboardView(dashboardView());
 refresh();
 setInterval(() => { if (!document.hidden) render(); }, 15000);

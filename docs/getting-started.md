@@ -36,7 +36,7 @@ On an existing Clover, [back up the journal](data.md) and keep the existing file
 
 Open **Serial Monitor** at **115200 baud**, send `?`, and look for a network beginning with `Nursery-` and its password. Use the password printed by your board. Keep this output private.
 
-On your phone, join that Wi-Fi network, choose to stay connected if warned about internet access, and visit **[http://192.168.4.1](http://192.168.4.1/)**. Break the seal on the letter, then tap the invitation to enter the garden. You should see **Today**. Missing room readings are expected without a sensor.
+On your phone, join that Wi-Fi network, choose to stay connected if warned about internet access, and visit **[http://192.168.4.1](http://192.168.4.1/)**. Break the seal on the letter, then tap the invitation to enter the garden and choose who you are. You should see **Today**. Missing room readings are expected without a sensor.
 
 ## 4. Join your home network
 
