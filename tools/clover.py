@@ -8,18 +8,20 @@ next to the submodule and keeps every generated file in its own build/ folder.
 from argparse import ArgumentParser
 import gzip
 import hashlib
+import hmac
 from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
 import platform
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import time
 import urllib.request
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 if sys.version_info < (3, 10):
     sys.exit("Use Python 3.10 or newer.")
@@ -93,6 +95,34 @@ def confirm_pin(family):
     return pin
 
 
+# Wireless update key -----------------------------------------------------------------------
+
+def key_folder():
+    """The per-user settings folder on this OS. Update keys live here, outside every repository."""
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return base / "Clover"
+
+
+def update_key(family):
+    """The 32-byte key this computer's builds accept updates with, created on first use."""
+    path = key_folder() / f"{family.name if family else 'clover'}.update-key"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Readable only by this user. Exclusive creation never replaces a key.
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+            file.write(secrets.token_hex(32) + "\n")
+        print(f"Created the wireless update key at {path}. Copy it to update from another computer.")
+    text = path.read_text().strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", text):
+        sys.exit(f"{path} is not a Clover update key. Restore it from a copy, or delete it and update once over USB.")
+    return bytes.fromhex(text)
+
+
 # Arduino CLI ------------------------------------------------------------------------------
 
 def arduino_ide_candidates():
@@ -138,7 +168,7 @@ def detect_port():
     if len(choices) == 1:
         return choices[0]
     if not choices:
-        sys.exit("No USB serial port found. Connect the board with a data cable or pass --port.")
+        sys.exit("No USB serial port found. Connect the board with a data cable, pass --port, or update with --wifi.")
     sys.exit("Several serial ports found. Pass one with --port: " + ", ".join(choices))
 
 
@@ -234,27 +264,65 @@ def build(args):
         compiled = out / "compiled"
         # The core links printf and scanf's decimal support into every sketch. Clover formats
         # readings itself, so leaving it out saves about 12 KB of flash.
+        # The firmware accepts wireless updates signed with this computer's key.
+        key = update_key(family)
+        words = ",".join(f"0x{key[i:i + 4].hex()}" for i in range(0, 32, 4))
         run(arduino_cli(), "compile", "--fqbn", BOARD, "--build-property", "build.float=",
+            "--build-property", f"compiler.cpp.extra_flags=-DCLOVER_UPDATE_KEY={words}",
             "--build-path", compiled, sketch)
         print(f"Compiled at {compiled}")
     return out, sketch
 
 
+def send_update(base, image, key):
+    """Send firmware over Wi-Fi, signed for one challenge from the board."""
+    try:
+        challenge = json.loads(fetch(base, "/api/update"))
+    except HTTPError as error:
+        sys.exit(error.read().decode(errors="replace") if error.code == 404 else f"The board refused the update: {error}")
+    firmware = image.read_bytes()
+    if len(firmware) > challenge["space"]:
+        sys.exit("The new firmware does not fit beside the running one. Update over USB.")
+    digest = hashlib.md5(firmware).digest()
+    proof = hmac.new(key, bytes.fromhex(challenge["nonce"]) + digest + len(firmware).to_bytes(4, "little"),
+                     hashlib.sha256).hexdigest()
+    boundary = "clover-" + secrets.token_hex(12)
+    body = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"firmware\"; filename=\"firmware.bin\"\r\n"
+            f"Content-Type: application/octet-stream\r\n\r\n").encode() + firmware + f"\r\n--{boundary}--\r\n".encode()
+    request = urllib.request.Request(base.rstrip("/") + "/api/update", data=body, method="POST", headers={
+        "Content-Type": f"multipart/form-data; boundary={boundary}", "X-Nursery-Client": "1",
+        "X-Update-MD5": digest.hex(), "X-Update-Size": str(len(firmware)), "X-Update-Proof": proof})
+    print(f"Sending {len(firmware):,} bytes over Wi-Fi to {base}")
+    try:
+        with _client.open(request, timeout=180) as response:
+            response.read()
+    except HTTPError as error:
+        sys.exit(f"The board kept its current firmware: {error.read().decode(errors='replace')}")
+
+
 def upload(args):
+    if args.wifi and (args.port or args.new_board or args.verify_only):
+        sys.exit("Use --wifi without --port, --new-board or --verify-only.")
     # Find the port before building so a missing board fails fast.
-    port = None if args.verify_only else (args.port or detect_port())
+    port = None if args.verify_only or args.wifi else (args.port or detect_port())
     args.sketch_only = args.verify_only
     if args.new_board and args.verify_only:
         sys.exit("Use --new-board or --verify-only, not both.")
     out, sketch = build(args)
     baseline = None if args.new_board else fingerprint(args.address)
-    if port:
+    if args.wifi:
+        send_update(args.address, out / "compiled" / f"{SKETCH_NAME}.ino.bin", update_key(family_root()))
+        # The board copies the new image into place, restarts and rejoins Wi-Fi.
+        print("Sent. Waiting for the board to restart.")
+        time.sleep(20)
+    elif port:
         print(f"Uploading to {port}")
         run(arduino_cli(), "upload", "--port", port, "--fqbn", BOARD, "--input-dir", out / "compiled", sketch)
     if args.new_board:
         print("Uploaded. Send ? in a serial monitor at 115200 baud for the hotspot details.")
         return
-    time.sleep(8)
+    if not args.wifi:
+        time.sleep(8)
     confirm_device(args.address, baseline, sketch / "Dashboard.h")
 
 
@@ -329,9 +397,10 @@ def main():
     command.add_argument("--sketch-only", action="store_true", help="generate the Arduino IDE sketch without compiling")
     command.set_defaults(run=build)
 
-    command = commands.add_parser("upload", help="build, upload over USB and confirm the device kept its data")
+    command = commands.add_parser("upload", help="build, upload over USB or Wi-Fi and confirm the device kept its data")
     personal(command)
     command.add_argument("--port", help="serial port such as COM3 or /dev/ttyUSB0 (detected when omitted)")
+    command.add_argument("--wifi", action="store_true", help="update a board on home Wi-Fi, signed with this computer's key")
     command.add_argument("--address", default=DEFAULT_ADDRESS, help=f"device address (default {DEFAULT_ADDRESS})")
     command.add_argument("--verify-only", action="store_true", help="compare the device with this build without flashing")
     command.add_argument("--new-board", action="store_true", help="flash a board that is not running Clover yet, without data checks")

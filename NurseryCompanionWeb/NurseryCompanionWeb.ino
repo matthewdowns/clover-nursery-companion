@@ -1,6 +1,8 @@
 #include <DHT.h>
 #include <ESP8266WebServer.h>
 #include <ESP8266mDNS.h>
+#include <Updater.h>
+#include <bearssl/bearssl_hmac.h>
 #include <ESP8266WiFi.h>
 #include <LittleFS.h>
 #include <math.h>
@@ -1478,6 +1480,164 @@ void finishCareRestore() {
   clearRestore();
 }
 
+// Wireless updates -------------------------------------------------------------------------------
+// The build tool keeps a random key on the computer that builds the firmware and compiles it in.
+// Each update proves it holds the key with an HMAC of a one-time challenge, the image's MD5 and
+// its size, so the key never crosses the network and a recorded update cannot be replayed.
+#ifdef CLOVER_UPDATE_KEY
+constexpr uint32_t updateKeyWords[] = {CLOVER_UPDATE_KEY};
+static_assert(sizeof(updateKeyWords) == 32, "The update key is 32 bytes.");
+constexpr bool updatesEnabled = true;
+#else
+constexpr uint32_t updateKeyWords[8] = {};
+constexpr bool updatesEnabled = false;
+#endif
+constexpr char updateDigestHeader[] = "X-Update-MD5";
+constexpr char updateSizeHeader[] = "X-Update-Size";
+constexpr char updateProofHeader[] = "X-Update-Proof";
+uint8_t updateNonce[16];
+bool updateNonceReady;
+uint32_t updateNonceAt;
+enum class UpdateStatus { Idle, Receiving, Ready, Refused, HomeOnly, Busy, Invalid, Failed };
+UpdateStatus updateStatus = UpdateStatus::Idle;
+
+bool parseHex(const String& text, uint8_t* out, size_t bytes) {
+  if (text.length() != bytes * 2) return false;
+  for (size_t i = 0; i < bytes * 2; ++i) {
+    const char c = text[i];
+    const int value = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 :
+        c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+    if (value < 0) return false;
+    out[i / 2] = static_cast<uint8_t>(i % 2 ? out[i / 2] | value : value << 4);
+  }
+  return true;
+}
+
+void writeHex(const uint8_t* bytes, size_t count, char* out) {
+  static constexpr char digits[] = "0123456789abcdef";
+  for (size_t i = 0; i < count; ++i) {
+    out[i * 2] = digits[bytes[i] >> 4];
+    out[i * 2 + 1] = digits[bytes[i] & 15];
+  }
+  out[count * 2] = '\0';
+}
+
+bool timerRunning() {
+  return sharedTimerId && millis() - sharedTimerSeen < 2UL * 60 * 60 * 1000;
+}
+
+// Discards a partly received image. The current firmware keeps running.
+void abortUpdate() {
+  if (!Update.isRunning()) return;
+  // A finished image with a checksum that cannot match is discarded too.
+  Update.setMD5("00000000000000000000000000000000");
+  Update.end();
+}
+
+void sendUpdateChallenge() {
+  server.sendHeader(F("Cache-Control"), F("no-store"));
+  if (!updatesEnabled) {
+    server.send(404, F("text/plain"), F("This firmware has no wireless updates. Update it once over USB."));
+    return;
+  }
+  for (size_t i = 0; i < sizeof(updateNonce); i += 4) {
+    const uint32_t random = ESP.random();
+    memcpy(updateNonce + i, &random, 4);
+  }
+  updateNonceReady = true;
+  updateNonceAt = millis();
+  char nonce[sizeof(updateNonce) * 2 + 1], response[96];
+  writeHex(updateNonce, sizeof(updateNonce), nonce);
+  snprintf(response, sizeof(response), "{\"nonce\":\"%s\",\"space\":%lu}", nonce,
+           static_cast<unsigned long>(ESP.getFreeSketchSpace()));
+  server.send(200, F("application/json"), response);
+}
+
+UpdateStatus startUpdate(const HTTPUpload& upload) {
+  // Each challenge allows one attempt and lasts two minutes.
+  const bool fresh = updateNonceReady && millis() - updateNonceAt < 120000;
+  uint8_t nonce[sizeof(updateNonce)];
+  memcpy(nonce, updateNonce, sizeof(nonce));
+  updateNonceReady = false;
+  if (!updatesEnabled || server.header(clientHeader) != "1") return UpdateStatus::Refused;
+  if (!homeMode || !homeLinkReady() || server.client().localIP() != WiFi.localIP()) return UpdateStatus::HomeOnly;
+  if (restarting || resetRebootPending || timeline.restoring() || timerRunning()) return UpdateStatus::Busy;
+  uint8_t digest[16], proof[32], expected[32];
+  uint32_t size;
+  if (!parseHex(server.header(updateDigestHeader), digest, sizeof(digest)) ||
+      !parseHex(server.header(updateProofHeader), proof, sizeof(proof)) ||
+      !parseNumber(server.header(updateSizeHeader), size) || !size || upload.name != "firmware") {
+    return UpdateStatus::Invalid;
+  }
+  if (!fresh) return UpdateStatus::Refused;
+  uint8_t key[32], sizeBytes[4];
+  for (size_t i = 0; i < 32; ++i) key[i] = static_cast<uint8_t>(updateKeyWords[i / 4] >> (24 - 8 * (i % 4)));
+  CareBackup::putWord(sizeBytes, size);
+  br_hmac_key_context keyContext;
+  br_hmac_context hmac;
+  br_hmac_key_init(&keyContext, &br_sha256_vtable, key, sizeof(key));
+  br_hmac_init(&hmac, &keyContext, 0);
+  br_hmac_update(&hmac, nonce, sizeof(nonce));
+  br_hmac_update(&hmac, digest, sizeof(digest));
+  br_hmac_update(&hmac, sizeBytes, sizeof(sizeBytes));
+  br_hmac_out(&hmac, expected);
+  uint8_t difference = 0;
+  for (size_t i = 0; i < sizeof(expected); ++i) difference |= expected[i] ^ proof[i];
+  if (difference) return UpdateStatus::Refused;
+  char md5[33];
+  writeHex(digest, sizeof(digest), md5);
+  Update.clearError();
+  if (!Update.begin(size) || !Update.setMD5(md5)) {
+    abortUpdate();
+    return UpdateStatus::Failed;
+  }
+  return UpdateStatus::Receiving;
+}
+
+void receiveUpdate() {
+  HTTPUpload& upload = server.upload();
+  if (upload.status == UPLOAD_FILE_START) {
+    abortUpdate();
+    updateStatus = startUpdate(upload);
+  } else if (upload.status == UPLOAD_FILE_WRITE && updateStatus == UpdateStatus::Receiving) {
+    if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+      abortUpdate();
+      updateStatus = UpdateStatus::Failed;
+    }
+  } else if (upload.status == UPLOAD_FILE_END && updateStatus == UpdateStatus::Receiving) {
+    // end() checks the size and the MD5 before the new image is allowed to boot.
+    updateStatus = Update.end() ? UpdateStatus::Ready : UpdateStatus::Failed;
+  } else if (upload.status == UPLOAD_FILE_ABORTED) {
+    abortUpdate();
+    updateStatus = UpdateStatus::Failed;
+  }
+}
+
+void finishUpdate() {
+  const UpdateStatus result = updateStatus;
+  updateStatus = UpdateStatus::Idle;
+  server.sendHeader(F("Cache-Control"), F("no-store"));
+  if (result == UpdateStatus::Ready) {
+    server.send(200, F("application/json"), F("{\"updated\":true}"));
+    Serial.println(F("\nFirmware updated over Wi-Fi. Restarting."));
+    restartAt = millis();
+    restarting = true;
+    return;
+  }
+  abortUpdate();
+  if (result == UpdateStatus::Refused) {
+    server.send(403, F("text/plain"), F("The update key or challenge did not match. Nothing was changed."));
+  } else if (result == UpdateStatus::HomeOnly) {
+    server.send(409, F("text/plain"), F("Wireless updates work only on home Wi-Fi."));
+  } else if (result == UpdateStatus::Busy) {
+    server.send(409, F("text/plain"), F("The board is busy. Finish the feed timer or restore and try again."));
+  } else if (result == UpdateStatus::Failed) {
+    server.send(503, F("text/plain"), F("The update did not finish. The current firmware keeps running."));
+  } else {
+    server.send(400, F("text/plain"), F("Send the firmware as a file named firmware with its MD5, size and proof."));
+  }
+}
+
 void recordEvent(EventKind kind) {
   if (server.header(clientHeader) != "1") {
     server.send(403, F("text/plain"), F("This request must come from the Clover Nursery Companion page or app."));
@@ -1708,7 +1868,8 @@ void setup() {
   familyVersion = ESP.random();
   keepsakeVersion = ESP.random();
 
-  server.collectHeaders(clientHeader, restoreHeader, "If-None-Match");
+  server.collectHeaders(clientHeader, restoreHeader, "If-None-Match", updateDigestHeader, updateSizeHeader,
+                        updateProofHeader);
   server.on(F("/"), HTTP_GET, sendDashboard);
   server.on(F("/api/lights"), HTTP_POST, changeLights);
   server.on(F("/api/status"), HTTP_GET, [] { sendStatus(); });
@@ -1751,6 +1912,8 @@ void setup() {
   server.on(F("/api/backup"), HTTP_GET, exportCareBackup);
   server.on(F("/api/restore"), HTTP_POST, finishCareRestore, receiveCareBackup);
   server.on(F("/api/wifi"), HTTP_POST, saveNetwork);
+  server.on(F("/api/update"), HTTP_GET, sendUpdateChallenge);
+  server.on(F("/api/update"), HTTP_POST, finishUpdate, receiveUpdate);
   server.begin();
   serverReady = true;
   printConnection();

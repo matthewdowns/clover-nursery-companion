@@ -111,9 +111,12 @@ python3 tools/clover.py setup                  # once per computer: ESP8266 core
 python3 tools/clover.py build                  # generate and compile, never flashes
 python3 tools/clover.py upload --verify-only   # compare a running board with this build
 python3 tools/clover.py upload                 # flash over USB, then confirm the data survived
+python3 tools/clover.py upload --wifi          # the same over home Wi-Fi, for a mounted board
 ```
 
 `setup` needs the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or Arduino IDE 2. `upload` finds the board's USB port on its own. For a board that is not running Clover yet, add `--new-board` to skip the data checks. Pass `--port` if more than one is connected. Before and after flashing it refuses an active feeding timer, compares the care log, Firsts, letters, birthday and light settings, and checks that the board serves this build. Close any serial monitor first. Back up the journal before every upload anyway.
+
+`upload --wifi` sends the firmware to the board on your home Wi-Fi, with the same checks before and after. The board must already run a build made by `clover.py` on this computer. Each build includes a random update key that `clover.py` creates on first use and keeps in your user settings folder: `~/Library/Application Support/Clover` on macOS, `%APPDATA%\Clover` on Windows and `~/.config/Clover` on Linux, named after the family repository. The key never leaves your computer. The board sends a one-time challenge, and `clover.py` answers it with a signature over the firmware's checksum and size. The board refuses a wrong answer before writing anything, refuses while it runs its own hotspot or a feeding timer, and keeps its current firmware if the transfer fails or the checksum differs. To update from another computer, copy the key file there. If the key is lost, update once over USB to build in a new one. Arduino IDE builds have no key, so they turn wireless updates off.
 
 To use Arduino IDE instead, run `build --sketch-only` and open `build/NurseryCompanionWeb/NurseryCompanionWeb.ino`. [Upload with the same board settings](getting-started.md#2-upload-the-sketch).
 

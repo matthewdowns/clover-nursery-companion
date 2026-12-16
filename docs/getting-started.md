@@ -29,6 +29,7 @@ Open [NurseryCompanionWeb.ino](../NurseryCompanionWeb/NurseryCompanionWeb.ino) f
 | Flash size on a new 4 MB board | 4MB (FS:2MB OTA:~1019KB) |
 | Erase Flash | Only Sketch |
 | Upload speed | 115200 |
+| lwIP Variant | v2 Higher Bandwidth |
 
 On an existing Clover, [back up the journal](data.md) and keep the existing filesystem layout. Close Serial Monitor if another program has the port open. Click **Upload** and wait for completion.
 
