@@ -26,7 +26,8 @@ if sys.version_info < (3, 10):
 
 CLOVER = Path(__file__).resolve().parent.parent
 SKETCH_NAME = "NurseryCompanionWeb"
-BOARD = "esp8266:esp8266:nodemcuv2:baud=115200,eesz=4M2M,wipe=none"
+# Full-size network packets (1,460 bytes, not 536) speed up the page and downloads.
+BOARD = "esp8266:esp8266:nodemcuv2:baud=115200,eesz=4M2M,wipe=none,ip=hb2f"
 CORE = "esp8266:esp8266@3.1.2"
 CORE_INDEX = "https://arduino.esp8266.com/stable/package_esp8266com_index.json"
 LIBRARIES = ("DHT sensor library", "Adafruit Unified Sensor")
@@ -157,7 +158,7 @@ def fingerprint(base):
     status = json.loads(fetch(base, "/api/status"))
     if not status["storageReady"] or status["setupMode"]:
         sys.exit("Check device storage and home Wi-Fi before uploading.")
-    if json.loads(fetch(base, "/api/feed-timer"))["timerId"]:
+    if status.get("timerId"):
         sys.exit("A shared timer is running. Wait until the feed is finished.")
     # The raw backup is the stored care records byte for byte, so a firmware change to the CSV
     # layout cannot look like lost data.

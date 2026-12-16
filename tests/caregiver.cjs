@@ -13,7 +13,8 @@ async function personal(browser, rows, base) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const now = Date.parse('2026-12-12T18:00:00Z') / 1000;
-  const status = {...base, familyVersion:4};
+  // The status poll carries the shared feed timer.
+  const status = {...base, familyVersion:4, timerId:9, timerSince:now-125, timerBy:1};
   const family = {birth:0, revision:4, generation:0, letters:[
     [1,101,now-600,0,'Thank you for last night.',1,2],
     [2,102,now-600,0,'Dad wrote this for Mom.',2,1],
@@ -28,7 +29,6 @@ async function personal(browser, rows, base) {
     if (path === '/') return route.fulfill({body:html,contentType:'text/html; charset=utf-8'});
     if (path === '/api/status') return route.fulfill({json:status});
     if (path === '/api/today') return route.fulfill({json:{events:rows,before:0,beforeEpoch:0,totals:[1,2],people:[1,1,1]}});
-    if (path === '/api/feed-timer') return route.fulfill({json:{timerId:9,timerSince:now-125,timerBy:1}});
     if (path === '/api/garden') return route.fulfill({json:{feeds:1,diapers:2,memories:0,entries:3,medals:[],firsts:0,generation:0,version:status.historyVersion}});
     if (path === '/api/family') {
       if (req.method() === 'POST') { saved.push(fields); status.familyVersion = ++family.revision; return route.fulfill({json:{saved:true}}); }

@@ -4,10 +4,12 @@
 #include <stdint.h>
 #include <string.h>
 
+// A backup is a header (signature, record count, body bytes), the body and a checksum of the body.
+// The body is each record followed by its note.
 struct CareBackup {
-  static constexpr char signature[] = "NURSERY3";
+  static constexpr char signature[] = "NURSERY4";
   static constexpr size_t signatureSize = 8;
-  static constexpr size_t headerSize = signatureSize + 4;
+  static constexpr size_t headerSize = signatureSize + 8;
   static constexpr size_t footerSize = 4;
   static constexpr uint32_t initialHash = 2166136261U;
 
@@ -26,15 +28,17 @@ struct CareBackup {
     return previous;
   }
 
+  // Each record takes recordSize bytes and up to noteLimit more for its note.
   template <typename Write>
-  bool consume(const uint8_t* data, size_t length, size_t recordSize, size_t capacity, Write write) {
+  bool consume(const uint8_t* data, size_t length, size_t recordSize, size_t noteLimit, size_t capacity, Write write) {
     if (headerUsed_ < headerSize) {
       const size_t count = take(header_ + headerUsed_, headerSize - headerUsed_, data, length);
       headerUsed_ += count;
       if (headerUsed_ < headerSize) return true;
       records = word(header_ + signatureSize);
-      if (memcmp(header_, signature, signatureSize) != 0 || records > capacity) return false;
-      remaining_ = records * recordSize;
+      remaining_ = word(header_ + signatureSize + 4);
+      if (memcmp(header_, signature, signatureSize) != 0 || records > capacity ||
+          remaining_ < records * recordSize || remaining_ > records * (recordSize + noteLimit)) return false;
     }
     if (remaining_) {
       const size_t count = length < remaining_ ? length : remaining_;

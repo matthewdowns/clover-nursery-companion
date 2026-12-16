@@ -74,7 +74,29 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.locator('#entry-cancel').tap();
     await page.locator('#discard-confirm').tap();
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    // A backup in the board's format: two records, the first with a note, the second removed.
+    const backup = await page.evaluate(() => {
+      const note = new TextEncoder().encode('Hi');
+      const body = new Uint8Array(32 * 2 + note.length);
+      const view = new DataView(body.buffer);
+      view.setUint32(0, 1781000000, true); view.setUint32(4, 1, true); body[31] = note.length; body.set(note, 32);
+      view.setUint32(34, 1781000600, true); view.setUint32(38, 2, true); body[34 + 26] = 1; body[34 + 30] = 0x80;
+      const pack = data => {
+        const file = new Uint8Array(16 + data.length + 4);
+        const out = new DataView(file.buffer);
+        file.set(new TextEncoder().encode('NURSERY4'));
+        out.setUint32(8, 2, true); out.setUint32(12, data.length, true); file.set(data, 16);
+        let checksum = 2166136261;
+        for (const byte of data) checksum = Math.imul(checksum ^ byte, 16777619);
+        out.setUint32(16 + data.length, checksum >>> 0, true);
+        return file.buffer;
+      };
+      const tryParse = data => { try { return parseCareBackup(pack(data)); } catch (error) { return error.message; } };
+      const zeroInNote = body.slice(); zeroInNote[33] = 0;
+      return [tryParse(body), tryParse(zeroInNote), tryParse(body.subarray(0, 60))];
+    });
+    assert.deepEqual(backup, [{slots:2, records:1, earliest:1781000000, latest:1781000000}, 'Invalid record', 'Invalid backup size']);
     assert.deepEqual(errors,[]);
-    console.log('Hidden journal stays idle, date, filter, scroll, open row, recent shortcut, and unsaved-note protection passed.');
+    console.log('Hidden journal stays idle, date, filter, scroll, open row, recent shortcut, unsaved-note protection and backup checks passed.');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

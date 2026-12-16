@@ -58,7 +58,6 @@ uint32_t sharedTimerSeen;
 uint8_t sharedTimerBy;
 enum class RestoreStatus { Idle, Receiving, Ready, Invalid, Unavailable, NotEmpty };
 RestoreStatus restoreStatus = RestoreStatus::Idle;
-File restoreFile;
 CareBackup restoreFrame;
 uint32_t restoreNonce;
 bool storageReady;
@@ -375,6 +374,16 @@ void sendTrend() {
   server.chunkedResponseFinalize();
 }
 
+// The timer's fields, without braces, for the status poll and the timer's own reply.
+void sharedTimerFields(char* out, size_t size) {
+  constexpr unsigned long timerLifetime = 2UL * 60 * 60 * 1000;
+  const bool timerFresh = sharedTimerId && millis() - sharedTimerSeen < timerLifetime;
+  snprintf(out, size, "\"timerId\":%lu,\"timerSince\":%lu,\"timerBy\":%u",
+      timerFresh ? static_cast<unsigned long>(sharedTimerId) : 0UL,
+      timerFresh ? static_cast<unsigned long>(sharedTimerStart) : 0UL,
+      timerFresh ? static_cast<unsigned>(sharedTimerBy) : 0U);
+}
+
 void sendStatus(uint32_t savedId = 0) {
   char degrees[12] = "null";
   char relativeHumidity[12] = "null";
@@ -396,8 +405,9 @@ void sendStatus(uint32_t savedId = 0) {
         static_cast<unsigned>(entry.caregiver));
   }
   strcpy(recent + length, "]");
-  char response[800], lightData[96];
+  char response[860], lightData[96], timerData[70];
   lightingState(lightData,sizeof(lightData));
+  sharedTimerFields(timerData, sizeof(timerData));
   const auto& bottle = timeline.latestBottle();
   const auto& feed = timeline.latestRecord(EventKind::Feed);
   const auto& diaper = timeline.latestRecord(EventKind::Diaper);
@@ -405,7 +415,7 @@ void sendStatus(uint32_t savedId = 0) {
            "{\"temperatureC\":%s,\"humidity\":%s,\"sensorError\":%s,\"sampleAgeSeconds\":%s,"
            "\"storageReady\":%s,\"lastFeed\":%lu,\"lastDiaper\":%lu,"
            "\"setupMode\":%s,\"homeJoinFailed\":%s,\"historyVersion\":%lu,\"familyVersion\":%lu,\"keepsakeVersion\":%lu,"
-           "\"feedDetails\":[%u,%u,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s}",
+           "\"feedDetails\":[%u,%u,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s,%s}",
            degrees, relativeHumidity, sensorError ? "true" : "false", sampleAge,
            timelineReady ? "true" : "false", static_cast<unsigned long>(timeline.latest(EventKind::Feed)),
            static_cast<unsigned long>(timeline.latest(EventKind::Diaper)), homeMode ? "false" : "true",
@@ -413,7 +423,7 @@ void sendStatus(uint32_t savedId = 0) {
            static_cast<unsigned>(feed.subtype), static_cast<unsigned>(feed.quantity), static_cast<unsigned>(feed.caregiver()),
            static_cast<unsigned>(bottle.subtype), static_cast<unsigned>(bottle.quantity),
            static_cast<unsigned>(diaper.subtype), static_cast<unsigned>(diaper.fullness), static_cast<unsigned>(diaper.caregiver()), static_cast<unsigned long>(savedId),
-           trendEpochOffset ? "true" : "false", static_cast<unsigned long>(dataGeneration), recent,lightData);
+           trendEpochOffset ? "true" : "false", static_cast<unsigned long>(dataGeneration), recent, lightData, timerData);
   server.sendHeader(F("Cache-Control"), F("no-store"));
   server.send(200, F("application/json"), response);
 }
@@ -552,13 +562,9 @@ void changeLights() {
 }
 
 void sendSharedTimer() {
-  constexpr unsigned long timerLifetime = 2UL * 60 * 60 * 1000;
-  const bool timerFresh = sharedTimerId && millis() - sharedTimerSeen < timerLifetime;
-  char response[72];
-  snprintf(response, sizeof(response), "{\"timerId\":%lu,\"timerSince\":%lu,\"timerBy\":%u}",
-      timerFresh ? static_cast<unsigned long>(sharedTimerId) : 0UL,
-      timerFresh ? static_cast<unsigned long>(sharedTimerStart) : 0UL,
-      timerFresh ? static_cast<unsigned>(sharedTimerBy) : 0U);
+  char response[72] = "{";
+  sharedTimerFields(response + 1, sizeof(response) - 2);
+  strcat(response, "}");
   server.sendHeader(F("Cache-Control"), F("no-store"));
   server.send(200, F("application/json"), response);
 }
@@ -648,9 +654,14 @@ void saveFirst() {
 }
 
 // Only the compressed page is stored. Every browser accepts gzip, and keeping one copy leaves
-// flash for features.
+// flash for features. Phones keep the page and download it again only after a firmware update.
 void sendDashboard() {
-  server.sendHeader(F("Cache-Control"), F("no-store"));
+  server.sendHeader(F("Cache-Control"), F("no-cache"));
+  server.sendHeader(F("ETag"), dashboardTag);
+  if (server.header(F("If-None-Match")) == dashboardTag) {
+    server.send(304);
+    return;
+  }
   server.sendHeader(F("Content-Encoding"), F("gzip"));
   server.send_P(200, PSTR("text/html; charset=utf-8"), reinterpret_cast<PGM_P>(dashboardGzip), sizeof(dashboardGzip));
 }
@@ -724,14 +735,16 @@ bool noteMatches(const char* note, const char* query, size_t length) {
   return false;
 }
 
-void sendChronologicalPage(File& file, uint32_t start, uint32_t end, CarePosition cursor, int filterKind,
+void sendChronologicalPage(uint32_t start, uint32_t end, CarePosition cursor, int filterKind,
                           const char* query = "", size_t queryLength = 0) {
   constexpr size_t pageSize = 12;
   CarePosition positions[pageSize + 1]{};
   unsigned totals[2]{}, people[4]{};
+  Timeline::Reader reader(timeline);
   for (size_t index = 0; index < timeline.size(); ++index) {
     CareEvent event{};
-    if (!Timeline::read(file, event)) { server.chunkedResponseFinalize(); return; }
+    // Notes are read only to search them.
+    if (!reader.next(event, queryLength > 0)) { server.chunkedResponseFinalize(); return; }
     if (index % 32 == 0) yield();
     const CarePosition point{event.epoch, event.id, index};
     if (event.removed() || event.epoch < start || event.epoch >= end || !noteMatches(event.notes, query, queryLength)) continue;
@@ -749,7 +762,7 @@ void sendChronologicalPage(File& file, uint32_t start, uint32_t end, CarePositio
   server.sendContent("{\"events\":[");
   for (size_t i = 0; i < pageSize && positions[i].id; ++i) {
     CareEvent event{};
-    if (!Timeline::readAt(file, positions[i].index, event)) { server.chunkedResponseFinalize(); return; }
+    if (!reader.at(positions[i].index, event, true)) { server.chunkedResponseFinalize(); return; }
     sendCareRow(event, i != 0);
   }
   const auto next = positions[pageSize].id ? positions[pageSize - 1] : CarePosition{};
@@ -851,12 +864,11 @@ void saveFamily() {
 
 bool countGarden(Garden::Summary& day, Garden::Medals& awards, uint32_t midnight) {
   unsigned feeds=0, changes=0, authors=0;
-  File file = timeline.open();
-  if (!file) return false;
+  Timeline::Reader reader(timeline);
   for (size_t i=0; i<timeline.size(); ++i) {
     if (i%32 == 0) yield();
     CareEvent event{};
-    if (!Timeline::read(file,event)) return false;
+    if (!reader.next(event)) return false;
     if (event.removed()) continue;
     ++day.entries;
     const bool feed = event.kind == EventKind::Feed;
@@ -894,7 +906,7 @@ bool countGarden(Garden::Summary& day, Garden::Medals& awards, uint32_t midnight
       ++day.diapersBy[who];
     }
   }
-  file.close();
+  File file;
   size_t count;
   if (!countFirsts(file,count)) return false;
   day.firsts = count;
@@ -980,13 +992,13 @@ void sendGarden() {
   }
   server.sendContent("],\"feedTimes\":[");
   if (!saved.dates[Garden::Midnight] && saved.dates[Garden::FirstFeed]) {
-    File file=timeline.open();
+    Timeline::Reader reader(timeline);
     size_t used=0;
     bool comma=false;
     for (size_t i=0;i<timeline.size();++i) {
       if (i%32==0) yield();
       CareEvent event{};
-      if (!Timeline::read(file,event)) { server.sendContent(""); return; }
+      if (!reader.next(event)) { server.sendContent(""); return; }
       if (event.removed() || event.kind!=EventKind::Feed) continue;
       used+=snprintf(json+used,sizeof(json)-used,"%s%lu",comma?",":"",(unsigned long)event.epoch);
       comma=true;
@@ -1225,8 +1237,7 @@ void sendToday() {
   }
   int filterKind;
   if (!parseCareKind(filterKind)) return;
-  File file = timelineReady ? timeline.open() : File{};
-  if (!file) {
+  if (!timelineReady) {
     server.send(503, F("text/plain"), F("Could not read the care history."));
     return;
   }
@@ -1236,7 +1247,7 @@ void sendToday() {
     return;
   }
   if (details && server.arg("order") == "time") {
-    sendChronologicalPage(file, start, end, {beforeEpoch, before, 0}, filterKind);
+    sendChronologicalPage(start, end, {beforeEpoch, before, 0}, filterKind);
     return;
   }
   server.sendContent(details ? "{\"events\":[" : "[");
@@ -1245,9 +1256,10 @@ void sendToday() {
   const size_t count = timeline.size();
   uint32_t lastId = 0;
   bool more = false;
+  Timeline::Reader reader(timeline);
   for (size_t index = 0; index < count; ++index) {
     CareEvent event{};
-    if (!(details ? Timeline::readAt(file, count - index - 1, event) : Timeline::read(file, event))) {
+    if (!(details ? reader.at(count - index - 1, event) : reader.next(event))) {
       server.chunkedResponseFinalize();  // An incomplete array tells the client the read failed.
       return;
     }
@@ -1261,6 +1273,10 @@ void sendToday() {
       break;
     }
     if (details) {
+      if (!reader.note(event)) {
+        server.chunkedResponseFinalize();
+        return;
+      }
       sendCareRow(event, sent != 0);
     } else {
       snprintf(chunk, sizeof(chunk), "%s[%lu,%u,%u,%u,%u]", sent ? "," : "",
@@ -1292,8 +1308,7 @@ void searchCareNotes() {
     server.send(400, F("text/plain"), F("Enter 1 to 64 bytes of search text."));
     return;
   }
-  File file = timelineReady ? timeline.open() : File{};
-  if (!file) {
+  if (!timelineReady) {
     server.send(503, F("text/plain"), F("Could not read the care history."));
     return;
   }
@@ -1302,7 +1317,7 @@ void searchCareNotes() {
     server.send(505, F("text/plain"), F("This endpoint requires HTTP/1.1."));
     return;
   }
-  sendChronologicalPage(file, minimumTimestamp, maximumTimestamp + 1, {beforeEpoch, before, 0}, -1,
+  sendChronologicalPage(minimumTimestamp, maximumTimestamp + 1, {beforeEpoch, before, 0}, -1,
                         query.c_str(), query.length());
 }
 
@@ -1315,8 +1330,7 @@ void exportCsv() {
   }
   int filterKind;
   if (!parseCareKind(filterKind)) return;
-  File file = timelineReady ? timeline.open() : File{};
-  if (!file) {
+  if (!timelineReady) {
     server.send(503, F("text/plain"), F("Could not read the care log."));
     return;
   }
@@ -1333,9 +1347,10 @@ void exportCsv() {
   }
   CareCsv csv([](const char* data, size_t bytes) { server.sendContent(data, bytes); }, caregiverNames);
   csv.header();
+  Timeline::Reader reader(timeline);
   for (size_t index = 0; index < timeline.size(); ++index) {
     CareEvent event{};
-    if (!Timeline::read(file, event)) {
+    if (!reader.next(event, true)) {
       server.client().stop();  // An interrupted download must not look like a complete export.
       return;
     }
@@ -1352,39 +1367,56 @@ void exportCsv() {
 }
 
 void exportCareBackup() {
-  File file = timelineReady ? timeline.open() : File{};
-  if (!file || file.size() != timeline.size() * sizeof(CareEvent)) {
+  if (!timelineReady) {
     server.send(503, F("text/plain"), F("Could not read the care log."));
     return;
   }
-  uint8_t buffer[768];
-  memcpy(buffer, CareBackup::signature, CareBackup::signatureSize);
-  CareBackup::putWord(buffer + CareBackup::signatureSize, timeline.size());
-  size_t remaining = file.size();
+  uint8_t header[CareBackup::headerSize];
+  const size_t body = timeline.backupBytes();
+  memcpy(header, CareBackup::signature, CareBackup::signatureSize);
+  CareBackup::putWord(header + CareBackup::signatureSize, timeline.size());
+  CareBackup::putWord(header + CareBackup::signatureSize + 4, body);
   server.sendHeader(F("Cache-Control"), F("no-store"));
   server.sendHeader(F("Content-Disposition"), F("attachment; filename=\"nursery-care-backup.nursery\""));
-  server.setContentLength(CareBackup::headerSize + remaining + CareBackup::footerSize);
+  server.setContentLength(CareBackup::headerSize + body + CareBackup::footerSize);
   server.send(200, F("application/octet-stream"), "");
-  server.sendContent(reinterpret_cast<const char*>(buffer), CareBackup::headerSize);
+  server.sendContent(reinterpret_cast<const char*>(header), CareBackup::headerSize);
+  // Each record, with no note offset, then its note. Gathered so each send fills a packet.
+  uint8_t buffer[640];
+  size_t used = 0, sent = 0;
   uint32_t checksum = CareBackup::initialHash;
-  while (remaining) {
-    const size_t count = remaining < sizeof(buffer) ? remaining : sizeof(buffer);
-    if (file.read(buffer, count) != count) {
+  const auto flush = [&] {
+    checksum = CareBackup::hash(checksum, buffer, used);
+    server.sendContent(reinterpret_cast<const char*>(buffer), used);
+    sent += used;
+    used = 0;
+  };
+  Timeline::Reader reader(timeline);
+  for (size_t index = 0; index < timeline.size(); ++index) {
+    CareEvent event{};
+    if (!reader.next(event, true)) {
       server.client().stop();
       return;
     }
-    checksum = CareBackup::hash(checksum, buffer, count);
-    server.sendContent(reinterpret_cast<const char*>(buffer), count);
-    remaining -= count;
-    yield();
+    event.noteAt = 0;
+    if (used + sizeof(CareRecord) + event.noteLength > sizeof(buffer)) flush();
+    memcpy(buffer + used, static_cast<const CareRecord*>(&event), sizeof(CareRecord));
+    memcpy(buffer + used + sizeof(CareRecord), event.notes, event.noteLength);
+    used += sizeof(CareRecord) + event.noteLength;
+    if (index % 32 == 0) yield();
   }
-  CareBackup::putWord(buffer, checksum);
-  server.sendContent(reinterpret_cast<const char*>(buffer), CareBackup::footerSize);
+  if (used) flush();
+  if (sent != body) {
+    server.client().stop();
+    return;
+  }
+  CareBackup::putWord(header, checksum);
+  server.sendContent(reinterpret_cast<const char*>(header), CareBackup::footerSize);
 }
 
+// Ends any restore in progress. One that did not finish leaves the log empty, as it was.
 void clearRestore() {
-  restoreFile.close();
-  if (storageReady && LittleFS.exists(Timeline::restorePath())) LittleFS.remove(Timeline::restorePath());
+  if (timeline.restoring()) timeline.abortRestore();
   restoreStatus = RestoreStatus::Idle;
   restoreNonce = 0;
 }
@@ -1401,20 +1433,14 @@ void receiveCareBackup() {
     if (!timelineReady) { restoreStatus = RestoreStatus::Unavailable; return; }
     if (!timeline.emptyForRestore()) { restoreStatus = RestoreStatus::NotEmpty; return; }
     if (upload.name != "backup") { restoreStatus = RestoreStatus::Invalid; return; }
-    restoreFile = LittleFS.open(Timeline::restorePath(), "w");
     restoreFrame = CareBackup{};
-    restoreStatus = restoreFile ? RestoreStatus::Receiving : RestoreStatus::Unavailable;
+    restoreStatus = timeline.beginRestore() ? RestoreStatus::Receiving : RestoreStatus::Unavailable;
   } else if (upload.status == UPLOAD_FILE_WRITE && restoreStatus == RestoreStatus::Receiving) {
-    bool writeFailed = false;
-    if (!restoreFrame.consume(upload.buf, upload.currentSize, sizeof(CareEvent), Timeline::capacity(),
-        [&writeFailed](const uint8_t* bytes, size_t length) {
-          writeFailed = restoreFile.write(bytes, length) != length;
-          return !writeFailed;
-        })) {
-      restoreStatus = writeFailed ? RestoreStatus::Unavailable : RestoreStatus::Invalid;
+    if (!restoreFrame.consume(upload.buf, upload.currentSize, sizeof(CareRecord), noteLimit, Timeline::capacity(),
+        [](const uint8_t* bytes, size_t length) { return timeline.restoreBytes(bytes, length); })) {
+      restoreStatus = RestoreStatus::Invalid;
     }
   } else if (upload.status == UPLOAD_FILE_END && restoreStatus == RestoreStatus::Receiving) {
-    restoreFile.close();
     restoreStatus = restoreFrame.complete() ? RestoreStatus::Ready : RestoreStatus::Invalid;
   } else if (upload.status == UPLOAD_FILE_ABORTED) {
     clearRestore();
@@ -1429,13 +1455,13 @@ void finishCareRestore() {
     server.send(403, F("text/plain"), F("Open the restore form on the Clover Nursery Companion dashboard."));
   } else if (!nonce || nonce != restoreNonce) {
     server.send(400, F("text/plain"), F("No backup file was received."));
-  } else if (result == RestoreStatus::NotEmpty || (result == RestoreStatus::Ready && !timeline.emptyForRestore())) {
+  } else if (result == RestoreStatus::NotEmpty) {
     server.send(409, F("text/plain"), F("Restoring requires an empty care log."));
   } else if (result == RestoreStatus::Unavailable) {
     server.send(503, F("text/plain"), F("Storage is unavailable or has insufficient space."));
   } else if (result != RestoreStatus::Ready) {
     server.send(400, F("text/plain"), F("The backup is incomplete or invalid."));
-  } else if (!timeline.restoreEmpty(restoreFrame.records)) {
+  } else if (!timeline.finishRestore(restoreFrame.records)) {
     server.send(422, F("text/plain"), F("The backup records could not be restored."));
   } else {
     ++historyVersion;
@@ -1674,13 +1700,12 @@ void setup() {
   familyVersion = ESP.random();
   keepsakeVersion = ESP.random();
 
-  server.collectHeaders(clientHeader, restoreHeader);
+  server.collectHeaders(clientHeader, restoreHeader, "If-None-Match");
   server.on(F("/"), HTTP_GET, sendDashboard);
   server.on(F("/api/lights"), HTTP_POST, changeLights);
   server.on(F("/api/status"), HTTP_GET, [] { sendStatus(); });
   server.on(F("/api/reset/prepare"), HTTP_POST, prepareDeviceReset);
   server.on(F("/api/reset/commit"), HTTP_POST, finishDeviceReset);
-  server.on(F("/api/feed-timer"), HTTP_GET, sendSharedTimer);
   server.on(F("/api/feed-timer"), HTTP_POST, updateSharedTimer);
   server.on(F("/api/garden"), HTTP_GET, sendGarden);
   server.on(F("/api/garden"), HTTP_POST, sendGarden);

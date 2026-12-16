@@ -18,7 +18,7 @@
 | Unsynced entries, timer controls, who is using the browser, appearance, letter receipts, hearts already seen and the last visit | Browser at the original dashboard address | Sync or transfer pending entries before changing addresses |
 | Name, dedication and author labels | [Local profile](personalization.md) and firmware | Keep the profile outside public version control |
 
-The care log holds **4,096 slots**. The next successful new save after it fills clears the oldest 512 slots. Deleted records still use slots until rollover. See **Settings → Data → Local storage**. Firsts have a separate limit of 256 memories. Keepsakes keep up to 1,024 hearts, 800 daily lines and 200 measurements, each dropping its oldest record when full.
+The care log holds **24,576 slots**, about three and a half years at 18 feeds and changes a day. The next successful new save after it fills clears the oldest 1,024 slots. Notes count too: if records and notes together pass about 1 MB, which takes thousands of long notes, the oldest 1,024 slots clear early. Deleted records still use slots until rollover. See **Settings → Data → Local storage**. Firsts have a separate limit of 256 memories. Keepsakes keep up to 1,024 hearts, 800 daily lines and 200 measurements, each dropping its oldest record when full.
 
 ## Pending entries
 

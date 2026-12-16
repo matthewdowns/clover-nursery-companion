@@ -48,13 +48,15 @@ python tests/theme.py
 python tests/extras.py
 ```
 
-The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile, theme and extras tests build in a temporary folder. Two host tests run firmware code on your computer: the lighting engine for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound, and the keepsake store for replacement, rollover, removal, power cuts and damaged files.
+The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile, theme and extras tests build in a temporary folder. Three host tests run firmware code on your computer: the lighting engine for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound, the keepsake store for replacement, rollover, removal, power cuts and damaged files, and the care log for retries, edits, segment rollover, the notes budget, backup and restore, and recovery after a power cut.
 
 ```sh
 c++ -std=c++14 tests/flowers.cpp -o flowers-test
 ./flowers-test
 c++ -std=c++17 -Itests/mock -INurseryCompanionWeb tests/keepsakes.cpp -o keepsakes-test
 ./keepsakes-test
+c++ -std=c++17 -Itests/mock -INurseryCompanionWeb tests/timeline.cpp -o timeline-test
+./timeline-test
 ```
 
 On Windows, use the `c++` from MinGW-w64 or LLVM. Git ignores the executable. For a board build, install the Arduino dependencies once, then compile the generic sketch. Neither command flashes a board.

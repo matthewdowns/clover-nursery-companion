@@ -2305,6 +2305,7 @@ async function refresh() {
   clearTimeout(statusRefreshTimer);
   refreshing = true;
   const version = writeVersion;
+  const timerVersion = sharedTimerVersion;
   try {
     const updated = await request('/api/status');
     if (version !== writeVersion) return;
@@ -2314,7 +2315,7 @@ async function refresh() {
     state = updated;
     connected = true;
     ensureTrendClock();
-    refreshSharedTimer();
+    refreshSharedTimer(updated, timerVersion);
     publishTimer();
   } catch {
     if (version !== writeVersion) return;
@@ -2429,7 +2430,6 @@ function applyCareGeneration(generation) {
   rememberFamily(timerClearKey, '');
   sharedTimer = undefined;
   sharedTimerVersion++;
-  sharedTimerCheckedAt = -Infinity;
   receipt = confirmed = undefined;
   today = displayedDay = displayedEvents = journalPlace = recentCareTarget = undefined;
   timelineList.replaceChildren();
@@ -2509,33 +2509,42 @@ function pendingCareKey(event, payload) {
   return `${careSavePrefix}${event}:${payload.requestId}:${payload.epoch}`;
 }
 
+// A backup is "NURSERY4", the record count and body size, then each 32-byte record followed by
+// its note, then a checksum of the body.
+const backupLimit = 24576;
 function parseCareBackup(buffer) {
-  const recordSize = 188;
-  const headerSize = 12;
+  const recordSize = 32;
+  const headerSize = 16;
   const footerSize = 4;
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
   if (bytes.length < headerSize + footerSize ||
-      String.fromCharCode(...bytes.subarray(0,8)) !== 'NURSERY3') throw new Error('Invalid backup');
+      String.fromCharCode(...bytes.subarray(0,8)) !== 'NURSERY4') throw new Error('Invalid backup');
   const slots = view.getUint32(8, true);
-  const end = headerSize + slots * recordSize;
-  if (slots > 4096 || end + footerSize !== bytes.length) throw new Error('Invalid backup size');
+  const end = headerSize + view.getUint32(12, true);
+  if (slots > backupLimit || end + footerSize !== bytes.length) throw new Error('Invalid backup size');
   let checksum = 2166136261;
   for (let offset = headerSize; offset < end; offset++) checksum = Math.imul(checksum ^ bytes[offset], 16777619);
   if ((checksum >>> 0) !== view.getUint32(end, true)) throw new Error('Damaged backup');
 
-  let records = 0, earliest = 0, latest = 0, lastId = 0;
-  for (let offset = headerSize; offset < end; offset += recordSize) {
+  let records = 0, earliest = 0, latest = 0, lastId = 0, count = 0, offset = headerSize;
+  for (; offset + recordSize <= end; count++) {
     const epoch = view.getUint32(offset, true);
     const id = view.getUint32(offset + 4, true);
-    if (epoch < 1704067200 || epoch > 4102444799 || id <= lastId ||
-        bytes[offset + 14] > 1 || bytes[offset + 177] !== 0) throw new Error('Invalid record');
+    const removed = bytes[offset + 30] & 0x80;
+    const note = bytes[offset + 31];
+    if (epoch < 1704067200 || epoch > 4102444799 || id <= lastId || bytes[offset + 26] > 1 || note > 160 ||
+        (removed && note) || bytes.subarray(offset + recordSize, offset + recordSize + note).includes(0)) {
+      throw new Error('Invalid record');
+    }
     lastId = id;
-    if (bytes[offset + 179] & 0x80) continue;
+    offset += recordSize + note;
+    if (removed) continue;
     records++;
     earliest = earliest ? Math.min(earliest, epoch) : epoch;
     latest = Math.max(latest, epoch);
   }
+  if (offset !== end || count !== slots) throw new Error('Invalid backup size');
   return {slots, records, earliest, latest};
 }
 
@@ -2555,7 +2564,7 @@ backupFile.addEventListener('change', async () => {
   backupPreview.dataset.tone = '';
   setText(backupPreview, 'Checking backup…');
   try {
-    if (file.size > 12 + 4096 * 188 + 4) throw new Error('Backup is too large');
+    if (file.size > 16 + backupLimit * (32 + 160) + 4) throw new Error('Backup is too large');
     const {slots, records, earliest, latest} = parseCareBackup(await file.arrayBuffer());
     if (!slots) {
       setText(backupPreview, 'This backup contains an empty care log.');
@@ -3337,8 +3346,6 @@ const roomStatus = document.getElementById('room-status');
 const memoryDate = new Intl.DateTimeFormat(undefined, {month:'short',day:'numeric',year:'numeric'});
 const sharedFeedTimer = document.getElementById('shared-feed-timer');
 let sharedTimer;
-let sharedTimerCheckedAt = -Infinity;
-let sharedTimerLoading = false;
 let sharedTimerVersion = 0;
 const firsts = document.getElementById('firsts');
 const composer = document.getElementById('compose-first');
@@ -3643,23 +3650,14 @@ function renderSharedTimer() {
   }
 }
 
-async function refreshSharedTimer() {
-  if (!connected || sharedTimerLoading || mirrorBusy || performance.now() - sharedTimerCheckedAt < 9000) return;
-  sharedTimerLoading = true;
-  const version = sharedTimerVersion;
-  try {
-    const current = await request('/api/feed-timer');
-    if (version !== sharedTimerVersion) return;
-    sharedTimer = current;
-    if (feedTimer && !feedTimer.stoppedAt && !current.timerId && Date.now() - feedTimer.startedAt < 7200000) {
-      queueSharedTimer(feedTimer, true);
-    }
-  } catch { /* Retry when the board next responds. */ }
-  finally {
-    sharedTimerCheckedAt = performance.now();
-    sharedTimerLoading = false;
-    renderSharedTimer();
+// The status poll carries the shared timer. Skip a reading taken while this phone was changing it.
+function refreshSharedTimer({timerId, timerSince, timerBy}, version) {
+  if (mirrorBusy || version !== sharedTimerVersion) return;
+  sharedTimer = {timerId, timerSince, timerBy};
+  if (feedTimer && !feedTimer.stoppedAt && !timerId && Date.now() - feedTimer.startedAt < 7200000) {
+    queueSharedTimer(feedTimer, true);
   }
+  renderSharedTimer();
 }
 
 function queueSharedTimer(timer, active) {

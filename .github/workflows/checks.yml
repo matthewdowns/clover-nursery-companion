@@ -36,12 +36,14 @@ jobs:
           python tests/profile.py
           python tests/theme.py
           python tests/extras.py
-      - name: Lighting engine and keepsakes
+      - name: Lighting engine, keepsakes and care log
         run: |
           c++ -std=c++14 tests/flowers.cpp -o flowers-test
           ./flowers-test
           c++ -std=c++17 -Itests/mock -INurseryCompanionWeb tests/keepsakes.cpp -o keepsakes-test
           ./keepsakes-test
+          c++ -std=c++17 -Itests/mock -INurseryCompanionWeb tests/timeline.cpp -o timeline-test
+          ./timeline-test
       - name: Browser
         run: |
           npm install --no-save --package-lock=false playwright

@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from gzip import compress, decompress
+from hashlib import sha256
 from zlib import error as zlib_error
 from pathlib import Path
 from subprocess import run
@@ -158,6 +159,8 @@ def main():
         "// stores only this compressed copy.",
         # Name characters are limited, so they need no C escaping. The care export labels entries with them.
         f'constexpr const char* caregiverNames[] = {{"", "{authors[0]}", "{authors[1]}"}};',
+        "// Phones keep the page and ask whether it changed. Each different page has a different tag.",
+        f'constexpr char dashboardTag[] = "\\"{sha256(page).hexdigest()[:16]}\\"";',
         "const uint8_t dashboardGzip[] PROGMEM = {",
     ]
     for start in range(0, len(packed), 16):

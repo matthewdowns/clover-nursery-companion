@@ -2,7 +2,7 @@
 
 # Local HTTP API
 
-Use the address printed by Serial Monitor or `http://nursery-companion.local` on your LAN. The device serves [the dashboard](../NurseryCompanionWeb/dashboard/) at `GET /`, always gzip-compressed with `Content-Encoding: gzip`. The [firmware](../NurseryCompanionWeb/NurseryCompanionWeb.ino) defines all routes.
+Use the address printed by Serial Monitor or `http://nursery-companion.local` on your LAN. The device serves [the dashboard](../NurseryCompanionWeb/dashboard/) at `GET /`, always gzip-compressed with `Content-Encoding: gzip`. Its `ETag` changes with each build, so a browser that sends `If-None-Match` gets `304 Not Modified` until the firmware changes. The [firmware](../NurseryCompanionWeb/NurseryCompanionWeb.ino) defines all routes.
 
 ```sh
 curl http://nursery-companion.local/api/status
@@ -20,7 +20,7 @@ The API uses HTTP without account authentication. The `X-Nursery-Client: 1` head
 
 ## Device and network
 
-- `GET /api/status` returns `temperatureC` and `humidity` (numbers or `null`), `sensorError` and `storageReady` (booleans), and `lastFeed` and `lastDiaper` (UTC Unix seconds, or `0` if empty). The `sampleAgeSeconds` field gives the age of the last successful sample, or `null` before the first. When a sensor read fails, the last good sample is returned with `sensorError: true`. `historyVersion` changes after successful care writes, `familyVersion` after birthday and letter changes, and `keepsakeVersion` after hearts, lines, growth or signatures change. `feedDetails` contains the latest feed subtype, quantity and caregiver. `bottleDetails` contains those values for the latest bottle feed, or zeroes when none is recorded. `recentCare` lists up to three newest retained care events as `[id, epoch, kind, subtype, amount, caregiver]`. Amount uses the feed quantity or diaper fullness. `diaperDetails` contains the latest diaper subtype, fullness and caregiver. Caregiver `0` is unknown, `1` is the profile's first author and `2` the second.
+- `GET /api/status` returns `temperatureC` and `humidity` (numbers or `null`), `sensorError` and `storageReady` (booleans), and `lastFeed` and `lastDiaper` (UTC Unix seconds, or `0` if empty). The `sampleAgeSeconds` field gives the age of the last successful sample, or `null` before the first. When a sensor read fails, the last good sample is returned with `sensorError: true`. `historyVersion` changes after successful care writes, `familyVersion` after birthday and letter changes, and `keepsakeVersion` after hearts, lines, growth or signatures change. `feedDetails` contains the latest feed subtype, quantity and caregiver. `bottleDetails` contains those values for the latest bottle feed, or zeroes when none is recorded. `recentCare` lists up to three newest retained care events as `[id, epoch, kind, subtype, amount, caregiver]`. Amount uses the feed quantity or diaper fullness. `diaperDetails` contains the latest diaper subtype, fullness and caregiver. `timerId`, `timerSince` and `timerBy` describe the shared breastfeeding timer, or are zero when none is running. Caregiver `0` is unknown, `1` is the profile's first author and `2` the second.
 
 - `GET /api/device` reports the connection mode, network name, IP address, signal when on home Wi-Fi, sensor model and state, uptime, flash size and free RAM, and filesystem capacity and free space. Filesystem byte values are zero if unavailable. `careSlotsUsed` includes deleted entries and is null if the log is unavailable. `careSlotLimit` and `careEvictBatch` give the capacity and the number of slots cleared per rollover. `dashboardUrl` is the local dashboard URL after the name is registered, or an empty string.
 
@@ -60,7 +60,6 @@ To edit, send the updated fields to the original endpoint with the entry's `id`,
 
 ## Nursing timer
 
-- `GET /api/feed-timer` returns the shared `timerId`, `timerSince` start time and `timerBy` caregiver, or zeroes when no timer is active.
 
 - `POST /api/feed-timer` takes `id`, `epoch`, `generation` and an optional `caregiver` (0–2) for who started it. Reuse the timer ID when refreshing. A zero epoch stops the matching timer. The shared state expires after two hours without a refresh. The phone that started the timer retains the session.
 
@@ -103,7 +102,7 @@ Use `action=clock` with `seconds` since local midnight. For `action=save` includ
 ## Export, restore and reset
 
 - `GET /api/export.csv` downloads all retained care entries, oldest first, with UTC timestamps, details, notes and who logged each one. Optional `start` and `end` select a range of up to 26 hours. Add `kind=feed` or `kind=diaper` to export only that type. Spreadsheet-style formula prefixes in notes are escaped in the export.
-- `GET /api/backup` downloads a versioned care log backup with an integrity check.
+- `GET /api/backup` downloads a care log backup: `NURSERY4`, the record count and body length as little-endian 32-bit numbers, the body, then an FNV-1a checksum of the body. The body is each 32-byte record from [Timeline.h](../NurseryCompanionWeb/Timeline.h), with its note offset set to zero, followed by its note.
 - `POST /api/restore` accepts the backup as a multipart file named `backup` for an empty log. Send `X-Nursery-Client: 1` and a unique nonzero numeric `X-Nursery-Restore` value for the upload. A nonempty destination returns 409.
 
 **Destructive operations** · Read [reset scope](data.md#reset) first. The dashboard uses `POST /api/reset/prepare` and `POST /api/reset/commit` with two delayed confirmations. Preparation returns a short-lived token tied to the reset kind and client address. Commit requires that same kind and token within 60 seconds. Use the Settings flow for ordinary resets.
