@@ -5963,11 +5963,25 @@ window.addEventListener('online', refresh);
 const previousTimerToClear = Number(familyPreference(timerClearKey));
 if (feedTimer) queueSharedTimer(feedTimer, !feedTimer.stoppedAt);
 else if (previousTimerToClear) queueSharedTimer({requestId:previousTimerToClear}, false);
+// A tap on the dimmed page outside a sheet works like Escape, including the unsaved-note check.
+// Both the press and the release must land outside, so a drag out of the sheet does not close it.
+const outsideSheet = (sheet, event) => {
+  if (event.target !== sheet) return false;
+  const box = sheet.getBoundingClientRect();
+  return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+};
 for (const sheet of document.querySelectorAll('dialog')) {
   sheet.addEventListener('cancel', event => {
     if (event.defaultPrevented) return;
     event.preventDefault();
     dismissSheet(sheet);
+  });
+  let pressedOutside = false;
+  sheet.addEventListener('pointerdown', event => { pressedOutside = outsideSheet(sheet, event); });
+  sheet.addEventListener('click', event => {
+    if (!pressedOutside || !outsideSheet(sheet, event)) return;
+    pressedOutside = false;
+    sheet.dispatchEvent(new Event('cancel', {cancelable:true}));
   });
 }
 renderProfile();

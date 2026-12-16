@@ -71,8 +71,30 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.locator('#discard-keep').tap();
     await page.locator('#discard-dialog').waitFor({state:'hidden'});
     assert.equal(await page.locator('#entry-notes').inputValue(),'Do not lose this.');
+    // A tap on the dimmed page works like Escape, so the note is protected first.
+    await page.touchscreen.tap(160,8);
+    await page.locator('#discard-dialog').waitFor();
+    await page.waitForTimeout(450);
+    await page.touchscreen.tap(160,8);
+    await page.locator('#discard-dialog').waitFor({state:'hidden'});
+    assert.ok(await page.locator('#entry-dialog').isVisible());
+    // A drag that starts inside the sheet and ends outside it leaves the sheet open.
+    const title = await page.locator('#entry-title').boundingBox();
+    await page.mouse.move(title.x+20,title.y+10);
+    await page.mouse.down();
+    await page.mouse.move(160,8);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    assert.ok(await page.locator('#entry-dialog').isVisible());
+    assert.ok(!await page.locator('#discard-dialog').isVisible());
     await page.locator('#entry-cancel').tap();
     await page.locator('#discard-confirm').tap();
+    await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    // With nothing typed, a tap outside simply closes the sheet.
+    await page.locator('[data-event=feed]').first().tap();
+    await page.locator('#entry-dialog').waitFor();
+    await page.waitForTimeout(450);
+    await page.touchscreen.tap(160,8);
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
     // A backup in the board's format: two records, the first with a note, the second removed.
     const backup = await page.evaluate(() => {
@@ -97,6 +119,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     });
     assert.deepEqual(backup, [{slots:2, records:1, earliest:1781000000, latest:1781000000}, 'Invalid record', 'Invalid backup size']);
     assert.deepEqual(errors,[]);
-    console.log('Hidden journal stays idle, date, filter, scroll, open row, recent shortcut, unsaved-note protection and backup checks passed.');
+    console.log('Hidden journal stays idle, date, filter, scroll, open row, recent shortcut, unsaved-note protection, tap-outside closing and backup checks passed.');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
