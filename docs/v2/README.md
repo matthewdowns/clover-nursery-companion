@@ -13,8 +13,8 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 ## Design stages
 
 1. **[Wiring](wiring.md):** parts, power path, pin map and the board layout plan.
-2. **[Housing](housing.md):** the backplate and shell, sensor pod, USB well and antenna port. This stage starts with sketches, before any CAD. *Current stage.*
-3. **Core firmware:** sensors, lights, clock, Wi-Fi, updates and the service light. The web server is left out of this stage.
+2. **[Housing](housing.md):** the backplate and shell, sensor pod, USB well and antenna port. This stage starts with sketches, before any CAD.
+3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service light. The web server is left out of this stage. *Current stage.*
 4. **Web app:** the interface on the phones, built on the core firmware.
 
 ## Ground rules
