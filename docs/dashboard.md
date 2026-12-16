@@ -34,7 +34,7 @@ Below the garden, a few cards come and go:
 
 - **While you slept** · When you open Clover three or more hours after you last looked, it gathers what the other parent logged meanwhile. **Send a heart** thanks them for every entry at once.
 - **Hearts** · Open the other parent's entry in the journal, or their First in the book, and choose **Send a heart**. They see who sent it next time they open Clover, and the entry keeps a small heart. Tap again to take it back.
-- **On this day** · Lines and Firsts from a week ago and from the same day in each of the past twelve months.
+- **On this day** · Firsts from a week ago and from the same day in each of the past twelve months.
 - **A chapter** · On each monthly birthday, a button on Today opens a summary of the month: feeds and changes, who logged them, night feeds, nursing time, bottles, the busiest day, new Firsts and the latest weight.
 
 <br clear="right">
