@@ -90,14 +90,14 @@ The zone measures 76 × 40 mm and holds:
 | 3 flowers, 1 LED each | 3 plates, 17 mm segments | About 22 mm |
 | 4 flowers, 1 LED each | 4 plates, 17 mm segments | About 18 mm |
 
-Every layout is at most 4 LEDs, which is well within the 250 mA cap. The family build picks the layout and draws the artwork around the windows. The public build is a plain front with two flowers.
+Every layout is at most 4 LEDs, which is well within the 250 mA cap. **The default is 2 flowers of 2 LEDs each.** A family build can choose another layout, and its etched artwork is drawn around the windows.
 
 ## Backplate
 
 - **Size:** 76 × 111 × 3 mm. It fits inside the shell's rim, so the seam only shows from the side.
 - **Wall screw:** one countersunk hole at the top centre for a #8 screw and anchor. With the screw near the top and the weight below, the unit hangs level by itself.
 - **Inserts:** four M3 inserts in 8 mm bosses at the corners.
-- **Cable notch:** under the well. Its width matches the cord cover.
+- **Cable notch:** under the well, sized for the smallest cord cover that takes one USB-C cable. Its exact profile is measured at the CAD stage.
 - **Optional:** a strip of thin foam tape on the back stops any twist on an uneven wall.
 
 ## Shell screws
@@ -128,7 +128,12 @@ The pod is an open cage of thin vertical slats, so air passes straight through. 
 | Backplate | Flat | |
 | Pod | Upright | The slats print as plain walls. |
 
-**Artwork:** printing face down suits **inlaid** artwork, flush with the front, in a second colour. Single-colour prints can use **debossed** (recessed) artwork instead. Raised artwork would need the shell printed face up, with supports filling the inside, so it's dropped for v2.
+**Artwork:** the front prints plain, then the artwork is **laser-etched** onto it as a separate step. Printing face down gives the flat, even surface the laser needs.
+
+- **Line it up:** use a printed jig that holds the shell by its outline, so the etch lines up with the flower windows every time.
+- **Mind the windows:** keep the etch off the 0.6 mm windows, or etch them only lightly. A full-power pass can burn straight through.
+- **Ventilate:** PLA and PETG fumes are irritating, and ASA gives off styrene, so vent the laser outdoors.
+- **Test first:** run a small power and speed test on an offcut of the same filament before etching a finished shell.
 
 **Materials:** PLA+ for test fits and the first build, then ASA or PETG for the final case. See the [design notes](README.md).
 
@@ -150,6 +155,4 @@ The pod is an open cage of thin vertical slats, so air passes straight through. 
 
 ## Open questions
 
-- **Flower layout:** choose one from [Light zone](#light-zone).
-- **Cord cover profile:** its width and depth set the backplate notch.
-- **Antenna size:** whether the bundled antenna is dual-band, and its size, set the top band.
+- **Antenna size:** whether the bundled antenna is dual-band, and its size, set the top band. Check this with the board in hand.
