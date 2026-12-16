@@ -80,7 +80,7 @@ The book leaves about an inch for binding. Short chapters include space to write
 
 Tap Clover to say hello. Feeds add flowers and changes add butterflies that become fireflies in the evening. Each parent has their own: the first author's feeds bloom as blossoms and the second author's as buttercups, and the second author's butterflies are sky blue. The reflection shows how many each of you logged that day. **Today’s garden** or **Goodnight garden** shows a reflection. The illustration displays up to 28 flowers and 28 visitors while the totals show all entries for that local day.
 
-In **Settings → Style**, choose **System**, **Light**, or **Dark**. **Gentle night colors**, on by default, turns the page dark and warm from 10 PM to 6 AM. **Storybook** celebrations wait for a tap. **Compact** keeps the journal visible. Reduced motion uses short confirmations. The optional chime is off by default. The sealed letter plays on the first visit and can be replayed with **Read the dedication**.
+In **Settings → Style**, choose **System**, **Light**, or **Dark**. **Storybook** celebrations wait for a tap. **Compact** keeps the journal visible. Reduced motion uses short confirmations. The optional chime is off by default. The sealed letter plays on the first visit and can be replayed with **Read the dedication**.
 
 ## Lights
 

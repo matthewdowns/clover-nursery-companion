@@ -7,21 +7,14 @@
 <title>Clover Nursery Companion</title>
 <script>
 const appearanceKey = 'nursery-appearance';
-const nightKey = 'nursery-night-colors';
 const darkPreference = matchMedia('(prefers-color-scheme: dark)');
-// From 10 PM to 6 AM the page turns dark and warm, so a phone in the nursery stays gentle on eyes.
 function applyAppearance(value) {
   const preference = value === 'light' || value === 'dark' ? value : 'system';
-  let gentle = true;
-  try { gentle = localStorage.getItem(nightKey) !== 'off'; } catch { /* Keep the default. */ }
-  const hour = new Date().getHours();
-  const night = gentle && (hour >= 22 || hour < 6);
-  const dark = night || preference === 'dark' ||
+  const dark = preference === 'dark' ||
     (preference === 'system' && darkPreference.matches);
   document.documentElement.dataset.appearance = preference;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.documentElement.toggleAttribute('data-night', night);
-  document.getElementById('theme-color').content = night ? '#0e0b08' : dark ? '#121913' : '#f3f8f4';
+  document.getElementById('theme-color').content = dark ? '#121913' : '#f3f8f4';
 }
 let savedAppearance;
 try {
@@ -636,7 +629,6 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <label><input type="radio" name="appearance" value="light"><span class="swatch" aria-hidden="true"></span>Light</label>
         <label><input type="radio" name="appearance" value="dark"><span class="swatch" aria-hidden="true"></span>Dark</label>
       </div>
-      <label class="sounds"><input type="checkbox" id="night-colors">Gentle night colors from 10 PM to 6 AM</label>
       <p class="device-help">Your choices apply to this browser.</p>
     </section>
       <section class="settings-section">
@@ -1403,7 +1395,6 @@ function showEvent(event, epoch, details = []) {
 }
 
 function render() {
-  applyAppearance(document.documentElement.dataset.appearance);
   for (const button of resetButtons) button.disabled = !connected || Boolean(saving);
   renderSharedTimer();
   const now = new Date();
@@ -1595,14 +1586,7 @@ function updateAppearanceOptions() {
   }
 }
 updateAppearanceOptions();
-const nightColors = document.getElementById('night-colors');
-nightColors.checked = familyPreference(nightKey) !== 'off';
-nightColors.addEventListener('change', () => {
-  rememberFamily(nightKey, nightColors.checked ? '' : 'off');
-  applyAppearance(document.documentElement.dataset.appearance);
-});
 appearanceOptions.addEventListener('change', event => {
-  if (event.target === nightColors) return;
   const preference = event.target.value;
   applyAppearance(preference);
   try { localStorage.setItem(appearanceKey, preference); } catch { /* Keep the choice for the open page. */ }

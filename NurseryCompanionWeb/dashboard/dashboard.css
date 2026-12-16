@@ -1087,7 +1087,3 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 #storybook[data-kind=chapter] :is(.crown,.violet) { display:inline; }
 #storybook[data-kind=chapter] #award-detail { display:block; white-space:pre-line; overflow:visible; text-wrap:pretty; font:1.05rem/1.5 var(--serif); }
 
-/* Gentle night colors: dark, warm and dim between 10 PM and 6 AM. */
-:root[data-night] { --bg:#0e0b08; --ink:#ead9c3; --muted:#a8917a; --line:#2f251b; --paper:#16110c; --primary:#e3b88a; --button:#c4956a; --button-hover:#d9aa7e; --on-button:#1a1008; --accent:#251b12; --rose:#2c1c16; --panel:#1a130d; --panel-end:#1d1510; --flower:#c4956a; --reading:#120d0980; --focus:#dcaa76; --good:#d4bc9a; --error:#f0a58c; --heart:#f0a08a; }
-:root[data-night] .welcome { --welcome-start:#120c07; --welcome-end:#21170e; }
-:root[data-night]::after { content:""; position:fixed; inset:0; z-index:2147483647; pointer-events:none; background:#ff8a2a; mix-blend-mode:multiply; opacity:.12; }

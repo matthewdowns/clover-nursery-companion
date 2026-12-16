@@ -197,14 +197,10 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.locator('#storybook button').click();
     await page.locator('#storybook').waitFor({state:'hidden'});
 
-    // Gentle night colors at 11 PM, and off when the parent prefers.
+    // Late in the evening the page keeps the chosen appearance.
     await page.clock.setFixedTime(new Date('2026-12-14T04:00:00Z'));
     await page.evaluate(()=>render());
-    assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-night')), true);
-    assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme), 'dark');
-    await page.locator('#night-colors').uncheck();
-    assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-night')), false);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('nursery-night-colors')), 'off');
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme), 'light');
 
     // Family dates and the lullaby's notes, which come from a family's extras.json.
     assert.deepEqual(await page.evaluate(()=>{
@@ -215,6 +211,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     }), ['Our anniversary','Moving day · 7 years','',440,52325,18500]);
 
     assert.deepEqual(errors, []);
-    console.log('Away handoff, hearts, one line a day, on this day, chapters, a flower each, growth, our days, signatures and night colors passed.');
+    console.log('Away handoff, hearts, one line a day, on this day, chapters, a flower each, growth, our days, signatures and family dates passed.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
