@@ -10,7 +10,7 @@ The first time a browser opens Clover, it asks who is here with your child. Choo
 
 - **Today** greets you by name. The last-care cards and recent activity show who logged each entry, and another phone's nursing timer shows who started it.
 - **Journal** rows show who logged them, and the day's totals show how the care was shared. Edits keep the original name. The CSV export adds a `logged_by` column.
-- **Letters** go from one parent to the other. See [family letters](#book-firsts-and-family-letters).
+- **Letters** go from one parent to the other. See [family letters](#book-firsts-growing-and-family-letters).
 
 There is no password. The choice is a convenience stored in this browser, not a lock. Entries from earlier firmware, and from a guest, have no name.
 
@@ -23,6 +23,14 @@ Tap **Log feed** or **Log diaper**. Choose the type and any details you know. **
 - **Diaper** · For dirty or wet-and-dirty changes, **Poo details** includes color, texture, and seediness.
 
 **Recent activity** lists the three latest saves. Tap a row or a last-care card to see the journal. If a save is interrupted, see [pending entries](data.md#pending-entries).
+
+Below the garden, a few cards come and go:
+
+- **While you slept** · When you open Clover three or more hours after you last looked, it gathers what the other parent logged meanwhile. **Send a heart** thanks them for every entry at once.
+- **Hearts** · Open the other parent's entry in the journal, or their First in the book, and choose **Send a heart**. They see who sent it next time they open Clover, and the entry keeps a small heart. Tap again to take it back.
+- **Today in one line** · Each parent can keep one short line a day, up to 140 bytes, and see the other's. The lines collect in the book.
+- **On this day** · Lines and Firsts from a week ago and from the same day in each of the past twelve months.
+- **A chapter** · On each monthly birthday, a button on Today opens a summary of the month: feeds and changes, who logged them, night feeds, nursing time, bottles, the busiest day, new Firsts and the latest weight.
 
 <br clear="right">
 
@@ -38,28 +46,31 @@ Choose **1 hour**, **6 hours**, or **24 hours** to see highs, lows, and gaps. Se
 
 Clover keeps 24 hours of 10-minute samples. The dashboard supplies the local clock after boot. The first sample is saved promptly, then every third sample is written to flash. A power loss can lose the last two unsaved samples. **Export room readings** saves the visible range as CSV with Fahrenheit and relative humidity. Missing values are blank. Timestamps are UTC or estimated if the clock is unavailable.
 
-## Book: Firsts and family letters
+## Book: Firsts, growing and family letters
 
 <img src="bloom-public.png" width="218" align="right" alt="Celebration for a saved First">
 
 Enter a memory. It is signed with the name chosen for this browser. A guest chooses who is writing. **Happened on** defaults to today and accepts earlier dates. Drafts survive reloads in that tab when session storage is available. **Revisit** replays a memory without saving a duplicate.
 
-Add a birthday under **Settings → Style** for age captions. The medal collection shows the latest achievements first. Tap a medal to replay it. The board remembers 13 care and memory milestones even after log rollover. Five age milestones follow the birthday, including corrections.
+Add a birthday under **Settings → Style** for age captions. The medal collection shows the latest achievements first. Tap a medal to replay it. The board remembers 15 care and memory milestones even after log rollover. Five age milestones follow the birthday, including corrections.
 
-The first sync uses retained events in save order and dates a medal with the qualifying event. Midnight Club checks feeds between midnight and 5 a.m. in the phone’s local time. An older browser-only award with no matching feed is marked undated.
+The first sync uses retained events in save order and dates a medal with the qualifying event. Midnight Club checks feeds between midnight and 5 a.m. in the phone’s local time. **Tag Team** goes to the first night both parents feed between midnight and five, and **Night Owls** to the seventh. Those two are checked while a phone has Clover open that day.
+
+**Our days** lists the daily lines, newest first, sixty days at a time. **Growing** keeps weight in pounds and ounces, and length and head size in inches, with a weight chart. Tap **Edit** or **Delete** on a measurement to change it. A family build can add a birth story at the top of the book. See [family extras](personalization.md#add-family-extras).
 
 <br clear="right">
 
-Under **Settings → Style → Letters**, write up to eight letters of 400 UTF-8 bytes each. A new letter is from you and, by default, for the other parent. Choose **Everyone** to share it with every phone except your own. Schedule a time, or deliver it after the reader's next feed or change. Clover checks delivery while the dashboard is open. The letter appears on Today and stays in **Letters for you**. Editing reschedules it and keeps the original writer. A letter waiting for you shows as **Sealed for you** in the editor. That keeps the surprise, but anyone who chooses your name can open it.
+Under **Settings → Style → Letters**, write up to eight letters of 400 UTF-8 bytes each. A new letter is from you and, by default, for the other parent. Choose **Everyone** to share it with every phone except your own. Schedule a time, or deliver it after the reader's next feed or change. Draw your signature under **Settings → Style → You**, and it closes your letters and the printed book. Clover checks delivery while the dashboard is open. The letter appears on Today and stays in **Letters for you**. Editing reschedules it and keeps the original writer. A letter waiting for you shows as **Sealed for you** in the editor. That keeps the surprise, but anyone who chooses your name can open it.
 
 ## Print the keepsake book
 
 <img src="book-cover.png" width="245" align="right" alt="Clover under a crescent moon on the book cover">
 
 1. Open **Book → Keep a copy**. For printing on both sides, select **Double-sided binding** before downloading.
-2. Choose **Download book**. The offline HTML combines memories and medals by month, oldest first. **Plain text** exports the same timeline without the illustrations.
-3. Open the HTML in a browser. Print or save as PDF on **US Letter**, portrait, actual size (100%), with no extra margins, browser headers or footers.
-4. For single-sided printing, bind on the left. For duplex, keep the cover first and flip on the **long edge** so the wider inner margins alternate correctly. Try the first sheet before printing the entire book.
+2. Optionally, choose **Add photos**. They are resized on the phone and go into this download only, two to a page. Clover never stores them.
+3. Choose **Download book**. The offline HTML combines memories, medals and daily lines by month, oldest first, with each month's care totals under its heading. It adds the birth story, if there is one, a growth chart and table, the photos and both signatures. **Plain text** exports the memories, medals and lines without the illustrations.
+4. Open the HTML in a browser. Print or save as PDF on **US Letter**, portrait, actual size (100%), with no extra margins, browser headers or footers.
+5. For single-sided printing, bind on the left. For duplex, keep the cover first and flip on the **long edge** so the wider inner margins alternate correctly. Try the first sheet before printing the entire book.
 
 The book leaves about an inch for binding. Short chapters include space to write by hand. The [care backup](data.md) does not include the book.
 
@@ -67,9 +78,9 @@ The book leaves about an inch for binding. Short chapters include space to write
 
 ## Garden, celebrations and settings
 
-Tap Clover to say hello. Feeds add flowers and changes add butterflies that become fireflies in the evening. **Today’s garden** or **Goodnight garden** shows a reflection. The illustration displays up to 28 flowers and 28 visitors while the totals show all entries for that local day.
+Tap Clover to say hello. Feeds add flowers and changes add butterflies that become fireflies in the evening. Each parent has their own: the first author's feeds bloom as blossoms and the second author's as buttercups, and the second author's butterflies are sky blue. The reflection shows how many each of you logged that day. **Today’s garden** or **Goodnight garden** shows a reflection. The illustration displays up to 28 flowers and 28 visitors while the totals show all entries for that local day.
 
-In **Settings → Style**, choose **System**, **Light**, or **Dark**. **Storybook** celebrations wait for a tap. **Compact** keeps the journal visible. Reduced motion uses short confirmations. The optional chime is off by default. The sealed letter plays on the first visit and can be replayed with **Read the dedication**.
+In **Settings → Style**, choose **System**, **Light**, or **Dark**. **Gentle night colors**, on by default, turns the page dark and warm from 10 PM to 6 AM. **Storybook** celebrations wait for a tap. **Compact** keeps the journal visible. Reduced motion uses short confirmations. The optional chime is off by default. The sealed letter plays on the first visit and can be replayed with **Read the dedication**.
 
 ## Lights
 

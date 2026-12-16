@@ -68,7 +68,7 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
       await page.waitForSelector('#parchment:not([inert])');
       assert.ok(await page.isVisible('#dedication .moonrise'));
       assert.ok(await page.evaluate(()=>document.activeElement===dedicationOpen));
-      assert.equal(await page.isVisible('#dedication .gift'),false);
+      assert.ok(await page.isVisible('#dedication-art ellipse'));
       assert.ok(await page.evaluate(()=>dedication.scrollWidth<=dedication.clientWidth));
       await page.click('#dedication-open');
       if(reducedMotion==='no-preference'){

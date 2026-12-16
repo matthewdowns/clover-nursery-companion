@@ -12,11 +12,12 @@ For a name, color or lid change, make a [family build](personalization.md). A st
 | [Timeline.h](../NurseryCompanionWeb/Timeline.h) · [CareBackup.h](../NurseryCompanionWeb/CareBackup.h) · [CareCsv.h](../NurseryCompanionWeb/CareCsv.h) | Rolling records, restore and export |
 | [ClimateArchive.h](../NurseryCompanionWeb/ClimateArchive.h) · [Flowers.h](../NurseryCompanionWeb/Flowers.h) | Room trends and lighting engine |
 | [FamilyJournal.h](../NurseryCompanionWeb/FamilyJournal.h) · [Garden.h](../NurseryCompanionWeb/Garden.h) | Firsts, letters and earned dates |
-| [dashboard/](../NurseryCompanionWeb/dashboard/) | HTML, CSS and JavaScript for stories, lights, garden and book |
-| [generate_dashboard_gzip.py](../NurseryCompanionWeb/generate_dashboard_gzip.py) · [dashboard_theme.py](../NurseryCompanionWeb/dashboard_theme.py) · [palette.json](../NurseryCompanionWeb/dashboard/palette.json) | Embedded page, family profiles and color themes |
+| [Keepsakes.h](../NurseryCompanionWeb/Keepsakes.h) | Hearts, daily lines and growth as fixed records |
+| [dashboard/](../NurseryCompanionWeb/dashboard/) | HTML, CSS and JavaScript for stories, lights, garden, keepsakes and book |
+| [generate_dashboard_gzip.py](../NurseryCompanionWeb/generate_dashboard_gzip.py) · [dashboard_theme.py](../NurseryCompanionWeb/dashboard_theme.py) · [dashboard_extras.py](../NurseryCompanionWeb/dashboard_extras.py) · [palette.json](../NurseryCompanionWeb/dashboard/palette.json) | Embedded page, family profiles, color themes and extras |
 | [tools/clover.py](../tools/clover.py) | Cross-platform setup, build, upload, case and pin commands |
 | [hardware/](../hardware/) | Case generator, Blender render script and print files |
-| [tests/](../tests/) | Browser, profile and lighting regression checks |
+| [tests/](../tests/) | Browser, customization, lighting and keepsake storage checks |
 
 ## Rebuild the dashboard
 
@@ -26,7 +27,7 @@ Edit the dashboard sources. From the repository root, run the [generator](../Nur
 python NurseryCompanionWeb/generate_dashboard_gzip.py --tailwind tailwindcss
 ```
 
-Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit both generated headers with the source edits. When you add or change a brand color, the green family that themes recolor, list it in `palette.json`. Leave illustration colors out of the list. `Dashboard.h` embeds the generic HTML. `DashboardGzip.h` contains the matching compressed page and hash. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile` only for a private output under `build/`.
+Use `py` on Windows or `python3` on macOS or Linux if `python` is missing. Commit both generated headers with the source edits. When you add or change a brand color, the green family that themes recolor, list it in `palette.json`. Leave illustration colors out of the list. `Dashboard.h` holds the readable generic page for review and tests. The board stores only `DashboardGzip.h`, the matching compressed page. Without the Tailwind option the generator reuses the existing stylesheet. Use `--profile`, `--theme` and `--extras` only for a private output under `build/`.
 
 ## Test locally
 
@@ -41,15 +42,19 @@ node tests/garden.cjs
 node tests/stories.cjs
 node tests/lights.cjs
 node tests/caregiver.cjs
+node tests/keepsakes.cjs
 python tests/profile.py
 python tests/theme.py
+python tests/extras.py
 ```
 
-The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile and theme tests build in a temporary folder. The lighting engine has a separate host test for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound.
+The same checks run on Linux, macOS and Windows for every push. Set `CHROMIUM_PATH` to a local Chromium or Edge executable if necessary. The profile, theme and extras tests build in a temporary folder. Two host tests run firmware code on your computer: the lighting engine for fades, cue priority, timer state, quiet hours, zero brightness and clock wraparound, and the keepsake store for replacement, rollover, removal, power cuts and damaged files.
 
 ```sh
 c++ -std=c++14 tests/flowers.cpp -o flowers-test
 ./flowers-test
+c++ -std=c++17 -Itests/mock -INurseryCompanionWeb tests/keepsakes.cpp -o keepsakes-test
+./keepsakes-test
 ```
 
 On Windows, use the `c++` from MinGW-w64 or LLVM. Git ignores the executable. For a board build, install the Arduino dependencies once, then compile the generic sketch. Neither command flashes a board.

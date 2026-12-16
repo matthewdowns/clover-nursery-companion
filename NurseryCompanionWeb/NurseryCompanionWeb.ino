@@ -9,33 +9,16 @@
 #include "CareCsv.h"
 #include "CareBackup.h"
 #include "ClimateArchive.h"
-#include "Dashboard.h"
 #include "DashboardGzip.h"
 #include "DashboardQr.h"
 #include "FamilyJournal.h"
 #include "Garden.h"
 #include "Flowers.h"
 #include "JsonText.h"
+#include "Keepsakes.h"
 #include "Timeline.h"
 
 namespace {
-constexpr char encodingHeader[] = "Accept-Encoding";
-
-constexpr uint32_t dashboardChecksum() {
-  uint32_t checksum = 2166136261U;
-  // Stay below GCC's constexpr iteration limit as the story library grows.
-  constexpr size_t bytes = sizeof(dashboardHtml) - 1;
-  for (size_t start = 0; start < bytes; start += 1024) {
-    const size_t end = start + 1024 < bytes ? start + 1024 : bytes;
-    for (size_t i = start; i < end; ++i) {
-      checksum = (checksum ^ static_cast<uint8_t>(dashboardHtml[i])) * 16777619U;
-    }
-  }
-  return checksum;
-}
-
-static_assert(dashboardChecksum() == dashboardGzipSourceHash,
-              "Dashboard changed. Run generate_dashboard_gzip.py to refresh DashboardGzip.h.");
 
 // Set this to DHT11 if that is the model printed on the sensor.
 constexpr uint8_t sensorType = DHT22;
@@ -88,6 +71,8 @@ uint32_t lastSample;
 uint32_t lastGoodSample;
 uint32_t historyVersion;
 uint32_t familyVersion;
+// Changes when hearts, lines, growth or signatures change, so phones know to reload them.
+uint32_t keepsakeVersion;
 char accessPointName[28];
 char accessPointPassword[17];
 bool homeMode;
@@ -419,12 +404,12 @@ void sendStatus(uint32_t savedId = 0) {
   snprintf(response, sizeof(response),
            "{\"temperatureC\":%s,\"humidity\":%s,\"sensorError\":%s,\"sampleAgeSeconds\":%s,"
            "\"storageReady\":%s,\"lastFeed\":%lu,\"lastDiaper\":%lu,"
-           "\"setupMode\":%s,\"homeJoinFailed\":%s,\"historyVersion\":%lu,\"familyVersion\":%lu,"
+           "\"setupMode\":%s,\"homeJoinFailed\":%s,\"historyVersion\":%lu,\"familyVersion\":%lu,\"keepsakeVersion\":%lu,"
            "\"feedDetails\":[%u,%u,%u],\"bottleDetails\":[%u,%u],\"diaperDetails\":[%u,%u,%u],\"savedId\":%lu,\"trendClockReady\":%s,\"dataGeneration\":%lu,\"recentCare\":%s,\"lights\":%s}",
            degrees, relativeHumidity, sensorError ? "true" : "false", sampleAge,
            timelineReady ? "true" : "false", static_cast<unsigned long>(timeline.latest(EventKind::Feed)),
            static_cast<unsigned long>(timeline.latest(EventKind::Diaper)), homeMode ? "false" : "true",
-           homeJoinFailed ? "true" : "false", static_cast<unsigned long>(historyVersion), static_cast<unsigned long>(familyVersion),
+           homeJoinFailed ? "true" : "false", static_cast<unsigned long>(historyVersion), static_cast<unsigned long>(familyVersion), static_cast<unsigned long>(keepsakeVersion),
            static_cast<unsigned>(feed.subtype), static_cast<unsigned>(feed.quantity), static_cast<unsigned>(feed.caregiver()),
            static_cast<unsigned>(bottle.subtype), static_cast<unsigned>(bottle.quantity),
            static_cast<unsigned>(diaper.subtype), static_cast<unsigned>(diaper.fullness), static_cast<unsigned>(diaper.caregiver()), static_cast<unsigned long>(savedId),
@@ -662,40 +647,12 @@ void saveFirst() {
   }
 }
 
+// Only the compressed page is stored. Every browser accepts gzip, and keeping one copy leaves
+// flash for features.
 void sendDashboard() {
-  String offered = server.header(encodingHeader);
-  offered.toLowerCase();
-  float gzip = -1, identity = -1, wildcard = -1;
-  for (unsigned start = 0; start < offered.length();) {
-    const int comma = offered.indexOf(',', start);
-    const unsigned end = comma < 0 ? offered.length() : static_cast<unsigned>(comma);
-    String entry = offered.substring(start, end);
-    start = end + 1;
-    const int separator = entry.indexOf(';');
-    String coding = separator < 0 ? entry : entry.substring(0, separator);
-    coding.trim();
-    float quality = 1;
-    if (separator >= 0) {
-      String parameter = entry.substring(separator + 1);
-      parameter.trim();
-      quality = parameter.startsWith("q=") ? parameter.substring(2).toFloat() : 0;
-      if (quality < 0 || quality > 1 || !isfinite(quality)) quality = 0;
-    }
-    if (coding == "gzip") gzip = quality;
-    else if (coding == "identity") identity = quality;
-    else if (coding == "*") wildcard = quality;
-  }
-  if (gzip < 0) gzip = wildcard;
   server.sendHeader(F("Cache-Control"), F("no-store"));
-  server.sendHeader(F("Vary"), F("Accept-Encoding"));
-  if (gzip > 0 && gzip >= identity) {
-    server.sendHeader(F("Content-Encoding"), F("gzip"));
-    server.send_P(200, PSTR("text/html; charset=utf-8"), reinterpret_cast<PGM_P>(dashboardGzip), sizeof(dashboardGzip));
-  } else if (identity == 0 || (identity < 0 && wildcard == 0)) {
-    server.send(406, F("text/plain"), F("No supported dashboard encoding is acceptable."));
-  } else {
-    server.send_P(200, PSTR("text/html; charset=utf-8"), dashboardHtml, sizeof(dashboardHtml) - 1);
-  }
+  server.sendHeader(F("Content-Encoding"), F("gzip"));
+  server.send_P(200, PSTR("text/html; charset=utf-8"), reinterpret_cast<PGM_P>(dashboardGzip), sizeof(dashboardGzip));
 }
 
 void sendDeviceInfo() {
@@ -804,9 +761,10 @@ void sendChronologicalPage(File& file, uint32_t start, uint32_t end, CarePositio
   server.chunkedResponseFinalize();
 }
 
-bool parseCareRange(uint32_t& start, uint32_t& end) {
+// Detailed views cover about a day. Compact rows can cover a month, for monthly chapters.
+bool parseCareRange(uint32_t& start, uint32_t& end, uint32_t maxHours = 26) {
   return parseNumber(server.arg("start"), start) && parseNumber(server.arg("end"), end) &&
-      start >= minimumTimestamp && end <= maximumTimestamp + 1 && end > start && end - start <= 26UL * 3600;
+      start >= minimumTimestamp && end <= maximumTimestamp + 1 && end > start && end - start <= maxHours * 3600UL;
 }
 
 bool parseCareKind(int& filterKind) {
@@ -919,10 +877,22 @@ bool countGarden(Garden::Summary& day, Garden::Medals& awards, uint32_t midnight
     if (feed && event.subtype >= 2) day.bottle = true;
     if (!feed && event.subtype == 3) day.doubleChange = true;
     if (event.epoch < day.start || event.epoch >= day.end) continue;
+    const uint8_t who = event.caregiver() <= caregiverLimit ? event.caregiver() : 0;
     if (feed) {
       ++day.feeds;
-      if (event.epoch < day.night) day.early = true;
-    } else ++day.diapers;
+      ++day.feedsBy[who];
+      if (event.epoch < day.night) {
+        day.early = true;
+        // Both parents feeding between midnight and five makes a shared night.
+        if (who && !(day.nightBy & 1U << who)) {
+          day.nightBy |= 1U << who;
+          if ((day.nightBy & 6) == 6) day.sharedNightAt = event.epoch;
+        }
+      }
+    } else {
+      ++day.diapers;
+      ++day.diapersBy[who];
+    }
   }
   file.close();
   size_t count;
@@ -972,6 +942,12 @@ void sendGarden() {
     cachedGeneration = dataGeneration;
   }
   bool changed=false;
+  if (sync && cached.sharedNightAt && saved.lastSharedNight != cached.start) {
+    saved.lastSharedNight = cached.start;
+    candidates.earn(Garden::TagTeam, cached.sharedNightAt);
+    if (++saved.sharedNights == 7) candidates.earn(Garden::NightOwls, cached.sharedNightAt);
+    changed = true;
+  }
   for (unsigned i=0;i<Garden::MedalCount;++i) {
     if (!saved.dates[i] && candidates.dates[i]) {
       saved.dates[i]=candidates.dates[i];
@@ -982,9 +958,11 @@ void sendGarden() {
     server.send(503,F("text/plain"),F("Cannot save medals."));
     return;
   }
-  char json[256];
-  snprintf(json,sizeof(json),"{\"feeds\":%u,\"diapers\":%u,\"memories\":%u,\"firsts\":%u,\"entries\":%u,\"bottle\":%u,\"both\":%u,\"early\":%u,\"generation\":%lu,\"version\":%lu}",
-    cached.feeds,cached.diapers,cached.memories,cached.firsts,cached.entries,
+  char json[340];
+  snprintf(json,sizeof(json),"{\"feeds\":%u,\"diapers\":%u,\"feedsBy\":[%u,%u,%u],\"diapersBy\":[%u,%u,%u],\"sharedNights\":%lu,\"memories\":%u,\"firsts\":%u,\"entries\":%u,\"bottle\":%u,\"both\":%u,\"early\":%u,\"generation\":%lu,\"version\":%lu}",
+    cached.feeds,cached.diapers,cached.feedsBy[0],cached.feedsBy[1],cached.feedsBy[2],
+    cached.diapersBy[0],cached.diapersBy[1],cached.diapersBy[2],(unsigned long)saved.sharedNights,
+    cached.memories,cached.firsts,cached.entries,
     (unsigned)cached.bottle,(unsigned)cached.doubleChange,(unsigned)cached.early,
     (unsigned long)dataGeneration,(unsigned long)cached.version);
   server.sendHeader(F("Cache-Control"), F("no-store"));
@@ -1021,9 +999,226 @@ void sendGarden() {
 
 }
 
+// Keepsakes: hearts, one line a day, growth and signatures -------------------------------------
+
+bool keepsakeRequest() {
+  if (!requireDashboardClient() || !requireCurrentDataGeneration()) return false;
+  if (storageReady) return true;
+  server.send(503, F("text/plain"), F("Storage unavailable."));
+  return false;
+}
+
+void keepsakeSaved(bool ok) {
+  if (!ok) {
+    server.send(503, F("text/plain"), F("Could not save. Try again."));
+    return;
+  }
+  ++keepsakeVersion;
+  server.send(200, F("application/json"), F("{\"saved\":true}"));
+}
+
+bool parseAuthor(const char* name, uint32_t& author) {
+  return parseNumber(server.arg(name), author) && author >= 1 && author <= caregiverLimit;
+}
+
+// The phone supplies its local calendar day as YYYYMMDD.
+bool parseDay(const String& value, uint32_t& day) {
+  return parseNumber(value, day) && day && Garden::validDate(day);
+}
+
+bool parseText(const char* name, String& text, size_t limit) {
+  text = server.arg(name);
+  text.trim();
+  return text.length() <= limit && strlen(text.c_str()) == text.length();
+}
+
+template <typename T, typename Row>
+void sendKeepsakes(const char* path, const __FlashStringHelper* name, Row row) {
+  if (!familyResponse()) return;
+  server.sendContent(F("{\""));
+  server.sendContent(name);
+  server.sendContent(F("\":["));
+  bool comma = false;
+  const bool read = Keepsakes::each<T>(path, [&](const T& record) {
+    if (row(record, comma)) comma = true;
+    return true;
+  });
+  // An unfinished response tells the phone the read failed.
+  if (!read) { server.client().stop(); return; }
+  server.sendContent(F("]}"));
+  server.chunkedResponseFinalize();
+}
+
+void sendHearts() {
+  sendKeepsakes<Keepsakes::Heart>(Keepsakes::heartPath, F("hearts"), [](const Keepsakes::Heart& heart, bool comma) {
+    char row[64];
+    snprintf(row, sizeof(row), "%s[%u,%lu,%u,%lu,%lu]", comma ? "," : "", heart.kind, (unsigned long)heart.id,
+             heart.from, (unsigned long)heart.epoch, (unsigned long)heart.at);
+    server.sendContent(row);
+    return true;
+  });
+}
+
+void saveHeart() {
+  if (!keepsakeRequest()) return;
+  Keepsakes::Heart heart{};
+  uint32_t kind, from;
+  if (!parseNumber(server.arg("kind"), kind) || kind > 2 || !parseNumber(server.arg("id"), heart.id) || !heart.id ||
+      !parseAuthor("from", from) || !parseNumber(server.arg("epoch"), heart.epoch) ||
+      heart.epoch < minimumTimestamp || heart.epoch > maximumTimestamp || !parseNumber(server.arg("at"), heart.at) ||
+      heart.at < minimumTimestamp || heart.at > maximumTimestamp) {
+    server.send(400, F("text/plain"), F("Invalid heart."));
+    return;
+  }
+  heart.kind = kind;
+  heart.from = from;
+  keepsakeSaved(Keepsakes::put(Keepsakes::heartPath, Keepsakes::heartLimit, heart, [&](const Keepsakes::Heart& row) {
+    return row.kind == heart.kind && row.id == heart.id && row.from == heart.from;
+  }, server.arg("remove") == "1"));
+}
+
+// GET /api/lines?from=YYYYMMDD&to=YYYYMMDD, or ?days=YYYYMMDD,... for up to 16 days.
+void sendLines() {
+  uint32_t from = 0, to = 0, days[16]{};
+  size_t wanted = 0;
+  const String list = server.arg("days");
+  bool valid = true;
+  if (list.length()) {
+    for (int start = 0; valid && start <= static_cast<int>(list.length());) {
+      const int comma = list.indexOf(',', start);
+      const int end = comma < 0 ? list.length() : comma;
+      valid = wanted < 16 && parseDay(list.substring(start, end), days[wanted++]);
+      start = end + 1;
+    }
+  } else {
+    valid = parseDay(server.arg("from"), from) && parseDay(server.arg("to"), to) && to >= from;
+  }
+  if (!valid) {
+    server.send(400, F("text/plain"), F("Invalid days."));
+    return;
+  }
+  sendKeepsakes<Keepsakes::Line>(Keepsakes::linePath, F("lines"), [&](const Keepsakes::Line& line, bool comma) {
+    bool match = !wanted && line.day >= from && line.day <= to;
+    for (size_t i = 0; i < wanted && !match; ++i) match = line.day == days[i];
+    if (!match) return false;
+    char row[40];
+    snprintf(row, sizeof(row), "%s[%lu,%u,%lu,", comma ? "," : "", (unsigned long)line.day, line.author,
+             (unsigned long)line.epoch);
+    server.sendContent(row);
+    sendJsonString(line.text);
+    server.sendContent("]");
+    return true;
+  });
+}
+
+// An empty line removes that parent's line for the day.
+void saveLine() {
+  if (!keepsakeRequest()) return;
+  Keepsakes::Line line{};
+  uint32_t author;
+  String text;
+  if (!parseDay(server.arg("day"), line.day) || !parseAuthor("author", author) ||
+      !parseNumber(server.arg("epoch"), line.epoch) || line.epoch < minimumTimestamp ||
+      line.epoch > maximumTimestamp || !parseText("text", text, Keepsakes::lineLimit)) {
+    server.send(400, F("text/plain"), F("Keep the line within 140 bytes."));
+    return;
+  }
+  line.author = author;
+  text.toCharArray(line.text, sizeof(line.text));
+  keepsakeSaved(Keepsakes::put(Keepsakes::linePath, Keepsakes::linesLimit, line, [&](const Keepsakes::Line& row) {
+    return row.day == line.day && row.author == line.author;
+  }, !text.length()));
+}
+
+void sendGrowth() {
+  sendKeepsakes<Keepsakes::Growth>(Keepsakes::growthPath, F("growth"), [](const Keepsakes::Growth& growth, bool comma) {
+    char row[72];
+    snprintf(row, sizeof(row), "%s[%lu,%lu,%u,%u,%u,%u]", comma ? "," : "", (unsigned long)growth.id,
+             (unsigned long)growth.day, growth.grams, growth.lengthMm, growth.headMm, growth.author);
+    server.sendContent(row);
+    return true;
+  });
+}
+
+// Weight in grams, length and head circumference in millimetres. Zero means not measured.
+void saveGrowth() {
+  if (!keepsakeRequest()) return;
+  Keepsakes::Growth growth{};
+  uint32_t grams, length, head, author;
+  const bool remove = server.arg("remove") == "1";
+  if (!parseNumber(server.arg("id"), growth.id) || (remove && !growth.id) ||
+      (!remove && (!parseDay(server.arg("day"), growth.day) || !parseNumber(server.arg("grams"), grams) ||
+        !parseNumber(server.arg("length"), length) || !parseNumber(server.arg("head"), head) ||
+        !parseNumber(server.arg("author"), author) || author > caregiverLimit ||
+        grams > 30000 || length > 1500 || head > 700 || !(grams || length || head)))) {
+    server.send(400, F("text/plain"), F("Check the measurement."));
+    return;
+  }
+  if (!remove) {
+    growth.grams = grams;
+    growth.lengthMm = length;
+    growth.headMm = head;
+    growth.author = author;
+    while (!growth.id) growth.id = ESP.random();
+  }
+  keepsakeSaved(Keepsakes::put(Keepsakes::growthPath, Keepsakes::growthLimit, growth,
+      [&](const Keepsakes::Growth& row) { return row.id == growth.id; }, remove));
+}
+
+// A hand-drawn signature as SVG path data in a 300 x 100 box, one text file per author. Kept out of
+// fixed records because a few copies on the stack would not fit the board's 4 KB stack.
+constexpr size_t signatureLimit = 1800;
+String signaturePath(unsigned author) {
+  return String(F("/signature-")) + author + F(".v1");
+}
+
+String readText(const String& path, size_t limit) {
+  File file = LittleFS.exists(path) ? LittleFS.open(path, "r") : File{};
+  if (!file || file.size() > limit) return String();
+  return file.readString();
+}
+
+// Empty text removes the file.
+bool writeText(const String& path, const String& text) {
+  if (!text.length()) return !LittleFS.exists(path) || LittleFS.remove(path);
+  File out = LittleFS.open(Keepsakes::staged, "w");
+  if (!out) return false;
+  const size_t written = out.print(text);
+  out.close();
+  File check = LittleFS.open(Keepsakes::staged, "r");
+  if (written != text.length() || !check || check.readString() != text) return false;
+  check.close();
+  return LittleFS.rename(Keepsakes::staged, path.c_str());
+}
+
+void sendSignatures() {
+  if (!familyResponse()) return;
+  server.sendContent(F("{\"signatures\":["));
+  for (unsigned author = 1; author <= 2; ++author) {
+    if (author > 1) server.sendContent(",");
+    sendJsonString(readText(signaturePath(author), signatureLimit).c_str());
+  }
+  server.sendContent(F("]}"));
+  server.chunkedResponseFinalize();
+}
+
+// SVG path data only, so a signature can never carry markup. An empty path removes it.
+void saveSignature() {
+  if (!keepsakeRequest()) return;
+  uint32_t author;
+  String path;
+  if (!parseAuthor("author", author) || !parseText("path", path, signatureLimit) ||
+      strspn(path.c_str(), "MLQCZmlqcz0123456789 .,-") != path.length()) {
+    server.send(400, F("text/plain"), F("Invalid signature."));
+    return;
+  }
+  keepsakeSaved(writeText(signaturePath(author), path));
+}
+
 void sendToday() {
   uint32_t start, end, before, beforeEpoch;
-  if (!parseCareRange(start, end) || !parseNumber(server.arg("before"), before) ||
+  const bool details = server.arg("details") == "1";
+  if (!parseCareRange(start, end, details ? 26 : 32 * 24) || !parseNumber(server.arg("before"), before) ||
       !parseNumber(server.arg("beforeEpoch"), beforeEpoch)) {
     server.send(400, F("text/plain"), F("Invalid day range."));
     return;
@@ -1040,7 +1235,6 @@ void sendToday() {
     server.send(505, F("text/plain"), F("This endpoint requires HTTP/1.1."));
     return;
   }
-  const bool details = server.arg("details") == "1";
   if (details && server.arg("order") == "time") {
     sendChronologicalPage(file, start, end, {beforeEpoch, before, 0}, filterKind);
     return;
@@ -1069,8 +1263,11 @@ void sendToday() {
     if (details) {
       sendCareRow(event, sent != 0);
     } else {
-      snprintf(chunk, sizeof(chunk), "%s[%lu,%u]", sent ? "," : "",
-               static_cast<unsigned long>(event.epoch), static_cast<unsigned>(event.kind));
+      snprintf(chunk, sizeof(chunk), "%s[%lu,%u,%u,%u,%u]", sent ? "," : "",
+               static_cast<unsigned long>(event.epoch), static_cast<unsigned>(event.kind),
+               static_cast<unsigned>(event.subtype),
+               static_cast<unsigned>(event.kind == EventKind::Feed ? event.quantity : event.fullness),
+               static_cast<unsigned>(event.caregiver()));
       server.sendContent(chunk);
     }
     lastId = event.id;
@@ -1107,53 +1304,6 @@ void searchCareNotes() {
   }
   sendChronologicalPage(file, minimumTimestamp, maximumTimestamp + 1, {beforeEpoch, before, 0}, -1,
                         query.c_str(), query.length());
-}
-
-void sendCareWeek() {
-  constexpr size_t days = 7;
-  uint32_t edges[days + 1]{};
-  const String requested = server.arg("edges");
-  int start = 0;
-  bool valid = requested.length() <= 87;
-  for (size_t i = 0; valid && i <= days; ++i) {
-    const int comma = requested.indexOf(',', start);
-    valid = (i == days ? comma < 0 : comma >= 0) &&
-        parseNumber(comma < 0 ? requested.substring(start) : requested.substring(start, comma), edges[i]) &&
-        edges[i] >= minimumTimestamp && edges[i] <= maximumTimestamp + 1 &&
-        (!i || (edges[i] > edges[i - 1] &&
-          edges[i] - edges[i - 1] >= 22UL * 3600 && edges[i] - edges[i - 1] <= 26UL * 3600));
-    start = comma + 1;
-  }
-  if (!valid) {
-    server.send(400, F("text/plain"), F("Invalid seven-day journal range."));
-    return;
-  }
-  File file = timelineReady ? timeline.open() : File{};
-  if (!file) {
-    server.send(503, F("text/plain"), F("Could not read the care history."));
-    return;
-  }
-  unsigned counts[days][2]{};
-  for (size_t index = 0; index < timeline.size(); ++index) {
-    CareEvent event{};
-    if (!Timeline::read(file, event)) {
-      server.send(503, F("text/plain"), F("Could not read the care history."));
-      return;
-    }
-    if (index % 32 == 0) yield();
-    if (event.removed() || event.epoch < edges[0] || event.epoch >= edges[days]) continue;
-    size_t day = 0;
-    while (event.epoch >= edges[day + 1]) ++day;
-    ++counts[day][static_cast<size_t>(event.kind)];
-  }
-  char json[128];
-  size_t used = snprintf(json, sizeof(json), "[");
-  for (size_t day = 0; day < days; ++day) {
-    used += snprintf(json + used, sizeof(json) - used, "%s[%u,%u]", day ? "," : "", counts[day][0], counts[day][1]);
-  }
-  snprintf(json + used, sizeof(json) - used, "]");
-  server.sendHeader(F("Cache-Control"), F("no-store"));
-  server.send(200, F("application/json"), json);
 }
 
 void exportCsv() {
@@ -1397,8 +1547,8 @@ uint32_t newDataGeneration() {
 }
 
 bool eraseDeviceData(uint32_t generation) {
-  if (!Timeline::eraseStored() || !ClimateArchive::eraseStored() || !Garden::erase()) return false;
-  for (const char* file : {legacyHandoffPath, firstsPath, firstsStaged, tempPath}) {
+  if (!Timeline::eraseStored() || !ClimateArchive::eraseStored() || !Garden::erase() || !Keepsakes::erase()) return false;
+  for (const char* file : {firstsPath, firstsStaged, tempPath}) {
     if (LittleFS.exists(file) && !LittleFS.remove(file)) return false;
   }
   if (!LittleFS.rename(dataResetMarker, dataGenerationPath)) return false;
@@ -1411,13 +1561,7 @@ bool openDeviceData() {
       !readFile(dataGenerationPath, &dataGeneration, sizeof(dataGeneration))) return false;
   if (!LittleFS.exists(dataResetMarker)) return true;
   uint32_t pending;
-  if (!readFile(dataResetMarker, &pending, sizeof(pending))) {
-    char legacy;
-    if (!readFile(dataResetMarker, &legacy, sizeof(legacy)) || legacy != '1') return false;
-    pending = newDataGeneration();
-    if (!saveFile(dataResetMarker, &pending, sizeof(pending))) return false;
-  }
-  return pending && eraseDeviceData(pending);
+  return readFile(dataResetMarker, &pending, sizeof(pending)) && pending && eraseDeviceData(pending);
 }
 
 ResetKind requestedReset() {
@@ -1528,8 +1672,9 @@ void setup() {
   }
   historyVersion = trendSession = ESP.random();
   familyVersion = ESP.random();
+  keepsakeVersion = ESP.random();
 
-  server.collectHeaders(clientHeader, encodingHeader, restoreHeader);
+  server.collectHeaders(clientHeader, restoreHeader);
   server.on(F("/"), HTTP_GET, sendDashboard);
   server.on(F("/api/lights"), HTTP_POST, changeLights);
   server.on(F("/api/status"), HTTP_GET, [] { sendStatus(); });
@@ -1560,7 +1705,14 @@ void setup() {
   server.on(F("/api/undo"), HTTP_POST, removeEntry);
   server.on(F("/api/delete"), HTTP_POST, removeEntry);
   server.on(F("/api/today"), HTTP_GET, sendToday);
-  server.on(F("/api/week"), HTTP_GET, sendCareWeek);
+  server.on(F("/api/hearts"), HTTP_GET, sendHearts);
+  server.on(F("/api/hearts"), HTTP_POST, saveHeart);
+  server.on(F("/api/lines"), HTTP_GET, sendLines);
+  server.on(F("/api/lines"), HTTP_POST, saveLine);
+  server.on(F("/api/growth"), HTTP_GET, sendGrowth);
+  server.on(F("/api/growth"), HTTP_POST, saveGrowth);
+  server.on(F("/api/signatures"), HTTP_GET, sendSignatures);
+  server.on(F("/api/signatures"), HTTP_POST, saveSignature);
   server.on(F("/api/search"), HTTP_GET, searchCareNotes);
   server.on(F("/api/export.csv"), HTTP_GET, exportCsv);
   server.on(F("/api/backup"), HTTP_GET, exportCareBackup);

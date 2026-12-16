@@ -879,7 +879,7 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 @keyframes depart {0%{opacity:0}25%{opacity:1;transform:translate(-25px,-20px)}55%{transform:translate(-6px,-45px)}80%{opacity:1}100%{opacity:0;transform:translate(8rem,-4rem)}}
 
 /* The keepsake garden, medal ceremony and opening moon have no card frame. */
-.keepsake,.decoration,#dedication .gift,
+.keepsake,.decoration,
 #storybook:is([data-kind=first],[data-kind=medal]) .portrait { display:none }
 :is(#dedication,#storybook[data-kind=first],#storybook[data-kind=medal]) .prize {
   display:block; width:min(100%,32rem); min-width:0; border:0; padding:.7rem;
@@ -1042,3 +1042,52 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .profile-choices button[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset}
 .profile-choices .profile-initial{width:3.3rem;height:3.3rem;font-size:1.6rem}
 #profile-dialog .text-button{justify-self:center}
+
+/* Keepsakes: hearts, the away handoff, one line a day, on this day, growth and signatures. */
+:root { --heart:#c2416c; }
+:root[data-theme=dark] { --heart:#ff9cbc; }
+#keepsake-cards { display:grid; gap:.65rem; margin-top:.75rem; }
+#keepsake-cards:not(:has(> :not([hidden]))) { display:none; }
+.keepsake-card { border:1px solid var(--line); border-radius:1.05rem; background:var(--paper); padding:.85rem .95rem; display:grid; gap:.5rem; max-width:none; }
+.keepsake-card h2 { font-size:1.3rem; margin:0; }
+.keepsake-card > button { justify-self:start; }
+.keepsake-card > p { color:var(--muted); font-size:.86rem; }
+.keepsake-list { list-style:none; margin:0; padding:0; display:grid; gap:.3rem; color:var(--muted); font-size:.84rem; }
+.keepsake-quotes { display:grid; gap:.55rem; }
+.keepsake-quotes p { display:grid; gap:.1rem; }
+.keepsake-quotes small { color:var(--muted); font-size:.74rem; font-weight:600; }
+.keepsake-quotes .family-note { margin:0; font-size:1.12rem; }
+#line-mine { display:grid; gap:.45rem; }
+#line-mine textarea { width:100%; min-height:3.2rem; border:1px solid var(--line); border-radius:.6rem; padding:.5rem .65rem; color:var(--ink); background:var(--bg); font:1rem/1.4 var(--serif); resize:vertical; }
+#away-heart .icon, .heart-button .icon { width:1rem; height:1rem; }
+.heart-button[aria-pressed=true] { color:var(--heart); }
+.heart-button[aria-pressed=true] .icon { fill:currentColor; }
+.heart-mark { display:inline-flex; vertical-align:-.12em; margin-left:.3rem; color:var(--heart); }
+.heart-mark .icon { width:.9rem; height:.9rem; fill:currentColor; stroke:none; }
+.memory-heading .heart-button { margin-left:auto; }
+.birth-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr)); gap:.5rem .9rem; margin:.35rem 0 .2rem; }
+.birth-facts dt { color:var(--muted); font-size:.72rem; font-weight:650; letter-spacing:.06em; text-transform:uppercase; }
+.birth-facts dd { margin:0; font:1.1rem/1.3 var(--serif); }
+#birth-story .family-note { margin-bottom:.4rem; }
+.days-list, .growth-list { list-style:none; margin:.3rem 0 0; padding:0; display:grid; gap:.55rem; }
+.days-list li { display:grid; gap:.35rem; padding:.7rem .8rem; border:1px solid var(--line); border-radius:.8rem; background:var(--bg); }
+.days-list h3 { font:650 .74rem/1.3 system-ui,sans-serif; color:var(--muted); }
+.days-list p { display:grid; gap:.05rem; }
+.days-list small { color:var(--muted); font-size:.72rem; font-weight:600; }
+.days-list .family-note { margin:0; font-size:1.1rem; }
+.growth-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.2rem .6rem; padding:.35rem .1rem; border-bottom:1px solid var(--line); font-size:.85rem; }
+.growth-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem .65rem; }
+#growing .chart { margin-top:.35rem; }
+#signature-pad { display:grid; gap:.4rem; margin-top:.75rem; }
+#signature-pad h4 { margin:0; font-size:.85rem; }
+#signature-canvas { width:100%; max-width:22rem; aspect-ratio:3/1; border:1px dashed var(--line); border-radius:.7rem; background:var(--bg); color:var(--ink); touch-action:none; cursor:crosshair; }
+#award-signature { display:block; width:min(12rem,60%); margin:.3rem auto 0; fill:none; stroke:#ffe7c4; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+#award-signature[hidden] { display:none; }
+#storybook[data-kind=chapter] { --sky:#1d2340; --glow:#995c73; }
+#storybook[data-kind=chapter] :is(.crown,.violet) { display:inline; }
+#storybook[data-kind=chapter] #award-detail { display:block; white-space:pre-line; overflow:visible; text-wrap:pretty; font:1.05rem/1.5 var(--serif); }
+
+/* Gentle night colors: dark, warm and dim between 10 PM and 6 AM. */
+:root[data-night] { --bg:#0e0b08; --ink:#ead9c3; --muted:#a8917a; --line:#2f251b; --paper:#16110c; --primary:#e3b88a; --button:#c4956a; --button-hover:#d9aa7e; --on-button:#1a1008; --accent:#251b12; --rose:#2c1c16; --panel:#1a130d; --panel-end:#1d1510; --flower:#c4956a; --reading:#120d0980; --focus:#dcaa76; --good:#d4bc9a; --error:#f0a58c; --heart:#f0a08a; }
+:root[data-night] .welcome { --welcome-start:#120c07; --welcome-end:#21170e; }
+:root[data-night]::after { content:""; position:fixed; inset:0; z-index:2147483647; pointer-events:none; background:#ff8a2a; mix-blend-mode:multiply; opacity:.12; }

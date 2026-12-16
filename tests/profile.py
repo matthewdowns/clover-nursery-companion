@@ -28,7 +28,7 @@ with TemporaryDirectory() as temp:
     assert "Renée O&#x27;Neil" in page and r"Renée O\u0027Neil" in page
     assert "For you &amp; me &lt;always&gt;" in page and "|| 'Nana'" in page
     assert "Gran and Papa" in page and "Love you!" in page
-    names = (custom / "Dashboard.h").read_text(encoding="utf-8").split("\n")[3]
+    names = (custom / "DashboardGzip.h").read_text(encoding="utf-8").split("\n")[4]
     assert names == 'constexpr const char* caregiverNames[] = {"", "Gran", "Papa"};'
     assert (base / "Dashboard.h").read_bytes() == public
     assert not re.search(r"\[\[[a-z_]+\]\]", page)

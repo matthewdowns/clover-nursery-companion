@@ -6,6 +6,7 @@ Run it from a clone of Clover, or from a family repository that includes Clover 
 next to the submodule and keeps every generated file in its own build/ folder.
 """
 from argparse import ArgumentParser
+import gzip
 import hashlib
 from http.client import IncompleteRead
 import json
@@ -59,7 +60,7 @@ def family_root():
 
 
 def layout(args):
-    """Resolve the profile, theme and build folder for this checkout."""
+    """Resolve the profile, theme, extras and build folder for this checkout."""
     family = family_root()
     root = family or CLOVER
     if family:
@@ -67,12 +68,15 @@ def layout(args):
         if not Path(profile).is_file():
             sys.exit(f"Add {profile}. Copy clover/profile.example.json to start.")
         theme = args.theme or (root / "theme.json" if (root / "theme.json").is_file() else None)
+        extras = args.extras or (root / "extras.json" if (root / "extras.json").is_file() else None)
     else:
         local = root / "profile.local.json"
         profile = args.profile or (local if local.is_file() else None)
         local_theme = root / "theme.local.json"
         theme = args.theme or (local_theme if local_theme.is_file() else None)
-    return family, root / "build", profile, theme
+        local_extras = root / "extras.local.json"
+        extras = args.extras or (local_extras if local_extras.is_file() else None)
+    return family, root / "build", profile, theme, extras
 
 
 def confirm_pin(family):
@@ -193,7 +197,8 @@ def confirm_device(base, baseline, dashboard_h):
     if retry(lambda: fingerprint(base)) != baseline:
         sys.exit("Data changed during verification. Check the journal, Firsts and settings.")
     expected = Path(dashboard_h).read_bytes().split(b'R"HTML(', 1)[1].rsplit(b')HTML"', 1)[0]
-    if retry(lambda: fetch(base, "/"), 3) != expected:
+    # The board serves only the gzip copy of the page.
+    if gzip.decompress(retry(lambda: fetch(base, "/"), 3)) != expected:
         sys.exit("The served dashboard differs from this build.")
     print("Dashboard matches. Care records, Firsts, family data and light settings verified.")
 
@@ -211,17 +216,18 @@ def setup(args):
 
 def build(args):
     """Generate the sketch, personalized when a profile or theme applies, and compile it."""
-    family, out, profile, theme = layout(args)
+    family, out, profile, theme, extras = layout(args)
     if family:
         print(f"Building Clover {confirm_pin(family)} for {family.name}")
     sketch = CLOVER / SKETCH_NAME
-    if profile or theme:
+    if profile or theme or extras:
         if out.is_symlink():
             sys.exit("Unexpected build link.")
         sketch = out / SKETCH_NAME
         command = [sys.executable, "-B", CLOVER / SKETCH_NAME / "generate_dashboard_gzip.py", "--output", sketch]
         command += ["--profile", profile] if profile else []
         command += ["--theme", theme] if theme else []
+        command += ["--extras", extras] if extras else []
         run(*command)
     if not args.sketch_only:
         compiled = out / "compiled"
@@ -311,6 +317,8 @@ def main():
         command.add_argument("--profile", type=Path, help="family profile (default: profile.json "
                              "in a family repository, profile.local.json in a Clover clone)")
         command.add_argument("--theme", type=Path, help="colour theme (default: theme.json or theme.local.json if present)")
+        command.add_argument("--extras", type=Path, help="family extras such as a birth story, family words, dates and "
+                             "a lullaby (default: extras.json or extras.local.json if present)")
 
     command = commands.add_parser("build", help="generate and compile the sketch; never flashes")
     personal(command)

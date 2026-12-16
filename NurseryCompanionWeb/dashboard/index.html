@@ -7,14 +7,21 @@
 <title>Clover Nursery Companion</title>
 <script>
 const appearanceKey = 'nursery-appearance';
+const nightKey = 'nursery-night-colors';
 const darkPreference = matchMedia('(prefers-color-scheme: dark)');
+// From 10 PM to 6 AM the page turns dark and warm, so a phone in the nursery stays gentle on eyes.
 function applyAppearance(value) {
   const preference = value === 'light' || value === 'dark' ? value : 'system';
-  const dark = preference === 'dark' ||
+  let gentle = true;
+  try { gentle = localStorage.getItem(nightKey) !== 'off'; } catch { /* Keep the default. */ }
+  const hour = new Date().getHours();
+  const night = gentle && (hour >= 22 || hour < 6);
+  const dark = night || preference === 'dark' ||
     (preference === 'system' && darkPreference.matches);
   document.documentElement.dataset.appearance = preference;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.getElementById('theme-color').content = dark ? '#121913' : '#f3f8f4';
+  document.documentElement.toggleAttribute('data-night', night);
+  document.getElementById('theme-color').content = night ? '#0e0b08' : dark ? '#121913' : '#f3f8f4';
 }
 let savedAppearance;
 try {
@@ -63,6 +70,10 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <g id="sprig" stroke="currentColor" fill="none" stroke-linecap="round">
       <path pathLength="1" d="M0 0Q-36-2-49-38M-16-3Q-20-16-31-17Q-29-7-16-3ZM-33-14Q-34-24-30-30Q-26-22-33-14ZM-29-11Q-40-17-49-12Q-39-6-29-11ZM-43-26Q-53-34-60-30Q-55-22-43-26Z"/>
       <circle cx="-50" cy="-42" r="3" fill="currentColor"/>
+    </g>
+    <g id="buttercup">
+      <g fill="#ffe08a" stroke="#fff6d4" stroke-width="3"><ellipse id="cup-petal" cy="-26" rx="18" ry="24"/><use href="#cup-petal" transform="rotate(72)"/><use href="#cup-petal" transform="rotate(144)"/><use href="#cup-petal" transform="rotate(216)"/><use href="#cup-petal" transform="rotate(288)"/></g>
+      <circle r="12" fill="#f2a23c" stroke="#fff1c2" stroke-width="3"/>
     </g>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></symbol>
   <symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 10.4c-4.4-6.3 4.4-7.5 2.2-1 6.2-3.5 8.5 4 1.6 4-1.3 6.4-8.6 3.4-5.6-.6-6.6 1.4-6.1-6.6 1.8-2.4Z"/><circle cx="13" cy="12" r="1.5"/></symbol>
@@ -187,6 +198,35 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     <div id="garden-actions">
       <button id="reflect" type="button" hidden><svg class="icon" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><use href="#i-moon"/></svg><span>Today’s garden</span><svg class="icon" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><use href="#i-chevron"/></svg></button>
       <button id="mail-alert" type="button" hidden><svg class="icon" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><use href="#i-letter"/></svg><span>A letter from [[sender]]</span></button>
+      <button id="chapter-open" type="button" hidden><svg class="icon" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><use href="#i-star"/></svg><span>A new chapter</span></button>
+    </div>
+    <div id="keepsake-cards">
+      <section id="away-card" class="keepsake-card" aria-labelledby="away-title" hidden>
+        <h2 id="away-title">While you were away</h2>
+        <p id="away-summary"></p>
+        <ul id="away-list" class="keepsake-list"></ul>
+        <div class="family-actions">
+          <button id="away-heart" class="action" type="button"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><use href="#i-heart"/></svg><span>Send a heart</span></button>
+          <button id="away-done" class="text-button" type="button">Got it</button>
+        </div>
+      </section>
+      <section id="hearts-card" class="keepsake-card" aria-labelledby="hearts-title" hidden>
+        <h2 id="hearts-title"></h2>
+        <ul id="hearts-list" class="keepsake-list"></ul>
+        <button id="hearts-done" class="text-button" type="button">Thank you</button>
+      </section>
+      <form id="line-form" class="keepsake-card" aria-labelledby="line-title" hidden>
+        <h2 id="line-title">Today in one line</h2>
+        <div id="line-other" class="keepsake-quotes" hidden></div>
+        <div id="line-mine">
+          <label>One thing about today you want to keep<textarea name="text" rows="2" maxlength="140" placeholder="A small thing worth remembering…"></textarea></label>
+          <div class="family-actions"><button class="pill" type="submit">Save line</button><span id="line-status" class="feedback" role="status"></span></div>
+        </div>
+      </form>
+      <section id="on-this-day" class="keepsake-card" aria-labelledby="on-this-day-title" hidden>
+        <h2 id="on-this-day-title">On this day</h2>
+        <ul id="on-this-day-list" class="keepsake-list keepsake-quotes"></ul>
+      </section>
     </div>
     <section id="recent-care" class="recent-care" aria-labelledby="recent-care-title" hidden>
       <h2 id="recent-care-title">Recent activity</h2>
@@ -300,6 +340,11 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <use href="#meadow"/><use href="#clover-body" transform="translate(98 148) scale(.85)"/>
       </svg>
     </div>
+  <details id="birth-story" class="today-card" hidden>
+    <summary id="birth-title"></summary>
+    <dl id="birth-facts" class="birth-facts"></dl>
+    <p id="birth-text" class="family-note"></p>
+  </details>
   <div id="collections">
     <details id="milestones" class="today-card" hidden><summary>[[child]]’s medals <small id="medal-count"></small></summary>
       <p>Newest first. Tap a medal to relive the moment.</p>
@@ -331,13 +376,42 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     </div>
     <div id="book-downloads" hidden>
       <h3>Keep a copy</h3>
-      <p class="device-help">Your memories and medals in date order. Open the downloaded book offline and print on US Letter at 100% with browser headers and footers off.</p>
+      <p class="device-help">Your memories, medals, daily lines and growth in date order. Open the downloaded book offline and print on US Letter at 100% with browser headers and footers off.</p>
       <label class="binding"><input type="checkbox" id="duplex"> Double-sided binding · flip on the long edge</label>
+      <div class="family-actions">
+        <button id="photos-add" class="pill" type="button">Add photos</button>
+        <button id="photos-clear" class="text-button" type="button" hidden>Remove photos</button>
+        <input id="photos-file" type="file" accept="image/*" multiple hidden>
+      </div>
+      <p id="photos-note" class="device-help" role="status"></p>
       <div class="family-actions">
         <button id="firsts-export" class="action" type="button">Download book</button>
         <button id="firsts-text" class="pill" type="button">Plain text</button>
       </div>
     </div>
+  </details>
+  <details id="our-days" class="today-card">
+    <summary>Our days, one line at a time</summary>
+    <p id="days-status" class="today-note" role="status"></p>
+    <ol id="days-list" class="days-list"></ol>
+    <button id="days-more" class="text-button" type="button" hidden>Show earlier days</button>
+  </details>
+  <details id="growing" class="today-card">
+    <summary>Growing</summary>
+    <section id="growth-chart" class="chart" aria-label="Weight over time" hidden><h3>Weight</h3><small></small><svg viewBox="0 0 300 74" aria-hidden="true"><line x1="8" y1="66" x2="292" y2="66"/><path class="chart-series"/></svg></section>
+    <ol id="growth-list" class="growth-list"></ol>
+    <form id="growth-form">
+      <input type="hidden" name="id" value="0">
+      <label>Measured on<input name="day" type="date" min="2024-01-01" required></label>
+      <div class="growth-fields">
+        <label>Weight (lb)<input name="lb" type="number" min="0" max="66" step="1" inputmode="numeric"></label>
+        <label>and oz<input name="oz" type="number" min="0" max="15.9" step="0.1" inputmode="decimal"></label>
+        <label>Length (in)<input name="lengthInches" type="number" min="0" max="59" step="0.1" inputmode="decimal"></label>
+        <label>Head (in)<input name="head" type="number" min="0" max="27.5" step="0.1" inputmode="decimal"></label>
+      </div>
+      <div class="family-actions"><button id="growth-save" class="action" type="submit">Save measurement</button><button id="growth-cancel" class="text-button" type="button" hidden>Cancel edit</button></div>
+      <p id="growth-status" class="device-help" role="status"></p>
+    </form>
   </details>
   </section>
 </main>
@@ -443,6 +517,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       <h2 id="award-title"></h2>
       <p id="award-detail"></p>
       <p id="award-record"></p>
+      <svg id="award-signature" class="signature" viewBox="0 0 300 100" aria-hidden="true" hidden><path/></svg>
     </div>
     <p id="medal-earned" hidden></p>
     <button type="button" autofocus>Continue</button>
@@ -483,35 +558,10 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <use href="#spark" transform="translate(74 -82) scale(1.6)"/>
         <use href="#spark" transform="translate(-75 76) scale(1.4)"/>
       </g>
-      <g fill="#133a18">
-        <path d="M-78 31Q-45 38-6 31T78 31A84 84 0 0 1-78 31Z"/>
-        <ellipse cy="16" rx="20" ry="26"/><circle cy="-12" r="17"/>
-        <ellipse rx="5" ry="20" transform="translate(-10 -38) rotate(-11)"/>
-        <ellipse rx="5" ry="21" transform="translate(12 -38) rotate(19)"/>
-        <circle cy="29" cx="5" r="8" fill="#ffedcb"/>
-      </g>
-      <use href="#blossom" transform="translate(-46 36) scale(.24)"/>
-      <use href="#blossom" transform="translate(45 29) scale(.18)"/>
+      <path fill="#133a18" d="M-78 31Q-45 38-6 31T78 31A84 84 0 0 1-78 31Z"/>
+      <g id="dedication-art"><g fill="#133a18"><ellipse cy="16" rx="20" ry="26"/><circle cy="-12" r="17"/><ellipse rx="5" ry="20" transform="translate(-10 -38) rotate(-11)"/><ellipse rx="5" ry="21" transform="translate(12 -38) rotate(19)"/><circle cy="29" cx="5" r="8" fill="#ffedcb"/></g><use href="#blossom" transform="translate(-46 36) scale(.24)"/><use href="#blossom" transform="translate(45 29) scale(.18)"/></g>
     </svg>
     </div>
-    <svg class="portrait gift" viewBox="-150 -115 300 223" aria-hidden="true">
-      <circle r="91" fill="#fff7e911" stroke="#ffdeb877"/>
-      <circle r="86" fill="none" stroke="#ffe6bc" stroke-dasharray="1 6"/>
-      <g fill="#ffd997" class="starlight">
-        <use href="#spark" x="-108" y="-34"/><use href="#spark" x="119" y="-5"/><use href="#spark" x="78" y="-67"/>
-      </g>
-      <g class="laurel" color="#ffdc98" stroke-width="1.3">
-        <use href="#sprig" transform="translate(0 90) scale(1.95)"/>
-        <use href="#sprig" transform="translate(0 90) scale(-1.95 1.95)"/>
-      </g>
-      <g class="bunny"><use href="#little-rabbit"/></g>
-      <g class="garland">
-        <use href="#blossom" transform="translate(-90 23) scale(.26)"/>
-        <use href="#blossom" transform="translate(90 23) scale(.26)"/>
-        <use href="#blossom" transform="translate(-72 56) scale(.18)"/>
-        <use href="#blossom" transform="translate(72 56) scale(.18)"/>
-      </g>
-    </svg>
     <div class="inscription">
       <h2 id="dedication-title">For you and [[child]]</h2>
       <p id="dedication-message">[[dedication]] <span>[[closing]]</span></p>
@@ -569,6 +619,15 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <h3>You</h3>
         <p id="you-summary" class="device-help"></p>
         <button id="you-switch" class="pill" type="button">Switch person</button>
+        <div id="signature-pad" hidden>
+          <h4>Your signature</h4>
+          <canvas id="signature-canvas" width="600" height="200" role="img" aria-label="Signature pad. Draw your signature with a finger."></canvas>
+          <div class="family-actions">
+            <button id="signature-save" class="pill" type="button">Save signature</button>
+            <button id="signature-clear" class="text-button" type="button">Clear</button>
+          </div>
+          <p id="signature-note" class="device-help" role="status"></p>
+        </div>
       </section>
       <section class="settings-section">
       <h3 id="appearance-title">Appearance</h3>
@@ -577,6 +636,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <label><input type="radio" name="appearance" value="light"><span class="swatch" aria-hidden="true"></span>Light</label>
         <label><input type="radio" name="appearance" value="dark"><span class="swatch" aria-hidden="true"></span>Dark</label>
       </div>
+      <label class="sounds"><input type="checkbox" id="night-colors">Gentle night colors from 10 PM to 6 AM</label>
       <p class="device-help">Your choices apply to this browser.</p>
     </section>
       <section class="settings-section">
@@ -747,7 +807,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     </section>
       <section class="settings-section">
       <h3>Reset</h3>
-      <p class="device-help">Both options erase care entries, pending entries, room trends, Firsts, birthday and letters. Each requires two confirmations.</p>
+      <p class="device-help">Both options erase care entries, pending entries, room trends, Firsts, daily lines, growth, hearts, signatures, birthday and letters. Each requires two confirmations.</p>
       <div class="reset-options">
         <button type="button" data-reset-kind="data" aria-label="Reset data">Reset data<span>Keeps Wi-Fi</span></button>
         <button type="button" data-reset-kind="factory" aria-label="Factory reset">Factory reset<span>Erases Wi-Fi</span></button>
@@ -839,6 +899,8 @@ const stoolColors = ['', 'Yellow', 'Brown', 'Green', 'Orange', 'Tan', 'Black', '
 const stoolTextures = ['', 'Watery', 'Loose or mushy', 'Soft', 'Formed', 'Firm or hard', 'Sticky or pasty'];
 const seedinessLabels = ['', 'No seeds seen', 'Some seeds', 'Many seeds'];
 const familyNames = ['', '[[author1]]', '[[author2]]'];
+// A family's birth story, words, dates and lullaby from extras.json. Empty in the generic build.
+const extras = /* EXTRAS_JSON */{};
 // Who uses this browser: '1' or '2' for the profile's authors, 'guest' for anyone else. Entries
 // saved here carry it, so nobody has to say who they are on each form.
 const profileKey = 'nursery-profile';
@@ -1057,6 +1119,7 @@ const careMoments = {
   feed: ['heart', 'Feed saved', 'Take a breath. The time is in the journal.'],
   diaper: ['star', 'Diaper change saved', 'One tiny bottom, one big victory.'],
   first: ['flower', 'A new First for [[child]]', 'A little piece of today, tucked away.'],
+  heart: ['heart', 'Heart sent', 'They will see it next time.'],
   sync: ['check', 'Care journal caught up', 'Your pending entries are saved.']
 };
 
@@ -1253,6 +1316,7 @@ function showStory(kind, label, title, sentiment, record, replay = false) {
   setText(document.getElementById('award-title'), title);
   setText(document.getElementById('award-detail'), sentiment);
   setText(document.getElementById('award-record'), record);
+  document.getElementById('award-signature').setAttribute('hidden', '');
   document.getElementById('medal-earned').hidden = true;
   showCeremony(story);
 }
@@ -1269,7 +1333,8 @@ function showCeremony(scene) {
     }
   }
   if (!scene.open) scene.showModal();
-  chime();
+  // The family lullaby, when there is one, plays for letters and chapters, and as the dedication's seal breaks.
+  chime(scene === story && ['letter', 'chapter'].includes(scene.dataset.kind) ? extras.lullaby : undefined);
   scene.scrollTop = 0;
 }
 
@@ -1338,6 +1403,7 @@ function showEvent(event, epoch, details = []) {
 }
 
 function render() {
+  applyAppearance(document.documentElement.dataset.appearance);
   for (const button of resetButtons) button.disabled = !connected || Boolean(saving);
   renderSharedTimer();
   const now = new Date();
@@ -1435,6 +1501,7 @@ function render() {
   if (!viewPanels.journal.hidden) updateToday(now);
   renderLights();
   renderGarden(now);
+  renderKeepsakes(now);
   if (roomTrends.open) refreshTrend();
 }
 
@@ -1528,7 +1595,14 @@ function updateAppearanceOptions() {
   }
 }
 updateAppearanceOptions();
+const nightColors = document.getElementById('night-colors');
+nightColors.checked = familyPreference(nightKey) !== 'off';
+nightColors.addEventListener('change', () => {
+  rememberFamily(nightKey, nightColors.checked ? '' : 'off');
+  applyAppearance(document.documentElement.dataset.appearance);
+});
 appearanceOptions.addEventListener('change', event => {
+  if (event.target === nightColors) return;
   const preference = event.target.value;
   applyAppearance(preference);
   try { localStorage.setItem(appearanceKey, preference); } catch { /* Keep the choice for the open page. */ }
@@ -1636,6 +1710,7 @@ function renderRecentCare(now) {
     recentCareSignature = signature;
   }
   recentCareEmpty.hidden = Boolean(entries.length);
+  paintHearts();
   for (const button of recentCareList.querySelectorAll('button')) button.disabled = !connected || !state.storageReady;
 }
 
@@ -1724,6 +1799,8 @@ function renderToday() {
       const actions = document.createElement('div');
       actions.className = 'journal-actions';
       actions.append(edit, remove);
+      const heart = heartButton(kind, id, who, epoch);
+      if (heart) actions.prepend(heart);
       content.append(actions);
       item.append(detail);
       if (reusable?.contains(document.activeElement)) focusRow = action;
@@ -1770,6 +1847,7 @@ function renderToday() {
     note = `No ${items} ${period}.`;
   }
   setText(todayNote, note);
+  paintHearts();
   revealRecentCare();
 }
 
@@ -2361,6 +2439,7 @@ function applyCareGeneration(generation) {
   rememberFamily(rotationKey,'');
   clearLightDraft();
   resetGarden();
+  resetKeepsakes();
   clearMemoryDraft();
   firstsList.replaceChildren();
   firstsBefore = 0;
@@ -3361,7 +3440,7 @@ wax.addEventListener('click', async () => {
   if (dedication.hasAttribute('data-unsealed')) return;
   dedication.dataset.unsealed = '';
   wax.setAttribute('aria-disabled','true');
-  chime();
+  chime(extras.lullaby);
   const lift = parchment.getAnimations().find(a => a.animationName === 'unfold-letter');
   if (lift) await lift.finished.catch(()=>{});
   if (!dedication.open || !dedication.hasAttribute('data-unsealed')) return;
@@ -3431,6 +3510,7 @@ function renderProfile() {
   else if (memoryAuthor.dataset.signed) memoryFields.author.value = '';
   memoryAuthor.dataset.signed = id ? 'true' : '';
   lettersForProfile();
+  showSavedSignature();
   if (state) render();
 }
 
@@ -3480,8 +3560,8 @@ function renderResetDialog() {
   setText(resetTitle, resetConfirmation ? (factory ? 'Confirm factory reset' : 'Confirm data reset') :
     factory ? 'Factory reset?' : 'Reset data?');
   const scope = factory ?
-    'Erase the care journal, room trends, firsts, birthday, letters, and saved Wi-Fi. The unit will restart in setup hotspot mode.' :
-    'Erase the care journal, room trends, firsts, birthday, letters, and pending entries. The unit will keep its Wi-Fi settings.';
+    'Erase the care journal, room trends, firsts, daily lines, growth, hearts, signatures, birthday, letters, and saved Wi-Fi. The unit will restart in setup hotspot mode.' :
+    'Erase the care journal, room trends, firsts, daily lines, growth, hearts, signatures, birthday, letters, and pending entries. The unit will keep its Wi-Fi settings.';
   setText(resetDescription, resetConfirmation ? `${scope} The erase is permanent.` : scope);
   const label = resetConfirmation ? (factory ? 'Erase data and Wi-Fi' : 'Erase data and restart') :
     'Continue to final confirmation';
@@ -3701,7 +3781,8 @@ function renderFirsts(page, append = false) {
       ]).replace('@',familyNames[author]), '“' + text + '”', memoryDate.format(new Date(epoch * 1000)), true));
     const heading = document.createElement('div');
     heading.className = 'memory-heading';
-    heading.append(date, revisit);
+    const heart = heartButton(2, id, author, epoch);
+    heading.append(date, ...(heart ? [heart] : []), revisit);
     row.append(heading, memory);
     row.dataset.epoch = epoch;
     const age = document.createElement('span');
@@ -3710,6 +3791,7 @@ function renderFirsts(page, append = false) {
     annotateAge(row);
     firstsList.append(row);
   }
+  paintHearts();
   firstsBefore = page.before;
   firstsMore.hidden = !firstsBefore;
   bookDownloads.hidden = !page.count && collection.hidden;
@@ -3797,19 +3879,9 @@ async function downloadFirsts(plain) {
   if (firstsBusy) return;
   const generation = careGeneration;
   firstsBusy = firstsExport.disabled = firstsText.disabled = true;
-  setText(firstsStatus, 'Preparing your firsts book…');
+  setText(firstsStatus, 'Preparing your book…');
   try {
-    const rows = [];
-    let before = 0;
-    do {
-      const page = await request(`/api/firsts?before=${before}`);
-      if (generation !== careGeneration) return;
-      if (page.before + page.firsts.length !== (before || page.count) ||
-          (page.before && !page.firsts.length)) throw new Error('Incomplete book');
-      rows.push(...page.firsts);
-      before = page.before;
-    } while (before);
-    rows.reverse();
+    const rows = await allFirsts(generation);
     const now=new Date();
     if (Number.isInteger(state.familyVersion) && profile?.revision!==state.familyVersion)
       throw new Error('Waiting for birthday settings');
@@ -3817,17 +3889,18 @@ async function downloadFirsts(plain) {
     if (generation!==careGeneration || snapshot.generation!==generation || snapshot.firsts!==rows.length ||
         !Array.isArray(snapshot.medals)) throw new Error('Incomplete medal timeline');
     for (const medal of earnedMedals(snapshot,now)) rows.push([null,medal[3],0,medal[2],medal]);
+    const extra = await bookKeepsakes(generation, now, rows);
     if (!rows.length) {
       setText(firstsStatus, 'There are no saved memories to download.');
       return;
     }
     rows.sort((a,b) => (a[1] || Infinity) - (b[1] || Infinity));
     if (plain) {
-      const memories = rows.map(([, epoch, author, text, medal]) =>
-        `${medalDate(epoch)} · ${medal ? "Medal · "+medal[0] : familyNames[author]}\n${text}`);
-      downloadFile(['[[child]]’s story · Firsts and family medals', ...memories].join('\n\n'), 'text/plain;charset=utf-8', 'clover-firsts.txt');
+      const memories = rows.map(([, epoch, author, text, medal, type]) =>
+        `${medalDate(epoch)} · ${medal ? "Medal · "+medal[0] : familyNames[author] + (type === 'line' ? ' · One line' : '')}\n${text}`);
+      downloadFile(['[[child]]’s story · Firsts, family medals and our days', ...memories].join('\n\n'), 'text/plain;charset=utf-8', 'clover-firsts.txt');
     } else {
-      downloadFile(illustratedBook(rows,document.getElementById("duplex").checked), 'text/html;charset=utf-8', 'clover-firsts.html');
+      downloadFile(illustratedBook(rows,document.getElementById("duplex").checked,extra), 'text/html;charset=utf-8', 'clover-firsts.html');
     }
     setText(firstsStatus, 'Your copy is ready. Check your downloads.');
   } catch {
@@ -3841,6 +3914,7 @@ firstsText.addEventListener('click', () => downloadFirsts(true));
 
 /* GARDEN_JS */
 /* LIGHTS_JS */
+/* KEEPSAKES_JS */
 
 window.addEventListener('online', refresh);
 const previousTimerToClear = Number(familyPreference(timerClearKey));

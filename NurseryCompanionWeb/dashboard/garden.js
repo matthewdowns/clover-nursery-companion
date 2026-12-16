@@ -231,6 +231,7 @@ function openLetter(row) {
   // The profile's signature belongs to the sender. A letter from the other parent signs with their name.
   const signature = author === '[[sender]]' ? '[[signature]]' : 'With love, '+author;
   showStory('letter',preview?'Preview · Nothing saved':'A letter from '+author,'For you',text,signature);
+  signStory(from);
   if (!preview && !progress.read.includes(row[1])) {
     progress.read.push(row[1]);
     keepProgress();
@@ -327,6 +328,8 @@ function paintGroup(id, count, make) {
 function specialDay(date,age) {
   const month=date.getMonth()+1, day=date.getDate();
   if (age && !age.days && age.months) return age.months%12 ? plural(age.months,'month')+' today!' : 'Happy birthday, [[child]]';
+  const family=familyDay(date);
+  if (family) return family;
   if (month===12 && day===25) return 'Merry Christmas, [[child]]';
   if (month===2 && day===14) return 'A little Valentine';
   // Gregorian Easter, Sunday following the paschal full moon.
@@ -356,16 +359,25 @@ function drawGarden() {
       return '<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#fff" opacity=".75"/>';
     });
   }
+  // A flower each: [[author2]]'s feeds bloom as buttercups and their changes bring sky-blue
+  // butterflies, spread evenly through the garden.
+  const second=(counts,i,total)=>{
+    const shown=Math.min(total,28), share=Math.round(shown*(counts?.[2]||0)/Math.max(1,total));
+    return Math.floor((i+1)*share/shown)>Math.floor(i*share/shown);
+  };
   paintGroup('garden-plants',garden.feeds,i=>{
     const x=155-(i*49)%116,y=182+(i*13)%28;
-    return '<g transform="translate('+x+' '+y+')"><path d="M0 32Q-3 16 0 0m0 18q15-13 10-4Z" stroke="#96c8ab" fill="#98c5a3"/><use href="#blossom" transform="scale('+(i%2?.17:.21)+')"/></g>';
+    const bloom=second(garden.feedsBy,i,garden.feeds)?'<use href="#buttercup" transform="scale('+(i%2?.2:.24)+')"/>':
+      '<use href="#blossom" transform="scale('+(i%2?.17:.21)+')"/>';
+    return '<g transform="translate('+x+' '+y+')"><path d="M0 32Q-3 16 0 0m0 18q15-13 10-4Z" stroke="#96c8ab" fill="#98c5a3"/>'+bloom+'</g>';
   });
   paintGroup('garden-lights',garden.diapers,i=>{
     let x=54+i*53%115,y=83+i*31%67;
     if (x>65 && x<135) y=23+i*19%68;
+    const sky=second(garden.diapersBy,i,garden.diapers);
     return '<g transform="translate('+x+' '+y+')"><g class="wings" style="animation-delay:'+(-i*.7)+'s">'+(night?
-      '<circle r="8" fill="#ffd77a" opacity=".24"/><circle r="2.6" fill="#fff8c0"/>':
-      '<path fill="#ffd4bc" d="M0 0C-13-18-12-1-5-1Q-7 7 0 1Q7 7 5-1C12-1 13-18 0 0"/><path stroke="#824561" d="M0-4V3"/>')+'</g></g>';
+      '<circle r="8" fill="'+(sky?'#bfe3ff':'#ffd77a')+'" opacity=".24"/><circle r="2.6" fill="'+(sky?'#eef8ff':'#fff8c0')+'"/>':
+      '<path fill="'+(sky?'#bfe3ff':'#ffd4bc')+'" d="M0 0C-13-18-12-1-5-1Q-7 7 0 1Q7 7 5-1C12-1 13-18 0 0"/><path stroke="#824561" d="M0-4V3"/>')+'</g></g>';
   });
   reflection.hidden=false;
   setText(reflection.querySelector('span'),night?'Goodnight garden':'Today’s garden');
@@ -392,8 +404,11 @@ reflection.onclick=()=>{
   story.querySelector('.dream')?.remove();
   story.querySelector('.prize').prepend(art);
   const [title,words]=gardenCopy(garden);
+  // Who did what today, when both parents helped.
+  const shares=[1,2].map(who=>(garden.feedsBy?.[who]||0)+(garden.diapersBy?.[who]||0));
   showStory('reflection',dashboardDate.format(new Date()),title,words,
-    [plural(feeds,'feed'),plural(diapers,'change'),memories?plural(memories,'First'):''].filter(Boolean).join(' · '));
+    [plural(feeds,'feed'),plural(diapers,'change'),memories?plural(memories,'First'):'',
+      ...(shares[0]&&shares[1]?[familyNames[1]+' '+shares[0],familyNames[2]+' '+shares[1]]:[])].filter(Boolean).join(' · '));
 };
 // Same permanent slot order as Garden::Medal. Display order follows the earned dates.
 const medalCatalog=[
@@ -409,7 +424,9 @@ const medalCatalog=[
   ['In Both Our Voices','letter','[[author1]] and [[author2]] have each written a memory for [[child]].'],
   ['A Little Library','archive','Ten memories tucked between the covers of the book.'],
   ['A Meadow of Care','flower','Two hundred and fifty feeds and changes. A whole meadow of little moments.'],
-  ['A Sky Full of Stars','star','Five hundred acts of care. Imagine a star for every one.']
+  ['A Sky Full of Stars','star','Five hundred acts of care. Imagine a star for every one.'],
+  ['Tag Team','moon','[[author1]] and [[author2]] both fed [[child]] between midnight and five. A night shared.'],
+  ['Night Owls','star','Seven nights shared between you. The moon knows you both by name.']
 ];
 const birthdays=[
   [0,'A Week of [[child]]','calendar','Seven mornings since the day you met.'],
@@ -424,7 +441,6 @@ function earnedMedals(data,now=new Date()) {
     const epoch=data.medals?.[slot];
     if (epoch) earned.push([...medal,epoch]);
   }
-  if (!data.medals?.[0] && progress.midnight) earned.push([...medalCatalog[0],0]);
   if (birthday()) {
     const [y,m,d]=birthday().split('-').map(Number);
     for (const [months,...medal] of birthdays) {
@@ -497,16 +513,36 @@ sounds.onchange=()=>{
   prepareChime();
   chime();
 };
-function chime() {
-  if (!sounds.checked || !synth) return;
-  [523.25,659.25,783.99].forEach((pitch,i)=>{
-    const note=synth.createOscillator(), env=synth.createGain(), t=synth.currentTime+.14*i;
-    note.frequency.value=pitch;
-    env.gain.setValueAtTime(0,t);
-    env.gain.linearRampToValueAtTime(.034,t+.035);
-    env.gain.exponentialRampToValueAtTime(.0001,t+.85);
-    note.connect(env).connect(synth.destination);
-    note.start(t);
-    note.stop(t+.87);
-  });
+let playing=[];
+// A song is [[note, beats], ...] with notes such as "E5", "F#4" or "rest".
+function pitch(name) {
+  const [,letter,accidental,octave]=/^([A-G])([#b]?)(\d)$/.exec(name);
+  const step={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[letter]+(accidental==='#')-(accidental==='b');
+  return 440*2**((Number(octave)-4)+step/12);
 }
+function hush() {
+  for (const note of playing) try { note.stop(); } catch { /* Already stopped. */ }
+  playing=[];
+}
+function chime(song) {
+  if (!sounds.checked || !synth) return;
+  hush();
+  let t=synth.currentTime;
+  const notes=song?.length ? song.map(([name,beats])=>{
+    const start=t;
+    t+=beats*.42;
+    return name==='rest' ? null : [pitch(name),start,Math.max(.5,beats*.42+.35)];
+  }).filter(Boolean) : [523.25,659.25,783.99].map((tone,i)=>[tone,t+.14*i,.85]);
+  for (const [tone,start,length] of notes) {
+    const note=synth.createOscillator(), env=synth.createGain();
+    note.frequency.value=tone;
+    env.gain.setValueAtTime(0,start);
+    env.gain.linearRampToValueAtTime(.034,start+.035);
+    env.gain.exponentialRampToValueAtTime(.0001,start+length);
+    note.connect(env).connect(synth.destination);
+    note.start(start);
+    note.stop(start+length+.02);
+    playing.push(note);
+  }
+}
+for (const scene of [story,dedication]) scene.addEventListener('close',hush);

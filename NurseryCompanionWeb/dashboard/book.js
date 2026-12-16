@@ -1,5 +1,7 @@
-// Standalone print edition. All paths are local, and family text only enters text nodes.
-function illustratedBook(rows, duplex=false) {
+// Standalone print edition. All paths are local, and family text only enters text nodes or
+// passes through text(). Photos are JPEG data made on this phone and signatures are checked path data.
+function illustratedBook(rows, duplex=false, extra={}) {
+  const text=value=>{const node=document.createElement('p');node.textContent=value;return node.innerHTML;};
   const ids=['spark','fur','honey','petal-pair','blossom','little-rabbit',
     ...new Set([...medalCatalog.map(m=>m[1]),...birthdays.map(m=>m[2]),'diaper','drop'].map(icon=>'i-'+icon))];
   const art=ids.map(id=>document.getElementById(id).outerHTML).join('');
@@ -83,6 +85,19 @@ footer{margin-top:auto;width:100%;display:flex;justify-content:center;align-item
 footer svg{width:.2in}
 .notes{width:88%;color:#327350;font-style:italic;margin:.22in auto .35in}
 .notes div{height:.38in;border-bottom:1px solid #ded1d9}
+.line{grid-template-columns:1fr;padding-block:.05in}.line p{font-style:normal!important;font-size:12.5pt!important;color:#1c3825!important}
+.summary{font-style:italic;font-size:13pt;color:#3c684e;margin-top:.02in}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:.12in .35in;width:86%;margin:.18in auto .1in;text-align:left}
+.facts dt{font:600 8pt "Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#755d6c}.facts dd{margin:0;font-size:14pt;color:#15492a}
+.story{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:12.5pt;line-height:1.5;width:86%;margin-top:.12in}
+table{width:86%;border-collapse:collapse;font-size:11pt;margin-top:.12in;text-align:left}td,th{padding:.05in .06in;border-bottom:1px solid #e3d5be}
+th{font:600 7.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#705237}
+.growth{width:86%;margin-top:.15in}.growth path{fill:none;stroke:#166440;stroke-width:2}.growth line{stroke:#e3d5be}
+.photos{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;gap:.2in}
+.photos img{display:block;max-width:92%;max-height:4.05in;margin:auto;border:5px solid white;outline:1px solid #c5a368}
+.signatures{display:flex;flex-direction:column;gap:.4in;margin:.45in auto 0;width:62%}.signatures figure{margin:0}
+.signatures svg{width:100%;fill:none;stroke:#1c3825;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.signatures figcaption{border-top:1px solid #c5a368;padding-top:.06in;font:600 8.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#705237}
 @page{size:letter portrait;margin:0}
 @media print{body{background:white}.sheet{margin:0;box-shadow:none}}
 @media screen and (max-width:819px){.sheet{zoom:.45;zoom:calc(100vw / 816px)}}
@@ -97,7 +112,7 @@ footer svg{width:.2in}
   const measure=root.querySelector('.entries');
   document.body.append(host);
   try {
-    for (const [,epoch,author,text,medal] of rows) {
+    for (const [,epoch,author,text,medal,type] of rows) {
       const day=epoch && new Date(epoch*1000);
       const month=day?monthFormat.format(day):'Undated medals';
       if (!groups.has(month)) groups.set(month,[]);
@@ -115,6 +130,8 @@ footer svg{width:.2in}
         seal.append(journalIcon(medal[1],'badge'));
         item.append(seal);
         copy.append(title);
+      } else if (type==='line') {
+        item.className='line';
       } else {
         item.innerHTML=svg('memory','-70 -60 140 120',mirror(use('vine',0,45,.32))+use('viola',0,0,1.4));
       }
@@ -123,42 +140,81 @@ footer svg{width:.2in}
       copy.append(note);
       item.append(copy);
       measure.append(item);
+      item.dataset.weight=type==='line'?'.34':'1';
       groups.get(month).push(item);
     }
     // Measure in the print typeface. Keep each event together with room for font substitutions.
     const sheets=[];
     for (const [month,items] of groups) {
       const sizes=items.map(item=>item.offsetHeight);
+      // A month summary takes a line under the heading.
+      const room=extra.summaries?.has(month)?535:565;
       const parts=[];
-      let part=[],height=0;
+      let part=[],height=0,weight=0;
       for (const [index,item] of items.entries()) {
         let size=sizes[index];
+        const share=Number(item.dataset.weight);
         if (size>530) {
           item.querySelector('p').style.whiteSpace='normal';
           size=item.offsetHeight;
         }
-        if (part.length && (part.length===4 || height+size>565)) {
+        if (part.length && (weight+share>4.01 || height+size>room)) {
           parts.push(part);
-          part=[];height=0;
+          part=[];height=weight=0;
         }
+        item.removeAttribute('data-weight');
         part.push({html:item.outerHTML,size});
         height+=size;
+        weight+=share;
       }
       parts.push(part);
       const last=parts.at(-1),previous=parts.at(-2);
-      if (previous?.length>2 && last.length===1 && last[0].size+previous.at(-1).size<565)
+      if (previous?.length>2 && last.length===1 && last[0].size+previous.at(-1).size<room)
         last.unshift(previous.pop());
       parts.forEach((items,i)=>sheets.push({month,items,number:i+1,total:parts.length}));
     }
     const sheet=(cls,body)=>`<section class="sheet ${cls}"><div class="frame">${corners}${body}</div></section>`;
     const cover=sheet('cover',`${flourish}<small>A family keepsake</small>${vignette}<h1>[[child]]’s Story</h1>${ornament}<p>Firsts &amp; little victories</p>${flourish}`);
-    const pages=sheets.map(({month,items,number,total},i)=>{
+    let folio=0;
+    const footer=()=>`<footer>[[child]]’s Story ${svg('folio','-30 -30 60 60',use('viola',0,0))} ${String(++folio).padStart(2,'0')}</footer>`;
+    const pages=[];
+    const birth=extra.birth;
+    if (birth) pages.push(sheet('birth',`<small>The day you arrived</small><h2>${text(birth.title)}</h2>${ornament}
+      ${birth.facts.length?'<dl class="facts">'+birth.facts.map(([label,value])=>`<div><dt>${text(label)}</dt><dd>${text(value)}</dd></div>`).join('')+'</dl>':''}
+      ${birth.story?'<p class="story">'+text(birth.story)+'</p>':''}${footer()}`));
+    for (const {month,items,number,total} of sheets) {
       const notes=items.reduce((sum,item)=>sum+item.size,0)<305?
         '<div class="notes">A little more to remember'+ '<div></div>'.repeat(4)+'</div>':'';
-      return sheet('chapter',`<small>${total>1?'Part '+number+' of '+total:'From our journal'}</small>
-        <h2>${month}</h2>${ornament}<div class="entries">${items.map(item=>item.html).join('')}</div>
-        ${notes}<footer>[[child]]’s Story ${svg('folio','-30 -30 60 60',use('viola',0,0))} ${String(i+1).padStart(2,'0')}</footer>`);
-    });
+      const summary=number===1 && extra.summaries?.get(month);
+      pages.push(sheet('chapter',`<small>${total>1?'Part '+number+' of '+total:'From our journal'}</small>
+        <h2>${month}</h2>${ornament}${summary?'<p class="summary">'+text(summary)+'</p>':''}<div class="entries">${items.map(item=>item.html).join('')}</div>
+        ${notes}${footer()}`));
+    }
+    const growth=extra.growth || [];
+    if (growth.length) {
+      const weights=growth.filter(row=>row[2]);
+      let chart='';
+      if (weights.length>1) {
+        const times=weights.map(row=>dayFromNumber(row[1]).getTime()),grams=weights.map(row=>row[2]);
+        const [t0,t1,g0,g1]=[Math.min(...times),Math.max(...times),Math.min(...grams),Math.max(...grams)];
+        chart=svg('growth','0 0 300 110','<line x1="6" y1="100" x2="294" y2="100"/><path d="'+weights.map((row,i)=>
+          (i?'L':'M')+(6+288*(times[i]-t0)/Math.max(1,t1-t0)).toFixed(1)+' '+(100-90*(grams[i]-g0)/Math.max(1,g1-g0)).toFixed(1)).join('')+'"/>');
+      }
+      const recent=growth.slice(-16);
+      pages.push(sheet('growing',`<small>Measured with love</small><h2>Growing</h2>${ornament}${chart}
+        <table><tr><th>Date</th><th>Weight</th><th>Length</th><th>Head</th></tr>${recent.map(([,day,grams,length,head])=>
+          `<tr><td>${text(memoryDate.format(dayFromNumber(day)))}</td><td>${grams?text(weightLabel(grams)):''}</td><td>${length?text(inches(length)):''}</td><td>${head?text(inches(head)):''}</td></tr>`).join('')}</table>${footer()}`));
+    }
+    const photos=(extra.photos || []).filter(url=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url));
+    for (let i=0;i<photos.length;i+=2) {
+      pages.push(sheet('pictures',`<small>${i?'More pictures':'Pictures'}</small>${ornament}<div class="photos">${photos.slice(i,i+2)
+        .map(url=>'<img alt="" src="'+url+'">').join('')}</div>${footer()}`));
+    }
+    const signed=[1,2].filter(author=>/^[MLQCZmlqcz0-9 .,-]+$/.test(extra.signatures?.[author-1] || ''));
+    if (signed.length) {
+      pages.push(sheet('signed',`<small>With all our love</small><h2>Yours, always</h2>${ornament}<div class="signatures">${signed.map(author=>
+        `<figure>${svg('signature','0 0 300 100','<path d="'+extra.signatures[author-1]+'"/>')}<figcaption>${text(familyNames[author])}</figcaption></figure>`).join('')}</div>${footer()}`));
+    }
     return edition+cover+pages.join('')+'</main></body></html>';
   } finally { host.remove(); }
 }

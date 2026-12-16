@@ -25,7 +25,17 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
       if (path === '/api/garden') return route.fulfill({json:{firsts:firsts.length,generation:0,
         medals:[0,1796601600,1796601600-7*86400,1796901600],feedTimes:[]}});
       if (path === '/api/status') return route.fulfill({json:status});
+      const query = new URL(req.url()).searchParams;
+      if (path === '/api/today' && !query.has('details')) {
+        // Compact rows for the book's month summaries: [epoch, kind, subtype, amount, who].
+        const care = [[1794344400,0,1,15,1],[1794348000,1,1,0,2],[1796137200,0,2,30,2]];
+        return route.fulfill({json:care.filter(row=>row[0]>=+query.get('start') && row[0]<+query.get('end'))});
+      }
       if (path === '/api/today') return route.fulfill({json:{events:[],before:0,beforeEpoch:0,totals:[0,0]}});
+      if (path === '/api/lines') return route.fulfill({json:{lines:[[20261120,1,1795700000,'A line <b>stays text</b>']]}});
+      if (path === '/api/growth') return route.fulfill({json:{growth:[[6,20261201,4500,560,370,2],[5,20261101,3600,520,350,1]]}});
+      if (path === '/api/signatures') return route.fulfill({json:{signatures:['M10 50L80 40L150 60','<script>']}});
+      if (path === '/api/device') return route.fulfill({json:{careSlotsUsed:3,careSlotLimit:4000}});
       if (path === '/api/feed-timer') return route.fulfill({json:{timerId:0,timerSince:0}});
       if (path === '/api/firsts') {
         if (req.method() === 'POST') {
@@ -77,10 +87,21 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
       const file=await dl;
       assert.equal(file.suggestedFilename(),'clover-firsts.'+ext);
       const contents=fs.readFileSync(await file.path(),'utf8');
-      if(ext==='txt'){assert.ok(contents.includes(note));assert.ok(contents.includes('Medal · Double Trouble'));continue}
+      if(ext==='txt'){
+        assert.ok(contents.includes(note));
+        assert.ok(contents.includes('Medal · Double Trouble'));
+        assert.ok(contents.includes('One line\nA line <b>stays text</b>'));
+        continue;
+      }
       const preview=await browser.newPage({viewport:{width:390,height:740},javaScriptEnabled:false});
       await preview.setContent(contents);
-      assert.equal(await preview.locator('article').count(),20);
+      assert.equal(await preview.locator('article').count(),21);
+      assert.equal(await preview.locator('article.line p').textContent(),'A line <b>stays text</b>');
+      assert.deepEqual(await preview.locator('.summary').allTextContents(),['1 feed · 1 change','1 feed']);
+      assert.equal(await preview.locator('.growing tr').count(),3);
+      assert.match(await preview.locator('.growing tr').nth(1).textContent(),/Nov 1, 2026.*7 lb 15 oz.*20.5 in.*13.8 in/);
+      assert.equal(await preview.locator('.signatures figure').count(),1);
+      assert.equal(await preview.locator('.birth').count(),0);
       assert.deepEqual(await preview.locator('.award h3').allTextContents(),['Little Sommelier','First Chapter','Double Trouble']);
       assert.equal(await preview.locator('.award .badge').count(),3);
       assert.ok(await preview.evaluate(()=>[...document.querySelectorAll('.badge use')].every(icon=>icon.getBBox().width>0)));

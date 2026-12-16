@@ -51,11 +51,14 @@ inline bool put(unsigned slot, const Letter& letter) {
 }
 
 // Append-only slot order, shared with medalCatalog in garden.js. Zero means unearned.
-constexpr char medalPath[] = "/medals.v1";
+constexpr char medalPath[] = "/medals.v2";
 enum Medal { Midnight, Chapter, Bottle, Double, Hundred, FirstFeed, FirstChange,
-             Feeds25, Changes50, TwoVoices, TenPages, Care250, Care500, MedalCount };
+             Feeds25, Changes50, TwoVoices, TenPages, Care250, Care500, TagTeam, NightOwls, MedalCount };
 struct Medals {
   uint32_t dates[MedalCount];
+  // Nights when both parents fed between midnight and five, counted once per local day.
+  uint32_t sharedNights;
+  uint32_t lastSharedNight;
   void earn(Medal index, uint32_t epoch) {
     if (!dates[index]) dates[index] = epoch;
   }
@@ -72,6 +75,9 @@ inline bool erase() {
 struct Summary {
   uint32_t start, end, night, version;
   unsigned feeds, diapers, memories, firsts, entries;
+  unsigned feedsBy[3], diapersBy[3];
+  unsigned nightBy;
+  uint32_t sharedNightAt;
   bool bottle, doubleChange, early;
 };
 }

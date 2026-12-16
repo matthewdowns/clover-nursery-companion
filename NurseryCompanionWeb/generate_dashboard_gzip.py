@@ -14,6 +14,7 @@ import re
 from html import escape
 from shutil import copyfile, which
 
+from dashboard_extras import load_extras
 from dashboard_theme import apply_theme, load_theme
 
 LIMITS = dict(child=24, author1=20, author2=20, sender=24, signature=60,
@@ -48,10 +49,15 @@ def personalize(html, path):
     return re.sub(r"\[\[(" + "|".join(profile) + r")\]\]", substitute, html), profile
 
 
-def build_dashboard(folder, tailwind, target, profile, theme=None):
+# The rabbit and flowers in front of the dedication's rising moon. A family's art replaces them.
+DEDICATION_ART = re.compile(r'<g id="dedication-art">.*</g>$', re.M)
+ART_POINT = '<g id="dedication-art"><!-- art --></g>'
+
+
+def build_dashboard(folder, tailwind, target, profile, theme=None, extras=None):
     assets = folder / "dashboard"
     html = (assets / "index.html").read_text(encoding="utf-8")
-    for script in ("garden", "stories", "lights", "book"):
+    for script in ("garden", "stories", "lights", "book", "keepsakes"):
         marker = f"/* {script.upper()}_JS */"
         if html.count(marker) != 1:
             raise SystemExit(f"Expected one {marker} insertion point.")
@@ -69,19 +75,27 @@ def build_dashboard(folder, tailwind, target, profile, theme=None):
     else:
         # A family build can reuse the shipped, compiled stylesheet without Node or Tailwind.
         css = (folder / "Dashboard.h").read_text(encoding="utf-8").split("<style>", 1)[1].split("</style>", 1)[0]
-    page, names = personalize(html.replace(marker, css), profile)
+    words, art = load_extras(extras) if extras else ("{}", "")
+    if html.count("/* EXTRAS_JSON */{}") != 1 or len(DEDICATION_ART.findall(html)) != 1:
+        raise SystemExit("Expected one extras and one dedication art insertion point.")
+    if art:
+        html = DEDICATION_ART.sub(ART_POINT, html)
+    # Family words may name the child and the authors, so they are personalized with the page.
+    page, names = personalize(html.replace(marker, css).replace("/* EXTRAS_JSON */{}", words), profile)
     if theme:
         palette = json.loads((assets / "palette.json").read_text(encoding="utf-8"))
         page = apply_theme(page, load_theme(theme, palette))
+    if art:
+        # Added after the theme so the family's artwork keeps its own colours.
+        page = page.replace(ART_POINT, f'<g id="dedication-art">{art}</g>')
     if ')HTML"' in page:
         raise SystemExit("The dashboard includes its own C++ raw string terminator.")
 
     header = ('#pragma once\n\n'
-              '// Generated from dashboard/index.html and dashboard/dashboard.css.\n'
-              # Name characters are limited, so they need no C escaping. The care export labels entries with them.
-              f'constexpr const char* caregiverNames[] = {{"", "{names["author1"]}", "{names["author2"]}"}};\n'
+              '// Generated from dashboard/index.html and dashboard/dashboard.css. Not compiled into the firmware.\n'
               'constexpr char dashboardHtml[] PROGMEM = R"HTML(' + page.rstrip() + ')HTML";\n')
     (target / "Dashboard.h").write_text(header, encoding="utf-8", newline="\n")
+    return names["author1"], names["author2"]
 
 
 def existing_gzip(header, page):
@@ -101,12 +115,13 @@ def main():
                         help="compile dashboard sources using the Tailwind CSS CLI")
     parser.add_argument("--profile", type=Path, help="build a private sketch with a family JSON profile")
     parser.add_argument("--theme", type=Path, help="recolour a private sketch with a family JSON theme")
+    parser.add_argument("--extras", type=Path, help="add a family's birth story, words, dates, lullaby and art")
     parser.add_argument("--output", type=Path, metavar="FOLDER",
                         help="private sketch folder (default: build/NurseryCompanionWeb)")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent
     target = folder
-    if args.profile or args.theme or args.output:
+    if args.profile or args.theme or args.extras or args.output:
         target = (args.output or folder.parent / "build" / folder.name).resolve()
         if target == folder or target.name != folder.name:
             raise SystemExit(f"Use a separate output folder named {folder.name}.")
@@ -121,7 +136,8 @@ def main():
         cli = str(executable.resolve()) if executable.is_file() else which(args.tailwind)
         if not cli:
             raise SystemExit(f"Tailwind CLI not found: {args.tailwind}")
-    build_dashboard(folder, cli, target, args.profile or folder.parent / "profile.example.json", args.theme)
+    authors = build_dashboard(folder, cli, target, args.profile or folder.parent / "profile.example.json", args.theme,
+                              args.extras)
     folder = target
     print("Arduino sketch:", target / (target.name + ".ino"))
     source = (folder / "Dashboard.h").read_text(encoding="utf-8")
@@ -135,15 +151,13 @@ def main():
     # zlib builds differ between platforms and Python releases, so equal pages can compress
     # to different bytes. Keep the committed stream when it still expands to this page.
     packed = existing_gzip(output, page) or compress(page, compresslevel=9, mtime=0)
-    checksum = 2166136261
-    for byte in page:
-        checksum = ((checksum ^ byte) * 16777619) & 0xFFFFFFFF
-
     lines = [
         "#pragma once",
         "",
-        "// Generated by generate_dashboard_gzip.py from Dashboard.h.",
-        f"constexpr uint32_t dashboardGzipSourceHash = 0x{checksum:08x};",
+        "// Generated by generate_dashboard_gzip.py from Dashboard.h, the readable page. The board",
+        "// stores only this compressed copy.",
+        # Name characters are limited, so they need no C escaping. The care export labels entries with them.
+        f'constexpr const char* caregiverNames[] = {{"", "{authors[0]}", "{authors[1]}"}};',
         "const uint8_t dashboardGzip[] PROGMEM = {",
     ]
     for start in range(0, len(packed), 16):

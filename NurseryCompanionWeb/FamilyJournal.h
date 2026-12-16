@@ -5,7 +5,6 @@
 
 constexpr size_t familyTextLimit = 240;
 constexpr size_t firstsLimit = 256;
-constexpr char legacyHandoffPath[] = "/handoff.v1";
 constexpr char firstsPath[] = "/firsts.v1";
 constexpr char firstsStaged[] = "/firsts.tmp";
 

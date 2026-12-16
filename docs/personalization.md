@@ -8,6 +8,7 @@ Clover ships generic: a sample child called Baby, a clover-green palette and a b
 | --- | --- | --- |
 | Profile | `profile.json` | Child's name, caregivers, letters and dedication |
 | Theme | `theme.json` | Dashboard colors |
+| Extras | `extras.json` | Birth story, family words, family dates, a lullaby and dedication art |
 | Lid art | `art.py` | Raised artwork on the printed lid |
 
 One board serves **one child**. Everyone who connects sees the same name, letters and author labels. Changing the profile relabels existing records. It does not make a separate journal.
@@ -21,6 +22,7 @@ clover-nursery-companion-<name>/   private
 ├── clover/                         Clover, pinned to a reviewed commit
 ├── profile.json
 ├── theme.json                      optional
+├── extras.json                     optional
 └── hardware/<name>/art.py          optional
 ```
 
@@ -35,7 +37,7 @@ cp clover/profile.example.json profile.json
 
 Clover's own `.gitignore` ignores every JSON file to keep family data out of the public project, so don't copy it unchanged. Write one that ignores `build/`, backups, exports and Wi-Fi settings, then commit the submodule and profile.
 
-**A quick local build** needs no second repository. In a Clover clone, copy the example to `profile.local.json` and, optionally, write a `theme.local.json`. Git ignores both. Keep a copy elsewhere, because a fresh clone will not have them.
+**A quick local build** needs no second repository. In a Clover clone, copy the example to `profile.local.json` and, optionally, write a `theme.local.json` and `extras.local.json`. Git ignores all three. Keep a copy elsewhere, because a fresh clone will not have them.
 
 ## Edit the profile
 
@@ -69,9 +71,40 @@ The shift keeps each color's perceived lightness, so text contrast stays the sam
 {"hue": 300, "colors": {"#005a26": "#5c337c"}}
 ```
 
+## Add family extras
+
+Extras make the build yours in ways a template can't. Every part is optional. A file with only `dates` is fine.
+
+```json
+{
+  "birth": {
+    "title": "The night you arrived",
+    "story": "It snowed all evening…",
+    "facts": [["Born", "3:12 AM"], ["Weight", "7 lb 4 oz"]]
+  },
+  "words": {
+    "nursing": ["Your grandmother's rocking chair, and [[child]] in it."],
+    "first": ["A page for the fridge door, by @"]
+  },
+  "dates": [{"date": "06-14", "title": "Our anniversary"}, {"date": "2021-09-03", "title": "The day we met"}],
+  "lullaby": [["E5", 1], ["D5", 1], ["C5", 2], ["rest", 1]],
+  "art": "dedication.svg"
+}
+```
+
+| Part | What it does | Limits |
+| --- | --- | --- |
+| `birth` | A card at the top of the book and a page after the printed cover. `facts` are label and value pairs. | Title 60, story 1500, up to 8 facts of 24 and 40 characters |
+| `words` | Joins the lines celebrations draw from. Groups are `nursing`, `milk`, `formula`, `wet`, `dirty` and `both` (captions, where `#` becomes the amount), `first` (titles, where `@` becomes the author) and `garden` (the evening reflection). | 40 lines per group, 200 characters each |
+| `dates` | Shows the title on Today on that day each year. With a year, it counts them: "Our anniversary · 7 years". | 24 dates, titles of 40 characters |
+| `lullaby` | Notes such as `"E5"` or `"F#4"` with a length in beats, or `"rest"`. It plays when a letter or chapter opens and when the dedication's seal breaks, if the chime is on. | 48 notes, 0.25 to 4 beats each |
+| `art` | An SVG fragment that replaces the rabbit silhouette and two flowers in front of the dedication's rising moon. Draw in a `-160 -130 320 260` box, where the moon has radius 84 at the centre and the hill begins near y 31. The path is relative to `extras.json`. | Shapes, paths, groups and gradients only. No scripts, events or outside links. |
+
+Words can name the family with `[[child]]`, `[[author1]]` and `[[author2]]`. Keep `<` out of all text. The build stops with a message when something doesn't fit.
+
 ## Build and upload
 
-The [Clover tool](../tools/clover.py) works the same on Windows, macOS and Linux. It finds the profile and theme on its own. Run it with Python 3.10 or newer, using `py` on Windows in place of `python3`. From a family repository, prefix the paths with `clover/`. From a Clover clone, run them as shown.
+The [Clover tool](../tools/clover.py) works the same on Windows, macOS and Linux. It finds the profile, theme and extras on its own. Run it with Python 3.10 or newer, using `py` on Windows in place of `python3`. From a family repository, prefix the paths with `clover/`. From a Clover clone, run them as shown.
 
 ```sh
 python3 tools/clover.py setup                  # once per computer: ESP8266 core and libraries
@@ -111,4 +144,4 @@ After switching branches or commits, run `git submodule update --init` to restor
 
 ## Keep family details private
 
-The generated headers and compiled firmware contain the profile. Do not share them or add them to a public fork. Keep family changes in the family repository and send general improvements to Clover itself. Keep an independent private copy of the profile, birthday and letters. See [what the device backup includes](data.md).
+The generated headers and compiled firmware contain the profile. Do not share them or add them to a public fork. Keep family changes in the family repository and send general improvements to Clover itself. Keep an independent private copy of the profile, extras, birthday and letters. See [what the device backup includes](data.md).

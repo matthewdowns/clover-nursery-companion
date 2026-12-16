@@ -24,9 +24,8 @@ struct CareEvent {
   uint8_t subtype;
   uint8_t fullness;
   char notes[noteLimit + 1];
-  // Older records zero-filled both bytes. The low bits of the first hold the stool colour and bits 6-7
-  // who logged the entry: 0 unknown, 1 or 2 the profile's authors. Bit 7 of stoolDetails preserves the
-  // ID when an entry is undone.
+  // The low bits hold the stool colour and bits 6-7 who logged the entry: 0 unknown or a guest, 1 or 2
+  // the profile's authors. Bit 7 of stoolDetails preserves the ID when an entry is undone.
   uint8_t colorAndCaregiver;
   uint8_t stoolDetails;
   uint32_t createRequestId;
@@ -38,10 +37,7 @@ struct CareEvent {
   uint8_t seediness() const { return (stoolDetails >> 4) & 0x03; }
   bool removed() const { return stoolDetails & 0x80; }
 };
-constexpr size_t legacyCareEventSize = offsetof(CareEvent, createRequestId);
-static_assert(legacyCareEventSize == 180 && sizeof(CareEvent) == 188, "Unexpected care event record layout.");
-static_assert(offsetof(CareEvent, notes) + noteLimit == 177 && offsetof(CareEvent, stoolDetails) == 179,
-              "Unexpected backup record layout.");
+static_assert(sizeof(CareEvent) == 188, "Backups and the care log store CareEvent byte for byte.");
 
 struct BottleSummary {
   uint32_t id;
@@ -64,18 +60,13 @@ class Timeline {
   bool begin() {
     if (LittleFS.exists(restorePath())) LittleFS.remove(restorePath());
     if (!LittleFS.exists(path_)) {
-      if (LittleFS.exists(legacy_)) {
-        if (!migrateLegacy()) return false;
-      } else {
-        File file = LittleFS.open(path_, "w");
-        if (!file) return false;
-        file.close();
-      }
+      File file = LittleFS.open(path_, "w");
+      if (!file) return false;
+      file.close();
     }
     File file = open();
     if (!file || !load(file)) return false;
     file.close();
-    if (LittleFS.exists(legacy_)) LittleFS.remove(legacy_);
     return true;
   }
 
@@ -88,7 +79,7 @@ class Timeline {
   static constexpr size_t evictionBatch() { return evictBatch_; }
   static constexpr const char* restorePath() { return "/care-restore.tmp"; }
   static bool eraseStored() {
-    for (const char* file : {path_, legacy_, pending_, restorePath()}) {
+    for (const char* file : {path_, pending_, restorePath()}) {
       if (LittleFS.exists(file) && !LittleFS.remove(file)) return false;
     }
     return true;
@@ -243,7 +234,6 @@ class Timeline {
 
  private:
   static constexpr char path_[] = "/care-events.v3";
-  static constexpr char legacy_[] = "/care-events.v2";
   static constexpr char pending_[] = "/care-events.tmp";
   static constexpr size_t capacity_ = 4096;
   static constexpr size_t evictBatch_ = 512;
@@ -291,41 +281,6 @@ class Timeline {
 
   static bool write(File& file, const CareEvent& event) {
     return file.write(reinterpret_cast<const uint8_t*>(&event), sizeof(event)) == sizeof(event);
-  }
-
-  static bool readLegacy(File& file, CareEvent& event) {
-    if (file.read(reinterpret_cast<uint8_t*>(&event), legacyCareEventSize) != legacyCareEventSize) return false;
-    event.createRequestId = event.requestId;
-    event.createEpoch = event.epoch;
-    return true;
-  }
-
-  static bool migrateLegacy() {
-    File source = LittleFS.open(legacy_, "r");
-    if (!source) return false;
-    const size_t count = source.size() / legacyCareEventSize;
-    if (count > capacity_) return false;
-    File target = LittleFS.open(pending_, "w");
-    if (!target) return false;
-    for (size_t i = 0; i < count; ++i) {
-      CareEvent event{};
-      if (!readLegacy(source, event) || !write(target, event)) return false;
-      if (i % 64 == 0) yield();
-    }
-    target.close();
-    File staged = LittleFS.open(pending_, "r");
-    Timeline verified;
-    if (!staged || staged.size() != count * sizeof(CareEvent) || !verified.load(staged) ||
-        !staged.seek(0) || !source.seek(0)) return false;
-    for (size_t i = 0; i < count; ++i) {
-      CareEvent expected{}, actual{};
-      if (!readLegacy(source, expected) || !read(staged, actual) ||
-          memcmp(&expected, &actual, sizeof(expected)) != 0) return false;
-      if (i % 64 == 0) yield();
-    }
-    staged.close();
-    source.close();
-    return LittleFS.rename(pending_, path_);
   }
 
   static bool check(const char* path, size_t count, const CareEvent& expected) {
