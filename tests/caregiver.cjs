@@ -164,12 +164,15 @@ async function personal(browser, rows, base) {
     assert.deepEqual(await page.locator('#entry-kind input').evaluateAll(inputs => inputs.map(input => input.value)), ['2','3']);
     await page.locator('#entry-cancel').tap();
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    const saved = await page.evaluate(() => [state.feedDetails, state.bottleDetails]);
     await page.evaluate(() => { state.feedDetails = [1,14,1,2]; state.bottleDetails = [3,20,2]; });
     await page.locator('[data-event=feed]').first().tap();
     assert.equal(await page.locator('#entry-kind input:checked').getAttribute('value'), '3');
     assert.equal(await page.evaluate(() => { populateTypes('feed', 1); return entryKind.querySelectorAll('input').length; }), 3);
     await page.locator('#entry-cancel').tap();
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    // Put the board's last feed back, rather than wait for the next status poll.
+    await page.evaluate(([feed, bottle]) => { state.feedDetails = feed; state.bottleDetails = bottle; }, saved);
     await page.locator('#profile-open').tap();
     await picker.waitFor();
     await picker.getByRole('button',{name:'Mom'}).tap();
