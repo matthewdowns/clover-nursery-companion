@@ -137,7 +137,7 @@ The light plates are wired in a chain. Each link is 3 wires: **LED_5V** and **GN
 
 Each plate is a small piece of perfboard with M2 screw holes. A strip segment is stuck on with its own adhesive and soldered to the plate at both ends. Mind the arrows on the strip: data flows the way they point.
 
-The number of plates and the LEDs per plate are set in the family build. They stay open until the housing shows how much room there is. Two plates of two LEDs is the starting point.
+The default is **two plates of two LEDs**: one per flower. A family build can choose up to four single-LED plates instead. See [housing](housing.md#light-zone).
 
 If the first LED flickers or shows wrong colours, the 3.3 V data signal is marginal for that strip. Fit a 74AHCT1G125 level shifter, powered from LED_5V, on the DATA line. This is unlikely with the 1N4001 in place.
 
