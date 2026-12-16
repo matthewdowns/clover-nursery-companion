@@ -384,13 +384,21 @@ void sharedTimerFields(char* out, size_t size) {
       timerFresh ? static_cast<unsigned>(sharedTimerBy) : 0U);
 }
 
+// Writes a reading to one decimal place, like 21.5 or -0.5. Builds leave out printf's decimal
+// support to save flash, so this works in whole tenths.
+void formatTenths(char* out, size_t size, float value) {
+  const long scaled = lroundf(value * 10);
+  const unsigned long magnitude = static_cast<unsigned long>(scaled < 0 ? -scaled : scaled);
+  snprintf(out, size, "%s%lu.%lu", scaled < 0 ? "-" : "", magnitude / 10, magnitude % 10);
+}
+
 void sendStatus(uint32_t savedId = 0) {
   char degrees[12] = "null";
   char relativeHumidity[12] = "null";
   char sampleAge[12] = "null";
   if (isfinite(temperature)) {
-    snprintf(degrees, sizeof(degrees), "%.1f", temperature);
-    snprintf(relativeHumidity, sizeof(relativeHumidity), "%.1f", humidity);
+    formatTenths(degrees, sizeof(degrees), temperature);
+    formatTenths(relativeHumidity, sizeof(relativeHumidity), humidity);
     snprintf(sampleAge, sizeof(sampleAge), "%lu", static_cast<unsigned long>((millis() - lastGoodSample) / 1000));
   }
   // Each compact recent row is at most 39 bytes, plus the separators.

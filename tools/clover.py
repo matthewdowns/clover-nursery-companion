@@ -232,7 +232,10 @@ def build(args):
         run(*command)
     if not args.sketch_only:
         compiled = out / "compiled"
-        run(arduino_cli(), "compile", "--fqbn", BOARD, "--build-path", compiled, sketch)
+        # The core links printf and scanf's decimal support into every sketch. Clover formats
+        # readings itself, so leaving it out saves about 12 KB of flash.
+        run(arduino_cli(), "compile", "--fqbn", BOARD, "--build-property", "build.float=",
+            "--build-path", compiled, sketch)
         print(f"Compiled at {compiled}")
     return out, sketch
 
