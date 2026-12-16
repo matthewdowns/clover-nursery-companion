@@ -204,9 +204,10 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         </div>
       </section>
       <section id="hearts-card" class="keepsake-card" aria-labelledby="hearts-title" hidden>
+        <span class="keepsake-seal" aria-hidden="true"><svg class="icon"><use href="#i-heart"/></svg></span>
         <h2 id="hearts-title"></h2>
         <ul id="hearts-list" class="keepsake-list"></ul>
-        <button id="hearts-done" class="text-button" type="button">Thank you</button>
+        <button id="hearts-done" class="pill" type="button">Thank you</button>
       </section>
       <form id="line-form" class="keepsake-card" aria-labelledby="line-title" hidden>
         <h2 id="line-title">Today in one line</h2>
@@ -340,8 +341,12 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
   </details>
   <div id="collections">
     <details id="milestones" class="today-card" hidden><summary>[[child]]’s medals <small id="medal-count"></small></summary>
-      <p>Newest first. Tap a medal to relive the moment.</p>
+      <p id="medals-help">Newest first. Tap a medal to relive the moment.</p>
       <div id="medals"></div>
+      <section id="path-ahead" aria-labelledby="path-title" hidden>
+        <h3 id="path-title">Next on the path</h3>
+        <ol id="path-list"></ol>
+      </section>
     </details>
     <details id="mailbox" class="today-card" hidden><summary>Letters for you</summary><div id="letters"></div></details>
   </div>
@@ -411,7 +416,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
 <div id="care-celebration" aria-hidden="true" hidden>
   <div class="celebration-receipt">
     <div class="celebration-seal"></div>
-    <div><strong id="celebration-title"></strong><p id="celebration-detail"></p></div>
+    <div><strong id="celebration-title"></strong><p id="celebration-detail"></p><p id="celebration-path"></p></div>
   </div>
 </div>
 <dialog id="storybook" aria-labelledby="award-title" aria-describedby="award-detail award-record">
@@ -510,6 +515,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       <h2 id="award-title"></h2>
       <p id="award-detail"></p>
       <p id="award-record"></p>
+      <div id="award-path" hidden><p>Next on the path · <strong></strong></p><span class="path-bar"></span><small></small></div>
       <svg id="award-signature" class="signature" viewBox="0 0 300 100" aria-hidden="true" hidden><path/></svg>
     </div>
     <p id="medal-earned" hidden></p>
@@ -1026,6 +1032,7 @@ const celebration = document.getElementById('care-celebration');
 const celebrationSeal = celebration.querySelector('.celebration-seal');
 const celebrationTitle = document.getElementById('celebration-title');
 const celebrationDetail = document.getElementById('celebration-detail');
+const celebrationPath = document.getElementById('celebration-path');
 let celebrationTimer;
 let celebrationClosing = false;
 let nextCelebration;
@@ -1294,7 +1301,10 @@ function reveal(kind, entry, previewIndex) {
   const record = details.join(' · ').replace(/ (fl oz|min)$/, (_, unit) => ' ' + unit.replace(' ', ' '));
   story.toggleAttribute('data-bottle',kind==='feed' && Number(entry.subtype)>=2);
   showStory(kind, label, title, sentiment, record);
-  if (!preview) savedMoment = kind;
+  if (!preview) {
+    savedMoment = kind;
+    showPath(kind);
+  }
 }
 
 function showStory(kind, label, title, sentiment, record, replay = false) {
@@ -1310,6 +1320,7 @@ function showStory(kind, label, title, sentiment, record, replay = false) {
   setText(document.getElementById('award-record'), record);
   document.getElementById('award-signature').setAttribute('hidden', '');
   document.getElementById('medal-earned').hidden = true;
+  document.getElementById('award-path').hidden = true;
   showCeremony(story);
 }
 
@@ -1341,7 +1352,7 @@ function closeCelebration() {
     const next = nextCelebration;
     nextCelebration = undefined;
     if (next) celebrateCare(next.kind, next.caption);
-  }, reducedMotion.matches ? 0 : 260);
+  }, reducedMotion.matches ? 0 : 340);
 }
 
 function celebrateCare(kind, caption) {
@@ -1355,6 +1366,8 @@ function celebrateCare(kind, caption) {
   celebrationSeal.replaceChildren(journalIcon(icon, 'icon'));
   setText(celebrationTitle, title);
   setText(celebrationDetail, caption || detail);
+  const step = nextStep(kind);
+  setText(celebrationPath, step ? `${step.caption} · ${step.name}` : '');
   celebration.hidden = false;
   // Commit the transparent state before transitioning in.
   celebration.getBoundingClientRect();
@@ -3391,6 +3404,8 @@ function showDashboardView(view, focus = false) {
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  // The highlight glides to the chosen tab.
+  journalLink.parentElement.style.setProperty('--tab', viewLinks.findIndex(link => link.dataset.view === view));
   roomTrends.open = view === 'room';
   firsts.open = view === 'firsts';
   if (view === 'journal') {
@@ -3746,7 +3761,7 @@ function renderFirsts(page, append = false) {
     const row = document.createElement('li');
     row.dataset.id = String(id);
     const date = document.createElement('p');
-    date.className = 'feedback';
+    date.className = 'feedback memory-date';
     date.textContent = `${familyNames[author]} · ${memoryDate.format(new Date(epoch * 1000))}`;
     const memory = document.createElement('p');
     memory.className = 'family-note';
@@ -3761,11 +3776,11 @@ function renderFirsts(page, append = false) {
         'Through @’s eyes','A memory from @','As @ remembers it','In @’s words','A page by @',
         'From @, with love','A page saved by @','A story about [[child]], by @','A little note from @','@ wrote this'
       ]).replace('@',familyNames[author]), '“' + text + '”', memoryDate.format(new Date(epoch * 1000)), true));
-    const heading = document.createElement('div');
-    heading.className = 'memory-heading';
+    const actions = document.createElement('div');
+    actions.className = 'memory-actions';
     const heart = heartButton(2, id, author, epoch);
-    heading.append(date, ...(heart ? [heart] : []), revisit);
-    row.append(heading, memory);
+    actions.append(...(heart ? [heart] : []), revisit);
+    row.append(date, memory, actions);
     row.dataset.epoch = epoch;
     const age = document.createElement('span');
     age.className = 'then-age';

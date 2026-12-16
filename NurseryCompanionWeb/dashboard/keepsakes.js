@@ -222,8 +222,15 @@ function renderHeartsCard() {
   keepsakeEl('hearts-list').replaceChildren(...fresh.slice(0,4).map(([kind,,,epoch])=>listItem(heartTarget(kind,epoch))));
   keepsakeEl('hearts-done').onclick = () => {
     rememberFamily(heartsSeenKey(), String(fresh[0][4]));
-    renderHeartsCard();
+    fadeAway(card, renderHeartsCard);
   };
+}
+// A card someone has finished with settles away before it is hidden.
+function fadeAway(card, then) {
+  if (reducedMotion.matches || card.hidden) return then();
+  if ('leaving' in card.dataset) return;
+  card.dataset.leaving = '';
+  setTimeout(() => { delete card.dataset.leaving; then(); }, 340);
 }
 
 // While you were away ------------------------------------------------------------------------
@@ -292,7 +299,7 @@ function finishAway() {
   if (!awayVisit) return;
   awayVisit.state = 'done';
   saveVisit();
-  renderAway();
+  fadeAway(keepsakeEl('away-card'), renderAway);
 }
 keepsakeEl('away-done').addEventListener('click', finishAway);
 keepsakeEl('away-heart').addEventListener('click', async event => {

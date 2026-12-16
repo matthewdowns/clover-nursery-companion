@@ -75,6 +75,8 @@ inline bool erase() {
 struct Summary {
   uint32_t start, end, night, version;
   unsigned feeds, diapers, memories, firsts, entries;
+  // Every feed and change in the log, for progress toward the counted medals.
+  unsigned allFeeds, allChanges;
   unsigned feedsBy[3], diapersBy[3];
   unsigned nightBy;
   uint32_t sharedNightAt;

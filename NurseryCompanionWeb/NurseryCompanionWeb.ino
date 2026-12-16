@@ -873,7 +873,9 @@ void saveFamily() {
 }
 
 bool countGarden(Garden::Summary& day, Garden::Medals& awards, uint32_t midnight) {
-  unsigned feeds=0, changes=0, authors=0;
+  unsigned& feeds=day.allFeeds;
+  unsigned& changes=day.allChanges;
+  unsigned authors=0;
   Timeline::Reader reader(timeline);
   for (size_t i=0; i<timeline.size(); ++i) {
     if (i%32 == 0) yield();
@@ -980,9 +982,9 @@ void sendGarden() {
     server.send(503,F("text/plain"),F("Cannot save medals."));
     return;
   }
-  char json[340];
-  snprintf(json,sizeof(json),"{\"feeds\":%u,\"diapers\":%u,\"feedsBy\":[%u,%u,%u],\"diapersBy\":[%u,%u,%u],\"sharedNights\":%lu,\"memories\":%u,\"firsts\":%u,\"entries\":%u,\"bottle\":%u,\"both\":%u,\"early\":%u,\"generation\":%lu,\"version\":%lu}",
-    cached.feeds,cached.diapers,cached.feedsBy[0],cached.feedsBy[1],cached.feedsBy[2],
+  char json[400];
+  snprintf(json,sizeof(json),"{\"feeds\":%u,\"diapers\":%u,\"allFeeds\":%u,\"allChanges\":%u,\"feedsBy\":[%u,%u,%u],\"diapersBy\":[%u,%u,%u],\"sharedNights\":%lu,\"memories\":%u,\"firsts\":%u,\"entries\":%u,\"bottle\":%u,\"both\":%u,\"early\":%u,\"generation\":%lu,\"version\":%lu}",
+    cached.feeds,cached.diapers,cached.allFeeds,cached.allChanges,cached.feedsBy[0],cached.feedsBy[1],cached.feedsBy[2],
     cached.diapersBy[0],cached.diapersBy[1],cached.diapersBy[2],(unsigned long)saved.sharedNights,
     cached.memories,cached.firsts,cached.entries,
     (unsigned)cached.bottle,(unsigned)cached.doubleChange,(unsigned)cached.early,

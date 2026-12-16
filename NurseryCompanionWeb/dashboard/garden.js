@@ -10,7 +10,7 @@ const reflection = gardenEl('reflect');
 const mailAlert = gardenEl('mail-alert');
 const welcome = todayDate.parentElement;
 let garden, profile, gardenLoading, profileSaving, gardenRetry = 0;
-let gardenStamp = '', medalStamp = '', mailStamp = '', seasonStamp = '';
+let gardenStamp = '', medalStamp = '', mailStamp = '', seasonStamp = '', pathStamp = '';
 let mailDirty = false, birthDirty = false;
 let lastAwards, savedMoment;
 const storyProgress = 'nursery-garden-progress';
@@ -31,7 +31,7 @@ function keepProgress() {
 function resetGarden() {
   garden = profile = lastAwards = savedMoment = null;
   medalsToShow.length=0;
-  gardenStamp = medalStamp = mailStamp = seasonStamp = '';
+  gardenStamp = medalStamp = mailStamp = seasonStamp = pathStamp = '';
   rememberFamily(storyProgress,'');
   progress = readProgress();
   mailAlert.onclick=null;
@@ -40,7 +40,7 @@ function resetGarden() {
   letterForm.reset();
   mailFields.slot.replaceChildren();
   birthDirty = mailDirty = false;
-  for (const id of ['medals','letters','garden-plants','garden-lights','season-art']) gardenEl(id).replaceChildren();
+  for (const id of ['medals','path-list','letters','garden-plants','garden-lights','season-art']) gardenEl(id).replaceChildren();
   for (const id of ['mailbox','mail-alert','milestones','reflect','child-age']) gardenEl(id).hidden = true;
   setText(familyNote,'');
   setText(gardenEl('letter-count'),'');
@@ -382,6 +382,7 @@ function drawGarden() {
   reflection.hidden=false;
   setText(reflection.querySelector('span'),night?'Goodnight garden':'Today’s garden');
   drawMedals();
+  drawPath();
   gardenLights(age,date);
 }
 let hopTimer, hops=0;
@@ -435,6 +436,11 @@ const birthdays=[
   [6,'Halfway Around the Sun','moon','Six months. Half a trip around the sun together.'],
   [12,'[[child]]’s First Birthday','heart','One whole year since the day you met. Happy birthday, [[child]].']
 ];
+// The local midnight a birthday medal arrives: a week after birth, then whole months.
+function medalDay(months) {
+  const [y,m,d]=birthday().split('-').map(Number);
+  return new Date(y,m-1+months,months?Math.min(d,new Date(y,m+months,0).getDate()):d+7);
+}
 function earnedMedals(data,now=new Date()) {
   const earned=[];
   for (const [slot,medal] of medalCatalog.entries()) {
@@ -442,13 +448,92 @@ function earnedMedals(data,now=new Date()) {
     if (epoch) earned.push([...medal,epoch]);
   }
   if (birthday()) {
-    const [y,m,d]=birthday().split('-').map(Number);
     for (const [months,...medal] of birthdays) {
-      const day=new Date(y,m-1+months,months?Math.min(d,new Date(y,m+months,0).getDate()):d+7);
+      const day=medalDay(months);
       if (day<=now) earned.push([...medal,day.getTime()/1000]);
     }
   }
   return earned.sort((a,b)=>b[3]-a[3]);
+}
+// Counted medals: [slot, goal, garden count, unit, the care that moves it].
+// A series waits its turn, so 250 appears once 100 is earned.
+const medalGoals=[
+  [7,25,'allFeeds','feeds','feed'],
+  [8,50,'allChanges','changes','diaper'],
+  [4,100,'entries','feeds and changes','feed diaper'],
+  [11,250,'entries','feeds and changes','feed diaper'],
+  [12,500,'entries','feeds and changes','feed diaper'],
+  [10,10,'firsts','memories','first'],
+  [14,7,'sharedNights','nights shared','']
+];
+// The medals still ahead, closest first.
+function pathAhead(data,now=new Date()) {
+  const steps=[], series=new Set();
+  for (const [slot,need,count,unit,kinds] of medalGoals) {
+    const have=Math.max(0,data[count]||0);
+    if (data.medals?.[slot] || series.has(count) || have>=need) continue;
+    series.add(count);
+    const [name,icon]=medalCatalog[slot];
+    steps.push({name,icon,have,need,kinds,caption:`${have} of ${need} ${unit}`});
+  }
+  if (birthday()) {
+    const [y,m,d]=birthday().split('-').map(Number);
+    const born=new Date(y,m-1,d), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const next=birthdays.find(([months])=>medalDay(months)>now);
+    if (next) {
+      const [months,name,icon]=next, day=medalDay(months);
+      const need=Math.round((day-born)/864e5), left=Math.round((day-today)/864e5);
+      steps.push({name,icon,have:Math.max(0,need-left),need,kinds:'',
+        caption:left===1?'Tomorrow':plural(left,'day')+' to go'});
+    }
+  }
+  return steps.sort((a,b)=>b.have/b.need-a.have/a.need);
+}
+// The counted medal a new feed or change moves closest to. The garden may not count it yet.
+function nextStep(kind) {
+  if (!garden || !['feed','diaper'].includes(kind)) return null;
+  const data={...garden};
+  if (garden.version!==state.historyVersion) {
+    const count=kind==='feed'?'allFeeds':'allChanges';
+    data[count]=(data[count]||0)+1;
+    data.entries=(data.entries||0)+1;
+  }
+  return pathAhead(data).find(step=>step.kinds.includes(kind)) || null;
+}
+function pathRow(step) {
+  const row=document.createElement('li');
+  const name=document.createElement('strong');
+  name.textContent=step.name;
+  const caption=document.createElement('small');
+  caption.textContent=step.caption;
+  row.append(journalIcon(step.icon,'icon'),name,pathBar(step.have/step.need),caption);
+  return row;
+}
+function pathBar(fraction,from=0) {
+  const bar=document.createElement('span');
+  bar.className='path-bar';
+  bar.setAttribute('aria-hidden','true');
+  bar.style.setProperty('--from',from);
+  bar.style.setProperty('--progress',Math.min(1,fraction));
+  return bar;
+}
+function drawPath() {
+  const steps=pathAhead(garden).slice(0,3);
+  const stamp=steps.map(step=>step.name+step.caption).join('/');
+  collection.hidden=!lastAwards?.length && !steps.length;
+  if (stamp===pathStamp) return;
+  pathStamp=stamp;
+  gardenEl('path-ahead').hidden=!steps.length;
+  gardenEl('path-list').replaceChildren(...steps.map(pathRow));
+}
+// After a save, the bar moves one step toward the next medal.
+function showPath(kind) {
+  const path=gardenEl('award-path'), step=nextStep(kind);
+  path.hidden=!step;
+  if (!step) return;
+  setText(path.querySelector('strong'),step.name);
+  setText(path.querySelector('small'),step.caption);
+  path.querySelector('.path-bar').replaceWith(pathBar(step.have/step.need,Math.max(0,step.have-1)/step.need));
 }
 function medalDate(epoch) {
   return epoch ? memoryDate.format(new Date(epoch*1000)) : 'Date unknown';
@@ -471,14 +556,15 @@ function drawMedals() {
     const notice=gardenEl('medal-earned');
     setText(notice,'✦  '+newOnes.join('  ·  '));
     notice.hidden=false;
+    gardenEl('award-path').hidden=true;
     medalsToShow.push(...earned.filter(([name])=>newOnes.includes(name)));
     setText(story.querySelector('button'),newOnes.length===1?'See your medal':'See your medals');
     savedMoment=null;
   }
   if (stamp===medalStamp) return;
   medalStamp=stamp;
-  collection.hidden=!earned.length;
-  gardenEl('medal-count').textContent=plural(earned.length,'medal');
+  gardenEl('medal-count').textContent=earned.length?plural(earned.length,'medal'):'None yet';
+  gardenEl('medals-help').hidden=!earned.length;
   if (earned.length) bookDownloads.hidden=false;
   gardenEl('medals').replaceChildren(...earned.map(award=>{
     const [name,icon,,epoch]=award;

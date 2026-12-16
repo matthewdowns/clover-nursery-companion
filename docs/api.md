@@ -69,7 +69,7 @@ To edit, send the updated fields to the original endpoint with the entry's `id`,
 - `GET /api/firsts?before=0` returns the newest 12 memories as `[id, epoch, author, text]` rows in `firsts`. Request the returned `before` cursor until it is zero.
 - `POST /api/firsts` requires `X-Nursery-Client: 1` and form fields `id` (nonzero 32-bit unsigned integer), `epoch` (Unix seconds), `author` (1 or 2 for the profile's first or second author), `text` (up to 240 UTF-8 bytes), and `generation` from the current status. Reuse the entire payload for retries. An outdated or missing generation returns 412.
 
-- `GET /api/garden?start=…&end=…&night=…` accepts local midnight, next midnight and 5 am as Unix seconds. Returns daily counts, retained milestone evidence and generation/version stamps. `feedsBy` and `diapersBy` split the day's counts as [unknown, first author, second author]. `sharedNights` counts the nights on which both authors fed between midnight and five.
+- `GET /api/garden?start=…&end=…&night=…` accepts local midnight, next midnight and 5 am as Unix seconds. Returns daily counts, retained milestone evidence and generation/version stamps. `feedsBy` and `diapersBy` split the day's counts as [unknown, first author, second author]. `sharedNights` counts the nights on which both authors fed between midnight and five. `allFeeds` and `allChanges` count every retained feed and change, and `entries` counts both, for the progress toward the counted medals.
 
 - `POST /api/garden` with the same day boundaries and current generation syncs earned dates and returns the medal slots. Until Midnight Club is earned the browser checks retained feed times and sends the matching epoch back for verification.
 

@@ -37,7 +37,7 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
         status.familyVersion=++family.revision;
         return route.fulfill({json:{saved:true}});
       }
-      if(path==='/api/garden') return route.fulfill({json:{feeds:7,diapers:5,memories:0,entries:130,medals:[1797130800,1797030800,1796930800,1796830800,1796730800],firsts:2,early:1,both:1,bottle:1,generation:0,version:1}});
+      if(path==='/api/garden') return route.fulfill({json:{feeds:7,diapers:5,allFeeds:20,allChanges:40,sharedNights:3,memories:0,entries:130,medals:[1797130800,1797030800,1796930800,1796830800,1796730800],firsts:2,early:1,both:1,bottle:1,generation:0,version:1}});
       if (path === '/api/status') return route.fulfill({json:status});
       if (path === '/api/today') return route.fulfill({json:{events:[],before:0,beforeEpoch:0,totals:[0,0]}});
       if (path === '/api/feed-timer') return route.fulfill({json:{timerId:0,timerSince:0}});
@@ -71,6 +71,13 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await click('[data-view=firsts]');
     await click('#milestones summary');
     assert.equal(await page.locator('#medals button').count(),9);
+    // The path ahead: closest first, one medal per series, and the birthday countdown.
+    assert.deepEqual(await page.locator('#path-list small').allTextContents(),
+      ['20 of 25 feeds','40 of 50 changes','77 days to go']);
+    assert.deepEqual(await page.evaluate(()=>pathAhead(garden).map(step=>step.caption).slice(3)),
+      ['130 of 250 feeds and changes','3 of 7 nights shared','2 of 10 memories']);
+    assert.equal(await page.evaluate(()=>nextStep('diaper').caption),'40 of 50 changes');
+    assert.equal(await page.evaluate(()=>{state.historyVersion=2; const step=nextStep('feed'); state.historyVersion=1; return step.caption;}),'21 of 25 feeds');
     assert.equal(await page.locator('#medals small').first().textContent(),await page.evaluate(()=>medalDate(1797130800)));
     for(let replay=0;replay<2;replay++){
       await click('#medals button');

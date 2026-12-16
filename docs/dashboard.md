@@ -52,7 +52,7 @@ Clover keeps 24 hours of 10-minute samples. The dashboard supplies the local clo
 
 Enter a memory. It is signed with the name chosen for this browser. A guest chooses who is writing. **Happened on** defaults to today and accepts earlier dates. Drafts survive reloads in that tab when session storage is available. **Revisit** replays a memory without saving a duplicate.
 
-Add a birthday under **Settings → Style** for age captions. The medal collection shows the latest achievements first. Tap a medal to replay it. The board remembers 15 care and memory milestones even after log rollover. Five age milestones follow the birthday, including corrections.
+Add a birthday under **Settings → Style** for age captions. The medal collection shows the latest achievements first. Tap a medal to replay it. The board remembers 15 care and memory milestones even after log rollover. Five age milestones follow the birthday, including corrections. Under the collection, **Next on the path** shows the three medals closest to being earned, with progress such as "19 of 25 feeds" or the days left until an age milestone. After you save a feed or change, its celebration shows the step it took toward the nearest one.
 
 The first sync uses retained events in save order and dates a medal with the qualifying event. Midnight Club checks feeds between midnight and 5 a.m. in the phone’s local time. **Tag Team** goes to the first night both parents feed between midnight and five, and **Night Owls** to the seventh. Those two are checked while a phone has Clover open that day.
 
