@@ -1069,7 +1069,7 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .profile-choices .profile-initial{width:3.3rem;height:3.3rem;font-size:1.6rem}
 #profile-dialog .text-button{justify-self:center}
 
-/* Keepsakes: hearts, the away handoff, one line a day, on this day, growth and signatures. */
+/* Keepsakes: hearts, the away handoff, on this day, growth and signatures. */
 :root { --heart:#c2416c; }
 :root[data-theme=dark] { --heart:#ff9cbc; }
 #keepsake-cards { display:grid; gap:.65rem; margin-top:.75rem; }
@@ -1083,8 +1083,6 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .keepsake-quotes p { display:grid; gap:.1rem; }
 .keepsake-quotes small { color:var(--muted); font-size:.74rem; font-weight:600; }
 .keepsake-quotes .family-note { margin:0; font-size:1.12rem; }
-#line-mine { display:grid; gap:.45rem; }
-#line-mine textarea { width:100%; min-height:3.2rem; border:1px solid var(--line); border-radius:.6rem; padding:.5rem .65rem; color:var(--ink); background:var(--bg); font:1rem/1.4 var(--serif); resize:vertical; }
 #away-heart .icon, .heart-button .icon { width:1rem; height:1rem; }
 .heart-button[aria-pressed=true] { color:var(--heart); }
 .heart-button[aria-pressed=true] .icon { fill:currentColor; }
@@ -1094,12 +1092,7 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .birth-facts dt { color:var(--muted); font-size:.72rem; font-weight:650; letter-spacing:.06em; text-transform:uppercase; }
 .birth-facts dd { margin:0; font:1.1rem/1.3 var(--serif); }
 #birth-story .family-note { margin-bottom:.4rem; }
-.days-list, .growth-list { list-style:none; margin:.3rem 0 0; padding:0; display:grid; gap:.55rem; }
-.days-list li { display:grid; gap:.35rem; padding:.7rem .8rem; border:1px solid var(--line); border-radius:.8rem; background:var(--bg); }
-.days-list h3 { font:650 .74rem/1.3 system-ui,sans-serif; color:var(--muted); }
-.days-list p { display:grid; gap:.05rem; }
-.days-list small { color:var(--muted); font-size:.72rem; font-weight:600; }
-.days-list .family-note { margin:0; font-size:1.1rem; }
+.growth-list { list-style:none; margin:.3rem 0 0; padding:0; display:grid; gap:.55rem; }
 .growth-list li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.2rem .6rem; padding:.35rem .1rem; border-bottom:1px solid var(--line); font-size:.85rem; }
 .growth-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem .65rem; }
 #growing .chart { margin-top:.35rem; }

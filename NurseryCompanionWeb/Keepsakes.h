@@ -19,17 +19,6 @@ struct Heart {
 constexpr size_t heartLimit = 1024;
 constexpr char heartPath[] = "/hearts.v1";
 
-// One line about the day from each parent.
-constexpr size_t lineLimit = 140;
-struct Line {
-  uint32_t day;     // Local YYYYMMDD
-  uint32_t epoch;   // When it was last written
-  uint8_t author;   // 1 or 2
-  char text[lineLimit + 1];
-};
-constexpr size_t linesLimit = 800;
-constexpr char linePath[] = "/lines.v1";
-
 struct Growth {
   uint32_t id;
   uint32_t day;      // Local YYYYMMDD
@@ -117,7 +106,7 @@ bool put(const char* path, size_t limit, const T& record, Match matches, bool re
 }
 
 inline bool erase() {
-  for (const char* name : {staged, heartPath, linePath, growthPath, "/signature-1.v1", "/signature-2.v1"}) {
+  for (const char* name : {staged, heartPath, growthPath, "/signature-1.v1", "/signature-2.v1"}) {
     if (LittleFS.exists(name) && !LittleFS.remove(name)) return false;
   }
   return true;

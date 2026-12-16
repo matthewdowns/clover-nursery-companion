@@ -21,12 +21,17 @@ from dashboard_theme import apply_theme, load_theme
 
 LIMITS = dict(child=24, author1=20, author2=20, sender=24, signature=60,
               envelope=22, dedication=300, closing=60)
+# Who breastfeeds. The other author's feed form leaves the choice out. The page gets 0 for both.
+NURSING = {"author1": "1", "author2": "2", "both": "0"}
 
 
 def personalize(html, path):
     profile = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(profile, dict) or set(profile) != set(LIMITS):
+    if not isinstance(profile, dict) or set(profile) != {*LIMITS, "nursing"}:
         raise SystemExit("Use the fields in profile.example.json.")
+    if profile["nursing"] not in NURSING:
+        raise SystemExit("Set nursing to author1, author2 or both.")
+    profile["nursing"] = NURSING[profile["nursing"]]
     for key, limit in LIMITS.items():
         value = profile[key]
         if not isinstance(value, str) or not 1 <= len(value.strip()) <= limit:

@@ -14,47 +14,45 @@ std::vector<T> all(const char* path) {
   return rows;
 }
 
-Line line(uint32_t day, uint8_t author, const char* text) {
-  Line row{};
+Growth measure(uint32_t id, uint32_t day, uint16_t grams, uint8_t author = 1) {
+  Growth row{};
+  row.id = id;
   row.day = day;
-  row.epoch = 1800000000;
+  row.grams = grams;
   row.author = author;
-  strncpy(row.text, text, lineLimit);
   return row;
 }
 
-bool sameDay(const Line& a, const Line& b) { return a.day == b.day && a.author == b.author; }
-
 int main() {
-  // Add, replace in place of the old copy, and keep other parents' lines.
-  auto put_line = [](const Line& row, bool remove = false) {
-    return put(linePath, 3, row, [&](const Line& other) { return sameDay(other, row); }, remove);
+  // Add, replace in place of the old copy, and keep other measurements.
+  auto put_growth = [](const Growth& row, bool remove = false) {
+    return put(growthPath, 3, row, [&](const Growth& other) { return other.id == row.id; }, remove);
   };
-  assert(put_line(line(20261201, 1, "First smile")));
-  assert(put_line(line(20261201, 2, "Slept on my chest")));
-  assert(put_line(line(20261201, 1, "First real smile")));
-  auto rows = all<Line>(linePath);
-  assert(rows.size() == 2 && rows[0].author == 2 && !strcmp(rows[1].text, "First real smile"));
+  assert(put_growth(measure(1, 20261201, 3400)));
+  assert(put_growth(measure(2, 20261201, 0, 2)));
+  assert(put_growth(measure(1, 20261201, 3450)));
+  auto rows = all<Growth>(growthPath);
+  assert(rows.size() == 2 && rows[0].author == 2 && rows[1].id == 1 && rows[1].grams == 3450);
 
   // A full file drops the oldest record for a new one, never for a replacement.
-  assert(put_line(line(20261202, 1, "Bath")));
-  assert(put_line(line(20261202, 1, "Warm bath")));
-  assert(all<Line>(linePath).size() == 3);
-  assert(put_line(line(20261203, 2, "Walk")));
-  rows = all<Line>(linePath);
-  assert(rows.size() == 3 && rows[0].day == 20261201 && rows[0].author == 1 && rows[2].day == 20261203);
+  assert(put_growth(measure(3, 20261202, 3500)));
+  assert(put_growth(measure(3, 20261202, 3510)));
+  assert(all<Growth>(growthPath).size() == 3);
+  assert(put_growth(measure(4, 20261203, 3600, 2)));
+  rows = all<Growth>(growthPath);
+  assert(rows.size() == 3 && rows[0].id == 1 && rows[0].author == 1 && rows[2].day == 20261203);
 
   // Removing the last records removes the file.
-  for (const auto& row : all<Line>(linePath)) assert(put_line(row, true));
-  assert(!LittleFS.exists(linePath) && all<Line>(linePath).empty());
-  assert(put_line(line(20261204, 1, "Nothing to remove"), true) && !LittleFS.exists(linePath));
+  for (const auto& row : all<Growth>(growthPath)) assert(put_growth(row, true));
+  assert(!LittleFS.exists(growthPath) && all<Growth>(growthPath).empty());
+  assert(put_growth(measure(5, 20261204, 3700), true) && !LittleFS.exists(growthPath));
 
   // A failed switch keeps the previous copy intact.
-  assert(put_line(line(20261205, 1, "Kept")));
+  assert(put_growth(measure(6, 20261205, 3800)));
   mockFiles().failRename = 1;
-  assert(!put_line(line(20261205, 2, "Lost to a power cut")));
-  rows = all<Line>(linePath);
-  assert(rows.size() == 1 && !strcmp(rows[0].text, "Kept"));
+  assert(!put_growth(measure(7, 20261205, 3900, 2)));
+  rows = all<Growth>(growthPath);
+  assert(rows.size() == 1 && rows[0].grams == 3800);
 
   // A file that is not a whole number of records is refused rather than misread.
   mockFiles().files[heartPath] = std::make_shared<std::string>("broken");

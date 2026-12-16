@@ -25,7 +25,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     // [id, epoch, kind, subtype, quantity, fullness, notes, color, texture, seediness, requestId, who]
     const events = [[41,now-3600,0,2,40,0,'',0,0,0,7,1],[42,now-7200,1,1,0,2,'',0,0,0,8,1],[43,now-9000,0,1,12,0,'',0,0,0,9,2]];
     let hearts = [[0,43,1,now-9000,now-600]];
-    let lines = [[20261213,1,now-1000,'You held my finger the whole feed.'],[20261113,1,now-30*86400,'First real smile.']];
     let growth = [[5,20261201,4500,560,370,1]];
     const signatures = ['',''];
     page.setDefaultTimeout(8000);
@@ -40,9 +39,9 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
       if (path === '/api/status') return route.fulfill({json:status});
       if (path === '/api/family') return route.fulfill({json:family});
       if (path === '/api/feed-timer') return route.fulfill({json:{timerId:0,timerSince:0}});
-      if (path === '/api/firsts') return route.fulfill({json:{firsts:[],before:0,count:0}});
+      if (path === '/api/firsts') return route.fulfill({json:{firsts:[[3,now-30*86400,1,'First real smile.',0]],before:0,count:1}});
       if (path === '/api/garden') return route.fulfill({json:{feeds:5,diapers:4,feedsBy:[0,2,3],diapersBy:[0,2,2],sharedNights:1,
-        memories:0,firsts:0,entries:9,medals:[0,0,0,0,0,0,0,0,0,0,0,0,0,now-86400],generation:0,version:1}});
+        memories:0,firsts:1,entries:9,medals:[0,0,0,0,0,0,0,0,0,0,0,0,0,now-86400],generation:0,version:1}});
       if (path === '/api/today' && !query.has('details')) {
         const care = [[now-20*86400,0,1,20,1],[now-20*86400+60,1,3,2,2],[now-19*86400,0,3,40,2]];
         return route.fulfill({json:care.filter(row=>row[0]>=+query.get('start') && row[0]<+query.get('end'))});
@@ -60,18 +59,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
           return route.fulfill({json:{saved:true}});
         }
         return route.fulfill({json:{hearts}});
-      }
-      if (path === '/api/lines') {
-        if (req.method() === 'POST') {
-          const day = +fields.get('day'), author = +fields.get('author');
-          lines = lines.filter(row=>!(row[0]===day && row[1]===author));
-          if (fields.get('text')) lines.push([day,author,+fields.get('epoch'),fields.get('text')]);
-          status.keepsakeVersion++;
-          return route.fulfill({json:{saved:true}});
-        }
-        const days = (query.get('days') || '').split(',').map(Number);
-        return route.fulfill({json:{lines:lines.filter(row=>query.has('days') ? days.includes(row[0]) :
-          row[0]>=+query.get('from') && row[0]<=+query.get('to'))}});
       }
       if (path === '/api/growth') {
         if (req.method() === 'POST') {
@@ -113,13 +100,9 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.locator('#hearts-done').click();
     await page.locator('#hearts-card').waitFor({state:'hidden'});
 
-    // Today in one line, and on this day a month ago.
-    assert.equal(await page.textContent('#line-other .family-note'), 'You held my finger the whole feed.');
-    await page.locator('#line-form textarea').fill('You laughed at the dog.');
-    await page.locator('#line-form button').click();
-    await page.waitForFunction(()=>document.getElementById('line-status').textContent.startsWith('Saved'));
-    assert.deepEqual(lines.at(-1).slice(0,2), [20261213,2]);
-    assert.equal(await page.textContent('#on-this-day small'), 'One month ago today · Mom');
+    // On this day a month ago.
+    await page.locator('#on-this-day').waitFor();
+    assert.equal(await page.textContent('#on-this-day small'), 'One month ago today · A First, by Mom');
     assert.equal(await page.textContent('#on-this-day .family-note'), 'First real smile.');
 
     // Three months today: the chapter gathers last month from compact rows.
@@ -131,6 +114,7 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     const chapter = await page.textContent('#award-detail');
     assert.ok(chapter.includes('2 feeds and 1 change.'), chapter);
     assert.ok(chapter.includes('Mom logged 1 and Dad logged 2.'), chapter);
+    assert.ok(chapter.includes('1 new First in the book.'), chapter);
     assert.ok(chapter.includes('Latest weight: 9 lb 14.7 oz.'), chapter);
     assert.match(await page.textContent('#award-record'), /^Nov 13 – Dec 12$/);
     await page.locator('#storybook button').click();
@@ -171,11 +155,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     assert.deepEqual([saved.day,saved.grams,saved.length,saved.head,saved.author], ['20261212','4663','572','0','2']);
     await page.waitForFunction(()=>document.querySelectorAll('#growth-list li').length===2);
     assert.equal(await page.isVisible('#growth-chart'), true);
-
-    // Our days collects both parents' lines.
-    await page.locator('#our-days summary').click();
-    await page.locator('#days-list li').first().waitFor();
-    assert.equal(await page.locator('#days-list li').first().locator('p').count(), 2);
 
     // A signature drawn in Settings closes Dad's letters.
     await page.locator('#settings-open').click();
@@ -231,6 +210,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     assert.deepEqual(await page.locator('[role=tab]').allTextContents(), ['Style','Lights','Device','Data']);
 
     assert.deepEqual(errors, []);
-    console.log('Away handoff, hearts, one line a day, on this day, chapters, a flower each, growth, our days, signatures, family dates and the home-screen guide passed.');
+    console.log('Away handoff, hearts, on this day, chapters, a flower each, growth, signatures, family dates and the home-screen guide passed.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

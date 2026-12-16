@@ -23,7 +23,7 @@ Add Clover to the phone's home screen to open it full screen with its own icon. 
 Tap **Log feed** or **Log diaper**. Choose the type and any details you know. A new feed starts on the type of the last feed. Under **When**, keep **Now**, or tap **10 min ago**, **30 min ago** or **1 hr ago** when you log late. **Other time** opens a date and time field. **Add details** holds the notes.
 
 - **Bottle** · **Use last bottle** fills in the previous type and amount. Review both before saving.
-- **Nursing** · Choose **Left**, **Right** or **Both**. Within half a day of a one-sided feed, the other side is already chosen, and the Last feed card shows which side is next. Choose **Start timer**. The browser that starts it controls and saves the session. Other connected phones can see that a timer is running. Use the original browser and dashboard address to resume. **Stop timer** fills in the start time and rounded minutes.
+- **Nursing** · Only the profile's nursing author sees this choice, or both authors when the profile says `both`. Choose **Left**, **Right** or **Both**. Within half a day of a one-sided feed, the other side is already chosen, and the Last feed card shows which side is next. Choose **Start timer**. The browser that starts it controls and saves the session. Other connected phones can see that a timer is running. Use the original browser and dashboard address to resume. **Stop timer** fills in the start time and rounded minutes.
 - **Diaper** · For dirty or wet-and-dirty changes, **Poo details** includes color, texture, and seediness.
 
 Once the past day has a few feeds, the Last feed card also shows the usual gap between them, such as **Every ~2h 40m**. A top-up within 45 minutes counts with its feed, and gaps over eight hours are left out.
@@ -34,7 +34,6 @@ Below the garden, a few cards come and go:
 
 - **While you slept** · When you open Clover three or more hours after you last looked, it gathers what the other parent logged meanwhile. **Send a heart** thanks them for every entry at once.
 - **Hearts** · Open the other parent's entry in the journal, or their First in the book, and choose **Send a heart**. They see who sent it next time they open Clover, and the entry keeps a small heart. Tap again to take it back.
-- **Today in one line** · Each parent can keep one short line a day, up to 140 bytes, and see the other's. The lines collect in the book.
 - **On this day** · Lines and Firsts from a week ago and from the same day in each of the past twelve months.
 - **A chapter** · On each monthly birthday, a button on Today opens a summary of the month: feeds and changes, who logged them, night feeds, nursing time, bottles, the busiest day, new Firsts and the latest weight.
 
@@ -62,7 +61,7 @@ Add a birthday under **Settings → Style** for age captions. The medal collecti
 
 The first sync uses retained events in save order and dates a medal with the qualifying event. Midnight Club checks feeds between midnight and 5 a.m. in the phone’s local time. **Tag Team** goes to the first night both parents feed between midnight and five, and **Night Owls** to the seventh. Those two are checked while a phone has Clover open that day.
 
-**Our days** lists the daily lines, newest first, sixty days at a time. **Growing** keeps weight in pounds and ounces, and length and head size in inches, with a weight chart. Tap **Edit** or **Delete** on a measurement to change it. A family build can add a birth story at the top of the book. See [family extras](personalization.md#add-family-extras).
+**Growing** keeps weight in pounds and ounces, and length and head size in inches, with a weight chart. Tap **Edit** or **Delete** on a measurement to change it. A family build can add a birth story at the top of the book. See [family extras](personalization.md#add-family-extras).
 
 <br clear="right">
 
@@ -74,7 +73,7 @@ Under **Settings → Style → Letters**, write up to eight letters of 400 UTF-8
 
 1. Open **Book → Keep a copy**. For printing on both sides, select **Double-sided binding** before downloading.
 2. Optionally, choose **Add photos**. They are resized on the phone and go into this download only, two to a page. Clover never stores them.
-3. Choose **Download book**. The offline HTML combines memories, medals and daily lines by month, oldest first, with each month's care totals under its heading. It adds the birth story, if there is one, a growth chart and table, the photos and both signatures. **Plain text** exports the memories, medals and lines without the illustrations.
+3. Choose **Download book**. The offline HTML combines memories and medals by month, oldest first, with each month's care totals under its heading. It adds the birth story, if there is one, a growth chart and table, the photos and both signatures. **Plain text** exports the memories and medals without the illustrations.
 4. Open the HTML in a browser. Print or save as PDF on **US Letter**, portrait, actual size (100%), with no extra margins, browser headers or footers.
 5. For single-sided printing, bind on the left. For duplex, keep the cover first and flip on the **long edge** so the wider inner margins alternate correctly. Try the first sheet before printing the entire book.
 

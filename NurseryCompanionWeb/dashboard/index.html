@@ -215,14 +215,6 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <ul id="hearts-list" class="keepsake-list"></ul>
         <button id="hearts-done" class="pill" type="button">Thank you</button>
       </section>
-      <form id="line-form" class="keepsake-card" aria-labelledby="line-title" hidden>
-        <h2 id="line-title">Today in one line</h2>
-        <div id="line-other" class="keepsake-quotes" hidden></div>
-        <div id="line-mine">
-          <label>One thing about today you want to keep<textarea name="text" rows="2" maxlength="140" placeholder="A small thing worth remembering…"></textarea></label>
-          <div class="family-actions"><button class="pill" type="submit">Save line</button><span id="line-status" class="feedback" role="status"></span></div>
-        </div>
-      </form>
       <section id="home-tip" class="keepsake-card" aria-labelledby="home-tip-title" hidden>
         <span class="keepsake-seal" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span>
         <h2 id="home-tip-title">Keep Clover one tap away</h2>
@@ -386,7 +378,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     </div>
     <div id="book-downloads" hidden>
       <h3>Keep a copy</h3>
-      <p class="device-help">Your memories, medals, daily lines and growth in date order. Open the downloaded book offline and print on US Letter at 100% with browser headers and footers off.</p>
+      <p class="device-help">Your memories, medals and growth in date order. Open the downloaded book offline and print on US Letter at 100% with browser headers and footers off.</p>
       <label class="binding"><input type="checkbox" id="duplex"> Double-sided binding · flip on the long edge</label>
       <div class="family-actions">
         <button id="photos-add" class="pill" type="button">Add photos</button>
@@ -399,12 +391,6 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <button id="firsts-text" class="pill" type="button">Plain text</button>
       </div>
     </div>
-  </details>
-  <details id="our-days" class="today-card">
-    <summary>Our days, one line at a time</summary>
-    <p id="days-status" class="today-note" role="status"></p>
-    <ol id="days-list" class="days-list"></ol>
-    <button id="days-more" class="text-button" type="button" hidden>Show earlier days</button>
   </details>
   <details id="growing" class="today-card">
     <summary>Growing</summary>
@@ -822,7 +808,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     </section>
       <section class="settings-section">
       <h3>Reset</h3>
-      <p class="device-help">Both options erase care entries, pending entries, room trends, Firsts, daily lines, growth, hearts, signatures, birthday and letters. Each requires two confirmations.</p>
+      <p class="device-help">Both options erase care entries, pending entries, room trends, Firsts, growth, hearts, signatures, birthday and letters. Each requires two confirmations.</p>
       <div class="reset-options">
         <button type="button" data-reset-kind="data" aria-label="Reset data">Reset data<span>Keeps Wi-Fi</span></button>
         <button type="button" data-reset-kind="factory" aria-label="Factory reset">Factory reset<span>Erases Wi-Fi</span></button>
@@ -926,6 +912,8 @@ const stoolColors = ['', 'Yellow', 'Brown', 'Green', 'Orange', 'Tan', 'Black', '
 const stoolTextures = ['', 'Watery', 'Loose or mushy', 'Soft', 'Formed', 'Firm or hard', 'Sticky or pasty'];
 const seedinessLabels = ['', 'No seeds seen', 'Some seeds', 'Many seeds'];
 const familyNames = ['', '[[author1]]', '[[author2]]'];
+// The author who breastfeeds, or 0 when both do.
+const nursingAuthor = Number('[[nursing]]');
 // A family's birth story, words, dates and lullaby from extras.json. Empty in the generic build.
 const extras = /* EXTRAS_JSON */{};
 // Who uses this browser: '1' or '2' for the profile's authors, 'guest' for anyone else. Entries
@@ -2448,9 +2436,15 @@ function selectedSubtype() {
   return Number(entryKind.querySelector(':checked')?.value || 0);
 }
 
+// A signed-in author who doesn't nurse logs only bottles, except when editing a nursing entry.
+function nurses() {
+  return !nursingAuthor || !caregiver() || caregiver() === nursingAuthor;
+}
+
 function populateTypes(kind, selected) {
   const names = kind === 'feed' ? ['Breastfeeding', 'Bottled breast milk', 'Formula'] : ['Wet', 'Dirty', 'Both'];
   entryKind.setAttribute('aria-label', kind === 'feed' ? 'Feeding type' : 'Diaper type');
+  const bottlesOnly = kind === 'feed' && selected !== 1 && !nurses();
   entryKind.replaceChildren(...names.map((name, index) => {
     const label = document.createElement('label');
     const radio = document.createElement('input');
@@ -2461,7 +2455,7 @@ function populateTypes(kind, selected) {
     const symbol = (kind === 'feed' ? ['nurse','milk','feed'] : ['drop','dirty','both'])[index];
     label.append(radio, journalIcon(symbol,'icon'), name);
     return label;
-  }));
+  }).slice(bottlesOnly ? 1 : 0));
 }
 
 // The when chips cover the usual late log. A set time, from an edit, a timer or Other time, shows the field.
@@ -2943,7 +2937,9 @@ function openEntry(event, button, record, {another = false, selectedPending, jou
   entryFields.disabled = false;
   entrySave.disabled = entryCancel.disabled = false;
   discardPending.hidden = true;
-  const lastType = event === 'feed' && !record ? state?.feedDetails?.[0] || undefined : undefined;
+  // A new feed starts on the last type. Someone who doesn't nurse starts on their last bottle instead.
+  let lastType = event === 'feed' && !record ? state?.feedDetails?.[0] || undefined : undefined;
+  if (lastType === 1 && !nurses()) lastType = bottleType || undefined;
   populateTypes(event, pending ? Number(pending.payload.subtype) : resuming ? 1 : record?.[3] ?? lastType);
   setSide(pending ? Number(pending.payload.side) || 0 : record ? (event === 'feed' ? record[5] : 0) : suggestedSide());
   moreDetails.open = Boolean(record);
@@ -3706,8 +3702,8 @@ function renderResetDialog() {
   setText(resetTitle, resetConfirmation ? (factory ? 'Confirm factory reset' : 'Confirm data reset') :
     factory ? 'Factory reset?' : 'Reset data?');
   const scope = factory ?
-    'Erase the care journal, room trends, firsts, daily lines, growth, hearts, signatures, birthday, letters, and saved Wi-Fi. The unit will restart in setup hotspot mode.' :
-    'Erase the care journal, room trends, firsts, daily lines, growth, hearts, signatures, birthday, letters, and pending entries. The unit will keep its Wi-Fi settings.';
+    'Erase the care journal, room trends, firsts, growth, hearts, signatures, birthday, letters, and saved Wi-Fi. The unit will restart in setup hotspot mode.' :
+    'Erase the care journal, room trends, firsts, growth, hearts, signatures, birthday, letters, and pending entries. The unit will keep its Wi-Fi settings.';
   setText(resetDescription, resetConfirmation ? `${scope} The erase is permanent.` : scope);
   const label = resetConfirmation ? (factory ? 'Erase data and Wi-Fi' : 'Erase data and restart') :
     'Continue to final confirmation';
@@ -4033,9 +4029,9 @@ async function downloadFirsts(plain) {
     }
     rows.sort((a,b) => (a[1] || Infinity) - (b[1] || Infinity));
     if (plain) {
-      const memories = rows.map(([, epoch, author, text, medal, type]) =>
-        `${medalDate(epoch)} · ${medal ? "Medal · "+medal[0] : familyNames[author] + (type === 'line' ? ' · One line' : '')}\n${text}`);
-      downloadFile(['[[child]]’s story · Firsts, family medals and our days', ...memories].join('\n\n'), 'text/plain;charset=utf-8', 'clover-firsts.txt');
+      const memories = rows.map(([, epoch, author, text, medal]) =>
+        `${medalDate(epoch)} · ${medal ? "Medal · "+medal[0] : familyNames[author]}\n${text}`);
+      downloadFile(['[[child]]’s story · Firsts and family medals', ...memories].join('\n\n'), 'text/plain;charset=utf-8', 'clover-firsts.txt');
     } else {
       downloadFile(illustratedBook(rows,document.getElementById("duplex").checked,extra), 'text/html;charset=utf-8', 'clover-firsts.html');
     }

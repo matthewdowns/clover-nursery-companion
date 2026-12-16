@@ -15,7 +15,7 @@ with TemporaryDirectory() as temp:
     shutil.copytree(root / base.name, base)
     public = (base / "Dashboard.h").read_bytes()
     sample = json.loads((root / "profile.example.json").read_text(encoding="utf-8"))
-    sample.update(child="Renée O'Neil", author1="Gran", author2="Papa",
+    sample.update(child="Renée O'Neil", author1="Gran", author2="Papa", nursing="both",
                   sender="Nana", signature="It's you & me",
                   dedication="For you & me <always>", closing="Love you!")
     profile = project / "profile.json"
@@ -32,7 +32,12 @@ with TemporaryDirectory() as temp:
     assert names == 'constexpr const char* caregiverNames[] = {"", "Gran", "Papa"};'
     assert (base / "Dashboard.h").read_bytes() == public
     assert not re.search(r"\[\[[a-z_]+\]\]", page)
+    assert "const nursingAuthor = Number('0');" in page
+    sample["nursing"] = "Dad"
+    profile.write_text(json.dumps(sample), encoding="utf-8")
+    assert subprocess.run(command, capture_output=True).returncode != 0
+    sample["nursing"] = "author2"
     sample["child"] = "<invalid>"
     profile.write_text(json.dumps(sample), encoding="utf-8")
     assert subprocess.run(command, capture_output=True).returncode != 0
-    print("Family profile isolation, escaping, and validation passed.")
+    print("Family profile isolation, escaping, nursing author and validation passed.")

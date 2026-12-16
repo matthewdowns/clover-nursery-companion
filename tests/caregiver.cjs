@@ -158,9 +158,27 @@ async function personal(browser, rows, base) {
     await page.locator('#storybook button').first().tap();
     await page.locator('#storybook').waitFor({state:'hidden'});
 
+    // Only Mom nurses in this profile: Dad's feed form offers bottles and formula, and starts on
+    // his last bottle after Mom's nursing. Editing Mom's nursing entry keeps the choice.
+    await page.locator('[data-event=feed]').first().tap();
+    assert.deepEqual(await page.locator('#entry-kind input').evaluateAll(inputs => inputs.map(input => input.value)), ['2','3']);
+    await page.locator('#entry-cancel').tap();
+    await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    await page.evaluate(() => { state.feedDetails = [1,14,1,2]; state.bottleDetails = [3,20,2]; });
+    await page.locator('[data-event=feed]').first().tap();
+    assert.equal(await page.locator('#entry-kind input:checked').getAttribute('value'), '3');
+    assert.equal(await page.evaluate(() => { populateTypes('feed', 1); return entryKind.querySelectorAll('input').length; }), 3);
+    await page.locator('#entry-cancel').tap();
+    await page.locator('#entry-dialog').waitFor({state:'hidden'});
+    await page.locator('#profile-open').tap();
+    await picker.waitFor();
+    await picker.getByRole('button',{name:'Mom'}).tap();
+    await picker.waitFor({state:'hidden'});
+
     // A new feed starts on the last type, suggests the other breast and takes a quick time.
     assert.equal(await page.locator('#feed-next').textContent(), 'Right side next');
     await page.locator('[data-event=feed]').first().tap();
+    assert.equal(await page.locator('#entry-kind input').count(), 3);
     assert.equal(await page.locator('#entry-kind input:checked').getAttribute('value'), '2');
     assert.ok(await page.locator('#entry-side').isHidden());
     await page.locator('#entry-kind label').first().tap();
@@ -190,6 +208,10 @@ async function personal(browser, rows, base) {
       }
       return [...results, eventDetails('feed', 1, 14, 3).join(' · '), eventDetails('feed', 2, 30, 1).join(' · ')];
     }), [1, 0, 0, 'Breastfeeding · Both sides · 14 min', 'Bottled breast milk · 3 fl oz']);
+    await page.locator('#profile-open').tap();
+    await picker.waitFor();
+    await picker.getByRole('button',{name:'Dad'}).tap();
+    await picker.waitFor({state:'hidden'});
 
     // Firsts are signed by the same profile; the author choice is only for a guest.
     await page.locator('[data-view=firsts]').tap();
@@ -223,6 +245,6 @@ async function personal(browser, rows, base) {
     assert.deepEqual(errors, []);
     await page.close();
     await personal(browser, rows, status);
-    console.log('Caregiver picker, remembered choice, bylines, signed entries and Firsts, switching and transfer passed.');
+    console.log('Caregiver picker, remembered choice, bylines, signed entries and Firsts, nursing author, switching and transfer passed.');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

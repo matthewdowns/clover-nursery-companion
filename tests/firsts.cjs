@@ -32,7 +32,6 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
         return route.fulfill({json:care.filter(row=>row[0]>=+query.get('start') && row[0]<+query.get('end'))});
       }
       if (path === '/api/today') return route.fulfill({json:{events:[],before:0,beforeEpoch:0,totals:[0,0]}});
-      if (path === '/api/lines') return route.fulfill({json:{lines:[[20261120,1,1795700000,'A line <b>stays text</b>']]}});
       if (path === '/api/growth') return route.fulfill({json:{growth:[[6,20261201,4500,560,370,2],[5,20261101,3600,520,350,1]]}});
       if (path === '/api/signatures') return route.fulfill({json:{signatures:['M10 50L80 40L150 60','<script>']}});
       if (path === '/api/device') return route.fulfill({json:{careSlotsUsed:3,careSlotLimit:4000}});
@@ -90,13 +89,11 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
       if(ext==='txt'){
         assert.ok(contents.includes(note));
         assert.ok(contents.includes('Medal · Double Trouble'));
-        assert.ok(contents.includes('One line\nA line <b>stays text</b>'));
         continue;
       }
       const preview=await browser.newPage({viewport:{width:390,height:740},javaScriptEnabled:false});
       await preview.setContent(contents);
-      assert.equal(await preview.locator('article').count(),21);
-      assert.equal(await preview.locator('article.line p').textContent(),'A line <b>stays text</b>');
+      assert.equal(await preview.locator('article').count(),20);
       assert.deepEqual(await preview.locator('.summary').allTextContents(),['1 feed · 1 change','1 feed']);
       assert.equal(await preview.locator('.growing tr').count(),3);
       assert.match(await preview.locator('.growing tr').nth(1).textContent(),/Nov 1, 2026.*7 lb 15 oz.*20.5 in.*13.8 in/);

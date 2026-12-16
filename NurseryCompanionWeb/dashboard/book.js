@@ -85,7 +85,6 @@ footer{margin-top:auto;width:100%;display:flex;justify-content:center;align-item
 footer svg{width:.2in}
 .notes{width:88%;color:#327350;font-style:italic;margin:.22in auto .35in}
 .notes div{height:.38in;border-bottom:1px solid #ded1d9}
-.line{grid-template-columns:1fr;padding-block:.05in}.line p{font-style:normal!important;font-size:12.5pt!important;color:#1c3825!important}
 .summary{font-style:italic;font-size:13pt;color:#3c684e;margin-top:.02in}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:.12in .35in;width:86%;margin:.18in auto .1in;text-align:left}
 .facts dt{font:600 8pt "Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#755d6c}.facts dd{margin:0;font-size:14pt;color:#15492a}
@@ -112,7 +111,7 @@ th{font:600 7.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transfor
   const measure=root.querySelector('.entries');
   document.body.append(host);
   try {
-    for (const [,epoch,author,text,medal,type] of rows) {
+    for (const [,epoch,author,text,medal] of rows) {
       const day=epoch && new Date(epoch*1000);
       const month=day?monthFormat.format(day):'Undated medals';
       if (!groups.has(month)) groups.set(month,[]);
@@ -130,8 +129,6 @@ th{font:600 7.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transfor
         seal.append(journalIcon(medal[1],'badge'));
         item.append(seal);
         copy.append(title);
-      } else if (type==='line') {
-        item.className='line';
       } else {
         item.innerHTML=svg('memory','-70 -60 140 120',mirror(use('vine',0,45,.32))+use('viola',0,0,1.4));
       }
@@ -140,7 +137,6 @@ th{font:600 7.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transfor
       copy.append(note);
       item.append(copy);
       measure.append(item);
-      item.dataset.weight=type==='line'?'.34':'1';
       groups.get(month).push(item);
     }
     // Measure in the print typeface. Keep each event together with room for font substitutions.
@@ -150,22 +146,19 @@ th{font:600 7.5pt "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-transfor
       // A month summary takes a line under the heading.
       const room=extra.summaries?.has(month)?535:565;
       const parts=[];
-      let part=[],height=0,weight=0;
+      let part=[],height=0;
       for (const [index,item] of items.entries()) {
         let size=sizes[index];
-        const share=Number(item.dataset.weight);
         if (size>530) {
           item.querySelector('p').style.whiteSpace='normal';
           size=item.offsetHeight;
         }
-        if (part.length && (weight+share>4.01 || height+size>room)) {
+        if (part.length && (part.length===4 || height+size>room)) {
           parts.push(part);
-          part=[];height=weight=0;
+          part=[];height=0;
         }
-        item.removeAttribute('data-weight');
         part.push({html:item.outerHTML,size});
         height+=size;
-        weight+=share;
       }
       parts.push(part);
       const last=parts.at(-1),previous=parts.at(-2);

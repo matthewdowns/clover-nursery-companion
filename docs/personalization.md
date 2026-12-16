@@ -41,12 +41,13 @@ Clover's own `.gitignore` ignores every JSON file to keep family data out of the
 
 ## Edit the profile
 
-Edit the profile with a UTF-8 text editor. Keep all eight fields and supply a non-empty string for each.
+Edit the profile with a UTF-8 text editor. Keep all nine fields and supply a non-empty string for each.
 
 | Field | Where it appears | Maximum characters |
 | --- | --- | ---: |
 | `child` | Today, celebrations, Firsts and the printed cover | 24 |
 | `author1`, `author2` | The two people who can sign in, and the name on their entries, memories and letters | 20 each |
+| `nursing` | Who breastfeeds: `author1`, `author2` or `both`. When one author nurses, the other's feed form offers only bottles and formula, unless they edit a nursing entry. | — |
 | `sender` | Writer of letters saved by a guest or before sign-in existed. Use one author's name to make those letters theirs. | 24 |
 | `signature` | Sign-off on the sender's letters. Letters from an author whose name differs from `sender` sign with that name instead. | 60 |
 | `envelope` | Address on the sealed envelope | 22 |

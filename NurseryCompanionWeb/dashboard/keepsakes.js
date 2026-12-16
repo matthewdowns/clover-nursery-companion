@@ -1,4 +1,4 @@
-// Keepsakes: hearts, the handoff after time away, one line a day, on this day, monthly chapters,
+// Keepsakes: hearts, the handoff after time away, on this day, monthly chapters,
 // growth and signatures. Family words only enter text nodes. Signatures are checked path data.
 const keepsakeEl = id => document.getElementById(id);
 const dayNumber = date => date.getFullYear()*10000+(date.getMonth()+1)*100+date.getDate();
@@ -28,19 +28,18 @@ function familyDay(date) {
 function resetKeepsakes() {
   keepsakes = firstsCache = awayVisit = undefined;
   keepsakesRetry = 0;
-  daysLoaded = undefined;
-  for (const id of ['away-card','hearts-card','on-this-day','line-form','chapter-open','growth-chart']) keepsakeEl(id).hidden = true;
+  for (const id of ['away-card','hearts-card','on-this-day','chapter-open','growth-chart']) keepsakeEl(id).hidden = true;
   for (const id of ['away-card','hearts-card','on-this-day']) delete keepsakeEl(id).dataset.stamp;
-  for (const id of ['days-list','growth-list']) keepsakeEl(id).replaceChildren();
+  keepsakeEl('growth-list').replaceChildren();
   growthStamp = '';
   bookPhotos = [];
   updatePhotoNote();
   clearGrowthForm();
 }
 
-// The care journal's last week and the same day in each of the past twelve months.
-function keepsakeDays(now) {
-  const days = [dayNumber(now), dayNumber(new Date(now.getFullYear(),now.getMonth(),now.getDate()-7))];
+// A week ago and the same day in each of the past twelve months.
+function pastDays(now) {
+  const days = [dayNumber(new Date(now.getFullYear(),now.getMonth(),now.getDate()-7))];
   for (let n = 1; n<=12; n++) {
     const length = new Date(now.getFullYear(),now.getMonth()-n+1,0).getDate();
     days.push(dayNumber(new Date(now.getFullYear(),now.getMonth()-n,Math.min(now.getDate(),length))));
@@ -48,17 +47,16 @@ function keepsakeDays(now) {
   return [...new Set(days)].filter(day=>day>=20240101);
 }
 
-async function loadKeepsakes(now) {
-  const generation = careGeneration, version = state.keepsakeVersion, day = dayNumber(now);
+async function loadKeepsakes() {
+  const generation = careGeneration, version = state.keepsakeVersion;
   keepsakesLoading = true;
   try {
     // One request at a time keeps the board responsive.
     const {hearts} = await request('/api/hearts');
-    const {lines} = await request('/api/lines?days='+keepsakeDays(now).join(','));
     const {growth} = await request('/api/growth');
     const {signatures} = await request('/api/signatures');
     if (generation!==careGeneration) return;
-    keepsakes = {version, day, generation, hearts, lines, growth,
+    keepsakes = {version, generation, hearts, growth,
       signatures:signatures.map(path=>signatureData.test(path) ? path : '')};
     showSavedSignature();
   } catch {
@@ -95,20 +93,16 @@ async function cacheFirsts(count) {
 function renderKeepsakes(now) {
   if (!connected || !state?.storageReady || !Number.isInteger(state.keepsakeVersion)) return;
   if (!keepsakesLoading && Date.now()>=keepsakesRetry && (keepsakes?.version!==state.keepsakeVersion ||
-      keepsakes.day!==dayNumber(now) || keepsakes.generation!==careGeneration)) loadKeepsakes(now);
+      keepsakes.generation!==careGeneration)) loadKeepsakes();
   if (!keepsakes) return;
   if (garden && Number.isInteger(garden.firsts) && firstsCache?.count!==garden.firsts && !firstsCaching)
     cacheFirsts(garden.firsts).then(()=>renderOnThisDay(new Date()));
   renderHeartsCard();
-  renderLineCard(now);
   renderOnThisDay(now);
   renderChapterButton(now);
   checkAway(now);
   paintHearts();
-  if (!viewPanels.firsts.hidden) {
-    renderGrowth();
-    if (ourDays.open && daysLoaded?.version!==keepsakes.version) loadDays(daysLoaded?.windows || 1);
-  }
+  if (!viewPanels.firsts.hidden) renderGrowth();
 }
 
 function listItem(...parts) {
@@ -314,61 +308,6 @@ keepsakeEl('away-heart').addEventListener('click', async event => {
   button.removeAttribute('aria-disabled');
 });
 
-// One line a day ---------------------------------------------------------------------------
-// A line is [day, author, epoch, text]. Each parent keeps one line per day.
-const lineForm = keepsakeEl('line-form');
-const lineField = lineForm.elements.text;
-const lineStatus = keepsakeEl('line-status');
-function renderLineCard(now) {
-  const me = caregiver(), day = dayNumber(now);
-  const rows = keepsakes.lines.filter(row=>row[0]===day);
-  const mine = rows.find(row=>row[1]===me), theirs = rows.filter(row=>row[1]!==me);
-  lineForm.hidden = !me && !theirs.length;
-  keepsakeEl('line-mine').hidden = !me;
-  const other = keepsakeEl('line-other');
-  const stamp = theirs.map(row=>row.join(':')).join(',');
-  if (other.dataset.stamp!==stamp) {
-    other.dataset.stamp = stamp;
-    other.replaceChildren(...theirs.map(([,author,,text])=>quoteLine(author,text)));
-  }
-  other.hidden = !theirs.length;
-  if (lineForm.dataset.day!==String(day) || (!lineForm.dataset.dirty && document.activeElement!==lineField)) {
-    if (lineForm.dataset.day!==String(day)) delete lineForm.dataset.dirty;
-    lineForm.dataset.day = String(day);
-    lineField.value = mine?.[3] || '';
-  }
-  lineForm.querySelector('button').disabled = !connected || lineForm.dataset.busy==='true';
-}
-lineForm.addEventListener('input', () => {
-  lineForm.dataset.dirty = 'true';
-  const bytes = encoder.encode(lineField.value.trim()).length;
-  lineField.setCustomValidity(bytes>140 ? 'Shorten your line. Emoji and some letters take extra space.' : '');
-  setText(lineStatus, bytes>100 ? (140-bytes)+' bytes left.' : '');
-});
-lineForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  const me = caregiver(), text = lineField.value.trim(), now = new Date(), day = dayNumber(now), generation = careGeneration;
-  if (!me || !keepsakes || lineForm.dataset.busy==='true') return;
-  if (encoder.encode(text).length>140) return setText(lineStatus, 'Shorten your line to 140 bytes.');
-  const epoch = Math.floor(now.getTime()/1000);
-  lineForm.dataset.busy = 'true';
-  setText(lineStatus, 'Saving…');
-  try {
-    await familyPost('/api/lines', {day,author:me,epoch,text,generation});
-    if (generation!==careGeneration) return;
-    keepsakes.lines = keepsakes.lines.filter(row=>!(row[0]===day && row[1]===me));
-    if (text) keepsakes.lines.push([day,me,epoch,text]);
-    delete lineForm.dataset.dirty;
-    setText(lineStatus, text ? 'Saved in [[child]]’s book.' : 'Removed.');
-  } catch (error) {
-    setText(lineStatus, error.fromDevice ? error.message : 'Could not confirm the save. Your line is still here.');
-    if (error.status===412) refresh();
-  } finally {
-    delete lineForm.dataset.busy;
-    renderLineCard(new Date());
-  }
-});
-
 // On this day ------------------------------------------------------------------------------
 function agoLabel(day, now) {
   const date = dayFromNumber(day);
@@ -380,9 +319,8 @@ function renderOnThisDay(now) {
   if (!keepsakes) return;
   const card = keepsakeEl('on-this-day');
   const items = [];
-  for (const day of keepsakeDays(now).slice(1)) {
+  for (const day of pastDays(now)) {
     const label = agoLabel(day, now);
-    for (const [,author,,text] of keepsakes.lines.filter(row=>row[0]===day)) items.push([label+' · '+familyNames[author], text]);
     for (const [,epoch,author,text] of firstsCache?.rows || [])
       if (dayNumber(new Date(epoch*1000))===day) items.push([label+' · A First, by '+familyNames[author], text]);
   }
@@ -570,41 +508,6 @@ growthForm.addEventListener('submit', event => {
   saveGrowth({id:Number(growthFields.id.value), day:Number(day.replaceAll('-','')), grams, length, head, author:caregiver()});
 });
 
-// Our days: the one-line diary in the book ----------------------------------------------
-const ourDays = keepsakeEl('our-days');
-let daysLoaded, daysBusy = false;
-async function loadDays(windows) {
-  if (daysBusy || !keepsakes) return;
-  daysBusy = true;
-  const generation = careGeneration, version = keepsakes.version, now = new Date();
-  const from = Math.max(20240101, dayNumber(new Date(now.getFullYear(),now.getMonth(),now.getDate()-60*windows+1)));
-  try {
-    const {lines} = await request(`/api/lines?from=${from}&to=${dayNumber(now)}`, undefined, 10000);
-    if (generation!==careGeneration) return;
-    const days = new Map();
-    for (const row of lines.sort((a,b)=>b[0]-a[0] || a[1]-b[1])) {
-      if (!days.has(row[0])) days.set(row[0], []);
-      days.get(row[0]).push(row);
-    }
-    keepsakeEl('days-list').replaceChildren(...[...days].map(([day,rows])=>{
-      const heading = document.createElement('h3');
-      const date = dayFromNumber(day);
-      heading.textContent = [memoryDate.format(date), ageLabel(date)].filter(Boolean).join(' · ');
-      return listItem(heading, ...rows.map(([,author,,text])=>quoteLine(author,text)));
-    }));
-    setText(keepsakeEl('days-status'), days.size ? '' : 'Write a line on the Today page, and your days collect here.');
-    const start = birthday() ? Number(birthday().replaceAll('-','')) : 20240101;
-    keepsakeEl('days-more').hidden = from<=Math.max(start, 20240101);
-    daysLoaded = {windows, version};
-  } catch {
-    setText(keepsakeEl('days-status'), 'Could not load your days. Try reopening this section.');
-  } finally {
-    daysBusy = false;
-  }
-}
-ourDays.addEventListener('toggle', () => { if (ourDays.open) loadDays(daysLoaded?.windows || 1); });
-keepsakeEl('days-more').addEventListener('click', () => loadDays((daysLoaded?.windows || 1)+1));
-
 // The birth story from extras.json ------------------------------------------------------
 if (extras.birth) {
   const story = keepsakeEl('birth-story');
@@ -756,11 +659,9 @@ updatePhotoNote();
 
 // Everything the printed book adds to the memories and medals.
 async function bookKeepsakes(generation, now, rows) {
-  const {lines} = await request(`/api/lines?from=20240101&to=${dayNumber(now)}`, undefined, 15000);
   const {growth} = await request('/api/growth');
   const {signatures} = await request('/api/signatures');
   if (generation!==careGeneration) throw new Error('Reset');
-  for (const [day,author,,text] of lines) rows.push([null, dayFromNumber(day).getTime()/1000+43200, author, text, null, 'line']);
   // Month summaries come from the care log. When the log is full, its oldest month is partial.
   const summaries = new Map();
   const dated = rows.filter(row=>row[1]).map(row=>row[1]*1000);

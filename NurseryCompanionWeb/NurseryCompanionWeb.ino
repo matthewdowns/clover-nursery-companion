@@ -73,7 +73,7 @@ uint32_t lastSample;
 uint32_t lastGoodSample;
 uint32_t historyVersion;
 uint32_t familyVersion;
-// Changes when hearts, lines, growth or signatures change, so phones know to reload them.
+// Changes when hearts, growth or signatures change, so phones know to reload them.
 uint32_t keepsakeVersion;
 char accessPointName[28];
 char accessPointPassword[17];
@@ -1037,7 +1037,7 @@ void sendGarden() {
 
 }
 
-// Keepsakes: hearts, one line a day, growth and signatures -------------------------------------
+// Keepsakes: hearts, growth and signatures -------------------------------------------------------
 
 bool keepsakeRequest() {
   if (!requireDashboardClient() || !requireCurrentDataGeneration()) return false;
@@ -1113,59 +1113,6 @@ void saveHeart() {
   keepsakeSaved(Keepsakes::put(Keepsakes::heartPath, Keepsakes::heartLimit, heart, [&](const Keepsakes::Heart& row) {
     return row.kind == heart.kind && row.id == heart.id && row.from == heart.from;
   }, server.arg("remove") == "1"));
-}
-
-// GET /api/lines?from=YYYYMMDD&to=YYYYMMDD, or ?days=YYYYMMDD,... for up to 16 days.
-void sendLines() {
-  uint32_t from = 0, to = 0, days[16]{};
-  size_t wanted = 0;
-  const String list = server.arg("days");
-  bool valid = true;
-  if (list.length()) {
-    for (int start = 0; valid && start <= static_cast<int>(list.length());) {
-      const int comma = list.indexOf(',', start);
-      const int end = comma < 0 ? list.length() : comma;
-      valid = wanted < 16 && parseDay(list.substring(start, end), days[wanted++]);
-      start = end + 1;
-    }
-  } else {
-    valid = parseDay(server.arg("from"), from) && parseDay(server.arg("to"), to) && to >= from;
-  }
-  if (!valid) {
-    server.send(400, F("text/plain"), F("Invalid days."));
-    return;
-  }
-  sendKeepsakes<Keepsakes::Line>(Keepsakes::linePath, F("lines"), [&](const Keepsakes::Line& line, bool comma) {
-    bool match = !wanted && line.day >= from && line.day <= to;
-    for (size_t i = 0; i < wanted && !match; ++i) match = line.day == days[i];
-    if (!match) return false;
-    char row[40];
-    snprintf(row, sizeof(row), "%s[%lu,%u,%lu,", comma ? "," : "", (unsigned long)line.day, line.author,
-             (unsigned long)line.epoch);
-    server.sendContent(row);
-    sendJsonString(line.text);
-    server.sendContent("]");
-    return true;
-  });
-}
-
-// An empty line removes that parent's line for the day.
-void saveLine() {
-  if (!keepsakeRequest()) return;
-  Keepsakes::Line line{};
-  uint32_t author;
-  String text;
-  if (!parseDay(server.arg("day"), line.day) || !parseAuthor("author", author) ||
-      !parseNumber(server.arg("epoch"), line.epoch) || line.epoch < minimumTimestamp ||
-      line.epoch > maximumTimestamp || !parseText("text", text, Keepsakes::lineLimit)) {
-    server.send(400, F("text/plain"), F("Keep the line within 140 bytes."));
-    return;
-  }
-  line.author = author;
-  text.toCharArray(line.text, sizeof(line.text));
-  keepsakeSaved(Keepsakes::put(Keepsakes::linePath, Keepsakes::linesLimit, line, [&](const Keepsakes::Line& row) {
-    return row.day == line.day && row.author == line.author;
-  }, !text.length()));
 }
 
 void sendGrowth() {
@@ -1922,8 +1869,6 @@ void setup() {
   server.on(F("/api/today"), HTTP_GET, sendToday);
   server.on(F("/api/hearts"), HTTP_GET, sendHearts);
   server.on(F("/api/hearts"), HTTP_POST, saveHeart);
-  server.on(F("/api/lines"), HTTP_GET, sendLines);
-  server.on(F("/api/lines"), HTTP_POST, saveLine);
   server.on(F("/api/growth"), HTTP_GET, sendGrowth);
   server.on(F("/api/growth"), HTTP_POST, saveGrowth);
   server.on(F("/api/signatures"), HTTP_GET, sendSignatures);

@@ -12,7 +12,7 @@ For a name, color or lid change, make a [family build](personalization.md). A st
 | [Timeline.h](../NurseryCompanionWeb/Timeline.h) · [CareBackup.h](../NurseryCompanionWeb/CareBackup.h) · [CareCsv.h](../NurseryCompanionWeb/CareCsv.h) | Rolling records, restore and export |
 | [ClimateArchive.h](../NurseryCompanionWeb/ClimateArchive.h) · [Flowers.h](../NurseryCompanionWeb/Flowers.h) | Room trends and lighting engine |
 | [FamilyJournal.h](../NurseryCompanionWeb/FamilyJournal.h) · [Garden.h](../NurseryCompanionWeb/Garden.h) | Firsts, letters and earned dates |
-| [Keepsakes.h](../NurseryCompanionWeb/Keepsakes.h) | Hearts, daily lines and growth as fixed records |
+| [Keepsakes.h](../NurseryCompanionWeb/Keepsakes.h) | Hearts and growth as fixed records |
 | [dashboard/](../NurseryCompanionWeb/dashboard/) | HTML, CSS and JavaScript for stories, lights, garden, keepsakes and book |
 | [generate_dashboard_gzip.py](../NurseryCompanionWeb/generate_dashboard_gzip.py) · [dashboard_theme.py](../NurseryCompanionWeb/dashboard_theme.py) · [dashboard_extras.py](../NurseryCompanionWeb/dashboard_extras.py) · [palette.json](../NurseryCompanionWeb/dashboard/palette.json) | Embedded page, family profiles, color themes and extras |
 | [tools/clover.py](../tools/clover.py) | Cross-platform setup, build, upload, case and pin commands |

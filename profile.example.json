@@ -2,6 +2,7 @@
   "child": "Baby",
   "author1": "Mom",
   "author2": "Dad",
+  "nursing": "author1",
   "sender": "Family",
   "signature": "With love, always",
   "envelope": "For you",
