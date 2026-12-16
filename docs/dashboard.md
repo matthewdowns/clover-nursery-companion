@@ -10,7 +10,7 @@ The first time a browser opens Clover, it asks who is here with your child. Choo
 
 - **Today** greets you by name. The last-care cards and recent activity show who logged each entry, and another phone's nursing timer shows who started it.
 - **Journal** rows show who logged them, and the day's totals show how the care was shared. Edits keep the original name. The CSV export adds a `logged_by` column.
-- **Letters** go from one parent to the other. See [family letters](#firsts-and-family-letters).
+- **Letters** go from one parent to the other. See [family letters](#book-firsts-and-family-letters).
 
 There is no password. The choice is a convenience stored in this browser, not a lock. Entries from earlier firmware, and from a guest, have no name.
 
@@ -38,7 +38,7 @@ Choose **1 hour**, **6 hours**, or **24 hours** to see highs, lows, and gaps. Se
 
 Clover keeps 24 hours of 10-minute samples. The dashboard supplies the local clock after boot. The first sample is saved promptly, then every third sample is written to flash. A power loss can lose the last two unsaved samples. **Export room readings** saves the visible range as CSV with Fahrenheit and relative humidity. Missing values are blank. Timestamps are UTC or estimated if the clock is unavailable.
 
-## Firsts and family letters
+## Book: Firsts and family letters
 
 <img src="bloom-public.png" width="218" align="right" alt="Celebration for a saved First">
 
@@ -56,7 +56,7 @@ Under **Settings → Style → Letters**, write up to eight letters of 400 UTF-8
 
 <img src="book-cover.png" width="245" align="right" alt="Clover under a crescent moon on the book cover">
 
-1. Open **Firsts → Keep a copy**. For printing on both sides, select **Double-sided binding** before downloading.
+1. Open **Book → Keep a copy**. For printing on both sides, select **Double-sided binding** before downloading.
 2. Choose **Download book**. The offline HTML combines memories and medals by month, oldest first. **Plain text** exports the same timeline without the illustrations.
 3. Open the HTML in a browser. Print or save as PDF on **US Letter**, portrait, actual size (100%), with no extra margins, browser headers or footers.
 4. For single-sided printing, bind on the left. For duplex, keep the cover first and flip on the **long edge** so the wider inner margins alternate correctly. Try the first sheet before printing the entire book.

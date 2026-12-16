@@ -105,7 +105,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       <a href="#" data-view="today" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Today</span></a>
       <a href="#journal" data-view="journal"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Journal</span></a>
       <a href="#room" data-view="room"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span>Room</span></a>
-      <a href="#firsts" data-view="firsts"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Firsts</span></a>
+      <a href="#book" data-view="firsts"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Book</span></a>
     </div>
   </nav>
   <section id="view-today" class="app-view" aria-labelledby="today-heading">
@@ -1493,7 +1493,7 @@ function showStory(kind, label, title, sentiment, record, replay = false) {
   if (kind==='reflection') sendLightCue(6);
   story.dataset.kind = kind;
   story.toggleAttribute('data-replay', replay);
-  setText(story.querySelector('button'), replay ? (kind==='medal' ? 'Back to medals' : 'Back to Firsts') : 'Continue');
+  setText(story.querySelector('button'), replay ? (kind==='medal' ? 'Back to medals' : 'Back to the book') : 'Continue');
   setText(document.getElementById('award-label'), label);
   setText(document.getElementById('award-title'), title);
   setText(document.getElementById('award-detail'), sentiment);
@@ -3536,7 +3536,8 @@ function rememberFamily(key, value) {
 
 function dashboardView() {
   const hash = location.hash.slice(1);
-  if (hash === 'room' || hash === 'firsts') return hash;
+  if (hash === 'room') return hash;
+  if (hash === 'book') return 'firsts';
   const params = new URLSearchParams(hash);
   return hash === 'journal' || params.has('journal') || params.has('kind') ? 'journal' : 'today';
 }
@@ -3585,7 +3586,7 @@ function showDashboardView(view, focus = false) {
 function navigateDashboard(view, hash = '') {
   if (dashboardView() === view) return;
   const url = new URL(location.href);
-  url.hash = view === 'journal' ? hash || journalLink.hash : view === 'today' ? '' : view;
+  url.hash = view === 'journal' ? hash || journalLink.hash : view === 'today' ? '' : view === 'firsts' ? 'book' : view;
   history.pushState(null, '', url);
   showDashboardView(view, true);
 }

@@ -16,7 +16,7 @@ Clover serves its own mobile dashboard over Wi-Fi. Two caregivers can use the sa
 
 - **Today** shows the last feed and change, a shared nursing timer, and optional room readings.
 - **Journal** keeps feeds, diapers, and notes in a rolling log. Review a day or export it as CSV.
-- **Firsts** brings memories and dated medals together in a printable book. A little rabbit tends the garden as the day unfolds.
+- **Book** brings Firsts and dated medals together in a printable keepsake. A little rabbit tends the garden as the day unfolds.
 
 ## Start with just the board
 

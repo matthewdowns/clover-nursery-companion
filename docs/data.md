@@ -30,7 +30,7 @@ The hotspot, LAN IP and local hostname have separate browser storage. To switch 
 
 - **Settings → Data → Export full log (CSV)** downloads the retained care log. **Export view** in the journal downloads only the selected range and type.
 - **Settings → Data → Back up or restore care log → Download backup** creates a restorable copy with notes, identities and retry history.
-- **Firsts → Keep a copy** creates the [illustrated book](dashboard.md#print-the-keepsake-book) or plain text. Neither includes the letter collection.
+- **Book → Keep a copy** creates the [illustrated book](dashboard.md#print-the-keepsake-book) or plain text. Neither includes the letter collection.
 
 To restore a care backup, open **Back up or restore care log** on a board with **zero slots used**. Choose the backup, review the entry count and date range, then select **Restore this backup**. Deleting entries individually does not empty the slots. Keep an independent copy of any data on the destination before resetting it.
 

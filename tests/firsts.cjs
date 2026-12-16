@@ -43,6 +43,8 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     await page.waitForFunction(() => document.querySelector('#temperature').textContent.includes('°F'));
     await page.locator('[data-view=firsts]').tap();
     await page.locator('#firsts-list li').first().waitFor();
+    assert.equal(new URL(page.url()).hash, '#book');
+    assert.equal(await page.locator('[data-view=firsts] span').textContent(), 'Book');
     await page.locator('#compose-first summary').tap();
     await page.getByLabel('Written by').selectOption('2');
     await page.getByLabel('Happened on').fill('2026-11-03');
@@ -67,7 +69,7 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
     assert.ok((await page.locator('#award-detail').textContent()).includes(note));
     assert.equal(await page.evaluate(()=>localStorage.getItem(rotationKey)),messages);
     assert.equal(firsts.length,17);
-    await page.getByText('Back to Firsts',{exact:true}).tap();
+    await page.getByText('Back to the book',{exact:true}).tap();
     await page.locator('#storybook').waitFor({state:'hidden'});
     for(const ext of ['html','txt']){
       const dl=page.waitForEvent('download',{timeout:6000});
