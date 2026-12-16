@@ -1,0 +1,37 @@
+# The service light is dark until the button asks, a short press shows the status,
+# and a 10-second hold asks for the setup hotspot.
+!wait 1
+!expect light off
+!press
+!expect light green
+!wait 5
+!expect light off
+
+# Hold: blue blinks from 5 s to mean "keep holding", then steady blue and a hotspot request at 10 s.
+!down
+!wait 5.1
+!expect light blue
+!wait 0.5
+!expect light off
+!wait 4.5
+!expect said Hotspot requested
+!expect light blue
+!up
+!wait 5
+!expect light off
+
+# Letting go between 5 and 10 s cancels the hold.
+!down
+!wait 6
+!up
+!wait 0.1
+!expect light off
+
+# Bench commands.
+led amber
+!expect said Service light amber
+!expect light amber
+!wait 5
+!expect light off
+button
+!expect said Button up

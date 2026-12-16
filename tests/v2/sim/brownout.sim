@@ -1,0 +1,13 @@
+# After a brownout reset the board starts at half cap with power flagged weak.
+!reset brownout
+power
+!expect said Last reset: brownout (started at half cap)
+!expect said LED cap 50 %
+!press
+!expect light red
+
+# A reboot from the console keeps the simulated supply and reports a plain restart.
+reboot
+status
+!expect said last reset: restart
+!expect said LED cap 100 %

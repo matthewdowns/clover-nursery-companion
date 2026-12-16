@@ -1,0 +1,79 @@
+// A small stand-in for the Arduino-ESP32 API, so the real Clover firmware runs on a computer.
+// Only what the firmware uses is here. Every call lands on the simulated hardware in Sim.cpp.
+#pragma once
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define INPUT 0x01
+#define OUTPUT 0x03
+#define INPUT_PULLUP 0x05
+#define LOW 0
+#define HIGH 1
+
+// XIAO ESP32-C5 pads, as in the board's pins_arduino.h.
+static const uint8_t D0 = 1, D1 = 0, D2 = 25, D3 = 7, D4 = 23, D5 = 24, D6 = 11, D7 = 12, D8 = 8, D9 = 9, D10 = 10;
+
+class Print {
+ public:
+  virtual ~Print() = default;
+  virtual size_t write(uint8_t c) = 0;
+  virtual size_t write(const uint8_t* data, size_t size) {
+    size_t n = 0;
+    while (size--) n += write(*data++);
+    return n;
+  }
+  size_t write(const char* text) { return write(reinterpret_cast<const uint8_t*>(text), strlen(text)); }
+  size_t print(const char* text) { return write(text); }
+  size_t print(char c) { return write(uint8_t(c)); }
+  size_t println(const char* text) { return print(text) + print('\n'); }
+  size_t println() { return print('\n'); }
+  size_t printf(const char* format, ...) __attribute__((format(printf, 2, 3))) {
+    char buffer[256];
+    va_list args;
+    va_start(args, format);
+    int n = vsnprintf(buffer, sizeof buffer, format, args);
+    va_end(args);
+    if (n < 0) return 0;
+    return write(reinterpret_cast<const uint8_t*>(buffer), size_t(n) < sizeof buffer ? size_t(n) : sizeof buffer - 1);
+  }
+};
+
+class Stream : public Print {
+ public:
+  virtual int available() = 0;
+  virtual int read() = 0;
+};
+
+class HardwareSerial : public Stream {
+ public:
+  void begin(unsigned long) {}
+  void flush();
+  int available() override;
+  int read() override;
+  size_t write(uint8_t c) override;
+  using Print::write;
+};
+extern HardwareSerial Serial;
+
+uint32_t millis();
+uint32_t micros();
+void pinMode(uint8_t pin, uint8_t mode);
+void digitalWrite(uint8_t pin, uint8_t level);
+int digitalRead(uint8_t pin);
+void analogReadResolution(uint8_t bits);
+uint32_t analogReadMilliVolts(uint8_t pin);
+bool ledcAttach(uint8_t pin, uint32_t frequency, uint8_t resolution);
+bool ledcWrite(uint8_t pin, uint32_t duty);
+void enableLoopWDT();
+
+class EspClass {
+ public:
+  uint32_t getFreeHeap();
+  uint32_t getFreePsram();
+  [[noreturn]] void restart();
+};
+extern EspClass ESP;

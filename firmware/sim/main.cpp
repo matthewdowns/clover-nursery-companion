@@ -1,0 +1,273 @@
+// Runs the real Clover sketch against the simulated board.
+//
+// Interactive: type console commands as on the device, plus `!` commands for the hardware.
+// Scenario:    --script file runs commands in order and stops at the first failed !expect.
+//
+// Simulated time advances one millisecond per pass of the loop. Interactive runs keep pace
+// with the wall clock, except that !wait and !press jump ahead.
+
+#include "../Clover/Clover.ino"
+
+#include <chrono>
+#include <deque>
+#include <fstream>
+#include <iostream>
+#include <mutex>
+#include <sstream>
+#include <string>
+#include <thread>
+#include "Sim.h"
+
+namespace runner {
+
+using Clock = std::chrono::steady_clock;
+using sim::world;
+
+constexpr int restartExit = 75;
+const Clock::time_point started = Clock::now();
+std::atomic<long long> lastPass {0};
+long lineNumber = 0;
+clover::Rgb shownLight = clover::colours::off;
+bool dataWarned = false;
+
+long long realMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
+}
+
+void note(const std::string& text) { printf("[sim %9.3f s] %s\n", world().nowMs / 1000.0, text.c_str()); }
+
+[[noreturn]] void fail(const std::string& why) {
+  fflush(stdout);
+  fprintf(stderr, "[sim] FAILED at line %ld: %s\n", lineNumber, why.c_str());
+  std::_Exit(1);
+}
+
+clover::Rgb lightNow() {
+  const sim::World& w = world();
+  // Board.cpp drives the service light at half duty: 128 for a full channel.
+  auto channel = [&](uint8_t pin) { return uint8_t((w.duty[pin] * 255 + 64) / 128); };
+  return {channel(D8), channel(D9), channel(D10)};
+}
+
+std::string nameOf(clover::Rgb now) {
+  auto near = [](uint8_t a, uint8_t b) { return (a > b ? a - b : b - a) <= 2; };
+  struct Named {
+    const char* name;
+    clover::Rgb colour;
+  };
+  const Named named[] = {{"off", clover::colours::off},       {"red", clover::colours::red},
+                         {"green", clover::colours::green},   {"blue", clover::colours::blue},
+                         {"amber", clover::colours::amber},   {"purple", clover::colours::purple},
+                         {"white", clover::colours::white}};
+  for (const Named& n : named) {
+    if (near(n.colour.r, now.r) && near(n.colour.g, now.g) && near(n.colour.b, now.b)) return n.name;
+  }
+  char text[32];
+  snprintf(text, sizeof text, "rgb(%u, %u, %u)", now.r, now.g, now.b);
+  return text;
+}
+
+void observe() {
+  const clover::Rgb light = lightNow();
+  if (light != shownLight) {
+    shownLight = light;
+    note("service light: " + nameOf(light));
+  }
+  const sim::World& w = world();
+  if (!dataWarned && w.mode[D7] == OUTPUT && w.level[D7] == HIGH) {
+    dataWarned = true;
+    note("WARNING: the LED data line went high");
+  }
+}
+
+void step() {
+  loop();
+  observe();
+  world().nowMs += 1;
+  lastPass = realMs();
+}
+
+void run(double seconds) {
+  for (long i = 0, n = long(seconds * 1000 + 0.5); i < n; ++i) step();
+}
+
+void help() {
+  puts("Simulator commands:\n"
+       "  !supply <volts>                set the switched 5 V supply, such as !supply 4.5\n"
+       "  !press [seconds]               press the service button, 0.3 s by default\n"
+       "  !down / !up                    hold or release the button\n"
+       "  !wait <seconds>                jump ahead in simulated time\n"
+       "  !reset power|brownout|crash|watchdog   reboot as if that happened\n"
+       "  !expect light <colour>         stop unless the service light shows that colour\n"
+       "  !expect said <text>            stop unless the console printed that since the last command\n"
+       "  !quit                          leave\n"
+       "Anything else goes to the device console. Try help.");
+}
+
+// Returns false to leave.
+bool handle(const std::string& raw) {
+  std::string line = raw;
+  while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+  if (line.empty() || line[0] == '#') return true;
+
+  if (line[0] != '!') {
+    world().said.clear();
+    world().input += line + "\n";
+    run(0.05);  // Let the console read and answer.
+    return true;
+  }
+
+  std::istringstream words(line.substr(1));
+  std::string command;
+  words >> command;
+  if (command == "help") {
+    help();
+  } else if (command == "quit") {
+    return false;
+  } else if (command == "supply") {
+    double volts;
+    if (!(words >> volts) || volts < 0 || volts > 6) fail("use !supply <volts between 0 and 6>");
+    world().supplyVolts = volts;
+    note("supply set to " + std::to_string(volts).substr(0, 4) + " V");
+  } else if (command == "press") {
+    double seconds = 0.3;
+    words >> seconds;
+    world().said.clear();
+    world().buttonDown = true;
+    run(seconds);
+    world().buttonDown = false;
+    run(0.1);
+  } else if (command == "down") {
+    world().buttonDown = true;
+  } else if (command == "up") {
+    world().buttonDown = false;
+  } else if (command == "wait") {
+    double seconds;
+    if (!(words >> seconds) || seconds < 0) fail("use !wait <seconds>");
+    run(seconds);
+  } else if (command == "reset") {
+    std::string reason;
+    words >> reason;
+    if (reason != "power" && reason != "brownout" && reason != "crash" && reason != "watchdog") {
+      fail("use !reset power|brownout|crash|watchdog");
+    }
+    sim::restart(reason.c_str());
+  } else if (command == "expect") {
+    std::string what;
+    words >> what;
+    std::string rest;
+    std::getline(words >> std::ws, rest);
+    if (what == "light") {
+      const std::string seen = nameOf(lightNow());
+      if (seen != rest) fail("expected the service light " + rest + ", saw " + seen);
+    } else if (what == "said") {
+      if (world().said.find(rest) == std::string::npos) fail("expected the console to say \"" + rest + "\"");
+    } else {
+      fail("use !expect light <colour> or !expect said <text>");
+    }
+  } else {
+    printf("Unknown simulator command !%s\n", command.c_str());
+    help();
+  }
+  return true;
+}
+
+void startWatchdog() {
+  std::thread([] {
+    for (;;) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(250));
+      if (world().watchdog && realMs() - lastPass > 5000) {
+        printf("[sim] the loop was stuck for 5 s; the watchdog restarts the board\n");
+        sim::restart("watchdog");
+      }
+    }
+  }).detach();
+}
+
+int runScript(const std::string& path, long fromLine) {
+  std::ifstream file(path);
+  if (!file) {
+    fprintf(stderr, "[sim] cannot open %s\n", path.c_str());
+    return 2;
+  }
+  std::string line;
+  while (std::getline(file, line)) {
+    ++lineNumber;
+    if (lineNumber < fromLine) continue;
+    if (!handle(line)) break;
+  }
+  fflush(stdout);
+  return 0;
+}
+
+int runInteractive() {
+  std::mutex lock;
+  std::deque<std::string> typed;
+  std::thread([&] {
+    std::string line;
+    while (std::getline(std::cin, line)) {
+      std::lock_guard<std::mutex> guard(lock);
+      typed.push_back(line);
+    }
+    std::lock_guard<std::mutex> guard(lock);
+    typed.push_back("!quit");
+  }).detach();
+
+  long long jumped = 0;  // Simulated milliseconds skipped by !wait and !press.
+  for (;;) {
+    for (;;) {
+      std::string line;
+      {
+        std::lock_guard<std::mutex> guard(lock);
+        if (typed.empty()) break;
+        line = typed.front();
+        typed.pop_front();
+      }
+      ++lineNumber;
+      const uint32_t before = world().nowMs;
+      if (!handle(line)) return 0;
+      jumped += world().nowMs - before;
+    }
+    step();
+    const long long ahead = (long long)world().nowMs - jumped - realMs();
+    if (ahead > 0) std::this_thread::sleep_for(std::chrono::milliseconds(ahead));
+  }
+}
+
+}  // namespace runner
+
+namespace sim {
+[[noreturn]] void restart(const char* reason) {
+  fflush(stdout);
+  fprintf(stderr, "@restart %s %ld %.3f\n", reason, runner::lineNumber + 1, world().supplyVolts);
+  fflush(stderr);
+  std::_Exit(runner::restartExit);
+}
+}  // namespace sim
+
+int main(int argc, char** argv) {
+  std::string script;
+  long fromLine = 0;
+  std::string reason = "power";
+  for (int i = 1; i + 1 < argc; i += 2) {
+    const std::string key = argv[i];
+    const std::string value = argv[i + 1];
+    if (key == "--script") script = value;
+    else if (key == "--from-line") fromLine = atol(value.c_str());
+    else if (key == "--reset-reason") reason = value;
+    else if (key == "--supply") sim::world().supplyVolts = atof(value.c_str());
+  }
+  sim::World& w = sim::world();
+  w.reason = reason == "brownout"  ? ESP_RST_BROWNOUT
+             : reason == "crash"    ? ESP_RST_PANIC
+             : reason == "watchdog" ? ESP_RST_TASK_WDT
+             : reason == "restart"  ? ESP_RST_SW
+                                    : ESP_RST_POWERON;
+  setvbuf(stdout, nullptr, _IOLBF, 0);
+  printf("[sim] Clover boots on a simulated XIAO ESP32-C5 (%s). Type !help for the simulator.\n", reason.c_str());
+  setup();
+  runner::startWatchdog();
+  if (script.empty()) return runner::runInteractive();
+  runner::lineNumber = 0;
+  return runner::runScript(script, fromLine);
+}

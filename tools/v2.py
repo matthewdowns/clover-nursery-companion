@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Set up, test, build, upload and watch the Clover v2 core firmware on Windows, macOS or Linux.
+"""Set up, test, simulate, build, upload and watch the Clover v2 core firmware on Windows, macOS or Linux.
 
 v2 lives beside v1 on the v2 branch, so it has its own small tool. It joins clover.py when v2
-replaces v1. Only `upload` writes to a board.
+replaces v1. Only `upload` writes to a board. `sim` runs the real firmware on this computer
+against a simulated board.
 """
 from argparse import ArgumentParser
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -18,7 +20,11 @@ CORE = "esp32:esp32@3.3.13"
 CORE_INDEX = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
 BOARD = "esp32:esp32:XIAO_ESP32C5:PSRAM=enabled,CDCOnBoot=cdc"
 SKETCH = CLOVER / "firmware" / "Clover"
+SIM = CLOVER / "firmware" / "sim"
+SCENARIOS = CLOVER / "tests" / "v2" / "sim"
 BUILD = CLOVER / "build" / "v2"
+EXE = ".exe" if sys.platform == "win32" else ""
+RESTART_EXIT = 75  # The simulator's "boot me again" exit code. See firmware/sim/main.cpp.
 APP_SLOT = 0x300000  # Size of each app partition in firmware/Clover/partitions.csv.
 # The ESP32-C5's own USB serial and JTAG port.
 USB_IDS = {("303A", "1001")}
@@ -36,16 +42,75 @@ def setup(args):
     print("ESP32 core installed.")
 
 
-def test(args):
-    compiler = shutil.which("c++")
-    if not compiler:
+def compiler():
+    found = shutil.which("c++")
+    if not found:
         sys.exit("Install a C++ compiler: Xcode command line tools, build-essential, or MinGW-w64 or LLVM on Windows.")
+    return found
+
+
+def build_sim(folder):
+    """Compile the real sketch and its modules with the simulated board."""
+    program = Path(folder) / ("clover-sim" + EXE)
+    sources = [SIM / "main.cpp", SIM / "Sim.cpp", *sorted((SKETCH / "src").rglob("*.cpp"))]
+    run(compiler(), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pthread", "-I", SIM / "include",
+        *sources, "-o", program)
+    return program
+
+
+def boot(program, script=None, quiet=False):
+    """Run the simulator, booting it again whenever the firmware restarts. Returns the exit code and output."""
+    reason, line, supply, output = "power", 0, None, []
+    while True:
+        command = [str(program), "--reset-reason", reason]
+        command += ["--script", str(script)] if script else []
+        command += ["--from-line", str(line)] if line else []
+        command += ["--supply", supply] if supply else []
+        result = subprocess.run(command, stderr=subprocess.PIPE, stdout=subprocess.PIPE if quiet else None, text=True)
+        output.append(result.stdout or "")
+        restart = None
+        for text in result.stderr.splitlines():
+            if text.startswith("@restart "):
+                restart = text.split()[1:]
+            else:
+                output.append(text + "\n")
+                if not quiet:
+                    print(text, file=sys.stderr)
+        if result.returncode != RESTART_EXIT or not restart:
+            return result.returncode, "".join(output)
+        reason, line, supply = restart[0], int(restart[1]), restart[2]
+        if not quiet:
+            print(f"[sim] the board restarts ({reason})")
+
+
+def test(args):
     with tempfile.TemporaryDirectory() as scratch:
         for name, sources in HOST_TESTS.items():
-            program = Path(scratch) / (name + (".exe" if sys.platform == "win32" else ""))
-            run(compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", SKETCH / "src",
+            program = Path(scratch) / (name + EXE)
+            run(compiler(), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", SKETCH / "src",
                 *[CLOVER / source for source in sources], "-o", program)
             run(program)
+        sim = build_sim(scratch)
+        failed = 0
+        for scenario in sorted(SCENARIOS.glob("*.sim")):
+            code, output = boot(sim, scenario, quiet=True)
+            if code:
+                failed += 1
+                print(f"Scenario {scenario.name} failed:\n" + "\n".join(output.splitlines()[-25:]))
+            else:
+                print(f"Scenario {scenario.name} passed")
+        if failed:
+            sys.exit(f"{failed} scenario(s) failed.")
+
+
+def simulate(args):
+    with tempfile.TemporaryDirectory() as scratch:
+        program = build_sim(scratch)
+        try:
+            code, _ = boot(program, args.script)
+        except KeyboardInterrupt:
+            code = 0
+    sys.exit(code)
 
 
 def build(args):
@@ -91,7 +156,10 @@ def main():
     parser = ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("setup", help="install the ESP32 core").set_defaults(run=setup)
-    commands.add_parser("test", help="run the host tests; needs no board").set_defaults(run=test)
+    commands.add_parser("test", help="run the host tests and simulator scenarios; needs no board").set_defaults(run=test)
+    command = commands.add_parser("sim", help="run the firmware on this computer with a simulated board")
+    command.add_argument("script", nargs="?", type=Path, help="scenario to run instead of typing commands")
+    command.set_defaults(run=simulate)
     commands.add_parser("build", help="compile the firmware; never flashes").set_defaults(run=build)
     for name, action, text in (("upload", upload, "build, then flash over USB"),
                                ("monitor", monitor, "open the USB console")):

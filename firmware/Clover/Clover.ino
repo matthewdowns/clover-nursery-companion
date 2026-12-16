@@ -47,7 +47,7 @@ const char* supplyName(Supply state) {
 }
 
 void printUptime(Print& out) {
-  const uint32_t s = millis() / 1000;
+  const unsigned long s = millis() / 1000;
   out.printf("%lu d %02lu:%02lu:%02lu", s / 86400, s / 3600 % 24, s / 60 % 60, s % 60);
 }
 
@@ -58,12 +58,13 @@ void cmdStatus(Print& out, const char*) {
   out.print("Up ");
   printUptime(out);
   out.printf(", last reset: %s\n", health.resetReason());
-  out.printf("Memory: heap %lu KB free, PSRAM %lu KB free\n", ESP.getFreeHeap() / 1024, ESP.getFreePsram() / 1024);
+  out.printf("Memory: heap %lu KB free, PSRAM %lu KB free\n", (unsigned long)(ESP.getFreeHeap() / 1024),
+             (unsigned long)(ESP.getFreePsram() / 1024));
   out.printf("Loop: slowest %.2f ms\n", health.slowestLoopMicros() / 1000.0);
   out.printf("Supply: %.2f V, %s, LED cap %u %%\n", supply.millivolts() / 1000.0, supplyName(supply.state()),
              supply.capPercent());
   out.printf("Status light would show %s\n", describe(classify(currentInputs())));
-  if (events.dropped()) out.printf("Events dropped: %lu\n", events.dropped());
+  if (events.dropped()) out.printf("Events dropped: %lu\n", (unsigned long)events.dropped());
 }
 
 void cmdPower(Print& out, const char*) {
@@ -152,6 +153,8 @@ void setup() {
   health.begin();
   const uint32_t now = millis();
   supply.begin(health.afterBrownout(), now);
+  supply.sample(board::supplyPinMillivolts(), now, false);
+  lastSupplySample = now;
   statusLight.boot(now);
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
   Serial.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());

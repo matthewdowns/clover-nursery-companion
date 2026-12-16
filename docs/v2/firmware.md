@@ -274,11 +274,41 @@ tests/v2/               host tests, with mocked hardware
 
 ```
 python3 tools/v2.py setup     # install the pinned ESP32 core (once)
-python3 tools/v2.py test      # host tests; no board needed
+python3 tools/v2.py test      # host tests and simulator scenarios; no board needed
+python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
 python3 tools/v2.py build     # compile, and check the image fits its app slot
 python3 tools/v2.py upload    # build, then flash over the XIAO's USB port
 python3 tools/v2.py monitor   # open the console
 ```
+
+## Simulator
+
+The simulator compiles the **real** sketch and every module for the computer. Only the Arduino and ESP-IDF calls underneath are swapped, for a simulated XIAO in [firmware/sim](../../firmware/sim/):
+
+- simulated pins and supply voltage;
+- the service button and service light;
+- the reset reasons;
+- the watchdog.
+
+**Time:** simulated time moves one millisecond per pass of the loop. In an interactive session, it keeps pace with the wall clock.
+
+**Commands:** type console commands exactly as on the device. Commands starting with `!` change the simulated hardware:
+
+| Command | Does |
+| --- | --- |
+| `!supply 4.5` | Sets the switched 5 V supply |
+| `!press 0.3`, `!down`, `!up` | Work the service button |
+| `!wait 3600` | Jumps an hour ahead in a fraction of a second |
+| `!reset brownout` | Reboots as if after a brownout. Also `power`, `crash` and `watchdog`. |
+| `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
+
+**Watching:** the simulator prints every change of the service light, and warns if the LED data line ever goes high.
+
+**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same supply.
+
+**Scenarios:** scripts in [tests/v2/sim](../../tests/v2/sim/) are run by `tools/v2.py test`.
+
+**What it can't tell you:** real timing, real electrical behaviour, or whether a real part answers as its datasheet says. Those still need the bench.
 
 ## Tests
 
@@ -299,7 +329,7 @@ python3 tools/v2.py monitor   # open the console
 
 | # | Milestone | Bench check |
 | ---: | --- | --- |
-| 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built; bench check pending.** | Button and colours work; `power` reads the supply |
+| 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
 | 2 | Sensor bus and all four drivers | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest |
 | 3 | Lights: pipeline, cap, fades, test scene | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone | `time` after a power cut, with and without the coin cell |

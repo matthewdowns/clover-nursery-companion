@@ -1,0 +1,31 @@
+# The supply monitor: a good charger, a weak one, the switch off, and recovery after an hour.
+power
+!expect said Supply 5.00 V (good)
+!expect said LED cap 100 %
+
+!supply 4.5
+!wait 1
+power
+!expect said Supply 4.50 V (weak)
+!expect said LED cap 50 %
+!press
+!expect light red
+!wait 5
+
+# With the switch off, the board runs from its own USB port. That is not a weak charger.
+!supply 0
+!wait 1
+power
+!expect said off (running from the board's own USB port)
+
+# Good power again, but the cap stays halved until an hour has passed without a weak reading.
+!supply 5
+!wait 1
+power
+!expect said LED cap 50 %
+!wait 3600
+power
+!expect said Supply 5.00 V (good)
+!expect said LED cap 100 %
+!press
+!expect light green
