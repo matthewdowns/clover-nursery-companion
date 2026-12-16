@@ -125,7 +125,7 @@ The sensors connect in a star. Each sensor has its own 4-wire run from a row of 
 | Run | Goes to | Address | Notes |
 | --- | --- | --- | --- |
 | A | DS3231 clock, on a boss inside the shell | 0x68 | Use its VIN, GND, SCL and SDA. Leave 32K, SQW, RST and BAT open. Fit the CR1220 cell. |
-| B | VEML7700, facing out through the front window | 0x10 | Keep it away from the flower plates, so the firmware's light readings aren't the flowers' own glow. |
+| B | VEML7700, flat behind the front wall, lower left | 0x10 | It looks out through a pinhole in the bottom face, away from the flowers' glow. See [housing](housing.md#inside-the-shell). |
 | C | Outside pod: STCC4 + SHT41 board | 0x64 | A STEMMA QT cable, with its cut end soldered to the junction pads. The pod can then be unplugged. |
 | — | SGP41, beside or above the combo board | 0x59 | A 50 mm STEMMA QT cable from the combo board's second socket. |
 
