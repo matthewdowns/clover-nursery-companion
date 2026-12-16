@@ -210,7 +210,27 @@ const html = source.split('R"HTML(')[1].split(')HTML"')[0];
       return [today,familyDay(new Date()),familyDay(new Date(2026,0,2)),pitch('A4'),Math.round(pitch('C5')*100),Math.round(pitch('F#3')*100)];
     }), ['Our anniversary','Moving day · 7 years','',440,52325,18500]);
 
+    // The home-screen guide: hidden on a computer, offered once on an iPhone, kept in Settings.
+    assert.ok(await page.locator('#home-tip').isHidden());
+    await page.evaluate(()=>{ Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'}); renderHomeTip(); });
+    if (await page.locator('#settings-dialog').isVisible()) {
+      assert.equal(await page.locator('#home-settings li').count(), 3);
+      assert.deepEqual(await page.locator('[role=tab]').allTextContents(), ['Style','Lights','Device','Data']);
+      await page.keyboard.press('Escape');
+      await page.locator('#settings-dialog').waitFor({state:'hidden'});
+    }
+    await page.locator('[data-view=today]').tap();
+    await page.locator('#home-tip').waitFor();
+    assert.equal(await page.locator('#home-tip li').count(), 3);
+    assert.match(await page.locator('#home-tip li').first().textContent(), /Share/);
+    await page.locator('#home-tip-done').tap();
+    await page.locator('#home-tip').waitFor({state:'hidden'});
+    await page.evaluate(()=>renderHomeTip());
+    assert.ok(await page.locator('#home-tip').isHidden());
+    assert.equal(await page.locator('#home-settings li').count(), 3);
+    assert.deepEqual(await page.locator('[role=tab]').allTextContents(), ['Style','Lights','Device','Data']);
+
     assert.deepEqual(errors, []);
-    console.log('Away handoff, hearts, one line a day, on this day, chapters, a flower each, growth, our days, signatures and family dates passed.');
+    console.log('Away handoff, hearts, one line a day, on this day, chapters, a flower each, growth, our days, signatures, family dates and the home-screen guide passed.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

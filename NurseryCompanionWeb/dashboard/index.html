@@ -223,6 +223,12 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
           <div class="family-actions"><button class="pill" type="submit">Save line</button><span id="line-status" class="feedback" role="status"></span></div>
         </div>
       </form>
+      <section id="home-tip" class="keepsake-card" aria-labelledby="home-tip-title" hidden>
+        <span class="keepsake-seal" aria-hidden="true"><svg class="icon"><use href="#i-home"/></svg></span>
+        <h2 id="home-tip-title">Keep Clover one tap away</h2>
+        <ol class="home-steps"></ol>
+        <button id="home-tip-done" class="pill" type="button">Got it</button>
+      </section>
       <section id="on-this-day" class="keepsake-card" aria-labelledby="on-this-day-title" hidden>
         <h2 id="on-this-day-title">On this day</h2>
         <ul id="on-this-day-list" class="keepsake-list keepsake-quotes"></ul>
@@ -612,8 +618,8 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
     </div>
     <div role="tablist" aria-label="Settings sections">
       <button type="button" role="tab" id="tab-style" aria-controls="prefs-style" aria-selected="true"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-flower"/></svg>Style</button>
-      <button type="button" role="tab" id="tab-device" aria-controls="prefs-device" aria-selected="false" tabindex="-1"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-settings"/></svg>Device</button>
       <button type="button" role="tab" id="tab-lights" aria-controls="prefs-lights" aria-selected="false" tabindex="-1"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#i-moon"/></svg>Lights</button>
+      <button type="button" role="tab" id="tab-device" aria-controls="prefs-device" aria-selected="false" tabindex="-1"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-settings"/></svg>Device</button>
       <button type="button" role="tab" id="tab-data" aria-controls="prefs-data" aria-selected="false" tabindex="-1"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-archive"/></svg>Data</button>
     </div>
     <div class="settings-notice">
@@ -643,6 +649,11 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
       </div>
       <p class="device-help">Your choices apply to this browser.</p>
     </section>
+      <section class="settings-section" id="home-settings">
+        <h3>On your home screen</h3>
+        <p id="home-summary" class="device-help"></p>
+        <ol class="home-steps"></ol>
+      </section>
       <section class="settings-section">
       <h3 id="moment-heading">Celebrations</h3>
       <div class="choices" id="moment-choice" role="group" aria-labelledby="moment-heading">

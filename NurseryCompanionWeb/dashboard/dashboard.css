@@ -1159,14 +1159,21 @@ body:has(#care-celebration[data-kind=first][data-visible]) .book-bloom { animati
 .keepsake-card:not([hidden]) { animation:card-arrive .6s var(--motion-settle) backwards; }
 .keepsake-card[data-leaving] { opacity:0; scale:.98; translate:0 -.3rem; transition:opacity .32s var(--motion-ease),scale .32s var(--motion-ease),translate .32s var(--motion-ease); }
 @keyframes card-arrive { from { opacity:0; translate:0 .55rem; } }
-#hearts-card {
-  grid-template-columns:auto minmax(0,1fr); column-gap:.85rem;
-  background:linear-gradient(125deg,var(--paper) 52%,color-mix(in srgb,var(--rose) 80%,var(--paper)));
-}
-#hearts-card > :not(.keepsake-seal) { grid-column:2; }
-#hearts-card > button { justify-self:start; margin-top:.15rem; }
-.keepsake-seal { grid-row:span 3; align-self:start; display:grid; place-items:center; width:2.75rem; height:2.75rem; border-radius:50%; background:var(--rose); color:var(--heart); }
-.keepsake-seal .icon { width:1.3rem; height:1.3rem; fill:currentColor; stroke:none; animation:heartbeat 2.2s .7s ease-in-out 2 backwards; }
+.keepsake-card:has(> .keepsake-seal) { grid-template-columns:auto minmax(0,1fr); column-gap:.85rem; }
+.keepsake-card:has(> .keepsake-seal) > :not(.keepsake-seal) { grid-column:2; }
+.keepsake-card:has(> .keepsake-seal) > button { justify-self:start; margin-top:.15rem; }
+#hearts-card { background:linear-gradient(125deg,var(--paper) 52%,color-mix(in srgb,var(--rose) 80%,var(--paper))); }
+#home-tip { background:linear-gradient(125deg,var(--paper) 52%,color-mix(in srgb,var(--accent) 80%,var(--paper))); }
+.keepsake-seal { grid-row:span 3; align-self:start; display:grid; place-items:center; width:2.75rem; height:2.75rem; border-radius:50%; background:var(--accent); color:var(--primary); }
+.keepsake-seal .icon { width:1.3rem; height:1.3rem; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+#hearts-card .keepsake-seal { background:var(--rose); color:var(--heart); }
+#hearts-card .keepsake-seal .icon { fill:currentColor; stroke:none; animation:heartbeat 2.2s .7s ease-in-out 2 backwards; }
+.home-steps { margin:0; padding-left:1.25rem; display:grid; gap:.4rem; color:var(--ink); font-size:.86rem; line-height:1.45; }
+.home-steps:empty { display:none; }
+.home-steps li::marker { color:var(--primary); font-weight:650; }
+.home-steps .icon { width:1.05rem; height:1.05rem; vertical-align:-.2em; color:var(--primary); }
+.home-steps b { font-weight:650; }
+#home-settings .home-steps { margin-top:.5rem; }
 @keyframes heartbeat { 0%,45%,100% { scale:1; } 14% { scale:1.14; } 28% { scale:1.04; } }
 
 .heart-button { display:inline-flex; align-items:center; gap:.35rem; }

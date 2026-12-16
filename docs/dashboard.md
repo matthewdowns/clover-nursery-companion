@@ -16,7 +16,7 @@ There is no password. The choice is a convenience stored in this browser, not a 
 
 ### On the home screen
 
-Add Clover to the phone's home screen to open it full screen with its own icon. On an iPhone, open the dashboard in Safari, tap **Share**, then **Add to Home Screen**. On Android, use Chrome's menu and **Add to Home screen**. The home-screen app keeps its own storage, so it asks who you are once, and plays the dedication once, the first time it opens.
+Add Clover to the phone's home screen to open it full screen with its own icon. On an iPhone, open the dashboard in Safari, tap **Share**, then **Add to Home Screen**. On Android, use Chrome's menu and **Add to Home screen**. A phone using Clover in the browser shows these steps once on Today, and **Settings → Style → On your home screen** keeps them. The home-screen app keeps its own storage, so it asks who you are once, and plays the dedication once, the first time it opens.
 
 ## Today
 

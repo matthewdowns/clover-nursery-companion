@@ -784,3 +784,38 @@ async function bookKeepsakes(generation, now, rows) {
   return {summaries, growth:growth.sort((a,b)=>a[1]-b[1]), photos:bookPhotos,
     signatures:signatures.map(path=>signatureData.test(path) ? path : ''), birth:extras.birth};
 }
+
+// Home screen ------------------------------------------------------------------------------
+// Added to the home screen, Clover opens full screen with its own icon. Today offers the steps
+// once on a phone using it in the browser, and Settings → Style keeps them.
+const homeTipKey = 'nursery-home-tip-seen';
+const shareSymbol = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+function homePlatform() {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'installed';
+  const agent = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/.test(agent) ? 'android' : 'other';
+}
+// Fixed wording with one fixed icon, so the steps can be markup.
+const homeSteps = {
+  ios:['In Safari, tap '+shareSymbol+' <b>Share</b>. On newer iPhones it sits under <b>⋯</b> next to the address.',
+    'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. Clover opens full screen from its new icon.'],
+  android:['In Chrome, tap <b>⋮</b> at the top right.', 'Tap <b>Add to Home screen</b>.', 'Tap <b>Add</b>, then open Clover from its new icon.']
+};
+const homeSummary = {
+  ios:'Open Clover from an icon, full screen, without Safari’s toolbars. The home-screen copy asks who you are once, the first time.',
+  android:'Open Clover from an icon on your home screen.',
+  installed:'Clover is on this phone’s home screen.',
+  other:'On your phone, open this page and add it to the home screen to open Clover from an icon.'
+};
+function renderHomeTip() {
+  const platform = homePlatform(), steps = homeSteps[platform] || [];
+  for (const list of document.querySelectorAll('.home-steps')) list.innerHTML = steps.map(step => '<li>'+step+'</li>').join('');
+  setText(keepsakeEl('home-summary'), homeSummary[platform]);
+  keepsakeEl('home-tip').hidden = !steps.length || familyPreference(homeTipKey) === 'seen';
+}
+keepsakeEl('home-tip-done').addEventListener('click', () => {
+  rememberFamily(homeTipKey, 'seen');
+  fadeAway(keepsakeEl('home-tip'), renderHomeTip);
+});
+renderHomeTip();
