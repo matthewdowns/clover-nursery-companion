@@ -59,7 +59,7 @@ These hold for every module.
    - Every change fades over at least 300 ms.
    - Slow breathing effects take 4 s or longer per cycle.
 6. **Watchdog.**
-   - An 8 s watchdog guards the main loop. A hang reboots the board.
+   - The core's 5 s task watchdog guards the main loop. A hang reboots the board.
    - The crash cause is kept for the health report.
 7. **Bounded memory.**
    - Drivers allocate nothing after startup.
@@ -67,7 +67,7 @@ These hold for every module.
 
 ## Architecture
 
-One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`, and every tick returns quickly. Wi-Fi, the LED timing hardware (RMT) and the USB console run on their own ESP-IDF tasks.
+One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`, and every tick returns quickly. Wi-Fi, the LED timing hardware (RMT) and the USB driver run on their own ESP-IDF tasks. The console reads whatever has arrived on each pass of the loop.
 
 ```
  ┌───────────── main loop (cooperative, ~1 kHz) ─────────────┐
@@ -268,6 +268,18 @@ firmware/Clover/
 tests/v2/               host tests, with mocked hardware
 ```
 
+## Build and test
+
+`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. Only `upload` writes to a board.
+
+```
+python3 tools/v2.py setup     # install the pinned ESP32 core (once)
+python3 tools/v2.py test      # host tests; no board needed
+python3 tools/v2.py build     # compile, and check the image fits its app slot
+python3 tools/v2.py upload    # build, then flash over the XIAO's USB port
+python3 tools/v2.py monitor   # open the console
+```
+
 ## Tests
 
 - **Host tests** (C++17, mocked hardware) cover the logic that has no hardware in it:
@@ -287,7 +299,7 @@ tests/v2/               host tests, with mocked hardware
 
 | # | Milestone | Bench check |
 | ---: | --- | --- |
-| 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog | Button and colours work; `power` reads the supply |
+| 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built; bench check pending.** | Button and colours work; `power` reads the supply |
 | 2 | Sensor bus and all four drivers | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest |
 | 3 | Lights: pipeline, cap, fades, test scene | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone | `time` after a power cut, with and without the coin cell |
