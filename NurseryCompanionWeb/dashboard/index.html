@@ -394,12 +394,12 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
   </details>
   <details id="growing" class="today-card">
     <summary>Growing</summary>
-    <section id="growth-chart" class="chart" aria-label="Weight over time" hidden><h3>Weight</h3><small></small><svg viewBox="0 0 300 74" aria-hidden="true"><line x1="8" y1="66" x2="292" y2="66"/><path class="chart-series"/></svg></section>
+    <section id="growth-chart" class="chart" aria-label="Weight over time" hidden><h3>Weight</h3><small></small><svg viewBox="0 0 300 74" preserveAspectRatio="none" aria-hidden="true"><line x1="8" y1="66" x2="292" y2="66"/><path class="chart-series"/></svg></section>
     <ol id="growth-list" class="growth-list"></ol>
     <form id="growth-form">
       <input type="hidden" name="id" value="0">
-      <label>Measured on<input name="day" type="date" min="2024-01-01" required></label>
       <div class="growth-fields">
+        <label class="growth-day">Measured on<input name="day" type="date" min="2024-01-01" required></label>
         <label>Weight (lb)<input name="lb" type="number" min="0" max="66" step="1" inputmode="numeric"></label>
         <label>and oz<input name="oz" type="number" min="0" max="15.9" step="0.1" inputmode="decimal"></label>
         <label>Length (in)<input name="lengthInches" type="number" min="0" max="59" step="0.1" inputmode="decimal"></label>
