@@ -1280,7 +1280,8 @@ momentChoice.addEventListener('change', event => {
   updateMomentHelp();
 });
 const medalsToShow = [];
-story.addEventListener('close', () => { medalsToShow.length = 0; savedMoment = null; });
+// The close event arrives a moment after close(). Ignore it when a new scene has already opened.
+story.addEventListener('close', () => { if (story.open) return; medalsToShow.length = 0; savedMoment = null; });
 story.querySelector('button').addEventListener('click', async event => {
   if (!medalsToShow.length) return dismissSheet(story);
   const button = event.currentTarget;
