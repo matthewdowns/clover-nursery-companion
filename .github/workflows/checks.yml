@@ -72,6 +72,26 @@ jobs:
       - name: Compile a personalized sketch
         run: python tools/clover.py build --profile profile.example.json
 
+  v2:
+    name: v2 core firmware (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Host tests and simulator scenarios
+        run: python tools/v2.py test
+      - name: Install the pinned ESP32 core
+        run: python tools/v2.py setup
+      - name: Compile for the XIAO ESP32-C5
+        run: python tools/v2.py build
+
   enclosure:
     name: Enclosure
     runs-on: ubuntu-latest

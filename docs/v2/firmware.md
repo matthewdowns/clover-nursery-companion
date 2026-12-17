@@ -382,7 +382,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - history ring buffers.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, and the room changing.
 - **Bench checks:** each milestone ends with console commands on the real board.
-- **CI:** a compile job for the C5 is added to the public repo's existing workflow.
+- **CI:** the public repo's Checks workflow runs `tools/v2.py test` and `tools/v2.py build` on Windows, macOS and Linux.
 
 ## Milestones
 
