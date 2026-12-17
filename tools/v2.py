@@ -6,16 +6,24 @@ replaces v1. Only `upload` writes to a board. `sim` runs the real firmware on th
 against a simulated board.
 """
 from argparse import ArgumentParser
+import hashlib
+import hmac
 import json
+import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+import urllib.request
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from clover import CLOVER, arduino_cli, family_root, run  # noqa: E402
+from clover import CLOVER, arduino_cli, family_root, key_folder, run  # noqa: E402
 
 CORE = "esp32:esp32@3.3.13"
 CORE_INDEX = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
@@ -46,6 +54,9 @@ TZ_RULE = (rf"(?:J(?!0+(?:\D|$)){TZ_DAY}|{TZ_DAY}|M(?:1[0-2]|[1-9])\.[1-5]\.[0-6
 TZ = re.compile(rf"{TZ_NAME}{TZ_OFFSET}(?:{TZ_NAME}(?:{TZ_OFFSET})?(?:,{TZ_RULE},{TZ_RULE})?)?")
 HOSTNAME = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,29}[a-z0-9])?")  # The core keeps 31 characters of a hostname.
 QUIET = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)")
+# The update proof, also checked by tests/v2/updates.cpp so the board and this tool agree.
+PROOF_VECTOR = (bytes(range(32)), bytes(range(0xA0, 0xB0)), hashlib.sha256(b"abc").digest(), 1234,
+                "90f360351d6f8126667f6b204a4717c4024b1b693fccf10e2867892e9f842222")
 # The ESP32-C5's own USB serial and JTAG port.
 USB_IDS = {("303A", "1001")}
 HOST_TESTS = {
@@ -56,6 +67,8 @@ HOST_TESTS = {
     "v2-time-test": ["tests/v2/time.cpp", "firmware/Clover/src/time/TimeZone.cpp",
                      "firmware/Clover/src/core/Calendar.cpp"],
     "v2-network-test": ["tests/v2/network.cpp", "firmware/Clover/src/net/Connection.cpp"],
+    "v2-updates-test": ["tests/v2/updates.cpp", "firmware/Clover/src/update/Sha256.cpp",
+                        "firmware/Clover/src/update/UpdateEngine.cpp"],
     "v2-lights-test": ["tests/v2/lights.cpp", "firmware/Clover/src/lights/Pipeline.cpp",
                        "firmware/Clover/src/lights/Scenes.cpp"],
 }
@@ -172,6 +185,35 @@ constexpr const char* hotspotPassword = "{hotspot_password}";
 """
 
 
+def update_proof(key, nonce, sha, size):
+    """HMAC-SHA256(key, nonce ‖ image SHA-256 ‖ image size as 4 bytes, little-endian)."""
+    return hmac.new(key, nonce + sha + size.to_bytes(4, "little"), hashlib.sha256).hexdigest()
+
+
+def update_key():
+    """v2's own update key for this family, created on first use. v1's key file is never touched."""
+    family = family_root()
+    path = key_folder() / f"{family.name if family else 'clover'}.v2.update-key"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Readable only by this user. Exclusive creation never replaces a key.
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+            file.write(secrets.token_hex(32) + "\n")
+        print(f"Created the v2 update key at {path}. Copy it to update from another computer.")
+    text = path.read_text().strip()
+    if not re.fullmatch(r"[0-9a-f]{64}", text):
+        sys.exit(f"{path} is not a Clover update key. Restore it from a copy, or delete it and upload once over USB.")
+    return text
+
+
+def device_settings(args):
+    """The merged device.json settings the firmware is built with."""
+    defaults = json.loads(DEVICE_EXAMPLE.read_text(encoding="utf-8"))
+    path = device_file(args)
+    data = json.loads(Path(path).read_text(encoding="utf-8")) if path else {}
+    return {section: {**values, **data.get(section, {})} for section, values in defaults.items()}
+
+
 def device_file(args):
     """The family's device.json, a local one in this checkout, or none for the example's defaults."""
     if getattr(args, "device", None):
@@ -227,7 +269,7 @@ def build_sim(folder):
     for source in sorted((SKETCH / "src" / "third_party").rglob("*.c")):
         objects.append(Path(folder) / (source.stem + ".o"))
         run(compiler(("cc", "gcc", "clang")), "-std=c99", "-O2", "-w", "-c", source, "-o", objects[-1])
-    sources = [SIM / "main.cpp", SIM / "Sim.cpp", SIM / "Parts.cpp", SIM / "Strip.cpp", SIM / "Network.cpp",
+    sources = [SIM / "main.cpp", SIM / "Sim.cpp", SIM / "Parts.cpp", SIM / "Strip.cpp", SIM / "Network.cpp", SIM / "Ota.cpp",
                *sorted((SKETCH / "src").rglob("*.cpp"))]
     run(compiler(), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pthread", "-I", SIM / "include",
         *sources, *objects, "-o", program)
@@ -260,6 +302,9 @@ def boot(program, script=None, quiet=False):
 
 
 def test(args):
+    key, nonce, sha, size, expected = PROOF_VECTOR
+    if update_proof(key, nonce, sha, size) != expected:
+        sys.exit("tools/v2.py and the firmware disagree on the update proof.")
     if (SKETCH / DEVICE_HEADER).read_text(encoding="utf-8") != device_header(DEVICE_EXAMPLE):
         sys.exit(f"{DEVICE_HEADER} is out of date with {DEVICE_EXAMPLE.name}. Run: python3 tools/v2.py device")
     with tempfile.TemporaryDirectory() as scratch:
@@ -319,11 +364,72 @@ def detect_port():
     sys.exit("Several boards found. Pass one with --port: " + ", ".join(found))
 
 
+def send_key(port, key):
+    """Stores the update key on the board through its console, without ever printing the key."""
+    print("Storing the update key on the board.")
+    time.sleep(3)  # The board restarts after flashing, and its USB port comes back.
+    monitor = subprocess.Popen([arduino_cli(), "monitor", "--port", port, "--config", "baudrate=115200", "--quiet"],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    heard = []
+
+    def listen():
+        for line in monitor.stdout:
+            heard.append(line)
+
+    threading.Thread(target=listen, daemon=True).start()
+    try:
+        time.sleep(2)
+        monitor.stdin.write(f"key set {key}\n")
+        monitor.stdin.flush()
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline and not any("Update key saved." in line for line in heard):
+            time.sleep(0.2)
+    finally:
+        monitor.terminate()
+    if not any("Update key saved." in line for line in heard):
+        sys.exit("The board didn't confirm the update key. Open `tools/v2.py monitor` and check it with `key`.")
+    print("Update key stored. Updates over Wi-Fi now work with this computer's key.")
+
+
+def send_over_wifi(address, image, key):
+    """Sends the image to /api/update, with a proof for one nonce from the board."""
+    base = address.rstrip("/")
+    try:
+        with urllib.request.urlopen(base + "/api/update", timeout=10) as response:
+            challenge = json.load(response)
+    except (HTTPError, URLError, OSError, ValueError) as error:
+        sys.exit(f"Couldn't reach the board at {base}: {error}")
+    firmware = image.read_bytes()
+    if len(firmware) > challenge["space"]:
+        sys.exit("The new firmware doesn't fit in the board's app slot. Update over USB.")
+    sha = hashlib.sha256(firmware).digest()
+    proof = update_proof(bytes.fromhex(key), bytes.fromhex(challenge["nonce"]), sha, len(firmware))
+    request = urllib.request.Request(base + "/api/update", data=firmware, method="POST", headers={
+        "Content-Type": "application/octet-stream", "X-Update-Size": str(len(firmware)),
+        "X-Update-SHA256": sha.hex(), "X-Update-Proof": proof})
+    print(f"Sending {len(firmware):,} bytes over Wi-Fi to {base}")
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response:
+            print(f"The board says: {response.read().decode(errors='replace')}.")
+    except HTTPError as error:
+        sys.exit(f"The board kept its firmware: {error.read().decode(errors='replace')}.")
+    except (URLError, OSError) as error:
+        # The board closes the connection at once for a wrong proof, so that shows here too.
+        sys.exit(f"The upload broke off: {error}. The board keeps its firmware; its console's `update` says why.")
+    print("It restarts into the new firmware on trial, and keeps it after 2 minutes on Wi-Fi.")
+
+
 def upload(args):
+    key = update_key()
     sketch, compiled = build(args)
+    if args.wifi:
+        address = args.address or f"http://{device_settings(args)['network']['hostname']}.local"
+        send_over_wifi(address, compiled / "Clover.ino.bin", key)
+        return
     port = args.port or detect_port()
     print(f"Uploading to {port}")
     run(arduino_cli(), "upload", "--fqbn", BOARD, "--input-dir", compiled, "--port", port, sketch)
+    send_key(port, key)
 
 
 def monitor(args):
@@ -352,6 +458,8 @@ def main():
         command.add_argument("--port", help="serial port such as COM5 or /dev/ttyACM0 (detected when omitted)")
         if action is upload:
             command.add_argument("--device", type=Path, help=device_help)
+            command.add_argument("--wifi", action="store_true", help="send the update over Wi-Fi instead of USB")
+            command.add_argument("--address", help="the board's address for --wifi (default: http://<hostname>.local)")
         command.set_defaults(run=action)
     args = parser.parse_args()
     args.run(args)

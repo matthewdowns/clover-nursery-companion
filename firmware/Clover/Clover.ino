@@ -18,6 +18,7 @@
 #include "src/status/Button.h"
 #include "src/status/StatusLight.h"
 #include "src/time/TimeService.h"
+#include "src/update/Updates.h"
 
 using namespace clover;
 
@@ -36,6 +37,7 @@ Sensors sensors(bus, store);
 Lights flowers;
 TimeService timeService(sensors, store);
 Network network;
+Updates updates;
 
 uint32_t lastSupplySample = 0;
 
@@ -406,6 +408,18 @@ void cmdHotspot(Print& out, const char*) {
   out.println("Starting the setup hotspot.");
 }
 
+void cmdKey(Print& out, const char* args) {
+  if (!*args) {
+    out.println(updates.hasKey() ? "An update key is set." : "No update key: updates over Wi-Fi are refused.");
+  } else if (strncmp(args, "set ", 4) == 0) {
+    out.println(updates.setKey(args + 4) ? "Update key saved." : "Use: key set <64 hex digits>");
+  } else {
+    out.println("Use: key, or key set <64 hex digits>");
+  }
+}
+
+void cmdUpdate(Print& out, const char*) { updates.printStatus(out, millis()); }
+
 void cmdReboot(Print& out, const char*) {
   out.println("Restarting.");
   Serial.flush();
@@ -429,6 +443,8 @@ const Console::Command commands[] = {
      cmdTime},
     {"wifi", "wifi                 Wi-Fi state; also set <network> <password>, forget, scan", cmdWifi},
     {"hotspot", "hotspot              start the setup hotspot", cmdHotspot},
+    {"key", "key                  whether an update key is set; key set <hex> stores one", cmdKey},
+    {"update", "update               the running firmware, its trial, and updates over Wi-Fi", cmdUpdate},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
 Console console(Serial, commands, sizeof commands / sizeof commands[0]);
@@ -463,6 +479,10 @@ void handleEvents(uint32_t now) {
 
 }  // namespace
 
+// The core marks a new image good at boot unless this says the sketch will decide. Updates does,
+// after its trial.
+extern "C" bool verifyRollbackLater() { return true; }
+
 void setup() {
   Serial.begin(115200);  // USB CDC: never waits for a computer.
   board::begin();
@@ -476,6 +496,8 @@ void setup() {
   sensors.begin(Serial);
   timeService.begin(Serial);
   network.begin(Serial);
+  updates.begin(Serial, now);
+  updates.serve();
   const bool started = flowers.begin(pins::ledData, [] { return SupplyMonitor::supplyFromPin(board::supplyPinMillivolts()); });
   if (!started) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
@@ -491,6 +513,7 @@ void loop() {
     supply.sample(board::supplyPinMillivolts(), now, flowers.lit());
   }
   network.tick(now);
+  updates.tick(now, !network.saved() || network.connected());
   if (network.joined()) timeService.ntp().start();
   timeService.tick(now);
   flowers.tick(now, {supply.state(), supply.capPercent(), sensors.room() == Room::Dark || timeService.quiet(now)});

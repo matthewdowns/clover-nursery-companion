@@ -1,0 +1,72 @@
+# Updates over Wi-Fi are refused until the update key has been set over USB.
+!wait 3
+update
+!expect said Running: app0
+!expect said Updates over Wi-Fi: refused until an update key is set over USB
+!upload good
+!expect upload 403
+key set 00112233445566778899AABBCCDDEEFF00112233445566778899aabbccddeeff
+!expect said Update key saved.
+key
+!expect said An update key is set.
+key set 1234
+!expect said Use: key set <64 hex digits>
+
+# A wrong key, an image that doesn't match its promise, or a corrupt image: refused, and the
+# board carries on with what it runs.
+!upload good wrongkey
+!expect upload 403
+!upload good badsha
+!expect upload 422
+!upload corrupt
+!expect upload 422
+
+# A sender that goes quiet partway through is given up on, so the next update isn't kept waiting.
+!upload good stall
+!expect upload closed with no reply
+!wait 1
+update
+!expect said Running: app0
+!expect said Last update: the sender stopped partway through
+
+# A good image: the board restarts into it on trial, refuses another update meanwhile, and keeps
+# it after 2 minutes on home Wi-Fi.
+!upload good
+!expect upload 200
+!wait 1
+update
+!expect said Running: app1, on trial
+!upload good
+!expect upload 409
+!wait 125
+!expect said The new firmware passed its trial and is kept.
+update
+!expect said Running: app1
+!press
+!expect light green
+!wait 5
+
+# An image that crashes: the bootloader goes back to the one that passed.
+!upload crash
+!expect upload 200
+!wait 1
+update
+!expect said Running: app0, on trial
+!wait 10
+update
+!expect said Running: app1
+status
+!expect said last reset: crash
+
+# An image that never joins Wi-Fi gives up after 10 minutes and goes back by itself.
+!upload nowifi
+!expect upload 200
+!wait 1
+update
+!expect said Running: app0, on trial
+!wait 610
+update
+!expect said Running: app1
+!wait 3
+wifi
+!expect said connected to Home

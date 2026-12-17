@@ -28,7 +28,8 @@ struct Radio {
 } radio;
 
 const sim::AccessPoint* inRange(const std::string& ssid) {
-  if (!world().routerUp) return nullptr;
+  // The "nowifi" test image never finds a network.
+  if (!world().routerUp || sim::runningKind() == "nowifi") return nullptr;
   for (const sim::AccessPoint& ap : world().networks) {
     if (ap.ssid == ssid) return &ap;
   }

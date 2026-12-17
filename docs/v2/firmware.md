@@ -196,20 +196,29 @@ At boot, the light shows green for half a second to prove the LED works. After t
 
 ### Updates
 
-The **update engine** takes a firmware image in chunks from any transport. The web stage provides the HTTP route, and `clover.py upload --wifi` drives it.
+The **update engine** takes a firmware image in chunks from any transport. For now that's a small route on ESP-IDF's own HTTP server, which runs on its own task, so the main loop never waits on an upload. The web stage adds its pages to the same server. `tools/v2.py upload --wifi` drives it.
 
-1. **Prove the sender.** The board issues a random nonce. The sender returns:
+```
+GET  /api/update   → {"nonce":"<32 hex digits>","space":<bytes in the app slot>}
+POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Update-Proof
+```
 
-   `HMAC-SHA256(key, nonce ‖ image SHA-256 ‖ image size)`
+1. **Prove the sender.** The board issues a random 16-byte nonce from the hardware random number generator. It works once, for 10 minutes, and a new one replaces it. The sender returns:
 
-   v1 uses the same scheme. The key is stored in the board's settings during the first USB flash.
-2. **Write and check.** The image goes into the inactive app slot. Its own SHA-256 and the proof are checked before anything switches.
-3. **Trial boot.** The new image boots on trial. It marks itself good after 2 minutes of health: the loop is running with no crash, and Wi-Fi is connected if a network is saved.
+   `HMAC-SHA256(key, nonce ‖ image SHA-256 ‖ image size as 4 bytes, little-endian)`
+
+   v1 uses the same scheme, with MD5 where v2 uses SHA-256. The proof is checked, in constant time, before anything is written.
+2. **Write and check.** The image goes into the inactive app slot. Before anything switches, its SHA-256 and size must match the promise, and ESP-IDF must accept it as an app image for this chip.
+3. **Trial boot.** The new image boots on trial: the sketch tells the core it will decide, rather than letting the core mark every image good at boot. The image marks itself good after 2 minutes in a row of health: the loop is running, and it's on home Wi-Fi if a network is saved. No other update is accepted during the trial.
 4. **Roll back.**
-   - *Primary:* if the Arduino core's bootloader has rollback enabled, a failed trial returns to the old slot. This has to be checked on the board.
-   - *Fallback:* three failed trial boots make the app switch back to the old slot itself.
+   - *A crash or any reboot during the trial:* the core's bootloader has rollback enabled (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`), so it goes back to the old slot.
+   - *Never healthy within 10 minutes,* for example an image that breaks Wi-Fi: the image marks itself bad and restarts into the old slot.
 
-**The key:** v2 gets its **own** update key file. The tooling creates it if missing, and never overwrites an existing key or touches v1's.
+   Because the bootloader does roll back, the fallback the first design had, the app counting three failed trial boots itself, isn't built.
+
+**Replies:** 200 when the image is in (the board restarts half a second later), 403 for no key or a wrong proof, 409 during a trial or without a fresh nonce, 413 for a size that doesn't fit, 422 for an image that doesn't match its promise or isn't an app, and 500 if flash fails. Each reply says why in plain words. A sender without the key gets its reply at once and the connection closes, without the board reading its body, so nobody on the network can hold the server. A sender that goes quiet for three receive timeouts in a row (about 15 s) is given up on.
+
+**The key:** v2 has its **own** update key, beside v1's in the per-user Clover folder, named `<family>.v2.update-key` (`clover.v2.update-key` outside a family repo). The tooling creates it on first use, readable only by you, and never overwrites it or touches v1's. `tools/v2.py upload` stores it on the board over USB with the console's `key set`, so the key is never inside an image sent over Wi-Fi. On the board it lives in its own NVS namespace until the settings store takes it over in milestone 7. It is never printed.
 
 ### Store
 
@@ -241,7 +250,8 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
 | `time set 2026-12-17T18:27:26Z` | Sets the time in UTC, as a phone would |
 | `hotspot` | Starts the setup hotspot |
-| `key set <hex>` | Stores the update key |
+| `key` / `key set <hex>` | Says whether an update key is set; stores one (64 hex digits). `tools/v2.py upload` does this over USB. |
+| `update` | The running app slot, its trial, and whether updates over Wi-Fi are ready |
 | `reboot` | Restarts the board |
 
 ### Health
@@ -315,7 +325,8 @@ python3 tools/v2.py test      # host tests and simulator scenarios; no board nee
 python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
 python3 tools/v2.py build     # compile, and check the image fits its app slot (--device for a device.json)
 python3 tools/v2.py device    # regenerate src/Device.h from device.example.json
-python3 tools/v2.py upload    # build, then flash over the XIAO's USB port
+python3 tools/v2.py upload    # build, flash over the XIAO's USB port, and store the update key
+python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and send over Wi-Fi
 python3 tools/v2.py monitor   # open the console
 ```
 
@@ -347,6 +358,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!router down`, `!router up` | Every network goes out of range, or comes back |
 | `!rssi -80` | Sets every network's signal strength |
 | `!wipe` | Erases the flash, as on a new board |
+| `!upload good`, `!upload crash`, `!upload nowifi`, `!upload corrupt` | Sends an image over Wi-Fi as `tools/v2.py upload --wifi` does, signed with the stored key. Add `wrongkey` or `badsha` to break the proof or the promise, or `stall` for a sender that goes quiet partway through. A *crash* image crashes 5 s after boot; a *nowifi* one never joins Wi-Fi; a *corrupt* one fails ESP-IDF's image check. |
+| `!expect upload 200` | Stops unless the last upload got that reply |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
 | `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
 | `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
@@ -356,6 +369,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 **Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring and reports 390 ppm for its first 20 s. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
 
 **Wi-Fi:** the simulated world starts as a board that's already set up: a network called Home, with its password saved in the simulated flash, is in range at −55 dBm on 5 GHz. Joining takes 2 s and only succeeds with the right password for a network in range while the router is up. The simulated flash keeps what the firmware saves through restarts, as NVS does.
+
+**Updates:** two simulated app slots and a bootloader with rollback, as ESP-IDF has. An update restarts the simulation into the new slot on trial; a reboot during the trial rolls back.
 
 **LED strip:** the simulated SK6812 strip decodes each RMT frame bit by bit and checks every bit's timing against the datasheet. Its current comes from its own model of 15 mA per channel at full. A malformed frame, or any frame sent while the LED supply is off, stops the simulation. The LEDs go dark when the supply does, and keep their last frame through a restart of the board alone. The simulator prints what the flowers show each time they settle.
 
@@ -378,7 +393,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - the network's decisions: joining, back-off, amber, the hotspot's window, and saving or forgetting a network at any moment;
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
-  - update proofs;
+  - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
   - history ring buffers.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, and the room changing.
 - **Bench checks:** each milestone ends with console commands on the real board.
@@ -393,12 +408,17 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |
 | 5 | Network: join, reconnect, hotspot, mDNS. **Built and simulated; bench check pending hardware.** | A 10-second hold starts the hotspot; the board survives router restarts |
-| 6 | Updates: engine, proof, trial boot, rollback | A good image commits; a deliberately bad image rolls back |
+| 6 | Updates: engine, proof, trial boot, rollback. **Built and simulated; bench check pending hardware.** | A good image commits; a deliberately bad image rolls back |
 | 7 | Store: settings, history, VOC state | History and VOC learning survive a reboot |
 
 ## Open questions
 
-- **Rollback:** whether the Arduino core's bootloader has app rollback enabled. Check in milestone 6.
+- **Rollback:** settled: the core's C5 bootloader has app rollback enabled, so the firmware relies on it.
+- **Update details to check on the bench (milestone 6):**
+  - *Key over USB:* that `tools/v2.py upload` can store the key by piping `key set` into `arduino-cli monitor` on each platform. This is the least certain piece; if it fails, `tools/v2.py monitor` and typing `key set` by hand does the same.
+  - *Trial and rollback:* that the sketch's `verifyRollbackLater()` keeps the core from marking a new image good at boot, that a crash during the trial rolls back, and that a good image is kept after 2 minutes.
+  - *Bad images:* that `esp_ota_end` refuses an image for another chip, or a truncated one.
+  - *Speed:* how long a 1.25 MB upload takes over Wi-Fi, and that the main loop and lights carry on meanwhile.
 - **Sensor details to check on the bench (milestone 2):**
   - *STCC4, latest reading:* the datasheet says the buffer empties on reading, but not whether a read every 10 s gets the newest of the ten samples or the oldest. The firmware assumes the newest.
   - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or 0 to 100 % as missing.

@@ -378,7 +378,7 @@ std::string saveHardware() {
   out << ",coincell=" << w.coinCell << ",true=" << w.trueUtcAtBoot + w.nowMs / 1000.0
       << ",clock=" << w.clockUtcAtBoot + w.nowMs / 1000.0
       << ",stopped=" << w.clockStopped << ",jam=" << w.jam << ",measuring=" << stcc4.measuring << ",router=" << w.routerUp << ",networks=" << saveNetworks()
-      << ",flash=" << saveFlash() << ",strip=";
+      << ",flash=" << saveFlash() << ",ota=" << saveOta() << ",strip=";
   // The LEDs keep showing their last frame through a restart of the board alone.
   for (const Led& led : w.strip) out << std::hex << std::setw(8) << std::setfill('0') << (led.r << 24 | led.g << 16 | led.b << 8 | led.w);
   return out.str();
@@ -409,6 +409,7 @@ void loadHardware(const std::string& saved) {
     else if (key == "router") w.routerUp = number != 0;
     else if (key == "networks") loadNetworks(value);
     else if (key == "flash") loadFlash(value);
+    else if (key == "ota") loadOta(value);
     else if (key == "stopped") w.clockStopped = number != 0;
     else if (key == "jam") w.jam = int(number);
     else if (key == "measuring" && number != 0) stcc4.keepMeasuring();

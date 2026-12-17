@@ -71,6 +71,12 @@ struct World {
   std::vector<AccessPoint> networks {{"Home", "home-password", -55, true, 36}};
   bool routerUp = true;
   std::map<std::string, std::string> nvs {{"wifi/ssid", "Home"}, {"wifi/pass", "home-password"}};
+  // Two app slots. Each holds an image of a kind: good, crash (crashes 5 s after boot) or nowifi
+  // (never joins Wi-Fi). Slot 0 starts with the good image that was flashed over USB.
+  int otaRunning = 0;
+  int otaNext = 0;
+  std::string slotKind[2] = {"good", "empty"};
+  int slotState[2] = {2, 0};  // esp_ota_img_states_t: 2 is valid
   std::string said;   // Console output since the last check.
   std::string input;  // Typed text waiting for the firmware console.
 };
@@ -91,6 +97,17 @@ std::string saveFlash();
 void loadFlash(const std::string& hex);
 bool hotspotOn();
 bool wifiJoined();
+
+// Updates, in Ota.cpp.
+void bootloader();  // Picks the slot to run, and rolls back a trial that rebooted.
+const std::string& runningKind();
+std::string saveOta();
+void loadOta(const std::string& saved);
+// Sends an HTTP request to the firmware's handlers. Returns the status line; the body goes in `reply`.
+// With stallAt, the sender goes quiet after that many bytes of the body.
+std::string http(const std::string& method, const std::string& uri,
+                 const std::map<std::string, std::string>& headers, const std::string& body, std::string& reply,
+                 size_t stallAt = SIZE_MAX);
 
 // The LED strip, in Strip.cpp.
 double stripMilliamps();

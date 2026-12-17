@@ -33,7 +33,9 @@ bool dataWarned = false;
 sim::Led printedStrip[sim::stripLength];
 sim::Led lastStrip[sim::stripLength];
 uint32_t stripChangedAt = 0;
-constexpr uint32_t settleMs = 250;  // Fades aren't printed step by step: only where they settle.
+constexpr uint32_t settleMs = 250;
+constexpr uint32_t crashAtMs = 5000;  // A "crash" image crashes this long after boot.
+std::string lastUpload;  // The status line of the last !upload  // Fades aren't printed step by step: only where they settle.
 
 long long realMs() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
@@ -134,6 +136,10 @@ void observe() {
 }
 
 void step() {
+  if (sim::runningKind() == "crash" && world().nowMs == crashAtMs) {
+    printf("[sim] the crash image crashes\n");
+    sim::restart("crash");
+  }
   loop();
   observe();
   world().nowMs += 1;
@@ -163,6 +169,8 @@ void help() {
        "  !router down|up                every network goes out of range, or comes back\n"
        "  !rssi <dBm>                    every network's signal strength\n"
        "  !wipe                          erase the flash, as on a new board\n"
+       "  !upload good|crash|nowifi|corrupt [wrongkey|badsha|stall]   send an image over Wi-Fi, as\n"
+       "                                 tools/v2.py upload --wifi does, signed with the stored key\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless the service light shows that colour\n"
@@ -304,6 +312,46 @@ bool handle(const std::string& raw) {
   } else if (command == "wipe") {
     world().nvs.clear();
     note("flash erased");
+  } else if (command == "upload") {
+    std::string kind, twist;
+    words >> kind >> twist;
+    if (kind != "good" && kind != "crash" && kind != "nowifi" && kind != "corrupt") {
+      fail("use !upload good|crash|nowifi|corrupt [wrongkey|badsha|stall]");
+    }
+    // A simulated image: the ESP32 image magic, then its kind, then filler.
+    std::string image = std::string(kind == "corrupt" ? "\x00" : "\xE9") + "CLOVER-SIM:" +
+                        (kind == "corrupt" ? "good" : kind) + "\n";
+    for (size_t i = 0; image.size() < 70000; ++i) image += char('a' + i % 26);
+    std::string reply;
+    const std::string challenge = sim::http("GET", "/api/update", {}, "", reply);
+    const size_t at = reply.find("\"nonce\":\"");
+    if (challenge != "200 OK" || at == std::string::npos) fail("the board gave no nonce: " + challenge);
+    uint8_t nonce[16], key[32] = {}, sha[32], proof[32];
+    for (int i = 0; i < 16; ++i) nonce[i] = uint8_t(strtoul(reply.substr(at + 9 + 2 * i, 2).c_str(), nullptr, 16));
+    const auto stored = world().nvs.find("update/key");
+    if (stored != world().nvs.end()) {
+      for (int i = 0; i < 32; ++i) key[i] = uint8_t(strtoul(stored->second.substr(2 * i, 2).c_str(), nullptr, 16));
+    }
+    if (twist == "wrongkey") key[0] ^= 0xFF;
+    clover::Sha256 hash;
+    const std::string promised = twist == "badsha" ? image + "x" : image;
+    hash.update(reinterpret_cast<const uint8_t*>(promised.data()), promised.size());
+    hash.finish(sha);
+    clover::UpdateEngine::proof(key, nonce, sha, uint32_t(image.size()), proof);
+    auto hex = [](const uint8_t* data, size_t n) {
+      std::string out;
+      char pair[3];
+      for (size_t i = 0; i < n; ++i) {
+        snprintf(pair, sizeof pair, "%02x", data[i]);
+        out += pair;
+      }
+      return out;
+    };
+    const std::map<std::string, std::string> headers {{"X-Update-Size", std::to_string(image.size())},
+                                                      {"X-Update-SHA256", hex(sha, 32)},
+                                                      {"X-Update-Proof", hex(proof, 32)}};
+    lastUpload = sim::http("POST", "/api/update", headers, image, reply, twist == "stall" ? 30000 : SIZE_MAX);
+    note("upload " + kind + (twist.empty() ? "" : " " + twist) + ": " + lastUpload + ", " + reply);
   } else if (command == "room") {
     std::string what;
     double value;
@@ -347,6 +395,8 @@ bool handle(const std::string& raw) {
       for (const sim::Led& led : world().strip) {
         if (led != sim::Led()) fail("expected the flowers off, saw " + describeFlowers());
       }
+    } else if (what == "upload") {
+      if (lastUpload.rfind(rest, 0) != 0) fail("expected the upload to get " + rest + ", it got " + lastUpload);
     } else if (what == "step") {
       std::istringstream values(rest);
       std::string direction;
@@ -373,7 +423,7 @@ bool handle(const std::string& raw) {
              " mA, saw " + std::to_string(int(seen + 0.5)) + " mA");
       }
     } else {
-      fail("use !expect light, said, flower, flowers, current, peak or step");
+      fail("use !expect light, said, flower, flowers, current, peak, step or upload");
     }
   } else {
     printf("Unknown simulator command !%s\n", command.c_str());
@@ -479,6 +529,7 @@ int main(int argc, char** argv) {
     // A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
     if (reason == "power" || reason == "brownout") sim::powerCycleParts();
   }
+  sim::bootloader();
   setvbuf(stdout, nullptr, _IOLBF, 0);
   printf("[sim] Clover boots on a simulated XIAO ESP32-C5 (%s). Type !help for the simulator.\n", reason.c_str());
   setup();
