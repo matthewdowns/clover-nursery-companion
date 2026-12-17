@@ -1,0 +1,30 @@
+# With its coin cell, the DS3231 keeps time through a power cut.
+!wait 1
+!reset power
+!wait 1
+sensors
+!expect said Clock (DS3231 at 0x68): ok
+!expect said Time        2026-01-01 00:00:0
+!press
+!expect light green
+!wait 5
+
+# With a dead cell, the next power cut stops its oscillator. The time is ignored and the light shows purple.
+!coincell dead
+!reset power
+!wait 1
+sensors
+!expect said Time        lost: the clock stopped
+status
+!expect said clock lost its time
+!expect said purple
+!press
+!expect light purple
+!wait 5
+
+# Unplugged after boot, the clock is noticed at its next check, within a minute, and blinks 4 times.
+!unplug clock
+!wait 65
+status
+!expect said clock faulty
+!expect said (4 blinks: clock)

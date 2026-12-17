@@ -1,0 +1,33 @@
+# A part holding SDA low partway through a byte is clocked free, and nothing else notices.
+!wait 15
+!jam
+!wait 3
+!expect said Sensor bus: a part was holding SDA low. Freed it after 3 clocks.
+status
+!expect said Status light would show green
+!wait 15
+sensors
+!expect said Pod (STCC4 + SHT41 at 0x64): ok
+!expect said Light (VEML7700 at 0x10): ok
+
+# SDA held low for good: the parts go faulty, the board keeps running, and checks every second.
+!jam stuck
+!wait 40
+!expect said Sensor bus stuck: SDA stays low.
+status
+!expect said Sensor bus: stuck, SDA held low
+!expect said pod faulty
+!expect said (1 blink: pod)
+i2c scan
+!expect said The sensor bus is stuck
+!expect said 0 addresses answered.
+
+# Released, the bus says so and every part is found again at its next probe.
+!unjam
+!wait 45
+!expect said Sensor bus free again.
+status
+!expect said Parts: pod ok
+!expect said VOC ok
+!expect said light ok
+!expect said Status light would show green

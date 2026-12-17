@@ -1,0 +1,70 @@
+# All four parts answer, and the readings follow the room.
+!wait 3
+i2c scan
+!expect said 0x10  VEML7700 light
+!expect said 0x59  SGP41 VOC
+!expect said 0x64  STCC4 pod
+!expect said 0x68  DS3231 clock
+!expect said 4 addresses answered.
+
+# The STCC4 reports a fixed 390 ppm for its first 20 s, so that reading is marked warming up.
+sensors
+!expect said Pod (STCC4 + SHT41 at 0x64): ok
+!expect said CO2         390 ppm (warming up
+!expect said Temperature 21.5 C (good
+!expect said Humidity    45.0 % (good
+!expect said VOC (SGP41 at 0x59): starting
+!expect said Light       119.9 lx (good
+!expect said Time        2026-01-01 00:00:03 UTC
+
+# After 10 s of conditioning and the algorithm's first 45 samples, the VOC index is good.
+!wait 70
+sensors
+!expect said CO2         600 ppm (good
+!expect said VOC (SGP41 at 0x59): ok
+!expect said NOx index   1 (good
+
+!room co2 1250
+!room temperature 23.4
+!room humidity 38
+!wait 11
+sensors
+!expect said CO2         1250 ppm (good
+!expect said Temperature 23.4 C (good
+!expect said Humidity    38.0 % (good
+
+# A smell lowers the SGP41's raw VOC signal, and the index rises well above the usual 100.
+!wait 300
+!room voc 26000
+!wait 20
+sensors
+!expect said VOC index   3
+
+# Dark below 5 lx for 2 minutes, light above 15 lx for 2 minutes. The light sensor ranges itself.
+# The room has been at 120 lx since boot, so it is already light.
+!room lux 2
+!wait 60
+sensors
+!expect said Light       2.0 lx (good
+!expect said Range       gain 2, 200 ms
+!expect said Room        light
+!wait 65
+sensors
+!expect said Room        dark
+!room lux 10
+!wait 130
+sensors
+!expect said Room        dark
+!room lux 300
+!wait 125
+sensors
+!expect said Room        light
+!press
+!expect light green
+
+# A restart of the board alone leaves the STCC4 measuring. It is stopped and started again.
+reboot
+!wait 3
+sensors
+!expect said Pod (STCC4 + SHT41 at 0x64): ok
+!expect said CO2         390 ppm (warming up

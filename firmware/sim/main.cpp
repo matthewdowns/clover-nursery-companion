@@ -98,6 +98,12 @@ void help() {
        "  !down / !up                    hold or release the button\n"
        "  !wait <seconds>                jump ahead in simulated time\n"
        "  !reset power|brownout|crash|watchdog   reboot as if that happened\n"
+       "  !unplug <part>, !plug <part>   pod (both pod boards), co2, voc, light or clock\n"
+       "  !coincell dead|good            the clock's coin cell; a dead one loses the time at the next power cut\n"
+       "  !jam [stuck]                   a part holds SDA low: freed by clocking, or for good with stuck\n"
+       "  !unjam                         the bus is free again\n"
+       "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
+       "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless the service light shows that colour\n"
        "  !expect said <text>            stop unless the console printed that since the last command\n"
        "  !quit                          leave\n"
@@ -152,6 +158,54 @@ bool handle(const std::string& raw) {
       fail("use !reset power|brownout|crash|watchdog");
     }
     sim::restart(reason.c_str());
+  } else if (command == "unplug" || command == "plug") {
+    std::string what;
+    words >> what;
+    const bool in = command == "plug";
+    if (what == "pod") {
+      sim::plug(sim::Co2Part, in);
+      sim::plug(sim::VocPart, in);
+    } else if (what == "co2") {
+      sim::plug(sim::Co2Part, in);
+    } else if (what == "voc") {
+      sim::plug(sim::VocPart, in);
+    } else if (what == "light") {
+      sim::plug(sim::LightPart, in);
+    } else if (what == "clock") {
+      sim::plug(sim::ClockPart, in);
+    } else {
+      fail("use !" + command + " pod|co2|voc|light|clock");
+    }
+    note(what + (in ? " plugged in" : " unplugged"));
+  } else if (command == "coincell") {
+    std::string state;
+    words >> state;
+    if (state != "dead" && state != "good") fail("use !coincell dead|good");
+    world().coinCell = state == "good";
+    note("coin cell " + state);
+  } else if (command == "jam") {
+    std::string how;
+    words >> how;
+    world().jam = how == "stuck" ? -1 : 3;
+    note(how == "stuck" ? "SDA held low for good" : "a part holds SDA low until clocked");
+  } else if (command == "unjam") {
+    world().jam = 0;
+    note("SDA released");
+  } else if (command == "room") {
+    std::string what;
+    double value;
+    if (!(words >> what >> value)) fail("use !room co2|temperature|humidity|voc|nox|lux <value>");
+    sim::Room& room = world().room;
+    if (what == "co2") room.co2 = value;
+    else if (what == "temperature") room.temperature = value;
+    else if (what == "humidity") room.humidity = value;
+    else if (what == "voc") room.voc = value;
+    else if (what == "nox") room.nox = value;
+    else if (what == "lux") room.lux = value;
+    else fail("use !room co2|temperature|humidity|voc|nox|lux <value>");
+    std::ostringstream text;
+    text << "room " << what << " " << value;
+    note(text.str());
   } else if (command == "expect") {
     std::string what;
     words >> what;
@@ -239,7 +293,7 @@ int runInteractive() {
 namespace sim {
 [[noreturn]] void restart(const char* reason) {
   fflush(stdout);
-  fprintf(stderr, "@restart %s %ld %.3f\n", reason, runner::lineNumber + 1, world().supplyVolts);
+  fprintf(stderr, "@restart %s %ld %s\n", reason, runner::lineNumber + 1, saveHardware().c_str());
   fflush(stderr);
   std::_Exit(runner::restartExit);
 }
@@ -249,13 +303,14 @@ int main(int argc, char** argv) {
   std::string script;
   long fromLine = 0;
   std::string reason = "power";
+  std::string hardware;
   for (int i = 1; i + 1 < argc; i += 2) {
     const std::string key = argv[i];
     const std::string value = argv[i + 1];
     if (key == "--script") script = value;
     else if (key == "--from-line") fromLine = atol(value.c_str());
     else if (key == "--reset-reason") reason = value;
-    else if (key == "--supply") sim::world().supplyVolts = atof(value.c_str());
+    else if (key == "--hardware") hardware = value;
   }
   sim::World& w = sim::world();
   w.reason = reason == "brownout"  ? ESP_RST_BROWNOUT
@@ -263,6 +318,11 @@ int main(int argc, char** argv) {
              : reason == "watchdog" ? ESP_RST_TASK_WDT
              : reason == "restart"  ? ESP_RST_SW
                                     : ESP_RST_POWERON;
+  if (!hardware.empty()) {
+    sim::loadHardware(hardware);
+    // A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
+    if (reason == "power" || reason == "brownout") sim::powerCycleParts();
+  }
   setvbuf(stdout, nullptr, _IOLBF, 0);
   printf("[sim] Clover boots on a simulated XIAO ESP32-C5 (%s). Type !help for the simulator.\n", reason.c_str());
   setup();

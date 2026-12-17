@@ -45,13 +45,23 @@ void pinMode(uint8_t pin, uint8_t mode) {
   if (pin < 64) world().mode[pin] = mode;
 }
 
+void delayMicroseconds(uint32_t) {}
+
 void digitalWrite(uint8_t pin, uint8_t level) {
-  if (pin < 64) world().level[pin] = level;
+  if (pin >= 64) return;
+  // With Wire released, the firmware clocks SCL by hand to free a part holding SDA low.
+  if (pin == D5 && !world().wireStarted && level == HIGH && world().level[pin] == LOW) sim::sclRose();
+  world().level[pin] = level;
 }
 
 int digitalRead(uint8_t pin) {
   // The service button pulls D1 to ground; the internal pull-up holds it high otherwise.
   if (pin == D1) return world().buttonDown ? LOW : HIGH;
+  // SDA: low while a part holds it, or while the firmware drives it low.
+  if (pin == D4) {
+    if (world().jam != 0) return LOW;
+    return world().mode[pin] == OUTPUT_OPEN_DRAIN ? world().level[pin] : HIGH;
+  }
   return pin < 64 ? world().level[pin] : LOW;
 }
 

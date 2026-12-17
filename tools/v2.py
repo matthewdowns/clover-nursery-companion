@@ -31,6 +31,8 @@ USB_IDS = {("303A", "1001")}
 HOST_TESTS = {
     "v2-core-test": ["tests/v2/core.cpp", "firmware/Clover/src/power/SupplyMonitor.cpp",
                      "firmware/Clover/src/status/Button.cpp", "firmware/Clover/src/status/StatusLight.cpp"],
+    "v2-sensors-test": ["tests/v2/sensors.cpp", "firmware/Clover/src/bus/Sensirion.cpp",
+                        "firmware/Clover/src/sensors/Parts.cpp", "firmware/Clover/src/core/Calendar.cpp"],
 }
 
 
@@ -42,30 +44,36 @@ def setup(args):
     print("ESP32 core installed.")
 
 
-def compiler():
-    found = shutil.which("c++")
-    if not found:
-        sys.exit("Install a C++ compiler: Xcode command line tools, build-essential, or MinGW-w64 or LLVM on Windows.")
-    return found
+def compiler(names=("c++", "g++", "clang++")):
+    for name in names:
+        found = shutil.which(name)
+        if found:
+            return found
+    sys.exit("Install a C and C++ compiler: Xcode command line tools, build-essential, or MinGW-w64 or LLVM on Windows.")
 
 
 def build_sim(folder):
-    """Compile the real sketch and its modules with the simulated board."""
+    """Compile the real sketch and its modules, including vendored C, with the simulated board."""
     program = Path(folder) / ("clover-sim" + EXE)
-    sources = [SIM / "main.cpp", SIM / "Sim.cpp", *sorted((SKETCH / "src").rglob("*.cpp"))]
+    objects = []
+    # The only C is vendored and kept exactly as published, so its style warnings are silenced.
+    for source in sorted((SKETCH / "src" / "third_party").rglob("*.c")):
+        objects.append(Path(folder) / (source.stem + ".o"))
+        run(compiler(("cc", "gcc", "clang")), "-std=c99", "-O2", "-w", "-c", source, "-o", objects[-1])
+    sources = [SIM / "main.cpp", SIM / "Sim.cpp", SIM / "Parts.cpp", *sorted((SKETCH / "src").rglob("*.cpp"))]
     run(compiler(), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pthread", "-I", SIM / "include",
-        *sources, "-o", program)
+        *sources, *objects, "-o", program)
     return program
 
 
 def boot(program, script=None, quiet=False):
     """Run the simulator, booting it again whenever the firmware restarts. Returns the exit code and output."""
-    reason, line, supply, output = "power", 0, None, []
+    reason, line, hardware, output = "power", 0, None, []
     while True:
         command = [str(program), "--reset-reason", reason]
         command += ["--script", str(script)] if script else []
         command += ["--from-line", str(line)] if line else []
-        command += ["--supply", supply] if supply else []
+        command += ["--hardware", hardware] if hardware else []
         result = subprocess.run(command, stderr=subprocess.PIPE, stdout=subprocess.PIPE if quiet else None, text=True)
         output.append(result.stdout or "")
         restart = None
@@ -78,7 +86,7 @@ def boot(program, script=None, quiet=False):
                     print(text, file=sys.stderr)
         if result.returncode != RESTART_EXIT or not restart:
             return result.returncode, "".join(output)
-        reason, line, supply = restart[0], int(restart[1]), restart[2]
+        reason, line, hardware = restart[0], int(restart[1]), restart[2]
         if not quiet:
             print(f"[sim] the board restarts ({reason})")
 

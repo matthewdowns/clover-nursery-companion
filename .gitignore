@@ -38,6 +38,8 @@ timeline-test
 timeline-test.exe
 v2-core-test
 v2-core-test.exe
+v2-sensors-test
+v2-sensors-test.exe
 .DS_Store
 Thumbs.db
 

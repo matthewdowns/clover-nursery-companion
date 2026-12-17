@@ -119,16 +119,18 @@ scene → each flower's target colour (RGBW + level) → fade (50 Hz)
 
 ### Sensor bus
 
-- **Bus:** `Wire` on D4/D5 at 100 kHz, with a 20 ms timeout. One transaction runs at a time, and the drivers take turns.
-- **Recovery:** if a device holds SDA low, the firmware clocks SCL nine times, sends a STOP and restarts the bus.
-- **Checks:** Sensirion parts return a CRC-8 (polynomial 0x31, starting value 0xFF) with every data word. A failed check counts as an error.
+- **Bus:** `Wire` on D4/D5 at 100 kHz, with a 20 ms timeout. One transaction runs at a time. Each pass of the main loop gives one part its turn, and a turn is at most one short transaction. Any wait a part needs, such as a command's execution time, is spent away from the bus, so no part waits on another.
+- **Recovery:** after a timeout, a bus fault or a short read, the firmware glances at SDA, at most once a second. Only if a part is holding it low does the firmware release the bus, clock SCL up to nine times until the part lets go, send a STOP and start the bus again. Wire allocates memory when it starts, so it isn't restarted for an ordinary NACK. If SDA stays low, the bus stays stopped, the parts go faulty, the console says the bus is stuck, and the check repeats every second.
+- **Checks:** Sensirion parts return a CRC-8 (polynomial 0x31, starting value 0xFF) with every data word, and the firmware sends one with every argument. A failed check counts as an error.
+- **Part states:** each part is *absent*, *starting*, *ok* or *faulty*. A part that doesn't answer its probe is absent, which is normal. Three errors in a row make a part faulty, and its readings are marked missing. Absent and faulty parts are probed again every 30 s. A part seen since boot stays faulty, not absent, until it answers again. No part ever resets the board.
+- **State store:** each reading keeps its time and a quality: *missing*, *warming up*, *good* or *reduced accuracy*.
 
 | Part | Address | Schedule | Details |
 | --- | --- | --- | --- |
-| STCC4 + SHT41 | 0x64 | Continuous mode, read every 10 s | CO₂, temperature and humidity. The STCC4 reads the SHT41 itself, so without the STCC4 there's no temperature or humidity. Automatic self-calibration is on. A fresh-air calibration becomes an app action later. Commands come from the STCC4 datasheet. |
-| SGP41 | 0x59 | 10 s conditioning at start, then every 1 s | Each read is corrected with the latest temperature and humidity. If those are missing, it uses 25 °C and 50 % and marks the result *reduced accuracy*. The Gas Index Algorithm learns over hours, so its VOC state is saved hourly and restored after a reboot if it's recent. |
-| VEML7700 | 0x10 | Every 2 s, adjusting its own gain and timing | Gives lux. The room counts as **dark** below 5 lx for 2 minutes, and as **light** above 15 lx for 2 minutes. Readings only count while the flowers are under 5 % of the cap. Both thresholds are settings. |
-| DS3231 | 0x68 | At boot, and after each internet time sync | If its oscillator-stop flag is set, its time is invalid and ignored. When internet time differs by more than 2 s, the clock is rewritten and the flag cleared. |
+| STCC4 + SHT41 | 0x64 | Continuous mode, read every 10 s | CO₂, temperature and humidity. The STCC4 reads the SHT41 itself, so without the STCC4 there's no temperature or humidity. **Probe:** stop any measurement left running by a restart of the board alone (`0x3F86`, 1.2 s), check the product ID (`0x365B`, `0x0901018A`), then start continuous mode (`0x218B`). **Read:** `0xEC05`, then 4 words after 1 ms. If no new data is ready, it tries again 150 ms later, as the datasheet advises. CO₂ is *warming up* for the first 21 s after each start, because the STCC4 reports a fixed 390 ppm during that time. If the temperature or humidity can't be from a room, they are *missing* and CO₂ is *reduced accuracy*. Automatic self-calibration is built in and always on. A fresh-air calibration (`0x362F`) becomes an app action later. |
+| SGP41 | 0x59 | 10 s conditioning at start (`0x2612`, once a second), then every 1 s (`0x2619`, read 50 ms later) | Each read sends the latest temperature and humidity from the pod, if they're under 30 s old. If those are missing, it sends 25 °C and 50 % and marks the result *reduced accuracy*. Sensirion's Gas Index Algorithm turns the raw signals into VOC and NOx indexes. The indexes are *warming up* while the algorithm gives 0, for its first 45 samples. After an unplug, the algorithm keeps what it has learned. Its VOC state is saved hourly and restored after a reboot if it's recent: that arrives with the store in milestone 7. |
+| VEML7700 | 0x10 | Every 2 s, adjusting its own gain and timing | Gives lux. **Probe:** the ID register (`0x07`, low byte `0x81`). **Ranging:** nine steps from gain 1/8 at 25 ms to gain 2 at 800 ms, starting at gain 1/8 and 100 ms. Below 100 counts it steps up, and above 10 000 counts it steps down. Each change waits twice the integration time before reading. Lux is 0.0042 per count at gain 2 and 800 ms, scaled for the others, with Vishay's correction above 1000 lx at the low gains. The config is re-read every 30 s, in case the part lost power and woke up shut down. The room counts as **dark** below 5 lx for 2 minutes, and as **light** above 15 lx for 2 minutes. Readings only count while the flowers are under 5 % of the cap; any other reading breaks the 2-minute run. Both thresholds become settings in milestone 7. |
+| DS3231 | 0x68 | At boot, and after each internet time sync; status checked every minute | **Probe:** the status register (`0x0F`). If its oscillator-stop flag is set, its time is invalid and ignored, and the status light shows purple. Registers that hold no real date are treated the same way. When internet time differs by more than 2 s, the clock is rewritten and the flag cleared (milestone 4). |
 
 ### Time
 
@@ -300,11 +302,17 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!press 0.3`, `!down`, `!up` | Work the service button |
 | `!wait 3600` | Jumps an hour ahead in a fraction of a second |
 | `!reset brownout` | Reboots as if after a brownout. Also `power`, `crash` and `watchdog`. |
+| `!unplug pod`, `!plug pod` | Unplugs or replugs a part: `pod` (both pod boards), `co2`, `voc`, `light` or `clock` |
+| `!coincell dead` | Kills the clock's coin cell, so the next power cut stops its oscillator. `good` fits a new one. |
+| `!jam`, `!jam stuck`, `!unjam` | A part holds SDA low: until clocked free, or for good until `!unjam` |
+| `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
 | `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
+
+**Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring and reports 390 ppm for its first 20 s. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
 
 **Watching:** the simulator prints every change of the service light, and warns if the LED data line ever goes high.
 
-**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same supply.
+**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same hardware: the supply, the room, which parts are plugged in, the clock and its coin cell, a jammed bus, and whether the STCC4 is still measuring. A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
 
 **Scenarios:** scripts in [tests/v2/sim](../../tests/v2/sim/) are run by `tools/v2.py test`.
 
@@ -318,10 +326,11 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source;
-  - Sensirion CRC and parsing, with a fake I²C bus;
-  - part state changes;
+  - Sensirion CRC and framing, and each sensor's conversions and date decoding;
+  - part state changes, the light sensor's ranging, and dark and light decisions;
   - update proofs;
   - history ring buffers.
+- **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, and the room changing.
 - **Bench checks:** each milestone ends with console commands on the real board.
 - **CI:** a compile job for the C5 is added to the public repo's existing workflow.
 
@@ -330,7 +339,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | # | Milestone | Bench check |
 | ---: | --- | --- |
 | 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
-| 2 | Sensor bus and all four drivers | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest |
+| 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
 | 3 | Lights: pipeline, cap, fades, test scene | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone | `time` after a power cut, with and without the coin cell |
 | 5 | Network: join, reconnect, hotspot, mDNS | A 10-second hold starts the hotspot; the board survives router restarts |
@@ -340,6 +349,15 @@ The simulator compiles the **real** sketch and every module for the computer. On
 ## Open questions
 
 - **Rollback:** whether the Arduino core's bootloader has app rollback enabled. Check in milestone 6.
-- **STCC4 commands:** the exact continuous-mode and calibration commands, from the datasheet, in milestone 2.
+- **Sensor details to check on the bench (milestone 2):**
+  - *STCC4, latest reading:* the datasheet says the buffer empties on reading, but not whether a read every 10 s gets the newest of the ten samples or the oldest. The firmware assumes the newest.
+  - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or 0 to 100 % as missing.
+  - *STCC4 status word:* only the testing-mode bit is documented. The firmware reads the word but doesn't act on it.
+  - *STCC4 bypass:* the datasheet ties the fixed 390 ppm to the first 20 s of continuous mode during initial operation. The firmware marks the first 21 s after every start as warming up, to be safe.
+  - *SGP41 timings:* 50 ms for conditioning and measuring, and 10 s of conditioning, come from Sensirion's driver and datasheet. Check that reads 52 ms after the command succeed.
+  - *VEML7700 scale:* the current datasheet (rev. 1.8) gives 0.0042 lx per count at gain 2 and 800 ms. Older revisions, and Adafruit's library, use 0.0036. Compare with a lux meter or a phone at about 5 and 15 lx, the thresholds that matter.
+  - *VEML7700 correction:* Vishay's polynomial is applied above 1000 lx at gains 1/8 and 1/4, per their application note. Adafruit applies it to any reading at those gains.
+  - *VEML7700 ID:* the high byte should be `0xC4` for address 0x10. The firmware only checks the low byte, `0x81`.
+  - *Stuck SDA:* the simulator assumes Wire reports a timeout while SDA is held low. Check what the C5 core really returns, that `digitalRead` sees SDA correctly while Wire owns the pin (the core warns it may not), and that the recovery frees a part held mid-byte.
 - **LED current:** the real mA per channel for the chosen strip, measured in milestone 3.
 - **Hotspot password:** the policy (per device, or set in the family build) is settled with the web stage's setup pages.

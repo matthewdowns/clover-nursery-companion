@@ -1,0 +1,50 @@
+# The pod unplugs as one: CO2, temperature, humidity and VOC. The rest carries on.
+!wait 80
+!unplug pod
+!wait 40
+status
+!expect said Parts: pod faulty
+!expect said VOC faulty
+!expect said light ok, clock ok
+!expect said (1 blink: pod)
+sensors
+!expect said CO2         --
+!expect said VOC index   --
+!expect said Light (VEML7700 at 0x10): ok
+!expect said Clock (DS3231 at 0x68): ok
+!press
+!expect light red
+!wait 0.3
+!expect light off
+!wait 5
+
+# Plugged back in, both boards are found within 30 s and start again.
+!plug pod
+!wait 45
+status
+!expect said Parts: pod ok
+!expect said Status light would show green
+!press
+!expect light green
+!wait 5
+
+# Without the CO2 board there is no temperature or humidity, so the VOC index assumes 25 C and 50 %.
+!unplug co2
+!wait 40
+sensors
+!expect said VOC (SGP41 at 0x59): ok
+!expect said (reduced accuracy
+!expect said Reduced accuracy: no temperature and humidity
+!plug co2
+!wait 45
+sensors
+!expect said Temperature 21.5 C (good
+!expect said NOx index   1 (good
+
+# A part missing from the start is absent, which is normal: no red blinks.
+!unplug light
+reboot
+!wait 3
+status
+!expect said light absent
+!expect said Status light would show green

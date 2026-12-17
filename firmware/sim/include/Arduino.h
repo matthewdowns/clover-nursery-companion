@@ -11,6 +11,7 @@
 #define INPUT 0x01
 #define OUTPUT 0x03
 #define INPUT_PULLUP 0x05
+#define OUTPUT_OPEN_DRAIN 0x13
 #define LOW 0
 #define HIGH 1
 
@@ -61,6 +62,7 @@ extern HardwareSerial Serial;
 
 uint32_t millis();
 uint32_t micros();
+void delayMicroseconds(uint32_t us);
 void pinMode(uint8_t pin, uint8_t mode);
 void digitalWrite(uint8_t pin, uint8_t level);
 int digitalRead(uint8_t pin);
