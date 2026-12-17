@@ -11,6 +11,7 @@
 #include <chrono>
 #include <deque>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <mutex>
 #include <sstream>
@@ -94,8 +95,19 @@ std::string describeFlowers() {
   return text + mA;
 }
 
+bool shownHotspot = false;
+bool shownJoined = false;
+
 void observe() {
   if (!world().stripFault.empty()) fail("LED strip: " + world().stripFault);
+  if (sim::hotspotOn() != shownHotspot) {
+    shownHotspot = sim::hotspotOn();
+    note(shownHotspot ? "hotspot on" : "hotspot off");
+  }
+  if (sim::wifiJoined() != shownJoined) {
+    shownJoined = sim::wifiJoined();
+    note(shownJoined ? "joined Wi-Fi" : "left Wi-Fi");
+  }
   bool changed = false;
   for (int i = 0; i < sim::stripLength; ++i) {
     if (world().strip[i] != lastStrip[i]) changed = true;
@@ -143,8 +155,14 @@ void help() {
        "  !coincell dead|good            the clock's coin cell; a dead one loses the time at the next power cut\n"
        "  !jam [stuck]                   a part holds SDA low: freed by clocking, or for good with stuck\n"
        "  !unjam                         the bus is free again\n"
-       "  !ntp [YYYY-MM-DDTHH:MM:SSZ]    deliver internet time; with a time, the world's time jumps to it\n"
+       "  !ntp [YYYY-MM-DDTHH:MM:SSZ]    deliver internet time, once SNTP has started; with a time,\n"
+       "                                 the world's time jumps to it first\n"
        "  !clockdrift <seconds>          put the DS3231 that far ahead (or behind, if negative)\n"
+       "  !network <name> <password> [dBm] [2.4|5]   a Wi-Fi network in range; quote names with\n"
+       "                                 spaces, and use - for no password\n"
+       "  !router down|up                every network goes out of range, or comes back\n"
+       "  !rssi <dBm>                    every network's signal strength\n"
+       "  !wipe                          erase the flash, as on a new board\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless the service light shows that colour\n"
@@ -251,13 +269,41 @@ bool handle(const std::string& raw) {
       const uint32_t utc = clover::utcFromCivil({uint16_t(y), uint8_t(mo), uint8_t(d), uint8_t(h), uint8_t(mi), uint8_t(s)});
       w.trueUtcAtBoot = utc - w.nowMs / 1000.0;
     }
-    if (!sim::deliverNtp(w.trueUtcAtBoot + w.nowMs / 1000.0)) fail("the firmware isn't listening for internet time");
+    if (!sim::deliverNtp(w.trueUtcAtBoot + w.nowMs / 1000.0)) {
+      fail("the firmware hasn't started internet time: it starts once Wi-Fi joins");
+    }
     note("internet time delivered");
   } else if (command == "clockdrift") {
     double seconds;
     if (!(words >> seconds)) fail("use !clockdrift <seconds>");
     world().clockUtcAtBoot += seconds;
     note("the DS3231 moved " + std::to_string(int(seconds)) + " s");
+  } else if (command == "network") {
+    sim::AccessPoint ap;
+    std::string band;
+    if (!(words >> std::quoted(ap.ssid) >> std::quoted(ap.password))) fail("use !network <name> <password> [dBm] [2.4|5]");
+    if (ap.password == "-") ap.password.clear();
+    words >> ap.rssi >> band;
+    ap.fiveGHz = band != "2.4";
+    ap.channel = ap.fiveGHz ? 36 : 6;
+    auto& list = world().networks;
+    for (auto it = list.begin(); it != list.end();) it = it->ssid == ap.ssid ? list.erase(it) : std::next(it);
+    list.push_back(ap);
+    note("network " + ap.ssid + " in range");
+  } else if (command == "router") {
+    std::string state;
+    words >> state;
+    if (state != "down" && state != "up") fail("use !router down|up");
+    world().routerUp = state == "up";
+    note("router " + state);
+  } else if (command == "rssi") {
+    int dbm;
+    if (!(words >> dbm)) fail("use !rssi <dBm>");
+    for (sim::AccessPoint& ap : world().networks) ap.rssi = dbm;
+    note("signal " + std::to_string(dbm) + " dBm");
+  } else if (command == "wipe") {
+    world().nvs.clear();
+    note("flash erased");
   } else if (command == "room") {
     std::string what;
     double value;

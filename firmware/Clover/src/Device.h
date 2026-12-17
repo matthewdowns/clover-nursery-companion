@@ -26,4 +26,8 @@ constexpr const char* posixTimezone = "UTC0";
 constexpr uint16_t quietStartMinute = 1140;
 constexpr uint16_t quietEndMinute = 420;
 
+constexpr const char* hostname = "clover";  // Reached as clover.local
+constexpr const char* hotspotName = "Clover setup";
+constexpr const char* hotspotPassword = "clover-setup";
+
 }  // namespace clover::device

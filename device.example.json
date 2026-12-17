@@ -13,5 +13,10 @@
   "time": {
     "timezone": "UTC0",
     "quietHours": "19:00-07:00"
+  },
+  "network": {
+    "hostname": "clover",
+    "hotspotName": "Clover setup",
+    "hotspotPassword": "clover-setup"
   }
 }

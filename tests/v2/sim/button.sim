@@ -14,7 +14,7 @@
 !wait 0.5
 !expect light off
 !wait 4.5
-!expect said Hotspot requested
+!expect said Setup hotspot on: Clover setup. It closes in 15 minutes.
 !expect light blue
 !up
 !wait 5

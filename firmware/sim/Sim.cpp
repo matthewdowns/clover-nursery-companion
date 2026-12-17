@@ -107,7 +107,7 @@ bool esp_sntp_enabled() { return world().sntpStarted; }
 
 namespace sim {
 bool deliverNtp(double utc) {
-  if (!sntpCallback) return false;
+  if (!sntpCallback || !world().sntpStarted) return false;
   struct timeval tv;
   tv.tv_sec = decltype(tv.tv_sec)(utc);
   tv.tv_usec = decltype(tv.tv_usec)((utc - double(tv.tv_sec)) * 1e6);

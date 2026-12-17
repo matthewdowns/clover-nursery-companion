@@ -2,6 +2,8 @@
 // and the room and sensor parts on the I²C bus.
 #pragma once
 #include <atomic>
+#include <map>
+#include <vector>
 #include <stddef.h>
 #include <stdint.h>
 #include <string>
@@ -27,6 +29,15 @@ struct Led {
 };
 constexpr int stripLength = 8;
 constexpr double stripMilliampsPerChannel = 15;  // The simulated strip's draw for one channel at full
+
+// A Wi-Fi network in range.
+struct AccessPoint {
+  std::string ssid;
+  std::string password;
+  int rssi = -55;
+  bool fiveGHz = true;
+  int channel = 36;
+};
 
 // Parts that can be unplugged. The pod is the CO2 board and the VOC board together.
 enum PartId { Co2Part, VocPart, LightPart, ClockPart, partCount };
@@ -56,6 +67,10 @@ struct World {
   double stripPeakMilliamps = 0;  // The most the strip drew since the last !expect peak
   double stripStepMilliamps = 0;  // The biggest rise from one frame to the next since the last !expect step
   std::string stripFault;         // A frame the firmware should never have sent
+  // Wi-Fi: a set-up home network by default, saved in flash and in range.
+  std::vector<AccessPoint> networks {{"Home", "home-password", -55, true, 36}};
+  bool routerUp = true;
+  std::map<std::string, std::string> nvs {{"wifi/ssid", "Home"}, {"wifi/pass", "home-password"}};
   std::string said;   // Console output since the last check.
   std::string input;  // Typed text waiting for the firmware console.
 };
@@ -69,6 +84,14 @@ void sclRose();  // A recovery clock on SCL
 void plug(PartId part, bool in);
 // Power to the parts was cut and restored: they start fresh, and the clock needs its coin cell.
 void powerCycleParts();
+// Wi-Fi, in Network.cpp.
+std::string saveNetworks();
+void loadNetworks(const std::string& hex);
+std::string saveFlash();
+void loadFlash(const std::string& hex);
+bool hotspotOn();
+bool wifiJoined();
+
 // The LED strip, in Strip.cpp.
 double stripMilliamps();
 void stripDark();  // The LED supply is gone: the LEDs forget their colours.

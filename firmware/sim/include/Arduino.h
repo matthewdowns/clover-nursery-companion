@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 #define INPUT 0x01
 #define OUTPUT 0x03
@@ -17,6 +18,18 @@
 
 // XIAO ESP32-C5 pads, as in the board's pins_arduino.h.
 static const uint8_t D0 = 1, D1 = 0, D2 = 25, D3 = 7, D4 = 23, D5 = 24, D6 = 11, D7 = 12, D8 = 8, D9 = 9, D10 = 10;
+
+// Arduino's String, only as far as the firmware uses it.
+class String {
+ public:
+  String(const char* text = "") : text_(text ? text : "") {}
+  String(const std::string& text) : text_(text) {}
+  const char* c_str() const { return text_.c_str(); }
+  size_t length() const { return text_.size(); }
+
+ private:
+  std::string text_;
+};
 
 class Print {
  public:

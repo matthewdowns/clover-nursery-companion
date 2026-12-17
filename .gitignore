@@ -44,6 +44,8 @@ v2-lights-test
 v2-lights-test.exe
 v2-time-test
 v2-time-test.exe
+v2-network-test
+v2-network-test.exe
 .DS_Store
 Thumbs.db
 

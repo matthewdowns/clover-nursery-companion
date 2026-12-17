@@ -10,9 +10,10 @@ time
 # Internet time is better. A DS3231 more than 2 s off is set right, to the second.
 !clockdrift 30
 !reset power
-!wait 1.5
+!wait 2.5
 time
-!expect said Clock:  2026-01-01 12:00:32 UTC, 0 s from the time in use
+!expect said Clock:  2026-01-01 12:00:33 UTC, 0 s from the time in use
+!expect said Time:   2026-01-01 12:00:33 UTC, from the clock (DS3231)
 !ntp
 !wait 2
 !expect said Internet time: 2026-01-01 12:00:0
@@ -63,6 +64,7 @@ time
 !expect light green
 
 # Internet time replaces a phone's even where the DS3231 agrees.
+!wait 2
 !ntp 2026-01-02T08:00:10Z
 !wait 1
 time

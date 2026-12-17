@@ -11,6 +11,7 @@
 #include "src/core/Health.h"
 #include "src/core/StateStore.h"
 #include "src/lights/Lights.h"
+#include "src/net/Network.h"
 #include "src/power/SupplyMonitor.h"
 #include "src/sensors/Parts.h"
 #include "src/sensors/Sensors.h"
@@ -34,6 +35,7 @@ Bus bus;
 Sensors sensors(bus, store);
 Lights flowers;
 TimeService timeService(sensors, store);
+Network network;
 
 uint32_t lastSupplySample = 0;
 
@@ -47,7 +49,8 @@ StatusInputs currentInputs() {
   inputs.powerWeak = supply.state() == Supply::Weak;
   inputs.faultyPart = sensors.faultyPart();
   inputs.clockProblem = sensors.clockLost();
-  // Wi-Fi and the hotspot report here from milestone 5.
+  inputs.hotspot = network.hotspot();
+  inputs.wifiProblem = network.problem(millis());
   return inputs;
 }
 
@@ -96,6 +99,7 @@ void cmdStatus(Print& out, const char*) {
   out.printf("Loop: slowest %.2f ms\n", health.slowestLoopMicros() / 1000.0);
   out.printf("Supply: %.2f V, %s, LED cap %u %%\n", supply.millivolts() / 1000.0, supplyName(supply.state()),
              supply.capPercent());
+  network.printStatus(out, millis());
   printTimeLine(out, "Time: ");
   out.printf("Flowers: %s, about %u mA\n", lights::sceneName(flowers.scenes().scene()),
              flowers.lit() ? flowers.rendered().milliamps : 0);
@@ -345,6 +349,63 @@ void cmdTime(Print& out, const char* args) {
   }
 }
 
+// Reads one word, or a "quoted phrase", and moves past it and the spaces after.
+bool takeWord(const char*& p, char* out, size_t size) {
+  size_t n = 0;
+  const char end = *p == '"' ? '"' : ' ';
+  if (end == '"') ++p;
+  while (*p && *p != end) {
+    if (n + 1 >= size) return false;
+    out[n++] = *p++;
+  }
+  if (end == '"' && *p++ != '"') return false;
+  out[n] = '\0';
+  while (*p == ' ') ++p;
+  return n > 0;
+}
+
+void cmdWifi(Print& out, const char* args) {
+  if (!*args) {
+    network.printStatus(out, millis());
+  } else if (strncmp(args, "set ", 4) == 0) {
+    const char* p = args + 4;
+    char ssid[Network::ssidMax + 1];
+    char password[Network::passwordMax + 2] = "";
+    const char* why = "";
+    bool ok = takeWord(p, ssid, sizeof ssid);
+    if (ok && *p == '"') {
+      // Quoted, a password keeps every space, even at either end.
+      const char* end = strrchr(p + 1, '"');
+      const size_t length = end ? size_t(end - p - 1) : 0;
+      ok = end && end[1] == '\0' && length < sizeof password;
+      if (ok) memcpy(password, p + 1, length);
+      if (ok) password[length] = '\0';
+    } else if (ok) {
+      ok = strlen(p) < sizeof password;
+      if (ok) strcpy(password, p);
+    }
+    if (!ok) {
+      out.println("Use: wifi set <network> <password>. Quote a name or password with spaces in it.");
+    } else if (network.save(ssid, password, why)) {
+      out.printf("Saved %s. Joining it.\n", ssid);
+    } else {
+      out.printf("Not saved: %s.\n", why);
+    }
+  } else if (strcmp(args, "forget") == 0) {
+    network.forget();
+    out.println("Home network forgotten. The setup hotspot starts.");
+  } else if (strcmp(args, "scan") == 0) {
+    out.println(network.scan(out) ? "Scanning." : "Can't scan now: wait for the last scan, or for the hotspot to close.");
+  } else {
+    out.println("Use: wifi, wifi set <network> <password>, wifi forget or wifi scan");
+  }
+}
+
+void cmdHotspot(Print& out, const char*) {
+  network.startHotspot();
+  out.println("Starting the setup hotspot.");
+}
+
 void cmdReboot(Print& out, const char*) {
   out.println("Restarting.");
   Serial.flush();
@@ -366,6 +427,8 @@ const Console::Command commands[] = {
     {"time", "time                 the time, its source, local time and quiet hours;\n"
              "                       time set YYYY-MM-DDTHH:MM:SSZ sets it as a phone would",
      cmdTime},
+    {"wifi", "wifi                 Wi-Fi state; also set <network> <password>, forget, scan", cmdWifi},
+    {"hotspot", "hotspot              start the setup hotspot", cmdHotspot},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
 Console console(Serial, commands, sizeof commands / sizeof commands[0]);
@@ -392,7 +455,7 @@ void handleEvents(uint32_t now) {
   for (Event event = events.pop(); event != Event::None; event = events.pop()) {
     switch (event) {
       case Event::ShowStatus: statusLight.show(now); break;
-      case Event::HotspotRequested: Serial.println("Hotspot requested. The network arrives in milestone 5."); break;
+      case Event::HotspotRequested: network.startHotspot(); break;
       case Event::None: break;
     }
   }
@@ -412,6 +475,7 @@ void setup() {
   bus.begin(Serial);
   sensors.begin(Serial);
   timeService.begin(Serial);
+  network.begin(Serial);
   const bool started = flowers.begin(pins::ledData, [] { return SupplyMonitor::supplyFromPin(board::supplyPinMillivolts()); });
   if (!started) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
@@ -426,6 +490,8 @@ void loop() {
     lastSupplySample = now;
     supply.sample(board::supplyPinMillivolts(), now, flowers.lit());
   }
+  network.tick(now);
+  if (network.joined()) timeService.ntp().start();
   timeService.tick(now);
   flowers.tick(now, {supply.state(), supply.capPercent(), sensors.room() == Room::Dark || timeService.quiet(now)});
   sensors.setFlowerLevel(flowers.levelPercent());

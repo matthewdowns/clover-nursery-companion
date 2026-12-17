@@ -22,7 +22,7 @@ class Console {
  private:
   void run(char* line);
 
-  static constexpr size_t lineMax = 96;
+  static constexpr size_t lineMax = 160;  // Room for wifi set with a 32-character name and a 63-character password, quoted
   static constexpr uint8_t charsPerTick = 64;
   Stream& io_;
   const Command* commands_;

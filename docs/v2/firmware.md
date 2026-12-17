@@ -166,10 +166,12 @@ A better source always replaces a worse one, and a worse one never replaces a be
 
 ### Network
 
-- **Home Wi-Fi:** joins using the saved network. The C5 chooses 2.4 or 5 GHz itself.
-- **Reconnecting:** retries back off from 1 s up to 60 s. The status turns amber after 3 minutes disconnected, or below −75 dBm. Wi-Fi trouble never reboots the board.
-- **Setup hotspot:** starts when no network is saved, or on a 10-second button hold. Its name and password come from the family build. If a home network is saved, it closes after 15 minutes and the board rejoins home. The pages the hotspot serves belong to stage 4.
-- **Local name:** an mDNS name from the family build, such as `clover.local`.
+- **Home Wi-Fi:** joins using the saved network. The C5 chooses 2.4 or 5 GHz itself. The network's name and password are kept in flash, in their own small NVS namespace, until the settings store takes them over in milestone 7. The password is never printed.
+- **Reconnecting:** the firmware does its own reconnecting; the core's auto-reconnect is off. Each try gives up after 20 s. Retries back off from 1 s, doubling up to 60 s, and go back to 1 s once joined. The status turns amber after 3 minutes without home Wi-Fi, or while connected below −75 dBm. Wi-Fi trouble never reboots the board.
+- **Setup hotspot:** starts when no network is saved, or on a 10-second button hold, or from the console. Its name and password come from `device.json`. While it's on, the board leaves home Wi-Fi. If a home network is saved, it closes after 15 minutes and the board rejoins home. Saving a network closes it at once. Forgetting the network starts it, with no time limit. The pages the hotspot serves belong to stage 4.
+- **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
+- **Internet time:** SNTP starts at the first join.
+- **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
 
 ### Status light and button
 
@@ -234,7 +236,8 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `lights test` / `lights off` / `lights night` | Light checks and the night light |
 | `lights colour <r> <g> <b> <w>` / `lights breathe <r> <g> <b> <w>` / `lights set <plate> <r> <g> <b> <w>` | A steady colour, slow breathing, or one plate, each channel 0–255 |
 | `power` | Supply voltage, LED cap and brownout history |
-| `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Network |
+| `wifi` | State, network, signal, band, channel and address; the hotspot and its time left; the local name |
+| `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Saves and joins a network, forgets it, or lists networks in range. Quote a name or password with spaces; a quoted password keeps them all. |
 | `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
 | `time set 2026-12-17T18:27:26Z` | Sets the time in UTC, as a phone would |
 | `hotspot` | Starts the setup hotspot |
@@ -281,8 +284,11 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | `room.darkLux` / `room.lightLux` | 5 / 15 | Dark must be below light |
 | `time.timezone` | `"UTC0"` | A POSIX timezone, such as `"CST6CDT,M3.2.0,M11.1.0"` |
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
+| `network.hostname` | `"clover"` | The local name, as `clover.local`: 1–31 lowercase letters, digits and inner hyphens |
+| `network.hotspotName` | `"Clover setup"` | 1–32 characters |
+| `network.hotspotPassword` | `"clover-setup"` | 8–63 characters. The example's is public, so the build warns if a family's `device.json` keeps it. |
 
-Anything left out takes the default from `device.example.json`. The mDNS name and the hotspot's name and password join in their milestones.
+Anything left out takes the default from `device.example.json`.
 
 `tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A family build uses `device.json` beside the `clover` submodule, or `--device` names another file. In a plain checkout, `device.local.json` does the same. The build then copies the sketch to `build/v2-custom/` with that device's header, so the checkout stays clean.
 
@@ -335,8 +341,12 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!unplug pod`, `!plug pod` | Unplugs or replugs a part: `pod` (both pod boards), `co2`, `voc`, `light` or `clock` |
 | `!coincell dead` | Kills the clock's coin cell, so the next power cut stops its oscillator. `good` fits a new one. |
 | `!jam`, `!jam stuck`, `!unjam` | A part holds SDA low: until clocked free, or for good until `!unjam` |
-| `!ntp`, `!ntp 2026-01-01T19:00:00Z` | Delivers internet time, as SNTP will once Wi-Fi is up. With a time, the world's time jumps to it first. |
+| `!ntp`, `!ntp 2026-01-01T19:00:00Z` | Delivers internet time, once the firmware has started SNTP. With a time, the world's time jumps to it first. |
 | `!clockdrift 30` | Puts the DS3231 that many seconds ahead, or behind if negative |
+| `!network Cottage cottage-pass -60 2.4` | Puts a Wi-Fi network in range, with its password (`-` for none), signal and band. Quote a name or password with spaces. |
+| `!router down`, `!router up` | Every network goes out of range, or comes back |
+| `!rssi -80` | Sets every network's signal strength |
+| `!wipe` | Erases the flash, as on a new board |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
 | `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
 | `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
@@ -345,11 +355,13 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 **Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring and reports 390 ppm for its first 20 s. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
 
+**Wi-Fi:** the simulated world starts as a board that's already set up: a network called Home, with its password saved in the simulated flash, is in range at −55 dBm on 5 GHz. Joining takes 2 s and only succeeds with the right password for a network in range while the router is up. The simulated flash keeps what the firmware saves through restarts, as NVS does.
+
 **LED strip:** the simulated SK6812 strip decodes each RMT frame bit by bit and checks every bit's timing against the datasheet. Its current comes from its own model of 15 mA per channel at full. A malformed frame, or any frame sent while the LED supply is off, stops the simulation. The LEDs go dark when the supply does, and keep their last frame through a restart of the board alone. The simulator prints what the flowers show each time they settle.
 
 **Watching:** the simulator prints every change of the service light, and warns if the LED data line ever goes high.
 
-**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same hardware: the supply, the room, which parts are plugged in, the clock and its coin cell, a jammed bus, whether the STCC4 is still measuring, and what the LEDs show. A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
+**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same hardware: the supply, the room, which parts are plugged in, the clock and its coin cell, a jammed bus, whether the STCC4 is still measuring, what the LEDs show, the Wi-Fi networks in range, and the flash. A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
 
 **Scenarios:** scripts in [tests/v2/sim](../../tests/v2/sim/) are run by `tools/v2.py test`.
 
@@ -363,6 +375,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source, POSIX timezones against known 2026 transitions, and quiet hours;
+  - the network's decisions: joining, back-off, amber, the hotspot's window, and saving or forgetting a network at any moment;
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - update proofs;
@@ -379,7 +392,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
 | 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |
-| 5 | Network: join, reconnect, hotspot, mDNS | A 10-second hold starts the hotspot; the board survives router restarts |
+| 5 | Network: join, reconnect, hotspot, mDNS. **Built and simulated; bench check pending hardware.** | A 10-second hold starts the hotspot; the board survives router restarts |
 | 6 | Updates: engine, proof, trial boot, rollback | A good image commits; a deliberately bad image rolls back |
 | 7 | Store: settings, history, VOC state | History and VOC learning survive a reboot |
 
@@ -406,4 +419,9 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *DS3231 write:* that writing the seconds register restarts the second, so a write at the start of a second keeps the DS3231 in step, and that writing 0 to the status register clears the oscillator-stop flag.
   - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the light purple.
   - *SNTP:* that the sync callback arrives once Wi-Fi is up (milestone 5), with the C library's own clock left unused.
-- **Hotspot password:** the policy (per device, or set in the family build) is settled with the web stage's setup pages.
+- **Hotspot password:** settled: the family build sets the hotspot's name and password in `device.json`.
+- **Network details to check on the bench (milestone 5):**
+  - *Band:* that `setBandMode(WIFI_BAND_MODE_AUTO)` lets the C5 pick 5 GHz, and how the bundled antenna does on each band.
+  - *Router restarts:* that the board rejoins without a reboot, and how long the core takes to report a lost link.
+  - *Local name:* that `clover.local` answers on home Wi-Fi and on the hotspot.
+  - *Scanning:* scans are refused while the hotspot is on, because the board runs it alone. The stage 4 setup pages will want a list of networks; running the hotspot and home Wi-Fi together is the likely answer.

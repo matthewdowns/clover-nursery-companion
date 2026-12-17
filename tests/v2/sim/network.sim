@@ -1,0 +1,97 @@
+# A set-up board joins its saved home network, takes its local name, and starts internet time.
+!wait 3
+!expect said Wi-Fi: joined Home, -55 dBm, 5 GHz channel 36.
+!expect said Local name: clover.local
+wifi
+!expect said Wi-Fi: connected to Home, -55 dBm, 5 GHz channel 36, 192.168.1.50
+!ntp
+!wait 1
+!expect said Internet time:
+
+# The router going away never reboots the board. It tries again with growing waits, and the
+# light turns amber after 3 minutes. When the router returns, it rejoins within a minute.
+!router down
+!wait 185
+wifi
+!expect said failed tries, next wait 60 s
+!press
+!expect light amber
+!wait 5
+!router up
+!wait 65
+!expect said Wi-Fi: joined Home
+status
+!expect said last reset: power on
+!expect said Status light would show green
+
+# A weak signal is amber too.
+!rssi -80
+!wait 2
+!press
+!expect light amber
+!wait 5
+!rssi -55
+!wait 2
+
+# A new network: a short password is refused; a good one is saved and joined, on 2.4 GHz.
+!network Cottage cottage-pass -60 2.4
+wifi set Cottage short
+!expect said Not saved: a Wi-Fi password is 8 to 63 characters
+wifi set Cottage cottage-pass
+!expect said Saved Cottage. Joining it.
+!wait 3
+!expect said Wi-Fi: left Home.
+!expect said Wi-Fi: joined Cottage, -60 dBm, 2.4 GHz channel 6.
+wifi scan
+!wait 2
+!expect said 2 networks:
+!expect said Cottage
+
+# A quoted password keeps its spaces, even at either end. The longest name and password fit.
+!network "Two words" " spaced pass "
+wifi set "Two words" " spaced pass "
+!wait 3
+!expect said Wi-Fi: joined Two words
+!network ABCDEFGHIJKLMNOPQRSTUVWXYZ012345 abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0
+wifi set "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345" "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0"
+!wait 3
+!expect said Wi-Fi: joined ABCDEFGHIJKLMNOPQRSTUVWXYZ012345
+wifi set Cottage cottage-pass
+!wait 3
+
+# The saved network survives a restart, so the board rejoins it.
+reboot
+!wait 3
+!expect said Wi-Fi: joined Cottage
+
+# A 10-second hold starts the setup hotspot: blue, then it closes after 15 minutes and rejoins.
+!down
+!wait 10.1
+!up
+!expect said Setup hotspot on: Clover setup. It closes in 15 minutes.
+!wait 5
+!press
+!expect light blue
+!wait 5
+wifi
+!expect said Hotspot: Clover setup
+!wait 900
+!expect said Setup hotspot off.
+!wait 3
+!expect said Wi-Fi: joined Cottage
+
+# Forgetting the network starts the hotspot, with no time limit.
+wifi forget
+!wait 1
+!expect said Setup hotspot on: Clover setup. It stays on until a home network is saved.
+!wait 1800
+wifi
+!expect said Wi-Fi: setup hotspot, no home network saved
+
+# A new board, with nothing in flash, starts in the hotspot.
+!wipe
+!reset power
+!wait 1
+!expect said Setup hotspot on: Clover setup. It stays on until a home network is saved.
+!press
+!expect light blue
