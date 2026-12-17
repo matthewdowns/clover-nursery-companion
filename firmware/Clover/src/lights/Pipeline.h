@@ -1,0 +1,69 @@
+// The flower lights' pipeline, after the scene and the fade:
+//   gamma → night limit → current cap → whole PWM steps for the strip.
+// The cap is the last step, so nothing upstream can get past it. Pure logic, so host tests can check it.
+#pragma once
+#include <stdint.h>
+
+namespace clover::lights {
+
+constexpr uint8_t maxLeds = 8;
+constexpr uint8_t maxPlates = 4;
+
+struct Rgbw {
+  uint8_t r = 0, g = 0, b = 0, w = 0;
+  bool operator==(const Rgbw& o) const { return r == o.r && g == o.g && b == o.b && w == o.w; }
+  bool operator!=(const Rgbw& o) const { return !(*this == o); }
+  bool dark() const { return !(r | g | b | w); }
+};
+
+struct Layout {
+  uint8_t plateCount;
+  const uint8_t* ledsOnPlate;
+  uint8_t ledCount;
+  bool hasWhite;  // False for RGB strips: white is then mixed from red, green and blue.
+  uint16_t milliampsPerChannel;
+  uint16_t capMilliamps;  // The family cap
+  uint8_t nightLimitPercent;
+};
+
+struct Limits {
+  uint16_t capMilliamps;  // The cap in force: the family cap, less whatever the supply asks.
+  bool night;             // The room is dark: hold the lights to the night limit.
+};
+
+// What the strip shows: PWM steps per LED, in chain order.
+struct Frame {
+  Rgbw led[maxLeds];
+  uint8_t count = 0;
+  bool operator==(const Frame& o) const {
+    if (count != o.count) return false;
+    for (uint8_t i = 0; i < count; ++i) {
+      if (led[i] != o.led[i]) return false;
+    }
+    return true;
+  }
+  bool operator!=(const Frame& o) const { return !(*this == o); }
+};
+
+struct Rendered {
+  Frame frame;
+  uint16_t milliamps = 0;  // Estimated, from the PWM steps sent
+  bool nightLimited = false;
+  bool capped = false;
+};
+
+constexpr float gammaExponent = 2.2f;
+constexpr uint32_t budgetRiseMs = 2000;  // A rising budget takes this long to cover the whole family cap.
+
+// The current budget in force, moved towards what is allowed now. A lower budget applies at once,
+// since that is the safe way; a higher one rises gradually, so lifting the night limit or restoring
+// the cap brightens the flowers smoothly instead of in one frame.
+float rampBudget(float current, float allowed, float familyCap, uint32_t elapsedMs);
+
+// A perceived level (0–255) to the PWM duty that looks like it (0–1).
+float gamma(uint8_t level);
+uint16_t estimateMilliamps(const Frame& frame, uint16_t milliampsPerChannel);
+// Plate colours, already faded, to what the strip shows.
+Rendered render(const Rgbw plates[], const Layout& layout, const Limits& limits);
+
+}  // namespace clover::lights

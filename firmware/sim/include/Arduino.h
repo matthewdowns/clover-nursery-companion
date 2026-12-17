@@ -72,6 +72,22 @@ bool ledcAttach(uint8_t pin, uint32_t frequency, uint8_t resolution);
 bool ledcWrite(uint8_t pin, uint32_t duty);
 void enableLoopWDT();
 
+// The RMT peripheral, as in esp32-hal-rmt.h. The simulator decodes what is sent as LED frames.
+typedef enum { RMT_RX_MODE = 0, RMT_TX_MODE = 1 } rmt_ch_dir_t;
+typedef enum { RMT_MEM_NUM_BLOCKS_1 = 1, RMT_MEM_NUM_BLOCKS_2 = 2 } rmt_reserve_memsize_t;
+typedef union {
+  struct {
+    uint32_t duration0 : 15;
+    uint32_t level0 : 1;
+    uint32_t duration1 : 15;
+    uint32_t level1 : 1;
+  };
+  uint32_t val;
+} rmt_data_t;
+bool rmtInit(int pin, rmt_ch_dir_t direction, rmt_reserve_memsize_t memsize, uint32_t frequency_Hz);
+bool rmtSetEOT(int pin, uint8_t level);
+bool rmtWrite(int pin, rmt_data_t* data, size_t symbols, uint32_t timeout_ms);
+
 class EspClass {
  public:
   uint32_t getFreeHeap();

@@ -19,6 +19,7 @@ class Veml7700 : public PartDriver {
   void turn(Bus& bus, uint32_t now) override;
   void setFlowerLevel(uint8_t percentOfCap) { flowers_ = percentOfCap; }
   uint8_t range() const { return range_; }
+  Room room() const { return room_.room(); }
 
  private:
   enum class Step : uint8_t { Probe, Configure, Read, Verify };

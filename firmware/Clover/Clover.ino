@@ -3,12 +3,14 @@
 
 #include "src/Version.h"
 #include "src/board/Board.h"
+#include "src/board/Pins.h"
 #include "src/bus/Bus.h"
 #include "src/console/Console.h"
 #include "src/core/Calendar.h"
 #include "src/core/Events.h"
 #include "src/core/Health.h"
 #include "src/core/StateStore.h"
+#include "src/lights/Lights.h"
 #include "src/power/SupplyMonitor.h"
 #include "src/sensors/Parts.h"
 #include "src/sensors/Sensors.h"
@@ -29,6 +31,7 @@ EventQueue<8> events;
 StateStore store;
 Bus bus;
 Sensors sensors(bus, store);
+Lights flowers;
 
 uint32_t lastSupplySample = 0;
 
@@ -75,6 +78,8 @@ void cmdStatus(Print& out, const char*) {
   out.printf("Loop: slowest %.2f ms\n", health.slowestLoopMicros() / 1000.0);
   out.printf("Supply: %.2f V, %s, LED cap %u %%\n", supply.millivolts() / 1000.0, supplyName(supply.state()),
              supply.capPercent());
+  out.printf("Flowers: %s, about %u mA\n", lights::sceneName(flowers.scenes().scene()),
+             flowers.lit() ? flowers.rendered().milliamps : 0);
   out.print("Parts:");
   const Readings readings = store.snapshot();
   for (uint8_t i = 0; i < sensorPartCount; ++i) {
@@ -97,7 +102,9 @@ void cmdStatus(Print& out, const char*) {
 void cmdPower(Print& out, const char*) {
   out.printf("Supply %.2f V (%s), lowest %.2f V\n", supply.millivolts() / 1000.0, supplyName(supply.state()),
              supply.lowest() / 1000.0);
-  out.printf("LED cap %u %% of the family cap\n", supply.capPercent());
+  out.printf("LED cap %u %% of the family cap: %u of %u mA\n", supply.capPercent(), flowers.capInForce(),
+             flowers.layout().capMilliamps);
+  out.printf("Flowers draw about %u mA\n", flowers.lit() ? flowers.rendered().milliamps : 0);
   out.printf("Last reset: %s%s\n", health.resetReason(), health.afterBrownout() ? " (started at half cap)" : "");
 }
 
@@ -187,6 +194,78 @@ void cmdSensors(Print& out, const char*) {
   }
 }
 
+// Reads "<r> <g> <b> <w>", each 0–255.
+bool parseColour(const char* text, lights::Rgbw& colour) {
+  int v[4];
+  char extra;
+  if (sscanf(text, "%d %d %d %d %c", &v[0], &v[1], &v[2], &v[3], &extra) != 4) return false;
+  for (int x : v) {
+    if (x < 0 || x > 255) return false;
+  }
+  colour = {uint8_t(v[0]), uint8_t(v[1]), uint8_t(v[2]), uint8_t(v[3])};
+  return true;
+}
+
+void printLights(Print& out) {
+  const lights::Rendered& r = flowers.rendered();
+  const lights::Layout& layout = flowers.layout();
+  out.printf("Scene: %s\n", lights::sceneName(flowers.scenes().scene()));
+  uint8_t led = 0;
+  for (uint8_t p = 0; p < layout.plateCount; ++p) {
+    const lights::Rgbw& c = r.frame.led[led];
+    out.printf("  Plate %u: rgbw(%u, %u, %u, %u) on %u LED%s\n", p + 1, c.r, c.g, c.b, c.w, layout.ledsOnPlate[p],
+               layout.ledsOnPlate[p] == 1 ? "" : "s");
+    led += layout.ledsOnPlate[p];
+  }
+  out.printf("About %u mA, cap in force %u mA (%u %% of the family cap of %u mA)\n", r.milliamps, flowers.capInForce(),
+             supply.capPercent(), layout.capMilliamps);
+  if (r.nightLimited) out.printf("Held to the night limit: the room is dark (%u %% of the cap)\n", layout.nightLimitPercent);
+  if (r.capped) out.println("Held to the cap.");
+  if (!flowers.live()) out.println("The LED supply is off, so nothing is sent.");
+  if (!flowers.ready()) out.println("The LED output didn't start.");
+}
+
+void cmdLights(Print& out, const char* args) {
+  char word[12] = "";
+  int consumed = 0;
+  sscanf(args, "%11s %n", word, &consumed);
+  const char* rest = args + consumed;
+  lights::Rgbw colour;
+  lights::Scenes& scenes = flowers.scenes();
+  if (!*word) {
+    printLights(out);
+  } else if (strcmp(word, "off") == 0) {
+    scenes.off();
+    out.println("Flowers fading off.");
+  } else if (strcmp(word, "night") == 0) {
+    scenes.night();
+    out.println("Night light.");
+  } else if (strcmp(word, "test") == 0) {
+    scenes.test(millis());
+    out.printf("Testing each plate in turn: red, green, blue, white. Then all at full for %lu s.\n",
+               (unsigned long)(lights::Scenes::testFullMs / 1000));
+  } else if (strcmp(word, "colour") == 0 && parseColour(rest, colour)) {
+    scenes.steady(colour);
+    out.println("Steady colour.");
+  } else if (strcmp(word, "breathe") == 0 && parseColour(rest, colour)) {
+    scenes.breathe(colour);
+    out.println("Slow breathing.");
+  } else if (strcmp(word, "set") == 0) {
+    int plate = 0;
+    int skip = 0;
+    lights::Rgbw showing[lights::maxPlates];
+    flowers.showing(showing);
+    if (sscanf(rest, "%d %n", &plate, &skip) == 1 && parseColour(rest + skip, colour) &&
+        scenes.set(uint8_t(plate - 1), colour, showing)) {
+      out.printf("Plate %d set.\n", plate);
+    } else {
+      out.printf("Use: lights set <plate 1-%u> <r> <g> <b> <w>, each 0-255\n", flowers.layout().plateCount);
+    }
+  } else {
+    out.println("Use: lights [off|night|test|colour <r> <g> <b> <w>|breathe <r> <g> <b> <w>|set <plate> <r> <g> <b> <w>]");
+  }
+}
+
 void cmdReboot(Print& out, const char*) {
   out.println("Restarting.");
   Serial.flush();
@@ -201,6 +280,10 @@ const Console::Command commands[] = {
     {"button", "button               service button state", cmdButton},
     {"i2c", "i2c scan             list the addresses that answer on the sensor bus", cmdI2c},
     {"sensors", "sensors              latest readings, with how far to trust them", cmdSensors},
+    {"lights", "lights               what the flowers show; also off, night, test,\n"
+               "                       colour <r> <g> <b> <w>, breathe <r> <g> <b> <w>,\n"
+               "                       set <plate> <r> <g> <b> <w>",
+     cmdLights},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
 Console console(Serial, commands, sizeof commands / sizeof commands[0]);
@@ -246,6 +329,8 @@ void setup() {
   statusLight.boot(now);
   bus.begin(Serial);
   sensors.begin(Serial);
+  const bool started = flowers.begin(pins::ledData, [] { return SupplyMonitor::supplyFromPin(board::supplyPinMillivolts()); });
+  if (!started) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
   Serial.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());
 }
@@ -256,8 +341,10 @@ void loop() {
 
   if (now - lastSupplySample >= supplyEveryMs) {
     lastSupplySample = now;
-    supply.sample(board::supplyPinMillivolts(), now, false);  // No lights until milestone 3.
+    supply.sample(board::supplyPinMillivolts(), now, flowers.lit());
   }
+  flowers.tick(now, {supply.state(), supply.capPercent(), sensors.room() == Room::Dark});
+  sensors.setFlowerLevel(flowers.levelPercent());
 
   bus.tick(now);  // One sensor part's turn, at most one short transaction.
   sensors.tick();

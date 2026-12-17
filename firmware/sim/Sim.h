@@ -19,6 +19,15 @@ struct Room {
   double lux = 120;
 };
 
+// One LED as the strip shows it: PWM steps per channel.
+struct Led {
+  uint8_t r = 0, g = 0, b = 0, w = 0;
+  bool operator==(const Led& o) const { return r == o.r && g == o.g && b == o.b && w == o.w; }
+  bool operator!=(const Led& o) const { return !(*this == o); }
+};
+constexpr int stripLength = 8;
+constexpr double stripMilliampsPerChannel = 15;  // The simulated strip's draw for one channel at full
+
 // Parts that can be unplugged. The pod is the CO2 board and the VOC board together.
 enum PartId { Co2Part, VocPart, LightPart, ClockPart, partCount };
 
@@ -39,6 +48,12 @@ struct World {
   bool clockStopped = false;           // The DS3231's oscillator-stop flag.
   int jam = 0;                         // SDA held low: > 0 until that many SCL clocks, < 0 for good.
   bool wireStarted = false;
+  bool rmtStarted = false;
+  uint32_t rmtHz = 0;
+  Led strip[stripLength];
+  double stripPeakMilliamps = 0;  // The most the strip drew since the last !expect peak
+  double stripStepMilliamps = 0;  // The biggest rise from one frame to the next since the last !expect step
+  std::string stripFault;         // A frame the firmware should never have sent
   std::string said;   // Console output since the last check.
   std::string input;  // Typed text waiting for the firmware console.
 };
@@ -48,10 +63,14 @@ World& world();
 // The sensor parts, in Parts.cpp.
 uint8_t i2cWrite(uint8_t address, const uint8_t* data, size_t length);  // Wire's codes: 0 ok, 2 NACK, 5 timeout
 size_t i2cRead(uint8_t address, uint8_t* data, size_t length);          // Bytes sent; 0 is a NACK.
-void sclRose();                                                          // A recovery clock on SCL
+void sclRose();  // A recovery clock on SCL
 void plug(PartId part, bool in);
 // Power to the parts was cut and restored: they start fresh, and the clock needs its coin cell.
 void powerCycleParts();
+// The LED strip, in Strip.cpp.
+double stripMilliamps();
+void stripDark();  // The LED supply is gone: the LEDs forget their colours.
+
 // The hardware state that outlives a simulated restart, as one word, and back.
 std::string saveHardware();
 void loadHardware(const std::string& saved);

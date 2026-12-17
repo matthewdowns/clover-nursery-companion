@@ -3,6 +3,7 @@
 #pragma once
 #include <Arduino.h>
 #include "../bus/Bus.h"
+#include "../Device.h"
 #include "../core/StateStore.h"
 #include "../status/StatusLight.h"
 #include "Ds3231.h"
@@ -15,7 +16,12 @@ namespace clover {
 class Sensors {
  public:
   Sensors(Bus& bus, StateStore& store)
-      : bus_(bus), store_(store), pod_(store), voc_(store, pod_), light_(store), clock_(store) {}
+      : bus_(bus),
+        store_(store),
+        pod_(store),
+        voc_(store, pod_),
+        light_(store, RoomLightConfig {device::darkLux, device::lightLux}),
+        clock_(store) {}
 
   void begin(Print& log);
   void tick();
@@ -30,6 +36,7 @@ class Sensors {
 
   PartState state(SensorPart part) const { return driver(part).health().state(); }
   uint8_t lightRange() const { return light_.range(); }
+  Room room() const { return light_.room(); }
   static const char* describe(SensorPart part);
 
  private:

@@ -29,6 +29,10 @@ std::atomic<long long> lastPass {0};
 long lineNumber = 0;
 clover::Rgb shownLight = clover::colours::off;
 bool dataWarned = false;
+sim::Led printedStrip[sim::stripLength];
+sim::Led lastStrip[sim::stripLength];
+uint32_t stripChangedAt = 0;
+constexpr uint32_t settleMs = 250;  // Fades aren't printed step by step: only where they settle.
 
 long long realMs() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
@@ -67,7 +71,44 @@ std::string nameOf(clover::Rgb now) {
   return text;
 }
 
+std::string describeLed(const sim::Led& led) {
+  if (led == sim::Led()) return "off";
+  char text[40];
+  snprintf(text, sizeof text, "rgbw(%u, %u, %u, %u)", led.r, led.g, led.b, led.w);
+  return text;
+}
+
+std::string describeFlowers() {
+  std::string text;
+  uint8_t led = 0;
+  for (uint8_t p = 0; p < clover::device::plateCount; ++p) {
+    std::string plate = describeLed(world().strip[led]);
+    for (uint8_t n = 1; n < clover::device::ledsOnPlate[p]; ++n) {
+      if (world().strip[led + n] != world().strip[led]) plate = "mixed";
+    }
+    led += clover::device::ledsOnPlate[p];
+    text += (p ? ", plate " : "plate ") + std::to_string(p + 1) + " " + plate;
+  }
+  char mA[32];
+  snprintf(mA, sizeof mA, " (%.0f mA)", sim::stripMilliamps());
+  return text + mA;
+}
+
 void observe() {
+  if (!world().stripFault.empty()) fail("LED strip: " + world().stripFault);
+  bool changed = false;
+  for (int i = 0; i < sim::stripLength; ++i) {
+    if (world().strip[i] != lastStrip[i]) changed = true;
+    lastStrip[i] = world().strip[i];
+  }
+  if (changed) stripChangedAt = world().nowMs;
+  bool unprinted = false;
+  for (int i = 0; i < sim::stripLength; ++i) unprinted |= world().strip[i] != printedStrip[i];
+  if (unprinted && world().nowMs - stripChangedAt >= settleMs) {
+    for (int i = 0; i < sim::stripLength; ++i) printedStrip[i] = world().strip[i];
+    note("flowers: " + describeFlowers());
+  }
+
   const clover::Rgb light = lightNow();
   if (light != shownLight) {
     shownLight = light;
@@ -106,6 +147,11 @@ void help() {
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless the service light shows that colour\n"
        "  !expect said <text>            stop unless the console printed that since the last command\n"
+       "  !expect flower <plate> <r> <g> <b> <w>   stop unless that plate's LEDs show those PWM steps\n"
+       "  !expect flowers off            stop unless every LED is dark\n"
+       "  !expect current below|above <mA>   the strip's draw now, from its PWM steps\n"
+       "  !expect peak below <mA>        the most it drew since the last peak check\n"
+       "  !expect step below <mA>        its biggest rise in one frame since the last step check\n"
        "  !quit                          leave\n"
        "Anything else goes to the device console. Try help.");
 }
@@ -134,6 +180,7 @@ bool handle(const std::string& raw) {
     double volts;
     if (!(words >> volts) || volts < 0 || volts > 6) fail("use !supply <volts between 0 and 6>");
     world().supplyVolts = volts;
+    if (volts < 1.0) sim::stripDark();  // No power, no light: the LEDs come back dark.
     note("supply set to " + std::to_string(volts).substr(0, 4) + " V");
   } else if (command == "press") {
     double seconds = 0.3;
@@ -216,8 +263,51 @@ bool handle(const std::string& raw) {
       if (seen != rest) fail("expected the service light " + rest + ", saw " + seen);
     } else if (what == "said") {
       if (world().said.find(rest) == std::string::npos) fail("expected the console to say \"" + rest + "\"");
+    } else if (what == "flower") {
+      std::istringstream values(rest);
+      int plate, r, g, b, w;
+      if (!(values >> plate >> r >> g >> b >> w) || plate < 1 || plate > clover::device::plateCount) {
+        fail("use !expect flower <plate> <r> <g> <b> <w>");
+      }
+      uint8_t first = 0;
+      for (int p = 1; p < plate; ++p) first += clover::device::ledsOnPlate[p - 1];
+      const sim::Led want {uint8_t(r), uint8_t(g), uint8_t(b), uint8_t(w)};
+      for (uint8_t n = 0; n < clover::device::ledsOnPlate[plate - 1]; ++n) {
+        if (world().strip[first + n] != want) {
+          fail("expected plate " + std::to_string(plate) + " " + describeLed(want) + ", saw " + describeFlowers());
+        }
+      }
+    } else if (what == "flowers") {
+      for (const sim::Led& led : world().strip) {
+        if (led != sim::Led()) fail("expected the flowers off, saw " + describeFlowers());
+      }
+    } else if (what == "step") {
+      std::istringstream values(rest);
+      std::string direction;
+      double limit;
+      if (!(values >> direction >> limit) || direction != "below") fail("use !expect step below <mA>");
+      const double seen = world().stripStepMilliamps;
+      world().stripStepMilliamps = 0;
+      if (seen >= limit) {
+        fail("expected no rise of " + std::to_string(int(limit)) + " mA or more in one frame, saw " +
+             std::to_string(int(seen + 0.5)) + " mA");
+      }
+    } else if (what == "current" || what == "peak") {
+      std::istringstream values(rest);
+      std::string direction;
+      double limit;
+      if (!(values >> direction >> limit) || (direction != "below" && direction != "above") ||
+          (what == "peak" && direction != "below")) {
+        fail("use !expect current below|above <mA> or !expect peak below <mA>");
+      }
+      const double seen = what == "peak" ? world().stripPeakMilliamps : sim::stripMilliamps();
+      if (what == "peak") world().stripPeakMilliamps = sim::stripMilliamps();
+      if (direction == "below" ? seen >= limit : seen <= limit) {
+        fail("expected the strip's " + what + " " + direction + " " + rest.substr(rest.find(' ') + 1) +
+             " mA, saw " + std::to_string(int(seen + 0.5)) + " mA");
+      }
     } else {
-      fail("use !expect light <colour> or !expect said <text>");
+      fail("use !expect light, said, flower, flowers, current, peak or step");
     }
   } else {
     printf("Unknown simulator command !%s\n", command.c_str());

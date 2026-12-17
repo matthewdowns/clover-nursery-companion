@@ -1,0 +1,13 @@
+{
+  "lights": {
+    "plates": [2, 2],
+    "byteOrder": "GRBW",
+    "milliampsPerChannel": 15,
+    "capMilliamps": 250,
+    "nightLimitPercent": 4
+  },
+  "room": {
+    "darkLux": 5,
+    "lightLux": 15
+  }
+}

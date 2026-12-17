@@ -40,14 +40,18 @@ v2-core-test
 v2-core-test.exe
 v2-sensors-test
 v2-sensors-test.exe
+v2-lights-test
+v2-lights-test.exe
 .DS_Store
 Thumbs.db
 
 !profile.example.json
+!device.example.json
 !NurseryCompanionWeb/dashboard/palette.json
 !firmware/Clover/partitions.csv
 *.pdf
 *.zip
 **/profile.local.json
+**/device.local.json
 **/theme.local.json
 **/extras.local.json

@@ -103,19 +103,31 @@ If the last reset was a brownout, the board starts at half cap with *power weak*
 
 ### Lights
 
-The family build sets the layout: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW) and the brightness cap.
+The family build sets the layout in `device.json`: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two plates of two LEDs.
 
 Each frame passes through these steps:
 
 ```
-scene → each flower's target colour (RGBW + level) → fade (50 Hz)
+scene → each plate's target colour (RGBW) → fade (50 Hz)
       → gamma → night limit → current cap → RMT output
 ```
 
-- **Current cap:** the firmware estimates current as the channels in use × about 15 mA at full, per channel. That figure gets measured on the bench and set in the family build. It then scales the whole frame down to fit the cap: 250 mA by default, less if the power module says so.
-- **Night limit:** a lower maximum, applied when the room is dark or during quiet hours.
-- **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself.
-- **Core scenes:** off, night light (low warm white), steady colour, slow breathing, and a test that lights each plate in turn. The web stage builds its own scenes from these.
+- **Fade:** every change fades over 500 ms, and never less than 300 ms. A new target mid-fade starts from what the plate shows, so nothing jumps.
+- **Gamma:** each channel's level becomes a PWM duty with gamma 2.2. On an RGB strip, white is mixed from red, green and blue.
+- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **4 % of the cap** (10 mA by default). Quiet hours will apply it by the clock from milestone 4. The limit has to stay under 5 %, because light readings stop counting above that. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are above 5 %, the room keeps its last dark or light decision.
+- **Current cap:** the firmware estimates the current as each channel's PWM steps × 15 mA at full ÷ 255, summed. The 15 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (250 mA by default) times the power module's share. Every channel of four LEDs at full is 240 mA.
+- **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
+- **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself. Just before each frame, the firmware reads the supply itself: the power module's average takes most of a second to see the switch go off, and data sent into unpowered LEDs can light the first one through its data pin. While the supply is off, the data line stays low. The LEDs come back dark, so the flowers fade in from dark once it returns.
+- **RMT output:** 100 ns ticks. A 0 is 0.3 µs high and 0.9 µs low, and a 1 is 0.6 µs high and 0.6 µs low, from the SK6812 datasheet. The line idles low between frames.
+- **Core scenes:**
+  - *off*, which is also how the flowers start, including after a crash;
+  - *night light*: warm white at a quarter level;
+  - *steady colour*;
+  - *slow breathing*: from 20 % to full along a cosine, 6 s a breath and never under 4 s;
+  - *test*: each plate red, green, blue and white for a second each, then every plate at full for 3 s so the current can be measured, then off;
+  - *set by plate*: one plate at a time, from the console.
+
+  The web stage builds its own scenes from these.
 
 ### Sensor bus
 
@@ -211,7 +223,9 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `status` | Health summary: the same facts the status light condenses |
 | `i2c scan` | Lists the addresses that answer |
 | `sensors` | Latest readings, with their quality flags |
-| `lights test` / `lights off` / `lights set <plate> <r> <g> <b> <w>` | Light checks |
+| `lights` | What each plate shows, the estimated current, and the cap and night limit in force |
+| `lights test` / `lights off` / `lights night` | Light checks and the night light |
+| `lights colour <r> <g> <b> <w>` / `lights breathe <r> <g> <b> <w>` / `lights set <plate> <r> <g> <b> <w>` | A steady colour, slow breathing, or one plate, each channel 0–255 |
 | `power` | Supply voltage, LED cap and brownout history |
 | `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Network |
 | `time` | Current time and its source |
@@ -249,13 +263,18 @@ The web layer only talks to the core through these. It never touches hardware.
 
 A new optional file, `device.json`, joins the profile and theme in a family repo. It sets:
 
-- the light layout, byte order, mA per channel, cap and night limit;
-- the timezone;
-- the mDNS name;
-- the hotspot name and password;
-- the dark and light thresholds.
+| Setting | Default | Limits |
+| --- | --- | --- |
+| `lights.plates` | `[2, 2]`: two plates of two LEDs | 1–4 plates, 8 LEDs in all |
+| `lights.byteOrder` | `"GRBW"` | Any order of RGBW, or of RGB for a strip without white |
+| `lights.milliampsPerChannel` | 15 | 1–60, measured on the bench |
+| `lights.capMilliamps` | 250 | 20–350: the switch and fuse carry about 0.5 A, and the board takes about 120 mA |
+| `lights.nightLimitPercent` | 4 | 1–4 % of the cap |
+| `room.darkLux` / `room.lightLux` | 5 / 15 | Dark must be below light |
 
-A standard-library Python script turns it into a header at build time. The public build uses `device.example.json`.
+Anything left out takes the default from `device.example.json`. The timezone, the mDNS name and the hotspot's name and password join in their milestones.
+
+`tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A family build uses `device.json` beside the `clover` submodule, or `--device` names another file. In a plain checkout, `device.local.json` does the same. The build then copies the sketch to `build/v2-custom/` with that device's header, so the checkout stays clean.
 
 ## Code layout
 
@@ -278,7 +297,8 @@ tests/v2/               host tests, with mocked hardware
 python3 tools/v2.py setup     # install the pinned ESP32 core (once)
 python3 tools/v2.py test      # host tests and simulator scenarios; no board needed
 python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
-python3 tools/v2.py build     # compile, and check the image fits its app slot
+python3 tools/v2.py build     # compile, and check the image fits its app slot (--device for a device.json)
+python3 tools/v2.py device    # regenerate src/Device.h from device.example.json
 python3 tools/v2.py upload    # build, then flash over the XIAO's USB port
 python3 tools/v2.py monitor   # open the console
 ```
@@ -307,12 +327,17 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!jam`, `!jam stuck`, `!unjam` | A part holds SDA low: until clocked free, or for good until `!unjam` |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
 | `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
+| `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
+| `!expect current below 250`, `!expect peak below 250` | Stops unless the strip draws less than that now, or drew less at its most since the last peak check. `above` works for `current` too. |
+| `!expect step below 30` | Stops if the strip's current rose by that much from one frame to the next since the last step check: a flash, not a fade |
 
 **Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring and reports 390 ppm for its first 20 s. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
 
+**LED strip:** the simulated SK6812 strip decodes each RMT frame bit by bit and checks every bit's timing against the datasheet. Its current comes from its own model of 15 mA per channel at full. A malformed frame, or any frame sent while the LED supply is off, stops the simulation. The LEDs go dark when the supply does, and keep their last frame through a restart of the board alone. The simulator prints what the flowers show each time they settle.
+
 **Watching:** the simulator prints every change of the service light, and warns if the LED data line ever goes high.
 
-**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same hardware: the supply, the room, which parts are plugged in, the clock and its coin cell, a jammed bus, and whether the STCC4 is still measuring. A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
+**Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same hardware: the supply, the room, which parts are plugged in, the clock and its coin cell, a jammed bus, whether the STCC4 is still measuring, and what the LEDs show. A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
 
 **Scenarios:** scripts in [tests/v2/sim](../../tests/v2/sim/) are run by `tools/v2.py test`.
 
@@ -321,8 +346,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 ## Tests
 
 - **Host tests** (C++17, mocked hardware) cover the logic that has no hardware in it:
-  - the current cap and gamma;
-  - fades and night limits;
+  - the current cap and gamma, including thousands of random frames that never pass their budget;
+  - fades, night limits and scenes;
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source;
@@ -340,7 +365,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | ---: | --- | --- |
 | 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
 | 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
-| 3 | Lights: pipeline, cap, fades, test scene | `lights test`; the measured current stays under the cap |
+| 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone | `time` after a power cut, with and without the coin cell |
 | 5 | Network: join, reconnect, hotspot, mDNS | A 10-second hold starts the hotspot; the board survives router restarts |
 | 6 | Updates: engine, proof, trial boot, rollback | A good image commits; a deliberately bad image rolls back |
@@ -359,5 +384,10 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *VEML7700 correction:* Vishay's polynomial is applied above 1000 lx at gains 1/8 and 1/4, per their application note. Adafruit applies it to any reading at those gains.
   - *VEML7700 ID:* the high byte should be `0xC4` for address 0x10. The firmware only checks the low byte, `0x81`.
   - *Stuck SDA:* the simulator assumes Wire reports a timeout while SDA is held low. Check what the C5 core really returns, that `digitalRead` sees SDA correctly while Wire owns the pin (the core warns it may not), and that the recovery frees a part held mid-byte.
-- **LED current:** the real mA per channel for the chosen strip, measured in milestone 3.
+- **Light details to check on the bench (milestone 3):**
+  - *LED current:* the real mA per channel for the chosen strip, from `lights test`'s full step and single channels. It goes into `device.json`.
+  - *Timing:* the SK6812 bit timings on a scope, and that the RMT refills its 48-word memory cleanly for the 128 symbols of four LEDs.
+  - *First LED:* that it takes the 3.3 V data signal through the 330 Ω resistor without flicker. If not, fit the level shifter from the wiring guide.
+  - *Night light:* whether a quarter-level warm white (12 PWM steps, about 3 mA) suits a sleeping room, and whether 4 % of the cap is the right night limit.
+  - *Supply check:* that reading the supply just before each frame keeps the data line quiet when the switch goes off.
 - **Hotspot password:** the policy (per device, or set in the family build) is settled with the web stage's setup pages.

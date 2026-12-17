@@ -365,6 +365,7 @@ void plug(PartId id, bool in) {
 void powerCycleParts() {
   for (Part* part : parts) part->powerOn();
   world().jam = 0;
+  stripDark();
 }
 
 std::string saveHardware() {
@@ -375,7 +376,9 @@ std::string saveHardware() {
       << ",nox=" << w.room.nox << ",lux=" << w.room.lux << ",plugged=";
   for (bool in : w.plugged) out << (in ? '1' : '0');
   out << ",coincell=" << w.coinCell << ",clock=" << w.clockUtcAtBoot + w.nowMs / 1000.0
-      << ",stopped=" << w.clockStopped << ",jam=" << w.jam << ",measuring=" << stcc4.measuring;
+      << ",stopped=" << w.clockStopped << ",jam=" << w.jam << ",measuring=" << stcc4.measuring << ",strip=";
+  // The LEDs keep showing their last frame through a restart of the board alone.
+  for (const Led& led : w.strip) out << std::hex << std::setw(8) << std::setfill('0') << (led.r << 24 | led.g << 16 | led.b << 8 | led.w);
   return out.str();
 }
 
@@ -403,6 +406,12 @@ void loadHardware(const std::string& saved) {
     else if (key == "stopped") w.clockStopped = number != 0;
     else if (key == "jam") w.jam = int(number);
     else if (key == "measuring" && number != 0) stcc4.keepMeasuring();
+    else if (key == "strip") {
+      for (size_t i = 0; i < stripLength && (i + 1) * 8 <= value.size(); ++i) {
+        const uint32_t v = uint32_t(strtoul(value.substr(i * 8, 8).c_str(), nullptr, 16));
+        w.strip[i] = {uint8_t(v >> 24), uint8_t(v >> 16), uint8_t(v >> 8), uint8_t(v)};
+      }
+    }
   }
 }
 
