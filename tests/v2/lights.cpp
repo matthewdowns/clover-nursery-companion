@@ -18,9 +18,9 @@ static const Layout standard {2, twoByTwo, 4, true, 15, 250, 10};
 static bool near(float a, float b, float within) { return fabsf(a - b) <= within; }
 
 static void gammaTests() {
-  assert(gamma(0) == 0 && gamma(255) == 1);
-  assert(near(gamma(128), powf(128 / 255.0f, 2.2f), 1e-6f));
-  for (int v = 1; v < 256; ++v) assert(gamma(uint8_t(v)) > gamma(uint8_t(v - 1)));
+  assert(toDuty(0) == 0 && toDuty(255) == 1);
+  assert(near(toDuty(128), powf(128 / 255.0f, 2.2f), 1e-6f));
+  for (int v = 1; v < 256; ++v) assert(toDuty(uint8_t(v)) > toDuty(uint8_t(v - 1)));
 }
 
 static void renderTests() {

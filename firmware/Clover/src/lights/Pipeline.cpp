@@ -3,7 +3,7 @@
 
 namespace clover::lights {
 
-float gamma(uint8_t level) { return powf(float(level) / 255.0f, gammaExponent); }
+float toDuty(uint8_t level) { return powf(float(level) / 255.0f, gammaExponent); }
 
 float rampBudget(float current, float allowed, float familyCap, uint32_t elapsedMs) {
   if (allowed <= current) return allowed;
@@ -27,7 +27,7 @@ Rendered render(const Rgbw plates[], const Layout& layout, const Limits& limits)
   uint8_t led = 0;
   for (uint8_t p = 0; p < layout.plateCount && p < maxPlates; ++p) {
     const Rgbw& c = plates[p];
-    float d[4] = {gamma(c.r), gamma(c.g), gamma(c.b), gamma(c.w)};
+    float d[4] = {toDuty(c.r), toDuty(c.g), toDuty(c.b), toDuty(c.w)};
     if (!layout.hasWhite) {
       for (uint8_t ch = 0; ch < 3; ++ch) d[ch] = fminf(1.0f, d[ch] + d[3]);
       d[3] = 0;

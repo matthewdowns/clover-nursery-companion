@@ -61,7 +61,7 @@ constexpr uint32_t budgetRiseMs = 2000;  // A rising budget takes this long to c
 float rampBudget(float current, float allowed, float familyCap, uint32_t elapsedMs);
 
 // A perceived level (0–255) to the PWM duty that looks like it (0–1).
-float gamma(uint8_t level);
+float toDuty(uint8_t level);
 uint16_t estimateMilliamps(const Frame& frame, uint16_t milliampsPerChannel);
 // Plate colours, already faded, to what the strip shows.
 Rendered render(const Rgbw plates[], const Layout& layout, const Limits& limits);
