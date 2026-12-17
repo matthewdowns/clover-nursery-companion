@@ -37,6 +37,10 @@ class Sensors {
   PartState state(SensorPart part) const { return driver(part).health().state(); }
   uint8_t lightRange() const { return light_.range(); }
   Room room() const { return light_.room(); }
+  bool clockOk() const { return clock_.health().state() == PartState::Ok; }
+  uint32_t clockReads() const { return clock_.reads(); }
+  void rereadClock() { clock_.reread(); }
+  void writeClock(uint32_t utc, uint32_t at) { clock_.write(utc, at); }
   static const char* describe(SensorPart part);
 
  private:

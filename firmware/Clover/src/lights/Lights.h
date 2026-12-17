@@ -13,7 +13,7 @@ namespace clover {
 struct LightInputs {
   Supply supply;
   uint8_t capPercent;  // Of the family cap, from the supply monitor
-  bool dark;           // The room is dark: the night limit applies.
+  bool night;          // The room is dark, or it's quiet hours: the night limit applies.
 };
 
 class Lights {

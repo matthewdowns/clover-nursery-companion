@@ -42,6 +42,8 @@ v2-sensors-test
 v2-sensors-test.exe
 v2-lights-test
 v2-lights-test.exe
+v2-time-test
+v2-time-test.exe
 .DS_Store
 Thumbs.db
 

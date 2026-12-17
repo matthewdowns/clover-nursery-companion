@@ -30,9 +30,9 @@ void Lights::tick(uint32_t now, const LightInputs& in) {
   showing(faded);
   cap_ = uint16_t(uint32_t(layout_.capMilliamps) * in.capPercent / 100);
   const float night = float(layout_.capMilliamps) * layout_.nightLimitPercent / 100.0f;
-  const float allowed = in.dark && night < cap_ ? night : float(cap_);
+  const float allowed = in.night && night < cap_ ? night : float(cap_);
   budget_ = rampBudget(budget_, allowed, layout_.capMilliamps, elapsed);
-  rendered_ = render(faded, layout_, {uint16_t(budget_), in.dark});
+  rendered_ = render(faded, layout_, {uint16_t(budget_), in.night});
 
   // With the LED supply dead, the data line stays low. The LEDs come back dark, so the fade
   // starts again from dark, and the budget from nothing.

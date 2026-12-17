@@ -77,6 +77,8 @@ constexpr uint8_t oscillatorStopped = 0x80;  // Status bit: the time is not to b
 
 // False when a register holds a value no clock would.
 bool decode(const uint8_t regs[7], uint32_t& utc);
+// 24-hour BCD, with the century bit from 2100. The weekday register counts 1 (Sunday) to 7.
+void encode(uint32_t utc, uint8_t regs[7]);
 }  // namespace ds3231
 
 }  // namespace clover

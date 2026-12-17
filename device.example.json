@@ -9,5 +9,9 @@
   "room": {
     "darkLux": 5,
     "lightLux": 15
+  },
+  "time": {
+    "timezone": "UTC0",
+    "quietHours": "19:00-07:00"
   }
 }

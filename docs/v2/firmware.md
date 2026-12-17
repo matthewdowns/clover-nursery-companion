@@ -142,7 +142,7 @@ scene → each plate's target colour (RGBW) → fade (50 Hz)
 | STCC4 + SHT41 | 0x64 | Continuous mode, read every 10 s | CO₂, temperature and humidity. The STCC4 reads the SHT41 itself, so without the STCC4 there's no temperature or humidity. **Probe:** stop any measurement left running by a restart of the board alone (`0x3F86`, 1.2 s), check the product ID (`0x365B`, `0x0901018A`), then start continuous mode (`0x218B`). **Read:** `0xEC05`, then 4 words after 1 ms. If no new data is ready, it tries again 150 ms later, as the datasheet advises. CO₂ is *warming up* for the first 21 s after each start, because the STCC4 reports a fixed 390 ppm during that time. If the temperature or humidity can't be from a room, they are *missing* and CO₂ is *reduced accuracy*. Automatic self-calibration is built in and always on. A fresh-air calibration (`0x362F`) becomes an app action later. |
 | SGP41 | 0x59 | 10 s conditioning at start (`0x2612`, once a second), then every 1 s (`0x2619`, read 50 ms later) | Each read sends the latest temperature and humidity from the pod, if they're under 30 s old. If those are missing, it sends 25 °C and 50 % and marks the result *reduced accuracy*. Sensirion's Gas Index Algorithm turns the raw signals into VOC and NOx indexes. The indexes are *warming up* while the algorithm gives 0, for its first 45 samples. After an unplug, the algorithm keeps what it has learned. Its VOC state is saved hourly and restored after a reboot if it's recent: that arrives with the store in milestone 7. |
 | VEML7700 | 0x10 | Every 2 s, adjusting its own gain and timing | Gives lux. **Probe:** the ID register (`0x07`, low byte `0x81`). **Ranging:** nine steps from gain 1/8 at 25 ms to gain 2 at 800 ms, starting at gain 1/8 and 100 ms. Below 100 counts it steps up, and above 10 000 counts it steps down. Each change waits twice the integration time before reading. Lux is 0.0042 per count at gain 2 and 800 ms, scaled for the others, with Vishay's correction above 1000 lx at the low gains. The config is re-read every 30 s, in case the part lost power and woke up shut down. The room counts as **dark** below 5 lx for 2 minutes, and as **light** above 15 lx for 2 minutes. Readings only count while the flowers are under 5 % of the cap; any other reading breaks the 2-minute run. Both thresholds become settings in milestone 7. |
-| DS3231 | 0x68 | At boot, and after each internet time sync; status checked every minute | **Probe:** the status register (`0x0F`). If its oscillator-stop flag is set, its time is invalid and ignored, and the status light shows purple. Registers that hold no real date are treated the same way. When internet time differs by more than 2 s, the clock is rewritten and the flag cleared (milestone 4). |
+| DS3231 | 0x68 | At boot, every hour, and after each internet time sync; status checked every minute | **Probe:** the status register (`0x0F`). If its oscillator-stop flag is set, its time is invalid and ignored, and the status light shows purple. Registers that hold no real date are treated the same way. **Write:** the seven time registers in 24-hour BCD, then 0 to the status register, which clears the flag and turns off the unused 32 kHz output. See [Time](#time) for when. |
 
 ### Time
 
@@ -155,7 +155,14 @@ Time is kept in UTC, and every value carries a quality flag:
 | A phone, through the web stage | *phone* |
 | Nothing yet | *unknown* |
 
-A better source always replaces a worse one. Local time comes from a POSIX timezone string in settings, which also handles daylight saving. Quiet hours use local time. Records use UTC.
+A better source always replaces a worse one, and a worse one never replaces a better one.
+
+- **Internet time:** SNTP from `pool.ntp.org`, checked every hour. It starts once Wi-Fi is up, in milestone 5. Its callback runs on the network task, so it only leaves the time in a mailbox, and the main loop collects it.
+- **DS3231:** read at boot and every hour after, so a home without internet doesn't drift with the board's own crystal. After each internet sync, it's read again and compared. If it's more than 2 s off, or has lost its time, it's rewritten at the start of a second, and its oscillator-stop flag is cleared.
+- **Phone:** a phone's time is used only while nothing better is known. If the DS3231 has lost its time, the phone's time sets it, so a home without internet still keeps time through power cuts. On the console, `time set` stands in for the phone.
+- **Long uptimes:** the time is re-anchored to the board's millisecond counter every day, so its roll-over at 49.7 days changes nothing.
+- **Local time:** from a POSIX timezone string in `device.json`, read by the firmware's own parser so the board and the simulator agree on every platform. It handles daylight saving, including the southern hemisphere, half-hour offsets and `J`, day-number and `M` rules. Records use UTC.
+- **Quiet hours:** in local time, 19:00 to 07:00 by default. During them the flowers are held to the night limit, as in a dark room. While the time is unknown, quiet hours don't apply.
 
 ### Network
 
@@ -228,7 +235,8 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `lights colour <r> <g> <b> <w>` / `lights breathe <r> <g> <b> <w>` / `lights set <plate> <r> <g> <b> <w>` | A steady colour, slow breathing, or one plate, each channel 0–255 |
 | `power` | Supply voltage, LED cap and brownout history |
 | `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Network |
-| `time` | Current time and its source |
+| `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
+| `time set 2026-12-17T18:27:26Z` | Sets the time in UTC, as a phone would |
 | `hotspot` | Starts the setup hotspot |
 | `key set <hex>` | Stores the update key |
 | `reboot` | Restarts the board |
@@ -271,8 +279,10 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | `lights.capMilliamps` | 250 | 20–350: the switch and fuse carry about 0.5 A, and the board takes about 120 mA |
 | `lights.nightLimitPercent` | 4 | 1–4 % of the cap |
 | `room.darkLux` / `room.lightLux` | 5 / 15 | Dark must be below light |
+| `time.timezone` | `"UTC0"` | A POSIX timezone, such as `"CST6CDT,M3.2.0,M11.1.0"` |
+| `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
 
-Anything left out takes the default from `device.example.json`. The timezone, the mDNS name and the hotspot's name and password join in their milestones.
+Anything left out takes the default from `device.example.json`. The mDNS name and the hotspot's name and password join in their milestones.
 
 `tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A family build uses `device.json` beside the `clover` submodule, or `--device` names another file. In a plain checkout, `device.local.json` does the same. The build then copies the sketch to `build/v2-custom/` with that device's header, so the checkout stays clean.
 
@@ -325,6 +335,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!unplug pod`, `!plug pod` | Unplugs or replugs a part: `pod` (both pod boards), `co2`, `voc`, `light` or `clock` |
 | `!coincell dead` | Kills the clock's coin cell, so the next power cut stops its oscillator. `good` fits a new one. |
 | `!jam`, `!jam stuck`, `!unjam` | A part holds SDA low: until clocked free, or for good until `!unjam` |
+| `!ntp`, `!ntp 2026-01-01T19:00:00Z` | Delivers internet time, as SNTP will once Wi-Fi is up. With a time, the world's time jumps to it first. |
+| `!clockdrift 30` | Puts the DS3231 that many seconds ahead, or behind if negative |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
 | `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
 | `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
@@ -350,7 +362,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - fades, night limits and scenes;
   - supply-sense scaling;
   - button timing and status priority;
-  - choosing a time source;
+  - choosing a time source, POSIX timezones against known 2026 transitions, and quiet hours;
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - update proofs;
@@ -366,7 +378,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
 | 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
 | 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
-| 4 | Time: NTP, DS3231, timezone | `time` after a power cut, with and without the coin cell |
+| 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |
 | 5 | Network: join, reconnect, hotspot, mDNS | A 10-second hold starts the hotspot; the board survives router restarts |
 | 6 | Updates: engine, proof, trial boot, rollback | A good image commits; a deliberately bad image rolls back |
 | 7 | Store: settings, history, VOC state | History and VOC learning survive a reboot |
@@ -390,4 +402,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *First LED:* that it takes the 3.3 V data signal through the 330 Ω resistor without flicker. If not, fit the level shifter from the wiring guide.
   - *Night light:* whether a quarter-level warm white (12 PWM steps, about 3 mA) suits a sleeping room, and whether 4 % of the cap is the right night limit.
   - *Supply check:* that reading the supply just before each frame keeps the data line quiet when the switch goes off.
+- **Time details to check on the bench (milestone 4):**
+  - *DS3231 write:* that writing the seconds register restarts the second, so a write at the start of a second keeps the DS3231 in step, and that writing 0 to the status register clears the oscillator-stop flag.
+  - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the light purple.
+  - *SNTP:* that the sync callback arrives once Wi-Fi is up (milestone 5), with the C library's own clock left unused.
 - **Hotspot password:** the policy (per device, or set in the family build) is settled with the web stage's setup pages.

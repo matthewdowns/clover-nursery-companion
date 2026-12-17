@@ -115,6 +115,18 @@ bool decode(const uint8_t regs[7], uint32_t& utc) {
   return true;
 }
 
+void encode(uint32_t utc, uint8_t regs[7]) {
+  const CivilTime c = civilFromUtc(utc);
+  auto bcd = [](unsigned v) { return uint8_t((v / 10) << 4 | v % 10); };
+  regs[0] = bcd(c.second);
+  regs[1] = bcd(c.minute);
+  regs[2] = bcd(c.hour);
+  regs[3] = uint8_t((utc / 86400 + 4) % 7 + 1);  // 1970-01-01 was a Thursday: day 5.
+  regs[4] = bcd(c.day);
+  regs[5] = uint8_t(bcd(c.month) | (c.year >= 2100 ? 0x80 : 0));
+  regs[6] = bcd(c.year % 100);
+}
+
 }  // namespace ds3231
 
 }  // namespace clover

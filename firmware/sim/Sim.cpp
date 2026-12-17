@@ -1,6 +1,7 @@
 // Arduino and ESP-IDF calls, answered by the simulated board.
 #include <Arduino.h>
 #include <chrono>
+#include <esp_sntp.h>
 #include "Sim.h"
 
 namespace sim {
@@ -92,3 +93,25 @@ uint32_t EspClass::getFreePsram() { return 8u * 1024 * 1024; }
 void EspClass::restart() { sim::restart("restart"); }
 
 esp_reset_reason_t esp_reset_reason() { return world().reason; }
+
+namespace {
+sntp_sync_time_cb_t sntpCallback = nullptr;
+}
+
+void sntp_set_time_sync_notification_cb(sntp_sync_time_cb_t callback) { sntpCallback = callback; }
+void sntp_set_sync_interval(uint32_t) {}
+void esp_sntp_setoperatingmode(esp_sntp_operatingmode_t) {}
+void esp_sntp_setservername(uint8_t, const char*) {}
+void esp_sntp_init() { world().sntpStarted = true; }
+bool esp_sntp_enabled() { return world().sntpStarted; }
+
+namespace sim {
+bool deliverNtp(double utc) {
+  if (!sntpCallback) return false;
+  struct timeval tv;
+  tv.tv_sec = decltype(tv.tv_sec)(utc);
+  tv.tv_usec = decltype(tv.tv_usec)((utc - double(tv.tv_sec)) * 1e6);
+  sntpCallback(&tv);
+  return true;
+}
+}  // namespace sim

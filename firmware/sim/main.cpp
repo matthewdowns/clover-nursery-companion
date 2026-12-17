@@ -143,6 +143,8 @@ void help() {
        "  !coincell dead|good            the clock's coin cell; a dead one loses the time at the next power cut\n"
        "  !jam [stuck]                   a part holds SDA low: freed by clocking, or for good with stuck\n"
        "  !unjam                         the bus is free again\n"
+       "  !ntp [YYYY-MM-DDTHH:MM:SSZ]    deliver internet time; with a time, the world's time jumps to it\n"
+       "  !clockdrift <seconds>          put the DS3231 that far ahead (or behind, if negative)\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless the service light shows that colour\n"
@@ -238,6 +240,24 @@ bool handle(const std::string& raw) {
   } else if (command == "unjam") {
     world().jam = 0;
     note("SDA released");
+  } else if (command == "ntp") {
+    std::string when;
+    sim::World& w = world();
+    if (words >> when) {
+      unsigned y, mo, d, h, mi, s;
+      if (sscanf(when.c_str(), "%4u-%2u-%2uT%2u:%2u:%2uZ", &y, &mo, &d, &h, &mi, &s) != 6) {
+        fail("use !ntp [YYYY-MM-DDTHH:MM:SSZ]");
+      }
+      const uint32_t utc = clover::utcFromCivil({uint16_t(y), uint8_t(mo), uint8_t(d), uint8_t(h), uint8_t(mi), uint8_t(s)});
+      w.trueUtcAtBoot = utc - w.nowMs / 1000.0;
+    }
+    if (!sim::deliverNtp(w.trueUtcAtBoot + w.nowMs / 1000.0)) fail("the firmware isn't listening for internet time");
+    note("internet time delivered");
+  } else if (command == "clockdrift") {
+    double seconds;
+    if (!(words >> seconds)) fail("use !clockdrift <seconds>");
+    world().clockUtcAtBoot += seconds;
+    note("the DS3231 moved " + std::to_string(int(seconds)) + " s");
   } else if (command == "room") {
     std::string what;
     double value;

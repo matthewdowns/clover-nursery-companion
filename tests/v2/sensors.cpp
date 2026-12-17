@@ -111,6 +111,16 @@ static void ds3231Tests() {
   const uint8_t century[7] = {0x00, 0x00, 0x00, 0x01, 0x01, 0x81, 0x00};  // 2100-01-01
   assert(ds3231::decode(century, utc) && utc == 4102444800u);
 
+  // Encoding and decoding agree, including the century bit.
+  for (uint32_t t : {1797532046u, 4102444800u, 946684800u, 1767268800u}) {
+    uint8_t regs[7];
+    ds3231::encode(t, regs);
+    assert(ds3231::decode(regs, utc) && utc == t);
+  }
+  uint8_t encoded[7];
+  ds3231::encode(1797532046, encoded);
+  assert(memcmp(encoded, evening, 7) == 0);
+
   uint8_t broken[7];
   memcpy(broken, evening, 7);
   broken[5] = 0x13;  // Month 13

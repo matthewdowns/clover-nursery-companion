@@ -1,0 +1,69 @@
+# At boot the time comes from the DS3231, and local time and quiet hours follow from it.
+# The DS3231 only gives whole seconds, so the time can lag it by up to one.
+!wait 1.5
+time
+!expect said Time:   2026-01-01 12:00:01 UTC, from the clock (DS3231)
+!expect said Zone:   UTC0
+!expect said Quiet:  19:00 to 07:00 local
+!expect said Clock:  2026-01-01 12:00:01 UTC, 0 s from the time in use
+
+# Internet time is better. A DS3231 more than 2 s off is set right, to the second.
+!clockdrift 30
+!reset power
+!wait 1.5
+time
+!expect said Clock:  2026-01-01 12:00:32 UTC, 0 s from the time in use
+!ntp
+!wait 2
+!expect said Internet time: 2026-01-01 12:00:0
+!expect said Clock set from internet time: it was 30 s fast.
+time
+!expect said internet time
+!expect said 0 s from the time in use
+
+# A phone's time doesn't replace internet time.
+time set 2026-01-01T15:00:00Z
+!expect said Kept the time internet time: a phone's time doesn't replace it.
+
+# Quiet hours hold the flowers to the night limit, even in a light room, and let go at their end.
+!ntp 2026-01-01T19:00:00Z
+!wait 2
+time
+!expect said Quiet:  19:00 to 07:00 local, now
+lights colour 255 255 255 255
+!wait 3
+!expect current below 11
+lights
+!expect said Held to the night limit, 4 % of the cap: quiet hours
+!ntp 2026-01-02T06:59:58Z
+!wait 4
+!expect current above 235
+!expect step below 30
+
+# With a dead coin cell, a power cut loses the time: no quiet hours, and the light shows purple.
+!coincell dead
+!reset power
+!wait 1
+time
+!expect said Time:   unknown
+!expect said Clock:  lost its time
+!press
+!expect light purple
+!wait 5
+
+# Then a phone's time is used, and sets the DS3231, which clears the purple.
+time set 2026-01-02T08:00:00Z
+!expect said Time set, as a phone would set it.
+!wait 2
+!expect said Clock set from a phone's time: it had lost its time.
+time
+!expect said Time:   2026-01-02 08:00:0
+!expect said UTC, from the clock (DS3231)
+!press
+!expect light green
+
+# Internet time replaces a phone's even where the DS3231 agrees.
+!ntp 2026-01-02T08:00:10Z
+!wait 1
+time
+!expect said internet time

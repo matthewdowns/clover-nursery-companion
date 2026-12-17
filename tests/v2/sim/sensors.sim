@@ -15,7 +15,7 @@ sensors
 !expect said Humidity    45.0 % (good
 !expect said VOC (SGP41 at 0x59): starting
 !expect said Light       119.9 lx (good
-!expect said Time        2026-01-01 00:00:03 UTC
+!expect said Time        2026-01-01 12:00:03 UTC
 
 # After 10 s of conditioning and the algorithm's first 45 samples, the VOC index is good.
 !wait 70

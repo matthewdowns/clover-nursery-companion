@@ -54,7 +54,7 @@ void Bus::tick(uint32_t now) {
     const uint8_t index = uint8_t((next_ + i) % count_);
     if (clients_[index]->due(now)) {
       next_ = uint8_t((index + 1) % count_);
-      clients_[index]->turn(*this, now);
+      clients_[index]->takeTurn(*this, now);
       return;
     }
   }

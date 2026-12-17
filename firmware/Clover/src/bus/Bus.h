@@ -22,13 +22,20 @@ class BusClient {
  public:
   virtual ~BusClient() = default;
   virtual void turn(Bus& bus, uint32_t now) = 0;
-  bool due(uint32_t now) const { return int32_t(now - due_) >= 0; }
+  bool due(uint32_t now) const { return hurry_ || int32_t(now - due_) >= 0; }
+  void takeTurn(Bus& bus, uint32_t now) {
+    hurry_ = false;
+    turn(bus, now);
+  }
 
  protected:
   void comeBack(uint32_t now, uint32_t ms) { due_ = now + ms; }
+  // Brings the next turn forward to the next pass of the loop.
+  void hurry() { hurry_ = true; }
 
  private:
   uint32_t due_ = 0;
+  bool hurry_ = false;
 };
 
 class Bus {

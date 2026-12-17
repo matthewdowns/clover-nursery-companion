@@ -21,4 +21,9 @@ constexpr uint8_t nightLimitPercent = 4;  // Of the cap, while the room is dark
 constexpr float darkLux = 5.0f;
 constexpr float lightLux = 15.0f;
 
+constexpr const char* posixTimezone = "UTC0";
+// Quiet hours in local time, as minutes after midnight. The night limit applies between them.
+constexpr uint16_t quietStartMinute = 1140;
+constexpr uint16_t quietEndMinute = 420;
+
 }  // namespace clover::device

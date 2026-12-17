@@ -44,7 +44,9 @@ struct World {
   Room room;
   bool plugged[partCount] = {true, true, true, true};
   bool coinCell = true;
-  double clockUtcAtBoot = 1767225600;  // The DS3231's time when this boot started: 2026-01-01 00:00 UTC.
+  double trueUtcAtBoot = 1767268800;   // The world's real time when this boot started: 2026-01-01 12:00 UTC.
+  double clockUtcAtBoot = 1767268800;  // The DS3231's time then. It starts right.
+  bool sntpStarted = false;
   bool clockStopped = false;           // The DS3231's oscillator-stop flag.
   int jam = 0;                         // SDA held low: > 0 until that many SCL clocks, < 0 for good.
   bool wireStarted = false;
@@ -74,6 +76,9 @@ void stripDark();  // The LED supply is gone: the LEDs forget their colours.
 // The hardware state that outlives a simulated restart, as one word, and back.
 std::string saveHardware();
 void loadHardware(const std::string& saved);
+
+// Internet time, in Sim.cpp: false if the firmware isn't listening.
+bool deliverNtp(double utc);
 
 // Ends this simulated boot. The launcher (tools/v2.py sim) starts the next one with the reason.
 [[noreturn]] void restart(const char* reason);

@@ -16,6 +16,7 @@
 #include "src/sensors/Sensors.h"
 #include "src/status/Button.h"
 #include "src/status/StatusLight.h"
+#include "src/time/TimeService.h"
 
 using namespace clover;
 
@@ -32,6 +33,7 @@ StateStore store;
 Bus bus;
 Sensors sensors(bus, store);
 Lights flowers;
+TimeService timeService(sensors, store);
 
 uint32_t lastSupplySample = 0;
 
@@ -66,6 +68,22 @@ void printUptime(Print& out) {
 
 const char* const partNames[sensorPartCount] = {"pod", "VOC", "light", "clock"};
 
+void printUtc(Print& out, uint32_t utc) {
+  const CivilTime t = civilFromUtc(utc);
+  out.printf("%04u-%02u-%02u %02u:%02u:%02u UTC", t.year, t.month, t.day, t.hour, t.minute, t.second);
+}
+
+void printTimeLine(Print& out, const char* label) {
+  out.print(label);
+  const TimeKeeper& keeper = timeService.keeper();
+  if (keeper.known()) {
+    printUtc(out, keeper.utc(millis()));
+    out.printf(", %s\n", timeQualityName(keeper.quality()));
+  } else {
+    out.println("unknown");
+  }
+}
+
 void cmdHelp(Print& out, const char*);
 
 void cmdStatus(Print& out, const char*) {
@@ -78,6 +96,7 @@ void cmdStatus(Print& out, const char*) {
   out.printf("Loop: slowest %.2f ms\n", health.slowestLoopMicros() / 1000.0);
   out.printf("Supply: %.2f V, %s, LED cap %u %%\n", supply.millivolts() / 1000.0, supplyName(supply.state()),
              supply.capPercent());
+  printTimeLine(out, "Time: ");
   out.printf("Flowers: %s, about %u mA\n", lights::sceneName(flowers.scenes().scene()),
              flowers.lit() ? flowers.rendered().milliamps : 0);
   out.print("Parts:");
@@ -219,7 +238,11 @@ void printLights(Print& out) {
   }
   out.printf("About %u mA, cap in force %u mA (%u %% of the family cap of %u mA)\n", r.milliamps, flowers.capInForce(),
              supply.capPercent(), layout.capMilliamps);
-  if (r.nightLimited) out.printf("Held to the night limit: the room is dark (%u %% of the cap)\n", layout.nightLimitPercent);
+  if (r.nightLimited) {
+    const bool dark = sensors.room() == Room::Dark;
+    out.printf("Held to the night limit, %u %% of the cap: %s\n", layout.nightLimitPercent,
+               dark ? "the room is dark" : "quiet hours");
+  }
   if (r.capped) out.println("Held to the cap.");
   if (!flowers.live()) out.println("The LED supply is off, so nothing is sent.");
   if (!flowers.ready()) out.println("The LED output didn't start.");
@@ -266,6 +289,62 @@ void cmdLights(Print& out, const char* args) {
   }
 }
 
+void cmdTime(Print& out, const char* args) {
+  const uint32_t now = millis();
+  if (strncmp(args, "set ", 4) == 0) {
+    unsigned year, month, day, hour, minute, second;
+    char zulu = 0;
+    char extra;
+    const int got = sscanf(args + 4, "%4u-%2u-%2u%*[T ]%2u:%2u:%2u%c %c", &year, &month, &day, &hour, &minute,
+                           &second, &zulu, &extra);
+    if (got != 7 || zulu != 'Z' || year < 2024 || year > 2105 || month < 1 || month > 12 || day < 1 || day > 31 ||
+        hour > 23 || minute > 59 || second > 59) {
+      out.println("Use: time set YYYY-MM-DDTHH:MM:SSZ, in UTC");
+      return;
+    }
+    const uint32_t utc = utcFromCivil({uint16_t(year), uint8_t(month), uint8_t(day), uint8_t(hour), uint8_t(minute),
+                                       uint8_t(second)});
+    if (timeService.fromPhone(utc, now)) {
+      out.println("Time set, as a phone would set it.");
+    } else {
+      out.printf("Kept the time %s: a phone's time doesn't replace it.\n", timeQualityName(timeService.keeper().quality()));
+    }
+    return;
+  }
+  if (*args) {
+    out.println("Use: time, or time set YYYY-MM-DDTHH:MM:SSZ");
+    return;
+  }
+  printTimeLine(out, "Time:   ");
+  const TimeKeeper& keeper = timeService.keeper();
+  if (keeper.known()) {
+    bool dst = false;
+    const uint32_t utc = keeper.utc(now);
+    const CivilTime local = timeService.zone().local(utc, &dst);
+    const int32_t offset = timeService.zone().offsetAt(utc);
+    out.printf("Local:  %04u-%02u-%02u %02u:%02u:%02u %s (UTC%+ld:%02ld)\n", local.year, local.month, local.day,
+               local.hour, local.minute, local.second, timeService.zone().name(dst), (long)(offset / 3600),
+               (long)(labs(offset) / 60 % 60));
+  }
+  out.printf("Zone:   %s\n", device::posixTimezone);
+  const QuietHours& quiet = timeService.quietHours();
+  out.printf("Quiet:  %02u:%02u to %02u:%02u local%s\n", quiet.startMinute / 60, quiet.startMinute % 60,
+             quiet.endMinute / 60, quiet.endMinute % 60, timeService.quiet(now) ? ", now" : "");
+  const ClockReading reading = store.snapshot().clock;
+  out.print("Clock:  ");
+  if (!sensors.clockOk() || !reading.read) {
+    out.println("not answering");
+  } else if (!reading.valid) {
+    out.println("lost its time");
+  } else {
+    const uint32_t clockNow = reading.utc + (now - reading.at) / 1000;
+    printUtc(out, clockNow);
+    // Compared at the moment it was read, so rounding can't show a second that isn't there.
+    if (keeper.known()) out.printf(", %ld s from the time in use", (long)(int64_t(reading.utc) - keeper.utcAt(reading.at)));
+    out.println();
+  }
+}
+
 void cmdReboot(Print& out, const char*) {
   out.println("Restarting.");
   Serial.flush();
@@ -284,6 +363,9 @@ const Console::Command commands[] = {
                "                       colour <r> <g> <b> <w>, breathe <r> <g> <b> <w>,\n"
                "                       set <plate> <r> <g> <b> <w>",
      cmdLights},
+    {"time", "time                 the time, its source, local time and quiet hours;\n"
+             "                       time set YYYY-MM-DDTHH:MM:SSZ sets it as a phone would",
+     cmdTime},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
 Console console(Serial, commands, sizeof commands / sizeof commands[0]);
@@ -329,6 +411,7 @@ void setup() {
   statusLight.boot(now);
   bus.begin(Serial);
   sensors.begin(Serial);
+  timeService.begin(Serial);
   const bool started = flowers.begin(pins::ledData, [] { return SupplyMonitor::supplyFromPin(board::supplyPinMillivolts()); });
   if (!started) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
@@ -343,7 +426,8 @@ void loop() {
     lastSupplySample = now;
     supply.sample(board::supplyPinMillivolts(), now, flowers.lit());
   }
-  flowers.tick(now, {supply.state(), supply.capPercent(), sensors.room() == Room::Dark});
+  timeService.tick(now);
+  flowers.tick(now, {supply.state(), supply.capPercent(), sensors.room() == Room::Dark || timeService.quiet(now)});
   sensors.setFlowerLevel(flowers.levelPercent());
 
   bus.tick(now);  // One sensor part's turn, at most one short transaction.

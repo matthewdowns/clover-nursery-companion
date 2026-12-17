@@ -4,7 +4,7 @@
 !wait 1
 sensors
 !expect said Clock (DS3231 at 0x68): ok
-!expect said Time        2026-01-01 00:00:0
+!expect said Time        2026-01-01 12:00:0
 !press
 !expect light green
 !wait 5
