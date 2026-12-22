@@ -27,7 +27,7 @@ struct Led {
   bool operator==(const Led& o) const { return r == o.r && g == o.g && b == o.b && w == o.w; }
   bool operator!=(const Led& o) const { return !(*this == o); }
 };
-constexpr int stripLength = 8;
+constexpr int stripLength = 14;
 constexpr double stripMilliampsPerChannel = 15;  // The simulated strip's draw for one channel at full
 
 // A Wi-Fi network in range.
@@ -105,9 +105,23 @@ std::string saveOta();
 void loadOta(const std::string& saved);
 // Sends an HTTP request to the firmware's handlers. Returns the status line; the body goes in `reply`.
 // With stallAt, the sender goes quiet after that many bytes of the body.
+// The same server also answers this computer's browsers once listenOn() has opened a port. serveHttp()
+// takes one turn of the server's task and is called between passes of the loop. In Http.cpp.
+bool listenOn(int port, bool everyone);  // everyone: phones on this network too, not only this computer
+void serveHttp();
+bool httpBusy();  // A request is being handled, perhaps waiting on a slow sender
 std::string http(const std::string& method, const std::string& uri,
                  const std::map<std::string, std::string>& headers, const std::string& body, std::string& reply,
-                 size_t stallAt = SIZE_MAX);
+                 size_t stallAt = SIZE_MAX, std::string* head = nullptr);
+
+// The storage partition, in Flash.cpp, kept in a file if one is named.
+bool openFlash(const std::string& path);
+void nvsChanged();  // Keeps the settings beside it, as <path>.nvs
+void eraseFlash();
+uint32_t flashErases();
+
+// The firmware's own tasks, in Tasks.cpp. One turn each, for those whose delay is over.
+void runTasks();
 
 // The LED strip, in Strip.cpp.
 double stripMilliamps();

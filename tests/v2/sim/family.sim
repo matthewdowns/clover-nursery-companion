@@ -1,0 +1,80 @@
+# A family's records and settings over HTTP, and what restarts leave of them. The DS3231 has lost its
+# time and no internet time comes, so the phone sets the clock.
+!coincell dead
+!reset power
+!wait 3
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 200
+
+# An entry is kept before the time is known, with the time the phone gave it.
+!http GET /api/v2/hello
+!expect body "timeQuality":"unknown"
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000abcdef01","kind":"diaper","at":1798000000,"zone":-360,"note":"Before the clock","d":{}}}]}
+!expect status 200
+!expect body "result":"saved"
+!expect nobody timeQuality
+
+!http POST /api/v2/clock {"utc":1798000100}
+!expect status 200
+!expect body "timeQuality":"unknown"
+!wait 1
+time
+!expect said 2026-12-23 04:28:2
+!expect said from the clock (DS3231)
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000abcdef02","kind":"diaper","at":1798000060,"zone":-360,"d":{}}}]}
+!expect body "timeQuality":"clock"
+
+# Sent again, as when the reply was lost, it's the same entry.
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000abcdef02","kind":"diaper","at":1798000060,"zone":-360,"d":{}}}]}
+!expect body "result":"same"
+!http POST /api/v2/changes {"changes":[{"op":"edit","id":"00000000abcdef02","base":1,"set":{"note":"Edited"}}]}
+!expect body "result":"saved"
+!expect body "rev":2
+!http POST /api/v2/changes {"changes":[{"op":"remove","id":"00000000abcdef01"}]}
+!expect body "result":"saved"
+status
+!expect said Records: 2
+
+# Settings take effect without a restart.
+!http POST /api/v2/settings {"zone":{"name":"America/Chicago","rule":"CST6CDT,M3.2.0,M11.1.0"},"quietStartMinute":1320,"quietEndMinute":360,"nightLimitPercent":2}
+!expect status 200
+!wait 1
+time
+!expect said Zone:   CST6CDT,M3.2.0,M11.1.0
+!expect said Quiet:  22:00 to 06:00 local, now
+lights colour 255 255 255 255
+!wait 3
+!expect current below 6
+lights
+!expect said Held to the night limit, 2 % of the cap: quiet hours
+!http POST /api/v2/settings {"nightLimitPercent":9}
+!expect status 400
+!http GET /api/v2/settings
+!expect body "nightLimitPercent":2
+
+# After a power cut everything is still there, and so is the phone.
+!reset power
+!wait 2
+status
+!expect said Records: 2
+time
+!expect said Quiet:  22:00 to 06:00 local
+!http GET /api/v2/changes?since=0
+!expect status 200
+!expect body "note":"Edited"
+!expect body "removed":true
+!http GET /api/v2/entries/00000000abcdef02/history
+!expect body "rev":1
+!expect body "rev":2
+!http POST /api/v2/changes {"changes":[{"op":"putBack","id":"00000000abcdef01"}]}
+!expect body "result":"saved"
+!expect body "note":"Before the clock"
+
+# So is it after a crash.
+!reset crash
+!wait 2
+!http GET /api/v2/entries
+!expect body "id":"00000000abcdef01"
+!expect body "id":"00000000abcdef02"
+!http GET /api/v2/health
+!expect body "storage":{"state":"ready"

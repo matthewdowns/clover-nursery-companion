@@ -1,15 +1,24 @@
 #include "TimeService.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "../Device.h"
 
 namespace clover {
 
 void TimeService::begin(Print& log) {
   log_ = &log;
-  if (!zone_.parse(device::posixTimezone)) log.println("The timezone in device.json isn't a POSIX timezone. Using UTC.");
+  if (!setZone(device::posixTimezone)) log.println("The timezone in device.json isn't a POSIX timezone. Using UTC.");
   quiet_ = {device::quietStartMinute, device::quietEndMinute};
   ntp_.begin();
+}
+
+bool TimeService::setZone(const char* rule) {
+  TimeZone zone;
+  if (strlen(rule) > zoneRuleMax || !zone.parse(rule)) return false;
+  zone_ = zone;
+  strcpy(rule_, rule);
+  return true;
 }
 
 void TimeService::tick(uint32_t now) {

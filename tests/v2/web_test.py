@@ -1,0 +1,352 @@
+"""Clover's web server over real sockets: `sim --web` driven as phones and strangers would.
+
+Usage: python3 tests/v2/web_test.py <clover-sim program>. tools/v2.py test runs it. It needs only
+Python's standard library. Rules that don't need a socket are in tests/v2/api.cpp.
+"""
+import json
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+JSON = {"Content-Type": "application/json", "X-Clover": "1"}
+
+
+class Clover:
+    """One simulated board that serves on a free port until it's closed."""
+
+    def __init__(self, program, folder):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            self.port = probe.getsockname()[1]
+        self.origin = f"http://127.0.0.1:{self.port}"
+        self.lines = []
+        self.process = subprocess.Popen(
+            [str(program), "--flash", str(Path(folder) / f"web-{self.port}.flash"), "--web", str(self.port)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
+            errors="replace", bufsize=1)
+        threading.Thread(target=self._listen, daemon=True).start()
+        self.said(r"serving on port \d+")
+        self.type("!wait 1")
+
+    def _listen(self):
+        for line in self.process.stdout:
+            self.lines.append(line)
+
+    def type(self, line):
+        self.process.stdin.write(line + "\n")
+        self.process.stdin.flush()
+
+    def said(self, pattern, seconds=20):
+        until = time.monotonic() + seconds
+        while time.monotonic() < until:
+            found = re.search(pattern, "".join(list(self.lines)))
+            if found:
+                return found
+            if self.process.poll() is not None:
+                break
+            time.sleep(0.02)
+        raise AssertionError(f"the simulator never said {pattern}:\n" + "".join(self.lines[-20:]))
+
+    def code(self):
+        self.type("join")
+        return self.said(r"Setup code: *([\d ]+)")[1].replace(" ", "").strip()
+
+    def close(self):
+        self.process.kill()
+        self.process.wait()
+
+    def open(self):
+        return socket.create_connection(("127.0.0.1", self.port), timeout=20)
+
+    def send(self, method, path, headers=None, body=b"", length=None):
+        """Sends a request and returns its socket. A header of None leaves out the usual one."""
+        fields = {"Host": f"127.0.0.1:{self.port}", "Content-Length": str(len(body) if length is None else length)}
+        if method == "POST":
+            fields.update(JSON, Origin=self.origin)
+        fields.update(headers or {})
+        head = f"{method} {path} HTTP/1.1\r\n" + "".join(f"{k}: {v}\r\n" for k, v in fields.items() if v is not None)
+        phone = self.open()
+        phone.sendall(head.encode() + b"\r\n" + body)
+        return phone
+
+    def ask(self, method, path, headers=None, body=None, length=None):
+        """(status, headers, reply) of a request on a socket of its own."""
+        raw = body if isinstance(body, bytes) else b"" if body is None else json.dumps(body).encode()
+        with self.send(method, path, headers, raw, length) as phone:
+            return answer(phone)
+
+    def refused(self, status, code, *request, **more):
+        got, _, reply = self.ask(*request, **more)
+        assert (got, reply["error"]["code"]) == (status, code), (request[:2], got, reply)
+        assert reply["error"]["say"], reply
+
+
+def answer(phone):
+    raw = b""
+    while b"\r\n\r\n" not in raw:
+        part = phone.recv(65536)
+        assert part, f"closed with no reply: {raw!r}"
+        raw += part
+    head, body = raw.split(b"\r\n\r\n", 1)
+    lines = head.decode().split("\r\n")
+    fields = {name.lower(): value for name, value in (line.split(": ", 1) for line in lines[1:])}
+    while len(body) < int(fields["content-length"]):
+        part = phone.recv(65536)
+        assert part, "closed partway through a reply"
+        body += part
+    is_json = fields["content-type"] == "application/json"
+    return int(lines[0].split()[1]), fields, json.loads(body) if is_json else body
+
+
+def closed(phone):
+    """Whether the board has closed this socket, after anything it still had to say."""
+    phone.settimeout(5)
+    try:
+        while phone.recv(65536):
+            pass
+        return True
+    except socket.timeout:
+        return False
+    except OSError:
+        return True  # Closed with a reset, since the board left something unread
+
+
+class Stream:
+    """A phone that listens for changes."""
+
+    def __init__(self, clover, cookie, tab):
+        self.phone = clover.send("GET", f"/api/v2/live?tab={tab}", cookie)
+        self.text = ""
+
+    def until(self, wanted, seconds=5):
+        until = time.monotonic() + seconds
+        while wanted not in self.text:
+            self.phone.settimeout(max(0.01, until - time.monotonic()))
+            part = self.phone.recv(4096)  # Times out if it never comes
+            assert part, f"the stream closed before {wanted!r}: {self.text!r}"
+            self.text += part.decode()
+        seen, self.text = self.text.split(wanted, 1)
+        return seen
+
+
+def strangers(clover):
+    hello = "/api/v2/hello"
+    # Names that aren't Clover's own, as when a web page points its own name at this address.
+    clover.refused(421, "wrong_name", "GET", hello, {"Host": "example.com"})
+    clover.refused(421, "wrong_name", "GET", "/", {"Host": "example.com"})
+    clover.refused(421, "wrong_name", "GET", hello, {"Host": None})
+    clover.refused(421, "wrong_name", "GET", hello, {"Host": "clover.local.example.com"})
+    assert clover.ask("GET", hello, {"Host": "clover.local"})[0] == 200
+    assert clover.ask("GET", hello, {"Host": "CLOVER.local"})[0] == 200
+    # Another site's page.
+    for origin in (None, "http://example.com", "null", clover.origin.replace("http:", "https:")):
+        clover.refused(403, "wrong_page", "POST", "/api/v2/join", {"Origin": origin}, {"code": "12345678"})
+    for sign in (None, "0", "yes"):
+        clover.refused(403, "wrong_page", "POST", "/api/v2/join", {"X-Clover": sign}, {"code": "12345678"})
+    for kind in (None, "text/plain", "application/jsonp"):
+        clover.refused(400, "bad_request", "POST", "/api/v2/join", {"Content-Type": kind}, {"code": "12345678"})
+    status, fields, _ = clover.ask("GET", hello, {"Origin": "http://example.com"})
+    assert status == 200 and not any(name.startswith("access-control") for name in fields), fields
+    clover.refused(404, "not_found", "DELETE", "/api/v2/entries")
+    clover.refused(404, "not_found", "OPTIONS", "/api/v2/changes")
+    clover.refused(404, "not_found", "GET", "/../secrets")
+
+    # Everything about the family needs a token.
+    wrong = {"Cookie": "clover=" + "0" * 32}
+    for path in ("now", "changes", "entries", "entries/0123456789abcdef/history", "room/history", "settings", "health",
+                 "live"):
+        for headers in ({}, wrong, {"Authorization": "Bearer " + "0" * 32}):
+            clover.refused(401, "not_joined", "GET", "/api/v2/" + path, headers)
+    # Refused before the body: the board answers without waiting for the bytes that were promised.
+    for path in ("changes", "settings", "clock"):
+        with clover.send("POST", "/api/v2/" + path, wrong, b"{", length=4000) as phone:
+            started = time.monotonic()
+            assert answer(phone)[0] == 401
+            assert time.monotonic() - started < 3, "the board waited for a stranger's body"
+            assert closed(phone)
+
+
+def joins(clover):
+    code = clover.code()
+    assert re.fullmatch(r"\d{8}", code), code
+    other = str((int(code) + 1) % 10**8).zfill(8)
+    assert clover.ask("POST", "/api/v2/join", body={"code": other})[0] in (401, 403)
+    status, fields, reply = clover.ask("POST", "/api/v2/join", body={"code": code})
+    assert status == 200 and reply["role"] == "parent", reply
+    cookie = re.fullmatch(r"clover=([0-9a-f]{32}); Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict",
+                          fields["set-cookie"])
+    assert cookie, fields
+    assert cookie[1] not in json.dumps(reply)
+    clover.refused(403, "not_allowed", "POST", "/api/v2/join", body={"code": code})
+    return cookie[1]
+
+
+def family(clover, token):
+    cookie = {"Cookie": f"other=1; clover={token}"}
+    # Each start of the app renews the cookie. Only the cookie's own holder is sent it.
+    assert token in clover.ask("GET", "/api/v2/hello", cookie)[1]["set-cookie"]
+    assert "set-cookie" not in clover.ask("GET", "/api/v2/now", cookie)[1]
+    assert "set-cookie" not in clover.ask("GET", "/api/v2/hello")[1]
+    bearer = {"Authorization": f"Bearer {token}"}
+    assert "set-cookie" not in clover.ask("GET", "/api/v2/hello", bearer)[1]
+
+    status, fields, reply = clover.ask("GET", "/api/v2/now", cookie)
+    assert status == 200 and reply["entries"] == 0
+    assert fields["cache-control"] == "no-store" and fields["x-content-type-options"] == "nosniff"
+
+    # A Shortcut has no page, so its key stands in for the Origin. It still says X-Clover.
+    utc = {"utc": int(time.time())}
+    assert clover.ask("POST", "/api/v2/clock", {**bearer, "Origin": None}, utc)[0] == 200
+    clover.refused(403, "wrong_page", "POST", "/api/v2/clock", {**bearer, "Origin": None, "X-Clover": None}, utc)
+    clover.refused(403, "wrong_page", "POST", "/api/v2/clock", {**cookie, "Origin": None}, utc)
+
+    # Sizes, refused from the length alone.
+    clover.refused(413, "too_large", "POST", "/api/v2/changes", cookie, b"{", length=65 * 1024)
+    clover.refused(413, "too_large", "POST", "/api/v2/settings", cookie, b"{", length=4097)
+    clover.refused(413, "too_large", "POST", "/api/v2/settings", cookie, b"{", length=4000000000)
+    clover.refused(400, "bad_request", "POST", "/api/v2/settings", cookie, b"[1]")
+    clover.refused(400, "bad_request", "POST", "/api/v2/settings", cookie, b"[" * 4000)
+    with clover.open() as phone:  # More headers than the board has room for
+        phone.sendall(f"GET / HTTP/1.1\r\nHost: clover.local\r\nX-Long: {'x' * 4000}\r\n\r\n".encode())
+        assert closed(phone)
+
+    # The largest batch allowed, and several requests on one connection.
+    batch = {"changes": [{"op": "create", "entry": {
+        "id": f"{0xabc0000000000000 + i:016x}", "kind": "diaper", "at": utc["utc"] - 60 * i, "zone": 0,
+        "note": "x" * 900, "d": {}}} for i in range(50)]}
+    raw = json.dumps(batch).encode()
+    assert 45000 < len(raw) < 64 * 1024
+    with clover.send("POST", "/api/v2/changes", cookie, raw) as phone:
+        status, _, reply = answer(phone)
+        assert status == 200, reply
+        assert [r["result"] for r in reply["results"]] == ["saved"] * 50, reply["results"][:2]
+        for _ in range(3):
+            phone.sendall(f"GET /api/v2/now HTTP/1.1\r\nHost: clover.local\r\nCookie: clover={token}\r\n\r\n".encode())
+            status, _, reply = answer(phone)
+            assert status == 200 and reply["entries"] == 50
+    # A reply many times larger than a packet arrives whole.
+    assert len(clover.ask("GET", "/api/v2/changes?since=0", cookie)[2]["entries"]) == 50
+
+
+def pages(clover):
+    status, fields, page = clover.ask("GET", "/")
+    assert status == 200 and fields["content-encoding"] == "gzip" and page[:2] == b"\x1f\x8b"
+    assert "default-src 'self'" in fields["content-security-policy"]
+    assert clover.ask("GET", "/", {"If-None-Match": fields["etag"]})[::2] == (304, b"")
+
+
+def streams(clover, token):
+    cookie = {"Cookie": f"clover={token}"}
+    listening = [Stream(clover, cookie, f"tab{i}") for i in range(4)]
+    for stream in listening:
+        assert "text/event-stream" in stream.until("event: change")
+    clover.refused(503, "live_full", "GET", "/api/v2/live?tab=tab4", cookie)
+
+    # A saved entry reaches all four, and other requests are still answered.
+    change = {"op": "create", "entry": {"id": "00000000abcdef01", "kind": "diaper", "at": int(time.time()), "zone": 0,
+                                         "d": {}}}
+    status, _, reply = clover.ask("POST", "/api/v2/changes", cookie, {"changes": [change]})
+    assert status == 200 and reply["results"][0]["result"] == "saved", reply
+    for stream in listening:
+        stream.until(f'data: {{"seq":{reply["seq"]}}}')
+    # As does a changed setting.
+    assert clover.ask("POST", "/api/v2/settings", cookie, {"nightLimitPercent": 2})[0] == 200
+    for stream in listening:
+        stream.until("event: settings")
+
+    # A page that reloads takes its own place, however often, without a fifth being let in.
+    for _ in range(8):
+        again = Stream(clover, cookie, "tab0")
+        again.until("event: change")
+        assert closed(listening[0].phone)
+        listening[0].phone.close()
+        listening[0] = again
+    clover.refused(503, "live_full", "GET", "/api/v2/live?tab=tab4", cookie)
+
+    # A phone that leaves makes room.
+    listening.pop().phone.close()
+    until = time.monotonic() + 10
+    while True:
+        phone = clover.send("GET", "/api/v2/live?tab=tab4", cookie)
+        if b" 200 " in phone.recv(4096).split(b"\r\n")[0]:
+            break
+        phone.close()
+        assert time.monotonic() < until, "the place of a phone that left was never freed"
+        time.sleep(0.1)
+
+    # With every other socket in use too, the streams stay and the board still answers.
+    idle = []
+    for _ in range(12):
+        idle.append(clover.send("GET", "/api/v2/hello"))
+        assert answer(idle[-1])[0] == 200
+    assert clover.ask("GET", "/api/v2/now", cookie)[0] == 200
+    assert clover.ask("POST", "/api/v2/settings", cookie, {"nightLimitPercent": 3})[0] == 200
+    for stream in listening:
+        stream.until("event: settings")
+    # All leave together, which would need more control slots than the server has if done at once.
+    for left in [phone, *idle, *(stream.phone for stream in listening)]:
+        left.close()
+    time.sleep(1.5)
+    assert clover.ask("GET", "/api/v2/now", cookie)[0] == 200
+
+
+def dawdler(program, folder, failures):
+    """A sender that gives a byte now and then doesn't hold the server for longer than 10 seconds."""
+    clover = None
+    try:
+        clover = Clover(program, folder)
+        with clover.send("POST", "/api/v2/join", None, b"{", length=4000) as phone:
+            started = time.monotonic()
+            while time.monotonic() - started < 20:
+                phone.settimeout(0.4)
+                try:
+                    if phone.recv(1, socket.MSG_PEEK):
+                        break
+                except socket.timeout:
+                    phone.sendall(b" ")
+            took = time.monotonic() - started
+            phone.settimeout(5)
+            status, _, reply = answer(phone)
+        assert (status, reply["error"]["code"]) == (408, "too_slow"), reply
+        assert 8 < took < 14, f"the board gave up after {took:.1f} s"
+        assert clover.ask("GET", "/api/v2/hello")[0] == 200
+    except Exception as error:
+        failures.append(error)
+    finally:
+        if clover:
+            clover.close()
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    program = sys.argv[1]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        failures = []
+        slow = threading.Thread(target=dawdler, args=(program, folder, failures))
+        slow.start()  # Takes 10 seconds, so it runs beside the rest.
+        clover = Clover(program, folder)
+        try:
+            strangers(clover)
+            token = joins(clover)
+            family(clover, token)
+            pages(clover)
+            streams(clover, token)
+        except BaseException:
+            print("".join(clover.lines[-20:]))
+            raise
+        finally:
+            clover.close()
+            slow.join()
+        if failures:
+            raise failures[0]
+    print("v2 web server tests passed")
+
+
+if __name__ == "__main__":
+    main()

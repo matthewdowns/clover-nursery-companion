@@ -27,6 +27,8 @@ struct Measurement {
 
 float temperature(uint16_t raw);
 float humidity(uint16_t raw);
+// The relative humidity of the same air at another temperature.
+float humidityAt(float humidity, float celsius, float otherCelsius);
 // words: CO₂, temperature, humidity, status.
 Measurement decode(const uint16_t words[4]);
 }  // namespace stcc4

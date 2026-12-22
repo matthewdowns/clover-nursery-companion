@@ -1,0 +1,587 @@
+// Host tests for what the API decides: who gets in, and what becomes of each change. Sockets, headers and
+// sizes are tested by web_test.py. tools/v2.py lists the files this needs.
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <string>
+#include "board.h"
+#include "handmade.h"
+#include "web/Api.h"
+
+using namespace clover;
+using std::string;
+
+namespace {
+
+constexpr uint32_t start = handmade::at;
+const Who wren = {Role::Parent, 1, 1};
+const Who robin = {Role::Parent, 2, 2};
+
+struct Board {
+  Flash files;
+  CareLog care {files};
+  RoomHistory room {files};
+  StateStore state;
+  StoreTask task {care, room, files, state};
+  Settings settings;
+  Access access;
+  Api api {care, room, task, files, state, access, settings};
+  Buffer reply;
+  string body;
+  Access::Token token = "";
+  uint32_t now = 1000;
+
+  explicit Board(bool timed = true) {
+    if (timed) setTime(start, TimeQuality::Clock);
+    files.begin();
+    room.begin(0);
+    settings.begin();
+    access.begin();
+    care.begin(board::random);
+    while (care.state() == CareLog::State::Loading) care.loadSome();
+    assert(api.begin());
+  }
+  void setTime(uint32_t utc, TimeQuality quality) {
+    BoardReport report;
+    report.time.offer(quality, utc, now);
+    state.setBoard(report);
+  }
+
+  int call(bool post, const char* target, const string& json, const Who& who) {
+    const string all = target;
+    const size_t mark = all.find('?');
+    const string path = all.substr(0, mark), query = mark == string::npos ? "" : all.substr(mark + 1);
+    ApiRequest request;
+    request.post = post;
+    request.path = path.c_str();
+    request.query = query.c_str();
+    if (!json.empty()) request.body = Json::parse(json.data(), json.size());
+    if (!json.empty() && !request.body.present()) return 400;  // As the web server answers
+    request.who = who;
+    request.now = now;
+    reply.clear();
+    JsonOut out(reply);
+    token[0] = '\0';
+    const int status = api.answer(request, out, token);
+    assert(reply.ok() && Json::parse(reply.data(), reply.size()).isObject());
+    body.assign(reply.data(), reply.size());
+    return status;
+  }
+  int get(const char* target, const Who& who = wren) { return call(false, target, "", who); }
+  int post(const char* target, const string& json, const Who& who = wren) { return call(true, target, json, who); }
+  bool says(const char* text) const { return body.find(text) != string::npos; }
+
+  // The words the changes were answered with, such as "saved refused:ml".
+  string save(const string& changes, const Who& who = wren) {
+    const int status = post("changes", "{\"changes\":[" + changes + "]}", who);
+    if (status != 200) return std::to_string(status);
+    string words;
+    const Json whole = Json::parse(body.data(), body.size());
+    for (Json one = whole["results"].first(); one.present(); one = one.next()) {
+      char word[24] = "";
+      if (!words.empty()) words += ' ';
+      assert(one["result"].text(word, sizeof word));
+      words += word;
+      if (one["field"].text(word, sizeof word)) words += string(":") + word;
+    }
+    return words;
+  }
+};
+
+string create(const char* id, const char* rest) {
+  return string(R"({"op":"create","entry":{"id":")") + id + R"(","at":1798000000,)" + rest + "}}";
+}
+string edit(const char* id, int base, const char* set) {
+  return string(R"({"op":"edit","id":")") + id + R"(","base":)" + std::to_string(base) + R"(,"set":)" + set + "}";
+}
+string only(const char* op, const char* id) { return string(R"({"op":")") + op + R"(","id":")" + id + "\"}"; }
+
+constexpr const char* a = "00000000000a0001";
+constexpr const char* b = "00000000000a0002";
+constexpr const char* c = "00000000000a0003";
+
+// The log's one way in, and it's shut to everyone else.
+void joinTests() {
+  board::blank();
+  char code[Access::codeDigits + 1];
+  Access::Token token;
+  {
+    Board clover;
+    const Who nobody;
+    for (const char* path : {"now", "changes", "entries", "entries/00000000000a0001/history", "room/history",
+                             "settings", "health", "nothing/such"}) {
+      assert(clover.get(path, nobody) == 401 && clover.says("\"not_joined\""));
+      assert(clover.get(path, {Role::Helper, 2, 5}) == 403 && clover.get(path, {Role::Key, 0, 6}) == 403);
+    }
+    for (const char* path : {"changes", "settings", "clock"}) assert(clover.post(path, "{}", nobody) == 401);
+    assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":false") && clover.says("\"you\":null"));
+
+    assert(clover.access.setupCode(false, code) && strlen(code) == 8);
+    // No code, a wrong one, and too many of them
+    assert(clover.post("join", "{}", nobody) == 403);
+    string wrong = code;
+    wrong[3] = wrong[3] == '9' ? '0' : char(wrong[3] + 1);
+    for (int i = 1; i < Access::maxGuesses; ++i) assert(clover.post("join", "{\"code\":\"" + wrong + "\"}", nobody) == 403);
+    const string right = string("{\"code\":\"") + code + "\"}";
+    assert(clover.post("join", right, nobody) == 429);
+    clover.now += Access::guessWaitMs;
+    assert(clover.post("join", right, nobody) == 200 && clover.says("\"role\":\"parent\"") && clover.says("\"phone\":1"));
+    assert(strlen(clover.token) == 32 && !clover.says(clover.token));
+    memcpy(token, clover.token, sizeof token);
+    assert(clover.access.who(token).role == Role::Parent);
+    // Only its hash is kept.
+    for (const auto& stored : board::nvs) assert(stored.second.find(token) == string::npos);
+    // Everyone after the first is refused, code or not.
+    assert(!clover.access.setupCode(false, code) && clover.post("join", right, nobody) == 403);
+    assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":true"));
+  }
+  Board again;
+  assert(again.access.who(token).role == Role::Parent && !again.access.setupCode(false, code));
+  string other = token;
+  other[31] = other[31] == '0' ? '1' : '0';
+  assert(again.access.who(other.c_str()).role == Role::None && again.access.who("").role == Role::None);
+}
+
+void phoneTests() {
+  board::blank();
+  Access::Token token, second, helper;
+  Who first, who;
+  {
+    Access access;
+    access.begin();
+    assert(access.add(Role::Parent, 1, token, first) && first.phone == 1);
+    assert(access.add(Role::Helper, 2, helper, who) && who.phone == 2);
+    // The last parent stays: with nobody left, whoever came next could have claimed the family's log.
+    assert(!access.remove(first.phone) && access.who(token).role == Role::Parent);
+    assert(access.add(Role::Parent, 3, second, who) && who.phone == 3);
+    assert(access.remove(3) && access.who(second).role == Role::None && access.remove(2));
+  }
+  {
+    // Phone 3 was the newest and is gone. The next is still 4, so its old entries stay its own.
+    Access access;
+    access.begin();
+    assert(access.who(helper).role == Role::None);
+    assert(access.add(Role::Helper, 2, helper, who) && who.phone == 4 && access.remove(4));
+    for (uint32_t phone = 5; phone < 300; ++phone) {
+      assert(access.add(Role::Helper, 2, helper, who) && who.phone == phone && access.remove(phone));
+    }
+    for (int i = 1; i < Access::maxPhones; ++i) assert(access.add(Role::Helper, 2, helper, who));
+    assert(!access.add(Role::Helper, 2, helper, who));
+    // Flash that won't take it: no phone is let in that a restart would forget.
+    assert(access.remove(who.phone));
+    board::nvsWritesLeft = 0;
+    assert(!access.add(Role::Parent, 2, helper, who));
+    board::nvsWritesLeft = -1;
+  }
+  // A list that can't be read is not an empty one.
+  char code[Access::codeDigits + 1];
+  board::nvsBroken = true;
+  Access broken;
+  broken.begin();
+  board::nvsBroken = false;
+  assert(broken.state(false) == Access::State::Recovery && !broken.setupCode(false, code));
+  assert(broken.claim("", false, 0, token, who) == Access::Claim::Closed);
+  board::nvs["settings:access/p1"] = "nonsense";
+  Access damaged;
+  damaged.begin();
+  assert(damaged.state(false) == Access::State::Recovery);
+
+  // Phones gone but entries there: someone's log, so it isn't up for claiming.
+  board::nvs.clear();
+  Board clover;
+  assert(clover.save(create(a, R"("kind":"note","note":"private")")) == "saved");
+  assert(clover.api.hasEntries() && clover.access.state(true) == Access::State::Recovery);
+  assert(!clover.access.setupCode(true, code) && clover.access.setupCode(false, code));
+  assert(clover.post("join", string("{\"code\":\"") + code + "\"}", Who()) == 403 && clover.says("can't be claimed again"));
+  assert(clover.get("hello", Who()) == 200 && clover.says("\"claimed\":true"));
+}
+
+// A save sent again, because its answer was lost
+void repeatTests() {
+  board::blank();
+  Board clover;
+  const string bottle = create(a, R"("kind":"bottle","d":{"ml":100})");
+  assert(clover.save(bottle) == "saved" && clover.care.seq() == 1);
+  assert(clover.save(bottle) == "same" && clover.care.seq() == 1 && clover.says("\"ml\":100"));
+  assert(clover.save(bottle + "," + bottle) == "same same");
+  assert(clover.save(bottle, {Role::Parent, 1, 9}) == "same");  // Joined again since, so another phone number
+  // Corrected on the phone before it knew the first was saved. "same" here would lose the correction.
+  assert(clover.save(create(a, R"("kind":"bottle","d":{"ml":60})")) == "conflict" && clover.says("\"ml\":100"));
+  assert(clover.save(create(a, R"("kind":"note","note":"hello")")) == "conflict");
+
+  const string note = edit(a, 1, R"({"note":"slowly"})");
+  assert(clover.save(note) == "saved" && clover.care.seq() == 2);
+  assert(clover.save(note) == "same" && clover.care.seq() == 2);
+  assert(clover.save(bottle) == "same" && clover.says("\"rev\":2"));  // Compared with the first version
+  assert(clover.save(edit(a, 2, R"({"note":"slowly","d":{"ml":100}})")) == "same");  // Changes nothing
+  assert(clover.save(only("remove", a)) == "saved" && clover.save(only("remove", a)) == "same");
+  assert(clover.save(only("putBack", a)) == "saved" && clover.save(only("putBack", a)) == "same");
+  assert(clover.get((string("entries/") + a + "/history").c_str()) == 200 && clover.says("\"rev\":4") && !clover.says("\"rev\":5"));
+}
+
+void conflictTests() {
+  board::blank();
+  Board clover;
+  assert(clover.save(create(a, R"("kind":"bottle","d":{"ml":100,"contents":"milk"})")) == "saved");
+  // Two phones, two fields: both are kept.
+  assert(clover.save(edit(a, 1, R"({"d":{"ml":120}})")) == "saved");
+  assert(clover.save(edit(a, 1, R"({"note":"warm"})"), robin) == "saved");
+  assert(clover.says("\"ml\":120") && clover.says("\"note\":\"warm\"") && clover.says("\"editedBy\":2") && clover.says("\"editedPhone\":2"));
+  // The same field: the second is asked, and sees what's there.
+  assert(clover.save(edit(a, 1, R"({"d":{"ml":90}})"), robin) == "conflict" && clover.says("\"ml\":120"));
+  assert(clover.save(edit(a, 1, R"({"d":{"ml":120}})"), robin) == "same");  // They agree.
+  assert(clover.save(edit(a, 3, R"({"d":{"ml":90}})"), robin) == "saved");
+  // A field cleared by one and changed by another
+  assert(clover.save(edit(a, 4, R"({"d":{"contents":null}})")) == "saved" && !clover.says("contents"));
+  assert(clover.save(edit(a, 4, R"({"d":{"contents":"formula"}})"), robin) == "conflict");
+  // The start and the end are one thing.
+  assert(clover.save(edit(a, 5, R"({"end":1798000900})")) == "saved");
+  assert(clover.save(edit(a, 5, R"({"at":1797999000})"), robin) == "conflict");
+  // A version that never was, and an entry that never was
+  assert(clover.save(edit(a, 40, R"({"note":"x"})")) == "conflict");
+  assert(clover.save(edit(b, 1, R"({"note":"x"})")) == "unknown" && clover.save(only("remove", b)) == "unknown");
+  // Removed by one, changed by the other: a person decides.
+  assert(clover.save(only("remove", a)) == "saved" && clover.says("\"removed\":true") && clover.says("\"removedAt\""));
+  assert(clover.save(edit(a, 6, R"({"note":"cold"})"), robin) == "conflict" && clover.says("\"removed\":true"));
+  assert(clover.save(only("putBack", a)) == "saved" && !clover.says("removed") && clover.says("\"note\":\"warm\""));
+
+  // One batch, several changes to one entry, each seeing the one before
+  assert(clover.save(create(b, R"("kind":"note","note":"a")") + "," + edit(b, 1, R"({"note":"ab"})") + "," +
+                     edit(b, 2, R"({"note":"abc"})") + "," + edit(b, 1, R"({"note":"x"})")) == "saved saved saved conflict");
+  // One that's refused doesn't hold up the rest.
+  assert(clover.save(create(c, R"("kind":"note","note":"kept")") + R"(,{"op":"dance","id":"00000000000a0003"})") ==
+         "saved refused:op");
+}
+
+// Removing needs no clock, and says so without inventing a time.
+void clocklessTests() {
+  board::blank();
+  Board clover(false);
+  assert(clover.save(create(a, R"("kind":"note","note":"private")")) == "saved" && !clover.says("loggedAt"));
+  assert(clover.save(only("remove", a)) == "saved");
+  assert(clover.says("\"removed\":true") && !clover.says("removedAt") && !clover.says("editedAt"));
+  assert(clover.get("entries") == 200 && !clover.says("private"));
+  Board again;
+  assert(again.care.latest(0xA0001).removed() && again.save(only("putBack", a)) == "saved");
+  assert(!again.care.latest(0xA0001).removed());
+}
+
+void runningTests() {
+  board::blank();
+  Board clover;
+  const char* breast = R"("kind":"breast","running":true,"d":{"sides":[{"side":"left","at":1798000000}]})";
+  assert(clover.save(create(a, breast)) == "saved" && clover.save(create(a, breast)) == "same");
+  // Two phones start a feed: the second is shown the first.
+  assert(clover.save(create(b, R"("kind":"bottle","running":true)"), robin) == "running" && clover.says(a));
+  assert(clover.save(create(b, R"("kind":"bottle","running":true,"child":[2])"), robin) == "saved");  // A twin's
+  assert(clover.save(create(c, R"("kind":"sleep","running":true)"), robin) == "saved");
+
+  const string right = string(R"({"op":"switch","id":")") + a + R"(","side":"right","at":1798000300})";
+  assert(clover.save(right) == "saved" && clover.save(right) == "same");
+  assert(clover.says(R"({"side":"left","at":1798000000,"end":1798000300},{"side":"right","at":1798000300})"));
+  const string stop = string(R"({"op":"stop","id":")") + a + R"(","end":1798000900})";
+  assert(clover.save(string(R"({"op":"stop","id":")") + a + R"(","end":1798000200})") == "refused:end");
+  assert(clover.save(stop) == "saved" && clover.save(stop) == "same");
+  // The side that was open ends with the feed.
+  assert(clover.says(R"({"side":"right","at":1798000300,"end":1798000900})") && clover.says("\"end\":1798000900"));
+  assert(clover.save(string(R"({"op":"stop","id":")") + a + R"(","end":1798000901})") == "conflict");
+  assert(clover.save(right) == "same");
+  // Sides are kept by how long after the start they were. Moving only the start would move them all.
+  assert(clover.save(edit(a, 3, R"({"at":1797999400})")) == "refused:at");
+  assert(clover.save(edit(a, 3, R"({"at":1797999400,"d":{"sides":[{"side":"left","at":1797999400,"end":1798000300}]}})")) == "saved");
+  // Running again beside another
+  assert(clover.save(only("remove", c)) == "saved" && clover.get("now") == 200 && !clover.says(c));
+  assert(clover.save(create("00000000000a0004", R"("kind":"sleep","running":true)")) == "saved");
+  assert(clover.save(only("putBack", c)) == "running");
+}
+
+void refusedTests() {
+  board::blank();
+  Board clover;
+  const struct {
+    const char* rest;
+    const char* word;
+  } cases[] = {
+      {R"("kind":"bottle","d":{"ml":1000})", "refused:ml"},
+      {R"("kind":"bottle","d":{"ml":-1})", "refused:ml"},
+      {R"("kind":"bottle","d":{"mls":10})", "refused:mls"},
+      {R"("kind":"bottle","d":{"contents":"tea"})", "refused:contents"},
+      {R"("kind":"bottle","d":[])", "refused:d"},
+      {R"("kind":"bottle","ends":5)", "refused:ends"},
+      {R"("kind":"bottle","zone":7)", "refused:zone"},
+      {R"("kind":"bottle","child":[9])", "refused:child"},
+      {R"("kind":"bottle","child":[])", "refused:child"},
+      {R"("kind":"bottle","end":1797999999)", "refused:end"},
+      {R"("kind":"diaper","end":1798000100)", "refused:end"},
+      {R"("kind":"diaper","running":true)", "refused:running"},
+      {R"("kind":"diaper","rev":4)", "refused:rev"},
+      {R"("kind":"nap")", "refused:kind"},
+      {R"("kind":35)", "refused:kind"},
+      {R"("kind":"note","assumed":["ml"])", "refused:assumed"},
+      {R"("kind":"note","source":"dream")", "refused:source"},
+      {R"("kind":"medicine","d":{"givenBy":32})", "refused:givenBy"},
+      {R"("kind":"person","d":{"json":"{}","number":4})", "refused:number"},
+      {"\"kind\":\"note\",\"note\":\"\xFF\xFE\"", "400"},
+      {"\"kind\":\"note\",\"note\":\"\xC0\xAF\"", "400"},
+      {"\"kind\":\"note\",\"note\":\"\xED\xA0\x80\"", "400"},
+      {R"("kind":"note","note":"café 🍀")", "saved"},
+  };
+  for (const auto& one : cases) {
+    const string word = clover.save(create(a, one.rest));
+    if (word != one.word) printf("%s: %s\n", one.rest, word.c_str());
+    assert(word == one.word);
+  }
+  assert(clover.says("caf\xC3\xA9 \xF0\x9F\x8D\x80"));
+  const string longest(960, 'x');
+  assert(clover.save(create(b, ("\"kind\":\"note\",\"note\":\"" + longest + "\"").c_str())) == "saved");
+  assert(clover.save(create(c, ("\"kind\":\"note\",\"note\":\"" + longest + "x\"").c_str())) == "refused:note");
+  for (const char* id : {"0000000000000000", "00000000000A0001", "a1", "000000000000ffff", ""}) {
+    assert(clover.save(create(id, R"("kind":"note")")) == "refused:id");
+  }
+  // Too many at once, and none
+  string many = only("remove", c);
+  for (int i = 0; i < Api::maxChanges; ++i) many += "," + only("remove", c);
+  assert(clover.save(many) == "413" && clover.save("").empty());
+  assert(clover.post("changes", "{}") == 400 && clover.post("now", "{}") == 404 && clover.get("clock") == 404);
+}
+
+// Numbers mean one person or child for ever, and only Clover gives them out.
+void numberTests() {
+  board::blank();
+  Board clover;
+  const char* person = R"("kind":"person","d":{"json":"{\"name\":\"Wren\"}"})";
+  assert(clover.save(create(a, person) + "," + create(b, person)) == "saved saved");
+  assert(clover.says("\"number\":1") && clover.says("\"number\":2") && clover.save(create(b, person)) == "same");
+  assert(clover.save(only("remove", b)) == "saved" && clover.save(create(c, person)) == "saved" && clover.says("\"number\":3"));
+  assert(clover.save(create("00000000000a0004", R"("kind":"child","d":{"json":"{}"})")) == "saved" && clover.says("\"number\":1"));
+  assert(clover.save(edit(a, 1, R"({"d":{"number":9}})")) == "refused:number");
+  assert(clover.save(edit(a, 1, R"({"d":{"json":"{\"name\":\"Jo\"}"}})")) == "saved" && clover.says("\"number\":1"));
+  char id[17];
+  for (int i = 2; i <= 9; ++i) {
+    snprintf(id, sizeof id, "00000000000b%04x", i);
+    assert(clover.save(create(id, R"("kind":"child","d":{"json":"{}"})")) == (i <= 8 ? "saved" : "full"));
+  }
+  // What the family shares has one id, so two phones can't make two of it.
+  assert(clover.save(create(a, R"("kind":"units","d":{"json":"{}"})")) == "refused:id");
+  assert(clover.save(create("0000000000000022", R"("kind":"units","d":{"json":"{}"})")) == "refused:id");
+  assert(clover.save(create("0000000000000024", R"("kind":"units","d":{"json":"{\"volume\":\"ml\"}"})")) == "saved");
+  assert(clover.save(create("0000000000000024", R"("kind":"units","d":{"json":"{\"volume\":\"oz\"}"})"), robin) == "conflict");
+}
+
+// Every field that holds a person, a phone or a child says so in the table, for a restore to renumber.
+void kindTests() {
+  for (const KindSpec& kind : kinds::all) {
+    assert(kinds::byNumber(kind.number) == &kind && kind.number != 35 && kind.number != 0);
+    for (uint8_t i = 0; i < kind.count; ++i) {
+      const FieldSpec& field = kind.fields[i];
+      assert(field.number >= 16 && field.number < 127 && strlen(field.name) < sizeof(FieldName));
+      const size_t size = strlen(field.name);
+      const bool who = size > 2 && strcmp(field.name + size - 2, "By") == 0;
+      assert(who == (field.type == FieldType::Person));
+      for (uint8_t j = 0; j < i; ++j) assert(kind.fields[j].number != field.number);
+    }
+  }
+}
+
+// Kinds and fields from newer firmware go out whole, and are never half understood and changed.
+void rawTests() {
+  board::blank();
+  {
+    Board clover;
+    std::vector<uint64_t> many = {1, 1};
+    for (uint64_t n = 16; n < 60; ++n) many.insert(many.end(), {n, n});
+    handmade::append(clover.files, "care/00001.log", handmade::record(77, 0x20001, 0, {1, 1, 4, 20, 16, 3, 5, 7}));
+    handmade::append(clover.files, "care/00001.log", handmade::record(2, 0x20002, 1, {1, 1, 16, 1000, 200, 7}));
+    handmade::append(clover.files, "care/00001.log", handmade::record(2, 0x20003, 2, many));
+    handmade::append(clover.files, "care/00001.log", handmade::record(2, 0x20004, 3, {1, 1, 16, 1ull << 40}));
+    handmade::append(clover.files, "care/00001.log", handmade::record(2, 0x20005, 4, {1, 1, 16, 1000, 40, 7}));
+    handmade::append(clover.files, "care/00001.log", handmade::record(12, 0x20006, 5, {1, 1}, flagTextDropped));
+  }
+  Board clover;
+  assert(clover.care.entries() == 6 && clover.care.badBytes() == 0);
+  assert(clover.get("changes?versions=all") == 200);
+  assert(clover.says(R"("raw":{"kind":77,"flags":0,"fields":[[5,7],[16,3]]})") || clover.says(R"("raw":{"kind":77,"flags":0,"fields":[[16,3],[5,7]]})"));
+  assert(clover.says("\"kind\":null") && clover.says("\"loggedAt\":1798000010") && clover.says("[40,7]") && clover.says("[59,59]"));
+  assert(clover.says(R"("raw":{"kind":12,"flags":4,"fields":[]})"));
+  for (const char* id : {"0000000000020001", "0000000000020002", "0000000000020003", "0000000000020004"}) {
+    assert(clover.save(edit(id, 1, R"({"note":"hi"})")) == "refused:kind");
+    assert(clover.save(only("remove", id)) == "refused:kind");
+  }
+  // A field that's only unknown is carried along.
+  assert(clover.save(edit("0000000000020005", 1, R"({"note":"hi"})")) == "saved" && clover.says("[40,7]"));
+
+  // What a backup needs, by name
+  assert(clover.save(create(a, R"("kind":"bottle","loggedAt":1797990000,"source":"nfc","assumed":["at","ml"],"d":{"ml":60.5})")) == "saved");
+  for (const char* part : {"\"loggedAt\":1797990000", "\"source\":\"nfc\"", R"("assumed":["at","ml"])", "\"ml\":60.5",
+                           "\"timeQuality\":\"clock\"", "\"by\":1", "\"phone\":1"}) {
+    assert(clover.says(part));
+  }
+  assert(clover.save(edit(a, 1, R"({"at":1797999000})")) == "saved" && clover.says("\"loggedAt\":1797990000"));
+}
+
+string idOf(uint32_t number) {
+  char id[17];
+  snprintf(id, sizeof id, "00000000%08x", 0x30000 + number);
+  return id;
+}
+
+void pagingTests() {
+  board::blank();
+  Board clover;
+  const string text(8000, 'x');
+  for (uint32_t i = 0; i < 30; ++i) {
+    assert(clover.save(create(idOf(i).c_str(), ("\"kind\":\"letter\",\"d\":{\"text\":\"" + text + "\"}").c_str())) == "saved");
+  }
+  // Pages end by size as well as by count, and together hold each entry once.
+  uint32_t since = 0, seen = 0, pages = 0;
+  for (bool more = true; more; ++pages) {
+    assert(clover.get(("changes?since=" + std::to_string(since)).c_str()) == 200);
+    assert(clover.body.size() < Api::pageBytes + 9000);
+    const Json page = Json::parse(clover.body.data(), clover.body.size());
+    for (Json one = page["entries"].first(); one.present(); one = one.next()) ++seen;
+    int64_t next;
+    assert(page["next"].number(next) && next > since);
+    since = uint32_t(next);
+    more = page["more"].isTrue();
+  }
+  assert(seen == 30 && pages == 4 && since == clover.care.seq());
+  // A phone that's ahead, after a restore or a new board, is told where the end is.
+  assert(clover.get("changes?since=5000") == 200 && clover.says("\"next\":30") && clover.says("\"more\":false"));
+
+  string query = "entries?limit=7";
+  seen = pages = 0;
+  while (true) {
+    assert(clover.get(query.c_str()) == 200 && ++pages < 20);
+    const Json page = Json::parse(clover.body.data(), clover.body.size());
+    for (Json one = page["entries"].first(); one.present(); one = one.next()) {
+      uint64_t id;
+      assert(readId(one["id"], id) && id == 0x30000u + 29 - seen++);  // Newest first, each once
+    }
+    char cursor[40];
+    if (!page["next"].text(cursor, sizeof cursor)) break;
+    query = string("entries?limit=7&before=") + cursor;
+  }
+  assert(seen == 30 && pages == 5);
+  assert(clover.save(create(a, R"("kind":"note","note":"Tired, but SMILING")")) == "saved");
+  assert(clover.get("entries?text=smiling") == 200 && clover.says(a) && !clover.says("letter"));
+  assert(clover.get("entries?kind=note&from=1797999999&to=1798000000") == 200 && clover.says(a));
+  assert(clover.get("entries?kind=note&to=1797999999") == 200 && !clover.says(a));
+  assert(clover.get("entries?kind=nothing") == 400 && clover.get("entries?before=x") == 400);
+
+  // The summary stays small, whatever is running or was last.
+  const string note(960, 'n');
+  for (int i = 0; i < 4; ++i) {
+    const char* kind[] = {"bottle", "diaper", "sleep", "pump"};
+    const string rest = string("\"kind\":\"") + kind[i] + (i == 1 ? "\"" : "\",\"running\":true") + ",\"note\":\"" + note + "\"";
+    assert(clover.save(create(idOf(100 + i).c_str(), rest.c_str())) == "saved");
+  }
+  assert(clover.get("now") == 200 && clover.body.size() < 3000 && clover.says("\"short\":true"));
+}
+
+void fullTests() {
+  board::blank(100);
+  Board clover;
+  for (int i = 0; i < 100; ++i) assert(clover.save(create(idOf(1000 + i).c_str(), R"("kind":"note","note":"hello")")) == "saved");
+  const string text(8000, 'x');
+  uint32_t count = 0;
+  string word;
+  while ((word = clover.save(create(idOf(count).c_str(), ("\"kind\":\"letter\",\"d\":{\"text\":\"" + text + "\"}").c_str()))) == "saved") ++count;
+  assert(word == "full" && count > 10);
+  assert(clover.save(create(a, ("\"kind\":\"letter\",\"d\":{\"text\":\"" + text + "\"}").c_str())) == "full");
+  // There's room kept back for changes, and more for removing.
+  for (int i = 0; i < 100; ++i) assert(clover.save(only("remove", idOf(1000 + i).c_str())) == "saved");
+  for (uint32_t i = 0; i < 3; ++i) assert(clover.save(only("remove", idOf(i).c_str())) == "saved");
+}
+
+void damagedTests() {
+  // Storage that can't be read must not look like a new Clover, to a phone or to a stranger.
+  board::blank();
+  for (size_t i = 0; i < board::chip.bytes.size(); ++i) board::chip.bytes[i] = uint8_t(i * 7);
+  Board clover;
+  assert(clover.get("hello", Who()) == 503 && clover.says("\"damaged\"") && !clover.says("storeId"));
+  assert(clover.get("now") == 503 && clover.get("changes") == 503 && clover.save(only("remove", a)) == "503");
+  assert(clover.post("join", "{}", Who()) == 503);
+  assert(clover.get("health") == 200 && clover.says("\"state\":\"damaged\""));  // A parent can still ask why.
+
+  // Newer firmware's log: shown, never written.
+  board::blank();
+  {
+    Board first;
+    handmade::append(first.files, "care/00009.log", handmade::record(0, first.care.storeId(), 0, {16, 9, 17, 1}));
+    handmade::append(first.files, "care/00009.log", handmade::record(12, 0x40001, 0, {1, 1}));
+  }
+  Board newer;
+  assert(newer.get("hello") == 200 && newer.says("\"state\":\"damaged\"") && newer.says("\"claimed\":true"));
+  assert(newer.get("changes") == 200 && newer.says("0000000000040001"));
+  assert(newer.save(create(a, R"("kind":"note")")) == "503" && newer.get("health") == 200 && newer.says("\"readOnly\":\"newer\""));
+
+  // Flash that won't take it: the phone is told, and nothing shows it as saved.
+  board::blank();
+  Board failing;
+  board::chip.failFrom = 0;
+  board::chip.failCount = 1000000;
+  assert(failing.save(create(a, R"("kind":"note")")) == "507");
+  board::power();
+  assert(failing.get("changes") == 200 && !failing.says(a) && failing.save(create(a, R"("kind":"note")")) == "saved");
+}
+
+void settingsTests() {
+  board::blank();
+  Board clover;
+  const uint32_t version = clover.settings.version();
+  assert(clover.get("settings") == 200 && clover.says("\"wifiBand\":\"auto\""));
+  assert(clover.post("settings", R"({"altitudeM":120,"temperatureOffsetC":-1.5,"wifiBand":"2.4","darkLux":2.5})") == 200);
+  assert(clover.says("\"altitudeM\":120") && clover.says("\"temperatureOffsetC\":-1.5") && clover.says("\"wifiBand\":\"2.4\""));
+  assert(clover.settings.version() != version && Board().settings.values()[Setting::AltitudeM] == 120);
+  // All of it or none
+  assert(clover.post("settings", R"({"altitudeM":200,"nightLimitPercent":5})") == 400 && clover.says("nightLimitPercent"));
+  assert(clover.post("settings", R"({"altitudeM":200,"colour":"blue"})") == 400);
+  assert(clover.post("settings", R"({"darkLux":50,"lightLux":10})") == 400);
+  assert(clover.post("settings", R"({"zone":{"name":"Nowhere","rule":"rubbish"}})") == 400);
+  assert(clover.get("settings") == 200 && clover.says("\"altitudeM\":120"));
+
+  uint32_t utc, at;
+  assert(!clover.api.takeClock(utc, at));
+  assert(clover.post("clock", R"({"utc":1798000123,"zone":{"name":"Europe/London","rule":"GMT0BST,M3.5.0/1,M10.5.0"}})") == 200);
+  assert(clover.says("\"timeQuality\":\"clock\"") && strcmp(clover.settings.values().zoneName, "Europe/London") == 0);
+  assert(clover.api.takeClock(utc, at) && utc == 1798000123 && at == clover.now && !clover.api.takeClock(utc, at));
+  assert(clover.post("clock", R"({"utc":5})") == 400 && !clover.api.takeClock(utc, at));
+}
+
+void roomTests() {
+  board::blank();
+  Board clover;
+  clover.setTime(start, TimeQuality::Clock);
+  for (uint32_t minute = 0; minute < 5; ++minute) {
+    if (minute == 2) continue;
+    Readings r;
+    r.co2 = {float(500 + minute), Quality::Good, clover.now + minute * 60000};
+    clover.room.sample(r, clover.state.board().time, clover.now + minute * 60000);
+  }
+  clover.now += 5 * 60000;
+  assert(clover.get("room/history?step=60&from=1797999960") == 200);
+  assert(clover.says(R"("co2Ppm":[500,501,null,503)") && clover.says(R"("temperatureC":[null,null)"));
+  assert(clover.get("room/history?step=61") == 400);
+  assert(clover.get("room/history?step=60&from=0") == 200 && clover.says("\"next\":90000"));  // At most 1,500 points
+}
+
+}  // namespace
+
+int main() {
+  joinTests();
+  phoneTests();
+  repeatTests();
+  conflictTests();
+  clocklessTests();
+  runningTests();
+  refusedTests();
+  numberTests();
+  kindTests();
+  rawTests();
+  pagingTests();
+  fullTests();
+  damagedTests();
+  settingsTests();
+  roomTests();
+  puts("v2 API tests passed");
+}

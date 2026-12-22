@@ -1,0 +1,127 @@
+// What each /api/v2 route does. Knows nothing of sockets, so tests call it directly. docs/v2/api.md
+// describes every route.
+//
+// Only the web server's task calls it. It never touches the main loop's objects: it reads what the
+// loop publishes in StateStore, and leaves a phone's time in a small locked box for the loop to take.
+#pragma once
+#include <mutex>
+#include "../core/StateStore.h"
+#include "../store/CareLog.h"
+#include "../store/RoomHistory.h"
+#include "../store/Settings.h"
+#include "../store/StoreTask.h"
+#include "Access.h"
+#include "Entries.h"
+#include "Json.h"
+
+namespace clover {
+
+struct ApiRequest {
+  bool post = false;
+  const char* path = "";  // After /api/v2/, without the query
+  const char* query = "";
+  Json body;
+  Who who;
+  bool bearer = false;    // The token came in an Authorization header: not Clover's own page
+  uint32_t now = 0;       // millis()
+};
+
+class Api {
+ public:
+  static constexpr uint8_t maxChanges = 50;
+  static constexpr size_t pageBytes = 65536;  // A list ends its page once its reply is this long.
+
+  Api(CareLog& log, RoomHistory& room, StoreTask& task, Flash& flash, StateStore& state, Access& access,
+      Settings& settings)
+      : log_(log), room_(room), task_(task), flash_(flash), state_(state), access_(access), settings_(settings) {}
+
+  bool begin();
+  // Writes the reply's JSON and returns its HTTP status. `token` is filled when a phone is let in.
+  int answer(const ApiRequest& request, JsonOut& out, Access::Token& token);
+  // Whether this phone may ask for this route at all, so a body from one that may not is never read.
+  // 200, or the refusal's status with the refusal written.
+  int allow(const ApiRequest& request, JsonOut& out) const;
+
+  // Whether the family's log holds anything, or might: such a Clover is never up for claiming.
+  bool hasEntries() const;
+  // For the main loop: the last time a phone sent, once.
+  bool takeClock(uint32_t& utc, uint32_t& at);
+
+ private:
+  struct Result {
+    enum Word : uint8_t { Saved, Same, Conflict, Running, Refused, Unknown, Full } word;
+    FieldName field;
+    uint64_t id;     // The change's own
+    uint64_t shown;  // The entry to answer with: usually the same
+    uint32_t seq;
+  };
+  struct Found {
+    uint32_t at;
+    uint32_t seq;
+    Record record;
+  };
+  static constexpr uint8_t maxRunning = 64;
+  static constexpr uint16_t maxFound = 200;
+  enum LastOf : uint8_t { LastFeed, LastDiaper, LastSleep, LastPump, lastCount };
+  // Everything large, in PSRAM: static memory and the task's stack are both small.
+  struct Scratch {
+    Draft now;     // The entry as it stands, being changed
+    Draft base;    // As the phone last saw it
+    Draft wanted;  // As the phone wants it
+    Result results[maxChanges];
+    Found found[maxFound];
+    RoomPoint points[RoomHistory::readMax];
+    uint64_t running[maxRunning];
+    char text[512];
+  };
+
+  int hello(const ApiRequest& request, JsonOut& out) const;
+  int join(const ApiRequest& request, JsonOut& out, Access::Token& token);
+  int now(const ApiRequest& request, JsonOut& out);
+  int changes(const ApiRequest& request, JsonOut& out);
+  int save(const ApiRequest& request, JsonOut& out);
+  int entries(const ApiRequest& request, JsonOut& out);
+  int history(uint64_t id, JsonOut& out);
+  int roomHistory(const ApiRequest& request, JsonOut& out);
+  int settings(JsonOut& out) const;
+  int change(const ApiRequest& request, JsonOut& out);
+  int health(const ApiRequest& request, JsonOut& out) const;
+  int clock(const ApiRequest& request, JsonOut& out);
+
+  void apply(const Json& change, const ApiRequest& request, Result& result);
+  void create(const Json& entry, const ApiRequest& request, Result& result);
+  // The running entry that this one can't run beside, or 0.
+  uint64_t runningBeside(const Draft& entry) const;
+  bool addRunning(uint64_t id);
+  uint32_t nextNumber(uint8_t kind) const;
+  void digest();
+  uint32_t utc(uint32_t now) const;
+
+  CareLog& log_;
+  RoomHistory& room_;
+  StoreTask& task_;
+  Flash& flash_;
+  StateStore& state_;
+  Access& access_;
+  Settings& settings_;
+  Scratch* scratch_ = nullptr;
+
+  // What `now` needs from the whole log, worked out again only after something was saved.
+  bool digested_ = false;
+  uint32_t digestSeq_ = 0;
+  uint8_t runningCount_ = 0;
+  uint64_t last_[lastCount] = {};
+  uint32_t numbers_[2] = {};  // The next person's and child's, while a batch is being saved
+
+  std::mutex clockLock_;
+  bool clockWaiting_ = false;
+  uint32_t clockUtc_ = 0;
+  uint32_t clockAt_ = 0;
+};
+
+int apiError(JsonOut& out, int status, const char* code, const char* say);
+uint32_t queryNumber(const char* query, const char* name, uint32_t otherwise);
+// The decoded value, or false if it isn't there or doesn't fit.
+bool queryText(const char* query, const char* name, char* out, size_t size);
+
+}  // namespace clover

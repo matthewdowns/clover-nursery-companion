@@ -65,11 +65,13 @@ void Stcc4::turn(Bus& bus, uint32_t now) {
       humidity_ = m.humidity;
       climateAt_ = now;
       const bool warming = now - startedAt_ < bypassMs + firstReadMs;
+      const float celsius = m.temperature + offset_;
+      const float humidity = humidityAt(m.humidity, m.temperature, celsius);
       store_.update([&](Readings& readings) {
         readings.co2 = {float(m.co2), warming ? Quality::Warming : m.climateValid ? Quality::Good : Quality::Reduced, now};
         const Quality climate = m.climateValid ? Quality::Good : Quality::Missing;
-        readings.temperature = {m.temperature, climate, now};
-        readings.humidity = {m.humidity, climate, now};
+        readings.temperature = {celsius, climate, now};
+        readings.humidity = {humidity, climate, now};
       });
       return;
     }

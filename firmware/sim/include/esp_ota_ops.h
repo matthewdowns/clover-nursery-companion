@@ -3,12 +3,10 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "esp_err.h"
+#include "esp_partition.h"
 
-typedef struct {
-  uint32_t address;
-  uint32_t size;
-  char label[17];
-} esp_partition_t;
+#define OTA_WITH_SEQUENTIAL_WRITES 0xfffffffe  // Erase as the image arrives, not all at once
+
 typedef uint32_t esp_ota_handle_t;
 typedef enum {
   ESP_OTA_IMG_NEW = 0x0U,

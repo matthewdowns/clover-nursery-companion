@@ -1,0 +1,415 @@
+#include "Web.h"
+#include <errno.h>
+#include <esp_heap_caps.h>
+#include <lwip/sockets.h>
+#include <stdio.h>
+#include <string.h>
+#include <strings.h>
+#include "../Device.h"
+#include "Bundle.h"
+
+namespace clover {
+
+namespace {
+
+constexpr size_t headRoom = 640;  // Kept free in front of each reply for its status line and headers
+
+const char* statusText(int status) {
+  switch (status) {
+    case 200: return "200 OK";
+    case 304: return "304 Not Modified";
+    case 400: return "400 Bad Request";
+    case 401: return "401 Unauthorized";
+    case 403: return "403 Forbidden";
+    case 404: return "404 Not Found";
+    case 408: return "408 Request Timeout";
+    case 409: return "409 Conflict";
+    case 413: return "413 Content Too Large";
+    case 421: return "421 Misdirected Request";
+    case 429: return "429 Too Many Requests";
+    case 503: return "503 Service Unavailable";
+    case 507: return "507 Insufficient Storage";
+  }
+  return "500 Internal Server Error";
+}
+
+// As patient with a slow reader as with a slow sender.
+bool sendAll(httpd_req_t* request, const char* data, size_t size) {
+  const uint32_t started = millis();
+  const uint32_t most = Patience::firstMs + uint32_t(size) / Patience::bytesPerMs;
+  while (size) {
+    const int sent = httpd_send(request, data, size);
+    if (sent <= 0) return false;
+    data += sent;
+    size -= size_t(sent);
+    if (size && millis() - started >= most) return false;
+  }
+  return true;
+}
+
+bool header(httpd_req_t* request, const char* name, char* out, size_t size) {
+  return httpd_req_get_hdr_value_str(request, name, out, size) == ESP_OK;
+}
+
+bool isJson(const char* type) {
+  constexpr size_t size = sizeof "application/json" - 1;
+  if (strncasecmp(type, "application/json", size) != 0) return false;
+  while (type[size] == ' ' && type[size + 1]) ++type;
+  return type[size] == '\0' || type[size] == ';';
+}
+
+// The part states, as one number that changes when any of them does.
+uint32_t partStates(const Readings& readings) {
+  uint32_t all = 1;
+  for (const PartReport& part : readings.parts) all = all * 8 + uint32_t(part.state);
+  return all;
+}
+
+}  // namespace
+
+bool Web::begin() {
+  if (!api_.begin()) return false;
+  body_ = static_cast<char*>(heap_caps_malloc(changesMax, MALLOC_CAP_SPIRAM));
+  if (!body_) return false;
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+  config.stack_size = 8192;
+  config.max_open_sockets = maxSockets;
+  config.max_req_hdr_len = 2048;
+  config.lru_purge_enable = true;
+  config.keep_alive_enable = true;
+  config.keep_alive_idle = 30;
+  config.uri_match_fn = httpd_uri_match_wildcard;
+  config.open_fn = onOpen;
+  config.global_user_ctx = this;
+  config.global_user_ctx_free_fn = [](void*) {};  // The server would free it otherwise.
+  if (httpd_start(&server_, &config) != ESP_OK) server_ = nullptr;
+  return server_ != nullptr;
+}
+
+void Web::serve() {
+  httpd_uri_t any = {};
+  any.uri = "/*";
+  any.method = httpd_method_t(HTTP_ANY);
+  any.handler = onAny;
+  any.user_ctx = this;
+  httpd_register_uri_handler(server_, &any);
+}
+
+esp_err_t Web::onOpen(httpd_handle_t server, int fd) {
+  const int on = 1;  // Replies are whole when they're sent, so waiting to fill a packet only adds delay.
+  lwip_setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
+  static_cast<Web*>(httpd_get_global_user_ctx(server))->patience_.answered(fd);
+  return httpd_sess_set_recv_override(server, fd, onRecv);
+}
+
+// Every read of every request, its headers too, so one rule covers them all.
+int Web::onRecv(httpd_handle_t server, int fd, char* out, size_t size, int flags) {
+  Patience& patience = static_cast<Web*>(httpd_get_global_user_ctx(server))->patience_;
+  if (!patience.mayRead(fd, millis())) return HTTPD_SOCK_ERR_FAIL;
+  const ssize_t got = lwip_recv(fd, out, size, flags);
+  const int why = errno;
+  patience.read(fd, got > 0 ? size_t(got) : 0, millis());
+  if (got >= 0) return int(got);
+  return why == EAGAIN || why == EWOULDBLOCK || why == EINTR ? HTTPD_SOCK_ERR_TIMEOUT : HTTPD_SOCK_ERR_FAIL;
+}
+
+esp_err_t Web::onAny(httpd_req_t* request) {
+  Web& web = *static_cast<Web*>(request->user_ctx);
+  const int fd = httpd_req_to_sockfd(request);
+  const esp_err_t result = web.answer(request);
+  web.patience_.answered(fd);
+  return result;
+}
+
+esp_err_t Web::send(httpd_req_t* request, int status, const char* headers) {
+  if (!reply_.ok()) {
+    status = 500;
+    headers = "";
+    reply_.clear(headRoom);
+    JsonOut out(reply_);
+    apiError(out, status, "no_memory", "Clover ran short of memory. Try again.");
+    if (!reply_.ok()) return ESP_FAIL;
+  }
+  char head[headRoom];
+  const size_t size = reply_.size() - headRoom;
+  const int n = snprintf(head, sizeof head,
+                         "HTTP/1.1 %s\r\nContent-Type: application/json\r\nContent-Length: %u\r\n"
+                         "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n%s\r\n",
+                         statusText(status), unsigned(size), headers);
+  if (n < 0 || size_t(n) >= sizeof head) return ESP_FAIL;
+  // Head and body go out in one packet when they fit in one.
+  char* start = reply_.data() + headRoom - n;
+  memcpy(start, head, size_t(n));
+  return sendAll(request, start, size_t(n) + size) ? ESP_OK : ESP_FAIL;
+}
+
+// close: don't read the rest of the body, which could be anything of any size.
+esp_err_t Web::refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close) {
+  reply_.clear(headRoom);
+  JsonOut out(reply_);
+  apiError(out, status, code, say);
+  const esp_err_t sent = send(request, status, close ? "Connection: close\r\n" : "");
+  return close ? ESP_FAIL : sent;
+}
+
+// Only this board's own names. Without this, a web page anywhere could reach Clover through a name
+// that it points at this address.
+bool Web::ours(httpd_req_t* request, char* host, size_t size) {
+  if (!header(request, "Host", host, size)) return false;
+  char name[80];
+  snprintf(name, sizeof name, "%s.local", device::hostname);
+  if (strcasecmp(host, name) == 0 || strcasecmp(host, device::hostname) == 0) return true;
+  if (strcmp(host, "192.168.4.1") == 0) return true;
+  std::lock_guard<std::mutex> hold(addressLock_);
+  return address_[0] && strcmp(host, address_) == 0;
+}
+
+// Whose request this is. `cookie` keeps the token only when the cookie is what let it in.
+Who Web::caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) const {
+  char given[sizeof "Bearer " + Access::tokenDigits];
+  if (header(request, "Authorization", given, sizeof given) && strncasecmp(given, "Bearer ", 7) == 0) {
+    const Who who = access_.who(given + 7);
+    if (who.role != Role::None) {
+      bearer = true;
+      return who;
+    }
+  }
+  size_t size = sizeof cookie;
+  Who who;
+  if (httpd_req_get_cookie_val(request, "clover", cookie, &size) == ESP_OK) who = access_.who(cookie);
+  if (who.role == Role::None) cookie[0] = '\0';
+  return who;
+}
+
+esp_err_t Web::answer(httpd_req_t* request) {
+  char host[80];
+  const bool post = request->method == HTTP_POST;
+  if (!ours(request, host, sizeof host)) {
+    return refuse(request, 421, "wrong_name", "Open Clover by its own name or address.", true);
+  }
+  char path[128];
+  const char* question = strchr(request->uri, '?');
+  const char* query = question ? question + 1 : "";
+  const size_t length = question ? size_t(question - request->uri) : strlen(request->uri);
+  if ((request->method != HTTP_GET && !post) || length >= sizeof path) {
+    return refuse(request, 404, "not_found", "There's nothing here.", true);
+  }
+  memcpy(path, request->uri, length);
+  path[length] = '\0';
+  if (strncmp(path, "/api/v2/", 8) != 0) {
+    if (post) return refuse(request, 404, "not_found", "There's nothing here.", true);
+    return file(request, path);
+  }
+
+  ApiRequest call;
+  Access::Token token = "";
+  call.post = post;
+  call.path = path + 8;
+  call.query = query;
+  call.who = caller(request, token, call.bearer);
+  call.now = millis();
+
+  if (post) {
+    // Another site's page can't set these, or can't without asking first, and Clover never agrees.
+    // A key in the header is proof enough by itself: a browser doesn't add one on its own.
+    char origin[96], wanted[96], sent[4] = "", type[48] = "";
+    snprintf(wanted, sizeof wanted, "http://%s", host);
+    if (!call.bearer && (!header(request, "Origin", origin, sizeof origin) || strcasecmp(origin, wanted) != 0)) {
+      return refuse(request, 403, "wrong_page", "Open Clover's own page to do that.", true);
+    }
+    if (!header(request, "X-Clover", sent, sizeof sent) || strcmp(sent, "1") != 0) {
+      return refuse(request, 403, "wrong_page", "Open Clover's own page to do that.", true);
+    }
+    if (!header(request, "Content-Type", type, sizeof type) || !isJson(type)) {
+      return refuse(request, 400, "bad_request", "Send JSON.", true);
+    }
+  }
+  reply_.clear(headRoom);
+  JsonOut out(reply_);
+  // Nothing is read from a phone that hasn't joined, except its try at joining.
+  const int allowed = api_.allow(call, out);
+  if (allowed != 200) {
+    const esp_err_t result = send(request, allowed, post ? "Connection: close\r\n" : "");
+    return post ? ESP_FAIL : result;
+  }
+  if (!post && strcmp(call.path, "live") == 0) return live(request, query);
+  if (post) {
+    const size_t most = strcmp(call.path, "changes") == 0 ? changesMax : bodyMax;
+    if (request->content_len > most) return refuse(request, 413, "too_large", "That's too much at once.", true);
+    size_t got = 0;
+    int stalls = 0;
+    while (got < request->content_len) {
+      const int n = httpd_req_recv(request, body_ + got, request->content_len - got);
+      if (n == HTTPD_SOCK_ERR_TIMEOUT && ++stalls < 2) continue;
+      if (n <= 0) return refuse(request, 408, "too_slow", "That took too long to arrive.", true);
+      got += size_t(n);
+    }
+    call.body = Json::parse(body_, got);
+    if (!call.body.isObject()) return refuse(request, 400, "bad_request", "That wasn't sound JSON.", false);
+  }
+
+  Access::Token joined = "";
+  const int status = api_.answer(call, out, joined);
+  // A browser forgets a cookie in time, so each start of the app renews it.
+  const char* cookie = joined[0] ? joined : strcmp(call.path, "hello") == 0 ? token : "";
+  char headers[160] = "";
+  if (cookie[0]) {
+    snprintf(headers, sizeof headers, "Set-Cookie: clover=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict\r\n",
+             cookie);
+  }
+  return send(request, status, headers);
+}
+
+esp_err_t Web::file(httpd_req_t* request, const char* path) {
+  const BundleFile* found = nullptr;
+  for (uint32_t i = 0; i < bundleCount; ++i) {
+    if (strcmp(bundle[i].path, path) == 0) found = &bundle[i];
+  }
+  if (!found) return refuse(request, 404, "not_found", "There's nothing here.", false);
+  char seen[48];
+  const bool same = header(request, "If-None-Match", seen, sizeof seen) && strcmp(seen, found->etag) == 0;
+  char head[headRoom];
+  const int n = snprintf(
+      head, sizeof head,
+      "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Encoding: gzip\r\nETag: %s\r\nCache-Control: %s\r\n"
+      "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n"
+      "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"
+      "Content-Length: %u\r\n\r\n",
+      statusText(same ? 304 : 200), found->type, found->etag, found->fixed ? "max-age=31536000" : "no-cache",
+      unsigned(same ? 0 : found->size));
+  if (n < 0 || size_t(n) >= sizeof head || !sendAll(request, head, size_t(n))) return ESP_FAIL;
+  if (same) return ESP_OK;
+  return sendAll(request, reinterpret_cast<const char*>(found->data), found->size) ? ESP_OK : ESP_FAIL;
+}
+
+esp_err_t Web::live(httpd_req_t* request, const char* query) {
+  char tab[17] = "";
+  if (!queryText(query, "tab", tab, sizeof tab)) tab[0] = '\0';
+  Stream* free = nullptr;
+  httpd_req_t* old = nullptr;
+  int oldFd = -1;
+  {
+    std::lock_guard<std::mutex> hold(streamsLock_);
+    for (Stream& stream : streams_) {
+      if (!stream.request || !tab[0] || strcmp(stream.tab, tab) != 0) continue;
+      // The page reloaded, so its old stream makes room at once, unless one is being closed already.
+      stream.finished = true;
+      if (old || closing_.exchange(true)) continue;
+      old = stream.request;
+      oldFd = stream.fd;
+      stream = Stream();
+    }
+    for (Stream& stream : streams_) {
+      if (!stream.request) free = &stream;
+    }
+  }
+  if (old) {
+    close(old, oldFd);
+    if (httpd_queue_work(server_, onClose, this) != ESP_OK) closing_ = false;
+  }
+  if (!free) return refuse(request, 503, "live_full", "Ask again every few seconds instead.", false);
+  static const char head[] =
+      "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n"
+      "X-Content-Type-Options: nosniff\r\n\r\nretry: 2000\n\n";
+  if (!sendAll(request, head, sizeof head - 1)) return ESP_FAIL;
+  httpd_req_t* copy = nullptr;
+  if (httpd_req_async_handler_begin(request, &copy) != ESP_OK) return ESP_FAIL;
+  std::lock_guard<std::mutex> hold(streamsLock_);
+  *free = Stream();
+  free->request = copy;
+  free->fd = httpd_req_to_sockfd(copy);
+  strcpy(free->tab, tab);
+  free->sentAt = free->roomAt = millis();
+  return ESP_OK;
+}
+
+bool Web::say(Stream& stream, const char* text, uint32_t now) {
+  const size_t size = strlen(text);
+  stream.sentAt = now;
+  // Whole or not at all: a phone too far behind to take it is dropped, and it reconnects.
+  return lwip_send(stream.fd, text, size, MSG_DONTWAIT) == ssize_t(size);
+}
+
+// Only that something changed. The page then asks for it.
+void Web::tell(Stream& stream, const Hints& is, uint32_t now) {
+  char text[96];
+  if (stream.fresh || stream.told.seq != is.seq) {
+    snprintf(text, sizeof text, "id: %lu\nevent: change\ndata: {\"seq\":%lu}\n\n", (unsigned long)is.seq,
+             (unsigned long)is.seq);
+    stream.finished = !say(stream, text, now);
+  }
+  if (!stream.finished && !stream.fresh && stream.told.settings != is.settings) {
+    stream.finished = !say(stream, "event: settings\ndata: {}\n\n", now);
+  }
+  if (!stream.finished && !stream.fresh && stream.told.parts != is.parts) {
+    stream.finished = !say(stream, "event: health\ndata: {}\n\n", now);
+  }
+  if (!stream.finished && now - stream.roomAt >= roomEveryMs) {
+    stream.roomAt = now;
+    stream.finished = !say(stream, "event: room\ndata: {}\n\n", now);
+  }
+  stream.told = is;
+  stream.fresh = false;
+}
+
+void Web::tick(uint32_t now, const char* address) {
+  if (strcmp(address_, address) != 0) {
+    std::lock_guard<std::mutex> hold(addressLock_);
+    snprintf(address_, sizeof address_, "%s", address);
+  }
+  if (now - partsAt_ >= peekEveryMs || !parts_) {
+    partsAt_ = now;
+    parts_ = partStates(state_.snapshot());
+  }
+  const Hints is = {log_.seq(), settings_.version(), parts_};
+  bool wantClose = false;
+  std::lock_guard<std::mutex> hold(streamsLock_);
+  for (Stream& stream : streams_) {
+    if (!stream.request) continue;
+    if (!stream.finished) tell(stream, is, now);
+    if (!stream.finished && now - stream.sentAt >= pingEveryMs) stream.finished = !say(stream, ": ping\n\n", now);
+    if (!stream.finished && now - stream.peekedAt >= peekEveryMs) {
+      stream.peekedAt = now;
+      char byte;
+      if (lwip_recv(stream.fd, &byte, 1, MSG_PEEK | MSG_DONTWAIT) == 0) stream.finished = true;  // The phone left.
+    }
+    wantClose |= stream.finished;
+  }
+  // One stream for each queued call. The server has six control slots, closing one takes up to
+  // three, and it would wait for a seventh for ever.
+  if (wantClose && !closing_.exchange(true)) {
+    if (httpd_queue_work(server_, onClose, this) != ESP_OK) closing_ = false;
+  }
+}
+
+// On the server's task only. Takes two control slots.
+void Web::close(httpd_req_t* request, int fd) {
+  httpd_req_async_handler_complete(request);
+  httpd_sess_trigger_close(server_, fd);
+}
+
+void Web::onClose(void* self) {
+  Web& web = *static_cast<Web*>(self);
+  httpd_req_t* request = nullptr;
+  int fd = -1;
+  {
+    std::lock_guard<std::mutex> hold(web.streamsLock_);
+    for (Stream& stream : web.streams_) {
+      if (request || !stream.request || !stream.finished) continue;
+      request = stream.request;
+      fd = stream.fd;
+      stream = Stream();
+    }
+  }
+  if (request) web.close(request, fd);
+  web.closing_ = false;
+}
+
+uint8_t Web::streams() const {
+  std::lock_guard<std::mutex> hold(streamsLock_);
+  uint8_t n = 0;
+  for (const Stream& stream : streams_) n += stream.request != nullptr;
+  return n;
+}
+
+}  // namespace clover

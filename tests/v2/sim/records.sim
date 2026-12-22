@@ -1,0 +1,27 @@
+# A new Clover: the first phone needs the code from the console, and then nobody else gets in.
+!wait 1
+join
+!expect said Setup code:
+!http GET /api/v2/hello
+!expect status 200
+!expect body "state":"ready"
+!expect body "claimed":false
+!http GET /api/v2/now
+!expect status 401
+!http POST /api/v2/join {"code":"00000000x"}
+!expect status 4
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 200
+!expect body "role":"parent"
+!expect nobody token
+!http GET /api/v2/now
+!expect status 200
+join
+!expect said No setup code: a phone has already joined.
+!http forget
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 403
+!http GET /api/v2/now
+!expect status 401
+status
+!expect said Records: 0

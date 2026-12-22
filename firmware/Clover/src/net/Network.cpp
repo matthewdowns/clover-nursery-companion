@@ -34,7 +34,21 @@ void Network::begin(Print& log) {
   WiFi.setHostname(device::hostname);
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(false);
-  WiFi.setBandMode(WIFI_BAND_MODE_AUTO);  // The C5 chooses 2.4 or 5 GHz itself.
+  setBand(band_);
+}
+
+void Network::setBand(Band band) {
+  band_ = band;
+  WiFi.setBandMode(band == Band::Only24  ? WIFI_BAND_MODE_2G_ONLY
+                   : band == Band::Only5 ? WIFI_BAND_MODE_5G_ONLY
+                                         : WIFI_BAND_MODE_AUTO);  // The C5 chooses 2.4 or 5 GHz itself.
+}
+
+void Network::address(char (&out)[16]) const {
+  out[0] = '\0';
+  if (!linkUp_) return;
+  const IPAddress ip = WiFi.localIP();
+  snprintf(out, sizeof out, "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
 }
 
 void Network::tick(uint32_t now) {
@@ -86,7 +100,7 @@ void Network::act(NetAction action) {
     case NetAction::StartHotspot:
       leaving_ = linkUp_;
       WiFi.disconnect(false);
-      WiFi.mode(WIFI_AP);
+      WiFi.mode(WIFI_AP_STA);  // Both, so it can still scan for home networks.
       if (WiFi.softAP(device::hotspotName, device::hotspotPassword)) {
         log_->printf("Setup hotspot on: %s. %s\n", device::hotspotName,
                      saved_ ? "It closes in 15 minutes." : "It stays on until a home network is saved.");
@@ -146,7 +160,7 @@ void Network::forget() {
 }
 
 bool Network::scan(Print& out) {
-  if (scanOut_ || hotspot()) return false;
+  if (scanOut_) return false;
   if (WiFi.scanNetworks(true) != WIFI_SCAN_RUNNING) return false;
   scanOut_ = &out;
   return true;

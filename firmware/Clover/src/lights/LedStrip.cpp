@@ -5,7 +5,7 @@ namespace clover::lights {
 
 bool LedStrip::begin(uint8_t pin) {
   pin_ = pin;
-  ready_ = rmtInit(pin, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1, tickHz) && rmtSetEOT(pin, LOW);
+  ready_ = rmtInit(pin, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_2, tickHz) && rmtSetEOT(pin, LOW);
   return ready_;
 }
 

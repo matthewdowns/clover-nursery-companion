@@ -31,6 +31,7 @@ class Lights {
   void tick(uint32_t now, const LightInputs& in);
 
   lights::Scenes& scenes() { return scenes_; }
+  void setNightLimit(uint8_t percentOfCap) { layout_.nightLimitPercent = percentOfCap; }
   // What each plate shows now, after fading and before gamma.
   void showing(lights::Rgbw out[]) const;
   const lights::Rendered& rendered() const { return rendered_; }

@@ -14,7 +14,12 @@ class Sgp41 : public PartDriver {
 
   Sgp41(StateStore& store, const Stcc4& climate);
 
+  static constexpr uint32_t learnedAfter = 3UL * 60 * 60;  // Samples, one a second
+
   void turn(Bus& bus, uint32_t now) override;
+  VocState state() const;
+  // Only before the first sample, so nothing learned since is lost.
+  bool restore(const VocState& state);
 
  private:
   enum class Step : uint8_t { AskSerial, ReadSerial, Condition, ReadCondition, Measure, ReadMeasure };
@@ -26,6 +31,8 @@ class Sgp41 : public PartDriver {
   GasIndexAlgorithmParams voc_;
   GasIndexAlgorithmParams nox_;
   Step step_ = Step::AskSerial;
+  uint32_t samples_ = 0;
+  bool restored_ = false;
   uint32_t conditionStart_ = 0;
   uint32_t cycleAt_ = 0;
   bool compensated_ = false;

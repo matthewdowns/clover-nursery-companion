@@ -14,7 +14,10 @@ class Stcc4 : public PartDriver {
   explicit Stcc4(StateStore& store) : store_(store) {}
 
   void turn(Bus& bus, uint32_t now) override;
-  // The latest temperature and humidity, if fresh. The SGP41 corrects its readings with them.
+  // Added to the temperature shown, for the warmth of the board itself. Relative humidity follows it.
+  void setOffset(float celsius) { offset_ = celsius; }
+  // The latest temperature and humidity at the sensor, if fresh. The SGP41 corrects its readings
+  // with them.
   bool climate(uint32_t now, float& celsius, float& humidity) const;
 
  private:
@@ -27,6 +30,7 @@ class Stcc4 : public PartDriver {
   bool retried_ = false;
   uint32_t startedAt_ = 0;
   bool climateOk_ = false;
+  float offset_ = 0;
   float celsius_ = 0;
   float humidity_ = 0;
   uint32_t climateAt_ = 0;

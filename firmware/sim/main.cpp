@@ -34,8 +34,11 @@ sim::Led printedStrip[sim::stripLength];
 sim::Led lastStrip[sim::stripLength];
 uint32_t stripChangedAt = 0;
 constexpr uint32_t settleMs = 250;
+// Fades aren't printed step by step: only where they settle.
 constexpr uint32_t crashAtMs = 5000;  // A "crash" image crashes this long after boot.
-std::string lastUpload;  // The status line of the last !upload  // Fades aren't printed step by step: only where they settle.
+std::string lastUpload;  // The status line of the last !upload
+std::string lastStatus;  // The status line of the last !http, and its body
+std::string lastBody;
 
 long long realMs() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
@@ -142,6 +145,8 @@ void step() {
   }
   loop();
   observe();
+  sim::serveHttp();
+  sim::runTasks();
   world().nowMs += 1;
   lastPass = realMs();
 }
@@ -171,6 +176,9 @@ void help() {
        "  !wipe                          erase the flash, as on a new board\n"
        "  !upload good|crash|nowifi|corrupt [wrongkey|badsha|stall]   send an image over Wi-Fi, as\n"
        "                                 tools/v2.py upload --wifi does, signed with the stored key\n"
+       "  !http GET|POST <path> [body]   ask the board's API as a phone does. It keeps the token a join\n"
+       "                                 gives it, even over a restart. $CODE stands for the setup code\n"
+       "  !http forget                   the phone loses its token\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless the service light shows that colour\n"
@@ -180,8 +188,41 @@ void help() {
        "  !expect current below|above <mA>   the strip's draw now, from its PWM steps\n"
        "  !expect peak below <mA>        the most it drew since the last peak check\n"
        "  !expect step below <mA>        its biggest rise in one frame since the last step check\n"
+       "  !expect status <text>          the last !http's status line starts with that, such as 200\n"
+       "  !expect body <text>            its body contains that\n"
+       "  !expect nobody <text>          its body doesn't\n"
        "  !quit                          leave\n"
        "Anything else goes to the device console. Try help.");
+}
+
+// Where the simulated phone keeps its token. No firmware namespace is called this.
+const char* const phoneToken = "phone/token";
+
+void askApi(std::istringstream& words) {
+  std::string method, path, body, reply, head;
+  words >> method >> path;
+  if (method == "forget") {
+    world().nvs.erase(phoneToken);
+    return;
+  }
+  if ((method != "GET" && method != "POST") || path.empty()) fail("use !http GET|POST <path> [body], or !http forget");
+  std::getline(words >> std::ws, body);
+  // $CODE is the setup code, which a parent would read from the console.
+  char code[clover::Access::codeDigits + 1] = "";
+  const size_t marked = body.find("$CODE");
+  if (marked != std::string::npos && phones.setupCode(api.hasEntries(), code)) body.replace(marked, 5, code);
+  std::map<std::string, std::string> headers;
+  if (!world().nvs[phoneToken].empty()) headers["Cookie"] = "clover=" + world().nvs[phoneToken];
+  if (method == "POST") {
+    headers["Origin"] = "http://clover.local";
+    headers["Content-Type"] = "application/json";
+    headers["X-Clover"] = "1";
+  }
+  lastBody.clear();
+  lastStatus = sim::http(method, path, headers, body, lastBody, SIZE_MAX, &head);
+  const size_t at = head.find("Set-Cookie: clover=");
+  if (at != std::string::npos) world().nvs[phoneToken] = head.substr(at + 19, 32);
+  note(method + " " + path + ": " + lastStatus + (lastBody.empty() ? "" : ", " + lastBody));
 }
 
 // Returns false to leave.
@@ -194,6 +235,7 @@ bool handle(const std::string& raw) {
     world().said.clear();
     world().input += line + "\n";
     run(0.05);  // Let the console read and answer.
+    if (restarting) run(restartWaitMs / 1000.0 + 1);  // Ends when the board restarts
     return true;
   }
 
@@ -310,8 +352,14 @@ bool handle(const std::string& raw) {
     for (sim::AccessPoint& ap : world().networks) ap.rssi = dbm;
     note("signal " + std::to_string(dbm) + " dBm");
   } else if (command == "wipe") {
+    const std::string token = world().nvs[phoneToken];  // The phone's, not the board's
     world().nvs.clear();
+    world().nvs[phoneToken] = token;
+    sim::nvsChanged();
+    sim::eraseFlash();
     note("flash erased");
+  } else if (command == "http") {
+    askApi(words);
   } else if (command == "upload") {
     std::string kind, twist;
     words >> kind >> twist;
@@ -397,6 +445,11 @@ bool handle(const std::string& raw) {
       }
     } else if (what == "upload") {
       if (lastUpload.rfind(rest, 0) != 0) fail("expected the upload to get " + rest + ", it got " + lastUpload);
+    } else if (what == "status") {
+      if (lastStatus.rfind(rest, 0) != 0) fail("expected the API to answer " + rest + ", it answered " + lastStatus);
+    } else if (what == "body" || what == "nobody") {
+      const bool found = lastBody.find(rest) != std::string::npos;
+      if (found != (what == "body")) fail("expected " + rest + (found ? " not" : "") + " in the body " + lastBody);
     } else if (what == "step") {
       std::istringstream values(rest);
       std::string direction;
@@ -423,7 +476,7 @@ bool handle(const std::string& raw) {
              " mA, saw " + std::to_string(int(seen + 0.5)) + " mA");
       }
     } else {
-      fail("use !expect light, said, flower, flowers, current, peak, step or upload");
+      fail("use !expect light, said, flower, flowers, current, peak, step, upload, status, body or nobody");
     }
   } else {
     printf("Unknown simulator command !%s\n", command.c_str());
@@ -436,6 +489,7 @@ void startWatchdog() {
   std::thread([] {
     for (;;) {
       std::this_thread::sleep_for(std::chrono::milliseconds(250));
+      if (sim::httpBusy()) lastPass = realMs();  // The board's server has its own task.
       if (world().watchdog && realMs() - lastPass > 5000) {
         printf("[sim] the loop was stuck for 5 s; the watchdog restarts the board\n");
         sim::restart("watchdog");
@@ -510,6 +564,8 @@ int main(int argc, char** argv) {
   long fromLine = 0;
   std::string reason = "power";
   std::string hardware;
+  std::string flash;
+  int web = 0, lan = 0;
   for (int i = 1; i + 1 < argc; i += 2) {
     const std::string key = argv[i];
     const std::string value = argv[i + 1];
@@ -517,6 +573,9 @@ int main(int argc, char** argv) {
     else if (key == "--from-line") fromLine = atol(value.c_str());
     else if (key == "--reset-reason") reason = value;
     else if (key == "--hardware") hardware = value;
+    else if (key == "--flash") flash = value;
+    else if (key == "--web") web = atoi(value.c_str());
+    else if (key == "--lan") lan = atoi(value.c_str());
   }
   sim::World& w = sim::world();
   w.reason = reason == "brownout"  ? ESP_RST_BROWNOUT
@@ -529,10 +588,23 @@ int main(int argc, char** argv) {
     // A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
     if (reason == "power" || reason == "brownout") sim::powerCycleParts();
   }
+  // After the hardware: settings kept beside the flash file are the newer ones.
+  if (!flash.empty() && !sim::openFlash(flash)) {
+    fprintf(stderr, "[sim] %s isn't a simulated flash\n", flash.c_str());
+    return 2;
+  }
   sim::bootloader();
   setvbuf(stdout, nullptr, _IOLBF, 0);
   printf("[sim] Clover boots on a simulated XIAO ESP32-C5 (%s). Type !help for the simulator.\n", reason.c_str());
   setup();
+  if (web || lan) {
+    const int port = web ? web : lan;
+    if (!sim::listenOn(port, lan != 0)) {
+      fprintf(stderr, "[sim] port %d is in use\n", port);
+      return 2;
+    }
+    printf("[sim] serving on port %d\n", port);
+  }
   runner::startWatchdog();
   if (script.empty()) return runner::runInteractive();
   runner::lineNumber = 0;

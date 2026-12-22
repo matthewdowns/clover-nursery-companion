@@ -1,0 +1,109 @@
+#include "Flash.h"
+#include <string.h>
+
+namespace clover {
+
+Flash::Flash() {
+  memset(&fs_, 0, sizeof fs_);
+  memset(&config_, 0, sizeof config_);
+  config_.context = this;
+  config_.read = read;
+  config_.prog = program;
+  config_.erase = erase;
+  config_.sync = sync;
+  config_.read_size = 128;
+  config_.prog_size = 128;
+  config_.block_size = blockBytes;
+  config_.cache_size = cacheBytes;
+  config_.lookahead_size = sizeof lookahead_;
+  config_.block_cycles = 512;
+  config_.name_max = 64;
+  config_.read_buffer = readCache_;
+  config_.prog_buffer = programCache_;
+  config_.lookahead_buffer = lookahead_;
+}
+
+// True if nothing but the first two blocks was ever written: a first format that lost its power
+// can have touched only those.
+bool Flash::blank() {
+  uint8_t bytes[128];
+  for (uint32_t at = 2 * blockBytes; at < totalBytes(); at += sizeof bytes) {
+    if (esp_partition_read(partition_, at, bytes, sizeof bytes) != ESP_OK) return false;
+    for (uint8_t b : bytes) {
+      if (b != 0xFF) return false;
+    }
+  }
+  return true;
+}
+
+Flash::State Flash::begin() {
+  partition_ = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_LITTLEFS, "littlefs");
+  if (!partition_) return state_ = State::NoPartition;
+  config_.block_count = partition_->size / blockBytes;
+  if (lfs_mount(&fs_, &config_) == 0) return state_ = State::Ready;
+  if (!blank()) return state_ = State::Damaged;
+  const bool made = lfs_format(&fs_, &config_) == 0 && lfs_mount(&fs_, &config_) == 0;
+  return state_ = made ? State::Formatted : State::Damaged;
+}
+
+bool Flash::remount() {
+  if (state_ == State::NoPartition) return false;
+  if (ready()) lfs_unmount(&fs_);
+  state_ = lfs_mount(&fs_, &config_) == 0 ? State::Ready : State::Damaged;
+  return ready();
+}
+
+bool Flash::format() { return state_ == State::Damaged && lfs_format(&fs_, &config_) == 0; }
+
+uint32_t Flash::usedBytes() {
+  const lfs_ssize_t blocks = lfs_fs_size(&fs_);
+  return blocks < 0 ? totalBytes() : uint32_t(blocks) * blockBytes;
+}
+
+int Flash::read(const lfs_config* c, lfs_block_t block, lfs_off_t off, void* data, lfs_size_t size) {
+  const Flash& self = *static_cast<Flash*>(c->context);
+  return esp_partition_read(self.partition_, block * blockBytes + off, data, size) == ESP_OK ? 0 : LFS_ERR_IO;
+}
+int Flash::program(const lfs_config* c, lfs_block_t block, lfs_off_t off, const void* data, lfs_size_t size) {
+  const Flash& self = *static_cast<Flash*>(c->context);
+  return esp_partition_write(self.partition_, block * blockBytes + off, data, size) == ESP_OK ? 0 : LFS_ERR_IO;
+}
+int Flash::erase(const lfs_config* c, lfs_block_t block) {
+  const Flash& self = *static_cast<Flash*>(c->context);
+  return esp_partition_erase_range(self.partition_, block * blockBytes, blockBytes) == ESP_OK ? 0 : LFS_ERR_IO;
+}
+int Flash::sync(const lfs_config*) { return 0; }
+
+bool FlashFile::open(const char* path, int flags) {
+  close();
+  config_.buffer = cache_;
+  error_ = 0;
+  return open_ = note(lfs_file_opencfg(fs_, &file_, path, flags, &config_));
+}
+bool FlashFile::append(const void* data, size_t size) {
+  return open_ && note(lfs_file_write(fs_, &file_, data, lfs_size_t(size)));
+}
+bool FlashFile::trim(uint32_t want) {
+  const uint32_t is = size();
+  return open_ && is >= want && (is == want || note(lfs_file_truncate(fs_, &file_, lfs_off_t(want))));
+}
+bool FlashFile::sync() { return open_ && note(lfs_file_sync(fs_, &file_)); }
+bool FlashFile::close() {
+  if (!open_) return true;
+  open_ = false;
+  return note(lfs_file_close(fs_, &file_));
+}
+long FlashFile::read(void* data, size_t size) { return open_ ? lfs_file_read(fs_, &file_, data, lfs_size_t(size)) : -1; }
+bool FlashFile::seek(uint32_t at) {
+  return open_ && note(lfs_file_seek(fs_, &file_, lfs_soff_t(at), LFS_SEEK_SET));
+}
+bool FlashFile::note(int result) {
+  if (result < 0 && !error_) error_ = result;
+  return result >= 0;
+}
+uint32_t FlashFile::size() {
+  const lfs_soff_t n = open_ ? lfs_file_size(fs_, &file_) : 0;
+  return n > 0 ? uint32_t(n) : 0;
+}
+
+}  // namespace clover

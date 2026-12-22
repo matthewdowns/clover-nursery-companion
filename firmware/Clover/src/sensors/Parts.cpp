@@ -1,4 +1,5 @@
 #include "Parts.h"
+#include <math.h>
 #include "../core/Calendar.h"
 namespace clover {
 
@@ -6,6 +7,13 @@ namespace stcc4 {
 
 float temperature(uint16_t raw) { return -45.0f + 175.0f * float(raw) / 65535.0f; }
 float humidity(uint16_t raw) { return -6.0f + 125.0f * float(raw) / 65535.0f; }
+
+float humidityAt(float humidity, float celsius, float otherCelsius) {
+  // Magnus: the most water vapour that air can hold, over water, to a constant factor.
+  auto most = [](float t) { return expf(17.62f * t / (243.12f + t)); };
+  const float moved = humidity * most(celsius) / most(otherCelsius);
+  return moved > 100 ? 100 : moved;
+}
 
 Measurement decode(const uint16_t words[4]) {
   Measurement m {};

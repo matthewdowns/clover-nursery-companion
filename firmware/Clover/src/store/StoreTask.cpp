@@ -1,0 +1,87 @@
+#include "StoreTask.h"
+#include <Arduino.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#include "VocSave.h"
+
+namespace clover {
+
+bool StoreTask::start() {
+  // Above the main loop, so it isn't starved, and below the web server.
+  return xTaskCreate(run, "store", stackBytes, this, 2, nullptr) == pdPASS;
+}
+
+void StoreTask::run(void* self) {
+  while (true) vTaskDelay(pdMS_TO_TICKS(static_cast<StoreTask*>(self)->turn(millis())));
+}
+
+uint32_t StoreTask::turn(uint32_t now) {
+  if (saveAll_ && !saved_) {
+    const BoardReport board = state_.board();
+    room_.flush(board.time, now, true);
+    saveVoc(board, now);
+    saved_ = true;
+  }
+  if (saved_) return idleMs;
+  if (care_.state() == CareLog::State::Loading) {
+    std::lock_guard<std::mutex> hold(care_.lock());
+    care_.loadSome();
+    return 1;
+  }
+  if (!began_) {
+    began_ = true;
+    sampledAt_ = vocAt_ = now;
+  }
+  if (now - sampledAt_ >= RoomHistory::sampleEveryMs) {
+    sampledAt_ = now;
+    room_.sample(state_.snapshot(), state_.board().time, now);
+  }
+  if (now - vocAt_ >= VocSave::everyMs) {
+    vocAt_ = now;
+    saveVoc(state_.board(), now);
+    return 1;
+  }
+  if (room_.flushDue(now) || (retry_ && now - triedAt_ >= retryMs)) {
+    triedAt_ = now;
+    retry_ = !room_.flush(state_.board().time, now, false);
+    trimming_ = true;
+    return 1;
+  }
+  if (trimming_) {
+    trimming_ = room_.trim();
+    if (!trimming_) makeSpace();
+    return 1;
+  }
+  if (!measured_ || now - measuredAt_ >= measureEveryMs) {
+    measured_ = true;
+    measuredAt_ = now;
+    if (flash_.ready()) {
+      std::lock_guard<std::mutex> hold(flash_.lock());
+      used_ = flash_.usedBytes();
+    }
+  }
+  return idleMs;
+}
+
+// Family records come first: once they've used nearly all of their space, room history gives up
+// most of its own.
+void StoreTask::makeSpace() {
+  if (widened_ || care_.state() != CareLog::State::Ready) return;
+  if (care_.usedBytes() < care_.roomBytes() / 10 * 9) return;
+  room_.keepMonths(RoomHistory::monthsWhenFull);
+  while (room_.trim()) {
+  }
+  std::lock_guard<std::mutex> hold(care_.lock());
+  care_.widen();
+  widened_ = true;
+}
+
+bool StoreTask::saveVoc(const BoardReport& board, uint32_t now) {
+  if (!board.voc.usable || board.time.quality() < TimeQuality::Clock) return false;
+  VocSave save;
+  save.utc = board.time.utc(now);
+  save.state = board.voc;
+  return save.save();
+}
+
+}  // namespace clover

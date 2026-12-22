@@ -174,8 +174,9 @@ bool MDNSResponder::begin(const char* name) { return name && *name; }
 void MDNSResponder::end() {}
 bool MDNSResponder::addService(const char*, const char*, uint16_t) { return true; }
 
-bool Preferences::begin(const char* name, bool readOnly, const char*) {
-  space_ = name ? name : "";
+bool Preferences::begin(const char* name, bool readOnly, const char* label) {
+  if (!name || !*name || strlen(name) > 15) return open_ = false;
+  space_ = (label ? std::string(label) + ":" : std::string()) + name;
   readOnly_ = readOnly;
   if (readOnly) {
     // As in NVS, a namespace opened read-only must already exist.
@@ -183,8 +184,7 @@ bool Preferences::begin(const char* name, bool readOnly, const char*) {
     for (const auto& entry : world().nvs) exists |= entry.first.rfind(space_ + "/", 0) == 0;
     if (!exists) return false;
   }
-  open_ = !space_.empty() && space_.size() <= 15;
-  return open_;
+  return open_ = true;
 }
 
 void Preferences::end() { open_ = false; }
@@ -194,15 +194,22 @@ bool Preferences::clear() {
   for (auto it = world().nvs.begin(); it != world().nvs.end();) {
     it = it->first.rfind(space_ + "/", 0) == 0 ? world().nvs.erase(it) : std::next(it);
   }
+  sim::nvsChanged();
   return true;
 }
 
-bool Preferences::remove(const char* key) { return open_ && !readOnly_ && world().nvs.erase(space_ + "/" + key) > 0; }
+bool Preferences::remove(const char* key) {
+  if (!open_ || readOnly_ || !world().nvs.erase(space_ + "/" + key)) return false;
+  sim::nvsChanged();
+  return true;
+}
+
 bool Preferences::isKey(const char* key) { return open_ && world().nvs.count(space_ + "/" + key) > 0; }
 
 size_t Preferences::putString(const char* key, const char* value) {
   if (!open_ || readOnly_ || strlen(key) > 15) return 0;
   world().nvs[space_ + "/" + key] = value;
+  sim::nvsChanged();
   return strlen(value);
 }
 

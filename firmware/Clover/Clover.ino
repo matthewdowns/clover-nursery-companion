@@ -1,6 +1,8 @@
 // Clover v2 core firmware. Design: docs/v2/firmware.md.
-// The loop never waits: every module takes a quick turn and returns.
+// The loop never waits: every module takes a quick turn and returns. The one exception is a write to
+// flash, which stops all code for a few hundredths of a second (src/core/FlashGate.h).
 
+#include <esp_random.h>
 #include "src/Version.h"
 #include "src/board/Board.h"
 #include "src/board/Pins.h"
@@ -8,8 +10,10 @@
 #include "src/console/Console.h"
 #include "src/core/Calendar.h"
 #include "src/core/Events.h"
+#include "src/core/FlashGate.h"
 #include "src/core/Health.h"
 #include "src/core/StateStore.h"
+#include "src/core/Stuffy.h"
 #include "src/lights/Lights.h"
 #include "src/net/Network.h"
 #include "src/power/SupplyMonitor.h"
@@ -17,8 +21,17 @@
 #include "src/sensors/Sensors.h"
 #include "src/status/Button.h"
 #include "src/status/StatusLight.h"
+#include "src/store/CareLog.h"
+#include "src/store/Flash.h"
+#include "src/store/RoomHistory.h"
+#include "src/store/Settings.h"
+#include "src/store/StoreTask.h"
+#include "src/store/VocSave.h"
 #include "src/time/TimeService.h"
 #include "src/update/Updates.h"
+#include "src/web/Access.h"
+#include "src/web/Api.h"
+#include "src/web/Web.h"
 
 using namespace clover;
 
@@ -38,6 +51,28 @@ Lights flowers;
 TimeService timeService(sensors, store);
 Network network;
 Updates updates;
+Flash files;
+CareLog care(files);
+RoomHistory roomHistory(files);
+StoreTask storeTask(care, roomHistory, files, store);
+Settings settings;
+Access phones;
+Api api(care, roomHistory, storeTask, files, store, phones, settings);
+Web web(api, phones, care, settings, store);
+Stuffy stuffy;
+VocSave vocSave;  // From before the restart, until the time is known
+
+// A planned restart lets the store task save first, but doesn't wait for it for ever.
+constexpr uint32_t restartWaitMs = 5000;
+bool restarting = false;
+uint32_t restartFrom = 0;
+
+constexpr uint32_t stuffyEveryMs = 1000;
+uint32_t lastStuffy = 0;
+bool stuffyNow = false;
+uint32_t settingsInUse = 0;
+Band bandInUse = Band::Auto;
+bool codeShown = false;
 
 uint32_t lastSupplySample = 0;
 
@@ -89,6 +124,35 @@ void printTimeLine(Print& out, const char* label) {
   }
 }
 
+void printStorage(Print& out) {
+  switch (files.state()) {
+    case Flash::State::NoPartition: out.println("Records: no storage partition. Flash this firmware over USB."); return;
+    case Flash::State::Damaged:
+      out.println("Records: the storage can't be read. Nothing was erased. See storage in the help.");
+      return;
+    case Flash::State::Ready:
+    case Flash::State::Formatted: break;
+  }
+  if (care.state() == CareLog::State::Loading) {
+    out.println("Records: loading");
+  } else if (care.state() == CareLog::State::Failed) {
+    out.println("Records: couldn't be read. Nothing was erased.");
+  } else {
+    out.printf("Records: %lu, using %lu of %lu KB%s\n", (unsigned long)care.entries(),
+               (unsigned long)(care.usedBytes() / 1024), (unsigned long)(care.roomBytes() / 1024),
+               care.readOnly() == CareLog::ReadOnly::Newer        ? ", read-only: written by newer firmware"
+               : care.readOnly() == CareLog::ReadOnly::Unreadable ? ", read-only: part of them can't be read"
+                                                                  : "");
+  }
+}
+
+void restartSoon() {
+  if (restarting) return;
+  restarting = true;
+  restartFrom = millis();
+  storeTask.saveAll();
+}
+
 void cmdHelp(Print& out, const char*);
 
 void cmdStatus(Print& out, const char*) {
@@ -103,6 +167,7 @@ void cmdStatus(Print& out, const char*) {
              supply.capPercent());
   network.printStatus(out, millis());
   printTimeLine(out, "Time: ");
+  printStorage(out);
   out.printf("Flowers: %s, about %u mA\n", lights::sceneName(flowers.scenes().scene()),
              flowers.lit() ? flowers.rendered().milliamps : 0);
   out.print("Parts:");
@@ -332,7 +397,7 @@ void cmdTime(Print& out, const char* args) {
                local.hour, local.minute, local.second, timeService.zone().name(dst), (long)(offset / 3600),
                (long)(labs(offset) / 60 % 60));
   }
-  out.printf("Zone:   %s\n", device::posixTimezone);
+  out.printf("Zone:   %s\n", timeService.zoneRule());
   const QuietHours& quiet = timeService.quietHours();
   out.printf("Quiet:  %02u:%02u to %02u:%02u local%s\n", quiet.startMinute / 60, quiet.startMinute % 60,
              quiet.endMinute / 60, quiet.endMinute % 60, timeService.quiet(now) ? ", now" : "");
@@ -397,7 +462,7 @@ void cmdWifi(Print& out, const char* args) {
     network.forget();
     out.println("Home network forgotten. The setup hotspot starts.");
   } else if (strcmp(args, "scan") == 0) {
-    out.println(network.scan(out) ? "Scanning." : "Can't scan now: wait for the last scan, or for the hotspot to close.");
+    out.println(network.scan(out) ? "Scanning." : "Can't scan now: wait for the last scan.");
   } else {
     out.println("Use: wifi, wifi set <network> <password>, wifi forget or wifi scan");
   }
@@ -422,8 +487,45 @@ void cmdUpdate(Print& out, const char*) { updates.printStatus(out, millis()); }
 
 void cmdReboot(Print& out, const char*) {
   out.println("Restarting.");
-  Serial.flush();
-  ESP.restart();
+  restartSoon();
+}
+
+void cmdStorage(Print& out, const char* args) {
+  if (strcmp(args, "format") == 0) {
+    if (files.state() != Flash::State::Damaged) {
+      out.println("Not needed: the storage can be read.");
+    } else if (files.format()) {
+      out.println("Storage erased. Restarting.");
+      restartSoon();
+    } else {
+      out.println("The storage couldn't be erased. The flash chip may be faulty.");
+    }
+    return;
+  }
+  if (*args) {
+    out.println("Use: storage, or storage format");
+    return;
+  }
+  printStorage(out);
+  if (care.badBytes()) out.printf("Unreadable: %lu bytes\n", (unsigned long)care.badBytes());
+  if (care.lostFiles()) out.printf("Unreadable files: %u\n", unsigned(care.lostFiles()));
+  if (files.ready()) {
+    out.printf("Flash: %lu of %lu KB used, with room history\n", (unsigned long)(storeTask.usedBytes() / 1024),
+               (unsigned long)(files.totalBytes() / 1024));
+  }
+}
+
+void cmdJoin(Print& out, const char*) {
+  char code[Access::codeDigits + 1];
+  if (care.state() == CareLog::State::Loading) {
+    out.println("Still loading. Try again in a moment.");
+  } else if (phones.setupCode(api.hasEntries(), code)) {
+    out.printf("Setup code: %s. It lets in the first phone, until the next restart.\n", code);
+  } else if (phones.state(api.hasEntries()) == Access::State::Recovery) {
+    out.println("No setup code: this Clover holds a family's records, but no phone can be recognised.");
+  } else {
+    out.println("No setup code: a phone has already joined.");
+  }
 }
 
 const Console::Command commands[] = {
@@ -445,6 +547,9 @@ const Console::Command commands[] = {
     {"hotspot", "hotspot              start the setup hotspot", cmdHotspot},
     {"key", "key                  whether an update key is set; key set <hex> stores one", cmdKey},
     {"update", "update               the running firmware, its trial, and updates over Wi-Fi", cmdUpdate},
+    {"join", "join                 the setup code for the first phone", cmdJoin},
+    {"storage", "storage              how full the storage is; storage format erases it if it can't be read",
+     cmdStorage},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
 Console console(Serial, commands, sizeof commands / sizeof commands[0]);
@@ -477,6 +582,74 @@ void handleEvents(uint32_t now) {
   }
 }
 
+const char* nightReason(uint32_t now) {
+  if (sensors.room() == Room::Dark) return "dark_room";
+  return timeService.quiet(now) ? "quiet_hours" : nullptr;
+}
+
+// Settings a parent changed in the app.
+void applySettings() {
+  const uint32_t version = settings.version();
+  if (version == settingsInUse) return;
+  settingsInUse = version;
+  const Settings::Values values = settings.values();
+  timeService.setZone(values.zoneRule);
+  timeService.setQuietHours({uint16_t(values[Setting::QuietStartMinute]), uint16_t(values[Setting::QuietEndMinute])});
+  sensors.setRoomLux(values[Setting::DarkLux] / 10.0f, values[Setting::LightLux] / 10.0f);
+  sensors.setTemperatureOffset(values[Setting::TemperatureOffsetC] / 10.0f);
+  flowers.setNightLimit(uint8_t(values[Setting::NightLimitPercent]));
+  const Band band = Band(values[Setting::WifiBand]);
+  if (band != bandInUse) network.setBand(band);
+  bandInUse = band;
+}
+
+// What the loop and the web layer have for each other. Neither waits for the other.
+void webTurn(uint32_t now) {
+  applySettings();
+  uint32_t utc, at;
+  if (api.takeClock(utc, at)) timeService.fromPhone(utc, at);
+  if (vocSave.state.usable && timeService.keeper().quality() >= TimeQuality::Clock) {
+    if (vocSave.fresh(timeService.keeper(), now)) sensors.restoreVoc(vocSave.state);
+    vocSave.state.usable = false;
+  }
+  if (now - lastStuffy >= stuffyEveryMs) {
+    lastStuffy = now;
+    const Reading co2 = store.snapshot().co2;
+    stuffyNow = stuffy.tick(co2.quality == Quality::Good, co2.value, now);
+  }
+
+  BoardReport report;
+  report.time = timeService.keeper();
+  report.voc = sensors.vocState();
+  report.night = nightReason(now);
+  report.stuffy = stuffyNow;
+  report.supplyMillivolts = supply.millivolts();
+  report.capPercent = supply.capPercent();
+  report.wifiSignal = network.signal();
+  network.address(report.address);
+  report.resetReason = health.resetReason();
+  report.slowestLoopMicros = health.slowestLoopMicros();
+  store.setBoard(report);
+  web.tick(now, report.address);
+
+  // Shown once, when it's certain that no family uses this Clover.
+  if (!codeShown && care.state() != CareLog::State::Loading) {
+    codeShown = true;
+    char code[Access::codeDigits + 1];
+    if (phones.setupCode(api.hasEntries(), code)) Serial.printf("New Clover. Setup code for the first phone: %s\n", code);
+  }
+}
+
+void restartWhenSaved(uint32_t now) {
+  if (updates.restartDue(now) && !restarting) {
+    Serial.println("Restarting into the new firmware.");
+    restartSoon();
+  }
+  if (!restarting || (!storeTask.saved() && now - restartFrom < restartWaitMs)) return;
+  Serial.flush();
+  ESP.restart();
+}
+
 }  // namespace
 
 // The core marks a new image good at boot unless this says the sketch will decide. Updates does,
@@ -497,7 +670,20 @@ void setup() {
   timeService.begin(Serial);
   network.begin(Serial);
   updates.begin(Serial, now);
-  updates.serve();
+  settings.begin();
+  applySettings();
+  vocSave.load();
+  files.begin();
+  care.begin(esp_random);
+  roomHistory.begin(now);
+  phones.begin();
+  if (web.begin()) {
+    updates.serve(web.server());
+    web.serve();
+  } else {
+    Serial.println("The web server didn't start.");
+  }
+  if (!storeTask.start()) Serial.println("The store task didn't start. Records stay closed.");
   const bool started = flowers.begin(pins::ledData, [] { return SupplyMonitor::supplyFromPin(board::supplyPinMillivolts()); });
   if (!started) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
@@ -505,6 +691,9 @@ void setup() {
 }
 
 void loop() {
+  // Held for the whole turn: another task's write to flash waits for its end. Nothing in the loop may
+  // take the record log's or the file system's lock.
+  std::lock_guard<std::mutex> gate(flashGate());
   const uint32_t started = micros();
   const uint32_t now = millis();
 
@@ -516,7 +705,7 @@ void loop() {
   updates.tick(now, !network.saved() || network.connected());
   if (network.joined()) timeService.ntp().start();
   timeService.tick(now);
-  flowers.tick(now, {supply.state(), supply.capPercent(), sensors.room() == Room::Dark || timeService.quiet(now)});
+  flowers.tick(now, {supply.state(), supply.capPercent(), nightReason(now) != nullptr});
   sensors.setFlowerLevel(flowers.levelPercent());
 
   bus.tick(now);  // One sensor part's turn, at most one short transaction.
@@ -528,5 +717,7 @@ void loop() {
   board::showStatus(testing ? ledTest : statusLight.colour(currentInputs(), now));
 
   console.tick();
+  webTurn(now);
+  restartWhenSaved(now);
   health.loopTook(micros() - started);
 }

@@ -4,6 +4,7 @@
 #include <esp_random.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/FlashGate.h"
 
 namespace clover {
 
@@ -52,17 +53,26 @@ bool OtaSlot::onTrial() const {
 
 bool OtaSlot::begin(size_t size) {
   target_ = esp_ota_get_next_update_partition(nullptr);
-  return target_ && esp_ota_begin(target_, size, &handle_) == ESP_OK;
+  std::lock_guard<std::mutex> burst(flashGate());
+  // The slot is erased as the image arrives. Erasing it all here would stop the board for seconds.
+  return target_ && size <= target_->size && esp_ota_begin(target_, OTA_WITH_SEQUENTIAL_WRITES, &handle_) == ESP_OK;
 }
 
-bool OtaSlot::write(const uint8_t* data, size_t length) { return esp_ota_write(handle_, data, length) == ESP_OK; }
+bool OtaSlot::write(const uint8_t* data, size_t length) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  return esp_ota_write(handle_, data, length) == ESP_OK;
+}
 
 bool OtaSlot::finish() {
+  std::lock_guard<std::mutex> burst(flashGate());
   // esp_ota_end checks the image's header, checksum and hash for this chip.
   return esp_ota_end(handle_) == ESP_OK && esp_ota_set_boot_partition(target_) == ESP_OK;
 }
 
-void OtaSlot::abort() { esp_ota_abort(handle_); }
+void OtaSlot::abort() {
+  std::lock_guard<std::mutex> burst(flashGate());
+  esp_ota_abort(handle_);
+}
 
 Updates::Updates() : engine_(slot_, esp_fill_random) {}
 
@@ -80,25 +90,18 @@ void Updates::begin(Print& log, uint32_t now) {
   if (trial_.onTrial()) log.println("This firmware is new and on trial. It keeps itself after 2 minutes of health.");
 }
 
-void Updates::serve() {
-  if (server_) return;
-  httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-  config.stack_size = 8192;
-  if (httpd_start(&server_, &config) != ESP_OK) {
-    server_ = nullptr;
-    log_->println("The update route didn't start.");
-    return;
-  }
+void Updates::serve(httpd_handle_t server) {
   httpd_uri_t challenge = {};
   challenge.uri = "/api/update";
   challenge.method = HTTP_GET;
   challenge.handler = onChallenge;
   challenge.user_ctx = this;
-  httpd_register_uri_handler(server_, &challenge);
+  httpd_register_uri_handler(server, &challenge);
   httpd_uri_t image = challenge;
   image.method = HTTP_POST;
   image.handler = onImage;
-  httpd_register_uri_handler(server_, &image);
+  httpd_register_uri_handler(server, &image);
+  serving_ = true;
 }
 
 void Updates::tick(uint32_t now, bool healthy) {
@@ -106,11 +109,6 @@ void Updates::tick(uint32_t now, bool healthy) {
     reported_ = attempts_;
     const UpdateResult result = UpdateResult(last_.load());
     if (result != UpdateResult::Ok) log_->printf("Update refused: %s.\n", updateResultText(result));
-  }
-  if (restartWanted_ && int32_t(now - restartAt_) >= 0) {
-    log_->println("Restarting into the new firmware.");
-    Serial.flush();
-    ESP.restart();
   }
   switch (trial_.tick(healthy, now)) {
     case TrialBoot::Verdict::None: break;
@@ -146,8 +144,8 @@ void Updates::printStatus(Print& out, uint32_t now) const {
   }
   out.println();
   out.printf("Updates over Wi-Fi: %s\n", !hasKey() ? "refused until an update key is set over USB"
-                                       : server_ ? "ready, at /api/update"
-                                                 : "waiting for Wi-Fi");
+                                       : serving_ ? "ready, at /api/update"
+                                                 : "off: the web server didn't start");
   if (tried_) out.printf("Last update: %s\n", updateResultText(UpdateResult(last_.load())));
 }
 

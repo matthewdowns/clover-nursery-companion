@@ -29,6 +29,12 @@ class Sensors {
   // Lights (milestone 3) report the flowers' level, so light readings taken in their glow are ignored.
   void setFlowerLevel(uint8_t percentOfCap) { light_.setFlowerLevel(percentOfCap); }
 
+  void setTemperatureOffset(float celsius) { pod_.setOffset(celsius); }
+  void setRoomLux(float dark, float light) { light_.setRoomLux(dark, light); }
+  // What the VOC index has learned about the room. See Sgp41.
+  VocState vocState() const { return voc_.state(); }
+  bool restoreVoc(const VocState& state) { return voc_.restore(state); }
+
   // The first faulty part, in the order of the status light's blinks.
   Part faultyPart() const;
   // The clock answers, but its oscillator stopped: a dead coin cell, or none through a power cut.

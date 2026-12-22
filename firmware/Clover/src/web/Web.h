@@ -1,0 +1,87 @@
+// The one HTTP server: the app's files, the API and the live streams. ESP-IDF's server runs every
+// handler on its own task, one at a time. The main loop sends to the open streams and never waits on
+// one.
+#pragma once
+#include <Arduino.h>
+#include <esp_http_server.h>
+#include <atomic>
+#include <mutex>
+#include "Api.h"
+#include "Patience.h"
+
+namespace clover {
+
+class Web {
+ public:
+  static constexpr uint8_t maxStreams = 4;        // Of maxSockets. The server spins if streams take them all.
+  static constexpr uint8_t maxSockets = 10;
+  static constexpr uint32_t pingEveryMs = 15000;
+  static constexpr uint32_t roomEveryMs = 15000;
+  static constexpr uint32_t peekEveryMs = 1000;
+  static constexpr size_t changesMax = 65536;     // Of a body with changes in it
+  static constexpr size_t bodyMax = 4096;         // Of any other
+
+  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state)
+      : api_(api), access_(access), log_(log), settings_(settings), state_(state) {}
+
+  // Starts the server. Other modules register their routes on server() before serve().
+  bool begin();
+  httpd_handle_t server() const { return server_; }
+  void serve();
+  // address: this board's own on home Wi-Fi, such as "192.168.1.50", or "".
+  void tick(uint32_t now, const char* address);
+  uint8_t streams() const;
+
+ private:
+  // What a page that follows Clover has been told of, to tell it only what's new.
+  struct Hints {
+    uint32_t seq = 0;
+    uint32_t settings = 0;
+    uint32_t parts = 0;
+  };
+  struct Stream {
+    httpd_req_t* request = nullptr;
+    int fd = -1;
+    char tab[17] = "";
+    bool fresh = true;  // Told nothing yet
+    Hints told;
+    uint32_t sentAt = 0;
+    uint32_t roomAt = 0;
+    uint32_t peekedAt = 0;
+    bool finished = false;
+  };
+
+  static esp_err_t onOpen(httpd_handle_t server, int fd);
+  static int onRecv(httpd_handle_t server, int fd, char* out, size_t size, int flags);
+  static esp_err_t onAny(httpd_req_t* request);
+  static void onClose(void* self);
+  esp_err_t answer(httpd_req_t* request);
+  esp_err_t file(httpd_req_t* request, const char* path);
+  esp_err_t live(httpd_req_t* request, const char* query);
+  esp_err_t send(httpd_req_t* request, int status, const char* headers);
+  esp_err_t refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close);
+  bool ours(httpd_req_t* request, char* host, size_t size);
+  Who caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) const;
+  void close(httpd_req_t* request, int fd);
+  void tell(Stream& stream, const Hints& now, uint32_t ms);
+  bool say(Stream& stream, const char* text, uint32_t now);
+
+  Api& api_;
+  Access& access_;
+  CareLog& log_;
+  Settings& settings_;
+  StateStore& state_;
+  httpd_handle_t server_ = nullptr;
+  Patience patience_;
+  Buffer reply_;
+  char* body_ = nullptr;
+  std::mutex addressLock_;
+  char address_[16] = "";
+  uint32_t partsAt_ = 0;
+  uint32_t parts_ = 0;
+  mutable std::mutex streamsLock_;
+  Stream streams_[maxStreams];
+  std::atomic<bool> closing_ {false};
+};
+
+}  // namespace clover

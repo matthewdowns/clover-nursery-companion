@@ -39,6 +39,12 @@ class RoomLight {
   }
   // A reading that can't count, such as one taken while the flowers glow, breaks the run.
   void skip() { candidate_ = Room::Unknown; }
+  // New limits. What was decided stands until readings say otherwise.
+  void setLux(float dark, float light) {
+    cfg_.darkLux = dark;
+    cfg_.lightLux = light;
+    skip();
+  }
 
   Room room() const { return room_; }
   uint32_t changedAt() const { return changedAt_; }

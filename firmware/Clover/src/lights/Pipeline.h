@@ -6,7 +6,7 @@
 
 namespace clover::lights {
 
-constexpr uint8_t maxLeds = 8;
+constexpr uint8_t maxLeds = 14;
 constexpr uint8_t maxPlates = 4;
 
 struct Rgbw {

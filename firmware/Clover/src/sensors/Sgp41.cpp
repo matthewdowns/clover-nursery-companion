@@ -70,6 +70,7 @@ void Sgp41::turn(Bus& bus, uint32_t now) {
 
       int32_t vocIndex = 0;
       int32_t noxIndex = 0;
+      if (samples_ < learnedAfter) ++samples_;
       GasIndexAlgorithm_process(&voc_, sraw[0], &vocIndex);
       GasIndexAlgorithm_process(&nox_, sraw[1], &noxIndex);
       // The algorithm gives 0 while it settles, for the first 45 samples.
@@ -81,6 +82,20 @@ void Sgp41::turn(Bus& bus, uint32_t now) {
       return;
     }
   }
+}
+
+VocState Sgp41::state() const {
+  VocState state;
+  state.usable = restored_ || samples_ >= learnedAfter;
+  if (state.usable) GasIndexAlgorithm_get_states(&voc_, &state.mean, &state.deviation);
+  return state;
+}
+
+bool Sgp41::restore(const VocState& state) {
+  if (samples_ || restored_ || !state.usable) return false;
+  GasIndexAlgorithm_set_states(&voc_, state.mean, state.deviation);
+  restored_ = true;
+  return true;
 }
 
 void Sgp41::problem(uint32_t now) {

@@ -6,6 +6,7 @@
 #include <mutex>
 #include "../bus/PartHealth.h"
 #include "../sensors/RoomLight.h"
+#include "../time/TimeKeeper.h"
 
 namespace clover {
 
@@ -60,11 +61,41 @@ struct Readings {
   PartReport parts[sensorPartCount];
 };
 
+// What the VOC algorithm has learned about the room. Kept across a short restart, so the index
+// doesn't start learning again.
+struct VocState {
+  bool usable = false;  // After 3 hours of samples, as Sensirion asks
+  float mean = 0;
+  float deviation = 0;
+};
+
+// What the main loop knows that other tasks need. Text here is never freed.
+struct BoardReport {
+  TimeKeeper time;
+  VocState voc;
+  const char* night = nullptr;  // Why the lights are held to the night limit, or nullptr
+  bool stuffy = false;
+  uint16_t supplyMillivolts = 0;
+  uint8_t capPercent = 0;
+  int8_t wifiSignal = 0;  // dBm, or 0 when it isn't on home Wi-Fi
+  char address[16] = "";
+  const char* resetReason = "";
+  uint32_t slowestLoopMicros = 0;
+};
+
 class StateStore {
  public:
   Readings snapshot() const {
     std::lock_guard<std::mutex> hold(lock_);
     return readings_;
+  }
+  BoardReport board() const {
+    std::lock_guard<std::mutex> hold(lock_);
+    return board_;
+  }
+  void setBoard(const BoardReport& board) {
+    std::lock_guard<std::mutex> hold(lock_);
+    board_ = board;
   }
 
   template <typename Change>
@@ -76,6 +107,7 @@ class StateStore {
  private:
   mutable std::mutex lock_;
   Readings readings_;
+  BoardReport board_;
 };
 
 }  // namespace clover

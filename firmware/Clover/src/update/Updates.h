@@ -2,6 +2,7 @@
 //   GET  /api/update   → {"nonce":"<32 hex>","space":<bytes>}
 //   POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Update-Proof
 // ESP-IDF's HTTP server runs on its own task, so the main loop never waits on an upload.
+// Each write to flash takes the flash gate, so it can't land in the middle of a sensor transaction.
 #pragma once
 #include <Arduino.h>
 #include <esp_http_server.h>
@@ -32,10 +33,12 @@ class Updates {
 
   Updates();
   void begin(Print& log, uint32_t now);
-  // Starts the HTTP route. Call once Wi-Fi has started.
-  void serve();
+  // Adds the update route to the web server.
+  void serve(httpd_handle_t server);
   // healthy: the trial's test, such as being on home Wi-Fi if a network is saved.
   void tick(uint32_t now, bool healthy);
+  // True once an update is in place and its reply has had time to leave. The sketch restarts.
+  bool restartDue(uint32_t now) const { return restartWanted_ && int32_t(now - restartAt_) >= 0; }
 
   // 64 hex digits. Stored in flash; never printed.
   bool setKey(const char* hex);
@@ -49,10 +52,10 @@ class Updates {
   void finished(UpdateResult result);
 
   Print* log_ = nullptr;
+  bool serving_ = false;
   OtaSlot slot_;
   UpdateEngine engine_;
   TrialBoot trial_;
-  httpd_handle_t server_ = nullptr;
   std::atomic<uint8_t> last_ {uint8_t(UpdateResult::Ok)};
   std::atomic<bool> tried_ {false};
   std::atomic<uint32_t> attempts_ {0};

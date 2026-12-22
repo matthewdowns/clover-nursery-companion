@@ -18,6 +18,11 @@ class Veml7700 : public PartDriver {
 
   void turn(Bus& bus, uint32_t now) override;
   void setFlowerLevel(uint8_t percentOfCap) { flowers_ = percentOfCap; }
+  void setRoomLux(float dark, float light) {
+    roomConfig_.darkLux = dark;
+    roomConfig_.lightLux = light;
+    room_.setLux(dark, light);
+  }
   uint8_t range() const { return range_; }
   Room room() const { return room_.room(); }
 
