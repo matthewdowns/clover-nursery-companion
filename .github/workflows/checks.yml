@@ -88,7 +88,8 @@ jobs:
       - name: Host tests and simulator scenarios
         run: python tools/v2.py test
       - name: Install the pinned ESP32 core
-        run: python tools/v2.py setup
+        # The download is large and sometimes stalls on GitHub's runners.
+        run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
       - name: Compile for the XIAO ESP32-C5
         run: python tools/v2.py build
 
