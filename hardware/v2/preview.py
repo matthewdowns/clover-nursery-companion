@@ -101,11 +101,15 @@ def main():
             image, opening = glow(kit.petals[i], leds)
             out[f'glow {side} {mode}'] = image.astype('f4')
             print(f'{side} {kit.petals[i]}, {mode}: darkest/brightest {evenness(image, opening):.2f}')
-    for n, s in {**real.parts(), **real.perfboard()}.items():
-        if n not in ('bench USB plug', 'main board', 'back of perfboard'):
+    add('Boot key', kit.key)
+    things = {**real.parts(), **real.perfboard()}
+    metal = e.box(-7, 7, 40, 64, e.XIAO, 40)                 # the XIAO's jack and shield
+    things.update({'XIAO': things['XIAO'] - metal, 'XIAO metal': things['XIAO'] ^ metal})
+    for n, s in things.items():
+        if n not in ('main board', 'wires behind the board'):
             add('real ' + n, s)
-    boards = [s for s in real.screws()]
-    add('real screws', sum(boards[1:], boards[0]))
+    add('real screws', real.add(real.m2_screw(*s) for s in real.screws()[:-2]))
+    add('real key screws', real.add(real.m2_screw(*s) for s in real.screws()[-2:]))
     a.out.mkdir(exist_ok=True)
     np.savez(a.out / 'scene.npz', **out)
 

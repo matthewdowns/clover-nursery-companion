@@ -52,8 +52,9 @@ FIT = 0.25                         # clearance between tongue and lug
 # ------------------------------------------------------------------ base
 BASE_T = 2.5
 BASE_INSET = 2.3                   # 0.3 inside the skins' walls
-M2_HOLE, M2_DEEP = 2.8, 4.0        # for M2 x 3 heat-set inserts. Check yours with the fit test.
-POST, POST_S, POST_J = 5.0, 3.0, 2.5   # post heights: boards, air sensors, Jewels
+M2_HOLE, M2_DEEP = 1.7, 4.6        # for M2 x 6 self-tapping screws. Check yours with the fit test.
+M2_LONG = 6.0
+POST, POST_S, POST_J = 5.0, 3.0, 2.5   # post heights: light sensor and clock, air sensors, Jewels
 
 # ------------------------------------------------------------------ flowers
 FX, FY = 22.6, 105.5
@@ -68,27 +69,36 @@ HEART_R = 3.4                      # the flower's centre
 RIB = 1.1                          # mask left between petals
 
 # ------------------------------------------------------------------ main board, a 40 x 60 mm perfboard
-BX0, BY0, BW, BH = -24.92, 46.0, 60.0, 40.0
-BZ = BASE_T + POST                 # underside
+# tools/v2_wiring.py says where each part sits on it. check.py makes sure the two agree.
+BX0, BY0, BW, BH = -23.65, 46.0, 60.0, 40.0
+UNDER = 1.5                        # the base is this thick behind it, which leaves 3 mm for the wires
+BZ = BASE_T + 2.0                  # underside
 BOARD = 1.6                        # thickness of every board
 BTOP = BZ + BOARD
 HOLES = [(BX0 + a, BY0 + b) for a in (2.4, 57.6) for b in (2.4, 37.6)]
-JACK_Z = BTOP + 1.65               # plug axis
+XIAO = BTOP + 2.5 + 1.2            # its component side: the header's spacer and the XIAO's own board
+JACK_Z = XIAO + 1.6                # plug axis
+
+# ------------------------------------------------------------------ Boot key: a printed lever, flat underneath
+KEY_Z = XIAO + 2.5                 # rests this far above the XIAO, clear of a button up to 2 mm tall
+KEY_T = 1.4                        # its springy part
+KEY_PAD = (-15.4, -9.3, 36.5, 47.0)   # the finger pad, x and y
+KEY_HOLES = [(-8.0, 88.3), (-3.0, 88.3)]
+KEY_STOP = 6.4                     # the pad lands here, before the button is pushed too hard
+BOOT = (-4.24, 66.1)               # the button itself
 
 # ------------------------------------------------------------------ planter, ranges in x
-POCKET_L = (-46.0, -27.2)
-WALL_L1 = (-27.2, -25.2)
-AIR_L = (-25.2, -16.6)
-WALL_L2 = (-16.6, -15.0)
-WELL = (-15.0, 20.2)
-WALL_R2 = (20.2, 21.8)
-WALL_R1 = (25.2, 27.2)
-POCKET_R = (27.2, 46.0)
-SLOT = 2.0                         # vent width
-LOCK_X, LOCK_Z = -20.9, 8.5        # one more M2 x 5, from below
-LOCK_SEAT = 2.4                    # its head sits this deep, so the thread fills its insert
+POCKET_L = (-46.0, -21.2)
+WALL_L = (-21.2, -19.6)
+WELL = (-19.6, 29.4)               # plug, lock screw and clock
+WALL_R = (29.4, 31.0)
+POCKET_R = (31.0, 46.0)
+SLOT, SLOT_STEP = 2.0, 3.6         # vent width and spacing
+CABLE_X = 3.2                      # the way out for the cable, half its width
+LOCK_X, LOCK_Z = -15.2, 8.5        # one more M2 x 6, from below
+LOCK_SEAT = 2.4                    # its head sits this deep
 LOCK_LIP = 1.8                     # the thread bites here, so the loosened screw stays with the planter
-LOCK_Y = 4.4                       # underside of the lug that holds the insert
+LOCK_Y = 4.4                       # underside of the lug it screws into
 
 # ------------------------------------------------------------------ the rest
 TOP_SCREW = (0.0, 105.5)           # wall screws, #8
@@ -97,10 +107,9 @@ CABLE_R = 2.6                      # groove for the power cable
 TIE = (4.0, 7.0)                   # cable tie slots, y
 ANT = (-20.0, 20.0, 123.1, 143.1)
 SEAM_X = 44.3                      # the base keeps inside this at the gap, so the collar can pass
-LABEL = (36.4, 45.0, 60.5, 86.5)   # a shelf for the warning label beside the XIAO's own USB jack
-LABEL_Z = 8.2
-VEML_XY = (-45.5, 52.0)
-SENSOR_L, SENSOR_R = (-45.5, 7.0), (45.5 - 17.78, 7.0)
+VEML_XY = (-45.5, 52.0)            # lower left corners of the four small boards
+CO2_XY, SGP_XY, CLOCK_XY = (-44.0, 3.0), (32.8, 8.0), (7.9, 4.0)
+CO2_WIRES, SGP_WIRES, CLOCK_WIRES = (-36.6, -30.6), (34.5, 39.5), (13.5, 17.5)   # slots in the panel, x
 LIGHT_Y, LIGHT_Z, LIGHT_D = VEML_XY[1] + 12.7, 10.5, 12.0
 
 # ------------------------------------------------------------------ printing and defaults
@@ -121,7 +130,7 @@ PLANTER_T = 43.3                   # planter's tongue tip, y
 # The collar: the floor of the shadow gap. It is part of the planter, runs round the front and both sides, and ends
 # just behind the arch, so the white base never shows. Air from the sensor pockets leaves over its top edge.
 COLLAR_TOP = 43.3
-COLLAR_FACE = 58.6                 # y + z on its front, which slopes at 45 degrees to print without support
+COLLAR_FACE = 59.1                 # y + z on its front, which slopes at 45 degrees to print without support
 COLLAR_X = 45.7                    # its outside at the sides
 SEG = 96
 
@@ -366,13 +375,20 @@ def arch_skin():
 
 
 def pocket_vents(pocket):
-    c = sum(pocket) / 2
-    return [c + 3.6 * i for i in range(-2, 3)]
+    """As many slots as fit, evenly spaced about the middle."""
+    n = int((pocket[1] - pocket[0] - SLOT - 1.6) / SLOT_STEP) + 1
+    return [sum(pocket) / 2 + SLOT_STEP * (i - (n - 1) / 2) for i in range(n)]
+
+
+def floor_vents():
+    """Slots in the planter's underside, clear of its corners, walls, lock screw and cable."""
+    solid = [WALL_L, WALL_R, (LOCK_X - 4.9, LOCK_X + 4.7), (-CABLE_X, CABLE_X)]
+    return [x for x in (SLOT_STEP * i for i in range(-11, 12)) if all(x + SLOT / 2 + 0.8 <= a or x - SLOT / 2 - 0.8 >= b for a, b in solid)]
 
 
 def collar():
     y, top, face, back = GAP0 - 0.5, COLLAR_TOP, COLLAR_FACE, COLLAR_FACE - 1.8
-    low = JACK_Z + 3.25 + 0.3                                           # clear of the plug
+    low = JACK_Z + 3.25 + 0.3                                           # clear of the plug and the Boot key
     s = prism_x([(y, face - GAP0), (GAP0, face - GAP0), (top, face - top), (top, low), (back - low, low), (GAP0, back - GAP0), (y, back - GAP0)], -COLLAR_X, COLLAR_X)
     for sx in (-1, 1):
         for x0, z0 in ((COLLAR_X - 0.9, SKIN_Z0), (COLLAR_X - 2.4, back - top)):       # the side, and a thicker corner
@@ -389,25 +405,22 @@ def planter_skin():
     y0, y1 = GAP0 - 2.0, GAP0 + 1
     roof = prism(outline(1.0).intersection(band(y0, GAP0)), SKIN_Z0 + 2.2, D - 1.5)
     roof -= box(*WELL, y0 - 1, y1, 0, 15.6)
-    for p in (POCKET_L, POCKET_R):
-        c = sum(p) / 2
-        for x in pocket_vents(p):
+    for pocket, wires in ((POCKET_L, CO2_WIRES), (POCKET_R, SGP_WIRES)):
+        for x in pocket_vents(pocket):
             roof -= vent_y(x, y0 - 1, y1, 11.0, 14.8)
-        roof -= box(c - 4.5, c + 4.5, y0 - 1, y1, 0, 10.2)             # sensor cable
-    roof -= box(-23.6, -18.0, y0 - 1, y1, 0, 15.6) + box(22.4, 24.6, y0 - 1, y1, 0, 15.6)
+        roof -= box(wires[0] - 1.4, wires[1] + 1.4, y0 - 1, y1, 0, 10.2)
     s += roof + collar()
-    for a, b in (WALL_L1, WALL_L2, WALL_R2, WALL_R1):
+    for a, b in (WALL_L, WALL_R):
         s += box(a, b, 1.2, GAP0 - 1, BASE_T + 0.3, D - 1.5)
-    s -= box(*WELL, -1, 2.5, -1, 15.4)                                 # cable well, open below
-    for x in pocket_vents(POCKET_L) + pocket_vents(POCKET_R) + [23.5]:
-        if abs(x) <= R - CORNER - 1:
-            s -= vent_y(x, -1, 2.5, 3.6, 14.5)
+    s -= box(-CABLE_X, CABLE_X, -1, 2.5, -1, JACK_Z + CABLE_X - 1) + cyl_y(0, -1, 2.5, JACK_Z + 0.2, CABLE_X)
+    for x in floor_vents():
+        s -= vent_y(x, -1, 2.5, 3.6, 14.5)
     for sx in (-1, 1):
         for i in range(6):
             s -= vent_x(*span(sx, 45.0, 49.0), 10.0 + i * 4.2, 4.0, 13.4)
         s += prism_x([(GAP0 - 2, TZ0), (PLANTER_T, TZ0), (PLANTER_T, TZ1), (GAP0 - 0.5, TZ1 + PLANTER_T - GAP0 + 0.5), (GAP0 - 2, TZ1 + PLANTER_T - GAP0 + 0.5)],
                      *span(sx, 41.4, 45.2))                            # tongues
-    s += box(AIR_L[0] - 0.5, AIR_L[1] + 0.5, 1.2, 4.0, BASE_T + 0.3, D - 1.5)     # block for the lock screw
+    s += box(WALL_L[1] - 0.5, LOCK_X + 4.2, 1.2, 4.0, BASE_T + 0.3, D - 1.5)      # block for the lock screw
     return s - (cyl_y(LOCK_X, -1, 5, LOCK_Z, LOCK_LIP / 2) + cyl_y(LOCK_X, -1, 3.2, LOCK_Z, 1.2) + cyl_y(LOCK_X, -1, LOCK_SEAT, LOCK_Z, 2.3))
 
 
@@ -423,12 +436,20 @@ def upright(corner, pts):
     return [(x0 + 17.78 - by, y0 + bx) for bx, by in pts]
 
 
-def sensor_holes(corner):
-    return upright(corner, [(2.54, 2.54), (22.86, 15.24)])
-
-
 def veml_holes():
     return upright(VEML_XY, [(2.54, 2.54), (22.86, 2.54)])
+
+
+def co2_holes():
+    return [(CO2_XY[0] + dx, CO2_XY[1] + 3.5) for dx in (3.5, 18.5)]
+
+
+def sgp_hole():
+    return SGP_XY[0] + 8.0, SGP_XY[1] + 2.75
+
+
+def clock_holes():
+    return [(CLOCK_XY[0] + dx, CLOCK_XY[1] + 2.5) for dx in (3.0, 18.0)]
 
 
 def jewel_holes():
@@ -436,20 +457,39 @@ def jewel_holes():
 
 
 def posts():
-    """(x, y, height, radius) of the 14 posts with an M2 insert."""
-    out = [(x, y, POST, 2.8) for x, y in HOLES] + [(x, y, POST, 2.6) for x, y in veml_holes()]
-    out += [(x, y, POST_S, 2.6) for c in (SENSOR_L, SENSOR_R) for x, y in sensor_holes(c)]
-    return out + [(x, y, POST_J, 2.6) for x, y in jewel_holes()]
+    """(x, y, top) of the 15 posts that take a screw."""
+    out = [(x, y, BZ) for x, y in HOLES] + [(x, y, BASE_T + POST) for x, y in veml_holes() + clock_holes()]
+    return out + [(x, y, BASE_T + POST_S) for x, y in [*co2_holes(), sgp_hole()]] + [(x, y, BASE_T + POST_J) for x, y in jewel_holes()]
 
 
-def insert_hole(x, y, top, d=M2_HOLE):
-    return cyl(x, y, top - M2_DEEP, top + 1, d / 2) + cyl(x, y, top - 0.35, top + 0.05, d / 2, d / 2 + 0.4)
+def pilot(x, y, top, d=M2_HOLE):
+    """A hole for a self-tapping screw. It runs right through where little plastic would be left below it."""
+    end = top - max(M2_DEEP, M2_LONG - 0.8 if top > BASE_T + 4 else 0)
+    return cyl(x, y, end if end >= 0.8 else -1, top + 1, d / 2) + cyl(x, y, top - 0.35, top + 0.05, d / 2, d / 2 + 0.4)
 
 
 def lock_lug(x, y, d):
-    """A block with an insert hole in its underside, for the screw that locks the planter."""
+    """A block with a pilot hole in its underside, for the screw that locks the planter."""
     b = box(x - 3.7, x + 3.7, y, y + 7.0, BASE_T - 0.1, 12.6)
-    return b - cyl_y(x, y - 1, y + M2_DEEP + 1.0, LOCK_Z, d / 2) - cyl_y(x, y - 0.05, y + 0.35, LOCK_Z, d / 2 + 0.4, d / 2)
+    return b - cyl_y(x, y - 1, y + 5.0, LOCK_Z, d / 2) - cyl_y(x, y - 0.05, y + 0.35, LOCK_Z, d / 2 + 0.4, d / 2)
+
+
+def boot_key():
+    """Reaches from two screws above the perfboard, past the XIAO, to a pad below the panel. Pushing the pad presses Boot."""
+    x0, x1, y0, y1 = KEY_PAD
+    z = KEY_Z
+    s = box(-10.4, -0.6, 70.0, 90.4, z, z + KEY_T)                       # held at the top, springy below that
+    s += box(-11.1, -2.9, 65.7, 70.5, z, z + 3.0)                        # over the button
+    s += box(-11.1, x1, y1 - 2.0, 75.0, z, 16.2)                         # stiff arm between the fuse and the XIAO
+    s += box(x0, x1, y0, y1, z, z + 2.0)
+    for x, y in KEY_HOLES:
+        s -= cyl(x, y, z - 1, z + 9, 1.2)
+    return s
+
+
+def washer():
+    """For the two air sensors, whose holes are too big for an M2 head."""
+    return cyl(0, 0, 0, 1.0, 2.9) - cyl(0, 0, -1, 2, 1.2)
 
 
 def base():
@@ -465,32 +505,42 @@ def base():
     b += box(-4.1, 4.1, 2.4, 9.0, BASE_T - 0.1, JACK_Z - 1.2) - cyl_y(0, 0, 10, JACK_Z, CABLE_R)
     b -= box(-6.0, -4.5, *TIE, -1, 5) + box(4.5, 6.0, *TIE, -1, 5) + box(-6.0, 6.0, *TIE, -1, 1.2)
 
+    b -= box(BX0, BX0 + BW, BY0, BY0 + BH + 0.2, UNDER, 5)              # room for the wires behind the perfboard
+
     # the service panel, the floor of the warm half. It steps back at the top, which leaves the air a way over the collar.
     panel = prism_x([(GAP1, BASE_T - 0.1), (45.0, BASE_T - 0.1), (45.0, 12.2), (45.8, 13.0), (45.8, D), (44.8, D), (44.8, 13.3), (GAP1, 11.5)], -SEAM_X, SEAM_X)
     panel = panel ^ inside(0.3, -1, D - FRONT - 0.3)
     for sx in (-1, 1):
         panel -= box(*span(sx, 42.1, 46.0), 42, 47, 11.4, D)            # the arch's tongues pass here, and the arch closes the corner
-    panel -= box(-6.8, 6.8, 42, 46, JACK_Z - 3.65, JACK_Z + 3.65)       # plug
-    panel -= box(-15.2, -9.2, 42, 46, 8.6, 13.4)                        # button, for a pen
-    panel -= box(13.2, 19.8, 42, 46, 8.6, 14.0)                         # status light
-    panel -= box(15.6, 20.0, 42, 46, 4.4, 7.2)                          # switch, under the board
+    panel -= box(KEY_PAD[0] - 0.5, 6.8, 42, 46, KEY_STOP, D)            # Boot key and plug. All these are open in front,
+    panel -= box(*CLOCK_WIRES, 42, 46, BTOP + 0.2, D)                   # so a soldered board drops in with its wires.
+    for wires in (CO2_WIRES, SGP_WIRES):
+        panel -= box(*wires, 42, 46, 2.6, D)                            # stop these two with foam
     for sx in (-1, 1):
-        panel -= box(*span(sx, 32.1, 41.1), 42, 46, 2.6, 10.6)          # sensor cables, foam plugged
         panel -= box(*span(sx, 41.0, SEAM_X + 1), 42, PLANTER_T + 0.3, BASE_T, 4.5)     # the planter's tongues, under their lugs
     b += panel
 
-    for x, y, h, r in posts():
-        b += cyl(x, y, BASE_T - 0.1, BASE_T + h, r)
-    for x, y, h, r in posts():
-        b -= insert_hole(x, y, BASE_T + h)
+    for x, y, top in posts():
+        b += cyl(x, y, 0.5, top, 2.5)
+    b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z)              # carries the Boot key
+    x, y = CO2_XY
+    b += box(x + 8.0, x + 14.0, y + 26.0, y + 29.0, BASE_T - 0.1, BASE_T + POST_S)      # under the CO2 board's plug
+    x, y = SGP_XY
+    b += box(x + 1.0, x + 4.0, y + 1.0, y + 9.0, BASE_T - 0.1, BASE_T + POST_S)         # the air quality board rests here
+    for x0 in (x - 1.25, x + 11.25):
+        b += box(x0, x0 + 1.0, y + 1.0, y + 9.0, BASE_T - 0.1, BASE_T + POST_S + BOARD)  # and cannot turn
+    x, y = CLOCK_XY
+    b += box(x, x + 21.0, y + 1.0, y + 21.2, BASE_T - 0.1, BASE_T + POST - 0.9)         # walls in the coin cell
+    b -= box(x + 1.0, x + 20.0, y + 4.0, y + 20.2, BASE_T, D) + box(x - 1, x + 22, y + 20.0, y + 22, BASE_T + 3.3, D)   # and leaves room for the joints
+    for x, y, top in posts() + [(x, y, KEY_Z) for x, y in KEY_HOLES]:
+        b -= pilot(x, y, top)
+    b += prism(text('BOOT', -12.4, 31.0, cap=3.0, width=0.8), BASE_T - 0.1, BASE_T + 0.6)
     b += box(*ANT, BASE_T - 0.1, 13.5)                                  # antenna pad
     for sx in (-1, 1):
         b += prism_x(lug_yz(LOW_T[1], LOW_T[1] + 4.0), *span(sx, 42.0, 45.6))
         b += (prism_x(lug_yz(UP_T[1], UP_T[1] + 4.5), *span(sx, 1, 60)) ^ ring_part(sx, 39.0, 45.4, 0, 20)) ^ prism(o, 0, 20)
         b += prism_x(lug_yz(PLANTER_T, 45.0), *span(sx, 41.2, SEAM_X))
     b += lock_lug(LOCK_X, LOCK_Y, M2_HOLE)
-    x0, x1, y0, y1 = LABEL
-    b += box(x0, x1, y0, y1, BASE_T - 0.1, LABEL_Z) - box(x0 + 0.8, x1 - 0.8, y0 + 0.8, y1 - 0.8, LABEL_Z - 0.4, 40)
     return b
 
 
@@ -523,13 +573,13 @@ def fit_test():
     x0, y0, z0, *_ = tongue.bounding_box()
     tongue = tongue.translate((-x0, -y0, -z0))
     posts_ = box(0, 48, 0, 26, 0, BASE_T)
-    for i, d in enumerate((M2_HOLE, M2_HOLE + 0.2, M2_HOLE + 0.4)):
+    for i, d in enumerate((M2_HOLE - 0.2, M2_HOLE, M2_HOLE + 0.2)):
         x = 8 + 16 * i
-        posts_ += cyl(x, 7, BASE_T - 0.1, BASE_T + POST, 2.8)
-        posts_ -= insert_hole(x, 7, BASE_T + POST, d)
+        posts_ += cyl(x, 7, BASE_T - 0.1, BASE_T + POST, 2.5)
+        posts_ -= pilot(x, 7, BASE_T + POST, d)
         posts_ += prism(text(str(round(d * 10)), x - 5.6 if i else x + 5.6, 7, cap=3.6, width=0.8, gap=2.2), BASE_T - 0.1, BASE_T + 0.6)
         posts_ += lock_lug(x, 16, d)                                    # the same hole lying down
-    return {'fit-windows': window, 'fit-lug': lug, 'fit-tongue': tongue, 'fit-inserts': posts_}
+    return {'fit-windows': window, 'fit-lug': lug, 'fit-tongue': tongue, 'fit-screws': posts_}
 
 
 # ================================================================== files
@@ -624,6 +674,7 @@ class Kit:
         self.base = base()
         self.arch = arch_skin()
         self.planter = planter_skin()
+        self.key = boot_key()
         self.liners = [liner(-FX), liner(FX)]
         self.masks = [mask(k, x, FY) for k, x in zip(self.petals, (-FX, FX))]
         self.inlay, self.body = {}, {}
@@ -639,13 +690,13 @@ class Kit:
     def solids(self):
         """The assembled housing by name."""
         return {'base': self.base, 'arch skin': self.arch, 'planter skin': self.planter,
-                'left liner': self.liners[0], 'right liner': self.liners[1], 'left mask': self.masks[0], 'right mask': self.masks[1]}
+                'left liner': self.liners[0], 'right liner': self.liners[1], 'left mask': self.masks[0], 'right mask': self.masks[1], 'Boot key': self.key}
 
 
 def prints(kit):
     """File name: solid as it lies on the plate. Every shape of mask is included."""
     out = {'base': on_plate(kit.base), 'arch-plain': on_plate(kit.arch, 'front'), 'planter-plain': on_plate(kit.planter, 'front'),
-           'liner': on_plate(liner(squeezed=False))}
+           'boot-key': on_plate(kit.key), 'washer': on_plate(washer()), 'liner': on_plate(liner(squeezed=False))}
     out.update({f'mask-{k}': on_plate(mask(k)) for k in PETAL})
     out.update(fit_test())
     return out
@@ -659,7 +710,8 @@ def generate(out=HERE, name=None, art=None, petals=PETALS, quiet=False):
         write_stl(out / 'stl' / f'{k}.stl', t)
         if not quiet:
             print('%-16s %6.1f x %6.1f x %5.1f mm  %6.2f cm3' % (k, *t.extents, t.volume / 1000))
-    write_3mf(out / 'Base.3mf', [('Base', [('Base, PETG', parts['base'], WHITE)], 0, 0)])
+    small = [('Boot key', 'boot-key', 52, 0)] + [('Washer', 'washer', 52, y) for y in (-52, -42, -32)]
+    write_3mf(out / 'Base.3mf', [(n, [(f'{n}, PETG', parts[k], WHITE)], x, y) for n, k, x, y in [('Base', 'base', -10, 0)] + small])
     for skin, color, plain in (('arch', SKIN_COLOR, 'arch-plain'), ('planter', PLANTER_COLOR, 'planter-plain')):
         if skin in kit.inlay:
             x0, y0, z0, x1, y1, _ = face_down(getattr(kit, skin)).bounding_box()
@@ -672,7 +724,7 @@ def generate(out=HERE, name=None, art=None, petals=PETALS, quiet=False):
     lights = [('Liner', [('Liner', parts['liner'], WHITE)], x, 22) for x in (-22, 22)]
     lights += [(f'Mask {k}', [(f'Mask {k}', parts[f'mask-{k}'], WHITE)], x, -22) for k, x in zip(kit.petals, (-22, 22))]
     write_3mf(out / 'Flower-lights.3mf', lights)
-    spots = {'fit-windows': (-33, 14), 'fit-inserts': (-24, -20), 'fit-lug': (34, -20), 'fit-tongue': (38, 14)}
+    spots = {'fit-windows': (-33, 14), 'fit-screws': (-24, -20), 'fit-lug': (34, -20), 'fit-tongue': (38, 14)}
     write_3mf(out / 'Fit-test.3mf', [(k, [(k, parts[k], WHITE)], *spots[k]) for k in spots])
     return kit
 

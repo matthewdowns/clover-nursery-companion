@@ -10,13 +10,14 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-from manifold3d import Manifold, OpType
+from manifold3d import Manifold
 import numpy as np
 from shapely import Polygon, get_parts, union_all
 import trimesh
 
 import enclosure as e
 import parts as real
+from parts import add as sum_, wiring
 
 FAILED = []
 
@@ -35,6 +36,103 @@ def bounds(s):
 def overlap(a, b):
     (a0, a1), (b0, b1) = bounds(a), bounds(b)
     return 0.0 if (a0 >= b1).any() or (b0 >= a1).any() else (a ^ b).volume()
+
+
+# ---------------------------------------------------------------- the perfboard
+def check_layout():
+    """The wiring tool, the stand-ins and the housing must put the same things in the same places."""
+    bad = []
+    if (wiring.BOARD_X, wiring.BOARD_Y, wiring.BOARD_W, wiring.BOARD_H) != (e.BX0, e.BY0, e.BW, e.BH):
+        bad.append('the board')
+    if sorted((e.BX0 + x, e.BY0 + y) for x, y in wiring.SCREWS) != sorted(e.HOLES):
+        bad.append('its screw holes')
+    if set(wiring.PARTS) != {'XIAO', *real.HEIGHT}:
+        bad.append('the list of parts')
+    if abs(real.hole('E1')[0] + real.hole('K1')[0]) > 0.01:
+        bad.append('the XIAO, which is off centre')
+    solids = real.perfboard()
+    for name, (rect, _, pins) in wiring.PARTS.items():
+        for pin in pins:
+            x, y = real.hole(pin)
+            if solids[name].min_gap(e.cyl(x, y, e.BTOP, e.BTOP + 0.5, 0.3), 5) > 0.01:
+                bad.append(f'{name} at {pin}')
+    names = list(solids)
+    bad += [f'{a} on {b}' for i, a in enumerate(names) for b in names[i + 1:] if overlap(solids[a], solids[b]) > 0.01 and 'perfboard' not in (a, b)]
+    check(not bad, 'the wiring guide and the housing agree on where every part sits', ', '.join(bad) or f'{len(solids) - 1} parts')
+
+
+def check_fuse(kit):
+    """A tripped fuse can pass 100 C."""
+    fuse = real.perfboard()['Fuse'] ^ e.box(-60, 60, 0, 200, e.BTOP + 0.45, 40)
+    front = e.box(-60, 60, 0, 200, e.BTOP, 40)                           # the perfboard shields what is behind it
+    near = sorted((fuse.min_gap(s ^ front, 12.0), n) for n, s in kit.solids().items())
+    wire = min(fuse.min_gap(e.box(*b), 12.0) for boxes in real.lanes().values() for b in boxes)
+    check(near[0][0] >= 2.5 and wire >= 2.5, 'the fuse stands clear of plastic and loose wires', f'{near[0][0]:.1f} mm to the {near[0][1]}, {wire:.1f} mm to a wire')
+
+
+def check_key(kit):
+    """Turns the Boot key about the middle of its springy part, for the lowest and the tallest button."""
+    board = real.perfboard()
+    fixed = kit.base + board['perfboard'] + sum_(s for n, s in board.items() if n not in ('perfboard', 'XIAO')) + real.parts()['USB-C plug']
+    moving = kit.key ^ e.box(-60, 60, 0, 75, 0, 40)                      # the stiff end
+    x, y = e.BOOT
+    reach, others, bad = [], real.xiao() - e.box(x - 1.6, x + 1.6, y - 1.4, y + 1.4, e.XIAO + 0.01, 40), []
+    middle, z = (75.0 + 86.2) / 2, e.KEY_Z + e.KEY_T / 2
+    for high in real.BUTTON:
+        button = e.box(x - 0.7, x + 0.7, y - 0.7, y + 0.7, e.XIAO, e.XIAO + high - 0.25)      # pressed 0.25 mm
+        for turn in np.arange(0, 12, 0.1):
+            t = moving.translate((0, -middle, -z)).rotate((turn, 0, 0)).translate((0, middle, z))
+            if (v := overlap(t, fixed)) > 0.01:
+                bad.append(f'{high} mm button: stopped at {turn:.1f} degrees, {v:.2f} mm3')
+                break
+            if (v := overlap(t, others)) > 0.01:
+                bad.append(f'{high} mm button: touches the XIAO at {turn:.1f} degrees, {v:.2f} mm3')
+                break
+            if overlap(t, button) > 0:
+                reach.append(bounds(kit.key)[0][2] - bounds(t)[0][2])
+                break
+        else:
+            bad.append(f'{high} mm button: out of reach')
+    rest = kit.key.min_gap(real.xiao(), 5)
+    if rest < 0.4:
+        bad.append(f'rests {rest:.2f} mm from the XIAO')
+    if bounds(kit.key ^ e.box(-60, 60, 60, 72, 0, 40))[1][0] > -x - 1.5 - 2:
+        bad.append('comes too near Reset')
+    x0, x1, y0, y1 = e.KEY_PAD
+    finger = e.cyl((x0 + x1) / 2, y0 + 3.2, e.KEY_Z + 2.01, 60, 3.0)                          # arch on, planter off, cable in
+    if overlap(finger, kit.base + kit.arch + sum_(real.parts().values())) > 0.01:
+        bad.append('a blunt pen cannot get at the pad')
+    check(not bad, 'the Boot key presses Boot and nothing else, with the planter off', '; '.join(bad) or f'pad moves {min(reach):.1f} to {max(reach):.1f} mm')
+
+
+def check_build(kit):
+    """Each board drops straight in with its wires on, each screw can be reached, and each loose wire has a way through."""
+    p, bad = real.parts(), []
+    lanes = {n: [e.box(*b) for b in boxes] for n, boxes in real.lanes().items()}
+    for n, s in {'main board': p['main board'] + p['wires behind the board'] + p['USB-C plug'], **{n: p[n] for n in ('VEML7700', 'STCC4 + SHT40', 'SGP41', 'clock')}}.items():
+        if any(overlap(s.translate((0, 0, up)), kit.base) > 0.01 for up in np.arange(0, 25, 0.5)):
+            bad.append(f'{n} will not drop in')
+    boards = sum_(s for n, s in p.items() if 'screw' not in n and 'USB' not in n)
+    for x, y, z in real.screws():
+        if overlap(e.cyl(x, y, z + 1.7, 60, 2.2), boards + kit.base) > 0.01:
+            bad.append(f'no room for a screwdriver at ({x:.1f}, {y:.1f})')
+    for x, y in (e.TOP_SCREW, (e.LOW_SCREW[0], e.LOW_SCREW[1])):
+        if overlap(e.cyl(x, y, e.BASE_T + 3.4, 60, 3.5), boards + kit.base + kit.key) > 0.01:
+            bad.append(f'no room for a screwdriver at the wall screw ({x:.1f}, {y:.1f})')
+    solid = sum_([*kit.solids().values(), *(s for n, s in p.items()), *(real.m2_screw(*s) for s in real.screws())])
+    for n, boxes in lanes.items():
+        bad += [f'{n} break off after box {i + 1}' for i, (a, b) in enumerate(zip(boxes, boxes[1:])) if a.min_gap(b, 5) > 0.01]
+        for i, b in enumerate(boxes):
+            if (v := overlap(b, solid)) > 0.01:
+                bad.append(f'{n}, box {i + 1}: {v:.2f} mm3 in the way')
+    ends = {'CO2 wires': ('STCC4 + SHT40', 'Q7'), 'light sensor wires': ('VEML7700', None), 'air quality wires': ('SGP41', 'S7'), 'clock wires': ('clock', 'Q4'),
+            'light wires': ('left Jewel', 'A14'), 'wires between the flowers': ('left Jewel', None), 'antenna lead': ('antenna', None)}
+    for n, (part, pin) in ends.items():
+        if min(b.min_gap(p[part], 20) for b in lanes[n]) > 6:
+            bad.append(f'{n} do not reach the {part}')
+        if pin and min(b.min_gap(e.cyl(*real.hole(pin), e.BTOP, e.BTOP + 1, 0.5), 20) for b in lanes[n]) > 6:
+            bad.append(f'{n} do not reach {pin}')
+    check(not bad, 'boards drop in wired, screws can be reached and wires have a route', '; '.join(bad) or f'{len(real.screws()) + 3} screws, {len(lanes)} runs of wire')
 
 
 # ---------------------------------------------------------------- meshes and sizes
@@ -117,7 +215,7 @@ def check_seam(kit):
             for p in front + [q for q in side if q[0] * d[0] < 0]:
                 start.append(np.array(p) - 5 * d)
                 way.append(d)
-    inner = sum_([*kit.liners, *kit.masks, *(s for n, s in real.parts().items() if n not in ('bench USB plug', 'USB-C cable'))])
+    inner = sum_([*kit.liners, *kit.masks, *(s for n, s in real.parts().items() if n != 'USB-C cable')])
     start, way = np.array(start), np.array(way)
     who, far = first_hit([kit.planter, kit.arch, kit.base, inner], start, way)
     hit = start + way * np.where(np.isfinite(far), far, 0)[:, None]
@@ -157,16 +255,15 @@ def vent_areas(kit):
 
 def check_vents(kit):
     slots, way = vent_areas(kit)
-    check(slots >= 67 and way >= 127, 'the sensor pockets can breathe', f'roof slots {slots:.1f} mm2, way out through the gap {way:.1f} mm2')
+    check(slots >= 67 and way >= 1.4 * slots, 'the sensor pockets can breathe', f'roof slots {slots:.1f} mm2, way out through the gap {way:.1f} mm2')
 
 
 # ---------------------------------------------------------------- fit
 def check_fit(kit):
     house = kit.solids()
     things = real.parts()
-    bench = things.pop('bench USB plug')
     for i, s in enumerate(real.screws()):
-        things[f'screw {i + 1}'] = s
+        things[f'screw {i + 1}'] = real.m2_screw(*s)
     hits = []
     names = list(house)
     for i, a in enumerate(names):
@@ -179,14 +276,11 @@ def check_fit(kit):
             if (v := overlap(house[a], t)) > 0.01:
                 hits.append(f'{a} / {b} {v:.2f} mm3')
     names = list(things)
-    own = ({'main board', 'USB-C plug'}, {'USB-C plug', 'USB-C cable'}, {'main board', 'back of perfboard'})
+    own = ({'main board', 'USB-C plug'}, {'USB-C plug', 'USB-C cable'})
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            mates = {a, b} in own or {a, b} in ({'STCC4 + SHT41', 'cable STCC4'}, {'SGP41', 'cable SGP41'}, {'VEML7700', 'cable VEML7700'})
-            if not mates and (v := overlap(things[a], things[b])) > 0.01:
+            if {a, b} not in own and (v := overlap(things[a], things[b])) > 0.01:
                 hits.append(f'{a} / {b} {v:.2f} mm3')
-    if (v := overlap(kit.base, bench)) > 0.01:
-        hits.append(f'base / USB plug in the XIAO {v:.2f} mm3')
     check(not hits, 'nothing overlaps', '; '.join(hits) or f'{len(house)} printed parts, {len(things)} stand-ins')
     # the closest approach of each skin to the electronics
     near = []
@@ -201,9 +295,8 @@ def check_fit(kit):
 
 def check_slide(kit):
     things = real.parts()
-    things.pop('bench USB plug')
     lock = things.pop('lock screw')
-    fixed = kit.base + sum_([*things.values(), *real.screws()])
+    fixed = kit.base + kit.key + sum_([*things.values(), *(real.m2_screw(*s) for s in real.screws())])
     arch = kit.arch + sum_(kit.liners) + sum_(kit.masks)
     # The arch: pressed on SLIDE low, then up. The planter then goes the same way, with the arch home.
     drop = -e.SLIDE
@@ -214,15 +307,11 @@ def check_slide(kit):
             if v > worst:
                 worst, where = v, f'{v:.2f} mm3 at y {dy:+.2f}, z {dz:+.2f}'
         check(worst < 0.01, f'the {name} skin goes on along its path', where)
-    # the screw backed out of its insert must let the planter slide and lift
-    free = lock.translate((0, -(e.LOCK_SEAT + 5 - e.LOCK_Y + 0.1), 0))
+    # the screw backed out of its lug must let the planter slide and lift
+    grip = e.LOCK_SEAT + e.M2_LONG - e.LOCK_Y
+    free = lock.translate((0, -(grip + 0.1), 0))
     v = max(overlap(free.translate((0, dy, dz)), kit.base) for dy, dz in [(-y, 0) for y in np.arange(0, e.SLIDE, 0.1)] + [(drop, z) for z in np.arange(0, 15, .5)])
-    check(v < 0.01 and e.LOCK_SEAT + 5 - e.LOCK_Y >= 2.8, 'the lock screw frees the planter when backed out, and fills its insert when tight',
-          f'{e.LOCK_SEAT + 5 - e.LOCK_Y:.1f} mm in the insert')
-
-
-def sum_(solids):
-    return Manifold.batch_boolean(list(solids), OpType.Add)
+    check(v < 0.01 and grip >= 3.5, 'the lock screw frees the planter when backed out, and holds well when tight', f'{grip:.1f} mm in the lug')
 
 
 def check_hold(kit):
@@ -295,7 +384,8 @@ def ball_fits(s, at, r):
 
 def check_walls(kit):
     holes = [e.cyl(x, e.FY, 16, 20, e.RING_ID / 2 + 0.3) for x in (-e.FX, e.FX)] + [e.cyl_x(-50, -45, e.LIGHT_Y, e.LIGHT_Z, e.LIGHT_D / 2 + 0.3)]
-    solid = {'base': (kit.base, 0.8), 'arch skin': (sum_([kit.arch, *holes]), 0.8), 'planter skin': (kit.planter, 0.8), 'liner': (kit.liners[0], 0.8)}
+    solid = {'base': (kit.base, 0.8), 'arch skin': (sum_([kit.arch, *holes]), 0.8), 'planter skin': (kit.planter, 0.8), 'liner': (kit.liners[0], 0.8),
+             'Boot key': (kit.key, 0.8), 'washer': (e.washer(), 0.8)}
     solid.update({f'mask {k}': (e.mask(k), 0.8) for k in e.PETAL})
     bad = []
     for n, (s, least) in solid.items():
@@ -358,11 +448,15 @@ def main():
     kit = e.Kit('Wren')
     if not quick:
         check_repeat()
+    check_layout()
     check_meshes(e.HERE)
     check_sizes(kit)
     check_seam(kit)
     check_vents(kit)
     check_fit(kit)
+    check_fuse(kit)
+    check_key(kit)
+    check_build(kit)
     check_slide(kit)
     check_hold(kit)
     check_walls(kit)
