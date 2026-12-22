@@ -151,6 +151,8 @@ void Updates::printStatus(Print& out, uint32_t now) const {
 
 esp_err_t Updates::onChallenge(httpd_req_t* request) {
   Updates& self = *static_cast<Updates*>(request->user_ctx);
+  // The server would read a body that nothing here asked for, however long.
+  if (request->content_len) return ESP_FAIL;
   uint8_t nonce[UpdateEngine::nonceSize];
   char hex[UpdateEngine::nonceSize * 2 + 1];
   self.engine_.issueNonce(millis(), nonce);

@@ -8,7 +8,9 @@
 #define TCP_NODELAY 0x01
 #define MSG_PEEK 0x01
 #define MSG_DONTWAIT 0x08
+#define SHUT_RDWR 2
 
 ssize_t lwip_send(int s, const void* data, size_t size, int flags);
+int lwip_shutdown(int s, int how);
 ssize_t lwip_recv(int s, void* mem, size_t len, int flags);
 int lwip_setsockopt(int s, int level, int optname, const void* optval, unsigned optlen);

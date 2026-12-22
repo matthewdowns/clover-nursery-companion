@@ -112,6 +112,15 @@ static bool mayWrite() {
 bool Preferences::remove(const char* key) {
   return open_ && !readOnly_ && mayWrite() && board::nvs.erase(space_ + "/" + key) > 0;
 }
+bool Preferences::clear() {
+  if (!open_ || readOnly_ || !mayWrite()) return false;
+  const std::string first = space_ + "/";
+  for (auto at = board::nvs.begin(); at != board::nvs.end();) {
+    if (at->first.compare(0, first.size(), first) == 0) at = board::nvs.erase(at);
+    else ++at;
+  }
+  return true;
+}
 bool Preferences::isKey(const char* key) { return open_ && board::nvs.count(space_ + "/" + key) > 0; }
 size_t Preferences::putString(const char* key, const char* value) {
   assert(strlen(key) <= 15);

@@ -60,8 +60,8 @@ class Web {
   esp_err_t live(httpd_req_t* request, const char* query);
   esp_err_t send(httpd_req_t* request, int status, const char* headers);
   esp_err_t refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close);
-  bool ours(httpd_req_t* request, char* host, size_t size);
-  Who caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) const;
+  bool ours(httpd_req_t* request, char* host, size_t room);
+  Who caller(httpd_req_t* request, Access::Token& cookie, bool& bearer);
   void close(httpd_req_t* request, int fd);
   void tell(Stream& stream, const Hints& now, uint32_t ms);
   bool say(Stream& stream, const char* text, uint32_t now);

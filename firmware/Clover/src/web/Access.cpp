@@ -15,6 +15,7 @@ namespace {
 
 constexpr const char* space = "access";
 constexpr const char* nextKey = "next";
+constexpr const char* claimedKey = "claimed";
 
 void hashOf(const char* token, uint8_t (&out)[32]) {
   Sha256 hash;
@@ -56,6 +57,7 @@ void Access::begin() {
   Preferences flash;
   if (!flash.begin(space, false, Settings::partition)) return;
   broken_ = false;
+  claimed_ = flash.isKey(claimedKey);
   char text[96];
   if (flash.isKey(nextKey)) {
     flash.getString(nextKey, text, sizeof text);
@@ -82,10 +84,11 @@ void Access::begin() {
 }
 
 Access::State Access::stateLocked(bool hasEntries) const {
+  const bool open = !broken_ && !hasEntries && !claimed_;
   for (const Place& place : places_) {
-    if (place.who.role == Role::Parent) return State::Claimed;
+    if (place.who.role == Role::Parent && !open) return State::Claimed;
   }
-  return broken_ || hasEntries || next_ > 1 ? State::Recovery : State::Open;
+  return open ? State::Open : State::Recovery;
 }
 
 Access::State Access::state(bool hasEntries) const {
@@ -93,15 +96,31 @@ Access::State Access::state(bool hasEntries) const {
   return stateLocked(hasEntries);
 }
 
-Who Access::who(const char* token) const {
+Who Access::who(const char* token) {
   if (strlen(token) != tokenDigits) return Who();
   uint8_t hash[32];
   hashOf(token, hash);
-  std::lock_guard<std::mutex> hold(lock_);
-  for (const Place& place : places_) {
-    if (place.who.role != Role::None && sameBytes(place.hash, hash, sizeof hash)) return place.who;
+  Who who;
+  bool first = false;
+  {
+    std::lock_guard<std::mutex> hold(lock_);
+    for (const Place& place : places_) {
+      if (place.who.role != Role::None && sameBytes(place.hash, hash, sizeof hash)) who = place.who;
+    }
+    first = who.role == Role::Parent && !claimed_;
   }
-  return Who();
+  if (first) setClaimed();
+  return who;
+}
+
+// If it can't be saved, it holds until a restart, and the next use of the token tries again after that.
+void Access::setClaimed() {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  claimed_ = true;
+  Preferences flash;
+  if (flash.begin(space, false, Settings::partition)) flash.putString(claimedKey, "1");
+  flash.end();
 }
 
 bool Access::setupCode(bool hasEntries, char (&out)[codeDigits + 1]) const {
@@ -126,6 +145,7 @@ Access::Claim Access::claim(const char* code, bool hasEntries, uint32_t now, Tok
     return Claim::WrongCode;
   }
   guesses_ = 0;
+  places_[0] = Place();  // One whose token was never used
   return addLocked(Role::Parent, 1, token, who) ? Claim::Joined : Claim::NotSaved;
 }
 
@@ -163,6 +183,18 @@ bool Access::addLocked(Role role, uint8_t person, Token& token, Who& who) {
   places_[i] = place;
   memcpy(token, made, sizeof made);
   who = place.who;
+  return true;
+}
+
+bool Access::forget() {
+  std::lock_guard<std::mutex> hold(lock_);
+  Preferences flash;
+  const bool cleared = flash.begin(space, false, Settings::partition) && flash.clear();
+  flash.end();
+  if (!cleared) return false;
+  for (Place& place : places_) place = Place();
+  next_ = 1;
+  claimed_ = broken_ = false;
   return true;
 }
 

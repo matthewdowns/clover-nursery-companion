@@ -1,7 +1,10 @@
 // Which phones may use Clover. A phone holds a random token; flash holds only its SHA-256.
 //
 // Nobody becomes a parent because this list is empty. The first phone needs the setup code, which
-// only someone at the board can see, and a Clover that has ever had a phone or an entry isn't open.
+// only someone at the board can see, and a Clover with an entry isn't open.
+//
+// The first phone may never get its token, if Wi-Fi drops just then. So Clover stays open until that
+// token is used once, and joining again with the code takes the lost one's place.
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
@@ -29,14 +32,14 @@ class Access {
   enum class State : uint8_t {
     Open,      // New: the setup code lets in the first phone.
     Claimed,
-    Recovery,  // It had phones or entries, but no parent's phone can be read.
+    Recovery,  // It has been claimed or has entries, but no parent's phone can be read.
   };
   enum class Claim : uint8_t { Joined, WrongCode, Wait, Closed, NotSaved };
 
   void begin();
   // hasEntries: the family log holds something, or something unreadable.
   State state(bool hasEntries) const;
-  Who who(const char* token) const;
+  Who who(const char* token);
 
   // The code for the first phone, new at each start. A later step may show it during the setup
   // hotspot, or after a button press. False unless Clover is open.
@@ -48,6 +51,9 @@ class Access {
   bool add(Role role, uint8_t person, Token& token, Who& who);
   // False for the last parent's phone: then nobody could get back in.
   bool remove(uint32_t phone);
+  // Forgets every phone, so the setup code works again. For the USB console, on a Clover with no
+  // entries. Only on the main loop, which holds the flash gate.
+  bool forget();
 
  private:
   struct Place {
@@ -56,11 +62,13 @@ class Access {
   };
   bool addLocked(Role role, uint8_t person, Token& token, Who& who);
   State stateLocked(bool hasEntries) const;
+  void setClaimed();
 
   mutable std::mutex lock_;
   Place places_[maxPhones] = {};
   uint32_t next_ = 1;    // The next phone's number
   bool broken_ = true;   // Something in the list couldn't be read.
+  bool claimed_ = false;  // A parent's token has been used.
   char code_[codeDigits + 1] = "";
   uint8_t guesses_ = 0;
   uint32_t guessedAt_ = 0;

@@ -49,11 +49,12 @@ class Api {
 
  private:
   struct Result {
-    enum Word : uint8_t { Saved, Same, Conflict, Running, Refused, Unknown, Full } word;
+    enum Word : uint8_t { Saved, Same, Conflict, Running, Refused, Unknown, Full, Skipped } word;
     FieldName field;
     uint64_t id;     // The change's own
     uint64_t shown;  // The entry to answer with: usually the same
     uint32_t seq;
+    bool creating;
   };
   struct Found {
     uint32_t at;
@@ -62,12 +63,14 @@ class Api {
   };
   static constexpr uint8_t maxRunning = 64;
   static constexpr uint16_t maxFound = 200;
+  static constexpr uint32_t aheadSeconds = 3600;  // Later than this, an entry's phone had a wrong clock.
   enum LastOf : uint8_t { LastFeed, LastDiaper, LastSleep, LastPump, lastCount };
   // Everything large, in PSRAM: static memory and the task's stack are both small.
   struct Scratch {
     Draft now;     // The entry as it stands, being changed
     Draft base;    // As the phone last saw it
     Draft wanted;  // As the phone wants it
+    Draft then;    // As it was in between
     Result results[maxChanges];
     Found found[maxFound];
     RoomPoint points[RoomHistory::readMax];
@@ -81,7 +84,7 @@ class Api {
   int changes(const ApiRequest& request, JsonOut& out);
   int save(const ApiRequest& request, JsonOut& out);
   int entries(const ApiRequest& request, JsonOut& out);
-  int history(uint64_t id, JsonOut& out);
+  int history(uint64_t id, const ApiRequest& request, JsonOut& out);
   int roomHistory(const ApiRequest& request, JsonOut& out);
   int settings(JsonOut& out) const;
   int change(const ApiRequest& request, JsonOut& out);
@@ -94,7 +97,7 @@ class Api {
   uint64_t runningBeside(const Draft& entry) const;
   bool addRunning(uint64_t id);
   uint32_t nextNumber(uint8_t kind) const;
-  void digest();
+  void digest(uint32_t now);
   uint32_t utc(uint32_t now) const;
 
   CareLog& log_;
@@ -109,6 +112,8 @@ class Api {
   // What `now` needs from the whole log, worked out again only after something was saved.
   bool digested_ = false;
   uint32_t digestSeq_ = 0;
+  bool digestTimed_ = false;    // The time was known.
+  uint32_t digestUntil_ = 0;    // When an entry that was too far ahead stops being so
   uint8_t runningCount_ = 0;
   uint64_t last_[lastCount] = {};
   uint32_t numbers_[2] = {};  // The next person's and child's, while a batch is being saved

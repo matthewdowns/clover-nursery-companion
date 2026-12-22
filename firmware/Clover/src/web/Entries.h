@@ -31,6 +31,8 @@ void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail 
 // Applies the changes from `base` to `wanted` to `now`. If someone else changed one of the same fields
 // to something else since `base`, the result is false and `now` is only half changed.
 bool merge(const Draft& base, const Draft& wanted, Draft& now);
+// Whether `is` already has everything that changed from `base` to `wanted`.
+bool holds(const Draft& base, const Draft& wanted, const Draft& is);
 // Whether a new entry says the same as one's first version. Leaves out what Clover adds itself.
 bool sameEntry(const Draft& first, const Draft& again);
 // Whether two versions of an entry differ in anything but who changed it and when.

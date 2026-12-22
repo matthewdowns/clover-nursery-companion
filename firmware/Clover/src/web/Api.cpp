@@ -13,7 +13,7 @@ namespace clover {
 
 namespace {
 
-constexpr const char* resultWord[] = {"saved", "same", "conflict", "running", "refused", "unknown", "full"};
+constexpr const char* resultWord[] = {"saved", "same", "conflict", "running", "refused", "unknown", "full", "skipped"};
 constexpr const char* lastName[] = {"feed", "diaper", "sleep", "pump"};
 constexpr const char* partName[sensorPartCount] = {"pod", "voc", "light", "clock"};
 
@@ -193,7 +193,7 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   char text[17] = "";
   uint64_t id;
   if (strlen(request.path + 8) == 24 && strcmp(request.path + 24, "/history") == 0) memcpy(text, request.path + 8, 16);
-  return readId(text, id) ? history(id, out) : notFound(out);
+  return readId(text, id) ? history(id, request, out) : notFound(out);
 }
 
 int Api::hello(const ApiRequest& request, JsonOut& out) const {
@@ -258,9 +258,12 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   return 200;
 }
 
-void Api::digest() {
-  if (digested_ && digestSeq_ == log_.seq()) return;
+void Api::digest(uint32_t now) {
+  const uint32_t utc = this->utc(now);
+  if (digested_ && digestSeq_ == log_.seq() && digestTimed_ == (utc != 0) && utc < digestUntil_) return;
   digested_ = true;
+  digestTimed_ = utc != 0;
+  digestUntil_ = UINT32_MAX;
   digestSeq_ = log_.seq();
   runningCount_ = 0;
   uint32_t at[lastCount] = {};
@@ -276,6 +279,10 @@ void Api::digest() {
       default:
         if (record.kind() != kinds::kindDiaper) return;
         of = LastDiaper;
+    }
+    if (utc && record.at() > utc + aheadSeconds) {
+      digestUntil_ = std::min(digestUntil_, record.at() - aheadSeconds);
+      return;
     }
     if (record.at() < at[of]) return;
     at[of] = record.at();
@@ -293,7 +300,7 @@ bool Api::addRunning(uint64_t id) {
 }
 
 int Api::now(const ApiRequest& request, JsonOut& out) {
-  digest();
+  digest(request.now);
   const Readings room = state_.snapshot();
   const BoardReport board = state_.board();
   auto reading = [&](const char* name, const Reading& r, int decimals) {
@@ -381,19 +388,23 @@ int Api::changes(const ApiRequest& request, JsonOut& out) {
   return 200;
 }
 
-int Api::history(uint64_t id, JsonOut& out) {
+int Api::history(uint64_t id, const ApiRequest& request, JsonOut& out) {
   if (!log_.latest(id).present()) return apiError(out, 404, "not_found", "That entry isn't on Clover.");
   const size_t from = out.size();
+  uint32_t next = queryNumber(request.query, "since", 0);
   bool more = false;
   out.open('{');
   out.key("versions").open('[');
-  log_.changes(0, [&](uint32_t seq, const Record& record, bool) {
+  log_.changes(next, [&](uint32_t seq, const Record& record, bool) {
     if (record.id() != id) return true;
     more = out.size() - from >= pageBytes;
-    if (!more) writeEntry(out, record, seq);
-    return !more;
+    if (more) return false;
+    writeEntry(out, record, seq);
+    next = seq;
+    return true;
   });
   out.close(']');
+  out.key("next").number(next);
   out.key("more").flag(more);
   out.close('}');
   return 200;
@@ -415,6 +426,11 @@ int Api::entries(const ApiRequest& request, JsonOut& out) {
     }
     if (!kind) return badRequest(out, "There's no such kind of entry.");
   }
+  const uint32_t child = queryNumber(request.query, "child", 0);
+  if (queryAt(request.query, "child") && (child < 1 || child > maxChildren)) {
+    return badRequest(out, "There's no such child.");
+  }
+  const uint32_t children = child ? 1u << (child - 1) : UINT32_MAX;
   char* text = scratch_->text;
   text[0] = '\0';
   if (queryAt(request.query, "text") && !queryText(request.query, "text", text, sizeof scratch_->text)) {
@@ -440,6 +456,7 @@ int Api::entries(const ApiRequest& request, JsonOut& out) {
   log_.all([&](uint32_t seq, const Record& record) {
     const uint32_t at = record.at();
     if (record.removed() || at < from || at > to || (kind && record.kind() != kind)) return;
+    if (!(record.value(fieldChildren, 1) & children)) return;
     if (before && (at > beforeAt || (at == beforeAt && record.id() >= beforeId))) return;
     if (textSize && !says(record, text, textSize)) return;
     const Found one = {at, seq, record};
@@ -571,7 +588,17 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
   const bool creating = op.is("create");
   if (!readId(creating ? entry["id"] : change["id"], result.id)) return refuse("id");
   result.shown = result.id;
+  result.creating = creating;
   if (creating) return create(entry, request, result);
+  // What follows an entry that wasn't added is about that one, not about nothing or another with its id.
+  bool added = true;
+  for (const Result* before = scratch_->results; before != &result; ++before) {
+    if (before->id == result.id && before->creating) added = before->word == Result::Saved || before->word == Result::Same;
+  }
+  if (!added) {
+    result.word = Result::Skipped;
+    return;
+  }
 
   const bool editing = op.is("edit"), removing = op.is("remove"), putting = op.is("putBack");
   const bool stopping = op.is("stop"), switching = op.is("switch");
@@ -586,17 +613,34 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
   // A kind or a field from newer firmware: a change made without understanding it could spoil it.
   if (!kinds::byNumber(is.kind()) || !now.copy(is)) return refuse("kind");
 
+  // Sent again because its answer was lost, a change may find that someone has undone it since. A
+  // phone that says which version it was looking at then gets a conflict, and nothing is redone.
+  int64_t seenRev = 0;
+  if (change["base"].present() && (!change["base"].number(seenRev) || seenRev < 1)) return refuse("base");
+  auto undone = [&](auto done) {
+    bool found = false;
+    if (seenRev && seenRev < is.rev()) {
+      log_.changes(0, [&](uint32_t, const Record& record, bool) {
+        found = record.id() == result.id && record.rev() > seenRev && done(record);
+        return !found;
+      });
+    }
+    return found;
+  };
+
   const uint32_t utc = this->utc(request.now);
   CareLog::Use use = CareLog::Use::Edit;
   Step step = Step::Changed;
   int64_t number;
   if (removing) {
     if (is.removed()) step = Step::Same;
+    else if (undone([](const Record& record) { return record.removed(); })) step = Step::Conflict;
     use = CareLog::Use::Removal;
     now.flags |= flagRemoved;
     if (utc) now.set(fieldRemovedAt, utc);
   } else if (putting) {
     if (!is.removed()) step = Step::Same;
+    else if (undone([](const Record& record) { return !record.removed(); })) step = Step::Conflict;
     now.flags &= uint8_t(~flagRemoved);
     now.drop(fieldRemovedAt);
   } else if (is.removed()) {
@@ -605,6 +649,7 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
     if (!change["end"].number(number) || number < 0 || number > latestTime) return refuse("end");
     step = stopEntry(now, uint32_t(number));
     if (step == Step::Wrong) return refuse("end");
+    if (step == Step::Changed && undone([](const Record& record) { return !record.running(); })) step = Step::Conflict;
   } else if (switching) {
     const bool right = change["side"].is("right");
     if (is.kind() != kinds::kindBreast || (!right && !change["side"].is("left"))) return refuse("side");
@@ -612,10 +657,10 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
     step = switchSide(now, right, uint32_t(number));
     if (step == Step::Wrong) return refuse("at");
   } else {
-    if (!change["base"].number(number) || number < 1) return refuse("base");
+    if (!seenRev) return refuse("base");
     Draft& wanted = scratch_->wanted;
-    const Record seen = number == is.rev() ? is : log_.version(result.id, uint32_t(number));
-    if (number > is.rev() || !seen.present() || !base.copy(seen)) {
+    const Record seen = seenRev == is.rev() ? is : log_.version(result.id, uint32_t(seenRev));
+    if (seenRev > is.rev() || !seen.present() || !base.copy(seen)) {
       step = Step::Conflict;  // Nothing to compare with, so a person has to.
     } else {
       wanted.copy(seen);
@@ -625,6 +670,11 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
       }
       if (!merge(base, wanted, now)) step = Step::Conflict;
       else if (base.copy(is) && sameContent(base, now)) step = Step::Same;
+      else if (base.copy(seen) && undone([&](const Record& record) {
+                 return scratch_->then.copy(record) && holds(base, wanted, scratch_->then);
+               })) {
+        step = Step::Conflict;
+      }
     }
   }
   if (step != Step::Changed) {
@@ -662,7 +712,7 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
   for (Json change = list.first(); change.present(); change = change.next()) {
     if (++count > maxChanges) return apiError(out, 413, "too_many", "Send at most 50 changes.");
   }
-  digest();
+  digest(request.now);
   numbers_[0] = numbers_[1] = 0;
   Result* results = scratch_->results;
   count = 0;
@@ -674,6 +724,7 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
     case CareLog::Saved::No:
       return apiError(out, 507, "not_saved", "Clover couldn't save that. It's still on this phone.");
   }
+  const size_t from = out.size();
   out.open('{');
   out.key("seq").number(log_.seq());
   out.key("results").open('[');
@@ -685,11 +736,13 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
       writeId(out, result.id);
     }
     out.key("result").text(resultWord[result.word]);
+    if (result.word == Result::Saved) out.key("seq").number(result.seq);
     if (result.word == Result::Refused) out.key("field").text(result.field);
     const Record record = result.shown ? log_.latest(result.shown) : Record();
     if (record.present()) {
       out.key("entry");
-      writeEntry(out, record, 0);
+      // Fifty changes to one long letter would otherwise answer with fifty letters.
+      writeEntry(out, record, 0, out.size() - from < pageBytes ? Detail::Full : Detail::Short);
     }
     out.close('}');
   }

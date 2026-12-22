@@ -515,10 +515,17 @@ void cmdStorage(Print& out, const char* args) {
   }
 }
 
-void cmdJoin(Print& out, const char*) {
+void cmdJoin(Print& out, const char* args) {
   char code[Access::codeDigits + 1];
   if (care.state() == CareLog::State::Loading) {
     out.println("Still loading. Try again in a moment.");
+  } else if (strcmp(args, "reset") == 0) {
+    // Nothing is private yet, and whoever is at the USB port could erase the board anyway.
+    if (api.hasEntries()) out.println("Not reset: this Clover holds a family's records.");
+    else if (phones.forget()) out.println("Every phone is forgotten. Type join for the setup code.");
+    else out.println("That couldn't be saved. Try again.");
+  } else if (*args) {
+    out.println("Use: join, or join reset");
   } else if (phones.setupCode(api.hasEntries(), code)) {
     out.printf("Setup code: %s. It lets in the first phone, until the next restart.\n", code);
   } else if (phones.state(api.hasEntries()) == Access::State::Recovery) {
@@ -547,7 +554,7 @@ const Console::Command commands[] = {
     {"hotspot", "hotspot              start the setup hotspot", cmdHotspot},
     {"key", "key                  whether an update key is set; key set <hex> stores one", cmdKey},
     {"update", "update               the running firmware, its trial, and updates over Wi-Fi", cmdUpdate},
-    {"join", "join                 the setup code for the first phone", cmdJoin},
+    {"join", "join                 the setup code for the first phone; also reset", cmdJoin},
     {"storage", "storage              how full the storage is; storage format erases it if it can't be read",
      cmdStorage},
     {"reboot", "reboot               restart the board", cmdReboot},

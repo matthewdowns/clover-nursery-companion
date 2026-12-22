@@ -500,6 +500,16 @@ ssize_t lwip_recv(int fd, void* out, size_t size, int flags) {
   return ssize_t(got);
 }
 
+int lwip_shutdown(int fd, int) {
+  const auto phone = phones.find(fd);
+  if (phone == phones.end() || phone->second.socket == INVALID_SOCKET) return -1;
+#ifdef _WIN32
+  return shutdown(phone->second.socket, SD_BOTH);
+#else
+  return shutdown(phone->second.socket, SHUT_RDWR);
+#endif
+}
+
 int lwip_setsockopt(int fd, int, int, const void*, unsigned) {
   const auto phone = phones.find(fd);
   if (phone == phones.end() || phone->second.socket == INVALID_SOCKET) return -1;

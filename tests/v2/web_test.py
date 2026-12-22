@@ -143,6 +143,10 @@ def strangers(clover):
     clover.refused(421, "wrong_name", "GET", hello, {"Host": "clover.local.example.com"})
     assert clover.ask("GET", hello, {"Host": "clover.local"})[0] == 200
     assert clover.ask("GET", hello, {"Host": "CLOVER.local"})[0] == 200
+    # The name mDNS gives it when another device has clover.local already.
+    assert clover.ask("GET", hello, {"Host": "clover-2.local"})[0] == 200
+    for name in ("clover-.local", "clover-2", "clover-2.local.example.com", "clover-x.local"):
+        clover.refused(421, "wrong_name", "GET", hello, {"Host": name})
     # Another site's page.
     for origin in (None, "http://example.com", "null", clover.origin.replace("http:", "https:")):
         clover.refused(403, "wrong_page", "POST", "/api/v2/join", {"Origin": origin}, {"code": "12345678"})
@@ -162,6 +166,13 @@ def strangers(clover):
                  "live"):
         for headers in ({}, wrong, {"Authorization": "Bearer " + "0" * 32}):
             clover.refused(401, "not_joined", "GET", "/api/v2/" + path, headers)
+    # A GET with a body is refused and closed. Reading on to its end would hold the board for everyone.
+    for path in (hello, "/", "/api/v2/now", "/api/update"):
+        with clover.send("GET", path, None, b"x" * 1000, length=2000000000) as phone:
+            started = time.monotonic()
+            assert closed(phone), path
+            assert clover.ask("GET", hello)[0] == 200
+            assert time.monotonic() - started < 3, f"a body sent to {path} held the board"
     # Refused before the body: the board answers without waiting for the bytes that were promised.
     for path in ("changes", "settings", "clock"):
         with clover.send("POST", "/api/v2/" + path, wrong, b"{", length=4000) as phone:
@@ -176,12 +187,15 @@ def joins(clover):
     assert re.fullmatch(r"\d{8}", code), code
     other = str((int(code) + 1) % 10**8).zfill(8)
     assert clover.ask("POST", "/api/v2/join", body={"code": other})[0] in (401, 403)
+    # The answer never reaches this phone. The code still works, since nobody has used that token.
+    clover.send("POST", "/api/v2/join", None, json.dumps({"code": code}).encode()).close()
     status, fields, reply = clover.ask("POST", "/api/v2/join", body={"code": code})
     assert status == 200 and reply["role"] == "parent", reply
     cookie = re.fullmatch(r"clover=([0-9a-f]{32}); Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict",
                           fields["set-cookie"])
     assert cookie, fields
     assert cookie[1] not in json.dumps(reply)
+    assert clover.ask("GET", "/api/v2/hello", {"Cookie": f"clover={cookie[1]}"})[2]["claimed"]
     clover.refused(403, "not_allowed", "POST", "/api/v2/join", body={"code": code})
     return cookie[1]
 

@@ -246,7 +246,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - The same partition holds the list of phones (only the SHA-256 of each token) and the VOC state.
 
 **Phones:**
-- The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Every later join is refused until joining by approval arrives.
+- The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, every join is refused until joining by approval arrives.
 - An empty or unreadable list never lets anybody in. A Clover with entries counts as claimed, and the last parent can't be removed.
 - If a Clover that nobody has used yet has lost its phone, `upload --erase` starts it afresh. That erases the records too.
 
@@ -283,7 +283,7 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `hotspot` | Starts the setup hotspot |
 | `key` / `key set <hex>` | Says whether an update key is set; stores one (64 hex digits). `tools/v2.py upload` does this over USB. |
 | `update` | The running app slot, its trial, and whether updates over Wi-Fi are ready |
-| `join` | The setup code for the first phone |
+| `join` | The setup code for the first phone. `join reset` forgets every phone, and only works while nothing has been logged. |
 | `storage` / `storage format` | How full the storage is, and anything unreadable in it. `format` erases it, and only works if it can't be read. |
 | `reboot` | Restarts the board |
 

@@ -154,18 +154,24 @@ esp_err_t Web::refuse(httpd_req_t* request, int status, const char* code, const 
 
 // Only this board's own names. Without this, a web page anywhere could reach Clover through a name
 // that it points at this address.
-bool Web::ours(httpd_req_t* request, char* host, size_t size) {
-  if (!header(request, "Host", host, size)) return false;
+bool Web::ours(httpd_req_t* request, char* host, size_t room) {
+  if (!header(request, "Host", host, room)) return false;
   char name[80];
   snprintf(name, sizeof name, "%s.local", device::hostname);
   if (strcasecmp(host, name) == 0 || strcasecmp(host, device::hostname) == 0) return true;
+  // mDNS adds a number, as in clover-2.local, when another device already has the name.
+  const size_t size = strlen(device::hostname);
+  if (strncasecmp(host, device::hostname, size) == 0 && host[size] == '-') {
+    const size_t digits = strspn(host + size + 1, "0123456789");
+    if (digits && strcasecmp(host + size + 1 + digits, ".local") == 0) return true;
+  }
   if (strcmp(host, "192.168.4.1") == 0) return true;
   std::lock_guard<std::mutex> hold(addressLock_);
   return address_[0] && strcmp(host, address_) == 0;
 }
 
 // Whose request this is. `cookie` keeps the token only when the cookie is what let it in.
-Who Web::caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) const {
+Who Web::caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) {
   char given[sizeof "Bearer " + Access::tokenDigits];
   if (header(request, "Authorization", given, sizeof given) && strncasecmp(given, "Bearer ", 7) == 0) {
     const Who who = access_.who(given + 7);
@@ -194,6 +200,8 @@ esp_err_t Web::answer(httpd_req_t* request) {
   if ((request->method != HTTP_GET && !post) || length >= sizeof path) {
     return refuse(request, 404, "not_found", "There's nothing here.", true);
   }
+  // The server would read a body that nothing here asked for, however long, and answer nobody meanwhile.
+  if (!post && request->content_len) return refuse(request, 400, "bad_request", "A GET has no body.", true);
   memcpy(path, request->uri, length);
   path[length] = '\0';
   if (strncmp(path, "/api/v2/", 8) != 0) {
@@ -382,10 +390,12 @@ void Web::tick(uint32_t now, const char* address) {
   }
 }
 
-// On the server's task only. Takes two control slots.
+// On the server's task only. Takes two control slots. The close is queued first: once the request is
+// complete, the server may give this socket's place to a new phone, which would be closed instead.
 void Web::close(httpd_req_t* request, int fd) {
+  // If it can't be queued, the server sees that this socket has ended and closes it itself.
+  if (httpd_sess_trigger_close(server_, fd) != ESP_OK) lwip_shutdown(fd, SHUT_RDWR);
   httpd_req_async_handler_complete(request);
-  httpd_sess_trigger_close(server_, fd);
 }
 
 void Web::onClose(void* self) {

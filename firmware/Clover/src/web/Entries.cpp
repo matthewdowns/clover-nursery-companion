@@ -579,6 +579,18 @@ bool merge(const Draft& base, const Draft& wanted, Draft& now) {
   return true;
 }
 
+bool holds(const Draft& base, const Draft& wanted, const Draft& is) {
+  if (!sameWhen(base, wanted) && !sameWhen(wanted, is)) return false;
+  if (base.zone != wanted.zone && wanted.zone != is.zone) return false;
+  for (uint8_t number = 1; number < 128; ++number) {
+    if (isStamp(number) || number == fieldLength || number == fieldLoggedOffset) continue;
+    if (number == fieldSides && wanted.kind == kinds::kindBreast) continue;
+    const Field* want = wanted.find(number);
+    if (!sameField(base.find(number), want) && !sameField(want, is.find(number))) return false;
+  }
+  return true;
+}
+
 bool sameEntry(const Draft& first, const Draft& again) {
   const KindSpec* kind = kinds::byNumber(first.kind);
   const bool numbered = kind && kind->shape == Shape::Numbered;

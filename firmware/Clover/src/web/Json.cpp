@@ -36,7 +36,7 @@ const char* skipString(const char* p, const char* end) {
         if (hexDigit(p[i]) < 0) return nullptr;
       }
       p += 4;
-    } else if (!strchr("\"\\/bfnrt", *p)) {
+    } else if (!*p || !strchr("\"\\/bfnrt", *p)) {
       return nullptr;
     }
   }
