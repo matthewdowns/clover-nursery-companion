@@ -13,12 +13,12 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 
 ## Design stages
 
-1. **[Wiring](wiring.md):** parts, power path, pin map and the board layout plan.
-2. **[Housing](housing.md):** the printed case, the parts inside it and how it goes together.
+1. **[Wiring](wiring.md):** parts and prices, soldering the board step by step, and the bench checks.
+2. **[Housing](../../hardware/v2/README.md):** the printed case, the parts inside it and how it goes together.
 3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service button. *Built and simulated; bench checks wait for hardware.*
 4. **Web app:** the interface on the phones. *Current stage.* The board's side of it comes first:
-   - done: the family's records, settings, room history and the [API](api.md), with parents' phones, helpers and keys for Shortcuts;
-   - next: restore, setup over the hotspot, lights from the app;
+   - done: the family's records, settings, room history and the [API](api.md), with parents' phones, helpers, keys for Shortcuts, and the flowers' lights;
+   - next: restore, starting over, and setup over the hotspot;
    - then: the app itself. A stub page stands in for it.
 
 ## Ground rules
