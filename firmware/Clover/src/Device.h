@@ -5,18 +5,18 @@
 namespace clover::device {
 
 // Light plates in chain order, with the number of LEDs on each.
-constexpr uint8_t plateCount = 2;
-constexpr uint8_t ledsOnPlate[plateCount] = {2, 2};
-constexpr uint8_t ledCount = 4;
+constexpr uint8_t plateCount = 4;
+constexpr uint8_t ledsOnPlate[plateCount] = {1, 6, 1, 6};
+constexpr uint8_t ledCount = 14;
 
 // The order the strip takes its channels in, as indexes into red, green, blue and white.
 constexpr const char* byteOrder = "GRBW";
 constexpr uint8_t channelCount = 4;
 constexpr uint8_t channelOrder[channelCount] = {1, 0, 2, 3};
 
-constexpr uint16_t milliampsPerChannel = 15;  // One channel at full
-constexpr uint16_t capMilliamps = 250;
-constexpr uint8_t nightLimitPercent = 4;  // Of the cap, while the room is dark
+constexpr uint16_t milliampsPerChannel = 18;  // One channel at full
+constexpr uint16_t capMilliamps = 150;
+constexpr uint8_t nightLimitPercent = 7;  // Of the cap, while the room is dark
 
 constexpr float darkLux = 5.0f;
 constexpr float lightLux = 15.0f;

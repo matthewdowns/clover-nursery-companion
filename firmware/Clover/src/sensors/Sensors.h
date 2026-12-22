@@ -1,11 +1,10 @@
 // The four sensor parts on the bus. Keeps the state store's part report current, logs each
-// part's changes to the console, and tells the status light which part needs attention.
+// part's changes to the console, and knows whether any needs attention.
 #pragma once
 #include <Arduino.h>
 #include "../bus/Bus.h"
 #include "../Device.h"
 #include "../core/StateStore.h"
-#include "../status/StatusLight.h"
 #include "Ds3231.h"
 #include "Sgp41.h"
 #include "Stcc4.h"
@@ -35,8 +34,7 @@ class Sensors {
   VocState vocState() const { return voc_.state(); }
   bool restoreVoc(const VocState& state) { return voc_.restore(state); }
 
-  // The first faulty part, in the order of the status light's blinks.
-  Part faultyPart() const;
+  bool faulty() const;  // Any part
   // The clock answers, but its oscillator stopped: a dead coin cell, or none through a power cut.
   bool clockLost() const;
 

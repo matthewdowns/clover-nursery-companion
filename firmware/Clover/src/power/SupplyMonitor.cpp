@@ -23,9 +23,9 @@ void SupplyMonitor::sample(uint16_t pinMv, uint32_t now, bool ledsLit) {
   }
   average_ = uint16_t(sum / filled_);
 
-  // While the switch is off, or the window still holds readings from before it came on,
+  // With the divider unconnected, or while the window still holds readings from then,
   // the average says nothing about the charger.
-  if (least < cfg_.offMv) return;
+  if (least < cfg_.leastMv) return;
   if (average_ < lowest_) lowest_ = average_;
 
   if (average_ < cfg_.goodMv) {
@@ -50,7 +50,7 @@ void SupplyMonitor::sample(uint16_t pinMv, uint32_t now, bool ledsLit) {
 
 Supply SupplyMonitor::state() const {
   if (!filled_) return Supply::Unknown;
-  if (average_ < cfg_.offMv) return Supply::Off;
+  if (average_ < cfg_.leastMv) return Supply::Unmeasured;
   return weak_ ? Supply::Weak : Supply::Good;
 }
 

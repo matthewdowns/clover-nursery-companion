@@ -4,7 +4,7 @@
 !wait 3
 !expect said Sensor bus: a part was holding SDA low. Freed it after 3 clocks.
 status
-!expect said Status light would show green
+!expect said Status: green, all good
 !wait 15
 sensors
 !expect said Pod (STCC4 + SHT41 at 0x64): ok
@@ -17,7 +17,7 @@ sensors
 status
 !expect said Sensor bus: stuck, SDA held low
 !expect said pod faulty
-!expect said (1 blink: pod)
+!expect said Status: one red flower, a sensor needs attention
 i2c scan
 !expect said The sensor bus is stuck
 !expect said 0 addresses answered.
@@ -30,4 +30,4 @@ status
 !expect said Parts: pod ok
 !expect said VOC ok
 !expect said light ok
-!expect said Status light would show green
+!expect said Status: green, all good

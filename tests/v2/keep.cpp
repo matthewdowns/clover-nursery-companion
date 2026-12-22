@@ -88,7 +88,7 @@ void settingsTests() {
     int64_t least, most;
   } limits[] = {{Setting::QuietStartMinute, 0, 1439}, {Setting::QuietEndMinute, 0, 1439},
                 {Setting::AltitudeM, -400, 5000},     {Setting::TemperatureOffsetC, -100, 100},
-                {Setting::NightLimitPercent, 1, 4},   {Setting::WifiBand, 0, 2}};
+                {Setting::NightLimitPercent, 1, 7},   {Setting::WifiBand, 0, 2}};
   for (const auto& limit : limits) {
     for (int64_t value : {limit.least - 1, limit.least, limit.most, limit.most + 1}) {
       Settings::Values one = Settings::defaults();

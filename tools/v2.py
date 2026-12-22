@@ -49,10 +49,10 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 DEVICE_EXAMPLE = CLOVER / "device.example.json"
 DEVICE_HEADER = Path("src") / "Device.h"  # Inside the sketch
 MAX_LEDS = 14  # The firmware's frame buffers are this size.
-MAX_CAP_MA = 350  # The switch and fuse carry about 0.5 A, and the board and sensors take about 120 mA.
+MAX_CAP_MA = 150  # The fuse holds 0.25 A in a cool room and less in a warm case, and ordinary chargers must cope.
 # Light readings stop counting once the flowers draw this share of the cap (Veml7700::flowersMaxPercent).
 # A night limit at or above it would hide the morning from the light sensor.
-FLOWERS_MAX_PERCENT = 5
+FLOWERS_MAX_PERCENT = 8
 # A POSIX timezone, as the firmware's own parser reads it (src/time/TimeZone.cpp).
 # The same bounds as the parser: names of 3–11 characters, offsets to 24 h, rule times to 167 h,
 # J days 1–365, day numbers 0–365, months 1–12.

@@ -11,39 +11,28 @@ Lights::Lights()
                device::nightLimitPercent},
       scenes_(device::plateCount) {}
 
-bool Lights::begin(uint8_t pin, SupplyReader supplyNow) {
-  supplyNow_ = supplyNow;
-  return strip_.begin(pin);
-}
-
 void Lights::tick(uint32_t now, const LightInputs& in) {
   if (started_ && now - lastFrame_ < frameMs) return;
   const uint32_t elapsed = started_ ? now - lastFrame_ : 0;
   started_ = true;
   lastFrame_ = now;
-  now_ = now;
 
-  Rgbw targets[maxPlates];
-  scenes_.targets(now, targets);
-  fader_.set(targets, layout_.plateCount, now, Scenes::fadeMs);
-  Rgbw faded[maxPlates];
-  showing(faded);
-  cap_ = uint16_t(uint32_t(layout_.capMilliamps) * in.capPercent / 100);
-  const float night = float(layout_.capMilliamps) * layout_.nightLimitPercent / 100.0f;
-  const float allowed = in.night && night < cap_ ? night : float(cap_);
-  budget_ = rampBudget(budget_, allowed, layout_.capMilliamps, elapsed);
-  rendered_ = render(faded, layout_, {uint16_t(budget_), in.night});
-
-  // With the LED supply dead, the data line stays low. The LEDs come back dark, so the fade
-  // starts again from dark, and the budget from nothing.
-  live_ = (in.supply == Supply::Good || in.supply == Supply::Weak) &&
-          (!supplyNow_ || supplyNow_() >= SupplyConfig().offMv);
-  if (!live_) {
-    fader_.reset();
-    budget_ = 0;
-    sentValid_ = false;
-    return;
+  Rgbw plates[maxPlates];
+  scenes_.targets(now, plates);
+  Layout layout = layout_;
+  if (in.status.on()) {
+    showStatus(in.status, plates);
+    if (layout.nightLimitPercent < statusNightPercent) layout.nightLimitPercent = statusNightPercent;
   }
+  fader_.set(plates, layout.plateCount, now, Scenes::fadeMs);
+  for (uint8_t p = 0; p < layout.plateCount; ++p) plates[p] = fader_.at(p, now);
+
+  cap_ = uint16_t(uint32_t(layout.capMilliamps) * in.capPercent / 100);
+  const float night = float(layout.capMilliamps) * layout.nightLimitPercent / 100.0f;
+  const float allowed = in.night && night < cap_ ? night : float(cap_);
+  budget_ = rampBudget(budget_, allowed, layout.capMilliamps, elapsed);
+  rendered_ = render(plates, layout, {uint16_t(budget_), in.night});
+
   if (sentValid_ && rendered_.frame == sent_ && now - lastSend_ < refreshMs) return;
   if (strip_.send(rendered_.frame)) {
     sent_ = rendered_.frame;
@@ -52,8 +41,12 @@ void Lights::tick(uint32_t now, const LightInputs& in) {
   }
 }
 
-void Lights::showing(Rgbw out[]) const {
-  for (uint8_t p = 0; p < layout_.plateCount; ++p) out[p] = fader_.at(p, now_);
+void Lights::showStatus(const Glow& status, Rgbw plates[]) const {
+  auto dim = [](uint8_t v) { return uint8_t(v * statusLevel / 255); };
+  const Rgbw colour {dim(status.colour.r), dim(status.colour.g), dim(status.colour.b), 0};
+  // The first half of the chain is the first flower.
+  const uint8_t lit = status.oneFlower ? (layout_.plateCount + 1) / 2 : layout_.plateCount;
+  for (uint8_t p = 0; p < layout_.plateCount; ++p) plates[p] = p < lit ? colour : Rgbw();
 }
 
 uint8_t Lights::levelPercent() const {

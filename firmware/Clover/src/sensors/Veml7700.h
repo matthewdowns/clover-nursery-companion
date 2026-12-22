@@ -11,7 +11,7 @@ class Veml7700 : public PartDriver {
  public:
   static constexpr uint32_t everyMs = 2000;
   static constexpr uint8_t verifyEvery = 15;    // Re-read the config every 30 s, in case the part reset.
-  static constexpr uint8_t flowersMaxPercent = 5;  // Readings only count below this share of the cap.
+  static constexpr uint8_t flowersMaxPercent = 8;  // Readings only count below this share of the cap.
 
   explicit Veml7700(StateStore& store, const RoomLightConfig& room = RoomLightConfig())
       : store_(store), roomConfig_(room), room_(room) {}

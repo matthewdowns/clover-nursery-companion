@@ -35,13 +35,13 @@ lights colour 255 255 255 255
 !wait 3
 !expect current below 11
 lights
-!expect said Held to the night limit, 4 % of the cap: quiet hours
+!expect said Held to the night limit, 7 % of the cap: quiet hours
 !ntp 2026-01-02T06:59:58Z
 !wait 4
-!expect current above 235
+!expect current above 140
 !expect step below 30
 
-# With a dead coin cell, a power cut loses the time: no quiet hours, and the light shows purple.
+# With a dead coin cell, a power cut loses the time: no quiet hours, and the status is purple.
 !coincell dead
 !reset power
 !wait 1

@@ -118,13 +118,8 @@ static void faderTests() {
   assert(f.at(0, 2200).w == middle && f.at(0, 2200).r == 0);
   assert(f.at(0, 2600) == red[0]);
 
-  // After the LEDs lose power, everything starts again from dark, without a fade down.
-  f.reset();
-  assert(f.at(0, 2600).dark() && f.settled(2600));
-  f.set(red, 1, 3000, 300);
-  assert(f.at(0, 3000).dark() && f.at(0, 3300) == red[0]);
-
   // Fades keep working across the millis() rollover.
+  assert(f.at(0, 3300) == red[0]);
   f.set(dark, 1, UINT32_MAX - 100, 300);
   assert(f.at(0, 199) == dark[0]);
 }
@@ -163,12 +158,15 @@ static void sceneTests() {
   s.targets(18000 + Scenes::testFullMs, t);
   assert(s.scene() == Scene::Off && t[0].dark());
 
-  // Setting one plate keeps what the other shows.
-  const Rgbw showing[2] = {{1, 2, 3, 4}, {5, 6, 7, 8}};
-  assert(s.set(1, {0, 0, 255, 0}, showing) && s.scene() == Scene::Manual);
-  s.targets(0, t);
-  assert(t[0] == showing[0] && t[1] == (Rgbw {0, 0, 255, 0}));
-  assert(!s.set(2, {}, showing));
+  // Setting one plate keeps what the scene shows on the other at that moment.
+  s.breathe({0, 0, 0, 255}, 4000);
+  assert(!s.set(2, {}, 34000) && s.scene() == Scene::Breathing);
+  assert(s.set(1, {0, 0, 255, 0}, 34000) && s.scene() == Scene::Manual);
+  s.targets(35000, t);
+  assert(t[0] == (Rgbw {0, 0, 0, 255}) && t[1] == (Rgbw {0, 0, 255, 0}));
+  assert(s.set(0, {1, 2, 3, 4}, 35000));
+  s.targets(35000, t);
+  assert(t[0] == (Rgbw {1, 2, 3, 4}) && t[1] == (Rgbw {0, 0, 255, 0}));
 }
 
 int main() {

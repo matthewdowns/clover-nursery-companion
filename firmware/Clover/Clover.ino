@@ -76,15 +76,10 @@ bool codeShown = false;
 
 uint32_t lastSupplySample = 0;
 
-// `led <colour>` overrides the service light for a few seconds on the bench.
-Rgb ledTest = colours::off;
-uint32_t ledTestUntil = 0;
-constexpr uint32_t ledTestMs = 5000;
-
 StatusInputs currentInputs() {
   StatusInputs inputs;
   inputs.powerWeak = supply.state() == Supply::Weak;
-  inputs.faultyPart = sensors.faultyPart();
+  inputs.sensorFault = sensors.faulty();
   inputs.clockProblem = sensors.clockLost();
   inputs.hotspot = network.hotspot();
   inputs.wifiProblem = network.problem(millis());
@@ -96,7 +91,7 @@ const char* supplyName(Supply state) {
     case Supply::Unknown: return "not read yet";
     case Supply::Good: return "good";
     case Supply::Weak: return "weak";
-    case Supply::Off: return "off (running from the board's own USB port)";
+    case Supply::Unmeasured: return "not measured: check the divider on D0";
   }
   return "unknown";
 }
@@ -169,7 +164,7 @@ void cmdStatus(Print& out, const char*) {
   printTimeLine(out, "Time: ");
   printStorage(out);
   out.printf("Flowers: %s, about %u mA\n", lights::sceneName(flowers.scenes().scene()),
-             flowers.lit() ? flowers.rendered().milliamps : 0);
+             flowers.rendered().milliamps);
   out.print("Parts:");
   const Readings readings = store.snapshot();
   for (uint8_t i = 0; i < sensorPartCount; ++i) {
@@ -179,13 +174,7 @@ void cmdStatus(Print& out, const char*) {
   }
   out.println(sensors.clockLost() ? ", clock lost its time" : "");
   if (bus.stuck()) out.println("Sensor bus: stuck, SDA held low");
-  const StatusInputs inputs = currentInputs();
-  out.printf("Status light would show %s", describe(classify(inputs)));
-  if (classify(inputs) == Status::SensorFault) {
-    out.printf(" (%u blink%s: %s)", unsigned(inputs.faultyPart), inputs.faultyPart == Part::Pod ? "" : "s",
-               partNames[uint8_t(inputs.faultyPart) - 1]);
-  }
-  out.println();
+  out.printf("Status: %s\n", describe(classify(currentInputs())));
   if (events.dropped()) out.printf("Events dropped: %lu\n", (unsigned long)events.dropped());
 }
 
@@ -194,27 +183,8 @@ void cmdPower(Print& out, const char*) {
              supply.lowest() / 1000.0);
   out.printf("LED cap %u %% of the family cap: %u of %u mA\n", supply.capPercent(), flowers.capInForce(),
              flowers.layout().capMilliamps);
-  out.printf("Flowers draw about %u mA\n", flowers.lit() ? flowers.rendered().milliamps : 0);
+  out.printf("Flowers draw about %u mA\n", flowers.rendered().milliamps);
   out.printf("Last reset: %s%s\n", health.resetReason(), health.afterBrownout() ? " (started at half cap)" : "");
-}
-
-void cmdLed(Print& out, const char* args) {
-  struct Named {
-    const char* name;
-    Rgb colour;
-  };
-  static const Named named[] = {{"off", colours::off},     {"red", colours::red},     {"green", colours::green},
-                                {"blue", colours::blue},   {"amber", colours::amber}, {"purple", colours::purple},
-                                {"white", colours::white}};
-  for (const Named& n : named) {
-    if (strcmp(args, n.name) == 0) {
-      ledTest = n.colour;
-      ledTestUntil = millis() + ledTestMs;
-      out.printf("Service light %s for 5 seconds.\n", n.name);
-      return;
-    }
-  }
-  out.println("Use: led off|red|green|blue|amber|purple|white");
 }
 
 void cmdButton(Print& out, const char*) {
@@ -315,7 +285,6 @@ void printLights(Print& out) {
                dark ? "the room is dark" : "quiet hours");
   }
   if (r.capped) out.println("Held to the cap.");
-  if (!flowers.live()) out.println("The LED supply is off, so nothing is sent.");
   if (!flowers.ready()) out.println("The LED output didn't start.");
 }
 
@@ -347,10 +316,8 @@ void cmdLights(Print& out, const char* args) {
   } else if (strcmp(word, "set") == 0) {
     int plate = 0;
     int skip = 0;
-    lights::Rgbw showing[lights::maxPlates];
-    flowers.showing(showing);
     if (sscanf(rest, "%d %n", &plate, &skip) == 1 && parseColour(rest + skip, colour) &&
-        scenes.set(uint8_t(plate - 1), colour, showing)) {
+        scenes.set(uint8_t(plate - 1), colour, millis())) {
       out.printf("Plate %d set.\n", plate);
     } else {
       out.printf("Use: lights set <plate 1-%u> <r> <g> <b> <w>, each 0-255\n", flowers.layout().plateCount);
@@ -539,7 +506,6 @@ const Console::Command commands[] = {
     {"help", "help                 this list", cmdHelp},
     {"status", "status               health summary", cmdStatus},
     {"power", "power                supply voltage and LED cap", cmdPower},
-    {"led", "led <colour>         test the service light", cmdLed},
     {"button", "button               service button state", cmdButton},
     {"i2c", "i2c scan             list the addresses that answer on the sensor bus", cmdI2c},
     {"sensors", "sensors              latest readings, with how far to trust them", cmdSensors},
@@ -671,7 +637,6 @@ void setup() {
   supply.begin(health.afterBrownout(), now);
   supply.sample(board::supplyPinMillivolts(), now, false);
   lastSupplySample = now;
-  statusLight.boot(now);
   bus.begin(Serial);
   sensors.begin(Serial);
   timeService.begin(Serial);
@@ -691,8 +656,7 @@ void setup() {
     Serial.println("The web server didn't start.");
   }
   if (!storeTask.start()) Serial.println("The store task didn't start. Records stay closed.");
-  const bool started = flowers.begin(pins::ledData, [] { return SupplyMonitor::supplyFromPin(board::supplyPinMillivolts()); });
-  if (!started) Serial.println("The LED output didn't start. The flowers stay dark.");
+  if (!flowers.begin(pins::ledData)) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
   Serial.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());
 }
@@ -712,16 +676,14 @@ void loop() {
   updates.tick(now, !network.saved() || network.connected());
   if (network.joined()) timeService.ntp().start();
   timeService.tick(now);
-  flowers.tick(now, {supply.state(), supply.capPercent(), nightReason(now) != nullptr});
-  sensors.setFlowerLevel(flowers.levelPercent());
 
   bus.tick(now);  // One sensor part's turn, at most one short transaction.
   sensors.tick();
   handleButton(now);
   handleEvents(now);
 
-  const bool testing = int32_t(ledTestUntil - now) > 0;
-  board::showStatus(testing ? ledTest : statusLight.colour(currentInputs(), now));
+  flowers.tick(now, {supply.capPercent(), nightReason(now) != nullptr, statusLight.glow(currentInputs(), now)});
+  sensors.setFlowerLevel(flowers.levelPercent());
 
   console.tick();
   webTurn(now);

@@ -28,7 +28,6 @@ constexpr int restartExit = 75;
 const Clock::time_point started = Clock::now();
 std::atomic<long long> lastPass {0};
 long lineNumber = 0;
-clover::Rgb shownLight = clover::colours::off;
 bool dataWarned = false;
 sim::Led printedStrip[sim::stripLength];
 sim::Led lastStrip[sim::stripLength];
@@ -52,29 +51,21 @@ void note(const std::string& text) { printf("[sim %9.3f s] %s\n", world().nowMs 
   std::_Exit(1);
 }
 
-clover::Rgb lightNow() {
-  const sim::World& w = world();
-  // Board.cpp drives the service light at half duty: 128 for a full channel.
-  auto channel = [&](uint8_t pin) { return uint8_t((w.duty[pin] * 255 + 64) / 128); };
-  return {channel(D8), channel(D9), channel(D10)};
-}
-
-std::string nameOf(clover::Rgb now) {
-  auto near = [](uint8_t a, uint8_t b) { return (a > b ? a - b : b - a) <= 2; };
-  struct Named {
-    const char* name;
-    clover::Rgb colour;
-  };
-  const Named named[] = {{"off", clover::colours::off},       {"red", clover::colours::red},
-                         {"green", clover::colours::green},   {"blue", clover::colours::blue},
-                         {"amber", clover::colours::amber},   {"purple", clover::colours::purple},
-                         {"white", clover::colours::white}};
-  for (const Named& n : named) {
-    if (near(n.colour.r, now.r) && near(n.colour.g, now.g) && near(n.colour.b, now.b)) return n.name;
+// The status the flowers show: a colour with nothing else in it, "one" of them if only the first
+// flower is lit, "off", or "a scene".
+std::string statusNow() {
+  const sim::Led* strip = world().strip;
+  uint8_t half = 0;
+  for (uint8_t p = 0; p < (clover::device::plateCount + 1) / 2; ++p) half += clover::device::ledsOnPlate[p];
+  const sim::Led first = strip[0], last = strip[clover::device::ledCount - 1];
+  for (uint8_t i = 0; i < clover::device::ledCount; ++i) {
+    if (strip[i] != (i < half ? first : last)) return "a scene";
   }
-  char text[32];
-  snprintf(text, sizeof text, "rgb(%u, %u, %u)", now.r, now.g, now.b);
-  return text;
+  if (first == sim::Led() && last == first) return "off";
+  if (first.w || (last != first && last != sim::Led())) return "a scene";
+  const char* const names[] = {"a scene", "blue", "green", "a scene", "red", "purple", "amber", "a scene"};
+  const char* name = names[(first.r ? 4 : 0) | (first.g ? 2 : 0) | (first.b ? 1 : 0)];
+  return (last == first ? "" : "one ") + std::string(name);
 }
 
 std::string describeLed(const sim::Led& led) {
@@ -126,11 +117,6 @@ void observe() {
     note("flowers: " + describeFlowers());
   }
 
-  const clover::Rgb light = lightNow();
-  if (light != shownLight) {
-    shownLight = light;
-    note("service light: " + nameOf(light));
-  }
   const sim::World& w = world();
   if (!dataWarned && w.mode[D7] == OUTPUT && w.level[D7] == HIGH) {
     dataWarned = true;
@@ -157,8 +143,9 @@ void run(double seconds) {
 
 void help() {
   puts("Simulator commands:\n"
-       "  !supply <volts>                set the switched 5 V supply, such as !supply 4.5\n"
-       "  !press [seconds]               press the service button, 0.3 s by default\n"
+       "  !supply <volts>|unmeasured     the charger's voltage at the 5V pin, such as !supply 4.5; or as if\n"
+       "                                 the divider that measures it weren't connected\n"
+       "  !press [seconds]               press the Boot button, 0.3 s by default\n"
        "  !down / !up                    hold or release the button\n"
        "  !wait <seconds>                jump ahead in simulated time\n"
        "  !reset power|brownout|crash|watchdog   reboot as if that happened\n"
@@ -181,7 +168,8 @@ void help() {
        "  !http forget                   the phone loses its token\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
-       "  !expect light <colour>         stop unless the service light shows that colour\n"
+       "  !expect light <colour>         stop unless both flowers show that status: green, red, blue, amber,\n"
+       "                                 purple or off; one red or one blue for a single flower\n"
        "  !expect said <text>            stop unless the console printed that since the last command\n"
        "  !expect flower <plate> <r> <g> <b> <w>   stop unless that plate's LEDs show those PWM steps\n"
        "  !expect flowers off            stop unless every LED is dark\n"
@@ -247,11 +235,13 @@ bool handle(const std::string& raw) {
   } else if (command == "quit") {
     return false;
   } else if (command == "supply") {
-    double volts;
-    if (!(words >> volts) || volts < 0 || volts > 6) fail("use !supply <volts between 0 and 6>");
-    world().supplyVolts = volts;
-    if (volts < 1.0) sim::stripDark();  // No power, no light: the LEDs come back dark.
-    note("supply set to " + std::to_string(volts).substr(0, 4) + " V");
+    std::string what;
+    words >> what;
+    const double volts = atof(what.c_str());
+    world().divider = what != "unmeasured";
+    if (world().divider && (volts < 4 || volts > 6)) fail("use !supply <volts between 4 and 6>, or !supply unmeasured");
+    if (world().divider) world().supplyVolts = volts;
+    note("supply " + what + (world().divider ? " V" : ""));
   } else if (command == "press") {
     double seconds = 0.3;
     words >> seconds;
@@ -259,7 +249,7 @@ bool handle(const std::string& raw) {
     world().buttonDown = true;
     run(seconds);
     world().buttonDown = false;
-    run(0.1);
+    run(0.7);  // The flowers have faded to the status.
   } else if (command == "down") {
     world().buttonDown = true;
   } else if (command == "up") {
@@ -421,8 +411,8 @@ bool handle(const std::string& raw) {
     std::string rest;
     std::getline(words >> std::ws, rest);
     if (what == "light") {
-      const std::string seen = nameOf(lightNow());
-      if (seen != rest) fail("expected the service light " + rest + ", saw " + seen);
+      const std::string seen = statusNow();
+      if (seen != rest) fail("expected the flowers to show " + rest + ", saw " + seen + ": " + describeFlowers());
     } else if (what == "said") {
       if (world().said.find(rest) == std::string::npos) fail("expected the console to say \"" + rest + "\"");
     } else if (what == "flower") {

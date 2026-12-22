@@ -32,14 +32,6 @@ class Fader {
     return {mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b), mix(a.w, b.w)};
   }
 
-  // Every plate dark at once, with no fade: for when the LEDs have lost power and are dark anyway.
-  void reset() {
-    for (uint8_t p = 0; p < maxPlates; ++p) {
-      from_[p] = target_[p] = Rgbw();
-      ms_[p] = 0;
-    }
-  }
-
   bool settled(uint32_t now) const {
     for (uint8_t p = 0; p < maxPlates; ++p) {
       if (now - since_[p] < ms_[p]) return false;

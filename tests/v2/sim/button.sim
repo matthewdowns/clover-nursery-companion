@@ -1,4 +1,4 @@
-# The service light is dark until the button asks, a short press shows the status,
+# The flowers say nothing about Clover itself until the button asks. A short press shows the status,
 # and a 10-second hold asks for the setup hotspot.
 !wait 1
 !expect light off
@@ -7,13 +7,15 @@
 !wait 5
 !expect light off
 
-# Hold: blue blinks from 5 s to mean "keep holding", then steady blue and a hotspot request at 10 s.
+# Hold: one flower turns blue at 5 s to mean "keep holding", then both do at 10 s, with a hotspot request.
 !down
-!wait 5.1
-!expect light blue
-!wait 0.5
+!wait 4.9
 !expect light off
-!wait 4.5
+!wait 0.8
+!expect light one blue
+!wait 4
+!expect light one blue
+!wait 1
 !expect said Setup hotspot on: Clover setup. It closes in 15 minutes.
 !expect light blue
 !up
@@ -23,15 +25,18 @@
 # Letting go between 5 and 10 s cancels the hold.
 !down
 !wait 6
+!expect light one blue
 !up
-!wait 0.1
-!expect light off
-
-# Bench commands.
-led amber
-!expect said Service light amber
-!expect light amber
-!wait 5
+!wait 0.7
 !expect light off
 button
 !expect said Button up
+
+# The status shows in place of a scene, fading in and out, and the scene comes back.
+lights colour 0 0 0 255
+!wait 1
+!press
+!expect light blue
+!wait 5
+!expect flower 4 0 0 0 151
+!expect step below 30

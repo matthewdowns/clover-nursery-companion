@@ -185,7 +185,7 @@ void Network::printStatus(Print& out, uint32_t now) const {
     out.println();
   }
   out.printf("Local name: %s.local%s\n", device::hostname, nameStarted_ ? "" : " (not started yet)");
-  if (problem(now)) out.println("The status light shows amber: Wi-Fi is weak or has been down for 3 minutes.");
+  if (problem(now)) out.println("The status is amber: Wi-Fi is weak or has been down for 3 minutes.");
 }
 
 }  // namespace clover

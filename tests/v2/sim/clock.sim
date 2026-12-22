@@ -9,7 +9,7 @@ sensors
 !expect light green
 !wait 5
 
-# With a dead cell, the next power cut stops its oscillator. The time is ignored and the light shows purple.
+# With a dead cell, the next power cut stops its oscillator. The time is ignored and the flowers show purple.
 !coincell dead
 !reset power
 !wait 1
@@ -22,9 +22,9 @@ status
 !expect light purple
 !wait 5
 
-# Unplugged after boot, the clock is noticed at its next check, within a minute, and blinks 4 times.
+# Unplugged after boot, the clock is noticed at its next check, within a minute, and one flower shows red.
 !unplug clock
 !wait 65
 status
 !expect said clock faulty
-!expect said (4 blinks: clock)
+!expect said Status: one red flower, a sensor needs attention

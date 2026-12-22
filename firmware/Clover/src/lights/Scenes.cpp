@@ -19,12 +19,10 @@ const char* sceneName(Scene scene) {
   return "unknown";
 }
 
-bool Scenes::set(uint8_t plate, Rgbw colour, const Rgbw showing[]) {
+bool Scenes::set(uint8_t plate, Rgbw colour, uint32_t now) {
   if (plate >= plates_) return false;
-  if (scene_ != Scene::Manual) {
-    for (uint8_t p = 0; p < plates_; ++p) manual_[p] = showing[p];
-    scene_ = Scene::Manual;
-  }
+  if (scene_ != Scene::Manual) targets(now, manual_);
+  scene_ = Scene::Manual;
   manual_[plate] = colour;
   return true;
 }

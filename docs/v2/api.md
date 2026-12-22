@@ -233,7 +233,7 @@ POST takes any of these and returns them all. If one can't be used, nothing chan
 | `darkLux`, `lightLux` | 0.1–1000, dark below light |
 | `altitudeM` | −400 to 5000. Stored, not used yet. |
 | `temperatureOffsetC` | −10 to 10 |
-| `nightLimitPercent` | 1–4 % of the current cap |
+| `nightLimitPercent` | 1–7 % of the current cap |
 | `wifiBand` | `auto`, `2.4` or `5` |
 | `airedAt` | When the room was last aired, or 0 |
 

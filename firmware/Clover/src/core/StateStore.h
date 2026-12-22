@@ -40,7 +40,6 @@ struct ClockReading {
   uint32_t at = 0;     // millis() when read
 };
 
-// Order matches the status light's red blinks: 1 = pod, 2 = VOC, 3 = light, 4 = clock.
 enum class SensorPart : uint8_t { Pod, Voc, Light, Clock };
 constexpr uint8_t sensorPartCount = 4;
 

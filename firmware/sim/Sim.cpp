@@ -56,8 +56,8 @@ void digitalWrite(uint8_t pin, uint8_t level) {
 }
 
 int digitalRead(uint8_t pin) {
-  // The service button pulls D1 to ground; the internal pull-up holds it high otherwise.
-  if (pin == D1) return world().buttonDown ? LOW : HIGH;
+  // The XIAO's Boot button pulls GPIO28 to ground; its pull-up holds it high otherwise.
+  if (pin == 28) return world().buttonDown ? LOW : HIGH;
   // SDA: low while a part holds it, or while the firmware drives it low.
   if (pin == D4) {
     if (world().jam != 0) return LOW;
@@ -69,21 +69,9 @@ int digitalRead(uint8_t pin) {
 void analogReadResolution(uint8_t) {}
 
 uint32_t analogReadMilliVolts(uint8_t pin) {
-  // The 100 kΩ / 47 kΩ divider from the switched 5 V supply.
-  if (pin == D0) return uint32_t(world().supplyVolts * 1000.0 * 47.0 / 147.0 + 0.5);
+  // The 100 kΩ / 47 kΩ divider from the 5V pin.
+  if (pin == D0 && world().divider) return uint32_t(world().supplyVolts * 1000.0 * 47.0 / 147.0 + 0.5);
   return 0;
-}
-
-bool ledcAttach(uint8_t pin, uint32_t, uint8_t) {
-  if (pin >= 64) return false;
-  world().attached[pin] = true;
-  return true;
-}
-
-bool ledcWrite(uint8_t pin, uint32_t duty) {
-  if (pin >= 64 || !world().attached[pin]) return false;
-  world().duty[pin] = duty;
-  return true;
 }
 
 void enableLoopWDT() { world().watchdog = true; }

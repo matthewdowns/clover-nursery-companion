@@ -18,7 +18,7 @@ class Scenes {
   static constexpr uint8_t breathLowPercent = 20;
   static constexpr uint32_t testStepMs = 1000;  // Each plate shows red, green, blue and white in turn.
   static constexpr uint32_t testFullMs = 3000;  // Then every plate at full, so the cap can be measured.
-  static constexpr Rgbw nightLight {0, 0, 0, 64};  // Low warm white
+  static constexpr Rgbw nightLight {0, 0, 0, 40};  // Low warm white, about 4 mA in all
 
   explicit Scenes(uint8_t plates) : plates_(plates < maxPlates ? plates : maxPlates) {}
 
@@ -37,8 +37,8 @@ class Scenes {
     scene_ = Scene::Test;
     since_ = now;
   }
-  // One plate's colour. The others keep what they show.
-  bool set(uint8_t plate, Rgbw colour, const Rgbw showing[]);
+  // One plate's colour. The others keep what the scene shows now.
+  bool set(uint8_t plate, Rgbw colour, uint32_t now);
 
   Scene scene() const { return scene_; }
   uint8_t plates() const { return plates_; }

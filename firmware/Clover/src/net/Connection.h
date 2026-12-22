@@ -35,7 +35,7 @@ class Connection {
 
   NetState state() const { return state_; }
   bool hotspot() const { return state_ == NetState::Hotspot; }
-  // The status light's amber: home Wi-Fi lost for 3 minutes, or connected but weak.
+  // The amber status: home Wi-Fi lost for 3 minutes, or connected but weak.
   bool problem(uint32_t now) const;
   uint32_t retryMs() const { return retryMs_; }
   uint32_t failures() const { return failures_; }

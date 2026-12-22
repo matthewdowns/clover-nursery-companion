@@ -24,11 +24,11 @@ void Sensors::tick() {
   }
 }
 
-Part Sensors::faultyPart() const {
+bool Sensors::faulty() const {
   for (uint8_t i = 0; i < sensorPartCount; ++i) {
-    if (driver(SensorPart(i)).health().state() == PartState::Faulty) return Part(i + 1);
+    if (driver(SensorPart(i)).health().state() == PartState::Faulty) return true;
   }
-  return Part::None;
+  return false;
 }
 
 bool Sensors::clockLost() const { return clock_.timeLost(); }

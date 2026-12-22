@@ -9,7 +9,7 @@ The core firmware is everything on the device except the app. It covers:
 - keeping time;
 - staying on Wi-Fi;
 - taking updates;
-- running the service light and button;
+- answering the service button, with the flowers as its light;
 - keeping the family's records, the settings and the room's history;
 - answering phones over HTTP, as the [API](api.md) describes.
 
@@ -57,7 +57,7 @@ These hold for every module.
    - Three errors in a row mark a part faulty, and it's probed again later.
    - No part's failure ever resets the board.
 3. **Lights start dark.**
-   - The flowers stay off at boot, after a crash, while the LED supply is dead, and whenever settings can't be read.
+   - The flowers stay off at boot, after a crash, and whenever settings can't be read.
    - They only light once settings have loaded.
 4. **The current cap comes last.** The cap is the final step before the LEDs. Nothing upstream can get past it.
 5. **No flashing.**
@@ -97,7 +97,7 @@ One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`
 
 ### Power
 
-The firmware reads the supply on A0 ten times a second and averages it:
+The charger's 5 V comes in through the XIAO's own USB-C port. The firmware reads it at the XIAO's 5V pin, through a divider on D0, ten times a second and averages it:
 
 `supply mV = reading mV × 147 ÷ 47`
 
@@ -106,31 +106,33 @@ The firmware reads the supply on A0 ten times a second and averages it:
 | ≥ 4.6 V | Good | Full LED cap. |
 | 4.4–4.6 V | Weak charger | Halve the LED cap and flag *power weak*. |
 | < 4.4 V while the LEDs are on | Sagging | Lower the cap in steps until the supply recovers. |
-| < 1 V | The switch is off, and the board runs from its own USB port | The LED supply is dead. Hold the data line low and skip the LEDs. |
+| < 1 V | The board couldn't run on this, so the divider isn't connected | Halve the LED cap, because the charger can't be judged. It isn't flagged as a fault. |
 
 If the last reset was a brownout, the board starts at half cap with *power weak* set. Both clear after an hour without a sag.
 
+The reading is taken before the lights' fuse. If the fuse trips, the flowers go dark and nothing reports it.
+
 ### Lights
 
-The family build sets the layout in `device.json`: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two plates of two LEDs.
+The family build sets the layout in `device.json`: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two flowers, each a centre plate with one LED and a ring with six: `[1, 6, 1, 6]`.
 
 Each frame passes through these steps:
 
 ```
-scene → each plate's target colour (RGBW) → fade (50 Hz)
+scene, or the status when asked → each plate's target colour (RGBW) → fade (50 Hz)
       → gamma → night limit → current cap → RMT output
 ```
 
 - **Fade:** every change fades over 500 ms, and never less than 300 ms. A new target mid-fade starts from what the plate shows, so nothing jumps.
 - **Gamma:** each channel's level becomes a PWM duty with gamma 2.2. On an RGB strip, white is mixed from red, green and blue.
-- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **4 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 5 %, because light readings stop counting above that. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are above 5 %, the room keeps its last dark or light decision.
-- **Current cap:** the firmware estimates the current as each channel's PWM steps × 15 mA at full ÷ 255, summed. The 15 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (250 mA by default) times the power module's share. Every channel of four LEDs at full is 240 mA.
+- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting above that. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
+- **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default, which is also the most allowed) times the power module's share. Every channel of 14 LEDs at full would be about 1000 mA.
 - **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
-- **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself. Just before each frame, the firmware reads the supply itself: the power module's average takes most of a second to see the switch go off, and data sent into unpowered LEDs can light the first one through its data pin. While the supply is off, the data line stays low. The LEDs come back dark, so the flowers fade in from dark once it returns.
-- **RMT output:** 100 ns ticks. A 0 is 0.3 µs high and 0.9 µs low, and a 1 is 0.6 µs high and 0.6 µs low, from the SK6812 datasheet. The line idles low between frames.
+- **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself.
+- **RMT output:** 100 ns ticks. A 0 is 0.3 µs high and 0.9 µs low, and a 1 is 0.7 µs high and 0.6 µs low. That is inside the limits of both the SK6812 and the WS2812B, so either kind of strip works. The line idles low between frames.
 - **Core scenes:**
   - *off*, which is also how the flowers start, including after a crash;
-  - *night light*: warm white at a quarter level;
+  - *night light*: low warm white, about 4 mA in all;
   - *steady colour*;
   - *slow breathing*: from 20 % to full along a cosine, 6 s a breath and never under 4 s;
   - *test*: each plate red, green, blue and white for a second each, then every plate at full for 3 s so the current can be measured, then off;
@@ -150,8 +152,8 @@ scene → each plate's target colour (RGBW) → fade (50 Hz)
 | --- | --- | --- | --- |
 | STCC4 + SHT41 | 0x64 | Continuous mode, read every 10 s | CO₂, temperature and humidity. The STCC4 reads the SHT41 itself, so without the STCC4 there's no temperature or humidity. **Probe:** stop any measurement left running by a restart of the board alone (`0x3F86`, 1.2 s), check the product ID (`0x365B`, `0x0901018A`), then start continuous mode (`0x218B`). **Read:** `0xEC05`, then 4 words after 1 ms. If no new data is ready, it tries again 150 ms later, as the datasheet advises. CO₂ is *warming up* for the first 21 s after each start, because the STCC4 reports a fixed 390 ppm during that time. If the temperature or humidity can't be from a room, they are *missing* and CO₂ is *reduced accuracy*. Automatic self-calibration is built in and always on. A fresh-air calibration (`0x362F`) becomes an app action later. |
 | SGP41 | 0x59 | 10 s conditioning at start (`0x2612`, once a second), then every 1 s (`0x2619`, read 50 ms later) | Each read sends the latest temperature and humidity from the pod, if they're under 30 s old. If those are missing, it sends 25 °C and 50 % and marks the result *reduced accuracy*. Sensirion's Gas Index Algorithm turns the raw signals into VOC and NOx indexes. The indexes are *warming up* while the algorithm gives 0, for its first 45 samples. After an unplug, the algorithm keeps what it has learned. Its VOC state is saved every 5 minutes. After a restart it's used only if it's under 10 minutes old, as Sensirion allows, and only if the time comes from the DS3231 or the internet. |
-| VEML7700 | 0x10 | Every 2 s, adjusting its own gain and timing | Gives lux. **Probe:** the ID register (`0x07`, low byte `0x81`). **Ranging:** nine steps from gain 1/8 at 25 ms to gain 2 at 800 ms, starting at gain 1/8 and 100 ms. Below 100 counts it steps up, and above 10 000 counts it steps down. Each change waits twice the integration time before reading. Lux is 0.0042 per count at gain 2 and 800 ms, scaled for the others, with Vishay's correction above 1000 lx at the low gains. The config is re-read every 30 s, in case the part lost power and woke up shut down. The room counts as **dark** below 5 lx for 2 minutes, and as **light** above 15 lx for 2 minutes. Readings only count while the flowers are under 5 % of the cap; any other reading breaks the 2-minute run. Both thresholds are settings. |
-| DS3231 | 0x68 | At boot, every hour, and after each internet time sync; status checked every minute | **Probe:** the status register (`0x0F`). If its oscillator-stop flag is set, its time is invalid and ignored, and the status light shows purple. Registers that hold no real date are treated the same way. **Write:** the seven time registers in 24-hour BCD, then 0 to the status register, which clears the flag and turns off the unused 32 kHz output. See [Time](#time) for when. |
+| VEML7700 | 0x10 | Every 2 s, adjusting its own gain and timing | Gives lux. **Probe:** the ID register (`0x07`, low byte `0x81`). **Ranging:** nine steps from gain 1/8 at 25 ms to gain 2 at 800 ms, starting at gain 1/8 and 100 ms. Below 100 counts it steps up, and above 10 000 counts it steps down. Each change waits twice the integration time before reading. Lux is 0.0042 per count at gain 2 and 800 ms, scaled for the others, with Vishay's correction above 1000 lx at the low gains. The config is re-read every 30 s, in case the part lost power and woke up shut down. The room counts as **dark** below 5 lx for 2 minutes, and as **light** above 15 lx for 2 minutes. Readings only count while the flowers are under 8 % of the cap; any other reading breaks the 2-minute run. Both thresholds are settings. |
+| DS3231 | 0x68 | At boot, every hour, and after each internet time sync; status checked every minute | **Probe:** the status register (`0x0F`). If its oscillator-stop flag is set, its time is invalid and ignored, and the status is purple. Registers that hold no real date are treated the same way. **Write:** the seven time registers in 24-hour BCD, then 0 to the status register, which clears the flag and turns off the unused 32 kHz output. See [Time](#time) for when. |
 
 ### Time
 
@@ -182,26 +184,31 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Internet time:** SNTP starts at the first join.
 - **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
 
-### Status light and button
+### Service button and status
+
+There is no separate button or status light to buy. The button is the XIAO's own **Boot** button, and the flowers show the answer.
 
 **Button:**
 - Debounce is 30 ms.
 - A short press shows the status for 5 seconds.
-- From 5 s of holding, the light blinks slowly blue to mean "keep holding".
-- At 10 s the setup hotspot starts, and the light shows solid blue for 5 seconds.
+- From 5 s of holding, one flower is blue, to mean "keep holding". Letting go then cancels.
+- At 10 s the setup hotspot starts, and both flowers are blue for 5 seconds.
+- Holding it while the power comes on starts the chip's USB download mode instead. Unplug and plug in again to leave it.
 
-The light shows **the most important problem only**:
+The flowers show **the most important problem only**:
 
-| Priority | Light | Meaning |
+| Priority | Flowers | Meaning |
 | ---: | --- | --- |
-| 1 | Blue, steady | Setup hotspot is on |
-| 2 | Red, steady | Power is weak: the charger is too small or failing |
-| 3 | Red, N blinks | Sensor problem: 1 = pod (CO₂, temperature, humidity), 2 = VOC, 3 = light, 4 = clock |
-| 4 | Amber | Wi-Fi is weak or disconnected |
-| 5 | Purple | The clock's coin cell is dead, or the clock lost its time |
-| 6 | Green | All good |
+| 1 | Both blue | Setup hotspot is on |
+| 2 | Both red | Power is weak: the charger is too small or failing |
+| 3 | One red | A sensor or the clock board stopped answering. The app and the console's `status` name it. |
+| 4 | Both amber | Wi-Fi is weak or disconnected |
+| 5 | Both purple | The clock's coin cell is dead, or the clock lost its time |
+| 6 | Both green | All good |
 
-At boot, the light shows green for half a second to prove the LED works. After that it stays dark unless the button is pressed.
+The colours are dim, steady and faded in and out like everything else, and the scene comes back by itself. They pass through the night limit and the cap too. If a family sets a night limit under 7 %, the status alone may use 7 %, because dimmer colours can't be told apart.
+
+"One flower" is the first half of the plates. A build with a single plate can't show the difference between one red flower and both, and a build without lights shows nothing: the app and the console still say it all.
 
 ### Updates
 
@@ -269,7 +276,7 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 
 | Command | Does |
 | --- | --- |
-| `status` | Health summary: the same facts the status light condenses |
+| `status` | Health summary: the same facts the status colours condense |
 | `i2c scan` | Lists the addresses that answer |
 | `sensors` | Latest readings, with their quality flags |
 | `lights` | What each plate shows, the estimated current, and the cap and night limit in force |
@@ -297,7 +304,7 @@ The health report collects:
 - Wi-Fi signal, band and channel;
 - supply voltage and the LED cap in force.
 
-The console, the status light and [`GET health`](api.md#reading) read it.
+The console, the status colours and [`GET health`](api.md#reading) read it.
 
 ## How the web layer reaches the core
 
@@ -317,11 +324,11 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 
 | Setting | Default | Limits |
 | --- | --- | --- |
-| `lights.plates` | `[2, 2]`: two plates of two LEDs | 1–4 plates, 14 LEDs in all |
+| `lights.plates` | `[1, 6, 1, 6]`: two flowers, each a centre LED and a ring of six | 1–4 plates, 14 LEDs in all |
 | `lights.byteOrder` | `"GRBW"` | Any order of RGBW, or of RGB for a strip without white |
-| `lights.milliampsPerChannel` | 15 | 1–60, measured on the bench |
-| `lights.capMilliamps` | 250 | 20–350: the switch and fuse carry about 0.5 A, and the board takes about 120 mA |
-| `lights.nightLimitPercent` | 4 | 1–4 % of the cap |
+| `lights.milliampsPerChannel` | 18 | 1–60, measured on the bench |
+| `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
+| `lights.nightLimitPercent` | 7 | 1–7 % of the cap |
 | `room.darkLux` / `room.lightLux` | 5 / 15 | Dark must be below light |
 | `time.timezone` | `"UTC0"` | A POSIX timezone, such as `"CST6CDT,M3.2.0,M11.1.0"` |
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
@@ -373,7 +380,7 @@ python3 tools/v2.py monitor   # open the console
 The simulator compiles the **real** sketch and every module for the computer. Only the Arduino and ESP-IDF calls underneath are swapped, for a simulated XIAO in [firmware/sim](../../firmware/sim/):
 
 - simulated pins and supply voltage;
-- the service button and service light;
+- the service button;
 - the reset reasons;
 - the watchdog.
 
@@ -392,7 +399,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 | Command | Does |
 | --- | --- |
-| `!supply 4.5` | Sets the switched 5 V supply |
+| `!supply 4.5`, `!supply unmeasured` | Sets the charger's voltage at the 5V pin, or disconnects the divider that measures it |
 | `!press 0.3`, `!down`, `!up` | Work the service button |
 | `!wait 3600` | Jumps an hour ahead in a fraction of a second |
 | `!reset brownout` | Reboots as if after a brownout. Also `power`, `crash` and `watchdog`. |
@@ -410,9 +417,9 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!http GET /api/v2/now`, `!http POST /api/v2/join {"code":"$CODE"}` | Asks the API as a phone would, and keeps its cookie. `$CODE` becomes the setup code. `!http forget` drops the cookie. |
 | `!expect status 200`, `!expect body <text>`, `!expect nobody <text>` | Stops unless the last `!http` got that status, or its reply holds the text, or doesn't |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
-| `!expect light green`, `!expect said <text>` | Stops a scenario with an error when the light or the console output doesn't match |
+| `!expect light green`, `!expect light one red`, `!expect said <text>` | Stops a scenario with an error when the status on the flowers or the console output doesn't match |
 | `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
-| `!expect current below 250`, `!expect peak below 250` | Stops unless the strip draws less than that now, or drew less at its most since the last peak check. `above` works for `current` too. |
+| `!expect current below 150`, `!expect peak below 150` | Stops unless the strip draws less than that now, or drew less at its most since the last peak check. `above` works for `current` too. |
 | `!expect step below 30` | Stops if the strip's current rose by that much from one frame to the next since the last step check: a flash, not a fade |
 
 **Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring and reports 390 ppm for its first 20 s. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
@@ -421,9 +428,9 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 **Updates:** two simulated app slots and a bootloader with rollback, as ESP-IDF has. An update restarts the simulation into the new slot on trial; a reboot during the trial rolls back.
 
-**LED strip:** the simulated SK6812 strip decodes each RMT frame bit by bit and checks every bit's timing against the datasheet. Its current comes from its own model of 15 mA per channel at full. A malformed frame, or any frame sent while the LED supply is off, stops the simulation. The LEDs go dark when the supply does, and keep their last frame through a restart of the board alone. The simulator prints what the flowers show each time they settle.
+**LED strip:** the simulated strip decodes each RMT frame bit by bit and checks every bit's timing against the SK6812 and WS2812B datasheets. Its current comes from its own model of 18 mA per channel at full. A malformed frame stops the simulation. The LEDs go dark in a power cut, and keep their last frame through a restart of the board alone.
 
-**Watching:** the simulator prints every change of the service light, and warns if the LED data line ever goes high.
+**Watching:** the simulator prints what the flowers show each time they settle, and warns if the LED data line ever goes high.
 
 **Restarts:** when the firmware restarts, the simulator exits, and `tools/v2.py` boots it again with the right reset reason and the same hardware: the supply, the room, which parts are plugged in, the clock and its coin cell, a jammed bus, whether the STCC4 is still measuring, what the LEDs show, the Wi-Fi networks in range, and the flash. A power cut or a brownout restarts the parts too. A restart of the board alone doesn't.
 
@@ -455,7 +462,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 | # | Milestone | Bench check |
 | ---: | --- | --- |
-| 1 | Skeleton: loop, console, health, status light, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
+| 1 | Skeleton: loop, console, health, status, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
 | 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
 | 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |
@@ -483,13 +490,13 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Stuck SDA:* the simulator assumes Wire reports a timeout while SDA is held low. Check what the C5 core really returns, that `digitalRead` sees SDA correctly while Wire owns the pin (the core warns it may not), and that the recovery frees a part held mid-byte.
 - **Light details to check on the bench (milestone 3):**
   - *LED current:* the real mA per channel for the chosen strip, from `lights test`'s full step and single channels. It goes into `device.json`.
-  - *Timing:* the SK6812 bit timings on a scope, and that the RMT refills its memory cleanly for up to 448 symbols (14 LEDs). It uses two of the C5's 48-word blocks, the most its transmit channels can share.
-  - *First LED:* that it takes the 3.3 V data signal through the 330 Ω resistor without flicker. If not, fit the level shifter from the wiring guide.
-  - *Night light:* whether a quarter-level warm white (12 PWM steps, about 3 mA) suits a sleeping room, and whether 4 % of the cap is the right night limit.
-  - *Supply check:* that reading the supply just before each frame keeps the data line quiet when the switch goes off.
+  - *Timing:* the bit timings on a scope, and that the RMT refills its memory cleanly for up to 448 symbols (14 LEDs). It uses two of the C5's 48-word blocks, the most its transmit channels can share.
+  - *Night light:* whether a low warm white (4 PWM steps on all 14 LEDs, about 4 mA) suits a sleeping room, whether its fade looks smooth over so few steps, and whether 7 % of the cap is the right night limit.
+  - *Status colours:* that amber and purple look different from red and blue through the petals, at 10 mA in the dark.
+  - *Boot button:* that GPIO28 reads as an ordinary input once the board has started.
 - **Time details to check on the bench (milestone 4):**
   - *DS3231 write:* that writing the seconds register restarts the second, so a write at the start of a second keeps the DS3231 in step, and that writing 0 to the status register clears the oscillator-stop flag.
-  - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the light purple.
+  - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the status purple.
   - *SNTP:* that the sync callback arrives once Wi-Fi is up (milestone 5), with the C library's own clock left unused.
 - **Hotspot password:** settled: the family build sets the hotspot's name and password in `device.json`.
 - **Network details to check on the bench (milestone 5):**

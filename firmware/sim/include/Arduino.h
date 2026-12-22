@@ -81,8 +81,6 @@ void digitalWrite(uint8_t pin, uint8_t level);
 int digitalRead(uint8_t pin);
 void analogReadResolution(uint8_t bits);
 uint32_t analogReadMilliVolts(uint8_t pin);
-bool ledcAttach(uint8_t pin, uint32_t frequency, uint8_t resolution);
-bool ledcWrite(uint8_t pin, uint32_t duty);
 void enableLoopWDT();
 
 // The RMT peripheral, as in esp32-hal-rmt.h. The simulator decodes what is sent as LED frames.

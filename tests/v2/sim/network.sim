@@ -9,7 +9,7 @@ wifi
 !expect said Internet time:
 
 # The router going away never reboots the board. It tries again with growing waits, and the
-# light turns amber after 3 minutes. When the router returns, it rejoins within a minute.
+# status turns amber after 3 minutes. When the router returns, it rejoins within a minute.
 !router down
 !wait 185
 wifi
@@ -22,7 +22,7 @@ wifi
 !expect said Wi-Fi: joined Home
 status
 !expect said last reset: power on
-!expect said Status light would show green
+!expect said Status: green, all good
 
 # A weak signal is amber too.
 !rssi -80

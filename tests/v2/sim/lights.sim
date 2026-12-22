@@ -1,15 +1,16 @@
 # The flowers start dark, every change fades, and the current cap always has the last word.
+# Each flower is two plates: the centre, with one LED, and the ring, with six.
 !wait 1
 !expect flowers off
 lights set 1 255 0 0 0
 !wait 0.1
 !expect current above 0
-!expect current below 25
+!expect current below 15
 !wait 0.6
 !expect flower 1 255 0 0 0
 !expect flower 2 0 0 0 0
-!expect peak below 31
-!expect step below 30
+!expect peak below 19
+!expect step below 10
 
 # The test: each plate red, green, blue and white in turn, then everything at full, then off.
 lights test
@@ -17,39 +18,36 @@ lights test
 !expect flower 1 0 0 0 0
 !expect flower 2 255 0 0 0
 !wait 4
-!expect flower 1 255 255 255 255
+!expect flower 2 0 0 0 0
+!expect flower 3 255 0 0 0
 !wait 4
+!expect flower 4 255 0 0 0
+!wait 5.5
+!expect current above 140
+!wait 2
 !expect flowers off
-!expect peak below 241
+!expect peak below 151
 !expect step below 30
 
-# Every channel at full is 240 mA, under the 250 mA cap. A weak charger halves the cap.
+# Every channel at full would be 1008 mA, so the cap holds it to 150 mA. A weak charger halves the cap.
 lights colour 255 255 255 255
 !wait 2.5
-!expect current above 235
+!expect current above 140
 !expect step below 30
 !supply 4.5
 !wait 2
-!expect current below 126
+!expect current below 76
+!expect current above 65
 power
-!expect said LED cap 50 % of the family cap: 125 of 250 mA
+!expect said LED cap 50 % of the family cap: 75 of 150 mA
 
 # The supply sagging while the flowers are lit steps the cap down to its floor.
 !supply 4.3
 !wait 6
-!expect current below 26
-!expect peak below 241
-
-# Switched off, nothing is sent. Back on, the flowers fade in from dark.
-!supply 0
-!wait 1
-!expect flowers off
-lights
-!expect said The LED supply is off, so nothing is sent.
+!expect current below 16
+!expect current above 0
+!expect peak below 151
 !supply 5
-!wait 3
-!expect current above 15
-!expect step below 10
 
 # After a restart of the board alone, the LEDs still show the old frame until the firmware clears it.
 reboot
@@ -58,27 +56,45 @@ reboot
 status
 !expect said Flowers: off
 
-# A dark room holds the flowers to the night limit: 4 % of the cap, 10 mA. A light room lets them go.
+# A dark room holds the flowers to the night limit: 7 % of the cap, 10 mA. A light room lets them go.
 !room lux 1
 !wait 125
 lights colour 255 255 255 255
 !wait 1
 !expect current below 11
+!expect current above 0
 lights
 !expect said Held to the night limit
 !expect step below 30
+
+# The status is just as gentle in the dark.
+!expect peak below 11
+!press
+!expect light green
+!wait 5
+!expect peak below 11
 
 # Readings still count at the night limit, so the morning is seen. The flowers then brighten
 # over a couple of seconds, never in one frame.
 !room lux 300
 !wait 128
-!expect current above 235
-!expect step below 30
+!expect current above 140
+!expect step below 10
+
+# Setting one plate while the status shows keeps the scene's own colour on the others.
+lights colour 0 0 0 128
+!wait 1
+!press
+!expect light green
+lights set 1 0 0 255 0
+!wait 5
+!expect flower 1 0 0 255 0
+!expect flower 2 0 0 0 55
 
 # Breathing never goes dark, and never passes the cap.
 lights breathe 0 0 255 0
 !wait 1
-!expect peak below 241
+!expect peak below 151
 !wait 6
 !expect current above 0
 lights off

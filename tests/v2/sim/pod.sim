@@ -6,16 +6,14 @@ status
 !expect said Parts: pod faulty
 !expect said VOC faulty
 !expect said light ok, clock ok
-!expect said (1 blink: pod)
+!expect said Status: one red flower, a sensor needs attention
 sensors
 !expect said CO2         --
 !expect said VOC index   --
 !expect said Light (VEML7700 at 0x10): ok
 !expect said Clock (DS3231 at 0x68): ok
 !press
-!expect light red
-!wait 0.3
-!expect light off
+!expect light one red
 !wait 5
 
 # Plugged back in, both boards are found within 30 s and start again.
@@ -23,7 +21,7 @@ sensors
 !wait 45
 status
 !expect said Parts: pod ok
-!expect said Status light would show green
+!expect said Status: green, all good
 !press
 !expect light green
 !wait 5
@@ -41,10 +39,10 @@ sensors
 !expect said Temperature 21.5 C (good
 !expect said NOx index   1 (good
 
-# A part missing from the start is absent, which is normal: no red blinks.
+# A part missing from the start is absent, which is normal: no red flower.
 !unplug light
 reboot
 !wait 3
 status
 !expect said light absent
-!expect said Status light would show green
+!expect said Status: green, all good

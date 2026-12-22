@@ -651,7 +651,7 @@ void settingsTests() {
   assert(clover.says("\"altitudeM\":120") && clover.says("\"temperatureOffsetC\":-1.5") && clover.says("\"wifiBand\":\"2.4\""));
   assert(clover.settings.version() != version && Board().settings.values()[Setting::AltitudeM] == 120);
   // All of it or none
-  assert(clover.post("settings", R"({"altitudeM":200,"nightLimitPercent":5})") == 400 && clover.says("nightLimitPercent"));
+  assert(clover.post("settings", R"({"altitudeM":200,"nightLimitPercent":8})") == 400 && clover.says("nightLimitPercent"));
   assert(clover.post("settings", R"({"altitudeM":200,"colour":"blue"})") == 400);
   assert(clover.post("settings", R"({"darkLux":50,"lightLux":10})") == 400);
   assert(clover.post("settings", R"({"zone":{"name":"Nowhere","rule":"rubbish"}})") == 400);

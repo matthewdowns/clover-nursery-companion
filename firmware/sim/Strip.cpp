@@ -1,8 +1,9 @@
 // The simulated SK6812 strip on D7. Each RMT frame is decoded bit by bit and its timing checked
-// against the SK6812RGBW datasheet. A bad frame, or any frame sent while the LED supply is off,
-// stops the simulation: on the bench either would show as a wrong colour or a flash.
+// against the SK6812RGBW and WS2812B datasheets. A bad frame stops the simulation: on the bench it
+// would show as a wrong colour or a flash.
 // The strip has the example device's LEDs and channel order.
 #include <Arduino.h>
+#include <math.h>
 #include "../Clover/src/Device.h"
 #include "Sim.h"
 
@@ -16,8 +17,12 @@ void fault(const std::string& why) {
   if (world().stripFault.empty()) world().stripFault = why;
 }
 
-// SK6812: a 0 is 0.3 µs high then 0.9 µs low; a 1 is 0.6 µs high then 0.6 µs low; each ±0.15 µs.
-bool near(double ns, double target) { return ns >= target - 150 && ns <= target + 150; }
+// Each part of a bit may be 0.15 µs off, for either kind of LED:
+//   SK6812: a 0 is 0.3 µs high then 0.9 µs low; a 1 is 0.6 µs high then 0.6 µs low.
+//   WS2812B: a 0 is 0.4 µs high then 0.85 µs low; a 1 is 0.8 µs high then 0.45 µs low.
+bool near(double ns, double sk6812, double ws2812b) {
+  return ns >= fmax(sk6812, ws2812b) - 150.5 && ns <= fmin(sk6812, ws2812b) + 150.5;
+}
 
 }  // namespace
 
@@ -39,10 +44,6 @@ bool rmtSetEOT(int pin, uint8_t level) {
 bool rmtWrite(int pin, rmt_data_t* data, size_t symbols, uint32_t) {
   sim::World& w = world();
   if (pin != D7 || !w.rmtStarted) return false;
-  if (w.supplyVolts < 1.0) {
-    fault("a frame was sent while the LED supply was off");
-    return true;
-  }
   const size_t channels = clover::device::channelCount;
   if (symbols % (8 * channels)) {
     fault("a frame that isn't a whole number of LEDs");
@@ -60,12 +61,12 @@ bool rmtWrite(int pin, rmt_data_t* data, size_t symbols, uint32_t) {
     if (!s.level0 || s.level1) {
       fault("a bit that doesn't start high and end low");
       return true;
-    } else if (near(high, 600) && near(low, 600)) {
+    } else if (near(high, 600, 800) && near(low, 600, 450)) {
       one = true;
-    } else if (near(high, 300) && near(low, 900)) {
+    } else if (near(high, 300, 400) && near(low, 900, 850)) {
       one = false;
     } else {
-      fault("a bit outside the SK6812's timing: " + std::to_string(int(high)) + " ns high, " +
+      fault("a bit outside the LEDs' timing: " + std::to_string(int(high)) + " ns high, " +
             std::to_string(int(low)) + " ns low");
       return true;
     }

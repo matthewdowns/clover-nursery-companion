@@ -21,7 +21,7 @@ constexpr SettingSpec specs[settingCount] = {
     {"lightLux", "lightLux", 1, 10000, 1, nullptr},
     {"altitude", "altitudeM", -400, 5000, 0, nullptr},
     {"tempOffset", "temperatureOffsetC", -100, 100, 1, nullptr},
-    {"nightLimit", "nightLimitPercent", 1, 4, 0, nullptr},  // More would hide the morning from the light sensor
+    {"nightLimit", "nightLimitPercent", 1, 7, 0, nullptr},  // More would hide the morning from the light sensor
     {"band", "wifiBand", 0, 2, 0, "auto|2.4|5"},
     {"airedAt", "airedAt", 0, 4000000000LL, 0, nullptr},
 };

@@ -1,4 +1,4 @@
-// The simulated board: pin levels, the supply, the button, the service light, the clock,
+// The simulated board: pin levels, the supply, the button, the clock,
 // and the room and sensor parts on the I²C bus.
 #pragma once
 #include <atomic>
@@ -28,7 +28,7 @@ struct Led {
   bool operator!=(const Led& o) const { return !(*this == o); }
 };
 constexpr int stripLength = 14;
-constexpr double stripMilliampsPerChannel = 15;  // The simulated strip's draw for one channel at full
+constexpr double stripMilliampsPerChannel = 18;  // The simulated strip's draw for one channel at full
 
 // A Wi-Fi network in range.
 struct AccessPoint {
@@ -45,11 +45,10 @@ enum PartId { Co2Part, VocPart, LightPart, ClockPart, partCount };
 struct World {
   uint32_t nowMs = 0;  // Simulated time: one millisecond per pass of the loop.
   double supplyVolts = 5.0;
+  bool divider = true;  // The supply-sense resistors are connected.
   bool buttonDown = false;
   uint8_t mode[64] = {};
   uint8_t level[64] = {};
-  bool attached[64] = {};
-  uint32_t duty[64] = {};
   esp_reset_reason_t reason = ESP_RST_POWERON;
   std::atomic<bool> watchdog {false};
   Room room;
@@ -125,7 +124,7 @@ void runTasks();
 
 // The LED strip, in Strip.cpp.
 double stripMilliamps();
-void stripDark();  // The LED supply is gone: the LEDs forget their colours.
+void stripDark();  // The power was cut: the LEDs forget their colours.
 
 // The hardware state that outlives a simulated restart, as one word, and back.
 std::string saveHardware();

@@ -372,7 +372,7 @@ void powerCycleParts() {
 std::string saveHardware() {
   const World& w = world();
   std::ostringstream out;
-  out << std::fixed << std::setprecision(3) << "supply=" << w.supplyVolts << ",co2=" << w.room.co2
+  out << std::fixed << std::setprecision(3) << "supply=" << w.supplyVolts << ",divider=" << w.divider << ",co2=" << w.room.co2
       << ",temperature=" << w.room.temperature << ",humidity=" << w.room.humidity << ",voc=" << w.room.voc
       << ",nox=" << w.room.nox << ",lux=" << w.room.lux << ",plugged=";
   for (bool in : w.plugged) out << (in ? '1' : '0');
@@ -396,6 +396,7 @@ void loadHardware(const std::string& saved) {
     const std::string value = item.substr(eq + 1);
     const double number = atof(value.c_str());
     if (key == "supply") w.supplyVolts = number;
+    else if (key == "divider") w.divider = number != 0;
     else if (key == "co2") w.room.co2 = number;
     else if (key == "temperature") w.room.temperature = number;
     else if (key == "humidity") w.room.humidity = number;

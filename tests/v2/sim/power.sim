@@ -1,4 +1,4 @@
-# The supply monitor: a good charger, a weak one, the switch off, and recovery after an hour.
+# The supply monitor: a good charger, a weak one, a divider that isn't connected, and recovery after an hour.
 power
 !expect said Supply 5.00 V (good)
 !expect said LED cap 100 %
@@ -12,11 +12,12 @@ power
 !expect light red
 !wait 5
 
-# With the switch off, the board runs from its own USB port. That is not a weak charger.
-!supply 0
+# Without the divider the charger can't be judged. That is no fault, but the cap stays halved.
+!supply unmeasured
 !wait 1
 power
-!expect said off (running from the board's own USB port)
+!expect said not measured: check the divider on D0
+!expect said LED cap 50 %
 
 # Good power again, but the cap stays halved until an hour has passed without a weak reading.
 !supply 5
@@ -29,3 +30,12 @@ power
 !expect said LED cap 100 %
 !press
 !expect light green
+!supply unmeasured
+!wait 1
+!expect light green
+power
+!expect said LED cap 50 %
+!supply 5
+!wait 1
+power
+!expect said LED cap 100 %

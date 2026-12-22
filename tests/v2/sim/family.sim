@@ -44,7 +44,7 @@ time
 !expect said Quiet:  22:00 to 06:00 local, now
 lights colour 255 255 255 255
 !wait 3
-!expect current below 6
+!expect current below 4
 lights
 !expect said Held to the night limit, 2 % of the cap: quiet hours
 !http POST /api/v2/settings {"nightLimitPercent":9}

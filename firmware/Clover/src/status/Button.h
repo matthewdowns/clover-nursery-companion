@@ -1,4 +1,4 @@
-// The hidden service button: debounced, with a short press and a 10-second hold.
+// The service button, which is the XIAO's own Boot button: debounced, with a short press and a 10-second hold.
 // Pure logic: the caller passes in the pin level and the time.
 #pragma once
 #include <stdint.h>

@@ -51,14 +51,14 @@ static void supplyTests() {
   feed(dark, 4200, now, 5000, false);
   assert(dark.capPercent() == 50);
 
-  // Switch off: the LED supply is dead, which is not a weak charger.
-  SupplyMonitor off;
+  // With the divider unconnected, the charger can't be judged: the cap is halved, but nothing is called weak.
+  SupplyMonitor bare;
   now = 0;
-  feed(off, 0, now, 2000);
-  assert(off.state() == Supply::Off && !off.weak() && off.capPercent() == 100);
-  // Switching on passes through low averages while the window fills. That must not count as weak.
-  feed(off, 5000, now, 2000);
-  assert(off.state() == Supply::Good && off.capPercent() == 100);
+  feed(bare, 0, now, 2000);
+  assert(bare.state() == Supply::Unmeasured && !bare.weak() && bare.capPercent() == 50);
+  // Connecting it passes through low averages while the window fills. That must not count as weak.
+  feed(bare, 5000, now, 2000);
+  assert(bare.state() == Supply::Good && bare.capPercent() == 100);
 
   // After a brownout reset, start at half cap.
   SupplyMonitor brownout;
@@ -115,47 +115,40 @@ static void statusTests() {
   assert(classify(in) == Status::Clock);
   in.wifiProblem = true;
   assert(classify(in) == Status::Wifi);
-  in.faultyPart = Part::Light;
+  in.sensorFault = true;
   assert(classify(in) == Status::SensorFault);
   in.powerWeak = true;
   assert(classify(in) == Status::PowerWeak);
   in.hotspot = true;
   assert(classify(in) == Status::Hotspot);
 
+  const Glow dark, green {colours::green, false}, red {colours::red, false}, oneRed {colours::red, true};
+  const Glow blue {colours::blue, false}, oneBlue {colours::blue, true};
+
+  // Dark until asked, then 5 s of the status, all of it steady.
   StatusLight light;
-  StatusInputs good;
-  assert(light.colour(good, 0) == colours::off);
-  light.boot(0);
-  assert(light.colour(good, 100) == colours::green && light.colour(good, 600) == colours::off);
-
+  StatusInputs good, faulty, weak;
+  faulty.sensorFault = true;
+  weak.powerWeak = true;
+  assert(light.glow(good, 0) == dark);
   light.show(1000);
-  assert(light.colour(good, 1000) == colours::green && light.colour(good, 5999) == colours::green);
-  assert(light.colour(good, 6000) == colours::off);
-
-  // Part 3 blinks red three times, pauses, and repeats twice.
-  StatusInputs fault;
-  fault.faultyPart = Part::Light;
-  light.show(0);
-  int rises = 0;
-  Rgb last = colours::off;
-  for (uint32_t t = 0; t < 20000; t += 10) {
-    Rgb now = light.colour(fault, t);
-    assert(now == colours::off || now == colours::red);
-    if (now == colours::red && last == colours::off) ++rises;
-    last = now;
+  for (uint32_t t = 1000; t < 6000; t += 10) {
+    assert(light.glow(good, t) == green && light.glow(faulty, t) == oneRed && light.glow(weak, t) == red);
   }
-  assert(rises == 6);
+  assert(light.glow(good, 6000) == dark && light.glow(faulty, 6000) == dark);
 
+  // One blue flower for as long as the button is held, then both for 5 s.
   light.holding(0);
-  assert(light.colour(good, 100) == colours::blue && light.colour(good, 600) == colours::off);
+  assert(light.glow(good, 0) == oneBlue && light.glow(weak, 20000) == oneBlue);
   light.confirmed(0);
-  assert(light.colour(good, 4999) == colours::blue && light.colour(good, 5000) == colours::off);
+  assert(light.glow(good, 4999) == blue && light.glow(good, 5000) == dark);
+  light.holding(0);
   light.off();
-  assert(light.colour(good, 100) == colours::off);
+  assert(light.glow(good, 100) == dark);
 
   // Timers keep working across the millis() rollover at 49.7 days.
   light.show(UINT32_MAX - 100);
-  assert(light.colour(good, 200) == colours::green);
+  assert(light.glow(good, 200) == green);
 }
 
 static void eventTests() {

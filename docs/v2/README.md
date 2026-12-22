@@ -6,15 +6,16 @@ Clover v2 is a new device, not an upgrade. It reuses no v1 hardware, firmware or
 
 v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the same idea built small:
 
-- a headerless XIAO ESP32-C5 board;
-- short soldered silicone wires;
+- a XIAO ESP32-C5 board on a small piece of perfboard;
+- parts anyone can buy, with no custom circuit board;
+- one USB-C cable from an ordinary phone charger;
 - a screw or clip for every part, with very little hot glue.
 
 ## Design stages
 
 1. **[Wiring](wiring.md):** parts, power path, pin map and the board layout plan.
-2. **[Housing](housing.md):** the backplate and shell, sensor pod, USB well and antenna port. This stage starts with sketches, before any CAD.
-3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service light. *Built and simulated; bench checks wait for hardware.*
+2. **[Housing](housing.md):** the printed case, the parts inside it and how it goes together.
+3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service button. *Built and simulated; bench checks wait for hardware.*
 4. **Web app:** the interface on the phones. *Current stage.* The board's side of it comes first:
    - done: the family's records, settings, room history and the [API](api.md), with the first phone joining by a setup code;
    - next: more phones and helpers, restore, setup over the hotspot, lights from the app;
@@ -22,11 +23,13 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 
 ## Ground rules
 
-- **The web app is the only interface.** The device has no screen, no speaker and no controls for everyday use. Only one person ever touches the device: the technician, using the service button and power switch hidden in the bottom well.
+- **The web app is the only interface.** The device has no screen, no speaker and no controls for everyday use. The one button, the Boot button already on the XIAO, is for setup and checks. The flowers show the answer for a few seconds, and only when asked.
 - **No part is required.** Every sensor, the clock battery, the antenna and the lights are optional. A dead or missing part is reported in the app and never stops the device.
-- **No batteries except the clock's coin cell.** The device runs from a USB-C wall charger.
+- **No batteries except the clock's coin cell.** The device runs from an ordinary USB-C phone charger.
 - **Family builds choose their lights:** LED type, count, colours and brightness cap, set the same way as the family profile.
-- **Updates go over Wi-Fi.** The board's own USB port stays inside the shell and is only for recovery.
+- **Updates go over Wi-Fi.** The first install goes through the same USB-C port that powers Clover.
+
+Clover is a companion, not a safety device. It isn't a medical monitor, and it doesn't detect smoke, gas or carbon monoxide.
 
 ## Ruled out
 
@@ -41,5 +44,5 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 
 ## Later
 
-- **Matter over Thread:** the ESP32-C5 has an 802.15.4 radio. The device could share temperature, humidity and CO₂ with Apple Home or Google Home, and switch a smart-plug humidifier to keep the room at 40–60 % humidity.
+- **Matter over Wi-Fi:** Clover could share temperature, humidity and CO₂ with Apple Home or Google Home, which could then switch a smart-plug humidifier to keep the room at 30–50 % humidity. Wi-Fi rather than Thread, so nobody needs to own a Thread border router.
 - **HTTPS:** phones use plain HTTP on the home network for now. There are no accounts: each phone has its own key.
