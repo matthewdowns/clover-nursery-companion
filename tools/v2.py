@@ -2,7 +2,7 @@
 """Set up, test, simulate, build, upload and watch the Clover v2 core firmware on Windows, macOS or Linux.
 
 v2 lives beside v1 on the v2 branch, so it has its own small tool. It joins clover.py when v2
-replaces v1. Only `upload` writes to a board. `sim` runs the real firmware on this computer
+replaces v1. Only `upload` and `bench` write to a board. `sim` runs the real firmware on this computer
 against a simulated board.
 """
 from argparse import ArgumentParser
@@ -16,6 +16,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -32,6 +33,12 @@ CORE_INDEX = "https://espressif.github.io/arduino-esp32/package_esp32_index.json
 BOARD = "esp32:esp32:XIAO_ESP32C5:PSRAM=enabled,CDCOnBoot=cdc"
 SKETCH = CLOVER / "firmware" / "Clover"
 SIM = CLOVER / "firmware" / "sim"
+BENCH = CLOVER / "firmware" / "BenchTest"
+# Clover's own files that the bench test is built with, so its pins, cap and LED driver can't drift.
+BENCH_SHARED = ["partitions.csv", "src/Device.h", "src/board", "src/core/Health.h", "src/core/Health.cpp",
+                "src/lights/LedStrip.h", "src/lights/LedStrip.cpp", "src/lights/Pipeline.h", "src/lights/Pipeline.cpp",
+                "src/net", "src/power"]
+BENCH_PORT = 2323  # WifiConsole::port in firmware/BenchTest
 WEB_TEST = CLOVER / "tests/v2/web_test.py"
 SCENARIOS = CLOVER / "tests" / "v2" / "sim"
 BUILD = CLOVER / "build" / "v2"
@@ -74,6 +81,8 @@ FAKE_BOARD = ["tests/v2/board.cpp", "firmware/Clover/src/store/Record.cpp", "fir
               "firmware/Clover/src/store/CareLog.cpp", "firmware/Clover/src/third_party/littlefs/lfs.c",
               "firmware/Clover/src/third_party/littlefs/lfs_util.c"]
 HOST_TESTS = {
+    "v2-bench-test": ["tests/v2/bench.cpp", "firmware/BenchTest/src/Bench.cpp",
+                      "firmware/Clover/src/power/SupplyMonitor.cpp", "firmware/Clover/src/lights/Pipeline.cpp"],
     "v2-core-test": ["tests/v2/core.cpp", "firmware/Clover/src/power/SupplyMonitor.cpp",
                      "firmware/Clover/src/status/Button.cpp", "firmware/Clover/src/status/StatusLight.cpp"],
     "v2-sensors-test": ["tests/v2/sensors.cpp", "firmware/Clover/src/bus/Sensirion.cpp",
@@ -541,6 +550,88 @@ def upload(args):
     send_key(port, key)
 
 
+def prepare_bench(args):
+    """A copy of the bench test with Clover's own files beside it: a sketch can't include files outside its folder."""
+    out = (family_root() or CLOVER) / "build" / "v2-bench"
+    if out.is_symlink():
+        sys.exit("Unexpected build link.")
+    sketch = out / "sketch" / "BenchTest"
+    if sketch.exists():
+        shutil.rmtree(sketch)
+    shutil.copytree(BENCH, sketch)
+    for name in BENCH_SHARED:
+        if (SKETCH / name).is_dir():
+            shutil.copytree(SKETCH / name, sketch / name)
+        else:
+            (sketch / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(SKETCH / name, sketch / name)
+    device = device_file(args)
+    if device:
+        (sketch / DEVICE_HEADER).write_text(device_header(device), encoding="utf-8")
+        print(f"Building with {device}")
+    return sketch, out / "compiled"
+
+
+def bench(args):
+    if args.wifi:
+        bench_console(args.address or f"{device_settings(args)['network']['hostname']}.local")
+        return
+    sketch, compiled = prepare_bench(args)
+    run(arduino_cli(), "compile", "--fqbn", BOARD, "--warnings", "all", "--build-path", compiled, sketch)
+    if args.build_only:
+        return
+    port = args.port or detect_port()
+    print(f"Uploading the BENCH TEST to {port}. It is not the normal firmware.")
+    run(arduino_cli(), "upload", "--fqbn", BOARD, "--input-dir", compiled, "--port", port, sketch)
+    print("The lights stay dark until you type a run. Open its console with: python3 tools/v2.py monitor\n"
+          "On the wall charger: python3 tools/v2.py bench --wifi\n"
+          "When you finish, put the normal firmware back: python3 tools/v2.py upload")
+
+
+def bench_console(address):
+    """The bench test's console over Wi-Fi. Clover stops the run if this computer goes silent."""
+    try:
+        link = socket.create_connection((address, BENCH_PORT), timeout=10)
+    except OSError as error:
+        sys.exit(f"Couldn't reach the bench test at {address}: {error}")
+    print(f"Bench test at {address}. Press Ctrl+C to leave, which also stops a run.")
+
+    def typed():
+        try:
+            while True:
+                keys = os.read(0, 1024)
+                if not keys:
+                    return
+                link.sendall(keys)
+        except OSError:
+            pass  # The main loop reports a lost link.
+
+    threading.Thread(target=typed, daemon=True).start()
+    link.settimeout(1)
+    heard = beat = time.monotonic()
+    try:
+        while time.monotonic() - heard < 10:
+            if time.monotonic() - beat >= 1:
+                beat = time.monotonic()
+                link.sendall(b"\0")  # Clover answers each one.
+            try:
+                data = link.recv(4096)
+            except socket.timeout:
+                continue
+            if not data:
+                break
+            heard = time.monotonic()
+            print(data.replace(b"\0", b"").decode(errors="replace"), end="", flush=True)
+    except KeyboardInterrupt:
+        print()
+        return
+    except OSError:
+        pass
+    finally:
+        link.close()
+    sys.exit("The bench test stopped answering. If it restarted, connect again: it says why.")
+
+
 def monitor(args):
     port = args.port or detect_port()
     print(f"Console on {port}. Type help, then Enter. Press Ctrl+C to leave.")
@@ -580,6 +671,13 @@ def main():
             command.add_argument("--wifi", action="store_true", help="send the update over Wi-Fi instead of USB")
             command.add_argument("--address", help="the board's address for --wifi (default: http://<hostname>.local)")
         command.set_defaults(run=action)
+    command = commands.add_parser("bench", help="build and flash the bench test, which can force the lights fully on")
+    command.add_argument("--port", help="serial port (detected when omitted)")
+    command.add_argument("--device", type=Path, help=device_help)
+    command.add_argument("--build-only", action="store_true", help="compile it; never flashes")
+    command.add_argument("--wifi", action="store_true", help="open the running bench test's console over Wi-Fi")
+    command.add_argument("--address", help="the board's name or address for --wifi (default: <hostname>.local)")
+    command.set_defaults(run=bench)
     args = parser.parse_args()
     args.run(args)
 

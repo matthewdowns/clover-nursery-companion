@@ -96,6 +96,8 @@ jobs:
         run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
       - name: Compile for the XIAO ESP32-C5
         run: python tools/v2.py build
+      - name: Compile the bench test
+        run: python tools/v2.py bench --build-only
 
   enclosure:
     name: Enclosure

@@ -7,7 +7,7 @@ This guide builds Clover v2's main board on a ready-made perfboard, then adds th
 > [!WARNING]
 > **Nobody has built this yet.** The design was checked on paper, against data sheets and photos. Nothing has been soldered, powered or measured.
 >
-> **Don't leave it running unattended in a nursery until every [bench check](#bench-checks) passes.** One of them needs a test program that doesn't exist yet, so today no build can pass.
+> **Don't leave it running unattended in a nursery until every [bench check](#bench-checks) passes.** Nobody has done them yet.
 >
 > **Clover is never a medical or safety monitor.** It doesn't detect smoke, gas or carbon monoxide. Keep your normal alarms.
 >
@@ -430,25 +430,59 @@ With the planter off, the printed key marked **BOOT** presses the XIAO's own Boo
 
 These decide whether a build can be trusted. **All of them must pass before Clover runs unattended.** None has been done yet, by anyone.
 
-> [!NOTE]
-> **The fuse check can't be done yet.** The firmware never lets the lights pass their cap, so forcing every LED on needs a separate test program.
->
-> **To light the flowers on the wall charger,** use [`POST lights`](api.md#lights). The app has no buttons for it yet. From a computer, type `lights colour 255 255 255 255`. Do it in a lit room, outside quiet hours, or the night limit holds them down.
+Three of them use a separate program, the **bench test**. It can force the lights past their cap, which the normal firmware never does.
 
-| Check | How | Pass | Can be done today |
-| --- | --- | --- | --- |
-| **Supply at full load** | The charger and cable you will really use. Lights at the 150 mA cap, with heavy 5 GHz Wi-Fi traffic. Watch E1 and E2 for 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V** | Yes |
-| **Fuse** | Every LED forced fully on, with the board on the bench. Stay with it. Don't touch the fuse. | The lights go out by themselves within a minute, and come back after a few minutes unplugged | No |
-| **Dark start** | Plug in 20 times, five seconds apart | No flash, not even a short one | Yes |
-| **One hour at the cap** | In the finished housing, both skins on, lights at the cap. Tape the probe where the skin feels warmest. | **45 °C or less**, and no longer rising | Yes |
-| **Wi-Fi** | `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board | Yes |
-| **Temperature** | Next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. `temperatureOffsetC` corrects it. | Yes |
-| **CO₂** | After settling for 12 hours, next to an open window | Believable for outdoor air, about 430 ppm | Yes |
-| **Light sensor** | `sensors`, in a dark and a lit room, with the flowers on and off | It tells them apart, and the flowers don't fool it | Yes |
+> [!WARNING]
+> **Never leave the bench test on a Clover in use.** Stay with every run, and put the normal firmware back when you finish. The bench test has only been compiled and tested on a computer. It has never run on a real board.
 
-**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz Wi-Fi only, or lower `capMilliamps`, and test again. The XIAO's power chip may let go of the 5 V at up to about 4.7 V, and Clover would restart.
+### Start the bench test
 
-**What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers.
+1. Save your home Wi-Fi with the normal firmware first. The bench test uses the same network, and keeps your records and settings.
+2. Plug the XIAO into the computer and run `python3 tools/v2.py bench`. The lights stay dark.
+3. Unplug it, and plug it into **the wall charger and cable you will really use**.
+4. On a computer on the same Wi-Fi, run `python3 tools/v2.py bench --wifi`. Without home Wi-Fi, join Clover's setup hotspot and add `--address 192.168.4.1`. The supply check does need home Wi-Fi.
+5. Type `status`. It shows the supply voltage and why Clover last restarted.
+
+`python3 tools/v2.py monitor` opens the same console over USB, for a first look.
+
+| Type | What it does | Stops by itself after |
+| --- | --- | --- |
+| `help`, `status` | The commands. The voltage now, and the lowest seen. | - |
+| `fuse` | Every LED fully on, about 1 A | 1 minute |
+| `red`, `green`, `blue` or `white` | One colour fully on, about 0.25 A | 10 minutes |
+| `cap` | Steady at the normal 150 mA cap | 75 minutes |
+| `supply` | The same, with heavy Wi-Fi traffic | 10 minutes |
+| `off` | Lights off | - |
+| `band 5`, `band 2.4`, `band auto` | Which Wi-Fi to use, until the next restart. The Wi-Fi console closes, so open it again. | - |
+
+- **Every run asks first.** Type `yes` within 30 seconds to start it.
+- **To stop a run,** press Enter, press the Boot button, or unplug.
+- **Over Wi-Fi, a run also stops** if the console closes or the computer sleeps. Keep the computer awake. Over USB, closing the console doesn't stop it.
+- **The voltage is printed every second,** and the lowest one at the end. It is only a guide: it misses short dips.
+- **After any restart the lights stay dark.** If the last reset was `brownout`, the supply fell too low, and that check has failed.
+
+### The checks
+
+| Check | How | Pass |
+| --- | --- | --- |
+| **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | The lights go out by themselves within the minute, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
+| **Supply at full load** | Bench test on the wall charger: `band 5`, open the console again, then `supply` and `yes`. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V**. `status` said 5 GHz, and the Wi-Fi traffic never stopped. |
+| **One hour at the cap** | Bench test, in the finished housing, both skins on: `cap`, then `yes`. Tape the probe where the skin feels warmest. | **45 °C or less** after an hour, and no longer rising |
+| **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
+| **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
+| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. `temperatureOffsetC` corrects it. |
+| **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
+| **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It tells them apart, and the flowers don't fool it |
+
+**If the lights are still on when `fuse` stops by itself, the fuse has failed.** Don't use the build. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
+
+**To go back to the normal firmware,** plug the XIAO into the computer and run `python3 tools/v2.py upload`. Then `python3 tools/v2.py monitor` and `status` must show Clover's version, not the bench test.
+
+**To light the flowers with the normal firmware,** type `lights colour 255 255 255 255` from a computer, or use [`POST lights`](api.md#lights) on the wall charger. Do it in a lit room, outside quiet hours, or the night limit holds them down.
+
+**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz Wi-Fi only, or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may let go of the 5 V at up to about 4.7 V, and Clover would restart.
+
+**What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
 Unplug at once if anything smells, softens or changes shape, or if the skin reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
 
