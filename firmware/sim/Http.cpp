@@ -16,7 +16,9 @@
 
 ssize_t lwip_recv(int fd, void* out, size_t size, int flags);  // As in lwip/sockets.h, below
 #ifdef _WIN32
+#ifndef NOMINMAX  // MinGW's C++ library may define it already.
 #define NOMINMAX
+#endif
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <ws2tcpip.h>
