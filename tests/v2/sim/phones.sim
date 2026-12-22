@@ -1,0 +1,49 @@
+# Three phones: Wren's joins with the setup code, Ash's asks and is let in, and Jo helps for a while.
+!wait 1
+!http as wren
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 200
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000a0001","kind":"person","at":1798000000,"zone":0,"d":{"json":"{}"}}},{"op":"create","entry":{"id":"00000000000a0002","kind":"person","at":1798000000,"zone":0,"d":{"json":"{}"}}}]}
+!expect status 200
+
+!http as ash
+!http GET /api/v2/now
+!expect status 401
+!http POST /api/v2/join {"name":"Ash's phone"}
+!expect status 200
+!expect body "phrase"
+!http POST /api/v2/join {"request":$REQUEST,"secret":"$SECRET"}
+!expect body "waiting":true
+!http as wren
+!http GET /api/v2/access
+!expect body Ash's phone
+!http POST /api/v2/access/allow {"request":$REQUEST,"person":2}
+!expect status 200
+!http as ash
+!http POST /api/v2/join {"request":$REQUEST,"secret":"$SECRET"}
+!expect body "role":"parent"
+!http GET /api/v2/entries
+!expect status 200
+
+!http POST /api/v2/access/invite {"name":"Jo","person":2,"may":["bottle"]}
+!expect status 200
+!http as jo
+!http POST /api/v2/join {"code":"$CODE"}
+!expect body "role":"helper"
+!http GET /api/v2/entries
+!expect status 403
+
+# All three are still in after the power goes.
+!reset power
+!wait 5
+!http GET /api/v2/shift
+!expect status 200
+!http as wren
+!http POST /api/v2/access/remove {"phone":3}
+!expect status 200
+!http as jo
+!http GET /api/v2/shift
+!expect status 401
+!http as ash
+!http GET /api/v2/now
+!expect status 200

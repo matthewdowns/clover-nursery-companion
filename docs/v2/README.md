@@ -17,8 +17,8 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 2. **[Housing](housing.md):** the printed case, the parts inside it and how it goes together.
 3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service button. *Built and simulated; bench checks wait for hardware.*
 4. **Web app:** the interface on the phones. *Current stage.* The board's side of it comes first:
-   - done: the family's records, settings, room history and the [API](api.md), with the first phone joining by a setup code;
-   - next: more phones and helpers, restore, setup over the hotspot, lights from the app;
+   - done: the family's records, settings, room history and the [API](api.md), with parents' phones, helpers and keys for Shortcuts;
+   - next: restore, setup over the hotspot, lights from the app;
    - then: the app itself. A stub page stands in for it.
 
 ## Ground rules

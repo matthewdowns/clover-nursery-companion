@@ -38,11 +38,14 @@ class Web {
     uint32_t seq = 0;
     uint32_t settings = 0;
     uint32_t parts = 0;
+    uint32_t access = 0;
   };
   struct Stream {
     httpd_req_t* request = nullptr;
     int fd = -1;
     char tab[17] = "";
+    uint32_t phone = 0;
+    bool parent = false;
     bool fresh = true;  // Told nothing yet
     Hints told;
     uint32_t sentAt = 0;
@@ -57,11 +60,11 @@ class Web {
   static void onClose(void* self);
   esp_err_t answer(httpd_req_t* request);
   esp_err_t file(httpd_req_t* request, const char* path);
-  esp_err_t live(httpd_req_t* request, const char* query);
+  esp_err_t live(httpd_req_t* request, const char* query, const Who& who);
   esp_err_t send(httpd_req_t* request, int status, const char* headers);
   esp_err_t refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close);
   bool ours(httpd_req_t* request, char* host, size_t room);
-  Who caller(httpd_req_t* request, Access::Token& cookie, bool& bearer);
+  Who caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool& bearer);
   void close(httpd_req_t* request, int fd);
   void tell(Stream& stream, const Hints& now, uint32_t ms);
   bool say(Stream& stream, const char* text, uint32_t now);

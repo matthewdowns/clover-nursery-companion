@@ -414,7 +414,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!wipe` | Erases the flash, as on a new board |
 | `!upload good`, `!upload crash`, `!upload nowifi`, `!upload corrupt` | Sends an image over Wi-Fi as `tools/v2.py upload --wifi` does, signed with the stored key. Add `wrongkey` or `badsha` to break the proof or the promise, or `stall` for a sender that goes quiet partway through. A *crash* image crashes 5 s after boot; a *nowifi* one never joins Wi-Fi; a *corrupt* one fails ESP-IDF's image check. |
 | `!expect upload 200` | Stops unless the last upload got that reply |
-| `!http GET /api/v2/now`, `!http POST /api/v2/join {"code":"$CODE"}` | Asks the API as a phone would, and keeps its cookie. `$CODE` becomes the setup code. `!http forget` drops the cookie. |
+| `!http GET /api/v2/now`, `!http POST /api/v2/join {"code":"$CODE"}` | Asks the API as a phone would, and keeps its cookie. `$CODE` becomes the setup code, or the last code a parent made. `$REQUEST` and `$SECRET` come from the last request to join. `!http forget` drops the cookie. |
+| `!http as ash` | Is another phone from here on, with a cookie of its own |
 | `!expect status 200`, `!expect body <text>`, `!expect nobody <text>` | Stops unless the last `!http` got that status, or its reply holds the text, or doesn't |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
 | `!expect light green`, `!expect light one red`, `!expect said <text>` | Stops a scenario with an error when the status on the flowers or the console output doesn't match |

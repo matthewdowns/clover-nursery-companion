@@ -16,49 +16,123 @@ namespace {
 constexpr const char* space = "access";
 constexpr const char* nextKey = "next";
 constexpr const char* claimedKey = "claimed";
+constexpr size_t placeText = 256;
 
-void hashOf(const char* token, uint8_t (&out)[32]) {
+// Short, unlike each other, and nothing a tired parent could misread.
+constexpr const char* firstWord[] = {
+    "amber",  "autumn", "brave",  "bright", "busy",   "calm",   "cheery", "clever", "cloudy", "copper", "cosy",
+    "curly",  "dancing", "dusty", "early",  "fancy",  "fluffy", "gentle", "giant",  "golden", "happy",  "hidden",
+    "humble", "jolly",  "kind",   "lazy",   "little", "lucky",  "merry",  "misty",  "mossy",  "patient", "plucky",
+    "polite", "proud",  "purple", "quick",  "quiet",  "rosy",   "royal",  "rusty",  "sandy",  "shiny",  "silver",
+    "sleepy", "snowy",  "spotted", "steady", "striped", "sunny", "swift", "tall",   "tidy",   "tiny",   "velvet",
+    "violet", "warm",   "wavy",   "wild",   "windy",  "winter", "wise",   "woolly", "yellow"};
+constexpr const char* secondWord[] = {
+    "acorn",  "apple",  "badger", "basket", "bear",   "beetle", "button", "candle", "canoe",  "castle", "cherry",
+    "clover", "comet",  "daisy",  "dolphin", "drum",  "eagle",  "feather", "fern",  "finch",  "fox",    "garden",
+    "guitar", "harbor", "hedgehog", "island", "jacket", "kettle", "kite", "ladder", "lantern", "lemon", "maple",
+    "meadow", "mitten", "moon",   "mountain", "otter", "owl",   "panda",  "pebble", "penguin", "piano", "planet",
+    "pocket", "pumpkin", "puppy", "rabbit", "river",  "robin",  "rocket", "saddle", "spoon",  "squirrel", "star",
+    "teapot", "tiger",  "tulip",  "turtle", "umbrella", "walnut", "whale", "willow", "window"};
+constexpr uint32_t words = 64;
+static_assert(sizeof firstWord / sizeof firstWord[0] == words && sizeof secondWord / sizeof secondWord[0] == words,
+              "Each phrase takes one of 64 words from each list");
+
+uint32_t random32() {
+  uint32_t random;
+  esp_fill_random(&random, sizeof random);
+  return random;
+}
+
+void hashOf(const char* text, uint8_t (&out)[32]) {
   Sha256 hash;
-  hash.update(reinterpret_cast<const uint8_t*>(token), strlen(token));
+  hash.update(reinterpret_cast<const uint8_t*>(text), strlen(text));
   hash.finish(out);
+}
+
+bool same(const uint8_t (&a)[32], const uint8_t (&b)[32]) { return sameBytes(a, b, 32); }
+
+bool isSet(const uint8_t (&hash)[32]) {
+  for (uint8_t byte : hash) {
+    if (byte) return true;
+  }
+  return false;
 }
 
 void hexOf(const uint8_t* bytes, size_t size, char* out) {
   for (size_t i = 0; i < size; ++i) snprintf(out + 2 * i, 3, "%02x", bytes[i]);
 }
 
-void keyOf(uint8_t place, char (&out)[8]) { snprintf(out, sizeof out, "p%u", unsigned(place + 1)); }
-
-// "<64 hex digits> <role> <person> <phone>"
-bool readPlace(const char* text, uint8_t (&hash)[32], Who& who) {
+bool readHash(const char* text, uint8_t (&out)[32]) {
   if (strspn(text, "0123456789abcdef") != 64) return false;
   for (int b = 0; b < 32; ++b) {
     const char pair[3] = {text[2 * b], text[2 * b + 1], '\0'};
-    hash[b] = uint8_t(strtoul(pair, nullptr, 16));
+    out[b] = uint8_t(strtoul(pair, nullptr, 16));
   }
-  unsigned role, person;
-  unsigned long phone;
-  if (sscanf(text + 64, " %u %u %lu", &role, &person, &phone) != 3) return false;
-  if (role < 1 || role > 3 || person > maxPeople || phone < 1 || phone > UINT32_MAX) return false;
-  who = {Role(role), uint8_t(person), uint32_t(phone)};
   return true;
 }
+
+void makeToken(Access::Token& out) {
+  uint8_t random[Access::tokenDigits / 2];
+  esp_fill_random(random, sizeof random);
+  hexOf(random, sizeof random, out);
+}
+
+void makeCode(Access::Code& out) { snprintf(out, sizeof out, "%08lu", (unsigned long)(random32() % 100000000)); }
+
+void keyOf(uint8_t place, char (&out)[8]) { snprintf(out, sizeof out, "p%u", unsigned(place + 1)); }
+
+template <size_t size>
+void copyText(char (&out)[size], const char* text) { snprintf(out, size, "%s", text); }
 
 }  // namespace
 
 // The main loop holds the flash gate for its whole turn, so the gate always comes before lock_ here.
 
+// "<token's hash> <code's hash> <role> <person> <phone> <may> <ends> <codeEnds> <name>"
+bool Access::readPlace(const char* text, Place& out) {
+  if (strlen(text) < 130 || !readHash(text, out.token) || text[64] != ' ' || !readHash(text + 65, out.code)) return false;
+  unsigned role, person;
+  unsigned long phone, may, ends, codeEnds;
+  int name = 0;
+  if (sscanf(text + 129, " %u %u %lu %lu %lu %lu%n", &role, &person, &phone, &may, &ends, &codeEnds, &name) != 6) return false;
+  if (role < 1 || role > 3 || person > maxPeople || phone < 1 || phone > UINT32_MAX) return false;
+  text += 129 + name;
+  if (*text != ' ' || strlen(text + 1) > nameBytes) return false;
+  out.phone = uint32_t(phone);
+  out.codeEnds = uint32_t(codeEnds);
+  out.grant.role = Role(role);
+  out.grant.person = uint8_t(person);
+  out.grant.may = uint32_t(may);
+  out.grant.ends = uint32_t(ends);
+  copyText(out.grant.name, text + 1);
+  return true;
+}
+
+bool Access::savePlace(uint8_t i, const Place& place) {
+  char key[8], text[placeText];
+  keyOf(i, key);
+  hexOf(place.token, 32, text);
+  text[64] = ' ';
+  hexOf(place.code, 32, text + 65);
+  const Grant& grant = place.grant;
+  snprintf(text + 129, sizeof text - 129, " %u %u %lu %lu %lu %lu %s", unsigned(grant.role), unsigned(grant.person),
+           (unsigned long)place.phone, (unsigned long)grant.may, (unsigned long)grant.ends, (unsigned long)place.codeEnds,
+           grant.name);
+  Preferences flash;
+  const bool saved = flash.begin(space, false, Settings::partition) && flash.putString(key, text) == strlen(text);
+  flash.end();
+  return saved;
+}
+
 void Access::begin() {
   std::lock_guard<std::mutex> hold(lock_);
-  uint32_t random;
-  esp_fill_random(&random, sizeof random);
-  snprintf(code_, sizeof code_, "%08lu", (unsigned long)(random % 100000000));
+  makeCode(code_);
   // Opened for writing, so a new Clover's empty list and a list that can't be read are told apart.
   Preferences flash;
   if (!flash.begin(space, false, Settings::partition)) return;
   broken_ = false;
   claimed_ = flash.isKey(claimedKey);
-  char text[96];
+  char text[placeText];
   if (flash.isKey(nextKey)) {
     flash.getString(nextKey, text, sizeof text);
     next_ = uint32_t(strtoul(text, nullptr, 10));
@@ -73,11 +147,11 @@ void Access::begin() {
     if (!flash.isKey(key)) continue;
     text[0] = '\0';
     flash.getString(key, text, sizeof text);
-    if (!readPlace(text, places_[i].hash, places_[i].who)) {
+    if (!readPlace(text, places_[i])) {
       places_[i] = Place();
       broken_ = true;
-    } else if (places_[i].who.phone >= next_) {
-      next_ = places_[i].who.phone + 1;
+    } else if (places_[i].phone >= next_) {
+      next_ = places_[i].phone + 1;
     }
   }
   flash.end();
@@ -86,7 +160,7 @@ void Access::begin() {
 Access::State Access::stateLocked(bool hasEntries) const {
   const bool open = !broken_ && !hasEntries && !claimed_;
   for (const Place& place : places_) {
-    if (place.who.role == Role::Parent && !open) return State::Claimed;
+    if (place.grant.role == Role::Parent && !open) return State::Claimed;
   }
   return open ? State::Open : State::Recovery;
 }
@@ -96,93 +170,343 @@ Access::State Access::state(bool hasEntries) const {
   return stateLocked(hasEntries);
 }
 
-Who Access::who(const char* token) {
+bool Access::over(const Place& place, uint32_t utc) {
+  if (!utc) return false;
+  return (place.grant.ends && utc >= place.grant.ends) || (!isSet(place.token) && place.codeEnds && utc >= place.codeEnds);
+}
+
+Who Access::whoOf(const Place& place) {
+  Who who;
+  who.role = place.grant.role;
+  who.person = place.grant.person;
+  who.phone = place.phone;
+  who.may = place.grant.may;
+  who.ends = place.grant.ends;
+  return who;
+}
+
+Who Access::who(const char* token, uint32_t now, uint32_t utc) {
   if (strlen(token) != tokenDigits) return Who();
-  uint8_t hash[32];
+  Hash hash;
   hashOf(token, hash);
   Who who;
   bool first = false;
   {
     std::lock_guard<std::mutex> hold(lock_);
-    for (const Place& place : places_) {
-      if (place.who.role != Role::None && sameBytes(place.hash, hash, sizeof hash)) who = place.who;
+    for (Place& place : places_) {
+      if (place.grant.role == Role::None || !isSet(place.token) || !same(place.token, hash)) continue;
+      if (over(place, utc)) {
+        who.ended = true;
+        continue;
+      }
+      who = whoOf(place);
+      place.seen = true;
+      place.seenAt = now;
+      first = isSet(place.code) || (who.parent() && !claimed_);
+      for (const Request& request : requests_) first |= request.id && request.phone == place.phone;
     }
-    first = who.role == Role::Parent && !claimed_;
   }
-  if (first) setClaimed();
+  if (first) firstUse(who.phone);
   return who;
 }
 
-// If it can't be saved, it holds until a restart, and the next use of the token tries again after that.
-void Access::setClaimed() {
+// The phone has its token, so what let it in stops working. If that can't be saved, it holds until a
+// restart, and the next use of the token tries again after that.
+void Access::firstUse(uint32_t phone) {
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
-  claimed_ = true;
-  Preferences flash;
-  if (flash.begin(space, false, Settings::partition)) flash.putString(claimedKey, "1");
-  flash.end();
+  for (Request& request : requests_) {
+    if (request.phone == phone) request = Request();
+  }
+  const int i = placeOf(phone);
+  if (i < 0) return;
+  if (isSet(places_[i].code)) {
+    memset(places_[i].code, 0, sizeof places_[i].code);
+    savePlace(uint8_t(i), places_[i]);
+  }
+  if (places_[i].grant.role == Role::Parent && !claimed_) {
+    claimed_ = true;
+    Preferences flash;
+    if (flash.begin(space, false, Settings::partition)) flash.putString(claimedKey, "1");
+    flash.end();
+  }
+  ++version_;
 }
 
-bool Access::setupCode(bool hasEntries, char (&out)[codeDigits + 1]) const {
+bool Access::stillIn(uint32_t phone, uint32_t utc) const {
+  std::lock_guard<std::mutex> hold(lock_);
+  const int i = placeOf(phone);
+  return i >= 0 && !over(places_[i], utc);
+}
+
+bool Access::setupCode(bool hasEntries, Code& out) const {
   std::lock_guard<std::mutex> hold(lock_);
   if (stateLocked(hasEntries) != State::Open) return false;
   memcpy(out, code_, sizeof out);
   return true;
 }
 
-Access::Claim Access::claim(const char* code, bool hasEntries, uint32_t now, Token& token, Who& who) {
+Access::Outcome Access::join(const char* code, const char* name, bool hasEntries, uint32_t now, uint32_t utc, Token& token,
+                             Who& who) {
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
-  if (stateLocked(hasEntries) != State::Open) return Claim::Closed;
+  const State state = stateLocked(hasEntries);
+  if (state == State::Recovery) return Outcome::Closed;
   if (guesses_ >= maxGuesses) {
-    if (now - guessedAt_ < guessWaitMs) return Claim::Wait;
+    if (now - guessedAt_ < guessWaitMs) return Outcome::TooMany;
     guesses_ = 0;
   }
-  if (strlen(code) != codeDigits ||
-      !sameBytes(reinterpret_cast<const uint8_t*>(code), reinterpret_cast<const uint8_t*>(code_), codeDigits)) {
-    ++guesses_;
-    guessedAt_ = now;
-    return Claim::WrongCode;
+  Hash given, setup;
+  hashOf(code, given);
+  hashOf(code_, setup);
+  if (state == State::Open && same(given, setup)) {
+    guesses_ = 0;
+    places_[0] = Place();  // One whose token was never used
+    Grant grant;
+    grant.role = Role::Parent;
+    grant.person = 1;
+    copyText(grant.name, name);
+    makeToken(token);
+    return addLocked(grant, utc, token, nullptr, who);
   }
-  guesses_ = 0;
-  places_[0] = Place();  // One whose token was never used
-  return addLocked(Role::Parent, 1, token, who) ? Claim::Joined : Claim::NotSaved;
+  for (uint8_t i = 0; i < maxPhones; ++i) {
+    const Place& place = places_[i];
+    if (place.grant.role == Role::None || !isSet(place.code) || !same(place.code, given) || over(place, utc)) continue;
+    guesses_ = 0;
+    if (*name) copyText(places_[i].grant.name, name);
+    return renewLocked(i, token, who);
+  }
+  ++guesses_;
+  guessedAt_ = now;
+  return Outcome::WrongCode;
 }
 
-bool Access::add(Role role, uint8_t person, Token& token, Who& who) {
+int Access::placeOf(uint32_t phone) const {
+  for (int i = 0; phone && i < maxPhones; ++i) {
+    if (places_[i].grant.role != Role::None && places_[i].phone == phone) return i;
+  }
+  return -1;
+}
+
+// An empty one, or else one that's over. A phone whose time is up keeps its place until it's needed, so
+// a parent can give it more time.
+int Access::freePlace(uint32_t utc) const {
+  int found = -1;
+  for (int i = 0; i < maxPhones; ++i) {
+    if (places_[i].grant.role == Role::None) return i;
+    if (over(places_[i], utc) && (found < 0 || places_[i].phone < places_[found].phone)) found = i;
+  }
+  return found;
+}
+
+Access::Outcome Access::addLocked(const Grant& grant, uint32_t utc, const char* token, const char* code, Who& who) {
+  const int i = freePlace(utc);
+  if (i < 0 || next_ == UINT32_MAX) return Outcome::Full;
+  Place place;
+  place.grant = grant;
+  place.phone = next_;
+  if (token) hashOf(token, place.token);
+  if (code) {
+    hashOf(code, place.code);
+    if (utc) place.codeEnds = utc + codeSeconds;
+  }
+  char next[12];
+  snprintf(next, sizeof next, "%lu", (unsigned long)next_ + 1);
+  // The number is used up first, so a power cut between the two can't give it to another phone.
+  Preferences flash;
+  const bool counted = flash.begin(space, false, Settings::partition) && flash.putString(nextKey, next) == strlen(next);
+  flash.end();
+  if (!counted) return Outcome::NotSaved;
+  ++next_;
+  if (!savePlace(uint8_t(i), place)) return Outcome::NotSaved;
+  places_[i] = place;
+  who = whoOf(place);
+  ++version_;
+  return Outcome::Done;
+}
+
+// A new token in a place whose last one, if any, never reached its phone
+Access::Outcome Access::renewLocked(uint8_t i, Token& token, Who& who) {
+  Place place = places_[i];
+  makeToken(token);
+  hashOf(token, place.token);
+  if (!savePlace(i, place)) {
+    token[0] = '\0';
+    return Outcome::NotSaved;
+  }
+  places_[i] = place;
+  who = whoOf(place);
+  ++version_;
+  return Outcome::Done;
+}
+
+Access::Request* Access::requestLocked(uint32_t id, uint32_t now) {
+  for (Request& request : requests_) {
+    if (id && request.id == id && now - request.at < requestMs) return &request;
+  }
+  return nullptr;
+}
+
+Access::Outcome Access::ask(const char* name, bool hasEntries, uint32_t now, Request& out) {
+  std::lock_guard<std::mutex> hold(lock_);
+  if (stateLocked(hasEntries) != State::Claimed) return Outcome::Closed;
+  Request* free = nullptr;
+  for (Request& request : requests_) {
+    if (!request.id || request.answer == Request::Refused || now - request.at >= requestMs) free = &request;
+  }
+  if (!free) return Outcome::TooMany;
+  *free = Request();
+  // No two waiting phones show the same phrase.
+  bool taken;
+  do {
+    const uint32_t random = random32();
+    snprintf(free->phrase, sizeof free->phrase, "%s %s", firstWord[random % words], secondWord[random / words % words]);
+    taken = false;
+    for (const Request& request : requests_) taken |= &request != free && strcmp(request.phrase, free->phrase) == 0;
+  } while (taken);
+  free->id = nextRequest_++;
+  free->at = now;
+  makeToken(free->secret);
+  copyText(free->name, name);
+  out = *free;
+  ++version_;
+  return Outcome::Done;
+}
+
+Access::Outcome Access::collect(uint32_t id, const char* secret, uint32_t now, uint32_t utc, Token& token, Who& who) {
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
-  return addLocked(role, person, token, who);
+  Request* request = requestLocked(id, now);
+  if (!request || strlen(secret) != tokenDigits ||
+      !sameBytes(reinterpret_cast<const uint8_t*>(secret), reinterpret_cast<const uint8_t*>(request->secret), tokenDigits)) {
+    return Outcome::NotFound;
+  }
+  if (request->answer == Request::Asked) return Outcome::Waiting;
+  if (request->answer == Request::Refused) return Outcome::Refused;
+  if (request->phone) {  // The last answer was lost.
+    const int i = placeOf(request->phone);
+    return i < 0 ? Outcome::NotFound : renewLocked(uint8_t(i), token, who);
+  }
+  makeToken(token);
+  const Outcome added = addLocked(request->grant, utc, token, nullptr, who);
+  if (added == Outcome::Done) request->phone = who.phone;
+  else token[0] = '\0';
+  return added;
 }
 
-bool Access::addLocked(Role role, uint8_t person, Token& token, Who& who) {
-  uint8_t i = 0;
-  while (i < maxPhones && places_[i].who.role != Role::None) ++i;
-  if (i == maxPhones || next_ == UINT32_MAX) return false;
-  uint8_t random[tokenDigits / 2];
-  esp_fill_random(random, sizeof random);
-  Token made;
-  hexOf(random, sizeof random, made);
-  Place place;
-  place.who = {role, person, next_};
-  hashOf(made, place.hash);
-  char key[8], text[96], next[12];
-  keyOf(i, key);
-  hexOf(place.hash, 32, text);
-  snprintf(text + 64, sizeof text - 64, " %u %u %lu", unsigned(role), unsigned(person), (unsigned long)next_);
-  snprintf(next, sizeof next, "%lu", (unsigned long)next_ + 1);
-  Preferences flash;
-  // The number is used up first, so a power cut between the two can't give it to another phone.
-  bool saved = flash.begin(space, false, Settings::partition) && flash.putString(nextKey, next) == strlen(next);
-  if (saved) {
-    ++next_;
-    saved = flash.putString(key, text) == strlen(text);
-  }
-  flash.end();
-  if (!saved) return false;
+Access::Outcome Access::allow(uint32_t id, const Grant& grant, uint32_t now, uint32_t utc) {
+  std::lock_guard<std::mutex> hold(lock_);
+  Request* request = requestLocked(id, now);
+  // Both parents may tap at once. The first answer stands.
+  if (!request || request->answer == Request::Refused) return Outcome::NotFound;
+  if (request->answer == Request::Allowed) return Outcome::Done;
+  if (freePlace(utc) < 0) return Outcome::Full;
+  request->answer = Request::Allowed;
+  request->at = now;
+  request->grant = grant;
+  if (!*grant.name) copyText(request->grant.name, request->name);
+  ++version_;
+  return Outcome::Done;
+}
+
+Access::Outcome Access::refuse(uint32_t id, uint32_t now) {
+  std::lock_guard<std::mutex> hold(lock_);
+  Request* request = requestLocked(id, now);
+  if (!request || request->answer == Request::Allowed) return Outcome::NotFound;
+  request->answer = Request::Refused;
+  ++version_;
+  return Outcome::Done;
+}
+
+Access::Outcome Access::add(const Grant& grant, uint32_t utc, Token& token, Who& who) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  makeToken(token);
+  const Outcome added = addLocked(grant, utc, token, nullptr, who);
+  if (added != Outcome::Done) token[0] = '\0';
+  return added;
+}
+
+Access::Outcome Access::invite(const Grant& grant, uint32_t utc, Code& code, Who& who) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  makeCode(code);
+  return addLocked(grant, utc, nullptr, code, who);
+}
+
+Access::Outcome Access::change(uint32_t phone, const Grant& grant) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  const int i = placeOf(phone);
+  if (i < 0) return Outcome::NotFound;
+  Place place = places_[i];
+  const Role role = place.grant.role;
+  place.grant = grant;
+  place.grant.role = role;
+  if (!savePlace(uint8_t(i), place)) return Outcome::NotSaved;
   places_[i] = place;
-  memcpy(token, made, sizeof made);
-  who = place.who;
+  ++version_;
+  return Outcome::Done;
+}
+
+Access::Outcome Access::remove(uint32_t phone) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  // One whose token may never have reached it doesn't count: it couldn't let anyone in.
+  int parents = 0;
+  for (const Place& place : places_) {
+    bool used = place.grant.role == Role::Parent;
+    for (const Request& request : requests_) used &= !request.id || request.phone != place.phone;
+    parents += used && place.phone != phone;
+  }
+  const int i = placeOf(phone);
+  if (i < 0) return Outcome::NotFound;
+  if (places_[i].grant.role == Role::Parent && !parents) return Outcome::LastParent;
+  char key[8];
+  keyOf(uint8_t(i), key);
+  Preferences flash;
+  const bool removed = flash.begin(space, false, Settings::partition) && flash.remove(key);
+  flash.end();
+  if (!removed) return Outcome::NotSaved;
+  places_[i] = Place();
+  for (Request& request : requests_) {
+    if (request.phone == phone) request = Request();
+  }
+  ++version_;
+  return Outcome::Done;
+}
+
+Access::Phone Access::phoneOf(const Place& place, uint32_t utc) {
+  Phone out;
+  out.grant = place.grant;
+  out.phone = place.phone;
+  out.waiting = !isSet(place.token);
+  out.ended = over(place, utc);
+  out.seen = place.seen;
+  out.seenAt = place.seenAt;
+  return out;
+}
+
+bool Access::at(uint8_t place, uint32_t utc, Phone& out) const {
+  std::lock_guard<std::mutex> hold(lock_);
+  if (place >= maxPhones || places_[place].grant.role == Role::None) return false;
+  out = phoneOf(places_[place], utc);
+  return true;
+}
+
+bool Access::find(uint32_t phone, uint32_t utc, Phone& out) const {
+  std::lock_guard<std::mutex> hold(lock_);
+  const int i = placeOf(phone);
+  if (i >= 0) out = phoneOf(places_[i], utc);
+  return i >= 0;
+}
+
+bool Access::request(uint8_t place, uint32_t now, Request& out) const {
+  std::lock_guard<std::mutex> hold(lock_);
+  if (place >= maxRequests) return false;
+  const Request& request = requests_[place];
+  if (!request.id || request.answer != Request::Asked || now - request.at >= requestMs) return false;
+  out = request;
   return true;
 }
 
@@ -193,28 +517,11 @@ bool Access::forget() {
   flash.end();
   if (!cleared) return false;
   for (Place& place : places_) place = Place();
+  for (Request& request : requests_) request = Request();
   next_ = 1;
   claimed_ = broken_ = false;
+  ++version_;
   return true;
-}
-
-bool Access::remove(uint32_t phone) {
-  std::lock_guard<std::mutex> burst(flashGate());
-  std::lock_guard<std::mutex> hold(lock_);
-  int found = -1, parents = 0;
-  for (int i = 0; i < maxPhones; ++i) {
-    if (places_[i].who.role == Role::None) continue;
-    parents += places_[i].who.role == Role::Parent;
-    if (places_[i].who.phone == phone) found = i;
-  }
-  if (found < 0 || (places_[found].who.role == Role::Parent && parents == 1)) return false;
-  char key[8];
-  keyOf(uint8_t(found), key);
-  Preferences flash;
-  const bool removed = flash.begin(space, false, Settings::partition) && flash.remove(key);
-  flash.end();
-  if (removed) places_[found] = Place();
-  return removed;
 }
 
 }  // namespace clover

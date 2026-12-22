@@ -171,10 +171,12 @@ bool Web::ours(httpd_req_t* request, char* host, size_t room) {
 }
 
 // Whose request this is. `cookie` keeps the token only when the cookie is what let it in.
-Who Web::caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) {
+Who Web::caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool& bearer) {
+  const TimeKeeper time = state_.board().time;
+  const uint32_t utc = time.known() ? time.utc(now) : 0;
   char given[sizeof "Bearer " + Access::tokenDigits];
   if (header(request, "Authorization", given, sizeof given) && strncasecmp(given, "Bearer ", 7) == 0) {
-    const Who who = access_.who(given + 7);
+    const Who who = access_.who(given + 7, now, utc);
     if (who.role != Role::None) {
       bearer = true;
       return who;
@@ -182,7 +184,7 @@ Who Web::caller(httpd_req_t* request, Access::Token& cookie, bool& bearer) {
   }
   size_t size = sizeof cookie;
   Who who;
-  if (httpd_req_get_cookie_val(request, "clover", cookie, &size) == ESP_OK) who = access_.who(cookie);
+  if (httpd_req_get_cookie_val(request, "clover", cookie, &size) == ESP_OK) who = access_.who(cookie, now, utc);
   if (who.role == Role::None) cookie[0] = '\0';
   return who;
 }
@@ -214,8 +216,8 @@ esp_err_t Web::answer(httpd_req_t* request) {
   call.post = post;
   call.path = path + 8;
   call.query = query;
-  call.who = caller(request, token, call.bearer);
   call.now = millis();
+  call.who = caller(request, call.now, token, call.bearer);
 
   if (post) {
     // Another site's page can't set these, or can't without asking first, and Clover never agrees.
@@ -240,7 +242,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
     const esp_err_t result = send(request, allowed, post ? "Connection: close\r\n" : "");
     return post ? ESP_FAIL : result;
   }
-  if (!post && strcmp(call.path, "live") == 0) return live(request, query);
+  if (!post && strcmp(call.path, "live") == 0) return live(request, query, call.who);
   if (post) {
     const size_t most = strcmp(call.path, "changes") == 0 ? changesMax : bodyMax;
     if (request->content_len > most) return refuse(request, 413, "too_large", "That's too much at once.", true);
@@ -290,7 +292,7 @@ esp_err_t Web::file(httpd_req_t* request, const char* path) {
   return sendAll(request, reinterpret_cast<const char*>(found->data), found->size) ? ESP_OK : ESP_FAIL;
 }
 
-esp_err_t Web::live(httpd_req_t* request, const char* query) {
+esp_err_t Web::live(httpd_req_t* request, const char* query, const Who& who) {
   char tab[17] = "";
   if (!queryText(query, "tab", tab, sizeof tab)) tab[0] = '\0';
   Stream* free = nullptr;
@@ -299,7 +301,7 @@ esp_err_t Web::live(httpd_req_t* request, const char* query) {
   {
     std::lock_guard<std::mutex> hold(streamsLock_);
     for (Stream& stream : streams_) {
-      if (!stream.request || !tab[0] || strcmp(stream.tab, tab) != 0) continue;
+      if (!stream.request || !tab[0] || stream.phone != who.phone || strcmp(stream.tab, tab) != 0) continue;
       // The page reloaded, so its old stream makes room at once, unless one is being closed already.
       stream.finished = true;
       if (old || closing_.exchange(true)) continue;
@@ -327,6 +329,8 @@ esp_err_t Web::live(httpd_req_t* request, const char* query) {
   free->request = copy;
   free->fd = httpd_req_to_sockfd(copy);
   strcpy(free->tab, tab);
+  free->phone = who.phone;
+  free->parent = who.parent();
   free->sentAt = free->roomAt = millis();
   return ESP_OK;
 }
@@ -346,11 +350,16 @@ void Web::tell(Stream& stream, const Hints& is, uint32_t now) {
              (unsigned long)is.seq);
     stream.finished = !say(stream, text, now);
   }
-  if (!stream.finished && !stream.fresh && stream.told.settings != is.settings) {
+  // The rest is about what only a parent can ask for, except the room.
+  const bool more = stream.parent && !stream.fresh;
+  if (!stream.finished && more && stream.told.settings != is.settings) {
     stream.finished = !say(stream, "event: settings\ndata: {}\n\n", now);
   }
-  if (!stream.finished && !stream.fresh && stream.told.parts != is.parts) {
+  if (!stream.finished && more && stream.told.parts != is.parts) {
     stream.finished = !say(stream, "event: health\ndata: {}\n\n", now);
+  }
+  if (!stream.finished && more && stream.told.access != is.access) {
+    stream.finished = !say(stream, "event: access\ndata: {}\n\n", now);
   }
   if (!stream.finished && now - stream.roomAt >= roomEveryMs) {
     stream.roomAt = now;
@@ -369,11 +378,15 @@ void Web::tick(uint32_t now, const char* address) {
     partsAt_ = now;
     parts_ = partStates(state_.snapshot());
   }
-  const Hints is = {log_.seq(), settings_.version(), parts_};
+  const Hints is = {log_.seq(), settings_.version(), parts_, access_.version()};
+  const TimeKeeper time = state_.board().time;
+  const uint32_t utc = time.known() ? time.utc(now) : 0;
   bool wantClose = false;
   std::lock_guard<std::mutex> hold(streamsLock_);
   for (Stream& stream : streams_) {
     if (!stream.request) continue;
+    // A phone that was removed, or whose time is up, hears nothing more.
+    if (!stream.finished && !access_.stillIn(stream.phone, utc)) stream.finished = true;
     if (!stream.finished) tell(stream, is, now);
     if (!stream.finished && now - stream.sentAt >= pingEveryMs) stream.finished = !say(stream, ": ping\n\n", now);
     if (!stream.finished && now - stream.peekedAt >= peekEveryMs) {

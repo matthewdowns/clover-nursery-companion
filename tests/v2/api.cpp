@@ -67,6 +67,19 @@ struct Board {
     body.assign(reply.data(), reply.size());
     return status;
   }
+  Who known(const char* given) {
+    const TimeKeeper time = state.board().time;
+    return access.who(given, now, time.known() ? time.utc(now) : 0);
+  }
+  // A member of the last reply, such as the code in it
+  string member(const char* name) const {
+    char text[64] = "";
+    int64_t number;
+    const Json json = Json::parse(body.data(), body.size())[name];
+    if (json.number(number)) return std::to_string(number);
+    json.text(text, sizeof text);
+    return text;
+  }
   int get(const char* target, const Who& who = wren) { return call(false, target, "", who); }
   int post(const char* target, const string& json, const Who& who = wren) { return call(true, target, json, who); }
   bool says(const char* text) const { return body.find(text) != string::npos; }
@@ -109,19 +122,22 @@ void joinTests() {
     Board clover;
     const Who nobody;
     for (const char* path : {"now", "changes", "entries", "entries/00000000000a0001/history", "room/history",
-                             "settings", "health", "nothing/such"}) {
+                             "settings", "health", "access", "doses", "shift", "live", "nothing/such"}) {
       assert(clover.get(path, nobody) == 401 && clover.says("\"not_joined\""));
-      assert(clover.get(path, {Role::Helper, 2, 5}) == 403 && clover.get(path, {Role::Key, 0, 6}) == 403);
     }
-    for (const char* path : {"changes", "settings", "clock"}) assert(clover.post(path, "{}", nobody) == 401);
+    for (const char* path : {"changes", "settings", "clock", "access/allow", "access/key", "access/remove"}) {
+      assert(clover.post(path, "{}", nobody) == 401);
+    }
     assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":false") && clover.says("\"you\":null"));
 
     assert(clover.access.setupCode(false, code) && strlen(code) == 8);
     // No code, a wrong one, and too many of them
-    assert(clover.post("join", "{}", nobody) == 403);
+    assert(clover.post("join", "{}", nobody) == 400);
+    // Nobody is there to answer a request yet.
+    assert(clover.post("join", R"({"name":"A stranger's phone"})", nobody) == 403 && clover.says("setup code"));
     string wrong = code;
     wrong[3] = wrong[3] == '9' ? '0' : char(wrong[3] + 1);
-    for (int i = 1; i < Access::maxGuesses; ++i) assert(clover.post("join", "{\"code\":\"" + wrong + "\"}", nobody) == 403);
+    for (int i = 0; i < Access::maxGuesses; ++i) assert(clover.post("join", "{\"code\":\"" + wrong + "\"}", nobody) == 403);
     const string right = string("{\"code\":\"") + code + "\"}";
     assert(clover.post("join", right, nobody) == 429);
     clover.now += Access::guessWaitMs;
@@ -131,45 +147,59 @@ void joinTests() {
     memcpy(token, clover.token, sizeof token);
     assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":false"));
     assert(clover.post("join", right, nobody) == 200 && strcmp(token, clover.token) != 0);
-    assert(clover.access.who(token).role == Role::None);
+    assert(clover.known(token).role == Role::None);
     memcpy(token, clover.token, sizeof token);
-    assert(clover.access.who(token).role == Role::Parent);
+    assert(clover.known(token).role == Role::Parent);
     // Only its hash is kept.
     for (const auto& stored : board::nvs) assert(stored.second.find(token) == string::npos);
-    // Everyone after the first is refused, code or not.
+    // It lets in only the first.
     assert(!clover.access.setupCode(false, code) && clover.post("join", right, nobody) == 403);
     assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":true"));
   }
   Board again;
-  assert(again.access.who(token).role == Role::Parent && !again.access.setupCode(false, code));
+  assert(again.known(token).role == Role::Parent && !again.access.setupCode(false, code));
   string other = token;
   other[31] = other[31] == '0' ? '1' : '0';
-  assert(again.access.who(other.c_str()).role == Role::None && again.access.who("").role == Role::None);
+  assert(again.known(other.c_str()).role == Role::None && again.known("").role == Role::None);
 }
+
+Access::Grant grantOf(Role role, uint8_t person, uint32_t may = 0, uint32_t ends = 0) {
+  Access::Grant grant;
+  grant.role = role;
+  grant.person = person;
+  grant.may = may;
+  grant.ends = ends;
+  snprintf(grant.name, sizeof grant.name, "Phone of %u", unsigned(person));
+  return grant;
+}
+
+using Outcome = Access::Outcome;
 
 void phoneTests() {
   board::blank();
   Access::Token token, second, helper;
   Who first, who;
+  const Access::Grant wrens = grantOf(Role::Parent, 1), help = grantOf(Role::Helper, 2);
+  auto role = [](Access& access, const char* token) { return access.who(token, 0, 0).role; };
   // Power lost at any write of the first join: the next try still gets in.
   for (int writes = 0; writes < 3; ++writes) {
     board::blank();
-    char code[Access::codeDigits + 1];
+    Access::Code code;
     {
       Access access;
       access.begin();
       assert(access.setupCode(false, code));
       board::nvsWritesLeft = writes;
-      if (access.claim(code, false, 0, token, who) == Access::Claim::Joined) assert(access.who(token).role == Role::Parent);
+      if (access.join(code, "", false, 0, 0, token, who) == Outcome::Done) assert(role(access, token) == Role::Parent);
       board::nvsWritesLeft = -1;
     }
     Access access;
     access.begin();
     assert(access.state(false) == Access::State::Open && access.setupCode(false, code));
-    assert(access.claim(code, false, 0, token, who) == Access::Claim::Joined && access.who(token).role == Role::Parent);
+    assert(access.join(code, "", false, 0, 0, token, who) == Outcome::Done && role(access, token) == Role::Parent);
     assert(access.state(false) == Access::State::Claimed);
     // The console's way back in, for a phone that lost its token
-    assert(access.forget() && access.state(false) == Access::State::Open && access.who(token).role == Role::None);
+    assert(access.forget() && access.state(false) == Access::State::Open && role(access, token) == Role::None);
     Access again;
     again.begin();
     assert(again.state(false) == Access::State::Open);
@@ -178,38 +208,55 @@ void phoneTests() {
   {
     Access access;
     access.begin();
-    assert(access.add(Role::Parent, 1, token, first) && first.phone == 1);
-    assert(access.add(Role::Helper, 2, helper, who) && who.phone == 2);
+    assert(access.add(wrens, 0, token, first) == Outcome::Done && first.phone == 1);
+    assert(access.add(help, 0, helper, who) == Outcome::Done && who.phone == 2);
     // The last parent stays: with nobody left, whoever came next could have claimed the family's log.
-    assert(!access.remove(first.phone) && access.who(token).role == Role::Parent);
-    assert(access.add(Role::Parent, 3, second, who) && who.phone == 3);
-    assert(access.remove(3) && access.who(second).role == Role::None && access.remove(2));
+    assert(access.remove(first.phone) == Outcome::LastParent && role(access, token) == Role::Parent);
+    assert(access.add(grantOf(Role::Parent, 3), 0, second, who) == Outcome::Done && who.phone == 3);
+    const uint32_t version = access.version();
+    assert(access.remove(3) == Outcome::Done && role(access, second) == Role::None && access.remove(2) == Outcome::Done);
+    assert(access.version() != version && !access.stillIn(3, 0) && access.stillIn(1, 0));
+    assert(access.remove(3) == Outcome::NotFound && access.remove(0) == Outcome::NotFound);
   }
   {
     // Phone 3 was the newest and is gone. The next is still 4, so its old entries stay its own.
     Access access;
     access.begin();
-    assert(access.who(helper).role == Role::None);
-    assert(access.add(Role::Helper, 2, helper, who) && who.phone == 4 && access.remove(4));
+    assert(role(access, helper) == Role::None);
+    assert(access.add(help, 0, helper, who) == Outcome::Done && who.phone == 4 && access.remove(4) == Outcome::Done);
     for (uint32_t phone = 5; phone < 300; ++phone) {
-      assert(access.add(Role::Helper, 2, helper, who) && who.phone == phone && access.remove(phone));
+      assert(access.add(help, 0, helper, who) == Outcome::Done && who.phone == phone && access.remove(phone) == Outcome::Done);
     }
-    for (int i = 1; i < Access::maxPhones; ++i) assert(access.add(Role::Helper, 2, helper, who));
-    assert(!access.add(Role::Helper, 2, helper, who));
+    for (int i = 1; i < Access::maxPhones; ++i) assert(access.add(help, 0, helper, who) == Outcome::Done);
+    assert(access.add(help, 0, helper, who) == Outcome::Full);
     // Flash that won't take it: no phone is let in that a restart would forget.
-    assert(access.remove(who.phone));
+    assert(access.remove(300) == Outcome::Done);
     board::nvsWritesLeft = 0;
-    assert(!access.add(Role::Parent, 2, helper, who));
+    assert(access.add(wrens, 0, helper, who) == Outcome::NotSaved && !helper[0]);
+    assert(access.change(301, wrens) == Outcome::NotSaved && access.remove(301) == Outcome::NotSaved);
     board::nvsWritesLeft = -1;
+    assert(access.stillIn(301, 0));
+    // The longest name there is, and what it may do, come back after a restart. Its role never changes.
+    Access::Grant longest = grantOf(Role::Parent, maxPeople, UINT32_MAX, UINT32_MAX);
+    memset(longest.name, 'x', Access::nameBytes);
+    longest.name[Access::nameBytes] = '\0';
+    assert(access.change(301, longest) == Outcome::Done);
+    Access again;
+    again.begin();
+    Access::Phone phone;
+    assert(again.find(301, 0, phone) && phone.grant.role == Role::Helper && phone.grant.person == maxPeople);
+    assert(phone.grant.may == UINT32_MAX && phone.grant.ends == UINT32_MAX && strlen(phone.grant.name) == Access::nameBytes);
   }
   // A list that can't be read is not an empty one.
-  char code[Access::codeDigits + 1];
+  Access::Code code;
   board::nvsBroken = true;
   Access broken;
   broken.begin();
   board::nvsBroken = false;
   assert(broken.state(false) == Access::State::Recovery && !broken.setupCode(false, code));
-  assert(broken.claim("", false, 0, token, who) == Access::Claim::Closed);
+  assert(broken.join("", "", false, 0, 0, token, who) == Outcome::Closed);
+  Access::Request asked;
+  assert(broken.ask("Ash", false, 0, asked) == Outcome::Closed);
   board::nvs["settings:access/p1"] = "nonsense";
   Access damaged;
   damaged.begin();
@@ -223,6 +270,255 @@ void phoneTests() {
   assert(!clover.access.setupCode(true, code) && clover.access.setupCode(false, code));
   assert(clover.post("join", string("{\"code\":\"") + code + "\"}", Who()) == 403 && clover.says("can't be claimed again"));
   assert(clover.get("hello", Who()) == 200 && clover.says("\"claimed\":true"));
+}
+
+// A Clover with Wren's phone, whose token is used, and Robin as person 2
+struct Home : Board {
+  Access::Token wrens = "";
+  Home() {
+    Access::Code code;
+    Who who;
+    assert(access.setupCode(false, code));
+    assert(access.join(code, "Wren's phone", false, now, start, wrens, who) == Outcome::Done);
+    assert(known(wrens).phone == 1);
+    assert(save(create("00000000000c0001", R"("kind":"person","d":{"json":"{}"})")) == "saved");
+    assert(save(create("00000000000c0002", R"("kind":"person","d":{"json":"{}"})")) == "saved");
+  }
+  static string asked(const string& request, const string& secret) {
+    return "{\"request\":" + request + ",\"secret\":\"" + secret + "\"}";
+  }
+  // Makes a helper with a code and returns it as the web server would.
+  Who helper(const string& rest) {
+    assert(post("access/invite", "{\"name\":\"Jo\",\"person\":2," + rest + "}") == 200);
+    assert(post("join", "{\"code\":\"" + member("code") + "\"}", Who()) == 200);
+    return known(token);
+  }
+};
+
+// A second parent's phone: it asks, both phones show the same two words, and a parent answers.
+void approvalTests() {
+  board::blank();
+  Home clover;
+  const Who nobody;
+  const string name = R"({"name":"Ash's phone"})";
+  assert(clover.post("join", name, nobody) == 200 && clover.says("\"waiting\":true"));
+  const string request = clover.member("request"), secret = clover.member("secret"), phrase = clover.member("phrase");
+  const string asked = Home::asked(request, secret);
+  assert(secret.size() == 32 && phrase.find(' ') != string::npos && !clover.token[0]);
+  assert(clover.post("join", asked, nobody) == 200 && clover.body == "{\"waiting\":true}");
+  // Another phone can't collect the answer, and the secret is never shown to anyone else.
+  assert(clover.post("join", Home::asked(request, string(32, '0')), nobody) == 404);
+  assert(clover.get("access") == 200 && clover.says(phrase.c_str()) && clover.says("Ash's phone") && !clover.says(secret.c_str()));
+
+  const string yes = "{\"request\":" + request + ",\"person\":2}";
+  assert(clover.post("access/allow", "{\"request\":" + request + "}") == 400);
+  assert(clover.post("access/allow", "{\"request\":" + request + ",\"person\":3}") == 400 && clover.says("no such person"));
+  assert(clover.post("access/allow", "{\"request\":" + request + ",\"person\":2,\"role\":\"key\"}") == 400);
+  assert(clover.post("access/allow", R"({"request":99,"person":2})") == 404);
+  assert(clover.post("access/allow", yes) == 200 && !clover.says(phrase.c_str()));
+  assert(clover.post("access/allow", yes) == 200);  // Both parents tapped.
+  assert(clover.post("access/refuse", "{\"request\":" + request + "}") == 404);
+  // The answer with the token is lost, so the phone asks again and gets another in the same place.
+  assert(clover.post("join", asked, nobody) == 200 && clover.says("\"role\":\"parent\"") && clover.says("\"phone\":2"));
+  const string lost = clover.token;
+  // Until it has a token that works, it isn't a parent who could let anyone in.
+  assert(clover.post("access/remove", R"({"phone":1})") == 409 && clover.says("\"last_parent\""));
+  assert(clover.post("join", asked, nobody) == 200 && clover.says("\"phone\":2") && lost != clover.token);
+  const string token = clover.token;
+  assert(clover.known(lost.c_str()).role == Role::None);
+  const Who ash = clover.known(token.c_str());
+  assert(ash.role == Role::Parent && ash.person == 2 && ash.phone == 2);
+  assert(clover.post("join", asked, nobody) == 404);  // Used, so it's over.
+  assert(clover.post("join", asked, ash) == 409 && clover.says("\"joined\""));
+  clover.now += 5000;
+  assert(clover.get("access") == 200 && clover.says(R"("name":"Ash's phone","seen":5)"));
+
+  // Either parent may change or remove the other's phone.
+  assert(clover.post("access/change", R"({"phone":2,"name":"Ash's old phone"})", ash) == 200 && clover.says("old phone"));
+  assert(clover.post("access/change", R"({"phone":2,"may":["room"]})") == 400);
+  assert(clover.post("access/change", R"({"phone":2,"name":"a\nb"})") == 400);
+  assert(clover.post("access/change", R"({"phone":9,"name":"Nobody"})") == 404);
+  assert(clover.post("access/remove", R"({"phone":2})") == 200 && clover.known(token.c_str()).role == Role::None);
+  assert(clover.post("access/remove", R"({"phone":2})") == 404 && clover.post("access/remove", "{}") == 404);
+  assert(clover.post("access/nothing", "{}") == 404 && clover.get("access/remove") == 404);
+
+  // Refused
+  assert(clover.post("join", name, nobody) == 200);
+  const string other = clover.member("request"), its = Home::asked(other, clover.member("secret"));
+  assert(clover.post("access/refuse", "{\"request\":" + other + "}") == 200);
+  assert(clover.post("access/allow", "{\"request\":" + other + ",\"person\":2}") == 404);
+  assert(clover.post("join", its, nobody) == 403 && clover.says("\"refused\""));
+  // Four may wait at once, each with its own words, for ten minutes.
+  string phrases;
+  for (int i = 0; i < Access::maxRequests; ++i) {
+    assert(clover.post("join", name, nobody) == 200);
+    assert(phrases.find(clover.member("phrase")) == string::npos);
+    phrases += clover.member("phrase") + ";";
+  }
+  const string late = Home::asked(clover.member("request"), clover.member("secret"));
+  assert(clover.post("join", name, nobody) == 429);
+  clover.now += Access::requestMs;
+  assert(clover.post("join", late, nobody) == 404 && clover.get("access") == 200 && clover.says("\"requests\":[]"));
+  assert(clover.post("join", name, nobody) == 200);
+}
+
+// A helper sees the baby's day and logs what it was let. Everything else is a parent's.
+void helperTests() {
+  board::blank();
+  Home clover;
+  const Who nobody;
+  assert(clover.save(create("0000000000000025", R"("kind":"howTo","d":{"json":"{\"nap\":\"White noise\"}"})")) == "saved");
+  assert(clover.save(create("00000000000b0001", R"("kind":"child","d":{"json":"{\"name\":\"Fern\"}"})")) == "saved");
+  assert(clover.save(create("00000000000b0002", R"("kind":"letter","d":{"text":"Dear Fern"})")) == "saved");
+  assert(clover.save(create("00000000000b0003", R"("kind":"note","note":"Between us")")) == "saved");
+  assert(clover.save(create("00000000000b0004", R"("kind":"medicine","note":"Between us","d":{"name":"Vitamin D","amount":"1 drop","reason":"Private"})")) == "saved");
+  assert(clover.save(create("00000000000b0005", R"("kind":"bottle","note":"Between us","d":{"ml":90})")) == "saved");
+  assert(clover.save(create("00000000000b0006", R"("kind":"sleep","running":true,"note":"Between us")")) == "saved");
+  assert(clover.save(create("00000000000b0007", R"("kind":"pump","d":{"leftMl":40})")) == "saved");
+
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":["letter"]})") == 400);
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":"bottle"})") == 400);
+  assert(clover.post("access/invite", R"({"person":2,"may":[]})") == 400);
+  assert(clover.post("access/invite", R"({"name":"Jo","may":[]})") == 400);
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"ends":1798000000})") == 400);
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":["bottle","sleep"],"ends":1798040000})") == 200);
+  const string code = clover.member("code"), phone = clover.member("phone");
+  assert(code.size() == 8 && phone == "2");
+  for (const auto& stored : board::nvs) assert(stored.second.find(code) == string::npos);
+  assert(clover.get("access") == 200 && clover.says("\"waiting\":true") && !clover.says(code.c_str()));
+  // The code is good until a token has been used once.
+  assert(clover.post("join", "{\"code\":\"" + code + "\"}", wren) == 409);  // A parent trying it out keeps their phone.
+  assert(clover.post("join", "{\"code\":\"" + code + "\"}", nobody) == 200 && clover.says("\"helper\""));
+  assert(clover.post("join", "{\"code\":\"" + code + "\"}", nobody) == 200 && clover.says("\"phone\":2"));
+  const string token = clover.token;
+  const Who jo = clover.known(token.c_str());
+  assert(jo.role == Role::Helper && jo.phone == 2 && jo.person == 2);
+  assert(clover.post("join", "{\"code\":\"" + code + "\"}", nobody) == 403 && clover.says("\"wrong_code\""));
+
+  // Every parent's route, by name
+  for (const char* path : {"changes", "entries", "entries?kind=letter", "entries/00000000000b0002/history",
+                           "entries/00000000000b0005/history", "room/history", "settings", "health", "access"}) {
+    assert(clover.get(path, jo) == 403 && clover.says("\"not_allowed\""));
+  }
+  for (const char* path : {"settings", "clock", "access/allow", "access/refuse", "access/invite", "access/key",
+                           "access/change", "access/remove", "live", "now"}) {
+    assert(clover.post(path, "{}", jo) == 403);
+  }
+  assert(clover.get("hello", jo) == 200 && clover.says(R"("may":["bottle","sleep"],"ends":1798040000)"));
+  assert(clover.get("now", jo) == 200 && clover.says("\"ml\":90") && clover.says("\"kind\":\"sleep\"") && clover.says("\"room\""));
+  assert(!clover.says("Between us") && !clover.says("pump") && !clover.says("\"by\"") && !clover.says("storage"));
+  assert(clover.get("doses", jo) == 200 && clover.says("Vitamin D") && clover.says("1 drop"));
+  assert(!clover.says("Private") && !clover.says("Between us"));
+  assert(clover.get("doses") == 200 && clover.says("Private"));
+  assert(clover.get("shift", jo) == 200 && clover.says("White noise") && clover.says("Fern") && clover.says("\"entries\":[]"));
+  assert(!clover.says("Dear") && !clover.says("Between us") && !clover.says("person"));
+
+  // It adds what it may, and sees and mends its own.
+  assert(clover.save(create(a, R"("kind":"bottle","note":"All gone","d":{"ml":60})"), jo) == "saved" && clover.says("All gone"));
+  assert(clover.save(create(b, R"("kind":"diaper")"), jo) == "refused:kind");
+  assert(clover.save(create(b, R"("kind":"letter","d":{"text":"x"})"), jo) == "refused:kind");
+  assert(clover.save(create(b, R"("kind":"person","d":{"json":"{}"})"), jo) == "refused:kind");
+  assert(clover.save(edit(a, 1, R"({"d":{"ml":70}})"), jo) == "saved");
+  assert(clover.save(only("remove", a), jo) == "saved" && clover.save(only("putBack", a), jo) == "saved");
+  assert(clover.get("shift", jo) == 200 && clover.says("All gone") && clover.says("\"ml\":70"));
+
+  // Not anybody else's, and it isn't told that they exist.
+  for (const char* id : {"00000000000b0002", "00000000000b0003", "00000000000b0005"}) {
+    assert(clover.save(edit(id, 1, R"({"note":"x"})"), jo) == "unknown" && !clover.says("\"entry\""));
+    assert(clover.save(only("remove", id), jo) == "unknown" && clover.save(only("putBack", id), jo) == "unknown");
+    assert(clover.save(create(id, R"("kind":"bottle")"), jo) == "conflict");
+    assert(!clover.says("Between us") && !clover.says("Dear"));
+  }
+  assert(clover.save(create(b, R"("kind":"sleep","running":true)"), jo) == "running");
+  assert(clover.says("00000000000b0006") && !clover.says("Between us"));
+  // But whoever picks the baby up can end the sleep.
+  const string stop = R"({"op":"stop","id":"00000000000b0006","base":1,"end":1798000300})";
+  assert(clover.save(stop, jo) == "saved" && clover.says("1798000300") && !clover.says("Between us"));
+  assert(clover.save(stop, jo) == "same" && !clover.says("Between us"));
+  assert(clover.save(only("remove", "00000000000b0006"), jo) == "unknown");
+  assert(clover.save(create(c, R"("kind":"breast","running":true)")) == "saved");
+  assert(clover.save(string(R"({"op":"stop","id":")") + c + R"(","end":1798000300})", jo) == "unknown");
+  // Once a parent has added their own words to its entry, it's the parent's.
+  assert(clover.save(edit(a, 4, R"({"note":"Between us"})")) == "saved");
+  assert(clover.save(edit(a, 5, R"({"d":{"ml":80}})"), jo) == "refused:id" && !clover.says("Between us"));
+  assert(clover.get("shift", jo) == 200 && !clover.says("Between us"));
+  // Its own entries close after a day, whatever time it gives them.
+  assert(clover.save(create(b, R"("kind":"bottle","loggedAt":1890000000)"), jo) == "saved");
+  assert(clover.save(edit(b, 1, R"({"note":"x"})"), jo) == "refused:id");
+  assert(clover.save(create("00000000000a0004", R"("kind":"bottle")"), jo) == "saved");
+  assert(clover.post("access/change", R"({"phone":2,"may":["bottle"],"ends":null})") == 200);
+  const Who same = clover.known(token.c_str());
+  assert(same.may == 1u << 2 && same.ends == 0 && clover.save(create("00000000000a0005", R"("kind":"sleep")"), same) == "refused:kind");
+  clover.setTime(start + 86401, TimeQuality::Clock);
+  assert(clover.save(edit("00000000000a0004", 1, R"({"note":"x"})"), same) == "refused:id");
+  assert(clover.get("doses", same) == 200 && clover.says("\"doses\":[]"));
+}
+
+// How a helper's time ends
+void endingTests() {
+  board::blank();
+  Home clover;
+  const Who nobody;
+  const Who jo = clover.helper(R"("may":["bottle"],"ends":1798040000)");
+  const string token = clover.token;
+  assert(jo.role == Role::Helper && clover.access.stillIn(jo.phone, 1798039999) && !clover.access.stillIn(jo.phone, 1798040000));
+  clover.setTime(1798040000, TimeQuality::Clock);
+  const Who over = clover.known(token.c_str());
+  assert(over.role == Role::None && over.ended && clover.get("now", over) == 401 && clover.says("\"ended\""));
+  assert(clover.get("hello", over) == 200 && clover.says("\"you\":null,\"ended\":true"));
+  assert(clover.get("access") == 200 && clover.says("\"ended\":true"));
+  // More time, without a new code
+  assert(clover.post("access/change", "{\"phone\":" + std::to_string(jo.phone) + R"(,"ends":1798080000})") == 200);
+  assert(clover.known(token.c_str()).role == Role::Helper);
+  // An unknown time ends nobody's stay.
+  assert(clover.access.who(token.c_str(), 0, 0).role == Role::Helper);
+
+  // Removed, whether or not its code was ever used
+  assert(clover.post("access/remove", "{\"phone\":" + std::to_string(jo.phone) + "}") == 200);
+  assert(clover.known(token.c_str()).role == Role::None && !clover.known(token.c_str()).ended);
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":[]})") == 200);
+  string code = clover.member("code");
+  assert(clover.post("access/remove", "{\"phone\":" + clover.member("phone") + "}") == 200);
+  assert(clover.post("join", "{\"code\":\"" + code + "\"}", nobody) == 403);
+  // A code nobody uses is over after a week.
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":[]})") == 200);
+  code = clover.member("code");
+  clover.setTime(1798040000 + Access::codeSeconds, TimeQuality::Clock);
+  assert(clover.post("join", "{\"code\":\"" + code + "\"}", nobody) == 403);
+  // Those that are over make room when it's needed.
+  for (int i = 1; i < Access::maxPhones; ++i) {
+    assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":[]})") == 200);
+  }
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":[]})") == 409 && clover.says("\"full\""));
+  assert(clover.known(clover.wrens).role == Role::Parent);
+}
+
+// A key for a Shortcut does only what was ticked.
+void keyTests() {
+  board::blank();
+  Home clover;
+  assert(clover.save(create(a, R"("kind":"bottle","note":"Between us","d":{"ml":90})")) == "saved");
+  auto key = [&](const char* may) {
+    assert(clover.post("access/key", string(R"({"name":"Kitchen button","may":)") + may + "}") == 200);
+    const string key = clover.member("key");
+    assert(key.size() == 32);
+    const Who who = clover.known(key.c_str());
+    assert(who.role == Role::Key && who.person == 0);
+    return who;
+  };
+  const Who room = key(R"(["room"])"), care = key(R"(["care"])"), log = key(R"(["diaper"])"), lights = key(R"(["lights"])");
+  assert(clover.get("now", room) == 200 && clover.says("co2Ppm") && !clover.says("bottle") && !clover.says("last"));
+  assert(clover.get("room/history", room) == 200 && clover.get("room/history", care) == 403);
+  assert(clover.get("now", care) == 200 && !clover.says("co2Ppm") && clover.says("\"ml\":90") && !clover.says("Between us"));
+  assert(clover.get("doses", care) == 200 && clover.get("doses", room) == 403);
+  for (const Who& who : {log, lights}) assert(clover.get("now", who) == 403 && clover.get("doses", who) == 403);
+  for (const Who& who : {room, care, log, lights}) {
+    for (const char* path : {"shift", "live", "changes", "entries", "settings", "health", "access"}) assert(clover.get(path, who) == 403);
+  }
+  const string diaper = create(b, R"("kind":"diaper","d":{"what":"wet"})");
+  assert(clover.save(diaper, room) == "403" && clover.save(diaper, lights) == "403" && clover.save(diaper, log) == "saved");
+  // With no right to see the care, it isn't shown what's in the way.
+  assert(clover.save(create(a, R"("kind":"diaper")"), log) == "conflict" && !clover.says("\"entry\""));
 }
 
 // A save sent again, because its answer was lost
@@ -687,6 +983,10 @@ void roomTests() {
 int main() {
   joinTests();
   phoneTests();
+  approvalTests();
+  helperTests();
+  endingTests();
+  keyTests();
   repeatTests();
   undoneTests();
   conflictTests();

@@ -25,6 +25,7 @@ bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong);
 enum class Detail : uint8_t {
   Full,   // Everything, with what this firmware doesn't know in `raw`
   Short,  // For a summary: long texts are cut, and `short` says so.
+  Care,   // For a helper: what happened and when, without who, notes or a family's own words
 };
 void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail = Detail::Full);
 
@@ -45,6 +46,7 @@ Step stopEntry(Draft& entry, uint32_t end);
 Step switchSide(Draft& entry, bool right, uint32_t at);
 
 void setLogged(Draft& entry, uint32_t loggedAt);
+uint32_t loggedAt(const Record& record);  // Its start, if that isn't known
 
 bool readId(const Json& json, uint64_t& out);
 bool readId(const char* text, uint64_t& out);  // Exactly 16 digits

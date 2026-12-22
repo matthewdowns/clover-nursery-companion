@@ -218,7 +218,10 @@ constexpr KindSpec all[] = {
 #undef CLOVER_KIND
 
 constexpr uint8_t kindBreast = 1, kindBottle = 2, kindTube = 3, kindPump = 5, kindDiaper = 6, kindSleep = 7;
-constexpr uint8_t kindPerson = 32, kindChild = 33;
+constexpr uint8_t kindMedicine = 8, kindCustom = 13, kindItem = 24;
+constexpr uint8_t kindPerson = 32, kindChild = 33, kindUnits = 36, kindHowTo = 37, kindContacts = 38;
+// A helper may be let log the kinds up to this one. The rest are the family's own.
+constexpr uint8_t lastCare = kindCustom;
 
 inline const KindSpec* byNumber(uint8_t number) {
   for (const KindSpec& kind : all) {

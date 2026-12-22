@@ -13,7 +13,9 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <map>
 #include <mutex>
+#include <regex>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -164,7 +166,10 @@ void help() {
        "  !upload good|crash|nowifi|corrupt [wrongkey|badsha|stall]   send an image over Wi-Fi, as\n"
        "                                 tools/v2.py upload --wifi does, signed with the stored key\n"
        "  !http GET|POST <path> [body]   ask the board's API as a phone does. It keeps the token a join\n"
-       "                                 gives it, even over a restart. $CODE stands for the setup code\n"
+       "                                 gives it, even over a restart. $CODE stands for the setup code, or\n"
+       "                                 the last code a parent made; $REQUEST and $SECRET for the last\n"
+       "                                 request to join\n"
+       "  !http as <name>                be another phone from here on, with a token of its own\n"
        "  !http forget                   the phone loses its token\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
@@ -183,24 +188,48 @@ void help() {
        "Anything else goes to the device console. Try help.");
 }
 
-// Where the simulated phone keeps its token. No firmware namespace is called this.
-const char* const phoneToken = "phone/token";
+// Where the simulated phones keep their tokens, and which phone is asking. No firmware namespace is
+// called this.
+const char* const phoneNow = "phone/now";
+
+std::string phoneToken() {
+  const auto chosen = world().nvs.find(phoneNow);
+  return "phone/token-" + (chosen == world().nvs.end() ? std::string("first") : std::string(chosen->second));
+}
+
+// What the last reply that had them said, for the next request to use
+std::map<std::string, std::string> kept;
+
+void keep(const char* word, const char* pattern) {
+  std::smatch found;
+  if (std::regex_search(lastBody, found, std::regex(pattern))) kept[word] = found[1];
+}
 
 void askApi(std::istringstream& words) {
   std::string method, path, body, reply, head;
   words >> method >> path;
   if (method == "forget") {
-    world().nvs.erase(phoneToken);
+    world().nvs.erase(phoneToken());
+    sim::nvsChanged();
     return;
   }
-  if ((method != "GET" && method != "POST") || path.empty()) fail("use !http GET|POST <path> [body], or !http forget");
+  if (method == "as") {
+    if (path.empty()) fail("use !http as <name>");
+    world().nvs[phoneNow] = path;
+    sim::nvsChanged();
+    return;
+  }
+  if ((method != "GET" && method != "POST") || path.empty()) fail("use !http GET|POST <path> [body], !http as <name>, or !http forget");
   std::getline(words >> std::ws, body);
   // $CODE is the setup code, which a parent would read from the console.
   char code[clover::Access::codeDigits + 1] = "";
-  const size_t marked = body.find("$CODE");
-  if (marked != std::string::npos && phones.setupCode(api.hasEntries(), code)) body.replace(marked, 5, code);
+  if (phones.setupCode(api.hasEntries(), code)) kept["$CODE"] = code;
+  for (const auto& [word, value] : kept) {
+    const size_t marked = body.find(word);
+    if (marked != std::string::npos) body.replace(marked, word.size(), value);
+  }
   std::map<std::string, std::string> headers;
-  if (!world().nvs[phoneToken].empty()) headers["Cookie"] = "clover=" + world().nvs[phoneToken];
+  if (!world().nvs[phoneToken()].empty()) headers["Cookie"] = "clover=" + world().nvs[phoneToken()];
   if (method == "POST") {
     headers["Origin"] = "http://clover.local";
     headers["Content-Type"] = "application/json";
@@ -209,7 +238,13 @@ void askApi(std::istringstream& words) {
   lastBody.clear();
   lastStatus = sim::http(method, path, headers, body, lastBody, SIZE_MAX, &head);
   const size_t at = head.find("Set-Cookie: clover=");
-  if (at != std::string::npos) world().nvs[phoneToken] = head.substr(at + 19, 32);
+  if (at != std::string::npos) {
+    world().nvs[phoneToken()] = head.substr(at + 19, 32);
+    sim::nvsChanged();
+  }
+  keep("$CODE", "\"code\":\"([0-9]{8})\"");
+  keep("$REQUEST", "\"request\":([0-9]+)");
+  keep("$SECRET", "\"secret\":\"([0-9a-f]{32})\"");
   note(method + " " + path + ": " + lastStatus + (lastBody.empty() ? "" : ", " + lastBody));
 }
 
@@ -342,9 +377,10 @@ bool handle(const std::string& raw) {
     for (sim::AccessPoint& ap : world().networks) ap.rssi = dbm;
     note("signal " + std::to_string(dbm) + " dBm");
   } else if (command == "wipe") {
-    const std::string token = world().nvs[phoneToken];  // The phone's, not the board's
-    world().nvs.clear();
-    world().nvs[phoneToken] = token;
+    // The phones' own stay, since they aren't the board's.
+    for (auto it = world().nvs.begin(); it != world().nvs.end();) {
+      it = it->first.rfind("phone/", 0) == 0 ? std::next(it) : world().nvs.erase(it);
+    }
     sim::nvsChanged();
     sim::eraseFlash();
     note("flash erased");

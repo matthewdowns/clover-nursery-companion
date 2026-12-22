@@ -78,9 +78,16 @@ class Api {
     char text[512];
   };
 
+  template <typename Match>
+  uint32_t newest(uint32_t limit, bool& more, Match match);
+
   int hello(const ApiRequest& request, JsonOut& out) const;
   int join(const ApiRequest& request, JsonOut& out, Access::Token& token);
+  int phones(const ApiRequest& request, JsonOut& out) const;
+  int letIn(const ApiRequest& request, JsonOut& out);
   int now(const ApiRequest& request, JsonOut& out);
+  int doses(const ApiRequest& request, JsonOut& out);
+  int shift(const ApiRequest& request, JsonOut& out);
   int changes(const ApiRequest& request, JsonOut& out);
   int save(const ApiRequest& request, JsonOut& out);
   int entries(const ApiRequest& request, JsonOut& out);
@@ -97,6 +104,11 @@ class Api {
   uint64_t runningBeside(const Draft& entry) const;
   bool addRunning(uint64_t id);
   uint32_t nextNumber(uint8_t kind) const;
+  // What `body` says a phone may do, over what `grant` has. Null, or what's wrong with it.
+  const char* readGrant(const Json& body, uint32_t utc, Access::Grant& grant);
+  bool isPerson(uint8_t number);
+  // Whether a phone that isn't a parent's may still see all of this entry, and change it
+  static bool own(const Record& record, const Who& who, uint32_t utc);
   void digest(uint32_t now);
   uint32_t utc(uint32_t now) const;
 

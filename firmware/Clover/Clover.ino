@@ -498,7 +498,7 @@ void cmdJoin(Print& out, const char* args) {
   } else if (phones.state(api.hasEntries()) == Access::State::Recovery) {
     out.println("No setup code: this Clover holds a family's records, but no phone can be recognised.");
   } else {
-    out.println("No setup code: a phone has already joined.");
+    out.println("No setup code: a phone has already joined. A parent's phone can let in others.");
   }
 }
 

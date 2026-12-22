@@ -480,9 +480,28 @@ bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong) {
   return true;
 }
 
+uint32_t loggedAt(const Record& record) {
+  Field f;
+  if (!record.find(fieldLoggedOffset, f) || f.bytes) return record.at();
+  return uint32_t(int64_t(record.at()) + unzigzag(f.value));
+}
+
+// Whether a helper may see this field of an entry that isn't theirs
+static bool forCare(const KindSpec& kind, const FieldSpec& spec) {
+  switch (spec.type) {
+    // A dose's name, amount and unit, so nobody gives it twice. The other kinds are shown to helpers
+    // only because of their text, such as how a family does things.
+    case FieldType::Text: return kind.number >= kinds::kindItem || (kind.number == kinds::kindMedicine && spec.number <= 18);
+    case FieldType::Entry:
+    case FieldType::Person:
+    case FieldType::Phone: return false;
+    default: return true;
+  }
+}
+
 void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail) {
   const KindSpec* kind = kinds::byNumber(record.kind());
-  const bool brief = detail == Detail::Short;
+  const bool care = detail == Detail::Care, brief = detail == Detail::Short;
   bool cut = false;
   record.each([&](const Field& f) {
     const FieldSpec* spec = fieldNumbered(kind, f.number);
@@ -505,12 +524,12 @@ void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail)
     }
     out.close(']');
   }
-  if (!brief && record.find(fieldLoggedOffset, f) && !f.bytes) {
-    out.key("loggedAt").number(int64_t(record.at()) + unzigzag(f.value));
+  if (detail == Detail::Full && record.find(fieldLoggedOffset, f) && !f.bytes) out.key("loggedAt").number(loggedAt(record));
+  if (!care) {
+    out.key("by").number(record.by());
+    out.key("phone").number(record.phone());
   }
-  out.key("by").number(record.by());
-  out.key("phone").number(record.phone());
-  if (!brief) {
+  if (detail == Detail::Full) {
     if (record.find(fieldTimeQuality, f) && named(record, kind, f)) {
       out.key("timeQuality");
       writeChoice(out, f.value, timeQualityChoices);
@@ -520,21 +539,21 @@ void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail)
       writeChoice(out, f.value, sourceChoices);
     }
   }
-  if (record.find(fieldAssumed, f) && named(record, kind, f)) {
+  if (!care && record.find(fieldAssumed, f) && named(record, kind, f)) {
     out.key("assumed").open('[');
     for (uint32_t i = 0; i < f.value; ++i) out.text(assumedName(kind, f.data[i]));
     out.close(']');
   }
   out.key("rev").number(record.rev());
   if (seq) out.key("seq").number(seq);
-  if (!brief) {
+  if (detail == Detail::Full) {
     if (const uint32_t at = record.value(fieldEditedAt)) out.key("editedAt").number(at);
     if (const uint32_t by = record.value(fieldEditedBy)) out.key("editedBy").number(by);
     if (const uint32_t phone = record.value(fieldEditedPhone)) out.key("editedPhone").number(phone);
   }
   if (record.removed()) out.key("removed").flag(true);
   if (const uint32_t at = record.value(fieldRemovedAt)) out.key("removedAt").number(at);
-  if (record.find(fieldNote, f) && f.bytes) {
+  if (!care && record.find(fieldNote, f) && f.bytes) {
     out.key("note");
     writeText(out, f, brief);
   }
@@ -542,12 +561,12 @@ void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail)
   out.key("d").open('{');
   for (uint8_t i = 0; kind && i < kind->count; ++i) {
     const FieldSpec& spec = kind->fields[i];
-    if (!record.find(spec.number, f) || !named(record, kind, f)) continue;
+    if (!record.find(spec.number, f) || !named(record, kind, f) || (care && !forCare(*kind, spec))) continue;
     out.key(spec.name);
     writeDetail(out, record, spec, f, brief);
   }
   out.close('}');
-  if (!brief) writeRaw(out, record, kind);
+  if (detail == Detail::Full) writeRaw(out, record, kind);
   out.close('}');
 }
 

@@ -52,6 +52,55 @@ uint8_t runningGroup(uint8_t kind) {
   return 0;
 }
 
+constexpr uint32_t ownSeconds = 86400;  // For how long a helper may change what they logged
+constexpr uint32_t careKinds = (2u << kinds::lastCare) - 2;
+
+bool isFeedOrSleep(uint8_t kind) { return runningGroup(kind) == 1 || runningGroup(kind) == 2; }
+
+// What a parent can tick, besides the kinds of entry
+struct Right {
+  const char* name;
+  uint32_t bit;
+};
+constexpr Right rights[] = {{"room", mayRoom}, {"care", mayCare}, {"lights", mayLights}};
+
+uint32_t rightNamed(const char* name) {
+  for (const Right& right : rights) {
+    if (strcmp(right.name, name) == 0) return right.bit;
+  }
+  for (const KindSpec& kind : kinds::all) {
+    if (kind.number <= kinds::lastCare && strcmp(kind.name, name) == 0) return 1u << kind.number;
+  }
+  return 0;
+}
+
+void writeMay(JsonOut& out, uint32_t may) {
+  out.key("may").open('[');
+  for (const Right& right : rights) {
+    if (may & right.bit) out.text(right.name);
+  }
+  for (const KindSpec& kind : kinds::all) {
+    if (kind.number <= kinds::lastCare && (may >> kind.number & 1)) out.text(kind.name);
+  }
+  out.close(']');
+}
+
+void writeEnds(JsonOut& out, uint32_t ends) {
+  out.key("ends");
+  if (ends) out.number(ends);
+  else out.null();
+}
+
+bool readName(const Json& json, Access::Name& out) {
+  if (!json.text(out, sizeof out) || !out[0]) return false;
+  for (const char* p = out; *p; ++p) {
+    if (uint8_t(*p) < ' ' || *p == 127) return false;
+  }
+  return true;
+}
+
+int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again."); }
+
 int hexOf(char c) {
   if (c >= '0' && c <= '9') return c - '0';
   if (c >= 'a' && c <= 'f') return c - 'a' + 10;
@@ -156,10 +205,19 @@ bool Api::takeClock(uint32_t& utc, uint32_t& at) {
 
 int Api::allow(const ApiRequest& request, JsonOut& out) const {
   if (strcmp(request.path, "hello") == 0 || strcmp(request.path, "join") == 0) return 200;
-  if (request.who.role == Role::None) return apiError(out, 401, "not_joined", "This phone hasn't joined Clover.");
-  // Helpers and keys come with their own short list of routes. Until then they get none.
-  if (request.who.role != Role::Parent) return apiError(out, 403, "not_allowed", "Only a parent's phone can do that.");
-  return 200;
+  const Who& who = request.who;
+  if (who.ended) return apiError(out, 401, "ended", "This phone's time with Clover is over. A parent can give it more.");
+  if (who.role == Role::None) return apiError(out, 401, "not_joined", "This phone hasn't joined Clover.");
+  if (who.parent()) return 200;
+  // The whole list for helpers and keys. A route that isn't here is a parent's.
+  auto is = [&](const char* path, bool post) { return request.post == post && strcmp(request.path, path) == 0; };
+  const bool helper = who.role == Role::Helper;
+  if (is("now", false) && (who.sees(mayRoom) || who.sees(mayCare))) return 200;
+  if (is("doses", false) && who.sees(mayCare)) return 200;
+  if (is("room/history", false) && !helper && who.sees(mayRoom)) return 200;
+  if ((is("shift", false) || is("live", false)) && helper) return 200;
+  if (is("changes", true) && (who.may & careKinds)) return 200;
+  return apiError(out, 403, "not_allowed", "Only a parent's phone can do that.");
 }
 
 int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
@@ -172,11 +230,13 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("health", false)) return health(request, out);
   if (is("clock", true)) return clock(request, out);
   if (is("room/history", false)) return roomHistory(request, out);
+  if (is("access", false)) return phones(request, out);
 
   // The rest needs the family's log.
   const bool one = !request.post && strncmp(request.path, "entries/", 8) == 0;
-  if (!one && !is("join", true) && !is("now", false) && !is("changes", false) && !is("changes", true) &&
-      !is("entries", false)) {
+  const bool access = request.post && strncmp(request.path, "access/", 7) == 0;
+  if (!one && !access && !is("join", true) && !is("now", false) && !is("doses", false) && !is("shift", false) &&
+      !is("changes", false) && !is("changes", true) && !is("entries", false)) {
     return notFound(out);
   }
   switch (log_.state()) {
@@ -185,8 +245,11 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
     case CareLog::State::Ready: break;
   }
   if (is("join", true)) return join(request, out, token);
+  if (access) return letIn(request, out);
   std::lock_guard<std::mutex> hold(log_.lock());
   if (is("now", false)) return now(request, out);
+  if (is("doses", false)) return doses(request, out);
+  if (is("shift", false)) return shift(request, out);
   if (is("changes", false)) return changes(request, out);
   if (is("changes", true)) return save(request, out);
   if (is("entries", false)) return entries(request, out);
@@ -228,32 +291,220 @@ int Api::hello(const ApiRequest& request, JsonOut& out) const {
     out.key("role").text(roleWord(request.who.role));
     out.key("person").number(request.who.person);
     out.key("phone").number(request.who.phone);
+    if (!request.who.parent()) {
+      writeMay(out, request.who.may);
+      writeEnds(out, request.who.ends);
+    }
     out.close('}');
   }
+  if (request.who.ended) out.key("ended").flag(true);
   out.close('}');
   return 200;
 }
 
-// Only the first phone, with the setup code. Letting others in by approval comes with the next step.
+// With a code; or without one, by asking a parent and then asking for the answer.
 int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
-  char code[16] = "";
-  request.body["code"].text(code, sizeof code);
+  // A parent who tries out a helper's code would otherwise turn their own phone into the helper's.
+  if (request.who.role != Role::None) return apiError(out, 409, "joined", "This phone has already joined.");
+  const Json code = request.body["code"], asked = request.body["request"];
+  Access::Name name = "";
+  if (request.body["name"].present() && !readName(request.body["name"], name)) {
+    return badRequest(out, "That name can't be used.");
+  }
+  const uint32_t utc = this->utc(request.now);
   Who who;
-  switch (access_.claim(code, hasEntries(), request.now, token, who)) {
-    case Access::Claim::Joined: break;
-    case Access::Claim::Closed:
+  Access::Outcome outcome;
+  if (code.present()) {
+    char text[16] = "";
+    code.text(text, sizeof text);
+    outcome = access_.join(text, name, hasEntries(), request.now, utc, token, who);
+  } else if (asked.present()) {
+    int64_t id = 0;
+    Access::Token secret = "";
+    if (!asked.number(id) || id < 1 || id > UINT32_MAX || !request.body["secret"].text(secret, sizeof secret)) {
+      return badRequest(out, "That isn't a request to join.");
+    }
+    outcome = access_.collect(uint32_t(id), secret, request.now, utc, token, who);
+  } else {
+    if (!name[0]) return badRequest(out, "Give this phone a name.");
+    Access::Request made;
+    outcome = access_.ask(name, hasEntries(), request.now, made);
+    if (outcome == Access::Outcome::Done) {
+      out.open('{');
+      out.key("waiting").flag(true);
+      out.key("request").number(made.id);
+      out.key("secret").text(made.secret);
+      out.key("phrase").text(made.phrase);
+      out.close('}');
+      return 200;
+    }
+  }
+  switch (outcome) {
+    case Access::Outcome::Done: break;
+    case Access::Outcome::Waiting:
+      out.open('{');
+      out.key("waiting").flag(true);
+      out.close('}');
+      return 200;
+    case Access::Outcome::WrongCode: return apiError(out, 403, "wrong_code", "That code doesn't work.");
+    case Access::Outcome::Refused: return apiError(out, 403, "refused", "A parent said no.");
+    case Access::Outcome::NotFound: return apiError(out, 404, "not_found", "That took too long. Ask again.");
+    case Access::Outcome::Full: return apiError(out, 409, "full", "Clover knows 16 phones already. A parent can remove one.");
+    case Access::Outcome::NotSaved: return notSaved(out);
+    case Access::Outcome::TooMany:
+      return code.present() ? apiError(out, 429, "wait", "Too many wrong codes. Wait a minute.")
+                            : apiError(out, 429, "wait", "Other phones are waiting to join. Try again in a few minutes.");
+    default:
       if (access_.state(hasEntries()) == Access::State::Recovery) {
         return apiError(out, 403, "not_allowed", "This Clover has a family's log but no phone it knows. It can't be claimed again.");
       }
-      return apiError(out, 403, "not_allowed", "This Clover already has its phone.");
-    case Access::Claim::WrongCode: return apiError(out, 403, "not_allowed", "That isn't the setup code.");
-    case Access::Claim::Wait: return apiError(out, 429, "wait", "Too many wrong codes. Wait a minute.");
-    case Access::Claim::NotSaved: return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again.");
+      return apiError(out, 403, "not_allowed", "This Clover is new. The first phone needs its setup code.");
   }
   out.open('{');
   out.key("role").text(roleWord(who.role));
   out.key("person").number(who.person);
   out.key("phone").number(who.phone);
+  out.close('}');
+  return 200;
+}
+
+int Api::phones(const ApiRequest& request, JsonOut& out) const {
+  const uint32_t utc = this->utc(request.now);
+  out.open('{');
+  out.key("phones").open('[');
+  for (uint8_t i = 0; i < Access::maxPhones; ++i) {
+    Access::Phone phone;
+    if (!access_.at(i, utc, phone)) continue;
+    out.open('{');
+    out.key("phone").number(phone.phone);
+    out.key("role").text(roleWord(phone.grant.role));
+    out.key("person").number(phone.grant.person);
+    out.key("name").text(phone.grant.name);
+    if (phone.grant.role != Role::Parent) {
+      writeMay(out, phone.grant.may);
+      writeEnds(out, phone.grant.ends);
+    }
+    if (phone.waiting) out.key("waiting").flag(true);
+    if (phone.ended) out.key("ended").flag(true);
+    out.key("seen");  // Seconds ago, if it has been since the last restart
+    if (phone.seen) out.number((request.now - phone.seenAt) / 1000);
+    else out.null();
+    out.close('}');
+  }
+  out.close(']');
+  out.key("most").number(Access::maxPhones);
+  out.key("requests").open('[');
+  for (uint8_t i = 0; i < Access::maxRequests; ++i) {
+    Access::Request asked;
+    if (!access_.request(i, request.now, asked)) continue;
+    out.open('{');
+    out.key("request").number(asked.id);
+    out.key("name").text(asked.name);
+    out.key("phrase").text(asked.phrase);
+    out.key("age").number((request.now - asked.at) / 1000);
+    out.close('}');
+  }
+  out.close(']');
+  out.close('}');
+  return 200;
+}
+
+bool Api::isPerson(uint8_t number) {
+  std::lock_guard<std::mutex> hold(log_.lock());
+  bool found = false;
+  log_.all([&](uint32_t, const Record& record) {
+    found |= record.kind() == kinds::kindPerson && !record.removed() && record.value(kinds::fieldNumber) == number;
+  });
+  return found;
+}
+
+const char* Api::readGrant(const Json& body, uint32_t utc, Access::Grant& grant) {
+  const Json name = body["name"], person = body["person"], may = body["may"], ends = body["ends"];
+  if (name.present() && !readName(name, grant.name)) return "That name can't be used.";
+  int64_t number;
+  if (person.present()) {
+    // Only somebody the family has added, so a number never comes to mean two people. A key can be nobody's.
+    if (!person.number(number) || number < 0 || number > maxPeople) return "There's no such person.";
+    if (number ? !isPerson(uint8_t(number)) : grant.role != Role::Key) return "There's no such person.";
+    grant.person = uint8_t(number);
+  } else if (!grant.person && grant.role != Role::Key) {
+    return "Say whose phone it is.";
+  }
+  if (grant.role == Role::Parent) return may.present() || ends.present() ? "A parent may do everything." : nullptr;
+  if (may.present()) {
+    if (!may.isArray()) return "That isn't a list of what it may do.";
+    grant.may = 0;
+    for (Json one = may.first(); one.present(); one = one.next()) {
+      char word[24] = "";
+      const uint32_t right = one.text(word, sizeof word) ? rightNamed(word) : 0;
+      if (!right) return "That can't be allowed.";
+      grant.may |= right;
+    }
+  }
+  if (ends.isNull()) {
+    grant.ends = 0;
+  } else if (ends.present()) {
+    if (!ends.number(number) || number < earliestTime || number > latestTime) return "That isn't a time.";
+    if (utc && number <= utc) return "That time has passed.";
+    grant.ends = uint32_t(number);
+  }
+  return nullptr;
+}
+
+// What a parent does about other phones: access/allow, refuse, invite, key, change and remove
+int Api::letIn(const ApiRequest& request, JsonOut& out) {
+  const char* does = request.path + 7;
+  const Json& body = request.body;
+  const uint32_t utc = this->utc(request.now);
+  auto is = [&](const char* word) { return strcmp(does, word) == 0; };
+  auto numbered = [&](const char* name) {
+    int64_t number;
+    return body[name].number(number) && number > 0 && number <= UINT32_MAX ? uint32_t(number) : 0;
+  };
+  Access::Outcome outcome;
+  Access::Grant grant;
+  Access::Token key = "";
+  Access::Code code = "";
+  Who who;
+  if (is("allow") || is("invite") || is("key")) {
+    grant.role = is("key") ? Role::Key : is("invite") || body["role"].is("helper") ? Role::Helper : Role::Parent;
+    if (is("allow") && body["role"].present() && !body["role"].is("helper") && !body["role"].is("parent")) {
+      return badRequest(out, "A phone is a parent's or a helper's.");
+    }
+    if (const char* wrong = readGrant(body, utc, grant)) return badRequest(out, wrong);
+    if (!is("allow") && !grant.name[0]) return badRequest(out, "Give it a name.");
+    if (is("allow")) outcome = access_.allow(numbered("request"), grant, request.now, utc);
+    else if (is("key")) outcome = access_.add(grant, utc, key, who);
+    else outcome = access_.invite(grant, utc, code, who);
+  } else if (is("refuse")) {
+    outcome = access_.refuse(numbered("request"), request.now);
+  } else if (is("change")) {
+    Access::Phone phone;
+    if (access_.find(numbered("phone"), utc, phone)) {
+      if (const char* wrong = readGrant(body, utc, phone.grant)) return badRequest(out, wrong);
+      outcome = access_.change(phone.phone, phone.grant);
+    } else {
+      outcome = Access::Outcome::NotFound;
+    }
+  } else if (is("remove")) {
+    outcome = access_.remove(numbered("phone"));
+  } else {
+    return notFound(out);
+  }
+  switch (outcome) {
+    case Access::Outcome::Done: break;
+    case Access::Outcome::Full: return apiError(out, 409, "full", "Clover knows 16 phones already. Remove one first.");
+    case Access::Outcome::LastParent:
+      return apiError(out, 409, "last_parent", "This is the only parent's phone. Let another parent in first.");
+    case Access::Outcome::NotSaved: return notSaved(out);
+    default: return apiError(out, 404, "not_found", is("allow") || is("refuse") ? "That phone isn't waiting any more." : "There's no such phone.");
+  }
+  if (!who.phone) return phones(request, out);
+  // The only time the code or the key is ever shown
+  out.open('{');
+  out.key("phone").number(who.phone);
+  if (key[0]) out.key("key").text(key);
+  else out.key("code").text(code);
   out.close('}');
   return 200;
 }
@@ -299,8 +550,35 @@ bool Api::addRunning(uint64_t id) {
   return true;
 }
 
+// Leaves the newest entries that match in scratch_->found, newest first. Only that many are kept while
+// the whole log is looked at.
+template <typename Match>
+uint32_t Api::newest(uint32_t limit, bool& more, Match match) {
+  Found* found = scratch_->found;
+  uint32_t count = 0;
+  auto newer = [](const Found& a, const Found& b) {
+    return a.at != b.at ? a.at > b.at : a.record.id() > b.record.id();
+  };
+  log_.all([&](uint32_t seq, const Record& record) {
+    if (!match(record)) return;
+    const Found one = {record.at(), seq, record};
+    // A heap with the oldest kept entry on top, so each better one takes its place.
+    if (count == limit) {
+      more = true;
+      if (!newer(one, found[0])) return;
+      std::pop_heap(found, found + count, newer);
+      --count;
+    }
+    found[count++] = one;
+    std::push_heap(found, found + count, newer);
+  });
+  std::sort(found, found + count, newer);
+  return count;
+}
+
 int Api::now(const ApiRequest& request, JsonOut& out) {
   digest(request.now);
+  const Who& who = request.who;
   const Readings room = state_.snapshot();
   const BoardReport board = state_.board();
   auto reading = [&](const char* name, const Reading& r, int decimals) {
@@ -320,37 +598,113 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
   out.key("utc");
   if (board.time.known()) out.number(board.time.utc(request.now));
   else out.null();
-  out.key("room").open('{');
-  reading("co2Ppm", room.co2, 0);
-  reading("temperatureC", room.temperature, 1);
-  reading("humidityPercent", room.humidity, 0);
-  reading("vocIndex", room.vocIndex, 0);
-  reading("noxIndex", room.noxIndex, 0);
-  reading("lux", room.lux, 1);
-  out.key("stuffy").flag(board.stuffy);
-  out.key("airedAt");
-  if (const int64_t aired = settings_.values()[Setting::AiredAt]) out.number(aired);
-  else out.null();
-  out.close('}');
-  out.key("running").open('[');
-  for (uint8_t i = 0; i < runningCount_; ++i) writeEntry(out, log_.latest(scratch_->running[i]), 0, Detail::Short);
-  out.close(']');
-  out.key("last").open('{');
-  for (uint8_t i = 0; i < lastCount; ++i) {
-    out.key(lastName[i]);
-    if (last_[i]) writeEntry(out, log_.latest(last_[i]), 0, Detail::Short);
+  if (who.sees(mayRoom)) {
+    out.key("room").open('{');
+    reading("co2Ppm", room.co2, 0);
+    reading("temperatureC", room.temperature, 1);
+    reading("humidityPercent", room.humidity, 0);
+    reading("vocIndex", room.vocIndex, 0);
+    reading("noxIndex", room.noxIndex, 0);
+    reading("lux", room.lux, 1);
+    out.key("stuffy").flag(board.stuffy);
+    out.key("airedAt");
+    if (const int64_t aired = settings_.values()[Setting::AiredAt]) out.number(aired);
     else out.null();
+    out.close('}');
   }
-  out.close('}');
+  if (who.sees(mayCare)) {
+    const Detail detail = who.parent() ? Detail::Short : Detail::Care;
+    out.key("running").open('[');
+    for (uint8_t i = 0; i < runningCount_; ++i) {
+      const Record record = log_.latest(scratch_->running[i]);
+      if (who.parent() || isFeedOrSleep(record.kind())) writeEntry(out, record, 0, detail);
+    }
+    out.close(']');
+    out.key("last").open('{');
+    for (uint8_t i = 0; i < lastCount; ++i) {
+      if (i == LastPump && !who.parent()) continue;
+      out.key(lastName[i]);
+      if (last_[i]) writeEntry(out, log_.latest(last_[i]), 0, detail);
+      else out.null();
+    }
+    out.close('}');
+  }
   out.key("night").open('{');
   out.key("on").flag(board.night);
   if (board.night) out.key("why").text(board.night);
   out.close('}');
-  out.key("entries").number(log_.entries());
-  out.key("storage").open('{');
-  out.key("used").number(log_.usedBytes());
-  out.key("total").number(log_.roomBytes());
+  if (who.parent()) {
+    out.key("entries").number(log_.entries());
+    out.key("storage").open('{');
+    out.key("used").number(log_.usedBytes());
+    out.key("total").number(log_.roomBytes());
+    out.close('}');
+  }
   out.close('}');
+  return 200;
+}
+
+// The medicine of the last 24 hours, so nobody gives a dose twice. All of it, if the time isn't known.
+int Api::doses(const ApiRequest& request, JsonOut& out) {
+  const uint32_t utc = this->utc(request.now);
+  bool more = false;
+  const uint32_t count = newest(maxFound, more, [&](const Record& record) {
+    return !record.removed() && record.kind() == kinds::kindMedicine && record.at() + uint64_t(86400) > utc;
+  });
+  out.open('{');
+  out.key("utc");
+  if (utc) out.number(utc);
+  else out.null();
+  out.key("doses").open('[');
+  for (uint32_t i = 0; i < count; ++i) {
+    writeEntry(out, scratch_->found[i].record, 0, request.who.parent() ? Detail::Full : Detail::Care);
+  }
+  out.close(']');
+  out.close('}');
+  return 200;
+}
+
+bool Api::own(const Record& record, const Who& who, uint32_t utc) {
+  if (record.phone() != who.phone) return false;
+  // Once somebody else has changed it, it's the family's: their words may be in it.
+  const uint32_t edited = record.value(fieldEditedPhone);
+  if (edited && edited != who.phone) return false;
+  const uint32_t logged = loggedAt(record);
+  return !utc || (logged <= utc + aheadSeconds && logged + uint64_t(ownSeconds) > utc);
+}
+
+// Everything a helper's phone shows besides `now` and `doses`: what the family wrote for helpers, and
+// what this phone logged lately.
+int Api::shift(const ApiRequest& request, JsonOut& out) {
+  const uint32_t utc = this->utc(request.now);
+  const size_t from = out.size();
+  out.open('{');
+  out.key("seq").number(log_.seq());
+  out.key("shared").open('[');
+  log_.all([&](uint32_t, const Record& record) {
+    if (record.removed()) return;
+    switch (record.kind()) {
+      case kinds::kindItem:
+        if (!(request.who.may >> kinds::kindCustom & 1) && !request.who.parent()) return;
+        break;
+      case kinds::kindChild:
+      case kinds::kindUnits:
+      case kinds::kindHowTo:
+      case kinds::kindContacts: break;
+      default: return;
+    }
+    writeEntry(out, record, 0, Detail::Care);
+  });
+  out.close(']');
+  bool more = false;
+  const uint32_t count = newest(maxFound, more, [&](const Record& record) {
+    return !record.removed() && own(record, request.who, utc);
+  });
+  out.key("entries").open('[');
+  for (uint32_t i = 0; i < count; ++i) {
+    writeEntry(out, scratch_->found[i].record, 0, out.size() - from < pageBytes ? Detail::Full : Detail::Short);
+  }
+  out.close(']');
   out.close('}');
   return 200;
 }
@@ -410,7 +764,7 @@ int Api::history(uint64_t id, const ApiRequest& request, JsonOut& out) {
   return 200;
 }
 
-// A search, newest first. Only the newest few that match are kept while the whole log is looked at.
+// A search, newest first
 int Api::entries(const ApiRequest& request, JsonOut& out) {
   const uint32_t from = queryNumber(request.query, "from", 0);
   const uint32_t to = queryNumber(request.query, "to", UINT32_MAX);
@@ -447,30 +801,15 @@ int Api::entries(const ApiRequest& request, JsonOut& out) {
     beforeAt = uint32_t(strtoul(word, nullptr, 10));
   }
 
-  Found* found = scratch_->found;
-  uint32_t count = 0;
   bool more = false;
-  auto newer = [](const Found& a, const Found& b) {
-    return a.at != b.at ? a.at > b.at : a.record.id() > b.record.id();
-  };
-  log_.all([&](uint32_t seq, const Record& record) {
+  const uint32_t count = newest(limit, more, [&](const Record& record) {
     const uint32_t at = record.at();
-    if (record.removed() || at < from || at > to || (kind && record.kind() != kind)) return;
-    if (!(record.value(fieldChildren, 1) & children)) return;
-    if (before && (at > beforeAt || (at == beforeAt && record.id() >= beforeId))) return;
-    if (textSize && !says(record, text, textSize)) return;
-    const Found one = {at, seq, record};
-    // A heap with the oldest kept entry on top, so each better one takes its place.
-    if (count == limit) {
-      more = true;
-      if (!newer(one, found[0])) return;
-      std::pop_heap(found, found + count, newer);
-      --count;
-    }
-    found[count++] = one;
-    std::push_heap(found, found + count, newer);
+    if (record.removed() || at < from || at > to || (kind && record.kind() != kind)) return false;
+    if (!(record.value(fieldChildren, 1) & children)) return false;
+    if (before && (at > beforeAt || (at == beforeAt && record.id() >= beforeId))) return false;
+    return !textSize || says(record, text, textSize);
   });
-  std::sort(found, found + count, newer);
+  const Found* found = scratch_->found;
 
   const size_t start = out.size();
   uint32_t written = 0;
@@ -534,6 +873,7 @@ void Api::create(const Json& entry, const ApiRequest& request, Result& result) {
   now.phone = request.who.phone;
   result.word = Result::Refused;
   if (!readEntry(entry, now, Entered::Whole, result.field)) return;
+  if (!request.who.parent() && !(now.kind <= kinds::lastCare && (request.who.may >> now.kind & 1))) return refuse("kind");
   const KindSpec& kind = *kinds::byNumber(now.kind);
   if (kind.shape == Shape::Single ? id != kind.number : id < kinds::firstFreeId) return refuse("id");
 
@@ -608,6 +948,20 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
     result.word = Result::Unknown;
     return;
   }
+  const uint32_t utc = this->utc(request.now);
+  const Who& who = request.who;
+  if (!who.parent() && !own(is, who, utc)) {
+    // The one thing a helper may do to anybody's entry is end the feed or sleep that's running, or the
+    // baby they pick up would stay asleep for ever.
+    const bool ending = stopping && !is.removed() && isFeedOrSleep(is.kind()) && (who.may >> is.kind() & 1) &&
+                        (is.running() || is.value(fieldEditedPhone) == who.phone);
+    if (!ending) {
+      result.word = is.phone() == who.phone ? Result::Refused : Result::Unknown;
+      if (result.word == Result::Refused) return refuse("id");
+      result.shown = 0;
+      return;
+    }
+  }
   Draft& now = scratch_->now;
   Draft& base = scratch_->base;
   // A kind or a field from newer firmware: a change made without understanding it could spoil it.
@@ -628,7 +982,6 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
     return found;
   };
 
-  const uint32_t utc = this->utc(request.now);
   CareLog::Use use = CareLog::Use::Edit;
   Step step = Step::Changed;
   int64_t number;
@@ -725,6 +1078,7 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
       return apiError(out, 507, "not_saved", "Clover couldn't save that. It's still on this phone.");
   }
   const size_t from = out.size();
+  const uint32_t utc = this->utc(request.now);
   out.open('{');
   out.key("seq").number(log_.seq());
   out.key("results").open('[');
@@ -739,10 +1093,12 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
     if (result.word == Result::Saved) out.key("seq").number(result.seq);
     if (result.word == Result::Refused) out.key("field").text(result.field);
     const Record record = result.shown ? log_.latest(result.shown) : Record();
-    if (record.present()) {
+    const bool whole = record.present() && (request.who.parent() || own(record, request.who, utc));
+    // A helper isn't told about any entry of the family's but one that `now` would show.
+    if (whole || (record.present() && isFeedOrSleep(record.kind()) && request.who.sees(mayCare))) {
       out.key("entry");
       // Fifty changes to one long letter would otherwise answer with fifty letters.
-      writeEntry(out, record, 0, out.size() - from < pageBytes ? Detail::Full : Detail::Short);
+      writeEntry(out, record, 0, !whole ? Detail::Care : out.size() - from < pageBytes ? Detail::Full : Detail::Short);
     }
     out.close('}');
   }

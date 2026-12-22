@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today. Helpers, joining by approval, removing a phone, restore, erase, lights and the setup hotspot's pages come in later steps.
+This page covers what the firmware answers today. Restore, erase, lights and the setup hotspot's pages come in later steps.
 
 To try it without a board:
 
@@ -25,7 +25,9 @@ Then open `http://localhost:8080`. The simulator prints the setup code.
 - **Order:** the token is checked before the body is read, so a stranger can't make Clover read anything.
 - **Numbers** have at most the decimals the field keeps, so round before sending: `0.1 + 0.2` in JavaScript is refused.
 
-Clover answers one request at a time. A device on the home network that means harm can still slow it down with many unfinished requests, or use up the tries at the setup code. It can't read or change anything.
+Clover answers one request at a time. A device on the home network that means harm can still slow it down with many unfinished requests, use up the tries at a code, or fill the places for phones asking to join. Without a token, it can't read or change anything.
+
+**Plain HTTP:** Clover uses your home Wi-Fi without encryption of its own. Someone able to read your network's traffic could read this too, tokens included.
 
 Every error has the same shape. `code` is for the app and never changes meaning. `say` is for people.
 
@@ -36,11 +38,11 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 | Status | Codes |
 | ---: | --- |
 | 400 | `bad_request` |
-| 401 | `not_joined` |
-| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed` |
+| 401 | `not_joined`, `ended` (a helper's time is up) |
+| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `refused` |
 | 404 | `not_found` |
 | 408 | `too_slow` |
-| 409 | `full` |
+| 409 | `full`, `joined`, `last_parent` |
 | 413 | `too_large`, `too_many` |
 | 421 | `wrong_name` |
 | 429 | `wait` |
@@ -65,19 +67,103 @@ Answers anybody, so it says nothing about the family.
 - **`storeId`** names this set of records. It's null while Clover is starting. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
 - **`state`** is `starting` for a moment after a restart, then `ready`. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
 - **`claimed`** is true once the first phone has used its token or any entry exists.
-- **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie.
+- **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
+- **`ended: true`** appears when this phone's time as a helper is up.
 
 ### `POST join`
 
-`{"code": "36206126"}` → `{"role": "parent", "person": 1, "phone": 1}`, with the token in a cookie that page scripts can't read.
+There are three ways in. Each ends with `{"role": "parent", "person": 1, "phone": 1}` and the token in a cookie that page scripts can't read. `name` is what to call the phone, up to 60 bytes.
 
-Only the **first** phone can join for now. It needs the setup code, which is new at each start and shown only on the USB console and in the simulator. After five wrong codes, Clover waits a minute. Once that phone has used its token, every later join gets 403.
+| Who | Sends | Notes |
+| --- | --- | --- |
+| The first phone | `{"code": "36206126", "name"}` | The setup code is new at each start and shown only on the USB console and in the simulator. It stops working once a phone has used its token. |
+| Another parent's phone, or a helper's | `{"name": "Ash's phone"}` | Asks to be let in. See below. |
+| A helper with a code | `{"code": "52901846"}` | A parent makes the code. It works for one phone, within a week. |
 
-**If the reply is lost,** send the same code again. Until the first token has been used, a new join takes its place. So the app should ask for `hello` straight after joining.
+**Asking:** the reply is `{"waiting": true, "request": 7, "secret": "…", "phrase": "striped basket"}`. Show the phrase: a parent's phone shows the same one, so they know which phone they're letting in. Then send `{"request": 7, "secret": "…"}` every few seconds:
+
+| Reply | Meaning |
+| --- | --- |
+| 200 `waiting` | Nobody has answered yet |
+| 200 with a `role` | It's in |
+| 403 `refused` | A parent said no |
+| 404 `not_found` | Ten minutes went by, or Clover restarted. Ask again. |
+
+Up to four phones can wait at once. After five wrong codes, Clover waits a minute. Both answer 429 `wait`.
+
+**If the reply is lost,** send the same thing again. Until the new token has been used, the same code or request lets the phone in again, in the same place. So the app should ask for `hello` straight after joining.
 
 **If the first phone loses its token** before anything is logged, type `join reset` on the USB console. It's refused once there are entries.
 
 A Clover that has entries but can't read its list of phones stays closed too. Nobody becomes a parent because a list is empty.
+
+## Phones
+
+Clover knows up to 16 phones and keys. Each has a role:
+
+| Role | Can |
+| --- | --- |
+| `parent` | Do everything |
+| `helper` | See the room and the baby's care, log the kinds a parent chose, and change its own entries for a day |
+| `key` | Do only what was ticked. For a Shortcut or a script, sent as `Authorization: Bearer <key>`. |
+
+**`may`** lists what a helper or a key is allowed: the names of [kinds](#kinds) from `breast` to `custom`, `lights`, and for a key also `room` and `care`. A helper always has those two. `lights` does nothing yet.
+
+**`ends`** is when a helper's time is up, or null. It then gets 401 `ended`. A parent can still give it more time, for as long as nobody else needs its place.
+
+### `GET access`
+
+Parents only, as is everything under `access/`.
+
+```json
+{"phones": [{"phone": 1, "role": "parent", "person": 1, "name": "Wren's phone", "seen": 4},
+            {"phone": 3, "role": "helper", "person": 2, "name": "Jo", "may": ["bottle", "sleep"], "ends": 1798040000,
+             "waiting": true, "seen": null}],
+ "most": 16,
+ "requests": [{"request": 7, "name": "Ash's phone", "phrase": "striped basket", "age": 12}]}
+```
+
+- **`waiting: true`** means its code hasn't been used, and **`ended: true`** that its time is up. Otherwise they're left out.
+- **`seen`** is how many seconds ago it last asked for anything, or null if it hasn't since Clover started.
+- **`phone`** is a number that's never used again, so old entries stay with the phone that logged them.
+
+### `POST access/…`
+
+| Route | Takes | Does |
+| --- | --- | --- |
+| `access/allow` | `request`, `person`, and `role` (`parent` unless it says `helper`), `may`, `ends`, `name` | Lets in a phone that asked |
+| `access/refuse` | `request` | Says no |
+| `access/invite` | `name`, `person`, `may`, `ends` | Makes a helper's code: `{"phone": 3, "code": "52901846"}` |
+| `access/key` | `name`, `may`, and `person` and `ends` if wanted | Makes a key: `{"phone": 4, "key": "…"}` |
+| `access/change` | `phone`, and any of `name`, `person`, `may`, `ends` | Changes what's sent. A null `ends` means no end. A role can't change. |
+| `access/remove` | `phone` | Its token stops working at once |
+
+A code or a key is shown only this once. The other routes answer as `GET access` does.
+
+- **`person`** must be the `number` of a `person` entry. Only a key can be nobody's.
+- **The last parent's phone can't be removed:** 409 `last_parent`. Nobody would be left to let anyone in.
+
+### What a helper gets
+
+| Request | For a helper |
+| --- | --- |
+| `GET now` | The room, and `running` and `last` without who logged them, notes or other free text. No pump, `entries` or `storage`. |
+| `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
+| `GET shift` | `{seq, shared, entries}`. `shared` has the `child`, `units`, `howTo` and `contacts` entries, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
+| `GET live` | Only `change` and `room` |
+| `POST changes` | See below |
+
+Everything else is 403 `not_allowed`.
+
+In `changes`, a helper can:
+
+- **create** the kinds it may log. Others are `refused`, with `kind` as the field.
+- **change or remove its own entries** for 24 hours, unless another phone has edited them since. After that they're `refused`, with `id` as the field.
+- **stop** a feed or a sleep that anyone started, if it may log that kind.
+
+For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
+
+**A key** gets `now` with `room` or `care`, showing only that part; `doses` with `care`; `room/history` with `room`; and `changes` if it may log any kind.
 
 ## Entries
 
@@ -215,6 +301,9 @@ An event stream that says **that** something changed, never what. The page then 
 | `settings` | `settings` |
 | `room`, every 15 seconds | `now` |
 | `health` | `health` |
+| `access`: a phone asked to join, or the list changed | `access` |
+
+`settings`, `health` and `access` go only to parents. A phone's stream closes when it's removed or its time is up.
 
 Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
 

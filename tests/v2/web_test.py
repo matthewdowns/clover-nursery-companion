@@ -163,7 +163,7 @@ def strangers(clover):
     # Everything about the family needs a token.
     wrong = {"Cookie": "clover=" + "0" * 32}
     for path in ("now", "changes", "entries", "entries/0123456789abcdef/history", "room/history", "settings", "health",
-                 "live"):
+                 "live", "access", "doses", "shift"):
         for headers in ({}, wrong, {"Authorization": "Bearer " + "0" * 32}):
             clover.refused(401, "not_joined", "GET", "/api/v2/" + path, headers)
     # A GET with a body is refused and closed. Reading on to its end would hold the board for everyone.
@@ -174,7 +174,7 @@ def strangers(clover):
             assert clover.ask("GET", hello)[0] == 200
             assert time.monotonic() - started < 3, f"a body sent to {path} held the board"
     # Refused before the body: the board answers without waiting for the bytes that were promised.
-    for path in ("changes", "settings", "clock"):
+    for path in ("changes", "settings", "clock", "access/allow"):
         with clover.send("POST", "/api/v2/" + path, wrong, b"{", length=4000) as phone:
             started = time.monotonic()
             assert answer(phone)[0] == 401
@@ -196,7 +196,7 @@ def joins(clover):
     assert cookie, fields
     assert cookie[1] not in json.dumps(reply)
     assert clover.ask("GET", "/api/v2/hello", {"Cookie": f"clover={cookie[1]}"})[2]["claimed"]
-    clover.refused(403, "not_allowed", "POST", "/api/v2/join", body={"code": code})
+    clover.refused(403, "wrong_code", "POST", "/api/v2/join", body={"code": code})
     return cookie[1]
 
 
@@ -309,6 +309,74 @@ def streams(clover, token):
     assert clover.ask("GET", "/api/v2/now", cookie)[0] == 200
 
 
+def others(clover, token):
+    """More phones: a second parent's, a helper's and a Shortcut's."""
+    parent = {"Cookie": f"clover={token}"}
+    join = "/api/v2/join"
+
+    def cookie(fields):
+        return {"Cookie": fields["set-cookie"].split(";")[0]}
+
+    people = [{"op": "create", "entry": {"id": f"00000000abcde10{i}", "kind": "person", "at": int(time.time()),
+                                         "zone": 0, "d": {"json": "{}"}}} for i in (1, 2)]
+    status, _, reply = clover.ask("POST", "/api/v2/changes", parent, {"changes": people})
+    assert status == 200 and [r["result"] for r in reply["results"]] == ["saved"] * 2, reply
+
+    listening = Stream(clover, parent, "parent")
+    listening.until("event: change")
+    status, fields, asked = clover.ask("POST", join, body={"name": "Ash’s phone"})
+    assert status == 200 and asked["waiting"] and "set-cookie" not in fields, reply
+    mine = {"request": asked["request"], "secret": asked["secret"]}
+    assert clover.ask("POST", join, body=mine)[2] == {"waiting": True}
+    listening.until("event: access")
+    waiting = clover.ask("GET", "/api/v2/access", parent)[2]["requests"]
+    assert [(r["name"], r["phrase"]) for r in waiting] == [("Ash’s phone", asked["phrase"])], waiting
+    allow = {"request": asked["request"], "person": 2}
+    assert clover.ask("POST", "/api/v2/access/allow", parent, allow)[0] == 200
+    listening.until("event: access")
+    status, fields, reply = clover.ask("POST", join, body=mine)
+    assert status == 200 and (reply["role"], reply["person"]) == ("parent", 2), reply
+    second = cookie(fields)
+    assert clover.ask("GET", "/api/v2/entries", second)[0] == 200
+
+    # A helper hears that something changed, but not what only parents may ask for.
+    invite = {"name": "Jo", "person": 2, "may": ["bottle"], "ends": int(time.time()) + 3600}
+    status, _, made = clover.ask("POST", "/api/v2/access/invite", second, invite)
+    assert status == 200 and re.fullmatch(r"\d{8}", made["code"]), made
+    status, fields, reply = clover.ask("POST", join, body={"code": made["code"]})
+    assert status == 200 and reply["role"] == "helper", reply
+    helper = cookie(fields)
+    clover.refused(403, "not_allowed", "GET", "/api/v2/entries", helper)
+    clover.refused(403, "not_allowed", "GET", "/api/v2/access", helper)
+    theirs = Stream(clover, helper, "parent")  # The same tab name doesn't take a parent's place.
+    theirs.until("event: change")
+    listening.text = ""
+    assert clover.ask("POST", "/api/v2/settings", second, {"nightLimitPercent": 4})[0] == 200
+    listening.until("event: settings")
+    bottle = {"op": "create", "entry": {"id": "00000000abcde201", "kind": "bottle", "at": int(time.time()), "zone": 0,
+                                        "d": {"ml": 90}}}
+    status, _, reply = clover.ask("POST", "/api/v2/changes", helper, {"changes": [bottle]})
+    assert status == 200 and reply["results"][0]["result"] == "saved", reply
+    before = theirs.until(f'data: {{"seq":{reply["seq"]}}}')
+    assert "settings" not in before and "access" not in before, before
+
+    # Once it's removed, its stream ends and its token is worth nothing.
+    assert clover.ask("POST", "/api/v2/access/remove", parent, {"phone": made["phone"]})[0] == 200
+    assert closed(theirs.phone)
+    clover.refused(401, "not_joined", "GET", "/api/v2/now", helper)
+    clover.refused(401, "not_joined", "POST", "/api/v2/changes", helper, {"changes": [bottle]})
+    listening.phone.close()
+
+    status, fields, made = clover.ask("POST", "/api/v2/access/key", parent, {"name": "Button", "may": ["diaper"]})
+    assert status == 200 and "set-cookie" not in fields, made
+    bearer = {"Authorization": f"Bearer {made['key']}", "Origin": None}
+    diaper = {"op": "create", "entry": {"id": "00000000abcde202", "kind": "diaper", "at": int(time.time()), "zone": 0,
+                                        "d": {}}}
+    status, _, reply = clover.ask("POST", "/api/v2/changes", bearer, {"changes": [diaper]})
+    assert status == 200 and reply["results"][0]["result"] == "saved", reply
+    clover.refused(403, "not_allowed", "GET", "/api/v2/now", bearer)
+
+
 def dawdler(program, folder, failures):
     """A sender that gives a byte now and then doesn't hold the server for longer than 10 seconds."""
     clover = None
@@ -351,6 +419,7 @@ def main():
             family(clover, token)
             pages(clover)
             streams(clover, token)
+            others(clover, token)
         except BaseException:
             print("".join(clover.lines[-20:]))
             raise
