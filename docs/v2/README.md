@@ -19,7 +19,9 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 4. **Web app:** the interface on the phones. *Current stage.* The board's side of it comes first:
    - done: the family's records, settings, room history and the [API](api.md), with parents' phones, helpers, keys for Shortcuts, and the flowers' lights;
    - next: restore, starting over, and setup over the hotspot;
-   - then: the app itself. A stub page stands in for it.
+   - then: [the app itself](app.md). A stub page stands in for it.
+
+[The plan](plan.md) has what is left, in order, and the known gaps.
 
 ## Ground rules
 
