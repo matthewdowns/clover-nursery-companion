@@ -69,6 +69,21 @@ void settingsTests() {
   assert(!again.save(v) && again.version() == before && again.values()[Setting::AltitudeM] != 300);
   board::nvsWritesLeft = -1;
 
+  // Flash that gives up part of the way, at any write: none of it turns up after a restart.
+  const auto stored = board::nvs;
+  Settings::Values other = again.values();
+  other[Setting::QuietStartMinute] = 21 * 60;
+  other[Setting::AltitudeM] = 300;
+  other[Setting::NightLimitPercent] = 2;
+  for (int writes = 0; writes < 3; ++writes) {
+    board::nvsWritesLeft = writes;
+    assert(!again.save(other));
+    board::nvsWritesLeft = -1;
+    assert(again.save(again.values()) && board::nvs == stored);  // The next save puts it right,
+  }
+  board::nvsFailsOnce = 2;  // and a single failure is put right at once.
+  assert(!again.save(other) && board::nvs == stored);
+
   // One stored value out of range costs only itself.
   board::nvs["settings:device/quietStart"] = "9999";
   board::nvs["settings:device/tempOffset"] = "nonsense";

@@ -3,6 +3,7 @@
 // a power cut.
 #include <esp_partition.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <string>
 #include <vector>
@@ -42,7 +43,13 @@ esp_err_t esp_partition_read(const esp_partition_t*, size_t at, void* out, size_
 esp_err_t esp_partition_write(const esp_partition_t*, size_t at, const void* data, size_t size) {
   if (at + size > storage.size) return ESP_FAIL;
   const uint8_t* bytes = static_cast<const uint8_t*>(data);
-  for (size_t i = 0; i < size; ++i) flash()[at + i] &= bytes[i];
+  for (size_t i = 0; i < size; ++i) {
+    if ((flash()[at + i] & bytes[i]) != bytes[i]) {
+      fprintf(stderr, "Flash written before it was erased, at %zu\n", at + i);
+      abort();
+    }
+    flash()[at + i] = bytes[i];
+  }
   keep(at, size);
   return ESP_OK;
 }

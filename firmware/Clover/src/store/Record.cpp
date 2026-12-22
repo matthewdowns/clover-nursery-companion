@@ -34,7 +34,7 @@ struct Out {
     byte(uint8_t(v));
   }
   void raw(const uint8_t* data, size_t size) {
-    if (size_t(end - p) < size) {
+    if (!ok || size_t(end - p) < size) {
       ok = false;
       return;
     }

@@ -1,4 +1,5 @@
 #include "Flash.h"
+#include <stdio.h>
 #include <string.h>
 
 namespace clover {
@@ -16,7 +17,9 @@ Flash::Flash() {
   config_.block_size = blockBytes;
   config_.cache_size = cacheBytes;
   config_.lookahead_size = sizeof lookahead_;
-  config_.block_cycles = 512;
+  // Folders stay where they are. Moving one leaves the older half of its parent pointing at the old
+  // place. Even at 100 saves a day, a folder's two blocks last over 100 years.
+  config_.block_cycles = -1;
   config_.name_max = 64;
   config_.read_buffer = readCache_;
   config_.prog_buffer = programCache_;
@@ -53,7 +56,47 @@ bool Flash::remount() {
   return ready();
 }
 
+void Flash::distrust() {
+  if (ready()) lfs_unmount(&fs_);
+  state_ = State::Damaged;
+}
+
 bool Flash::format() { return state_ == State::Damaged && lfs_format(&fs_, &config_) == 0; }
+
+bool Flash::settle() {
+  // Each change is added to the newer block until it's full, and then all goes to the other one.
+  rootErased_ = 0;
+  for (uint8_t n = 0; rootErased_ != 3; ++n) {
+    if (n == 200 || lfs_setattr(&fs_, "/", 's', &n, 1) != 0) return false;
+  }
+  return true;
+}
+
+bool Flash::mend(const char* spare) {
+  if (lfs_fs_size(&fs_) >= 0) return true;
+  while (removeUnreadable(spare)) {
+  }
+  return lfs_fs_size(&fs_) >= 0;
+}
+
+// Removes the first such file. False if there's none, or it can't be removed.
+bool Flash::removeUnreadable(const char* folder) {
+  lfs_dir_t dir;
+  lfs_info info;
+  char name[48] = "";
+  if (lfs_dir_open(&fs_, &dir, folder) != 0) return false;
+  while (!name[0] && lfs_dir_read(&fs_, &dir, &info) > 0) {
+    if (info.type != LFS_TYPE_REG) continue;
+    snprintf(name, sizeof name, "%.8s/%.32s", folder, info.name);
+    FlashFile file(*this);
+    uint8_t bytes[128];
+    long got = file.open(name, LFS_O_RDONLY) ? long(sizeof bytes) : -1;
+    while (got > 0) got = file.read(bytes, sizeof bytes);
+    if (got == 0) name[0] = '\0';
+  }
+  lfs_dir_close(&fs_, &dir);
+  return name[0] && lfs_remove(&fs_, name) == 0;
+}
 
 uint32_t Flash::usedBytes() {
   const lfs_ssize_t blocks = lfs_fs_size(&fs_);
@@ -69,8 +112,10 @@ int Flash::program(const lfs_config* c, lfs_block_t block, lfs_off_t off, const 
   return esp_partition_write(self.partition_, block * blockBytes + off, data, size) == ESP_OK ? 0 : LFS_ERR_IO;
 }
 int Flash::erase(const lfs_config* c, lfs_block_t block) {
-  const Flash& self = *static_cast<Flash*>(c->context);
-  return esp_partition_erase_range(self.partition_, block * blockBytes, blockBytes) == ESP_OK ? 0 : LFS_ERR_IO;
+  Flash& self = *static_cast<Flash*>(c->context);
+  if (esp_partition_erase_range(self.partition_, block * blockBytes, blockBytes) != ESP_OK) return LFS_ERR_IO;
+  if (block < 2) self.rootErased_ |= uint8_t(1 << block);
+  return 0;
 }
 int Flash::sync(const lfs_config*) { return 0; }
 

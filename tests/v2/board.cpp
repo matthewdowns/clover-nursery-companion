@@ -14,6 +14,7 @@ Chip chip;
 std::map<std::string, std::string> nvs;
 bool nvsBroken = false;
 int nvsWritesLeft = -1;
+int nvsFailsOnce = 0;
 
 static esp_partition_t storage = {0x610000, 464 * 4096, "littlefs"};
 static uint32_t clock = 0;
@@ -33,6 +34,7 @@ void blank(uint32_t blocks) {
   nvs.clear();
   nvsBroken = false;
   nvsWritesLeft = -1;
+  nvsFailsOnce = 0;
 }
 
 uint32_t random() {
@@ -105,6 +107,7 @@ bool Preferences::begin(const char* name, bool readOnly, const char* label) {
 }
 void Preferences::end() { open_ = false; }
 static bool mayWrite() {
+  if (board::nvsFailsOnce && --board::nvsFailsOnce == 0) return false;
   if (board::nvsWritesLeft == 0) return false;
   if (board::nvsWritesLeft > 0) --board::nvsWritesLeft;
   return true;

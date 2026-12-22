@@ -247,15 +247,19 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - An append-only log in files of 64 KB, on littlefs. Nothing is ever changed in place: an edit or a removal adds a new version. The last sound version of an entry is the entry.
 - Every record carries a CRC-32. `saved` is only answered once the record is on flash. A power cut can lose only what was never answered.
 - The whole log is mirrored in PSRAM with an index, so reads never wait for flash.
-- **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover says so on the console, in the API and in `hello`, and waits for a person. `storage format` on the console is the only way to erase it.
+- **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover says so on the console, in the API and in `hello`, and waits for a person. `storage format` on the console is the only way to erase it. It tries to read the storage once more first, and erases nothing if that works.
+- **Nothing goes missing quietly.** If a folder's newest state is damaged, littlefs goes back to an older one without saying so. So Clover also keeps the store's ID and the last confirmed version number in the `settings` partition, and compares them at every start:
+  - newest entries gone: Clover goes on, never uses their numbers again, and says about how many are missing (`missing` in the health report). The family's phones may still hold them;
+  - all the log's files gone: that counts as storage that can't be read, not as a new Clover.
+- **A damaged link inside a file** would make every save fail, because littlefs reads them all to find free space. At start, Clover walks every file. It removes room history it can't read, and makes the log read-only if the log is what's damaged.
 - A file from newer firmware, or one that can't be read, makes the log read-only. What did load can still be seen and downloaded.
 - Records get about 1.4 MB, which grows once room history gives up its older months. As it fills, new entries are refused first, then edits. The last of the space is kept for removals.
 - [Kinds.h](../../firmware/Clover/src/store/Kinds.h) is the one table of what each kind of entry holds. Its numbers are what flash holds, so they are never used again for anything else.
 
 **Settings:**
-- Nine settings and the timezone, listed in the [API](api.md#settings), in the `settings` partition.
+- Twelve settings and the timezone, listed in the [API](api.md#settings), in the `settings` partition.
 - Every setting has a default from the family build. Only what a parent changed is stored, so a new default reaches everyone who never touched it.
-- The same partition holds the list of phones (only the SHA-256 of each token) and the VOC state.
+- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, and the log's ID and last version number.
 
 **Phones:**
 - The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, every join is refused until joining by approval arrives.
@@ -458,7 +462,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
-  - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, damaged and unreadable files, a newer format, and a full store;
+  - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
   - room history's gaps and late time, and when a saved VOC state may be used.
 - **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, and four event streams with a refused fifth.

@@ -81,17 +81,29 @@ constexpr uint32_t smallBlocks = 100;
 constexpr int batches = 9;
 constexpr uint32_t firstNew = 101;  // After those already in the nearly full file
 
+// Everything a board holds without power
+struct Kept {
+  std::vector<uint8_t> bytes = chip.bytes;
+  std::map<std::string, std::string> nvs = board::nvs;
+
+  void restore() const {
+    chip.bytes = bytes;
+    board::nvs = nvs;
+    board::power();
+  }
+};
+
 // A board whose first file is almost full, so that few saves cross into the next one.
-std::vector<uint8_t> nearlyFull() {
+Kept nearlyFull() {
   board::blank(smallBlocks);
   Store s;
   for (uint32_t id = 1; id < 9; ++id) assert(save(s, id, 6900));
   assert(s.ready() && s.care.usedBytes() == 14 * 4096);
-  return chip.bytes;
+  return {};
 }
 
 void powerCutTests() {
-  const std::vector<uint8_t> before = nearlyFull();
+  const Kept before = nearlyFull();
   board::power();
   uint32_t most;
   {
@@ -103,8 +115,7 @@ void powerCutTests() {
   long kept = 0;
   for (int torn = 0; torn < 3; ++torn) {
     for (long cut = 0; cut < operations; ++cut) {
-      chip.bytes = before;
-      board::power();
+      before.restore();
       chip.torn = torn;
       chip.cutAt = cut;
       uint32_t sure, seq;
@@ -117,6 +128,7 @@ void powerCutTests() {
       board::power();
       Store s;
       assert(s.ready() && s.care.readOnly() == CareLog::ReadOnly::No && s.care.badBytes() == 0);
+      assert(s.care.missing() == 0);
       for (uint32_t id = 1; id < 9; ++id) assert(s.care.latest(id).present());
       for (uint32_t id = firstNew; id <= sure; ++id) assert(s.care.latest(id).present());
       assert(s.care.seq() >= seq);
@@ -158,7 +170,7 @@ void firstStartTests() {
 
 // A write fails, the board stays up and goes on saving.
 void failedWriteTests() {
-  const std::vector<uint8_t> before = nearlyFull();
+  const Kept before = nearlyFull();
   board::power();
   long operations;
   {
@@ -170,8 +182,7 @@ void failedWriteTests() {
   for (int torn = 0; torn < 3; ++torn) {
     for (long burst : {1L, 40L}) {
       for (long place = 0; place < operations; ++place) {
-        chip.bytes = before;
-        board::power();
+        before.restore();
         chip.torn = torn;
         Store s;
         chip.failFrom = chip.operations + place;
@@ -195,7 +206,8 @@ void failedWriteTests() {
         for (uint32_t sure : confirmed) assert(s.care.latest(sure).present());
 
         Store again;
-        assert(again.ready() && again.care.badBytes() == 0 && again.care.latest(9999).present());
+        assert(again.ready() && again.care.badBytes() == 0 && again.care.missing() == 0);
+        assert(again.care.latest(9999).present());
         for (uint32_t sure : confirmed) assert(again.care.latest(sure).present());
         // A batch that crosses into a new file may be kept in part. What memory says is what flash has.
         for (uint32_t no : refused) assert(again.care.latest(no).present() == s.care.latest(no).present());
@@ -214,9 +226,9 @@ void formatTests() {
     Store s;
     assert(s.files.state() == Flash::State::Damaged && s.care.state() == CareLog::State::Failed);
     assert(!save(s, 1) && chip.operations == 0 && chip.bytes == before);
-    assert(s.files.format());  // Only when a person asks
+    assert(s.care.erase() == CareLog::Erased::Yes);  // Only when a person asks
     Store fresh;
-    assert(fresh.ready() && !fresh.files.format());
+    assert(fresh.ready() && fresh.care.erase() == CareLog::Erased::Readable);
   }
   // A store in use whose first blocks are ruined
   board::blank(smallBlocks);
@@ -226,8 +238,22 @@ void formatTests() {
   }
   memset(chip.bytes.data(), 0, 2 * 4096);
   board::power();
+  {
+    Store s;
+    assert(s.files.state() == Flash::State::Damaged && chip.operations == 0);
+    assert(s.care.erase() == CareLog::Erased::Yes);
+    Store fresh;  // Nothing of the old log is missed in the new one.
+    assert(fresh.ready() && fresh.care.seq() == 0 && fresh.care.missing() == 0 && save(fresh, 1));
+  }
+  // A fault that passes: erasing looks again first, and finds the records.
+  board::power();
+  chip.failReads = {0, 4096};
   Store s;
-  assert(s.files.state() == Flash::State::Damaged && chip.operations == 0);
+  assert(s.files.state() == Flash::State::Damaged);
+  board::power();
+  assert(s.care.erase() == CareLog::Erased::Readable);
+  Store after;
+  assert(after.ready() && after.care.latest(1).present());
 }
 
 // Where the last file starts on the chip: its header, twice. littlefs moves a block to add to it and
@@ -454,6 +480,123 @@ void storeIdTests() {
   assert(first && s.care.storeId() == first && s.care.entries() == 0);
 }
 
+// littlefs drops back to the older half of a folder's two blocks if the newer one is damaged, and says
+// nothing. One bit is turned over in every used byte of both, for the root folder and for the log's.
+void folderTests() {
+  constexpr uint32_t entries = 60;
+  board::blank(smallBlocks);
+  lfs_block_t care[2];
+  uint64_t storeId;
+  {
+    Store s;
+    for (uint32_t id = 1; id <= entries; ++id) assert(save(s, id, 100 + id));
+    storeId = s.care.storeId();
+    lfs_dir_t dir;
+    assert(lfs_dir_open(s.files.fs(), &dir, "care") == 0);
+    care[0] = dir.m.pair[0];
+    care[1] = dir.m.pair[1];
+    lfs_dir_close(s.files.fs(), &dir);
+  }
+  const Kept whole;
+  int flips = 0, short_ = 0;
+  for (lfs_block_t block : {lfs_block_t(0), lfs_block_t(1), care[0], care[1]}) {
+    for (size_t at = block * 4096; at < (block + 1) * 4096; ++at) {
+      if (whole.bytes[at] == 0xFF) continue;
+      whole.restore();
+      chip.bytes[at] ^= 1 << (at % 8);
+      ++flips;
+      uint32_t missing;
+      {
+        Store s;
+        assert(s.ready() && s.care.storeId() == storeId && s.care.seq() == entries);
+        missing = s.care.missing();
+        assert(s.care.entries() + missing == entries);
+        assert(block > 1 || !missing);  // Both halves of the root folder hold the log's folder.
+        assert(save(s, 9999) && s.care.seq() == entries + 1);
+      }
+      // What is missing is still known after a save and a restart, and isn't counted twice.
+      Store again;
+      assert(again.care.missing() == missing && again.care.latest(9999).present());
+      assert(seqs(again.care).back() == entries + 1);
+      short_ += missing > 0;
+    }
+  }
+  assert(short_);
+  printf("A bit damaged in each of %d bytes of two folders: %d lost the newest entries, and every one showed\n",
+         flips, short_);
+}
+
+// The log's files gone altogether: not a new Clover, and nothing is written over what may be left.
+void vanishedTests() {
+  board::blank(smallBlocks);
+  {
+    Store s;
+    assert(save(s, 1));
+    assert(lfs_remove(s.files.fs(), "care/00001.log") == 0);
+  }
+  board::power();
+  const std::vector<uint8_t> before = chip.bytes;
+  {
+    Store s;
+    assert(s.files.state() == Flash::State::Damaged && s.care.state() == CareLog::State::Failed);
+    assert(!save(s, 2) && chip.operations == 0 && chip.bytes == before);
+    assert(s.care.erase() == CareLog::Erased::Yes);
+  }
+  Store s;
+  assert(s.ready() && s.care.seq() == 0 && s.care.missing() == 0 && save(s, 2));
+}
+
+// A damaged link between two blocks of a file: saving would fail for good, because every save looks
+// for free space in all of them. In room history, that file goes. In the log, Clover says so.
+void pointerTests() {
+  for (const char* name : {"room/x.bin", "care/00001.log"}) {
+    board::blank(smallBlocks);
+    {
+      Store s;
+      for (uint32_t id = 1; id <= 6; ++id) assert(save(s, id, 6000));
+      append(s.files, "room/x.bin", handmade::Bytes(30000, 7));
+      append(s.files, "room/y.bin", handmade::Bytes(30000, 7));
+      uint8_t cache[512];
+      lfs_file_config config = {};
+      config.buffer = cache;
+      lfs_file_t file;
+      assert(lfs_file_opencfg(s.files.fs(), &file, name, LFS_O_RDONLY, &config) == 0);
+      chip.bytes[file.ctz.head * 4096 + 3] ^= 0x40;  // Its last block now points past the end of the chip.
+      lfs_file_close(s.files.fs(), &file);
+    }
+    board::power();
+    Store s;
+    lfs_info info;
+    const bool room = name[0] == 'r';
+    assert(s.ready() && (s.care.readOnly() == CareLog::ReadOnly::No) == room && save(s, 9999, 3000) == room);
+    assert(lfs_stat(s.files.fs(), "room/x.bin", &info) == (room ? LFS_ERR_NOENT : 0));
+    assert(lfs_stat(s.files.fs(), "room/y.bin", &info) == 0);
+  }
+}
+
+// A file longer than this firmware writes, though not longer than it reads, is never added to.
+void longFileTests() {
+  board::blank(smallBlocks);
+  {
+    Store s;
+    assert(save(s, 1));
+    lfs_info info;
+    assert(lfs_stat(s.files.fs(), "care/00001.log", &info) == 0);
+    uint32_t size = info.size;
+    for (uint32_t step = 1;; ++step) {
+      const handmade::Bytes one = record(kindNote, 1000 + step, step, {fieldRev, 1});
+      if (size + one.size() > CareLog::fileMax) break;
+      append(s.files, "care/00001.log", one);
+      size += uint32_t(one.size());
+    }
+    assert(size > CareLog::segmentBytes);
+  }
+  Store s;
+  assert(s.ready() && s.care.badBytes() == 0 && save(s, 2, 4000));
+  Store again;
+  assert(again.care.latest(2).present() && again.care.missing() == 0);
+}
+
 }  // namespace
 
 int main() {
@@ -466,6 +609,10 @@ int main() {
   failedWriteTests();
   damageTests();
   unreadableTests();
+  folderTests();
+  vanishedTests();
+  pointerTests();
+  longFileTests();
   newerFormatTests();
   fullTests();
   puts("v2 store tests passed");

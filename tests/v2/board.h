@@ -26,6 +26,7 @@ void power();                       // Power back on, and no faults
 extern std::map<std::string, std::string> nvs;  // "partition:space/key"
 extern bool nvsBroken;                          // It won't open.
 extern int nvsWritesLeft;                       // Then every write fails. -1 for no limit
+extern int nvsFailsOnce;                        // Only this write from now fails, counting from 1. 0 for none
 
 uint32_t random();
 void setMillis(uint32_t now);

@@ -1,10 +1,12 @@
 #include "CareLog.h"
+#include <Preferences.h>
 #include <esp_heap_caps.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <new>
 #include "../core/FlashGate.h"
+#include "Settings.h"
 
 namespace clover {
 
@@ -12,6 +14,8 @@ namespace {
 
 constexpr uint8_t fieldFormat = 16;
 constexpr uint8_t fieldFirstSeq = 17;
+constexpr const char* markSpace = "log";
+constexpr const char* markKey = "mark";
 constexpr uint32_t burstBytes = 4096;  // One block at a time, so the main loop gets a turn between them
 
 void nameOf(uint32_t number, char (&out)[32]) { snprintf(out, sizeof out, "care/%05lu.log", (unsigned long)number); }
@@ -34,18 +38,40 @@ void CareLog::begin(uint32_t (*random)()) {
   void* room = heap_caps_malloc(sizeof(Draft), MALLOC_CAP_SPIRAM);
   if (!room) return;
   start_ = new (room) Draft;
+  mark_ = readMark();
   std::lock_guard<std::mutex> files(flash_.lock());
+  uint32_t low, high;
+  const int found = findFiles(low, high);
+  // Without its files, a log that held something mustn't start again as a new one: phones would take
+  // that for a new Clover, and the old files' blocks would be written over.
+  if ((found != 0 && found != LFS_ERR_NOENT) || (!high && mark_.seq)) {
+    flash_.distrust();
+    return;
+  }
+  if (!high || !mark_.storeId) {
+    // Every folder there will ever be, so the root folder never changes again.
+    std::lock_guard<std::mutex> burst(flashGate());
+    for (const char* folder : {"care", "room"}) {
+      const int made = lfs_mkdir(flash_.fs(), folder);
+      if (made != 0 && made != LFS_ERR_EXIST) return;
+    }
+    if (!flash_.settle()) return;
+  }
+  loadNumber_ = high ? low : 1;
+  loadLast_ = high;
+  nextNumber_ = high + 1;
+  state_ = State::Loading;
+}
+
+// Numbers only grow, so the files are found by counting up from the lowest. `high` is 0 if there are none.
+int CareLog::findFiles(uint32_t& low, uint32_t& high) {
+  low = UINT32_MAX;
+  high = 0;
   lfs_t* fs = flash_.fs();
   lfs_info info;
-  if (lfs_stat(fs, "care", &info) == LFS_ERR_NOENT) {
-    std::lock_guard<std::mutex> burst(flashGate());
-    if (lfs_mkdir(fs, "care") != 0) return;
-  }
-  // Numbers only grow, so the files are found by counting up from the lowest.
-  uint32_t low = UINT32_MAX, high = 0;
   lfs_dir_t dir;
-  if (lfs_dir_open(fs, &dir, "care") != 0) return;
-  int got;
+  int got = lfs_dir_open(fs, &dir, "care");
+  if (got != 0) return got;
   while ((got = lfs_dir_read(fs, &dir, &info)) > 0) {
     if (info.type != LFS_TYPE_REG || !strstr(info.name, ".log")) continue;
     const uint32_t number = uint32_t(strtoul(info.name, nullptr, 10));
@@ -53,11 +79,59 @@ void CareLog::begin(uint32_t (*random)()) {
     if (number > high) high = number;
   }
   lfs_dir_close(fs, &dir);
-  if (got < 0) return;
-  loadNumber_ = high ? low : 1;
-  loadLast_ = high;
-  nextNumber_ = high + 1;
-  state_ = State::Loading;
+  return got;
+}
+
+CareLog::Mark CareLog::readMark() {
+  Mark mark;
+  Preferences flash;
+  char text[32] = "";
+  if (!flash.begin(markSpace, true, Settings::partition)) return mark;
+  if (flash.isKey(markKey)) flash.getString(markKey, text, sizeof text);
+  flash.end();
+  unsigned long high, low, seq;
+  if (sscanf(text, "%8lx%8lx %lu", &high, &low, &seq) != 3) return mark;
+  mark.storeId = uint64_t(high) << 32 | low;
+  mark.seq = uint32_t(seq);
+  return mark;
+}
+
+// If this can't be stored, saving goes on: the mark is only there to show damage.
+void CareLog::writeMark() {
+  char text[32];
+  snprintf(text, sizeof text, "%08lx%08lx %lu", (unsigned long)(storeId_ >> 32), (unsigned long)(storeId_ & UINT32_MAX),
+           (unsigned long)seq_.load());
+  std::lock_guard<std::mutex> burst(flashGate());
+  Preferences flash;
+  if (flash.begin(markSpace, false, Settings::partition) && flash.putString(markKey, text) == strlen(text)) {
+    mark_.storeId = storeId_;
+    mark_.seq = seq_;
+  }
+  flash.end();
+}
+
+CareLog::Erased CareLog::erase() {
+  if (flash_.state() != Flash::State::Damaged) return Erased::Readable;
+  std::lock_guard<std::mutex> files(flash_.lock());
+  std::lock_guard<std::mutex> burst(flashGate());
+  if (flash_.remount()) {
+    uint32_t low, high;
+    const int found = findFiles(low, high);
+    flash_.distrust();  // Until the restart
+    if (found == 0 && high) return Erased::Readable;
+  }
+  if (!flash_.format()) return Erased::No;
+  Preferences flash;
+  const bool forgotten = flash.begin(markSpace, false, Settings::partition) && flash.clear();
+  flash.end();
+  return forgotten ? Erased::Yes : Erased::No;
+}
+
+// Whatever had the seqs up to this one was confirmed, and isn't there.
+void CareLog::skipTo(uint32_t seq) {
+  if (seq <= seq_) return;
+  missing_ = missing_ + (seq - seq_);
+  seq_ = seq;
 }
 
 void CareLog::loadSome() {
@@ -67,16 +141,28 @@ void CareLog::loadSome() {
     return;
   }
   if (loadOpen_ || loadNumber_ <= loadLast_) return;
+  if (!storeId_) storeId_ = mark_.storeId;  // If every header is damaged
+  if (storeId_ && storeId_ == mark_.storeId && mark_.seq > seq_) {
+    skipTo(mark_.seq);
+    // The next save starts a new file, whose header then shows the gap for good.
+    if (segmentCount_) segments_[segmentCount_ - 1].closed = true;
+  }
   nextSeq_ = seq_ + 1;
+  if (readOnly_ == ReadOnly::No) {
+    std::lock_guard<std::mutex> files(flash_.lock());
+    std::lock_guard<std::mutex> burst(flashGate());
+    if (!flash_.mend("room")) readOnly_ = ReadOnly::Unreadable;
+  }
   if (!storeId_ && readOnly_ == ReadOnly::No) {
-    // A new Clover, or one whose every header is damaged. The ID goes out in a file now, so it stays
-    // the same from here on.
+    // A new Clover. The ID goes out in a file now, so it stays the same from here on.
     while (!storeId_) storeId_ = uint64_t(random_()) << 32 | random_();
     if (!startSegment(0, mostBlocks()) || commit() != Saved::Yes) {
       storeId_ = 0;
       state_ = State::Failed;
       return;
     }
+  } else if (storeId_ && (storeId_ != mark_.storeId || seq_ > mark_.seq)) {
+    writeMark();
   }
   used_ = blocks() * blockBytes;
   state_ = State::Ready;
@@ -167,6 +253,7 @@ bool CareLog::parse(Segment& segment, bool whole) {
     if (record.kind() == kindSegment) {
       storeId_ = record.id();
       segment.firstSeq = record.value(fieldFirstSeq, segment.firstSeq);
+      if (segment.firstSeq) skipTo(segment.firstSeq - 1);
       if (record.value(fieldFormat, 1) > formatVersion && readOnly_ == ReadOnly::No) readOnly_ = ReadOnly::Newer;
       continue;
     }
@@ -229,7 +316,7 @@ uint32_t CareLog::stage(const Draft& draft, uint32_t utc, Use use) {
   const uint32_t most = mostBlocks() - uint32_t(use);
   for (int attempt = 0; attempt < 2; ++attempt) {
     Segment* segment = segmentCount_ ? &segments_[segmentCount_ - 1] : nullptr;
-    if (segment && !segment->closed) {
+    if (segment && !segment->closed && segment->staged < segmentBytes) {
       const size_t size = draft.encode(nextSeq_ - segment->firstSeq, segment->bytes + segment->staged,
                                        segmentBytes - segment->staged);
       if (size) {
@@ -266,6 +353,7 @@ CareLog::Saved CareLog::commit() {
     }
     segment.saved = segment.staged;
   }
+  if (storeId_ != mark_.storeId || seq_ > mark_.seq) writeMark();
   used_ = blocks() * blockBytes;
   return Saved::Yes;
 }

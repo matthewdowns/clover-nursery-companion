@@ -4,10 +4,12 @@
 // was never confirmed.
 //
 // Phones ask for what changed after a seq, so seq never goes down: not when a file's header is
-// damaged, and not when the newest records are.
+// damaged, and not when the newest records are. littlefs can fall back to an older state of a folder
+// without a word, so the store's ID and the last confirmed seq are also kept in the `settings`
+// partition. That shows what is missing.
 //
 // The loop never takes lock(). It may call state(), readOnly(), seq(), storeId(), entries(),
-// badBytes(), lostFiles(), usedBytes() and roomBytes().
+// badBytes(), lostFiles(), missing(), usedBytes() and roomBytes().
 #pragma once
 #include <stdint.h>
 #include <atomic>
@@ -40,6 +42,10 @@ class CareLog {
   // Finds the files. Then loadSome() reads them a piece at a time, until state() isn't Loading.
   void begin(uint32_t (*random)());
   void loadSome();
+  // Erases storage that can't be read, once a person has asked, before a restart. It's tried once more
+  // first, because a passing fault mustn't cost a family its records.
+  enum class Erased : uint8_t { Yes, No, Readable };
+  Erased erase();
 
   std::mutex& lock() { return lock_; }
   State state() const { return state_; }
@@ -49,6 +55,7 @@ class CareLog {
   ReadOnly readOnly() const { return readOnly_; }
   uint32_t badBytes() const { return bad_; }  // Skipped while loading: torn or damaged records
   uint32_t lostFiles() const { return lost_; }  // Files that couldn't be read
+  uint32_t missing() const { return missing_; }  // Confirmed versions that are in no file, as far as can be told
   // The flash that family records take, and how much they may before new entries are refused.
   uint32_t usedBytes() const { return used_; }
   uint32_t roomBytes() const { return (mostBlocks() - uint32_t(Use::New)) * blockBytes; }
@@ -111,6 +118,16 @@ class CareLog {
     uint32_t seq;
   };
 
+  // What the `settings` partition remembers of the log
+  struct Mark {
+    uint64_t storeId = 0;
+    uint32_t seq = 0;  // The last confirmed one, or a little less if that couldn't be stored
+  };
+
+  static Mark readMark();
+  void writeMark();
+  int findFiles(uint32_t& low, uint32_t& high);
+  void skipTo(uint32_t seq);
   Segment* add(uint32_t number);
   void release(Segment& last);
   bool startSegment(uint32_t utc, uint32_t most);
@@ -135,7 +152,7 @@ class CareLog {
   uint32_t segmentCount_ = 0;
   uint32_t nextNumber_ = 1;
   uint32_t leftover_ = 0;  // The file a failed save may have changed, or 0
-  uint32_t share_ = careShare;
+  std::atomic<uint32_t> share_ {careShare};
   Slot* slots_ = nullptr;
   uint32_t* table_ = nullptr;
   uint32_t room_ = 0;  // Slots allocated; the table has twice as many places
@@ -143,8 +160,10 @@ class CareLog {
   std::atomic<uint32_t> seq_ {0};
   uint32_t nextSeq_ = 1;
   uint64_t storeId_ = 0;
+  Mark mark_;
   std::atomic<uint32_t> bad_ {0};
   std::atomic<uint32_t> lost_ {0};
+  std::atomic<uint32_t> missing_ {0};
   std::atomic<uint32_t> used_ {0};
   std::atomic<ReadOnly> readOnly_ {ReadOnly::No};
 

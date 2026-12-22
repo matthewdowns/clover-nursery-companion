@@ -462,12 +462,16 @@ void cmdStorage(Print& out, const char* args) {
   if (strcmp(args, "format") == 0) {
     if (files.state() != Flash::State::Damaged) {
       out.println("Not needed: the storage can be read.");
-    } else if (files.format()) {
-      out.println("Storage erased. Restarting.");
-      restartSoon();
-    } else {
-      out.println("The storage couldn't be erased. The flash chip may be faulty.");
+      return;
     }
+    switch (care.erase()) {
+      case CareLog::Erased::Yes: out.println("Storage erased. Restarting."); break;
+      case CareLog::Erased::Readable: out.println("It can be read again, so nothing was erased. Restarting."); break;
+      case CareLog::Erased::No:
+        out.println("The storage couldn't be erased. The flash chip may be faulty.");
+        return;
+    }
+    restartSoon();
     return;
   }
   if (*args) {
@@ -477,6 +481,7 @@ void cmdStorage(Print& out, const char* args) {
   printStorage(out);
   if (care.badBytes()) out.printf("Unreadable: %lu bytes\n", (unsigned long)care.badBytes());
   if (care.lostFiles()) out.printf("Unreadable files: %u\n", unsigned(care.lostFiles()));
+  if (care.missing()) out.printf("Missing: about %lu saved changes\n", (unsigned long)care.missing());
   if (files.ready()) {
     out.printf("Flash: %lu of %lu KB used, with room history\n", (unsigned long)(storeTask.usedBytes() / 1024),
                (unsigned long)(files.totalBytes() / 1024));

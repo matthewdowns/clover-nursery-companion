@@ -37,10 +37,24 @@ bool printable(const char* text) {
   return true;
 }
 
-// Keeps a value only while it isn't the default.
+// Keeps a value only while it isn't the default. What flash holds already isn't written again.
 bool put(Preferences& flash, const char* key, const char* value, bool standard) {
-  if (standard) return !flash.isKey(key) || flash.remove(key);
+  const bool there = flash.isKey(key);
+  if (standard) return !there || flash.remove(key);
+  char held[64];
+  if (there && flash.getString(key, held, sizeof held) && strcmp(held, value) == 0) return true;
   return flash.putString(key, value) == strlen(value);
+}
+
+bool putAll(Preferences& flash, const Settings::Values& wanted) {
+  const Settings::Values standard = Settings::defaults();
+  for (uint8_t i = 0; i < settingCount; ++i) {
+    char text[24];
+    snprintf(text, sizeof text, "%lld", (long long)wanted.number[i]);
+    if (!put(flash, specs[i].key, text, wanted.number[i] == standard.number[i])) return false;
+  }
+  return put(flash, "zoneRule", wanted.zoneRule, strcmp(wanted.zoneRule, standard.zoneRule) == 0) &&
+         put(flash, "zoneName", wanted.zoneName, !wanted.zoneName[0]);
 }
 
 }  // namespace
@@ -98,25 +112,13 @@ Settings::Values Settings::values() const {
 }
 
 bool Settings::save(const Values& wanted) {
-  const Values was = values();
-  const Values standard = defaults();
   {
     std::lock_guard<std::mutex> burst(flashGate());
     Preferences flash;
     if (!flash.begin(space, false, partition)) return false;
-    bool ok = true;
-    for (uint8_t i = 0; ok && i < settingCount; ++i) {
-      if (wanted.number[i] == was.number[i]) continue;
-      char text[24];
-      snprintf(text, sizeof text, "%lld", (long long)wanted.number[i]);
-      ok = put(flash, specs[i].key, text, wanted.number[i] == standard.number[i]);
-    }
-    if (ok && strcmp(wanted.zoneRule, was.zoneRule) != 0) {
-      ok = put(flash, "zoneRule", wanted.zoneRule, strcmp(wanted.zoneRule, standard.zoneRule) == 0);
-    }
-    if (ok && strcmp(wanted.zoneName, was.zoneName) != 0) {
-      ok = put(flash, "zoneName", wanted.zoneName, !wanted.zoneName[0]);
-    }
+    const bool ok = putAll(flash, wanted);
+    // Part of a refused change mustn't turn up after a restart.
+    if (!ok) putAll(flash, values());
     flash.end();
     if (!ok) return false;
   }

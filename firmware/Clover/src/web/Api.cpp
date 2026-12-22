@@ -186,7 +186,7 @@ bool Api::begin() {
 }
 
 bool Api::hasEntries() const {
-  return log_.entries() || log_.badBytes() || log_.lostFiles() || log_.readOnly() != CareLog::ReadOnly::No;
+  return log_.entries() || log_.badBytes() || log_.lostFiles() || log_.missing() || log_.readOnly() != CareLog::ReadOnly::No;
 }
 
 uint32_t Api::utc(uint32_t now) const {
@@ -1404,6 +1404,7 @@ int Api::health(const ApiRequest& request, JsonOut& out) const {
   out.key("total").number(log_.roomBytes());
   out.key("badBytes").number(log_.badBytes());
   out.key("lostFiles").number(log_.lostFiles());
+  out.key("missing").number(log_.missing());
   out.key("flashUsed").number(task_.usedBytes());
   out.key("flashTotal").number(flash_.totalBytes());
   out.close('}');

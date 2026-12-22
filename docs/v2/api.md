@@ -283,7 +283,7 @@ The reply has one result for each change, in the same order:
 | `GET entries` | `from`, `to`, `kind`, `child`, `text`, `limit` (50, at most 200), `before` | `{entries, next}`, newest first, without removed ones. Send `next` as `before` for the next page. |
 | `GET entries/<id>/history` | `since` | `{versions, next, more}`, oldest first. While `more` is true, send `next` as `since`. |
 | `GET room/history` | `from`, `to`, `step` (60 or 900 seconds) | `{from, step, co2Ppm, temperatureC, humidityPercent, vocIndex, noxIndex, lux, next}`. Each is a list with one value for each step. A null is a gap. At most 1,500 steps; `next` is where to go on from. |
-| `GET health` | | Version, uptime, restart reason, parts, power, Wi-Fi, storage and memory |
+| `GET health` | | Version, uptime, restart reason, parts, power, Wi-Fi, storage and memory. In `storage`, `missing` is about how many saved versions damage took |
 
 **Staying in step:** keep the `next` from the last `GET changes`, and ask again with `since=<next>` until `more` is false. Start from 0 if `storeId` changes.
 

@@ -21,8 +21,16 @@ class Flash {
   // Starts again from what flash holds, after a failed write: littlefs's own copy may no longer
   // match. Needs lock() and the gate. False if it won't mount.
   bool remount();
-  // Erases what can't be read, before a restart: only while damaged, when nothing else uses flash.
+  // For files that mount but can't be what was last saved: nothing uses them from here on.
+  void distrust();
+  // Erases everything, before a restart: only while damaged, when nothing else uses flash.
   bool format();
+  // Writes the root folder afresh in both of its blocks. littlefs falls back to the older one if the
+  // newer is damaged, and that must hold the same folders. Needs lock() and the gate.
+  bool settle();
+  // Walks every file, as littlefs does to find free space: if it can't, no save works. Files in the
+  // `spare` folder that can't be read are removed if that helps. Needs lock() and the gate.
+  bool mend(const char* spare);
   State state() const { return state_; }
   bool ready() const { return state() == State::Ready || state() == State::Formatted; }
   lfs_t* fs() { return &fs_; }
@@ -32,6 +40,7 @@ class Flash {
 
  private:
   bool blank();
+  bool removeUnreadable(const char* folder);
   static int read(const lfs_config* c, lfs_block_t block, lfs_off_t off, void* data, lfs_size_t size);
   static int program(const lfs_config* c, lfs_block_t block, lfs_off_t off, const void* data, lfs_size_t size);
   static int erase(const lfs_config* c, lfs_block_t block);
@@ -43,6 +52,7 @@ class Flash {
   lfs_t fs_;
   lfs_config config_;
   std::mutex lock_;
+  uint8_t rootErased_ = 0;  // Bit 0 and 1: that block of the root folder's, since settle() began
   std::atomic<State> state_ {State::NoPartition};
   alignas(4) uint8_t readCache_[cacheBytes];
   alignas(4) uint8_t programCache_[cacheBytes];
