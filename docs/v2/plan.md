@@ -4,7 +4,7 @@
 
 What is built, what is left and in what order, with the design for each firmware step that remains. Move a step's design into the [firmware](firmware.md) or [API](api.md) page when it ships.
 
-**Contents:** [Built](#built) · [Left](#left-in-order) · [Start over](#1-start-over) · [Wi-Fi and setup](#2-wi-fi-setup-hotspot-and-recovery) · [Removed text](#3-erasing-removed-text) · [Packing](#4-packing) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Open questions](#open-questions)
+**Contents:** [Built](#built) · [Left](#left-in-order) · [Start over](#1-start-over) · [Wi-Fi and setup](#2-wi-fi-setup-hotspot-and-recovery) · [Removed text](#3-erasing-removed-text) · [Packing](#4-packing) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Decisions](#decisions)
 
 ## Built
 
@@ -24,7 +24,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | 2. Wi-Fi, setup hotspot and recovery | Designed |
 | 3. Erasing removed text | Designed, tried in a lab program |
 | 4. Packing | Designed, ratio measured on invented data |
-| 5. Bench tests | The lights test program is in progress. The rest waits for hardware |
+| 5. Bench tests | The test program is written. Running it waits for hardware |
 | 6. The app | [Specified](app.md) |
 | 7. A 14-day trial with two parents | |
 
@@ -145,7 +145,7 @@ A lab program did this with 90 entries and 882 power cuts. No other entry change
 
 ## 5. Bench tests
 
-**Lights test program** (in progress): the [fuse check](wiring.md#bench-checks) needs every LED forced fully on, which the firmware never allows. So this is a separate program for the bench, and a family's Clover never runs it.
+**Lights test program** (written, never run on a board): the [fuse check](wiring.md#bench-checks) needs every LED forced fully on, which the firmware never allows. So `python3 tools/v2.py bench` is a separate program for the bench, and a family's Clover never runs it.
 
 **With the normal firmware,** on a real board:
 
@@ -190,10 +190,10 @@ Build it in the order of the [Must list](app.md#order-of-work). First:
 - **A real iPhone and Android phone,** with VoiceOver and TalkBack.
 - **Two parents** for 14 days, and five new parents who each try to log a feed in under 5 seconds.
 
-## Open questions
+## Decisions
 
-- **Edited text:** should words removed by *editing* an entry be erased too, or only those of removed entries? The lab test covered only removed entries.
-- **First paint and photos:** the pages' security policy allows only files from Clover. The app wants its first styles and theme inside the page, and shows photos stored on the phone. Either the app loads small files first and draws photos on a canvas, or the policy lets in those exact lines and `blob:` images.
-- **Setup page and trust:** what lets a page without a token use the Wi-Fi routes: any phone on the hotspot, or only one on a hotspot started by the button once Clover has records?
-- **Start over, the phone that stays:** its `person` entry is erased with the rest. Does it keep its number, or choose a name again?
-- **Start over and the air sensor:** should what the VOC sensor has learned be kept?
+- **Edited text stays.** Only a removed entry's text is erased, in all its versions. An edited entry keeps its history, which is what undo and "who changed this" read. To erase words for good, remove the entry and write it again.
+- **First paint and photos:** the pages' security policy will let in `blob:` images, and the app's own inline style and theme script by their hashes, which the build works out. Nothing else inline, and nothing from another site.
+- **Setup page and trust:** a page without a token may use the Wi-Fi routes only over the hotspot, and only if Clover has no family yet or the hotspot was started by the button. Otherwise it takes a parent's phone.
+- **Start over, the phone that stays:** it keeps its token and phone number, and becomes person 1. The app asks for a name and writes the new `person` entry first.
+- **Start over and the air sensor:** what the VOC sensor has learned is kept. It describes the room, not the family.

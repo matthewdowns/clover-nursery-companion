@@ -762,7 +762,7 @@ python3 tools/v2.py sim --web 8080 --app-dir app/dist          this computer
 python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your network too
 ```
 
-**Security policy:** pages carry `default-src 'self'`. Inline scripts, inline styles, `data:` images and `blob:` images are all blocked, so they must be files from Clover. Setting `element.style` from a script is allowed. See the [open question](plan.md#open-questions) about first paint and photos.
+**Security policy:** pages carry `default-src 'self'`, which today blocks inline scripts, inline styles, `data:` images and `blob:` images. The app needs two exceptions, [already decided](plan.md#decisions): `blob:` images, for photos, and its own inline first-paint style and theme script, each by its hash. Setting `element.style` from a script is allowed.
 
 **Size,** compressed:
 
