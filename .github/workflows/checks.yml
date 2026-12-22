@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 defaults:
   run:
     shell: bash
@@ -112,3 +116,17 @@ jobs:
           sed -n '/^```python$/,/^```$/p' hardware/README.md | sed '1d;$d' > "$RUNNER_TEMP/lid/art.py"
           python hardware/enclosure.py --art "$RUNNER_TEMP/lid/art.py"
           test -f "$RUNNER_TEMP/lid/Rowan-P1S.3mf"
+
+  v2-hardware:
+    name: v2 housing and wiring
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r hardware/v2/requirements.txt
+      - name: Housing geometry, fit and committed models
+        run: python hardware/v2/check.py
+      - name: Wiring tables and nets
+        run: python tools/v2_wiring.py --check
