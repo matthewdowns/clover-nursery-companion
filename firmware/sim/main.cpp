@@ -543,6 +543,7 @@ int runInteractive() {
       jumped += world().nowMs - before;
     }
     step();
+    fflush(stdout);  // Windows has no line buffering, so what the board says would wait unseen.
     const long long ahead = (long long)world().nowMs - jumped - realMs();
     if (ahead > 0) std::this_thread::sleep_for(std::chrono::milliseconds(ahead));
   }
