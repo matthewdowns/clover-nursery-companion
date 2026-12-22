@@ -11,7 +11,7 @@ This guide builds Clover v2's main board on a ready-made perfboard. You need to 
 >
 > **Clover doesn't detect smoke, gas or carbon monoxide.** Keep your normal alarms.
 
-**Contents:** [Rules](#four-rules) · [Parts](#parts) · [Circuit](#circuit) · [Pictures](#the-board) · [Build](#build) · [First power](#6-first-wall-power) · [Bench checks](#bench-checks) · [Custom board](#custom-circuit-board)
+**Contents:** [Rules](#four-rules) · [Parts](#parts) · [Circuit](#circuit) · [Pictures](#the-board) · [Build](#build) · [First power](#6-first-wall-power) · [Bench checks](#bench-checks)
 
 ## Four rules
 
@@ -26,10 +26,10 @@ Prices are in US dollars, checked on 22 December 2026. **Tax, shipping and tools
 
 | Build | Parts total |
 | --- | ---: |
-| **Essential:** CO₂, temperature, humidity and two flower lights | **$111.42** |
-| **Recommended:** plus the room light sensor | **$117.87** |
-| **Recommended, plus the SGP41** air-quality sensor (out of stock when checked) | **$139.07** |
-| **Everything:** plus one NFC sticker | **$142.02** |
+| **Essential:** CO₂, temperature, humidity and two flower lights | **$105.47** |
+| **Recommended:** plus the room light sensor | **$111.92** |
+| **Recommended, plus the SGP41** air-quality sensor (out of stock when checked) | **$133.12** |
+| **Everything:** plus one NFC sticker | **$136.07** |
 
 About $20 of each total is an **allowance**: our estimate, not a price from a shop. Those lines are marked.
 
@@ -52,12 +52,11 @@ About $20 of each total is an **allowance**: our estimate, not a price from a sh
 | 3-pin JST-PH cable pair, for the lights | 1 | 0.95 | [Adafruit 5087](https://www.adafruit.com/product/5087) |
 | 26 AWG silicone wire, 2 m each of six colours | 6 | 5.70 | Adafruit [orange](https://www.adafruit.com/product/1883), [black](https://www.adafruit.com/product/1881), [white](https://www.adafruit.com/product/1882), [blue](https://www.adafruit.com/product/1878), [gray](https://www.adafruit.com/product/1884), [green](https://www.adafruit.com/product/1880) |
 | STEMMA QT cable, 300 mm, to cut in half | 1 | 1.25 | [Adafruit 5384](https://www.adafruit.com/product/5384) |
-| M3 heat-set inserts, pack of 50 (the housing uses one) | 1 | 5.95 | [Adafruit 4256](https://www.adafruit.com/product/4256) |
 | MF-R110 resettable fuse | 1 | 0.45 | Allowance |
 | SA5.0A surge diode | 1 | 0.62 | Allowance |
 | Resistors, ¼ W or smaller: one each of 47 kΩ, 100 kΩ, 10 kΩ, 470 Ω and 330 Ω, and two of 100 Ω. Capacitors: two 100 nF ceramic, and one 47 µF electrolytic rated 16 V, about 5 × 11 mm. | - | 1.00 | Allowance |
 | Kapton tape and heat-shrink | - | 2.00 | Allowance |
-| M2 inserts and screws, one M3 × 12 screw, two #8 wall screws with anchors | - | 4.00 | Allowance |
+| 15 M2 × 3 mm heat-set inserts, 15 M2 × 5 mm screws, two #8 wall screws with anchors, one cable tie up to 2.5 mm wide | - | 4.00 | Allowance |
 | Cord cover | 1 | 7.94 | Allowance |
 | Printer filament | - | 4.50 | Allowance |
 
@@ -486,19 +485,6 @@ A fault could leave every light fully on. That is about 1 A and 5 W, which may n
 | CO₂, after settling for 12 hours | Believable next to outdoor air |
 | Wi-Fi where the device will hang | As good as the bare board |
 | Light sensor | Tells a dark room from a lit one, and the flowers don't fool it |
-
-## Custom circuit board
-
-There is a design for a custom board of the same size. **It isn't ready to order.** Its automatic checks pass with no faults, but they can't catch a wrong part or a wrong pin in the parts list. We already found one such mistake: the light cable on its list (Adafruit 4046) can't plug into its socket, because both sides have pins. [Adafruit 3894](https://www.adafruit.com/product/3894) or half of a [4336](https://www.adafruit.com/product/4336) should fit instead.
-
-Before anyone orders it:
-
-1. Plug a real light cable into a real socket, and check the wire order with a meter.
-2. Have a second person check every pin of every part against its datasheet.
-3. Open the final Gerber and drill files in a separate viewer.
-4. Order one set, build it, and pass all the bench checks above.
-
-Build on perfboard first. It tests the ideas the custom board relies on.
 
 ## Sources
 
