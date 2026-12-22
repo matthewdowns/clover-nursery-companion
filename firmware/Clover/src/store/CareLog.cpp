@@ -489,10 +489,13 @@ Record CareLog::latest(uint64_t id) const {
 
 Record CareLog::version(uint64_t id, uint32_t rev) const {
   Record found;
-  changes(0, [&](uint32_t, const Record& record, bool) {
-    if (record.id() == id && record.rev() == rev) found = record;
-    return true;
-  });
+  for (uint32_t s = 0; s < segmentCount_; ++s) {
+    const Segment& segment = segments_[s];
+    for (uint32_t i = 0; i < segment.staged; i += uint32_t(Record::size(segment.bytes + i))) {
+      const Record record(segment.bytes + i);
+      if (record.id() == id && record.kind() != kindSegment && record.rev() == rev) found = record;
+    }
+  }
   return found;
 }
 

@@ -18,7 +18,7 @@ class Web {
   static constexpr uint32_t pingEveryMs = 15000;
   static constexpr uint32_t roomEveryMs = 15000;
   static constexpr uint32_t peekEveryMs = 1000;
-  static constexpr size_t changesMax = 65536;     // Of a body with changes in it
+  static constexpr size_t changesMax = 65536;     // Of a body with changes or a backup's entries in it
   static constexpr size_t bodyMax = 4096;         // Of any other
 
   Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state, lights::Scenes& scenes)

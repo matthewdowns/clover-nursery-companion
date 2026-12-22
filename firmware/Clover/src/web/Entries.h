@@ -22,6 +22,10 @@ enum class Entered : uint8_t {
 // can't be stored. A name that isn't known is wrong too, so nothing a phone sends is lost in silence.
 bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong);
 
+// Reads one version as a backup holds it: just what writeEntry sends in full. It's for this Clover to
+// keep as it is, so `by`, `phone` and every stamp are the entry's own. Only `seq` is left out.
+bool readKept(const Json& json, Draft& out, FieldName& wrong);
+
 enum class Detail : uint8_t {
   Full,   // Everything, with what this firmware doesn't know in `raw`
   Short,  // For a summary: long texts are cut, and `short` says so.
@@ -38,6 +42,11 @@ bool holds(const Draft& base, const Draft& wanted, const Draft& is);
 bool sameEntry(const Draft& first, const Draft& again);
 // Whether two versions of an entry differ in anything but who changed it and when.
 bool sameContent(const Draft& a, const Draft& b);
+
+// Whether a backup would say the same of both. Uses the buffers for what it says.
+bool sameVersion(const Record& a, const Record& b, Buffer& forA, Buffer& forB);
+// Whether both can be versions of one entry: its kind and when it was logged never change.
+bool sameOrigin(const Record& a, const Record& b);
 
 enum class Step : uint8_t { Changed, Same, Conflict, Wrong };
 // Ends a running entry, and with it the side that's open. Wrong if that's before it began.

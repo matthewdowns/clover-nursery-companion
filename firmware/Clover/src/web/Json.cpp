@@ -95,7 +95,8 @@ const char* skipValue(const char* p, const char* end, int depth) {
   return skipNumber(p, end);
 }
 
-// No stray bytes, no longer forms than needed, no halves of a pair, nothing above U+10FFFF.
+}  // namespace
+
 bool soundUtf8(const char* text, size_t size) {
   const uint8_t* p = reinterpret_cast<const uint8_t*>(text);
   const uint8_t* end = p + size;
@@ -114,8 +115,6 @@ bool soundUtf8(const char* text, size_t size) {
   }
   return true;
 }
-
-}  // namespace
 
 Json Json::parse(const char* text, size_t size) {
   if (!soundUtf8(text, size)) return Json();
@@ -247,6 +246,33 @@ bool Json::text(char* out, size_t size, size_t* length) const {
   }
   out[n] = '\0';
   if (length) *length = n;
+  return true;
+}
+
+bool Json::base64(uint8_t* out, size_t size, size_t& length) const {
+  length = 0;
+  if (!isString()) return false;
+  auto digit = [](char c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    return c == '+' ? 62 : c == '/' ? 63 : -1;
+  };
+  for (const char* p = at_ + 1; *p != '"'; p += 4) {
+    uint32_t bits = 0;
+    int digits = 0;
+    while (digits < 4 && digit(p[digits]) >= 0) bits = bits << 6 | uint32_t(digit(p[digits++]));
+    if (digits < 2) return false;
+    for (int i = digits; i < 4; ++i) {
+      if (p[i] != '=') return false;
+      bits <<= 6;
+    }
+    if (digits < 4 && p[4] != '"') return false;
+    const size_t count = size_t(digits - 1);
+    if (bits & (0xFFFFFFu >> (8 * count))) return false;  // Bits that belong to no byte
+    if (count > size - length) return false;
+    for (size_t i = 0; i < count; ++i) out[length++] = uint8_t(bits >> (16 - 8 * i));
+  }
   return true;
 }
 

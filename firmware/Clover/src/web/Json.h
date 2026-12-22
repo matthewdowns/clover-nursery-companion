@@ -32,6 +32,8 @@ class Json {
   bool number(int64_t& out, int decimals = 0) const;
   // Unescaped UTF-8 with a final zero. False if it isn't a string or doesn't fit.
   bool text(char* out, size_t size, size_t* length = nullptr) const;
+  // The bytes of a base64 string: the standard alphabet, padded with `=`, and nothing else.
+  bool base64(uint8_t* out, size_t size, size_t& length) const;
   bool is(const char* word) const;
 
  private:
@@ -40,6 +42,9 @@ class Json {
   const char* end_ = nullptr;  // The end of the whole text
   const char* key_ = nullptr;
 };
+
+// No stray bytes, no longer forms than needed, no halves of a pair, nothing above U+10FFFF.
+bool soundUtf8(const char* text, size_t size);
 
 // Bytes in PSRAM that grow as needed. After a failed growth ok() stays false until clear().
 class Buffer {

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <string>
+#include <vector>
 #include "board.h"
 #include "handmade.h"
 #include "web/Api.h"
@@ -88,7 +89,9 @@ struct Board {
   // The words the changes were answered with, such as "saved refused:ml".
   string save(const string& changes, const Who& who = wren) {
     const int status = post("changes", "{\"changes\":[" + changes + "]}", who);
-    if (status != 200) return std::to_string(status);
+    return status == 200 ? words() : std::to_string(status);
+  }
+  string words() const {
     string words;
     const Json whole = Json::parse(body.data(), body.size());
     for (Json one = whole["results"].first(); one.present(); one = one.next()) {
@@ -126,7 +129,7 @@ void joinTests() {
                              "settings", "health", "access", "doses", "shift", "live", "nothing/such"}) {
       assert(clover.get(path, nobody) == 401 && clover.says("\"not_joined\""));
     }
-    for (const char* path : {"changes", "settings", "clock", "access/allow", "access/key", "access/remove"}) {
+    for (const char* path : {"changes", "restore", "settings", "clock", "access/allow", "access/key", "access/remove"}) {
       assert(clover.post(path, "{}", nobody) == 401);
     }
     assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":false") && clover.says("\"you\":null"));
@@ -939,6 +942,491 @@ void damagedTests() {
   assert(failing.get("changes") == 200 && !failing.says(a) && failing.save(create(a, R"("kind":"note")")) == "saved");
 }
 
+// A backup as the app makes it: every version, oldest first, each as Clover sent it.
+std::vector<string> backupOf(Board& clover) {
+  std::vector<string> lines;
+  uint32_t since = 0;
+  for (bool more = true; more;) {
+    assert(clover.get(("changes?versions=all&since=" + std::to_string(since)).c_str()) == 200);
+    size_t p = clover.body.find("\"entries\":[") + 11;
+    while (clover.body[p] == '{' || clover.body[p] == ',') {
+      const size_t from = clover.body.find('{', p);
+      int depth = 0;
+      bool text = false;
+      for (p = from;; ++p) {
+        const char now = clover.body[p];
+        if (text && now == '\\') ++p;
+        else if (now == '"') text = !text;
+        else if (!text && now == '{') ++depth;
+        else if (!text && now == '}' && --depth == 0) break;
+      }
+      lines.push_back(clover.body.substr(from, ++p - from));
+      assert(Json::parse(lines.back().data(), lines.back().size()).isObject());
+    }
+    const Json page = Json::parse(clover.body.data(), clover.body.size());
+    int64_t next;
+    assert(page["next"].number(next));
+    since = uint32_t(next);
+    more = page["more"].isTrue();
+  }
+  return lines;
+}
+
+// Without `seq`, the one thing a restore changes
+std::vector<string> apartFromSeq(std::vector<string> lines) {
+  for (string& line : lines) {
+    const size_t from = line.find(",\"seq\":");
+    assert(from != string::npos);
+    line.erase(from, line.find_first_of(",}", from + 7) - from);
+  }
+  return lines;
+}
+
+// The words that part of a backup was answered with
+string restore(Board& clover, const std::vector<string>& lines, size_t from = 0, size_t count = 50) {
+  string list;
+  for (size_t i = from; i < lines.size() && i < from + count; ++i) list += (list.empty() ? "" : ",") + lines[i];
+  const int status = clover.post("restore", "{\"entries\":[" + list + "]}");
+  return status == 200 ? clover.words() : std::to_string(status);
+}
+string restore(Board& clover, const string& line) { return restore(clover, std::vector<string> {line}); }
+
+// Only these words, and at least one
+bool all(const string& words, const char* word) {
+  const string one = word;
+  size_t p = 0;
+  while (words.compare(p, one.size(), one) == 0) {
+    p += one.size();
+    if (p == words.size()) return true;
+    if (words[p++] != ' ') return false;
+  }
+  return false;
+}
+
+string kept(const char* id, int rev, const char* rest) {
+  return string(R"({"id":")") + id + R"(","at":1798000000,"zone":60,"by":1,"phone":1,"rev":)" + std::to_string(rev) + "," + rest + "}";
+}
+
+// A few entries of every kind, holding any of the values that each of its fields can. Then what only
+// newer firmware would write.
+void fill(Board& clover) {
+  uint32_t seed = 7;
+  auto any = [&](uint32_t below) {
+    seed = seed * 1664525 + 1013904223;
+    return uint32_t((uint64_t(seed) * below) >> 32);
+  };
+  auto text = [&](Draft& draft, uint8_t field) {
+    const string pieces[] = {"", "a", "\"", "\\", "\n", "\x01", "é", "😀", "\x7f", "/"};
+    string all;
+    for (uint32_t i = any(12); i; --i) all += pieces[any(10)];
+    assert(draft.set(field, all.data(), all.size()));
+  };
+  Draft draft;
+  uint32_t number = 0;
+  for (const KindSpec& kind : kinds::all) {
+    const bool single = kind.shape == Shape::Single, numbered = kind.shape == Shape::Numbered;
+    for (uint32_t n = 1; n <= (single ? 1 : 6); ++n) {
+      const uint64_t id = single ? kind.number : 0x50000 + ++number;
+      const uint32_t logged = any(2) ? start : any(UINT32_MAX);  // As in every version of a real entry
+      for (uint32_t rev = 1; rev <= 1 + any(3); ++rev) {
+        draft.clear();
+        draft.kind = kind.number;
+        draft.id = id;
+        draft.at = any(2) ? start : any(UINT32_MAX);
+        draft.zone = int8_t(any(256));
+        draft.by = uint8_t(any(maxPeople + 1));
+        draft.phone = any(2) ? any(5) : any(UINT32_MAX);
+        draft.flags = any(4) ? 0 : flagRemoved;
+        if (any(8) == 0) draft.flags |= flagTextDropped;
+        draft.set(fieldRev, rev);
+        if (any(2)) draft.set(fieldLength, 1 + any(90000));
+        if (any(2)) draft.set(fieldChildren, 1 + any(255));
+        const int32_t offset = int32_t(logged - draft.at);
+        draft.set(fieldLoggedOffset, offset < 0 ? ~(uint32_t(offset) << 1) : uint32_t(offset) << 1);
+        for (uint8_t field : {fieldEditedAt, fieldEditedPhone, fieldRemovedAt}) {
+          if (any(2)) draft.set(field, 1 + any(UINT32_MAX - 1));
+        }
+        if (any(2)) draft.set(fieldEditedBy, 1 + any(maxPeople));
+        if (any(2)) draft.set(fieldTimeQuality, any(5));
+        if (any(2)) draft.set(fieldSource, any(5));
+        if (any(2)) text(draft, fieldNote);
+        for (uint8_t i = 0; i < kind.count; ++i) {
+          const FieldSpec& field = kind.fields[i];
+          if (numbered && field.number == kinds::fieldNumber) {
+            draft.set(field.number, n);
+          } else if (any(3)) {
+            switch (field.type) {
+              case FieldType::Text: text(draft, field.number); break;
+              case FieldType::Number: draft.set(field.number, any(2) ? any(1000) : any(UINT32_MAX)); break;
+              case FieldType::Choice: draft.set(field.number, any(2)); break;
+              case FieldType::Flag: draft.set(field.number, any(2)); break;
+              case FieldType::Person: draft.set(field.number, 1 + any(maxPeople)); break;
+              default: break;
+            }
+          }
+        }
+        const uint8_t bytes[] = {uint8_t(any(256)), uint8_t(any(256)), uint8_t(any(256)), 0xFF};
+        if (any(3) == 0) draft.set(uint8_t(100 + any(28)), any(UINT32_MAX));
+        if (any(3) == 0) draft.set(90, bytes, any(5));
+        assert(clover.care.stage(draft, start, CareLog::Use::New));
+      }
+    }
+  }
+  for (uint8_t kind : {77, 255}) {  // Not known here, and one of them the only one of its kind
+    draft.clear();
+    draft.kind = kind;
+    draft.id = kind == 77 ? 77 : 0x60000;
+    draft.at = start;
+    draft.flags = 0xF0;
+    for (uint32_t rev : {1, 2}) {
+      draft.set(fieldRev, rev);
+      draft.set(16, UINT32_MAX);
+      draft.set(17, "\xff\x00\xfe", 3);
+      assert(clover.care.stage(draft, start, CareLog::Use::New));
+    }
+  }
+  assert(clover.care.commit() == CareLog::Saved::Yes);
+
+  // And a family's day, as phones send it
+  const string right = string(R"({"op":"switch","id":")") + a + R"(","side":"right","at":1798000300})";
+  const string stop = string(R"({"op":"stop","id":")") + a + R"(","end":1798000900})";
+  assert(clover.save(create(a, R"("kind":"breast","running":true,"zone":-210,"assumed":["at"],"d":{"sides":[{"side":"left","at":1798000000}]})") +
+                     "," + right + "," + stop + "," + only("remove", a) + "," + only("putBack", a)) == "saved saved saved saved saved");
+  assert(clover.save(create(b, R"("kind":"bottle","child":[1,2],"source":"nfc","d":{"ml":60.5})")) == "saved");
+  assert(clover.save(edit(b, 1, R"({"at":1797999000,"note":"Half of it","d":{"contents":"milk"}})"), robin) == "saved");
+  assert(clover.save(create(c, R"("kind":"sleep","running":true)"), robin) == "saved");
+}
+
+void restoreTests() {
+  std::vector<string> backup;
+  board::blank();
+  {
+    Board clover;
+    fill(clover);
+    backup = backupOf(clover);
+    assert(backup.size() > 200 && all(restore(clover, backup), "same"));  // Nothing to do where it came from
+    assert(clover.care.seq() == backup.size());
+  }
+  const std::vector<string> wanted = apartFromSeq(backup);
+  constexpr size_t batch = 23;
+  const size_t batches = (backup.size() + batch - 1) / batch;
+  // Stopped after each number of batches, with the power off in between, and then done again from the start
+  for (size_t stopped = 0; stopped <= batches; ++stopped) {
+    board::blank();
+    {
+      Board clover;
+      for (size_t i = 0; i < stopped; ++i) assert(all(restore(clover, backup, i * batch, batch), "saved"));
+    }
+    Board clover;
+    for (size_t i = 0; i < batches; ++i) assert(all(restore(clover, backup, i * batch, batch), i < stopped ? "same" : "saved"));
+    assert(apartFromSeq(backupOf(clover)) == wanted);
+    assert(clover.care.seq() == backup.size() && clover.care.badBytes() == 0);
+  }
+  // Stopped inside a batch, at any of its flash operations
+  for (long cut = 0; cut < 12; ++cut) {
+    board::blank();
+    {
+      Board clover;
+      board::chip.failFrom = board::chip.operations + cut;
+      board::chip.failCount = 1000000;
+      const string words = restore(clover, backup);
+      assert(words == "507" || all(words, "saved"));
+      board::power();
+    }
+    Board clover;
+    for (size_t i = 0; i < backup.size(); i += 50) {
+      const string words = restore(clover, backup, i);
+      assert(words.find("kept") == string::npos && words.find("refused") == string::npos);
+    }
+    assert(apartFromSeq(backupOf(clover)) == wanted);
+  }
+
+  // Life goes on from what was restored.
+  board::blank();
+  Board clover;
+  for (size_t i = 0; i < backup.size(); i += 50) assert(all(restore(clover, backup, i), "saved"));
+  assert(clover.get("now") == 200 && clover.says(c));
+  assert(clover.save(string(R"({"op":"stop","id":")") + c + R"(","end":1798000900})") == "saved");
+  assert(clover.save(create("00000000000a0009", R"("kind":"person","d":{"json":"{}"})")) == "saved" && clover.says("\"number\":7"));
+  // That entry has moved on since, and still has all the backup knows.
+  assert(restore(clover, backup.back()) == "same");
+
+  // Whatever has happened to a backup, what gets in is sound: it can be sent, and sent back.
+  board::blank();
+  {
+    Board broken;
+    const char swaps[] = "0179-\"\\[]{},:.=ntux \xff";
+    uint32_t seed = 11, taken = 0;
+    for (uint32_t i = 0; i < 6000; ++i) {
+      seed = seed * 1664525 + 1013904223;
+      string line = backup[(seed >> 8) % backup.size()];
+      line[(seed >> 4) % line.size()] = swaps[i % (sizeof swaps - 1)];
+      taken += restore(broken, line) == "saved";
+    }
+    assert(taken > 100);
+  }
+  Board mended;
+  assert(mended.care.badBytes() == 0);
+  const std::vector<string> held = backupOf(mended);
+  for (size_t i = 0; i < held.size(); i += 50) assert(all(restore(mended, held, i), "same"));
+}
+
+// A Clover that has something else keeps it.
+void keptTests() {
+  board::blank();
+  Board clover;
+  const char* note = R"("kind":"note","note":"Hers","d":{})";
+  const char* other = R"("kind":"note","note":"His","d":{})";
+  assert(restore(clover, kept(a, 1, note)) == "saved" && clover.says("\"seq\":1") && !clover.says("\"entry\""));
+  assert(restore(clover, kept(a, 1, note)) == "same");
+  assert(restore(clover, kept(a, 1, other)) == "kept" && clover.says("\"note\":\"Hers\""));
+  // What follows a version that was kept out isn't this entry's next one.
+  assert(restore(clover, {kept(a, 1, other), kept(a, 2, other), kept(a, 3, other)}) == "kept kept kept");
+  assert(restore(clover, {kept(a, 1, note), kept(a, 2, other)}) == "same saved");
+  assert(restore(clover, kept(a, 1, note)) == "same" && restore(clover, kept(a, 2, note)) == "kept");
+  assert(restore(clover, kept(a, 3, R"("kind":"heart","d":{})")) == "kept");  // Another kind
+  assert(clover.care.seq() == 2);
+
+  // The first version there is may not be 1, and damage can leave a gap.
+  assert(restore(clover, kept(b, 4, note)) == "saved" && restore(clover, kept(b, 3, note)) == "kept");
+  assert(restore(clover, kept(b, 7, note)) == "kept" && restore(clover, {kept(b, 4, note), kept(b, 7, note)}) == "same saved");
+  assert(restore(clover, {kept(c, 2, note), kept(c, 2, note), kept(c, 5, note), kept(c, 6, note)}) == "saved same saved saved");
+
+  // The family's settings are one entry, and this Clover's own were logged at another time.
+  const char* units = "0000000000000024";
+  assert(clover.save(create(units, R"("kind":"units","d":{"json":"{\"volume\":\"ml\"}"})")) == "saved");
+  assert(restore(clover, kept(units, 2, R"("kind":"units","loggedAt":1700000000,"d":{"json":"{}"})")) == "kept");
+
+  // Numbers of people and children are theirs alone.
+  const string ash = R"("kind":"person","d":{"number":3,"json":"{}"})", jo = R"("kind":"person","d":{"number":4,"json":"{}"})";
+  const char *d = "00000000000a0011", *e = "00000000000a0012";
+  assert(restore(clover, {kept(d, 1, ash.c_str()), kept(e, 1, ash.c_str())}) == "saved refused:number");
+  assert(restore(clover, {kept(e, 1, ash.c_str()), kept(e, 1, jo.c_str())}) == "refused:number saved");
+  assert(restore(clover, kept(d, 2, R"("kind":"person","d":{"number":5,"json":"{}"})")) == "refused:number");
+  assert(restore(clover, kept("00000000000a0013", 1, R"("kind":"child","d":{"number":3})")) == "saved");
+}
+
+void restoreRunningTests() {
+  board::blank();
+  Board clover;
+  const char* running = R"("kind":"sleep","running":true,"d":{})";
+  const char* ended = R"("kind":"sleep","end":1798000900,"d":{})";
+  assert(clover.save(create(a, R"("kind":"sleep","running":true)")) == "saved");
+  // Two can't run, unless the backup goes on to say that one ended.
+  assert(restore(clover, kept(b, 1, running)) == "running" && clover.says(a));
+  assert(restore(clover, {kept(b, 1, running), kept(b, 2, running)}) == "running running");
+  assert(restore(clover, {kept(b, 1, running), kept(c, 1, running), kept(b, 2, running), kept(b, 3, ended)}) == "saved running saved saved");
+  assert(clover.care.latest(0xa0001).running() && !clover.care.latest(0xa0002).running());
+  assert(restore(clover, kept(c, 1, R"("kind":"sleep","running":true,"removed":true,"d":{})")) == "saved");
+  // More than can run at once, though never at the same time
+  board::blank();
+  Board busy;
+  for (int round = 0; round < 4; ++round) {
+    std::vector<string> lines;
+    for (int i = 0; i < 25; ++i) {
+      const string id = idOf(uint32_t(round * 25 + i));
+      lines.push_back(kept(id.c_str(), 1, running));
+      lines.push_back(kept(id.c_str(), 2, ended));
+    }
+    assert(all(restore(busy, lines), "saved"));
+  }
+}
+
+void malformedTests() {
+  board::blank();
+  Board clover;
+  auto with = [](const char* id, const char* at, const char* rest) {
+    return string("{\"id\":\"") + id + "\",\"at\":" + at + ",\"zone\":0,\"by\":1,\"phone\":1,\"rev\":1," + rest + "}";
+  };
+  struct Case {
+    const char* rest;
+    const char* field;
+  };
+  for (const Case& one : {
+           Case {R"("kind":"note")", "d"}, {R"("kind":"note","d":[])", "d"}, {R"("kind":"note","d":null)", "d"},
+           {R"("d":{})", "kind"}, {R"("kind":null,"d":{})", "kind"}, {R"("kind":"nothing","d":{})", "kind"},
+           {R"("kind":7,"d":{})", "kind"}, {R"("kind":"note","d":{},"short":true)", "short"},
+           {R"("kind":"note","d":{},"token":"x")", "token"}, {R"("kind":"note","d":{"ml":1})", "ml"},
+           {R"("kind":"note","d":{},"running":1)", "running"}, {R"("kind":"note","d":{},"removed":null)", "removed"},
+           {R"("kind":"note","d":{},"end":1797999999)", "end"}, {R"("kind":"note","d":{},"end":6092967296)", "end"},
+           {R"("kind":"sleep","d":{},"running":true,"end":1798000001)", "end"},
+           {R"("kind":"note","d":{},"loggedAt":-1)", "loggedAt"}, {R"("kind":"note","d":{},"loggedAt":4294967296)", "loggedAt"},
+           {R"("kind":"note","d":{},"editedBy":32)", "editedBy"}, {R"("kind":"note","d":{},"editedAt":1.5)", "editedAt"},
+           {R"("kind":"note","d":{},"editedPhone":"1")", "editedPhone"}, {R"("kind":"note","d":{},"removedAt":-1)", "removedAt"},
+           {R"("kind":"note","d":{},"child":[])", "child"}, {R"("kind":"note","d":{},"child":[9])", "child"},
+           {R"("kind":"note","d":{},"child":1)", "child"}, {R"("kind":"note","d":{},"note":null)", "note"},
+           {R"("kind":"note","d":{},"note":7)", "note"}, {R"("kind":"note","d":{},"timeQuality":"good")", "timeQuality"},
+           {R"("kind":"note","d":{},"source":"")", "source"}, {R"("kind":"note","d":{},"assumed":["nothing"])", "assumed"},
+           {R"("kind":"note","d":{},"assumed":null)", "assumed"}, {R"("kind":"bottle","d":{"ml":1.23})", "ml"},
+           {R"("kind":"bottle","d":{"ml":-1})", "ml"}, {R"("kind":"bottle","d":{"ml":null})", "ml"},
+           {R"("kind":"bottle","d":{"contents":"tea"})", "contents"}, {R"("kind":"medicine","d":{"givenBy":32})", "givenBy"},
+           {R"("kind":"person","d":{})", "number"}, {R"("kind":"person","d":{"number":32})", "number"},
+           {R"("kind":"child","d":{"number":9})", "number"}, {R"("kind":"child","d":{"number":0})", "number"},
+           {R"("kind":"units","d":{})", "id"}, {R"("kind":"breast","d":{"sides":7})", "sides"},
+           {R"("kind":"breast","d":{"sides":[{"side":"left","at":1798000000}]})", "sides"},
+           {R"("kind":"breast","d":{"sides":[{"side":"left","at":1797999999,"end":1798000001}]})", "sides"},
+           {R"("kind":"breast","end":1798000005,"d":{"sides":[{"side":"left","at":1798000000,"end":1798000006}]})", "end"},
+           // What has no name
+           {R"("kind":"note","d":{},"raw":[])", "raw"}, {R"("kind":"note","d":{},"raw":{})", "raw"},
+           {R"("kind":"note","d":{},"raw":{"kind":2,"flags":0,"fields":[]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":0,"flags":0,"fields":[]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":256,"flags":0,"fields":[]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"fields":[]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":1,"fields":[]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":256,"fields":[]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[],"more":1})", "raw"},
+           {R"("kind":null,"d":{"ml":1},"raw":{"kind":77,"flags":0,"fields":[]})", "ml"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[7]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16,1,1]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[1,1]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[0,1]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[128,1]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16,1],[16,1]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16,-1]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16,4294967296]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16,null]]})", "raw"},
+           {R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[[16,"A"]]})", "raw"},
+           {R"("kind":"note","note":"x","d":{},"raw":{"kind":12,"flags":0,"fields":[[6,"eA=="]]})", "raw"},
+           {R"("kind":"note","d":{},"raw":{"kind":12,"flags":0,"fields":[[6,"/w=="]]})", "raw"}}) {
+    const string words = restore(clover, with(a, "1798000000", one.rest));
+    if (words != string("refused:") + one.field) printf("%s\n  %s\n", one.rest, words.c_str());
+    assert(words == string("refused:") + one.field);
+  }
+  const char* note = R"("kind":"note","d":{})";
+  for (const char* id : {"", "0000000000000000", "00000000000a000", "00000000000A0001", "000000000000000c"}) {
+    assert(restore(clover, with(id, "1798000000", note)) == "refused:id");
+  }
+  for (const char* at : {"-1", "4294967296", "null", "\"now\""}) assert(restore(clover, with(a, at, note)) == "refused:at");
+  assert(restore(clover, R"({"id":"00000000000a0001"})") == "refused:kind");
+  for (const char* zone : {"7", "1920", "-1935", "null"}) {
+    assert(restore(clover, string(R"({"id":"00000000000a0001","at":1,"by":1,"phone":1,"rev":1,"kind":"note","d":{},"zone":)") + zone + "}") == "refused:zone");
+  }
+  for (const char* rev : {"0", "-1", "2147483648", "null"}) {
+    assert(restore(clover, string(R"({"id":"00000000000a0001","at":1,"by":1,"phone":1,"zone":0,"kind":"note","d":{},"rev":)") + rev + "}") == "refused:rev");
+  }
+  for (const char* entry : {"7", "null", "[]", "\"x\"", "{}"}) assert(restore(clover, entry).compare(0, 8, "refused:") == 0);
+
+  // Too many fields, and more than a record holds. Neither is the storage being full.
+  string fields;
+  for (int i = 16; i < 60; ++i) fields += (i > 16 ? ",[" : "[") + std::to_string(i) + ",1]";
+  const string raw = R"("kind":null,"d":{},"raw":{"kind":77,"flags":0,"fields":[)";
+  assert(restore(clover, with(a, "1798000000", (raw + fields + "]}").c_str())) == "refused:raw");
+  assert(restore(clover, with(a, "1798000000", (raw + "[16,\"" + string(12000, 'A') + "\"]]}").c_str())) == "refused:raw");
+  assert(restore(clover, with(a, "1798000000", (R"("kind":"letter","d":{"text":")" + string(9500, 'x') + "\"}").c_str())) == "refused:text");
+
+  // One bad entry doesn't hold up the others, and nothing above was saved.
+  assert(clover.care.seq() == 0);
+  assert(restore(clover, {kept(a, 1, note), "{}", kept(b, 1, note)}) == "saved refused:id saved");
+  for (const char* body : {"{}", R"({"entries":{}})", R"({"entries":null})", R"({"changes":[]})"}) {
+    assert(clover.post("restore", body) == 400);
+  }
+  assert(clover.post("restore", R"({"entries":[]})") == 200 && clover.says("\"results\":[]"));
+  assert(restore(clover, std::vector<string>(51, kept(c, 1, note)), 0, 51) == "413" && clover.says("\"too_many\""));
+  assert(clover.get("restore") == 404 && clover.care.seq() == 2);
+
+  // An older Clover's `raw` may hold what this one has a name for.
+  assert(restore(clover, with(c, "1798000000", R"("kind":null,"d":{},"raw":{"kind":2,"flags":0,"fields":[[16,605]]})")) == "saved");
+  assert(clover.get("changes") == 200 && clover.says(R"("kind":"bottle")") && clover.says("\"ml\":60.5"));
+}
+
+void base64Tests() {
+  uint8_t bytes[8];
+  size_t length;
+  auto reads = [&](const char* text, size_t room = sizeof bytes) {
+    const string json = string("\"") + text + "\"";
+    return Json::parse(json.data(), json.size()).base64(bytes, room, length);
+  };
+  assert(reads("") && length == 0);
+  assert(reads("Zg==") && length == 1 && bytes[0] == 'f');
+  assert(reads("Zm8=") && length == 2 && bytes[1] == 'o');
+  assert(reads("Zm9v") && length == 3 && memcmp(bytes, "foo", 3) == 0);
+  assert(reads("+/+/AAAA") && length == 6 && bytes[0] == 0xFB && bytes[1] == 0xFF && bytes[2] == 0xBF && bytes[5] == 0);
+  assert(reads("Zm9v", 3) && !reads("Zm9v", 2) && !reads("Zg==", 0));
+  for (const char* wrong : {"Z", "Zg", "Zg=", "Zm8", "====", "=", "Z===", "Zg==Zg==", "Zg==A", "Zm8==", "Zh==", "Zm9=",
+                            "Zm9v=", "Zm-_", "Zm9 ", " Zm9v", "Zm\\/v", "Zm\\nv", "Zm\\u0039v", "Zmé"}) {
+    assert(!reads(wrong));
+  }
+  const string number = "7";
+  assert(!Json::parse(number.data(), number.size()).base64(bytes, sizeof bytes, length) && !Json().base64(bytes, 8, length));
+
+  // Every byte, and every length of it, comes back as it was written.
+  uint8_t all[256], back[256];
+  for (int i = 0; i < 256; ++i) all[i] = uint8_t(i * 167);
+  for (size_t size = 0; size <= sizeof all; ++size) {
+    Buffer text;
+    JsonOut out(text);
+    out.base64(all, size);
+    assert(Json::parse(text.data(), text.size()).base64(back, sizeof back, length) && length == size && memcmp(all, back, size) == 0);
+  }
+}
+
+void restoreLimitTests() {
+  // It's for parents. A key and a helper have no way to it.
+  board::blank();
+  {
+    Home clover;
+    const string body = "{\"entries\":[" + kept(a, 1, R"("kind":"note","d":{})") + "]}";
+    Who key;
+    key.role = Role::Key;
+    key.phone = 9;
+    key.person = 1;
+    assert(clover.post("restore", body, clover.helper(R"("may":["bottle","note"])")) == 403 && clover.says("\"not_allowed\""));
+    assert(clover.post("restore", body, key) == 403 && clover.post("restore", body, Who()) == 401);
+    assert(clover.care.seq() == 2 && clover.post("restore", body, robin) == 200 && clover.care.seq() == 3);
+  }
+
+  // Full: what fitted is saved, in order, and nothing after it.
+  board::blank(100);
+  const string text = R"("kind":"letter","d":{"text":")" + string(8000, 'x') + "\"}";
+  std::vector<string> lines;
+  for (uint32_t i = 0; i < 80; ++i) {
+    lines.push_back(kept(idOf(i).c_str(), 1, text.c_str()));
+    lines.push_back(kept(idOf(i).c_str(), 2, R"("kind":"letter","removed":true,"d":{"text":"x"})"));
+  }
+  {
+    Board clover;
+    string words;
+    size_t i = 0;
+    while (words.find("full") == string::npos && i < lines.size()) words = restore(clover, lines, i, 6), i += 6;
+    const size_t full = words.find("full");
+    assert(full != string::npos && all(words.substr(full), "full") && words.find("refused") == string::npos);
+    const std::vector<string> held = backupOf(clover);
+    assert(held.size() > 20 && held.size() < lines.size());
+    for (size_t n = 0; n < held.size(); ++n) assert(held[n].find(n % 2 ? "\"rev\":2" : "\"rev\":1") != string::npos);
+    assert(all(restore(clover, lines, 0, 6), "same"));
+  }
+
+  // A full Clover's backup fits on another like it.
+  board::blank(100);
+  std::vector<string> backup;
+  {
+    Board clover;
+    uint32_t count = 0;
+    const string letter = R"("kind":"letter","d":{"text":")" + string(8000, 'x') + "\"}";
+    while (clover.save(create(idOf(count).c_str(), letter.c_str())) == "saved") ++count;
+    for (uint32_t i = 0; i < count; i += 3) assert(clover.save(only("remove", idOf(i).c_str())) == "saved");
+    backup = backupOf(clover);
+  }
+  board::blank(100);
+  {
+    Board clover;
+    for (size_t i = 0; i < backup.size(); i += 6) assert(all(restore(clover, backup, i, 6), "saved"));
+    assert(apartFromSeq(backupOf(clover)) == apartFromSeq(backup));
+  }
+
+  // A log that can't be added to
+  board::blank();
+  {
+    Board first;
+    handmade::append(first.files, "care/00009.log", handmade::record(0, first.care.storeId(), 0, {16, 9, 17, 1}));
+  }
+  Board newer;
+  assert(restore(newer, kept(a, 1, R"("kind":"note","d":{})")) == "503" && newer.says("\"damaged\""));
+}
+
 void settingsTests() {
   board::blank();
   Board clover;
@@ -1075,6 +1563,12 @@ int main() {
   aheadTests();
   fullTests();
   damagedTests();
+  restoreTests();
+  keptTests();
+  restoreRunningTests();
+  malformedTests();
+  base64Tests();
+  restoreLimitTests();
   settingsTests();
   lightsTests();
   feedingTests();

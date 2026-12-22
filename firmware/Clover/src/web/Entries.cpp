@@ -12,6 +12,7 @@ namespace {
 constexpr size_t shortText = 60;  // Bytes of each text in a summary
 
 constexpr FieldSpec noteSpec = {fieldNote, "note", FieldType::Text, 960, 0, nullptr};
+constexpr FieldSpec childSpec = {fieldChildren, "child", FieldType::Children, 255, 0, nullptr};
 
 const char* pastChoice(const char* p) {
   p = strchr(p, '|');
@@ -39,7 +40,7 @@ uint32_t endOf(const Draft& entry) {
 uint32_t zigzag(int32_t v) { return uint32_t(v) << 1 ^ uint32_t(v >> 31); }
 int32_t unzigzag(uint32_t v) { return int32_t(v >> 1) ^ -int32_t(v & 1); }
 
-bool readSides(const Json& json, Draft& out) {
+bool readSides(const Json& json, Draft& out, bool kept) {
   Sides sides;
   if (!json.isArray()) return false;
   for (Json one = json.first(); one.present(); one = one.next()) {
@@ -51,15 +52,24 @@ bool readSides(const Json& json, Draft& out) {
     if (ended.present() && !ended.isNull() && (!ended.number(end) || end < at || end > latestTime)) return false;
     sides.side[sides.count++] = {uint32_t(at), uint32_t(end), right};
   }
+  if (kept && !sides.count) return out.set(fieldSides, "", 0);
   return sides.sound(out.at) && sides.write(out);
 }
 
-bool readField(const Json& json, const FieldSpec& spec, Draft& out) {
-  constexpr size_t textRoom = 8001;
+// Room for the longest value a record can hold. Only one is read at a time.
+constexpr size_t textRoom = recordMax + 1;
+char* textBuffer() {
   static char* text = static_cast<char*>(heap_caps_malloc(textRoom, MALLOC_CAP_SPIRAM));
+  return text;
+}
+
+// A `kept` field was stored before, so it's stored again just as it was: a value that usually isn't
+// worth storing too, and one that only newer firmware would have allowed.
+bool readField(const Json& json, const FieldSpec& spec, Draft& out, bool kept = false) {
+  char* text = textBuffer();
   if (json.isNull()) {
     out.drop(spec.number);
-    return true;
+    return !kept;
   }
   int64_t number;
   size_t length;
@@ -69,29 +79,31 @@ bool readField(const Json& json, const FieldSpec& spec, Draft& out) {
       if (json.number(number) && number == 0) return false;
       [[fallthrough]];
     case FieldType::Number:
-      return json.number(number, spec.decimals) && number >= 0 && number <= int64_t(spec.most) &&
+      return json.number(number, spec.decimals) && number >= 0 &&
+             number <= int64_t(kept && spec.type == FieldType::Number ? UINT32_MAX : spec.most) &&
              out.set(spec.number, uint32_t(number));
     case FieldType::Choice: {
       char word[24];
       const int place = json.text(word, sizeof word) ? placeOf(word, spec.choices) : -1;
-      if (place == 0 && strcmp(word, "unknown") == 0) {
+      if (!kept && place == 0 && strcmp(word, "unknown") == 0) {
         out.drop(spec.number);
         return true;
       }
       return place >= 0 && out.set(spec.number, uint32_t(place));
     }
     case FieldType::Flag:
+      if (kept && json.isFalse()) return out.set(spec.number, 0);
       if (json.isFalse()) out.drop(spec.number);
       return json.isFalse() || (json.isTrue() && out.set(spec.number, 1));
     case FieldType::Text:
-      if (!text || !json.text(text, textRoom, &length) || length > spec.most) return false;
-      if (length == 0) out.drop(spec.number);
-      return length == 0 || out.set(spec.number, text, length);
+      if (!text || !json.text(text, textRoom, &length) || (!kept && length > spec.most)) return false;
+      if (length == 0 && !kept) out.drop(spec.number);
+      return (length == 0 && !kept) || out.set(spec.number, text, length);
     case FieldType::Entry: {
       uint64_t id;
       return readId(json, id) && out.set(spec.number, &id, sizeof id);
     }
-    case FieldType::Sides: return readSides(json, out);
+    case FieldType::Sides: return readSides(json, out, kept);
     case FieldType::Children: {
       uint32_t mask = 0;
       if (!json.isArray()) return false;
@@ -99,16 +111,26 @@ bool readField(const Json& json, const FieldSpec& spec, Draft& out) {
         if (!child.number(number) || number < 1 || number > maxChildren) return false;
         mask |= 1u << (number - 1);
       }
-      if (mask == 1) out.drop(spec.number);  // Only the first child is the usual case and isn't stored.
-      return mask == 1 || (mask && out.set(spec.number, mask));
+      const bool usual = mask == 1 && !kept;  // Only the first child is the usual case and isn't stored.
+      if (usual) out.drop(spec.number);
+      return usual || (mask && out.set(spec.number, mask));
     }
   }
   return false;
 }
 
-const FieldSpec* fieldNamed(const KindSpec& kind, const char* name) {
-  for (uint8_t i = 0; i < kind.count; ++i) {
-    if (strcmp(kind.fields[i].name, name) == 0) return &kind.fields[i];
+const KindSpec* kindNamed(const Json& json) {
+  char name[16];
+  if (!json.text(name, sizeof name)) return nullptr;
+  for (const KindSpec& kind : kinds::all) {
+    if (strcmp(kind.name, name) == 0) return &kind;
+  }
+  return nullptr;
+}
+
+const FieldSpec* fieldNamed(const KindSpec* kind, const char* name) {
+  for (uint8_t i = 0; kind && i < kind->count; ++i) {
+    if (strcmp(kind->fields[i].name, name) == 0) return &kind->fields[i];
   }
   return nullptr;
 }
@@ -121,10 +143,10 @@ const FieldSpec* fieldNumbered(const KindSpec* kind, uint8_t number) {
 }
 
 // Names of the fields someone guessed, stored as a byte for each: its number, or 0 for `at`.
-bool readAssumed(const Json& json, const KindSpec& kind, Draft& out) {
+bool readAssumed(const Json& json, const KindSpec* kind, Draft& out, bool kept = false) {
   uint8_t numbers[maxFields];
   uint8_t count = 0;
-  if (!json.isArray() && !json.isNull()) return false;
+  if (!json.isArray() && (kept || !json.isNull())) return false;
   for (Json one = json.first(); one.present(); one = one.next()) {
     char name[24];
     if (count == maxFields || !one.text(name, sizeof name)) return false;
@@ -134,7 +156,7 @@ bool readAssumed(const Json& json, const KindSpec& kind, Draft& out) {
     else if (strcmp(name, "end") == 0) numbers[count++] = fieldLength;
     else return false;
   }
-  if (count) return out.set(fieldAssumed, numbers, count);
+  if (count || kept) return out.set(fieldAssumed, numbers, count);
   out.drop(fieldAssumed);
   return true;
 }
@@ -208,6 +230,38 @@ void writeDetail(JsonOut& out, const Record& record, const FieldSpec& spec, cons
     }
     default: return out.number(f.value, spec.decimals);
   }
+}
+
+// What writeRaw wrote, but its kind, which has been read.
+bool readRaw(const Json& raw, Draft& out) {
+  FieldName name;
+  int64_t number;
+  for (Json member = raw.first(); member.present(); member = member.next()) {
+    if (!member.key(name, sizeof name) || placeOf(name, "kind|flags|fields") < 0) return false;
+  }
+  constexpr uint8_t plain = flagRunning | flagRemoved;  // These two have names, which must agree.
+  if (!raw["flags"].number(number) || number < 0 || number > 255 || (number & plain) != out.flags) return false;
+  out.flags = uint8_t(number);
+  if (!raw["fields"].isArray()) return false;
+  for (Json pair = raw["fields"].first(); pair.present(); pair = pair.next()) {
+    const Json first = pair.isArray() ? pair.first() : Json(), value = first.next();
+    if (!value.present() || value.next().present()) return false;
+    // `rev` always goes by its name, and a field comes only once.
+    if (!first.number(number) || number <= fieldRev || number > 127 || out.find(uint8_t(number))) return false;
+    const uint8_t field = uint8_t(number);
+    if (value.isString()) {
+      uint8_t* bytes = reinterpret_cast<uint8_t*>(textBuffer());
+      size_t length;
+      if (!bytes || !value.base64(bytes, textRoom, length) || !out.set(field, bytes, length)) return false;
+      // Older firmware may have written this field raw, and this one may know it as a text.
+      const FieldSpec* spec = fieldNumbered(kinds::byNumber(out.kind), field);
+      const bool text = field == fieldNote || (spec && spec->type == FieldType::Text);
+      if (text && !soundUtf8(textBuffer(), length)) return false;
+    } else if (!value.number(number) || number < 0 || number > UINT32_MAX || !out.set(field, uint32_t(number))) {
+      return false;
+    }
+  }
+  return true;
 }
 
 // What this firmware has no name for, so that a backup made by it is still whole.
@@ -313,13 +367,7 @@ bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong) {
   int64_t number;
   if (!json.isObject()) return fail(wrong, whole ? "entry" : "set");
   if (whole) {
-    char name[16];
-    const KindSpec* found = nullptr;
-    if (json["kind"].text(name, sizeof name)) {
-      for (const KindSpec& k : kinds::all) {
-        if (strcmp(k.name, name) == 0) found = &k;
-      }
-    }
+    const KindSpec* found = kindNamed(json["kind"]);
     if (!found) return fail(wrong, "kind");
     out.kind = found->number;
   }
@@ -392,13 +440,12 @@ bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong) {
     if (!json["zone"].number(number) || number < -900 || number > 900 || number % 15) return fail(wrong, "zone");
     out.zone = int8_t(number / 15);
   }
-  constexpr FieldSpec childSpec = {fieldChildren, "child", FieldType::Children, 255, 0, nullptr};
   if (json["child"].present() && !readField(json["child"], childSpec, out)) return fail(wrong, "child");
   if (json["note"].present() && !readField(json["note"], noteSpec, out)) return fail(wrong, "note");
-  if (json["assumed"].present() && !readAssumed(json["assumed"], kind, out)) return fail(wrong, "assumed");
+  if (json["assumed"].present() && !readAssumed(json["assumed"], &kind, out)) return fail(wrong, "assumed");
   for (Json member = details.first(); member.present(); member = member.next()) {
     if (!member.key(name, sizeof name)) return fail(wrong, "d");
-    const FieldSpec* spec = fieldNamed(kind, name);
+    const FieldSpec* spec = fieldNamed(&kind, name);
     const bool ours = spec && kind.shape == Shape::Numbered && spec->number == kinds::fieldNumber;
     if (!spec || ours || !readField(member, *spec, out)) return fail(wrong, name);
   }
@@ -407,6 +454,104 @@ bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong) {
   if (!sidesOf(out, sides)) return fail(wrong, "sides");
   if (sides.open() && !(out.flags & flagRunning)) return fail(wrong, "sides");
   if (sides.count && end && sides.side[sides.count - 1].end > end) return fail(wrong, "end");
+  return true;
+}
+
+bool readKept(const Json& json, Draft& out, FieldName& wrong) {
+  FieldName name;
+  int64_t number;
+  out.clear();
+  if (!json.isObject()) return fail(wrong, "entry");
+  for (Json member = json.first(); member.present(); member = member.next()) {
+    if (!member.key(name, sizeof name)) return fail(wrong, "entry");
+    bool may = false;
+    for (const char* one : {"id", "kind", "at", "running", "end", "zone", "child", "loggedAt", "by", "phone", "timeQuality",
+                            "source", "assumed", "rev", "seq", "editedAt", "editedBy", "editedPhone", "removed",
+                            "removedAt", "note", "d", "raw"}) {
+      may |= strcmp(name, one) == 0;
+    }
+    if (!may) return fail(wrong, name);
+  }
+  if (!readId(json["id"], out.id)) return fail(wrong, "id");
+
+  // A kind that the Clover it comes from couldn't name has only its number, in `raw`.
+  const Json raw = json["raw"];
+  const KindSpec* kind = kindNamed(json["kind"]);
+  if (!kind && !(json["kind"].isNull() && raw.present())) return fail(wrong, "kind");
+  if (raw.present()) {
+    if (!raw["kind"].number(number) || number < 1 || number > 255 || (kind && kind->number != number)) return fail(wrong, "raw");
+    out.kind = uint8_t(number);
+    kind = kinds::byNumber(out.kind);
+  } else {
+    out.kind = kind->number;
+  }
+
+  auto read = [&](const char* key, int64_t least, int64_t most) {
+    return json[key].number(number) && number >= least && number <= most;
+  };
+  if (!read("at", 0, UINT32_MAX)) return fail(wrong, "at");
+  out.at = uint32_t(number);
+  if (!read("zone", INT8_MIN * 15, INT8_MAX * 15) || number % 15) return fail(wrong, "zone");
+  out.zone = int8_t(number / 15);
+  if (!read("by", 0, maxPeople)) return fail(wrong, "by");
+  out.by = uint8_t(number);
+  if (!read("phone", 0, UINT32_MAX)) return fail(wrong, "phone");
+  out.phone = uint32_t(number);
+  if (!read("rev", 1, INT32_MAX)) return fail(wrong, "rev");
+  out.set(fieldRev, uint32_t(number));
+
+  for (const char* flag : {"running", "removed"}) {
+    const Json given = json[flag];
+    if (given.present() && !given.isTrue() && !given.isFalse()) return fail(wrong, flag);
+    if (given.isTrue()) out.flags |= strcmp(flag, "running") == 0 ? flagRunning : flagRemoved;
+  }
+  const bool ended = json["end"].present();
+  if (ended) {
+    // The length is stored with one added, and must still fit.
+    if ((out.flags & flagRunning) || !read("end", out.at, int64_t(out.at) + UINT32_MAX - 1)) return fail(wrong, "end");
+    out.set(fieldLength, uint32_t(number - out.at + 1));
+  }
+  if (json["loggedAt"].present()) {
+    if (!read("loggedAt", 0, UINT32_MAX)) return fail(wrong, "loggedAt");
+    out.set(fieldLoggedOffset, zigzag(int32_t(uint32_t(number) - out.at)));
+  }
+  struct Stamp {
+    const char* name;
+    uint8_t field;
+    uint32_t most;
+  };
+  for (const Stamp& one : {Stamp {"editedAt", fieldEditedAt, UINT32_MAX}, Stamp {"editedBy", fieldEditedBy, maxPeople},
+                           Stamp {"editedPhone", fieldEditedPhone, UINT32_MAX}, Stamp {"removedAt", fieldRemovedAt, UINT32_MAX}}) {
+    if (!json[one.name].present()) continue;
+    if (!read(one.name, 1, one.most)) return fail(wrong, one.name);
+    out.set(one.field, uint32_t(number));
+  }
+  constexpr FieldSpec qualitySpec = {fieldTimeQuality, "timeQuality", FieldType::Choice, 4, 0, timeQualityChoices};
+  constexpr FieldSpec sourceSpec = {fieldSource, "source", FieldType::Choice, 5, 0, sourceChoices};
+  for (const FieldSpec* spec : {&childSpec, &qualitySpec, &sourceSpec, &noteSpec}) {
+    if (json[spec->name].present() && !readField(json[spec->name], *spec, out, true)) return fail(wrong, spec->name);
+  }
+  if (json["assumed"].present() && !readAssumed(json["assumed"], kind, out, true)) return fail(wrong, "assumed");
+  const Json details = json["d"];
+  if (!details.isObject()) return fail(wrong, "d");
+  for (Json member = details.first(); member.present(); member = member.next()) {
+    if (!member.key(name, sizeof name)) return fail(wrong, "d");
+    const FieldSpec* spec = fieldNamed(kind, name);
+    if (!spec || !readField(member, *spec, out, true)) return fail(wrong, name);
+  }
+  if (raw.present() && !readRaw(raw, out)) return fail(wrong, "raw");
+
+  if (kind && kind->shape == Shape::Numbered) {
+    const Field* own = out.find(kinds::fieldNumber);
+    const uint32_t most = kind->number == kinds::kindChild ? maxChildren : maxPeople;
+    if (!own || own->bytes || own->value < 1 || own->value > most) return fail(wrong, "number");
+  }
+  Sides sides;
+  if (sidesOf(out, sides) && sides.count) {
+    if (!sides.sound(out.at) || (sides.open() && !(out.flags & flagRunning))) return fail(wrong, "sides");
+    const uint32_t last = sides.side[sides.count - 1].end;
+    if (ended && last && last - out.at >= out.find(fieldLength)->value) return fail(wrong, "end");
+  }
   return true;
 }
 
@@ -552,6 +697,21 @@ bool sameEntry(const Draft& first, const Draft& again) {
 
 bool sameContent(const Draft& a, const Draft& b) {
   return a.kind == b.kind && a.flags == b.flags && a.at == b.at && a.zone == b.zone && sameFields(a, b, isStamp);
+}
+
+bool sameVersion(const Record& a, const Record& b, Buffer& forA, Buffer& forB) {
+  forA.clear();
+  forB.clear();
+  JsonOut outA(forA), outB(forB);
+  writeEntry(outA, a, 0);
+  writeEntry(outB, b, 0);
+  return forA.ok() && forB.ok() && forA.size() == forB.size() && memcmp(forA.data(), forB.data(), forA.size()) == 0;
+}
+
+bool sameOrigin(const Record& a, const Record& b) {
+  Field f;
+  if (a.kind() != b.kind()) return false;
+  return !a.find(fieldLoggedOffset, f) || !b.find(fieldLoggedOffset, f) || loggedAt(a) == loggedAt(b);
 }
 
 Step stopEntry(Draft& entry, uint32_t end) {

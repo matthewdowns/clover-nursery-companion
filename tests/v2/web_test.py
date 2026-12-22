@@ -221,6 +221,7 @@ def family(clover, token):
 
     # Sizes, refused from the length alone.
     clover.refused(413, "too_large", "POST", "/api/v2/changes", cookie, b"{", length=65 * 1024)
+    clover.refused(413, "too_large", "POST", "/api/v2/restore", cookie, b"{", length=65 * 1024)
     clover.refused(413, "too_large", "POST", "/api/v2/settings", cookie, b"{", length=4097)
     clover.refused(413, "too_large", "POST", "/api/v2/settings", cookie, b"{", length=4000000000)
     clover.refused(400, "bad_request", "POST", "/api/v2/settings", cookie, b"[1]")
@@ -245,6 +246,15 @@ def family(clover, token):
             assert status == 200 and reply["entries"] == 50
     # A reply many times larger than a packet arrives whole.
     assert len(clover.ask("GET", "/api/v2/changes?since=0", cookie)[2]["entries"]) == 50
+
+    # As large a part of a backup, sent back to where it came from and then with IDs that aren't there.
+    entries = clover.ask("GET", "/api/v2/changes?versions=all", cookie)[2]["entries"]
+    for word in ("same", "saved", "same"):
+        assert 45000 < len(json.dumps({"entries": entries})) < 64 * 1024
+        status, _, reply = clover.ask("POST", "/api/v2/restore", cookie, {"entries": entries})
+        assert status == 200 and [r["result"] for r in reply["results"]] == [word] * 50, reply["results"][:2]
+        if word == "same":
+            entries = [{**entry, "id": f"{0xabd0000000000000 + i:016x}"} for i, entry in enumerate(entries)]
 
 
 def pages(clover):
@@ -353,6 +363,7 @@ def others(clover, token):
     helper = cookie(fields)
     clover.refused(403, "not_allowed", "GET", "/api/v2/entries", helper)
     clover.refused(403, "not_allowed", "GET", "/api/v2/access", helper)
+    clover.refused(403, "not_allowed", "POST", "/api/v2/restore", helper, {"entries": []})
     theirs = Stream(clover, helper, "parent")  # The same tab name doesn't take a parent's place.
     theirs.until("event: change")
     listening.text = ""
@@ -384,6 +395,7 @@ def others(clover, token):
     status, _, reply = clover.ask("POST", "/api/v2/changes", bearer, {"changes": [diaper]})
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
     clover.refused(403, "not_allowed", "GET", "/api/v2/now", bearer)
+    clover.refused(403, "not_allowed", "POST", "/api/v2/restore", bearer, {"entries": []})
 
 
 def dawdler(program, folder, failures):

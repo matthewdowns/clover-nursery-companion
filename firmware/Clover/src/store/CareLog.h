@@ -63,7 +63,7 @@ class CareLog {
   void widen() { share_ = wideShare; }
 
   Record latest(uint64_t id) const;                 // Sees what is staged
-  Record version(uint64_t id, uint32_t rev) const;  // Reads the whole log: for conflicts and history only
+  Record version(uint64_t id, uint32_t rev) const;  // So does this. It reads the whole log, so only when it must
 
   // Puts a version after the last one, in memory only. commit() then saves all of them, and until it
   // has, changes() and all() don't show them. Returns the seq it will have, or 0 if there's no room.

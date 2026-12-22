@@ -52,12 +52,13 @@ class Api {
 
  private:
   struct Result {
-    enum Word : uint8_t { Saved, Same, Conflict, Running, Refused, Unknown, Full, Skipped } word;
+    enum Word : uint8_t { Saved, Same, Conflict, Running, Refused, Unknown, Full, Skipped, Kept } word;
     FieldName field;
     uint64_t id;     // The change's own
     uint64_t shown;  // The entry to answer with: usually the same
     uint32_t seq;
     bool creating;
+    uint32_t rev;  // Of a version from a backup
   };
   struct Found {
     uint32_t at;
@@ -79,6 +80,8 @@ class Api {
     RoomPoint points[RoomHistory::readMax];
     uint64_t running[maxRunning];
     char text[512];
+    uint8_t record[recordMax + 16];  // A version from a backup, as the log would hold it
+    Buffer held, given;              // Two versions being compared
   };
 
   template <typename Match>
@@ -93,6 +96,10 @@ class Api {
   int shift(const ApiRequest& request, JsonOut& out);
   int changes(const ApiRequest& request, JsonOut& out);
   int save(const ApiRequest& request, JsonOut& out);
+  int restore(const ApiRequest& request, JsonOut& out);
+  // Whether the log can take this list. 200, or the refusal's status with the refusal written.
+  int allowBatch(const Json& list, JsonOut& out) const;
+  int commit(JsonOut& out);
   int entries(const ApiRequest& request, JsonOut& out);
   int history(uint64_t id, const ApiRequest& request, JsonOut& out);
   int roomHistory(const ApiRequest& request, JsonOut& out);
@@ -106,9 +113,15 @@ class Api {
 
   void apply(const Json& change, const ApiRequest& request, Result& result);
   void create(const Json& entry, const ApiRequest& request, Result& result);
+  void keep(const Json& entry, const ApiRequest& request, Result& result);
+  // Whether a later version in the same request ends or removes this running one
+  bool endsLater(const Json& entry, const Draft& running);
+  // Whether another person or child, staged ones too, has this one's number
+  bool numberTaken(const Record& record, const Result& now) const;
   // The running entry that this one can't run beside, or 0.
   uint64_t runningBeside(const Draft& entry) const;
   bool addRunning(uint64_t id);
+  void dropEnded();  // From the running list, as this batch has them
   uint32_t nextNumber(uint8_t kind) const;
   // What `body` says a phone may do, over what `grant` has. Null, or what's wrong with it.
   const char* readGrant(const Json& body, uint32_t utc, Access::Grant& grant);

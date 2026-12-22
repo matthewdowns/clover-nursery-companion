@@ -13,7 +13,7 @@ namespace clover {
 
 namespace {
 
-constexpr const char* resultWord[] = {"saved", "same", "conflict", "running", "refused", "unknown", "full", "skipped"};
+constexpr const char* resultWord[] = {"saved", "same", "conflict", "running", "refused", "unknown", "full", "skipped", "kept"};
 constexpr const char* lastName[] = {"feed", "diaper", "sleep", "pump"};
 constexpr const char* partName[sensorPartCount] = {"pod", "voc", "light", "clock"};
 
@@ -239,7 +239,7 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   const bool one = !request.post && strncmp(request.path, "entries/", 8) == 0;
   const bool access = request.post && strncmp(request.path, "access/", 7) == 0;
   if (!one && !access && !is("join", true) && !is("now", false) && !is("doses", false) && !is("shift", false) &&
-      !is("changes", false) && !is("changes", true) && !is("entries", false)) {
+      !is("changes", false) && !is("changes", true) && !is("restore", true) && !is("entries", false)) {
     return notFound(out);
   }
   switch (log_.state()) {
@@ -255,6 +255,7 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("shift", false)) return shift(request, out);
   if (is("changes", false)) return changes(request, out);
   if (is("changes", true)) return save(request, out);
+  if (is("restore", true)) return restore(request, out);
   if (is("entries", false)) return entries(request, out);
   char text[17] = "";
   uint64_t id;
@@ -551,6 +552,16 @@ bool Api::addRunning(uint64_t id) {
   if (runningCount_ == maxRunning) return false;
   scratch_->running[runningCount_++] = id;
   return true;
+}
+
+void Api::dropEnded() {
+  uint8_t kept = 0;
+  for (uint8_t i = 0; i < runningCount_; ++i) {
+    const uint64_t id = scratch_->running[i];
+    const Record is = log_.latest(id);
+    if (is.present() && is.running() && !is.removed()) scratch_->running[kept++] = id;
+  }
+  runningCount_ = kept;
 }
 
 // Leaves the newest entries that match in scratch_->found, newest first. Only that many are kept while
@@ -1062,8 +1073,7 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
   if (result.seq && (now.flags & flagRunning)) addRunning(result.id);
 }
 
-int Api::save(const ApiRequest& request, JsonOut& out) {
-  const Json list = request.body["changes"];
+int Api::allowBatch(const Json& list, JsonOut& out) const {
   if (!list.isArray()) return badRequest(out, "That wasn't a list of changes.");
   if (log_.readOnly() != CareLog::ReadOnly::No) {
     return apiError(out, 503, "damaged", "Clover can show its log but can't add to it. See its health page.");
@@ -1072,11 +1082,10 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
   for (Json change = list.first(); change.present(); change = change.next()) {
     if (++count > maxChanges) return apiError(out, 413, "too_many", "Send at most 50 changes.");
   }
-  digest(request.now);
-  numbers_[0] = numbers_[1] = 0;
-  Result* results = scratch_->results;
-  count = 0;
-  for (Json change = list.first(); change.present(); change = change.next()) apply(change, request, results[count++]);
+  return 200;
+}
+
+int Api::commit(JsonOut& out) {
   digested_ = false;  // The running list may now hold entries that aren't saved.
   switch (log_.commit()) {
     case CareLog::Saved::Yes: break;
@@ -1084,6 +1093,20 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
     case CareLog::Saved::No:
       return apiError(out, 507, "not_saved", "Clover couldn't save that. It's still on this phone.");
   }
+  return 200;
+}
+
+int Api::save(const ApiRequest& request, JsonOut& out) {
+  const Json list = request.body["changes"];
+  const int allowed = allowBatch(list, out);
+  if (allowed != 200) return allowed;
+  digest(request.now);
+  numbers_[0] = numbers_[1] = 0;
+  Result* results = scratch_->results;
+  uint8_t count = 0;
+  for (Json change = list.first(); change.present(); change = change.next()) apply(change, request, results[count++]);
+  const int saved = commit(out);
+  if (saved != 200) return saved;
   const size_t from = out.size();
   const uint32_t utc = this->utc(request.now);
   out.open('{');
@@ -1106,6 +1129,148 @@ int Api::save(const ApiRequest& request, JsonOut& out) {
       out.key("entry");
       // Fifty changes to one long letter would otherwise answer with fifty letters.
       writeEntry(out, record, 0, !whole ? Detail::Care : out.size() - from < pageBytes ? Detail::Full : Detail::Short);
+    }
+    out.close('}');
+  }
+  out.close(']');
+  out.close('}');
+  return 200;
+}
+
+bool Api::endsLater(const Json& entry, const Draft& running) {
+  Draft& later = scratch_->then;
+  FieldName wrong;
+  uint64_t id;
+  for (Json one = entry.next(); one.present(); one = one.next()) {
+    if (!readId(one["id"], id) || id != running.id || !readKept(one, later, wrong) || later.kind != running.kind) continue;
+    if (later.find(fieldRev)->value <= running.find(fieldRev)->value) continue;
+    if (!(later.flags & flagRunning) || (later.flags & flagRemoved)) return true;
+  }
+  return false;
+}
+
+bool Api::numberTaken(const Record& record, const Result& now) const {
+  const uint32_t number = record.value(kinds::fieldNumber);
+  auto takes = [&](const Record& other) {
+    return other.present() && other.kind() == record.kind() && other.id() != record.id() &&
+           other.value(kinds::fieldNumber) == number;
+  };
+  bool taken = false;
+  log_.all([&](uint32_t, const Record& other) { taken |= takes(other); });
+  for (const Result* before = scratch_->results; before != &now && !taken; ++before) {
+    if (before->word == Result::Saved) taken = takes(log_.latest(before->id));
+  }
+  return taken;
+}
+
+// One version from a backup. It's added if this Clover has none of that entry, or if it comes next.
+// Nothing here is ever changed by it, so the same backup can be sent again from its first line.
+void Api::keep(const Json& entry, const ApiRequest& request, Result& result) {
+  Draft& given = scratch_->now;
+  auto refuse = [&](const char* field) {
+    result.word = Result::Refused;
+    snprintf(result.field, sizeof result.field, "%s", field);
+  };
+  result.word = Result::Refused;
+  const bool sound = readKept(entry, given, result.field);
+  result.id = given.id;
+  if (!sound) return;
+  const KindSpec* kind = kinds::byNumber(given.kind);
+  // Newer firmware may have more kinds with a single entry, whose id is the kind's number.
+  const bool single = given.id == given.kind, free = given.id >= kinds::firstFreeId;
+  if (kind ? (kind->shape == Shape::Single ? !single : !free) : !single && !free) return refuse("id");
+  if (!given.encode(0, scratch_->record, sizeof scratch_->record)) return refuse("entry");  // Too long to store
+  const Record version(scratch_->record);
+  const uint32_t rev = result.rev = version.rev();
+
+  const Record is = log_.latest(given.id);
+  if (is.present()) {
+    result.word = Result::Kept;
+    result.shown = given.id;
+    if (rev <= is.rev()) {
+      const Record held = rev == is.rev() ? is : log_.version(given.id, rev);
+      if (held.present() && sameVersion(held, version, scratch_->held, scratch_->given)) result.word = Result::Same;
+      return;
+    }
+    // Once the two have gone different ways, what follows in the backup isn't about this one. A damaged
+    // log can leave a gap in a backup, so a version may skip some if the one before it came with it.
+    const Result* before = nullptr;
+    for (const Result* one = scratch_->results; one != &result; ++one) {
+      if (one->id == given.id && one->word != Result::Refused) before = one;
+    }
+    const bool together = before && before->rev == is.rev() && before->word != Result::Kept;
+    const bool next = rev == is.rev() + 1 && !(before && before->word == Result::Kept);
+    if ((!next && !together) || !sameOrigin(is, version)) return;
+  }
+  if (kind && kind->shape == Shape::Numbered) {
+    const bool changed = is.present() && is.value(kinds::fieldNumber) != version.value(kinds::fieldNumber);
+    if (changed || numberTaken(version, result)) return refuse("number");
+  }
+
+  // A backup may fill the space kept back for removals: the Clover it came from may have been as full.
+  CareLog::Use use = CareLog::Use::Removal;
+  if (version.running() && !version.removed()) {
+    const uint64_t other = runningBeside(given);
+    bool room = addRunning(given.id);
+    if (!room) {
+      dropEnded();
+      room = addRunning(given.id);
+    }
+    if (other || !room) {
+      if (!endsLater(entry, given)) {
+        result.word = Result::Running;
+        result.shown = other;
+        return;
+      }
+      use = CareLog::Use::New;  // So there's surely room for its end too
+    }
+  }
+  result.seq = log_.stage(given, utc(request.now), use);
+  result.word = result.seq ? Result::Saved : Result::Full;
+}
+
+int Api::restore(const ApiRequest& request, JsonOut& out) {
+  const Json list = request.body["entries"];
+  const int allowed = allowBatch(list, out);
+  if (allowed != 200) return allowed;
+  digest(request.now);
+  Result* results = scratch_->results;
+  uint8_t count = 0;
+  bool full = false;
+  for (Json entry = list.first(); entry.present(); entry = entry.next()) {
+    Result& result = results[count++];
+    result = Result();
+    // After one that didn't fit, a shorter one might. The one left out could then never be added.
+    if (full) {
+      readId(entry["id"], result.id);
+      result.word = Result::Full;
+    } else {
+      keep(entry, request, result);
+      full = result.word == Result::Full;
+    }
+  }
+  const int saved = commit(out);
+  if (saved != 200) return saved;
+  const size_t from = out.size();
+  out.open('{');
+  out.key("seq").number(log_.seq());
+  out.key("results").open('[');
+  for (uint8_t i = 0; i < count; ++i) {
+    const Result& result = results[i];
+    out.open('{');
+    if (result.id) {
+      out.key("id");
+      writeId(out, result.id);
+    }
+    out.key("result").text(resultWord[result.word]);
+    if (result.word == Result::Saved) out.key("seq").number(result.seq);
+    if (result.word == Result::Refused) out.key("field").text(result.field);
+    // What this Clover has instead
+    const bool other = result.shown && (result.word == Result::Kept || result.word == Result::Running);
+    const Record record = other ? log_.latest(result.shown) : Record();
+    if (record.present()) {
+      out.key("entry");
+      writeEntry(out, record, 0, out.size() - from < pageBytes ? Detail::Full : Detail::Short);
     }
     out.close('}');
   }

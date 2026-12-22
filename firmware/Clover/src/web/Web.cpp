@@ -244,7 +244,8 @@ esp_err_t Web::answer(httpd_req_t* request) {
   }
   if (!post && strcmp(call.path, "live") == 0) return live(request, query, call.who);
   if (post) {
-    const size_t most = strcmp(call.path, "changes") == 0 ? changesMax : bodyMax;
+    const bool batch = strcmp(call.path, "changes") == 0 || strcmp(call.path, "restore") == 0;
+    const size_t most = batch ? changesMax : bodyMax;
     if (request->content_len > most) return refuse(request, 413, "too_large", "That's too much at once.", true);
     size_t got = 0;
     int stalls = 0;
