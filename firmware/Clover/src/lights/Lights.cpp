@@ -17,6 +17,9 @@ void Lights::tick(uint32_t now, const LightInputs& in) {
   started_ = true;
   lastFrame_ = now;
 
+  cap_ = uint16_t(uint32_t(layout_.capMilliamps) * in.capPercent / 100);
+  scenes_.setLimits(layout_, {cap_, in.night});
+  scenes_.setFeeding(in.feeding);
   Rgbw plates[maxPlates];
   scenes_.targets(now, plates);
   Layout layout = layout_;
@@ -27,7 +30,6 @@ void Lights::tick(uint32_t now, const LightInputs& in) {
   fader_.set(plates, layout.plateCount, now, Scenes::fadeMs);
   for (uint8_t p = 0; p < layout.plateCount; ++p) plates[p] = fader_.at(p, now);
 
-  cap_ = uint16_t(uint32_t(layout.capMilliamps) * in.capPercent / 100);
   const float night = float(layout.capMilliamps) * layout.nightLimitPercent / 100.0f;
   const float allowed = in.night && night < cap_ ? night : float(cap_);
   budget_ = rampBudget(budget_, allowed, layout.capMilliamps, elapsed);

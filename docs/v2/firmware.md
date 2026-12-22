@@ -119,7 +119,7 @@ The family build sets the layout in `device.json`: plates, LEDs per plate, byte 
 Each frame passes through these steps:
 
 ```
-scene, or the status when asked → each plate's target colour (RGBW) → fade (50 Hz)
+status when asked, cue, scene or feeding glow → each plate's target colour (RGBW) → fade (50 Hz)
       → gamma → night limit → current cap → RMT output
 ```
 
@@ -130,15 +130,20 @@ scene, or the status when asked → each plate's target colour (RGBW) → fade (
 - **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
 - **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself.
 - **RMT output:** 100 ns ticks. A 0 is 0.3 µs high and 0.9 µs low, and a 1 is 0.7 µs high and 0.6 µs low. That is inside the limits of both the SK6812 and the WS2812B, so either kind of strip works. The line idles low between frames.
-- **Core scenes:**
+- **What a flower shows** is the first of these that applies: the status, when somebody asked for it; a cue; its scene; the glow of a feed.
+- **Scenes,** each flower with its own:
   - *off*, which is also how the flowers start, including after a crash;
-  - *night light*: low warm white, about 4 mA in all;
+  - *night light*: low warm white, about 4 mA in all. A family can have it come on by itself for quiet hours. It then goes off by itself too, unless somebody chose a scene meanwhile;
   - *steady colour*;
-  - *slow breathing*: from 20 % to full along a cosine, 6 s a breath and never under 4 s;
+  - *slow breathing*: from 20 % to full along a cosine, 6 s a breath.
+- **Timer:** a scene can end by itself after up to 12 hours. It dims over its last minute.
+- **Cue:** a colour for up to 10 s, not at night unless asked.
+- **Feeding glow:** if a family turns it on, the flower for the side in use glows amber while it's off, or both do for a bottle or a tube. The store task works out the side from the records. A side open for more than 2 hours was forgotten, and stops glowing.
+- **For the bench,** from the console:
   - *test*: each plate red, green, blue and white for a second each, then every plate at full for 3 s so the current can be measured, then off;
-  - *set by plate*: one plate at a time, from the console.
+  - *set by plate*: one plate at a time.
 
-  The web stage builds its own scenes from these.
+The app's side of this is in [`lights`](api.md#lights). `Scenes` has its own short lock, because the web server's task changes it and the main loop reads it.
 
 ### Sensor bus
 
@@ -314,6 +319,8 @@ The web layer never touches hardware, and never calls a module that belongs to t
 | --- | --- |
 | `StateStore` | Readings, and a report of the time, power, Wi-Fi, lights and health, which the loop refreshes. Copied under a short lock. |
 | `Settings` | Settings, checked against their limits. The loop applies them when their version changes. |
+| `Scenes` | What the flowers should show, and what they really come to under the limits |
+| `StoreTask::feeding` | Which side a running feed is on, for the glow |
 | `Api::takeClock` | A phone's time. The loop collects it. |
 | `CareLog`, `RoomHistory` | Records and history. The loop only reads their counters. |
 | `Updates` | The update route |
@@ -443,7 +450,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 - **Host tests** (C++17, mocked hardware) cover the logic that has no hardware in it:
   - the current cap and gamma, including thousands of random frames that never pass their budget;
-  - fades, night limits and scenes;
+  - fades, night limits, scenes, timers, cues and the feeding glow;
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source, POSIX timezones against known 2026 transitions, and quiet hours;

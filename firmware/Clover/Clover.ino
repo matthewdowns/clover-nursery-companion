@@ -57,8 +57,8 @@ RoomHistory roomHistory(files);
 StoreTask storeTask(care, roomHistory, files, store);
 Settings settings;
 Access phones;
-Api api(care, roomHistory, storeTask, files, store, phones, settings);
-Web web(api, phones, care, settings, store);
+Api api(care, roomHistory, storeTask, files, store, phones, settings, flowers.scenes());
+Web web(api, phones, care, settings, store, flowers.scenes());
 Stuffy stuffy;
 VocSave vocSave;  // From before the restart, until the time is known
 
@@ -72,6 +72,8 @@ uint32_t lastStuffy = 0;
 bool stuffyNow = false;
 uint32_t settingsInUse = 0;
 Band bandInUse = Band::Auto;
+bool nightLight = false;   // By itself, in quiet hours
+bool feedingGlow = false;
 bool codeShown = false;
 
 uint32_t lastSupplySample = 0;
@@ -163,8 +165,7 @@ void cmdStatus(Print& out, const char*) {
   network.printStatus(out, millis());
   printTimeLine(out, "Time: ");
   printStorage(out);
-  out.printf("Flowers: %s, about %u mA\n", lights::sceneName(flowers.scenes().scene()),
-             flowers.rendered().milliamps);
+  out.printf("Flowers: %s, about %u mA\n", flowers.scenes().name(), flowers.rendered().milliamps);
   out.print("Parts:");
   const Readings readings = store.snapshot();
   for (uint8_t i = 0; i < sensorPartCount; ++i) {
@@ -269,7 +270,7 @@ bool parseColour(const char* text, lights::Rgbw& colour) {
 void printLights(Print& out) {
   const lights::Rendered& r = flowers.rendered();
   const lights::Layout& layout = flowers.layout();
-  out.printf("Scene: %s\n", lights::sceneName(flowers.scenes().scene()));
+  out.printf("Scene: %s\n", flowers.scenes().name());
   uint8_t led = 0;
   for (uint8_t p = 0; p < layout.plateCount; ++p) {
     const lights::Rgbw& c = r.frame.led[led];
@@ -298,20 +299,20 @@ void cmdLights(Print& out, const char* args) {
   if (!*word) {
     printLights(out);
   } else if (strcmp(word, "off") == 0) {
-    scenes.off();
+    scenes.all(lights::Scene::Off, {}, 0, millis());
     out.println("Flowers fading off.");
   } else if (strcmp(word, "night") == 0) {
-    scenes.night();
+    scenes.all(lights::Scene::Night, {}, 0, millis());
     out.println("Night light.");
   } else if (strcmp(word, "test") == 0) {
     scenes.test(millis());
     out.printf("Testing each plate in turn: red, green, blue, white. Then all at full for %lu s.\n",
                (unsigned long)(lights::Scenes::testFullMs / 1000));
   } else if (strcmp(word, "colour") == 0 && parseColour(rest, colour)) {
-    scenes.steady(colour);
+    scenes.all(lights::Scene::Steady, colour, 100, millis());
     out.println("Steady colour.");
   } else if (strcmp(word, "breathe") == 0 && parseColour(rest, colour)) {
-    scenes.breathe(colour);
+    scenes.all(lights::Scene::Breathing, colour, 100, millis());
     out.println("Slow breathing.");
   } else if (strcmp(word, "set") == 0) {
     int plate = 0;
@@ -571,6 +572,9 @@ void applySettings() {
   sensors.setRoomLux(values[Setting::DarkLux] / 10.0f, values[Setting::LightLux] / 10.0f);
   sensors.setTemperatureOffset(values[Setting::TemperatureOffsetC] / 10.0f);
   flowers.setNightLimit(uint8_t(values[Setting::NightLimitPercent]));
+  flowers.scenes().setNightLevel(uint8_t(values[Setting::NightLightLevel]));
+  nightLight = values[Setting::NightLight];
+  feedingGlow = values[Setting::FeedingGlow];
   const Band band = Band(values[Setting::WifiBand]);
   if (band != bandInUse) network.setBand(band);
   bandInUse = band;
@@ -682,7 +686,9 @@ void loop() {
   handleButton(now);
   handleEvents(now);
 
-  flowers.tick(now, {supply.capPercent(), nightReason(now) != nullptr, statusLight.glow(currentInputs(), now)});
+  flowers.scenes().keepNight(nightLight && timeService.quiet(now));
+  flowers.tick(now, {supply.capPercent(), nightReason(now) != nullptr,
+                     feedingGlow ? storeTask.feeding() : uint8_t(0), statusLight.glow(currentInputs(), now)});
   sensors.setFlowerLevel(flowers.levelPercent());
 
   console.tick();

@@ -1,11 +1,13 @@
 // What each /api/v2 route does. Knows nothing of sockets, so tests call it directly. docs/v2/api.md
 // describes every route.
 //
-// Only the web server's task calls it. It never touches the main loop's objects: it reads what the
-// loop publishes in StateStore, and leaves a phone's time in a small locked box for the loop to take.
+// Only the web server's task calls it. It never touches the main loop's objects, besides those with a
+// lock of their own: it reads what the loop publishes in StateStore, changes the flowers' scenes, and
+// leaves a phone's time in a small locked box for the loop to take.
 #pragma once
 #include <mutex>
 #include "../core/StateStore.h"
+#include "../lights/Scenes.h"
 #include "../store/CareLog.h"
 #include "../store/RoomHistory.h"
 #include "../store/Settings.h"
@@ -32,8 +34,9 @@ class Api {
   static constexpr size_t pageBytes = 65536;  // A list ends its page once its reply is this long.
 
   Api(CareLog& log, RoomHistory& room, StoreTask& task, Flash& flash, StateStore& state, Access& access,
-      Settings& settings)
-      : log_(log), room_(room), task_(task), flash_(flash), state_(state), access_(access), settings_(settings) {}
+      Settings& settings, lights::Scenes& scenes)
+      : log_(log), room_(room), task_(task), flash_(flash), state_(state), access_(access), settings_(settings),
+        scenes_(scenes) {}
 
   bool begin();
   // Writes the reply's JSON and returns its HTTP status. `token` is filled when a phone is let in.
@@ -97,6 +100,9 @@ class Api {
   int change(const ApiRequest& request, JsonOut& out);
   int health(const ApiRequest& request, JsonOut& out) const;
   int clock(const ApiRequest& request, JsonOut& out);
+  int lights(const ApiRequest& request, JsonOut& out);
+  int cue(const ApiRequest& request, JsonOut& out);
+  void writeLights(JsonOut& out, uint32_t now) const;
 
   void apply(const Json& change, const ApiRequest& request, Result& result);
   void create(const Json& entry, const ApiRequest& request, Result& result);
@@ -119,6 +125,7 @@ class Api {
   StateStore& state_;
   Access& access_;
   Settings& settings_;
+  lights::Scenes& scenes_;
   Scratch* scratch_ = nullptr;
 
   // What `now` needs from the whole log, worked out again only after something was saved.

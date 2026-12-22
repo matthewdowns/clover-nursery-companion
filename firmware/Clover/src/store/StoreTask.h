@@ -1,5 +1,6 @@
 // The task that looks after storage, so the main loop never does: loads the family's log, saves room
-// history and the VOC index's state, and saves what's waiting before a planned restart.
+// history and the VOC index's state, saves what's waiting before a planned restart, and follows which
+// side a running feed is on.
 #pragma once
 #include <stdint.h>
 #include <atomic>
@@ -15,6 +16,8 @@ class StoreTask {
   static constexpr uint32_t idleMs = 250;
   static constexpr uint32_t measureEveryMs = 60UL * 60 * 1000;
   static constexpr uint32_t retryMs = 60000;  // After flash refused room history
+  static constexpr uint32_t feedEveryMs = 60000;
+  static constexpr uint32_t feedMostSeconds = 2 * 60 * 60;  // A side open for longer was forgotten.
 
   StoreTask(CareLog& care, RoomHistory& room, Flash& flash, StateStore& state)
       : care_(care), room_(room), flash_(flash), state_(state) {}
@@ -29,10 +32,13 @@ class StoreTask {
   bool saved() const { return saved_; }
 
   uint32_t usedBytes() const { return used_; }  // Of the whole partition, measured each hour
+  // The side of any feed that's running: 1 left, 2 right, 3 both, as for a bottle. 0 for none.
+  uint8_t feeding() const { return feeding_; }
 
  private:
   static void run(void* self);
   void makeSpace();
+  void followFeeds(uint32_t now);
   bool saveVoc(const BoardReport& board, uint32_t now);
 
   CareLog& care_;
@@ -42,6 +48,7 @@ class StoreTask {
   std::atomic<bool> saveAll_ {false};
   std::atomic<bool> saved_ {false};
   std::atomic<uint32_t> used_ {0};
+  std::atomic<uint8_t> feeding_ {0};
   bool began_ = false;
   bool measured_ = false;
   bool widened_ = false;
@@ -51,6 +58,8 @@ class StoreTask {
   uint32_t measuredAt_ = 0;
   uint32_t vocAt_ = 0;
   uint32_t triedAt_ = 0;
+  uint32_t feedSeq_ = 0;
+  uint32_t feedAt_ = 0;
 };
 
 }  // namespace clover

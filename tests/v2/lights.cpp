@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "lights/Fader.h"
 #include "lights/Pipeline.h"
 #include "lights/Scenes.h"
@@ -124,25 +125,156 @@ static void faderTests() {
   assert(f.at(0, 199) == dark[0]);
 }
 
+static Change to(Scene scene, uint8_t flowers = bothFlowers) {
+  Change change;
+  change.flowers = flowers;
+  change.hasScene = true;
+  change.scene = scene;
+  return change;
+}
+
 static void sceneTests() {
   Scenes s(2);
   Rgbw t[maxPlates];
   s.targets(0, t);
-  assert(s.scene() == Scene::Off && t[0].dark() && t[1].dark());
+  assert(t[0].dark() && t[1].dark());
 
-  s.night();
+  s.change(to(Scene::Night, leftFlower), 0);
   s.targets(0, t);
-  assert(t[0] == Scenes::nightLight && t[1] == Scenes::nightLight);
-
-  // Breathing never goes quicker than 4 s, and runs from 20 % to full.
-  s.breathe({0, 0, 0, 255}, 1000);
+  assert(t[0] == (Rgbw {0, 0, 0, 41}) && t[1].dark());
+  s.setNightLevel(50);
   s.targets(0, t);
-  assert(t[0].w == 51);
-  s.targets(2000, t);
-  assert(t[0].w == 255);
-  s.targets(4000, t);
-  assert(t[0].w == 51);
+  assert(t[0].w == 128);
 
+  // Breathing runs from 20 % to full and back.
+  Change breathe = to(Scene::Breathing, rightFlower);
+  breathe.hasColour = breathe.hasLevel = true;
+  breathe.colour = {0, 0, 0, 255};
+  breathe.level = 100;
+  s.change(breathe, 0);
+  s.targets(0, t);
+  assert(t[0].w == 128 && t[1].w == 51);
+  s.targets(3000, t);
+  assert(t[1].w == 255);
+  s.targets(6000, t);
+  assert(t[1].w == 51);
+
+  // Only what's sent changes, and a colour alone doesn't turn a flower on.
+  Change blue;
+  blue.hasColour = true;
+  blue.colour = {0, 0, 200, 0};
+  Scenes off(2);
+  off.change(blue, 0);
+  off.targets(0, t);
+  assert(t[0].dark() && t[1].dark());
+  // The night light doesn't make a flower forget its colour.
+  off.change(to(Scene::Night), 0);
+  assert(off.view(0).flower[0].colour == Scenes::warmWhite);
+  off.change(to(Scene::Steady), 0);
+  off.targets(0, t);
+  assert(t[0] == (Rgbw {0, 0, 80, 0}) && t[1] == t[0]);
+}
+
+static void timerTests() {
+  constexpr uint32_t start = UINT32_MAX - 30000;  // Across millis() rolling over
+  Scenes s(2);
+  Rgbw t[maxPlates];
+  Change on = to(Scene::Steady);
+  on.hasColour = on.hasLevel = on.hasTimer = true;
+  on.colour = {200, 0, 0, 0};
+  on.level = 100;
+  on.offInMs = 120000;
+  s.change(on, start);
+  s.targets(start + 60000, t);
+  assert(t[0].r == 200 && s.view(start + 60000).flower[0].offInMs == 60000);
+  s.targets(start + 90000, t);
+  assert(t[0].r == 100);  // It dims over its last minute.
+  // A new timer takes the old one's place, on that flower only.
+  Change longer;
+  longer.flowers = rightFlower;
+  longer.hasTimer = true;
+  longer.offInMs = 600000;
+  s.change(longer, start + 90000);
+  const uint32_t version = s.version();
+  s.targets(start + 120000, t);
+  assert(t[0].dark() && t[1].r == 200 && s.version() != version);
+  const LightsView view = s.view(start + 120000);
+  assert(view.flower[0].scene == Scene::Off && !view.flower[0].timed && view.flower[0].level == 100);
+  longer.offInMs = 0;
+  s.change(longer, start + 120000);
+  s.targets(start + 900000, t);
+  assert(t[1].r == 200 && !s.view(start + 900000).flower[1].timed);
+}
+
+static void orderTests() {
+  Scenes s(2);
+  Rgbw t[maxPlates];
+  // A feed glows only on its own side, and only where nobody turned a light on.
+  s.setFeeding(leftFlower);
+  s.targets(0, t);
+  assert(t[0] == (Rgbw {64, 30, 0, 0}) && t[1].dark());
+  assert(s.view(0).flower[0].feeding && !s.view(0).flower[1].feeding);
+  s.change(to(Scene::Night, leftFlower), 0);
+  s.targets(0, t);
+  assert(t[0].w == 41 && !s.view(0).flower[0].feeding);
+  // A cue goes over either, then what was there comes back.
+  s.setFeeding(bothFlowers);
+  s.cue(bothFlowers, {0, 200, 0, 0}, 50, 4000, 1000);
+  s.targets(4999, t);
+  assert(t[0] == (Rgbw {0, 100, 0, 0}) && t[1] == t[0] && s.view(4999).flower[1].cue);
+  s.targets(5000, t);
+  assert(t[0].w == 41 && t[1].r == 64);
+
+  // Quiet hours light what's off, and turn off only what they lit.
+  s.setFeeding(0);
+  s.keepNight(true);
+  s.targets(6000, t);
+  assert(t[1].w == 41);
+  s.keepNight(false);
+  s.targets(6000, t);
+  assert(t[0].w == 41 && t[1].dark());
+  s.keepNight(true);
+  s.change(to(Scene::Off), 7000);  // Somebody turned it off: it stays off.
+  s.keepNight(true);
+  s.targets(7000, t);
+  assert(t[0].dark() && t[1].dark());
+
+  // With one plate there's one flower, for either side.
+  Scenes one(1);
+  one.setFeeding(rightFlower);
+  one.targets(0, t);
+  assert(one.flowers() == 1 && !t[0].dark());
+}
+
+static void viewTests() {
+  Scenes s(2);
+  Change white = to(Scene::Steady);
+  white.hasColour = white.hasLevel = true;
+  white.colour = {255, 255, 255, 255};
+  white.level = 80;
+  s.change(white, 0);
+  uint32_t version = s.version();
+  s.setLimits(standard, {250, false});
+  assert(s.version() != version);
+  version = s.version();
+  s.setLimits(standard, {250, false});
+  assert(s.version() == version);
+  // 4 LEDs × 4 channels × 15 mA, at 80 % and gamma 2.2, are about 147 mA: under the cap.
+  LightsView view = s.view(0);
+  assert(view.flower[0].showing == 80 && !view.capped && !view.nightLimited);
+  s.setLimits(standard, {125, false});
+  view = s.view(0);
+  assert(view.capped && view.supplyWeak && view.flower[0].showing < 80 && view.flower[0].showing > 70);
+  s.setLimits(standard, {250, true});  // 25 mA of 147
+  view = s.view(0);
+  assert(view.nightLimited && !view.capped && view.flower[1].showing == 36 && view.flower[1].level == 80);
+  s.change(to(Scene::Off, leftFlower), 0);
+  assert(s.view(0).flower[0].showing == 0 && s.view(0).flower[0].level == 80);
+}
+
+static void benchTests() {
+  Scenes s(2);
+  Rgbw t[maxPlates];
   // The test: each plate red, green, blue, white for a second each, then all at full, then off.
   s.test(10000);
   s.targets(10000, t);
@@ -156,17 +288,20 @@ static void sceneTests() {
   s.targets(18000, t);
   assert(t[0] == (Rgbw {255, 255, 255, 255}) && t[1] == t[0]);
   s.targets(18000 + Scenes::testFullMs, t);
-  assert(s.scene() == Scene::Off && t[0].dark());
+  assert(t[0].dark() && strcmp(s.name(), "off") == 0);
 
   // Setting one plate keeps what the scene shows on the other at that moment.
-  s.breathe({0, 0, 0, 255}, 4000);
-  assert(!s.set(2, {}, 34000) && s.scene() == Scene::Breathing);
-  assert(s.set(1, {0, 0, 255, 0}, 34000) && s.scene() == Scene::Manual);
-  s.targets(35000, t);
+  s.all(Scene::Breathing, {0, 0, 0, 255}, 100, 33000);
+  assert(!s.set(2, {}, 33000) && strcmp(s.name(), "slow breathing") == 0);
+  assert(s.set(1, {0, 0, 255, 0}, 33000) && strcmp(s.name(), "set by plate") == 0);
+  s.targets(36000, t);
   assert(t[0] == (Rgbw {0, 0, 0, 255}) && t[1] == (Rgbw {0, 0, 255, 0}));
-  assert(s.set(0, {1, 2, 3, 4}, 35000));
-  s.targets(35000, t);
+  assert(s.set(0, {1, 2, 3, 4}, 36000));
+  s.targets(36000, t);
   assert(t[0] == (Rgbw {1, 2, 3, 4}) && t[1] == (Rgbw {0, 0, 255, 0}));
+  s.change(to(Scene::Off), 36000);  // The app ends it.
+  s.targets(36000, t);
+  assert(t[0].dark() && t[1].dark());
 }
 
 int main() {
@@ -175,5 +310,9 @@ int main() {
   budgetTests();
   faderTests();
   sceneTests();
+  timerTests();
+  orderTests();
+  viewTests();
+  benchTests();
   puts("v2 lights tests passed");
 }

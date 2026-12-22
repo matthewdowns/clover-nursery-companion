@@ -272,6 +272,11 @@ def streams(clover, token):
     assert clover.ask("POST", "/api/v2/settings", cookie, {"nightLimitPercent": 2})[0] == 200
     for stream in listening:
         stream.until("event: settings")
+    # And the flowers.
+    status, _, reply = clover.ask("POST", "/api/v2/lights", cookie, {"scene": "night"})
+    assert status == 200 and reply["flowers"]["left"]["scene"] == "night", reply
+    for stream in listening:
+        stream.until("event: lights")
 
     # A page that reloads takes its own place, however often, without a fifth being let in.
     for _ in range(8):
@@ -353,12 +358,16 @@ def others(clover, token):
     listening.text = ""
     assert clover.ask("POST", "/api/v2/settings", second, {"nightLimitPercent": 4})[0] == 200
     listening.until("event: settings")
+    clover.refused(403, "not_allowed", "POST", "/api/v2/lights", helper, {"scene": "off"})
+    listening.text = ""
+    assert clover.ask("POST", "/api/v2/lights", second, {"scene": "off"})[0] == 200
+    listening.until("event: lights")
     bottle = {"op": "create", "entry": {"id": "00000000abcde201", "kind": "bottle", "at": int(time.time()), "zone": 0,
                                         "d": {"ml": 90}}}
     status, _, reply = clover.ask("POST", "/api/v2/changes", helper, {"changes": [bottle]})
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
     before = theirs.until(f'data: {{"seq":{reply["seq"]}}}')
-    assert "settings" not in before and "access" not in before, before
+    assert not any(event in before for event in ("settings", "access", "lights")), before
 
     # Once it's removed, its stream ends and its token is worth nothing.
     assert clover.ask("POST", "/api/v2/access/remove", parent, {"phone": made["phone"]})[0] == 200

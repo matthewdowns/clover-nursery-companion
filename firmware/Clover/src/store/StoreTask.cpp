@@ -2,6 +2,8 @@
 #include <Arduino.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include "Kinds.h"
+#include "Sides.h"
 #include "VocSave.h"
 
 namespace clover {
@@ -32,6 +34,7 @@ uint32_t StoreTask::turn(uint32_t now) {
     began_ = true;
     sampledAt_ = vocAt_ = now;
   }
+  followFeeds(now);
   if (now - sampledAt_ >= RoomHistory::sampleEveryMs) {
     sampledAt_ = now;
     room_.sample(state_.snapshot(), state_.board().time, now);
@@ -61,6 +64,38 @@ uint32_t StoreTask::turn(uint32_t now) {
     }
   }
   return idleMs;
+}
+
+void StoreTask::followFeeds(uint32_t now) {
+  if (care_.state() != CareLog::State::Ready) return;
+  // Looked at again after each save. While a feed runs, each minute too, in case it was forgotten.
+  if (feedSeq_ == care_.seq() && (!feeding_ || now - feedAt_ < feedEveryMs)) return;
+  const TimeKeeper time = state_.board().time;
+  const uint32_t utc = time.known() ? time.utc(now) : 0;
+  uint8_t feeding = 0;
+  std::lock_guard<std::mutex> hold(care_.lock());
+  feedSeq_ = care_.seq();
+  feedAt_ = now;
+  care_.all([&](uint32_t, const Record& record) {
+    if (!record.running() || record.removed()) return;
+    uint8_t sides = 3;
+    uint32_t from = record.at();
+    Field field;
+    Sides all;
+    if (record.kind() == kinds::kindBreast) {
+      if (record.find(fieldSides, field) && all.read(field, record.at()) && all.count) {
+        const Sides::Side& last = all.side[all.count - 1];
+        if (last.end) return;  // Between sides
+        sides = last.right ? 2 : 1;
+        from = last.at;
+      }
+    } else if (record.kind() != kinds::kindBottle && record.kind() != kinds::kindTube) {
+      return;
+    }
+    if (utc && utc > from && utc - from > feedMostSeconds) return;
+    feeding |= sides;
+  });
+  feeding_ = feeding;
 }
 
 // Family records come first: once they've used nearly all of their space, room history gives up

@@ -42,21 +42,20 @@ Rendered render(const Rgbw plates[], const Layout& layout, const Limits& limits)
   out.frame.count = led;
 
   // Night limit, then the cap in force. Each scales the whole frame, so colours keep their hue.
-  float scale = 1;
   const float night = float(layout.capMilliamps) * layout.nightLimitPercent / 100.0f;
   if (limits.night && total > night) {
-    scale = night / total;
+    out.scale = night / total;
     out.nightLimited = true;
   }
-  if (total * scale > limits.capMilliamps) {
-    scale = float(limits.capMilliamps) / total;
+  if (total * out.scale > limits.capMilliamps) {
+    out.scale = float(limits.capMilliamps) / total;
     out.capped = true;
   }
 
   // Whole steps, rounded down, so rounding can't lift the frame over its budget.
   for (uint8_t i = 0; i < out.frame.count; ++i) {
     uint8_t step[4];
-    for (uint8_t ch = 0; ch < 4; ++ch) step[ch] = uint8_t(duty[i][ch] * scale * 255.0f + 0.0001f);
+    for (uint8_t ch = 0; ch < 4; ++ch) step[ch] = uint8_t(duty[i][ch] * out.scale * 255.0f + 0.0001f);
     out.frame.led[i] = {step[0], step[1], step[2], step[3]};
   }
   out.milliamps = estimateMilliamps(out.frame, layout.milliampsPerChannel);

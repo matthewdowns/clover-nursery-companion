@@ -1,0 +1,84 @@
+# The flowers from the app: scenes, a timer, cues, the feeding glow, and the night light by itself.
+# Plates 1 and 2 are the left flower, 3 and 4 the right.
+!wait 1
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 200
+!http POST /api/v2/lights {"flower":"left","scene":"steady","colour":[255,0,0,0],"level":50,"offInMinutes":2}
+!expect status 200
+!expect body "scene":"steady"
+!wait 1
+!expect flower 1 55 0 0 0
+!expect flower 3 0 0 0 0
+!expect step below 10
+!http GET /api/v2/lights
+!expect body "limitedBy":null
+
+# The timer dims it over the last minute, then it's off.
+!wait 90
+!expect current above 0
+!http GET /api/v2/lights
+!expect body "level":50
+!wait 32
+!expect flowers off
+!http GET /api/v2/lights
+!expect body "left":{"scene":"off"
+
+# A cue comes and goes.
+!http POST /api/v2/lights/cue {"flower":"right","colour":[0,0,255,0],"level":50,"seconds":3}
+!expect body "shown":true
+!wait 1
+!expect flower 3 0 0 55 0
+!expect flower 1 0 0 0 0
+!wait 3
+!expect flowers off
+
+# The side a feed is on glows, once a family asks for that.
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000abcdef01","kind":"breast","running":true,"at":1798000000,"zone":0,"d":{"sides":[{"side":"left","at":1798000000}]}}}]}
+!expect body "result":"saved"
+!wait 2
+!expect flowers off
+!http POST /api/v2/settings {"feedingGlow":"on"}
+!expect status 200
+!wait 2
+!http GET /api/v2/lights
+!expect body "why":"feeding"
+!expect current above 0
+!expect flower 3 0 0 0 0
+!http POST /api/v2/changes {"changes":[{"op":"switch","id":"00000000abcdef01","side":"right","at":1798000300}]}
+!expect body "result":"saved"
+!wait 2
+!expect flower 1 0 0 0 0
+!expect current above 0
+!http POST /api/v2/changes {"changes":[{"op":"stop","id":"00000000abcdef01","end":1798000600}]}
+!expect body "result":"saved"
+!wait 2
+!expect flowers off
+
+# In quiet hours the flowers can have the night light by themselves, and a cue keeps quiet.
+!http POST /api/v2/settings {"nightLight":"on","quietStartMinute":0,"quietEndMinute":1439,"zone":{"name":"UTC","rule":"UTC0"}}
+!expect status 200
+!wait 2
+lights
+!expect said night light
+!expect current above 0
+!expect current below 11
+!http POST /api/v2/lights/cue {"colour":[0,0,255,0]}
+!expect body "why":"quiet_hours"
+!http POST /api/v2/lights {"scene":"steady","colour":[255,255,255,255],"level":100}
+!wait 1
+!http GET /api/v2/lights
+!expect body "limitedBy":"night"
+!expect current below 11
+!http POST /api/v2/lights {"scene":"night"}
+!http POST /api/v2/lights {"scene":"off"}
+!wait 1
+!expect flowers off
+!http POST /api/v2/settings {"quietStartMinute":0,"quietEndMinute":0}
+!wait 1
+!http POST /api/v2/settings {"quietStartMinute":0,"quietEndMinute":1439}
+!wait 1
+!expect current above 0
+!http POST /api/v2/settings {"quietStartMinute":0,"quietEndMinute":0}
+!wait 1
+!expect flowers off
+!expect peak below 151

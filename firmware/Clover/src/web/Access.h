@@ -32,6 +32,7 @@ struct Who {
   bool ended = false;  // It was let in until a time that has passed. Its role is then None.
 
   bool parent() const { return role == Role::Parent; }
+  bool uses(uint32_t what) const { return role == Role::Parent || (may & what); }
   bool sees(uint32_t what) const { return role == Role::Parent || role == Role::Helper || (may & what); }
 };
 

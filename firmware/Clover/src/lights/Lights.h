@@ -13,6 +13,7 @@ namespace clover {
 struct LightInputs {
   uint8_t capPercent;  // Of the family cap, from the supply monitor
   bool night;          // The room is dark, or it's quiet hours: the night limit applies.
+  uint8_t feeding;     // The flowers for the side in use (FlowerMask), or 0
   Glow status;         // Shown in place of the scene while it's on
 };
 

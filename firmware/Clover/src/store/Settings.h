@@ -20,8 +20,11 @@ enum class Setting : uint8_t {
   NightLimitPercent,
   WifiBand,
   AiredAt,
+  NightLight,
+  NightLightLevel,
+  FeedingGlow,
 };
-constexpr uint8_t settingCount = 9;
+constexpr uint8_t settingCount = 12;
 
 struct SettingSpec {
   const char* key;  // In flash. Its meaning never changes.

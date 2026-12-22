@@ -50,6 +50,7 @@ struct Rendered {
   uint16_t milliamps = 0;  // Estimated, from the PWM steps sent
   bool nightLimited = false;
   bool capped = false;
+  float scale = 1;  // What the limits left of each duty
 };
 
 constexpr float gammaExponent = 2.2f;

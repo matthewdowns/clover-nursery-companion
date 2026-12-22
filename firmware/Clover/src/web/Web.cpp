@@ -331,6 +331,7 @@ esp_err_t Web::live(httpd_req_t* request, const char* query, const Who& who) {
   strcpy(free->tab, tab);
   free->phone = who.phone;
   free->parent = who.parent();
+  free->lights = who.uses(mayLights);
   free->sentAt = free->roomAt = millis();
   return ESP_OK;
 }
@@ -349,6 +350,9 @@ void Web::tell(Stream& stream, const Hints& is, uint32_t now) {
     snprintf(text, sizeof text, "id: %lu\nevent: change\ndata: {\"seq\":%lu}\n\n", (unsigned long)is.seq,
              (unsigned long)is.seq);
     stream.finished = !say(stream, text, now);
+  }
+  if (!stream.finished && !stream.fresh && stream.lights && stream.told.lights != is.lights) {
+    stream.finished = !say(stream, "event: lights\ndata: {}\n\n", now);
   }
   // The rest is about what only a parent can ask for, except the room.
   const bool more = stream.parent && !stream.fresh;
@@ -378,7 +382,7 @@ void Web::tick(uint32_t now, const char* address) {
     partsAt_ = now;
     parts_ = partStates(state_.snapshot());
   }
-  const Hints is = {log_.seq(), settings_.version(), parts_, access_.version()};
+  const Hints is = {log_.seq(), settings_.version(), parts_, access_.version(), scenes_.version()};
   const TimeKeeper time = state_.board().time;
   const uint32_t utc = time.known() ? time.utc(now) : 0;
   bool wantClose = false;

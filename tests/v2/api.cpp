@@ -25,7 +25,8 @@ struct Board {
   StoreTask task {care, room, files, state};
   Settings settings;
   Access access;
-  Api api {care, room, task, files, state, access, settings};
+  lights::Scenes scenes {2};
+  Api api {care, room, task, files, state, access, settings, scenes};
   Buffer reply;
   string body;
   Access::Token token = "";
@@ -961,6 +962,80 @@ void settingsTests() {
   assert(clover.post("clock", R"({"utc":5})") == 400 && !clover.api.takeClock(utc, at));
 }
 
+void lightsTests() {
+  board::blank();
+  Home clover;
+  assert(clover.get("lights") == 200 && clover.says(R"("left":{"scene":"off","colour":[255,120,0,0],"level":40,"offInSeconds":null,"showing":0})"));
+  assert(clover.says(R"("limitedBy":null)"));
+  assert(clover.post("lights", R"({"flower":"right","scene":"steady","colour":[0,0,255,0],"level":70,"offInMinutes":15})") == 200);
+  assert(clover.says(R"("right":{"scene":"steady","colour":[0,0,255,0],"level":70,"offInSeconds":900)"));
+  assert(clover.says(R"("left":{"scene":"off")"));
+  assert(clover.post("lights", R"({"offInMinutes":null})") == 200 && !clover.says("900"));
+  assert(clover.get("now") == 200 && clover.says(R"("lights":{"flowers":{"left")"));
+
+  // All of it or none
+  const uint32_t version = clover.scenes.version();
+  for (const char* wrong : {R"({"scene":"night","level":9})", R"({"scene":"night","level":101})", R"({"scene":"disco"})",
+                            R"({"flower":"middle","scene":"night"})", R"({"scene":"night","colour":[1,2,3]})",
+                            R"({"scene":"night","colour":[1,2,3,256]})", R"({"scene":"night","colour":[1,2,3,4,5]})",
+                            R"({"scene":"night","colour":[0,0,0,0]})", R"({"scene":"night","offInMinutes":0})",
+                            R"({"scene":"night","offInMinutes":721})", R"({"scene":"night","speed":2})"}) {
+    assert(clover.post("lights", wrong) == 400);
+  }
+  for (const char* wrong : {R"({})", R"({"colour":[1,2,3,4],"seconds":11})", R"({"colour":[1,2,3,4],"level":5})",
+                            R"({"colour":[1,2,3,4],"flower":"middle"})"}) {
+    assert(clover.post("lights/cue", wrong) == 400);
+  }
+  assert(clover.scenes.version() == version);
+
+  // A cue keeps quiet at night, unless it's asked not to.
+  const char* cue = R"({"flower":"left","colour":[255,0,80,0]})";
+  assert(clover.post("lights/cue", cue) == 200 && clover.says("\"shown\":true"));
+  assert(clover.get("lights") == 200 && clover.says("\"why\":\"cue\""));
+  clover.now += 4000;
+  assert(clover.get("lights") == 200 && !clover.says("\"why\""));
+  BoardReport report;
+  report.night = "dark_room";
+  clover.state.setBoard(report);
+  assert(clover.post("lights/cue", cue) == 200 && clover.says(R"("shown":false,"why":"dark_room")"));
+  assert(clover.get("lights") == 200 && !clover.says("\"why\""));
+  assert(clover.post("lights/cue", R"({"colour":[255,0,80,0],"atNight":true})") == 200 && clover.says("\"shown\":true"));
+
+  // A helper has them only if a parent said so.
+  clover.setTime(start, TimeQuality::Clock);
+  const Who jo = clover.helper(R"("may":["bottle"])");
+  assert(clover.get("lights", jo) == 403 && clover.post("lights", R"({"scene":"off"})", jo) == 403);
+  assert(clover.post("lights/cue", cue, jo) == 403 && clover.get("now", jo) == 200 && !clover.says("\"lights\""));
+  const Who ash = clover.helper(R"("may":["lights"])");
+  assert(clover.post("lights", R"({"scene":"night"})", ash) == 200 && clover.says("\"scene\":\"night\""));
+  assert(clover.get("now", ash) == 200 && clover.says("\"lights\""));
+}
+
+void feedingTests() {
+  board::blank();
+  Board clover;
+  const auto feeding = [&] {
+    clover.now += 300;
+    clover.task.turn(clover.now);
+    return clover.task.feeding();
+  };
+  assert(feeding() == 0);
+  assert(clover.save(create(a, R"("kind":"breast","running":true,"d":{"sides":[{"side":"left","at":1798000000}]})")) == "saved");
+  assert(feeding() == 1);
+  assert(clover.save(string(R"({"op":"switch","id":")") + a + R"(","side":"right","at":1798000300})") == "saved");
+  assert(feeding() == 2);
+  assert(clover.save(create(b, R"("kind":"bottle","running":true,"child":[2])")) == "saved" && feeding() == 3);  // A twin's
+  assert(clover.save(only("remove", b)) == "saved" && feeding() == 2);
+  // Between sides
+  assert(clover.save(edit(a, 2, R"({"d":{"sides":[{"side":"left","at":1798000000,"end":1798000300}]}})")) == "saved");
+  assert(feeding() == 0);
+  assert(clover.save(string(R"({"op":"stop","id":")") + a + R"(","end":1798000900})") == "saved" && feeding() == 0);
+  assert(clover.save(create(c, R"("kind":"tube","running":true)")) == "saved" && feeding() == 3);
+  // Forgotten
+  clover.now += 2 * 60 * 60 * 1000 + 60000;
+  assert(feeding() == 0);
+}
+
 void roomTests() {
   board::blank();
   Board clover;
@@ -1001,6 +1076,8 @@ int main() {
   fullTests();
   damagedTests();
   settingsTests();
+  lightsTests();
+  feedingTests();
   roomTests();
   puts("v2 API tests passed");
 }

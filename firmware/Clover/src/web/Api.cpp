@@ -217,6 +217,7 @@ int Api::allow(const ApiRequest& request, JsonOut& out) const {
   if (is("room/history", false) && !helper && who.sees(mayRoom)) return 200;
   if ((is("shift", false) || is("live", false)) && helper) return 200;
   if (is("changes", true) && (who.may & careKinds)) return 200;
+  if ((is("lights", false) || is("lights", true) || is("lights/cue", true)) && who.uses(mayLights)) return 200;
   return apiError(out, 403, "not_allowed", "Only a parent's phone can do that.");
 }
 
@@ -231,6 +232,8 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("clock", true)) return clock(request, out);
   if (is("room/history", false)) return roomHistory(request, out);
   if (is("access", false)) return phones(request, out);
+  if (is("lights", false) || is("lights", true)) return lights(request, out);
+  if (is("lights/cue", true)) return cue(request, out);
 
   // The rest needs the family's log.
   const bool one = !request.post && strncmp(request.path, "entries/", 8) == 0;
@@ -633,6 +636,10 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
   out.key("on").flag(board.night);
   if (board.night) out.key("why").text(board.night);
   out.close('}');
+  if (who.uses(mayLights)) {
+    out.key("lights");
+    writeLights(out, request.now);
+  }
   if (who.parent()) {
     out.key("entries").number(log_.entries());
     out.key("storage").open('{');
@@ -1222,6 +1229,137 @@ int Api::clock(const ApiRequest& request, JsonOut& out) {
   out.open('{');
   out.key("timeQuality");  // Before this one: a better source is kept.
   writeChoice(out, uint32_t(state_.board().time.quality()), timeQualityChoices);
+  out.close('}');
+  return 200;
+}
+
+namespace {
+
+constexpr const char* flowerName[lights::maxFlowers] = {"left", "right"};
+
+// Which flower or flowers: both, unless it says. 0 if there's no such flower.
+uint8_t readFlowers(const Json& json, uint8_t count) {
+  if (!json.present() || json.is("both")) return lights::bothFlowers;
+  for (uint8_t i = 0; i < count; ++i) {
+    if (json.is(flowerName[i])) return uint8_t(1 << i);
+  }
+  return 0;
+}
+
+// [r, g, b, w], each 0 to 255, and not all of them 0
+bool readColour(const Json& json, lights::Rgbw& out) {
+  if (!json.isArray()) return false;
+  uint8_t part[4];
+  uint8_t count = 0;
+  for (Json one = json.first(); one.present(); one = one.next()) {
+    int64_t value;
+    if (count == 4 || !one.number(value) || value < 0 || value > 255) return false;
+    part[count++] = uint8_t(value);
+  }
+  if (count != 4) return false;
+  out = {part[0], part[1], part[2], part[3]};
+  return !out.dark();
+}
+
+bool readWithin(const Json& json, int64_t least, int64_t most, int64_t& out) {
+  return json.number(out) && out >= least && out <= most;
+}
+
+bool readLevel(const Json& json, uint8_t& out) {
+  int64_t level;
+  if (!readWithin(json, lights::Scenes::leastLevel, 100, level)) return false;
+  out = uint8_t(level);
+  return true;
+}
+
+}  // namespace
+
+void Api::writeLights(JsonOut& out, uint32_t now) const {
+  const lights::LightsView view = scenes_.view(now);
+  out.open('{');
+  out.key("flowers").open('{');
+  for (uint8_t i = 0; i < view.count; ++i) {
+    const lights::FlowerView& flower = view.flower[i];
+    out.key(flowerName[i]).open('{');
+    out.key("scene");
+    writeChoice(out, uint32_t(flower.scene), lights::sceneChoices);
+    out.key("colour").open('[');
+    for (uint8_t part : {flower.colour.r, flower.colour.g, flower.colour.b, flower.colour.w}) out.number(part);
+    out.close(']');
+    out.key("level").number(flower.level);
+    out.key("offInSeconds");
+    if (flower.timed) out.number((flower.offInMs + 999) / 1000);
+    else out.null();
+    out.key("showing").number(flower.showing);
+    if (flower.cue || flower.feeding) out.key("why").text(flower.cue ? "cue" : "feeding");
+    out.close('}');
+  }
+  out.close('}');
+  out.key("limitedBy");
+  if (view.capped) out.text(view.supplyWeak ? "supply" : "cap");
+  else if (view.nightLimited) out.text("night");
+  else out.null();
+  out.close('}');
+}
+
+int Api::lights(const ApiRequest& request, JsonOut& out) {
+  if (request.post) {
+    lights::Change change;
+    for (Json member = request.body.first(); member.present(); member = member.next()) {
+      char name[16] = "";
+      member.key(name, sizeof name);
+      int64_t minutes = 0;
+      if (strcmp(name, "flower") == 0) {
+        change.flowers = readFlowers(member, scenes_.flowers());
+        if (!change.flowers) return badRequest(out, "There's no such flower.");
+      } else if (strcmp(name, "scene") == 0) {
+        char word[16];
+        const int place = member.text(word, sizeof word) ? placeOf(word, lights::sceneChoices) : -1;
+        if (place < 0) return badRequest(out, "There's no such scene.");
+        change.hasScene = true;
+        change.scene = lights::Scene(place);
+      } else if (strcmp(name, "colour") == 0) {
+        if (!readColour(member, change.colour)) return badRequest(out, "That isn't a colour.");
+        change.hasColour = true;
+      } else if (strcmp(name, "level") == 0) {
+        if (!readLevel(member, change.level)) return badRequest(out, "A level is 10 to 100.");
+        change.hasLevel = true;
+      } else if (strcmp(name, "offInMinutes") == 0) {
+        if (!member.isNull() && !readWithin(member, 1, 720, minutes)) {
+          return badRequest(out, "The timer can be 1 to 720 minutes.");
+        }
+        change.hasTimer = true;
+        change.offInMs = uint32_t(minutes) * 60000;
+      } else {
+        return badRequest(out, "The flowers don't have that.");
+      }
+    }
+    scenes_.change(change, request.now);
+  }
+  writeLights(out, request.now);
+  return 200;
+}
+
+// A colour for a few seconds, such as for a heart that has arrived. Not at night, unless it's asked to:
+// whoever sends one can't know who is asleep.
+int Api::cue(const ApiRequest& request, JsonOut& out) {
+  const Json& body = request.body;
+  const uint8_t flowers = readFlowers(body["flower"], scenes_.flowers());
+  lights::Rgbw colour;
+  uint8_t level = 60;
+  int64_t seconds = 4;
+  if (!flowers) return badRequest(out, "There's no such flower.");
+  if (!readColour(body["colour"], colour)) return badRequest(out, "That isn't a colour.");
+  if (body["level"].present() && !readLevel(body["level"], level)) return badRequest(out, "A level is 10 to 100.");
+  if (body["seconds"].present() && !readWithin(body["seconds"], 1, 10, seconds)) {
+    return badRequest(out, "A cue lasts 1 to 10 seconds.");
+  }
+  const char* night = state_.board().night;
+  const bool shown = !night || body["atNight"].isTrue();
+  if (shown) scenes_.cue(flowers, colour, level, uint32_t(seconds) * 1000, request.now);
+  out.open('{');
+  out.key("shown").flag(shown);
+  if (!shown) out.key("why").text(night);
   out.close('}');
   return 200;
 }

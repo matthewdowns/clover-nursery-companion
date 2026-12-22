@@ -6,6 +6,7 @@
 #include <string.h>
 #include "../Device.h"
 #include "../core/FlashGate.h"
+#include "../lights/Scenes.h"
 #include "../time/TimeZone.h"
 
 namespace clover {
@@ -24,6 +25,9 @@ constexpr SettingSpec specs[settingCount] = {
     {"nightLimit", "nightLimitPercent", 1, 7, 0, nullptr},  // More would hide the morning from the light sensor
     {"band", "wifiBand", 0, 2, 0, "auto|2.4|5"},
     {"airedAt", "airedAt", 0, 4000000000LL, 0, nullptr},
+    {"nightLight", "nightLight", 0, 1, 0, "off|on"},
+    {"nightLevel", "nightLightLevel", lights::Scenes::leastLevel, 100, 0, nullptr},
+    {"feedingGlow", "feedingGlow", 0, 1, 0, "off|on"},
 };
 
 bool printable(const char* text) {
@@ -50,6 +54,7 @@ Settings::Values Settings::defaults() {
   values[Setting::DarkLux] = llround(device::darkLux * 10);
   values[Setting::LightLux] = llround(device::lightLux * 10);
   values[Setting::NightLimitPercent] = device::nightLimitPercent;
+  values[Setting::NightLightLevel] = lights::Scenes::nightLevel;
   snprintf(values.zoneRule, sizeof values.zoneRule, "%s", device::posixTimezone);
   return values;
 }

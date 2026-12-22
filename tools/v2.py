@@ -90,7 +90,8 @@ HOST_TESTS = {
                     *("firmware/Clover/src/" + name for name in (
                         "web/Api.cpp", "web/Access.cpp", "web/Entries.cpp", "web/Json.cpp", "store/Settings.cpp",
                         "store/RoomHistory.cpp", "store/VocSave.cpp", "store/StoreTask.cpp", "core/Calendar.cpp",
-                        "time/TimeZone.cpp", "update/Sha256.cpp"))],
+                        "time/TimeZone.cpp", "update/Sha256.cpp", "lights/Scenes.cpp",
+                        "lights/Pipeline.cpp"))],
     "v2-keep-test": ["tests/v2/keep.cpp", *FAKE_BOARD,
                      *("firmware/Clover/src/" + name for name in (
                          "store/Settings.cpp", "store/RoomHistory.cpp", "store/VocSave.cpp", "store/StoreTask.cpp",

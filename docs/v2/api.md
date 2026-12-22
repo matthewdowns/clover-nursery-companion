@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today. Restore, erase, lights and the setup hotspot's pages come in later steps.
+This page covers what the firmware answers today. Restore, erase and the setup hotspot's pages come in later steps.
 
 To try it without a board:
 
@@ -107,7 +107,7 @@ Clover knows up to 16 phones and keys. Each has a role:
 | `helper` | See the room and the baby's care, log the kinds a parent chose, and change its own entries for a day |
 | `key` | Do only what was ticked. For a Shortcut or a script, sent as `Authorization: Bearer <key>`. |
 
-**`may`** lists what a helper or a key is allowed: the names of [kinds](#kinds) from `breast` to `custom`, `lights`, and for a key also `room` and `care`. A helper always has those two. `lights` does nothing yet.
+**`may`** lists what a helper or a key is allowed: the names of [kinds](#kinds) from `breast` to `custom`, `lights`, and for a key also `room` and `care`. A helper always has those two. `lights` is for the [flowers](#lights).
 
 **`ends`** is when a helper's time is up, or null. It then gets 401 `ended`. A parent can still give it more time, for as long as nobody else needs its place.
 
@@ -278,7 +278,7 @@ The reply has one result for each change, in the same order:
 
 | Request | Query | Reply |
 | --- | --- | --- |
-| `GET now` | | The home screen in one reply: `seq`, `utc`, `room`, `running`, `last` (`feed`, `diaper`, `sleep`, `pump`), `night`, `entries`, `storage` |
+| `GET now` | | The home screen in one reply: `seq`, `utc`, `room`, `running`, `last` (`feed`, `diaper`, `sleep`, `pump`), `night`, `lights` (as [`GET lights`](#lights)), `entries`, `storage` |
 | `GET changes` | `since` (a `seq`), `limit` (200, at most 500), `versions=all` | `{storeId, entries, next, more}`: the latest version of everything that changed after `since`, removed entries too. `versions=all` gives every version, as a backup needs. |
 | `GET entries` | `from`, `to`, `kind`, `child`, `text`, `limit` (50, at most 200), `before` | `{entries, next}`, newest first, without removed ones. Send `next` as `before` for the next page. |
 | `GET entries/<id>/history` | `since` | `{versions, next, more}`, oldest first. While `more` is true, send `next` as `since`. |
@@ -302,12 +302,50 @@ An event stream that says **that** something changed, never what. The page then 
 | `room`, every 15 seconds | `now` |
 | `health` | `health` |
 | `access`: a phone asked to join, or the list changed | `access` |
+| `lights` | `lights` |
 
-`settings`, `health` and `access` go only to parents. A phone's stream closes when it's removed or its time is up.
+`settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
 
 Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
 
 A browser's `EventSource` doesn't tell the page which status it got. If a stream fails before its first event, ask for `now`: a 401 there means the phone was removed, and a good answer means that all four streams are taken.
+
+## Lights
+
+For parents, and for helpers and keys with `lights`.
+
+### `GET lights`, `POST lights`
+
+Both return what the flowers are doing:
+
+```json
+{"flowers": {"left": {"scene": "steady", "colour": [255, 120, 0, 0], "level": 40, "offInSeconds": 900, "showing": 18},
+             "right": {"scene": "off", "colour": [255, 120, 0, 0], "level": 40, "offInSeconds": null, "showing": 0}},
+ "limitedBy": "night"}
+```
+
+POST takes any of these. If one can't be used, nothing changes.
+
+| Member | Meaning |
+| --- | --- |
+| `flower` | `left`, `right` or `both`. `both` if it's left out. |
+| `scene` | `off`, `night`, `steady` or `breathing` |
+| `colour` | Red, green, blue and white, each 0–255 |
+| `level` | 10–100 |
+| `offInMinutes` | 1–720. The flower dims over the last minute. Null takes the timer away. |
+
+- **A flower that's off remembers** its colour and level. Sending only those doesn't turn it on.
+- **`night`** is warm white at `nightLightLevel`, unless a `colour` or `level` comes with it. The flower's own colour comes back after it.
+- **`showing`** is the level the flower really comes to, once its fade is over. It's lower than `level` when a limit holds it down, and `limitedBy` says which: `night` (a dark room or quiet hours), `cap` (the family's current cap), `supply` (a weak charger lowered the cap) or null.
+- **`why`** is there when a flower shows something other than its scene: `cue`, or `feeding` for the glow, which only a flower that's off can show.
+- **A build with one plate** has only `left`.
+- **After a restart** the flowers are off.
+
+### `POST lights/cue`
+
+`{"flower": "both", "colour": [255, 0, 80, 0], "level": 60, "seconds": 4, "atNight": false}` shows a colour for a moment, then whatever was there before. Only `colour` is needed; the rest is what you get without it. `seconds` is 1–10.
+
+The reply is `{"shown": true}`. At night it's `{"shown": false, "why": "dark_room"}` or `"quiet_hours"`, unless `atNight` is true: whoever sends a cue can't know who is asleep.
 
 ## Settings
 
@@ -325,6 +363,9 @@ POST takes any of these and returns them all. If one can't be used, nothing chan
 | `nightLimitPercent` | 1–7 % of the current cap |
 | `wifiBand` | `auto`, `2.4` or `5` |
 | `airedAt` | When the room was last aired, or 0 |
+| `nightLight` | `off` or `on`: the night light comes on by itself for quiet hours. `off` at first. |
+| `nightLightLevel` | 10–100, how bright the night light is. 16 at first. |
+| `feedingGlow` | `off` or `on`: the flower for the side in use glows amber during a feed. `off` at first. |
 
 ### `POST clock`
 

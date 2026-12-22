@@ -21,8 +21,8 @@ class Web {
   static constexpr size_t changesMax = 65536;     // Of a body with changes in it
   static constexpr size_t bodyMax = 4096;         // Of any other
 
-  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state)
-      : api_(api), access_(access), log_(log), settings_(settings), state_(state) {}
+  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state, lights::Scenes& scenes)
+      : api_(api), access_(access), log_(log), settings_(settings), state_(state), scenes_(scenes) {}
 
   // Starts the server. Other modules register their routes on server() before serve().
   bool begin();
@@ -39,6 +39,7 @@ class Web {
     uint32_t settings = 0;
     uint32_t parts = 0;
     uint32_t access = 0;
+    uint32_t lights = 0;
   };
   struct Stream {
     httpd_req_t* request = nullptr;
@@ -46,6 +47,7 @@ class Web {
     char tab[17] = "";
     uint32_t phone = 0;
     bool parent = false;
+    bool lights = false;  // It may use them
     bool fresh = true;  // Told nothing yet
     Hints told;
     uint32_t sentAt = 0;
@@ -74,6 +76,7 @@ class Web {
   CareLog& log_;
   Settings& settings_;
   StateStore& state_;
+  lights::Scenes& scenes_;
   httpd_handle_t server_ = nullptr;
   Patience patience_;
   Buffer reply_;
