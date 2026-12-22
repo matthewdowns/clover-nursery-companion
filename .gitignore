@@ -48,6 +48,10 @@ v2-network-test
 v2-network-test.exe
 v2-updates-test
 v2-updates-test.exe
+v2-store-test
+v2-store-test.exe
+v2-api-test
+v2-api-test.exe
 .DS_Store
 Thumbs.db
 
@@ -55,6 +59,10 @@ Thumbs.db
 !device.example.json
 !NurseryCompanionWeb/dashboard/palette.json
 !firmware/Clover/partitions.csv
+!app/package.json
+!app/package-lock.json
+!app/tsconfig.json
+!tests/v2/fixtures/*.json
 *.pdf
 *.zip
 **/profile.local.json

@@ -4,5 +4,6 @@
 *.png binary
 *.pdf binary
 *.stl binary
+*.woff2 binary
 NurseryCompanionWeb/Dashboard*.h linguist-generated=true
 NurseryCompanionWeb/DashboardQr.h linguist-generated=false
