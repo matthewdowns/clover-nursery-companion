@@ -35,7 +35,7 @@ W, H, D = 96.0, 152.0, 19.0        # overall
 R = W / 2                          # arch radius
 YC = H - R                         # arch centre
 CORNER = 6.0                       # planter's bottom corners
-GAP0, GAP1 = 40.0, 43.0            # shadow gap between planter and arch
+GAP0, GAP1 = 41.6, 43.0            # shadow gap between planter and arch
 SHOULDER = 2.0                     # how far the front edge steps in
 SHOULDER_H = SHOULDER * (1 + sqrt(2))   # the edge leaves the face at 45 degrees and curves into the side
 GAP_EDGE = 0.6                     # small bevel on both edges of the gap
@@ -67,13 +67,13 @@ FLOWER_R = 14.2
 HEART_R = 3.4                      # the flower's centre
 RIB = 1.1                          # mask left between petals
 
-# ------------------------------------------------------------------ main board, perfboard or PCB
+# ------------------------------------------------------------------ main board, a 40 x 60 mm perfboard
 BX0, BY0, BW, BH = -24.92, 46.0, 60.0, 40.0
 BZ = BASE_T + POST                 # underside
-PCB = 1.6
-BTOP = BZ + PCB
+BOARD = 1.6                        # thickness of every board
+BTOP = BZ + BOARD
 HOLES = [(BX0 + a, BY0 + b) for a in (2.4, 57.6) for b in (2.4, 37.6)]
-JACK_Z = BTOP + 1.65               # plug axis, the same on both boards
+JACK_Z = BTOP + 1.65               # plug axis
 
 # ------------------------------------------------------------------ planter, ranges in x
 POCKET_L = (-46.0, -27.2)
@@ -96,6 +96,7 @@ LOW_SCREW = (0.0, 18.0)
 CABLE_R = 2.6                      # groove for the power cable
 TIE = (4.0, 7.0)                   # cable tie slots, y
 ANT = (-20.0, 20.0, 123.1, 143.1)
+SEAM_X = 44.3                      # the base keeps inside this at the gap, so the collar can pass
 LABEL = (36.4, 45.0, 60.5, 86.5)   # a shelf for the warning label beside the XIAO's own USB jack
 LABEL_Z = 8.2
 VEML_XY = (-45.5, 52.0)
@@ -115,7 +116,13 @@ LUG_TOP = BASE_T + 4.6
 ROOT = 3.6                         # tongues run up into the wall at 45 degrees over this height
 LOW_T = (47.0, 53.4)               # arch's lower tongues, y
 UP_T = (128.0, 134.5)              # arch's upper tongues, y
-PLANTER_T = 41.9                   # planter's tongue tip, y
+PLANTER_T = 43.3                   # planter's tongue tip, y
+
+# The collar: the floor of the shadow gap. It is part of the planter, runs round the front and both sides, and ends
+# just behind the arch, so the white base never shows. Air from the sensor pockets leaves over its top edge.
+COLLAR_TOP = 43.3
+COLLAR_FACE = 58.6                 # y + z on its front, which slopes at 45 degrees to print without support
+COLLAR_X = 45.7                    # its outside at the sides
 SEG = 96
 
 
@@ -313,11 +320,11 @@ def garden():
     top = FY - FLOWER_R - 1.0
     art = []
     for sx in (-1, 1):
-        line = bez((sx * 7.0, GAP1 - 2), (sx * 8.5, 62), (sx * FX, 66), (sx * FX, top))
+        line = bez((sx * 7.0, GAP1 - 0.5), (sx * 8.5, 62), (sx * FX, 66), (sx * FX, top))
         art.append(stem(line))
         art += [leaf(*line[9], sx * 78, 17.5, 7.4), leaf(*line[17], sx * 62, 14.5, 6.4)]
         art += [leaf(sx * FX, top - 3.4, a, 6.6, 2.5, 0) for a in (-58, 58)]          # sepals under the flower
-    art += [stem(bez((0, GAP1 - 2), (0, 48), (0.8, 57), (0, 67.5)), 1.4, 1.1), clover_leaf(0, 67, 8.4)]
+    art += [stem(bez((0, GAP1 - 0.5), (0, 48), (0.8, 57), (0, 67.5)), 1.4, 1.1), clover_leaf(0, 67, 8.4)]
     return union_all(art)
 
 
@@ -325,7 +332,7 @@ def art_shapes(art, name):
     """Splits the artwork between the skins and checks that it can be printed."""
     shape = art if art is not None else garden()
     if name:
-        shape = shape.union(text(name, 0, GAP0 / 2))
+        shape = shape.union(text(name, 0, 20))
     face = outline(SHOULDER + 0.2)
     out = {}
     for skin, y0, y1 in (('arch', GAP1 + GAP_EDGE, H), ('planter', 0, GAP0 - GAP_EDGE)):
@@ -351,6 +358,10 @@ def arch_skin():
         s += ring
         s -= cyl(x, FY, D - FRONT - 0.5, D - WINDOW, RING_ID / 2)
     s += arch_tongues()
+    s -= prism_x([(GAP1 - 1, D - FRONT - 1), (GAP1 + 1.7, D - FRONT - 1), (GAP1 - 1, D - FRONT + 1.7)], -R + WALL, R - WALL)   # room for the air
+    for sx in (-1, 1):
+        s += box(*span(sx, SEAM_X + 0.4, R - WALL + 0.5), COLLAR_TOP + 0.05, LOW_T[0] + 0.5, BASE_T + 0.3, D - FRONT + 0.1)   # rests on the collar
+        s += box(*span(sx, 42.4, R - WALL + 0.5), 45.1, LOW_T[0] + 0.5, 11.8, D - FRONT + 0.1)
     return s - cyl_x(-R + WINDOW, -40, LIGHT_Y, LIGHT_Z, LIGHT_D / 2)
 
 
@@ -359,21 +370,34 @@ def pocket_vents(pocket):
     return [c + 3.6 * i for i in range(-2, 3)]
 
 
+def collar():
+    y, top, face, back = GAP0 - 0.5, COLLAR_TOP, COLLAR_FACE, COLLAR_FACE - 1.8
+    low = JACK_Z + 3.25 + 0.3                                           # clear of the plug
+    s = prism_x([(y, face - GAP0), (GAP0, face - GAP0), (top, face - top), (top, low), (back - low, low), (GAP0, back - GAP0), (y, back - GAP0)], -COLLAR_X, COLLAR_X)
+    for sx in (-1, 1):
+        for x0, z0 in ((COLLAR_X - 0.9, SKIN_Z0), (COLLAR_X - 2.4, back - top)):       # the side, and a thicker corner
+            s += prism_x([(y, z0), (top, z0), (top, face - top), (GAP0, face - GAP0), (y, face - GAP0)], *span(sx, x0, COLLAR_X))
+    i, z = R - COLLAR_X, face - top - 0.5
+    s = s ^ Manifold.batch_hull([prism(outline(i), 0, z), prism(outline(i + 1.5), z + 1.5, D)])      # softens the corner
+    for sx in (-1, 1):
+        s += box(*span(sx, COLLAR_X - 0.9, R - WALL + 0.5), y - 0.6, GAP0, SKIN_Z0, 5)      # joins it to the wall
+    return s
+
+
 def planter_skin():
     s = (shell() ^ box(-60, 60, -5, GAP0, -5, 40)) - gap_bevel(GAP0, False)
-    roof = prism(outline(1.0).intersection(band(38.0, GAP0)), SKIN_Z0 + 2.2, D - 1.0)
-    roof -= box(*WELL, 37, 41, 0, 15.6)
+    y0, y1 = GAP0 - 2.0, GAP0 + 1
+    roof = prism(outline(1.0).intersection(band(y0, GAP0)), SKIN_Z0 + 2.2, D - 1.5)
+    roof -= box(*WELL, y0 - 1, y1, 0, 15.6)
     for p in (POCKET_L, POCKET_R):
         c = sum(p) / 2
         for x in pocket_vents(p):
-            roof -= vent_y(x, 37, 41, 11.0, 14.8)
-        roof -= box(c - 4.5, c + 4.5, 37, 41, 0, 10.2)                 # sensor cable
-    roof -= box(-23.6, -18.0, 37, 41, 0, 15.6) + box(22.4, 24.6, 37, 41, 0, 15.6)
-    s += roof
-    lip = GAP0 + 2.2                                # a sloping lip in the gap hides the plug and the vents. Air leaves over it and at the ends.
-    s += prism_x([(GAP0 - 0.5, 15.7), (GAP0, 14.9), (lip, 14.9), (lip, 15.7), (GAP0, D - 1.1), (GAP0 - 0.5, D - 1.1)], -46.0, 46.0)
+            roof -= vent_y(x, y0 - 1, y1, 11.0, 14.8)
+        roof -= box(c - 4.5, c + 4.5, y0 - 1, y1, 0, 10.2)             # sensor cable
+    roof -= box(-23.6, -18.0, y0 - 1, y1, 0, 15.6) + box(22.4, 24.6, y0 - 1, y1, 0, 15.6)
+    s += roof + collar()
     for a, b in (WALL_L1, WALL_L2, WALL_R2, WALL_R1):
-        s += box(a, b, 1.2, 39.0, BASE_T + 0.3, D - 1.5)
+        s += box(a, b, 1.2, GAP0 - 1, BASE_T + 0.3, D - 1.5)
     s -= box(*WELL, -1, 2.5, -1, 15.4)                                 # cable well, open below
     for x in pocket_vents(POCKET_L) + pocket_vents(POCKET_R) + [23.5]:
         if abs(x) <= R - CORNER - 1:
@@ -381,11 +405,8 @@ def planter_skin():
     for sx in (-1, 1):
         for i in range(6):
             s -= vent_x(*span(sx, 45.0, 49.0), 10.0 + i * 4.2, 4.0, 13.4)
-        s += prism_x([(38, TZ0), (PLANTER_T, TZ0), (PLANTER_T, TZ1), (GAP0 - 0.5, TZ1 + PLANTER_T - GAP0 + 0.5), (38, TZ1 + PLANTER_T - GAP0 + 0.5)],
+        s += prism_x([(GAP0 - 2, TZ0), (PLANTER_T, TZ0), (PLANTER_T, TZ1), (GAP0 - 0.5, TZ1 + PLANTER_T - GAP0 + 0.5), (GAP0 - 2, TZ1 + PLANTER_T - GAP0 + 0.5)],
                      *span(sx, 41.4, 45.2))                            # tongues
-        up = GAP1 - 0.05
-        s += prism_x([(39, SKIN_Z0), (up, SKIN_Z0), (up, 4.5), (GAP0 - 0.5, 4.5 + up - GAP0 + 0.5), (39, 4.5 + up - GAP0 + 0.5)],
-                     *span(sx, 46.0, R - GAP_EDGE))                    # feet that hold the arch up
     s += box(AIR_L[0] - 0.5, AIR_L[1] + 0.5, 1.2, 4.0, BASE_T + 0.3, D - 1.5)     # block for the lock screw
     return s - (cyl_y(LOCK_X, -1, 5, LOCK_Z, LOCK_LIP / 2) + cyl_y(LOCK_X, -1, 3.2, LOCK_Z, 1.2) + cyl_y(LOCK_X, -1, LOCK_SEAT, LOCK_Z, 2.3))
 
@@ -435,7 +456,8 @@ def base():
     o = base_outline()
     b = prism(o, 0, BASE_T)
     for sx in (-1, 1):
-        b -= box(*span(sx, 24.0, 39.4), GAP0, GAP1, -1, 5)             # heat breaks behind the shadow gap
+        b -= box(*span(sx, 24.0, 39.4), 40.0, GAP1, -1, 5)             # heat breaks behind the shadow gap
+        b -= box(*span(sx, SEAM_X, R), GAP0 - SLIDE - 1.5, COLLAR_TOP + 0.4, -1, 5)     # room for the collar
     b -= cyl(*TOP_SCREW, -1, 5, 2.25)
     x, y = LOW_SCREW
     b -= cyl(x, y - 1, -1, 5, 2.25) + cyl(x, y + 1, -1, 5, 2.25) + box(x - 2.25, x + 2.25, y - 1, y + 1, -1, 5)
@@ -443,14 +465,18 @@ def base():
     b += box(-4.1, 4.1, 2.4, 9.0, BASE_T - 0.1, JACK_Z - 1.2) - cyl_y(0, 0, 10, JACK_Z, CABLE_R)
     b -= box(-6.0, -4.5, *TIE, -1, 5) + box(4.5, 6.0, *TIE, -1, 5) + box(-6.0, 6.0, *TIE, -1, 1.2)
 
-    # the service panel, the floor of the warm half
-    panel = prism(o.intersection(band(GAP1, 45.0)), BASE_T - 0.1, D) ^ inside(0.3, -1, D - FRONT - 0.3)
+    # the service panel, the floor of the warm half. It steps back at the top, which leaves the air a way over the collar.
+    panel = prism_x([(GAP1, BASE_T - 0.1), (45.0, BASE_T - 0.1), (45.0, 12.2), (45.8, 13.0), (45.8, D), (44.8, D), (44.8, 13.3), (GAP1, 11.5)], -SEAM_X, SEAM_X)
+    panel = panel ^ inside(0.3, -1, D - FRONT - 0.3)
+    for sx in (-1, 1):
+        panel -= box(*span(sx, 42.1, 46.0), 42, 47, 11.4, D)            # the arch's tongues pass here, and the arch closes the corner
     panel -= box(-6.8, 6.8, 42, 46, JACK_Z - 3.65, JACK_Z + 3.65)       # plug
     panel -= box(-15.2, -9.2, 42, 46, 8.6, 13.4)                        # button, for a pen
-    panel -= box(7.8, 19.8, 42, 46, 8.6, 14.0)                          # light and switch
-    panel -= box(15.6, 20.0, 42, 46, 4.4, 7.2)                          # the perfboard's switch, under its board
+    panel -= box(13.2, 19.8, 42, 46, 8.6, 14.0)                         # status light
+    panel -= box(15.6, 20.0, 42, 46, 4.4, 7.2)                          # switch, under the board
     for sx in (-1, 1):
         panel -= box(*span(sx, 32.1, 41.1), 42, 46, 2.6, 10.6)          # sensor cables, foam plugged
+        panel -= box(*span(sx, 41.0, SEAM_X + 1), 42, PLANTER_T + 0.3, BASE_T, 4.5)     # the planter's tongues, under their lugs
     b += panel
 
     for x, y, h, r in posts():
@@ -461,7 +487,7 @@ def base():
     for sx in (-1, 1):
         b += prism_x(lug_yz(LOW_T[1], LOW_T[1] + 4.0), *span(sx, 42.0, 45.6))
         b += (prism_x(lug_yz(UP_T[1], UP_T[1] + 4.5), *span(sx, 1, 60)) ^ ring_part(sx, 39.0, 45.4, 0, 20)) ^ prism(o, 0, 20)
-        b += prism_x(lug_yz(PLANTER_T, 43.5), *span(sx, 41.2, 45.6))
+        b += prism_x(lug_yz(PLANTER_T, 45.0), *span(sx, 41.2, SEAM_X))
     b += lock_lug(LOCK_X, LOCK_Y, M2_HOLE)
     x0, x1, y0, y1 = LABEL
     b += box(x0, x1, y0, y1, BASE_T - 0.1, LABEL_Z) - box(x0 + 0.8, x1 - 0.8, y0 + 0.8, y1 - 0.8, LABEL_Z - 0.4, 40)

@@ -30,7 +30,7 @@ def glow(kind, leds, n=1_500_000, seed=7):
     opening = e.flower(kind)
     shapely.prepare(opening)
     r_in = (e.RING_ID - 0.1) / 2 - e.LINER_T
-    depth = (e.D - e.WINDOW - e.MASK) - (e.BASE_T + e.POST_J + e.PCB + 1.6)
+    depth = (e.D - e.WINDOW - e.MASK) - (e.BASE_T + e.POST_J + e.BOARD + 1.6)
     at = np.array([p[:2] for p in leds], float)
     p = at[rng.integers(0, len(at), n)] + rng.uniform(-2.2, 2.2, (n, 2))
     z = np.zeros(n)
@@ -101,8 +101,8 @@ def main():
             image, opening = glow(kit.petals[i], leds)
             out[f'glow {side} {mode}'] = image.astype('f4')
             print(f'{side} {kit.petals[i]}, {mode}: darkest/brightest {evenness(image, opening):.2f}')
-    for n, s in real.parts('perf').items():
-        if n != 'bench USB plug':
+    for n, s in {**real.parts(), **real.perfboard()}.items():
+        if n not in ('bench USB plug', 'main board', 'back of perfboard'):
             add('real ' + n, s)
     boards = [s for s in real.screws()]
     add('real screws', sum(boards[1:], boards[0]))

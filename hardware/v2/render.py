@@ -367,11 +367,14 @@ def view_exploded():
     block(-4000, 4000, -4000, 4000, -330, -310, n.m, 0)
     white = plastic('white', WHITE)
     part('base', white)
-    look = {'main board': '#2F6B57', 'back of perfboard': '#2B2B2E', 'STCC4 + SHT41': '#26262B', 'SGP41': '#26262B', 'VEML7700': '#26262B',
+    look = {'perfboard': '#C39A5C', 'USB-C 6050': '#26262B', 'fuse MF-R110': '#D9A03A', 'switch 2810': '#26262B', 'diode 5382': '#2B2B2E',
+            'XIAO USB jack': '#C9C9C6', 'XIAO ESP32-C5': '#202226', 'status LED': '#E9E7E0', 'button 1489': '#2B2B2E', '47 uF': '#2E3F5C',
+            'TVS SA5.0A': '#2B2B2E', '74AHCT14': '#2B2B2E', '100k': '#D8C39A', '47k': '#D8C39A', '10k': '#D8C39A', '330R': '#D8C39A',
+            '470R red': '#D8C39A', '100R green': '#D8C39A', '100R blue': '#D8C39A', '100 nF at buffer': '#D9A03A', '100 nF at D0': '#D9A03A', 'STCC4 + SHT41': '#26262B', 'SGP41': '#26262B', 'VEML7700': '#26262B',
             'left Jewel': '#2A2A2E', 'right Jewel': '#2A2A2E', 'antenna': '#C49A4A', 'light plug': '#E8E4DA', 'screws': '#C9C9C6',
             'top wall screw': '#C9C9C6', 'lower wall screw': '#C9C9C6'}
     for k, c in look.items():
-        steel = 'screw' in k
+        steel = 'screw' in k or k == 'XIAO USB jack'
         part('real ' + k, plain(k, c, .3 if steel else .45, .9 if steel else 0), (0, 0, 36))
     for side in ('left', 'right'):
         part(side + ' liner', white, (0, 0, 84))

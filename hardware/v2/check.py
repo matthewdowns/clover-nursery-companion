@@ -61,9 +61,12 @@ def check_sizes(kit):
     lo, hi = bounds(kit.base)
     want.update({'base width': (hi[0] - lo[0], 91.4), 'base foot': (lo[1], 2.3), 'base top': (hi[1], 147.9)})
     a, p = (s ^ e.box(-20, 20, -10, 200, 18.1, 18.3) for s in (kit.arch, kit.planter))       # through the front, behind its bevels
-    want.update({'arch foot': (bounds(a)[0][1], 43), 'planter top': (bounds(p)[1][1], 40), 'planter foot': (bounds(kit.planter)[0][1], 0)})
+    want.update({'arch foot': (bounds(a)[0][1], 43), 'planter top': (bounds(p)[1][1], 41.6), 'planter foot': (bounds(kit.planter)[0][1], 0)})
     want.update({'skins from the wall': (min(bounds(kit.arch)[0][2], bounds(kit.planter)[0][2]), 0.6)})
     bad = [f'{k} is {v:.3f}, not {w}' for k, (v, w) in want.items() if abs(v - w) > 0.02]
+    form = e.Manifold.batch_hull([e.prism(e.outline(e.shoulder(z)), z, z + 0.001) for z in np.linspace(e.D - e.SHOULDER_H, e.D - 0.001, 40)]) + e.prism(e.outline(), 0, e.D - e.SHOULDER_H)
+    if (v := (whole - form).volume()) > 0.5:
+        bad.append(f'{v:.1f} mm3 pokes out of the smooth outside')
     check(not bad, 'outside dimensions match the design', ', '.join(bad) or '96.0 x 152.0 x 19.0')
     # thickness of the front and of each window
     bad = []
@@ -78,10 +81,89 @@ def check_sizes(kit):
     check(not bad, 'windows are 0.6 mm and fronts 2.0 mm', ', '.join(bad))
 
 
+# ---------------------------------------------------------------- the shadow gap
+def first_hit(solids, start, way):
+    """Which solid each ray meets first (-1: none), and how far away."""
+    best, who = np.full(len(start), np.inf), np.full(len(start), -1)
+    for k, s in enumerate(solids):
+        m = (s ^ e.box(-60, 60, 15, 55, -1, 40)).to_mesh()
+        a, b, c = np.moveaxis(np.asarray(m.vert_properties, float)[:, :3][np.asarray(m.tri_verts, int)], 1, 0)
+        u, v = b - a, c - a
+        for i in range(0, len(start), 400):
+            o, d = start[i:i + 400, None], way[i:i + 400, None]
+            p = np.cross(d, v)
+            det = (u * p).sum(-1)
+            with np.errstate(all='ignore'):
+                q = o - a
+                x = (q * p).sum(-1) / det
+                n = np.cross(q, u)
+                y = (d * n).sum(-1) / det
+                t = (v * n).sum(-1) / det
+                t = np.where((abs(det) > 1e-9) & (x >= -1e-9) & (y >= -1e-9) & (x + y <= 1 + 1e-9) & (t > 1e-6), t, np.inf).min(1)
+            nearer = t < best[i:i + 400]
+            best[i:i + 400][nearer], who[i:i + 400][nearer] = t[nearer], k
+    return who, best
+
+
+def check_seam(kit):
+    """Looks into the gap from the front, from up to 45 degrees to each side, and from up to 45 degrees above."""
+    ys = np.linspace(e.GAP0 + 0.05, e.GAP1 - 0.05, 8)
+    front = [(x, y, e.D) for x in np.linspace(-45.5, 45.5, 92) for y in ys]
+    side = [(sx * (e.R + 0.01), y, z) for sx in (-1, 1) for z in np.linspace(1.0, 16.0, 31) for y in ys]
+    start, way = [], []
+    for turn in np.radians((-45, -30, -15, 0, 15, 30, 45)):
+        for up in np.radians((0, 5, 15, 30, 45)):
+            d = np.array((-np.sin(turn) * np.cos(up), -np.sin(up), -np.cos(turn) * np.cos(up)))
+            for p in front + [q for q in side if q[0] * d[0] < 0]:
+                start.append(np.array(p) - 5 * d)
+                way.append(d)
+    inner = sum_([*kit.liners, *kit.masks, *(s for n, s in real.parts().items() if n not in ('bench USB plug', 'USB-C cable'))])
+    start, way = np.array(start), np.array(way)
+    who, far = first_hit([kit.planter, kit.arch, kit.base, inner], start, way)
+    hit = start + way * np.where(np.isfinite(far), far, 0)[:, None]
+    edge = (abs(hit[:, 0]) > e.R - e.WALL - 0.01) | (hit[:, 2] > e.D - e.FRONT - 0.01)       # the arch's own rim
+    room = abs((start + way * (start[:, 2] / -way[:, 2])[:, None])[:, 0]) > e.R - e.WALL - 1.5   # past the back edge, to the room's wall
+    bad = [f'{n} in {k} of {len(who)} sight lines' for n, k in (
+        ('base', (who == 2).sum()), ('electronics', (who == 3).sum()), ('inside of the arch', ((who == 1) & ~edge).sum()), ('a hole', ((who == -1) & ~room).sum())) if k]
+    check(not bad, 'nothing but the planter shows inside the shadow gap', ', '.join(bad) or f'{len(who)} sight lines')
+    # one depth along the front, and one along each side
+    bad, deep = [], []
+    zs, xs = np.arange(1.0, 14.1, 0.5), np.arange(-43.0, 43.1, 0.5)
+    for y in (e.GAP0 + 0.25, (e.GAP0 + e.GAP1) / 2, e.GAP1 - 0.25):
+        for n, p, d in (('front', [(x, y, 30) for x in xs], (0, 0, -1)), ('left', [(-60, y, z) for z in zs], (1, 0, 0)), ('right', [(60, y, z) for z in zs], (-1, 0, 0))):
+            _, far = first_hit([kit.planter, kit.arch, kit.base], np.array(p, float), np.tile(np.array(d, float), (len(p), 1)))
+            far -= 30 - e.D if n == 'front' else 60 - e.R
+            deep.append(far.min())
+            if not far.max() - far.min() < 0.05 or far.min() < 1.5:
+                bad.append(f'{n} at y {y:.2f} is {far.min():.1f} to {far.max():.1f} mm deep')
+    check(not bad, 'the shadow gap is even, and 1.5 mm deep or more', '; '.join(bad) or f'{min(deep):.1f} mm at the shallowest')
+
+
+def vent_areas(kit):
+    """Open mm2 of the slots in both pocket roofs, and of the way out through the shadow gap at its tightest."""
+    roof = to_shape(kit.planter.rotate((90, 0, 0)).slice(e.GAP0 - 1.0))                        # seen as (x, -z)
+    slots = sum((e.rect(p[0], -14.9, p[1], -10.9) - roof).area for p in (e.POCKET_L, e.POCKET_R))
+    others, way = kit.arch + kit.base, 0.0
+    for x in np.arange(-45.5, 45.6, 1.0):                                                    # over the planter's edge, in 1 mm steps
+        lip = kit.planter ^ e.box(x - .5, x + .5, e.GAP0 + 0.7, 46, 12.5, 18)
+        if not lip.is_empty():
+            way += lip.min_gap(others ^ e.box(x - .5, x + .5, 41, 50, 12.5, 20), 3.0)
+    for x, behind in ((-46.5, -45.3), (46.5, 45.3)):                                         # and straight out of each side, seen as (-z, y)
+        solid = to_shape((kit.planter + kit.arch + kit.base).rotate((0, -90, 0)).slice(x))
+        screen = to_shape(kit.planter.rotate((0, -90, 0)).slice(behind))
+        way += (e.rect(-14.9, e.GAP0, -0.6, e.GAP1) - solid - screen).area
+    return slots, way
+
+
+def check_vents(kit):
+    slots, way = vent_areas(kit)
+    check(slots >= 67 and way >= 127, 'the sensor pockets can breathe', f'roof slots {slots:.1f} mm2, way out through the gap {way:.1f} mm2')
+
+
 # ---------------------------------------------------------------- fit
-def check_fit(kit, kind):
+def check_fit(kit):
     house = kit.solids()
-    things = real.parts(kind)
+    things = real.parts()
     bench = things.pop('bench USB plug')
     for i, s in enumerate(real.screws()):
         things[f'screw {i + 1}'] = s
@@ -97,8 +179,7 @@ def check_fit(kit, kind):
             if (v := overlap(house[a], t)) > 0.01:
                 hits.append(f'{a} / {b} {v:.2f} mm3')
     names = list(things)
-    own = ({'main board', 'USB-C plug'}, {'USB-C plug', 'USB-C cable'}, {'main board', 'light plug'}, {'main board', 'sensor plugs at board'},
-           {'main board', 'back of perfboard'})
+    own = ({'main board', 'USB-C plug'}, {'USB-C plug', 'USB-C cable'}, {'main board', 'back of perfboard'})
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             mates = {a, b} in own or {a, b} in ({'STCC4 + SHT41', 'cable STCC4'}, {'SGP41', 'cable SGP41'}, {'VEML7700', 'cable VEML7700'})
@@ -106,7 +187,7 @@ def check_fit(kit, kind):
                 hits.append(f'{a} / {b} {v:.2f} mm3')
     if (v := overlap(kit.base, bench)) > 0.01:
         hits.append(f'base / USB plug in the XIAO {v:.2f} mm3')
-    check(not hits, f'{kind}: nothing overlaps', '; '.join(hits) or f'{len(house)} printed parts, {len(things)} stand-ins')
+    check(not hits, 'nothing overlaps', '; '.join(hits) or f'{len(house)} printed parts, {len(things)} stand-ins')
     # the closest approach of each skin to the electronics
     near = []
     for s in ('arch skin', 'planter skin'):
@@ -115,11 +196,11 @@ def check_fit(kit, kind):
                 continue
             near.append((house[s].min_gap(t, 3.0), s, b))
     near.sort()
-    check(near[0][0] >= 0.3, f'{kind}: skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
+    check(near[0][0] >= 0.3, 'skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
 
 
-def check_slide(kit, kind):
-    things = real.parts(kind)
+def check_slide(kit):
+    things = real.parts()
     things.pop('bench USB plug')
     lock = things.pop('lock screw')
     fixed = kit.base + sum_([*things.values(), *real.screws()])
@@ -132,11 +213,11 @@ def check_slide(kit, kind):
             v = overlap(skin.translate((0, dy, dz)), others)
             if v > worst:
                 worst, where = v, f'{v:.2f} mm3 at y {dy:+.2f}, z {dz:+.2f}'
-        check(worst < 0.01, f'{kind}: the {name} skin goes on along its path', where)
+        check(worst < 0.01, f'the {name} skin goes on along its path', where)
     # the screw backed out of its insert must let the planter slide and lift
     free = lock.translate((0, -(e.LOCK_SEAT + 5 - e.LOCK_Y + 0.1), 0))
     v = max(overlap(free.translate((0, dy, dz)), kit.base) for dy, dz in [(-y, 0) for y in np.arange(0, e.SLIDE, 0.1)] + [(drop, z) for z in np.arange(0, 15, .5)])
-    check(v < 0.01 and e.LOCK_SEAT + 5 - e.LOCK_Y >= 2.8, f'{kind}: the lock screw frees the planter when backed out, and fills its insert when tight',
+    check(v < 0.01 and e.LOCK_SEAT + 5 - e.LOCK_Y >= 2.8, 'the lock screw frees the planter when backed out, and fills its insert when tight',
           f'{e.LOCK_SEAT + 5 - e.LOCK_Y:.1f} mm in the insert')
 
 
@@ -279,9 +360,10 @@ def main():
         check_repeat()
     check_meshes(e.HERE)
     check_sizes(kit)
-    for kind in ('perf', 'pcb'):
-        check_fit(kit, kind)
-        check_slide(kit, kind)
+    check_seam(kit)
+    check_vents(kit)
+    check_fit(kit)
+    check_slide(kit)
     check_hold(kit)
     check_walls(kit)
     check_overhangs(e.prints(kit))

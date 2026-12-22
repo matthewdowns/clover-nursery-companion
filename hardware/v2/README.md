@@ -34,12 +34,12 @@ CuraEngine, with its Ender 3 profile and these settings, estimates:
 
 | Part | Time | Filament |
 | --- | --- | --- |
-| Base | 5 h 18 min | 42 g |
-| Arch | 4 h 19 min | 34 g |
-| Planter | 3 h 03 min | 20 g |
+| Base | 5 h 15 min | 41 g |
+| Arch | 4 h 23 min | 35 g |
+| Planter | 3 h 06 min | 20 g |
 | 2 liners and 2 masks | 29 min | 3 g |
 | **Housing** | **about 13 h** | **about 99 g** |
-| Fit test | 1 h 50 min | 11 g |
+| Fit test | 1 h 49 min | 11 g |
 
 These are one-colour estimates. Colour changes add time and waste. A newer, faster printer needs less time.
 
@@ -66,7 +66,7 @@ You need:
 **Base**
 
 1. Melt an insert into each of the 14 posts, and one into the block at the bottom edge, from below. Let them cool.
-2. Screw on the main board, the two Jewels and the three sensors. The perfboard and the circuit board use the same four posts.
+2. Screw on the perfboard, the two Jewels and the three sensors.
 3. Stick the antenna to the raised pad at the top.
 4. Lead the two air sensors' cables through the openings in the shelf. Close the gaps with foam, so warm air stays away from the sensors.
 5. Stick a small label, about 7 × 24 mm, in the recess beside the XIAO's own USB socket. Write **Unplug wall power first** on it.
@@ -120,7 +120,7 @@ def artwork(clover):
 python enclosure.py --art path/to/my_art.py
 ```
 
-Your files are written beside it. Make lines at least 0.8 mm wide. Keep artwork 14.2 mm away from the flower centres at (±22.6, 105.5). The gap between arch and planter is at y 40 to 43.
+Your files are written beside it. Make lines at least 0.8 mm wide. Keep artwork 14.2 mm away from the flower centres at (±22.6, 105.5). The gap between arch and planter is at y 41.6 to 43.
 
 ## Check and render
 
@@ -134,8 +134,10 @@ blender --background --factory-startup --python render.py
 `check.py` looks for:
 
 - open or broken meshes, and files that change between two runs
-- parts that touch each other, either board, the sensors, the lights, the screws or the plug
+- parts that touch each other, the perfboard, the sensors, the lights, the screws or the plug
 - skins that cannot slide on, or can move once locked
+- a shadow gap that is uneven, or shows the base or the electronics from the front, the sides or above
+- vents that are smaller than the design
 - walls under 0.8 mm, apart from the 0.6 mm windows
 - places that need supports
 - outside dimensions that differ from the design
