@@ -3,6 +3,7 @@
 // that reads too soon or frames a word wrongly fails here as it would on the bench.
 #include <Wire.h>
 #include <math.h>
+#include <cstring>
 #include <initializer_list>
 #include <iomanip>
 #include <sstream>

@@ -4,6 +4,7 @@
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <cstring>
 #include <sstream>
 #include "Sim.h"
 

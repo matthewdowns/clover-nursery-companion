@@ -4,6 +4,7 @@
 #include <esp_ota_ops.h>
 #include <esp_random.h>
 #include <algorithm>
+#include <cstring>
 #include <random>
 #include <sstream>
 #include <vector>
