@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today. Restore, erase and the setup hotspot's pages come in later steps.
+This page covers what the firmware answers today. Erase and the setup hotspot's pages come in later steps.
 
 To try it without a board:
 
@@ -19,7 +19,7 @@ Then open `http://localhost:8080`. The simulator prints the setup code.
 - **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, its address, or 192.168.4.1. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own.
 - **Token:** every route except `hello` and `join` needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256.
 - **Every POST** needs `Content-Type: application/json` and `X-Clover: 1`. It also needs an `Origin` that matches the `Host`, unless a valid `Bearer` token is sent. Clover never answers a cross-origin question with a yes.
-- **Size:** up to 64 KB and 50 changes for `changes`, and 4 KB for everything else.
+- **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
 - **No body on a GET.** One that promises a body is refused and its connection closed.
 - **Time:** a request has 10 seconds to arrive, plus 1 ms for every 8 bytes that do.
 - **Order:** the token is checked before the body is read, so a stranger can't make Clover read anything.
@@ -274,6 +274,51 @@ The reply has one result for each change, in the same order:
 
 **When it's nearly full,** new entries are refused first, then edits. Space is kept back so removals still work.
 
+## Backup and restore
+
+Only parents' phones can do either. The app makes the backup, so Clover has no route for one.
+
+### The backup file
+
+The app pages through `GET changes?versions=all` from the start, and writes a file of JSON Lines (UTF-8, each line ending in `\n`):
+
+```
+{"format":"clover-backup","version":1,"storeId":"…","date":1798000000}
+{"id":"00000000000a0001","kind":"bottle","at":1797990000, …}
+{"id":"00000000000a0001","kind":"bottle","at":1797990000, … "rev":2, …}
+{"count":2,"crc32":"0a1b2c3d"}
+```
+
+- **First line:** what it is, the format's version (1), the `storeId` it came from, and the date in UTC seconds.
+- **Then one version a line,** in `seq` order and just as Clover sent it, with `raw` and removed entries too.
+- **Last line:** the number of versions, and the CRC-32 (as in zip) of every byte before this line, as 8 hex digits. A file without it is cut short.
+
+It never holds Wi-Fi passwords, tokens or keys. It does hold everything the family has written, unencrypted.
+
+### `POST restore`
+
+`{"entries": [...]}`: up to 50 versions from a backup, in the file's order. Nothing this Clover has is ever changed or removed.
+
+Each is kept as given, with its own `by`, `phone`, `loggedAt`, `rev` and edit and removal stamps. Only `seq` is new. The reply is `{seq, results: [{id, result, …}]}`, in the same order:
+
+| Result | Meaning | The app should |
+| --- | --- | --- |
+| `saved` | Added, with its new `seq`. The entry wasn't here, or this is its next version. | Go on |
+| `same` | It was already here | Go on |
+| `kept` | This Clover has something else, shown in `entry`, and keeps it | Leave out the entry's later versions |
+| `running` | It would run beside another feed, sleep or pump, shown in `entry` if there's one | Send it again together with its later versions. If it never ends in the backup, ask the person. |
+| `refused` | `field` can't be used. `raw` means something in it, and `entry` the version as a whole. | Say so, and leave out the entry's later versions |
+| `full` | No room. Everything after it in the batch is `full` too. | Stop |
+
+Errors for the whole request are the same as for [`POST changes`](#post-changes).
+
+- **It can stop anywhere.** Start again from the first version: what's already here answers `same`, and the result is the same as if it had never stopped.
+- **Before sending,** give people, children and phones the numbers they'll have on this Clover: `by`, `editedBy`, `child`, `phone`, `editedPhone`, a person's or child's own `number`, and the fields that hold a person. On a new Clover, people and children can keep theirs. A number that someone else here has is refused.
+- **Use `phone` 0** for a phone this Clover doesn't know. Otherwise a phone that joins later could get that number, and the old entries would count as its own.
+- **The family's shared settings** (`family`, `units` and so on) have fixed IDs. A Clover that already has its own answers `kept`; the app can still change them with an ordinary edit.
+- **A gap in an entry's versions,** left by damaged flash, is only accepted if the version before the gap is in the same request.
+- **Update first.** A backup from newer firmware may name kinds and fields that older firmware doesn't know, and those are refused.
+
 ## Reading
 
 | Request | Query | Reply |
@@ -375,5 +420,5 @@ POST takes any of these and returns them all. If one can't be used, nothing chan
 
 - **Combine a waiting `create` and `stop`** into one entry with an `end`. A sleep that was both started and ended while the phone was away then can't be stopped by one that's running now.
 - **Combine waiting edits** to one entry before sending them, so a flood of small edits doesn't fill the log.
-- **Split a restore by bytes** as well as by count: 50 long letters are more than 64 KB.
+- **Split a restore by bytes** as well as by count: 50 long letters are more than 64 KB. Try not to split an entry's versions.
 - **Offer a download** before anything that starts over.

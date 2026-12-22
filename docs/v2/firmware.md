@@ -464,6 +464,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
+  - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;
   - room history's gaps and late time, and when a saved VOC state may be used.
 - **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, and four event streams with a refused fifth.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, the room changing, and a family's records through restarts.
@@ -480,7 +481,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |
 | 5 | Network: join, reconnect, hotspot, mDNS. **Built and simulated; bench check pending hardware.** | A 10-second hold starts the hotspot; the board survives router restarts |
 | 6 | Updates: engine, proof, trial boot, rollback. **Built and simulated; bench check pending hardware.** | A good image commits; a deliberately bad image rolls back |
-| 7 | Records and web: the record log, settings, room history, VOC state, the API and its server. **Built and simulated; bench check pending hardware.** | An entry survives pulling the plug; history and VOC learning survive a reboot; four phones stay live |
+| 7 | Records and web: the record log, settings, room history, VOC state, the API and its server, and restoring a backup. **Built and simulated; bench check pending hardware.** | An entry survives pulling the plug; history and VOC learning survive a reboot; four phones stay live |
 
 ## Open questions
 
