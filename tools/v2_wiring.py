@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the v2 perfboard pictures and check the wiring guide, all from the tables below.
 
-PARTS says which hole each pin uses and its net. WIRES joins them. Every picture, and the
-tables in docs/v2/wiring.md, come from those two lists, so they can't disagree.
+PARTS and LEADS say which hole each pin uses and its net. LINKS and WIRES join them. Every picture,
+and the tables in docs/v2/wiring.md, come from those lists, so they can't disagree.
 
 Run it with no arguments to check everything, then rewrite the pictures and the guide's tables.
 Run it with --check to compare without writing. It stops if two nets share a hole, a net isn't
@@ -21,107 +21,85 @@ COLS = "ABCDEFGHIJKLMNOPQRST"
 ROWS = 14
 PITCH = 2.54  # mm
 # The housing's coordinates, in mm: the board's bottom-left corner, its size, and hole A1 from that corner.
-BOARD_X, BOARD_Y, BOARD_W, BOARD_H = -24.92, 46.0, 60.0, 40.0
+BOARD_X, BOARD_Y, BOARD_W, BOARD_H = -23.65, 46.0, 60.0, 40.0
 A1_X, A1_Y = 5.87, 3.49
 SCREWS = [(x, y) for x in (2.4, 57.6) for y in (2.4, 37.6)]
 
 # Net: (name in the guide, wire colour, drawn colour, kind)
 NETS = {
-    "VBUS": ("5 V from the jack", "Orange", "#d9660a", "5v"),
-    "V_FUSED": ("5 V after the fuse", "Orange", "#d9660a", "5v"),
-    "5V_SW": ("Switched 5 V", "Orange", "#d9660a", "5v"),
-    "XIAO_5V": ("XIAO 5 V", "Orange", "#d9660a", "5v"),
+    "5V": ("5 V from the XIAO", "Orange", "#d9660a", "5v"),
+    "5V_LIGHTS": ("5 V after the fuse", "Orange", "#d9660a", "5v"),
     "GND": ("Ground", "Black", "#111111", "gnd"),
     "3V3": ("3.3 V", "White", "#b0126f", "3v3"),
     "SDA": ("SDA", "Blue", "#1d5fbf", "signal"),
-    "SCL": ("SCL", "Gray", "#6b6b6b", "signal"),
-    "DATA_IN": ("Light data, 3.3 V", "Green", "#0c7a43", "signal"),
-    "DATA_MID": ("Inside the buffer", "Green", "#0c7a43", "signal"),
-    "DATA_5V": ("Light data, 5 V", "Green", "#0c7a43", "signal"),
-    "LIGHT_DATA": ("Light data, to the lights", "Green", "#0c7a43", "signal"),
-    "SENSE": ("Supply sense", "Green", "#0c7a43", "signal"),
-    "BUTTON": ("Button", "Green", "#0c7a43", "signal"),
-    "LED_R": ("Status red, after its resistor", "-", "#0c7a43", "signal"),
-    "LED_G": ("Status green, after its resistor", "-", "#0c7a43", "signal"),
-    "LED_B": ("Status blue, after its resistor", "-", "#0c7a43", "signal"),
-    "RED": ("XIAO D8, red", "-", "#0c7a43", "signal"),
-    "GREEN": ("XIAO D9, green", "-", "#0c7a43", "signal"),
-    "BLUE": ("XIAO D10, blue", "-", "#0c7a43", "signal"),
+    "SCL": ("SCL", "Blue", "#1d5fbf", "signal"),
+    "SENSE": ("Supply sense", "-", "#0c7a43", "signal"),
+    "DATA_IN": ("Light data, 3.3 V", "-", "#0c7a43", "signal"),
+    "DATA_MID": ("Inside the buffer", "-", "#0c7a43", "signal"),
+    "DATA_5V": ("Light data, 5 V", "-", "#0c7a43", "signal"),
+    "LIGHT_DATA": ("Light data, to the lights", "Blue", "#1d5fbf", "signal"),
+    "SPARE_A": ("Unused gate, held still", "-", "#0c7a43", "signal"),
+    "SPARE_B": ("Unused gate, held still", "-", "#0c7a43", "signal"),
 }
 
-# Name: (side, (x0, x1, y0, y1) in mm, fill, {hole: (pin label, net)}). An empty net is a pin left alone.
+# Name: ((x0, x1, y0, y1) of its body in mm, fill, {hole: (pin label, net)}). An empty net is a pin left alone.
+# Every part is on the front. hardware/v2/parts.py reads this list too, so the housing is checked against the same places.
 PARTS = {
-    "USB-C jack": ("front", (-10.2, 10.2, 45.5, 59.7), "#dfe5e8", {
-        "E4": ("GND", "GND"), "F4": ("VBUS", "VBUS"), "G4": ("SBU2", ""), "H4": ("CC1", ""),
-        "I4": ("D-", ""), "J4": ("D+", ""), "K4": ("SBU1", ""), "L4": ("CC2", "")}),
-    "Fuse": ("front", (-8.7, 5.3, 60.28, 69.18), "#f7ecc0", {
-        "K8": ("either leg", "VBUS"), "K6": ("either leg", "V_FUSED")}),
-    "Switch": ("back", (10.16, 25.4, 45.68, 60.92), "#f6e3c8", {
-        "M5": ("VIN", "V_FUSED"), "M4": ("VIN", "V_FUSED"), "M3": ("GND", "GND"),
-        "R5": ("VOUT", "5V_SW"), "R4": ("VOUT", "5V_SW"), "R3": ("GND", "GND")}),
-    "Diode board": ("front", (24.14, 31.74, 50.76, 63.46), "#f6e3c8", {
-        "S2": ("IN", "5V_SW"), "S6": ("OUT", "XIAO_5V"), "T2": ("GND", "GND"), "T6": ("GND", "GND")}),
-    "XIAO": ("front", (8.55, 29.55, 65.99, 83.79), "#dcebe0", {
-        "S8": ("5V", "XIAO_5V"), "R8": ("GND", "GND"), "Q8": ("3V3", "3V3"), "P8": ("D10", "BLUE"),
-        "O8": ("D9", "GREEN"), "N8": ("D8", "RED"), "M8": ("D7", "DATA_IN"),
-        "S14": ("D0", "SENSE"), "R14": ("D1", "BUTTON"), "Q14": ("D2", ""), "P14": ("D3", ""),
-        "O14": ("D4", "SDA"), "N14": ("D5", "SCL"), "M14": ("D6", "")}),
-    "Status light": ("front", (13.61, 19.41, 46.6, 55.6), "#f8dfe1", {
-        "N6": ("red", "LED_R"), "O6": ("longest leg", "GND"), "P6": ("green", "LED_G"), "Q6": ("blue", "LED_B")}),
-    "Button": ("front", (-16.97, -10.97, 47.0, 51.3), "#e6e6e6", {
-        "B2": ("either leg", "BUTTON"), "D2": ("other leg", "GND")}),
-    "47 uF": ("front", (-20.28, -15.28, 54.4, 65.6), "#e9e6f3", {
-        "A8": ("long leg, +", "5V_SW"), "B8": ("striped side, -", "GND")}),
-    "SA5.0A": ("front", (-11.42, -3.82, 70.55, 74.15), "#ece7da", {
-        "H10": ("banded end", "5V_SW"), "C10": ("plain end", "GND")}),
-    "100k": ("front", (-12.33, -10.53, 65.6, 68.9), "#ece7da", {
-        "D9": ("either leg", "5V_SW"), "D7": ("either leg", "SENSE")}),
-    "47k": ("front", (-14.87, -13.07, 65.6, 68.9), "#ece7da", {
-        "C7": ("either leg", "SENSE"), "C9": ("either leg", "GND")}),
-    "74AHCT14": ("front", (-13.57, 5.95, 75.5, 81.9), "#e3e0f0", {
-        "J14": ("1", "GND"), "I14": ("2", ""), "H14": ("3", "GND"), "G14": ("4", ""), "F14": ("5", "GND"),
-        "E14": ("6", ""), "D14": ("7", "GND"), "D11": ("8", ""), "E11": ("9", "GND"), "F11": ("10", "DATA_5V"),
-        "G11": ("11", "DATA_MID"), "H11": ("12", "DATA_MID"), "I11": ("13", "DATA_IN"), "J11": ("14", "5V_SW")}),
-    "10k": ("front", (2.1, 5.5, 71.45, 73.25), "#ece7da", {
-        "I10": ("either leg", "DATA_IN"), "K10": ("either leg", "GND")}),
-    "330": ("front", (-17.41, -15.61, 73.2, 76.6), "#ece7da", {
-        "B10": ("either leg", "DATA_5V"), "B12": ("either leg", "LIGHT_DATA")}),
-    "Sensor lead": ("lead", None, "", {
-        "A9": ("black", "GND"), "B9": ("red", "3V3"), "A10": ("blue", "SDA"), "A11": ("yellow", "SCL")}),
-    "Light lead": ("lead", None, "", {
-        "A12": ("yellow", "LIGHT_DATA"), "A13": ("black", "GND"), "A14": ("red", "5V_SW")}),
+    "XIAO": ((-8.89, 8.89, 46.6, 67.55), "#dcebe0", {
+        "E1": ("5V", "5V"), "E2": ("GND", "GND"), "E3": ("3V3", "3V3"), "E4": ("D10", ""), "E5": ("D9", ""),
+        "E6": ("D8", ""), "E7": ("D7", "DATA_IN"),
+        "K1": ("D0", "SENSE"), "K2": ("D1", ""), "K3": ("D2", ""), "K4": ("D3", ""), "K5": ("D4", "SDA"),
+        "K6": ("D5", "SCL"), "K7": ("D6", "")}),
+    "Fuse": ((-18.94, -11.54, 50.9, 63.6), "#f7ecc0", {
+        "C1": ("either leg", "5V"), "A1": ("either leg", "5V_LIGHTS")}),
+    "100k": ((12.09, 18.39, 48.24, 50.74), "#ece7da", {
+        "L1": ("either leg", "SENSE"), "P1": ("either leg", "5V")}),
+    "47k": ((13.36, 19.66, 50.78, 53.28), "#ece7da", {
+        "L2": ("either leg", "SENSE"), "Q2": ("either leg", "GND")}),
+    "100 nF, small": ((10.45, 14.95, 53.32, 55.82), "#f7ecc0", {
+        "L3": ("either leg", "SENSE"), "N3": ("either leg", "GND")}),
+    "10k": ((-15.85, -9.55, 68.56, 71.06), "#ece7da", {
+        "E9": ("either leg", "DATA_IN"), "A9": ("either leg", "GND")}),
+    "330": ((1.93, 8.23, 68.56, 71.06), "#ece7da", {
+        "H9": ("either leg", "DATA_5V"), "L9": ("either leg", "LIGHT_DATA")}),
+    "100 uF": ((13.31, 19.71, 56.3, 67.5), "#e9e6f3", {
+        "N9": ("long leg, +", "5V_LIGHTS"), "O9": ("striped side, -", "GND")}),
+    "74AHCT14": ((-9.8, 9.8, 72.96, 79.36), "#e3e0f0", {
+        "E10": ("1", "DATA_IN"), "F10": ("2", "DATA_MID"), "G10": ("3", "DATA_MID"), "H10": ("4", "DATA_5V"),
+        "I10": ("5", "DATA_5V"), "J10": ("6", ""), "K10": ("7", "GND"), "K13": ("8", ""), "J13": ("9", "SPARE_B"),
+        "I13": ("10", "SPARE_B"), "H13": ("11", "SPARE_A"), "G13": ("12", "SPARE_A"), "F13": ("13", "5V_LIGHTS"),
+        "E13": ("14", "5V_LIGHTS")}),
+    "100 nF": ((-13.95, -11.45, 75.14, 79.64), "#f7ecc0", {
+        "C13": ("either leg", "5V_LIGHTS"), "C11": ("either leg", "GND")}),
 }
-# Small parts soldered on the back, onto joints that are already there: name, {hole: net}, step
-TACKED = [
-    ("470", {"N8": "RED", "N6": "LED_R"}, 3),
-    ("100", {"O8": "GREEN", "P6": "LED_G"}, 3),
-    ("100", {"P8": "BLUE", "Q6": "LED_B"}, 3),
-    ("100 nF", {"J11": "5V_SW", "K10": "GND"}, 2),
-    ("100 nF", {"C7": "SENSE", "C9": "GND"}, 2),
+# Wires that leave the board. Lead: {hole: (label, net)}. Each sensor has a column of its own, in the same order.
+BUS = {4: ("3V3", "3V3"), 5: ("SDA", "SDA"), 6: ("SCL", "SCL"), 7: ("GND", "GND")}
+SENSORS = {"Q": "CO₂", "R": "Light", "S": "Air", "T": "Clock"}
+WORDS = {"CO₂": "CO₂, temperature and humidity", "Light": "Room light", "Air": "Air quality", "Clock": "Clock"}
+VALUES = {"100k": "100 kΩ", "47k": "47 kΩ", "10k": "10 kΩ", "330": "330 Ω", "100 uF": "100 µF"}
+LEADS = {"Lights": {"A14": ("5 V", "5V_LIGHTS"), "A13": ("data", "LIGHT_DATA"), "A12": ("GND", "GND")}}
+LEADS |= {name: {f"{c}{r}": pin for r, pin in BUS.items()} for c, name in SENSORS.items()}
+
+# The back, in the order it is soldered: (holes, step). Bare links are straight, or run between neighbours.
+LINKS = [
+    ("E1 C1", 1), ("C13 E13 F13", 1),
+    ("K1 L1 L2 L3", 2), ("E7 E9 E10", 2), ("F10 G10", 2), ("H9 H10 I10", 2), ("G13 H13", 2), ("I13 J13", 2),
+    ("Q4 R4 S4 T4", 2), ("Q5 R5 S5 T5", 2), ("Q6 R6 S6 T6", 2), ("Q7 R7 S7 T7", 2),
 ]
-# Wires on the back, in the order they are soldered: from, to, step. The numbers are their places in this list.
 WIRES = [
-    ("M5", "M4", 1), ("M5", "K6", 1), ("M3", "E4", 1), ("M3", "K10", 1),
-    ("R5", "R4", 1), ("R5", "J11", 1), ("R4", "S2", 1), ("R3", "T2", 1),
-    ("F4", "K8", 2), ("J11", "H10", 2), ("H10", "D9", 2), ("D9", "A8", 2), ("H10", "A14", 2),
-    ("T2", "T6", 2), ("E4", "D2", 2), ("E4", "B8", 2), ("B8", "A9", 2), ("B8", "C9", 2), ("C9", "C10", 2),
-    ("C10", "E11", 2), ("E11", "D14", 2), ("D14", "F14", 2), ("F14", "H14", 2), ("H14", "J14", 2), ("D14", "A13", 2),
-    ("I11", "I10", 2), ("H11", "G11", 2), ("F11", "B10", 2), ("B12", "A12", 2), ("D7", "C7", 2),
-    ("S6", "S8", 3), ("K10", "R8", 3), ("R8", "O6", 3), ("R8", "T6", 3), ("Q8", "B9", 3), ("M8", "I11", 3),
-    ("S14", "D7", 3), ("R14", "B2", 3), ("O14", "A10", 3), ("N14", "A11", 3),
+    ("E1", "P1", 1), ("A1", "C13", 1), ("C13", "A14", 1), ("E13", "N9", 1),
+    ("E2", "A9", 1), ("A9", "A12", 1), ("A9", "C11", 1), ("C11", "K10", 1), ("K10", "O9", 1),
+    ("E2", "Q2", 1), ("Q2", "N3", 1), ("Q2", "Q7", 1),
+    ("E3", "Q4", 2), ("K5", "Q5", 2), ("K6", "Q6", 2), ("L9", "A13", 2),
 ]
-STEPS = {1: "the switch's wires", 2: "power, ground and light data", 3: "the XIAO's wires"}
+STEPS = {1: "5 V and ground", 2: "signals and sensors"}
 # Neighbouring holes where a solder bridge does harm, and what it would join.
 BRIDGES = [
-    ("E4", "F4", "Shorts the wall supply"), ("M3", "M4", "Shorts the wall supply, after the fuse"),
-    ("R3", "R4", "Shorts switched 5 V"), ("S2", "T2", "Shorts switched 5 V"),
-    ("S6", "T6", "Shorts the XIAO's 5 V"),
-    ("A8", "A9", "Shorts switched 5 V"), ("A8", "B8", "Shorts switched 5 V"),
-    ("C9", "D9", "Shorts switched 5 V"), ("A13", "A14", "Shorts switched 5 V"),
-    ("B9", "B10", "Puts 5 V data on the 3.3 V line"),
-    ("H10", "I10", "Puts 5 V on XIAO pin D7"), ("I11", "J11", "Puts 5 V on XIAO pin D7"),
-    ("B8", "B9", "Shorts 3.3 V"), ("B9", "C9", "Shorts 3.3 V"), ("A9", "B9", "Shorts 3.3 V"),
-    ("Q8", "R8", "Shorts 3.3 V"), ("R8", "S8", "Shorts the XIAO's 5 V"),
+    ("E1", "E2", "Shorts the charger"), ("E2", "E3", "Shorts 3.3 V"),
+    ("N9", "O9", "Shorts the lights' 5 V"),
+    ("A13", "A14", "Puts 5 V on the light data wire"),
+    ("Q4", "Q5", "Joins 3.3 V to SDA"), ("Q5", "Q6", "Joins SDA to SCL"), ("Q6", "Q7", "Joins SCL to ground"),
+    ("K5", "K6", "Joins SDA to SCL"),
 ]
 
 
@@ -131,10 +109,20 @@ def grid(hole):
     return COLS.index(hole[0]), int(hole[1:])
 
 
+def pairs(run):
+    run = run.split()
+    return list(zip(run, run[1:]))
+
+
+def letter(n):
+    """Links are lettered and wires are numbered, so the two can't be mixed up."""
+    return "abcdefghijklmnopqrstuvwxyz"[n]
+
+
 def holes():
     """Every used hole, as {hole: (part, pin label, net)}, and the faults found on the way."""
     used, faults = {}, []
-    for part, (_, _, _, pins) in PARTS.items():
+    for part, pins in [(n, row[2]) for n, row in PARTS.items()] + list(LEADS.items()):
         for hole, (label, net) in pins.items():
             if hole[0] not in COLS or not hole[1:].isdigit() or not 1 <= int(hole[1:]) <= ROWS:
                 faults.append(f"{part}: there is no hole {hole}")
@@ -158,24 +146,30 @@ def check():
         return hole
 
     ends = {}
-    for n, (a, b, _) in enumerate(WIRES, 1):
-        missing = [h for h in (a, b) if h not in parent]
-        if missing:
-            faults.append(f"Wire {n}, {a} to {b}: {missing[0]} is empty or is a pin to leave alone")
-            continue
-        if used[a][2] != used[b][2]:
-            faults.append(f"Wire {n} joins two nets: {a} is {used[a][2]} and {b} is {used[b][2]}")
-            continue
-        if find(a) == find(b):
-            faults.append(f"Wire {n}, {a} to {b}, isn't needed: they are joined already")
-        parent[find(a)] = find(b)
-        for h in (a, b):
-            ends[h] = ends.get(h, 0) + 1
-    for name, pins, _ in TACKED:
-        for hole, net in pins.items():
-            if hole not in used or used[hole][2] != net:
-                faults.append(f"{name} on the back: {hole} isn't on {net}")
-            ends[hole] = ends.get(hole, 0) + 1
+    runs = [(f"Link {letter(n)}", [(a, b)]) for n, (holes_, _) in enumerate(LINKS) for a, b in pairs(holes_)]
+    for name, joins in runs + [(f"Wire {n}", [(a, b)]) for n, (a, b, _) in enumerate(WIRES, 1)]:
+        for a, b in joins:
+            missing = [h for h in (a, b) if h not in parent]
+            if missing:
+                faults.append(f"{name}, {a} to {b}: {missing[0]} is empty or is a pin to leave alone")
+                continue
+            if used[a][2] != used[b][2]:
+                faults.append(f"{name} joins two nets: {a} is {used[a][2]} and {b} is {used[b][2]}")
+                continue
+            if find(a) == find(b):
+                faults.append(f"{name}, {a} to {b}, isn't needed: they are joined already")
+            parent[find(a)] = find(b)
+            for h in (a, b):
+                ends[h] = ends.get(h, 0) + 1
+    for n, (holes_, _) in enumerate(LINKS):
+        for a, b in pairs(holes_):
+            (ax, ay), (bx, by) = grid(a), grid(b)
+            if ax != bx and ay != by:
+                faults.append(f"Link {letter(n)}, {a} to {b}, isn't straight")
+            for hole in used:
+                x, y = grid(hole)
+                if hole not in (a, b) and min(ax, bx) <= x <= max(ax, bx) and min(ay, by) <= y <= max(ay, by):
+                    faults.append(f"Link {letter(n)}, {a} to {b}, is bare and runs over {hole}")
     for hole, count in ends.items():
         if count > 4:
             faults.append(f"{hole} has {count} ends to solder; 4 is the most that fits")
@@ -205,7 +199,7 @@ def check():
 
 # ------------------------------------------------------------------ wire routes, for the back pictures
 FINE = 5  # Routing steps for each hole-to-hole gap
-POST = 3.6 / PITCH  # The base's screw posts are 5.6 mm across; leave room for them and half a wire
+POST = 3.4 / PITCH  # The base's screw posts are 5 mm across; leave room for them and half a wire
 
 
 def to_grid(x, y):
@@ -216,28 +210,21 @@ def to_grid(x, y):
 def routes(used):
     """A path for each wire that passes no other used hole and never runs along another wire."""
     taken = {(grid(h)[0] * FINE, grid(h)[1] * FINE) for h in used}
-    x0, x1, y0, y1 = PARTS["Switch"][1]
-    (sx0, sy0), (sx1, sy1) = to_grid(x0, y0), to_grid(x1, y1)
     posts = [to_grid(BOARD_X + x, BOARD_Y + y) for x, y in SCREWS]
-    bodies = []
-    for _, pins, _ in TACKED:
-        (ax, ay), (bx, by) = [grid(h) for h in pins]
-        bodies.append(((ax + bx) / 2, (ay + by) / 2, abs(ax - bx) * 0.2 + 0.4, abs(ay - by) * 0.35 + 0.2))
+    bare = set()  # Every routing step under a bare link. A wire may cross one, but not follow it.
+    for run, _ in LINKS:
+        for a, b in pairs(run):
+            (ax, ay), (bx, by) = [(grid(h)[0] * FINE, grid(h)[1] * FINE) for h in (a, b)]
+            bare |= {(x, y) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
     crossing = {}  # node: the one axis another wire runs through it on, or "bend"
 
     def cost(node):
         x, y = node[0] / FINE, node[1] / FINE
-        if sx0 + 0.6 < x < sx1 - 0.6 and y < sy1:
-            return None  # Under the switch board
         if not -1.6 <= x <= 20.6 or not 0.2 <= y <= ROWS + 0.8:
             return None
-        extra = 0.0
-        if sx0 - 0.3 < x < sx1 + 0.3 and y < sy1 + 0.35:
-            extra += 6.0  # Tight against the edge of the switch board
+        extra = 3.0 if node in bare else 0.0
         if any((x - px) ** 2 + (y - py) ** 2 < POST ** 2 for px, py in posts):
             return None
-        if any(abs(x - bx) < w and abs(y - by) < h for bx, by, w, h in bodies):
-            extra += 4.0
         near = min(abs(x - round(x)), 0.5), min(abs(y - round(y)), 0.5)
         if max(near) < 0.25 and (round(x) * FINE, round(y) * FINE) in taken:
             return None  # Over a joint
@@ -402,21 +389,16 @@ def front(used):
     p = Picture("Front: the parts side", "Cable side down. Column A is on the left. Every pin shows its hole name.", False,
                 "Where each part goes on the front of the perfboard, with the name of every hole used.")
     p.board()
-    p.box(PARTS["Switch"][1], "#fff", dashed=True, opacity=0)
-    for name, (side, rect, fill, _) in PARTS.items():
-        if side == "front":
-            p.box(rect, fill, opacity=0.9)
-    p.box((29.55, 31.05, 70.4, 79.4), "#c3ccd0")
-    p.box((-4.5, 4.5, 45.2, 52.5), "#c3ccd0")
-    # The banded end of the SA5.0A, the capacitor's stripe and the chip's notch
-    p.box((-5.2, -4.4, 70.55, 74.15), "#333")
-    p.box((-16.3, -15.28, 54.4, 65.6), "#555")
-    x, y = p.mm(5.95, 78.7)
-    p.add(f'<path d="M{x:.1f} {y - 15:.1f} a15 15 0 0 0 0 30 z" fill="#fff" stroke="{INK}" stroke-width="2"/>')
-    # Leads that run from a small part to its holes
-    for name in ("100k", "47k", "10k", "330", "SA5.0A", "Fuse", "47 uF", "Status light", "Button"):
-        rect = PARTS[name][1]
-        for hole in PARTS[name][3]:
+    for rect, fill, _ in PARTS.values():
+        p.box(rect, fill, opacity=0.9)
+    p.box((-4.5, 4.5, 45.0, 52.4), "#c3ccd0")
+    for x in (-4.24, 4.24):
+        p.box((x - 1.2, x + 1.2, 65.2, 67.2), "#fff")
+    p.box((18.6, 19.71, 56.3, 67.5), "#555")  # The capacitor's stripe, on the side of its - leg
+    x, y = p.mm(-9.8, 76.16)
+    p.add(f'<path d="M{x:.1f} {y - 15:.1f} a15 15 0 0 1 0 30 z" fill="#fff" stroke="{INK}" stroke-width="2"/>')
+    for rect, _, pins in PARTS.values():  # Legs, from each body to its holes
+        for hole in pins:
             c, r = grid(hole)
             hx, hy = BOARD_X + A1_X + PITCH * c, BOARD_Y + A1_Y + PITCH * (r - 1)
             ex, ey = min(max(hx, rect[0]), rect[1]), min(max(hy, rect[2]), rect[3])
@@ -428,46 +410,40 @@ def front(used):
         px, py = p.mm(x, y)
         p.text(px, py, words, size, bold=bold, turn=turn, halo=True)
 
-    name(0, 53.6, "USB-C jack")
-    name(0, 48.2, "cable goes in here", 16, bold=False)
-    name(-1.7, 64.2, "Fuse MF-R110")
-    name(19.5, 74.6, "XIAO ESP32-C5")
-    name(30.3, 74.9, "USB", 15, turn=-90)
-    name(-3.8, 78.2, "74AHCT14")
-    name(8.0, 78.2, "notch", 15, bold=False)
-    name(-8.3, 71.9, "SA5.0A", 15)
-    name(-4.8, 69.75, "band", 15, bold=False)
-    name(3.8, 71.9, "10k", 15)
-    name(-10.9, 67.2, "100k", 15, turn=-90)
-    name(-13.5, 67.2, "47k", 15, turn=-90)
-    name(-16.0, 74.9, "330", 15, turn=-90)
-    name(-18.0, 60.0, "47 uF", turn=-90)
-    name(-13.97, 48.7, "Button", 18)
-    name(16.5, 51.9, "Status", 17)
-    name(16.5, 49.9, "light", 17)
-    name(28.0, 57.6, "Diode", 17)
-    name(28.0, 55.8, "board", 17)
-    name(21.9, 48.4, "Switch", 16)
-    name(21.9, 46.7, "on back", 15, bold=False)
-    # Pin names, inside or beside each part
+    name(0, 58.6, "XIAO")
+    name(0, 56.6, "ESP32-C5")
+    name(0, 48.6, "USB-C jack", 16)
+    name(-3.4, 63.6, "Boot", 15)
+    name(3.0, 63.6, "Reset", 15, bold=False)
+    name(-15.24, 58.0, "0.25 A fuse", turn=-90)
+    name(0, 75.8, "74AHCT14")
+    name(-5.6, 75.85, "notch", 15, bold=False)
+    name(15.24, 49.1, "100k", 15)
+    name(16.4, 51.65, "47k", 15)
+    name(12.7, 54.2, "100 nF", 14)
+    name(-12.7, 69.4, "10k", 15)
+    name(5.08, 69.4, "330", 15)
+    name(16.0, 61.5, "100 uF", turn=-90)
+    name(-12.4, 77.4, "100 nF", 14, turn=-90)
+    name(-19.6, 76.6, "Lights", 17, turn=-90)
+    name(26.67, 69.2, "Sensors", 17)
     for hole, (part, label, net) in used.items():
         c, r = grid(hole)
         hx, hy = p.at(c, r)
         if part == "XIAO":
-            p.text(hx, hy + (34 if r == 14 else -24), label, 16, bold=bool(net), colour=INK if net else "#777")
+            p.text(hx + (26 if c == 4 else -26), hy + 6, label, 16, bold=bool(net), anchor="start" if c == 4 else "end",
+                   colour=INK if net else "#777")
         elif part == "74AHCT14":
-            p.text(hx, hy + (34 if r == 14 else -24), label, 15, colour=INK if net else "#777")
-        elif part == "Diode board":
-            p.text(hx, hy + (-24 if r == 2 else 34), label, 15, bold=True)
-        elif part == "USB-C jack" and net:
-            p.text(hx, hy + 33, "5 V" if net == "VBUS" else label, 15, bold=True)
-        elif part == "Status light":
-            p.text(hx, hy - 22, {"longest leg": "long"}.get(label, label), 14, halo=True)
-        elif part == "47 uF":
-            p.text(hx, hy - 20, "+" if "+" in label else "-", 22, bold=True, halo=True)
-        elif part in ("Sensor lead", "Light lead") and c == 0:
-            p.text(hx - 22, hy + 5, {"GND": "GND", "SDA": "SDA", "SCL": "SCL", "LIGHT_DATA": "data", "5V_SW": "5 V"}[net],
-                   15, bold=True, anchor="end", halo=True)
+            p.text(hx, hy + (34 if r == 13 else -24), label, 15, colour=INK if net else "#777")
+        elif part == "100 uF":
+            p.text(hx, hy - 21, "+" if "+" in label else "-", 22, bold=True, halo=True)
+        elif part == "Lights":
+            p.text(hx + 23, hy + 6, label, 15, bold=True, anchor="start", halo=True)
+        elif part in SENSORS.values():
+            if r == 7:
+                p.text(hx, hy - 24, part, 14, bold=True, halo=True)
+            if c == 19:
+                p.text(hx + 23, hy + 6, label, 15, bold=True, anchor="start", halo=True)
     p.key(PAD_KEY)
     return p.done()
 
@@ -476,61 +452,50 @@ STYLE = {"5v": (8, ""), "gnd": (5, ""), "3v3": (6, "3 4"), "signal": (5, "13 5")
 
 
 def back(used, paths, steps, title, subtitle):
-    """The back, mirrored. Wires in `steps` are drawn in full, with their numbers."""
+    """The back, mirrored. The links and wires in `steps` are drawn in full, with their letters and numbers."""
     p = Picture(title, subtitle, True, "Wires on the back of the perfboard, seen from the back, so column A is on the right.")
     p.board()
-    whole = len(steps) == len(STEPS)
-    fitted = whole or max(steps) > 1
-    p.box(PARTS["Switch"][1], "#f6e3c8", dashed=not fitted, opacity=0.75 if fitted else 0.25)
     shown = [i for i, w in enumerate(WIRES) if w[2] in steps]
-    touched = {h for i in shown for h in WIRES[i][:2]}
-    parts = [t for t in TACKED if t[2] in steps]
-    touched |= {h for _, pins, _ in parts for h in pins}
+    links = [n for n, (_, step) in enumerate(LINKS) if step in steps]
+    touched = {h for i in shown for h in WIRES[i][:2]} | {h for n in links for h in LINKS[n][0].split()}
     pixels = [[p.at(*point) for point in path] for path in paths]
+    runs = {n: [p.at(*grid(h)) for h in LINKS[n][0].split()] for n in links}
+    for points in runs.values():
+        p.line(points, INK, 13)
+        p.line(points, "#cfcfcf", 9)
     for i in shown:
         width, dash = STYLE[NETS[used[WIRES[i][0]][2]][3]]
         p.line(pixels[i], NETS[used[WIRES[i][0]][2]][2], width, dash, halo=6)
-    for name, pins, _ in parts:
-        (ax, ay), (bx, by) = [p.at(*grid(h)) for h in pins]
-        p.line([(ax, ay), (bx, by)], "#555", 4, halo=4)
-        px, py = ax + (bx - ax) * 0.24, ay + (by - ay) * 0.24
-        qx, qy = ax + (bx - ax) * 0.76, ay + (by - ay) * 0.76
-        p.line([(px, py), (qx, qy)], INK, 24)
-        p.line([(px, py), (qx, qy)], "#ece7da", 20)
     for hole, (_, _, net) in used.items():
         p.pad(hole, net, faint=hole not in touched)
     pads = [p.at(*grid(h)) for h in used]
     placed = []
-    for name, pins, _ in parts:
-        (ax, ay), (bx, by) = [p.at(*grid(h)) for h in pins]
-        x, y = (ax + bx) / 2, (ay + by) / 2
-        turn = -90 if ax == bx else 0
-        p.text(x + (5 if turn else 0), y + (0 if turn else 5), name, 14, bold=True, turn=turn, halo=True)
+    for n, points in runs.items():  # A link's letter sits beside its first gap, on the side with more room
+        (ax, ay), (bx, by) = points[:2]
+        mx, my = (ax + bx) / 2, (ay + by) / 2
+        spots = [(mx + s * 27, my) if abs(ax - bx) < 1 else (mx, my + s * 25) for s in (1, -1)]
+        if abs(ax - bx) + abs(ay - by) > 1.5 * UNIT:
+            spots = [(mx, my)]
+        x, y = max(spots, key=lambda q: min(((q[0] - x) ** 2 + (q[1] - y) ** 2) ** 0.5 for x, y in pads))
         placed.append((x, y))
+        p.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="11.5" fill="#fff" stroke="{INK}" stroke-width="2"/>')
+        p.text(x, y + 5.5, letter(n), 17, bold=True)
     # Each number goes where its wire has the most room around it.
     for i in sorted(shown, key=lambda i: len(paths[i])):
-        spots = pixels[i][1:-1]
-        if len(paths[i]) <= 1.2 * FINE:  # A link between neighbours: beside it, not on top
-            (ax, ay), (bx, by) = pixels[i][0], pixels[i][-1]
-            mx, my = (ax + bx) / 2, (ay + by) / 2
-            spots = [(mx + s * 24, my) if ax == bx else (mx, my + s * 24) for s in (1, -1)]
-
         def room(spot):
             others = [min(abs(spot[0] - x) + abs(spot[1] - y) for x, y in pixels[k]) for k in shown if k != i]
             gap = min([((spot[0] - x) ** 2 + (spot[1] - y) ** 2) ** 0.5 for x, y in pads + placed + placed] + [99])
             return min(gap, 46) * 2 + min(min(others + [99]), 30)
 
-        x, y = max(spots, key=room)
+        x, y = max(pixels[i][1:-1], key=room)
         placed.append((x, y))
         colour = NETS[used[WIRES[i][0]][2]][2]
         p.add(f'<rect x="{x - 14:.1f}" y="{y - 11:.1f}" width="28" height="22" rx="6" fill="#fff" stroke="{colour}" stroke-width="2.5"/>')
         p.text(x, y + 6, str(i + 1), 17, bold=True)
-    x, y = p.mm(17.8, 47.6)
-    p.text(x, y, "Switch" if fitted else "Switch goes here later", 18, bold=True, halo=True)
-    lines = {"5v": ("#d9660a", "5 V"), "gnd": ("#111", "ground"), "3v3": ("#b0126f", "3.3 V"), "signal": ("#0c7a43", "signal")}
+    lines = {"5v": ("#d9660a", "5 V"), "gnd": ("#111", "ground"), "3v3": ("#b0126f", "3.3 V"), "signal": ("#1d5fbf", "signal")}
     kinds = [k for k in lines if any(NETS[used[WIRES[i][0]][2]][3] == k for i in shown)]
     p.key([(("line", lines[k][0], *STYLE[k]), lines[k][1]) for k in kinds]
-          + ([(("none",), "Box with a value: small part on the back")] if parts else []) + [(("none",), "Number: see the wire list")])
+          + [(("line", "#9a9a9a", 9, ""), "bare link (letter)"), (("none",), "Number: insulated wire")])
     return p.done()
 
 
@@ -543,29 +508,23 @@ def length(path):
 def tables(used, paths):
     out = {}
     lines = ["| Part | Hole and pin |", "| --- | --- |"]
-    for part, (side, _, _, pins) in PARTS.items():
-        if side != "lead":
-            cells = [f"**{h}** {label}{'' if net else ' (no wire)'}" for h, (label, net) in pins.items()]
-            lines.append(f"| {part.replace('uF', 'µF')}{', on the back' if side == 'back' else ''} | {', '.join(cells)} |")
+    for part, (_, _, pins) in PARTS.items():
+        cells = [f"**{h}** {label}{'' if net else ' (no wire)'}" for h, (label, net) in pins.items()]
+        lines.append(f"| {VALUES.get(part, part)} | {', '.join(cells)} |")
     out["holes"] = lines
-    lines = ["| Lead | Hole | Lead colour | Carries |", "| --- | --- | --- | --- |"]
-    for part, (side, _, _, pins) in PARTS.items():
-        if side == "lead":
-            lines += [f"| {part} | **{h}** | {label.capitalize()} | {NETS[net][0]} |" for h, (label, net) in pins.items()]
-    out["leads"] = lines
+    lines = ["| Column | For | " + " | ".join(f"Row {r}: {label}" for r, (label, _) in BUS.items()) + " |", "| --- " * 6 + "|"]
+    lines += [f"| {c} | {WORDS[name]} | " + " | ".join(f"**{c}{r}**" for r in BUS) + " |" for c, name in SENSORS.items()]
+    out["sensors"] = lines
     for step in STEPS:
+        lines = ["| Link | Holes, in order | Carries |", "| --- | --- | --- |"]
+        lines += [f"| {letter(n)} | {', '.join(run.split())} | {NETS[used[run.split()[0]][2]][0]} |" for n, (run, s) in enumerate(LINKS) if s == step]
+        out[f"links-{step}"] = lines
         lines = ["| Wire | From | To | Colour | Cut to about | Carries |", "| ---: | --- | --- | --- | --- | --- |"]
         for n, ((a, b, s), path) in enumerate(zip(WIRES, paths), 1):
             if s == step:
                 name, colour = NETS[used[a][2]][:2]
-                cut = "bare link" if len(path) - 1 <= FINE else f"{length(path)} mm"
-                lines.append(f"| {n} | {a} | {b} | {'-' if cut == 'bare link' else colour} | {cut} | {name} |")
+                lines.append(f"| {n} | {a} | {b} | {colour} | {length(path)} mm | {name} |")
         out[f"wires-{step}"] = lines
-    lines = ["| Part | From | To |", "| --- | --- | --- |"]
-    for name, pins, _ in TACKED:
-        a, b = pins
-        lines.append(f"| {name.replace('uF', 'µF')}{'' if 'F' in name else ' Ω'} | {a} | {b} |")
-    out["back-parts"] = lines
     lines = ["| Holes | A bridge here |", "| --- | --- |"]
     lines += [f"| {a} and {b} | {harm} |" for a, b, harm in BRIDGES]
     out["bridges"] = lines
@@ -597,7 +556,7 @@ def main():
         files[PICTURES / f"back-{step}.svg"] = back(used, paths, (step,), f"Back, wiring step {step}: {what}", turned)
     files[GUIDE] = fill(GUIDE.read_text(encoding="utf-8"), tables(used, paths))
     joined = sum(1 for _, _, net in used.values() if net)
-    print(f"{joined} wired holes on {len(NETS)} nets, {len(WIRES)} wires: no shared holes, every net joined.")
+    print(f"{joined} wired holes on {len(NETS)} nets, {len(LINKS)} bare links and {len(WIRES)} wires: no shared holes, every net joined.")
     for path, text in files.items():
         if path.exists() and path.read_text(encoding="utf-8") == text:
             continue
