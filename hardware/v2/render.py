@@ -1,6 +1,6 @@
 """Renders the housing with Blender 5.2, after preview.py has written preview-meshes/scene.npz.
 
-    blender --background --factory-startup --python render.py -- [--views off on wall exploded night] [--samples 256]
+    blender --background --factory-startup --python render.py -- [--views off on wall exploded inside service night] [--samples 256]
 
 Pictures go to images/. The room, the cable and the electronics are illustrations. The light in each
 flower is calculated by preview.py, not photographed."""
@@ -15,7 +15,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ap = ArgumentParser()
-ap.add_argument('--views', nargs='+', default=['off', 'on', 'wall', 'exploded', 'night'])
+ap.add_argument('--views', nargs='+', default=['off', 'on', 'wall', 'exploded', 'inside', 'service', 'night'])
 ap.add_argument('--samples', type=int, default=256)
 ap.add_argument('--scale', type=int, default=100, help='picture size, percent')
 ap.add_argument('--scene', type=Path, default=HERE / 'preview-meshes' / 'scene.npz')
@@ -23,7 +23,7 @@ ap.add_argument('--out', type=Path, default=HERE / 'images')
 args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
 data = np.load(args.scene)
 MM = 0.01                      # 100 mm is one Blender unit
-FX, FY, FACE, HALF = 22.6, 105.5, 19.0, 20.0
+FX, FY, FACE, HALF, JACK_Z = 22.6, 105.5, 19.0, 20.0, 11.4
 
 # colours, sRGB
 ARCH, PLANTER, SAGE, WHITE = '#F3ECE0', '#D09C80', '#7C9875', '#F4F3EF'
@@ -258,16 +258,35 @@ def oak():
     return n.m
 
 
-def housing(glow=None, tint=WARM, power=0.0):
+def housing(glow=None, tint=WARM, power=0.0, skins=('arch', 'planter')):
     part('base', plastic('white PETG', WHITE))
-    part('arch', plastic('arch', ARCH, glow=glow, tint=tint, power=power))
-    part('planter', plastic('planter', PLANTER))
-    for n in ('arch inlay', 'planter inlay'):
-        if 'v ' + n in data:
-            part(n, plastic(n, SAGE if n.startswith('arch') else ARCH, layers=False))
+    if 'arch' in skins:
+        part('arch', plastic('arch', ARCH, glow=glow, tint=tint, power=power))
+    if 'planter' in skins:
+        part('planter', plastic('planter', PLANTER))
+    for skin in skins:
+        if f'v {skin} inlay' in data:
+            part(f'{skin} inlay', plastic(f'{skin} inlay', SAGE if skin == 'arch' else ARCH, layers=False))
     cord = plain('cable', '#EDEAE3', .45)
     part('real USB-C plug', cord)
-    tube([(0, 12, 10.75), (0, -6, 10.75), (0, -40, 5), (0, -120, 2.6), (0, -900, 2.6)], 2.5, cord, 'cable')
+    tube([(0, 12, JACK_Z), (0, -6, JACK_Z), (0, -40, 5), (0, -120, 2.6), (0, -900, 2.6)], 2.5, cord, 'cable')
+
+
+LOOK = {'perfboard': '#C39A5C', 'XIAO': '#202226', 'XIAO metal': '#C9C9C6', 'Fuse': '#D9A03A', '74AHCT14': '#2B2B2E', '100 uF': '#2E3F5C',
+        '100k': '#D8C39A', '47k': '#D8C39A', '10k': '#D8C39A', '330': '#D8C39A', '100 nF': '#D9A03A', '100 nF, small': '#D9A03A',
+        'STCC4 + SHT40': '#26262B', 'SGP41': '#5A2E63', 'VEML7700': '#26262B', 'clock': '#26262B', 'left Jewel': '#2A2A2E', 'right Jewel': '#2A2A2E',
+        'antenna': '#C49A4A', 'washers': WHITE, 'screws': '#C9C9C6', 'top wall screw': '#C9C9C6', 'lower wall screw': '#C9C9C6'}
+
+
+def electronics(up=0):
+    for k, c in LOOK.items():
+        steel = 'screw' in k or 'metal' in k
+        part('real ' + k, plain(k, c, .3 if steel else .45, .9 if steel else 0), (0, 0, up))
+
+
+def boot_key(up=0):
+    part('Boot key', plastic('key', PLANTER), (0, 0, up))
+    part('real key screws', plain('key screws', '#C9C9C6', .3, .9), (0, 0, up))
 
 
 def start(world=(1, 1, 1), level=.3, exposure=0.0):
@@ -367,15 +386,8 @@ def view_exploded():
     block(-4000, 4000, -4000, 4000, -330, -310, n.m, 0)
     white = plastic('white', WHITE)
     part('base', white)
-    look = {'perfboard': '#C39A5C', 'USB-C 6050': '#26262B', 'fuse MF-R110': '#D9A03A', 'switch 2810': '#26262B', 'diode 5382': '#2B2B2E',
-            'XIAO USB jack': '#C9C9C6', 'XIAO ESP32-C5': '#202226', 'status LED': '#E9E7E0', 'button 1489': '#2B2B2E', '47 uF': '#2E3F5C',
-            'TVS SA5.0A': '#2B2B2E', '74AHCT14': '#2B2B2E', '100k': '#D8C39A', '47k': '#D8C39A', '10k': '#D8C39A', '330R': '#D8C39A',
-            '470R red': '#D8C39A', '100R green': '#D8C39A', '100R blue': '#D8C39A', '100 nF at buffer': '#D9A03A', '100 nF at D0': '#D9A03A', 'STCC4 + SHT41': '#26262B', 'SGP41': '#26262B', 'VEML7700': '#26262B',
-            'left Jewel': '#2A2A2E', 'right Jewel': '#2A2A2E', 'antenna': '#C49A4A', 'light plug': '#E8E4DA', 'screws': '#C9C9C6',
-            'top wall screw': '#C9C9C6', 'lower wall screw': '#C9C9C6'}
-    for k, c in look.items():
-        steel = 'screw' in k or k == 'XIAO USB jack'
-        part('real ' + k, plain(k, c, .3 if steel else .45, .9 if steel else 0), (0, 0, 36))
+    electronics(36)
+    boot_key(66)
     for side in ('left', 'right'):
         part(side + ' liner', white, (0, 0, 84))
         part(side + ' mask', white, (0, 0, 112))
@@ -388,6 +400,42 @@ def view_exploded():
     area('fill', (800, 200, 700), (0, 60, 60), 700, 70, (.92, .96, 1))
     camera((-900, 420, 760), (6, 62, 112), 118, (2000, 1500))
     save('exploded')
+
+
+def view_inside():
+    """The base with everything on it, and one line for each run of wire."""
+    start((.98, .98, 1), .5, 1.3)
+    wall()
+    housing(skins=())
+    electronics()
+    boot_key()
+    runs = {'#4F7CAC': [[(-33.6, 38, 9), (-33.6, 47, 8.4), (-26, 55, 8.6), (-25.8, 74, 9.4), (-21, 82, 10), (2, 83, 10), (18, 82, 10), (25, 75, 9.5), (23.4, 66, 7.5)],
+                        [(38, 21.5, 7.6), (38, 40, 8.6), (37.6, 50, 8.6), (32, 56, 9), (28, 63, 7.5)],
+                        [(15.5, 26, 9), (15.5, 38, 10), (15.8, 46.5, 10), (21.8, 50, 9.8), (26, 56, 9), (30.2, 63, 7.5)]],
+            '#D8A23A': [[(-36.6, 80, 10.6), (-33, 84.4, 10.6), (-24, 84.6, 10.4), (2, 84.6, 10.4), (22, 84, 10), (28, 75, 9.5), (25.8, 66, 7.5)]],
+            '#C4552D': [[(-17.8, 79.5, 7), (-17.8, 84, 7.6), (-19, 87, 5.4), (-22.6, 90, 4.2), (-22.6, 96, 4.2)],
+                        [(-11, 107.8, 4.6), (-5, 109.6, 4.6), (0, 110.8, 4.6), (5, 109.6, 4.6), (11, 107.8, 4.6)]],
+            '#33343A': [[(0, 66, 12.6), (0.9, 74, 12.9), (1, 86, 12.4), (3.6, 92, 5), (5, 97, 3.4), (5, 107, 3.4), (5, 117, 3.6), (5, 120.4, 7), (5, 121.4, 12.6), (5, 123.4, 14.6), (5, 127, 14.6)]]}
+    for color, lines in runs.items():
+        for points in lines:
+            tube(points, .7 if color == '#33343A' else 1.2, plain('wire ' + color, color, .5))
+    area('key', (-520, 560, 460), (0, 80, 0), 300, 80, (1, .95, .88))
+    area('fill', (520, 60, 600), (0, 80, 0), 420, 26, (.90, .95, 1))
+    camera((0, 72, 900), (0, 72, 0), 152, (1600, 2000))
+    save('inside')
+
+
+def view_service():
+    """The planter is off. The Boot key's pad hangs below the arch."""
+    start((.98, .98, 1), .4, 1.6)
+    wall()
+    housing(skins=('arch',))
+    electronics()
+    boot_key()
+    area('key', (-420, 260, 460), (0, 40, 0), 260, 60, (1, .95, .88))
+    area('fill', (420, -160, 500), (0, 40, 0), 420, 22, (.90, .95, 1))
+    camera((-110, -60, 420), (0, 34, 6), 105, (2000, 1500))
+    save('service')
 
 
 for v in args.views:
