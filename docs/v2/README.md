@@ -14,8 +14,11 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 
 1. **[Wiring](wiring.md):** parts, power path, pin map and the board layout plan.
 2. **[Housing](housing.md):** the backplate and shell, sensor pod, USB well and antenna port. This stage starts with sketches, before any CAD.
-3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service light. The web server is left out of this stage. *Current stage.*
-4. **Web app:** the interface on the phones, built on the core firmware.
+3. **[Core firmware](firmware.md):** sensors, lights, clock, Wi-Fi, updates and the service light. *Built and simulated; bench checks wait for hardware.*
+4. **Web app:** the interface on the phones. *Current stage.* The board's side of it comes first:
+   - done: the family's records, settings, room history and the [API](api.md), with the first phone joining by a setup code;
+   - next: more phones and helpers, restore, setup over the hotspot, lights from the app;
+   - then: the app itself. A stub page stands in for it.
 
 ## Ground rules
 
@@ -39,4 +42,4 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 ## Later
 
 - **Matter over Thread:** the ESP32-C5 has an 802.15.4 radio. The device could share temperature, humidity and CO₂ with Apple Home or Google Home, and switch a smart-plug humidifier to keep the room at 40–60 % humidity.
-- **HTTPS and accounts:** decided in the web-app stage.
+- **HTTPS:** phones use plain HTTP on the home network for now. There are no accounts: each phone has its own key.
