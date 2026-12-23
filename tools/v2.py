@@ -434,6 +434,10 @@ def test(args):
 def simulate(args):
     if args.lan and not args.web:
         sys.exit("--lan needs --web <port>.")
+    if args.build:
+        args.build.mkdir(parents=True, exist_ok=True)
+        print(build_sim(args.build, args.app_dir))
+        return
     with tempfile.TemporaryDirectory() as scratch:
         program = build_sim(scratch, args.app_dir)
         extra = ["--flash", args.flash or Path(scratch) / "flash"]
@@ -650,6 +654,8 @@ def main():
     command.add_argument("--flash", type=Path, help="file that keeps the board's flash for next time (default: a new board)")
     app_help = "folder with the built app (default: the stub page)"
     command.add_argument("--app-dir", type=Path, help=app_help)
+    command.add_argument("--build", type=Path, metavar="FOLDER",
+                         help="only compile the simulator, into this folder, and print where it is")
     command.set_defaults(run=simulate)
     commands.add_parser("device", help=f"regenerate {DEVICE_HEADER} from {DEVICE_EXAMPLE.name}").set_defaults(
         run=device)
