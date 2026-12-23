@@ -186,6 +186,10 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 - Trim every joint on the back to 2 mm or less.
 - After each wire, check that its two **pins** beep together.
 
+<!-- later: from tools/v2_wiring.py -->
+**Lights later?** Leave out the fuse, the 74AHCT14, the 10 kΩ and 330 Ω resistors, the 100 µF capacitor and the 100 nF one at C11. Skip links a, b and d to h, wires 2 to 9 and 16, and their holes in the checks. They all fit later with the XIAO in place.
+<!-- /later -->
+
 ### 1. Test the XIAO on its own
 
 1. Click the antenna onto the small round socket. Press straight down, once. The socket wears out quickly.

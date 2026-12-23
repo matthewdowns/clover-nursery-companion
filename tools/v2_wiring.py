@@ -93,6 +93,8 @@ WIRES = [
     ("E3", "Q4", 2), ("K5", "Q5", 2), ("K6", "Q6", 2), ("L9", "A13", 2),
 ]
 STEPS = {1: "5 V and ground", 2: "signals and sensors"}
+# Parts that only the lights need. A builder who adds the lights later leaves them out.
+FOR_LIGHTS = ("Fuse", "10k", "330", "100 uF", "74AHCT14", "100 nF", "Lights")
 # Holes that must not beep together, and what happens if they're joined. Each pair stands for its two circuits,
 # wherever on the board they meet.
 BRIDGES = [
@@ -516,6 +518,30 @@ def length(path):
     return int(-(-((len(path) - 1) / FINE * PITCH + 15) // 5) * 5)
 
 
+def for_lights(used):
+    """The links and wires that join nothing once the parts in FOR_LIGHTS are left out, as "a, b and d to h"."""
+    names = [letter(n) for n in range(len(LINKS))] + [str(n) for n in range(1, len(WIRES) + 1)]
+    joins = [pairs(run) for run, _ in LINKS] + [[(a, b)] for a, b, _ in WIRES]
+    edges = [(n, set(pair)) for n, run in enumerate(joins) for pair in run]
+    loose = True
+    while loose:  # Take away each one that ends at such a part and leads nowhere else
+        ends = [hole for _, pair in edges for hole in pair]
+        loose = {hole for hole in ends if ends.count(hole) == 1 and used[hole][0] in FOR_LIGHTS}
+        edges = [edge for edge in edges if not edge[1] & loose]
+    needed = {n for n, _ in edges}
+    said = []
+    for kind in (range(len(LINKS)), range(len(LINKS), len(names))):
+        runs = []
+        for n in (n for n in kind if n not in needed):
+            if runs and n == runs[-1][-1] + 1:
+                runs[-1].append(n)
+            else:
+                runs.append([n])
+        words = [w for run in runs for w in ([f"{names[run[0]]} to {names[run[-1]]}"] if len(run) > 2 else [names[n] for n in run])]
+        said.append(" and ".join(filter(None, [", ".join(words[:-1]), words[-1]])))
+    return said
+
+
 def tables(used, paths):
     out = {}
     lines = ["| Part | Hole and pin |", "| --- | --- |"]
@@ -548,6 +574,9 @@ def tables(used, paths):
             ends.append(f"{places[0]} to {places[-1]}")
         lines.append(f"| {first} | {', '.join(ends)} |")
     out["beeps"] = lines
+    links, wires = for_lights(used)
+    out["later"] = ["**Lights later?** Leave out the fuse, the 74AHCT14, the 10 kΩ and 330 Ω resistors, the 100 µF capacitor and the 100 nF one "
+                    f"at C11. Skip links {links}, wires {wires}, and their holes in the checks. They all fit later with the XIAO in place."]
     return out
 
 
