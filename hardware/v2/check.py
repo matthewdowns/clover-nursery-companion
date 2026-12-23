@@ -179,7 +179,7 @@ def check_sizes(kit):
     lo, hi = bounds(whole)
     want = {'overall width': (hi[0] - lo[0], 96), 'overall height': (hi[1] - lo[1], 152), 'overall depth': (hi[2] - lo[2], 19)}
     lo, hi = bounds(kit.base)
-    want.update({'base width': (hi[0] - lo[0], 91.4), 'base foot': (lo[1], 2.3), 'base top': (hi[1], 147.9)})
+    want.update({'base width': (hi[0] - lo[0], 91.4), 'base foot': (lo[1], 2.3), 'base top': (hi[1], 148.15)})
     a, p = (s ^ e.box(-20, 20, -10, 200, 18.1, 18.3) for s in (kit.arch, kit.planter))       # through the front, behind its bevels
     want.update({'arch foot': (bounds(a)[0][1], 43), 'planter top': (bounds(p)[1][1], 41.6), 'planter foot': (bounds(kit.planter)[0][1], 0)})
     want.update({'skins from the wall': (min(bounds(kit.arch)[0][2], bounds(kit.planter)[0][2]), 0.6)})

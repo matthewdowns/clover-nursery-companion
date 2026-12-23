@@ -451,11 +451,11 @@ def planter_skin():
 
 
 # ================================================================== base
-def base_outline():
+def base_outline(trim=SLIDE - 0.25):
     """Inside the skins' walls, and trimmed at the top. The arch hooks over this edge, which stops it at the height where its
     tongues pass the lugs, about SLIDE low. Then it swings flat and slides up."""
     o = outline(BASE_INSET)
-    return o.intersection(affinity.translate(o, 0, 0.25 - SLIDE).union(rect(-60, 0, 60, YC - 10)))
+    return o.intersection(affinity.translate(o, 0, -trim).union(rect(-60, 0, 60, YC - 10)))
 
 
 def upright(corner, pts):
@@ -583,7 +583,7 @@ def base():
     b += box(*ANT, BASE_T - 0.1, 13.5)                                  # antenna pad
     for sx in (-1, 1):
         b += prism_x(lug_yz(LOW_T[1], LOW_T[1] + 4.0), *span(sx, 42.0, 45.6))
-        b += (prism_x(lug_yz(UP_T[1], UP_T[1] + 4.5), *span(sx, 1, 60)) ^ ring_part(sx, 39.0, 45.4, 0, 20)) ^ prism(o, 0, 20)
+        b += (prism_x(lug_yz(UP_T[1], UP_T[1] + 4.5), *span(sx, 1, 60)) ^ ring_part(sx, 39.0, 45.4, 0, 20)) ^ prism(base_outline(SLIDE), 0, 20)
         b += prism_x(lug_yz(PLANTER_T, 45.0), *span(sx, 41.2, SEAM_X))
     b += lock_lug(LOCK_X, LOCK_Y, M2_HOLE)
     return b
