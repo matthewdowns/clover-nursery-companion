@@ -1,7 +1,7 @@
 /* Hills */
 [data-look=hills] {
   --page: #1e1639; --ink: #fff; --soft: #fff;
-  --card: #fff3e4; --card-ink: #2b1d47; --card-soft: #6f6283; --disc: #f28a5c; --disc-ink: #fff; --side: #f3dfcf; --side-ink: #4d3a63;
+  --card: #fff3e4; --card-ink: #2b1d47; --card-soft: #6f6283; --disc: #de6c3e; --disc-ink: #fff; --side: #f3dfcf; --side-ink: #4d3a63;
   --tile: rgb(255 226 214 / .13); --tile-ink: #fff; --tile-soft: #dccde0; --key: rgb(255 226 214 / .15); --tab: #c0afcc; --tab-on: #fff;
   --sheet: #fff5e9; --sheet-ink: #2b1d47; --sheet-soft: #6f6283; --line: #f4e3d6; --fed: #ec7a4b; --slept: #7a6aa8; --changed: #4f8f86;
   --receipt: rgb(255 240 230 / .2); --receipt-ink: #fff; --receipt-soft: #f0e2ea; --receipt-key: rgb(255 240 230 / .2); --veil: rgb(20 14 30 / .45);
@@ -10,7 +10,7 @@
 }
 /* The sky has its own evening. Only what lies on it turns down. */
 [data-look=hills][data-time=evening] {
-  --card: #f7d3b8; --card-soft: #67507a; --disc: #ee8052; --side: #eabfa4; --side-ink: #452f5b;
+  --card: #f7d3b8; --card-soft: #67507a; --disc: #de6c3e; --side: #eabfa4; --side-ink: #452f5b;
   --sheet: #281d43; --sheet-ink: #fdf0e4; --sheet-soft: #bfaecd; --line: #392c57; --slept: #9688cc; --changed: #6db3a7;
 }
 [data-look=hills][data-time=night] {

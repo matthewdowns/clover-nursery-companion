@@ -1,0 +1,113 @@
+// What can be wrong with a screen, in words. Each looks at the page as it is now.
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import type { Page } from 'playwright-core'
+
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
+
+// What sticks out sideways, words that are cut off, and what's too small to read or to touch
+export const misfits = (page: Page) => page.evaluate(() => {
+  const found = new Set<string>()
+  for (const el of document.querySelectorAll<HTMLElement>('.app *')) {
+    const box = el.getBoundingClientRect(), style = getComputedStyle(el)
+    if (!box.width || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
+    const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
+    if (box.right > innerWidth + 1 || box.left < -1) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
+    if (words && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'visible' && el.clientWidth) found.add(`cut off: ${words}`)
+    if (words && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${words}`)
+    if (!el.matches('button:enabled, a, input, select, textarea, [role=button]') || style.opacity === '0') continue
+    // A ::before may give the finger more room than the words take.
+    const more = getComputedStyle(el, '::before')
+    const room = (side: 'left' | 'right' | 'top' | 'bottom') =>
+      more.content !== 'none' && more.position === 'absolute' ? Math.max(0, -parseFloat(more[side]) || 0) : 0
+    const wide = box.width + room('left') + room('right'), high = box.height + room('top') + room('bottom')
+    if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
+  }
+  return [...found]
+})
+
+// What axe finds. It judges contrast only on plain colours.
+export async function unfair(page: Page) {
+  await page.addScriptTag({ content: axe })
+  return page.evaluate(async () => {
+    const { violations } = await (window as unknown as { axe: typeof import('axe-core') }).axe.run(document, { resultTypes: ['violations'] })
+    return violations.map(({ id, nodes }) => {
+      const { contrastRatio: ratio, fgColor: ink, bgColor: page } = nodes[0]?.any[0]?.data ?? {}
+      return `${id}${ratio ? `, ${ratio} with ${ink} on ${page}` : ''}: ${nodes.slice(0, 3).map((one) => one.target.join(' ')).join(', ')}`
+    })
+  })
+}
+
+// Words that are hard to read on what's behind them, pictures too, which axe can't judge. A photo without the words
+// shows what that is. Large letters may have less contrast, as in WCAG.
+export async function faint(page: Page) {
+  await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'))
+  const words = await page.evaluate(() => {
+    const found: { text: string; ink: string; there: number; large: boolean; at: [number, number, number, number] }[] = []
+    const all = document.createTreeWalker(document.querySelector('.app')!, NodeFilter.SHOW_TEXT)
+    for (let one = all.nextNode(); one; one = all.nextNode()) {
+      const el = one.parentElement!, style = getComputedStyle(el), text = one.textContent!.trim()
+      if (!text || style.visibility === 'hidden' || el.closest('.unseen, svg, :disabled')) continue
+      let there = 1
+      for (let up: Element | null = el; up; up = up.parentElement) there *= parseFloat(getComputedStyle(up).opacity)
+      if (there < 0.05) continue
+      const range = document.createRange()
+      range.selectNodeContents(one)
+      const size = parseFloat(style.fontSize), large = size >= 24 || (size >= 18.66 && parseInt(style.fontWeight) >= 700)
+      for (const { left, top, right, bottom } of range.getClientRects()) {
+        const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x, high = Math.min(innerHeight, bottom) - y
+        const over = wide > 2 && high > 2 && document.elementFromPoint(x + wide / 2, y + high / 2)
+        if (over && (el.contains(over) || over.contains(el))) found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
+      }
+    }
+    return found
+  })
+  const photo = async () => (await page.screenshot({ scale: 'css' })).toString('base64')
+  const full = await photo()
+  const hidden = await page.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }' })
+  const bare = await photo()
+  await hidden.evaluate((one) => (one as Element).remove())
+  return page.evaluate(async ({ words, full, bare }) => {
+    const drawn = async (photo: string) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${photo}`
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+      ctx.drawImage(image, 0, 0)
+      return ctx
+    }
+    const [withWords, without] = [await drawn(full), await drawn(bare)]
+    const light = (c: number[]) => {
+      const [r = 0, g = 0, b = 0] = c.map((one) => (one <= 10.3 ? one / 3294.6 : ((one / 255 + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const found = new Set<string>()
+    const drop = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    for (const { text, ink, there, large, at } of words) {
+      drop.clearRect(0, 0, 1, 1)
+      drop.fillStyle = ink // Any way of writing a colour
+      drop.fillRect(0, 0, 1, 1)
+      const [r = 0, g = 0, b = 0, full = 0] = drop.getImageData(0, 0, 1, 1).data
+      const a = (full / 255) * there
+      const place = at.map(Math.round) as [number, number, number, number]
+      const [{ data: letters }, { data }] = [withWords.getImageData(...place), without.getImageData(...place)]
+      const seen: { ratio: number; back: string }[] = []
+      const inked = (i: number) => Math.abs(letters[i]! - data[i]!) + Math.abs(letters[i + 1]! - data[i + 1]!) + Math.abs(letters[i + 2]! - data[i + 2]!) > 30
+      const pixels = Array.from({ length: data.length / 4 }, (_, n) => n * 4)
+      const glyphs = pixels.filter(inked)
+      for (const i of glyphs.length > pixels.length / 50 ? glyphs : pixels) { // With no letters to be seen, all of it counts.
+        const back = [data[i]!, data[i + 1]!, data[i + 2]!]
+        const front = [r, g, b].map((one, n) => one * a + back[n]! * (1 - a))
+        const [low, high] = [light(back), light(front)].sort((x, y) => x - y) as [number, number]
+        seen.push({ ratio: (high + 0.05) / (low + 0.05), back: back.map((one) => one.toString(16).padStart(2, '0')).join('') })
+      }
+      // The odd pixel is a line or an edge that runs behind.
+      const least = seen.sort((x, y) => x.ratio - y.ratio)[Math.floor(seen.length * 0.08)]
+      if (least && least.ratio < (large ? 3 : 4.5) - 0.04) found.add(`hard to read, ${least.ratio.toFixed(2)} with ${ink} on #${least.back}: ${text}`)
+    }
+    return [...found]
+  }, { words, full, bare })
+}

@@ -11,7 +11,7 @@ const engines = { chromium, webkit }
 type Engine = keyof typeof engines
 
 const started = new Map<Engine, Promise<Browser>>()
-const browser = (engine: Engine) => {
+export const browser = (engine: Engine) => {
   const one = started.get(engine) ?? engines[engine].launch()
   started.set(engine, one)
   return one

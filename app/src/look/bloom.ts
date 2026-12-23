@@ -21,17 +21,17 @@ const leaf = (shape: Shape) => (paths ??= { round: new Path2D(leaves.round), poi
 
 // The wall behind, the arch's paper from its lit side to its edge, and the clay the buttons sit on
 export const room = byHour([
-  [6.4, { wall: ['#a9a9b8', '#a29daa'], paper: ['#efe6e1', '#e4d9d4', '#d4c7c3'], clay: ['#c39a8b', '#b48877', '#a87c6a'] }],
+  [6.4, { wall: ['#a9a9b8', '#a29daa'], paper: ['#efe6e1', '#e4d9d4', '#d4c7c3'], clay: ['#d2ab9b', '#c79d8b', '#bd907d'] }],
   [7.6, { wall: ['#dbd0cc', '#d2c2ba'], paper: ['#fff8f0', '#f9ede2', '#efdfd1'], clay: ['#e0b39d', '#d7a38b', '#d0977d'] }],
   [9.6, { wall: ['#cdd3c7', '#c3cabd'], paper: ['#fefbf6', '#f6f1e9', '#ece5da'], clay: ['#dcb19b', '#d3a088', '#cd977d'] }],
   [15, { wall: ['#d0d2c3', '#c8c8b7'], paper: ['#fefbf4', '#f7f0e5', '#eee3d4'], clay: ['#dcb098', '#d39e84', '#cc9478'] }],
-  [17.33, { wall: ['#dccab5', '#d2b59d'], paper: ['#fff8ec', '#faeddc', '#f1dcc6'], clay: ['#dba384', '#d0906f', '#c68361'] }],
-  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#f5ece4', '#eaded6', '#dacbc4'], clay: ['#c4937f', '#b5816c', '#a9745f'] }],
-  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#e2dcdb', '#d5cecf', '#c4bcbf'], clay: ['#b0867a', '#a27669', '#956b5d'] }],
+  [17.33, { wall: ['#dccab5', '#d2b59d'], paper: ['#fff8ec', '#faeddc', '#f1dcc6'], clay: ['#dca688', '#d29474', '#ca8a69'] }],
+  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#f5ece4', '#eaded6', '#dacbc4'], clay: ['#d5a996', '#ca9983', '#bf8b74'] }],
+  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#e2dcdb', '#d5cecf', '#c4bcbf'], clay: ['#d3a898', '#c89a88', '#bd8b78'] }],
 ])
 
 // The same room with the lights low, whatever the hour
-const low = { wall: ['#4a3c3b', '#3a2e2d'], paper: ['#69554d', '#5b4841', '#4c3b36'], clay: ['#8a5340', '#784636', '#61382c'] }
+const low = { wall: ['#4a3c3b', '#3a2e2d'], paper: ['#69554d', '#5b4841', '#4c3b36'], clay: ['#74432f', '#653a2b', '#532f24'] }
 type Room = Pick<BloomScene, 'at' | 'dusk'>
 function roomAt({ at, dusk }: Room) {
   const p = room(at)

@@ -1,4 +1,4 @@
-// Builds the app and a simulated Clover that serves it, then runs the tests beside this file. A name runs only
+// Builds the app, the demo page and a simulated Clover that serves the app, then runs the tests beside this file. A name runs only
 // the files that have it: npm run test:browser wifi
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
@@ -9,7 +9,7 @@ const app = fileURLToPath(new URL('../../', import.meta.url))
 const here = join(app, 'test/browser')
 const node = (...parts: string[]) => spawnSync(process.execPath, parts, { cwd: app, stdio: 'inherit', env: process.env }).status
 
-if (node('tools/build.ts')) process.exit(1)
+if (node('tools/build.ts') || node('demo/build.ts', 'build/demo.html')) process.exit(1)
 const python = process.platform === 'win32' ? 'python' : 'python3'
 const said = execFileSync(python, ['../tools/v2.py', 'sim', '--build', 'build/sim', '--app-dir', 'dist'], { cwd: app, encoding: 'utf8' })
 process.env.CLOVER_SIM = said.trim().split('\n').at(-1)!.trim()
