@@ -22,7 +22,7 @@ const tone = (one: Entry) => (one.kind === 'diaper' ? 'changed' : one.kind === '
 
 // In a word, as there's room for no more
 function short(one: Entry): string {
-  if (one.kind === 'breast') return bothSides(one) ? late.short.both : sides.short[sideOf(one) ?? 'left']
+  if (one.kind === 'breast') return bothSides(one) ? say.sides : sides.short[sideOf(one) ?? 'left']
   if (one.kind === 'bottle' || one.kind === 'tube') return one.d.ml === undefined ? late.short[one.kind] : amount(one.d.ml, local.value)
   if (one.kind === 'diaper') return diaper.kinds.find(([what]) => what === one.d.what)?.[1] ?? kindWords('diaper')
   return kindWords(one.kind)

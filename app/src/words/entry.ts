@@ -157,7 +157,7 @@ export const note = {
 export const catchUp = {
   title: 'Add the day in one go', to: (date: string) => `Add to ${date}`, earlier: 'Earlier', when: 'Tap a time', until: 'Until when?', still: 'Still asleep', back: 'Never mind',
   put: { left: 'Left', right: 'Right', bottle: 'Bottle', tube: 'Tube', sleep: 'Asleep', wet: 'Wet', dirty: 'Dirty', both: 'Both' },
-  done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
+  sides: 'L + R', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
 }
 
 // ---- What was removed ----

@@ -227,16 +227,13 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .palettes { display: grid; }
 .palettes > * { grid-area: 1 / 1; }
 .palettes > [inert] { visibility: hidden; }
-.palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.palette:has(> :nth-child(7)) { grid-template-columns: repeat(4, 1fr); }
-.palette > :last-child:nth-child(4n + 3) { grid-column: span 2; }
-.palette.two { grid-template-columns: 1fr; align-content: end; }
-[data-size=large] .palette { grid-template-columns: repeat(3, 1fr); }
-@media (max-height: 500px) and (min-width: 540px) { /* Beside the hours it's narrower, and there's room above. */
-  .palette:has(> :nth-child(7)) { grid-template-columns: repeat(3, 1fr); }
-  .palette > :last-child:nth-child(3n + 2) { grid-column: span 2; }
-}
-.palette button { min-height: 56px; border-radius: 18px; font-weight: 600; font-size: min(calc(17 * var(--px)), 8vw); line-height: calc(20 * var(--px)); background: var(--line); }
+.palette { --in: 3; display: flex; flex-wrap: wrap; align-content: end; gap: 6px; }
+.palette:has(> :nth-child(7)) { --in: 4; }
+[data-size=large] .palette { --in: 3; }
+.palette.two { --in: 1; }
+@media (max-height: 500px) and (min-width: 540px) { .palette:has(> :nth-child(7)) { --in: 3; } } /* Beside the hours it's narrower, and there's room above. */
+.palette > :last-child { flex-grow: 1; }
+.palette button { flex: 0 0 calc((100% - 6px * (var(--in) - 1)) / var(--in)); min-height: 56px; border-radius: 18px; font-weight: 600; font-size: min(calc(17 * var(--px)), 8vw); line-height: calc(20 * var(--px)); background: var(--line); }
 .palette button:disabled { opacity: .5; }
 .palette small { display: block; font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); }
 .palette .chief { background: var(--chief); color: var(--chief-ink); }
