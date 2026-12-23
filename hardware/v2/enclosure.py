@@ -593,12 +593,12 @@ def fit_test():
     tongue = face_down(arch_skin() ^ area)
     x0, y0, z0, *_ = tongue.bounding_box()
     tongue = tongue.translate((-x0, -y0, -z0))
-    posts_ = box(0, 48, 0, 26, 0, BASE_T)
+    posts_ = box(0, 48, -1.5, 26, 0, BASE_T)
     for i, d in enumerate((M2_HOLE - 0.2, M2_HOLE, M2_HOLE + 0.2)):
         x = 8 + 16 * i
         posts_ += cyl(x, 7, BASE_T - 0.1, BASE_T + POST, 2.5)
         posts_ -= pilot(x, 7, BASE_T + POST, d)
-        posts_ += prism(text(str(round(d * 10)), x - 5.6 if i else x + 5.6, 7, cap=3.6, width=0.8, gap=2.2), BASE_T - 0.1, BASE_T + 0.6)
+        posts_ += prism(text(str(round(d * 10)), x, 1.8, cap=3.6, width=0.8, gap=2.2), BASE_T - 0.1, BASE_T + 0.6)
         posts_ += lock_lug(x, 16, d)                                    # the same hole lying down
     return {'fit-windows': window, 'fit-lug': lug, 'fit-tongue': tongue, 'fit-screws': posts_}
 
