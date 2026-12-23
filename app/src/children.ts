@@ -3,7 +3,7 @@ import { computed, effect, untracked } from '@preact/signals'
 import { childrenOf, isFeed, membersOf, type Child, type Entry, type Kind, type NewEntry, type Outcome } from './core/index.ts'
 import { alike, isOpen, sideBeside, youngest } from './day/children.ts'
 import { during, isFamilys, nextSide } from './day/log.ts'
-import { canChange, child, children, clover, expecting, log, logFor, lookAt, may, now, recall, said } from './state.ts'
+import { canChange, child, children, clover, entries, expecting, log, logFor, lookAt, may, now, recall, said } from './state.ts'
 import { columns } from './ui/columns.ts'
 import { place } from './ui/route.ts'
 import { nameFor, together } from './words/children.ts'
@@ -80,7 +80,7 @@ export const comeBackToShelves = () => effect(() => {
 export const sameChild = (one: Entry) => (several.value && !isFamilys(one) ? { child: childrenOf(one) } : {})
 
 // Both of them had it at once. At the breast each has a side, and what's still going ends for each of them on its own.
-const shared = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'sleep', 'bath', 'tummy', 'note', 'custom', 'photo'])
+const shared = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'sleep', 'bath', 'tummy', 'note', 'custom', 'photo', 'first'])
 export const canBeBoth = (one: Entry) => childrenOf(one).length > 1 || isFamilys(one) || (shared.has(one.kind) && !one.running)
 
 // It was somebody else's all along. Only one feed and one sleep can run for each child, so if theirs is running as well,
@@ -92,6 +92,8 @@ export async function giveTo(one: Entry, child: number[]): Promise<{ done: Outco
   if (trade && !canChange(theirs)) return { done: { ok: false, why: 'running', other: theirs } }
   if (trade) await clover.stop(theirs.id)
   const done = await clover.edit(one.id, { child })
+  // The photo of a first goes with it.
+  if (done.ok && one.kind === 'first') entries.value.forEach((each) => { if (each.kind === 'photo' && each.d.on === one.id) void clover.edit(each.id, { child }) })
   if (trade) {
     await clover.edit(theirs.id, { child: childrenOf(one) })
     await clover.keepGoing(theirs.id)
@@ -123,6 +125,10 @@ export type About = Partial<Pick<Child, 'name' | 'born' | 'bornAt' | 'due' | 'ma
 
 // Someone new. Clover numbers them in the order they were written down, so the one who was born first comes first.
 export const addChild = (about: About) => clover.log({ kind: 'child', d: { json: JSON.stringify(about) } })
+
+// Another child who was added by mistake: today, and nothing was written down for them yet.
+export const canTakeBack = ({ id, number }: Child) => number > 1 && now.value - (clover.entries.value.get(id)?.entry.loggedAt ?? 0) < 86400 &&
+  !entries.value.some((one) => one.child?.includes(number))
 
 // What another app wrote about them stays.
 export function changeChild(id: string, about: About) {

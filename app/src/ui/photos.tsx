@@ -45,7 +45,7 @@ const shrunk = (file: Blob) =>
 export type Added = { ok: true; id: string; name: string } | { ok: false; why: keyof typeof photoWords.wrong }
 
 // Keeps it on this phone first, and then writes down that it's there. `on` is the entry it's a photo of, such as a first.
-export async function addPhoto(file: File, d: { on?: string; text?: string } = {}): Promise<Added> {
+export async function addPhoto(file: File, d: { on?: string; text?: string } = {}, child?: readonly number[]): Promise<Added> {
   let photo
   try {
     photo = await shrunk(file)
@@ -61,7 +61,7 @@ export async function addPhoto(file: File, d: { on?: string; text?: string } = {
   }
   const [year, month, day, hour, minute] = takenAt(await file.slice(0, start).arrayBuffer()) ?? []
   const taken = year ? utcOf(clover.zone.value, year, month!, day!, hour! * 3600 + minute! * 60) : now
-  const outcome = await clover.log({ kind: 'photo', ...theChild(), at: Math.min(taken, now), d: { ...d, file: name } })
+  const outcome = await clover.log({ kind: 'photo', ...(child ? { child: [...child] } : theChild()), at: Math.min(taken, now), d: { ...d, file: name } })
   if (outcome.ok) await clover.photos.belongs(name, outcome.id)
   else await clover.photos.remove(name)
   return outcome.ok ? { ok: true, id: outcome.id, name } : { ok: false, why: 'notSaved' }

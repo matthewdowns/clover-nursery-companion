@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Entry, Person } from '../../core/index.ts'
 import { isFor, isOpen, oldest, opening, type Wish } from '../../day/letters.ts'
 import { isTheirs } from '../../day/log.ts'
-import { children, clover, family, keep, local, me, nameOf, now, personAt, quiet, recall } from '../../state.ts'
+import { child, children, clover, family, keep, local, me, nameOf, now, personAt, quiet, recall } from '../../state.ts'
 import { Choice, Field } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { fullDate } from '../../words/time.ts'
@@ -33,7 +33,7 @@ const dateOf = (utc: number) => new Date((utc + local.value.zone.offsetAt(utc)) 
 function draftOf(one?: Entry<'letter'>): Draft {
   const opens = one && !isOpen(one, now.value) ? one.d.opens! : 0
   return {
-    text: one?.d.text ?? '', to: one?.d.to ?? children.value[0]?.name ?? '', way: !one ? 'age' : opens ? 'date' : 'now', years: 18,
+    text: one?.d.text ?? '', to: one?.d.to ?? child.value?.name ?? '', way: !one ? 'age' : opens ? 'date' : 'now', years: 18,
     date: dateOf(opens || now.value + 365 * 86_400), ...recall<Partial<Draft>>(place(one?.id ?? '')),
   }
 }

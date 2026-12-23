@@ -1,5 +1,5 @@
 // What passes between the parents, worked out from the log
-import { civil, type Entry, type Zone } from '../core/index.ts'
+import { childrenOf, civil, type Entry, type Zone } from '../core/index.ts'
 import { isTheirs } from './log.ts'
 import { isCare, isUp } from './news.ts'
 import type { Quiet } from './night.ts'
@@ -32,7 +32,7 @@ export interface Milk {
   freezer: number
 }
 export interface Ready {
-  medicines: Entry<'medicine'>[] // Of the past 24 hours, the newest first
+  medicines: Entry<'medicine'>[] // Of the past 24 hours: child by child, the newest first
   milk: Milk
   pinned: Entry<'note'>[]
 }
@@ -46,6 +46,7 @@ export function readyOf(entries: readonly Entry[], now: number): Ready {
     if (one.kind === 'milk' && one.d.state === 'ready' && one.d.ml && (one.d.until ?? Infinity) > now) ready.milk[one.d.where === 'freezer' ? 'freezer' : 'fridge'] += one.d.ml
     if (one.kind === 'note' && one.d.pinned && one.note) ready.pinned.push(one)
   }
+  ready.medicines.sort((a, b) => childrenOf(a)[0]! - childrenOf(b)[0]!)
   return ready
 }
 

@@ -15,10 +15,10 @@ export function PhotoOn({ id, small = false }: { id: string; small?: boolean }) 
   return one ? <Photo name={one.d.file!} by={one.by} text={one.d.text} large={!small} /> : null
 }
 
-// Keeps it in place of the one that was there.
-export async function keepPhoto(file: File, d: { on?: string; text?: string }): Promise<{ id: string; wrong: string }> {
+// Keeps it in place of the one that was there. `child` is who's on it, if that isn't simply whoever is in view.
+export async function keepPhoto(file: File, d: { on?: string; text?: string }, child?: readonly number[]): Promise<{ id: string; wrong: string }> {
   const had = d.on && photoOf(d.on)
-  const done = await addPhoto(file, d)
+  const done = await addPhoto(file, d, child)
   if (!done.ok) return { id: '', wrong: photoWords.wrong[done.why] }
   if (had) void clover.remove(had.id)
   return { id: done.id, wrong: '' }

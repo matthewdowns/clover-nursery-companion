@@ -21,6 +21,5 @@ export const things: readonly Thing[] = [
   { kind: 'photo', icon: 'photo', tone: 'written', sheet: 'photo' },
   { kind: 'heart', icon: 'heart', tone: 'written', sheet: 'heart' },
 ]
-// With more than one child: what an older one no longer has, and what is nobody's in particular
+// With more than one child, an older one no longer has these.
 export const ofBabies: ReadonlySet<Kind> = new Set<Kind>(['pump', 'tummy'])
-export const ofUsAll: ReadonlySet<string> = new Set<Kind>(['pump', 'heart'])

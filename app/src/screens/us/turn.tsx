@@ -4,9 +4,11 @@ import { useEffect, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { isTheirs, logOf } from '../../day/log.ts'
 import { readyOf } from '../../day/us.ts'
+import { shelves, whose } from '../../children.ts'
 import { children, clover, entries, local, me, nameOf, night, now, personAt } from '../../state.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { nameFor } from '../../words/children.ts'
 import { inWords, when } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
 import { factsOf, factsReady, heartFor, quoted, sentSmall, together, turn as say, us, type Fact } from '../../words/us.ts'
@@ -25,10 +27,11 @@ const most = 240
 
 const facts = computed(() => {
   const here = { now: now.value, local: local.value, me: me.value, nameOf }
-  const babies = children.value
-    .map(({ number, name }) => ({ name, facts: factsOf({ ...here, log: logOf(entries.value, number) }, night.value, children.value.length === 2) }))
+  const all = shelves.value.length ? shelves.value : children.value // Of an older one there's nothing to hand over but the medicine.
+  const babies = all
+    .map((one) => ({ name: nameFor(one), facts: factsOf({ ...here, log: logOf(entries.value, one.number) }, night.value, all.length === 2) }))
     .filter((one) => one.facts.length)
-  return { babies, ready: factsReady(readyOf(entries.value, now.value), now.value, local.value, night.value) }
+  return { babies, ready: factsReady(readyOf(entries.value, now.value), now.value, local.value, night.value, whose) }
 })
 
 const List = ({ all, more = false }: { all: readonly Fact[]; more?: boolean }) => (

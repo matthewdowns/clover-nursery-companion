@@ -51,7 +51,8 @@
   [data-look=blocks] .facts:not(.more) :not(.fed) > b { font-size: min(calc(50 * var(--px)), 320cqw / var(--n)); }
 }
 [data-look=blocks] .known > .twins, [data-look=blocks] .known section + section { gap: 5px; }
-[data-look=blocks] .twins .facts li { padding: 10px 14px 12px; }
+[data-look=blocks] .twins .facts li { padding: 8px 14px 9px; }
+[data-look=blocks] .twins .facts:not(.more) li b { font-size: min(calc(50 * var(--px)), 290cqw / var(--n)); margin: 4px 0 5px; }
 [data-look=blocks] .theirs blockquote { font-size: calc(21 * var(--px)); }
 [data-look=blocks] .theirs { background: var(--dark); color: #1f1410; }
 [data-look=blocks][data-time=day] .theirs .blossom { --shape: #fff; }

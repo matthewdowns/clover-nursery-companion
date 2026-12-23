@@ -1,8 +1,9 @@
 // A heart: sending one, with a few words if you like, and opening one
 import { useState } from 'preact/hooks'
+import { names } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
-import { child, clover, entries, local, me, nameOf, now, personAt } from '../../state.ts'
+import { clover, entries, local, me, nameOf, now, personAt } from '../../state.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { shortDate, when } from '../../words/time.ts'
@@ -34,7 +35,7 @@ function Mine({ id: known }: { id: string }) {
   const [words, type] = useState(one?.entry.d.text)
   const you = personAt(me.value)
   const text = words ?? one?.entry.d.text ?? ''
-  const to = together(others.value.map((each) => each.name)) || child.value?.name || ''
+  const to = together(others.value.map((each) => each.name)) || names.value
   const save = () => {
     if (one && text.trim() !== (one.entry.d.text ?? '')) void clover.edit(one.entry.id, { d: { text: text.trim() || null } })
   }

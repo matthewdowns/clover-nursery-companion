@@ -1,8 +1,10 @@
 // A first: what it was in large words, the day, and a photo if there is one. It's written on the page where it stays.
 import { useEffect, useState } from 'preact/hooks'
-import { civil, utcOf } from '../../core/index.ts'
-import { children, clover, entries, family, keep, local, now, recall } from '../../state.ts'
+import { childOf, several, whose } from '../../children.ts'
+import { childrenOf, civil, utcOf } from '../../core/index.ts'
+import { clover, entries, family, keep, local, now, recall } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView, ItsChild } from '../../ui/whose.tsx'
 import { refused } from '../../words/trouble.ts'
 import { first as say, firstsFor, writtenAt } from '../../words/us.ts'
 import { clockTime, fullDate } from '../../words/time.ts'
@@ -47,7 +49,8 @@ export function First({ id: known }: { id: string }) {
   const [file, choose] = useState<File>()
   const [wrong, setWrong] = useState('')
   const { once, busy } = useOnce()
-  const child = family.value.paused ? undefined : children.value[0]
+  const its = childOf(one)
+  const child = family.value.paused ? undefined : its
 
   if (looking) return null
   if (!draft) {
@@ -56,7 +59,7 @@ export function First({ id: known }: { id: string }) {
     const change = () => setDraft({ title, note: one.note ?? '', date: dayOf(one.at), time: timeUnknown ? '' : timeOf(one.at) })
     return (
       <Sheet title={say.name} kind="keepsake">
-        <p class="gist">{title}<small>{writtenAt(one.at, child, local.value, !timeUnknown)}</small></p>
+        <p class="gist">{title}<small>{writtenAt(one.at, child, local.value, !timeUnknown, whose(one))}</small></p>
         <PhotoOn id={id} />
         {one.note && <p class="tale">{one.note}</p>}
         <Ending of={one} gone={gone} change={change} />
@@ -80,17 +83,18 @@ export function First({ id: known }: { id: string }) {
       : await other({ kind: 'first', at, ...(note ? { note } : {}), d: { title, ...(draft.time ? {} : { timeUnknown: true }) } })
     if (!done.ok) return setWrong(refused(done))
     if (!id) keep(place, null)
-    const photo = file && await keepPhoto(file, { on: done.id })
+    const photo = file && await keepPhoto(file, { on: done.id }, one && several.value ? childrenOf(one) : undefined)
     setId(done.id)
     if (photo?.wrong) return setWrong(photo.wrong)
     choose(undefined)
     setDraft(undefined)
     atTop(dialog)
   }
-  const used = entries.value.flatMap((each) => (each.kind === 'first' ? each.d.title ?? [] : []))
+  const used = entries.value.flatMap((each) => (each.kind === 'first' && childrenOf(each).includes(its?.number ?? 1) ? each.d.title ?? [] : []))
   const at = when(draft)
   return (
     <Sheet title={say.name} kind="keepsake" foot={<Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
+      {one ? <ItsChild entry={one} /> : <InView />}
       <Write name={say.title} hint={say.what} value={draft.title} most={most} onType={(title) => put({ title })} />
       {!draft.title && (
         <div class="chips">{firstsFor(child, used, now.value, local.value).map((title) => <button key={title} onClick={() => put({ title })}>{title}</button>)}</div>
