@@ -289,6 +289,7 @@ export class Clover {
   }
 
   // ---- Actions. Each is kept on the phone before it returns, then goes to Clover by itself. ----
+  // "Now" is read as late as possible, since hearing from Clover can put this phone's clock right meanwhile.
 
   // `at` is now unless it's given. The same tile tapped twice in a moment is one entry.
   log(wish: NewEntry): Promise<Outcome> {
@@ -306,10 +307,12 @@ export class Clover {
 
   #log(wish: NewEntry): Promise<Outcome> {
     const id = isSingle(wish.kind) ? singleIds[wish.kind] : newId()
-    const at = wish.at ?? this.now()
-    const entry = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
-    entry.d = rounded(entry.kind, entry.d) as never
-    return this.#act(id, () => ({ op: 'create', entry: creation(entry) }))
+    return this.#act(id, () => {
+      const at = wish.at ?? this.now()
+      const entry = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
+      entry.d = rounded(entry.kind, entry.d) as never
+      return { op: 'create', entry: creation(entry) }
+    })
   }
 
   edit = (id: string, set: EntrySet): Promise<Outcome> =>
@@ -318,9 +321,10 @@ export class Clover {
   remove = (id: string): Promise<Outcome> => this.#act(id, (now) => (now ? { op: 'remove', id } : null))
   putBack = (id: string): Promise<Outcome> => this.#act(id, (now) => (now?.removed ? { op: 'putBack', id } : null))
 
-  stop = (id: string, end = this.now()): Promise<Outcome> =>
+  stop = (id: string, at?: number): Promise<Outcome> =>
     this.#act(id, (now) => {
       if (!now?.running) return null
+      const end = at ?? this.now()
       const sides = sidesOf(now)
       const last = sides[sides.length - 1]
       // It ended before the last side began, so that side goes too.
@@ -328,8 +332,8 @@ export class Clover {
       return { op: 'stop', id, end }
     })
 
-  switchSide = (id: string, side: Side, at = this.now()): Promise<Outcome> =>
-    this.#act(id, (now) => (now?.running ? { op: 'switch', id, side, at } : null))
+  switchSide = (id: string, side: Side, at?: number): Promise<Outcome> =>
+    this.#act(id, (now) => (now?.running ? { op: 'switch', id, side, at: at ?? this.now() } : null))
 
   // For one stopped by accident
   keepGoing = (id: string): Promise<Outcome> =>
@@ -507,6 +511,7 @@ export class Clover {
       // Still there, so nobody is told that it's starting over.
       await this.#keep.run(true, async (tx) => tx.dropMeta('startOver'))
       this.#tabs.tell()
+      await this.sync.poke('hello')
       throw outcome
     }
     this.#eraseWith = null
