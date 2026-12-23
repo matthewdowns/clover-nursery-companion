@@ -20,11 +20,14 @@ struct Chip {
 };
 extern Chip chip;
 
+extern std::vector<uint8_t> crash;  // The partition a crash leaves its memory in. Empty if there's none
+
 void blank(uint32_t blocks = 464);  // A new board, with this many 4 KB blocks of storage
 void power();                       // Power back on, and no faults
 
 extern std::map<std::string, std::string> nvs;  // "partition:space/key"
 extern bool nvsBroken;                          // It won't open.
+extern bool nvsOnChip;                          // Its writes are the chip's operations too, and end with its power.
 extern int nvsWritesLeft;                       // Then every write fails. -1 for no limit
 extern int nvsFailsOnce;                        // Only this write from now fails, counting from 1. 0 for none
 

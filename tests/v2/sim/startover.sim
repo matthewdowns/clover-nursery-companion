@@ -1,0 +1,50 @@
+# Wren starts over. Ash's phone is out, and the power goes while everything is being erased.
+!wait 1
+!http as wren
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 200
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000a0001","kind":"person","at":1798000000,"zone":0,"d":{"json":"{}"}}},{"op":"create","entry":{"id":"00000000000a0002","kind":"note","at":1798000000,"zone":0,"note":"The heron","d":{}}}]}
+!expect status 200
+!http as ash
+!http POST /api/v2/join {"name":"Ash's phone"}
+!http as wren
+!http POST /api/v2/access/allow {"request":$REQUEST,"person":1}
+!expect status 200
+!http as ash
+!http POST /api/v2/join {"request":$REQUEST,"secret":"$SECRET"}
+!expect body "role":"parent"
+!http POST /api/v2/erase {}
+!expect status 200
+
+# Ash's token isn't Wren's.
+!http as wren
+!http POST /api/v2/erase {"token":"$TOKEN"}
+!expect status 403
+!http POST /api/v2/erase {}
+!expect status 200
+!http POST /api/v2/erase {"token":"$TOKEN"}
+!expect body "erasing"
+!reset power
+!wait 5
+!http GET /api/v2/hello
+!expect body "storeOrigin":"erased"
+!expect body "claimed":true
+!expect body "phone":1
+!http GET /api/v2/entries
+!expect status 200
+!expect nobody The heron
+!http as ash
+!http GET /api/v2/entries
+!expect status 401
+join
+!expect said No setup code
+
+# The next phone gets a number nobody had.
+!http as wren
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000a0003","kind":"person","at":1798000000,"zone":0,"d":{"json":"{}"}}}]}
+!expect status 200
+!http POST /api/v2/access/invite {"name":"Jo","person":1,"may":["bottle"]}
+!expect status 200
+!http as jo
+!http POST /api/v2/join {"code":"$CODE"}
+!expect body "phone":3

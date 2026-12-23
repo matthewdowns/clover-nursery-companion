@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <algorithm>
 #include <string>
 #include <vector>
 #include "board.h"
@@ -40,6 +41,9 @@ struct Board {
     settings.begin();
     access.begin();
     care.begin(board::random);
+    // As the sketch does before it lets anyone in
+    if (care.state() == CareLog::State::Erasing) access.keepOnly(care.keptPhone());
+    task.onStartOver([this](uint32_t phone) { return access.keepOnly(phone); });
     while (care.state() == CareLog::State::Loading) care.loadSome();
     assert(api.begin());
   }
@@ -1171,6 +1175,371 @@ void restoreTests() {
   for (size_t i = 0; i < held.size(); i += 50) assert(all(restore(mended, held, i), "same"));
 }
 
+// Starting over. Text that mustn't be found on the chip afterwards:
+constexpr const char* secretNote = "The heron has a blue scarf";
+
+// Turns of the store task until Clover has started over, or its power is gone. False if it's still at it.
+bool finish(Board& clover, uint32_t turns = 200000) {
+  while (clover.care.state() == CareLog::State::Erasing && !board::chip.dead) {
+    if (!turns--) return false;
+    clover.now += clover.task.turn(clover.now);
+  }
+  return true;
+}
+
+bool onChip(const std::vector<uint8_t>& bytes, const char* text) {
+  return std::search(bytes.begin(), bytes.end(), text, text + strlen(text)) != bytes.end();
+}
+
+int startOver(Board& clover, const Who& who) {
+  assert(clover.post("erase", "{}", who) == 200 && clover.member("token").size() == 32 && clover.says("\"seconds\":60"));
+  return clover.post("erase", "{\"token\":\"" + clover.member("token") + "\"}", who);
+}
+
+// A family's Clover as flash holds it: five phones given out and one of them gone, room history, a changed
+// setting and a full log. Robin's phone is the one that will ask.
+struct Family {
+  std::vector<uint8_t> bytes, crash;
+  std::map<string, string> nvs;
+  Access::Token wrens = "", robins = "", jos = "", button = "";
+  uint64_t storeId = 0;
+  uint32_t seq = 0;
+
+  explicit Family(uint32_t blocks, bool full = true) {
+    board::blank(blocks);
+    board::crash.assign(4 * 4096, 0xFF);
+    memcpy(board::crash.data() + 4096, secretNote, strlen(secretNote));
+    Home clover;
+    memcpy(wrens, clover.wrens, sizeof wrens);
+    Who who;
+    assert(clover.access.add(grantOf(Role::Parent, 2), start, robins, who) == Outcome::Done && who.phone == 2);
+    assert(clover.access.add(grantOf(Role::Helper, 2, 1), start, jos, who) == Outcome::Done && who.phone == 3);
+    assert(clover.access.add(grantOf(Role::Key, 1, 1), start, button, who) == Outcome::Done && who.phone == 4);
+    Access::Token gone;
+    assert(clover.access.add(grantOf(Role::Helper, 2, 1), start, gone, who) == Outcome::Done && who.phone == 5);
+    assert(clover.access.remove(5) == Outcome::Done);
+    assert(clover.known(robins).parent() && clover.known(wrens).parent());
+    assert(clover.post("settings", "{\"nightLimitPercent\":3}") == 200);
+    assert(clover.save(create(a, (string("\"kind\":\"note\",\"note\":\"") + secretNote + "\"").c_str())) == "saved");
+    const string letter = "\"kind\":\"letter\",\"d\":{\"text\":\"" + string(8000, 'x') + "\"}";
+    string word = "saved";
+    for (uint32_t i = 0; word == "saved" && (full || i < 3); ++i) word = clover.save(create(idOf(i).c_str(), letter.c_str()));
+    assert(word == (full ? "full" : "saved"));
+    // Room history, in files and still in memory
+    clover.state.update([&](Readings& r) { r.co2 = {650, Quality::Good, clover.now}; });
+    for (int i = 0; i < 40; ++i, clover.now += 60000) {
+      clover.setTime(start + clover.now / 1000, TimeQuality::Clock);
+      clover.state.update([&](Readings& r) { r.co2 = {650, Quality::Good, clover.now}; });
+      clover.task.turn(clover.now);
+    }
+    clover.task.saveAll();
+    clover.task.turn(clover.now);
+    assert(clover.task.saved());
+    storeId = clover.care.storeId();
+    seq = clover.care.seq();
+    bytes = board::chip.bytes;
+    crash = board::crash;
+    nvs = board::nvs;
+    assert(onChip(bytes, secretNote) && onChip(crash, secretNote));
+  }
+
+  void restore() const {
+    board::power();
+    board::chip.bytes = bytes;
+    board::crash = crash;
+    board::nvs = nvs;
+    board::nvsOnChip = true;
+  }
+
+  // Whatever has happened, no stranger can claim it, and Robin's phone is still in.
+  void isSafe(Board& clover) const {
+    Access::Code code;
+    assert(!clover.access.setupCode(clover.api.hasEntries(), code));
+    assert(clover.access.state(clover.api.hasEntries()) == Access::State::Claimed);
+    assert(clover.known(robins).parent() && clover.known(robins).phone == 2);
+  }
+
+  bool untouched(Board& clover) const {
+    return clover.care.storeId() == storeId && clover.care.seq() == seq && clover.known(wrens).parent() &&
+           clover.known(jos).role == Role::Helper && clover.known(button).role == Role::Key &&
+           clover.get(("entries/" + string(a) + "/history").c_str(), clover.known(robins)) == 200 && clover.says(secretNote);
+  }
+
+  void isOver(Board& clover) const {
+    isSafe(clover);
+    const Who asker = clover.known(robins);
+    assert(asker.person == 1);
+    for (const char* token : {wrens, jos, button}) assert(clover.known(token).role == Role::None);
+    assert(clover.care.state() == CareLog::State::Ready && clover.care.readOnly() == CareLog::ReadOnly::No);
+    assert(clover.care.storeId() != storeId && clover.care.storeId() && clover.care.entries() == 0);
+    assert(clover.care.missing() == 0 && clover.care.badBytes() == 0 && clover.care.lostFiles() == 0);
+    char was[40];
+    snprintf(was, sizeof was, "\"previousStoreId\":\"%08lx%08lx\"", (unsigned long)(storeId >> 32),
+             (unsigned long)(storeId & UINT32_MAX));
+    assert(clover.get("hello", asker) == 200 && clover.says(was) && clover.says("\"storeOrigin\":\"erased\""));
+    assert(clover.says("\"state\":\"ready\"") && clover.says("\"claimed\":true"));
+    assert(clover.get("room/history?from=0", asker) == 200 && !clover.says("650"));
+    assert(clover.get("settings", asker) == 200 && clover.says("\"nightLimitPercent\":3"));
+    // Gone from the chip, not only from the lists
+    assert(!onChip(board::chip.bytes, secretNote) && !onChip(board::crash, secretNote) && !onChip(board::chip.bytes, "xxxxxxxx"));
+    for (const auto& stored : board::nvs) assert(stored.second.find("Wren") == string::npos);
+    assert(!board::nvs.count("settings:access/p1") && !board::nvs.count("settings:access/p3"));
+  }
+
+  // Life goes on, and no phone gets a number that was someone's.
+  void goesOn(Board& clover) const {
+    const Who asker = clover.known(robins);
+    assert(clover.save(create(b, R"("kind":"note","note":"First again")"), asker) == "saved");
+    assert(clover.get("changes", asker) == 200 && clover.says("First again") && !clover.says(a));
+    Access::Token token;
+    Who who;
+    assert(clover.access.add(grantOf(Role::Helper, 1, 1), start, token, who) == Outcome::Done && who.phone == 6);
+  }
+};
+
+void startOverTests() {
+  const Family family(100);
+  family.restore();
+  uint64_t second;
+  {
+    Board clover;
+    const Who asker = clover.known(family.robins);
+    // Only parents, and only with the token of a first call that isn't over
+    assert(clover.post("erase", "{}", Who()) == 401 && clover.post("erase", "{}", clover.known(family.jos)) == 403);
+    assert(clover.post("erase", "{}", clover.known(family.button)) == 403 && clover.says("\"not_allowed\""));
+    assert(clover.get("erase", asker) == 404);
+    const auto with = [](const string& token) { return "{\"token\":\"" + token + "\"}"; };
+    const auto refused = [&](const string& body, const Who& who) {
+      return clover.post("erase", body, who) == 403 && clover.says("\"wrong_token\"") && clover.care.seq() == family.seq;
+    };
+    assert(refused(with(string(32, '0')), asker) && refused(with(""), asker) && refused(R"({"token":7})", asker));
+    assert(clover.post("erase", "{}", asker) == 200);
+    string token = clover.member("token");
+    string wrong = token;
+    wrong[31] = wrong[31] == '0' ? '1' : '0';
+    assert(refused(with(wrong), asker) && refused(with(token.substr(0, 31)), asker) && refused(with(token + "0"), asker));
+    assert(refused(with(token), clover.known(family.wrens)));  // Another parent's phone
+    clover.now += Api::eraseMs;
+    assert(refused(with(token), asker));
+    // A new first call ends the last one's token.
+    assert(clover.post("erase", "{}", asker) == 200);
+    token = clover.member("token");
+    assert(clover.post("erase", "{}", asker) == 200 && token != clover.member("token") && refused(with(token), asker));
+    token = clover.member("token");
+    assert(token.empty() && family.untouched(clover));
+
+    assert(clover.post("erase", "{}", asker) == 200);
+    token = clover.member("token");
+    clover.now += Api::eraseMs - 1;
+    // Flash won't take it: nothing has changed, and the same token still works.
+    board::chip.failFrom = board::chip.operations;
+    board::chip.failCount = 1;
+    assert(clover.post("erase", with(token), asker) == 507 && family.untouched(clover));
+    assert(clover.post("erase", with(token), asker) == 200 && clover.body == "{\"state\":\"erasing\"}");
+
+    // Everyone else is out at once, and nothing is taken that would then be lost.
+    const Who now = clover.known(family.robins);
+    assert(now.person == 1 && now.phone == 2 && !clover.access.stillIn(1, 0) && !clover.access.stillIn(3, 0));
+    family.isSafe(clover);
+    for (int turns = 0; clover.care.state() == CareLog::State::Erasing; ++turns) {
+      assert(turns < 100000 && clover.save(create(b, R"("kind":"note")"), now) == "503" && clover.says("\"erasing\""));
+      for (const char* path : {"now", "changes", "entries", "room/history", "doses"}) assert(clover.get(path, now) == 503);
+      assert(clover.post("join", "{}", Who()) == 503 && clover.post("erase", with(token), now) == 503);
+      assert(clover.get("hello", now) == 200 && clover.says("\"state\":\"erasing\"") && clover.says("\"storeId\":null"));
+      assert(clover.says("\"claimed\":true") && clover.get("health", now) == 200 && clover.says("\"state\":\"erasing\""));
+      assert(clover.get("settings", now) == 200 && clover.get("lights", now) == 200);
+      clover.now += clover.task.turn(clover.now);
+    }
+    family.isOver(clover);
+    assert(clover.post("erase", with(token), now) == 403 && clover.says("\"wrong_token\""));  // It works once.
+    second = clover.care.storeId();
+    // Room history that was in memory doesn't come back with a restart.
+    clover.task.saveAll();
+    clover.task.turn(clover.now);
+    family.isOver(clover);
+    family.goesOn(clover);
+  }
+  {
+    Board clover;  // The same after a restart
+    assert(clover.care.storeId() == second && clover.care.entries() == 1 && clover.known(family.robins).person == 1);
+    assert(clover.get("hello") == 200 && clover.says("\"storeOrigin\":\"erased\""));
+    // And again: the one before is now the second.
+    assert(startOver(clover, clover.known(family.robins)) == 200 && finish(clover));
+    assert(clover.care.previousStoreId() == second && clover.care.storeId() != second);
+    // A token from before a restart is worth nothing.
+    assert(clover.post("erase", "{}", clover.known(family.robins)) == 200);
+    const string token = clover.member("token");
+    Board later;
+    assert(later.post("erase", "{\"token\":\"" + token + "\"}", later.known(family.robins)) == 403);
+  }
+  // A restart in the middle, as after an update: what waits is saved, but never old room history.
+  family.restore();
+  {
+    Board clover;
+    assert(startOver(clover, clover.known(family.robins)) == 200);
+    for (int i = 0; i < 20; ++i) clover.task.turn(clover.now);
+    clover.task.saveAll();
+    clover.task.turn(clover.now);
+    assert(clover.task.saved() && clover.care.state() == CareLog::State::Erasing);
+  }
+  Board clover;
+  assert(clover.care.state() == CareLog::State::Erasing && finish(clover));
+  family.isOver(clover);
+}
+
+// What a Clover that isn't whole answers, and a backup put back afterwards
+void strangeStartOverTests() {
+  board::blank();
+  std::vector<string> backup;
+  {
+    Board clover;
+    Access::Token token;
+    Who who;
+    assert(clover.access.add(grantOf(Role::Parent, 1), start, token, who) == Outcome::Done);
+    assert(clover.get("hello") == 200 && clover.says("\"storeOrigin\":\"new\"") && clover.says("\"previousStoreId\":null"));
+    fill(clover);
+    backup = backupOf(clover);
+    assert(startOver(clover, clover.known(token)) == 200 && finish(clover) && clover.care.entries() == 0);
+    for (size_t i = 0; i < backup.size(); i += 50) assert(all(restore(clover, backup, i), "saved"));
+    assert(apartFromSeq(backupOf(clover)) == apartFromSeq(backup));
+  }
+  // Read-only, since newer firmware wrote it. There's no other way to go on with this firmware.
+  board::blank();
+  {
+    Home first;
+    handmade::append(first.files, "care/00009.log", handmade::record(0, first.care.storeId(), 0, {16, 9, 17, 1}));
+  }
+  {
+    Board newer;
+    assert(newer.care.readOnly() == CareLog::ReadOnly::Newer && startOver(newer, wren) == 200 && finish(newer));
+    assert(newer.care.readOnly() == CareLog::ReadOnly::No && newer.save(create(a, R"("kind":"note")")) == "saved");
+  }
+  // Damaged: a person decides at the console, since it may only be a bad contact.
+  for (size_t i = 0; i < board::chip.bytes.size(); ++i) board::chip.bytes[i] = uint8_t(i * 7);
+  Board damaged;
+  assert(damaged.post("erase", "{}") == 503 && damaged.says("\"damaged\""));
+  // The console's reset gives nobody a number that was used either.
+  board::blank();
+  Board clover;
+  Access::Token token;
+  Who who;
+  assert(clover.access.add(grantOf(Role::Parent, 1), start, token, who) == Outcome::Done && who.phone == 1);
+  assert(clover.access.forget() && clover.access.state(false) == Access::State::Open);
+  assert(clover.access.add(grantOf(Role::Parent, 1), start, token, who) == Outcome::Done && who.phone == 2);
+}
+
+// The power goes at every flash operation of starting over, NVS writes too, and again at every one of
+// finishing it afterwards.
+void startOverCutTests() {
+  long cuts = 0, again = 0, asBefore = 0;
+  // A small chip for every pair of cuts. The real size for every single one, with a second in the last steps.
+  for (const uint32_t blocks : {24u, 464u}) {
+    const bool small = blocks == 24;
+    const Family family(blocks, !small);
+    long operations, call;
+    {
+      family.restore();
+      Board clover;
+      board::power();
+      assert(startOver(clover, clover.known(family.robins)) == 200);
+      call = board::chip.operations;
+      assert(finish(clover));
+      operations = board::chip.operations;
+      family.isOver(clover);
+      assert(small || operations > 464);
+    }
+    for (int torn = 0; torn < 3; ++torn) {
+      for (long cut = 0; cut < operations; ++cut) {
+        family.restore();
+        board::chip.torn = torn;
+        bool told;
+        uint64_t next = 0;
+        {
+          Board clover;
+          board::chip.cutAt = board::chip.operations + cut;
+          told = startOver(clover, clover.known(family.robins)) == 200;
+          assert(told || cut < call);
+          finish(clover);
+          assert(board::chip.dead);
+        }
+        ++cuts;
+        const auto bytes = board::chip.bytes, crash = board::crash;
+        const auto nvs = board::nvs;
+        long left;
+        {
+          board::power();
+          Board clover;
+          family.isSafe(clover);
+          if (family.untouched(clover)) {
+            assert(!told);
+            ++asBefore;
+            continue;
+          }
+          board::chip.operations = 0;
+          assert(finish(clover));
+          left = board::chip.operations;
+          family.isOver(clover);
+          next = clover.care.storeId();
+          if (small || cut % 16 == 0) family.goesOn(clover);
+        }
+        const bool late = left < 40;
+        for (long second = 0; second < left && (small || (late && cut % 3 == 0)); ++second) {
+          board::power();
+          board::chip.bytes = bytes;
+          board::crash = crash;
+          board::nvs = nvs;
+          {
+            board::chip.cutAt = second;  // The start's own writes too
+            Board clover;
+            if (!board::chip.dead) family.isSafe(clover);
+            finish(clover);
+          }
+          ++again;
+          board::power();
+          Board clover;
+          family.isSafe(clover);
+          assert(finish(clover));
+          family.isOver(clover);
+          assert(clover.care.storeId() == next);  // The new ID was chosen before anything was erased.
+        }
+      }
+    }
+  }
+  printf("The power cut at each of %ld operations of starting over, and %ld times again while finishing: "
+         "%ld untouched, the rest erased\n", cuts, again, asBefore);
+}
+
+// Flash refuses one operation, or many, and the board stays up: it waits, and gets there.
+void startOverFailTests() {
+  const Family family(24, false);
+  for (int torn = 0; torn < 3; ++torn) {
+    for (const long count : {1L, 30L}) {
+      for (long at = 0, over = 0; !over; ++at) {
+        family.restore();
+        board::chip.torn = torn;
+        Board clover;
+        board::chip.failFrom = board::chip.operations + at;
+        board::chip.failCount = count;
+        const int status = startOver(clover, clover.known(family.robins));
+        assert(status == 200 || status == 507);
+        if (status == 507) {
+          assert(family.untouched(clover));
+          // What it says now is what a restart will find.
+          board::power();
+          Board later;
+          assert(family.untouched(later));
+          continue;
+        }
+        assert(finish(clover));
+        over = board::chip.operations <= board::chip.failFrom;
+        board::power();
+        family.isOver(clover);
+        family.goesOn(clover);
+      }
+    }
+  }
+}
+
 // A Clover that has something else keeps it.
 void keptTests() {
   board::blank();
@@ -1564,6 +1933,10 @@ int main() {
   fullTests();
   damagedTests();
   restoreTests();
+  startOverTests();
+  strangeStartOverTests();
+  startOverCutTests();
+  startOverFailTests();
   keptTests();
   restoreRunningTests();
   malformedTests();

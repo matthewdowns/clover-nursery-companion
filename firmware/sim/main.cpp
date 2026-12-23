@@ -168,7 +168,7 @@ void help() {
        "  !http GET|POST <path> [body]   ask the board's API as a phone does. It keeps the token a join\n"
        "                                 gives it, even over a restart. $CODE stands for the setup code, or\n"
        "                                 the last code a parent made; $REQUEST and $SECRET for the last\n"
-       "                                 request to join\n"
+       "                                 request to join, and $TOKEN for the one that starts over\n"
        "  !http as <name>                be another phone from here on, with a token of its own\n"
        "  !http forget                   the phone loses its token\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
@@ -243,6 +243,7 @@ void askApi(std::istringstream& words) {
     sim::nvsChanged();
   }
   keep("$CODE", "\"code\":\"([0-9]{8})\"");
+  keep("$TOKEN", "\"token\":\"([0-9a-f]{32})\"");
   keep("$REQUEST", "\"request\":([0-9]+)");
   keep("$SECRET", "\"secret\":\"([0-9a-f]{32})\"");
   note(method + " " + path + ": " + lastStatus + (lastBody.empty() ? "" : ", " + lastBody));

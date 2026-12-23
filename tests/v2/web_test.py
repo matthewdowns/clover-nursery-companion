@@ -398,6 +398,40 @@ def others(clover, token):
     clover.refused(403, "not_allowed", "POST", "/api/v2/restore", bearer, {"entries": []})
 
 
+def starting_over(clover, token):
+    """The phone that starts over hears of the new store. The others are cut off."""
+    parent = {"Cookie": f"clover={token}"}
+    status, _, made = clover.ask("POST", "/api/v2/access/invite", parent,
+                                 {"name": "Jo", "person": 1, "may": ["bottle"]})
+    assert status == 200, made
+    fields = clover.ask("POST", "/api/v2/join", body={"code": made["code"]})[1]
+    helper = {"Cookie": fields["set-cookie"].split(";")[0]}
+    clover.refused(403, "not_allowed", "POST", "/api/v2/erase", helper, {})
+    clover.refused(401, "not_joined", "POST", "/api/v2/erase", None, {})
+    mine, theirs = Stream(clover, parent, "mine"), Stream(clover, helper, "theirs")
+    mine.until("event: change")
+    theirs.until("event: change")
+    was = clover.ask("GET", "/api/v2/hello", parent)[2]
+    assert was["storeOrigin"] == "new" and was["previousStoreId"] is None, was
+
+    status, _, asked = clover.ask("POST", "/api/v2/erase", parent, {})
+    assert status == 200 and asked["seconds"] == 60, asked
+    status, _, reply = clover.ask("POST", "/api/v2/erase", parent, {"token": asked["token"]})
+    assert status == 200 and reply == {"state": "erasing"}, reply
+    assert closed(theirs.phone)
+    clover.refused(401, "not_joined", "GET", "/api/v2/shift", helper)
+    until = time.monotonic() + 60
+    while True:
+        mine.until("event: store", seconds=60)
+        now = clover.ask("GET", "/api/v2/hello", parent)[2]
+        if now["state"] == "ready":
+            break
+        assert now["state"] == "erasing" and now["storeId"] is None and time.monotonic() < until, now
+    assert now["storeOrigin"] == "erased" and now["previousStoreId"] == was["storeId"] != now["storeId"], now
+    assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == 0
+    mine.phone.close()
+
+
 def dawdler(program, folder, failures):
     """A sender that gives a byte now and then doesn't hold the server for longer than 10 seconds."""
     clover = None
@@ -441,6 +475,7 @@ def main():
             pages(clover)
             streams(clover, token)
             others(clover, token)
+            starting_over(clover, token)
         except BaseException:
             print("".join(clover.lines[-20:]))
             raise
