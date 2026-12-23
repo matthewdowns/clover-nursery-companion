@@ -11,7 +11,8 @@ export const hint = ['Tap it when it happens.', 'You can always take it back.']
 
 export const helper = {
   call: 'Call', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Asleep now', awake: 'Woke up',
-  howTo: 'How we do things', numbers: 'Numbers', medicine: 'Medicine', noDose: 'Nothing logged in the past 24 hours.', mayMiss: 'This may not show what others logged.', dose: 'Write down a dose',
+  howTo: 'How we do things', numbers: 'Numbers',
+  medicine: 'Medicine', noDose: 'Nothing logged in the past 24 hours.', mayMiss: 'This may not show what others logged.', dose: 'Write down a dose',
   own: 'What you wrote down', change: 'Tap one to change it or take it back.', rest: 'Show all',
   looks: 'Look', text: 'Text', usual: 'Usual', larger: 'Larger', largest: 'Largest', dark: 'Dark colors',
 } as const

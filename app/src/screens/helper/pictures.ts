@@ -75,7 +75,11 @@ export function clover(canvas: HTMLCanvasElement): Paint {
       const turn = turns[i]!
       const words = list.children[i] as HTMLElement | undefined
       if (words) Object.assign(words.style, { left: `${x + Math.sin(turn) * middle(i)}px`, top: `${y - Math.cos(turn) * middle(i) - list.offsetTop}px`, width: `${long * 0.96}px` })
-      return { is, x, y, long, turn, fresh: moves.follow(is, ago === undefined ? 0 : is === 'slept' ? (asleep.value ? 1 : 0.2) : Math.exp(-ago / 2.4), time, 700), open: moves.at(`open ${is}`, time, 1), breath: is === 'fed' && breathing ? breathAt(time) : 0 }
+      const fresh = ago === undefined ? 0 : is === 'slept' ? (asleep.value ? 1 : 0.2) : Math.exp(-ago / 2.4)
+      return {
+        is, x, y, long, turn, fresh: moves.follow(is, fresh, time, 700), open: moves.at(`open ${is}`, time, 1),
+        breath: is === 'fed' && breathing ? breathAt(time) : 0,
+      }
     })
     list.style.setProperty('--leaf', `${long}px`)
     drawClover(ctx, {

@@ -26,7 +26,14 @@ export function Resting() {
   const ends = closing(clover.state.value.you?.ends, now.value, clover.waiting.value, local.value)
   const first = !mine.value.length && (!noFeeds.value || changes.value.length || naps.value.length || others.value.length)
   const say = ends.length ? ends : first ? hint : []
-  return <Slot><p class="line resting">{say.length ? say.map((one) => <span key={one} class="saying">{one} </span>) : <><Side {...baby.value} />{roomNow.value && <Side {...roomNow.value} />}</>}</p></Slot>
+  return (
+    <Slot>
+      <p class="line resting">
+        {say.map((one) => <span key={one} class="saying">{one} </span>)}
+        {!say.length && <><Side {...baby.value} />{roomNow.value && <Side {...roomNow.value} />}</>}
+      </p>
+    </Slot>
+  )
 }
 
 export const Keys = ({ keys }: { keys: readonly Key[] }) => keys.length > 0 && (
@@ -35,9 +42,15 @@ export const Keys = ({ keys }: { keys: readonly Key[] }) => keys.length > 0 && (
   </div>
 )
 
-const Number = ({ pieces, ago, big }: Fact) => (
-  <span class={`big ${!pieces.length ? 'unwritten' : pieces.length > 1 ? 'two' : ''}`}>{pieces.length ? <>{pieces.map(({ n, unit }) => <span key={unit}><b>{n}</b> {unit} </span>)}{ago && <small>ago</small>}</> : big}</span>
-)
+function Number({ pieces, ago, big }: Fact) {
+  if (!pieces.length) return <span class="big unwritten">{big}</span>
+  return (
+    <span class={`big ${pieces.length > 1 ? 'two' : ''}`}>
+      {pieces.map(({ n, unit }) => <span key={unit}><b>{n}</b> {unit} </span>)}
+      {ago && <small>ago</small>}
+    </span>
+  )
+}
 
 // Hills and Bloom draw the facts. Blocks has its own way: see stripes.tsx.
 export function Hero() {
