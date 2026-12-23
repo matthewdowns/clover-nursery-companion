@@ -45,9 +45,11 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     const wide = Math.max(box.width, row.width) + room('left') + room('right'), high = Math.max(box.height, row.height) + room('top') + room('bottom')
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
   }
+  // A rule for something else of the same name would leave the page dim, with nothing on it.
+  const sheet = [...document.querySelectorAll('.over:not(.leaving) > .sheet')].at(-1)
+  if (sheet && !sheet.getClientRects().length) found.add(`doesn't show: ${sheet.className}`)
   // On its side, a phone shows all the digits, and what they're for, without scrolling.
-  const sheet = [...document.querySelectorAll('[data-size=usual] .over:not(.leaving) > .sheet')].at(-1)
-  if (innerHeight < 500 && sheet) {
+  if (innerHeight < 500 && sheet?.closest('[data-size=usual]')) {
     const end = (selector: string) => Math.max(0, ...[...sheet.querySelectorAll(selector)].map((el) => el.getBoundingClientRect().bottom))
     const beside = sheet.querySelector(':scope > .body:not(:has(.sizes)):has(> .digits-pad)')
     if (beside && beside.scrollHeight > beside.clientHeight + 1) found.add('scrolls beside the digits')
