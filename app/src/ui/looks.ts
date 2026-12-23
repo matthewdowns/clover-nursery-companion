@@ -24,5 +24,7 @@ export function pickLook(look: LookName, from?: { x: number; y: number }) {
   page.style.setProperty('--x', `${x}px`)
   page.style.setProperty('--y', `${y}px`)
   page.style.setProperty('--far', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`)
-  void document.startViewTransition(change).finished.finally(done)
+  const turn = document.startViewTransition(change)
+  turn.ready.catch(() => undefined) // Another look was picked before this one had begun.
+  void turn.finished.finally(done)
 }

@@ -80,6 +80,8 @@ function useKeyboard() {
     const look = () => {
       const covered = view.scale === 1 ? Math.max(0, innerHeight - view.height - view.offsetTop) : 0
       document.documentElement.style.setProperty('--keyboard', `${covered < 60 ? 0 : Math.round(covered)}px`)
+      // Once there's less room, what someone is typing in may have to move.
+      if (covered >= 60) setTimeout(() => { if (document.activeElement?.matches('input, textarea')) document.activeElement.scrollIntoView({ block: 'nearest' }) }, 50)
     }
     look()
     view.addEventListener('resize', look)

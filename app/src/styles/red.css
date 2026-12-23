@@ -10,3 +10,4 @@
   --diapers: #180000; --diapers-ink: var(--red); --air: #180000; --air-ink: var(--red); --hand: var(--red); --number: #ec0000; --faint: var(--red);
 }
 [data-amber=red][data-time=night] .tabs [aria-current] { background: #270000; }
+[data-amber=red][data-time=night] [data-flower]:not(.bed *, .mine) { --petal: #e00000; } /* Someone who picks a flower still sees its colour. */

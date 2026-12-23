@@ -70,5 +70,4 @@ legend { padding: 0; }
 .lamp stop:nth-child(3) { stop-color: var(--petal); }
 
 /* Clover has been asked, and hasn't answered yet. */
-button[aria-busy=true] { animation: busy .7s ease-in-out .15s infinite alternate; }
-@keyframes busy { to { opacity: .5; } }
+button[aria-busy=true] { opacity: .55; transition: opacity .25s .1s; }
