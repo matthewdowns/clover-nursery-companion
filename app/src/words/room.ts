@@ -1,6 +1,6 @@
 // What the room's sheets say: the air, its history, and the lights
 import { civil, type Flower, type FlowerName, type Lights, type Now } from '../core/index.ts'
-import { clockTime, inWords, long, shortDate, weekday, when, type Local, type Piece } from './time.ts'
+import { clockTime, hourSay, inWords, long, shortDate, weekday, when, type Local, type Piece } from './time.ts'
 
 // ---- The air ----
 
@@ -92,12 +92,12 @@ export const readingAt = (utc: number, range: Range, now: number, local: Local) 
 export function markSay(utc: number, range: Range, local: Local): string {
   if (range === 'week') return weekday(utc, local)
   if (range === 'year') return shortDate(utc, local)
-  const { hour } = civil(utc, local.zone)
-  return !local.twelve ? clockTime(utc, local) : hour % 12 ? `${hour % 12} ${hour < 12 ? 'am' : 'pm'}` : hour ? 'noon' : 'midnight'
+  const { hour, minute } = civil(utc, local.zone)
+  return hourSay(hour * 60 + minute, local)
 }
 // Which hour, day or four weeks a line of the list is about
 export const stretchSay = (from: number, to: number, range: Range, local: Local) =>
-  range === 'day' ? markSay(from, range, local) : range === 'week' ? `${weekday(from, local)}, ${shortDate(from, local)}` : `${shortDate(from, local)} to ${shortDate(to - 1, local)}`
+  markSay(from, range, local) + (range === 'day' ? '' : range === 'week' ? ` ${civil(from, local.zone).day}` : ` to ${shortDate(to - 1, local)}`)
 export const onAverage = 'On average'
 export const lastHeard = (utc: number, now: number, local: Local) => `Last heard at ${when(utc, now, local)}`
 export const sinceSay = (utc: number, range: Range, local: Local) => `Since ${range === 'day' ? clockTime(utc, local) : weekday(utc, local)}`

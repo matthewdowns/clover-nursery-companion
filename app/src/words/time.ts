@@ -27,6 +27,13 @@ export function clockPiece(utc: number, { zone, twelve }: Local): Piece {
 }
 export const clock = (utc: number, local: Local) => clockPiece(utc, local).n
 export const clockTime = (utc: number, local: Local) => inWords([clockPiece(utc, local)])
+// "10 pm" and "6:30 am", from minutes after midnight
+export function hourSay(minutes: number, { twelve }: Pick<Local, 'twelve'>): string {
+  const [h, m] = [Math.floor(minutes / 60), String(minutes % 60).padStart(2, '0')]
+  if (!twelve) return `${String(h).padStart(2, '0')}:${m}`
+  if (m === '00' && h % 12 === 0) return h ? 'noon' : 'midnight'
+  return `${h % 12 || 12}${m === '00' ? '' : `:${m}`}\u00a0${h < 12 ? 'am' : 'pm'}`
+}
 // "12:55 to 1:15 pm"
 export function spanWords(at: number, end: number, local: Local): string {
   const [from, to] = [clockPiece(at, local), clockPiece(end, local)]

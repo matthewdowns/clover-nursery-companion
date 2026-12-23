@@ -1,7 +1,7 @@
 // What the page with many days says
 import { civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
 import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title } from './entries.ts'
-import { long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
+import { hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
 
 export const pageName = 'Days'
 export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
@@ -31,7 +31,7 @@ export const dateName = (utc: number, now: number, local: Local) => shortDate(ut
 const dateIn = (utc: number, { zone }: Local) => civil(utc, zone).day
 // A day ends in the morning. After midnight, today still has yesterday's date, so it says until when.
 export const todayName = ({ from, to }: { from: number; to: number }, now: number, local: Local) =>
-  dateName(from, now, local) + (dateIn(from, local) === dateIn(now, local) ? '' : `, until ${hourName(civil(to, local.zone).hour, local.twelve)}`)
+  dateName(from, now, local) + (dateIn(from, local) === dateIn(now, local) ? '' : `, until ${hourSay(civil(to, local.zone).hour * 60, local)}`)
 export const ridgeName = (utc: number, ago: number, local: Local) => (ago ? `${weekday(utc, local)} ${dateIn(utc, local)}` : 'Today')
 export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
 // Where a month begins, its name says more than a 1.
@@ -52,12 +52,7 @@ export function totals({ feeds, milk, mixed, diapers, longest }: Sums, local: Lo
 export const dayLabel = (utc: number, ago: number, all: string[], count: number, local: Local) =>
   [ago < 2 ? `${dayName(utc, ago, local)}, ${monthDay(utc, local)}` : longDate(utc, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
 
-export function hourName(hour: number, twelve: boolean): string {
-  if (!twelve) return `${String(hour).padStart(2, '0')}:00`
-  return hour === 12 ? 'Noon' : `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`
-}
-
-export const lately = (minutes: number) => `Lately, about every ${tied(long(minutes))}.`
+export const lately = (minutes: number) => `Lately, a feed about every ${tied(long(minutes))}.`
 
 export const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' ? lower(contentsWords[one.d.contents ?? ''] ?? '') : '')
 

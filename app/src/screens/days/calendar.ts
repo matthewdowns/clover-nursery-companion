@@ -1,7 +1,7 @@
 // Days by their number, counted from January 1, 1970, so that they can be added up, and where the hours of one of them
 // fall. A day has 23 or 25 hours when the clocks change.
 import type { Day, Zone } from '../../core/index.ts'
-import { hourName } from '../../words/days.ts'
+import { hourSay } from '../../words/time.ts'
 
 export const numberOf = (date: string) => Date.parse(date) / 864e5
 export const dateOf = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10)
@@ -29,6 +29,6 @@ export function hoursOn(day: Day, zone: Zone, twelve: boolean): (readonly [at: n
     if (hour < start) return []
     const plain = day.from + (hour - start) * 3600
     const utc = plain + zone.offsetAt(day.from) - zone.offsetAt(plain)
-    return utc < day.to - 1800 ? [[hourOn(day, utc), hourName(hour % 24, twelve)] as const] : []
+    return utc < day.to - 1800 ? [[hourOn(day, utc), hourSay((hour % 24) * 60, { twelve })] as const] : []
   })
 }

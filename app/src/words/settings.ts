@@ -3,7 +3,7 @@ import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList } from '../cor
 import type { Choices } from '../ui/choices.ts'
 import { nameFor } from './children.ts'
 import { lookWords } from './looks.ts'
-import { ago, fullDate, monthAndDay, when, type Local } from './time.ts'
+import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts'
 
 export const title = 'Settings'
 export const pages = {
@@ -18,14 +18,6 @@ export function together(names: readonly string[], most = 4): string {
   return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0] ?? ''
 }
 export const lower = (words: string) => words.charAt(0).toLowerCase() + words.slice(1)
-
-// "10 pm" and "6:30 am", from minutes after midnight
-export function hourSay(minutes: number, { twelve }: Pick<Local, 'twelve'>): string {
-  const [h, m] = [Math.floor(minutes / 60), String(minutes % 60).padStart(2, '0')]
-  if (!twelve) return `${String(h).padStart(2, '0')}:${m}`
-  if (m === '00' && h % 12 === 0) return h ? 'noon' : 'midnight'
-  return `${h % 12 || 12}${m === '00' ? '' : `:${m}`}\u00a0${h < 12 ? 'am' : 'pm'}`
-}
 
 // ---- How a change went ----
 
