@@ -9,6 +9,7 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { ItsChild } from '../../ui/whose.tsx'
 import { guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
+import { keys } from '../../words/today.ts'
 import { refused } from '../../words/trouble.ts'
 import { Apart } from './apart.tsx'
 import { Foot } from './foot.tsx'
@@ -108,7 +109,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
       title={<Headline parts={parts} assumed={is.assumed} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
       foot={is.running && !removed && (
         <div class={side ? 'both' : ''}>
-          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{rest.stop}</button>
+          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{is.kind === 'sleep' ? keys.awake : rest.stop}</button>
           {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch}</button>}
         </div>
       )}
