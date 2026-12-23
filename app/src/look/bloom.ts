@@ -17,7 +17,7 @@ const leaves: Record<Shape, string> = {
   pointed: 'M0-52C20-68 38-96 35-119C33-136 15-146 0-159C-15-146-33-136-35-119C-38-96-20-68 0-52Z',
 }
 let paths: Record<Shape, Path2D> | undefined
-const leaf = (shape: Shape) => (paths ??= { round: new Path2D(leaves.round), pointed: new Path2D(leaves.pointed) })[shape]
+export const leaf = (shape: Shape) => (paths ??= { round: new Path2D(leaves.round), pointed: new Path2D(leaves.pointed) })[shape]
 
 // The wall behind, the arch's paper from its lit side to its edge, and the clay the buttons sit on
 export const room = byHour([
@@ -43,17 +43,17 @@ export const edgesAt = (s: Room): [wall: string, clay: string] => {
   return [wall[0]!, clay[1]!]
 }
 
-const byDay = {
+export const byDay = {
   track: '#e2dace', high: '#ffffff', low: 'rgba(105,80,58,.26)', number: '#7d7064', dot: '#c3b7a9',
   petal: ['#ffe6d6', '#f4a988'], last: ['#ffcfae', '#ec7f4e'], glow: '#ee8250', glowing: 0.75, thick: 0.92, blend: 'multiply',
   face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', diaper: '#86a47d', knob: '#fffdf9', age: 0.55,
 } as const
-const byDusk = {
+export const byDusk = {
   track: '#735d54', high: 'rgba(255,232,216,.2)', low: 'rgba(24,12,8,.5)', number: '#d9c3b5', dot: '#94796c',
   petal: ['#9c5640', '#dc8b6b'], last: ['#ffb48c', '#ff9767'], glow: '#ff9a68', glowing: 0.5, thick: 0.92, blend: 'source-over',
   face: ['#5f4c45', '#503f39'], cast: 'rgba(24,12,8,.55)', sleep: '#a3aae2', diaper: '#a4c698', knob: '#ffe9d8', age: 0.55,
 } as const
-const byNight = {
+export const byNight = {
   track: '#1c110a', high: '#25160c', low: '#000000', number: '#a3622f', dot: '#4a2b15',
   petal: ['#3a1d0a', '#8a4517'], last: ['#c76a24', '#f59a4c'], glow: '#e07a28', glowing: 0.6, thick: 0.95, blend: 'lighten',
   face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#b56c31', knob: '#ffb469', age: 0.68,
@@ -82,7 +82,7 @@ export interface BloomScene {
   diapers: readonly { t: number; open: number }[]
 }
 
-const turn = (t: number) => ((((t % 12) + 12) % 12) / 6 - 0.5) * Math.PI
+export const turn = (t: number) => ((((t % 12) + 12) % 12) / 6 - 0.5) * Math.PI
 
 export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock' | 'at' | 'dusk' | 'night'>) {
   if (s.night < 1) {

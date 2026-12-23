@@ -21,7 +21,7 @@ const beforeSunrise = 6.75
 
 let risen = false
 
-function hills(canvas: HTMLCanvasElement): Paint {
+export function hills(canvas: HTMLCanvasElement): Paint {
   const page = canvas.parentElement!
   const words = page.querySelector<HTMLElement>('.words')!
   const moves = new Moves()

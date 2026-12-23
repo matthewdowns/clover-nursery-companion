@@ -11,7 +11,11 @@ import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
 import { rememberNotes } from './screens/today/notes.ts'
 import { Passing } from './screens/today/slot.tsx'
-import { begin, line, look, stage } from './state.ts'
+import { begin, children, line, look, stage } from './state.ts'
+import { BlocksTwo } from './sketch/blocks.tsx'
+import { BloomTwo } from './sketch/bloom.tsx'
+import { HillsTwo } from './sketch/hills.tsx'
+import { idea } from './sketch/ones.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
@@ -25,10 +29,11 @@ import { followAsking } from './screens/join/asking.ts'
 import { places } from './words/frame.ts'
 
 const todays = { hills: HillsToday, bloom: BloomToday, blocks: BlocksToday }
+const twos = { hills: HillsTwo, bloom: BloomTwo, blocks: BlocksTwo } // SKETCH
 
 function Home() {
   const { tab } = place.value
-  const Today = todays[look.value]
+  const Today = (idea && children.value.length > 1 ? twos : todays)[look.value]
   const Beside = rest.value?.[tab === 'book' ? 'Book' : 'Days']
   const Third = rest.value?.RoomColumn
   return (

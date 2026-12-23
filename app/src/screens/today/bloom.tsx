@@ -15,20 +15,24 @@ import { WaitingDock } from './waiting.tsx'
 
 const around = 11.8 // hours a petal stays
 
+// SKETCH: a second flower beside the dial
+export const beside: { place?: (dial: { x: number; y: number; size: number; top: number; dock: number }, w: number, floor: number) => { x: number; y: number; size: number }; draw?: (ctx: CanvasRenderingContext2D, page: HTMLElement, time: number) => void } = {}
+
 // Where the dial goes. It takes the room between the top of the arch and the slot.
-function dialIn(page: HTMLElement, w: number) {
+export function dialIn(page: HTMLElement, w: number) {
   const top = Math.round(w * 0.06)
-  const { floor, beside } = floorOf(page)
-  const dock = beside ? floor + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
+  const { floor, beside: apart } = floorOf(page)
+  const dock = apart ? floor + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
   const room = floor - top - 6
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
   // The words in the dial can't grow. Where they'd be too small to read, they stand by themselves.
   const small = document.documentElement.dataset.size === 'large' && !(expecting.value && fits > 0.8)
   const size = small || fits < 0.55 ? 0 : fits
-  return { top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
+  const dial = { top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
+  return beside.place ? { ...dial, ...beside.place(dial, w, floor) } : dial
 }
 
-function bloom(canvas: HTMLCanvasElement): Paint {
+export function bloom(canvas: HTMLCanvasElement): Paint {
   const page = canvas.parentElement!
   const words = page.querySelector<HTMLElement>('.words')!
   const moves = new Moves()
@@ -43,6 +47,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
     page.classList.toggle('plain', !dial.size)
     words.style.setProperty('--dial', dial.size.toFixed(4))
     words.style.top = `${dial.y}px`
+    words.style.left = `${dial.x}px`
     const live = <T extends { t: number }>(list: readonly T[]) => list.filter((one) => one.t <= Math.min(t, view + 0.02) && view - one.t < around)
     const feeds = live(drawing.value.feeds)
     const last = feeds.at(-1)
@@ -61,6 +66,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
       petals: all.sort((a, b) => a.t - b.t), diapers: [...dots].map(({ item, k }) => ({ t: item.t, open: k(time) })),
       sleeps: drawing.value.sleeps.filter((one) => one.from <= t && one.to > view - 12).map((one) => [starts.to(one.id, one.from, 0.002), Math.min(one.to, t)] as const),
     })
+    beside.draw?.(ctx, page, time)
     return moves.busy(time) || petals.busy(time) || dots.busy(time) || times.busy || lasts.busy || starts.busy || breathing
   }
 }
