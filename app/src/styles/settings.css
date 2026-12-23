@@ -159,7 +159,8 @@
 [data-size=large] .settings .written:has(> .whose, > .takes-off) { grid-template-columns: 1fr; }
 [data-size=large] .settings .written > .whose { grid-area: 3 / 1; margin-top: 8px; }
 [data-size=large] .settings .written > .takes-off { grid-area: 3 / 1; justify-self: start; margin-top: 8px; }
-[data-size=large] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(84 * var(--px)), 1fr)); }
+[data-size=large] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(90 * var(--px)), 1fr)); }
+@media (max-width: 340px) { [data-size=large] .settings .kinds label { font-size: calc(13 * var(--px)); } }
 
 /* Keys */
 .settings .secret { font: var(--title); font-variant-numeric: tabular-nums; text-wrap: balance; user-select: all; }
