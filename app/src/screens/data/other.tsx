@@ -1,6 +1,6 @@
 // What a phone sees that isn't on the Clover it knew. A parent has started that one over, or it's another box: the
 // family's new one, or the one of a friend they're visiting. Nothing on this phone goes until somebody says so.
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { clover, local, setEmptied } from '../../state.ts'
 import { swap } from '../../ui/route.ts'
 import { dataWords, otherWords, photosToo, restoreWords, stillHas, stillWaiting } from '../../words/data.ts'
@@ -14,35 +14,49 @@ import { useRestore } from './restore.tsx'
 import { OnPage } from './telling.tsx'
 
 export function OtherClover() {
-  const [puts, begin] = useStep()
+  const [puts, begin, leave] = useStep()
   useEffect(() => () => setEmptied(false), []) // Once this phone sees something else, it's over.
   const { records, access } = clover.state.value
   const other = records === 'other'
-  if (puts) return other && access !== 'joined' ? <Join /> : <PutBack from={other ? 'back' : ''} />
-  return other ? <Another onPut={begin} /> : <Emptied onPut={begin} />
+  const job = clover.restorer.state.value
+  // One that has begun here shows itself, after a reload too. Any other was for the Clover before.
+  const goes = other && !!job?.back && job.state !== 'over' && job.why !== 'otherClover'
+  const put = async () => {
+    if (job) await clover.restorer.dismiss()
+    begin()
+  }
+  if (!puts && !goes) return other ? <Another onPut={() => void put()} /> : <Emptied onPut={() => void put()} />
+  return other && access !== 'joined' && !goes ? <Join /> : <PutBack from={other ? 'back' : ''} onLeave={leave} />
 }
 
-// Putting entries back is a step in the phone's history, so its Back leads here again. What Join adds to the history
-// keeps the mark.
-function useStep(): [inside: boolean, begin: () => void] {
+// Putting entries back is a step in the phone's history, so its Back leads here again. What Join adds to the history keeps
+// the mark, and is passed over once this phone is in.
+function useStep(): [inside: boolean, begin: () => void, leave: () => void] {
   const isIn = () => !!history.state?.puts
   const [inside, setInside] = useState(isIn)
   useEffect(() => {
-    const move = () => setInside(isIn())
+    const move = () => (isIn() && clover.state.value.access === 'joined' ? history.back() : setInside(isIn()))
     window.addEventListener('popstate', move)
     return () => window.removeEventListener('popstate', move)
   }, [])
-  return [inside, () => {
+  const begin = () => {
     history.pushState({ ...history.state, puts: true }, '')
     setInside(true)
-  }]
+  }
+  const leave = () => {
+    if (!inside) return
+    setInside(false)
+    history.back()
+  }
+  return [inside, begin, leave]
 }
 
-// Once it has begun, this phone is on Clover again, so it sees Today, and the rest of it on a sheet.
-function PutBack({ from }: { from: string }) {
-  const told = useRestore(from, () => swap('restore'))
-  const free = !clover.restorer.state.value
-  return <OnPage {...told} foot={<>{told.foot}{free && <button class="wide" onClick={() => history.back()}>{restoreWords.notNow}</button>}</>} />
+// Soon after it has begun, this phone is on Clover again. Then it sees Today, and the rest of this on a sheet.
+function PutBack({ from, onLeave }: { from: string; onLeave: () => void }) {
+  const told = useRestore(from, onLeave)
+  const begun = !!clover.restorer.state.value
+  useLayoutEffect(() => { if (begun) swap('restore') }, [begun])
+  return <OnPage {...told} foot={<>{told.foot}{!begun && <button class="wide" onClick={onLeave}>{restoreWords.notNow}</button>}</>} />
 }
 
 function Another({ onPut }: { onPut: () => void }) {

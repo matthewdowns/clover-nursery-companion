@@ -1,12 +1,6 @@
-// How far a backup is, and what only a person can say about it. Who somebody in it is on this Clover, if that isn't plain:
-// one question for each. And when something ended that was still going.
-import { childOf, personOf, type Choices, type Entry, type Ready, type Restoring } from '../../core/index.ts'
-
-// How many of the entries that were missing are back. Only what Clover said it took counts, and not how far it is through the
-// file: most of that may have been here before. `fresh` is how many were missing, and `adds` that with the names and
-// settings, which go first. After a reload nobody knows which is which.
-export const backBy = ({ tally }: Pick<Restoring, 'tally'>, plan?: { fresh: number; adds: number }) =>
-  (plan ? Math.max(0, tally.added - (plan.adds - plan.fresh)) : tally.added)
+// What only a person can say about a backup. Who somebody in it is on this Clover, if that isn't plain: one question for
+// each. And when something ended that was still going.
+import { childOf, personOf, type Choices, type Entry, type Ready } from '../../core/index.ts'
 
 interface Someone {
   number: number

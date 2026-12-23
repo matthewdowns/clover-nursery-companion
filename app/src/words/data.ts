@@ -1,6 +1,7 @@
 // What the app says about the family's data: the copies of it, putting one back, and starting over. Every sentence says
 // what's true now, or what will happen, and nothing in between.
-import type { End, Match, Pausing, Row, Unready } from '../core/index.ts'
+import type { Match, Pausing, Row, Unready } from '../core/index.ts'
+import type { Came, Sums } from '../screens/data/sums.ts'
 import { number, percent, size } from './clover.ts'
 import { lower, titleInside } from './entries.ts'
 import { fullDate, many, when, type Local } from './time.ts'
@@ -89,25 +90,17 @@ export const cantAsk = { say: 'Clover doesn’t answer.', more: 'Nothing has cha
 export const addsSay = (n: number, back: boolean, local: Local) =>
   (n ? `${back ? 'This phone' : 'This file'} adds ${count(n, 'entry', local)}.` : `Every entry ${back ? 'on this phone' : 'in this file'} is on Clover already.`)
 
-interface Sums {
-  names: number // And settings
-  here: number
-  updates: number
-  gone: number
-  leftOut: number
-  unknown: number
-}
 // What else is good to know before it starts, the most important first
-export function planSay({ names, here, updates, gone, leftOut, unknown }: Sums, trouble: 'cutShort' | 'damaged' | null, unreadable: number, local: Local): string[] {
+export function planSay({ fresh, newer, same, gone, names, leftOut, unknown }: Sums & { unknown: number }, trouble: 'cutShort' | 'damaged' | null, unreadable: number, local: Local): string[] {
   return lines(
     trouble === 'cutShort' && 'The end of this file is missing. What’s there can still be added.',
     trouble === 'damaged' && 'Part of this file was changed or damaged. What can be read can still be added.',
     unreadable > 0 && `${count(unreadable, 'line', local)} can’t be read.`,
     some(unknown, 'needs a newer Clover. Update it first, or it’s left out.', 'need a newer Clover. Update it first, or they’re left out.', local),
     some(leftOut, 'is about someone who can’t be added, so it’s left out.', 'are about someone who can’t be added, so they’re left out.', local),
-    some(updates, 'is older on Clover. It gets the newer one.', 'are older on Clover. It gets the newer ones.', local),
+    some(newer, 'is older on Clover. It gets the newer one.', 'are older on Clover. It gets the newer ones.', local),
     names > 0 && 'Names and settings that Clover doesn’t have come along.',
-    some(here, 'is on Clover already, and stays as it is.', 'are on Clover already, and stay as they are.', local),
+    fresh > 0 && some(same, 'is on Clover already, and stays as it is.', 'are on Clover already, and stay as they are.', local),
     some(gone, 'was removed here, and stays removed.', 'were removed here, and stay removed.', local),
   )
 }
@@ -116,9 +109,10 @@ export const matchSay = ({ name, to, toName, why }: Match) =>
   (!name || to === null ? '' : toName && toName !== name ? `${name} is ${toName} here.` : why === 'free' || why === 'moved' ? `${name} is new here.` : '')
 export const whoIs = (name: string) => `Is ${name} one of these?`
 
-export const addingSay = (n: number, of: number | undefined, local: Local) =>
-  (of === undefined ? `${count(n, 'entry', local)} ${n === 1 ? 'is' : 'are'} back so far.`
-  : of ? `${number(n, local)} of ${count(of, 'entry', local)} ${of === 1 ? 'is' : 'are'} back.` : 'Some entries are older on Clover.')
+export const addingSay = (n: number, sums: Sums | undefined, local: Local) =>
+  (!sums ? `${count(n, 'entry', local)} ${n === 1 ? 'is' : 'are'} back so far.`
+  : sums.fresh ? `${number(n, local)} of ${count(sums.fresh, 'entry', local)} ${sums.fresh === 1 ? 'is' : 'are'} back.`
+  : sums.newer ? 'Some entries are older on Clover.' : 'Nothing was missing.')
 // `sofar` is how many are back.
 export function pausedSay(why: Pausing, sofar: string): { say: string; more: string } {
   switch (why) {
@@ -138,13 +132,13 @@ export const neverEnded = ({ versions }: Row, now: number, local: Local) => {
 }
 
 export const addedSay = (n: number, local: Local) => (n ? `${count(n, 'entry', local)} ${n === 1 ? 'is' : 'are'} back.` : 'Nothing was missing.')
-export function tallySay(tally: Record<End, number>, thinned: number, local: Local): string[] {
+export function tallySay({ newer, stayed, leftOut, refused }: Came, thinned: number, local: Local): string[] {
   return lines(
-    some(tally.updated, 'is the newer one now.', 'are the newer ones now.', local),
-    some(tally.here + tally.kept, 'stayed as it was.', 'stayed as they were.', local),
+    some(newer, 'is the newer one now.', 'are the newer ones now.', local),
+    some(stayed, 'stayed as it was.', 'stayed as they were.', local),
     some(thinned, 'came back without some of its history.', 'came back without some of their history.', local),
-    some(tally.leftOut, 'was left out.', 'were left out.', local),
-    some(tally.refused, 'couldn’t be added:', 'couldn’t be added:', local),
+    some(leftOut, 'was left out.', 'were left out.', local),
+    some(refused, 'couldn’t be added:', 'couldn’t be added:', local),
   )
 }
 export function photosSay({ added, known, strange }: { added: number; known: number; strange: number }): { say: string; more: string } {

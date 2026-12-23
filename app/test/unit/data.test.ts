@@ -2,6 +2,8 @@
 // words for it, the picture of the days, the spreadsheet, and what somebody is asked.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { singleIds } from '../../src/core/kinds.ts'
+import { makePlan, type Here } from '../../src/core/plan.ts'
 import type { Ready } from '../../src/core/restore.ts'
 import type { SyncState } from '../../src/core/sync.ts'
 import { posixZone } from '../../src/core/time.ts'
@@ -9,7 +11,8 @@ import type { Details, Entry, Kind, Room } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { logged, rowOf, shapes } from '../../src/screens/data/days.ts'
 import { daysLeft, ills, partNames, stopped, waves, type Health, type Ill } from '../../src/screens/data/health.ts'
-import { backBy, endsOf, nextQuestion } from '../../src/screens/data/questions.ts'
+import { endsOf, nextQuestion } from '../../src/screens/data/questions.ts'
+import { cameOf, sumUp, type Sums } from '../../src/screens/data/sums.ts'
 import { tableOf } from '../../src/screens/data/table.ts'
 import { illSay, maybeThere, notJoined, numbersInside, partsInside, percent, size } from '../../src/words/clover.ts'
 import * as words from '../../src/words/data.ts'
@@ -284,14 +287,50 @@ test('first who this phone is, then one question for each who isn’t plain, and
   assert.equal(nextQuestion(asked, alex.answer(2)), undefined)
 })
 
-test('only what Clover said it took counts as back', () => {
-  const by = (added: number, plan?: { fresh: number; adds: number }) => backBy({ tally: { added, updated: 0, here: 1781, kept: 0, refused: 0, leftOut: 0 } }, plan)
-  const plan = { fresh: 1400, adds: 1404 }
-  assert.deepEqual([by(0, plan), by(3, plan), by(40, plan), by(1404, plan), by(40)], [0, 0, 36, 1400, 40]) // The first four are names.
-  assert.equal(words.addingSay(by(40, plan), 1400, us), '36 of 1,400 entries are back.')
+// The core's own plan, and what it comes down to
+const later = (one: Entry, more: Partial<Entry> = {}) => ({ ...one, rev: one.rev + 1, ...more }) as Entry
+function planned(versions: Entry[], here: Entry[], more: Partial<Here> = {}) {
+  const at: Here = { storeId: 'a', previousStoreId: null, you: 1, used: [1], untouched: {}, entries: new Map(here.map((one) => [one.id, one])), ...more }
+  const plan = makePlan({ storeId: 'a', versions }, at)
+  return { ...sumUp({ ...plan, here: at }), ...plan.summary }
+}
+const tally = (more: Partial<Record<'added' | 'updated' | 'here' | 'kept' | 'refused' | 'leftOut', number>>) => ({ added: 0, updated: 0, here: 0, kept: 0, refused: 0, leftOut: 0, ...more })
+const nothing: Sums = { fresh: 0, newer: 0, same: 0, gone: 0, names: 0, adds: 0, updates: 0, leftOut: 0 }
+
+test('names and settings come along, but are never counted as entries', () => {
+  const [feed, never, bath, diaper, note, letter] = [entry('bottle', now), entry('tummy', now), entry('bath', now), entry('diaper', now), entry('note', now), entry('letter', now)]
+  const [robin, jo] = [shared('person', 1, 'Robin'), shared('person', 2, 'Jo')]
+  const { fresh, sums } = planned(
+    [jo, robin, later(robin), feed, never, later(never, { removed: true }), bath, diaper, later(diaper), note, letter],
+    [robin, bath, diaper, later(note, { removed: true }), later(letter, { removed: true, textDropped: true })],
+  )
+  assert.deepEqual(fresh, [feed])
+  assert.deepEqual(sums, { fresh: 1, newer: 1, same: 1, gone: 2, names: 2, adds: 3, updates: 2, leftOut: 0 })
+  const came = (more: Parameters<typeof tally>[0]) => cameOf(tally(more), sums)
+  assert.equal(came({ added: 2 }).back, 0) // Those that nobody sees go first.
+  assert.deepEqual(came({ added: 3, updated: 2, here: 1, kept: 2 }), { back: 1, newer: 1, stayed: 1, refused: 0, leftOut: 0 })
+  assert.equal(came({ added: 2, updated: 1, here: 1, kept: 4 }).stayed, 3) // Another phone was faster.
+  assert.equal(came({ added: 2, updated: 2, here: 1, kept: 2, refused: 1 }).stayed, 1)
+})
+
+test('the units of a new Clover are nothing that’s older there', () => {
+  const units = (volume: string) => ({ ...entry('units', now, { json: JSON.stringify({ volume }) }), id: singleIds.units }) as Entry
+  const { sums, updates } = planned([units('ml'), entry('bottle', now)], [units('oz')], { storeId: 'b', untouched: { units: { volume: 'oz' } } })
+  assert.deepEqual([updates, sums.newer, sums.names, sums.fresh], [1, 0, 1, 1])
+  assert.deepEqual(words.planSay({ ...sums, unknown: 0 }, null, 0, us), ['Names and settings that Clover doesn’t have come along.'])
+  assert.deepEqual(words.tallySay(cameOf(tally({ added: 1, updated: 1 }), sums), 0, us), [])
+})
+
+test('how far it is says only what Clover took', () => {
+  const sums = { ...nothing, fresh: 1400, adds: 1404 }
+  const back = (added: number, of?: Sums) => cameOf(tally({ added, here: 1781 }), of).back
+  assert.deepEqual([back(0, sums), back(3, sums), back(40, sums), back(1404, sums), back(40)], [0, 0, 36, 1400, 40])
+  assert.equal(words.addingSay(36, sums, us), '36 of 1,400 entries are back.')
   assert.equal(words.addingSay(1, undefined, us), '1 entry is back so far.')
   for (const n of [0, 2, 1204]) fine(words.addingSay(n, undefined, uk))
-  fine(words.addingSay(0, 0, us)) // Nothing was missing, and Clover only gets newer versions.
+  for (const newer of [0, 3]) fine(words.addingSay(0, { ...nothing, newer }, us))
+  // Each entry is counted once, however the core arrives at it.
+  assert.equal(cameOf(tally({ kept: 1771 }), { ...nothing, same: 1760 }).stayed, 1760)
 })
 
 test('something that never ended can only have ended when it could', () => {
@@ -303,22 +342,22 @@ test('something that never ended can only have ended when it could', () => {
 })
 
 test('a plan and what came of it are said right for none, for one and for many', () => {
-  const none = { names: 0, here: 0, updates: 0, gone: 0, leftOut: 0, unknown: 0 }
-  assert.deepEqual(words.planSay(none, null, 0, us), [])
+  assert.deepEqual(words.planSay({ ...nothing, unknown: 0 }, null, 0, us), [])
   for (const n of [1, 2, 1204]) {
     for (const local of [us, uk]) {
-      const plan = words.planSay({ names: n, here: n, updates: n, gone: n, leftOut: n, unknown: n }, 'cutShort', n, local)
-      const tally = words.tallySay({ added: n, updated: n, here: n, kept: 0, refused: n, leftOut: n }, n, local)
-      assert.deepEqual([plan.length, tally.length], [8, 5])
-      for (const one of [...plan, ...tally]) fine(one)
+      const sums: Sums = { fresh: n, newer: n, same: n, gone: n, names: n, adds: n, updates: n, leftOut: n }
+      const plan = words.planSay({ ...sums, unknown: n }, 'cutShort', n, local)
+      const end = words.tallySay({ back: n, newer: n, stayed: n, refused: n, leftOut: n }, n, local)
+      assert.deepEqual([plan.length, end.length], [8, 5])
+      for (const one of [...plan, ...end]) fine(one)
       for (const back of [true, false]) fine(words.addsSay(n, back, local))
       fine(words.addedSay(n, local))
-      fine(words.addingSay(0, n, local))
+      fine(words.addingSay(0, sums, local))
     }
   }
   fine(words.addsSay(0, true, us))
   fine(words.addedSay(0, us))
-  assert.equal(words.addingSay(412, 1204, us), '412 of 1,204 entries are back.')
+  assert.equal(words.addingSay(412, { ...nothing, fresh: 1204 }, us), '412 of 1,204 entries are back.')
   for (const why of ['full', 'damaged', 'notSaving', 'notAllowed', 'otherClover', 'stopped', 'failed'] as const) {
     const { say, more } = words.pausedSay(why, '412 of 1,204 entries are back.')
     fine(say)
