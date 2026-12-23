@@ -242,7 +242,7 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 
 - **744 px and up:** Today on the left (at most 460 px, with its dock), Days or Book on the right, tabs down the left edge.
 - **1100 px and up:** the open entry or Room is a third column instead of a sheet.
-- **Phones in landscape:** the picture and the sentence on the left, the dock on the right. A sheet has its buttons on the right too. A number pad fills that half, under the switch for whose it is, with the number and Save on the left. Only pictures and backgrounds reach into the margins that the phone keeps.
+- **Phones in landscape:** the picture and the sentence on the left, the dock on the right. A sheet has its buttons on the right too. A number pad fills that half, under the switch for whose it is. The number, what belongs to it and Save are on the left, in sight without scrolling. Only pictures and backgrounds reach into the margins that the phone keeps.
 
 ## Night
 

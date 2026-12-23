@@ -273,16 +273,23 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   .clock .digits-pad button { min-height: 44px; }
   .clock .trio button { min-height: 48px; padding: 2px 4px; }
 }
-/* On a phone on its side, nothing scrolls beside the digits. */
+/* On a phone on its side, nothing scrolls beside the digits. A small one leaves them a little less than half. */
 @media (max-height: 500px) and (min-width: 540px) {
   .clock .chips { gap: 5px; }
   .clock .chips button { min-width: 44px; padding-inline: 12px; }
 }
+@media (max-height: 500px) and (min-width: 540px) and (max-width: 735px) {
+  .sheet.clock > .body.body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .sheet.clock > .foot.foot { width: 53.5%; }
+  .clock .trio b { font-size: calc(17 * var(--px)); }
+  .clock .chips button { padding-inline: 9px; }
+}
 @media (max-height: 340px) and (min-width: 540px) {
-  .sheet.clock > .body { padding-top: 4px; }
+  :where(.body) > .typed { font-size: calc(72 * var(--px)); }
+  .sheet.clock > .body { padding-top: 2px; }
   .sheet.clock > .body > * + * { margin-top: 2px; }
   .clock .trio { gap: 2px; }
   .clock .trio b { font-size: calc(15 * var(--px)); }
   .clock .typed { padding-top: 0; font-size: calc(46 * var(--px)); line-height: 1; }
-  .clock .chips button { padding-inline: 8px; font-size: calc(15 * var(--px)); }
+  .clock .chips button { padding-inline: 6px; font-size: calc(15 * var(--px)); }
 }

@@ -5,8 +5,8 @@ import type { Page } from 'playwright-core'
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
-// What sticks out sideways, words that are cut off, what's too small to read or to touch, and what lies in the margins that a phone
-// keeps for its camera and its round corners
+// What sticks out sideways, words that are cut off, what's too small to read or to touch, what lies in the margins that a phone keeps
+// for its camera and its round corners, and digits on a phone on its side that don't leave everything else in sight
 export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
   const found = new Set<string>()
   const kept = (side: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--${side}`)) || 0
@@ -45,6 +45,8 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     const wide = Math.max(box.width, row.width) + room('left') + room('right'), high = Math.max(box.height, row.height) + room('top') + room('bottom')
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
   }
+  const beside = document.querySelector('[data-size=usual] .sheet > .body:not(:has(.sizes)):has(> .digits-pad)')
+  if (innerHeight < 500 && beside && beside.scrollHeight > beside.clientHeight + 1) found.add('scrolls beside the digits')
   return [...found]
 }, within)
 
@@ -125,7 +127,8 @@ export async function faint(page: Page, within = '.app') {
       drop.fillRect(0, 0, 1, 1)
       const [r = 0, g = 0, b = 0, full = 0] = drop.getImageData(0, 0, 1, 1).data
       const a = (full / 255) * there
-      const place = at.map(Math.floor) as [number, number, number, number] // Never a row past the edge, which would be black
+      // Only what's wholly inside: a frame beside it isn't behind it, and past the edge of the screen all is black.
+      const place = at.map((one, i) => (i < 2 ? Math.ceil(one) : Math.floor(one))) as [number, number, number, number]
       const [{ data: letters }, { data }] = [withWords.getImageData(...place), without.getImageData(...place)]
       const seen: { ratio: number; back: string }[] = []
       const inked = (i: number) => Math.abs(letters[i]! - data[i]!) + Math.abs(letters[i + 1]! - data[i + 1]!) + Math.abs(letters[i + 2]! - data[i + 2]!) > 30
