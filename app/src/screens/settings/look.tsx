@@ -32,7 +32,7 @@ export function Look() {
         <legend>{words.atNight}</legend>
         <div class="ways">
           {nights.map((one) => (
-            <label key={one} class={one}>
+            <label key={one} data-night={one}>
               <input type="radio" name="night" checked={night === one} onChange={() => choose({ night: one })} />
               <b aria-hidden="true">{clock(now.value, local.value)}</b>{nightWords[one]}
             </label>
