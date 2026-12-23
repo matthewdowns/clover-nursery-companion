@@ -257,26 +257,30 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   await robin.page.goto(`${home}#join=${await kit.board.code()}`)
   await sees(robin, /Who’s this phone/)
   const { utc } = await apiOf(robin.page).hello()
-  const { versions } = familyAt('twins', utc! - 5 * minute, homeOf('twins'), 14)
+  const { versions } = familyAt('twins', utc! - 5 * minute, homeOf('twins'), 21)
   const file = fileOf(versions)
   await tap(robin, 'We had a Clover before')
   await choose(robin, file)
   await sees(robin, /Which of these is you/)
-  await tap(robin, 'Robin')
-  await sees(robin, /This file adds \d+ entries\..*Wren, Lark, Ash and Jo are new here\./)
-  const [, n] = /adds (\d+) entries/.exec(await words(robin))!
+  await tap(robin, 'None of these') // Too quickly
+  await robin.page.context().route(/\/restore$/, (route) => void setTimeout(() => void route.continue().catch(() => {}), 300)) // A real one takes longer than the simulator.
+  await sees(robin, /This file adds [\d,]+ entries\..*Wren, Lark, Robin, Ash and Jo are new here\./)
+  const [, n] = /adds ([\d,]+) entries/.exec(await words(robin))!
   await tap(robin, 'Add them')
 
-  const back = async () => Number(new RegExp(`(\\d+) of ${n} entries are back`).exec(await words(robin))?.[1] ?? 0)
+  const back = async () => Number((new RegExp(`([\\d,]+) of ${n} entries are back`).exec(await words(robin))?.[1] ?? '0').replace(',', ''))
   await until(async () => (await back()) > 0, 'some are back')
   robin.away(true)
   await sees(robin, /Clover is out of reach\. This goes on when it’s back\./, 30_000)
   const then = await back()
-  assert.ok(then < Number(n))
+  assert.ok(then < Number(n!.replace(',', '')))
   robin.away(false)
   await until(async () => (await back()) > then, 'it goes on', 30_000)
 
   await robin.reopen()
+  await sees(robin, /This Clover looks after Wren and Lark\. Who’s this phone\?/)
+  await moment(robin)
+  await tap(robin, 'Robin')
   await sees(robin, /How should your day look/)
   await moment(robin)
   await tap(robin, /^Use /)

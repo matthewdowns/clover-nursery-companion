@@ -2,7 +2,7 @@
 import { untracked, useComputed, useSignalEffect } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
-import { child, children, clover, me, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
+import { child, children, clover, me, people, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { open, place } from '../../ui/route.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
@@ -12,6 +12,7 @@ import { asking } from './asking.ts'
 import { Born, Due } from './day.tsx'
 import { Baby, Feeding, Marks, Others } from './family.tsx'
 import { HomeScreen, safari, There } from './homescreen.tsx'
+import { Which } from './joining.tsx'
 import { Glow, Truths } from './last.tsx'
 import { Name, PickFlower, PickLook, type Step } from './me.tsx'
 import { answers, most, Picture, waits } from './picture.tsx'
@@ -22,7 +23,7 @@ import { arrive, goBack, goTo, justCame, step, useWay } from './way.ts'
 const about = ['child', 'others', 'feeds', 'place', 'doctors', 'glow']
 const steps: Record<string, ComponentType<Step>> = {
   home: ({ done }) => <HomeScreen done={done} go={go} />, there: There,
-  name: Name, flower: PickFlower, look: PickLook, child: () => <Baby go={go} />, born: Born, due: Due, marks: Marks, others: Others, feeds: Feeding, place: Place, doctors: Doctors, glow: Glow, truths: Truths,
+  name: (at) => (mine.value || !people.value.length ? <Name {...at} /> : <Which />), flower: PickFlower, look: PickLook, child: () => <Baby go={go} />, born: Born, due: Due, marks: Marks, others: Others, feeds: Feeding, place: Place, doctors: Doctors, glow: Glow, truths: Truths,
 }
 const answered: Record<string, () => unknown> = {
   name: () => mine.value?.name, flower: () => known(mine.value?.id).colour, look: () => choices.value.look, child: () => child.value,
@@ -58,7 +59,7 @@ export function Setup() {
   const asks = useComputed(() => personAt(me.value) && asking.value[0]?.request)
   useSignalEffect(() => { if (asks.value) untracked(() => { if (place.value.over.at(-1) !== 'join') open('join') }) })
   const job = clover.restorer.state.value
-  if ((isKnown.value || job?.state !== 'going') && (settingUp.value || isKnown.value || clover.state.value.caughtUp)) return <Questions key={String(again)} again={!!job || (again && !was)} />
+  if ((child.value || job?.state !== 'going') && (settingUp.value || isKnown.value || clover.state.value.caughtUp)) return <Questions key={String(again)} again={!!job || (again && !was)} />
   return <main class="asking" data-step="going"><Picture /><Moment /></main>
 }
 
@@ -78,7 +79,7 @@ function Questions({ again }: { again: boolean }) {
   const now = ['home', 'there', 'truths', ...all].includes(partOf(step.value)) ? step.value : start
   const nth = asks.indexOf(partOf(now))
   const last = asks.includes('child') ? 'truths' : asks.at(-1)
-  const before = now === 'there' || (!nth && onIPhone) ? 'home' : now !== partOf(now) ? partOf(now) : now === 'home' ? undefined : asks[(nth < 0 ? asks.length : nth) - 1]
+  const before = step.value === 'else' ? now : now === 'there' || (!nth && onIPhone) ? 'home' : now !== partOf(now) ? partOf(now) : now === 'home' ? undefined : asks[(nth < 0 ? asks.length : nth) - 1]
 
   // Today needs to know who this is, and Clover gives everyone their number. Until it has, this page stays.
   const [ends, setEnds] = useState(false)

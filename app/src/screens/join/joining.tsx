@@ -100,8 +100,8 @@ function Gone({ ended }: { ended: boolean }) {
   )
 }
 
-// Someone held the button on Clover, so it doesn't know who came in.
-function Which() {
+// Someone held the button on Clover, so it doesn't know who came in. Or they put a backup back, and said they're nobody in it.
+export function Which() {
   const [name, setName] = useState('')
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
