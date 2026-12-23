@@ -28,10 +28,17 @@ check('the days turn back past every gap, to the first thing that was written do
   begin(page)
   const stop = followDays()
   await until(() => today.value - first.value === 95, 'the log reaches past the first gap')
-  while (picked.value > first.value) {
-    turn(1)
-    await until(() => isHere(picked.value), 'the page is here')
+  const goBack = async () => {
+    while (picked.value > first.value) {
+      turn(1)
+      await until(() => isHere(picked.value), 'the page is here')
+    }
+    assert.equal(today.value - picked.value, 180)
   }
-  assert.equal(today.value - picked.value, 180)
+  await goBack()
+  turn(-180)
+  await page.unload() // As it does when the app comes back into sight on Today
+  await until(() => isHere(today.value - 8), 'the page before is here again')
+  await goBack()
   stop()
 })

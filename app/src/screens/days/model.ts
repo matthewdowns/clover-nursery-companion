@@ -30,11 +30,12 @@ const born = computed(() => {
   const cameLater = several.value && now.value - Date.parse(child.value?.born ?? '') / 1000 > 366 * DAY
   return (!cameLater && numberOf(child.value?.born ?? '')) || Infinity
 })
-const older = signal({ whose: 0, day: Infinity }) // The last day with anything on it before all that's here
-export const first = computed(() => {
-  const oldest = mine.value.at(-1)
-  return Math.min(picked.value, oldest ? dayNumber(oldest.at) : Infinity, born.value, older.value.whose === child.value?.number ? older.value.day : Infinity)
+const older = signal({ whose: 0, day: Infinity }) // The first day known to have anything on it, here or not
+const oldest = computed(() => {
+  const one = mine.value.at(-1)
+  return Math.min(one ? dayNumber(one.at) : Infinity, older.value.whose === child.value?.number ? older.value.day : Infinity)
 })
+export const first = computed(() => Math.min(picked.value, born.value, oldest.value))
 export const lit = signal<{ id: string; day: number } | undefined>(undefined) // The entry that the search led to
 export function pick(n: number) {
   lit.value = undefined
@@ -125,8 +126,8 @@ async function load(from: number) {
   stuck.value = false
   const since = Math.min(from, here)
   let all = since === here || (await clover.loadFrom(since))
-  let day = Infinity
-  if (all && born.value === Infinity) {
+  let day = oldest.value
+  if (all && born.value === Infinity && day >= dayNumber(since)) {
     const before = await clover.newestBefore(since, (one) => isDaily(one, whose))
     all = before.all
     if (before.entry) day = dayNumber(before.entry.at)
