@@ -203,7 +203,7 @@ export class Sync {
       const left = (await db.run(false, (tx) => tx.queue())).some((one) => !one.held)
       if (left) this.#later(retryAfter)
       else if (this.#visible && this.state.link === 'polling') {
-        this.#needs.add('now')
+        this.#needs.add('now').add('settings') // `now` tells about new entries, but not about settings.
         this.#later(retryAfter)
       }
     } catch (error) {

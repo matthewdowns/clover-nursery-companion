@@ -516,6 +516,8 @@ check("live: a stream that never says anything doesn't keep a phone waiting", as
   const { id } = await logged(other, diaper)
   await until(() => page.state.value.link === 'polling', 'it asks in turn')
   await until(() => shown(page, id)?.save === 'saved', 'it hears of an entry')
+  clover.settings.quietStartMinute = 1200
+  await until(() => page.state.value.settings?.quietStartMinute === 1200, 'it hears of new quiet hours', 8000)
 })
 
 check('old days that a screen asked for are let go again, and come back when somebody asks', async ({ clover, phone, open }) => {
