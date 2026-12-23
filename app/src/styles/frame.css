@@ -59,12 +59,11 @@
   .sheet > .body:has(> :is(.digits-pad, .sizes, .reading)) + .foot::before { display: block; }
   .sheet > .body:has(> .digits-pad) { grid-template-rows: repeat(4, max-content) minmax(calc(50 * var(--px) + 14px), 1fr); }
   .sheet > .body:has(+ .foot) > .digits-pad { grid-area: 1 / 2 / -1 / 3; position: sticky; top: 0; align-self: start; margin: 0; }
+  .sheet > .body:has(+ .foot) > .ofwhom ~ .digits-pad { grid-row: 2; }
   .sheet :is(.body > .digits-pad, .padfold) button { min-height: clamp(44px, (100dvh - 130px - var(--bottom)) / 4, 58px); }
   .sheet > .body:has(> :is(.sizes, .reading)) { grid-template-rows: none; grid-auto-rows: max-content; }
   .sheet .body:has(> :is(.sizes, .reading)) > * { grid-column: 2; }
-  .sheet .body:has(> :is(.sizes, .reading)) > .ofwhom { grid-column: 1 / -1; }
   .sheet .body > :is(.sizes, .reading) { grid-area: 1 / 1 / span 9 / 2; position: sticky; top: 0; align-self: start; padding-bottom: calc(50 * var(--px) + 14px); }
-  .sheet .body > .ofwhom ~ :is(.sizes, .reading) { grid-row: 2 / span 9; }
 }
 
 /* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
