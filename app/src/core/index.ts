@@ -42,7 +42,11 @@ export { canRun, childrenOf, isFeed, kinds, type SingleKind } from './kinds.ts'
 export type { Held, SaveState, Seen, Waiting } from './model.ts'
 export type { Choices, Match, Plan, Summary } from './plan.ts'
 export type { Ready, Restorer, Restoring, Unready } from './restore.ts'
-export { membersOf } from './shared.ts'
+export {
+  childOf, contactsOf, familyOf, flowerColours, flowerShapes, howToOf, membersOf, offOf, personOf, usualRoom, waysToFeed,
+  type Card, type Child, type Contact, type Contacts, type Family, type FlowerColour, type FlowerShape, type Members,
+  type Person, type WayToFeed,
+} from './shared.ts'
 export type { End, Pausing, Row } from './shelf.ts'
 export type { Clover, CopyState, LinkJoin, Outcome, Receipt, Refusal, StartedOver } from './store.ts'
 export type { Access, Link, Records, SyncState } from './sync.ts'

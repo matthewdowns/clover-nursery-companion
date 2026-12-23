@@ -1,8 +1,9 @@
 // The family's shared settings are entries too, each with its members in one JSON text. A member this
 // app doesn't know is kept when it writes, since newer ones may use it.
+import { kinds } from './kinds.ts'
 import { defaultDayStart } from './time.ts'
+import type { Entry, Kind } from './types.ts'
 import { american, metric, type Units } from './units.ts'
-import type { Entry } from './types.ts'
 
 export type Members = Record<string, unknown>
 
@@ -30,10 +31,135 @@ export function unitsOf(entry: Entry | undefined, language: string): Units {
   }
 }
 
-// `family` holds {dayStart}, in minutes after midnight.
+// `family` holds {dayStart}, in minutes after midnight, and more. See familyOf.
 export function dayStartOf(entry: Entry | undefined): number {
   const { dayStart } = membersOf(entry)
-  return Number.isInteger(dayStart) && (dayStart as number) >= 0 && (dayStart as number) < 1440
-    ? (dayStart as number)
-    : defaultDayStart
+  return minuteOf(dayStart) ?? defaultDayStart
+}
+
+const minuteOf = (value: unknown) =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) < 1440 ? (value as number) : null
+const textOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+const oneOf = <T extends string>(value: unknown, all: readonly T[]) => (all.includes(value as T) ? (value as T) : null)
+const listOf = (value: unknown): Members[] =>
+  Array.isArray(value) ? value.filter((one): one is Members => typeof one === 'object' && one !== null) : []
+
+// A day on the calendar, whatever the zone: YYYY-MM-DD
+function dateOf(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(value)) return null
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? value : null
+}
+
+export const flowerColours = ['marigold', 'peony', 'iris', 'cornflower', 'buttercup', 'sage'] as const
+export type FlowerColour = (typeof flowerColours)[number]
+export const flowerShapes = ['round', 'pointed'] as const
+export type FlowerShape = (typeof flowerShapes)[number]
+
+export interface Person {
+  id: string
+  number: number
+  name: string // Empty until somebody writes one
+  colour: FlowerColour
+  shape: FlowerShape
+}
+
+// Until somebody picks a flower, it follows from the number, so two people never start with the same one.
+export function personOf(entry: Entry<'person'>): Person {
+  const { name, colour, shape } = membersOf(entry)
+  const number = entry.d.number ?? 0
+  const nth = Math.max(0, number - 1)
+  return {
+    id: entry.id,
+    number,
+    name: textOf(name),
+    colour: oneOf(colour, flowerColours) ?? flowerColours[nth % flowerColours.length]!,
+    shape: oneOf(shape, flowerShapes) ?? flowerShapes[nth % flowerShapes.length]!,
+  }
+}
+
+export interface Child {
+  id: string
+  number: number
+  name: string
+  born: string | null // Null while the family is still waiting
+  bornAt: number | null // Minutes after midnight
+  due: string | null
+}
+
+export function childOf(entry: Entry<'child'>): Child {
+  const { name, born, bornAt, due } = membersOf(entry)
+  return {
+    id: entry.id,
+    number: entry.d.number ?? 0,
+    name: textOf(name),
+    born: dateOf(born),
+    bornAt: minuteOf(bornAt),
+    due: dateOf(due),
+  }
+}
+
+export const waysToFeed = ['breast', 'bottle', 'both', 'tube', 'see'] as const
+export type WayToFeed = (typeof waysToFeed)[number]
+
+export interface Family {
+  feeds: WayToFeed // `see` until somebody says how
+  country: string | null // Two letters, such as US
+  room: [number, number] // The temperatures the family likes, in °C
+  paused: boolean // "Pause Clover"
+  dedication: string
+}
+
+export const usualRoom: [number, number] = [18, 22]
+
+export function familyOf(entry: Entry | undefined): Family {
+  const { feeds, country, room, paused, dedication } = membersOf(entry)
+  const [low, high] = Array.isArray(room) ? room : []
+  const fits = typeof low === 'number' && typeof high === 'number' && low >= 5 && high <= 40 && low < high
+  return {
+    feeds: oneOf(feeds, waysToFeed) ?? 'see',
+    country: typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : null,
+    room: fits ? [low, high] : usualRoom,
+    paused: paused === true,
+    dedication: textOf(dedication),
+  }
+}
+
+export interface Card {
+  title: string
+  text: string
+}
+export const howToOf = (entry: Entry | undefined): Card[] =>
+  listOf(membersOf(entry).cards)
+    .map((one) => ({ title: textOf(one.title), text: textOf(one.text) }))
+    .filter((one) => one.title || one.text)
+
+export interface Contact {
+  name: string
+  phone: string
+}
+export interface Contacts {
+  doctor: Contact | null
+  outOfHours: Contact | null
+  parents: Contact[]
+  others: Contact[]
+}
+export function contactsOf(entry: Entry | undefined): Contacts {
+  const { doctor, outOfHours, parents, others } = membersOf(entry)
+  const read = (value: unknown) =>
+    listOf(value)
+      .map((one) => ({ name: textOf(one.name), phone: textOf(one.phone) }))
+      .filter((one) => one.name || one.phone)
+  return {
+    doctor: read([doctor])[0] ?? null,
+    outOfHours: read([outOfHours])[0] ?? null,
+    parents: read(parents),
+    others: read(others),
+  }
+}
+
+// `display` holds {off}: the kinds a family doesn't use. A kind that comes with an update starts on.
+export const offOf = (entry: Entry | undefined): ReadonlySet<Kind> => {
+  const { off } = membersOf(entry)
+  return new Set(Array.isArray(off) ? off.filter((one): one is Kind => one in kinds) : [])
 }
