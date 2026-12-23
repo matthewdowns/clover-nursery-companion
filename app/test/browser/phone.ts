@@ -28,7 +28,7 @@ after(async () => {
 
 // The way from one phone to Clover: home Wi-Fi, or Clover's own hotspot. `cut` is a walk around the block.
 export class Road {
-  to: Board
+  to: () => number // The port that answers at Clover's address
   readonly asked: string[] = []
   cut = false
   // A file that doesn't arrive so many times, as when Clover has no connection left
@@ -38,7 +38,7 @@ export class Road {
   readonly #server: Server
   readonly #open = new Set<Socket>()
 
-  constructor(to: Board, hotspot: boolean) {
+  constructor(to: () => number) {
     this.to = to
     this.#server = createServer((ask, answer) => {
       if (this.cut) return void ask.socket.destroy()
@@ -51,7 +51,7 @@ export class Road {
       if (renamed) delete headers['if-none-match']
       if (script?.gone) this.script = undefined
       const path = (pathname === script?.name && script.was) || pathname
-      const on = request({ host: '127.0.0.1', port: hotspot ? this.to.hotspotPort : this.to.port, method: ask.method, path: path + search, headers, agent: false }, (reply) => {
+      const on = request({ host: '127.0.0.1', port: this.to(), method: ask.method, path: path + search, headers, agent: false }, (reply) => {
         if (renamed) {
           const parts: Buffer[] = []
           return void reply.on('data', (part) => parts.push(part)).on('end', () => {
@@ -123,7 +123,7 @@ class Handset {
   }
 
   static async start(engine: Engine, board: Board, { wide = 390, high = 844, hotspot = false, dark = false, calm = patience > 1 && engine === 'webkit', disk = false }: Shape = {}) {
-    const road = new Road(board, hotspot)
+    const road = new Road(() => (hotspot ? board.hotspotPort : board.port))
     const folder = disk ? await mkdtemp(join(tmpdir(), 'clover-phone-')) : undefined
     const options = {
       viewport: { width: wide, height: high }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'en-US',
@@ -173,7 +173,7 @@ class Handset {
 
   // Another Clover answers at the same address from now on.
   moveTo(board: Board) {
-    this.#road.to = board
+    this.#road.to = () => board.port
     this.#road.drop()
   }
 
