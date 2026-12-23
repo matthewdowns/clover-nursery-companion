@@ -37,7 +37,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
 | `tools` | Build, development server and size check |
 
-In `src/core`: `store.ts` is what screens use. `sync.ts` talks to Clover through `api.ts` and `live.ts`. `keep.ts` and `db.ts` hold the phone's copy. `queue.ts` and `model.ts` work out what waits and how it looks meanwhile. `time.ts`, `timers.ts` and `units.ts` do the sums.
+In `src/core`: `store.ts` is what screens use. `sync.ts` talks to Clover through `api.ts` and `live.ts`. `keep.ts` and `db.ts` hold the phone's copy. `queue.ts` and `model.ts` work out what waits and how it looks meanwhile. `backup.ts` writes and reads backup files. `plan.ts` works out what a restore should send, `shelf.ts` holds that on the phone, and `restore.ts` sends it. `time.ts`, `timers.ts` and `units.ts` do the sums.
 
 ## Read and write from a screen
 
@@ -65,3 +65,24 @@ if (done.ok) await clover.undo(done.receipt)
 - **`storage`** says when the phone can't keep anything. Show it, since waiting changes are then lost if the page closes.
 - **Time:** use `clover.now()`, not the phone's clock, which may be wrong.
 - Show names and notes as text, never as HTML.
+
+## Back up, restore and start over
+
+These are for a parent's phone, and most of them throw an `ApiError` when Clover says no or can't be reached.
+
+```tsx
+const { file, name } = await clover.backup({ onProgress: (part) => draw(part) })
+
+const read = await readBackup(chosenFile)
+if (read.ok) {
+  const plan = await clover.restorer.plan(read.file)
+  if (plan.ok) await clover.restorer.start(plan.ready) // Once somebody has seen what it will do
+}
+```
+
+- **`backup`** has every version of every entry. **`copyBackup`** makes a file from the phone's copy, for when Clover is gone or was erased. It only has the latest version of each entry, and perhaps only the last weeks, so show `whole`, `from`, `to` and `unsent`.
+- **`readBackup`** sends nothing. If the file has `trouble`, ask first, then start with `{ anyway: true }`.
+- **`restorer.plan`** sends nothing either. Show its `summary` and `people`. To match people another way, pass your choices to `restorer.choose`. **`planBack`** is the same for "Put your entries back".
+- **`restorer.state`** is a signal with how far it is. A restore goes on by itself after a reload or a power cut. If it's `asking`, something was still going in the backup and something else is now: call `answer`. When it's `over`, `tally` counts what was added, updated, already here, kept and refused, and `rows` lists them.
+- **`askToStartOver`** then **`startOver`**, after a second tap. The token lasts a minute.
+- When `state.other` is `'erased'`, a parent erased the records. The phone keeps its copy until you call **`forget`**, so say what happened and offer `copyBackup` first.
