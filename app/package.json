@@ -7,6 +7,7 @@
     "dev": "node tools/dev.ts",
     "build": "node tools/build.ts",
     "check": "tsc",
+    "demo": "node demo/build.ts build/demo.html",
     "test": "node --test --test-force-exit \"test/unit/*.test.ts\"",
     "test:sim": "node --test --test-force-exit --test-concurrency=1 \"test/sim/*.test.ts\"",
     "size": "node tools/size.ts"
