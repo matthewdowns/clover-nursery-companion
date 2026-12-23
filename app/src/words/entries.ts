@@ -52,7 +52,7 @@ export function feedTimes(one: Feed, local: Local, from = ''): string {
 const names: Partial<Record<Kind, string>> = {
   breast: 'Breast feed', bottle: 'Bottle', tube: 'Tube feed', solids: 'Solids', pump: 'Pump', diaper: 'Diaper', sleep: 'Sleep', medicine: 'Medicine',
   temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', custom: 'Something else', growth: 'Growth', first: 'A first', visit: 'Visit',
-  letter: 'Letter', heart: 'Little heart', pressed: 'Kept day', month: 'Line in the Book', turn: 'Your turn', photo: 'Photo', milk: 'Milk',
+  letter: 'Letter', heart: 'A heart', pressed: 'Kept day', month: 'Line in the Book', turn: 'Your turn', photo: 'Photo', milk: 'Milk',
 }
 export const kindWords = (kind: Kind) => names[kind] ?? 'Entry'
 

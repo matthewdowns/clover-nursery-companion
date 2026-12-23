@@ -11,7 +11,7 @@ import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
 export const us = {
   title: 'Us', turn: 'Your turn', letter: 'Letter', first: 'First', photo: 'Photo', note: 'Note', heart: 'A heart', help: 'For you',
-  write: 'Write a letter', words: 'Add a few words', here: 'here now', baby: 'The baby',
+  write: 'Write a letter', words: 'Add a few words', send: 'Send the words', here: 'here now', baby: 'The baby',
 } as const
 
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
@@ -60,8 +60,8 @@ export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | und
   if (save === 'waiting' && late) return 'On this phone. It’ll go to Clover when it’s back.'
   return !to ? '' : glows ? `${to}’s flower is glowing.` : save === 'saved' ? `${to} will see it when they open Clover.` : ''
 }
-export const sentWords = (sent: Sending, save: SaveState | undefined, to: string): Lines =>
-  ({ big: heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong ? {} : { more: us.words }) })
+export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
+  ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: us.words }) })
 
 // "11 weeks of Wren". Of more than one, it's how long they've all been here.
 export function livedWith(children: readonly Child[], now: number, local: Local): string {
