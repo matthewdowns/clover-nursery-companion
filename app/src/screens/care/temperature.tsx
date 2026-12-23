@@ -54,7 +54,7 @@ export function Temperature({ id }: { id: string }) {
       </div>
       <div class={`padfold ${folded ? 'folded' : ''}`} inert={folded}><div><Pad press={press} point /></div></div>
       <Choice<Way>
-        title={words.howTaken} value={how} options={words.ways.map(([value, name]) => ({ value, name }))}
+        title={<span class="unseen">{words.howTaken}</span>} value={how} options={words.ways.map(([value, name]) => ({ value, name }))}
         onChange={(way) => { setHow(way); if (value !== undefined) setFolded(true) }} none={() => setHow(undefined)}
       />
       <At at={at} onChange={setAt} />
