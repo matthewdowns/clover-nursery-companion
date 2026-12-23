@@ -428,6 +428,7 @@ void helperTests() {
   }
   assert(clover.get("hello", jo) == 200 && clover.says(R"("may":["bottle","sleep"],"ends":1798040000)"));
   assert(clover.get("now", jo) == 200 && clover.says("\"ml\":90") && clover.says("\"kind\":\"sleep\"") && clover.says("\"room\""));
+  assert(clover.says("\"zone\":{\"name\":") && !clover.says("altitudeM"));
   assert(!clover.says("Between us") && !clover.says("pump") && !clover.says("\"by\"") && !clover.says("storage"));
   assert(clover.get("doses", jo) == 200 && clover.says("Vitamin D") && clover.says("1 drop"));
   assert(!clover.says("Private") && !clover.says("Between us"));
@@ -530,6 +531,7 @@ void keyTests() {
   };
   const Who room = key(R"(["room"])"), care = key(R"(["care"])"), log = key(R"(["diaper"])"), lights = key(R"(["lights"])");
   assert(clover.get("now", room) == 200 && clover.says("co2Ppm") && !clover.says("bottle") && !clover.says("last"));
+  assert(!clover.says("\"zone\":{"));
   assert(clover.get("room/history", room) == 200 && clover.get("room/history", care) == 403);
   assert(clover.get("now", care) == 200 && !clover.says("co2Ppm") && clover.says("\"ml\":90") && !clover.says("Between us"));
   assert(clover.get("doses", care) == 200 && clover.get("doses", room) == 403);
@@ -1829,6 +1831,9 @@ void settingsTests() {
   assert(!clover.api.takeClock(utc, at));
   assert(clover.post("clock", R"({"utc":1798000123,"zone":{"name":"Europe/London","rule":"GMT0BST,M3.5.0/1,M10.5.0"}})") == 200);
   assert(clover.says("\"timeQuality\":\"clock\"") && strcmp(clover.settings.values().zoneName, "Europe/London") == 0);
+  const Who visitor = {Role::Helper, 2, 9};
+  assert(clover.get("settings", visitor) == 403 && clover.get("now", visitor) == 200);
+  assert(clover.says(R"("zone":{"name":"Europe/London","rule":"GMT0BST,M3.5.0/1,M10.5.0"})"));
   assert(clover.api.takeClock(utc, at) && utc == 1798000123 && at == clover.now && !clover.api.takeClock(utc, at));
   assert(clover.post("clock", R"({"utc":5})") == 400 && !clover.api.takeClock(utc, at));
 }

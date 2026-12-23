@@ -151,7 +151,7 @@ A code or a key is shown only this once. The other routes answer as `GET access`
 
 | Request | For a helper |
 | --- | --- |
-| `GET now` | The room, and `running` and `last` without who logged them, notes or other free text. No pump, `entries` or `storage`. |
+| `GET now` | The time and `zone`, the room, and `running` and `last` without who logged them, notes or other free text. No pump, `entries` or `storage`. |
 | `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
 | `GET shift` | `{seq, shared, entries}`. `shared` has the `child`, `units`, `howTo` and `contacts` entries, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
 | `GET live` | Only `change` and `room` |
@@ -167,7 +167,7 @@ In `changes`, a helper can:
 
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
 
-**A key** gets `now` with `room` or `care`, showing only that part; `doses` with `care`; `room/history` with `room`; and `changes` if it may log any kind.
+**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; and `changes` if it may log any kind.
 
 ## Entries
 
@@ -365,7 +365,7 @@ Clover remembers only the last erase. A phone that missed two sees an ID it does
 
 | Request | Query | Reply |
 | --- | --- | --- |
-| `GET now` | | The home screen in one reply: `seq`, `utc`, `room`, `running`, `last` (`feed`, `diaper`, `sleep`, `pump`), `night`, `lights` (as [`GET lights`](#lights)), `entries`, `storage` |
+| `GET now` | | The home screen in one reply: `seq`, `utc`, `zone` (Clover's timezone, as in [`settings`](#settings)), `room`, `running`, `last` (`feed`, `diaper`, `sleep`, `pump`), `night`, `lights` (as [`GET lights`](#lights)), `entries`, `storage` |
 | `GET changes` | `since` (a `seq`), `limit` (200, at most 500), `versions=all` | `{storeId, entries, next, more}`: the latest version of everything that changed after `since`, removed entries too. `versions=all` gives every version, as a backup needs. |
 | `GET entries` | `from`, `to`, `kind`, `child`, `text`, `limit` (50, at most 200), `before` | `{entries, next}`, newest first, without removed ones. Send `next` as `before` for the next page. |
 | `GET entries/<id>/history` | `since` | `{versions, next, more}`, oldest first. While `more` is true, send `next` as `since`. |
@@ -385,7 +385,7 @@ An event stream that says **that** something changed, never what. The page then 
 | Event | Ask for |
 | --- | --- |
 | `change`, with `{"seq"}`. Always the first event. | `changes` |
-| `settings` | `settings` |
+| `settings` | `settings`. Helpers aren't told, and see a new `zone` the next time they ask for `now`. |
 | `room`, every 15 seconds | `now` |
 | `health` | `health` |
 | `access`: a phone asked to join, or the list changed | `access` |

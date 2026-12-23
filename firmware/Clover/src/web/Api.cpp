@@ -666,6 +666,17 @@ uint32_t Api::newest(uint32_t limit, bool& more, Match match) {
   return count;
 }
 
+namespace {
+
+void writeZone(JsonOut& out, const Settings::Values& values) {
+  out.key("zone").open('{');
+  out.key("name").text(values.zoneName);
+  out.key("rule").text(values.zoneRule);
+  out.close('}');
+}
+
+}  // namespace
+
 int Api::now(const ApiRequest& request, JsonOut& out) {
   digest(request.now);
   const Who& who = request.who;
@@ -688,6 +699,8 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
   out.key("utc");
   if (board.time.known()) out.number(board.time.utc(request.now));
   else out.null();
+  // A helper can't read the settings. A key has no use for it.
+  if (who.role != Role::Key) writeZone(out, settings_.values());
   if (who.sees(mayRoom)) {
     out.key("room").open('{');
     reading("co2Ppm", room.co2, 0);
@@ -1422,10 +1435,7 @@ int Api::roomHistory(const ApiRequest& request, JsonOut& out) {
 int Api::settings(JsonOut& out) const {
   const Settings::Values values = settings_.values();
   out.open('{');
-  out.key("zone").open('{');
-  out.key("name").text(values.zoneName);
-  out.key("rule").text(values.zoneRule);
-  out.close('}');
+  writeZone(out, values);
   for (uint8_t i = 0; i < settingCount; ++i) {
     const SettingSpec& spec = Settings::spec(i);
     out.key(spec.name);
