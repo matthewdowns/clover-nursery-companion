@@ -141,7 +141,10 @@ export const Card = ({ children, title }: { children: ComponentChildren; title?:
   <section class="card">{title && <h3>{title}</h3>}{children}</section>
 )
 
+// An extension isn't part of the number. The phone waits a moment, and then dials it.
+export const dial = (number: string) => `tel:${number.replace(/(ext[a-z]*\.?|x)\s*(?=\d)|[^\d+*#]/gi, (_, extension) => (extension ? ',' : ''))}`
+
 // A phone number that's a button
 export const Call = ({ name, number, note }: { name: string; number: string; note?: string }) => (
-  <a class="wide call" href={`tel:${number.replace(/[^\d+*#]/g, '')}`}><Icon name="call" size={22} /><span>{name}{note && <small>{note}</small>}</span></a>
+  <a class="wide call" href={dial(number)}><Icon name="call" size={22} /><span>{name}{note && <small>{note}</small>}</span></a>
 )
