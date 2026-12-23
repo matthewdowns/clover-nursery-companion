@@ -52,6 +52,9 @@ const fits: Partial<Record<State, (one: Moment) => boolean>> = {
 export const beforeAway = 45 * 60 // How long this phone has been away, in seconds
 const intoFeed = 12 * 60 + 20
 
+// The two photos on this phone, see `photos.ts`
+export const photos = { morning: `${idFrom(81)}-900x675`, snow: `${idFrom(82)}-900x675` }
+
 export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, days = 14): Family {
   const zone = posixZone(zoneSetting.rule)!
   const { year, month, day } = civil(at, zone)
@@ -178,7 +181,11 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
       firstDay('growth', time, { ...more, grams: grams(ounces - (child?.[0] === 2 ? 7 : 0)) }, child ? { child } : {})
     }
   }
-  firstDay('first', on(age - 43, 15.6), { title: 'First smile' }, { note: 'At the window, while Ash was singing off key.' })
+  const smile = firstDay('first', on(age - 43, 15.6), { title: 'First smile' }, { note: 'At the window, while Ash was singing off key.' })
+  if (!twins) {
+    firstDay('photo', smile.at, { on: smile.id, file: photos.morning })
+    keep('photo', on(1, 10.4), 2, { text: 'Snow on the sill, and a very wide stare', file: photos.snow })
+  }
   keep('first', on(3, 11.2), 2, { title: 'Found their own hands' }, { note: 'Both of them, and very surprised about it.' })
   keep('temperature', on(5, 18.3), 1, metric ? { value: 36.8, unit: 'C', how: 'underarm' } : { value: 98.4, unit: 'F', how: 'underarm' })
   keep('note', on(9, 9.8), 2, { pinned: true }, { note: 'Spare clothes are in the second drawer now.' })
