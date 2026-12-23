@@ -110,6 +110,7 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `look/canvas.ts` | `Moves`, `Crowd` and `Glide` for movement, `ease`, and `still()`, which is true when the phone asks for less motion |
 | `ui/photos.tsx` | `addPhoto(file, {on, text})` shrinks a photo, keeps it on this phone and logs it. `Photo` shows one, or says whose phone it's on. `packPhotos` and `takeIn` hand them over as one file. |
 | `ui/save.ts` | `saveFile(blob, name)` hands a file to the phone |
+| `ui/copy.ts` | `copyWords(words)` copies them, and is false if this browser won't. Then let people select them. |
 | `styles/place.css` | `.place` with a `header` and `h1`: the frame of a page that isn't a sheet |
 
 **Style** with the look's own variables, never with a fixed colour, so that every look, the evening, the night and a red night follow by themselves.
