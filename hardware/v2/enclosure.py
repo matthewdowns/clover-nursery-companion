@@ -110,6 +110,8 @@ TIE, TIE_R = (4.0, 7.4), (4.3, 6.3)   # the cable tie's curved way behind the ca
 ANT = (-20.0, 20.0, 123.1, 143.1)
 FORKS = [(2.4, 86.6, 90.4, 11.2), (3.8, 119.8, 122.8, 12.9)]   # they keep the antenna's lead between the rings: x, y range, slot's floor
 FORK_TOP = 15.6
+SPRING_X, SPRING_Y = (44.1, 45.7), (84.0, 100.0)   # a spring in each edge of the base, from its root up to its tip.
+SPRING_TOP, STEP = 5.0, 1.0        # A step inside the arch's wall rests on it, so the arch stays up without the planter.
 SEAM_X = 44.3                      # the base keeps inside this at the gap, so the collar can pass
 VEML_XY = (-45.5, 52.0)            # lower left corners of the four small boards
 CO2_XY, SGP_XY, CLOCK_XY = (-44.0, 3.0), (32.8, 8.0), (7.9, 4.0)
@@ -362,6 +364,24 @@ def art_shapes(art, name):
 
 
 # ================================================================== skins
+def spring(sx):
+    """Part of the base's edge, cut free. Its tip slopes at 45 degrees, so a firm pull on the arch bends it out of the way."""
+    (x0, x1), (y0, y1) = SPRING_X, SPRING_Y
+    def bar(x, z):
+        return prism(Polygon([(x0, y0 - 4), (x, y0 - 4), (x, y1 + x0 + 0.6 - x), (x0 + 0.6, y1), (x0, y1)]), 0, z)
+    s = Manifold.batch_hull([bar(x1, SPRING_TOP - 0.8), bar(x1 - 0.8, SPRING_TOP)])
+    return s if sx > 0 else s.mirror((1, 0, 0))
+
+
+def step(sx):
+    """Inside the arch's wall, just above the spring's tip. It slopes on every side: to print, to slide on and to come off."""
+    x0, x1 = R - WALL - STEP, R - WALL + 0.1
+    y0 = SPRING_Y[1] + SPRING_X[0] + 0.6 + 0.2 - x0                     # the slopes meet when the arch sinks 0.2
+    low, high = y0 + x0 - x1, y0 + 1.5 + x1 - x0
+    s = Manifold.batch_hull([prism(Polygon([(x1, low), (x0, y0), (x0, y0 + 1.5), (x1, high)]), 1.5, 4.2), box(x1 - 0.15, x1, low, high, SKIN_Z0, 5.2)])
+    return s if sx > 0 else s.mirror((1, 0, 0))
+
+
 def arch_skin():
     s = (shell() ^ box(-60, 60, GAP1, 200, -5, 40)) - gap_bevel(GAP1, True)
     for x in (-FX, FX):
@@ -374,6 +394,7 @@ def arch_skin():
     s += arch_tongues()
     s -= prism_x([(GAP1 - 1, D - FRONT - 1), (GAP1 + 1.7, D - FRONT - 1), (GAP1 - 1, D - FRONT + 1.7)], -R + WALL, R - WALL)   # room for the air
     for sx in (-1, 1):
+        s += step(sx)
         s += box(*span(sx, SEAM_X + 0.4, R - WALL + 0.5), COLLAR_TOP + 0.05, LOW_T[0] + 0.5, BASE_T + 0.3, D - FRONT + 0.1)   # rests on the collar
         s += box(*span(sx, 42.4, R - WALL + 0.5), 45.1, LOW_T[0] + 0.5, 11.8, D - FRONT + 0.1)
     return s - cyl_x(-R + WINDOW, -40, LIGHT_Y, LIGHT_Z, LIGHT_D / 2)
@@ -510,6 +531,8 @@ def base():
     for sx in (-1, 1):
         b -= box(*span(sx, 24.0, 39.4), 40.0, GAP1, -1, 5)             # heat breaks behind the shadow gap
         b -= box(*span(sx, SEAM_X, R), GAP0 - SLIDE - 1.5, COLLAR_TOP + 0.4, -1, 5)     # room for the collar
+        b -= box(*span(sx, SPRING_X[0] - 1.2, R), SPRING_Y[0], SPRING_Y[1] + 3.2, -1, 5) + cyl(sx * (SPRING_X[0] - 0.6), SPRING_Y[0], -1, 5, 0.6)
+        b += spring(sx)                                                 # and it has room to give way
     b -= cyl(*TOP_SCREW, -1, 5, 2.25)
     x, y = LOW_SCREW
     b -= cyl(x, y - 1, -1, 5, 2.25) + cyl(x, y + 1, -1, 5, 2.25) + box(x - 2.25, x + 2.25, y - 1, y + 1, -1, 5)

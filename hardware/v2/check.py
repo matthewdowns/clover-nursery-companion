@@ -6,6 +6,7 @@
 The parts are stand-ins from data sheets (parts.py). A pass is not a test print."""
 from argparse import ArgumentParser
 import filecmp
+from math import degrees
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -314,10 +315,41 @@ def check_fit(kit):
     check(round(near[0][0], 3) >= 0.3, 'skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
 
 
+def blade(sx):
+    """The part of a spring that bends."""
+    return e.spring(sx) ^ e.box(-60, 60, e.SPRING_Y[0], 200, -1, 20)
+
+
+def without_springs(kit):
+    return kit.base - blade(-1) - blade(1)
+
+
+def check_springs(kit):
+    """With the planter off, the arch rests on two springs in the base's edges. Bent in, they let it pass."""
+    (x0, x1), (y0, y1) = e.SPRING_X, e.SPRING_Y
+    arch, plate = kit.arch + sum_(kit.liners) + sum_(kit.masks), without_springs(kit)
+    reach = e.STEP - (e.R - e.WALL - x1)                                 # how far the step pushes the spring in
+    bad, bent = [], Manifold()
+    for sx in (-1, 1):
+        if overlap(arch.translate((0, -0.5, 0)), e.spring(sx)) < 0.3:
+            bad.append('the arch can sink')
+        x = sx * (x0 + x1) / 2
+        s = blade(sx).translate((-x, -y0, 0)).rotate((0, 0, sx * degrees((reach + 0.15) / (y1 - 1 - y0)))).translate((x, y0, 0))
+        if overlap(s, plate ^ e.box(-60, 60, y0 + 1, y1 + 4, -1, 20)) > 0.01:
+            bad.append('a spring has no room to bend')
+        bent += s
+    path = [(-e.SLIDE, z) for z in np.arange(6.0, 0, -0.2)] + [(y, 0) for y in np.arange(-e.SLIDE, 0.001, 0.1)]
+    if max(overlap(arch.translate((0, *p)), bent) for p in path) > 0.01:
+        bad.append('the arch catches on a bent spring')
+    push = 3 * 2000 * (e.SPRING_TOP * (x1 - x0) ** 3 / 12) * reach / (y1 - 0.5 - y0) ** 3     # a beam of PETG, 2000 N/mm2
+    pull = push * (1 + 0.3) / (1 - 0.3)                                  # up a slope of 45 degrees, with friction
+    check(not bad and 1.5 < pull < 8, 'the arch stays up with the planter off, and a firm pull frees it', ', '.join(bad) or f'about {pull:.0f} N a side')
+
+
 def check_slide(kit):
     things = real.parts()
     lock = things.pop('lock screw')
-    fixed = kit.base + kit.key + sum_([*things.values(), *(real.m2_screw(*s) for s in real.screws())])
+    fixed = without_springs(kit) + kit.key + sum_([*things.values(), *(real.m2_screw(*s) for s in real.screws())])
     arch = kit.arch + sum_(kit.liners) + sum_(kit.masks)
     # The arch: pressed on SLIDE low, then up. The planter then goes the same way, with the arch home.
     drop = -e.SLIDE
@@ -348,7 +380,7 @@ def check_hold(kit):
         return overlap(skin.translate(step), other) > 0.3
     lock = real.parts()['lock screw']
     head = lock ^ e.box(-60, 60, -5, e.LOCK_SEAT, 0, 40)
-    other = kit.base + kit.planter
+    other = without_springs(kit) + kit.planter
     bad = [f'arch moves {n}' for n, s in (('out', (0, 0, .8)), ('up', (0, .8, 0)), ('down', (0, -.8, 0)), ('left', (-.8, 0, 0)), ('right', (.8, 0, 0)))
            if not blocked(kit.arch, other, s)]
     other = kit.base + kit.arch + head
@@ -487,6 +519,7 @@ def main():
     check_fuse(kit)
     check_key(kit)
     check_build(kit)
+    check_springs(kit)
     check_slide(kit)
     check_hold(kit)
     check_walls(kit)
