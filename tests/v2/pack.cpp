@@ -372,6 +372,53 @@ void fullTests() {
   compare(all, everything(small.care));
 }
 
+// Entries can pack so small that the log's 64 files are used up while most of the flash is free. To a family that has to
+// be the same as full flash: they see it coming, new entries stop first, and all that was confirmed is there.
+void manyFilesTests() {
+  constexpr uint64_t first = 1000;
+  const std::string text(7900, 'x');
+  newBoard(464);
+  Store s;
+  uint64_t next = first, warned = 0;
+  while (save(s, {next, 1, text})) {
+    if (++next % 8 == 0) assert(pack(s.care));  // A file holds eight.
+    assert(s.care.usedBytes() <= s.care.roomBytes());
+    if (!warned && s.care.usedBytes() > s.care.roomBytes() / 10 * 8) warned = next;
+  }
+  const int files = count(s.files, ".z") + count(s.files, ".log");
+  printf("Out of files: %d of 64 take %lu of %lu KB of flash\n", files, (unsigned long)(s.files.usedBytes() / 1024),
+         (unsigned long)(s.files.totalBytes() / 1024));
+  assert(files > 60 && s.files.usedBytes() < s.files.totalBytes() / 4);
+  // The app says so at 80 %, long before the end.
+  assert(warned && (next - warned) * 6 > next - first);
+  assert(s.care.usedBytes() + 8 * 4096 > s.care.roomBytes());
+
+  // Refused means nothing of it is there.
+  const uint32_t seq = s.care.seq();
+  assert(!save(s, {next, 1, text}) && s.care.seq() == seq && s.care.entries() == next - first && !s.care.latest(next).present());
+  // Edits go on for a while, and removing for longer.
+  uint32_t edits = 0;
+  while (save(s, {first, 2 + edits, text}, CareLog::Use::Edit)) ++edits;
+  assert(edits >= 4);
+  for (uint64_t id = first + 1; id <= first + 4; ++id) {
+    assert(save(s, {id, 2, text, kindNote, flagRemoved, start}, CareLog::Use::Removal));
+  }
+
+  // A month later their text goes, and the rest stays as it was, for this start and the next.
+  const All before = everything(s.care);
+  assert(tend(s.care, later, 1, nullptr, true));
+  const All after = everything(s.care);
+  for (const auto& [at, was] : before) {
+    const bool removed = was.id > first && was.id <= first + 4;
+    assert(after.at(at).id == was.id && textLeft(after.at(at)) == !removed && (removed || after.at(at).bytes == was.bytes));
+  }
+  for (uint64_t id = first + 1; id <= first + 4; ++id) assert(s.care.latest(id).rev() == 3 && s.care.latest(id).removed());
+  Store again;
+  assert(again.ready() && again.care.badBytes() == 0 && again.care.missing() == 0 && again.care.seq() == s.care.seq());
+  assert(same(after, everything(again.care)) && again.care.usedBytes() == s.care.usedBytes());
+  assert(!save(again, {next, 1, text}));
+}
+
 // What can't be made smaller stays as it is.
 void tightTests() {
   newBoard(200);
@@ -577,9 +624,9 @@ void yearsTests() {
     bytes += Record::size(frame.data());
   }
   assert(dropped > 900);
-  printf("Two years: %zu entries of %zu bytes, in %lu KB of %lu; %lu KB of flash used at most with room history; %ld operations on the busiest day\n",
-         ids.size(), bytes / again.care.seq(), (unsigned long)(again.care.usedBytes() / 1024), (unsigned long)(again.care.roomBytes() / 1024),
-         (unsigned long)(most / 1024), worst);
+  printf("Two years: %zu entries of %zu bytes, in %d files and %lu KB of %lu; %lu KB of flash used at most with room history; %ld operations on the busiest day\n",
+         ids.size(), bytes / again.care.seq(), count(again.files, ".z") + count(again.files, ".log"),
+         (unsigned long)(again.care.usedBytes() / 1024), (unsigned long)(again.care.roomBytes() / 1024), (unsigned long)(most / 1024), worst);
 }
 
 }  // namespace
@@ -592,6 +639,7 @@ int main() {
   busyTests();
   startOverTests();
   fullTests();
+  manyFilesTests();
   tightTests();
   damageTests();
   yearsTests();

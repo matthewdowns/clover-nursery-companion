@@ -474,12 +474,28 @@ uint32_t CareLog::mostBlocks() const {
   return uint32_t(uint64_t(flash_.totalBytes() / blockBytes) * share_ / wholeShare);
 }
 
-uint32_t CareLog::blocks() const {
+void CareLog::widen() {
+  share_ = wideShare;
+  used_ = blocks() * blockBytes;
+}
+
+uint32_t CareLog::flashBlocks() const {
   uint32_t blocks = 0;
   for (uint32_t i = 0; i < segmentCount_; ++i) {
     blocks += blocksOf(segments_[i].packed ? segments_[i].packed : segments_[i].staged);
   }
   return blocks;
+}
+
+// How full the log is, for every limit: of its flash or of its files, whichever is further along. A file takes 64 KB of
+// memory however small it's packed, so there can't be more of them.
+uint32_t CareLog::blocks() const {
+  const uint32_t flash = flashBlocks();
+  if (!segmentCount_) return flash;
+  constexpr uint32_t each = fileMax / blockBytes, all = maxSegments * each;
+  const uint32_t filled = (segmentCount_ - 1) * each + blocksOf(segments_[segmentCount_ - 1].staged);
+  const uint32_t files = (filled * (mostBlocks() - uint32_t(Use::Notice)) + all - 1) / all;
+  return files > flash ? files : flash;
 }
 
 bool CareLog::startSegment(uint32_t utc, uint32_t most) {

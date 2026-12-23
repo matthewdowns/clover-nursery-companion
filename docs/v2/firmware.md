@@ -327,7 +327,7 @@ At 40 entries a day, records fill their space in about 1.3 years. Packed, they t
 - **Speed and memory:** about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB.
 - **Damage costs more.** One bad byte in a packed file can take every record after it, up to 64 KB of them. Clover then goes on as with any damage, and never uses their numbers again.
 - **Files with bad bytes** are never packed.
-- **Before turning it on:** the log holds at most 64 files, each 64 KB in PSRAM. With packing and little room history, that limit can come before flash is full.
+- **64 files at most.** Each takes 64 KB of PSRAM, however small it's packed. Together that's 4 MB of the board's 8, and their index takes 1.5 to 3 MB more. As a rule flash is full first. Files that pack to under 40 % run out before it, and that's the same kind of full: `used` is whichever is further along, flash or files. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
 
 #### Starting over
 
@@ -547,7 +547,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
-  - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that refuses; saves and starting over between any two pieces; a chip that's nearly full; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
+  - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that refuses; saves and starting over between any two pieces; a chip that's nearly full; a log that runs out of files before flash; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
   - two years at 40 entries a day with packing on, beside room history, with entries removed all along;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;

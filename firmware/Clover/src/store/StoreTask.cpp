@@ -172,7 +172,10 @@ void StoreTask::followFeeds(uint32_t now) {
 // most of its own.
 void StoreTask::makeSpace() {
   if (widened_ || care_.state() != CareLog::State::Ready) return;
-  if (care_.usedBytes() < care_.roomBytes() / 10 * 9) return;
+  {
+    std::lock_guard<std::mutex> hold(care_.lock());
+    if (!care_.shortOfFlash()) return;
+  }
   room_.keepMonths(RoomHistory::monthsWhenFull);
   while (room_.trim()) {
   }

@@ -989,19 +989,33 @@ void aheadTests() {
   assert(clover.get("now") == 200 && clover.says("00000000000a0004"));
 }
 
+// Out of flash, and out of files, which is the same to a phone. This text packs to almost nothing, so files run out first.
 void fullTests() {
-  board::blank(100);
-  Board clover;
-  for (int i = 0; i < 100; ++i) assert(clover.save(create(idOf(1000 + i).c_str(), R"("kind":"note","note":"hello")")) == "saved");
-  const string text(8000, 'x');
-  uint32_t count = 0;
-  string word;
-  while ((word = clover.save(create(idOf(count).c_str(), ("\"kind\":\"letter\",\"d\":{\"text\":\"" + text + "\"}").c_str()))) == "saved") ++count;
-  assert(word == "full" && count > 10);
-  assert(clover.save(create(a, ("\"kind\":\"letter\",\"d\":{\"text\":\"" + text + "\"}").c_str())) == "full");
-  // There's room kept back for changes, and more for removing.
-  for (int i = 0; i < 100; ++i) assert(clover.save(only("remove", idOf(1000 + i).c_str())) == "saved");
-  for (uint32_t i = 0; i < 3; ++i) assert(clover.save(only("remove", idOf(i).c_str())) == "saved");
+  for (const bool packs : {false, true}) {
+    board::blank(packs ? 464 : 100);
+    Board clover;
+    for (int i = 0; i < 100; ++i) assert(clover.save(create(idOf(1000 + i).c_str(), R"("kind":"note","note":"hello")")) == "saved");
+    const string letter = "\"kind\":\"letter\",\"d\":{\"text\":\"" + string(8000, 'x') + "\"}";
+    int64_t used = 0, total = 0;
+    uint32_t count = 0;
+    bool warned = false;
+    string word;
+    while ((word = clover.save(create(idOf(count).c_str(), letter.c_str()))) == "saved") {
+      ++count;
+      while (packs && count % 8 == 0 && clover.care.tendSome(0, true) != CareLog::Tended::Done) {
+      }
+      assert(clover.get("now") == 200);
+      const Json storage = Json::parse(clover.body.data(), clover.body.size())["storage"];
+      assert(storage["used"].number(used) && storage["total"].number(total) && used <= total);
+      warned |= used > total * 8 / 10;
+    }
+    assert(word == "full" && count > (packs ? 400 : 10) && warned && used > total * 9 / 10);
+    assert(!packs || clover.files.usedBytes() < clover.files.totalBytes() / 4);
+    assert(clover.save(create(a, letter.c_str())) == "full");
+    // There's room kept back for changes, and more for removing.
+    for (int i = 0; i < 100; ++i) assert(clover.save(only("remove", idOf(1000 + i).c_str())) == "saved");
+    for (uint32_t i = 0; i < 3; ++i) assert(clover.save(only("remove", idOf(i).c_str())) == "saved");
+  }
 }
 
 void damagedTests() {

@@ -90,11 +90,14 @@ class CareLog {
   uint32_t badBytes() const { return bad_; }  // Skipped while loading: torn or damaged records
   uint32_t lostFiles() const { return lost_; }  // Files that couldn't be read
   uint32_t missing() const { return missing_; }  // Confirmed versions that are in no file, as far as can be told
-  // The flash that family records take, and how much they may before new entries are refused.
+  // How much of its flash the log uses, and how much it may before new entries are refused. Files that pack very small
+  // can run out before flash does: then used is the log's share of those.
   uint32_t usedBytes() const { return used_; }
   uint32_t roomBytes() const { return (mostBlocks() - uint32_t(Use::New)) * blockBytes; }
+  // Whether it's nearly out of flash, and so more of it would help. Needs lock().
+  bool shortOfFlash() const { return flashBlocks() * 10 >= (mostBlocks() - uint32_t(Use::New)) * 9; }
   // Gives family records the space that room history no longer uses. Needs lock().
-  void widen() { share_ = wideShare; }
+  void widen();
 
   Record latest(uint64_t id) const;                 // Sees what is staged
   Record version(uint64_t id, uint32_t rev) const;  // So does this. It reads the whole log, so only when it must
@@ -245,6 +248,7 @@ class CareLog {
   const Slot* find(uint64_t id) const;
   bool rehash(uint32_t want);
   static uint32_t blocksOf(uint32_t size) { return (size + (fileMax - segmentBytes) + blockBytes - 1) / blockBytes; }
+  uint32_t flashBlocks() const;
   uint32_t blocks() const;
   uint32_t mostBlocks() const;
 

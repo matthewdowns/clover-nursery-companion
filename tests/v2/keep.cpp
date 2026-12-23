@@ -216,12 +216,12 @@ void lateTimeTests() {
   assert(history.pending() == RoomHistory::pendingMax);
 }
 
-int filesNamed(Flash& files, char first) {
+int filesNamed(Flash& files, const char* folder, const char* part) {
   int count = 0;
   lfs_dir_t dir;
-  assert(lfs_dir_open(files.fs(), &dir, "room") == 0);
+  assert(lfs_dir_open(files.fs(), &dir, folder) == 0);
   lfs_info info;
-  while (lfs_dir_read(files.fs(), &dir, &info) > 0) count += info.type == LFS_TYPE_REG && info.name[0] == first;
+  while (lfs_dir_read(files.fs(), &dir, &info) > 0) count += info.type == LFS_TYPE_REG && strstr(info.name, part);
   lfs_dir_close(files.fs(), &dir);
   return count;
 }
@@ -239,11 +239,12 @@ void trimTests() {
     while (history.trim()) {
     }
   }
-  assert(filesNamed(files, 'm') == RoomHistory::daysKept && filesNamed(files, 'q') == RoomHistory::monthsKept);
+  assert(filesNamed(files, "room", "m") == RoomHistory::daysKept);
+  assert(filesNamed(files, "room", "q") == RoomHistory::monthsKept);
   history.keepMonths(RoomHistory::monthsWhenFull);
   while (history.trim()) {
   }
-  assert(filesNamed(files, 'q') == RoomHistory::monthsWhenFull);
+  assert(filesNamed(files, "room", "q") == RoomHistory::monthsWhenFull);
 
   // Flash that fails: the points stay in memory and are saved later, once.
   const TimeKeeper time = clockAt(start, 0);
@@ -321,6 +322,67 @@ void taskTests() {
   assert(save.load() && save.utc == start + now / 1000);
 }
 
+// A store task with a log of notes and the room's history
+struct Keeper {
+  Flash files;
+  CareLog care {files};
+  RoomHistory history {files};
+  StateStore state;
+  StoreTask task {care, history, files, state};
+  uint32_t now = 0;
+
+  Keeper() {
+    files.begin();
+    care.begin(board::random);
+    assert(history.begin(0));
+    BoardReport report;
+    report.time = clockAt(start, 0);
+    state.setBoard(report);
+    run(1000);
+    assert(care.state() == CareLog::State::Ready);
+  }
+  void run(uint32_t ms) {
+    for (const uint32_t until = now + ms; now < until; now += task.turn(now)) {
+      state.update([&](Readings& r) { r = room(650, now); });
+    }
+  }
+  // Eight of these fill a file. The same letter over and over packs to almost nothing.
+  void letters(uint32_t count) {
+    static Draft draft;
+    const std::string text(7900, 'x');
+    for (const uint32_t until = care.entries() + count; care.entries() < until;) {
+      draft.clear();
+      draft.kind = 12;  // A note
+      draft.id = care.entries() + 1;
+      draft.at = start;
+      draft.set(fieldRev, 1);
+      draft.set(fieldNote, text.data(), text.size());
+      assert(care.stage(draft, start) && care.commit() == CareLog::Saved::Yes);
+    }
+  }
+};
+
+// A log that's nearly out of flash gets most of what room history has. More flash is no use to one that's out of files.
+void spaceTests() {
+  for (const bool packs : {false, true}) {
+    board::blank();
+    Keeper clover;
+    for (uint32_t month = RoomHistory::monthsKept; month--;) {
+      const TimeKeeper time = clockAt(start - month * 31 * 86400, 0);
+      live(clover.history, time, 0, 16);
+      assert(clover.history.flush(time, 16 * minuteMs, true));
+    }
+    assert(filesNamed(clover.files, "room", "q") == RoomHistory::monthsKept);
+    while (clover.care.usedBytes() < clover.care.roomBytes() / 100 * 95) {
+      clover.letters(8);
+      while (packs && clover.care.tendSome(0, true) != CareLog::Tended::Done) {
+      }
+    }
+    clover.run(130 * minuteMs);
+    assert(filesNamed(clover.files, "room", "q") == (packs ? RoomHistory::monthsKept : RoomHistory::monthsWhenFull));
+  }
+}
+
 void stuffyTests() {
   Stuffy stuffy;
   constexpr uint32_t hold = Stuffy::holdMs;
@@ -379,6 +441,7 @@ int main() {
   trimTests();
   vocTests();
   taskTests();
+  spaceTests();
   stuffyTests();
   patienceTests();
   humidityTests();
