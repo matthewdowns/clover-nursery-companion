@@ -252,7 +252,7 @@ At most 4 log actions, 2 small controls and 25 words outside the dock. No meadow
 7. **Two taps on one tile within 1.5 seconds** make one entry.
 8. **No confirmation questions,** except for restore, start over, and removing a person.
 
-Removing hides an entry; its text stays in Clover's storage. Don't say it's deleted until [that step](plan.md#3-erasing-removed-text) ships.
+Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and the phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too.
 
 ### The receipt
 

@@ -89,7 +89,7 @@ One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`
 
 - **State store:** holds the latest value of everything. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
-- **Store task:** loads the records after a start, saves room history and the VOC state, and erases everything when a parent starts over.
+- **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over.
 - **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others.
 - **Event queue:** carries one-off happenings between modules, such as "button held 10 s", "time synced" or "power weak".
 
@@ -274,7 +274,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 ### Store
 
 **Family records:**
-- An append-only log in files of 64 KB, on littlefs. Nothing is ever changed in place: an edit or a removal adds a new version. The last sound version of an entry is the entry.
+- An append-only log in files of 64 KB, on littlefs. Nothing is ever changed in place: an edit or a removal adds a new version. Only [removed text](#erasing-removed-text) is ever taken out, by writing its files again. The last sound version of an entry is the entry.
 - Every record carries a CRC-32. `saved` is only answered once the record is on flash. A power cut can lose only what was never answered.
 - The whole log is mirrored in PSRAM with an index, so reads never wait for flash.
 - **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover says so on the console, in the API and in `hello`, and waits for a person. `storage format` on the console is the only way to erase such storage. It tries to read the storage once more first, and erases nothing if that works.
@@ -289,7 +289,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 **Settings:**
 - Twelve settings and the timezone, listed in the [API](api.md#settings), in the `settings` partition.
 - Every setting has a default from the family build. Only what a parent changed is stored, so a new default reaches everyone who never touched it.
-- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, and the mark that [starting over](#starting-over) leaves.
+- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, whether removed text may still be on the chip, and the mark that [starting over](#starting-over) leaves.
 
 **Phones:**
 - The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, every join is refused until joining by approval arrives.
@@ -300,6 +300,33 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - One point each minute, kept for three days, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
 - Points wait in PSRAM and are saved each hour, and before a planned restart. A power cut costs up to an hour of graph, never a record.
 - A missing reading is stored as missing, so the graph shows a gap and never a zero. Minutes measured before the time was known are filed once it is.
+
+#### Erasing removed text
+
+What phones see is in the [API](api.md#removed-text). The store task does this once after start-up, once more when the time can first be trusted, and then each day. Each turn does one small piece:
+
+1. **Tidy up** what a power cut left behind.
+2. **Give each entry that's due one more version** without its text. This is how phones that are up to date hear of it.
+3. **Promise a sweep,** in the `settings` partition. From here on, the next start finishes the job, even without the time.
+4. **Write each file that still holds such text again,** newest first, as `<number>.new`. Every other record stays the same to the byte, with the same version number. Damaged bytes are left out. Read it back, compare, and rename it over the old one.
+5. **Sweep:** erase every block that no file uses. littlefs only forgets old blocks, and the words would stay on the chip.
+
+- **Saves come first.** No file stays open between turns. If a save needs the space a new file has taken, that file is dropped and written another time.
+- **The newest file** is written again too, and goes on growing. If saves keep coming, it waits.
+- **Speed:** about 2 seconds for each file and, by our sums, 40 seconds for a sweep of a nearly empty chip. It uses about 75 KB of PSRAM meanwhile.
+- **What may stay on the chip:** damaged bytes in the log aren't recognised as text until their file is written again, and what a crash leaves in its own partition isn't touched. A log that is read-only isn't changed at all.
+
+#### Packing
+
+At 40 entries a day, records fill their space in about 1.3 years. Packed, they take a little over half, and two years fit beside 13 months of room history.
+
+- **Files:** `<number>.z` holds a header of 16 bytes (`CLVZ`, format, unpacked size, and a CRC-32 of those) and one raw deflate stream. The records inside have their own CRCs. The chip's ROM has the code, miniz. Tests and the simulator have [their own](../../firmware/sim/Miniz.cpp), which reads and writes the same format.
+- **How:** after removed text is dealt with, each full file that would save at least one block is packed in memory, unpacked again and compared. Then it's written as `.new`, read back and renamed, and only then is the `.log` removed. If both are there after a power cut, the `.log` counts and the `.z` goes.
+- **Off for now.** `CareLog::writesPacked` is `false`, so Clover can always go back to the release before. This release reads packed files, and still erases removed text in them. **Turn it on only in a later release.** Even then, nothing is packed until the running firmware has passed its trial.
+- **Speed and memory:** about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB.
+- **Damage costs more.** One bad byte in a packed file can take every record after it, up to 64 KB of them. Clover then goes on as with any damage, and never uses their numbers again.
+- **Files with bad bytes** are never packed.
+- **Before turning it on:** the log holds at most 64 files, each 64 KB in PSRAM. With packing and little room history, that limit can come before flash is full.
 
 #### Starting over
 
@@ -412,7 +439,7 @@ firmware/Clover/
   src/core/             state store, events, health, calendar, flash gate
   src/power/  src/lights/  src/bus/  src/sensors/
   src/time/   src/net/     src/status/  src/update/
-  src/store/            records, settings, room history, VOC state
+  src/store/            records and their daily work, packing, settings, room history, VOC state
   src/web/              server, API, phones, JSON, the bundled app
   src/console/  src/third_party/gas_index/  src/third_party/littlefs/
 firmware/app-stub/      the page served until the app is built
@@ -517,6 +544,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
+  - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that refuses; saves and starting over between any two pieces; a chip that's nearly full; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
+  - two years at 40 entries a day with packing on, beside room history, with entries removed all along;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;
   - starting over on a full log: the power cut at every flash operation, settings writes too, and again while finishing after it; flash that refuses; and the chip searched for an old note;
@@ -581,6 +610,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
   - *Erase pauses:* how long a save really stops the loop, and that the flowers don't flicker.
   - *Starting over:* how long it takes on a full store, how a moving scene looks meanwhile, and whether 50 ms between blocks is enough for the network.
+  - *Removed text and packing:* how long each takes, whether the flowers move smoothly meanwhile, and whether 1 KB packed in one piece takes about 3 ms, as assumed. Check too that a file packed on the board is read by the tests' own code, and the other way round.
   - *Slow phones:* the deadline while headers arrive. The simulator only covers bodies.
   - *Streams:* that four phones stay live through sleep, weak signal and a router restart.
   - *Memory:* free heap with ten connections open, and the web server's and store task's spare stack.

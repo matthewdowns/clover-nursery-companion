@@ -256,7 +256,7 @@ An entry is anything a family logs:
 | `loggedAt` | When it was logged. A phone that was away sends this; otherwise Clover fills it in. |
 | `source` | `app`, `nfc`, `shortcut`, `import` or `api` |
 | `d` | The kind's own fields |
-| `by`, `phone`, `timeQuality`, `rev`, `seq`, `edited…`, `removed`, `removedAt` | Clover's own. A phone can't set them. |
+| `by`, `phone`, `timeQuality`, `rev`, `seq`, `edited…`, `removed`, `removedAt`, `textDropped` | Clover's own. A phone can't set them. |
 
 A field that isn't known is left out.
 
@@ -264,6 +264,15 @@ A field that isn't known is left out.
 - **`seq`** counts every version of every entry on this Clover. It never goes down and is never used twice.
 - **`short: true`** marks an entry whose long texts were cut to 60 bytes, as in `now` and at the end of a very long reply to `changes`.
 - **`raw`** holds what this firmware can't name, because newer firmware wrote it: `{"kind", "flags", "fields": [[number, value or base64]]}`. A backup must keep it as it is.
+
+### Removed text
+
+30 days after an entry is removed, Clover erases its note and the fields in `d`, in every version. What stays is when it was, whose, who logged and removed it, and `textDropped: true`.
+
+- **Phones hear of it** in `changes`, as one more version of the entry, with `textDropped`. The phone then drops the text from every version of that entry it holds. Older versions change without a new `seq`, so nothing else says so.
+- **It can't be put back:** `putBack` answers `refused`, with `textDropped` as the field. An edit answers `conflict`.
+- **The days count from `removedAt`.** If Clover's clock couldn't be trusted when the entry was removed, they count from the first day it can.
+- **Some kinds keep their fields:** `person`, `child` and `item`, because other entries still show their names, the family's shared settings (such as `contacts`), and any kind this firmware doesn't know. Only starting over erases those.
 
 ### Kinds
 
@@ -307,7 +316,7 @@ Only one feed can run at a time for each child, and the same goes for one sleep.
 | --- | --- |
 | `{"op": "create", "entry": {...}}` | Adds an entry |
 | `{"op": "edit", "id", "base", "set": {...}}` | Changes the fields in `set`. A null takes a field away. `base` is the `rev` the phone was looking at. |
-| `{"op": "remove", "id", "base"}` | Marks it removed. Its versions are kept. |
+| `{"op": "remove", "id", "base"}` | Marks it removed. Its versions are kept, but [their text goes](#removed-text) after 30 days. |
 | `{"op": "putBack", "id", "base"}` | Undoes that |
 | `{"op": "stop", "id", "base", "end"}` | Ends a running entry |
 | `{"op": "switch", "id", "side", "at"}` | Closes a breast feed's open side and starts the other |
@@ -385,6 +394,7 @@ Errors for the whole request are the same as for [`POST changes`](#post-changes)
 - **Before sending,** give people, children and phones the numbers they'll have on this Clover: `by`, `editedBy`, `child`, `phone`, `editedPhone`, a person's or child's own `number`, and the fields that hold a person. On a new Clover, people and children can keep theirs. A number that someone else here has is refused.
 - **Use `phone` 0** for a phone this Clover doesn't know. Otherwise a phone that joins later could get that number, and the old entries would count as its own.
 - **The family's shared settings** (`family`, `units` and so on) have fixed IDs. A Clover that already has its own answers `kept`; the app can still change them with an ordinary edit.
+- **Erased text doesn't come back.** If Clover has already [erased an entry's text](#removed-text), a version from the backup that still has it answers `kept`.
 - **A gap in an entry's versions,** left by damaged flash, is only accepted if the version before the gap is in the same request.
 - **Update first.** A backup from newer firmware may name kinds and fields that older firmware doesn't know, and those are refused.
 
@@ -529,4 +539,5 @@ POST takes any of these and returns them all. If one can't be used, nothing chan
 - **Combine a waiting `create` and `stop`** into one entry with an `end`. A sleep that was both started and ended while the phone was away then can't be stopped by one that's running now.
 - **Combine waiting edits** to one entry before sending them, so a flood of small edits doesn't fill the log.
 - **Split a restore by bytes** as well as by count: 50 long letters are more than 64 KB. Try not to split an entry's versions.
+- **On `textDropped`,** drop the entry's text from the phone too, in all its versions, and don't offer to put it back. A backup made earlier keeps it: tell the person.
 - **Offer a download** before the first call of [`POST erase`](#start-over).
