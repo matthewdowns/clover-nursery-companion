@@ -21,6 +21,7 @@ const options: esbuild.BuildOptions = {
   entryNames: 'a/[name]-[hash]',
   chunkNames: 'a/[name]-[hash]',
   assetNames: 'a/[name]-[hash]',
+  loader: { '.woff2': 'file' },
   jsx: 'automatic',
   jsxImportSource: 'preact',
   legalComments: 'none',
