@@ -81,9 +81,8 @@
   .care.temperature .ofwhom ~ .reading, [data-size^=large] .care.temperature .reading { margin-top: 0; }
   .care.temperature .ofwhom ~ .reading .typed, [data-size^=large] .care.temperature .reading .typed { padding-top: 0; font-size: min(calc(54 * var(--px)), 19dvh); }
   .care.temperature .ofwhom ~ .reading .fever, [data-size^=large] .care.temperature .fever { margin-top: 2px; }
-  .care.temperature .ofwhom ~ .padfold:not(.folded), [data-size^=large] .care.temperature .padfold:not(.folded) { margin-top: 12px; }
+  .care .body > .padfold:not(.folded) { margin-top: 10px; }
 }
-@media (max-height: 500px) { .care .body > .padfold:not(.folded) { margin-top: 10px; } }
 @media (max-height: 340px) {
   .care:has(.sizes, .reading) > header { padding-block: 10px 0; }
   .care > .body:has(> :is(.sizes, .reading)) { padding-top: 2px; }
