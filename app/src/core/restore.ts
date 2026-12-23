@@ -136,18 +136,24 @@ export class Restorer {
     if (!hello.storeId) throw new ApiError('starting', 503, 'Clover is starting.')
     const used = await this.#people()
     const entries = new Map<string, Entry>()
-    let next = 0
-    for (let more = true; more; ) {
-      const page = await patiently(() => api.changes(next), rest)
-      if (page.storeId !== hello.storeId) return { ok: false, why: 'otherClover' }
-      for (const one of page.entries) entries.set(one.id, one)
-      more = page.more
-      next = page.next
-    }
+    const next = await this.#take(entries, hello.storeId, 0)
+    if (next === null) return { ok: false, why: 'otherClover' }
     const untouched = { family: { dayStart: defaultDayStart }, units: { ...unitsOf(undefined, language) } }
     const { storeId, previousStoreId } = hello
     const here: Here = { storeId, previousStoreId, entries, you: hello.you.person, used, untouched }
     return { ok: true, ready: { ...makePlan(source, here, choices), choices, back, file, source, here, next } }
+  }
+
+  // Adds what Clover has from there on, and says how far that is. Null if it's another one by now.
+  async #take(entries: Map<string, Entry>, storeId: string, next: number): Promise<number | null> {
+    const { api, rest } = this.#at
+    for (let more = true; more; ) {
+      const page = await patiently(() => api.changes(next), rest)
+      if (page.storeId !== storeId) return null
+      for (const one of page.entries) entries.set(one.id, one)
+      ;({ more, next } = page)
+    }
+    return next
   }
 
   // The people that phones here belong to
@@ -159,15 +165,14 @@ export class Restorer {
   // Keeps the plan and starts. It's safe to close the page once this returns. Throws ApiError.
   async start(shown: Ready, { anyway = false } = {}): Promise<{ ok: true } | Unready> {
     if (shown.file.trouble && !anyway) return { ok: false, why: 'trouble' }
-    const { api, rest, shelf } = this.#at
+    const { shelf } = this.#at
     const no = await this.#at.mayStart(shown.back)
     if (no) return no
-    const page = await patiently(() => api.changes(shown.next), rest)
-    if (page.storeId !== shown.here.storeId) return { ok: false, why: 'otherClover' }
     // Someone may have picked a flower meanwhile, or logged a feed. It's still what was agreed to if everyone is who they were.
-    const entries = new Map([...shown.here.entries, ...page.entries.map((one) => [one.id, one] as const)])
+    const entries = new Map(shown.here.entries)
+    if ((await this.#take(entries, shown.here.storeId, shown.next)) === null) return { ok: false, why: 'otherClover' }
     const ready = this.choose({ ...shown, here: { ...shown.here, entries, used: await this.#people() } }, shown.choices)
-    if (page.more || JSON.stringify(ready.numbers) !== JSON.stringify(shown.numbers)) return { ok: false, why: 'changed' }
+    if (JSON.stringify(ready.numbers) !== JSON.stringify(shown.numbers)) return { ok: false, why: 'changed' }
     const job: Job = {
       key: newId(), storeId: ready.here.storeId, from: ready.source.storeId, back: ready.back, numbers: ready.numbers,
       count: ready.items.length, next: 0, thinned: 0, state: 'going', ...(ready.isNew && ready.file.settings ? { settings: ready.file.settings } : {}),

@@ -373,6 +373,20 @@ check('somebody who comes between the plan and its start changes nothing, unless
   assert.deepEqual(clover.versions.filter((one) => one.kind === 'person').map((one) => one.d.number), [4, 5, 1])
 })
 
+check('what the other parent puts back meanwhile is no reason to ask again', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const all = Array.from({ length: 300 }, (_, i) => entry(i))
+  for (const [theirs, mine] of [[250, 50], [300, 0]] as const) {
+    clover.versions = []
+    const plan = ready(await page.restorer.plan(fileOf(all)))
+    clover.versions.push(...all.slice(0, theirs))
+    assert.deepEqual(await page.restorer.start(plan), { ok: true })
+    await ended(page)
+    const { state, tally } = page.restorer.state.value!
+    assert.deepEqual([state, tally.added, clover.versions.length], ['over', mine, 300])
+  }
+})
+
 check('a phone that keeps nothing can still restore', async ({ clover, phone, open }) => {
   const browser = new Browser()
   browser.factory = undefined
