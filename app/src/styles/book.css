@@ -13,7 +13,10 @@
   --cloth: #2a1d49; --foil: #f7d2ab; --spine: 17px; --across: calc(100cqw - 52px); color: var(--foil); position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(min(170px, 30vh), 1fr) auto;
   width: var(--across); min-height: calc(var(--across) * 1.3); margin: 20px auto 0; padding: 18px 18px 20px calc(var(--spine) + 19px); border-radius: 4px 12px 12px 4px; overflow: clip;
 }
-@media (max-height: 500px) { .cover { --across: min(100cqw - 52px, 70vh); } } /* A phone in landscape */
+@media (max-height: 500px) { /* A phone in landscape */
+  .cover { --across: min(100cqw - 52px, 70vh); }
+  .ofwhom ~ .cover { --across: calc(70vh - 44px); grid-template-rows: auto minmax(20vh, 1fr) auto; margin-top: 14px; }
+}
 .cover canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .cover::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--spine); background: linear-gradient(90deg, rgb(255 255 255 / .1), rgb(0 0 0 / .1) 70%, rgb(0 0 0 / .38) 94%, rgb(255 255 255 / .2)); }
 .book .cover h1 { font: var(--title); letter-spacing: var(--title-space); font-size: min(calc(150 * var(--px)), (var(--across) - 56px) / var(--long) / .44); line-height: 1; overflow-wrap: anywhere; }

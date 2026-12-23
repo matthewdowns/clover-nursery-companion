@@ -22,7 +22,7 @@ const Driver = () => (
 export const HoldButton = () => (
   <Telling say={buttonWords.title}>
     <ol class="shown">
-      <li><Box view="-41 114 74 76"><Driver /></Box>{buttonWords.steps[0]}</li>
+      <li><Box view="-38 114 76 76"><Driver /></Box>{buttonWords.steps[0]}</li>
       <li><Box view="-31 101 40 41" planter={90} under={<Behind />}><circle class="press" cx="-12.4" cy="110.5" r="4" /></Box>{buttonWords.steps[1]}</li>
       {lamps().length > 0 && <li><Box view="-60 -12 120 120" glow="hotspot" />{buttonWords.steps[2]}</li>}
     </ol>
