@@ -512,9 +512,11 @@ def base():
     b -= cyl(*TOP_SCREW, -1, 5, 2.25)
     x, y = LOW_SCREW
     b -= cyl(x, y - 1, -1, 5, 2.25) + cyl(x, y + 1, -1, 5, 2.25) + box(x - 2.25, x + 2.25, y - 1, y + 1, -1, 5)
-    # strain relief: a saddle for the cable, two slots for the tie, and a groove behind so the tie lies flush
-    b += box(-4.1, 4.1, 2.4, 9.0, BASE_T - 0.1, JACK_Z - 1.2) - cyl_y(0, 0, 10, JACK_Z, CABLE_R)
-    b -= box(-6.0, -4.5, *TIE, -1, 5) + box(4.5, 6.0, *TIE, -1, 5) + box(-6.0, 6.0, *TIE, -1, 1.2)
+    # strain relief: a saddle for the cable, and a curved tunnel behind it. The tie goes in and comes out at the front.
+    b += box(-7.2, 7.2, 2.4, 9.0, BASE_T - 0.1, JACK_Z - 1.2) - cyl_y(0, 0, 10, JACK_Z, CABLE_R)
+    b -= cyl_y(0, *TIE, JACK_Z, TIE_R[1]) - cyl_y(0, *TIE, JACK_Z, TIE_R[0])
+    for sx in (-1, 1):
+        b -= box(*span(sx, 3.8, 6.3), *TIE, JACK_Z - 2.0, D)
 
     b -= box(BX0, BX0 + BW, BY0, BY0 + BH + 0.2, UNDER, 5)              # room for the wires behind the perfboard
 
