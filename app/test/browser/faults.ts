@@ -48,6 +48,12 @@ export async function faint(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity))
   const words = await page.evaluate(() => {
     const found: { text: string; ink: string; there: number; large: boolean; at: [number, number, number, number] }[] = []
+    // Above a bar, what scrolls fades out. Words there can be brought up as long as there's more to scroll.
+    const fades = [...document.querySelectorAll('.tabs, .foot')].flatMap((bar) => {
+      const [fade, { top, left, right }] = [getComputedStyle(bar, '::before'), bar.getBoundingClientRect()]
+      return fade.content !== 'none' && fade.display !== 'none' ? [{ from: top - parseFloat(fade.height), top, left, right }] : []
+    })
+    const goesOn = (el: Element | null): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight - el.clientHeight - el.scrollTop > 4) || goesOn(el.parentElement))
     const all = document.createTreeWalker(document.querySelector('.app')!, NodeFilter.SHOW_TEXT)
     for (let one = all.nextNode(); one; one = all.nextNode()) {
       const el = one.parentElement!, style = getComputedStyle(el), text = one.textContent!.trim()
@@ -61,6 +67,7 @@ export async function faint(page: Page) {
       for (const { left, top, right, bottom } of range.getClientRects()) {
         const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x, high = Math.min(innerHeight, bottom) - y
         const over = wide > 2 && high > 2 && document.elementFromPoint(x + wide / 2, y + high / 2)
+        if (fades.some((one) => bottom > one.from && top < one.top && left < one.right && right > one.left) && goesOn(el)) continue
         if (over && (el.contains(over) || over.contains(el))) found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
       }
     }

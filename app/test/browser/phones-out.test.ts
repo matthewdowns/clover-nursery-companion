@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import { family, home, kept, sees, settled, tap } from './family.ts'
 import { check, type Kit } from './phone.ts'
 
-const script = ({ page }: Awaited<ReturnType<Kit['phone']>>) =>
-  page.evaluate(() => document.querySelector('script[type=module]')?.getAttribute('src') ?? '')
+const script = async ({ page }: Awaited<ReturnType<Kit['phone']>>) => {
+  const read = () => page.evaluate(() => document.querySelector('script[type=module]')?.getAttribute('src') ?? '')
+  return read().catch(() => page.waitForTimeout(500).then(read)) // It was just going to another page.
+}
 
 check('a closed app opens away from home, and what was logged there comes home with it', async (kit) => {
   const { robin, ash, api, ashApi } = await family(kit, 'hills', { disk: true })

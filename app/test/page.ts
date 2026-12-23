@@ -32,6 +32,7 @@ export interface PageOptions {
   browser: Browser
   fetch: typeof fetch
   openStream: OpenStream
+  firstWithin?: number
   now?: () => number
   tab?: string
   db?: Db
@@ -62,6 +63,7 @@ export async function openPage(options: PageOptions): Promise<Clover & { kill():
     db: options.db ?? (options.browser.factory ? await openDb(options.browser.factory) : new MemoryDb()),
     tabs: options.browser.tabs(options.tab),
     openStream: (url, heard, lost) => options.openStream(url, (event) => void (dead || heard(event)), () => void (dead || lost())),
+    ...(options.firstWithin ? { firstWithin: options.firstWithin } : {}),
     language: options.language ?? 'en-GB',
     shelf: new Shelf(options.browser.factory),
     ...(options.pause ? { pause: options.pause } : {}),
@@ -77,9 +79,9 @@ export async function openPage(options: PageOptions): Promise<Clover & { kill():
   })
 }
 
-export async function until(ready: () => boolean, what: string, ms = 5000) {
+export async function until(ready: () => boolean | Promise<boolean>, what: string, ms = 5000) {
   const end = Date.now() + ms
-  while (!ready()) {
+  while (!(await ready())) {
     if (Date.now() > end) throw new Error(`never happened: ${what}`)
     await new Promise((go) => setTimeout(go, 5))
   }

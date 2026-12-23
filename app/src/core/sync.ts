@@ -44,6 +44,7 @@ export interface SyncOptions {
   millis: () => number // The phone's own clock
   tab: () => string
   openStream: OpenStream
+  firstWithin?: number | undefined // How long a new stream may stay silent
   onState(change: Partial<SyncState>): void
   onStore(storeId: string): void // Which records Clover has now
   onKept(): Promise<void> // The copy or the queue changed. Resolves once that's on show.
@@ -53,7 +54,9 @@ export interface SyncOptions {
 const retryAfter = 5_000
 const reopenAfter = 2_000
 const tryLiveAfter = 15_000
-const quietAfter = 45_000 // A live stream says something every 15 s.
+// A live stream says something at once, and then every 15 s.
+const firstWithin = 8_000
+const quietAfter = 35_000
 const lease = 25_000 // Longer than a save may take
 const freshFor = 30_000
 
@@ -522,10 +525,10 @@ export class Sync {
     this.#watchStream()
   }
 
-  // A power cut ends the stream without a word.
+  // A power cut ends the stream without a word, and one that was asked for just then may never begin.
   #watchStream() {
     clearTimeout(this.#watch)
-    this.#watch = setTimeout(() => this.#lost(), quietAfter)
+    this.#watch = setTimeout(() => this.#lost(), this.#streamHeard ? quietAfter : (this.#at.firstWithin ?? firstWithin))
   }
 
   #heard(event: LiveEvent) {

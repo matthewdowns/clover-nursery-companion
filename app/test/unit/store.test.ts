@@ -443,6 +443,14 @@ check('live: hears changes, opens again, and asks in turn when all places are ta
   assert.ok(clover.asked.includes('GET now'))
 })
 
+check("live: a stream that never says anything doesn't keep a phone waiting", async ({ clover, phone, open }) => {
+  clover.liveSilent = true
+  const [page, other] = [await open(phone(1), { openStream: clover.stream, firstWithin: 200 }), await open(phone(2))]
+  const { id } = await logged(other, diaper)
+  await until(() => page.state.value.link === 'polling', 'it asks in turn')
+  await until(() => shown(page, id)?.save === 'saved', 'it hears of an entry')
+})
+
 check('a Clover without the time is given it by a parent', async ({ clover, phone, open }) => {
   clover.timeQuality = 'unknown'
   await open(phone(2, { role: 'helper' }))

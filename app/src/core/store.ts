@@ -67,6 +67,7 @@ export interface CloverOptions {
   db: Db
   tabs: (on: { told(): void; renamed(): void }) => Tabs
   openStream: OpenStream
+  firstWithin?: number // How long a new stream may stay silent, in milliseconds
   shelf?: Shelf // Holds a restore. In memory if it's left out.
   photos?: PhotoBox // Keeps nothing if it's left out.
   words?: Words // For new entries on their way into the database
@@ -151,6 +152,7 @@ export class Clover {
       millis: this.#millis,
       tab: () => this.#tabs.tab,
       openStream: options.openStream,
+      firstWithin: options.firstWithin,
       onState: () => {
         this.#state.value = this.sync.state
         // The last two weeks aren't the same ones if the phone's clock was wrong.

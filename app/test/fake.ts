@@ -31,6 +31,7 @@ export class FakeClover {
   room = Infinity // How many more versions fit
   timeQuality = 'synced'
   liveFull = false
+  liveSilent = false // A stream that was asked for as the power went
   claimed = true
   code: string | null = null // One that lets a parent's phone in, as after a held button
   joins = 0
@@ -74,6 +75,7 @@ export class FakeClover {
   }
 
   stream = (_url: string, heard: (event: LiveEvent) => void, lost: () => void) => {
+    if (this.liveSilent) return { close() {} }
     if (this.liveFull) setTimeout(lost)
     else {
       this.#streams.add(heard)
