@@ -15,7 +15,7 @@ import { check, type Kit } from './phone.ts'
 type Handset = Awaited<ReturnType<Kit['phone']>>
 
 // A picture that every browser opens
-const picture = { name: 'IMG_1.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEklEQVR4nGP4z8AARwzEcQCukw/x0F8jngAAAABJRU5ErkJggg==', 'base64') }
+const picture = { name: 'IMG_1.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR42mN4UGULRww4OQB74BMVuE1lpAAAAABJRU5ErkJggg==', 'base64') }
 
 async function everything(api: Api): Promise<Entry[]> {
   const all: Entry[] = []

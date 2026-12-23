@@ -4,6 +4,7 @@ import { after, before, describe, test } from 'node:test'
 import type { BrowserContextOptions, Page } from 'playwright-core'
 import { faint, misfits, unfair } from '../../app/test/browser/faults.ts'
 import { browser, patience } from '../../app/test/browser/phone.ts'
+import { until } from '../../app/test/page.ts'
 import { elsewhere, serve } from './serve.ts'
 
 let site: Awaited<ReturnType<typeof serve>>
@@ -153,13 +154,12 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       await page.keyboard.press('Tab')
       assert.notEqual(await page.evaluate(() => document.activeElement!.tagName), 'IFRAME')
     }
-    await picture.scrollIntoViewIfNeeded()
-    const { x, y, width, height } = (await picture.boundingBox())!
+    await picture.evaluate((one) => one.scrollIntoView({ block: 'center', behavior: 'instant' }))
     const before = await page.evaluate(() => scrollY)
     if (page.context().browser()!.browserType().name() === 'chromium') {
       const devtools = await page.context().newCDPSession(page)
-      await devtools.send('Input.synthesizeScrollGesture', { x: x + width / 2, y: y + height / 2, yDistance: 150, gestureSourceType: 'touch' })
-      await page.waitForFunction((most) => scrollY < most, before - 100)
+      await devtools.send('Input.synthesizeScrollGesture', { x: 195, y: 422, yDistance: 150, gestureSourceType: 'touch' })
+      await until(() => page.evaluate((most) => scrollY < most, before - 100), `the page moves on from ${before}`)
     }
     await choose(page, 'Bloom')
     await choose(page, hours.night)
