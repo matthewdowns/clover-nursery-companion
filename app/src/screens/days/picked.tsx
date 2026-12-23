@@ -8,6 +8,7 @@ import { open, place } from '../../ui/route.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { addTo, dateName, dayName, fetching, notHere, nothing, todayName } from '../../words/days.ts'
 import { age } from '../../words/time.ts'
+import { KeepThis } from '../book/keep.tsx'
 import { dateOf } from './calendar.ts'
 import { countOn, summed, until, usual } from './day.ts'
 import { List } from './list.tsx'
@@ -70,6 +71,7 @@ export function Picked() {
         <RoomLane n={n}><Hours n={n} /></RoomLane>
         <List n={n} />
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
+        <KeepThis n={n} />
       </div>
     </section>
   )
