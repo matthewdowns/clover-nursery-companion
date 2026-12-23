@@ -32,9 +32,14 @@ function startAgain() {
   }
 }
 
+// Once what's on the screen is drawn. Safari has no way to ask, so there it's a moment later.
+export function whenIdle(then: () => void) {
+  const idle = window.requestIdleCallback ?? ((it: () => void) => setTimeout(it, 200))
+  requestAnimationFrame(() => idle(() => then()))
+}
+
 export function followRest() {
-  const idle = window.requestIdleCallback ?? ((then: () => void) => setTimeout(then, 200))
-  requestAnimationFrame(() => idle(() => void fetchRest()))
+  whenIdle(() => void fetchRest())
   effect(() => {
     if (missing.value && clover.state.value.link === 'live') untracked(() => void fetchRest())
   })

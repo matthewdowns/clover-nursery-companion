@@ -4,6 +4,7 @@ import { batch, computed, effect, signal } from '@preact/signals'
 import { dayAt } from '../../core/index.ts'
 import { newsOf, stayedComfortable, type News } from '../../day/news.ts'
 import { child, clover, entries, family, keep, local, me, nameOf, night, now, quiet, recall } from '../../state.ts'
+import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
 import { receipt } from './acts.ts'
@@ -64,7 +65,11 @@ export const note = computed((): Note | undefined => {
 })
 export const opened = (one: Note) => leave(one.id)
 
+// What notes can be about, and may be older than the days that Today needs
+const older = ['first', 'letter', 'heart', 'turn', 'pressed', 'month', 'photo', 'growth', 'note'] as const
+
 export function rememberNotes() {
+  whenIdle(() => void clover.loadKinds(...older))
   // What has nothing behind it was read, and that was all.
   const hide = () => {
     const one = note.value
