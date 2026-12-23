@@ -740,7 +740,7 @@ Clover is the record, and each phone holds a copy.
 - **A copy on each parent's phone,** refreshed on opening when it's more than a day old. "Your data" shows its age.
 - **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it.
 - **Restore** checks the file, lists what it will add, and only then does anything. It never overwrites. The firmware's side is being built, and the [API page](api.md) will describe it. Batches are split by bytes as well as by count.
-- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The plan](plan.md#1-start-over) has the two cases.
+- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases.
 - **Start over** takes two steps, and offers a download first.
 - **At 80 % full,** the app says so. Nothing a family logged is ever dropped to make space.
 
