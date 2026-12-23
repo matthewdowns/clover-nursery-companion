@@ -151,6 +151,13 @@ test('every kind has a name, and says nothing about what nobody noted', () => {
   }
 })
 
+test('what lasted from 11:23 to 12:43 was 1 h 20 min, whatever the seconds say', () => {
+  const nap = entry('sleep', at('2026-12-22T11:23:40-05:00'), {}, { end: at('2026-12-22T12:43:10-05:00') })
+  assert.equal(details(nap, now, us), '1 h 20 min')
+  const { end, ...still } = nap
+  assert.equal(details({ ...still, running: true }, end!, us), '1 h 19 min', 'while it runs, a minute has to pass first')
+})
+
 test('with everything noted, each kind says it in one line', () => {
   const lasted = (minutes: number) => ({ end: now + minutes * minute })
   const id = '5cc27a1f40d2be6a'

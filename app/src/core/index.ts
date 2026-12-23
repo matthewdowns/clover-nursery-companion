@@ -60,7 +60,7 @@ export type { Clover, CopyState, LinkJoin, Outcome, Receipt, Refusal, StartedOve
 export type { Access, Link, Records, SyncState } from './sync.ts'
 export { unzip, zip, type Packed } from './zip.ts'
 export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTime, utcOf, type Day, type Zone } from './time.ts'
-export { elapsedMinutes, maybeForgotten, minutesBetween, sideSeconds } from './timers.ts'
+export { elapsedMinutes, maybeForgotten, minutesBetween, minutesFrom, sideSeconds } from './timers.ts'
 export type * from './types.ts'
 export {
   addVolumes, american, metric, readLength, readTemperature, readVolume, readWeight, showLength, showTemperature, showVolume, showWeight,

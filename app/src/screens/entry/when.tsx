@@ -1,6 +1,6 @@
 // When it was, in digits to type over. With two ends, changing one shows at once how long that makes it.
 import { useState } from 'preact/hooks'
-import { civil, isFeed, utcOf, type Entry } from '../../core/index.ts'
+import { civil, elapsedMinutes, isFeed, utcOf, type Entry } from '../../core/index.ts'
 import { clover, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
@@ -44,6 +44,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const read = typed ? typedEnds(base, on, typed, time, zone) : base
   const { at, end } = read ?? base
   const two = end !== undefined || !!entry.running || on !== 'at'
+  const minutes = Math.max(0, elapsedMinutes({ at, end }, time))
 
   const set = (ends: Ends) => {
     setBase(ends)
@@ -92,14 +93,14 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
           on={on} turn={turn} all={[
             { key: 'at', name: times.start, value: clockTime(at, local.value) },
             { key: 'end', name: times.end, value: end === undefined ? times.now : clockTime(end, local.value) },
-            { key: 'long', name: times.long, value: long(Math.max(0, Math.floor(((end ?? time) - at) / 60))) },
+            { key: 'long', name: times.long, value: long(minutes) },
           ]}
         />
       )}
       <p class="typed" aria-live="polite">
         {!read ? <span class="none">{digits}</span> : piece
           ? <>{piece.n}{piece.unit && <button class="half" aria-label={`${piece.unit}. ${piece.unit === 'am' ? controls.toPm : controls.toAm}`} onClick={flip}>{piece.unit}</button>}</>
-          : on === 'end' ? times.now : lengthPieces(Math.max(0, Math.floor(((end ?? time) - at) / 60))).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
+          : on === 'end' ? times.now : lengthPieces(minutes).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
       </p>
       <p class="aside" role="status">{wrong || why}</p>
       {on === 'at' && (
@@ -109,7 +110,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
           <button aria-label={controls.dayAfter} disabled={later > time} onClick={() => day(1)}><Icon name="later" /></button>
         </div>
       )}
-      {on !== 'at' && <div class="chips">{lengths.map((one) => <button key={one} aria-pressed={end !== undefined && Math.round((end - at) / 60) === one} onClick={() => set({ at, end: at + one * 60 })}>{long(one)}</button>)}</div>}
+      {on !== 'at' && <div class="chips">{lengths.map((one) => <button key={one} aria-pressed={end !== undefined && minutes === one} onClick={() => set({ at, end: at + one * 60 })}>{long(one)}</button>)}</div>}
       <Pad press={press} />
     </Sheet>
   )

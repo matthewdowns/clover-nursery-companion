@@ -22,7 +22,7 @@ export const contentsWords: Record<string, string> = { milk: 'Breast milk', form
 export const diaperWords = ({ d }: Diaper) =>
   ({ wet: 'Wet diaper', dirty: 'Dirty diaper', both: 'Wet and dirty diaper', unknown: 'Diaper' })[d.what ?? 'unknown']
 
-export const minutesOf = (one: Entry, now: number) => Math.max(1, elapsedMinutes(one, one.running ? now : (one.end ?? one.at)))
+export const minutesOf = (one: Entry, now: number) => Math.max(1, elapsedMinutes(one, one.running ? now : one.at))
 const lasted = (one: Entry, now: number) => (one.running || one.end !== undefined ? long(minutesOf(one, now)) : '')
 
 function whereWords(one: Entry<'breast'>): string {

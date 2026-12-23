@@ -6,7 +6,10 @@ import type { Entry, SideSpell } from './types.ts'
 // Whole minutes. Never below zero, as when another phone's clock is ahead.
 export const minutesBetween = (from: number, to: number) => Math.max(0, Math.floor((to - from) / 60))
 
-export const elapsedMinutes = (entry: Entry, now: number) => minutesBetween(entry.at, entry.end ?? now)
+// Once it's over it counts from minute to minute, so that "11:23 to 12:43" is never 1 h 19 min.
+export const minutesFrom = (at: number, end: number) => Math.floor(end / 60) - Math.floor(at / 60)
+
+export const elapsedMinutes = ({ at, end }: { at: number; end?: number | undefined }, now: number) => (end === undefined ? minutesBetween(at, now) : minutesFrom(at, end))
 
 // Seconds on each side. The open side counts up to `now`.
 export function sideSeconds(entry: Entry, now: number): { left: number; right: number } {

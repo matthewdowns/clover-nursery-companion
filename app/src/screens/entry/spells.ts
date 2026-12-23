@@ -1,6 +1,6 @@
 // What someone puts right about a feed, a sleep or anything else that lasted, without adding up minutes. A feed at the
 // breast is a row of spells that touch, with a change of sides between each two.
-import type { Entry, EntrySet, Kind, NewEntry, Side, SideSpell } from '../../core/index.ts'
+import { minutesFrom, type Entry, type EntrySet, type Kind, type NewEntry, type Side, type SideSpell } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { clamp } from '../../look/day.ts'
 
@@ -36,7 +36,7 @@ export function setOf({ at, end, running, sides }: Span): EntrySet<'breast'> {
 export const knobsOf = ({ at, end, sides }: Span) => [at, ...sides.slice(1).map((one) => one.at), end]
 
 // Whole minutes for each spell. Those that touch always add up to the length of the feed.
-export const minutesOn = ({ at, sides }: Span): number[] => sides.map((one) => Math.floor((one.end - at) / 60) - Math.floor((one.at - at) / 60))
+export const minutesOn = ({ at, running, sides }: Span): number[] => sides.map((one) => (running ? minutesFrom(one.at - at, one.end - at) : minutesFrom(one.at, one.end)))
 
 const least = 60
 const coarse = 90 * 60 // From this length on, a minute is too small for a finger.
