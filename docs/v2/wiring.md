@@ -516,15 +516,17 @@ Unplug first, every time.
 
 | What you see | Look at |
 | --- | --- |
-| Nothing at all | Another charger and cable. E1 should read about 5 V. If it reads 0 V, look for a bridge at E1 and E2. |
+| Nothing at all | The flowers start dark. Press Boot once: they should light for 5 seconds. If they don't, try another charger and cable. E1 should read about 5 V. If it reads 0 V, look for a bridge at E1 and E2, and check that the XIAO isn't turned round. |
 | The computer doesn't see the XIAO | Use a data cable, not a charge-only one. Then try the rescue route above. |
-| 5 V at E1, but none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel. |
+| 5 V at E1, but none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel, and for a chip or a big capacitor that is turned round. |
+| A wrong reading at E3, K1 or A13 | E3: a bridge at E2 and E3. K1: the 100 kΩ and 47 kΩ resistors may be swapped. A13: links d, e and f. |
 | The lights never light | `lights` shows what they should be doing. Check A13 to the left Jewel's **IN**, not OUT. Check that the chip's notch points left and that it says AHCT. |
 | Only the left flower lights | Left **OUT** to right **IN** |
 | Wrong colours, or some LEDs odd | The other kind of lights on the install page, or `byteOrder`: `GRBW` for the listed Jewels, `GRB` for RGB boards |
 | The lights are always dim | `lights` names the limit. A dark room, quiet hours or a weak charger all lower it. |
 | One sensor missing from `i2c scan` | Its four wires. SDA and SCL are easy to swap. |
 | CO₂ at the wrong address | Both small switches on its board must be off |
+| Air quality answers, but is faulty | It may be an SGP40, which looks the same |
 | No sensor answers | 3.3 V at Q4, and no bridge from Q5 to Q6. Disconnect the last one you added. |
 | Clover restarts when the lights or Wi-Fi work hard | `power`. Then the charger, the cable, and the joints at E1 and E2. |
 | Weak Wi-Fi | The antenna's plug, and whether its lead lies along the light wires |
