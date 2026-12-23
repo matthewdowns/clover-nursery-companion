@@ -470,32 +470,49 @@ A helper can undo and edit their own entries for 24 hours. They can't see the Bo
 
 ### Room
 
-1. **One sentence.**
+1. **One sentence.** It's the title of the sheet.
 
    | State | Sentence |
    | --- | --- |
    | Fine | "Fresh enough. 71 °F at the wall." |
-   | `stuffy` | "Getting stuffy. A window or an open door would freshen it, if the air outside is good." |
-   | No reading | "Clover can't hear from its air sensor. Everything else works." |
+   | Outside the band | "Warmer than you like it. 75 °F at the wall." |
+   | `stuffy` | "Getting stuffy. A window or an open door would freshen it, if the air outside is good." Outside the band as well, it's "Getting stuffy, and warm." |
+   | Sure of the temperature, but not of the CO₂ | "71 °F at the wall." It never says "fresh" without knowing |
+   | `reduced` | "Fresh enough. About 71 °F at the wall. The air sensor is less sure than usual." |
+   | Waking up | "The air sensor is waking up. That takes less than a minute." |
+   | Older than 2 minutes | "71 °F at 2:51 pm." |
+   | No reading for 30 minutes | "Clover can't hear from its air sensor. Everything else works." |
+   | Out of reach | "Clover is out of reach. It was 71 °F at 1:25 pm." |
+   | Built without the sensor | The sheet is the lights. Without those either: "This Clover has no air sensor and no lights." |
 
-2. **Now:** temperature, humidity and CO₂ as three figures, with the time if they're older than 2 minutes.
-3. **The last day:** one graph at a time, 160 px tall, chosen by those three figures. Drag to read any minute. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. Week and year sit behind "Longer".
-4. **Lights.**
-5. Always at the foot: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms."
+2. **Now:** temperature, humidity and CO₂ as three figures.
+3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures. It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
+   - **Each look draws it as its own thing,** from the same numbers at the same places. Hills has a land under the sky of every hour, with the three days before as the ridges behind it. Bloom has an edge cut into the sheet's own paper, with the wall in that hour's light behind it. Blocks has a block for each hour, from its lowest to its highest. At night, all of them are embers.
+   - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the sentence steps back. When the finger lifts, the marker goes home to now.
+   - **Week and year** sit behind *Longer*. The year starts with Clover's first day, so it's never an empty picture. All three have a list behind one button.
+4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
+5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above.
 
 - Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. It changes nothing on Today at night.
 - No red, score, exclamation mark or notification.
-- Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`. Outside it: "Warmer than you like it." and "To check Wren, feel their chest or the back of their neck." `[REVIEW]`
+- Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
 - VOC and NOx show change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word.
 
 ### Light controls
 
-- Two flowers drawn large. Drag up and down on one for brightness, or tap to switch it. A slider beneath does the same for keyboards and screen readers. *Both together* is the default. A build with one plate shows one flower.
-- Scenes: *Off*, *Night light* (`night`), *Steady* and *Breathing*. Colour is a warm range from candle to amber, plus each parent's flower colour. No colour wheel.
-- *Off in* 15, 30 or 60 minutes.
-- When `limitedBy` is `night`, say "Night keeps them low." and show the level the flower really comes to (`showing`).
+The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Its title is what they're set to: "Both at 40%", "Left 40%, right off", "Night light at 16%". It's dusk around them at any hour, so their light can be seen, and dark at night.
+
+- Two flowers drawn large, in the colour and at the brightness of the real ones. While one is off, it's in its parent's own colour. Drag up and down on one for brightness, or tap to switch it. A slider beneath does the same for keyboards and screen readers. *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
+- **Each look lights them as its own thing.** In Hills they're lanterns above a dark ridge, and the brighter they are, the fewer stars there are. In Bloom they're lit paper in front of the wall. In Blocks they fill with light from the bottom, up to their level.
+- Scenes: *Off*, *Night light* (`night`), *Steady* and *Breathing*. While they breathe on the wall they breathe on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
+- *Off in* 15, 30 or 60 minutes. The chosen one counts down, and a second tap takes it back.
+- When `limitedBy` is `night`, say "Night keeps them low. 18% for now.", with the level the flower really comes to (`showing`). For `cap` it's "They're as bright as they go.", and for `supply` "The charger can't give them more."
 - The screen changes at once, then settles on what Clover reports. If they differ, Clover is right.
+  - While a finger is on a flower, only the finger moves it. What the other phone does shows when it lifts.
+  - One request at a time, with 150 ms of rest after each answer, and only the newest wish is sent. What Clover pushed in the meantime may be from before, so it's asked again once everything is quiet.
+  - After 1.5 s it says "Waiting for Clover". If it fails, the flower goes back and "That didn't reach Clover." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
+  - Out of reach, the controls rest: "Out of reach. The lights stay as they are."
 
 **What the flowers do by themselves:**
 
