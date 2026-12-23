@@ -18,11 +18,11 @@ const screens: Partial<Record<State, string[]>> = {
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
     'past', 'note', 'custom/{item}', 'solids', 'catchup', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
-    'days', 'days/2026-12-19', 'search',
+    'days', 'days/2026-12-19', 'search', 'join',
   ],
   feeding: ['', 'feed', 'entry/{breast}'],
   asleep: ['', 'entry/{sleep}'],
-  nosleep: [''], busy: [''], empty: [''], waiting: [''], day4: [''], away: [''], old: [''], noroom: [''], twins: [''],
+  nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: [''], twins: [''],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T19:10', night: '2026-12-22T02:40' }
 const phones = [{ width: 320, height: 568, text: 'phone' }, { width: 390, height: 844, text: 'phone' }, { width: 390, height: 844, text: 'largest' }] as const

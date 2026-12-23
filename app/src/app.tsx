@@ -21,6 +21,7 @@ import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
 import { Tabs } from './ui/tabs.tsx'
 import { followVisits } from './visit.ts'
+import { followAsking } from './screens/join/asking.ts'
 import { places } from './words/frame.ts'
 
 const todays = { hills: HillsToday, bloom: BloomToday, blocks: BlocksToday }
@@ -73,6 +74,7 @@ export function start(clover: Clover, where: Element) {
   follow()
   forgetReceipts()
   followVisits()
+  followAsking()
   rememberNotes()
   colourEdges()
   effect(() => { document.title = place.value.tab === 'today' ? 'Clover' : `${places[place.value.tab]} \u00b7 Clover` })

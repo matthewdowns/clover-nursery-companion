@@ -159,7 +159,7 @@ export function Join() {
     else if (link?.state === 'failed') goTo('code') // A code from a link isn't kept.
   }
   return (
-    <main class="ask" data-step={page}>
+    <main class="asking" data-step={page}>
       <Picture />
       <Way.Provider value={{ back: page === at && at !== first ? () => goBack(first) : undefined }}>
         {page === 'which' ? <Which /> : page === 'going' ? <Moment />

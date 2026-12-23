@@ -4,7 +4,7 @@ import { minutesOf, oneOf, title } from './entries.ts'
 import { ago, clockTime, long, since, type Local } from './time.ts'
 
 export const asks = {
-  side: 'Which side?', left: 'Left', right: 'Right', neither: 'Neither', same: 'Same', both: 'Both', still: 'Yes', ended: 'It ended', stop: 'Stop',
+  side: 'Which side?', left: 'Left', right: 'Right', neither: 'Neither', same: 'Same', both: 'Both', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
 } as const
 
 export const sameQuestion = (theirs: Entry, by: string, local: Local, itemName = '') =>
@@ -15,6 +15,8 @@ export function stillQuestion(entry: Entry, now: number): string {
   const minutes = since(entry.at, now)
   return minutes === undefined ? what : `${what} Started ${ago(minutes)}.`
 }
+
+export const atTheDoor = (name: string) => `${name || 'Someone'} would like to join.`
 
 // Something that runs beside feeds and sleep: "Pumping", "12 min"
 export const goingOn = (entry: Entry, now: number, itemName = '') =>

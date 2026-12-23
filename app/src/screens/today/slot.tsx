@@ -6,10 +6,11 @@ import { useLayoutEffect, useRef } from 'preact/hooks'
 import { isFeed, maybeForgotten, type Entry, type Kind } from '../../core/index.ts'
 import { clover, items, local, nameOf, now, say } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
-import { go, open } from '../../ui/route.ts'
-import { asks, goingOn, sameQuestion, stillQuestion } from '../../words/slot.ts'
+import { go, open, place } from '../../ui/route.ts'
+import { asks, atTheDoor, goingOn, sameQuestion, stillQuestion } from '../../words/slot.ts'
 import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop } from './acts.ts'
+import { asking as waiting } from '../join/asking.ts'
 import { note, opened, type Note } from './notes.ts'
 
 type Shown =
@@ -17,6 +18,7 @@ type Shown =
   | { is: 'side' }
   | { is: 'receipt' }
   | { is: 'trouble'; one: Trouble }
+  | { is: 'door'; name: string }
   | { is: 'same'; theirs: Entry }
   | { is: 'still'; one: Entry }
   | { is: 'going'; one: Entry }
@@ -38,6 +40,10 @@ const shown = computed((): Shown | undefined => {
   const seen = held && clover.entries.value.get(held.id)
   const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
+
+  // Someone stands there with a phone in their hand, and their request lasts ten minutes.
+  const [door] = waiting.value
+  if (door && place.value.over.length === 0) return { is: 'door', name: door.name }
 
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
   if (theirs) return { is: 'same', theirs }
@@ -104,6 +110,12 @@ function Row({ what }: { what: Shown }) {
         <button onClick={() => feed('left')}>{asks.left}</button>
         <button onClick={() => feed('right')}>{asks.right}</button>
         <button class="round" aria-label={asks.neither} onClick={() => (asking.value = undefined)}><Icon name="close" /></button>
+      </div>
+    )
+    case 'door': return (
+      <div class="receipt asks">
+        <p>{atTheDoor(what.name)}</p>
+        <button onClick={() => open('join')}>{asks.look}</button>
       </div>
     )
     case 'same': return (

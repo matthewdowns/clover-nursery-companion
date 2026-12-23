@@ -77,7 +77,9 @@ class Handset {
     this.page = page
     this.#road = road
     page.on('pageerror', (error) => this.wrong.push(error.message))
-    page.on('console', (said) => said.type() === 'error' && !/Failed to load resource/.test(said.text()) && this.wrong.push(said.text()))
+    // WebKit refuses a style of its own whenever a page has a drop-down list. If it were the app's, Chromium would say so too.
+    const known = context.browser()?.browserType().name() === 'webkit' ? /Failed to load resource|^Refused to apply a stylesheet/ : /Failed to load resource/
+    page.on('console', (said) => said.type() === 'error' && !known.test(said.text()) && this.wrong.push(said.text()))
     page.on('response', (reply) => reply.status() >= 400 && this.wrong.push(`${reply.status()} ${new URL(reply.url()).pathname}`))
   }
 

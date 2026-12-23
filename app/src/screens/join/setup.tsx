@@ -47,7 +47,7 @@ async function giveZone() {
 export function Setup() {
   const known = !!child.value && !!personAt(me.value)
   if (settingUp.value || known || clover.state.value.caughtUp) return <Questions />
-  return <main class="ask" data-step="going"><Picture /><Moment /></main>
+  return <main class="asking" data-step="going"><Picture /><Moment /></main>
 }
 
 function Questions() {
@@ -85,7 +85,7 @@ function Questions() {
   waits.value = false
   const One = steps[now]!
   return (
-    <main class="ask" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
+    <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
       <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
         <One key={now} done={next} />
