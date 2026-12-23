@@ -16,6 +16,7 @@
   .page.today { --wide: calc(100cqw - var(--beside) - var(--right)); display: grid; grid-template: 'picture .' minmax(0, 1fr) 'picture slot' max-content 'picture dock' auto / minmax(0, 1fr) var(--beside); padding: 0 var(--right) 0 0; background: var(--ground); }
   [data-size=large] .page.today { padding-bottom: 0; }
   [data-size=large] .today .picture { align-self: start; min-height: 100cqh; }
+  [data-size=large] .today .slot { height: auto; } /* There's no picture over it that what was just written down could reach into. */
   [data-size=large] .feed .main { min-height: 56px; }
   .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
   .today .picture { grid-area: picture; }
