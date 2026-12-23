@@ -52,10 +52,11 @@
 [data-size=large][data-look=blocks] .page.today:not(.shelved):has(> .olders) { grid-template-rows: auto minmax(min-content, 1fr) auto max-content; }
 [data-size=large] .block { min-height: auto; }
 [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 10.5cqw); }
-[data-size=large] .block.fed { grid-template: 'lead name' auto 'look look' minmax(max-content, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }
+[data-size=large] .block.fed { grid-template: 'lead name' auto 'look look' minmax(max-content, 1fr) 'detail detail' auto 'buttons buttons' auto / auto minmax(0, 1fr); }
 [data-size=large] .block:not(.fed) .digits { min-height: 66px; }
 [data-size=large] .today > .fed .words { min-height: calc(42px + 21 * var(--px)); } /* Before the first feed, as high as a time and the line below it */
 [data-size=large] .fed .detail { margin: 0 11px; padding: 0 0 12px; font-size: min(calc(16 * var(--px)), 7.2cqw); white-space: normal; }
+[data-size=large] .fed .baby { max-width: calc(100% - 11px); }
 [data-size=large] .fed .baby span { display: none; }
 [data-size=large] .ago { margin-bottom: 10px; }
 @media (max-height: 700px) {

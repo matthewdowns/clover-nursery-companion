@@ -4,7 +4,7 @@
 .today header button { pointer-events: auto; text-align: left; }
 .today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
-.today header button::before, .fed .baby::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
+.today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
 /* Whatever Today says opens its entry. */

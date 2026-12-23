@@ -39,13 +39,12 @@
   [data-look] .block .buttons button { font-size: min(calc(17 * var(--px)), 26px, 3.5vw); }
   [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
   [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(45px + 52 * var(--px)); }
-  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }
+  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / auto minmax(0, 1fr); }
   .fed .detail { margin: 0 11px; padding: 0 0 10px; }
-  .page:not(.waiting) .block.fed { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
   [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 6vw); }
   [data-size=large] .fed .digits small { font-size: max(.115em, min(calc(13 * var(--px)), 3.1vw)); }
   .block :is(h1, h2), .fed .baby { font-size: min(calc(21 * var(--px)), 25px, 3.7vw); }
-  .fed .baby { justify-self: end; max-width: 100%; margin-left: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fed .baby { max-width: calc(100% - 11px); }
   .fed .baby span { display: none; }
   .ago { margin-bottom: 8px; }
   .block.fed .buttons button { padding-inline: 8px; font-size: min(calc(17 * var(--px)), 26px, 3.9vw); white-space: normal; }

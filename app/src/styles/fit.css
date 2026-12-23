@@ -15,6 +15,7 @@
   .block.fed { grid-template: 'lead detail name' auto 'look look look' minmax(0, 1fr) 'buttons buttons buttons' auto / auto minmax(0, 1fr) auto; padding-top: 13px; }
   .fed h1 { margin-right: 8px; }
   .fed .detail { margin: 0 8px 0 0; padding: 3px 0 0; line-height: calc(19 * var(--px)); text-wrap: balance; }
+  .fed .baby { max-width: calc(100cqw - 70px - 131 * var(--px)); } /* It leaves two lines of room before it: "Left then / right, 20 min". */
   .fed .baby span { display: none; }
   .fed .digits { margin: 9px 4px 11px; }
   .ago { margin-bottom: 14px; }

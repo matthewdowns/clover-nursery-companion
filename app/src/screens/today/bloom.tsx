@@ -28,8 +28,8 @@ function archTop(page: HTMLElement, w: number) {
   const [r, needs] = [w / 2, [w * 0.06]]
   for (const one of corners?.querySelectorAll('b, span') ?? []) {
     const box = one.getBoundingClientRect()
-    const far = r - Math.min(box.right - at.left, at.right - box.left) - 10 // From the middle
-    if (box.width && far > 0) needs.push(box.bottom - at.top - 3 + Math.sqrt(r * r - far * far) - r)
+    const far = Math.max(0, r - Math.min(box.right - at.left, at.right - box.left) - 10) // From the middle
+    if (box.width) needs.push(box.bottom - at.top - 3 + Math.sqrt(r * r - far * far) - r)
   }
   return (begins = Math.round(Math.max(...needs)))
 }
