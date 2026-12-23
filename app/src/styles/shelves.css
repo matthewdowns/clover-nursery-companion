@@ -11,7 +11,7 @@
   .shelves { --high: 70px; }
   [data-time=night] .shelves { --high: 78px; }
 }
-.shelf { container: shelf / inline-size; padding: 0 7px 7px; border-radius: 32px; background: var(--tile); color: var(--tile-ink); }
+.shelf { container: shelf / inline-size; font-size: calc(16 * var(--px)); padding: 0 7px 7px; border-radius: 32px; background: var(--tile); color: var(--tile-ink); }
 .shelf .whom { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
 .shelf .whom h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* As wide as they ever get, so that the length of the name alone says whether there's a second line. */
@@ -22,19 +22,28 @@
 .shelf .whom > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: calc(16 * var(--px)); }
 .shelf .pair .nod { flex: 1.62; }
-.shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 9px; padding: 0 8px 0 7px; background: var(--card); color: var(--card-ink); }
+.shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 8px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
 .eat .disc { width: 42px; height: 42px; font-size: 26px; }
 .eat .since { min-width: 0; text-align: left; white-space: nowrap; }
 .eat .since :is(b, small) { display: block; }
 .eat .since b { font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.3px; }
-.eat .since small { font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
-.eat .since i { font-style: normal; }
-@container shelf (max-width: 330px) {
-  .eat .since i { display: none; }
+/* "ago" is only there if it fits. */
+.eat .since small { display: flex; flex-wrap: wrap; height: calc(19 * var(--px)); overflow: hidden; font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
+.eat .since small:empty { display: none; }
+.eat .since i { font-style: normal; margin-left: .25em; }
+@container shelf (max-width: 20.6em) {
   .shelf .pair { gap: 5px; }
   .shelf .pair .eat { flex-basis: 35%; gap: 6px; padding: 0 5px; }
   .eat .disc { width: 34px; height: 34px; font-size: 21px; }
   .shelf .pair .nod { flex: 1.2; flex-direction: column; gap: 1px; font-size: calc(13 * var(--px)); }
+}
+
+@container shelf (max-width: 15.5em) {
+  .shelf .whom p { flex-basis: 100%; white-space: normal; }
+  .shelf .pair { flex-wrap: wrap; }
+  .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
+  .shelf .pair .nod { font-size: calc(16 * var(--px)); }
+  .shelf .pair .nod .icon { display: none; }
 }
 
 /* An older one, on one line */
@@ -55,6 +64,10 @@
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
 .fixable :is(b, small) { display: inline; }
 .fixable button:not(.about) { flex: 1 0 auto; min-height: 46px; padding: 0 10px; }
+@container slot (min-width: 560px) {
+  .fixable .about { flex: 1 1 0; }
+  .fixable button:not(.about) { flex: none; }
+}
 
 /* The words come in from the same side as the picture. */
 .turned { animation: turned .32s cubic-bezier(.2, .7, .2, 1); }
@@ -75,56 +88,9 @@
 [data-look=bloom] .shelf .pair button { border-radius: 22px; }
 [data-look=bloom] .shelf .eat { box-shadow: 0 6px 12px -8px rgb(84 44 24 / var(--cast, .55)); }
 
-/* ---- Blocks: everything about each of them under their name ---- */
-[data-look=blocks] .page.shelved { display: flex; flex-direction: column; gap: 5px; }
-[data-look=blocks] .shelved .slot { --slot: 88px; flex: none; align-content: stretch; }
-[data-look=blocks] .today:has(> .olders) { grid-template: 'olders olders' auto 'fed fed' minmax(0, 1fr) 'nap diaper' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
-.olders { grid-area: olders; display: grid; gap: 5px; }
-[data-look=blocks] .older { background: var(--air); color: var(--air-ink); border-radius: 28px; }
-[data-look=blocks] .older :is(span, b) { color: inherit; }
-.band { flex: 1 1 0; min-height: 0; display: grid; gap: 0 5px; grid-template: 'whom whom' 44px 'fed nap' minmax(0, 1fr) 'fed .' 5px 'fed diaper' minmax(0, 1fr) / minmax(0, 1.18fr) minmax(0, 1fr); }
-.band .whom { grid-area: whom; gap: 12px; padding: 0 12px 0 16px; }
-.band .whom h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
-.band .whom .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.band .lookback { position: relative; inset: auto; flex: 1; min-width: 90px; height: 44px; display: grid; align-content: center; }
-.band .whom .ago { margin: 0; }
-.band .whom .strip .track { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.band .whom .strip .slept { background: var(--naps); }
-.band .whom .strip .fed { background: var(--feeds); }
-[data-time=night] .band .whom .strip .slept { background: color-mix(in srgb, var(--ink) 42%, transparent); }
-[data-time=night] .band .whom .strip .fed { background: var(--ink); }
-.band .block { border-radius: 30px; }
-.band .block.fed { grid-area: fed; display: flex; flex-direction: column; padding: 11px 8px 8px; }
-.band .fed h2 { margin: 0 10px; }
-.factual h2 { margin: 0; }
-.band .fed .digits { margin: 7px 8px; }
-.band .fed .detail { margin: 0 10px; padding: 0 0 8px; }
-.band .fed .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
-.band .block .buttons { grid-template-columns: none; margin-top: auto; }
-.band :is(.nap, .diaper) { padding: 6px 7px 7px; }
-.band .block h2 { font-size: calc(18 * var(--px)); line-height: calc(23 * var(--px)); }
-.factual { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 9px 0 10px; }
-.factual b { font-weight: 750; font-size: calc(30 * var(--px)); line-height: 1; font-stretch: 84%; letter-spacing: -.01em; white-space: nowrap; color: var(--number, inherit); }
-.factual small { font-size: calc(13 * var(--px)); font-stretch: 100%; font-weight: 650; margin: 0 3px; }
-.factual b > :last-child small { margin-right: 0; }
-.factual .opens { inset: -7px -8px 0; }
-.band .block .buttons button { min-height: 56px; border-radius: 24px; font-size: calc(17 * var(--px)); }
-.band:not(.inview) .whom h1 { color: color-mix(in srgb, var(--ink) 62%, var(--page)); }
-[data-time=night] .band .block .buttons button { min-height: 66px; }
-/* On a short phone the facts stand on the buttons they belong to, which so have all of the room. */
-@media (max-height: 640px) {
-  .band { grid-template-rows: 34px minmax(0, 1fr) 4px minmax(0, 1fr); }
-  .band .whom { min-height: 0; }
-  .band .whom h1 { font-size: calc(24 * var(--px)); line-height: calc(28 * var(--px)); }
-  .band .block { border-radius: 26px; }
-  .band :is(.nap, .diaper) { position: relative; padding: 4px; }
-  .band :is(.nap, .diaper) .buttons { flex: 1; margin: 0; gap: 4px; }
-  .band :is(.nap, .diaper) .buttons button { padding: calc(23 * var(--px)) 4px 3px; border-radius: 23px; line-height: calc(20 * var(--px)); }
-  .factual { position: absolute; z-index: 1; inset: 8px 6px auto; pointer-events: none; }
-  .factual b { font-size: calc(24 * var(--px)); }
-  .nap .factual { color: var(--main-ink); --number: var(--main-ink); }
-  .factual .opens { display: none; }
-  .band .fed .digits { margin: 5px 8px; }
-  .band .block.fed { padding: 8px 6px 6px; }
-  [data-look=blocks] .shelved .slot { --slot: 82px; }
+/* On its side, a phone has all of the shelves on the right, and what was just written down stands on the picture. */
+@media (max-height: 500px) and (min-width: 540px) {
+  html:not([data-look=blocks]) .page.shelved { grid-template: 'picture dock' minmax(0, 1fr) / minmax(0, 1fr) var(--beside); }
+  html:not([data-look=blocks]) .shelved .slot { grid-area: picture; align-self: end; margin: 0 14px calc(10px + var(--bottom)) 10px; }
+  .shelved .dock { align-self: end; }
 }

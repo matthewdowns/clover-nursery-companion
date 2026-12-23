@@ -48,31 +48,33 @@ function Band({ one }: { one: Child }) {
           <div class="ago" ref={strip}><Strip day={drawingOf(number)} from={shown - furthest} to={shown} until={shown} mark={at} /></div>
         </LookBack>
       </div>
-      <section class={`block fed ${running ? 'lit' : ''} ${noFeeds.value ? 'none' : ''}`}>
-        <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
-        {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} /> : <Words words={s.big} />}
-        {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
-        {!noFeeds.value && <div class="buttons"><button class="main" onClick={forThem(number, () => press(main.act, true))}><Unseen>{feedThem(name)}</Unseen>{main.short ?? mainName(main)}</button></div>}
-      </section>
-      {!off.value.has('sleep') && (
-        <section class="block nap">
-          <Beside tile={nap} of={sleepToTell(here)} />
-          <div class="buttons">
-            {nap.asleep
-              ? <button class="main" aria-label={shelfWords.wokeUp(name)} onClick={forThem(number, wakeUp)}>{keys.awake}</button>
-              : <button class="main" aria-label={shelfWords.isAsleep(name)} onClick={forThem(number, fallAsleep)}>{keys.asleep}</button>}
-          </div>
+      <div class={`theirs ${off.value.has('sleep') || off.value.has('diaper') ? 'fewer' : ''}`}>
+        <section class={`block fed ${running ? 'lit' : ''} ${noFeeds.value ? 'none' : ''}`}>
+          <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
+          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} /> : <Words words={s.big} />}
+          {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
+          {!noFeeds.value && <div class="buttons"><button class="main" onClick={forThem(number, () => press(main.act, true))}><Unseen>{feedThem(name)}</Unseen>{main.short ?? mainName(main)}</button></div>}
         </section>
-      )}
-      {!off.value.has('diaper') && (
-        <section class="block diaper">
-          <Beside tile={diaperTile(here)} of={diaperToTell(here)} />
-          <div class="buttons">
-            <button aria-label={shelfWords.wet(name)} onClick={forThem(number, () => diaper('wet'))}>{keys.wet}</button>
-            <button aria-label={shelfWords.dirty(name)} onClick={forThem(number, () => diaper('dirty'))}>{keys.dirty}</button>
-          </div>
-        </section>
-      )}
+        {!off.value.has('sleep') && (
+          <section class="block nap">
+            <Beside tile={nap} of={sleepToTell(here)} />
+            <div class="buttons">
+              {nap.asleep
+                ? <button class="main" aria-label={shelfWords.wokeUp(name)} onClick={forThem(number, wakeUp)}>{keys.awake}</button>
+                : <button class="main" aria-label={shelfWords.isAsleep(name)} onClick={forThem(number, fallAsleep)}>{keys.asleep}</button>}
+            </div>
+          </section>
+        )}
+        {!off.value.has('diaper') && (
+          <section class="block diaper">
+            <Beside tile={diaperTile(here)} of={diaperToTell(here)} />
+            <div class="buttons">
+              <button aria-label={shelfWords.wet(name)} onClick={forThem(number, () => diaper('wet'))}>{keys.wet}</button>
+              <button aria-label={shelfWords.dirty(name)} onClick={forThem(number, () => diaper('dirty'))}>{keys.dirty}</button>
+            </div>
+          </section>
+        )}
+      </div>
     </section>
   )
 }

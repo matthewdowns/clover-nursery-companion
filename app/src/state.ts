@@ -1,7 +1,7 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
 import { childOf, familyOf, kinds, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
-import { youngest } from './day/children.ts'
+import { firstInView } from './day/children.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf, nothing } from './day/log.ts'
@@ -10,7 +10,7 @@ import { still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
-import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, type Here, type Say } from './words/today.ts'
+import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, whoTheyAre, type Here, type Say } from './words/today.ts'
 
 export let clover: Clover
 
@@ -61,7 +61,7 @@ export const children = said(() =>
   entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).reverse().sort((a, b) => (a.number || Infinity) - (b.number || Infinity) || 0))
 // The one this phone looks at. Until somebody turns to another one, that's the youngest.
 const chosen = signal(recall<number>('clover.child'))
-export const child = computed(() => children.value.find((one) => one.number === chosen.value) ?? youngest(children.value) ?? children.value[0])
+export const child = computed(() => children.value.find((one) => one.number === chosen.value) ?? firstInView(children.value, now.value))
 // `stays` until somebody turns to another one. Otherwise only until the phone is put away.
 export function lookAt(number: number, stays = true) {
   batch(() => {
@@ -94,6 +94,7 @@ export const shapeOf = (number: number | undefined) => personAt(number)?.shape ?
 export const items = said(() => entries.value.flatMap(({ id, kind, d }) => (kind === 'item' && d.name ? [{ id, ...d, name: d.name }] : [])))
 // They're still waiting for the baby.
 export const expecting = computed(() => !!child.value && !child.value.born)
+const awaited = computed(() => children.value.filter(({ born }) => !born).map(({ name }) => name))
 
 // The flowers on the wall: both, only the left one, or none if Clover was built without
 export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
@@ -124,14 +125,14 @@ export const hereOf = (number: number): Here => ({ ...here.value, log: logFor(nu
 export const noFeeds = computed(() => ['breast', 'bottle', 'tube'].every((kind) => off.value.has(kind as Kind)))
 export const sentence = (here: Here) => (noFeeds.value ? sleepSentence(here) : feedSentence(here))
 export const say = said((): Say =>
-  expecting.value ? waitingFor(child.value?.name)
+  expecting.value ? waitingFor(awaited.value)
   : back.value > 0.01 ? lookingBack(at.value, here.value)
   : sentence(here.value))
 // The entry that it's about, to put it right
 export const told = computed((): Entry | undefined =>
   expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
 
-export const baby = said(() => who(child.value, now.value, local.value))
+export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value) : who(child.value, now.value, local.value)))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
 
 // ---- Night, and the look ----

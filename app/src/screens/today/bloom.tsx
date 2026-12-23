@@ -100,7 +100,7 @@ export function BloomToday() {
         </div>
       </div>
       <Slot />
-      {expecting.value ? <WaitingDock /> : shelved.value ? <Shelves /> : <Dock />}
+      {shelved.value ? <Shelves /> : expecting.value ? <WaitingDock /> : <Dock />}
     </section>
   )
 }

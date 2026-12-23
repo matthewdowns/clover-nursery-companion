@@ -2,6 +2,7 @@
 import { civil, isFeed, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Now, type Side } from '../core/index.ts'
 import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
+import { together } from './children.ts'
 import { amount, details, diaperWords, feedTimes, feedWords, sideWords, title } from './entries.ts'
 import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
@@ -33,7 +34,10 @@ export const keys = {
 } as const
 
 export const ready = plain('Whenever you’re ready')
-export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'}`)
+const count: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four' }
+// More than one, by their names once they have them
+export const waitingFor = (names: readonly string[]) =>
+  plain(`Waiting for ${names.length < 2 ? names[0] || 'the baby' : names.every(Boolean) ? together(names) : count[names.length] ?? 'them'}`)
 
 // What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
@@ -210,6 +214,7 @@ export interface Corner {
   bold: string
   rest: string
 }
+export const whoTheyAre = (names: readonly string[]): Corner => ({ bold: names.every(Boolean) ? together(names) : 'Babies', rest: '' })
 export const who = (child: Child | undefined, now: number, local: Local): Corner => ({ bold: child?.name || 'Baby', rest: child?.born ? age(child.born, now, local) : '' })
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`

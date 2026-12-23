@@ -9,6 +9,15 @@ const midnight = (day: string) => Date.parse(day) / 1000
 export const youngest = (all: readonly Child[]): Child | undefined =>
   all.filter((one) => one.born).sort((a, b) => midnight(b.born!) - midnight(a.born!) || (b.bornAt ?? 0) - (a.bornAt ?? 0) || b.number - a.number)[0]
 
+// Whom a phone looks at until somebody turns to another one. While a family waits for the next baby and the others are over
+// a year old, that's the one they wait for. Clover has to know them first.
+export function firstInView(all: readonly Child[], now: number): Child | undefined {
+  const known = all.some((one) => one.number) ? all.filter((one) => one.number) : all
+  const small = youngest(known)
+  const next = known.find((one) => !one.born)
+  return next && (!small || now - midnight(small.born!) > 366 * DAY) ? next : small
+}
+
 // Whether what they need is still written down: in their first year, and for as long as somebody does.
 export const isOpen = ({ born }: Child, { feeds, sleeps, diapers }: Log, now: number) =>
   !!born && (now - midnight(born) < 366 * DAY || [feeds, sleeps, diapers].some((all) => all.length > 0 && endOf(all.at(-1)!) > now - 3 * DAY))
@@ -39,6 +48,11 @@ export function canJoin(did: string, entry: Entry, { feeds, sleeps, diapers }: L
     case 'diaper': return none(diapers, 15)
     case 'asleep': return !during(sleeps, now)
     case 'woke': return !!during(sleeps, now)
+    // Written down later, with its end
+    case 'other':
+      if (entry.running) return false
+      if (entry.kind === 'sleep') return !sleeps.some((one) => one.at < endOf(entry) && endOf(one) > entry.at)
+      return isFeed(entry.kind) ? none(feeds, 30) : entry.kind === 'diaper' && none(diapers, 15)
     default: return false
   }
 }

@@ -61,8 +61,12 @@ export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, {
 
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
+// An older one, or somebody who isn't there yet, stands on a line above everything.
+const Others = () => onLines.value.length > 0 && <div class="olders"><Lines /></div>
+
 const Waiting = () => (
   <section aria-label={places.today} class="page today waiting">
+    <Others />
     <section class="block fed">
       <h1 class="unseen">{say.value.big}</h1>
       <Words words={say.value.big} />
@@ -71,9 +75,6 @@ const Waiting = () => (
     <Slot><Room /></Slot>
   </section>
 )
-
-// An older one, or somebody who isn't there yet, stands on a line above everything.
-const Others = () => onLines.value.length > 0 && <div class="olders"><Lines /></div>
 
 const Several = () => (
   <section aria-label={places.today} class="page today shelved" style={{ '--bands': shelves.value.length }}>
@@ -84,8 +85,8 @@ const Several = () => (
 )
 
 export function BlocksToday() {
-  if (expecting.value) return <Waiting />
-  return shelved.value ? <Several /> : <Today />
+  if (shelved.value) return <Several />
+  return expecting.value ? <Waiting /> : <Today />
 }
 
 function Today() {
