@@ -16,6 +16,7 @@ import { dayNumber, dayOf } from '../days/model.ts'
 import { longest, stamps } from './cover.tsx'
 import { before, chosenPhotos, firstYear, gladOf, insideOf, loadKept, months } from './months.ts'
 import { isEmpty, type Inside, type Month } from './pages.ts'
+import { paperFor } from './paper.ts'
 import { addressOf, OnPaper, picture } from './poster.tsx'
 import { read } from './read.ts'
 import { middle, platedOf, showing } from './shown.ts'
@@ -36,12 +37,14 @@ const dayName = (one: Entry) => dateOf(dayNumber(one.at))
 function whatsIn(): Wanted[] {
   const all = months.value.toReversed()
   const wide = all.length > 14 ? 1080 : 1440 // 150 or 200 dots to the inch
+  const { high } = paperFor(family.value.country)
+  const leaving = (room: number) => (high - room) / 182
   return [
     ...all.flatMap((one) => {
       const inside = insideOf(one)
-      return [{ what: String(one.n), wide, ratio: isFew(inside) ? 0.8 : 1 }, ...inside.days.map((day) => ({ what: dayName(day), wide: 720, ratio: 0.8 }))]
+      return [{ what: String(one.n), wide, ratio: leaving(isFew(inside) ? 110 : 80) }, ...inside.days.map((day) => ({ what: dayName(day), wide: 720, ratio: 0.8 }))]
     }),
-    ...(all.some((one) => one.n === 12 && one.over) ? [{ what: 'year', wide: 1440, ratio: 1.32 }] : []),
+    ...(all.some((one) => one.n === 12 && one.over) ? [{ what: 'year', wide: 1440, ratio: leaving(0) }] : []),
   ]
 }
 
@@ -140,6 +143,9 @@ function Pages({ pictures }: { pictures: Pictures }) {
   const grown = (['weight', 'length', 'head'] as const).map((measure) => ({ measure, points: pointsOf(entries.value, measure, number) })).filter((one) => one.points.length > 1)
   const atBirth = entries.value.findLast((one): one is Entry<'growth'> => one.kind === 'growth' && Math.abs(one.at - born) < 3 * 86400)
   const [front, year] = ['front', 'year'].map((one) => pictures.get(one)?.url)
+  const { high } = paperFor(family.value.country)
+  const across = Math.round((328 * 182 * 3) / (high - 58)) // So that three of them fill a page
+  const rows = (room: number) => Math.round((high - room) / 10)
   const time = bornAt === null ? '' : clockTime(dayOf(oldest.from).from - clover.dayStart.value * 60 + bornAt * 60, local.value)
   return (
     <>
@@ -149,18 +155,18 @@ function Pages({ pictures }: { pictures: Pictures }) {
         <p>{fullDate(born, local.value)}</p>
         <p>{family.value.dedication}</p>
       </section>
-      <section>
+      <section class="filled">
         <h1>{words.came(name, `${longWeekday(born, local.value)}, ${fullDate(born, local.value)}`, time)}</h1>
         <p>{atBirth && sizesLine({ ...atBirth.d, percentile: undefined }, local.value)}</p>
         {book.blanks.map((one) => <Blank key={one} name={one} />)}
-        <Lines n={14} />
+        <Lines n={rows(124)} />
       </section>
       <MonthPages month={before.value} pictures={pictures} />
       {months.value.toReversed().map((one) => <MonthPages key={one.n} month={one} pictures={pictures} />)}
       {year && <section><img src={year} alt={book.year} /></section>}
-      {grown.length > 0 && <section><h1>{book.grown}</h1>{grown.map(({ measure, points }) => <figure key={measure} class="grown"><figcaption>{sizeWords[measure]}</figcaption><Graph points={points} measure={measure} width={820} /></figure>)}</section>}
-      <section><Lines n={24} /></section>
-      <section><h1>{book.signed}</h1><Lines n={20} /></section>
+      {grown.length > 0 && <section><h1>{book.grown}</h1>{grown.map(({ measure, points }) => <figure key={measure} class="grown"><figcaption>{sizeWords[measure]}</figcaption><Graph points={points} measure={measure} width={across} /></figure>)}</section>}
+      <section class="filled"><Lines n={rows(0)} /></section>
+      <section class="filled"><h1>{book.signed}</h1><Lines n={rows(20)} /></section>
     </>
   )
 }

@@ -62,6 +62,7 @@ export function OnPaper({ kind, children }: { kind: string; children: ComponentC
   useEffect(() => {
     box.current = document.body.appendChild(document.createElement('div'))
     box.current.className = `paper ${kind}`
+    box.current.style.setProperty('--high', `${paperFor(family.value.country).high}mm`)
     return () => {
       render(null, box.current!)
       box.current!.remove()
@@ -96,7 +97,7 @@ export function PosterSheet({ id }: { id: string }) {
       </div>
       {!shown.all && <p class="note">{book.away}</p>}
       {standalone !== undefined && <p class="note">{book.hold}</p>}
-      {made && <OnPaper kind="sleeve"><img src={made.url} alt="" style={{ width: `${ratio < 1.35 ? 182 : 176}mm` }} /></OnPaper>}
+      {made && <OnPaper kind="sleeve"><img src={made.url} alt="" /></OnPaper>}
     </Sheet>
   )
 }

@@ -112,14 +112,14 @@
 
 /* ---- On paper ---- */
 .paper:is(.sleeve, .bound) { width: 182mm; margin: 0 auto; }
-.paper.sleeve img { margin: 0 auto; animation: none; }
-.paper.bound { font-size: 12pt; line-height: 1.45; }
+.paper.sleeve img { animation: none; }
+.paper.bound { font-size: 12pt; line-height: 1.45; color-scheme: light; } /* Safari would print the colors of an evening. */
 .bound section { break-after: page; }
 .bound section:last-child { break-after: auto; }
 .bound img { display: block; width: 100%; animation: none; }
 .bound section > * + * { margin-top: 6mm; }
 .paper.bound h1 { font-size: 34pt; line-height: 1.1; text-wrap: balance; }
-.bound .front { display: flex; flex-direction: column; height: 249mm; }
+.bound :is(.front, .filled) { display: flex; flex-direction: column; min-height: var(--high); }
 .paper.bound .front h1 { margin: 26mm 0 0; font-size: min(200pt, 1040pt / var(--long)); line-height: .95; }
 [data-look=bloom] .paper.bound .front h1 { font-size: min(160pt, 760pt / var(--long)); }
 [data-look=blocks] .paper.bound .front h1 { font-size: min(170pt, 860pt / var(--long)); }
@@ -128,6 +128,8 @@
 .bound .verse.long { display: block; overflow: visible; font: 500 12pt/1.5 var(--font); }
 .bound .lines { display: flow-root; } /* Beside a photo they're shorter. */
 .bound .lines i { display: block; height: 10mm; border-bottom: .5pt solid #999; }
+.bound .filled .lines { flex: 1 1 0px; display: flex; flex-direction: column; } /* They share what's left of the page. */
+.bound .filled .lines i { flex: 1; }
 .bound .blank { display: flex; align-items: flex-end; gap: 4mm; height: 14mm; }
 .bound .blank i { flex: 1; border-bottom: .5pt solid #999; }
 .bound .chronicle li { break-inside: avoid; }
@@ -135,12 +137,17 @@
 .bound blockquote { padding-left: 6mm; border-left: 1.5pt solid #bbb; break-inside: avoid; orphans: 3; widows: 3; }
 .bound blockquote p { white-space: pre-line; }
 .bound blockquote p + p { margin-top: 2mm; color: #333; break-before: avoid; }
-.bound .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; }
+.bound .two-up > * { display: inline-block; width: calc(50% - 3.1mm); margin-bottom: 6mm; vertical-align: top; } /* Safari cuts a grid, but never a line. */
+.bound .two-up > :nth-child(odd) { margin-right: 6mm; }
 .bound .few { float: right; display: grid; justify-items: end; gap: 4mm; width: 82mm; margin: 6mm 0 4mm 8mm; }
 .bound .few .photo { max-height: 86mm; }
 .bound .few.of-2 .photo { max-height: 42mm; }
 .bound .few.of-2 img { width: auto; max-height: 42mm; }
-.bound :is(.two-up > *, .few, .grown) { break-inside: avoid; }
+.bound :is(.few, .grown) { break-inside: avoid; }
 .bound .photo { border-radius: 0; max-height: 60mm; }
 .bound figcaption { margin-top: 1.5mm; font-size: 10.5pt; line-height: 1.35; }
-.bound .grown { zoom: .83; }
+.bound .grown { --px: 1.35px; }
+.bound .grown .graph { width: auto !important; }
+.bound .grown svg { width: 100%; height: auto; }
+.bound .grown svg * { animation: none; }
+.bound .grown .land { fill: color-mix(in srgb, var(--land) 26%, #fff); mask: none; } /* Safari can't print it fading. */
