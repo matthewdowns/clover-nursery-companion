@@ -1,7 +1,7 @@
 // Hills: one child's land with the lights on it, and how one child's land runs into the next one's
 import type { Entry } from '../../core/index.ts'
 import { landsBefore, type Drawn } from '../../day/drawn.ts'
-import { Crowd, ease, Glide, Moves } from '../../look/canvas.ts'
+import { Crowd, ease, Glide, Moves, type Moving } from '../../look/canvas.ts'
 import { keepLand, landUntil, lerp, rolling, smooth, type Land, type Span } from '../../look/day.ts'
 import { hoursAcross, type Light } from '../../look/hills.ts'
 import { breathAt, breathes } from './picture.tsx'
@@ -10,7 +10,7 @@ export interface Seen {
   land: Land
   past: readonly Land[]
   lights: Light[]
-  busy: boolean
+  busy: Moving
 }
 
 interface When {
@@ -63,7 +63,7 @@ export class Valley {
     }))
     return {
       land: this.#shown, past: this.#past, lights: lights.sort((a, b) => a.t - b.t),
-      busy: this.#moves.busy(time) || this.#lights.busy(time) || this.#times.busy || this.#lasts.busy || breathing,
+      busy: this.#moves.busy(time) || this.#lights.busy(time) || this.#times.busy || this.#lasts.busy || (breathing && 'slowly'),
     }
   }
 }

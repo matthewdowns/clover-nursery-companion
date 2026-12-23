@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2 design](README.md) / Firmware
+[Clover](../../README.md) / [v2](README.md) / Firmware
 
 # v2 core firmware
 

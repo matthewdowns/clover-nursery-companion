@@ -3,14 +3,18 @@ import { clamp, random } from './day.ts'
 
 export type Ctx = CanvasRenderingContext2D
 export type Id = string | number
+// Whether anything is still moving. A glow that swells over seconds looks the same with a few pictures a second, and
+// takes a fifth of the battery.
+export type Moving = boolean | 'slowly'
 
 export class Painter {
   readonly #canvas: HTMLCanvasElement
-  readonly #paint: (ctx: Ctx, w: number, h: number, time: number) => boolean
+  readonly #paint: (ctx: Ctx, w: number, h: number, time: number) => Moving
   #asked = 0
+  #later: ReturnType<typeof setTimeout> | undefined
 
-  // `paint` says whether anything is still moving. If it isn't, nothing runs until the next kick.
-  constructor(canvas: HTMLCanvasElement, paint: (ctx: Ctx, w: number, h: number, time: number) => boolean) {
+  // If nothing moves after `paint`, nothing runs until the next kick.
+  constructor(canvas: HTMLCanvasElement, paint: (ctx: Ctx, w: number, h: number, time: number) => Moving) {
     this.#canvas = canvas
     this.#paint = paint
   }
@@ -27,11 +31,13 @@ export class Painter {
 
   stop() {
     cancelAnimationFrame(this.#asked)
+    clearTimeout(this.#later)
     this.#asked = 0
   }
 
   #run = (time: number) => {
     this.#asked = 0
+    clearTimeout(this.#later)
     const { offsetWidth: w, offsetHeight: h } = this.#canvas
     if (!w || !h) return
     const scale = Math.min(3, window.devicePixelRatio || 1)
@@ -43,7 +49,9 @@ export class Painter {
     const ctx = this.#canvas.getContext('2d')!
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    if (this.#paint(ctx, w, h, time)) this.kick()
+    const moving = this.#paint(ctx, w, h, time)
+    if (moving === 'slowly') this.#later = setTimeout(this.kick, 70)
+    else if (moving) this.kick()
   }
 }
 

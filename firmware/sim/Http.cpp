@@ -64,6 +64,7 @@ struct Phone {
   size_t stallAt = SIZE_MAX;     // Bytes of the body before an in-process sender goes quiet
   bool hotspot = false;          // It came in over the setup hotspot.
   bool async = false;
+  bool shut = false;             // By the firmware, which is how the server hears that it should drop it
   httpd_recv_func_t recv = nullptr;  // The firmware's own way to read from it
   uint64_t used = 0;
   std::map<std::string, std::string> names;  // Host and Origin values that mean this simulator
@@ -139,7 +140,7 @@ constexpr int quietly = 0;
 // Moves what has arrived into `in`. False once the phone has gone.
 bool fill(Phone& phone, long long waitMs) {
   if (phone.socket == INVALID_SOCKET) return true;
-  if (!waitFor(phone.socket, POLLIN, waitMs)) return true;
+  if (!waitFor(phone.socket, POLLIN, waitMs)) return !phone.shut;  // Windows never says that a shut one has ended.
   char bytes[16384];
   const auto got = recv(phone.socket, bytes, sizeof bytes, 0);
   if (got > 0) phone.in.append(bytes, size_t(got));
@@ -360,7 +361,7 @@ void serveOnce() {
   for (size_t i = 0; i < fds.size(); ++i) {
     if (!phones.count(fds[i])) continue;
     Phone& phone = phones.at(fds[i]);
-    const bool arrived = ready > 0 && polled[i].revents;
+    const bool arrived = phone.shut || (ready > 0 && polled[i].revents);
     if (!arrived && phone.in.empty()) continue;
     phone.used = ++uses;
     if ((arrived && !fill(phone, 0)) || !handleOne(fds[i])) drop(fds[i]);
@@ -545,6 +546,7 @@ ssize_t lwip_recv(int fd, void* out, size_t size, int flags) {
 int lwip_shutdown(int fd, int) {
   const auto phone = phones.find(fd);
   if (phone == phones.end() || phone->second.socket == INVALID_SOCKET) return -1;
+  phone->second.shut = true;
 #ifdef _WIN32
   return shutdown(phone->second.socket, SD_BOTH);
 #else

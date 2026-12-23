@@ -1,8 +1,8 @@
-[Clover](../../README.md) / [v2 design](README.md) / Web app
+[Clover](../../README.md) / [v2](README.md) / Web app
 
 # v2 web app
 
-What the app on the phones does, looks like and says. Its data layer is built, in [app/](../../app/README.md), and [a version to tap through](../../app/tryout/) shows the three looks with an invented family. The screens aren't built yet: a [stub page](../../firmware/app-stub/) stands in for them. [The plan](plan.md) says what comes first.
+What the app on the phones does, looks like and says. It's built, in [app/](../../app/README.md), where `npm run demo` makes one page to tap through, with an invented family. [The plan](plan.md) says what still has to be tried on real phones.
 
 The app talks to Clover only through the [API](api.md). If this page and the API page disagree, the API page wins.
 
@@ -970,7 +970,7 @@ A part that was never fitted isn't a fault.
 | Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
 | Styles | Plain CSS with layers and custom properties |
 
-No router, chart, date or CSS library. Node 22 or newer is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/tryout` is the version to tap through, and never goes into the firmware.
+No router, chart, date or CSS library. Node 22 or newer is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 

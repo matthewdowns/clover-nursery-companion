@@ -83,7 +83,7 @@ export function bloom(canvas: HTMLCanvasElement): Paint {
     const flower = (nth: number) => ({ ...room, ...seen(nth), x: dial.x + (nth - stands) * w })
     const [one, other] = [flower(left), left === right ? undefined : flower(right)]
     drawBloom(ctx, one, other)
-    return moves.busy(time) || one.busy || !!other
+    return moves.busy(time) || !!other || one.busy
   }
 }
 

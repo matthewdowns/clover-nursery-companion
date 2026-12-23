@@ -1,21 +1,26 @@
 """Renders the housing with Blender 5.2, after preview.py has written preview-meshes/scene.npz.
 
-    blender --background --factory-startup --python render.py -- [--views off on wall exploded inside service night] [--samples 256]
+    blender --background --factory-startup --python render.py -- [--views off on wall exploded explodeddark inside service night home homenight] [--samples 256]
 
 Pictures go to images/. The room, the cable and the electronics are illustrations. The light in each
-flower is calculated by preview.py, not photographed."""
+flower is calculated by preview.py, not photographed.
+
+`home` and `homenight` are the room of the front page. The phones' screens are off in them. home.json says where they are,
+and app/demo/pictures.ts puts the app there."""
 from argparse import ArgumentParser
+import json
 from math import cos, pi, radians, sin
 from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Matrix, Vector
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ap = ArgumentParser()
-ap.add_argument('--views', nargs='+', default=['off', 'on', 'wall', 'exploded', 'inside', 'service', 'night'])
+ap.add_argument('--views', nargs='+', default=['off', 'on', 'wall', 'exploded', 'explodeddark', 'inside', 'service', 'night', 'home', 'homenight'])
 ap.add_argument('--samples', type=int, default=256)
 ap.add_argument('--scale', type=int, default=100, help='picture size, percent')
 ap.add_argument('--scene', type=Path, default=HERE / 'preview-meshes' / 'scene.npz')
@@ -338,19 +343,15 @@ def view_night():
     front('night', 'night', AMBER, .9, key=.55, fill=.5, level=.012, exposure=2.0, sky=(.55, .68, 1))
 
 
-def view_wall():
-    start((.95, .97, 1), .36, 1.4)
-    wall()
-    housing('on', WARM, 2.2)
-    wood, clay = oak(), plain('stoneware', '#E9E2D6', .55)
-    # a shelf, a vase and two books
-    block(120, 420, -72, -56, 0, 120, wood, 1.5)
-    turned([(0, 0), (20, 0), (25, 3), (31, 20), (32, 36), (26, 54), (14, 68), (10.5, 76), (12.5, 84), (11, 84), (9, 76), (9, 60)], 176, -56, 58, clay)
+def vase(at):
+    """With dried stems, standing on a shelf at y = -56."""
+    turned([(0, 0), (20, 0), (25, 3), (31, 20), (32, 36), (26, 54), (14, 68), (10.5, 76), (12.5, 84), (11, 84), (9, 76), (9, 60)],
+           at, -56, 58, plain('stoneware', '#E9E2D6', .55))
     dry = plain('dried stem', '#B99B6B', .8)
     seed = plain('seed heads', '#D8BE93', .85)
     for k, (dx, dz, h) in enumerate(((-26, 4, 122), (-4, -10, 150), (22, 6, 132), (40, 12, 104), (-44, -6, 96))):
-        tip = (176 + dx, h, 58 + dz)
-        tube([(176, 20, 58), (176 + dx * .3, h * .5 + 14, 58 + dz * .4), tip], .7, dry)
+        tip = (at + dx, h, 58 + dz)
+        tube([(at, 20, 58), (at + dx * .3, h * .5 + 14, 58 + dz * .4), tip], .7, dry)
         for j in range(9):
             t = j / 8
             bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=(3.0 - 1.5 * t) * MM)
@@ -360,6 +361,16 @@ def view_wall():
             o.scale = (.8, .8, 1.35)
             o.data.shade_smooth()
             o.data.materials.append(seed)
+
+
+def view_wall():
+    start((.95, .97, 1), .36, 1.4)
+    wall()
+    housing('on', WARM, 2.2)
+    wood = oak()
+    # a shelf, a vase and two books
+    block(120, 420, -72, -56, 0, 120, wood, 1.5)
+    vase(176)
     for x0, x1, h, c in ((262, 280, 118, '#8E9C86'), (281, 295, 104, '#D9A58A'), (296, 318, 126, '#E6D8BF')):
         block(x0, x1, -56, -56 + h, 8, 98, plain('book ' + c, c, .7), 1.2)
     # a small frame above
@@ -378,10 +389,72 @@ def view_wall():
     save('nursery-wall')
 
 
-def view_exploded():
-    start((1, 1, 1), .5, 1.0)
+def slab(w, h, corner, thick, edge, material, at):
+    """A plate with round corners and a round edge, on its back at the matrix `at`."""
+    cu = bpy.data.curves.new('slab', 'CURVE')
+    cu.dimensions, cu.fill_mode, cu.bevel_resolution = '2D', 'BOTH', 5
+    cu.extrude, cu.bevel_depth = (thick / 2 - edge) * MM, edge * MM
+    r, points = corner - edge, []
+    for turn, (x, y) in enumerate(((w - corner, h - corner), (corner, h - corner), (corner, corner), (w - corner, corner))):
+        points += [(x + r * cos(a), y + r * sin(a)) for a in ((turn + k / 24) * pi / 2 for k in range(25))]
+    line = cu.splines.new('POLY')
+    line.points.add(len(points) - 1)
+    line.use_cyclic_u = True
+    for one, (x, y) in zip(line.points, points):
+        one.co = (x * MM, y * MM, 0, 1)
+    cu.materials.append(material)
+    o = bpy.data.objects.new('slab', cu)
+    o.matrix_world = at @ Matrix.Translation((0, 0, thick / 2 * MM))
+    bpy.context.collection.objects.link(o)
+
+
+def phone(x, metal, lean=radians(12)):
+    """A phone on the shelf that leans on the wall. Returns the corners of its display, clockwise from the top left."""
+    w, h, thick, rim = 71.6, 147.4, 7.9, 3.0
+    glass = plain('glass', '#030304', .08)
+    glass.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .16
+    at = Matrix(((1, 0, 0, 0), (0, sin(lean), -cos(lean), 0), (0, cos(lean), sin(lean), 0), (0, 0, 0, 1)))
+    at.translation = place(x, -56, h * sin(lean))
+    slab(w, h, 11.4, thick, 1.6, plain('phone ' + metal, metal, .32, .85), at)
+    slab(w - 2.2, h - 2.2, 10.3, .5, .2, glass, at @ Matrix.Translation((1.1 * MM, 1.1 * MM, (thick - .3) * MM)))
+    return [at @ Vector((a * MM, b * MM, (thick + .2) * MM)) for a, b in ((rim, h - rim), (w - rim, h - rim), (w - rim, rim), (rim, rim))]
+
+
+def room(name, size=(2400, 1280)):
+    """Clover, a shelf and three phones. `housing` and the light come before."""
+    wall()
+    block(76, 560, -72, -56, 0, 108, oak(), 1.5)
+    vase(400)
+    screens = [phone(x, metal) for x, metal in ((98, '#3D4A66'), (190, '#D9C3B2'), (282, '#2A2826'))]
+    camera((40, 112, 1180), (164, 46, 20), 83, size)
+    save(name)
+    sc = bpy.context.scene
+    seen = [[world_to_camera_view(sc, sc.camera, corner) for corner in one] for one in screens]
+    places = {'size': size, 'screens': [[(round(at.x * size[0], 2), round((1 - at.y) * size[1], 2)) for at in one] for one in seen]}
+    (args.out / 'home.json').write_text(json.dumps(places) + '\n', encoding='utf-8')
+
+
+def view_home():
+    start((.95, .97, 1), .36, 1.4)
+    housing('on', WARM, 2.2)
+    area('window', (-900, 420, 700), (60, 60, 0), 520, 330, (1, .95, .87))
+    area('room', (900, 500, 900), (200, 60, 0), 700, 60, (.90, .95, 1)).visible_glossy = False
+    room('home')
+
+
+def view_homenight():
+    start((.55, .68, 1), .016, 2.0)
+    housing('night', AMBER, .9)
+    area('window', (-900, 420, 700), (60, 60, 0), 520, 9, (.62, .74, 1))
+    for x in (134, 226, 318):  # What the screens give off
+        area('screen', (x, 24, 40), (x, -20, 140), 62, .022, AMBER).visible_glossy = False
+    room('home-night')
+
+
+def view_exploded(name='exploded', paper='#BFC6B4', level=.5, key=170, fill=70):
+    start((1, 1, 1), level, 1.0)
     n = Nodes('paper')
-    n.b.inputs['Base Color'].default_value = rgb('#BFC6B4')
+    n.b.inputs['Base Color'].default_value = rgb(paper)
     n.b.inputs['Roughness'].default_value = .9
     block(-4000, 4000, -4000, 4000, -330, -310, n.m, 0)
     white = plastic('white', WHITE)
@@ -396,10 +469,15 @@ def view_exploded():
     part('planter', plastic('planter', PLANTER), (0, -24, 200))
     if 'v planter inlay' in data:
         part('planter inlay', plastic('name', ARCH, layers=False), (0, -24, 200))
-    area('key', (-500, 620, 620), (0, 60, 60), 420, 170, (1, .96, .9))
-    area('fill', (800, 200, 700), (0, 60, 60), 700, 70, (.92, .96, 1))
+    area('key', (-500, 620, 620), (0, 60, 60), 420, key, (1, .96, .9))
+    area('fill', (800, 200, 700), (0, 60, 60), 700, fill, (.92, .96, 1))
     camera((-900, 420, 760), (6, 62, 112), 118, (2000, 1500))
-    save('exploded')
+    save(name)
+
+
+def view_explodeddark():
+    """The same on dark paper, for pages with a dark background."""
+    view_exploded('exploded-dark', '#39434C', .16, 72, 34)
 
 
 def view_inside():

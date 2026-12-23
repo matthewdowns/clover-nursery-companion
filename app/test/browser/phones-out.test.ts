@@ -35,9 +35,16 @@ check('a phone finds out by itself that Clover has a newer app, and nobody is in
   }
   await settled(robin)
   robin.update('/a/app-NEWER001.js')
+  // Which pages open there, one after the other: the first one may be gone again before anyone can look.
+  await robin.page.context().addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const name = document.head.querySelector('script[src^="/a/"]')?.getAttribute('src')
+    sessionStorage.setItem('opened', [...(sessionStorage.getItem('opened')?.split(' ') ?? []), name].join(' '))
+  }))
   await robin.reopen()
-  assert.notEqual(await script(robin), '/a/app-NEWER001.js') // What the phone had comes first.
   await turns('/a/app-NEWER001.js')
+  const opened = await robin.page.evaluate(() => sessionStorage.getItem('opened')!.split(' '))
+  assert.equal(opened.length, 2, opened.join())
+  assert.notEqual(opened[0], '/a/app-NEWER001.js') // What the phone had comes first.
 
   // Someone is using it. It waits until they've put the phone away.
   robin.update('/a/app-NEWER002.js')

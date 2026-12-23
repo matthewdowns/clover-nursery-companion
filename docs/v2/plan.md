@@ -1,35 +1,36 @@
-[Clover](../../README.md) / [v2 design](README.md) / Plan
+[Clover](../../README.md) / [v2](README.md) / Plan
 
 # v2 plan
 
-What is built, what is left and in what order, with the design for each firmware step that remains. Move a step's design into the [firmware](firmware.md) or [API](api.md) page when it ships.
+What is built, what is left, and who can do it. [Design](design.md) has the rules and what was decided.
 
-**Contents:** [Built](#built) · [Left](#left-in-order) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Decisions](#decisions)
+**Contents:** [Built](#built) · [Left](#left-in-order) · [Bench tests](#bench-tests) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Later](#later)
 
 ## Built
 
-Everything here is simulated and compiles for the C5. **None of it has run on a real board.**
+Everything here is tested on a simulator, and the firmware compiles for the C5. **None of it has run on a real board or a real phone.**
 
-- **Core firmware:** [milestones 1 to 7](firmware.md#milestones): sensors, lights, clock, Wi-Fi, signed updates, records and web server.
-- **[API](api.md):** joining, parents, helpers, keys, entries, room history, lights, settings and live events.
-- **[Backup and restore](api.md#backup-and-restore):** tested with power cuts in the simulator.
-- **[Start over](api.md#start-over):** [erases everything for good](firmware.md#starting-over), and finishes by itself after a power cut.
-- **[Erasing removed text](firmware.md#erasing-removed-text):** 30 days after an entry is removed, its words leave the chip too.
-- **[Packing](firmware.md#packing):** full files of records are packed, so two years of them fit beside 13 months of room history.
-- **[Wi-Fi setup and recovery](api.md#wi-fi):** the [setup hotspot](firmware.md#setup-hotspot) with its page, a way back in when every phone is lost, and a card to print with the hotspot's own password.
-- **[One image for every Clover](firmware.md#one-image-for-every-clover)** and **[the install page](firmware.md#the-install-page)** that puts it on a board: tested with a pretend board. The page isn't published anywhere yet.
-- **[Wiring guide](wiring.md)** and **[housing](../../hardware/v2/README.md).**
-- **Tools:** `tools/v2.py` builds, simulates, tests and updates. CI runs the tests and the C5 build.
+| Part | What there is |
+| --- | --- |
+| **[Wiring](wiring.md)** | Parts and prices, soldering step by step, and the bench checks |
+| **[Housing](../../hardware/v2/README.md)** | A printed case with a place for every part. A program checks that it all fits |
+| **[Firmware](firmware.md)** | Sensors, lights, clock, Wi-Fi, signed updates, the family's records and the web server. Power cuts, broken flash and lost connections are tried in the simulator |
+| **[API](api.md)** | Parents' phones, helpers, keys for other things, live events, [backup and restore](api.md#backup-and-restore), and [starting over](api.md#start-over) |
+| **[The app](app.md)** | All of it, in three looks, by day and at night. Tested in Chromium and WebKit on the real firmware code |
+| **[Other things](connect.md)** | Siri, stickers, scripts and [Home Assistant](home-assistant.md). Every recipe on those pages runs in the tests |
+| **[The install page](firmware.md#the-install-page)** | Puts Clover on a board from a browser. Tested with a pretend board, and not published anywhere yet |
+
+`tools/v2.py` builds, simulates, tests and updates. GitHub runs every test, and compiles the firmware with the app inside.
 
 ## Left, in order
 
-| Step | State |
-| --- | --- |
-| 5. Bench tests | The test program is written. Running it waits for hardware |
-| 6. The app | **In progress.** Its [data layer](../../app/README.md) is built, and [the three looks](app.md#three-looks) are drawn. The screens are next |
-| 7. A 14-day trial with two parents | |
+1. **Someone builds one.** The [wiring guide](wiring.md) and the [fit test](../../hardware/v2/README.md#read-the-fit-test) come first, then the [bench tests](#bench-tests).
+2. **Real phones.** The app on an iPhone and an Android phone, with VoiceOver and TalkBack.
+3. **A pediatrician** reads the health texts.
+4. **Two parents** use it for 14 days.
+5. **A release:** the install page and an image that anyone can put on a board.
 
-## 5. Bench tests
+## Bench tests
 
 **Lights test program** (written, never run on a board): the [fuse check](wiring.md#bench-checks) needs every LED forced fully on, which the firmware never allows. So `python3 tools/v2.py bench` is a separate program for the bench, and a family's Clover never runs it.
 
@@ -47,18 +48,9 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | A computer on the hotspot, with a route to home by way of Clover | Nothing it sends arrives at home, also after the hotspot starts again or changes channel. An address, the setup page and `clover.local` still work |
 | Home router set to 192.168.71.x | The hotspot moves to 10.71.71.1, and the phone comes back and finishes. The [open questions](firmware.md#open-questions) have the rest |
 | `clover.local` | Works on iPhone and Android |
-| [The install page](firmware.md#the-install-page), on macOS, Windows and Linux | It reaches the loader without the Boot button. The port comes back after each restart. A pulled cable and a failed update end as they should. How long writing takes, and the name in the browser's list |
 | Home Screen app over HTTP | Keeps its storage and cookie, and opens with Clover unplugged, also after a day and in airplane mode. **Test this first,** with the simulator and `--lan`: [setup step B1](app.md#part-b-on-the-home-network) depends on it |
 
 Also the [wiring guide's checks](wiring.md#bench-checks) and the firmware page's [open questions](firmware.md#open-questions).
-
-## 6. The app
-
-Build the screens in the order of the [Must list](app.md#order-of-work), against the simulator.
-
-- **Built, in [app/](../../app/README.md):** the build with its size check, sync, the queue, the phone's own copy, joining, backup and restore, with unit tests and tests against the simulator. The example requests and replies in `tests/v2/fixtures/` are read by both the C++ and the app tests.
-- **To tap through, in [app/tryout/](../../app/tryout/):** the three looks with an invented family. `node tryout/build.ts <file>` writes it as one page that opens in any browser.
-- **Still to come in CI:** browser tests with axe, and the C5 build with the real app inside.
 
 ## Known gaps
 
@@ -78,13 +70,8 @@ Build the screens in the order of the [Must list](app.md#order-of-work), against
 - **A real iPhone and Android phone,** with VoiceOver and TalkBack.
 - **Two parents** for 14 days, and five new parents who each try to log a feed in under 5 seconds.
 
-## Decisions
+## Later
 
-- **Three looks:** the app has Hills, Bloom and Blocks, and each phone picks its own. Every other screen has one layout, and takes its letters, colours and corners from the look.
-- **Edited text stays.** Only a removed entry's text is erased, in all its versions. An edited entry keeps its history, which is what undo and "who changed this" read. To erase words for good, remove the entry and write it again.
-- **Names stay.** A removed person, child or item of a family's own keeps its name, because other entries still show it. The family's shared settings, such as contacts, aren't erased either.
-- **First paint and photos:** the pages' security policy lets in `blob:` images, for photos. What picks day or night before the first paint is a small script inside the page, named by its hash. Nothing else may be inline. Nothing comes from another site.
-- **Setup page and trust:** a page without a token may use the Wi-Fi routes only over the hotspot, and only if Clover has no family yet or the hotspot was started by the button. Otherwise it takes a parent's phone.
-- **One hold, one phone:** each hold of the button lets in one new parent at most. It shows in the list of phones, so it can't happen unseen.
-- **Start over, the phone that stays:** it keeps its token and phone number, and becomes person 1. The app asks for a name and writes the new `person` entry first.
-- **Start over and the air sensor:** what the VOC sensor has learned is kept. It describes the room, not the family.
+- **Matter over Wi-Fi:** today, Clover reaches Apple Home, Google Home and Alexa [through Home Assistant](home-assistant.md#apple-home-google-home-and-alexa), which can also switch a smart-plug humidifier to keep the room at 30–50 % humidity. With Matter, that would work without a computer that runs Home Assistant. Wi-Fi rather than Thread, so nobody needs to own a Thread border router.
+- **HTTPS:** phones use plain HTTP on the home network for now. There are no accounts: each phone has its own key.
+- **For the app:** what [its page](app.md#order-of-work) puts off.
