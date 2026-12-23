@@ -611,7 +611,7 @@ A page for each month, newest first, in the large letters of the phone's look, w
 1. The picture: every day of the month in this phone's look, with the month's name and its dates
 2. One line the family writes, or a blank ruled line that opens it. If both parents write one at the same time, both stay
 3. Firsts, newest first
-4. Letters opened that month. What the parents write to each other never appears in the Book
+4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
 5. Kept days, each as its own small picture
 6. Up to 6 photos on this phone, first of all those with words, and "One more photo is on Robin's phone."
 7. "Nine baths, 23 walks and two new foods: pear and oats." Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
@@ -636,7 +636,7 @@ A day without entries is left out. At the end of the Book a line says how to rea
 | **The first year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
-**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). The question names the month as its page does: "One line to remember the third month by?" It doesn't happen at night or while Clover is paused, and after *Not now* the ruled line is still there.
+**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). The question names the month as its page does: "One line to remember the third month by?" It doesn't happen at night or while Clover is paused. After *Not now* it isn't asked again, and the next time the page has its ruled line like any other.
 
 | When | What the Book shows |
 | --- | --- |
