@@ -34,6 +34,7 @@ function ForDoctor() {
   useEffect(() => void clover.loadFrom(Math.min(from, now.value - week - 2 * 86400)), [from])
 
   const facts = factsSince(from)
+  const name = !several.value && facts.name
   const born = facts.born !== undefined && words.bornOn(facts.born, local.value)
   const lists = ([
     [words.crying, facts.crying, 'entry'], [words.medicines, facts.medicines, 'medicine'],
@@ -55,7 +56,7 @@ function ForDoctor() {
     >
       <InView />
       <p class="whose">
-        {!several.value && <b>{facts.name}</b>}{born && (several.value ? born : `, ${lower(born)}`)}
+        {name && <b>{name}</b>}{born && (name ? `, ${lower(born)}` : born)}
         {next && <><br />{words.nextOn(next, local.value)}</>}
       </p>
       <section class="ask">
