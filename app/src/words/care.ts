@@ -121,7 +121,7 @@ export const questions = 'Questions'
 export const newQuestion = 'Add a question'
 export const average = 'A day, on average over the last' // And above each column, how many
 export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
-export const overDays = (days: number) => `${days} logged`
+export const overDays = (days: number) => `${days}\u00a0logged`
 export const noAverage = 'The averages start after the first whole day.'
 export const rows = { feeds: 'Feeds', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep, h' } as const
 export const byBottle = ({ units }: Local) => `By bottle, ${units.volume}`
