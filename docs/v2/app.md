@@ -491,7 +491,7 @@ A helper can undo and edit their own entries for 24 hours. They can't see the Bo
    - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the sentence steps back. When the finger lifts, the marker goes home to now.
    - **Week and year** sit behind *Longer*. The year starts with Clover's first day, so it's never an empty picture. All three have a list behind one button.
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
-5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above.
+5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
 - Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. It changes nothing on Today at night.
 - No red, score, exclamation mark or notification.
