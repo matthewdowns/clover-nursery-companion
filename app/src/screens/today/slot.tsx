@@ -101,19 +101,22 @@ function remedy(act: Remedy, n = 0) {
   }
 }
 
-// The buttons stay where they are, so what was just written down can reach up over the words of the picture. The lines
-// that it would cut through aren't shown as long as it's there.
+// The buttons stay where they are, so what was just written down can reach up over the words of the picture, and on a
+// small phone the words down to it. The lines that it would cut through aren't shown as long as it's there.
 const topOf = (one: HTMLElement): number => one.offsetTop + (one.offsetParent ? topOf(one.offsetParent as HTMLElement) : 0)
 function keepWhole(slot: HTMLElement) {
   const [what, picture] = [slot.firstElementChild as HTMLElement | null, slot.previousElementSibling as HTMLElement | null]
-  const over = what && picture ? Math.max(0, what.offsetHeight - slot.offsetHeight) : 0
   const words = picture?.querySelector<HTMLElement>('.words')
   if (!words) return
   // In Bloom it stands 7 px higher, and in the flower the words are centered on its middle.
   const bloom = document.documentElement.dataset.look === 'bloom'
   const up = bloom && !slot.parentElement!.classList.contains('plain') ? words.offsetHeight / 2 : 0
-  const ends = over ? topOf(picture!) + picture!.offsetHeight - over - (bloom ? 7 : 0) + 2 : Infinity
-  for (const line of words.querySelectorAll<HTMLElement>('.lead, .big, .detail, .more')) line.style.opacity = topOf(line) - up + line.offsetHeight > ends ? '0' : ''
+  const over = what && slot.offsetLeft < picture!.offsetLeft + picture!.offsetWidth // On its side, a phone can have it beside the picture.
+  const ends = over ? topOf(slot) - Math.max(0, what.offsetHeight - slot.offsetHeight) - (bloom ? 7 : 0) + 2 : Infinity
+  const cut = (line: HTMLElement | null) => !!line && topOf(line) - up + line.offsetHeight > ends
+  // The words before a time say nothing without it.
+  const time = cut(words.querySelector<HTMLElement>('.big'))
+  for (const line of words.querySelectorAll<HTMLElement>('.lead, .big, .detail, .more')) line.style.opacity = time || cut(line) ? '0' : ''
 }
 
 // `children` is what a look puts here when there's nothing to say. Where each child has a place for their own receipt,
@@ -134,7 +137,10 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
   const at = useRef(0)
   useLayoutEffect(() => {
     const page = box.current!.parentElement!
-    const keep = () => { at.current = page.scrollTop }
+    const keep = () => {
+      at.current = page.scrollTop
+      keepWhole(box.current!)
+    }
     page.addEventListener('scroll', keep, { passive: true })
     const sized = new ResizeObserver(() => keepWhole(box.current!))
     for (const one of page.querySelectorAll('.words')) sized.observe(one)

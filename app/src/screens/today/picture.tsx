@@ -37,7 +37,7 @@ export const useTodayPicture = (make: (canvas: HTMLCanvasElement) => Paint) => u
 export function floorOf(page: HTMLElement) {
   const [box, slot] = ['.picture', '.slot'].map((one) => page.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
   const [ends, beside] = [box.offsetTop + box.offsetHeight, box.offsetWidth < page.offsetWidth - 40]
-  const within = beside && slot.offsetLeft < box.offsetWidth
+  const within = beside && slot.offsetHeight > 0 && slot.offsetLeft < box.offsetWidth
   return { ends, beside, within, floor: within ? slot.offsetTop : ends }
 }
 
