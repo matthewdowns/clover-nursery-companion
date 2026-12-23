@@ -22,7 +22,7 @@ export function useCopy(): Copy | null | undefined {
     }
     read().catch(() => null).then((it) => { if (!over) setCopy(it) })
     return () => { over = true }
-  }, [])
+  }, [clover.copy.value?.whole]) // It may still be coming in while this is open.
   return copy
 }
 

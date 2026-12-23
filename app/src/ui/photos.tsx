@@ -1,7 +1,7 @@
 // Photos: taking one in, showing one, and handing them to the other parent's phone
 import { useEffect, useState } from 'preact/hooks'
 import { civil, photoName, photoSize, takenAt, unzip, utcOf, zip, type NewPhoto } from '../core/index.ts'
-import { clover, nameOf, theChild } from '../state.ts'
+import { clover, me, nameOf, theChild } from '../state.ts'
 import { photoWords } from '../words/photos.ts'
 
 const [most, mostSmall] = [1600, 480] // Pixels on the longer side
@@ -95,6 +95,9 @@ interface Props {
   large?: boolean // Filling the screen, and not one among others
 }
 
+// Whose phone has it. What's mine and isn't here is on one that I had before, or in a file.
+export const holder = (by: number | undefined) => (by === me.value ? '' : nameOf(by))
+
 // It has its own shape from the start, also on a phone that doesn't have it.
 export function Photo({ name, by, text, large = false }: Props) {
   const url = usePhoto(name, large)
@@ -103,7 +106,7 @@ export function Photo({ name, by, text, large = false }: Props) {
   return (
     <span class={`photo ${missing ? 'elsewhere' : ''}`} style={{ aspectRatio: `${width} / ${height}` }}>
       {url && <img src={url} alt={text || photoWords.alt} />}
-      {missing && <span>{photoWords.elsewhere(nameOf(by))}</span>}
+      {missing && <span>{photoWords.elsewhere(holder(by))}</span>}
     </span>
   )
 }
