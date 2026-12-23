@@ -617,7 +617,13 @@ def simulate(args):
 
 def build(args):
     sketch, compiled = prepare_sketch(args)
-    run(arduino_cli(), "compile", "--fqbn", BOARD, "--warnings", "all", "--build-path", compiled, sketch)
+    options = []
+    if getattr(args, "public", False):
+        # Asserts name their file with its whole path, and that names whoever built it. A core from an earlier build has
+        # such paths too, so it's compiled again.
+        flags = " ".join(f'"-fmacro-prefix-map={folder}=."' for folder in (Path.home(), CLOVER))
+        options = ["--clean", "--build-property", f"compiler.c.extra_flags={flags}", "--build-property", f"compiler.cpp.extra_flags={flags}"]
+    run(arduino_cli(), "compile", "--fqbn", BOARD, "--warnings", "all", "--build-path", compiled, *options, sketch)
     image = compiled / "Clover.ino.bin"
     size = image.stat().st_size
     if size > APP_LIMIT:

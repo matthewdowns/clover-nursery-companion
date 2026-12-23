@@ -4,6 +4,7 @@
 import * as esbuild from '../app/node_modules/esbuild/lib/main.js'
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -34,6 +35,7 @@ const version = /version = "([^"]+)"/.exec(await readFile(join(root, 'firmware/C
 expect(app.includes(`${version}\0`) && compareVersions(version, version) === 0, `The firmware isn’t version ${version}. Build it again.`)
 const device = String(await read('sketch/Clover/src/Device.h'))
 expect(/plateCount = 0;/.test(device) && /hotspotPassword = "";/.test(device), 'The firmware has lights or a password of its own, so it isn’t for everyone.')
+expect(!app.includes(homedir()), 'The firmware names a folder of whoever built it. Build it again with --public.')
 
 await rm(out, { recursive: true, force: true })
 await mkdir(join(to, 'firmware'), { recursive: true })

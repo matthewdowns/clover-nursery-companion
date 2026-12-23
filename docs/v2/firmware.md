@@ -470,6 +470,7 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 - **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. One that isn't costs only itself: the build's is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. Whatever is told, [the ceiling](#lights) holds.
 - **Lights** start dark, and a Clover that was never told of any has none. The app then shows it as one built without. It can be told later.
 - **The hotspot's password:** a board whose image has none makes a random one at its first start and keeps it. The console shows it then, and `hotspot` shows it again. A password in `device.json` counts before it. `python3 tools/v2.py card --usb` asks the board and makes its card, and the install page prints the same.
+- **Who built it** isn't in it: `--public` leaves out the folders that asserts would name.
 
 ### The install page
 
