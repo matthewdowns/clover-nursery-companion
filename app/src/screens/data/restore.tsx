@@ -9,6 +9,7 @@ import { shut } from '../../ui/route.ts'
 import {
   addedSay, addingSay, addsSay, cantAsk, matchSay, neverEnded, notAFile, pausedSay, photosSay, planSay, restoreWords, tallySay, unready, whoIs,
 } from '../../words/data.ts'
+import { percent } from '../../words/clover.ts'
 import { title } from '../../words/entries.ts'
 import { long, when } from '../../words/time.ts'
 import { isSetting, logged } from './days.ts'
@@ -211,7 +212,7 @@ function useProgress(job: Restoring | null): Told | undefined {
     children: (
       <>
         {ready && <Days here={here} added={fresh} back={back} />}
-        <progress aria-label={restoreWords.doing} max={1} value={part} />
+        <label class="of-file"><span>{job.back ? restoreWords.copy : restoreWords.file}</span> <span>{percent(part)}</span><progress max={1} value={part} /></label>
       </>
     ),
   }
