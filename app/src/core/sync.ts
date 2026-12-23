@@ -40,7 +40,7 @@ export interface SyncOptions {
   tab: () => string
   openStream: OpenStream
   onState(change: Partial<SyncState>): void
-  onKept(): void // The copy or the queue changed
+  onKept(): Promise<void> // The copy or the queue changed. Resolves once that's on show.
   onEvent?(event: LiveEvent): void
 }
 
@@ -250,7 +250,7 @@ export class Sync {
     if (before.cleared) {
       this.#needs.add('changes').add('now').add('settings')
       this.#say({ now: null, settings: null, caughtUp: false })
-      this.#at.onKept()
+      await this.#at.onKept()
     }
     this.#needs.delete('hello')
     const other = before.store !== undefined && before.store.storeId !== hello.storeId
@@ -317,7 +317,7 @@ export class Sync {
           this.#single = false
         }
         const settled = await db.run(true, (tx) => settle(tx, batch, results))
-        this.#at.onKept()
+        await this.#at.onKept()
         const full = settled.full
         if (full || this.state.records !== 'damaged') this.#say({ records: full ? 'full' : 'fine' })
         // Whatever still fits has gone. The rest waits for room.
@@ -351,7 +351,7 @@ export class Sync {
       for (const one of page.entries) await takeEntry(tx, one)
     })
     await this.#name()
-    this.#at.onKept()
+    await this.#at.onKept()
   }
 
   async #now() {
@@ -400,7 +400,7 @@ export class Sync {
           tx.setMeta('store', { ...store, next: page.next, whole: !page.more && !store.trimmed })
         }
       })
-      if (page.entries.length || lost) this.#at.onKept()
+      if (page.entries.length || lost) await this.#at.onKept()
       if (!page.more && !lost) break
       // Filling in a long log takes a while. What's logged meanwhile goes first.
       await this.#send()
@@ -429,7 +429,7 @@ export class Sync {
       for (const one of [...shift.shared, ...shift.entries]) await takeEntry(tx, one)
       for (const one of others) if (!mine.has(one.id)) await takeEntry(tx, one)
     })
-    this.#at.onKept()
+    await this.#at.onKept()
     if (!this.state.caughtUp) this.#say({ caughtUp: true })
   }
 
@@ -513,7 +513,7 @@ export class Sync {
     })
     this.#seq = -1
     this.#say({ records: 'fine', caughtUp: false, now: null })
-    this.#at.onKept()
+    await this.#at.onKept()
     await this.poke('hello', 'changes', 'now', 'settings')
   }
 
@@ -527,7 +527,7 @@ export class Sync {
     })
     this.#seq = -1
     this.#say({ access: 'unknown', you: null, now: null, settings: null, caughtUp: false, records: 'fine' })
-    this.#at.onKept()
+    await this.#at.onKept()
     await this.poke('hello', 'changes', 'now', 'settings')
   }
 }

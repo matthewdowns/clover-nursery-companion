@@ -253,6 +253,6 @@ export class Clock {
   now = () => Math.floor(this.#read() / 1000 + this.#ahead)
   // How wrong the phone's own clock is, in seconds
   get off() {
-    return -this.#ahead
+    return 0 - this.#ahead
   }
 }

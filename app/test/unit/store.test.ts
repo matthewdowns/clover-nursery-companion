@@ -1,0 +1,524 @@
+// What screens can count on, with a Clover that can be made to fail in one exact way.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { MemoryDb, openDb, PhoneFull, type Db, type Tx } from '../../src/core/db.ts'
+import type { NewEntry } from '../../src/core/types.ts'
+import { FakeClover, type Phone } from '../fake.ts'
+import { Browser, openPage, until, type PageOptions } from '../page.ts'
+
+const start = 1798000000
+
+function home() {
+  const clover = new FakeClover(start)
+  const clock = { ms: start * 1000 }
+  const now = () => clock.ms
+  const pages: { kill(): void }[] = []
+  const phone = (number: number, more: Partial<Phone> = {}): Phone => ({ phone: number, person: number, role: 'parent', in: true, ...more })
+  const open = async (who: Phone, more: Partial<PageOptions> = {}) => {
+    const page = await openPage({ browser: new Browser(), fetch: clover.phone(who), openStream: () => ({ close() {} }), now, ...more })
+    pages.push(page)
+    await page.sync.poke()
+    return page
+  }
+  return {
+    clover, clock, phone, open,
+    pass(seconds: number) {
+      clock.ms += seconds * 1000
+      clover.utc += seconds
+    },
+    end: () => pages.forEach((one) => one.kill()),
+  }
+}
+type Home = ReturnType<typeof home>
+type Page = Awaited<ReturnType<Home['open']>>
+
+const check = (name: string, work: (at: Home) => Promise<void>) =>
+  test(name, async () => {
+    const at = home()
+    try {
+      await work(at)
+    } finally {
+      at.end()
+    }
+  })
+
+async function logged(page: Page, wish: NewEntry) {
+  const outcome = await page.log(wish)
+  assert.ok(outcome.ok, JSON.stringify(outcome))
+  return outcome
+}
+const shown = (page: Page, id: string) => page.entries.value.get(id)
+const diaper: NewEntry = { kind: 'diaper', d: { what: 'wet' } }
+
+check('an entry waits, then is saved, and only then says so', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  clover.fault = () => 'before'
+  const { id } = await logged(page, diaper)
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.save, 'waiting')
+  assert.deepEqual([page.waiting.value, page.state.value.link], [1, 'away'])
+  clover.fault = () => 'none'
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.save, 'saved')
+  assert.equal(page.waiting.value, 0)
+  assert.equal(clover.versions.length, 1)
+})
+
+check('when the answer is lost, sending it again saves nothing twice', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  let lost = 0
+  clover.fault = (path, post) => (post && path === 'changes' && lost++ < 2 ? 'after' : 'none')
+  const { id } = await logged(page, diaper)
+  await page.edit(id, { note: 'after the first try' })
+  for (let i = 0; i < 4; i++) await page.sync.poke()
+  assert.equal(clover.all().length, 1)
+  assert.equal(clover.latest(id)?.note, 'after the first try')
+  assert.equal(shown(page, id)?.save, 'saved')
+})
+
+check('a page that was closed while it was sending goes on after a reload', async ({ clover, phone, open, pass }) => {
+  const browser = new Browser()
+  const who = phone(1)
+  const page = await open(who, { browser })
+  clover.fault = (_path, post) => (post ? 'after' : 'none')
+  const { id } = await logged(page, diaper)
+  await until(() => clover.versions.length === 1, 'Clover has it')
+  page.kill()
+  clover.fault = () => 'none'
+  pass(30)
+  const again = await open(who, { browser })
+  assert.equal(shown(again, id)?.save, 'saved')
+  assert.equal(clover.versions.length, 1)
+})
+
+check('three tabs send each change once and show the same', async ({ clover, phone, open }) => {
+  const browser = new Browser()
+  const who = phone(1)
+  const tabs = [await open(who, { browser }), await open(who, { browser }), await open(who, { browser })]
+  const ids: string[] = []
+  for (let i = 0; i < 9; i++) ids.push((await logged(tabs[i % 3]!, { ...diaper, note: `${i}` })).id)
+  await Promise.all(tabs.map((one) => one.sync.poke()))
+  await until(() => tabs.every((one) => one.waiting.value === 0), 'the queue empties')
+  assert.equal(clover.versions.length, 9)
+  for (const tab of tabs) {
+    await until(() => ids.every((id) => shown(tab, id)?.save === 'saved'), 'every tab says saved')
+  }
+})
+
+check('the same tile tapped twice is one entry', async ({ clover, clock, phone, open }) => {
+  const page = await open(phone(1))
+  const [one, two] = await Promise.all([page.log(diaper), page.log(diaper)])
+  assert.ok(one.ok && two.ok && one.id === two.id)
+  clock.ms += 2000
+  assert.notEqual((await logged(page, diaper)).id, one.id)
+  await page.sync.poke()
+  assert.equal(clover.all().length, 2)
+})
+
+check('undo takes back only what it did', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const { id, receipt } = await logged(page, { kind: 'bottle', d: { ml: 60 } })
+  await page.sync.poke()
+  const edit = await page.edit(id, { d: { ml: 90 } })
+  await page.sync.poke()
+  await other.sync.poke('changes')
+  assert.ok((await other.edit(id, { note: 'by the window' })).ok)
+  await other.sync.poke()
+  await page.sync.poke('changes')
+  assert.ok(edit.ok && (await page.undo(edit.receipt)).ok)
+  await page.sync.poke()
+  const is = clover.latest(id)!
+  assert.deepEqual([is.kind === 'bottle' && is.d.ml, is.note], [60, 'by the window'])
+  // The amount has changed since, and that isn't this undo's to take back.
+  const again = await page.undo(edit.receipt)
+  assert.equal(!again.ok && again.why, 'changed')
+  assert.ok((await page.undo(receipt)).ok)
+  assert.equal(shown(page, id), undefined)
+  await page.sync.poke()
+  assert.equal(clover.latest(id)?.removed, true)
+  assert.ok((await page.putBack(id)).ok)
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.save, 'saved')
+})
+
+check('an entry undone before it was sent never reaches Clover, even if it is told twice', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  clover.fault = () => 'before'
+  const { receipt } = await logged(page, diaper)
+  await page.undo(receipt)
+  clover.fault = () => 'none'
+  await page.sync.poke()
+  await page.sync.poke()
+  assert.deepEqual(clover.all().filter((one) => !one.removed), [])
+  assert.equal(page.entries.value.size, 0)
+})
+
+check('a feed: sides, a late start, stopping and going on', async ({ clover, phone, open, pass }) => {
+  const page = await open(phone(1))
+  const at = page.now()
+  const { id } = await logged(page, { kind: 'breast', at, running: true, d: { sides: [{ side: 'left', at }] } })
+  await page.sync.poke()
+  pass(600)
+  assert.ok((await page.switchSide(id, 'right')).ok)
+  pass(300)
+  assert.ok((await page.startedAt(id, at - 300)).ok)
+  assert.ok((await page.stop(id)).ok)
+  assert.equal(page.running.value.length, 0)
+  await page.sync.poke()
+  await page.sync.poke()
+  const sides = [{ side: 'left', at: at - 300, end: at + 600 }, { side: 'right', at: at + 600, end: at + 900 }]
+  const is = () => {
+    const one = clover.latest(id)!
+    return [one.at, one.end, one.running ?? false, one.kind === 'breast' && one.d.sides]
+  }
+  assert.deepEqual(is(), [at - 300, at + 900, false, sides])
+  assert.ok((await page.keepGoing(id)).ok)
+  await page.sync.poke()
+  assert.deepEqual(is(), [at - 300, undefined, true, [sides[0], { side: 'right', at: at + 600 }]])
+  // Stopped at a time before the second side began.
+  assert.ok((await page.stoppedAt(id, at + 400)).ok)
+  await page.sync.poke()
+  assert.deepEqual(is(), [at - 300, at + 400, false, [{ side: 'left', at: at - 300, end: at + 400 }]])
+})
+
+check("what doesn't fit is turned down here, and nothing is kept", async ({ phone, open }) => {
+  const page = await open(phone(1))
+  const why = async (outcome: ReturnType<Page['log']>) => {
+    const one = await outcome
+    return one.ok ? 'ok' : one.why
+  }
+  assert.equal(await why(page.log({ ...diaper, at: page.now() + 600 })), 'future')
+  assert.equal(await why(page.log({ kind: 'bottle', d: { ml: 5000 } })), 'field')
+  const { id } = await logged(page, { kind: 'sleep', running: true })
+  assert.equal(await why(page.log({ kind: 'sleep', running: true, note: 'another' })), 'running')
+  assert.equal(await why(page.stop(id, page.now() - 60)), 'field')
+  assert.equal(await why(page.stop('f'.repeat(16))), 'gone')
+  assert.equal(page.entries.value.size, 1)
+})
+
+check('two feeds started apart: Clover keeps the first, and a person decides', async ({ clover, phone, open, pass }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const first = await logged(other, { kind: 'bottle', running: true })
+  await other.sync.poke()
+  pass(60)
+  const mine = await logged(page, { kind: 'bottle', running: true })
+  await page.sync.poke()
+  assert.equal(shown(page, mine.id)?.save, 'notSaved')
+  const held = page.held.value[0]!
+  assert.deepEqual([held.held?.why, held.held?.entry?.id], ['running', first.id])
+  assert.equal(await page.stopOther(held.n), true)
+  for (let i = 0; i < 3; i++) await page.sync.poke()
+  assert.deepEqual([shown(page, first.id)?.entry.running, shown(page, mine.id)?.save], [undefined, 'saved'])
+  assert.equal(clover.latest(mine.id)?.running, true)
+})
+
+check('a feed that was in the way stops mattering once this one is over', async ({ clover, phone, open, pass }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  await logged(other, { kind: 'bottle', running: true })
+  await other.sync.poke()
+  const mine = await logged(page, { kind: 'bottle', running: true })
+  await page.sync.poke()
+  assert.equal(page.held.value.length, 1)
+  pass(300)
+  assert.ok((await page.stop(mine.id)).ok)
+  await page.sync.poke()
+  assert.equal(shown(page, mine.id)?.save, 'saved')
+  assert.equal(clover.latest(mine.id)?.end, start + 300)
+})
+
+check('two edits: different parts merge, and the same part asks', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const { id } = await logged(page, { kind: 'bottle', d: { ml: 60 } })
+  await page.sync.poke()
+  await other.sync.poke('changes')
+  await other.edit(id, { note: 'warm' })
+  await other.sync.poke()
+  await page.edit(id, { d: { ml: 80 } })
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.save, 'saved')
+  assert.equal(shown(page, id)?.entry.note, 'warm')
+  await other.edit(id, { d: { ml: 100 } })
+  await other.sync.poke()
+  assert.equal(shown(other, id)?.save, 'notSaved')
+  // It shows what Clover has, and keeps what was typed beside it.
+  const seen = shown(other, id)!
+  assert.equal(seen.entry.kind === 'bottle' && seen.entry.d.ml, 80)
+  const { change } = seen.held!
+  assert.deepEqual(change.op === 'edit' && change.set, { d: { ml: 100 } })
+  assert.equal(await other.keepMine(seen.held!.n), true)
+  await other.sync.poke()
+  const is = clover.latest(id)!
+  assert.deepEqual([is.kind === 'bottle' && is.d.ml, is.note], [100, 'warm'])
+})
+
+check('one Clover refuses is set aside, and the rest go on', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const bad = await logged(page, { ...diaper, note: 'refuse me' })
+  const good = await logged(page, diaper)
+  await page.sync.poke()
+  await page.sync.poke()
+  assert.deepEqual([shown(page, bad.id)?.save, shown(page, good.id)?.save], ['notSaved', 'saved'])
+  assert.equal(shown(page, bad.id)?.held?.held?.field, 'note')
+  // Putting it right is enough.
+  assert.ok((await page.edit(bad.id, { note: 'better' })).ok)
+  await page.sync.poke()
+  assert.equal(shown(page, bad.id)?.save, 'saved')
+  assert.equal(clover.latest(bad.id)?.note, 'better')
+})
+
+check("a full Clover keeps them waiting and says it's full", async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  clover.room = 1
+  const first = await logged(page, diaper)
+  const second = await logged(page, { ...diaper, note: 'two' })
+  await page.sync.poke()
+  await page.sync.poke()
+  assert.deepEqual([shown(page, first.id)?.save, shown(page, second.id)?.save], ['saved', 'waiting'])
+  assert.equal(page.state.value.records, 'full')
+  clover.room = 10
+  await page.sync.poke()
+  assert.equal(shown(page, second.id)?.save, 'saved')
+  assert.equal(page.state.value.records, 'fine')
+})
+
+check('damaged records can be read, and nothing is lost', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const { id } = await logged(page, diaper)
+  await page.sync.poke()
+  clover.state = 'damaged'
+  const two = await logged(page, { ...diaper, note: 'two' })
+  await page.sync.poke()
+  assert.equal(page.state.value.records, 'damaged')
+  assert.deepEqual([shown(page, id)?.save, shown(page, two.id)?.save], ['saved', 'waiting'])
+})
+
+check('another Clover gets nothing until a person says so', async ({ clover, phone, open, pass }) => {
+  const page = await open(phone(1))
+  const old = await logged(page, diaper)
+  await page.sync.poke()
+  clover.fault = () => 'before'
+  const waits = await logged(page, { ...diaper, note: 'waits' })
+  await page.edit(old.id, { note: 'only for the old one' })
+  await page.sync.poke()
+  clover.fault = () => 'none'
+  clover.storeId = 'b000000000000002'
+  clover.versions = []
+  pass(60)
+  await page.sync.poke()
+  assert.equal(page.state.value.records, 'other')
+  assert.deepEqual([clover.versions.length, page.waiting.value], [0, 2])
+  const refused = await page.log({ ...diaper, note: 'now' })
+  assert.equal(!refused.ok && refused.why, 'otherClover')
+  await page.sync.startAgain({ keepWaiting: true })
+  await page.sync.poke()
+  assert.deepEqual([...page.entries.value.values()].map((one) => [one.entry.id, one.save]), [[waits.id, 'saved']])
+  assert.equal(page.state.value.records, 'fine')
+})
+
+check('a phone that was taken out keeps what waited, and says so', async ({ clover, phone, open }) => {
+  const who = phone(1)
+  const page = await open(who)
+  clover.fault = () => 'before'
+  const { id } = await logged(page, diaper)
+  await page.sync.poke()
+  who.in = false
+  clover.fault = () => 'none'
+  await page.sync.poke()
+  await page.sync.poke('hello')
+  assert.equal(page.state.value.access, 'removed')
+  assert.equal(shown(page, id)?.save, 'waiting')
+  const refused = await page.log({ ...diaper, note: 'later' })
+  assert.equal(!refused.ok && refused.why, 'notJoined')
+  // Joined again as somebody else on the phone.
+  Object.assign(who, { in: true, phone: 9, person: 2 })
+  await page.sync.poke('hello')
+  assert.deepEqual([page.state.value.access, shown(page, id)?.save, clover.latest(id)?.by], ['joined', 'saved', 2])
+})
+
+check("a helper sees its own entries, and they go when its time is over", async ({ clover, phone, open }) => {
+  const parent = await open(phone(1))
+  await logged(parent, diaper)
+  await parent.sync.poke()
+  const who = phone(2, { role: 'helper' })
+  const page = await open(who)
+  assert.equal(page.entries.value.size, 0)
+  const { id } = await logged(page, diaper)
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.save, 'saved')
+  assert.ok(!clover.asked.includes('GET history'))
+  Object.assign(who, { in: false, ended: true })
+  await page.sync.poke('hello')
+  assert.equal(page.state.value.access, 'ended')
+  await until(() => page.entries.value.size === 0, "the helper's copy is gone")
+})
+
+check('a long log comes in pages, and today comes first', async ({ clover, phone, open }) => {
+  const first = await open(phone(1))
+  for (let i = 0; i < 450; i++) {
+    clover.apply({ op: 'create', entry: { id: i.toString(16).padStart(16, '0'), kind: 'diaper', at: start - i * 600, zone: 0, source: 'app', d: {} } as never }, phone(1))
+  }
+  clover.asked = []
+  const page = await open(phone(2))
+  assert.equal(page.entries.value.size, 450)
+  assert.equal(page.whole.value, true)
+  assert.equal(clover.asked.filter((one) => one === 'GET changes').length, 3)
+  assert.ok(clover.asked.indexOf('GET entries') < clover.asked.indexOf('GET changes'))
+  await first.sync.poke('changes')
+  assert.equal(first.entries.value.size, 450)
+})
+
+check('a Clover with less than before is copied again', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const ids: string[] = []
+  for (let i = 0; i < 4; i++) ids.push((await logged(page, { ...diaper, note: `${i}` })).id)
+  await page.sync.poke()
+  await page.sync.poke('changes')
+  clover.versions.length = 2
+  await page.sync.poke('changes')
+  await until(() => page.entries.value.size === 2, 'the lost ones are gone')
+  for (const id of ids) assert.equal(shown(page, id)?.save, clover.latest(id) ? 'saved' : undefined)
+})
+
+check('live: hears changes, opens again, and asks in turn when all places are taken', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1), { openStream: clover.stream }), await open(phone(2))]
+  await until(() => page.state.value.link === 'live', 'live')
+  const { id } = await logged(other, diaper)
+  await until(() => shown(page, id)?.save === 'saved', 'it hears of an entry')
+  clover.liveFull = true
+  clover.dropStreams()
+  await until(() => page.state.value.link !== 'live', 'it notices')
+  await until(() => page.state.value.link === 'polling', 'it asks in turn')
+  assert.ok(clover.asked.includes('GET now'))
+})
+
+check('a Clover without the time is given it by a parent', async ({ clover, phone, open }) => {
+  clover.timeQuality = 'unknown'
+  await open(phone(2, { role: 'helper' }))
+  assert.ok(!clover.asked.includes('POST clock'))
+  const page = await open(phone(1))
+  assert.ok(clover.asked.includes('POST clock'))
+  assert.equal(page.state.value.timeQuality, 'phone')
+})
+
+check('shared settings change one member at a time', async ({ phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  assert.ok((await page.share('units', { volume: 'oz', later: 'kept' })).ok)
+  await page.sync.poke()
+  await other.sync.poke('changes')
+  assert.equal(other.units.value.volume, 'oz')
+  assert.ok((await other.share('units', { weight: 'lb' })).ok)
+  await other.sync.poke()
+  await page.sync.poke('changes')
+  assert.deepEqual([page.units.value.volume, page.units.value.weight], ['oz', 'lb'])
+  assert.ok((await page.share('family', { dayStart: 300 })).ok)
+  assert.equal(page.dayStart.value, 300)
+})
+
+check('entries that may be the same event are pointed out', async ({ phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const theirs = await logged(other, diaper)
+  await other.sync.poke()
+  const mine = await logged(page, diaper)
+  await page.sync.poke('changes')
+  assert.deepEqual(page.alike(mine.id).map((one) => one.id), [theirs.id])
+})
+
+// ---- The phone's storage ----
+
+check('without storage the app works, and says nothing is kept', async ({ clover, phone, open }) => {
+  const browser = new Browser()
+  browser.factory = undefined
+  const page = await open(phone(1), { browser })
+  assert.equal(page.storage.value, 'notAllowed')
+  const { id } = await logged(page, diaper)
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.save, 'saved')
+  assert.equal(clover.versions.length, 1)
+})
+
+// Real storage which refuses to write once there's too much, as a full phone does.
+class Tight implements Db {
+  readonly lasting = true
+  full = false
+  #db: Db
+  constructor(db: Db) {
+    this.#db = db
+  }
+  run<T>(write: boolean, work: (tx: Tx) => Promise<T>) {
+    return this.#db.run(write, async (tx) => {
+      const no = () => {
+        if (this.full) throw new PhoneFull()
+      }
+      const tight = new Proxy(tx, {
+        get(from, name) {
+          const is = Reflect.get(from, name) as (...all: unknown[]) => unknown
+          if (typeof is !== 'function') return is
+          return (...all: unknown[]) => {
+            if (name === 'addWaiting' || name === 'putEntry' || name === 'putWaiting') no()
+            return is.apply(from, all)
+          }
+        },
+      })
+      return work(tight)
+    })
+  }
+  close() {
+    this.#db.close()
+  }
+}
+
+check('a full phone goes on in memory, says so, and sends nothing twice later', async ({ clover, phone, open }) => {
+  const browser = new Browser()
+  const db = new Tight(await openDb(browser.factory))
+  const who = phone(1)
+  const page = await open(who, { browser, db })
+  clover.fault = () => 'before'
+  const kept = await logged(page, { ...diaper, note: 'kept' })
+  assert.equal(page.storage.value, 'kept')
+  db.full = true
+  const late = await logged(page, { ...diaper, note: 'only in memory' })
+  assert.equal(page.storage.value, 'full')
+  clover.fault = () => 'none'
+  await page.sync.poke()
+  await page.sync.poke()
+  assert.deepEqual([shown(page, kept.id)?.save, shown(page, late.id)?.save], ['saved', 'saved'])
+  page.kill()
+  const again = await open(who, { browser })
+  assert.equal(clover.versions.length, 2)
+  assert.equal(again.waiting.value, 0)
+})
+
+check('storage cleared under an open page keeps what was waiting', async ({ clover, phone, open }) => {
+  const browser = new Browser()
+  const page = await open(phone(1), { browser })
+  clover.fault = () => 'before'
+  const { id } = await logged(page, diaper)
+  const wiped = await openDb(browser.factory)
+  await wiped.run(true, async (tx) => {
+    for (const one of await tx.queue()) tx.removeWaiting(one.n)
+    tx.clearEntries()
+    for (const name of ['born', 'store', 'you', 'settings', 'sender'] as const) tx.dropMeta(name)
+  })
+  clover.fault = () => 'none'
+  const two = await logged(page, { ...diaper, note: 'two' })
+  await page.sync.poke()
+  await page.sync.poke()
+  assert.deepEqual([shown(page, id)?.save, shown(page, two.id)?.save], ['saved', 'saved'])
+  assert.equal(clover.versions.length, 2)
+})
+
+test('a transaction that fails leaves nothing behind, in both kinds of storage', async () => {
+  for (const db of [await openDb(new Browser().factory), new MemoryDb()]) {
+    const made = { id: 'a', change: { op: 'remove' as const, id: 'a', base: 1 }, sent: false, v: 1, madeAt: 1 }
+    await db.run(true, (tx) => tx.addWaiting(made))
+    await assert.rejects(
+      db.run(true, async (tx) => {
+        await tx.addWaiting(made)
+        for (const one of await tx.queue()) tx.removeWaiting(one.n)
+        throw new Error('stop')
+      }),
+      /stop/,
+    )
+    assert.equal((await db.run(false, (tx) => tx.queue())).length, 1)
+  }
+})

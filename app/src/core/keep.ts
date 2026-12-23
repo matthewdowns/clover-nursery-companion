@@ -53,12 +53,19 @@ export class Keep implements Db {
 
   async #run<T>(write: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
     let queue: Waiting[] = []
+    let cleared = false
     const result = await this.#db.run(write, async (tx) => {
       if (write) await this.#checkBorn(tx)
+      else cleared = this.#born !== undefined && (await tx.meta('born')) !== this.#born
       const out = await work(tx)
       queue = await tx.queue()
       return out
     })
+    if (cleared) {
+      // Only a write can put back what was waiting, and it must, before that's forgotten here too.
+      await this.#run(true, async () => {})
+      return this.#run(write, work)
+    }
     this.#mirror = queue
     if (write && this.#disk) await this.#clearSent()
     return result

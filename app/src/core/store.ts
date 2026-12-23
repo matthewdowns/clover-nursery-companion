@@ -170,7 +170,7 @@ export class Clover {
 
   #kept() {
     this.#tabs.tell()
-    void this.#read()
+    return this.#read()
   }
 
   // Reads everything on show again. Always the whole of it, so two reads can't leave an old one on top.
@@ -226,8 +226,7 @@ export class Clover {
     await this.#keep.run(true, async (tx) => {
       for (const one of entries) await takeEntry(tx, one)
     })
-    this.#kept()
-    await this.#read()
+    await this.#kept()
   }
 
   // ---- Actions. Each is kept on the phone before it returns, then goes to Clover by itself. ----
