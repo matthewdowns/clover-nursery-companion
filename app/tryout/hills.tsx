@@ -57,7 +57,7 @@ function hills(canvas: HTMLCanvasElement): Paint {
       t: times.to(item.id, item.t, 0.002), open: ease.out(open(time)), last: lasts.to(item.id, item === last ? 1 : 0, 0.01), breath: item === last ? breath : 0,
     }))
     drawHills(ctx, {
-      w, h, words: words.offsetTop + words.offsetHeight, base: slot.offsetTop - 9, under: slot.offsetTop + 17, now: t, at: at.value,
+      w, h, words: words.offsetTop + words.offsetHeight, base: slot.offsetTop - 9, under: slot.offsetTop + 17, now: t, at: at.value, sky: at.value, dot: 1, red: false,
       night: moves.follow('night', night.value ? 1 : 0, time, 900), rise: moves.at('rise', time, 1), land: shown, past,
       lights: all.sort((a, b) => a.t - b.t), labels: moves.follow('labels', receipt.value ? 0 : 1, time, 220), clock,
     })

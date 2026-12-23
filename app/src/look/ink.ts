@@ -45,6 +45,20 @@ export function fade(hex: string, alpha: number): string {
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${+alpha.toFixed(3)})`
 }
 
+// Leaves only the red of a night drawing. Red alone looks darker than amber, so what's left gets brighter.
+export function redden(ctx: CanvasRenderingContext2D, w: number, h: number, night: number) {
+  ctx.save()
+  ctx.globalAlpha = night
+  ctx.globalCompositeOperation = 'multiply'
+  ctx.fillStyle = '#f00'
+  ctx.fillRect(0, 0, w, h)
+  ctx.globalAlpha = night * 0.45
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.drawImage(ctx.canvas, 0, 0)
+  ctx.restore()
+}
+
 type Paints = Record<string, string | readonly string[]>
 
 // Colours set for some hours of the day, and worked out for the time in between

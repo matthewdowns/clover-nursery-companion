@@ -2,7 +2,7 @@
 // The four days before stand behind in the haze, at the same hours. The sky is the time of day.
 import { ease, grain, layer, type Ctx } from './canvas.ts'
 import { clamp, lerp, random, smooth, type Land } from './day.ts'
-import { byHour, fade, mix, ramp } from './ink.ts'
+import { byHour, fade, mix, ramp, redden } from './ink.ts'
 
 const sunUp = 7.2
 const sunDown = 17.7
@@ -85,7 +85,10 @@ export interface HillsScene {
   base: number // where the land meets the ground
   now: number
   at: number // the moment in view. It's earlier than `now` while someone looks back
+  sky: number // the hour of the sky, which may be another one
+  dot: number // 0 to 1, for the dot that marks the moment
   night: number // 0 by day, 1 by night
+  red: boolean // The night is red, and not amber.
   rise: number // 0 to 1, as the land comes up
   land: Land
   past: readonly Land[]
@@ -95,7 +98,7 @@ export interface HillsScene {
   clock: (t: number) => string
 }
 
-const size = (s: { base: number; words: number }) => clamp((s.base - s.words) / 250, 0.56, 1.2)
+const size = (s: { base: number; words: number }) => clamp((s.base - s.words) / 250, 0.3, 1.2)
 const hourOf = (t: number) => ((t % 24) + 24) % 24
 
 function crest(ctx: Ctx, s: HillsScene, land: Land, base: number, high: number) {
@@ -146,7 +149,7 @@ function crescent(ctx: Ctx, x: number, y: number, r: number, colour: string) {
 
 // The moon goes up on the left after sunset and down on the right before the sun comes back.
 function moonAt(s: HillsScene, k: number) {
-  const m = ((hourOf(s.at) - 17.7 + 24) % 24) / 13.6
+  const m = ((hourOf(s.sky) - 17.7 + 24) % 24) / 13.6
   if (m > 1) return undefined
   const low = s.base - 128 * k
   const high = Math.min(low - 16, s.words + 34)
@@ -169,9 +172,9 @@ function skyOf(ctx: Ctx, s: HillsScene, sky: readonly string[]) {
 }
 
 function byDay(ctx: Ctx, s: HillsScene) {
-  const p = paints(s.at)
+  const p = paints(s.sky)
   const k = size(s)
-  const hour = hourOf(s.at)
+  const hour = hourOf(s.sky)
   const now = s.w * place
   const step = now / span
   const x = (t: number) => now - (s.at - t) * step
@@ -268,7 +271,13 @@ function byDay(ctx: Ctx, s: HillsScene) {
   for (const one of s.lights) lamp(ctx, one, x(one.t), s.base - s.land(one.t) * tall + lerp(14, 17, one.last) * k, there, '255,217,166', '#fff0d6')
   ctx.globalAlpha = 1
   label(ctx, s, x, '#ffffff', mix(p.ground, '#fbeef0', 0.82))
-  disc(ctx, now, s.base - s.land(s.at) * tall, 5.5, '#fff')
+  dot(ctx, s, now, tall, '#fff')
+}
+
+function dot(ctx: Ctx, s: HillsScene, x: number, tall: number, colour: string) {
+  ctx.globalAlpha = s.dot
+  disc(ctx, x, s.base - s.land(s.at) * tall, 5.5, colour)
+  ctx.globalAlpha = 1
 }
 
 function lamp(ctx: Ctx, one: Light, x: number, y: number, alpha: number, bright: string, core: string) {
@@ -332,7 +341,7 @@ function byNight(ctx: Ctx, s: HillsScene) {
   for (const one of s.lights) lamp(ctx, one, x(one.t), s.base - s.land(one.t) * tall, 1, '255,180,105', '#ffb469')
   ctx.globalAlpha = 1
   label(ctx, s, x, '#dd8a45', '#b87039')
-  disc(ctx, now, s.base - s.land(s.at) * tall, 5.5, '#ef9a50')
+  dot(ctx, s, now, tall, '#ef9a50')
 }
 
 export function drawHills(ctx: Ctx, s: HillsScene) {
@@ -343,6 +352,7 @@ export function drawHills(ctx: Ctx, s: HillsScene) {
     byNight(over.ctx, s)
     over.onto(ctx, s.night)
   }
+  if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }
 
 export interface WeekScene {

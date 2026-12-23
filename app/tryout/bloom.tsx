@@ -45,7 +45,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
       last: lasts.to(item.id, item === last ? 1 : 0, 0.01), breath: item.id === feeding.value?.id ? breath : 0,
     }))
     drawBloom(ctx, {
-      ...dial, w, h, at: view, night: moves.follow('night', night.value ? 1 : 0, time, 900), asleep: moves.follow('asleep', asleep.value ? 1 : 0, time, 400),
+      ...dial, w, h, at: view, dusk: 0, red: false, bud: 0, knob: 1, night: moves.follow('night', night.value ? 1 : 0, time, 900), asleep: moves.follow('asleep', asleep.value ? 1 : 0, time, 400),
       petals: all.sort((a, b) => a.t - b.t), diapers: [...dots].map(({ item, k }) => ({ t: item.t, open: k(time) })),
       sleeps: log.value.sleeps.filter((one) => one.from <= t && one.to > view - 12).map((one) => [starts.to(one.id, one.from, 0.002), Math.min(one.to, t)] as const),
     })

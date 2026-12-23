@@ -77,6 +77,17 @@ export const stretches = (sleeps: readonly Span[], feeds: readonly number[], fro
     return own.map((t, i): Span => [Math.max(a, t - 1.3, i ? between(i - 1) : a), Math.min(b, t + 1.8, i < own.length - 1 ? between(i) : b)])
   })
 
+const swell = (t: number) => 0.22 + 0.11 * Math.sin(t * 0.86) + 0.07 * Math.sin(t * 1.63 + 1)
+
+// The same land, but where nobody wrote anything down for hours, it rolls a little. `turn` makes each day's roll its own.
+export function rolling(land: Land, sleeps: readonly Span[], feeds: readonly number[], from: number, to: number, turn = 0): Land {
+  const bare = awake([...sleeps, ...stretches(sleeps, feeds, from, to)], from, to)
+    .filter(([a, b]) => b - a > 2)
+    .map(([a, b]): Span => [a <= from ? -Infinity : a, b >= to ? Infinity : b])
+  if (!bare.length) return land
+  return (t) => land(t) + swell(t + turn) * Math.max(...bare.map(([a, b]) => smooth((t - a) / 1.4) * smooth((b - t) / 1.4)))
+}
+
 // The land up to `now`. While they're awake, that stretch carries on a little past it, into the mist.
 export function landUntil(sleeps: readonly Span[], feeds: readonly number[], from: number, now: number, asleep: boolean): Land {
   const past = sleeps.filter(([a]) => a < now).map(([a, b]): Span => [a, Math.min(b, now)])

@@ -1,6 +1,6 @@
 // The log in the hours that the pictures draw
 import type { Entry } from '../core/index.ts'
-import { stretches, writtenLand, type Land } from '../look/day.ts'
+import { rolling, stretches, writtenLand, type Land } from '../look/day.ts'
 import type { Line } from './line.ts'
 import { endOf, type Log } from './log.ts'
 
@@ -25,5 +25,6 @@ export const landsBefore = ({ feeds, sleeps }: Drawn, days: number): Land[] =>
   Array.from({ length: days }, (_, i) => {
     const later = (days - i) * 24
     const slept = sleeps.map((one) => [one.from + later, one.to + later] as const)
-    return writtenLand(stretches(slept, feeds.map((one) => one.t + later), -30, 54), -30, 54)
+    const fed = feeds.map((one) => one.t + later)
+    return rolling(writtenLand(stretches(slept, fed, -30, 54), -30, 54), slept, fed, -30, 54, i * 2.7 + 1.5)
   })

@@ -1,8 +1,8 @@
 // Bloom: a clock that remembers. Each feed is a petal where the hour hand was, and sleep is a band around the dial.
 // The petals' shapes say who fed: round for one parent, pointed for the other.
 import { ease, grain, layer, type Ctx } from './canvas.ts'
-import { clamp, lerp, type Span } from './day.ts'
-import { byHour, fade, mix } from './ink.ts'
+import { clamp, lerp, smooth, type Span } from './day.ts'
+import { byHour, fade, mix, redden } from './ink.ts'
 
 export type Shape = 'round' | 'pointed'
 
@@ -30,10 +30,28 @@ export const room = byHour([
   [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#e2dcdb', '#d5cecf', '#c4bcbf'], clay: ['#b0867a', '#a27669', '#956b5d'] }],
 ])
 
+// The same room with the lights low, whatever the hour
+const low = { wall: ['#4a3c3b', '#3a2e2d'], paper: ['#69554d', '#5b4841', '#4c3b36'], clay: ['#8a5340', '#784636', '#61382c'] }
+type Room = Pick<BloomScene, 'at' | 'dusk'>
+function roomAt({ at, dusk }: Room) {
+  const p = room(at)
+  const lit = (name: keyof typeof low) => p[name].map((one, i) => mix(one, low[name][i]!, dusk))
+  return { wall: lit('wall'), paper: lit('paper'), clay: lit('clay') }
+}
+export const edgesAt = (s: Room): [wall: string, clay: string] => {
+  const { wall, clay } = roomAt(s)
+  return [wall[0]!, clay[1]!]
+}
+
 const byDay = {
   track: '#e2dace', high: '#ffffff', low: 'rgba(105,80,58,.26)', number: '#7d7064', dot: '#c3b7a9',
   petal: ['#ffe6d6', '#f4a988'], last: ['#ffcfae', '#ec7f4e'], glow: '#ee8250', glowing: 0.75, thick: 0.92, blend: 'multiply',
   face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', diaper: '#86a47d', knob: '#fffdf9', age: 0.55,
+} as const
+const byDusk = {
+  track: '#735d54', high: 'rgba(255,232,216,.2)', low: 'rgba(24,12,8,.5)', number: '#d9c3b5', dot: '#94796c',
+  petal: ['#9c5640', '#dc8b6b'], last: ['#ffb48c', '#ff9767'], glow: '#ff9a68', glowing: 0.5, thick: 0.92, blend: 'source-over',
+  face: ['#5f4c45', '#503f39'], cast: 'rgba(24,12,8,.55)', sleep: '#a3aae2', diaper: '#a4c698', knob: '#ffe9d8', age: 0.55,
 } as const
 const byNight = {
   track: '#1c110a', high: '#25160c', low: '#000000', number: '#a3622f', dot: '#4a2b15',
@@ -51,10 +69,14 @@ export interface BloomScene {
   dock: number // where the clay starts
   x: number
   y: number // the middle of the dial
-  size: number // 1 is the size it was drawn at
+  size: number // 1 is the size it was drawn at. Without a size there's only the room.
   at: number // the moment in view
+  knob: number // 0 to 1, for the one that marks it
+  dusk: number // 0 to 1, as the evening comes
   night: number
+  red: boolean // The night is red, and not amber.
   petals: readonly Petal[]
+  bud: number // 1 while the flower is still closed. It opens and is gone at 0.
   sleeps: readonly Span[]
   asleep: number // 0 to 1
   diapers: readonly { t: number; open: number }[]
@@ -62,9 +84,9 @@ export interface BloomScene {
 
 const turn = (t: number) => ((((t % 12) + 12) % 12) / 6 - 0.5) * Math.PI
 
-export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock' | 'at' | 'night'>) {
+export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock' | 'at' | 'dusk' | 'night'>) {
   if (s.night < 1) {
-    const p = room(s.at)
+    const p = roomAt(s)
     const wall = ctx.createLinearGradient(0, 0, 0, s.dock)
     wall.addColorStop(0, p.wall[0]!)
     wall.addColorStop(1, p.wall[1]!)
@@ -90,7 +112,7 @@ export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock
     ctx.fill(arch)
     ctx.restore()
     const rim = ctx.createLinearGradient(0, s.top, 0, s.top + r * 0.8)
-    rim.addColorStop(0, 'rgba(255,255,255,.95)')
+    rim.addColorStop(0, fade('#ffffff', lerp(0.95, 0.16, s.dusk)))
     rim.addColorStop(1, 'rgba(255,255,255,0)')
     ctx.save()
     ctx.clip(arch)
@@ -118,7 +140,7 @@ export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock
     ctx.restore()
     ctx.fillStyle = fade(mix(p.clay[2]!, '#3a1c10', 0.5), 0.5)
     ctx.fillRect(0, s.dock - 1.5, s.w, 1.5)
-    ctx.fillStyle = 'rgba(255,238,224,.6)'
+    ctx.fillStyle = fade('#ffeee0', lerp(0.6, 0.14, s.dusk))
     ctx.fillRect(0, s.dock, s.w, 1.5)
   }
   if (s.night > 0) {
@@ -147,7 +169,7 @@ export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock
   }
 }
 
-function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
+function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byDusk | typeof byNight) {
   const px = ctx.getTransform().a
   const age = (t: number) => (s.at - t) / 12
   const faded = (t: number) => 1 - c.age * clamp(age(t))
@@ -172,13 +194,29 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
     }
   }
 
-  const shade = (colours: readonly [string, string]) => {
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 160)
-    g.addColorStop(0.62, colours[0])
-    g.addColorStop(1, colours[1])
+  const shade = ([near, far]: readonly [string, string], end = 160) => {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, end)
+    g.addColorStop(0.62, near)
+    g.addColorStop(1, far)
     return g
   }
   const [older, newest] = [shade(c.petal), shade(c.last)]
+  // A flower that's still closed: two rows of petals, folded close. They open wide as it goes.
+  if (s.bud > 0) {
+    const closed = smooth(s.bud)
+    const inner = shade([c.petal[0], mix(c.petal[1], c.last[1], 0.4)], 142)
+    for (let i = 0; i < 16; i++) {
+      const front = i > 7
+      ctx.save()
+      ctx.rotate(((i + (front ? 0 : 0.5)) * Math.PI) / 4)
+      ctx.scale(lerp(1, 1.25, closed), lerp(1.06, front ? 0.83 : 0.92, closed))
+      ctx.globalCompositeOperation = c.blend
+      ctx.globalAlpha = c.thick * 0.82 * smooth(s.bud * 1.6)
+      ctx.fillStyle = front ? inner : older
+      ctx.fill(leaf('round'))
+      ctx.restore()
+    }
+  }
   for (const one of s.petals) {
     if (one.open <= 0) continue
     // It slides out from behind the face, and widens as it comes.
@@ -260,7 +298,7 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
     ctx.arc(ring * Math.cos(turn(one.t)), ring * Math.sin(turn(one.t)), 4.4 * ease.open(clamp(one.open)), 0, Math.PI * 2)
     ctx.fill()
   }
-  ctx.globalAlpha = 1
+  ctx.globalAlpha = s.knob
   ctx.shadowColor = 'rgba(91,58,34,.45)'
   ctx.shadowBlur = 6 * px * s.size
   ctx.shadowOffsetY = 2 * px * s.size
@@ -280,14 +318,18 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
 
 export function drawBloom(ctx: Ctx, s: BloomScene) {
   drawRoom(ctx, s)
-  if (s.night <= 0) return drawDial(ctx, s, byDay)
-  if (s.night >= 1) return drawDial(ctx, s, byNight)
   const px = ctx.getTransform().a
-  for (const [name, colours, alpha] of [['day', byDay, 1 - s.night], ['ember', byNight, s.night]] as const) {
+  if (s.size) for (const [name, colours, alpha] of [['day', byDay, (1 - s.night) * (1 - s.dusk)], ['dusk', byDusk, (1 - s.night) * s.dusk], ['ember', byNight, s.night]] as const) {
+    if (alpha <= 0) continue
+    if (alpha >= 1) {
+      drawDial(ctx, s, colours)
+      continue
+    }
     const one = layer(name, 0, 0, s.w, s.dock, px)
     drawDial(one.ctx, s, colours)
     one.onto(ctx, alpha)
   }
+  if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }
 
 // A whole day as one small flower. It goes around once, with noon at the top.
