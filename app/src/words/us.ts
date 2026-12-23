@@ -220,18 +220,18 @@ export const photo = {
   // Handing them over
   send: (to: string) => `Send photos to ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} on this phone` : 'No photos on this phone yet'),
-  how: 'They go into one file. Send it however you like. This page on the other phone takes it in.',
+  how: (to: string) => `Make a file and send it to ${to} any way you like. On their phone, choose it on this same page.`,
   all: (n: number) => `All ${n}`,
   fresh: (n: number) => `${n} new`,
-  make: 'Make the file', making: 'Making the file', made: 'The file is ready. Your phone has it with its downloads.',
+  make: 'Make the file', making: 'Making the file', made: 'The file is in this phone’s downloads.',
   from: (by: string) => `From ${by}`,
   elsewhere: (n: number, some: boolean, by: string) => (n ? `${many(n, 'photo')} on ${by}’s phone, not on this one` : some ? `Everything from ${by} is here.` : 'No photos yet'),
-  take: 'Take in a file', taking: 'Taking them in',
+  take: 'Choose a file', taking: 'Reading the file',
 } as const
-// What came of a file that was taken in
+// What came of a file that was chosen
 export function tookIn({ added, known, strange }: { added: number; known: number; strange: number }) {
-  const rest = strange ? ` ${strange} couldn’t be taken in.` : ''
+  const rest = strange ? ` ${strange} couldn’t be added.` : ''
   if (added) return `${many(added, 'photo')} ${added === 1 ? 'is' : 'are'} here now.${rest}`
   if (known) return `You had these already.${rest}`
-  return strange ? 'None of them could be taken in. They may be another family’s, or this phone may be full.' : 'There’s nothing in that file.'
+  return strange ? 'None of them could be added. They may be another family’s, or this phone may be full.' : 'There’s nothing in that file.'
 }

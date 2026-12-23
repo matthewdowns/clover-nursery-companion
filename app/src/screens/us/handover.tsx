@@ -39,7 +39,7 @@ export function HandOver() {
   return (
     <Sheet title={say.send(to)} kind="keepsake handover">
       <section>
-        <p class="gist">{say.onThis(mine.length)}{mine.length > 0 && <small>{say.how}</small>}</p>
+        <p class="gist">{say.onThis(mine.length)}{mine.length > 0 && <small>{say.how(to)}</small>}</p>
         {some && <Choice options={[{ value: 'fresh', name: say.fresh(fresh.length) }, { value: 'all', name: say.all(mine.length) }]} value={which} onChange={pick} />}
         {mine.length > 0 && <button class="wide chief" onClick={() => void make()}>{say.make}</button>}
         <p class="aside" role="status">{said.made}</p>

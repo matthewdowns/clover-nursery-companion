@@ -252,9 +252,9 @@ test('a day is written with the age on it, unless there’s none to tell', () =>
 
 test('a file with photos says what came of it', () => {
   assert.equal(tookIn({ added: 1, known: 0, strange: 0 }), '1 photo is here now.')
-  assert.equal(tookIn({ added: 3, known: 2, strange: 1 }), '3 photos are here now. 1 couldn’t be taken in.')
+  assert.equal(tookIn({ added: 3, known: 2, strange: 1 }), '3 photos are here now. 1 couldn’t be added.')
   assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'You had these already.')
-  assert.equal(tookIn({ added: 0, known: 0, strange: 2 }), 'None of them could be taken in. They may be another family’s, or this phone may be full.')
+  assert.equal(tookIn({ added: 0, known: 0, strange: 2 }), 'None of them could be added. They may be another family’s, or this phone may be full.')
   assert.equal(tookIn({ added: 0, known: 0, strange: 0 }), 'There’s nothing in that file.')
 })
 
