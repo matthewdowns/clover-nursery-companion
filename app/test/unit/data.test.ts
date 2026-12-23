@@ -365,6 +365,8 @@ test('a plan and what came of it are said right for none, for one and for many',
       fine(words.addingSay(0, sums, local))
     }
   }
+  for (const trouble of ['cutShort', 'damaged'] as const) for (const n of [0, 1, 1204]) for (const one of Object.values(words.troubleSay(trouble, n, us))) fine(one)
+  for (const { say, more } of Object.values(words.notAFile)) for (const one of [say, more]) fine(one)
   fine(words.addsSay(0, true, us))
   fine(words.addedSay(0, us))
   assert.equal(words.addingSay(412, { ...nothing, fresh: 1204 }, us), '412 of 1,204 entries are back.')

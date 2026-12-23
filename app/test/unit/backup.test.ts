@@ -459,6 +459,37 @@ check('start over: the first entry is who asked, and the other phone is told', a
   assert.deepEqual([theirs.entries.value.size > 1, theirs.copy.value?.storeId], [false, 'a000000000000002'])
 })
 
+check('start over, and all back from a file: the other phone goes on with what it has', async (at) => {
+  const { clover } = at
+  const { mine, theirs } = await family(at)
+  const read = await readBackup((await mine.backup()).file)
+  assert.ok(read.ok)
+  const later = await logged(theirs, { ...diaper, note: 'after the file' })
+  await theirs.sync.poke()
+  // A restore that was stopped was for what's gone now.
+  await mine.restorer.start(ready(await mine.restorer.plan(fileOf([entry(1)]))))
+  await mine.restorer.stop()
+  await mine.askToStartOver()
+  assert.deepEqual(await mine.startOver(), { ok: true })
+  assert.equal(mine.restorer.state.value, null)
+  clover.erased('a000000000000002')
+  await mine.sync.poke('hello')
+  await mine.sync.poke()
+  clover.fault = () => 'before'
+  await theirs.edit(later.id, { note: 'and never sent' })
+  clover.fault = () => 'none'
+  await theirs.sync.poke('hello')
+  assert.deepEqual(await theirs.restorer.planBack(), { ok: false, why: 'erased' })
+
+  await restored(mine, read.file)
+  const plan = ready(await theirs.restorer.planBack())
+  assert.equal(plan.summary.adds, 1)
+  assert.deepEqual(await theirs.restorer.start(plan), { ok: true })
+  await ended(theirs)
+  await theirs.sync.poke()
+  assert.deepEqual([theirs.state.value.records, theirs.waiting.value, clover.latest(later.id)?.note], ['fine', 0, 'and never sent'])
+})
+
 check('start over: a lost answer, a Clover that is busy, and one that says no', async (at) => {
   const { clover, pass } = at
   const { mine } = await family(at)
