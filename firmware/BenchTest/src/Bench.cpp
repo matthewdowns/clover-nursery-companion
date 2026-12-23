@@ -16,8 +16,8 @@ constexpr const char* oneColour = "The fuse may never trip on one colour. Unplug
 
 const BenchRun runs[] = {
     {"fuse", "every LED fully on, far past the fuse's limit",
-     "Pass: the lights went out by themselves while this console kept counting.\n"
-     "If they were still on when the time ran out, the fuse has FAILED.\n"
+     "Pass: the lights went out, or sank to a faint glow, while this console kept counting.\n"
+     "If they were still bright when the time ran out, the fuse has FAILED.\n"
      "Unplug for a few minutes, plug in again and run cap: they must light again.",
      minute, BenchRun::Lights::All, false},
     {"red", "red fully on", oneColour, 10 * minute, BenchRun::Lights::Red, false},

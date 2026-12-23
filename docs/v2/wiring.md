@@ -120,7 +120,7 @@ phone charger ─ USB-C ─ XIAO ─ 5V pin ─┬─ 0.25 A fuse ─┬─ left
 ```
 
 - **The charger does the protecting.** A good one limits its own current and shuts off in a short circuit.
-- **The fuse guards the lights.** It sits right beside the 5V pin and heats up and closes off if too much flows. Unplug for a few minutes and it recovers. It doesn't cover the short wire before it.
+- **The fuse guards the lights.** It sits right beside the 5V pin and heats up and closes almost completely if too much flows. Unplug for a few minutes and it recovers. It doesn't cover the short wire before it.
 - **A tripped fuse can pass 100 °C.** It must stand clear of the plastic and of every wire. The housing leaves it room.
 - **The firmware keeps the lights at 150 mA or less.** With Wi-Fi, all of Clover should take about 0.5 A at its peak. This is calculated, not measured.
 - **The buffer** turns the XIAO's 3.3 V light signal into the 5 V one the Jewels want. The 10 kΩ resistor holds the signal still while the XIAO starts, so the lights stay dark.
@@ -472,7 +472,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | Type | What it does | Stops by itself after |
 | --- | --- | --- |
 | `help`, `status` | The commands. The voltage now, and the lowest seen. | - |
-| `fuse` | Every LED fully on, about 1 A | 1 minute |
+| `fuse` | Every LED fully on. **Only on the wall charger.** | 1 minute |
 | `red`, `green`, `blue` or `white` | One colour fully on, about 0.25 A | 10 minutes |
 | `cap` | Steady at the normal 150 mA cap | 75 minutes |
 | `supply` | The same, with heavy Wi-Fi traffic | 10 minutes |
@@ -489,7 +489,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 | Check | How | Pass |
 | --- | --- | --- |
-| **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | The lights go out by themselves within the minute, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
+| **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
 | **Supply at full load** | Bench test on the wall charger: `band 5`, open the console again, then `supply` and `yes`. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V**. `status` said 5 GHz, and the Wi-Fi traffic never stopped. |
 | **One hour at the cap** | Bench test, in the finished housing, both skins on: `cap`, then `yes`. Tape the probe where the skin feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
@@ -498,7 +498,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
 | **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It tells them apart, and the flowers don't fool it |
 
-**If the lights are still on when `fuse` stops by itself, the fuse has failed.** Don't use the build. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
+**If the lights are still bright when `fuse` stops by itself, the fuse has failed.** Don't use the build. A tripped fuse lets a little current through, so they may glow faintly. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
 
 **To go back to the normal firmware,** plug the XIAO into the computer and run `python3 tools/v2.py upload`. Then `python3 tools/v2.py monitor` and `status` must show Clover's version, not the bench test.
 
