@@ -46,7 +46,7 @@ export function Hero() {
     <section class="hero">
       <canvas ref={canvas} aria-hidden="true" />
       <Greeting />
-      <ul class="facts">
+      <ul class="glance">
         {facts.value.map((one) => (
           <li key={one.is} class={one.is}>
             <p class="lead"><b>{one.lead}</b> <span class={look.value === 'bloom' ? 'unseen' : undefined}>{[one.at, one.more].filter(Boolean).join(', ')}</span></p>

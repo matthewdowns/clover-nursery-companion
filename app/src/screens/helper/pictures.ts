@@ -24,7 +24,7 @@ const hourNow = () => {
 
 export function ridges(canvas: HTMLCanvasElement): Paint {
   const hero = canvas.parentElement!
-  const [title, list] = ['h1', '.facts'].map((one) => hero.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
+  const [title, list] = ['h1', '.glance'].map((one) => hero.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
   const greeting = title.firstElementChild as HTMLElement
   const moves = new Moves()
   moves.go('rise', 0, 1, 1300, ease.out, 150)
@@ -52,7 +52,7 @@ const tall = 1.92 // How high the whole clover is, in leaves
 
 export function clover(canvas: HTMLCanvasElement): Paint {
   const hero = canvas.parentElement!
-  const [title, list, dock] = ['h1', '.facts', '.dock'].map((one) => hero.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement, HTMLElement]
+  const [title, list, dock] = ['h1', '.glance', '.dock'].map((one) => hero.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement, HTMLElement]
   // A leaf can't hold very large text. Then there are only the words, and the styles give each its colour.
   const plain = () => document.documentElement.dataset.size === 'large'
   const beside = () => canvas.offsetWidth < hero.offsetWidth - 40
@@ -87,4 +87,4 @@ export function clover(canvas: HTMLCanvasElement): Paint {
 }
 
 export const useFacts = (make: (canvas: HTMLCanvasElement) => Paint) =>
-  usePicture(make, { watch: () => [name.value, facts.value, asleep.value, Math.floor(now.value / 60)], beside: 'h1, .facts, .facts li' })
+  usePicture(make, { watch: () => [name.value, facts.value, asleep.value, Math.floor(now.value / 60)], beside: 'h1, .glance, .glance li' })

@@ -22,7 +22,7 @@ export function Stripes() {
   return (
     <section class="hero">
       <Greeting />
-      <ul class="facts">
+      <ul class="glance">
         {facts.value.map((one) => (
           <li key={one.is} class={`block ${colours[one.is]}`}>
             <p class="lead"><b>{one.lead}</b> <span class="unseen">{[one.big, one.more].filter(Boolean).join(', ')}</span> <span>{one.at}</span></p>
