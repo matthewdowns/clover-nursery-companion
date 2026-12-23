@@ -1,5 +1,6 @@
 // A sheet about Clover or its records: what's true now in large letters, under it what helps to know, and then a picture
 import type { ComponentChildren } from 'preact'
+import { useEffect, useRef } from 'preact/hooks'
 import { Sheet } from '../../ui/sheet.tsx'
 import { unbroken } from '../../words/clover.ts'
 
@@ -16,17 +17,21 @@ export const Said = ({ say, quiet = false }: Pick<Told, 'say' | 'quiet'>) => (
 )
 
 // People read it here and type it on a computer, so a line only ends where there's a space.
-export const Command = ({ words }: { words: string }) => <code class="copied">{words.split(' ').map((one, i) => <span key={i}>{i ? ' ' : ''}<span class="unsplit">{one}</span></span>)}</code>
+export const Command = ({ words }: { words: string }) => <code class="copied">{words.split(' ').flatMap((one, i) => [i ? ' ' : '', <span class="unsplit">{one}</span>])}</code>
 
 // The same as a page, for a phone that isn't on this Clover yet, or not any longer
-export const OnPage = ({ say, more, quiet = false, foot, children }: Told) => (
-  <main class="place telling on-page">
-    <h1><Said say={say} quiet={quiet} /></h1>
-    {more && <p class="tells" role="status">{unbroken(more)}</p>}
-    {children}
-    <div class="ways-on">{foot}</div>
-  </main>
-)
+export function OnPage({ say, more, quiet = false, foot, children }: Told) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current!.focus({ preventScroll: true }), []) // The button that led here is gone.
+  return (
+    <main class="place telling on-page">
+      <h1 tabIndex={-1} ref={heading}><Said say={say} quiet={quiet} /></h1>
+      {more && <p class="tells" role="status">{unbroken(more)}</p>}
+      {children}
+      <div class="ways-on">{foot}</div>
+    </main>
+  )
+}
 
 export const Telling = ({ say, more, quiet = false, foot, children }: Told) => (
   <Sheet title={<Said say={say} quiet={quiet} />} kind="telling" foot={foot}>

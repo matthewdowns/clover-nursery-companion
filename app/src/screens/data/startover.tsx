@@ -20,6 +20,7 @@ export function StartOver() {
   const photos = usePhotos()
   const [step, setStep] = useState<'what' | 'hold' | 'name' | 'over'>('what')
   const [held, setHeld] = useState(false)
+  const [plain, setPlain] = useState(false)
   const [waits, setWaits] = useState(false)
   const [why, setWhy] = useState<Parameters<typeof notErased>[0]>()
   const [name, setName] = useState('')
@@ -60,10 +61,10 @@ export function StartOver() {
   if (step === 'hold') {
     return (
       <Telling
-        {...(waits ? { say: startWords.wait } : why ? notErased(why) : { say: startWords.hold, more: startWords.holdMore })}
+        {...(waits ? { say: startWords.wait } : why ? notErased(why) : { say: startWords.hold, more: plain ? startWords.tapMore : startWords.holdMore })}
         foot={!waits && (
           <Hold
-            name={startWords.erase} onDone={() => void erase()}
+            name={startWords.erase} plain={plain} onPlain={setPlain} onDone={() => void erase()}
             onHeld={(on) => { setHeld(on); if (on) setWhy(undefined) }}
             onStart={() => { asked.current = clover.askToStartOver(); asked.current.catch(() => {}) }}
           />

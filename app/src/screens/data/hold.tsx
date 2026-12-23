@@ -1,6 +1,6 @@
 // A button to hold for two seconds, for what can't be taken back. Letting go before that does nothing.
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { holdTo, startWords } from '../../words/data.ts'
+import { holdTo, restoreWords, startWords } from '../../words/data.ts'
 
 const long = 2000
 
@@ -8,11 +8,13 @@ interface Props {
   name: string
   onStart?: () => void // When a finger comes down
   onHeld?: (held: boolean) => void
+  plain: boolean // To be tapped, for somebody who can't hold it
+  onPlain: (plain: boolean) => void
   onDone: () => void
 }
-export function Hold({ name, onStart, onHeld, onDone }: Props) {
+export function Hold({ name, plain, onPlain, onStart, onHeld, onDone }: Props) {
   const [held, setHeld] = useState(false)
-  const [plain, setPlain] = useState(false) // For somebody who can't hold it
+  const came = useRef(performance.now()) // When the button did
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const hold = (on: boolean) => {
     clearTimeout(timer.current)
@@ -24,17 +26,26 @@ export function Hold({ name, onStart, onHeld, onDone }: Props) {
     timer.current = setTimeout(onDone, long)
   }
   useEffect(() => () => clearTimeout(timer.current), [])
-  if (plain) return <button class="wide chief" onClick={() => { onStart?.(); onDone() }}>{name}</button>
+  // Two quick taps never do it. The second one lands on "Not now", and this one is deaf at first.
+  const once = () => {
+    if (performance.now() - came.current < 800) return
+    onStart?.()
+    onDone()
+  }
+  const change = () => {
+    came.current = performance.now()
+    onPlain(!plain)
+  }
   return (
     <>
-      <button
-        class={`wide chief hold-long ${held ? 'pressed' : ''}`}
+      {plain ? <button class="wide chief" key="plain" onClick={once}>{name}</button> : <button
+        class={`wide chief hold-long ${held ? 'pressed' : ''}`} key="hold"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(true) }}
         onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)} onBlur={() => hold(false)}
         onKeyDown={(e) => { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); hold(true) } }}
         onKeyUp={() => hold(false)} onContextMenu={(e) => e.preventDefault()}
-      ><span>{holdTo(name)}</span></button>
-      <button class="quiet" onClick={() => setPlain(true)}>{startWords.cant}</button>
+      ><span>{holdTo(name)}</span></button>}
+      <button class="quiet" onClick={change}>{plain ? restoreWords.notNow : startWords.cant}</button>
     </>
   )
 }

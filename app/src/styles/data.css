@@ -143,7 +143,7 @@ ul.tells li + li { margin-top: 7px; }
 .hold-long::before { transition: scale .25s; }
 .hold-long.pressed::before { scale: 1 1; transition: scale 2s linear; }
 .hold-long:active { scale: none; }
-.hold-long + .quiet { margin-top: 8px; }
+.telling .chief + .quiet { margin-top: 8px; }
 .fading svg { transition: opacity .3s; }
 .fading.faded svg { opacity: 0; transition: opacity 2s linear; }
 /* How long it's been held isn't decoration, so it also shows where little may move. */

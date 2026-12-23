@@ -50,6 +50,7 @@ function Another({ onPut }: { onPut: () => void }) {
   const file = useEverything()
   const photos = usePhotos()
   const [leaving, setLeaving] = useState(false)
+  const [plain, setPlain] = useState(false)
   const different = clover.state.value.other !== 'erased'
   const say = different ? otherWords.different : otherWords.erased
   const all = copy?.entries ?? []
@@ -66,7 +67,7 @@ function Another({ onPut }: { onPut: () => void }) {
     return (
       <OnPage
         say={otherWords.freshSay} more={otherWords.freshMore}
-        foot={<><Hold name={otherWords.freshHold} onDone={() => void clover.forget()} /><button class="wide" onClick={() => setLeaving(false)}>{otherWords.keep}</button></>}
+        foot={<><Hold name={otherWords.freshHold} plain={plain} onPlain={setPlain} onDone={() => void clover.forget()} /><button class="wide" onClick={() => setLeaving(false)}>{otherWords.keep}</button></>}
       >
         <Days here={all} />
       </OnPage>

@@ -160,7 +160,7 @@ export const startWords = {
   say: 'This erases everything on Clover.', more: 'For everyone, and for good.', away: 'To start over, Clover has to answer. Nothing is erased.',
   goes: 'Goes', stays: 'Stays',
   download: 'Download everything first', goOn: 'Go on', without: 'Go on without a download',
-  hold: 'Nothing is erased yet.', holdMore: 'Hold the button for two seconds. Let go before that, and nothing happens.', erase: 'Erase everything', cant: 'I can’t hold a button',
+  hold: 'Nothing is erased yet.', holdMore: 'Hold the button for two seconds. Let go before that, and nothing happens.', tapMore: 'One tap erases everything, for everyone.', erase: 'Erase everything', cant: 'I can’t hold a button',
   erasing: 'Clover is erasing everything.', erasingMore: 'It takes a few minutes at most. You can close this.', wait: 'Asking Clover.',
   done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy. Files you’ve downloaded stay.', again: 'Set it up again',
   handOn: 'Giving Clover to someone else? It still knows your Wi-Fi. On the computer it was built on, this clears that too:', command: 'python3 tools/v2.py upload --erase',
@@ -174,7 +174,7 @@ export const staysSay = (made: boolean, lit: boolean) => [made ? 'The file you d
 export const photosToo = (n: number) => `Download the ${many(n, 'photo')} too`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
-    case 'late': return { say: 'That took too long.', more: 'Nothing is erased. Hold the button once more.' }
+    case 'late': return { say: 'That took too long.', more: 'Nothing is erased. Try again.' }
     case 'restoring': return { say: 'A backup is being put back.', more: 'Nothing is erased. Stop that first.' }
     case 'unsure': return { say: 'Clover didn’t answer.', more: 'It may have begun, or not. Look again in a minute.' }
     case 'damaged': return { say: 'Clover can’t read its storage, so it can’t erase it.', more: 'Nothing is erased.' }
