@@ -59,7 +59,8 @@ export class Clover {
   #millis: () => number
   #state: Signal<SyncState>
   #events = new Set<(event: LiveEvent) => void>()
-  #loadedFrom: number
+  #loadedFrom = Infinity // What a screen asked for, if that's more than the last two weeks
+  #lastOff = 0
   #dirty = false
   #reading: Promise<void> | null = null
   #lastTap = { what: '', at: 0, outcome: null as Promise<Outcome> | null }
@@ -95,7 +96,6 @@ export class Clover {
     this.#keep = new Keep(options.db, () => this.now())
     this.#keep.onState = () => (this.#storage.value = this.#keep.state)
     this.#storage = signal(this.#keep.state)
-    this.#loadedFrom = this.now() - windowDays * 86400
     this.#tabs = options.tabs({ told: () => void this.#read(), renamed: () => this.sync.renamed() })
     this.sync = new Sync({
       api: options.api,
@@ -104,7 +104,13 @@ export class Clover {
       millis: this.#millis,
       tab: () => this.#tabs.tab,
       openStream: options.openStream,
-      onState: () => (this.#state.value = this.sync.state),
+      onState: () => {
+        this.#state.value = this.sync.state
+        // The last two weeks aren't the same ones if the phone's clock was wrong.
+        if (Math.abs(this.#clock.off - this.#lastOff) < 60) return
+        this.#lastOff = this.#clock.off
+        void this.#read()
+      },
       onKept: () => this.#kept(),
       onEvent: (event) => {
         for (const one of this.#events) one(event)
@@ -182,7 +188,8 @@ export class Clover {
           this.#dirty = false
           await this.#keep.run(false, async (tx) => {
             const queue = await tx.queue()
-            const lists = [await tx.entriesFrom(this.#loadedFrom), await tx.entriesOf(lastingKinds), await tx.runningEntries()]
+            const from = Math.min(this.#loadedFrom, this.now() - windowDays * 86400)
+            const lists = [await tx.entriesFrom(from), await tx.entriesOf(lastingKinds), await tx.runningEntries()]
             const stored = new Map(lists.flat().map((one) => [one.id, one]))
             for (const { id } of queue) {
               const one = stored.has(id) ? undefined : await tx.entry(id)

@@ -400,6 +400,19 @@ check('a Clover without the time is given it by a parent', async ({ clover, phon
   assert.equal(page.state.value.timeQuality, 'phone')
 })
 
+check("with a phone whose clock is a year ahead, Clover's time counts", async ({ clover, clock, phone, open }) => {
+  const first = await open(phone(1))
+  await logged(first, diaper)
+  await first.sync.poke()
+  clock.ms += 365 * 86400_000
+  const page = await open(phone(2))
+  assert.equal(page.phoneClockOff, 365 * 86400)
+  assert.equal(page.entries.value.size, 1)
+  const { id } = await logged(page, diaper)
+  await page.sync.poke()
+  assert.equal(shown(page, id)?.entry.at, clover.utc)
+})
+
 check('shared settings change one member at a time', async ({ phone, open }) => {
   const [page, other] = [await open(phone(1)), await open(phone(2))]
   assert.ok((await page.share('units', { volume: 'oz', later: 'kept' })).ok)
