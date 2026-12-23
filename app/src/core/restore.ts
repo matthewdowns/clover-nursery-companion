@@ -19,6 +19,7 @@ export interface Ready extends Plan {
   file: Omit<BackupFile, 'versions'>
   source: Source
   here: Here
+  choices: Choices
   next: number // How far this Clover's records had come
 }
 
@@ -29,7 +30,7 @@ export type Unready =
   | { ok: false; why: 'nothing' } // There's no copy to put back.
   | { ok: false; why: 'erasing' }
   | { ok: false; why: 'restoring' } // One is on its way already.
-  | { ok: false; why: 'changed' } // Someone joined or was added meanwhile. Plan it again.
+  | { ok: false; why: 'changed' } // Someone joined or was added meanwhile, and that changes who is who. Plan it again.
   | { ok: false; why: 'trouble' } // The file is cut short or damaged, and nobody has said to use it anyway.
 
 export interface Restoring {
@@ -118,7 +119,7 @@ export class Restorer {
 
   // The plan with other people or children chosen. Asks Clover nothing.
   choose(ready: Ready, choices: Choices): Ready {
-    return { ...ready, ...makePlan(ready.source, ready.here, choices) }
+    return { ...ready, ...makePlan(ready.source, ready.here, choices), choices }
   }
 
   async #plan(source: Source, file: Ready['file'], back: boolean, choices: Choices): Promise<{ ok: true; ready: Ready } | Unready> {
@@ -144,7 +145,7 @@ export class Restorer {
     const untouched = { family: { dayStart: defaultDayStart }, units: { ...unitsOf(undefined, language) } }
     const { storeId, previousStoreId } = hello
     const here: Here = { storeId, previousStoreId, entries, you: hello.you.person, used, untouched }
-    return { ok: true, ready: { ...makePlan(source, here, choices), back, file, source, here, next } }
+    return { ok: true, ready: { ...makePlan(source, here, choices), choices, back, file, source, here, next } }
   }
 
   // The people that phones here belong to
@@ -154,16 +155,17 @@ export class Restorer {
   }
 
   // Keeps the plan and starts. It's safe to close the page once this returns. Throws ApiError.
-  async start(ready: Ready, { anyway = false } = {}): Promise<{ ok: true } | Unready> {
-    if (ready.file.trouble && !anyway) return { ok: false, why: 'trouble' }
+  async start(shown: Ready, { anyway = false } = {}): Promise<{ ok: true } | Unready> {
+    if (shown.file.trouble && !anyway) return { ok: false, why: 'trouble' }
     const { api, rest, shelf } = this.#at
-    const no = await this.#at.mayStart(ready.back)
+    const no = await this.#at.mayStart(shown.back)
     if (no) return no
-    const page = await patiently(() => api.changes(ready.next), rest)
-    if (page.storeId !== ready.here.storeId) return { ok: false, why: 'otherClover' }
-    const used = await this.#people()
-    const joined = used.some((n) => !ready.here.used.includes(n))
-    if (joined || page.more || page.entries.some((one) => one.kind === 'person' || one.kind === 'child')) return { ok: false, why: 'changed' }
+    const page = await patiently(() => api.changes(shown.next), rest)
+    if (page.storeId !== shown.here.storeId) return { ok: false, why: 'otherClover' }
+    // Someone may have picked a flower meanwhile, or logged a feed. It's still what was agreed to if everyone is who they were.
+    const entries = new Map([...shown.here.entries, ...page.entries.map((one) => [one.id, one] as const)])
+    const ready = this.choose({ ...shown, here: { ...shown.here, entries, used: await this.#people() } }, shown.choices)
+    if (page.more || JSON.stringify(ready.numbers) !== JSON.stringify(shown.numbers)) return { ok: false, why: 'changed' }
     const job: Job = {
       key: newId(), storeId: ready.here.storeId, from: ready.source.storeId, back: ready.back, numbers: ready.numbers,
       count: ready.items.length, next: 0, thinned: 0, state: 'going',

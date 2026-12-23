@@ -357,6 +357,19 @@ check('it says no before it starts, when it should', async ({ clover, phone, ope
   assert.deepEqual(await page.restorer.planBack(), { ok: false, why: 'nothing' })
 })
 
+check('somebody who comes between the plan and its start changes nothing, unless they are in the file', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const file = fileOf([person(1, 1, 'Wren'), person(2, 2, 'Jo'), entry(3)])
+  const plan = ready(await page.restorer.plan(file))
+  clover.versions.push(person(50, 4, 'Jo'))
+  assert.deepEqual(await page.restorer.start(plan), { ok: false, why: 'changed' })
+  const next = ready(await page.restorer.plan(file))
+  clover.versions.push(person(51, 5, 'Lark'), entry(52))
+  assert.deepEqual(await page.restorer.start(next), { ok: true })
+  await ended(page)
+  assert.deepEqual(clover.versions.filter((one) => one.kind === 'person').map((one) => one.d.number), [4, 5, 1])
+})
+
 check('a phone that keeps nothing can still restore', async ({ clover, phone, open }) => {
   const browser = new Browser()
   browser.factory = undefined
