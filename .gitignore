@@ -65,6 +65,8 @@ Thumbs.db
 !app/tsconfig.json
 !app/src/screens/data/
 !tests/v2/fixtures/*.json
+!hacs.json
+!custom_components/clover/**/*.json
 *.pdf
 *.zip
 **/profile.local.json

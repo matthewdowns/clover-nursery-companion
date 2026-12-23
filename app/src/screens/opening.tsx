@@ -19,14 +19,21 @@ function useLater(ms: number) {
 
 export function Opening() {
   const late = useLater(900)
-  const lost = missing.value || clover.state.value.link === 'away'
+  const [trying, setTrying] = useState(false)
+  const lost = !trying && (missing.value || clover.state.value.link === 'away')
+  // Without loading the page anew: where Clover isn't, that would leave the browser's own error instead of the app.
+  const again = async () => {
+    setTrying(true)
+    await Promise.all([clover.sync.poke('hello', 'changes', 'now'), new Promise((done) => setTimeout(done, 600))])
+    setTrying(false)
+  }
   return (
     <main class="opening" aria-busy={!lost}>
       {lost ? (
         <>
           <h1>{notFound.title}</h1>
           <p>{notFound.why}</p>
-          <button class="wide chief" onClick={() => location.reload()}>{notFound.again}</button>
+          <button class="wide chief" onClick={() => void again()}>{notFound.again}</button>
         </>
       ) : late && <p role="status">{looking}</p>}
     </main>

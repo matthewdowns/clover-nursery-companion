@@ -8,6 +8,7 @@ import { canChange, clover, items, local, may, nameOf, now, say } from '../../st
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
 import { asks, atTheDoor, goingOn, sameQuestion, stillQuestion } from '../../words/slot.ts'
+import type { FixAct } from '../../words/receipt.ts'
 import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop } from './acts.ts'
 import { asking as waiting } from '../join/asking.ts'
@@ -34,6 +35,9 @@ const shown = computed((): Shown | undefined => {
   if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
   if (asking.value) return { is: 'side' }
   const mine = receipt.value
+  // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
+  const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
+  if (theirs) return { is: 'same', theirs }
   if (mine && younger(mine.made, 10)) return { is: 'receipt' }
 
   const held = clover.held.value[0]
@@ -45,8 +49,6 @@ const shown = computed((): Shown | undefined => {
   const [door] = waiting.value
   if (door && place.value.over.length === 0) return { is: 'door', name: door.name }
 
-  const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
-  if (theirs) return { is: 'same', theirs }
   const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && canChange(one) && unanswered(one.id))
   if (long) return { is: 'still', one: long }
 
@@ -78,8 +80,8 @@ function remedy(act: Remedy, n = 0) {
     case 'keepMine': return void clover.keepMine(n)
     case 'stopOther': return void clover.stopOther(n)
     case 'join': return open('join')
-    case 'data': return open('settings/data')
-    case 'settings': return open('settings/clover')
+    case 'data': return open('data')
+    case 'settings': return open('clover')
     case 'us': return open('us')
   }
 }
@@ -124,7 +126,7 @@ function Row({ what }: { what: Shown }) {
     )
     case 'same': return (
       <div class="receipt asks">
-        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value)}</p>
+        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value, items.value.find(({ id }) => what.theirs.kind === 'custom' && id === what.theirs.d.what)?.name)}</p>
         <button onClick={() => sameOne(what.theirs)}>{asks.same}</button>
         <button onClick={() => answer(receipt.value!.id)}>{asks.both}</button>
       </div>
@@ -167,14 +169,21 @@ function Receipt() {
   const words = receiptWords.value
   const entry = receiptEntry.value
   if (!words || !entry) return null
-  const { title, small, wrong: failed, fixes } = words
+  const { title, small, wrong: failed, waits, fixes } = words
+  // On a bottle it's nearly always the amount that isn't right.
+  const its = receipt.value?.did === 'bottle' ? 'amount' : 'entry'
+  const press = (act: FixAct) => {
+    if (act === 'amount') open(entry.kind === 'pump' ? `pump/${entry.id}/left` : `amount/${entry.id}`)
+    else if (act === 'change') open(`entry/${entry.id}`)
+    else void fix(act)
+  }
   const text = <><b>{title}</b> <small>{small}</small></>
   return (
     <div class="receipt">
-      <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : 'check'} size={26} width={2.4} />
-      {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button>}
+      <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : waits ? 'waits' : 'check'} size={26} width={2.4} />
+      {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
-        <button key={one.name} class={one.label ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => (one.act === 'amount' ? open(entry.kind === 'pump' ? `pump/${entry.id}/left` : `amount/${entry.id}`) : fix(one.act))}>
+        <button key={one.name} class={one.name.length === 1 ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>
       ))}

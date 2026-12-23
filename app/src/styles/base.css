@@ -76,7 +76,8 @@ a { color: inherit; }
 .probe { position: absolute; visibility: hidden; width: calc(100 * var(--px)); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.app { position: relative; height: 100%; height: 100dvh; overflow: hidden; }
+/* Clipped, so that nothing can scroll it, not even a screen reader. */
+.app { position: relative; height: 100%; height: 100dvh; overflow: clip; }
 .pane { position: absolute; inset: 0; container: pane / size; }
 
 :root {

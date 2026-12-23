@@ -44,7 +44,8 @@ export async function unfair(page: Page) {
 // Words that are hard to read on what's behind them, pictures too, which axe can't judge. A photo without the words
 // shows what that is. Large letters may have less contrast, as in WCAG.
 export async function faint(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'))
+  // What goes on for as long as Clover is looking for something never ends by itself.
+  await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity))
   const words = await page.evaluate(() => {
     const found: { text: string; ink: string; there: number; large: boolean; at: [number, number, number, number] }[] = []
     const all = document.createTreeWalker(document.querySelector('.app')!, NodeFilter.SHOW_TEXT)

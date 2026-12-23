@@ -22,7 +22,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | `npm run check` | Checks the types |
 | `npm test` | Tests the core against a small stand-in for Clover, with random failures |
 | `npm run test:sim` | Tests it against the real firmware code in the simulator, power cuts included |
-| `npm run test:browser` | Opens it in Chromium and WebKit on the real firmware code, at `http://clover.local/` as at home. A word after it runs only the files with that name |
+| `npm run test:browser` | Opens it in Chromium and WebKit on the real firmware code, at `http://clover.local/` as at home. A word after it runs only the files with that name: `phones` are at the simulated Clover, and `screens` in the demo |
 | `npm run size` | Shows the built size, and fails if it's over the limit |
 
 - `FUZZ_SEED=12 npm run test:sim` tries other random failures.
@@ -110,6 +110,7 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `look/canvas.ts` | `Moves`, `Crowd` and `Glide` for movement, `ease`, and `still()`, which is true when the phone asks for less motion |
 | `ui/photos.tsx` | `addPhoto(file, {on, text})` shrinks a photo, keeps it on this phone and logs it. `Photo` shows one, or says whose phone it's on. `packPhotos` and `takeIn` hand them over as one file. |
 | `ui/save.ts` | `saveFile(blob, name)` hands a file to the phone |
+| `ui/copy.ts` | `copyWords(words)` copies them, and is false if this browser won't. Then let people select them. |
 | `styles/place.css` | `.place` with a `header` and `h1`: the frame of a page that isn't a sheet |
 
 **Style** with the look's own variables, never with a fixed colour, so that every look, the evening, the night and a red night follow by themselves.

@@ -1,0 +1,15 @@
+{
+  "domain": "clover",
+  "name": "Clover",
+  "categories": ["health_wellbeing"],
+  "codeowners": [],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "documentation": "https://clover.example/connect",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://clover.example/issues",
+  "requirements": [],
+  "version": "2.0.0",
+  "zeroconf": ["_clover._tcp.local."]
+}

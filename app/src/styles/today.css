@@ -7,13 +7,16 @@
 .today header button::before, .fed .baby::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
+/* Whatever Today says opens its entry. */
+.opens { position: absolute; inset: 0; background: none; border-radius: 22px; }
+.words .opens, .fed > .opens { pointer-events: none; } /* A finger that starts here may also look back, so the picture hears it first. */
 .lookback { position: absolute; inset: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .lookback:active { cursor: grabbing; }
 .lookback:focus-visible { outline-offset: -5px; border-radius: 34px; }
 
 .slot { flex: none; min-height: var(--slot); margin: 0 var(--edge); position: relative; display: grid; container: slot / inline-size; }
 .receipt { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .34s cubic-bezier(.2, .9, .3, 1.15); }
-.receipt :is(p, .about) { flex: 1 1 calc(92 * var(--px)); min-width: 0; margin-left: 5px; }
+.receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 5px; }
 .receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
 .receipt b, .receipt small { display: block; text-wrap: balance; }
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
@@ -56,7 +59,9 @@
 @container dock (max-width: 345px) { .tiles { grid-template-columns: 1.08fr 1fr; } }
 .tiles:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 .tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; background: var(--tile); color: var(--tile-ink); }
-.tile h2 { flex: 1; font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
+.shows { flex: 1; position: relative; }
+.shows .opens { inset: -9px -7px 0; }
+.tile h2 { font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
 .tile:nth-child(2) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
 @container tile (max-width: 178px) { .after { display: none; } }
 :is([data-size=larger], [data-size=large]) .after { display: none; }

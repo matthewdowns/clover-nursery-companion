@@ -84,7 +84,7 @@ export const words = ({ page }: Handset) => page.evaluate(() => (document.queryS
 export async function sees(one: Handset, what: RegExp, within = 15_000) {
   const began = Date.now()
   for (;;) {
-    const text = await words(one)
+    const text = await words(one).catch((error) => `(${error.message})`) // It may be going to another page.
     if (what.test(text)) return Date.now() - began
     if (Date.now() - began > within) throw new Error(`No ${what} in: ${text.slice(0, 600)}`)
     await one.page.waitForTimeout(40)

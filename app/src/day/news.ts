@@ -112,9 +112,16 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
   return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}` } : undefined
 }
 
+// It's there every day until it's no longer pinned.
 const pinned: Rule = ({ entries, now, zone }) => {
   const one = entries.find((each) => each.kind === 'note' && each.d.pinned && !!each.note)
   return one?.kind === 'note' ? { is: 'pinned', id: `pinned:${one.id}:${dayNumber(now, zone)}`, note: one } : undefined
+}
+
+// What somebody just wrote for this parent comes before anything that Clover has to say.
+const written: Rule = (facts) => {
+  const one = pinned(facts)
+  return one?.is === 'pinned' && one.note.by !== facts.me && one.note.at > facts.visit.from ? one : undefined
 }
 
 const letter: Rule = ({ entries, now }) => {
@@ -158,7 +165,7 @@ const kind: Rule = ({ now, zone }) => {
 }
 
 const byNight: readonly Rule[] = [turn, sleepy, latest]
-const byDay: readonly Rule[] = [turn, (facts) => slept(facts) ?? away(facts), out, pinned, letter, heart, month, firstDay, settled, thisDay, kind]
+const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, letter, heart, month, firstDay, settled, thisDay, kind]
 const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
 
 export function newsOf(facts: Facts): News[] {

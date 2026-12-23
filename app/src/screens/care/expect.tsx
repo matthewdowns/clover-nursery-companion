@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nameOfChild, several } from '../../children.ts'
 import { dayAt } from '../../core/index.ts'
-import type { Log } from '../../day/log.ts'
+import { countFeeds, type Log } from '../../day/log.ts'
 import { child, children, clover, family, local, logFor, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -61,7 +61,7 @@ function Marks({ log, born, day, isToday }: { log: Log; born: string; day: numbe
   const inside = (one: { at: number }) => one.at >= from && one.at < to
   const diapers = log.diapers.filter(inside)
   const all = [
-    ['feeds', words.rows.feeds, log.feeds.filter(inside).length],
+    ['feeds', words.rows.feeds, countFeeds(log.feeds.filter(inside))],
     ['wet', words.rows.wet, diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length],
     ['dirty', words.rows.dirty, diapers.filter(({ d }) => d.what === 'dirty' || d.what === 'both').length],
   ] as const

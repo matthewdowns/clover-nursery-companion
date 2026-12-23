@@ -8,7 +8,7 @@ struct BundleFile {
   const char* path;
   const char* type;
   const char* etag;   // Of the uncompressed bytes, quoted
-  bool fixed;         // Its name has a hash in it, so it may be kept for a year
+  bool fixed;         // Phones may keep it for a year: its name has a hash in it, or it looks for a newer one itself
   const uint8_t* data;
   uint32_t size;
 };

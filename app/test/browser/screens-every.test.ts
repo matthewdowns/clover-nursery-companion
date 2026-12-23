@@ -6,9 +6,9 @@ import { describe, test } from 'node:test'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Kind } from '../../src/core/types.ts'
-import { looks } from '../../src/ui/choices.ts'
-import { demo, visit } from './demo.ts'
+import { demo, tested, visit } from './demo.ts'
 import { faint, misfits, unfair } from './faults.ts'
+import { patience } from './phone.ts'
 
 // The demo's families (see demo/family.ts) and the addresses to visit in each. {bottle} is the newest bottle.
 const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'temperature', 'note', 'bath', 'tummy', 'custom']
@@ -19,6 +19,7 @@ const screens: Partial<Record<State, string[]>> = {
     'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
+    'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
   ],
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],
@@ -45,8 +46,8 @@ async function open(address: string) {
 }
 
 describe('every screen', { concurrency: 6 }, () => {
-  for (const look of looks) for (const [time, at] of Object.entries(times)) {
-    test(`${look} by ${time}`, { timeout: 180_000 }, async () => {
+  for (const look of tested) for (const [time, at] of Object.entries(times)) {
+    test(`${look} by ${time}`, { timeout: 180_000 * patience }, async () => {
       const wrong: string[] = []
       await Promise.all(sizes.map(({ of, ...phone }) => visit({ look, ...phone }, async (page) => {
         page.on('pageerror', (error) => wrong.push(error.message))

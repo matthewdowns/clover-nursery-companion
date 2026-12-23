@@ -4,13 +4,13 @@ import { landsBefore, type Drawn } from '../../day/drawn.ts'
 import { Crowd, ease, Glide, Moves } from '../../look/canvas.ts'
 import { keepLand, landUntil, lerp, rolling, type Land, type Span } from '../../look/day.ts'
 import { drawHills, hoursAcross, place } from '../../look/hills.ts'
-import { asleep, atHours, drawing, expecting, fading, feeding, hours, line, local, night, say } from '../../state.ts'
+import { asleep, atHours, drawing, expecting, fading, feeding, hours, line, local, night, say, told } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { clock } from '../../words/time.ts'
 import { places } from '../../words/frame.ts'
-import { Corners } from './corners.tsx'
+import { Corners, Over } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
 import { empty, Slot } from './slot.tsx'
@@ -99,6 +99,7 @@ export function HillsToday() {
         <div class="words">
           <h1>{s.lead && <span class="lead">{s.lead}</span>} <span class={`big ${long}`} key={s.time ? 'time' : s.lead}>{s.big}</span></h1>
           {s.more && <p class="detail">{s.more}</p>}
+          <Over of={told.value} />
         </div>
       </div>
       <Slot />

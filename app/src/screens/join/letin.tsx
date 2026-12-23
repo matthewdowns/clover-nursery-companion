@@ -64,6 +64,18 @@ export function LetIn() {
   useEffect(() => void clover.api.hello().then(({ addresses }) => setAlso(addresses[0] ?? ''), () => undefined), [])
 
   const { phones, requests: [request] } = access.value ?? { phones: [], requests: [] }
+  // The other parent may answer first, or the phone gives up. A phone that was let in is on the list a moment later.
+  const open = useRef<{ request: number; name: string; phones: number[] } | undefined>(undefined)
+  useEffect(() => {
+    const last = open.current
+    if (request) {
+      if (request.request !== last?.request) setNote('')
+      open.current = { ...request, phones: phones.map((one) => one.phone) }
+    } else if (last && !came) {
+      if (phones.some((one) => !last.phones.includes(one.phone))) setCame({ name: last.name })
+      else setNote(words.gaveUp)
+    }
+  }, [access.value])
   const act = async (work: () => Promise<void>) => {
     if (busy) return
     setBusy(true)
@@ -92,6 +104,7 @@ export function LetIn() {
     setCame({ name, is })
   })
   const refuse = () => act(async () => {
+    open.current = undefined
     access.value = await clover.api.refuse(request!.request)
     if (!access.value.requests.length) shut()
   })

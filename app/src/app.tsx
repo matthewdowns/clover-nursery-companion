@@ -19,6 +19,7 @@ import { idea } from './sketch/ones.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
+import { followPage } from './ui/fresh.ts'
 import { followRest, rest, whenIdle } from './ui/rest.ts'
 import { follow, go, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
@@ -90,5 +91,6 @@ export function start(clover: Clover, where: Element) {
   where.replaceChildren()
   render(<App />, where)
   followRest()
+  followPage()
   tidyPhotos(clover)
 }

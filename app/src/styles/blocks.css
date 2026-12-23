@@ -35,7 +35,7 @@
 .block .buttons button { min-height: var(--keys); display: flex; align-items: center; justify-content: center; border-radius: 27px; background: color-mix(in srgb, var(--front) 13%, transparent); font-weight: 650; font-size: calc(17 * var(--px)); letter-spacing: -.2px; white-space: nowrap; }
 .block .buttons .main { background: var(--main); color: var(--main-ink); transition: background-color var(--fade), color var(--fade); }
 .block .buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.block.fed { grid-area: fed; display: grid; grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; padding: 18px 11px 11px; --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
+.block.fed { grid-area: fed; display: grid; grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(0, 1fr) auto; padding: 18px 11px 11px; --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
 .fed h1, .fed .detail, .fed .baby { margin: 0 11px; }
 .fed .detail { grid-area: detail; padding: 8px 0 14px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 .fed .baby { grid-area: name; font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; }
@@ -51,6 +51,8 @@
 .nap .buttons, .diaper .buttons { margin-top: auto; }
 .nap .digits, .diaper .digits { margin: 8px 7px 14px; }
 .digits { position: relative; flex: 1; min-height: 0; min-width: 0; }
+.digits .opens { inset: -34px -14px -10px; z-index: 1; }
+.fed > .opens { position: static; grid-area: look; margin-bottom: 42px; }
 .digits p { color: var(--number, var(--front)); transition: color var(--fade); position: absolute; left: 0; bottom: 0; display: flex; align-items: last baseline; font-weight: 700; font-stretch: 84%; font-size: var(--size, 100px); line-height: .74; letter-spacing: -.006em; white-space: nowrap; }
 .digits p span { display: flex; align-items: last baseline; }
 .digits .model { visibility: hidden; font-size: 100px; }

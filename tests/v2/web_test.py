@@ -31,12 +31,18 @@ class Clover:
             self.port, self.hotspot_port = probe.getsockname()[1], other.getsockname()[1]
         self.host = f"127.0.0.1:{self.port}"
         self.origin = "http://" + self.host
+        self.program = str(program)
         self.flash = after.flash if after else str(Path(folder) / f"web-{self.port}.flash")
+        self.boot(after)
+
+    def boot(self, after=None):
+        """Starts it, perhaps after a restart that the simulator announced: an earlier one's, or its own."""
         # The parts keep their state, and the clock its time, as when tools/v2.py boots it again.
-        parts = ["--reset-reason", "restart", "--hardware", after.said(r"@restart restart \d+ (\S+)")[1]] if after else []
+        restart = after.said(r"@restart (\w+) \d+ (\S+)") if after else None
+        parts = ["--reset-reason", restart[1], "--hardware", restart[2]] if restart else []
         self.lines = []
         self.process = subprocess.Popen(
-            [str(program), "--flash", self.flash, "--web", str(self.port),
+            [self.program, "--flash", self.flash, "--web", str(self.port),
              "--hotspot", str(self.hotspot_port), *parts],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
             errors="replace", bufsize=1)

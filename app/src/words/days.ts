@@ -53,7 +53,6 @@ export function hourName(hour: number, twelve: boolean): string {
   return hour === 12 ? 'Noon' : `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`
 }
 
-export const usual = ([low, high]: readonly [number, number]) => `Usually ${low === high ? many(low, 'feed') : `${low} to ${many(high, 'feed')}`} by now.`
 export const lately = (minutes: number) => `Lately, about every ${tied(long(minutes))}.`
 
 export const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' ? lower(contentsWords[one.d.contents ?? ''] ?? '') : '')
@@ -75,6 +74,8 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
     default: return [title(one, item.name), more]
   }
 }
+// A feed that began within half an hour of the end of the one before
+export const sameFeed = 'same feed'
 export const byName = (one: Entry, name: string) => name && (one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'medicine' ? `from ${name}` : name)
 
 // Nothing about an entry that Clover has

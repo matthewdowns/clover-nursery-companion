@@ -84,3 +84,30 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   assert.doesNotMatch(await words(jo), /Jo|Wren|oz/)
   jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })
+
+check('when one parent answers at the door, the other one’s phone says so', async (kit) => {
+  const { robin, ash } = await family(kit)
+  const jo = await kit.phone()
+  await jo.page.goto(home)
+  await sees(jo, /Who’s there/)
+  await jo.page.getByRole('textbox').first().fill('Jo')
+  await tap(jo, 'Ask to join')
+  for (const one of [robin, ash]) {
+    await sees(one, /Jo would like to join/)
+    await tap(one, 'Look')
+    await sees(one, /Jo wants to join/)
+  }
+  await tap(ash, 'Don’t let them in')
+  await sees(jo, /Not this time/)
+  await sees(robin, /That phone isn’t waiting anymore/)
+
+  await tap(jo, 'Ask again')
+  await sees(robin, /Jo wants to join/)
+  await sees(ash, /Jo would like to join/)
+  await tap(ash, 'Look')
+  await tap(ash, /^Another parent/)
+  await sees(ash, /Jo is in/)
+  await sees(robin, /Jo is in/)
+  await sees(jo, /Pick your flower, Jo/)
+  assert.deepEqual(jo.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
+})

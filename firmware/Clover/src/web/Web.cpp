@@ -335,8 +335,21 @@ esp_err_t Web::toSetup(httpd_req_t* request) {
   return ESP_FAIL;
 }
 
+// A phone keeps the app's page and its script. If it has lost the script, and Clover was updated since, it asks for
+// one that isn't here any longer. Then it gets this instead, which fetches the page of now.
+esp_err_t Web::newPage(httpd_req_t* request) {
+  static constexpr char script[] = "fetch('/',{cache:'reload'}).then(()=>location.reload())";
+  char head[headRoom];
+  const int n = snprintf(head, sizeof head,
+                         "HTTP/1.1 200 OK\r\nContent-Type: text/javascript\r\nCache-Control: no-store\r\n"
+                         "X-Content-Type-Options: nosniff\r\nContent-Length: %u\r\n\r\n",
+                         unsigned(sizeof script - 1));
+  return sendAll(request, head, size_t(n)) && sendAll(request, script, sizeof script - 1) ? ESP_OK : ESP_FAIL;
+}
+
 esp_err_t Web::file(httpd_req_t* request, const char* path) {
   const BundleFile* found = fileAt(path);
+  if (!found && strncmp(path, "/a/app-", 7) == 0) return newPage(request);
   if (!found) return refuse(request, 404, "not_found", "There's nothing here.", false);
   char seen[48];
   const bool same = header(request, "If-None-Match", seen, sizeof seen) && strcmp(seen, found->etag) == 0;

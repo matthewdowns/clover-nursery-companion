@@ -147,39 +147,39 @@
 .care .two { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
 
 /* The same on paper: black on white, in the look's letters. It fits A4 and US Letter. */
-.paper { display: none; }
+.printed { display: none; }
 @media print {
   @page { margin: 13mm 14mm; }
-  html:has(body > .paper), body:has(> .paper) { height: auto; overflow: visible; background: #fff; }
-  body:has(> .paper) > :not(.paper) { display: none !important; }
-  .paper { display: block; --px: 1px; --sheet-soft: #333; --sheet-ink: #000; --line: #aaa; color: #000; font: 500 11pt/1.36 var(--font); font-synthesis: none; }
-  .paper article { display: flex; flex-direction: column; gap: 6mm; min-height: 252mm; }
-  .paper header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #000; }
-  .paper h1 { font: var(--title); font-size: 46pt; line-height: .95; letter-spacing: var(--title-space); overflow-wrap: anywhere; }
-  .paper header p { flex: none; text-align: right; font-size: 12pt; }
-  .paper :is(h2, .since) { break-after: avoid; }
-  .paper h2 { margin-bottom: 1.5mm; font-weight: 700; font-size: 11pt; }
-  .paper .ask ol { list-style: decimal; padding-left: 10mm; }
-  .paper .ask li { min-height: calc(var(--each) * 1mm); padding: 1.5mm 0 .5mm; border: 0; border-bottom: .5pt solid #aaa; font: var(--title); font-size: calc(max(var(--each), 13) * 1pt); line-height: 1.15; letter-spacing: 0; break-inside: avoid; }
-  .paper .numbers { container-type: normal; display: grid; grid-template-columns: 1.7fr 1fr; gap: 9mm; align-items: end; }
-  .paper .numbers :is(caption, th) { padding-left: 0; font-size: 11pt; line-height: 1.3; }
-  .paper .numbers caption { font-weight: 700; padding-bottom: 0; }
-  .paper .numbers thead th { padding-block: 0 1.5mm; }
-  .paper .numbers thead small { font-size: 9.5pt; line-height: 1.3; }
-  .paper .numbers :is(tbody th, td) { padding-block: 1.1mm; }
-  .paper .numbers td { font-size: 17pt; line-height: 1.1; }
-  .paper .footnotes { padding: 0; font-size: 9.5pt; line-height: 1.4; }
-  .paper .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
-  .paper .lists b { display: block; font-weight: 600; }
-  .paper .lists li { break-inside: avoid; }
-  .paper .lists li + li { margin-top: 1.4mm; }
-  .paper .numbers { break-inside: avoid; }
-  .paper .lists p { color: #333; }
+  html:has(body > .printed), body:has(> .printed) { height: auto; overflow: visible; background: #fff; }
+  body:has(> .printed) > :not(.printed) { display: none !important; }
+  .printed { display: block; --px: 1px; --sheet-soft: #333; --sheet-ink: #000; --line: #aaa; color: #000; font: 500 11pt/1.36 var(--font); font-synthesis: none; }
+  .printed article { display: flex; flex-direction: column; gap: 6mm; min-height: 252mm; }
+  .printed header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #000; }
+  .printed h1 { font: var(--title); font-size: 46pt; line-height: .95; letter-spacing: var(--title-space); overflow-wrap: anywhere; }
+  .printed header p { flex: none; text-align: right; font-size: 12pt; }
+  .printed :is(h2, .since) { break-after: avoid; }
+  .printed h2 { margin-bottom: 1.5mm; font-weight: 700; font-size: 11pt; }
+  .printed .ask ol { list-style: decimal; padding-left: 10mm; }
+  .printed .ask li { min-height: calc(var(--each) * 1mm); padding: 1.5mm 0 .5mm; border: 0; border-bottom: .5pt solid #aaa; font: var(--title); font-size: calc(max(var(--each), 13) * 1pt); line-height: 1.15; letter-spacing: 0; break-inside: avoid; }
+  .printed .numbers { container-type: normal; display: grid; grid-template-columns: 1.7fr 1fr; gap: 9mm; align-items: end; }
+  .printed .numbers :is(caption, th) { padding-left: 0; font-size: 11pt; line-height: 1.3; }
+  .printed .numbers caption { font-weight: 700; padding-bottom: 0; }
+  .printed .numbers thead th { padding-block: 0 1.5mm; }
+  .printed .numbers thead small { font-size: 9.5pt; line-height: 1.3; }
+  .printed .numbers :is(tbody th, td) { padding-block: 1.1mm; }
+  .printed .numbers td { font-size: 17pt; line-height: 1.1; }
+  .printed .footnotes { padding: 0; font-size: 9.5pt; line-height: 1.4; }
+  .printed .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+  .printed .lists b { display: block; font-weight: 600; }
+  .printed .lists li { break-inside: avoid; }
+  .printed .lists li + li { margin-top: 1.4mm; }
+  .printed .numbers { break-inside: avoid; }
+  .printed .lists p { color: #333; }
   /* Lines to write on, as many as there's still room for. They never take a page of their own. */
-  .paper .room { flex: 1; position: relative; break-before: avoid; }
-  .paper .room div { position: absolute; inset: 0; overflow: hidden; }
-  .paper .room i { display: block; height: 9mm; border-bottom: .5pt solid #aaa; }
-  .paper footer { break-before: avoid; padding-top: 2mm; border-top: .5pt solid #bbb; font-size: 8.5pt; color: #444; }
+  .printed .room { flex: 1; position: relative; break-before: avoid; }
+  .printed .room div { position: absolute; inset: 0; overflow: hidden; }
+  .printed .room i { display: block; height: 9mm; border-bottom: .5pt solid #aaa; }
+  .printed footer { break-before: avoid; padding-top: 2mm; border-top: .5pt solid #bbb; font-size: 8.5pt; color: #444; }
 }
 
 /* ---- The first days ---- */

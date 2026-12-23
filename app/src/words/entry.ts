@@ -2,7 +2,7 @@
 import { addVolumes, showTemperature, sideSeconds, type Entry, type Side } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, title, upper, weight } from './entries.ts'
-import { ago, clockPiece, clockTime, long, longDate, since, type Local } from './time.ts'
+import { ago, clockTime, long, longDate, since, spanWords, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
 
 // ---- The headline ----
@@ -73,12 +73,6 @@ export function dayWords(utc: number, now: number, local: Local): string {
 export function agoWords(utc: number, now: number, local: Local): string {
   const minutes = since(utc, now)
   return minutes === undefined ? dayWords(utc, now, local) : lower(ago(minutes))
-}
-
-// "12:55 to 1:15 pm"
-export function spanWords(at: number, end: number, local: Local): string {
-  const [from, to] = [clockPiece(at, local), clockPiece(end, local)]
-  return `${from.unit === to.unit ? from.n : clockTime(at, local)} to ${clockTime(end, local)}`
 }
 
 export const times = {

@@ -237,7 +237,11 @@ void Network::trialDone(Trial trial) {
 void Network::startName() {
   if (nameStarted_) return;
   nameStarted_ = MDNS.begin(device::hostname);
-  if (nameStarted_) log_->printf("Local name: %s.local\n", device::hostname);
+  if (!nameStarted_) return;
+  log_->printf("Local name: %s.local\n", device::hostname);
+  // How Home Assistant finds Clover. The radio's own address never changes, and says nothing about the family.
+  MDNS.addService("clover", "tcp", 80);
+  MDNS.addServiceTxt("clover", "tcp", "id", WiFi.macAddress().c_str());
 }
 
 // Flash changes one value whole or not at all, so a power cut leaves the old network or the new one.

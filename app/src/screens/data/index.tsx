@@ -1,11 +1,18 @@
-// Clover itself: how it's doing, its Wi-Fi, copies of the log, and starting over
+// Clover itself: how it's doing, its Wi-Fi, copies of the log, and starting over. All of it is for parents.
+import { clover } from '../../state.ts'
+import { unready } from '../../words/data.ts'
 import type { Sheets } from '../rest.ts'
-import { Soon, SoonPage } from '../soon.tsx'
+import { CloverItself } from './clover.tsx'
+import { Data } from './data.tsx'
+import { Restore } from './restore.tsx'
+import { StartOver } from './startover.tsx'
+import { Telling } from './telling.tsx'
+import { Network } from './wifi.tsx'
 
-export const OtherClover = () => <SoonPage title="Another Clover" />
+export { OtherClover } from './other.tsx'
 
-export const dataSheets: Sheets = {
-  clover: () => <Soon title="clover" />,
-  wifi: () => <Soon title="wifi" />,
-  data: () => <Soon title="data" />,
-}
+const forParents = (all: Sheets): Sheets =>
+  Object.fromEntries(Object.entries(all).map(([name, Named]) => [
+    name, ({ id }) => (clover.state.value.you?.role === 'helper' ? <Telling {...unready('notAllowed')} /> : <Named id={id} />),
+  ]))
+export const dataSheets = forParents({ clover: CloverItself, wifi: Network, data: Data, restore: Restore, startover: StartOver })

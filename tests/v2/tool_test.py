@@ -44,6 +44,20 @@ def hears_on(folder):
     v2.send_key("port", "key")
 
 
+def kept_pages():
+    """Phones keep files with a hash in their name, and the app's page, which looks for a newer one itself. Nothing else."""
+    tags = lambda folder: {path: kept == "true" for path, _, _, kept in v2.bundle_tags(v2.bundle_source(folder))}  # noqa: E731
+    assert not tags(v2.APP_STUB)["/"]  # A phone that kept this one would never see the app.
+    with tempfile.TemporaryDirectory() as scratch:
+        folder = Path(scratch)
+        (folder / "a").mkdir()
+        (folder / "a" / "app-ABCD1234.js").write_text("1", encoding="utf-8")
+        (folder / "icon.svg").write_text("<svg/>", encoding="utf-8")
+        (folder / "index.html").write_bytes((v2.CLOVER / "app" / "src" / "index.html").read_bytes())
+        kept = tags(folder)
+        assert kept["/"] and kept["/a/app-ABCD1234.js"] and not kept["/icon.svg"] and not kept["/setup"], kept
+
+
 def main():
     one_address()
     reads_utf8()
@@ -76,6 +90,7 @@ def main():
             assert not others_read(folder / "sim", family), folder
 
         hears_on(family)
+    kept_pages()
     print("v2 tool tests passed")
 
 

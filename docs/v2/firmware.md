@@ -188,6 +188,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **A new network** is tried before it's saved, so a wrong one never replaces one that works. Whatever goes wrong, a power cut included, the board goes back to the saved one. The name and password are saved in one write.
 - **How a try ends:** joined, wrong password, not found, no address from the router, refused, or not saved. It has 20 s. If the radio gives up sooner it gets a second go, since one lost packet can look like a wrong password.
 - **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
+- **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family.
 - **Internet time:** SNTP starts at the first join.
 - **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
 
@@ -353,6 +354,7 @@ The [API](api.md) and the app's page. Until the real app is built, the page is a
 - Up to 10 connections, 4 of them event streams. The one used longest ago makes way for a new one.
 - One request is handled at a time, and each has [a deadline](api.md#rules-for-every-request), so no phone can hold the server.
 - Buffers live in PSRAM. Replies are sent whole.
+- **Phones keep the app for a year:** each file with a hash in its name, and the page too, because it [looks for a newer one itself](app.md#sync-and-offline). So the app opens at once, and also where Clover isn't. A phone that kept an old page but lost its script gets a few words of script that fetch the page of now. The stub and the setup page are never kept.
 
 ### Console
 

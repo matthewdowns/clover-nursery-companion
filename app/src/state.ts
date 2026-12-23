@@ -10,7 +10,7 @@ import { still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
-import { feedSentence, lookingBack, room, sleepSentence, waitingFor, who, type Here, type Say } from './words/today.ts'
+import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, type Here, type Say } from './words/today.ts'
 
 export let clover: Clover
 
@@ -123,6 +123,9 @@ export const say = said((): Say =>
   expecting.value ? waitingFor(child.value?.name)
   : back.value > 0.01 ? lookingBack(at.value, here.value)
   : noFeeds.value ? sleepSentence(here.value) : feedSentence(here.value))
+// The entry that it's about, to put it right
+export const told = computed((): Entry | undefined =>
+  expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
 
 export const baby = said(() => who(child.value, now.value, local.value))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
@@ -167,6 +170,7 @@ export const wanted = computed((): 'day' | 'evening' | 'night' => {
 
 const touching = signal(false)
 let touched = -Infinity // When someone last did
+export const untouched = () => performance.now() - touched // For how long, in milliseconds
 
 // How long the colours take to change, in milliseconds. The styles read it as `--fade`.
 export const fading = signal(900)
@@ -197,6 +201,13 @@ export function setUpTo(step: string | undefined) {
   keep('clover.setup', step ?? null)
 }
 
+// This phone started Clover over. It rests on a page that asks for nothing, until somebody wants to go on.
+export const emptied = signal(!!recall<boolean>('clover.emptied'))
+export function setEmptied(on: boolean) {
+  emptied.value = on
+  keep('clover.emptied', on || null)
+}
+
 export type Stage = 'opening' | 'Join' | 'Setup' | 'Helper' | 'OtherClover' | 'home'
 export const stage = computed((): Stage => {
   const { access, you, records, caughtUp } = clover.state.value
@@ -206,6 +217,7 @@ export const stage = computed((): Stage => {
   if (access !== 'joined' || clover.asksWho.value) return 'Join'
   if (you?.role === 'helper') return 'Helper'
   const known = !!child.value && !!personAt(me.value)
+  if (emptied.value && !known) return 'OtherClover'
   if (settingUp.value || !choices.value.look || (!known && caughtUp)) return 'Setup'
   return known ? 'home' : 'opening'
 })

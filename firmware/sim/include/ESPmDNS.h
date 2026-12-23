@@ -7,5 +7,6 @@ class MDNSResponder {
   bool begin(const char* hostName);
   void end();
   bool addService(const char* service, const char* proto, uint16_t port);
+  void addServiceTxt(const char* service, const char* proto, const char* key, const char* value);
 };
 extern MDNSResponder MDNS;

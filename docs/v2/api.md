@@ -2,7 +2,7 @@
 
 # v2 API
 
-Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. Firmware updates have [their own route](firmware.md#updates).
+Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. [Clover and your other things](connect.md) has recipes that are ready to use. Firmware updates have [their own route](firmware.md#updates).
 
 This page covers what the firmware answers today.
 
@@ -358,7 +358,7 @@ Only parents' phones can do either. The app makes the backup, so Clover has no r
 
 ### The backup file
 
-The app pages through `GET changes?versions=all` from the start, and writes a file of JSON Lines (UTF-8, each line ending in `\n`):
+The app pages through `GET changes?versions=all` from the start, and writes a file of JSON Lines (UTF-8, each line ending in `\n`). `tools/backup.py` writes the same one [every night](connect.md#a-copy-every-night).
 
 ```
 {"format":"clover-backup","version":1,"storeId":"…","date":1798000000}

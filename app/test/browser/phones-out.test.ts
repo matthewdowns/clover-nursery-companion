@@ -1,0 +1,81 @@
+// The app opens from what the phone keeps: at once, and also where Clover isn't.
+import assert from 'node:assert/strict'
+import { family, home, kept, sees, settled, tap } from './family.ts'
+import { check, type Kit } from './phone.ts'
+
+const script = ({ page }: Awaited<ReturnType<Kit['phone']>>) =>
+  page.evaluate(() => document.querySelector('script[type=module]')?.getAttribute('src') ?? '')
+
+check('a closed app opens away from home, and what was logged there comes home with it', async (kit) => {
+  const { robin, ash, api, ashApi } = await family(kit, 'hills', { disk: true })
+  await robin.setClock((await api.hello()).utc!)
+  await settled(robin)
+  robin.away(true)
+  await robin.reopen()
+  await sees(robin, /Fed 2 h 1\d min ago 3 oz bottle/)
+  await sees(robin, /Can’t reach Clover/)
+  await tap(robin, 'Wet')
+  await sees(robin, /Diaper Just now/)
+  // Closed once more, before Clover has heard of it
+  await robin.reopen()
+  await sees(robin, /Diaper Just now/)
+  robin.away(false)
+  await sees(ash, /Diaper Just now/)
+  assert.equal((await kept(ashApi, 'diaper')).length, 1)
+})
+
+check('a phone finds out by itself that Clover has a newer app, and nobody is interrupted for it', async (kit) => {
+  const { robin } = await family(kit, 'hills', { disk: true })
+  const turns = async (name: string) => {
+    for (let i = 0; i < 60 && (await script(robin).catch(() => '')) !== name; i++) await robin.page.waitForTimeout(250)
+    assert.equal(await script(robin), name)
+    await sees(robin, /Fed 2 h 1\d min ago/)
+  }
+  await settled(robin)
+  robin.update('/a/app-NEWER001.js')
+  await robin.reopen()
+  assert.notEqual(await script(robin), '/a/app-NEWER001.js') // What the phone had comes first.
+  await turns('/a/app-NEWER001.js')
+
+  // Someone is using it. It waits until they've put the phone away.
+  robin.update('/a/app-NEWER002.js')
+  robin.away(true)
+  await robin.reopen()
+  await tap(robin, 'Wet')
+  robin.away(false)
+  await sees(robin, /Left was last/)
+  await settled(robin)
+  await robin.page.waitForTimeout(6000)
+  assert.equal(await script(robin), '/a/app-NEWER001.js')
+  await robin.page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden' })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await turns('/a/app-NEWER002.js')
+  // What WebKit says when a request ends with its page
+  robin.wrong.splice(0, Infinity, ...robin.wrong.filter((one) => !one.endsWith('due to access control checks.')))
+})
+
+check('a page whose script is gone fetches the page of now', async (kit) => {
+  const phone = await kit.phone({ disk: true })
+  phone.update('/a/app-GONE0001.js', true)
+  await phone.page.goto(home, { waitUntil: 'commit' })
+  await sees(phone, /Type the code/)
+  assert.notEqual(await script(phone), '/a/app-GONE0001.js')
+})
+
+check('a phone that isn’t in yet can try again until Clover answers', async (kit) => {
+  const phone = await kit.phone({ disk: true })
+  await phone.page.goto(home)
+  await sees(phone, /Type the code/)
+  await settled(phone)
+  phone.away(true)
+  await phone.reopen()
+  await sees(phone, /Can’t reach Clover/)
+  await tap(phone, 'Try again')
+  await phone.page.waitForTimeout(1000)
+  await sees(phone, /Can’t reach Clover/)
+  phone.away(false)
+  await tap(phone, 'Try again')
+  await sees(phone, /Type the code/)
+})

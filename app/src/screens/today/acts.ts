@@ -69,7 +69,7 @@ export function wordsFor(number: number, beside = false) {
   const save = clover.entries.value.get(one.id)?.save
   const item = entry.kind === 'custom' ? clover.entries.value.get(entry.d.what ?? '')?.entry : undefined
   return receiptSay({
-    did: one.did, entry, removed: one.removed, asleep: one.asleep, waiting: clover.waiting.value, kept: clover.storage.value === 'kept',
+    did: one.did, entry, removed: one.removed, asleep: one.asleep,
     save: save === 'waiting' && settled.value < one.made ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 } : {}),
     ...(too ? { too: nameOfChild(too) } : {}),
@@ -227,6 +227,7 @@ export async function fix(act: FixAct, number = numberInView.value): Promise<voi
     case 'dirtyToo':
     case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }))
     case 'earlier': return again(clover.startedAt(one.id, before(entry, logFor(number))))
+    case 'endedEarlier': return again(clover.stoppedAt(one.id, Math.max(entry.at + 60, (entry.end ?? entry.at) - 300)))
     case 'less':
     case 'more': {
       if (entry.kind !== 'bottle' && entry.kind !== 'tube') return

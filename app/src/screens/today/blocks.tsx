@@ -1,13 +1,14 @@
 // Blocks: a colour for each thing, and numbers as large as they'll go. It's all plain HTML.
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say } from '../../state.ts'
+import type { Entry } from '../../core/index.ts'
+import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say, told } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { diaperTile, keys, mainName, sleepTile, type Tile } from '../../words/today.ts'
+import { diaperTile, diaperToTell, keys, mainName, sleepTile, sleepToTell, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { diaper, fallAsleep, wakeUp } from './acts.ts'
-import { Baby, Room } from './corners.tsx'
+import { Baby, Over, Room } from './corners.tsx'
 import { feeds, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
 import { Slot } from './slot.tsx'
@@ -35,14 +36,14 @@ function useFit(shape: string) {
   return box
 }
 
-// The headings say the same in full, so nobody hears these.
-export function Digits({ pieces, ago = false }: { pieces: Piece[]; ago?: boolean }) {
+// The headings say the same in full, so nobody hears these. `of` is the entry they're about.
+export function Digits({ pieces, ago = false, of }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined }) {
   const zeros = pieces.map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
   const line = (all: Piece[]) => all.map((one, i) => (
     <span key={i}>{one.n}<small>{one.unit}{ago && i === all.length - 1 && <>{one.unit && <br />}ago</>}</small></span>
   ))
-  return <div class="digits" ref={box} aria-hidden="true"><p>{line(pieces)}</p><p class="model">{line(zeros)}</p></div>
+  return <div class="digits" ref={box}><Over of={of} /><p aria-hidden="true">{line(pieces)}</p><p class="model" aria-hidden="true">{line(zeros)}</p></div>
 }
 
 // A word on each line
@@ -87,8 +88,9 @@ function Today() {
     <section aria-label={places.today} class={`page today ${changes && naps ? '' : 'fewer'}`}>
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
-        {s.pieces.length > 0 && <p class="detail">{s.more}</p>}
+        {s.pieces.length > 0 && <p class="detail">{s.brief ?? s.more}</p>}
         {!s.time && <Baby />}
+        <Over of={told.value} />
         <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} /> : <Words words={s.big} />}
           <div class="ago" ref={strip}><Strip day={drawing.value} from={shown - furthest} to={shown} until={shown} mark={atHours.value - behind.value} /></div>
@@ -103,14 +105,14 @@ function Today() {
       {naps && (
         <section class="block nap">
           <Name {...nap} />
-          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} />}
+          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} of={sleepToTell(here.value)} />}
           <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>{keys.awake}</button> : <button class="main" onClick={fallAsleep}>{keys.asleep}</button>}</div>
         </section>
       )}
       {changes && (
         <section class="block diaper">
           <Name {...change} />
-          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} ago={change.ago} />}
+          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} ago={change.ago} of={diaperToTell(here.value)} />}
           <div class="buttons"><button onClick={() => diaper('wet')}>{keys.wet}</button><button onClick={() => diaper('dirty')}>{keys.dirty}</button></div>
         </section>
       )}

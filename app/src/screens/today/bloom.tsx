@@ -2,12 +2,12 @@
 import type { Drawn } from '../../day/drawn.ts'
 import { drawBloom, reach } from '../../look/bloom.ts'
 import { Crowd, Glide, Moves } from '../../look/canvas.ts'
-import { asleep, atHours, drawing, expecting, fading, feeding, hours as today, night, say, shapeOf, time as light } from '../../state.ts'
+import { asleep, atHours, drawing, expecting, fading, feeding, hours as today, night, say, shapeOf, time as light, told } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { places } from '../../words/frame.ts'
-import { Corners } from './corners.tsx'
+import { Corners, Over } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
 import { Slot } from './slot.tsx'
@@ -105,8 +105,9 @@ export function BloomToday() {
               ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
           </h1>
-          {s.pieces.length > 0 && <p class="detail">{s.time ? '' : s.ago ? 'ago' : s.more.split(',')[0]}</p>}
+          {s.pieces.length > 0 && <p class="detail">{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
           {s.more && <p class="more">{s.more}</p>}
+          <Over of={told.value} />
         </div>
       </div>
       <Slot />

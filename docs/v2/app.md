@@ -636,8 +636,8 @@ A poster can also be saved as a picture, or printed by itself.
 | **What we track** | A switch for each kind, and the tiles in Today. Turning one off hides its totals and keeps its entries |
 | **Look** | Hills, Bloom or Blocks, flower colours, night colour, hand, text |
 | **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
-| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Details" |
-| **Your data** | Last copied to this phone, download everything, restore, start over |
+| **Clover itself** | "Everything is working.", or the one most useful fix: "Clover's charger is weak. Try another one." [What's behind it](#clover-itself-and-its-wi-fi) |
+| **Your data** | How much there is, download everything, a spreadsheet, put entries back, start over. [What's behind it](#copies-restore-and-start-over) |
 
 Everything a family sets is shared, except the look, night colour, hand and text size. Those belong to the phone.
 
@@ -793,6 +793,7 @@ Clover is the record, and each phone holds a copy.
 - After 409 `full`, 500 or 507, keep every change and send the same batch again.
 - Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` every 5 s.
 - If a script file is missing because Clover was updated, reload once.
+- **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page as soon as Clover answers, and every ten minutes while it's in use. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. It never happens over an open sheet.
 
 **What people see:**
 
@@ -803,20 +804,46 @@ Clover is the record, and each phone holds a copy.
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
 | **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. *Add to this day* in Days opens the same table for any earlier day |
-| App closed, away from home | It can't open, and the guide says so |
+| App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
 
-**Plain HTTP is the complete product.** It allows no service worker, so a closed app can't open away from Clover. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
+**Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
 
 **One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows `http://clover.local` everywhere, with the IP beside it as a fallback, and says that using the other address means joining again.
 
+## Clover itself and its Wi-Fi
+
+Every sheet about Clover or its records opens with one sentence in large letters that says what's true now, and has a picture under it. The sentence changes as things do. Only a parent's phone has these sheets.
+
+**The picture** is Clover, drawn from the housing's real measurements, so whatever is drawn is where it really is. When something is wrong, the flowers show what the real ones show when someone presses [the button](firmware.md#service-button-and-status): both red for a weak charger, one red for a stopped sensor, amber for weak Wi-Fi. A flower without a lamp stays dark.
+
+**What comes first,** if more than one thing is wrong. The first is the sentence, with its fix as the button. The others are one line each.
+
+1. Out of reach, waking up, or starting over. Nothing else can be known then.
+2. Nothing new is saved: it needs an update, can't read its records, is full, or can't save.
+3. The charger, a stopped sensor, the Wi-Fi, the time.
+4. More than 80 % full, or some records were lost.
+
+A part that was never fitted isn't a fault.
+
+**Look inside** takes the front off, for whoever built it. Each part has a number, and beside the same number below is what it reads right now. Then come the address, how long it's been on and why it started, storage and memory, a button that copies it all, and the two commands that update Clover.
+
+**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now. After 40 s without an answer it asks: "Is this phone on Blackbird too?"
+
+**With a new router** Clover can't be reached, so somebody has to hold its button. Three small pictures show where it is.
+
 ## Copies, restore and start over
 
-- **A copy on each parent's phone,** refreshed on opening when it's more than a day old. "Your data" shows its age.
-- **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it.
-- **Restore** checks the file, lists what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count.
-- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases.
-- **Start over** takes two steps, and offers a download first.
-- **At 80 % full,** the app says so. Nothing a family logged is ever dropped to make space.
+**The log as a picture:** each day is one shape, as high as what's in it, and each week is one once there are 120 days. Hills draws a ridge, Bloom petals, Blocks blocks. It shows how much there is, what a backup adds, what's back so far, and it fades while somebody holds *Erase everything*.
+
+- **A copy on each parent's phone,** refreshed on opening when it's more than a day old. "Your data" says how old it is, and what never got to Clover.
+- **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it. While Clover is out of reach, or can't read its records, it's the phone's own copy, and the button says so.
+- **A spreadsheet** (CSV) has each entry on one line, in the family's units and time. Typed words that begin like a formula get an apostrophe. It can't be put back.
+- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks one question about a person or child, and only when it isn't plain who they are here. "412 of 1,400 entries are back" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
+- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing."
+- **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one, which two quick taps can't set off. No question whether they're sure, and no goodbye: some do this in grief.
+- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them.
+- **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
+- **At 80 % full,** the app says so, and for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app
 
@@ -877,7 +904,7 @@ python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your ne
 7. Large-screen layouts
 8. A demo that runs in any browser, with an invented family and no Clover
 
-**Later:** an app for two children (a *Both* button, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, NFC stickers, webhooks and MQTT.
+**Later:** an app for two children (a *Both* button, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
 
 **Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 

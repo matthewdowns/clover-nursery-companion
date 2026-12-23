@@ -9,7 +9,7 @@ import { Strip } from '../../ui/strip.tsx'
 import { addTo, dateName, dayName, fetching, notHere, nothing } from '../../words/days.ts'
 import { age } from '../../words/time.ts'
 import { dateOf } from './calendar.ts'
-import { beside, countOn, summed, until } from './day.ts'
+import { countOn, summed, until, usual } from './day.ts'
 import { List } from './list.tsx'
 import { first, isHere, lit, logOn, pick, picked, stuck, today } from './model.ts'
 import { RoomLane } from './room.tsx'
@@ -65,7 +65,7 @@ export function Picked() {
         {countOn(n) || isHere(n)
           ? <p class="sums">{(countOn(n) ? summed(n) : [nothing]).map((one) => <span key={one}>{one}</span>)}</p>
           : <p class="usual late" key={String(stuck.value)}>{stuck.value ? notHere : fetching}</p>}
-        {!ago && beside.value.length > 0 && <p class="usual">{beside.value.map((one) => <span key={one}>{one}</span>)}</p>}
+        {!ago && usual.value && <p class="usual">{usual.value}</p>}
         <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />
         <RoomLane n={n}><Hours n={n} /></RoomLane>
         <List n={n} />
