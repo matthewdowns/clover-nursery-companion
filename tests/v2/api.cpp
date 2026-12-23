@@ -825,7 +825,7 @@ void rawTests() {
   assert(clover.get("changes?versions=all") == 200);
   assert(clover.says(R"("raw":{"kind":77,"flags":0,"fields":[[5,7],[16,3]]})") || clover.says(R"("raw":{"kind":77,"flags":0,"fields":[[16,3],[5,7]]})"));
   assert(clover.says("\"kind\":null") && clover.says("\"loggedAt\":1798000010") && clover.says("[40,7]") && clover.says("[59,59]"));
-  assert(clover.says(R"("raw":{"kind":12,"flags":4,"fields":[]})"));
+  assert(clover.says("\"textDropped\":true") && !clover.says(R"("raw":{"kind":12)"));
   for (const char* id : {"0000000000020001", "0000000000020002", "0000000000020003", "0000000000020004"}) {
     assert(clover.save(edit(id, 1, R"({"note":"hi"})")) == "refused:kind");
     assert(clover.save(only("remove", id)) == "refused:kind");
@@ -840,6 +840,12 @@ void rawTests() {
     assert(clover.says(part));
   }
   assert(clover.save(edit(a, 1, R"({"at":1797999000})")) == "saved" && clover.says("\"loggedAt\":1797990000"));
+}
+
+// The store task's daily work, all of it
+void tend(Board& clover) {
+  const uint32_t from = clover.now;
+  while (clover.now - from < 120000) clover.now += clover.task.turn(clover.now);
 }
 
 string idOf(uint32_t number) {
@@ -1080,6 +1086,7 @@ void fill(Board& clover) {
     for (uint32_t n = 1; n <= (single ? 1 : 6); ++n) {
       const uint64_t id = single ? kind.number : 0x50000 + ++number;
       const uint32_t logged = any(2) ? start : any(UINT32_MAX);  // As in every version of a real entry
+      bool dropped = false;
       for (uint32_t rev = 1; rev <= 1 + any(3); ++rev) {
         draft.clear();
         draft.kind = kind.number;
@@ -1089,7 +1096,8 @@ void fill(Board& clover) {
         draft.by = uint8_t(any(maxPeople + 1));
         draft.phone = any(2) ? any(5) : any(UINT32_MAX);
         draft.flags = any(4) ? 0 : flagRemoved;
-        if (any(8) == 0) draft.flags |= flagTextDropped;
+        dropped |= any(8) == 0;  // For good
+        if (dropped) draft.flags |= flagTextDropped;
         draft.set(fieldRev, rev);
         if (any(2)) draft.set(fieldLength, 1 + any(90000));
         if (any(2)) draft.set(fieldChildren, 1 + any(255));
@@ -1221,6 +1229,76 @@ void restoreTests() {
   assert(mended.care.badBytes() == 0);
   const std::vector<string> held = backupOf(mended);
   for (size_t i = 0; i < held.size(); i += 50) assert(all(restore(mended, held, i), "same"));
+}
+
+// Removed for more than 30 days: the text is gone from Clover, and nothing a phone or a backup sends
+// brings it back.
+void droppedTests() {
+  const char* note = R"("kind":"note","note":"The owl lost a mitten")";
+  std::vector<string> before, after;
+  board::blank();
+  {
+    Board clover;
+    assert(clover.save(create(a, note)) == "saved" && clover.save(create(b, R"("kind":"note","note":"stays")")) == "saved");
+    assert(clover.save(edit(a, 1, R"({"note":"The owl lost both"})")) == "saved" && clover.save(only("remove", a)) == "saved");
+    before = backupOf(clover);
+    const uint32_t seq = clover.care.seq();
+    tend(clover);  // Too early
+    assert(clover.care.seq() == seq && clover.get(("entries/" + string(a) + "/history").c_str()) == 200 && clover.says("mitten"));
+    clover.setTime(start + 31 * 86400, TimeQuality::Clock);
+    clover.now += StoreTask::tendEveryMs;
+    clover.setTime(start + 31 * 86400, TimeQuality::Clock);
+    tend(clover);
+
+    // A phone that was up to date hears of it, and only of it.
+    assert(clover.get(("changes?since=" + std::to_string(seq)).c_str()) == 200 && !clover.says(b));
+    assert(clover.says(a) && clover.says("\"rev\":4") && clover.says("\"removed\":true") && clover.says("\"textDropped\":true"));
+    assert(clover.get("changes?versions=all") == 200 && !clover.says("owl") && clover.says("stays"));
+    assert(clover.get(("entries/" + string(a) + "/history").c_str()) == 200 && !clover.says("owl"));
+
+    assert(clover.save(only("putBack", a)) == "refused:textDropped" && clover.save(only("remove", a)) == "same");
+    assert(clover.save(edit(a, 1, R"({"note":"The owl"})")) == "conflict" && !clover.says("owl"));
+    assert(clover.save(create(a, note)) == "same" && clover.save(create(a, note), robin) == "conflict");
+    assert(clover.save(create(a, R"("kind":"bottle")")) == "conflict");
+    assert(restore(clover, before) == "kept same kept kept");
+    // Neither does a backup in which it was put back later, however it's sent.
+    string later = before[3];
+    for (const char* more : {"\"rev\":5", "\"rev\":6"}) {
+      string line = later;
+      line.replace(line.find("\"rev\":3"), 7, more);
+      assert(restore(clover, line) == "kept");
+    }
+    assert(clover.care.seq() == seq + 1);
+    after = backupOf(clover);
+    assert(all(restore(clover, after), "same"));
+  }
+  // The backup made after it goes into a new Clover as it is.
+  board::blank();
+  {
+    Board clover;
+    assert(all(restore(clover, after), "saved") && apartFromSeq(backupOf(clover)) == apartFromSeq(after));
+    assert(clover.save(only("putBack", a)) == "refused:textDropped");
+  }
+  // An older one brings the text along, and it goes again within the day.
+  board::blank();
+  Board clover;
+  assert(all(restore(clover, before), "saved") && clover.get("changes?versions=all") == 200 && clover.says("mitten"));
+  clover.setTime(start + 31 * 86400, TimeQuality::Clock);
+  tend(clover);
+  assert(clover.get("changes?versions=all") == 200 && !clover.says("owl"));
+  assert(apartFromSeq(backupOf(clover)).size() == after.size());
+
+  // Removed by a phone's time, which may be wrong: no date until there's a better one.
+  board::blank();
+  Board timeless(false);
+  timeless.setTime(start - 400 * 86400, TimeQuality::Phone);
+  assert(timeless.save(create(a, note)) == "saved" && timeless.save(only("remove", a)) == "saved" && !timeless.says("removedAt"));
+  tend(timeless);
+  assert(timeless.care.seq() == 2);
+  timeless.setTime(start, TimeQuality::Synced);
+  tend(timeless);
+  assert(timeless.get("changes") == 200 && timeless.says("\"removedAt\":1798000"));
+  assert(timeless.save(only("putBack", a)) == "saved" && timeless.says("mitten"));
 }
 
 // Starting over. Text that mustn't be found on the chip afterwards:
@@ -2351,6 +2429,7 @@ int main() {
   fullTests();
   damagedTests();
   restoreTests();
+  droppedTests();
   startOverTests();
   strangeStartOverTests();
   startOverCutTests();

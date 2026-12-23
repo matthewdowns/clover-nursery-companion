@@ -990,7 +990,10 @@ void Api::create(const Json& entry, const ApiRequest& request, Result& result) {
   if (is.present()) {
     // The same thing sent twice because the first answer was lost, or another entry with its id.
     const Record first = is.rev() == 1 ? is : log_.version(id, 1);
-    const bool same = first.present() && scratch_->base.copy(first) && sameEntry(scratch_->base, now);
+    // Once its text is gone, who sent it and what it was must do.
+    const bool stripped = first.present() && (first.flags() & flagTextDropped);
+    const bool same = stripped ? first.kind() == now.kind && first.phone() == now.phone
+                               : first.present() && scratch_->base.copy(first) && sameEntry(scratch_->base, now);
     result.word = same ? Result::Same : Result::Conflict;
     return;
   }
@@ -1099,8 +1102,11 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
     else if (undone([](const Record& record) { return record.removed(); })) step = Step::Conflict;
     use = CareLog::Use::Removal;
     now.flags |= flagRemoved;
-    if (utc) now.set(fieldRemovedAt, utc);
+    // The text goes some days after this, so a time that may be wrong isn't stored. The store task adds
+    // the right one later.
+    if (state_.board().time.quality() >= TimeQuality::Clock) now.set(fieldRemovedAt, utc);
   } else if (putting) {
+    if (is.removed() && (is.flags() & flagTextDropped)) return refuse("textDropped");  // Nothing to put back
     if (!is.removed()) step = Step::Same;
     else if (undone([](const Record& record) { return !record.removed(); })) step = Step::Conflict;
     now.flags &= uint8_t(~flagRemoved);
@@ -1283,6 +1289,8 @@ void Api::keep(const Json& entry, const ApiRequest& request, Result& result) {
       if (held.present() && sameVersion(held, version, scratch_->held, scratch_->given)) result.word = Result::Same;
       return;
     }
+    // What this Clover has erased doesn't come back from a backup that still has it.
+    if (is.removed() && (is.flags() & flagTextDropped) && !(version.flags() & flagTextDropped)) return;
     // Once the two have gone different ways, what follows in the backup isn't about this one. A damaged
     // log can leave a gap in a backup, so a version may skip some if the one before it came with it.
     const Result* before = nullptr;

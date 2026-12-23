@@ -232,6 +232,8 @@ void writeDetail(JsonOut& out, const Record& record, const FieldSpec& spec, cons
   }
 }
 
+constexpr uint8_t namedFlags = flagRunning | flagRemoved | flagTextDropped;
+
 // What writeRaw wrote, but its kind, which has been read.
 bool readRaw(const Json& raw, Draft& out) {
   FieldName name;
@@ -239,8 +241,8 @@ bool readRaw(const Json& raw, Draft& out) {
   for (Json member = raw.first(); member.present(); member = member.next()) {
     if (!member.key(name, sizeof name) || placeOf(name, "kind|flags|fields") < 0) return false;
   }
-  constexpr uint8_t plain = flagRunning | flagRemoved;  // These two have names, which must agree.
-  if (!raw["flags"].number(number) || number < 0 || number > 255 || (number & plain) != out.flags) return false;
+  // The flags with names must agree with them.
+  if (!raw["flags"].number(number) || number < 0 || number > 255 || (number & namedFlags) != out.flags) return false;
   out.flags = uint8_t(number);
   if (!raw["fields"].isArray()) return false;
   for (Json pair = raw["fields"].first(); pair.present(); pair = pair.next()) {
@@ -266,7 +268,7 @@ bool readRaw(const Json& raw, Draft& out) {
 
 // What this firmware has no name for, so that a backup made by it is still whole.
 void writeRaw(JsonOut& out, const Record& record, const KindSpec* kind) {
-  bool any = !kind || (record.flags() & ~(flagRunning | flagRemoved)) || !record.readable();
+  bool any = !kind || (record.flags() & ~namedFlags) || !record.readable();
   record.each([&](const Field& f) { any |= !named(record, kind, f); });
   if (!any) return;
   out.key("raw").open('{');
@@ -467,7 +469,7 @@ bool readKept(const Json& json, Draft& out, FieldName& wrong) {
     bool may = false;
     for (const char* one : {"id", "kind", "at", "running", "end", "zone", "child", "loggedAt", "by", "phone", "timeQuality",
                             "source", "assumed", "rev", "seq", "editedAt", "editedBy", "editedPhone", "removed",
-                            "removedAt", "note", "d", "raw"}) {
+                            "removedAt", "textDropped", "note", "d", "raw"}) {
       may |= strcmp(name, one) == 0;
     }
     if (!may) return fail(wrong, name);
@@ -500,10 +502,14 @@ bool readKept(const Json& json, Draft& out, FieldName& wrong) {
   if (!read("rev", 1, INT32_MAX)) return fail(wrong, "rev");
   out.set(fieldRev, uint32_t(number));
 
-  for (const char* flag : {"running", "removed"}) {
-    const Json given = json[flag];
-    if (given.present() && !given.isTrue() && !given.isFalse()) return fail(wrong, flag);
-    if (given.isTrue()) out.flags |= strcmp(flag, "running") == 0 ? flagRunning : flagRemoved;
+  struct Named {
+    const char* name;
+    uint8_t flag;
+  };
+  for (const Named& one : {Named {"running", flagRunning}, Named {"removed", flagRemoved}, Named {"textDropped", flagTextDropped}}) {
+    const Json given = json[one.name];
+    if (given.present() && !given.isTrue() && !given.isFalse()) return fail(wrong, one.name);
+    if (given.isTrue()) out.flags |= one.flag;
   }
   const bool ended = json["end"].present();
   if (ended) {
@@ -628,6 +634,7 @@ void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail)
   }
   if (record.removed()) out.key("removed").flag(true);
   if (const uint32_t at = record.value(fieldRemovedAt)) out.key("removedAt").number(at);
+  if (record.flags() & flagTextDropped) out.key("textDropped").flag(true);
   if (!care && record.find(fieldNote, f) && f.bytes) {
     out.key("note");
     writeText(out, f, brief);
