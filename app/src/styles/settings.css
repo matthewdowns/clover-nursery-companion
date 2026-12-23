@@ -113,7 +113,7 @@
 [data-look=blocks] .settings [data-kind=diaper] .fillin { background: var(--diapers); color: var(--diapers-ink); }
 
 /* What we track: as More shows it, with a dotted place for what's off */
-.settings .kinds label, .settings .add-own { position: relative; min-height: 78px; padding: 8px 4px 7px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); border: 2px dotted var(--dots); color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; text-align: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.settings .kinds label, .settings .add-own { position: relative; min-height: 78px; padding: 8px 4px 7px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); border: 2px dotted var(--dots); background: none; color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; text-align: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
 .settings .kinds label:has(:checked) { border-color: transparent; background: var(--line); color: inherit; }
 .settings .kinds label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .settings .kinds input { position: absolute; inset: 0; opacity: 0; }
