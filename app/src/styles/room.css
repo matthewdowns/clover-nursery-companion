@@ -36,7 +36,11 @@
 :where(.sheet.room, .aired) .air > .aircurve { flex: 0 1 180px; min-height: 136px; } /* It gives way before the words have to. */
 .aircurve { position: relative; margin: 10px -14px 0; color: #fff; }
 .aircurve canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sheet); touch-action: pan-y; cursor: ew-resize; }
-@media (max-height: 500px) and (min-width: 540px) { .sheet:has(> .foot) .aircurve { margin-inline: 0; border-radius: var(--corner); overflow: hidden; } } /* It ends before the lights begin. */
+@media (max-height: 500px) and (min-width: 540px) {
+  .sheet:has(> .foot) .aircurve { margin-inline: 0; border-radius: var(--corner); overflow: hidden; } /* It ends before the lights begin. */
+  .sheet.room .air { flex: none; } /* It's as low as it gets, and the page scrolls. */
+  .sheet.room .air > .aircurve { flex-basis: 136px; }
+}
 .aircurve canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; border-radius: 8px; }
 .readat { position: absolute; inset: 9px 24px auto; height: calc(20 * var(--px)); pointer-events: none; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .readat b { position: absolute; font-weight: 650; white-space: nowrap; }

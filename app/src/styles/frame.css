@@ -22,6 +22,8 @@
   .today .slot { grid-area: slot; }
   .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
   [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
+  [data-size=large][data-look=blocks] .page.today { grid-template-rows: minmax(max-content, 1fr) max-content; }
+  [data-size=large][data-look=blocks] .page.today:has(> .olders) { grid-template-rows: max-content minmax(max-content, 1fr) max-content; }
   [data-look=blocks] .page.fewer { grid-template: 'fed left' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
   .waiting .block.fed { grid-area: 1 / 1 / 2 / -1; }
   [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
@@ -45,7 +47,7 @@
   .sheet { max-width: 800px; }
   .sheet:has(> .foot) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 42%); }
   .sheet > header { grid-column: 1 / -1; }
-  .sheet > .body.body:has(+ .foot) { padding-bottom: calc(20px + var(--bottom)); }
+  .sheet.sheet > .body.body:has(+ .foot) { padding-bottom: calc(20px + var(--bottom)); }
   .sheet > .foot { align-self: end; }
   .sheet > .foot::before { display: none; }
   .kinds { grid-template-columns: repeat(auto-fit, minmax(max(18%, calc(88 * var(--px))), 1fr)); }

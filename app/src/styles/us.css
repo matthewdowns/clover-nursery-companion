@@ -135,7 +135,7 @@
 .us .them .family { flex-basis: 56px; margin: 0 -11px; }
 .us .them .family .blossom { left: auto; right: -34%; bottom: -150px; width: 118%; height: auto; }
 .post .them .family .blossom { right: auto; left: 60%; bottom: auto; top: 50%; width: auto; height: 210%; translate: -50% -50%; }
-.help .hotlines { padding: 0 14px; display: grid; gap: 8px; }
+.help .hotlines { padding: 0 14px; display: grid; grid-auto-rows: max-content; gap: 8px; }
 .us .hotlines .wide { min-height: 66px; justify-content: flex-start; gap: 16px; padding: 9px 22px; background: var(--card); color: var(--card-ink); text-align: left; }
 .hotlines .icon { flex: none; }
 .us .hotlines small { white-space: pre-line; text-wrap: pretty; opacity: 1; color: var(--card-soft); }
@@ -224,8 +224,9 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   [data-look=blocks] .sheet.heart > .body { grid-template: 'them' minmax(max-content, 1fr) / 1fr; }
   .sheet.us.help > .body { display: flex; flex-direction: row; }
   .us.help :is(.home, .them) { flex: 1; }
-  .us.help .hotlines { flex: 1.25; align-content: start; padding-top: 14px; }
-  .us.help .hotlines > :first-child { width: calc(100% - 64px); } /* The Close button is beside it. */
+  /* The numbers scroll beside the picture, from the Close button to the edge. */
+  .us.help .hotlines { --end: calc(14px + var(--bottom)); flex: 1.25; align-content: start; margin: 66px 0 calc(-1 * var(--end)); padding-bottom: var(--end); overflow: hidden auto; overscroll-behavior: contain; }
+  [data-look=blocks] .us.help .hotlines { --end: calc(5px + var(--bottom)); }
   [data-look=hills] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 290px); margin-top: auto; }
   [data-look=bloom] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 275px); margin-top: auto; }
   .us .kept .mail { margin-right: 52px; }
