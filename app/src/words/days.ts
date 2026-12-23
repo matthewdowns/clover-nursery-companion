@@ -9,7 +9,7 @@ export const nothing = 'Nothing written'
 export const notHere = 'This day isn\u2019t on this phone yet. It comes as soon as Clover is back.'
 export const fetching = 'Asking Clover for this day.'
 export const addTo = 'Add to this day'
-export const caption = 'What was logged, and how the room was.'
+export const caption = 'What was logged, and how the room\u00a0was.'
 export const noRoom = 'No readings of the room that day.'
 
 // The day of the week that a calendar starts with: 0 is Sunday.
@@ -97,7 +97,7 @@ export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Loc
 
 // ---- Search ----
 
-export const findHint = 'Notes, firsts, foods, medicine'
+export const findHint = 'Notes, firsts, foods'
 export const findEmpty = 'Notes, firsts and visits gather here.'
 export const findNothing = 'Nothing written down like that.'
 export const findOffline = 'Clover is out of reach, so this may not be everything.'
