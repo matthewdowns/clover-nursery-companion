@@ -255,7 +255,7 @@ Night is the same screen with the lights off: black, amber and dim. Every button
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
 - **At most 25 words** outside the buttons.
-- During one's own breast feed, once a night, in the slot: "Feeling sleepy? Not on the couch or armchair." `[REVIEW]` It opens a sheet that says why, with a button to call the other parent.
+- During one's own breast feed, once a night, in the slot: "Feeling sleepy? Not on the couch or armchair." `[REVIEW]` It opens a sheet that says why, with a button to call the other parent. While they have Clover open, *Your turn* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
 
 The phone's own sleep turns the screen off.
 

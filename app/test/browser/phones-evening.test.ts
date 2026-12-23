@@ -69,6 +69,16 @@ describe('An evening with two phones', { concurrency: true }, () => {
     assert.equal(feed.kind === 'breast' && feed.d.sides?.length, 1)
   })
 
+  check('somebody sleepy can pass the watch on without a ring, while the other one has Clover open', async (kit) => {
+    const { robin, ash } = await family(kit)
+    await robin.page.evaluate(() => { location.hash = '#/sleepy'; dispatchEvent(new PopStateEvent('popstate')) })
+    await tap(robin, /Your turn, Ash/)
+    await sees(ash, /Robin says it’s your turn\./)
+    await tap(ash, /it’s your turn/)
+    await tap(ash, 'Got it')
+    await sees(robin, /Ash has got it/)
+  })
+
   check('out of reach, a phone keeps what is logged and brings it back', async (kit) => {
     const { robin, ash, api } = await family(kit)
     ash.away(true)
