@@ -1,11 +1,11 @@
 /* The room: what the air is like now, and how it was */
 .sheet.room h2, .aired h1 { white-space: pre-line; text-wrap: balance; transition: opacity .2s; }
-.sheet.room:has(.reading) h2, .aired:has(.reading) h1, .reading .more { opacity: .3; }
-.air .more { padding: 0 10px 14px; margin-top: -4px; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--sheet-soft); text-wrap: balance; transition: opacity .2s; }
+.sheet.room:has(.reading) h2, .aired:has(.reading) h1, :where(.sheet.room, .aired) .reading .more { opacity: .3; }
+:where(.sheet.room, .aired) .air .more { padding: 0 10px 14px; margin-top: -4px; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--sheet-soft); text-wrap: balance; transition: opacity .2s; }
 
 .sheet.room > .body { display: flex; flex-direction: column; }
-.air { container-type: inline-size; min-height: 0; display: flex; flex-direction: column; }
-.air > * { flex: none; }
+:where(.sheet.room, .aired) .air { container-type: inline-size; min-height: 0; display: flex; flex-direction: column; }
+:where(.sheet.room, .aired) .air > * { flex: none; }
 .airnow { display: flex; flex-wrap: wrap; gap: 2px; }
 .airnow label { position: relative; min-width: 0; flex: 98 1 calc(98 * var(--px)); padding: 8px 4px 9px 10px; border-radius: calc(var(--corner) * .75); cursor: pointer; color: var(--sheet-soft); }
 .airnow label:nth-of-type(2) { flex: 78 1 calc(78 * var(--px)); }
@@ -33,16 +33,16 @@
 [data-size=large] .sheet.room h2 { font-size: min(calc(36 * var(--px)), 9.2vw); line-height: 1.14; }
 [data-size=large][data-look=hills] .sheet.room h2 { font-size: min(calc(36 * var(--px)), 12.4vw); }
 
-.air > .aircurve { flex: 0 1 180px; min-height: 136px; } /* It gives way before the words have to. */
+:where(.sheet.room, .aired) .air > .aircurve { flex: 0 1 180px; min-height: 136px; } /* It gives way before the words have to. */
 .aircurve { position: relative; margin: 10px -14px 0; color: #fff; }
 .aircurve canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sheet); touch-action: pan-y; cursor: ew-resize; }
 .aircurve canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; border-radius: 8px; }
 .readat { position: absolute; inset: 9px 24px auto; height: calc(20 * var(--px)); pointer-events: none; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .readat b { position: absolute; font-weight: 650; white-space: nowrap; }
-.axis { position: absolute; inset: auto 18px 0 0; height: 30px; pointer-events: none; font-weight: 500; font-size: min(calc(13 * var(--px)), 19px); line-height: 26px; }
-.axis span { position: absolute; translate: -50%; white-space: nowrap; }
+:where(.sheet.room, .aired) .axis { position: absolute; inset: auto 18px 0 0; height: 30px; pointer-events: none; font-weight: 500; font-size: min(calc(13 * var(--px)), 19px); line-height: 26px; }
+:where(.sheet.room, .aired) .axis span { position: absolute; translate: -50%; white-space: nowrap; }
 [data-look=bloom] .aircurve { color: var(--sheet-ink); }
-[data-look=bloom] .axis { color: var(--sheet-soft); }
+[data-look=bloom] :where(.sheet.room, .aired) .axis { color: var(--sheet-soft); }
 [data-look=blocks] .aircurve { color: var(--receipt-ink); }
 [data-time=night] .aircurve { color: var(--sheet-soft); }
 
@@ -144,7 +144,7 @@
   .sheet.room { overflow: hidden auto; }
   .sheet.room > .body { flex: none; overflow: visible; }
   .sheet.room h2 { white-space: normal; }
-  .air > .aircurve { flex-basis: 150px; }
+  :where(.sheet.room, .aired) .air > .aircurve { flex-basis: 150px; }
   .sheet.lights { max-width: 760px; }
   .lamps { display: grid; grid-template: auto 1fr / 1fr 1.15fr; column-gap: 16px; }
   .lamps .lampwork { grid-column: 2; grid-row: 1 / 3; }

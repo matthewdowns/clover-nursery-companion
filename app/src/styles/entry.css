@@ -34,10 +34,10 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 
 .sheet.entry > .body { padding-top: 10px; }
 .sheet .its > * + * { margin-top: 20px; }
-.time p, .sentence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); }
+:where(.entry) .time p, .sentence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); }
 .fact, .sentence button { min-height: 44px; min-width: 48px; padding: 0 12px; border-radius: 16px; background: var(--line); color: var(--sheet-ink); font-weight: 600; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); white-space: nowrap; }
-.time span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.time .sentence { margin-top: 10px; }
+:where(.entry) .time span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+:where(.entry) .time .sentence { margin-top: 10px; }
 .sentence button[aria-pressed=true] { background: var(--chief); color: var(--chief-ink); }
 .sentence button:disabled { opacity: .4; }
 .said { padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); }
@@ -67,7 +67,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 @container (max-width: 3.1em) { .spell :is(b, span) { display: none; } }
 .slim .hold { height: 56px; }
 .slim .spell { border-radius: 28px; }
-.mark { top: calc(50% - 6px); height: 12px; min-width: 6px; border-radius: 6px; background: var(--fed); }
+:where(.entry) .mark { top: calc(50% - 6px); height: 12px; min-width: 6px; border-radius: 6px; background: var(--fed); }
 :is(.mark, .was).slept { background: var(--slept); }
 :is(.mark, .was).changed { background: var(--changed); }
 [data-look=blocks] .entry:is(.fed, .slept, .changed) :is(.mark, .was) { background: color-mix(in srgb, var(--sheet-ink) 34%, var(--sheet)); }
@@ -135,14 +135,14 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .versions small { display: block; color: var(--sheet-soft); font-weight: 400; font-size: calc(14 * var(--px)); }
 
 /* A change that isn't on Clover: two versions to choose from, or what to do about it */
-.apart { padding: 14px; border-radius: 28px; background: var(--line); }
-.apart h3, .apart p { padding: 0 4px 12px; color: var(--sheet-ink); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
-.apart p { display: flex; gap: 10px; }
-.apart .icon { flex: none; }
-.apart div { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(130 * var(--px)), 1fr)); gap: 8px; }
-.apart button { min-height: 52px; padding: 12px 10px; border-radius: 20px; background: var(--sheet); color: var(--sheet-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
-.apart button b { display: block; padding-bottom: 6px; font: var(--title); letter-spacing: var(--title-space); overflow-wrap: anywhere; }
-.apart button b.long { font: 600 calc(17 * var(--px))/calc(23 * var(--px)) var(--font); letter-spacing: 0; }
+:where(.entry) .apart { padding: 14px; border-radius: 28px; background: var(--line); }
+:where(.entry) .apart h3, :where(.entry) .apart p { padding: 0 4px 12px; color: var(--sheet-ink); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
+:where(.entry) .apart p { display: flex; gap: 10px; }
+:where(.entry) .apart .icon { flex: none; }
+:where(.entry) .apart div { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(130 * var(--px)), 1fr)); gap: 8px; }
+:where(.entry) .apart button { min-height: 52px; padding: 12px 10px; border-radius: 20px; background: var(--sheet); color: var(--sheet-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
+:where(.entry) .apart button b { display: block; padding-bottom: 6px; font: var(--title); letter-spacing: var(--title-space); overflow-wrap: anywhere; }
+:where(.entry) .apart button b.long { font: 600 calc(17 * var(--px))/calc(23 * var(--px)) var(--font); letter-spacing: 0; }
 .gone .its { opacity: .4; }
 .foot .both { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
@@ -157,7 +157,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .clock .chips { min-height: 44px; }
 
 /* What it was, in its own color */
-.ways > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+:where(.entry) .ways > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tint { background: color-mix(in srgb, var(--fed) 34%, var(--sheet)) !important; }
 .tint.slept { background: color-mix(in srgb, var(--slept) 34%, var(--sheet)) !important; }
 .tint.changed { background: color-mix(in srgb, var(--changed) 34%, var(--sheet)) !important; }
@@ -175,7 +175,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 
 /* What they ate, and what someone wrote */
 .foods button { min-height: 56px !important; border-radius: 28px !important; padding: 0 20px !important; font-size: calc(18 * var(--px)) !important; }
-.first { padding: 0 10px; font-weight: 600; }
+:where(.entry) .first { padding: 0 10px; font-weight: 600; }
 .paper label { position: absolute; opacity: 0; }
 .paper .field textarea { padding: 4px 10px; background: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
 .paper .field textarea:focus { outline: none; }
@@ -227,11 +227,11 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   .hold .grade.in { background: HighlightText !important; color: HighlightText; }
 }
 @media (min-height: 750px) {
-  [data-time=night] .entry .foot .wide, [data-time=night] .ways button, [data-time=night] .palette button { min-height: 70px; }
+  [data-time=night] .entry .foot .wide, [data-time=night] :where(.entry) .ways button, [data-time=night] .palette button { min-height: 70px; }
 }
 @media (max-width: 350px) {
-  .time :is(p, .sentence), .its .sentence { gap: 4px; padding-right: 0; font-size: calc(16 * var(--px)); }
-  .time span { gap: 4px; }
+  :where(.entry) .time :is(p, .sentence), .its .sentence { gap: 4px; padding-right: 0; font-size: calc(16 * var(--px)); }
+  :where(.entry) .time span { gap: 4px; }
   .fact, .sentence button { min-width: 44px; padding: 0 9px; font-size: calc(17 * var(--px)); }
   .sides > button { padding: 0 12px; gap: 6px; }
 }

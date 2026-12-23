@@ -1,6 +1,6 @@
 // The rules for words, in docs/v2/app.md under "Words". What the app says is in src/words, and nowhere else.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { test } from 'node:test'
 
@@ -49,4 +49,32 @@ test('screens take their words from src/words', () => {
     const inside = [...code(file).matchAll(/>\s*([A-Z][a-z’]+[^<>{}=;()]*)<\/|\b(?:aria-label|title|label|placeholder|alt)="([A-Z][^"]*)"/g)].map(([, a, b]) => (a ?? b)!.trim())
     assert.deepEqual(inside.filter((one) => one !== 'Clover'), [], name(file))
   }
+})
+
+// Each area has a folder in screens and a file in styles. Two areas may pick the same word for a class, so a style
+// has to name at least one class that only its own area uses. Otherwise it changes pages that it knows nothing of.
+test('the styles of one area leave the others alone', () => {
+  const users = new Map<string, Set<string>>()
+  for (const file of files('.', /\.tsx$/)) {
+    const text = readFileSync(file, 'utf8')
+    for (const [, where, plain, made = ''] of text.matchAll(/(class|kind)=(?:"([^"]*)"|\{((?:[^{}]|\{[^{}]*\})*)\})/g)) {
+      const words = plain ?? [...made.matchAll(/'([^']*)'|`([^`]*)`/g)].map(([, a, b]) => a ?? b!.replace(/\$\{([^}]*)\}/g, (_, inner: string) => [...inner.matchAll(/'([^']*)'/g)].map((one) => one[1]).join(' '))).join(' ')
+      for (const name of words.split(/\s+/).map((word) => (where === 'kind' ? `sheet.${word}` : word))) users.set(name, (users.get(name) ?? new Set()).add(file))
+    }
+  }
+  const wrong: string[] = []
+  for (const area of readdirSync(join(src, 'screens'), { withFileTypes: true }).filter((one) => one.isDirectory())) {
+    const styles = join(src, 'styles', `${area.name}.css`)
+    if (area.name === 'today' || !existsSync(styles)) continue
+    const own = (name: string) => [...(users.get(name) ?? ['nowhere'])].every((file) => file === 'nowhere' || file.includes(join('screens', area.name)))
+    const css = readFileSync(styles, 'utf8').replace(/\/\*[^]*?\*\//g, '')
+    for (const [, selectors] of css.matchAll(/([^{}]+)\{/g)) {
+      if (/^\s*(@|from|to|[\d.]+%)/.test(selectors!)) continue
+      for (const one of selectors!.split(/,(?![^()]*\))/)) {
+        const classes = [...one.matchAll(/\.(sheet\.)?([a-z][\w-]*)/g)].map(([, sheet = '', name]) => sheet + name)
+        if (!classes.some(own)) wrong.push(`${area.name}.css: ${one.trim()}`)
+      }
+    }
+  }
+  assert.deepEqual(wrong, [])
 })
