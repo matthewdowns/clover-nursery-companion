@@ -33,18 +33,22 @@ class TimeKeeper {
 
   TimeQuality quality() const { return quality_; }
   bool known() const { return quality_ != TimeQuality::Unknown; }
-  uint32_t utc(uint32_t now) const { return utc_ + (now - at_) / 1000; }
+  // `now` may be a little before the anchor here too: a task may have read millis() just before a new time came.
+  uint32_t utc(uint32_t now) const { return uint32_t(utcAt(now)); }
   // The time at a moment that may be before the anchor, such as when a reading was taken.
   int64_t utcAt(uint32_t at) const {
     const int32_t ms = int32_t(at - at_);
     return int64_t(utc_) + (ms >= 0 ? ms / 1000 : -((999 - ms) / 1000));  // Rounded down, before the anchor too.
   }
   // Milliseconds into the current second.
-  uint32_t millisInSecond(uint32_t now) const { return (now - at_) % 1000; }
+  uint32_t millisInSecond(uint32_t now) const {
+    const int32_t ms = int32_t(now - at_) % 1000;
+    return uint32_t(ms < 0 ? ms + 1000 : ms);
+  }
 
   // Moves the anchor forward each day, so millis() rolling over at 49.7 days never matters.
   void tick(uint32_t now) {
-    if (now - at_ < reanchorMs) return;
+    if (int32_t(now - at_) < int32_t(reanchorMs)) return;
     const uint32_t seconds = (now - at_) / 1000;
     utc_ += seconds;
     at_ += seconds * 1000;

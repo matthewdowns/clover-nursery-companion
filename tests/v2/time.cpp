@@ -87,6 +87,12 @@ static void keeperTests() {
   assert(k.offer(TimeQuality::Synced, 5010, 15000) && k.utc(15999) == 5010 && k.millisInSecond(15999) == 999);
   assert(k.utcAt(14000) == 5009 && k.utcAt(14700) == 5009 && k.utcAt(14999) == 5009);
 
+  // A task may have read millis() just before a new time came. That's a moment earlier, not 49 days later.
+  assert(k.utc(14999) == 5009 && k.utc(14000) == 5009 && k.utc(13999) == 5008);
+  assert(k.millisInSecond(14999) == 999 && k.millisInSecond(14000) == 0);
+  k.tick(14999);
+  assert(k.utc(15999) == 5010);
+
   // Days without a new source: the anchor moves, so the millis() rollover changes nothing.
   TimeKeeper long_;
   long_.offer(TimeQuality::Clock, 1767268800, UINT32_MAX - 5000);
