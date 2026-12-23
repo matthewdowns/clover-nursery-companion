@@ -54,6 +54,6 @@ export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTi
 export { elapsedMinutes, maybeForgotten, minutesBetween, sideSeconds } from './timers.ts'
 export type * from './types.ts'
 export {
-  american, metric, readLength, readTemperature, readVolume, readWeight, showLength, showTemperature, showVolume, showWeight,
-  type Read, type Shown, type ShownTemperature, type Units,
+  addVolumes, american, metric, readLength, readTemperature, readVolume, readWeight, showLength, showTemperature, showVolume, showWeight,
+  stepVolume, type Read, type Shown, type ShownTemperature, type Units,
 } from './units.ts'

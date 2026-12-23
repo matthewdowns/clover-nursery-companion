@@ -42,7 +42,7 @@ function hills(canvas: HTMLCanvasElement): Paint {
       known = log.value
       slept = sleeping
     }
-    const is = landUntil(log.value.sleeps.map((one) => [one.from, one.to]), t - 48, t, sleeping)
+    const is = landUntil(log.value.sleeps.map((one) => [one.from, one.to]), log.value.feeds.map((one) => one.t), t - 48, t, sleeping)
     const k = moves.at('land', time, 1)
     const before = was
     shown = before && k < 1 ? (x) => lerp(before(x), is(x), k) : is

@@ -2,6 +2,7 @@
 import { clamp, random } from './day.ts'
 
 export type Ctx = CanvasRenderingContext2D
+export type Id = string | number
 
 export class Painter {
   readonly #canvas: HTMLCanvasElement
@@ -85,7 +86,7 @@ export class Moves {
 
 // Numbers that glide to wherever they're told to be
 export class Glide {
-  #all = new Map<number, number>()
+  #all = new Map<Id, number>()
   #now = 0
   #last = 0 // how long the last frame took
   #far = false
@@ -97,7 +98,7 @@ export class Glide {
     this.#far = false
   }
 
-  to(id: number, target: number, near: number) {
+  to(id: Id, target: number, near: number) {
     const had = this.#all.get(id)
     let v = had === undefined || still() ? target : target + (had - target) * Math.exp(-this.#last / 90)
     if (Math.abs(v - target) < near) v = target
@@ -112,10 +113,10 @@ export class Glide {
 }
 
 // Things that come and go. Each takes a moment to arrive, and as long to leave after it's gone from the list.
-export class Crowd<T extends { id: number }> {
+export class Crowd<T extends { id: Id }> {
   readonly #long: number
   readonly #gap: number
-  #all = new Map<number, { item: T; here: boolean; start: number }>()
+  #all = new Map<Id, { item: T; here: boolean; start: number }>()
   #met = false
 
   // The ones there at first come one after another, `gap` apart. Without a gap they're simply there.

@@ -1,0 +1,111 @@
+// What each entry is called and what it says, in the family's units
+import { addVolumes, elapsedMinutes, showTemperature, showVolume, showWeight, showLength, type Entry, type Kind, type Side } from '../core/index.ts'
+import { bothSides, sideOf, type Diaper, type Feed } from '../day/log.ts'
+import { long, type Local } from './time.ts'
+
+export const sideWords: Record<Side, string> = { left: 'Left side', right: 'Right side' }
+
+// "RSV" and "B12" stay as they are.
+export const lower = (words: string) => (/^.[\p{Ll}\s]/u.test(words) ? words.charAt(0).toLowerCase() + words.slice(1) : words)
+export const upper = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
+
+const parts: Record<string, string> = { '25': '¼', '5': '½', '75': '¾' }
+export function amount(ml: number | undefined, { units }: Local): string {
+  if (ml === undefined) return ''
+  const { text, unit } = showVolume(ml, units)
+  return `${unit === 'oz' ? text.replace(/^(\d+)\.(25|5|75)$/, (_, whole: string, part: string) => (whole === '0' ? '' : whole) + parts[part]) : text} ${unit}`
+}
+
+export const contentsWords: Record<string, string> = { milk: 'Breast milk', formula: 'Formula', mixed: 'Milk and formula', donor: 'Donor milk' }
+
+export const diaperWords = ({ d }: Diaper) =>
+  ({ wet: 'Wet diaper', dirty: 'Dirty diaper', both: 'Wet and dirty diaper', unknown: 'Diaper' })[d.what ?? 'unknown']
+
+export const minutesOf = (one: Entry, now: number) => Math.max(1, elapsedMinutes(one, one.running ? now : (one.end ?? one.at)))
+const lasted = (one: Entry, now: number) => (one.running || one.end !== undefined ? long(minutesOf(one, now)) : '')
+
+// "Right side, for 14 min", "4 oz bottle, from Ash"
+export function feedWords(one: Feed, now: number, local: Local, from = ''): string {
+  if (one.kind === 'breast') {
+    const side = sideOf(one)
+    const where = bothSides(one) ? 'Both sides' : side ? sideWords[side] : 'At the breast'
+    const time = lasted(one, now)
+    return time ? `${where}, for ${time}` : where
+  }
+  const how = amount(one.d.ml, local)
+  const what = one.kind === 'tube' ? (how ? `${how} by tube` : 'By tube') : how ? `${how} bottle` : 'A bottle'
+  return from ? `${what}, from ${from}` : what
+}
+
+const names: Partial<Record<Kind, string>> = {
+  breast: 'Breast feed', bottle: 'Bottle', tube: 'Tube feed', solids: 'Solids', pump: 'Pump', diaper: 'Diaper', sleep: 'Sleep', medicine: 'Medicine',
+  temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', custom: 'Something else', growth: 'Growth', first: 'A first', visit: 'Visit',
+  letter: 'Letter', heart: 'Little heart', pressed: 'Pressed flower', month: 'The month', turn: 'Your turn', photo: 'Photo', milk: 'Milk',
+}
+export const kindWords = (kind: Kind) => names[kind] ?? 'Entry'
+
+// What the family named it. For one of their own kinds that comes from its `item` entry.
+const typedName = (one: Entry, itemName: string) =>
+  ((one.kind === 'medicine' ? one.d.name : one.kind === 'first' ? one.d.title : one.kind === 'custom' ? itemName : '') ?? '').trim()
+
+export function title(one: Entry, itemName = ''): string {
+  if (one.kind === 'diaper') return diaperWords(one)
+  if (one.kind === 'note' && one.d.question) return 'Question for the doctor'
+  return typedName(one, itemName) || kindWords(one.kind)
+}
+// The same inside a sentence: "wet diaper", but "Tylenol"
+export const titleInside = (one: Entry, itemName = '') => typedName(one, itemName) || lower(title(one))
+
+const heads = { underarm: 'under the arm', ear: 'in the ear', forehead: 'on the forehead', rectal: 'rectal', mouth: 'in the mouth', unknown: '' }
+const some = (...words: (string | undefined | false)[]) => words.map((one) => one && one.trim()).filter(Boolean).join(', ')
+
+export function weight(grams: number, { units }: Local) {
+  return showWeight(grams, units).map((one) => `${one.text} ${one.unit}`).join(' ')
+}
+export function lengthWords(mm: number, { units }: Local) {
+  const { text, unit } = showLength(mm, units)
+  return `${text} ${unit}`
+}
+
+// The one line under the title. Empty when there's nothing more to say.
+export function details(one: Entry, now: number, local: Local): string {
+  switch (one.kind) {
+    case 'breast':
+      return lower(feedWords(one, now, local))
+    case 'bottle':
+    case 'tube':
+      return some(amount(one.d.ml, local), lower(contentsWords[one.d.contents ?? ''] ?? ''))
+    case 'sleep':
+      return some(lasted(one, now), one.d.place)
+    case 'pump': {
+      const { leftMl, rightMl } = one.d
+      const all = leftMl === undefined || rightMl === undefined ? leftMl ?? rightMl : addVolumes(leftMl, rightMl, local.units)
+      return some(amount(all, local), lasted(one, now))
+    }
+    case 'solids':
+      return some(one.d.foods)
+    case 'diaper':
+      return some(one.d.size !== 'unknown' && one.d.size, one.d.colour !== 'unknown' && one.d.colour, one.d.rash && 'a rash')
+    case 'medicine': {
+      const [much, unit, reason] = [one.d.amount, one.d.unit, one.d.reason].map((words) => words?.trim() ?? '')
+      return some(much && `${much} ${unit}`, reason && `for ${lower(reason)}`)
+    }
+    case 'temperature': {
+      const { value, unit, how = 'unknown' } = one.d
+      if (value === undefined) return ''
+      if (!unit) return some(`${value.toFixed(1)}°`, heads[how]) // Nobody noted which degrees.
+      const shown = showTemperature({ value, unit }, local.units)
+      const typed = `${value.toFixed(1)} °${unit}`
+      return some(shown.typed ? typed : `${typed} (about ${shown.text} ${shown.unit})`, heads[how])
+    }
+    case 'growth':
+      return some(
+        one.d.grams !== undefined && weight(one.d.grams, local), one.d.lengthMm !== undefined && lengthWords(one.d.lengthMm, local),
+        one.d.headMm !== undefined && `head ${lengthWords(one.d.headMm, local)}`,
+      )
+    case 'visit':
+      return some(one.d.with)
+    default:
+      return lasted(one, now)
+  }
+}

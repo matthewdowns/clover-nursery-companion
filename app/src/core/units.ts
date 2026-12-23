@@ -61,6 +61,19 @@ export function readVolume(words: string, units: Units): Read {
   return readPlain(words, 1, 1, 999.9)
 }
 
+// Half an ounce or 10 ml more, or less with -1. Less stops at one step, and leaves what's smaller as it is.
+export function stepVolume(ml: number, steps: number, { volume }: Units): number {
+  const one = volume === 'oz' ? mlInOunce / 2 : 10
+  const had = Math.round((ml / one) * 100) / 100
+  return steps < 0 && had <= 1 ? ml : round(Math.max(1, had + steps) * one, 1)
+}
+
+// Each amount typed in ounces was rounded to be stored, so together they can be 0.1 ml off what they make.
+export function addVolumes(a: number, b: number, units: Units): number {
+  const all = round(a + b, 1)
+  return [all, round(all - 0.1, 1), round(all + 0.1, 1)].find((ml) => showVolume(ml, units).exact) ?? all
+}
+
 function readPlain(words: string, one: number, decimals: number, most: number): Read {
   const typed = parse(words)
   if (typeof typed !== 'number') return typed

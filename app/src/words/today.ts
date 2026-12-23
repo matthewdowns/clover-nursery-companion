@@ -1,0 +1,197 @@
+// What Today says: the sentence, the tiles, the feed button and the corners
+import { civil, minutesBetween, type Child, type Family, type Now, type Side } from '../core/index.ts'
+import { daysBetween } from '../day/line.ts'
+import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Log } from '../day/log.ts'
+import { amount, details, diaperWords, feedWords, sideWords, title } from './entries.ts'
+import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, since, when, whenPiece, type Local, type Piece } from './time.ts'
+
+export interface Here {
+  log: Log
+  now: number
+  local: Local
+  me: number | undefined // The person this phone belongs to
+  nameOf: (person: number | undefined) => string
+}
+
+// ---- The sentence ----
+
+export interface Say {
+  lead: string
+  pieces: Piece[]
+  ago: boolean // "ago" comes after them.
+  big: string // The same in one line
+  more: string
+  time: boolean // It's a time of day, and not how long.
+}
+const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces: [piece], ago: false, big: inWords([piece]), more, time: true })
+
+export const ready: Say = { lead: '', pieces: [], ago: false, big: 'Whenever you’re ready', more: '', time: false }
+
+export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
+  // A bottle given during a breast feed doesn't end it.
+  const one = during(log.feeds, now) ?? lastOf(log.feeds, now)
+  if (!one) return ready
+  const side = sideOf(one)
+  if (endOf(one) > now) {
+    const minutes = minutesBetween(one.at, now)
+    const more = !side ? '' : bothSides(one) ? `${sideWords[side]}, after the ${otherSide(side)}` : sideWords[side]
+    return { lead: 'Feeding', pieces: lengthPieces(minutes), ago: false, big: minutes ? long(minutes) : 'Just started', more, time: false }
+  }
+  const more = feedWords(one, now, local, one.by !== me ? nameOf(one.by) : '')
+  const minutes = since(one.at, now)
+  if (minutes === undefined) return timed('Fed', whenPiece(one.at, now, local), more)
+  return { lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, big: ago(minutes), more, time: false }
+}
+
+// Nobody stays awake for so long. It only means that a sleep wasn't written down.
+const mostAwake = 12 * 3600
+const upSince = (log: Log, now: number) => {
+  const at = awakeSince(log, now)
+  return at !== undefined && now - at < mostAwake ? at : undefined
+}
+
+// For a family that doesn't write feeds down
+export function sleepSentence({ log, now, local }: Here): Say {
+  const one = during(log.sleeps, now)
+  const from = one?.at ?? upSince(log, now)
+  if (from !== undefined) {
+    const minutes = minutesBetween(from, now)
+    return {
+      lead: one ? 'Asleep' : 'Awake', pieces: lengthPieces(minutes), ago: false, big: minutes ? long(minutes) : 'Just now', more: `Since ${when(from, now, local)}`, time: false,
+    }
+  }
+  const woke = awakeSince(log, now)
+  return woke === undefined ? ready : timed('Slept until', whenPiece(woke, now, local), '')
+}
+
+const isNight = (hour: number) => hour >= 18 || hour < 6
+function thatTime(at: number, now: number, { zone }: Local) {
+  // Days that change at six in the morning, so a night is in one of them
+  const evenings = daysBetween(at, now, { offsetAt: (utc) => zone.offsetAt(utc) - 6 * 3600 })
+  const [then, today] = [civil(at, zone).hour, civil(now, zone).hour]
+  if (isNight(then) && isNight(today) && !evenings) return 'Earlier tonight'
+  if (isNight(then) && evenings === 1) return 'Last night'
+  return daysBetween(at, now, zone) ? 'Yesterday' : 'Earlier today'
+}
+
+// While someone looks back in the picture, it says what was going on then.
+export function lookingBack(at: number, { log, now, local, me, nameOf }: Here): Say {
+  const off = (one: { at: number }) => Math.abs(one.at - at)
+  const near = <E extends { at: number }>(list: readonly E[], within: number) => list.filter((one) => one.at <= now && off(one) < within).sort((a, b) => off(a) - off(b))[0]
+  // A tap on a feed goes right to its start. It tells about that one, also if it's a bottle given during another feed.
+  const fed = near(log.feeds, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420)
+  const changed = near(log.diapers, 300)
+  const other = near(log.others, 300)
+  const sleep = during(log.sleeps, at)
+  const up = upSince(log, at)
+  const what = other && [title(other), details(other, now, local)].filter(Boolean).join(', ')
+  const more = fed ? feedWords(fed, Math.min(now, endOf(fed)), local, fed.by !== me ? nameOf(fed.by) : '')
+    : changed ? diaperWords(changed) : what ? what : sleep ? `Asleep since ${clockTime(sleep.at, local)}` : up !== undefined ? `Awake since ${clockTime(up, local)}` : ''
+  return timed(thatTime(at, now, local), clockPiece(at, local), more)
+}
+
+// ---- The tiles ----
+
+export interface Tile {
+  name: string
+  pieces: Piece[]
+  ago: boolean
+  words: string
+}
+const bare = (name: string): Tile => ({ name, pieces: [], ago: false, words: '' })
+
+export function diaperTile({ log, now, local }: Here): Tile {
+  const one = lastOf(log.diapers, now)
+  if (!one) return bare('Diaper')
+  const minutes = since(one.at, now)
+  if (minutes === undefined) {
+    const piece = whenPiece(one.at, now, local)
+    return { name: 'Diaper', pieces: [piece], ago: false, words: inWords([piece]) }
+  }
+  return { name: 'Diaper', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, words: ago(minutes) }
+}
+
+export function sleepTile({ log, now }: Here): Tile & { asleep: boolean } {
+  const one = during(log.sleeps, now)
+  const from = one?.at ?? upSince(log, now)
+  if (from === undefined) return { ...bare('Sleep'), asleep: false }
+  const minutes = minutesBetween(from, now)
+  return { name: one ? 'Asleep' : 'Awake', pieces: lengthPieces(minutes), ago: false, words: long(minutes), asleep: !!one }
+}
+
+// ---- The feed button ----
+
+// side: it asks which one. ask: nobody has said yet how this baby is fed.
+export type FeedAct = Side | 'bottle' | 'tube' | 'amount' | 'switch' | 'stop' | 'side' | 'ask'
+export interface FeedButton {
+  act: FeedAct
+  name: string
+  rest?: string // After the name, on the large button
+  small?: string
+  short?: string // For Blocks
+}
+export interface FeedSay {
+  main: FeedButton
+  beside: FeedButton[]
+  running: boolean
+}
+
+const right: FeedButton = { act: 'right', name: 'Right' }
+const left: FeedButton = { act: 'left', name: 'Left' }
+const bottle: FeedButton = { act: 'bottle', name: 'Bottle' }
+
+export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>): FeedSay {
+  const one = during(log.feeds, now)
+  if (one) {
+    const side = sideOf(one)
+    const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'
+    return {
+      running: true,
+      main: { act: 'stop', name: 'Stop', small: `${what}, ${long(minutesBetween(one.at, now))}` },
+      beside: one.kind === 'breast' ? [{ act: 'switch', name: 'Switch', short: 'Switch side' }] : [],
+    }
+  }
+  if (feeds === 'see') return { running: false, main: { act: 'ask', name: 'Feed' }, beside: [] }
+  if (feeds === 'bottle' || feeds === 'tube') {
+    const much = amount(lastMilk(log, feeds, now).ml, local)
+    const name = feeds === 'tube' ? 'Tube' : 'Bottle'
+    return {
+      running: false,
+      main: { act: feeds, name, ...(much ? { rest: much, small: 'As last time' } : {}) },
+      beside: [...(much ? [{ act: 'amount', name: 'Amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
+    }
+  }
+  const next = nextSide(log, now)
+  if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
+  const last = otherSide(next)
+  return {
+    running: false,
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}` },
+    beside: [last === 'left' ? left : right, bottle],
+  }
+}
+export const mainName = ({ name, rest }: FeedButton) => (rest ? `${name}, ${rest}` : name)
+
+// ---- The corners ----
+
+export interface Corner {
+  bold: string
+  rest: string
+}
+export const who = (child: Child | undefined, now: number, local: Local): Corner => ({ bold: child?.name || 'Baby', rest: child?.born ? age(child.born, now, local) : '' })
+
+const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
+
+// Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
+export function room(heard: Now | null, now: number, local: Local): Corner | undefined {
+  if (!heard?.room) return undefined
+  const { temperatureC, co2Ppm, stuffy } = heard.room
+  if (temperatureC.quality === 'missing' && temperatureC.age === null) return undefined
+  const silent = Math.max(0, now - (heard.utc ?? now))
+  if (temperatureC.quality === 'warming' && silent <= 1800) return { bold: '', rest: 'Air sensor is waking up' }
+  const old = (temperatureC.age ?? Infinity) + silent
+  if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room reading' }
+  const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
+  if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
+  return { bold, rest: stuffy ? 'Getting stuffy' : co2Ppm.quality === 'good' ? 'Fresh' : '' }
+}

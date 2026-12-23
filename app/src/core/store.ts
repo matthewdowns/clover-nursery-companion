@@ -182,7 +182,9 @@ export class Clover {
     this.running = computed(() => [...this.entries.value.values()].filter((one) => one.entry.running))
     this.waiting = computed(() => this.#queue.value.filter((one) => !one.held).length)
     this.held = computed(() => this.#queue.value.filter((one) => one.held))
-    this.zone = computed(() => posixZone(this.#state.value.zone?.rule ?? '') ?? phoneZone)
+    // The rule on its own first, so a new reading from the room doesn't look like a new zone.
+    const rule = computed(() => this.#state.value.zone?.rule ?? '')
+    this.zone = computed(() => posixZone(rule.value) ?? phoneZone)
     this.dayStart = computed(() => dayStartOf(this.single('family')))
     const language = options.language ?? globalThis.navigator?.language ?? ''
     this.units = computed(() => unitsOf(this.single('units'), language))
@@ -698,10 +700,17 @@ export class Clover {
   }
 }
 
+// What someone sets is no longer assumed.
+function told(now: Entry, set: EntrySet): { assumed?: string[] | null } {
+  const given: Record<string, unknown> = { ...set, ...set.d }
+  const left = now.assumed?.filter((name) => given[name] === undefined)
+  return !left || left.length === now.assumed?.length ? {} : { assumed: left.length ? left : null }
+}
+
 // Clover takes the start, end and sides as one, so they're sent together.
 function fullSet(now: Entry, set: EntrySet): EntrySet {
   const d = set.d ? rounded(now.kind, set.d) : undefined
-  const out = { ...set, ...(d ? { d } : {}) } as EntrySet
+  const out = { ...told(now, set), ...set, ...(d ? { d } : {}) } as EntrySet
   const moved = set.at !== undefined || (set.end !== undefined && set.end !== null)
   const sides = sidesOf(now)
   if (!moved || !sides.length || (d && 'sides' in d)) return out

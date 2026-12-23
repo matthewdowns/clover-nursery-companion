@@ -82,7 +82,7 @@ function landOn(d: number): Land {
   const had = lands.get(d)
   if (had) return had
   const sleeps = [-1, 0, 1].flatMap((n) => (d + n > today.value ? [] : dayLog(d + n).sleeps.map((one) => [one.from + n * 24, one.to + n * 24] as const)))
-  if (d === today.value) return landUntil(sleeps, -12, now.value - d * 24, !!asleep.value)
+  if (d === today.value) return landUntil(sleeps, [], -12, now.value - d * 24, !!asleep.value)
   const land = writtenLand(awake(sleeps, -12, 26), -12, 26)
   if (d < -2) lands.set(d, land)
   return land

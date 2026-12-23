@@ -64,14 +64,27 @@ const written = (all: Float32Array, from: number): Land => (t) => {
 export const keepLand = (land: Land, from: number, to: number) =>
   written(Float32Array.from({ length: Math.ceil((to - from) * 60) + 2 }, (_, i) => land(from + i / 60)), from)
 
+// Nobody stays awake for so long. It means that a sleep wasn't written down.
+const unlikely = 8
+
+// The stretches to draw as hills. Where sleep wasn't written down, each feed gets a small hill of its own, and
+// without feeds the land is flat. Feeds may come in any order too, as they do when the clocks go back.
+export const stretches = (sleeps: readonly Span[], feeds: readonly number[], from: number, to: number): Span[] =>
+  awake(sleeps, from, to).flatMap(([a, b]) => {
+    if (b - a <= unlikely) return [[a, b] as const]
+    const own = feeds.filter((t) => t >= a && t <= b).sort((x, y) => x - y)
+    const between = (i: number) => (own[i]! + own[i + 1]!) / 2
+    return own.map((t, i): Span => [Math.max(a, t - 1.3, i ? between(i - 1) : a), Math.min(b, t + 1.8, i < own.length - 1 ? between(i) : b)])
+  })
+
 // The land up to `now`. While they're awake, that stretch carries on a little past it, into the mist.
-export function landUntil(sleeps: readonly Span[], from: number, now: number, asleep: boolean): Land {
+export function landUntil(sleeps: readonly Span[], feeds: readonly number[], from: number, now: number, asleep: boolean): Land {
   const past = sleeps.filter(([a]) => a < now).map(([a, b]): Span => [a, Math.min(b, now)])
-  const all = awake(past, from, now)
-  if (asleep) return landOf(all)
-  const last = all[all.length - 1]
-  const [a, b] = last && last[1] >= now ? all.pop()! : [Math.max(from, ...past.map(([, up]) => up)), now]
-  return landOf([...all, [a, b + Math.max(0.3, (b - a) * 0.7 + 0.05)]])
+  const fed = feeds.filter((t) => t <= now)
+  if (asleep) return landOf(stretches(past, fed, from, now))
+  const woke = Math.max(from, ...past.map(([, up]) => up))
+  if (now - woke > unlikely) return landOf(stretches(past, fed, from, now + 2))
+  return landOf([...stretches(past, fed, from, woke), [woke, now + Math.max(0.3, (now - woke) * 0.7 + 0.05)]])
 }
 
 // The same numbers for the same seed, so a drawing never changes by itself
