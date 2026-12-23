@@ -129,7 +129,12 @@ class Access {
   // The same for those waiting for an answer
   bool request(uint8_t place, uint32_t now, Request& out) const;
 
-  // Forgets every phone, so the setup code works again. For the USB console, on a Clover with no
+  // When Clover starts over: this phone stays, as person 1, and every other phone, code and request goes,
+  // at once. False if flash wouldn't take that, and then it's to be asked again.
+  bool keepOnly(uint32_t phone);
+  static void makeToken(Token& out);
+
+  // Forgets every phone, so the setup code works again. The next still gets a number of its own. For the USB console, on a Clover with no
   // entries. Only on the main loop, which holds the flash gate.
   bool forget();
 
@@ -146,6 +151,8 @@ class Access {
   };
   static bool readPlace(const char* text, Place& out);
   static bool savePlace(uint8_t i, const Place& place);
+  static bool saveNext(uint32_t next);
+  static bool removePlaces(int but);
   static bool over(const Place& place, uint32_t utc);
   static Phone phoneOf(const Place& place, uint32_t utc);
   static Who whoOf(const Place& place);

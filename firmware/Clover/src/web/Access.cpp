@@ -71,12 +71,6 @@ bool readHash(const char* text, uint8_t (&out)[32]) {
   return true;
 }
 
-void makeToken(Access::Token& out) {
-  uint8_t random[Access::tokenDigits / 2];
-  esp_fill_random(random, sizeof random);
-  hexOf(random, sizeof random, out);
-}
-
 void makeCode(Access::Code& out) { snprintf(out, sizeof out, "%08lu", (unsigned long)(random32() % 100000000)); }
 
 void keyOf(uint8_t place, char (&out)[8]) { snprintf(out, sizeof out, "p%u", unsigned(place + 1)); }
@@ -85,6 +79,12 @@ template <size_t size>
 void copyText(char (&out)[size], const char* text) { snprintf(out, size, "%s", text); }
 
 }  // namespace
+
+void Access::makeToken(Token& out) {
+  uint8_t random[tokenDigits / 2];
+  esp_fill_random(random, sizeof random);
+  hexOf(random, sizeof random, out);
+}
 
 // The main loop holds the flash gate for its whole turn, so the gate always comes before lock_ here.
 
@@ -310,19 +310,36 @@ Access::Outcome Access::addLocked(const Grant& grant, uint32_t utc, const char* 
     hashOf(code, place.code);
     if (utc) place.codeEnds = utc + codeSeconds;
   }
-  char next[12];
-  snprintf(next, sizeof next, "%lu", (unsigned long)next_ + 1);
   // The number is used up first, so a power cut between the two can't give it to another phone.
-  Preferences flash;
-  const bool counted = flash.begin(space, false, Settings::partition) && flash.putString(nextKey, next) == strlen(next);
-  flash.end();
-  if (!counted) return Outcome::NotSaved;
+  if (!saveNext(next_ + 1)) return Outcome::NotSaved;
   ++next_;
   if (!savePlace(uint8_t(i), place)) return Outcome::NotSaved;
   places_[i] = place;
   who = whoOf(place);
   ++version_;
   return Outcome::Done;
+}
+
+bool Access::saveNext(uint32_t next) {
+  char text[12];
+  snprintf(text, sizeof text, "%lu", (unsigned long)next);
+  Preferences flash;
+  const bool saved = flash.begin(space, false, Settings::partition) && flash.putString(nextKey, text) == strlen(text);
+  flash.end();
+  return saved;
+}
+
+// Every stored place but this one, ones that couldn't be read too
+bool Access::removePlaces(int but) {
+  Preferences flash;
+  bool removed = flash.begin(space, false, Settings::partition);
+  for (int i = 0; removed && i < maxPhones; ++i) {
+    char key[8];
+    keyOf(uint8_t(i), key);
+    if (i != but && flash.isKey(key)) removed = flash.remove(key);
+  }
+  flash.end();
+  return removed;
 }
 
 // A new token in a place whose last one, if any, never reached its phone
@@ -510,15 +527,36 @@ bool Access::request(uint8_t place, uint32_t now, Request& out) const {
   return true;
 }
 
+bool Access::keepOnly(uint32_t phone) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  const int kept = placeOf(phone);
+  for (int i = 0; i < maxPhones; ++i) {
+    if (i != kept) places_[i] = Place();
+  }
+  for (Request& request : requests_) request = Request();
+  claimed_ = true;
+  ++version_;
+  if (kept >= 0) places_[kept].grant.person = 1;
+  // First what the places also showed: the numbers given out, and that this Clover isn't new.
+  if (!saveNext(next_)) return false;
+  Preferences flash;
+  const bool claimed = flash.begin(space, false, Settings::partition) && flash.putString(claimedKey, "1") == 1;
+  flash.end();
+  if (!claimed || (kept >= 0 && !savePlace(uint8_t(kept), places_[kept])) || !removePlaces(kept)) return false;
+  broken_ = false;
+  return true;
+}
+
 bool Access::forget() {
   std::lock_guard<std::mutex> hold(lock_);
+  if (!saveNext(next_) || !removePlaces(-1)) return false;
   Preferences flash;
-  const bool cleared = flash.begin(space, false, Settings::partition) && flash.clear();
+  const bool cleared = flash.begin(space, false, Settings::partition) && (!flash.isKey(claimedKey) || flash.remove(claimedKey));
   flash.end();
   if (!cleared) return false;
   for (Place& place : places_) place = Place();
   for (Request& request : requests_) request = Request();
-  next_ = 1;
   claimed_ = broken_ = false;
   ++version_;
   return true;
