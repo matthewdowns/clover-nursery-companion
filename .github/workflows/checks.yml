@@ -30,6 +30,7 @@ jobs:
           - ${{ github.event_name == 'workflow_dispatch' && 'macos-latest' || 'macos-26-intel' }}
           - windows-latest
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,9 +57,10 @@ jobs:
           c++ -std=c++17 -Itests/mock -INurseryCompanionWeb tests/timeline.cpp -o timeline-test
           ./timeline-test
       - name: Browser
+        # On Windows, --with-deps spends three minutes on video parts that these tests don't need.
         run: |
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} chromium
           for test in journal firsts garden stories lights caregiver keepsakes; do
             node "tests/$test.cjs"
           done
@@ -70,12 +72,25 @@ jobs:
       matrix:
         os: *systems
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
       - uses: arduino/setup-arduino-cli@v2
+      - name: Find the pinned core's version
+        id: core
+        # Arduino's folder is in the same place on every system, so the cache needs only one path.
+        run: |
+          grep '^CORE = ' tools/clover.py | tr -d ' "' >> "$GITHUB_OUTPUT"
+          echo "ARDUINO_DIRECTORIES_DATA=$RUNNER_TEMP/arduino" >> "$GITHUB_ENV"
+      - &cached-core
+        name: Bring back the core from an earlier run
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/arduino/packages
+          key: ${{ steps.core.outputs.CORE }}-${{ runner.os }}-${{ runner.arch }}
       - name: Install the ESP8266 core and libraries
         run: python tools/clover.py setup
       - name: Compile the generic sketch
@@ -83,32 +98,59 @@ jobs:
       - name: Compile a personalized sketch
         run: python tools/clover.py build --profile profile.example.json
 
-  v2:
-    name: v2 core firmware (${{ matrix.os }})
+  v2-tests:
+    name: v2 tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: *systems
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Host tests and simulator scenarios
+        run: python tools/v2.py test
+
+  v2-firmware:
+    name: v2 ${{ matrix.sketch }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *systems
+        sketch: [core firmware, bench test]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
       - uses: arduino/setup-arduino-cli@v2
-      - name: Host tests and simulator scenarios
-        run: python tools/v2.py test
-      - name: Install the pinned ESP32 core
+      - &v2-core
+        name: Find the pinned core's version
+        id: core
+        run: |
+          grep '^CORE = ' tools/v2.py | tr -d ' "' >> "$GITHUB_OUTPUT"
+          echo "ARDUINO_DIRECTORIES_DATA=$RUNNER_TEMP/arduino" >> "$GITHUB_ENV"
+      - *cached-core
+      - &v2-setup
+        name: Install the pinned ESP32 core
         # The download is large and sometimes stalls on GitHub's runners.
         run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
       - name: Compile for the XIAO ESP32-C5
+        if: matrix.sketch == 'core firmware'
         run: python tools/v2.py build
       - name: Compile the bench test
+        if: matrix.sketch == 'bench test'
         run: python tools/v2.py bench --build-only
 
   v2-app:
     name: v2 app
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -127,16 +169,22 @@ jobs:
           npm run size
       - name: Against the simulator
         working-directory: app
-        run: npm run test:sim
+        env:
+          CLOVER_SIM: ${{ runner.temp }}/sim/clover-sim
+        run: |
+          python ../tools/v2.py sim --build "$RUNNER_TEMP/sim"
+          npm run test:sim
       - uses: arduino/setup-arduino-cli@v2
-      - name: Install the pinned ESP32 core
-        run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
+      - *v2-core
+      - *cached-core
+      - *v2-setup
       - name: Compile the firmware with the app inside
         run: python tools/v2.py build --app-dir app/dist
 
   enclosure:
     name: Enclosure
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -157,6 +205,7 @@ jobs:
   v2-hardware:
     name: v2 housing and wiring
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
