@@ -10,7 +10,7 @@ import { drawHills, paints, type Light } from '../../app/src/look/hills.ts'
 import { redden } from '../../app/src/look/ink.ts'
 
 // Where the phone stands beside the words, and can be used. As in style.css
-export const beside = matchMedia('(min-width: 47.5em) and (min-height: 37.5em)')
+export const beside = matchMedia('(min-width: 47.5em) and (min-height: 30em)')
 
 interface Day {
   t: number

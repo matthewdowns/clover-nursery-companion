@@ -133,6 +133,8 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
 
   check('on a phone, the picture can’t catch a finger, and a button opens the app', hand, async (page) => {
     await wears(page, 'hills', 'day')
+    const button = page.getByRole('link', { name: 'Try it on this phone' })
+    assert.ok((await button.boundingBox())!.height < 72) // In one line
     const picture = page.locator('iframe')
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab')
@@ -149,7 +151,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
     await choose(page, 'Bloom')
     await choose(page, hours.night)
     for (const tap of [
-      () => page.getByRole('link', { name: 'Try it on this phone' }).tap(),
+      () => button.tap(),
       async () => {
         await picture.scrollIntoViewIfNeeded()
         await page.touchscreen.tap(195, 420)
@@ -206,7 +208,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   })
 
   // At a phone's width, the window is as tall as the page, so all of it is looked at.
-  const sizes = [[1280, 720], [1440, 900], [2560, 1440], [960, 680], [820, 1180], [390, 2000], [320, 2100]] as const
+  const sizes = [[1280, 560], [1280, 720], [1440, 900], [2560, 1440], [960, 680], [820, 1180], [390, 2000], [320, 2100]] as const
   for (const [width, height] of sizes) for (const colorScheme of ['light', 'dark'] as const) {
     check(`nothing is faint, cut off or small at ${width} by ${height}, ${colorScheme}`, { ...still, colorScheme, viewport: { width, height } }, async (page) => {
       const wrong: string[] = []
