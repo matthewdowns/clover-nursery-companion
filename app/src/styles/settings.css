@@ -107,6 +107,7 @@
 .settings .portrait p { text-align: center; text-wrap: balance; }
 .settings .off { grid-column: 1 / -1; scroll-margin-bottom: calc(24px + var(--bottom)); }
 .settings .off p { padding: 8px 0 14px; outline: none; }
+.off .ways { animation: rest .8s !important; } /* Two quick taps don't take a phone off. */
 
 /* A small picture of Today */
 [data-look=blocks] .settings .places { padding: 0; gap: 5px; background: none; }
