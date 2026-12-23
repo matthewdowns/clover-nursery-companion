@@ -97,7 +97,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     settle('child', { name: 'Wren', ...birth, ...(due ? { due } : {}) }, idFrom(23, 1), 1)
     if (twins) settle('child', { name: 'Baby B', ...birth, bornAt: 266 }, idFrom(23, 2), 2)
     const feeds = state === 'bottle' || state === 'tube' || state === 'see' ? state : 'both'
-    const care = { feeds, country: metric ? 'GB' : 'US', room: metric ? [16, 20] : [20, 22.2] }
+    const care = { feeds, country: metric ? 'GB' : 'US', room: metric ? [16, 20] : [20, 22.2], ...(state === 'noroom' ? { flowers: false } : {}) }
     share('family', { dayStart: 360, ...care, ...(isLong ? { dedication: 'For Wren, from the two at the window.' } : {}) })
     share('units', metric ? { volume: 'ml', temperature: 'C', weight: 'kg', length: 'cm' } : { volume: 'oz', temperature: 'F', weight: 'lb', length: 'in' })
     if (state !== 'empty' && state !== 'waiting') share('display', { off: state === 'tube' ? ['solids'] : ['solids', 'tube'] })

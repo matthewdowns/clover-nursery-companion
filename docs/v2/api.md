@@ -340,7 +340,7 @@ The reply has one result for each change, in the same order:
 | `unknown` | There's no such entry | Drop the change |
 | `full` | No room | Keep it and say so |
 
-**Conflicts:** two people who edit *different* fields of an entry both get their way. If they change the *same* field to different values, the second gets `conflict` and nothing is overwritten. Editing a removed entry is a conflict too.
+**Conflicts:** two people who edit *different* fields of an entry both get their way. If they change the *same* field to different values, the second gets `conflict` and nothing is overwritten. Editing a removed entry is a conflict too. `assumed` never is: its names merge one by one, so two parents can each correct a guessed value of the same entry.
 
 **The reply's `seq` isn't a place to go on from.** Someone else's changes may lie before it. Only `next` from `GET changes` is.
 
@@ -501,7 +501,7 @@ POST takes any of these. If one can't be used, nothing changes.
 - **`night`** is warm white at `nightLightLevel`, unless a `colour` or `level` comes with it. The flower's own colour comes back after it.
 - **`showing`** is the level the flower really comes to, once its fade is over. It's lower than `level` when a limit holds it down, and `limitedBy` says which: `night` (a dark room or quiet hours), `cap` (the family's current cap), `supply` (a weak charger lowered the cap) or null.
 - **`why`** is there when a flower shows something other than its scene: `cue`, or `feeding` for the glow, which only a flower that's off can show.
-- **A build with one plate** has only `left`.
+- **A build with one plate** has only `left`. Clover can't tell whether its lights are connected: a family that built it without says so in the app, which keeps `"flowers": false` with the family's settings.
 - **After a restart** the flowers are off.
 
 ### `POST lights/cue`

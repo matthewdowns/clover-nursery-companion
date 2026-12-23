@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, offOf, personOf, type Clover, type Kind, type Person } from './core/index.ts'
+import { childOf, familyOf, offOf, personOf, type Clover, type FlowerName, type Kind, type Person } from './core/index.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf } from './day/log.ts'
@@ -65,6 +65,9 @@ export const shapeOf = (number: number | undefined) => personAt(number)?.shape ?
 export const items = said(() => entries.value.flatMap(({ id, kind, d }) => (kind === 'item' && d.name ? [{ id, ...d, name: d.name }] : [])))
 // They're still waiting for the baby.
 export const expecting = computed(() => !!child.value && !child.value.born)
+
+// The flowers on the wall: both, only the left one, or none if Clover was built without
+export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
 
 const units = said(() => clover.units.value)
 export const local = computed((): Local => ({ zone: clover.zone.value, units: units.value, twelve: twelveHours(choices.value), language: navigator.language }))

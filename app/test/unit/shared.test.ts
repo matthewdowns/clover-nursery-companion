@@ -29,10 +29,10 @@ test('a child has a birthday only if it is a real day', () => {
 })
 
 test('a family that has chosen nothing still has everything a screen needs', () => {
-  assert.deepEqual(familyOf(undefined), { feeds: 'see', country: null, room: usualRoom, paused: false, dedication: '' })
-  assert.deepEqual(familyOf(entry('family', { feeds: 'spoon', country: 'usa', room: [30, 10], paused: 'yes' })).room, usualRoom)
-  const family = familyOf(entry('family', { feeds: 'tube', country: 'GB', room: [17, 20.5], paused: true, dedication: 'For Wren' }))
-  assert.deepEqual(family, { feeds: 'tube', country: 'GB', room: [17, 20.5], paused: true, dedication: 'For Wren' })
+  assert.deepEqual(familyOf(undefined), { feeds: 'see', country: null, room: usualRoom, paused: false, flowers: true, dedication: '' })
+  assert.deepEqual(familyOf(entry('family', { feeds: 'spoon', country: 'usa', room: [30, 10], paused: 'yes', flowers: 0 })), familyOf(undefined))
+  const family = familyOf(entry('family', { feeds: 'tube', country: 'GB', room: [17, 20.5], paused: true, flowers: false, dedication: 'For Wren' }))
+  assert.deepEqual(family, { feeds: 'tube', country: 'GB', room: [17, 20.5], paused: true, flowers: false, dedication: 'For Wren' })
 })
 
 test('lists written by another app or a newer one are read as far as they make sense', () => {

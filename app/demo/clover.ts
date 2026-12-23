@@ -46,7 +46,6 @@ export class DemoClover extends FakeClover {
   readonly flowers = new Flowers()
   readonly radio: Radio
   settings: Omit<Settings, 'zone'> = { ...firstSettings }
-  hasFlowers = true
   sensors: 'all' | 'none' | 'old' = 'all' // Old: they stopped an hour ago.
   readings: Readings = {} // In place of the room's own
   warmth = 21.6 // How warm the room is kept, in °C
@@ -214,7 +213,6 @@ export class DemoClover extends FakeClover {
       return no('not_allowed')
     }
     if (this.state === 'erasing' && !whileErasing.includes(asked)) return no('erasing')
-    if (!this.hasFlowers && forLights.includes(asked)) return no('not_found')
     switch (asked) {
       case 'GET now': return yes(this.#now(who))
       case 'GET doses': return yes({ utc: this.#time, doses: this.#doses(who) })
@@ -302,7 +300,7 @@ export class DemoClover extends FakeClover {
         ...(parent ? { pump: last(pump) } : {}),
       },
       night: this.#night(),
-      ...(this.hasFlowers && this.phones.may(who, 'lights') ? { lights: this.#lights() } : {}),
+      ...(this.phones.may(who, 'lights') ? { lights: this.#lights() } : {}),
       ...(parent ? { entries: all.length, storage: this.#storage() } : {}),
     }
   }
@@ -535,7 +533,6 @@ export class DemoClover extends FakeClover {
 
   // Says so if they look different than they did.
   #tellLights() {
-    if (!this.hasFlowers) return
     const look = JSON.stringify(this.#lights(), (name, value) => (name === 'offInSeconds' ? value !== null : value))
     if (this.#look && look !== this.#look) this.tell('lights')
     this.#look = look

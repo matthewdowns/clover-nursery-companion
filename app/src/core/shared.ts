@@ -107,13 +107,14 @@ export interface Family {
   country: string | null // Two letters, such as US
   room: [number, number] // The temperatures the family likes, in °C
   paused: boolean // "Pause Clover"
+  flowers: boolean // False if Clover was built without its lights. It can't tell by itself.
   dedication: string
 }
 
 export const usualRoom: [number, number] = [18, 22]
 
 export function familyOf(entry: Entry | undefined): Family {
-  const { feeds, country, room, paused, dedication } = membersOf(entry)
+  const { feeds, country, room, paused, flowers, dedication } = membersOf(entry)
   const [low, high] = Array.isArray(room) ? room : []
   const fits = typeof low === 'number' && typeof high === 'number' && low >= 5 && high <= 40 && low < high
   return {
@@ -121,6 +122,7 @@ export function familyOf(entry: Entry | undefined): Family {
     country: typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : null,
     room: fits ? [low, high] : usualRoom,
     paused: paused === true,
+    flowers: flowers !== false,
     dedication: textOf(dedication),
   }
 }

@@ -92,7 +92,7 @@ export function openDemo(choices: Choices = {}): Demo {
   if (state === 'new') home.phones.setupCode = codes.setup
   if (state === 'join') home.ashSays = 'yes'
   if (state === 'old') home.sensors = 'old'
-  if (state === 'noroom') Object.assign(home, { sensors: 'none', hasFlowers: false })
+  if (state === 'noroom') home.sensors = 'none'
   if (state === 'full') Object.assign(home, { room: 0, usedBytes: 1400000 - 220 * home.versions.length })
 
   const { you } = family

@@ -84,6 +84,7 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `local` | The time zone, units, 12 or 24 hours and language, which the functions in `src/words` ask for |
 | `child`, `children`, `expecting` | The baby, all of them, and whether the family is still waiting |
 | `people`, `me`, `nameOf(n)`, `shapeOf(n)` | The parents and others, by their number |
+| `flowers` | The lights on the wall by name: `left` and `right`, one of them, or none if Clover was built without. A parent says so in the family's settings, since Clover can't tell |
 | `family`, `off`, `items` | How the baby is fed and so on, the kinds that are switched off, and the family's own things to log |
 | `log`, `feeding`, `asleep` | The last two weeks sorted into feeds, sleeps, diapers and others, and what's running |
 | `night`, `time`, `look` | Whether it's night, `day`, `evening` or `night`, and which look this phone has |
