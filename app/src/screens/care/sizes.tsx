@@ -15,8 +15,8 @@ export const nothing: Typed = { first: '', ounces: '', length: '', head: '' }
 const inPounds = /^\d{0,2}$/
 const inOunces = /^(1[0-5]?|\d?)(\.\d?)?$/
 const inKilos = /^\d{0,2}(\.\d{0,3})?$/
-const across = /^\d{0,3}(\.\d?)?$/
-const fits = (part: Part, units: Units) => (part === 'first' ? (units.weight === 'lb' ? inPounds : inKilos) : part === 'ounces' ? inOunces : across)
+const inLength = /^\d{0,3}(\.\d?)?$/
+const fits = (part: Part, units: Units) => (part === 'first' ? (units.weight === 'lb' ? inPounds : inKilos) : part === 'ounces' ? inOunces : inLength)
 
 export function typedOf(d: Details, units: Units): Typed {
   const [first, ounces] = d.grams === undefined ? [] : showWeight(d.grams, units)
@@ -24,10 +24,12 @@ export function typedOf(d: Details, units: Units): Typed {
   return { first: first?.text ?? '', ounces: ounces?.text ?? '', length: long(d.lengthMm), head: long(d.headMm) }
 }
 
+const most = { length: 1999, head: 999 } // In millimetres
+
 // What was typed, in grams and millimetres. Undefined if one of them can't be read.
 export function readSizes(typed: Typed, units: Units): Pick<Details, 'grams' | 'lengthMm' | 'headMm'> | undefined {
   const all: [keyof Details, Read][] = [
-    ['grams', readWeight(units, typed.first, typed.ounces)], ['lengthMm', readLength(typed.length, units)], ['headMm', readLength(typed.head, units, 999)],
+    ['grams', readWeight(units, typed.first, typed.ounces)], ['lengthMm', readLength(typed.length, units, most.length)], ['headMm', readLength(typed.head, units, most.head)],
   ]
   const out: Record<string, number> = {}
   for (const [name, read] of all) {
@@ -73,12 +75,17 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
     </button>
   )
   const { weight, length } = units.value
+  // A point that was left out makes 225 inches, and Save waits.
+  const across = (which: 'length' | 'head') => {
+    const read = readLength(typed[which], units.value, most[which])
+    return <div><span>{words.sizeWords[which]}{'why' in read && read.why === 'too big' && <small role="status">{words.upTo(most[which], local.value)}</small>}</span>{part(which, length, words.sizeWords[which])}</div>
+  }
   return (
     <>
       <div class="sizes">
         <div><span>{words.sizeWords.weight}</span>{part('first', weight, words.sizeWords.weight)}{pounds && part('ounces', 'oz', words.sizeWords.weight)}</div>
-        <div><span>{words.sizeWords.length}</span>{part('length', length, words.sizeWords.length)}</div>
-        <div><span>{words.sizeWords.head}</span>{part('head', length, words.sizeWords.head)}</div>
+        {across('length')}
+        {across('head')}
       </div>
       {on && <Pad press={press} point={on !== 'first' || !pounds} />}
     </>

@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
 import type { Kind } from '../../src/core/types.ts'
-import { demo, visit } from './demo.ts'
+import { demo, tested, visit } from './demo.ts'
 
 const phone = { look: 'hills', width: 390, height: 844 } as const
 async function open(page: Page, address: string) {
@@ -36,5 +36,18 @@ describe('Health', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: 'Save' }).tap()
     await page.waitForTimeout(500)
     assert.deepEqual([(await newest(page, 'visit')).day, (await newest(page, 'growth')).day], ['2026-12-22', '2026-12-22'])
+  }))
+
+  for (const look of tested) test(`where and when a weight is from need no scrolling on a small phone in ${look}`, () => visit({ look, width: 390, height: 664 }, async (page) => {
+    await open(page, 'growth/new')
+    assert.equal(await sheet(page).locator('.body').evaluate((el) => el.scrollHeight - el.clientHeight), 0)
+  }))
+
+  test('a length without its point says how far a length goes', () => visit(phone, async (page) => {
+    await open(page, 'growth/new')
+    await sheet(page).getByRole('button', { name: 'Length' }).tap()
+    for (const digit of '225') await sheet(page).getByRole('button', { name: digit, exact: true }).tap()
+    await sheet(page).getByText('Up to 78.7 in').waitFor()
+    assert.ok(await sheet(page).getByRole('button', { name: 'Save' }).isDisabled())
   }))
 })

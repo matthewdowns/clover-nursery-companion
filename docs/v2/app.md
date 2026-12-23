@@ -652,7 +652,8 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 ## Growth
 
-- Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields.
+- Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
+- Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. A small change never fills it. No curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
 - "Percentile your doctor gave you" is optional text beside the point.

@@ -96,6 +96,7 @@ export const percentile = 'Percentile your doctor gave you'
 export const percentileSaid = (words: string) => `Percentile your doctor gave you: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
+export const upTo = (mm: number, local: Local) => `Up to ${lengthWords(mm, local)}`
 function oldAt(born: string | null | undefined, at: number, local: Local): string {
   if (!born) return ''
   const { days } = ageAt(born, at, local)
