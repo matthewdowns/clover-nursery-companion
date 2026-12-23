@@ -452,9 +452,10 @@ def planter_skin():
 
 # ================================================================== base
 def base_outline():
-    """Inside the skins' walls, and trimmed at the top so the arch can sit SLIDE low."""
+    """Inside the skins' walls, and trimmed at the top. The arch hooks over this edge, which stops it at the height where its
+    tongues pass the lugs, about SLIDE low. Then it swings flat and slides up."""
     o = outline(BASE_INSET)
-    return o.intersection(affinity.translate(o, 0, -SLIDE).union(rect(-60, 0, 60, YC - 10)))
+    return o.intersection(affinity.translate(o, 0, 0.25 - SLIDE).union(rect(-60, 0, 60, YC - 10)))
 
 
 def upright(corner, pts):

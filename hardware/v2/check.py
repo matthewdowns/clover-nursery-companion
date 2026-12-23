@@ -362,6 +362,15 @@ def check_slide(kit):
                 if v > worst:
                     worst, where = v, f'{v:.2f} mm3 into {what} at y {dy:+.2f}, z {dz:+.2f}'
         check(worst < 0.01, f'the {name} skin goes on along its path and catches no wire', where)
+    # the arch hung on the base's top edge: it stops where its tongues pass the lugs, and swings flat from there
+    def low(dy):
+        return arch.translate((0, -dy, 0))
+    upper, lower = kit.base ^ e.box(-60, 60, 100, 160, -1, 60), fixed ^ e.box(-60, 60, -1, 100, -1, 60)
+    rest = next(dy for dy in np.arange(1.0, 3.0, 0.02) if overlap(low(dy), upper) > 0.01 and dy > e.ENGAGE) - 0.02
+    slack = [dy for dy in np.arange(1.0, 3.0, 0.02) if max(overlap(low(dy).translate((0, 0, z)), lower) for z in np.arange(0, 6, 0.5)) < 0.01]   # between lugs and panel
+    top = e.H - e.WALL                                                   # inside the arch's highest point, at its back edge
+    swung = max(overlap(low(rest).translate((0, rest - top, -e.SKIN_Z0)).rotate((-a, 0, 0)).translate((0, top - rest, e.SKIN_Z0)), fixed) for a in np.arange(0, 6.1, 0.5))
+    check(slack and slack[0] + 0.1 < rest < slack[-1] - 0.1 and swung < 0.01, 'the arch hooks over the base and swings flat', f'rests {rest:.2f} mm low, passes from {slack[0]:.2f} to {slack[-1]:.2f}' if slack else 'no way on')
     # the cable tie goes in and out at the front, on the wall, with everything else in place
     y0, y1 = sum(e.TIE) / 2 - 1.35, sum(e.TIE) / 2 + 1.35
     way = (e.cyl_y(0, y0, y1, e.JACK_Z, 5.95) - e.cyl_y(0, 0, 10, e.JACK_Z, 4.65)) ^ e.box(-8, 8, 0, 10, 0, e.JACK_Z)
