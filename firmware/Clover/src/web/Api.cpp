@@ -22,6 +22,9 @@ constexpr const char* partName[sensorPartCount] = {"pod", "voc", "light", "clock
 int notFound(JsonOut& out) { return apiError(out, 404, "not_found", "There's nothing here."); }
 int badRequest(JsonOut& out, const char* say) { return apiError(out, 400, "bad_request", say); }
 
+// How long ago that was, in ms. The main loop may have noted it a moment after the request came.
+uint32_t since(uint32_t at, uint32_t now) { return at - now < 60000 ? 0 : now - at; }
+
 const char* qualityWord(Quality quality) {
   switch (quality) {
     case Quality::Good: return "good";
@@ -693,7 +696,7 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
     out.key("quality").text(qualityWord(r.quality));
     out.key("age");
     if (missing) out.null();
-    else out.number((request.now - r.at) / 1000);
+    else out.number(since(r.at, request.now) / 1000);
     out.close('}');
   };
   out.open('{');
@@ -1573,7 +1576,7 @@ int Api::wifi(JsonOut& out) const {
 int Api::networks(const ApiRequest& request, JsonOut& out) {
   const NearbyList list = wifi_.nearby();
   WifiReport report = wifi_.report();
-  const bool old = !list.scanned || request.now - list.at >= scanEveryMs;
+  const bool old = !list.scanned || since(list.at, request.now) >= scanEveryMs;
   if (old && !report.scanning && report.trial != Trial::Running) {
     wifi_.scan();
     report.scanning = true;
@@ -1581,7 +1584,7 @@ int Api::networks(const ApiRequest& request, JsonOut& out) {
   out.open('{');
   out.key("scanning").flag(report.scanning);
   out.key("age");
-  if (list.scanned) out.number(int32_t(request.now - list.at) > 0 ? (request.now - list.at) / 1000 : 0);
+  if (list.scanned) out.number(since(list.at, request.now) / 1000);
   else out.null();
   out.key("networks").open('[');
   for (uint8_t i = 0; i < list.count; ++i) {

@@ -2061,6 +2061,10 @@ void roomTests() {
   assert(clover.says(R"("co2Ppm":[500,501,null,503)") && clover.says(R"("temperatureC":[null,null)"));
   assert(clover.get("room/history?step=61") == 400);
   assert(clover.get("room/history?step=60&from=0") == 200 && clover.says("\"next\":90000"));  // At most 1,500 points
+
+  // A reading that comes while a request waits its turn is new, not 49 days old.
+  clover.state.update([&](Readings& r) { r.co2 = {640, Quality::Good, clover.now + 40}; });
+  assert(clover.get("now") == 200 && clover.says(R"("co2Ppm":{"value":640,"quality":"good","age":0})"));
 }
 
 }  // namespace
@@ -2178,6 +2182,10 @@ void wifiTests() {
   assert(clover.wifi.takeScan() && !clover.wifi.takeScan());
   NearbyList list;
   list.scanned = true;
+  list.at = clover.now + 40;  // It came while the request waited its turn.
+  clover.wifi.set(list);
+  clover.wifi.set(report);
+  assert(clover.get("wifi/networks") == 200 && !clover.wifi.takeScan() && clover.says(R"("scanning":false,"age":0,)"));
   list.at = clover.now;
   list.count = 2;
   strcpy(list.network[0].ssid, "Oak House");
