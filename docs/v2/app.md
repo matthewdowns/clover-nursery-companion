@@ -296,7 +296,8 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
 
 - The second line says where the entry is: "3:12 am, on this phone", then "3:12 am, saved".
 - Tapping its text opens Entry.
-- It never slides over content, and never leaves while someone looks at it.
+- **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. In Blocks there's no picture, so the slot is always as high as a receipt.
+- It never leaves while someone looks at it.
 
 ### The feed button
 
@@ -469,7 +470,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 - A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.
 - At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls.
 
-**Receipts:** one for each child, and each names whose it is: "Feeding Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. A receipt grows over the picture, so the shelves stay where the finger expects them, and where the page scrolls, as with large text, it stays in sight.
+**Receipts:** one for each child, and each names whose it is: "Feeding Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
 
 **In an entry,** the first row is *Wren · Lark · Both*. One tap gives the entry to the other one. If each has a feed or a sleep running, the two trade. *Both* isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
 
@@ -1032,6 +1033,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 - **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;
+  - a receipt comes and goes, and no button moves by more than 2 px, in any look, at any size of text;
   - two phones edit different fields and both are kept, or the same field and one is asked;
   - a power cut with entries waiting loses and doubles nothing;
   - four phones stay live and a fifth polls;

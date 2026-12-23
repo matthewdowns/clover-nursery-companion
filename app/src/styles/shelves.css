@@ -76,25 +76,21 @@
 .older b { font-weight: 650; color: var(--tile-ink); }
 .older .icon { flex: none; }
 
-/* What was just written down, with the fixes in a row of their own. It grows over the picture, so the shelves never move. */
-.shelved .slot { height: var(--slot); min-height: 0; align-content: end; }
+/* What was just written down, with the fixes in a row of their own */
 [data-size=large] .shelved .line { height: auto; min-height: auto; }
+[data-size=large] .shelf .byname p { min-height: 2lh; } /* Whatever it says, or "just now" would pull up what's below. */
 .shelved.plain .line { padding-bottom: 12px; }
 @media (min-height: 780px) { .shelved { --slot: 90px; } }
-/* In large text the page scrolls, and this stays in sight. The second of two quick taps does nothing on it. */
-[data-size=large] .shelved .slot:has(.receipt) { position: sticky; top: calc(var(--over, 0px) + var(--top) + 8px); z-index: 2; }
-[data-size=large] .shelved .receipt { position: relative; }
-[data-size=large] .shelved .receipt::after { content: ''; position: absolute; inset: 0; visibility: hidden; animation: shield .5s !important; }
-@keyframes shield { from, to { visibility: visible; } }
-.receipt.fixable { gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
-@media (max-height: 640px) {
-  .fixable button:not(.about) { min-height: 44px; }
-}
+.receipt.fixable { overflow: clip; gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
 .fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0; white-space: normal; }
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
 .fixable b { display: inline; }
 .fixable small { display: inline-block; }
-.fixable button:not(.about) { flex: 1 0 auto; min-height: 46px; padding: 0 5px; }
+[data-size=large] .shelved .receipt b { font-size: min(calc(17 * var(--px)), 7.4cqw); line-height: 1.24; }
+[data-size=large] .fixable .full { display: none; }
+[data-size=large] .fixable .tiny { display: inline; }
+[data-size=large] .fixable button:not(.about) { font-size: min(calc(15 * var(--px)), 6cqw); }
+.fixable button:not(.about) { flex: 1 0 auto; min-height: 44px; padding: 0 5px; }
 @container slot (min-width: 560px) {
   .fixable .about { flex: 1 1 0; }
   .fixable button:not(.about) { flex: none; }
@@ -106,12 +102,11 @@
 @keyframes turned { from { opacity: 0; transform: translateX(calc(var(--way) * 90px)); } }
 
 /* ---- Hills ---- */
-/* It covers the land, so it's as solid as the ground. */
-[data-look=hills] .shelved .receipt { background: linear-gradient(var(--receipt) 0 0), var(--ground); }
 [data-look=hills] .shelved header { position: absolute; right: 24px; top: calc(12px + var(--top)); padding: 0; }
 [data-look=hills] .shelved .words { padding-top: calc(10px + var(--top)); }
 [data-look=hills] .shelved .lead { max-width: calc(100% - 88px); font-size: calc(22 * var(--px)); line-height: calc(27 * var(--px)); letter-spacing: -.3px; }
 .shelved .lead b { font-weight: 650; }
+[data-size=large][data-look=hills] .shelved .lead b { display: block; }
 
 /* ---- Bloom ---- */
 [data-look=bloom] .shelved .lead { max-width: calc(146px * var(--dial, 1)); margin: 0 auto; white-space: normal; line-height: 1.15; }

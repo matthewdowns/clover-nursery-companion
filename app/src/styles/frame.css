@@ -23,8 +23,10 @@
   .fed .detail { margin: 0 11px; padding: 0 0 10px; }
   .fed .baby span { display: none; }
   .ago { margin-bottom: 8px; }
-  .block .buttons:has(:nth-child(3)) { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
-  .block .buttons:has(:nth-child(3)) .main { grid-column: 1 / -1; }
+  .fed .buttons.buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
+  .fed .buttons :is(.main, .main + :last-child) { grid-column: 1 / -1; }
+  [data-size=large] .fed .baby { display: none; }
+  [data-size=large] .fed .detail { font-size: min(calc(16 * var(--px)), 3cqw); }
 }
 @media (max-height: 500px) and (min-width: 540px) and (max-width: 740px) { .feed .text small { display: none; } }
 @media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }

@@ -40,6 +40,9 @@
 [data-look=hills] .tile { border-radius: 32px; }
 [data-look=hills] .pair button { border-radius: 26px; }
 [data-look=hills] .slot { margin-bottom: 10px; }
+/* They can reach up over the land. */
+[data-look=hills] .receipt { background: linear-gradient(var(--receipt) 0 0), var(--ground); }
+:is([data-size=larger], [data-size=large])[data-look=hills] .today .line { background: var(--ground); box-shadow: 0 -10px 12px 4px var(--ground); }
 [data-look=hills] .line { position: relative; align-self: end; margin: 6px 12px 7px; text-align: left; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--soft); text-wrap: pretty; }
 [data-look=hills] button.line::before { content: ''; position: absolute; inset: -14px -12px; }
 [data-look=hills] .line .flower { color: #ffb784; }
