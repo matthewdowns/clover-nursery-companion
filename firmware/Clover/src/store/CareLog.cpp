@@ -16,6 +16,8 @@ constexpr uint8_t fieldFormat = 16;
 constexpr uint8_t fieldFirstSeq = 17;
 constexpr const char* markSpace = "log";
 constexpr const char* markKey = "mark";
+constexpr const char* overSpace = "startover";
+constexpr const char* overKey = "mark";
 constexpr uint32_t burstBytes = 4096;  // One block at a time, so the main loop gets a turn between them
 
 void nameOf(uint32_t number, char (&out)[32]) { snprintf(out, sizeof out, "care/%05lu.log", (unsigned long)number); }
@@ -34,10 +36,19 @@ CareLog::~CareLog() {
 void CareLog::begin(uint32_t (*random)()) {
   random_ = random;
   state_ = State::Failed;
-  if (!flash_.ready()) return;
+  if (flash_.state() == Flash::State::NoPartition) return;
+  over_ = readOver();
+  if (!over_.erasing && !flash_.ready()) return;
   void* room = heap_caps_malloc(sizeof(Draft), MALLOC_CAP_SPIRAM);
   if (!room) return;
   start_ = new (room) Draft;
+  // Before the log's own mark, which would take the missing files for damage.
+  if (over_.erasing) {
+    std::lock_guard<std::mutex> files(flash_.lock());
+    flash_.distrust();
+    state_ = State::Erasing;
+    return;
+  }
   mark_ = readMark();
   std::lock_guard<std::mutex> files(flash_.lock());
   uint32_t low, high;
@@ -49,13 +60,8 @@ void CareLog::begin(uint32_t (*random)()) {
     return;
   }
   if (!high || !mark_.storeId) {
-    // Every folder there will ever be, so the root folder never changes again.
     std::lock_guard<std::mutex> burst(flashGate());
-    for (const char* folder : {"care", "room"}) {
-      const int made = lfs_mkdir(flash_.fs(), folder);
-      if (made != 0 && made != LFS_ERR_EXIST) return;
-    }
-    if (!flash_.settle()) return;
+    if (!flash_.makeFolders()) return;
   }
   loadNumber_ = high ? low : 1;
   loadLast_ = high;
@@ -96,6 +102,123 @@ CareLog::Mark CareLog::readMark() {
   return mark;
 }
 
+// "erasing <from> <to> <phone>", then "erased <from> <to> <phone>" in the same place, so the promise is
+// kept and where this store came from is known at one and the same moment.
+CareLog::Over CareLog::readOver() {
+  Over over;
+  Preferences flash;
+  char text[64] = "", word[8];
+  if (!flash.begin(overSpace, true, Settings::partition)) return over;
+  if (flash.isKey(overKey)) flash.getString(overKey, text, sizeof text);
+  flash.end();
+  unsigned long from[2], to[2], phone;
+  if (sscanf(text, "%7s %8lx%8lx %8lx%8lx %lu", word, &from[0], &from[1], &to[0], &to[1], &phone) != 6) return over;
+  over.erasing = strcmp(word, "erasing") == 0;
+  over.from = uint64_t(from[0]) << 32 | from[1];
+  over.to = uint64_t(to[0]) << 32 | to[1];
+  over.phone = uint32_t(phone);
+  return over;
+}
+
+bool CareLog::writeOver(const Over& over) {
+  char text[64];
+  snprintf(text, sizeof text, "%s %08lx%08lx %08lx%08lx %lu", over.erasing ? "erasing" : "erased",
+           (unsigned long)(over.from >> 32), (unsigned long)(over.from & UINT32_MAX), (unsigned long)(over.to >> 32),
+           (unsigned long)(over.to & UINT32_MAX), (unsigned long)over.phone);
+  std::lock_guard<std::mutex> burst(flashGate());
+  Preferences flash;
+  const bool saved = flash.begin(overSpace, false, Settings::partition) && flash.putString(overKey, text) == strlen(text);
+  flash.end();
+  if (saved) return true;
+  // It may have been stored all the same, and what flash says is what the next start will do.
+  const Over is = readOver();
+  return is.erasing == over.erasing && is.from == over.from && is.to == over.to && is.phone == over.phone;
+}
+
+bool CareLog::startOver(uint32_t phone) {
+  if (state_ != State::Ready) return false;
+  Over over;
+  over.erasing = true;
+  over.from = storeId_;
+  over.phone = phone;
+  while (!over.to || over.to == storeId_) over.to = uint64_t(random_()) << 32 | random_();
+  if (!writeOver(over)) return false;
+  over_ = over;
+  state_ = State::Erasing;
+  step_ = Step::Wipe;
+  clear();
+  return true;
+}
+
+// As a log that has loaded nothing yet
+void CareLog::clear() {
+  while (segmentCount_) release(segments_[segmentCount_ - 1]);
+  entries_ = 0;
+  if (table_) memset(table_, 0, room_ * 2 * sizeof(uint32_t));
+  nextNumber_ = nextSeq_ = 1;
+  leftover_ = 0;
+  share_ = careShare;
+  storeId_ = 0;
+  mark_ = Mark();
+  seq_ = bad_ = lost_ = missing_ = used_ = 0;
+  readOnly_ = ReadOnly::No;
+}
+
+CareLog::Erasing CareLog::eraseSome(const std::function<bool(uint32_t phone)>& forgetPhones) {
+  if (state_ != State::Erasing) return Erasing::Done;
+  switch (step_) {
+    case Step::Wipe: {
+      std::lock_guard<std::mutex> files(flash_.lock());
+      if (flash_.ready()) flash_.distrust();
+      switch (flash_.wipeSome()) {
+        case Flash::Wiped::Some: return Erasing::Looked;
+        case Flash::Wiped::Block: return Erasing::Erased;
+        case Flash::Wiped::Failed: return Erasing::Refused;
+        case Flash::Wiped::All: break;
+      }
+      step_ = Step::Renew;
+      return Erasing::Looked;
+    }
+    case Step::Renew: {
+      bool made;
+      {
+        std::lock_guard<std::mutex> files(flash_.lock());
+        made = flash_.renew();
+      }
+      // The log's own mark is written again here, which forgets the old store's.
+      if (made && startStore(over_.to) && mark_.storeId == over_.to) {
+        step_ = Step::Phones;
+        return Erasing::Looked;
+      }
+      clear();
+      std::lock_guard<std::mutex> files(flash_.lock());
+      flash_.distrust();
+      step_ = Step::Wipe;
+      return Erasing::Refused;
+    }
+    case Step::Phones:
+      if (forgetPhones && !forgetPhones(over_.phone)) return Erasing::Refused;
+      step_ = Step::Finish;
+      return Erasing::Looked;
+    case Step::Finish: break;
+  }
+  Over over = over_;
+  over.erasing = false;
+  if (!writeOver(over)) return Erasing::Refused;
+  over_ = over;
+  used_ = blocks() * blockBytes;
+  state_ = State::Ready;
+  return Erasing::Done;
+}
+
+// The ID goes out in a file now, so it stays the same from here on.
+bool CareLog::startStore(uint64_t id) {
+  storeId_ = id;
+  if (startSegment(0, mostBlocks()) && commit() == Saved::Yes) return true;
+  storeId_ = 0;
+  return false;
+}
+
 // If this can't be stored, saving goes on: the mark is only there to show damage.
 void CareLog::writeMark() {
   char text[32];
@@ -111,6 +234,7 @@ void CareLog::writeMark() {
 }
 
 CareLog::Erased CareLog::erase() {
+  if (state_ == State::Erasing) return Erased::No;  // The store task is at it.
   if (flash_.state() != Flash::State::Damaged) return Erased::Readable;
   std::lock_guard<std::mutex> files(flash_.lock());
   std::lock_guard<std::mutex> burst(flashGate());
@@ -154,10 +278,10 @@ void CareLog::loadSome() {
     if (!flash_.mend("room")) readOnly_ = ReadOnly::Unreadable;
   }
   if (!storeId_ && readOnly_ == ReadOnly::No) {
-    // A new Clover. The ID goes out in a file now, so it stays the same from here on.
-    while (!storeId_) storeId_ = uint64_t(random_()) << 32 | random_();
-    if (!startSegment(0, mostBlocks()) || commit() != Saved::Yes) {
-      storeId_ = 0;
+    // A new Clover
+    uint64_t id = 0;
+    while (!id) id = uint64_t(random_()) << 32 | random_();
+    if (!startStore(id)) {
       state_ = State::Failed;
       return;
     }

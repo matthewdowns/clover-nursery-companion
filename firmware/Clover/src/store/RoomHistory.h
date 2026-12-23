@@ -38,6 +38,8 @@ class RoomHistory {
   // Removes the oldest file that's past its keep, one at a time. True if there may be another.
   bool trim();
   void keepMonths(uint8_t months) { months_ = months; }
+  // What's waiting in memory, when Clover starts over. Its files go with all the others.
+  void forget();
 
   // `count` points from `from` (a multiple of `step`), `step` being 60 or 900 seconds.
   void read(uint32_t from, uint32_t step, uint16_t count, const TimeKeeper& time, RoomPoint* out);

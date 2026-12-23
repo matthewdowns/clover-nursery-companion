@@ -28,6 +28,8 @@ class Flash {
   // Writes the root folder afresh in both of its blocks. littlefs falls back to the older one if the
   // newer is damaged, and that must hold the same folders. Needs lock() and the gate.
   bool settle();
+  // Makes the log's and the room's folders, and settles the root. Needs lock() and the gate.
+  bool makeFolders();
   // Walks every file, as littlefs does to find free space: if it can't, no save works. Files in the
   // `spare` folder that can't be read are removed if that helps. Needs lock() and the gate.
   bool mend(const char* spare);
@@ -38,8 +40,18 @@ class Flash {
   uint32_t totalBytes() const { return config_.block_count * config_.block_size; }
   uint32_t usedBytes();  // Walks every file, so not for each request
 
+  // Starting over, a piece at a time, on the store task while nothing else uses flash. Both need lock()
+  // and take the gate themselves, once for each block, so the main loop goes on between them.
+  static constexpr uint32_t restMs = 50;  // After each block erased, for the main loop
+  enum class Wiped : uint8_t { Some, Block, All, Failed };
+  // Erases the next block that isn't blank already, of the files' partition and then of the one a crash
+  // leaves its memory in. Some: it only looked. Only after distrust(), which starts it from the first.
+  Wiped wipeSome();
+  // A new file system with its folders, on a wiped partition. False leaves it as after distrust().
+  bool renew();
+
  private:
-  bool blank();
+  static bool blank(const esp_partition_t* partition, uint32_t from, uint32_t to);
   bool removeUnreadable(const char* folder);
   static int read(const lfs_config* c, lfs_block_t block, lfs_off_t off, void* data, lfs_size_t size);
   static int program(const lfs_config* c, lfs_block_t block, lfs_off_t off, const void* data, lfs_size_t size);
@@ -48,11 +60,15 @@ class Flash {
 
   static constexpr uint32_t blockBytes = 4096;
   static constexpr uint32_t cacheBytes = 512;
+  static constexpr uint8_t looksAtOnce = 16;  // Blocks read in one piece of wiping
   const esp_partition_t* partition_ = nullptr;
+  const esp_partition_t* crash_ = nullptr;
   lfs_t fs_;
   lfs_config config_;
   std::mutex lock_;
   uint8_t rootErased_ = 0;  // Bit 0 and 1: that block of the root folder's, since settle() began
+  uint32_t wipeAt_ = 0;     // The next block to look at
+  bool paced_ = false;      // littlefs's writes take the gate one by one, and erases rest after it.
   std::atomic<State> state_ {State::NoPartition};
   alignas(4) uint8_t readCache_[cacheBytes];
   alignas(4) uint8_t programCache_[cacheBytes];

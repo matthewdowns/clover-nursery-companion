@@ -1,6 +1,9 @@
 #include "Flash.h"
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <stdio.h>
 #include <string.h>
+#include <initializer_list>
 
 namespace clover {
 
@@ -26,12 +29,10 @@ Flash::Flash() {
   config_.lookahead_buffer = lookahead_;
 }
 
-// True if nothing but the first two blocks was ever written: a first format that lost its power
-// can have touched only those.
-bool Flash::blank() {
+bool Flash::blank(const esp_partition_t* partition, uint32_t from, uint32_t to) {
   uint8_t bytes[128];
-  for (uint32_t at = 2 * blockBytes; at < totalBytes(); at += sizeof bytes) {
-    if (esp_partition_read(partition_, at, bytes, sizeof bytes) != ESP_OK) return false;
+  for (uint32_t at = from; at < to; at += sizeof bytes) {
+    if (esp_partition_read(partition, at, bytes, sizeof bytes) != ESP_OK) return false;
     for (uint8_t b : bytes) {
       if (b != 0xFF) return false;
     }
@@ -42,9 +43,12 @@ bool Flash::blank() {
 Flash::State Flash::begin() {
   partition_ = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_LITTLEFS, "littlefs");
   if (!partition_) return state_ = State::NoPartition;
+  crash_ = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_COREDUMP, "coredump");
   config_.block_count = partition_->size / blockBytes;
   if (lfs_mount(&fs_, &config_) == 0) return state_ = State::Ready;
-  if (!blank()) return state_ = State::Damaged;
+  // Set up only if nothing but the first two blocks was ever written: a first format that lost its power
+  // can have touched only those.
+  if (!blank(partition_, 2 * blockBytes, totalBytes())) return state_ = State::Damaged;
   const bool made = lfs_format(&fs_, &config_) == 0 && lfs_mount(&fs_, &config_) == 0;
   return state_ = made ? State::Formatted : State::Damaged;
 }
@@ -59,6 +63,7 @@ bool Flash::remount() {
 void Flash::distrust() {
   if (ready()) lfs_unmount(&fs_);
   state_ = State::Damaged;
+  wipeAt_ = 0;
 }
 
 bool Flash::format() { return state_ == State::Damaged && lfs_format(&fs_, &config_) == 0; }
@@ -70,6 +75,47 @@ bool Flash::settle() {
     if (n == 200 || lfs_setattr(&fs_, "/", 's', &n, 1) != 0) return false;
   }
   return true;
+}
+
+// Every folder there will ever be, so the root folder never changes again.
+bool Flash::makeFolders() {
+  for (const char* folder : {"care", "room"}) {
+    const int made = lfs_mkdir(&fs_, folder);
+    if (made != 0 && made != LFS_ERR_EXIST) return false;
+  }
+  return settle();
+}
+
+Flash::Wiped Flash::wipeSome() {
+  if (state_ != State::Damaged) return Wiped::Failed;
+  const uint32_t files = config_.block_count, all = files + (crash_ ? crash_->size / blockBytes : 0);
+  for (uint8_t looks = 0; looks < looksAtOnce; ++looks, ++wipeAt_) {
+    if (wipeAt_ >= all) return Wiped::All;
+    const esp_partition_t* partition = wipeAt_ < files ? partition_ : crash_;
+    const uint32_t at = (wipeAt_ < files ? wipeAt_ : wipeAt_ - files) * blockBytes;
+    if (blank(partition, at, at + blockBytes)) continue;
+    {
+      std::lock_guard<std::mutex> burst(flashGate());
+      if (esp_partition_erase_range(partition, at, blockBytes) != ESP_OK) return Wiped::Failed;
+    }
+    if (!blank(partition, at, at + blockBytes)) return Wiped::Failed;
+    ++wipeAt_;
+    return Wiped::Block;
+  }
+  return Wiped::Some;
+}
+
+bool Flash::renew() {
+  if (state_ != State::Damaged) return false;
+  paced_ = true;
+  bool made = lfs_format(&fs_, &config_) == 0 && lfs_mount(&fs_, &config_) == 0;
+  if (made) {
+    state_ = State::Formatted;
+    made = makeFolders();
+  }
+  paced_ = false;
+  if (!made) distrust();
+  return made;
 }
 
 bool Flash::mend(const char* spare) {
@@ -109,11 +155,18 @@ int Flash::read(const lfs_config* c, lfs_block_t block, lfs_off_t off, void* dat
 }
 int Flash::program(const lfs_config* c, lfs_block_t block, lfs_off_t off, const void* data, lfs_size_t size) {
   const Flash& self = *static_cast<Flash*>(c->context);
+  std::unique_lock<std::mutex> burst(flashGate(), std::defer_lock);
+  if (self.paced_) burst.lock();
   return esp_partition_write(self.partition_, block * blockBytes + off, data, size) == ESP_OK ? 0 : LFS_ERR_IO;
 }
 int Flash::erase(const lfs_config* c, lfs_block_t block) {
   Flash& self = *static_cast<Flash*>(c->context);
-  if (esp_partition_erase_range(self.partition_, block * blockBytes, blockBytes) != ESP_OK) return LFS_ERR_IO;
+  {
+    std::unique_lock<std::mutex> burst(flashGate(), std::defer_lock);
+    if (self.paced_) burst.lock();
+    if (esp_partition_erase_range(self.partition_, block * blockBytes, blockBytes) != ESP_OK) return LFS_ERR_IO;
+  }
+  if (self.paced_) vTaskDelay(pdMS_TO_TICKS(restMs));
   if (block < 2) self.rootErased_ |= uint8_t(1 << block);
   return 0;
 }

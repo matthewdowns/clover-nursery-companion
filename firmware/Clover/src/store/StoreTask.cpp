@@ -20,7 +20,7 @@ void StoreTask::run(void* self) {
 uint32_t StoreTask::turn(uint32_t now) {
   if (saveAll_ && !saved_) {
     const BoardReport board = state_.board();
-    room_.flush(board.time, now, true);
+    if (care_.state() != CareLog::State::Erasing) room_.flush(board.time, now, true);
     saveVoc(board, now);
     saved_ = true;
   }
@@ -44,6 +44,7 @@ uint32_t StoreTask::turn(uint32_t now) {
     saveVoc(state_.board(), now);
     return 1;
   }
+  if (care_.state() == CareLog::State::Erasing) return erase(now);
   if (room_.flushDue(now) || (retry_ && now - triedAt_ >= retryMs)) {
     triedAt_ = now;
     retry_ = !room_.flush(state_.board().time, now, false);
@@ -64,6 +65,26 @@ uint32_t StoreTask::turn(uint32_t now) {
     }
   }
   return idleMs;
+}
+
+// About 45 ms for each block that holds anything, and a rest after it. The room is still measured and the
+// flowers still move.
+uint32_t StoreTask::erase(uint32_t now) {
+  if (!erasing_) {
+    erasing_ = true;
+    room_.forget();
+    refused_ = retry_ = widened_ = measured_ = false;
+    trimming_ = true;
+    feeding_ = 0;
+    feedSeq_ = used_ = 0;
+  }
+  if (refused_ && now - triedAt_ < retryMs) return idleMs;
+  std::lock_guard<std::mutex> hold(care_.lock());
+  const CareLog::Erasing done = care_.eraseSome(forgetPhones_);
+  refused_ = done == CareLog::Erasing::Refused;
+  if (refused_) triedAt_ = now;
+  if (done == CareLog::Erasing::Done) erasing_ = false;
+  return done == CareLog::Erasing::Erased ? Flash::restMs : 1;
 }
 
 void StoreTask::followFeeds(uint32_t now) {

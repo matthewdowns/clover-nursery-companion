@@ -8,11 +8,15 @@
 // without a word, so the store's ID and the last confirmed seq are also kept in the `settings`
 // partition. That shows what is missing.
 //
+// Starting over leaves a mark there too, before anything is erased. While it says so, the old records
+// are nobody's: a start that finds it goes on erasing, whatever state it finds flash in.
+//
 // The loop never takes lock(). It may call state(), readOnly(), seq(), storeId(), entries(),
 // badBytes(), lostFiles(), missing(), usedBytes() and roomBytes().
 #pragma once
 #include <stdint.h>
 #include <atomic>
+#include <functional>
 #include <mutex>
 #include "Flash.h"
 #include "Record.h"
@@ -21,7 +25,7 @@ namespace clover {
 
 class CareLog {
  public:
-  enum class State : uint8_t { Loading, Ready, Failed };
+  enum class State : uint8_t { Loading, Ready, Failed, Erasing };
   enum class Saved : uint8_t { Yes, Full, No };
   // Why nothing can be saved: newer firmware wrote some of it, or a file couldn't be read. What did
   // load can still be read and downloaded.
@@ -46,6 +50,18 @@ class CareLog {
   // first, because a passing fault mustn't cost a family its records.
   enum class Erased : uint8_t { Yes, No, Readable };
   Erased erase();
+
+  // A parent starts over, with this phone the only one that stays. Forgets everything in memory at
+  // once, and promises flash the rest. False if that couldn't be stored: then nothing has changed.
+  // Only while Ready. Needs lock().
+  bool startOver(uint32_t phone);
+  // The next piece of it, while Erasing, on the store task. forgetPhones(phone) stores that the others
+  // are gone, and is asked until it's true. After Refused, wait before the next. Needs lock().
+  enum class Erasing : uint8_t { Looked, Erased, Refused, Done };
+  Erasing eraseSome(const std::function<bool(uint32_t phone)>& forgetPhones);
+  uint32_t keptPhone() const { return over_.phone; }
+  // The store that was erased to make this one, or 0 if this Clover was new.
+  uint64_t previousStoreId() const { return storeId_ && storeId_ == over_.to ? over_.from : 0; }
 
   std::mutex& lock() { return lock_; }
   State state() const { return state_; }
@@ -124,6 +140,19 @@ class CareLog {
     uint32_t seq = 0;  // The last confirmed one, or a little less if that couldn't be stored
   };
 
+  // What it remembers of starting over
+  struct Over {
+    bool erasing = false;  // Until the last step
+    uint64_t from = 0;     // The store erased
+    uint64_t to = 0;       // The one after it. Chosen first, so every step can be done again.
+    uint32_t phone = 0;    // The one that stays
+  };
+  enum class Step : uint8_t { Wipe, Renew, Phones, Finish };
+
+  static Over readOver();
+  static bool writeOver(const Over& over);
+  void clear();
+  bool startStore(uint64_t id);
   static Mark readMark();
   void writeMark();
   int findFiles(uint32_t& low, uint32_t& high);
@@ -161,6 +190,8 @@ class CareLog {
   uint32_t nextSeq_ = 1;
   uint64_t storeId_ = 0;
   Mark mark_;
+  Over over_;
+  Step step_ = Step::Wipe;
   std::atomic<uint32_t> bad_ {0};
   std::atomic<uint32_t> lost_ {0};
   std::atomic<uint32_t> missing_ {0};

@@ -235,6 +235,14 @@ void RoomHistory::read(uint32_t from, uint32_t step, uint16_t count, const TimeK
   put();
 }
 
+void RoomHistory::forget() {
+  std::lock_guard<std::mutex> hold(lock_);
+  first_ = count_ = 0;
+  average_ = RoomAverage();
+  any_ = false;
+  months_ = monthsKept;
+}
+
 bool RoomHistory::trim() {
   if (!flash_.ready()) return false;
   std::lock_guard<std::mutex> hold(flash_.lock());
