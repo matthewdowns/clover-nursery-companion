@@ -114,7 +114,7 @@
 .us .block .buttons { position: relative; margin-top: auto; }
 .us .them .buttons { grid-template-columns: 1.7fr 1fr; }
 .us .them .buttons:not(:has(:nth-child(2))), [data-size=large] .us .them .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
-.us .them .buttons button { min-height: calc(var(--keys) + 4px); padding: 4px 8px; border-radius: 31px; gap: 8px; }
+.us .them .buttons button { min-height: calc(var(--keys) + 4px); padding: 4px 8px; border-radius: 31px; gap: 8px; white-space: normal; text-wrap: balance; line-height: 1.15; }
 .us .kept .buttons { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }

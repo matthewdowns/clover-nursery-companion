@@ -40,3 +40,4 @@
 [data-size=large] .fed .buttons:has(:nth-child(3)) .main { grid-column: 1 / -1; }
 [data-size=large][data-look=blocks] .slot { margin: 0; }
 [data-size=large] .waiting .block.fed { grid-template: 'look' minmax(200px, 1fr) 'buttons' auto / minmax(0, 1fr); }
+[data-size=large] .slot :is(.line, .room) { min-height: 44px; }

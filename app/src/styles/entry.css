@@ -193,6 +193,11 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .quarters span { padding-left: 8px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(20 * var(--px)); white-space: nowrap; }
 .quarters .more { grid-column: 2 / -1; min-height: 44px; border-radius: 13px; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); }
 .quarters small { color: var(--sheet-soft); font-size: calc(13 * var(--px)); }
+/* On a small phone with the largest text, half an hour stands under the other half. */
+@media (max-width: 350px), (max-height: 500px) and (max-width: 735px) {
+  [data-size=large] .quarters > div { grid-template-columns: calc(56 * var(--px)) repeat(2, 1fr); }
+  [data-size=large] .quarters span { grid-row: span 2; }
+}
 .cell { position: relative; min-height: 50px; padding: 3px; display: grid; gap: 2px; border-radius: 13px; background: var(--line); }
 .cell.slept { background: var(--slept); }
 .cell.slept:has(+ .slept) { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -4px; }

@@ -58,7 +58,7 @@
   .sheet > .foot::before { display: none; }
   .kinds { grid-template-columns: repeat(auto-fit, minmax(max(18%, calc(96 * var(--px))), 1fr)); }
   .ways { grid-template-columns: repeat(auto-fit, minmax(max(20%, calc(120 * var(--px))), 1fr)); }
-  .ways .wide { padding-inline: 12px; }
+  :is(.ways, .both) .wide { padding-inline: 12px; }
   /* Digits have the right half. What they change stays on the left, over the button that keeps it. */
   .sheet > .body:has(> :is(.digits-pad, .sizes, .reading)) { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
   .sheet > .body:has(> :is(.digits-pad, .sizes, .reading)) + .foot { grid-area: 2 / 1 / 3 / 3; width: 50%; background: var(--sheet); }
@@ -75,6 +75,7 @@
 @media (max-height: 340px) and (min-width: 540px) {
   [data-size=large] .sheet:not(:has(.digits-pad)) > .foot { max-height: 100%; overflow: hidden auto; } /* It never covers the title. */
   .sheet .palette button { font-size: min(calc(17 * var(--px)), 3.2vw); }
+  [data-size=large] .there p { font-size: 6.4vw; }
 }
 
 /* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
