@@ -65,10 +65,13 @@ export async function faint(page: Page) {
       range.selectNodeContents(one)
       const size = parseFloat(style.fontSize), large = size >= 24 || (size >= 18.66 && parseInt(style.fontWeight) >= 700)
       for (const { left, top, right, bottom } of range.getClientRects()) {
-        const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x, high = Math.min(innerHeight, bottom) - y
-        const over = wide > 2 && high > 2 && document.elementFromPoint(x + wide / 2, y + high / 2)
-        if (fades.some((one) => bottom > one.from && top < one.top && left < one.right && right > one.left) && goesOn(el)) continue
-        if (over && (el.contains(over) || over.contains(el))) found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
+        const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x
+        let high = Math.min(innerHeight, bottom) - y
+        const bare = (down: number) => { const over = document.elementFromPoint(x + wide / 2, y + down); return !!over && (el.contains(over) || over.contains(el)) }
+        if (wide <= 2 || high <= 2 || !bare(high / 2)) continue
+        while (high > 2 && !bare(high - 1)) high-- // The tabs may lie over the lower part of it.
+        if (fades.some((one) => y + high > one.from && top < one.top && left < one.right && right > one.left) && goesOn(el)) continue
+        found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
       }
     }
     return found
