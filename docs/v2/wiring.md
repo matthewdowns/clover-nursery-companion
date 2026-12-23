@@ -281,38 +281,43 @@ Push each part in from the front and solder it on the back.
 
 #### Meter checks before power
 
-The XIAO is still off, and nothing is plugged in. Set the meter to beep.
+The XIAO is still off, and nothing is plugged in. Set the meter to beep, and probe the joints on the back.
 
-1. **Supplies.** None of these may beep steadily: **E1 and E2**, **E2 and E3**, **E1 and E3**, **A12 and A14**. A short chirp from a capacitor is fine.
-2. **Neighbouring holes.** None of these may beep. A hair of solder between two of them could damage something.
+1. **None of these may beep.** A short chirp from a capacitor is fine.
 
 <!-- bridges: from tools/v2_wiring.py -->
-| Holes | A bridge here |
+| Holes | If they're joined |
 | --- | --- |
-| E1 and E2 | Shorts the charger |
-| E2 and E3 | Shorts 3.3 V |
-| N9 and O9 | Shorts the lights' 5 V |
-| A13 and A14 | Puts 5 V on the light data wire |
-| Q4 and Q5 | Joins 3.3 V to SDA |
-| Q5 and Q6 | Joins SDA to SCL |
-| Q6 and Q7 | Joins SCL to ground |
-| K5 and K6 | Joins SDA to SCL |
+| E1 and E2, E2 and E3 | The charger or the 3.3 V is shorted |
+| E1 and E3 | 5 V destroys the XIAO and the sensors |
+| E10 and F10 | 5 V reaches XIAO pin D7 and can destroy it |
+| N9 and O9 | The lights' 5 V is shorted |
+| F13 and G13, G10 and H10, H13 and I13, I10 and J10, J10 and K10, J13 and K13 | The chip overheats |
+| A12 and A13, A13 and A14 | The lights stay dark |
+| Q4 and Q5, Q5 and Q6, Q6 and Q7 | No sensor answers |
 <!-- /bridges -->
 
-3. **These should beep:**
+2. **All of these should beep:**
 
-   | From | To |
-   | --- | --- |
-   | E2 | A9, A12, C11, K10, N3, O9, Q2, and Q7 to T7 |
-   | E1 | C1 and P1 |
-   | A1 | A14, C13, E13, F13 and N9 |
-   | E3 | Q4 to T4 |
-   | K5 | Q5 to T5 |
-   | K6 | Q6 to T6 |
-   | E7 | E9 and E10 |
-   | L9 | A13 |
+<!-- beeps: from tools/v2_wiring.py -->
+| From | To |
+| --- | --- |
+| E1 | C1, P1 |
+| A1 | A14, C13, E13, F13, N9 |
+| E2 | A9, A12, C11, K10, N3, O9, Q2, Q7 to T7 |
+| E3 | Q4 to T4 |
+| K5 | Q5 to T5 |
+| K6 | Q6 to T6 |
+| K1 | L1, L2, L3 |
+| E7 | E9, E10 |
+| F10 | G10 |
+| H9 | H10, I10 |
+| L9 | A13 |
+| H13 | G13 |
+| J13 | I13 |
+<!-- /beeps -->
 
-4. **Now set the meter to ohms:**
+3. **Now set the meter to ohms:**
 
    | Between | Reading |
    | --- | --- |
