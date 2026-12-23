@@ -2,6 +2,7 @@
 import { Fragment } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
+import { still } from '../../look/canvas.ts'
 import { child, clover, entries, family, local, me, nameOf, now, people } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, Field } from '../../ui/kit.tsx'
@@ -98,7 +99,7 @@ export function Medicine({ id }: { id: string }) {
   const set = (some: Partial<Form>) => setForm((was) => ({ ...(was ?? blank), ...some }))
   const start = (some: Partial<Form>) => {
     set({ ...blank, ...some })
-    requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+    requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }))
   }
 
   const save = () => {

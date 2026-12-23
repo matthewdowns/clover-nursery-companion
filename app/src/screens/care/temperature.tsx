@@ -43,7 +43,7 @@ export function Temperature({ id }: { id: string }) {
     else void other({ kind: 'temperature', ...theChild(), ...(at === undefined ? {} : { at }), d })
     shut()
   }
-  const number = <>{shown || <span class="none">{unit === 'C' ? '37.0' : '98.6'}</span>}</>
+  const number = <>{shown || <span class="none">0.0</span>}</> // Never an example: somebody could take it for a reading
 
   return (
     <Sheet title={old ? words.changeDose : words.temperature} kind="care temperature">

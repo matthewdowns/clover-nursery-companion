@@ -1,5 +1,6 @@
 // The first two weeks, a day at a time: what was logged, without a target, and what the doctors say about that day
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
+import { dayAt } from '../../core/index.ts'
 import { child, clover, family, local, log, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -16,12 +17,15 @@ export function Expect({ id }: { id: string }) {
   const today = born ? Math.max(0, ageAt(born, now.value, local.value).days) : 0
   const [day, setDay] = useState(Math.min(lastFirstDay, /^\d+$/.test(id) ? Number(id) : today))
   const [way, setWay] = useState('')
+  // The phone only has the last two weeks at hand, so older days wait for their entries.
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => { if (born) void clover.loadFrom(noon(born) - DAY / 2).then(setLoaded) }, [born])
   const turn = (days: number) => {
     setDay(day + days)
     setWay(days > 0 ? 'on' : 'back')
   }
   const { country, feeds } = family.value
-  const early = !!born && !!due && noon(due) - noon(born) >= 21 * DAY
+  const early = !!born && !!due && noon(due) - noon(born) > 20.5 * DAY // Three weeks, also across a clock change
   const said = whatToExpect(country, day, { name, feeds, early })
   const card = diaperCard(country)
 
@@ -32,7 +36,7 @@ export function Expect({ id }: { id: string }) {
         <button class="turn" disabled={!day} aria-label={words.dayNumber(day - 1)} onClick={() => turn(-1)}><Icon name="earlier" /></button>
         <button class="turn" disabled={day === lastFirstDay} aria-label={words.dayNumber(day + 1)} onClick={() => turn(1)}><Icon name="later" /></button>
       </div>
-      {born && day <= today && <Marks born={born} day={day} isToday={day === today} />}
+      {born && day <= today && (loaded || today - day < 13) && <Marks born={born} day={day} isToday={day === today} />}
       <div key={day} class={`parts ${way}`}>
         {said.early && <p class="early">{said.early}</p>}
         {said.parts.map((one) => <section key={one.title}><h3>{one.title}</h3><p>{one.words}</p></section>)}
@@ -46,8 +50,7 @@ export function Expect({ id }: { id: string }) {
 
 // One mark for each feed and diaper. Today counts back 24 hours, so there's something to see at 2 am too.
 function Marks({ born, day, isToday }: { born: string; day: number; isToday: boolean }) {
-  const start = noon(born) - DAY / 2 + day * DAY
-  const [from, to] = isToday ? [now.value - DAY, now.value + 1] : [start, start + DAY]
+  const { from, to } = isToday ? { from: now.value - DAY, to: now.value + 1 } : dayAt(noon(born) + day * DAY, local.value.zone, 0)
   const inside = (one: { at: number }) => one.at >= from && one.at < to
   const diapers = log.value.diapers.filter(inside)
   const all = [
@@ -55,7 +58,8 @@ function Marks({ born, day, isToday }: { born: string; day: number; isToday: boo
     ['wet', words.rows.wet, diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length],
     ['dirty', words.rows.dirty, diapers.filter(({ d }) => d.what === 'dirty' || d.what === 'both').length],
   ] as const
-  if (!all.some(([, , count]) => count) && !clover.whole.value) return null
+  // An empty day says nothing about the baby, only about who had time to write.
+  if (!all.some(([, , count]) => count)) return null
   return (
     <section class="marks">
       <h3>{isToday ? words.pastDay : words.thatDay}</h3>

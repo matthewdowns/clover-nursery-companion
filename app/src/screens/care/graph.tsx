@@ -1,6 +1,6 @@
 // One plain graph: the family's own points, joined by a line. It's drawn as each look draws, and the Book prints it.
 import type { ComponentChildren } from 'preact'
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { utcOf } from '../../core/index.ts'
 import { child, local, look } from '../../state.ts'
 import type { LookName } from '../../ui/choices.ts'
@@ -59,6 +59,7 @@ interface Props {
 
 export function Graph({ points, measure, chosen, onChoose, width: given }: Props) {
   const box = useRef<HTMLDivElement>(null)
+  const id = useId()
   const [room, setRoom] = useState({ width: given ?? 340, em: 14 })
   useLayoutEffect(() => {
     const el = box.current!
@@ -113,11 +114,11 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
     <div class="graph" ref={box} style={given ? { width: given } : undefined} onPointerDown={onChoose && choose} onPointerMove={onChoose && choose}>
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={graphLabel(measure, points, local.value)}>
         <defs>
-          <linearGradient id={`land-${measure}`} x1="0" y1="0" x2="0" y2="1"><stop class="land-top" offset="0" /><stop class="land-foot" offset="1" /></linearGradient>
-          <linearGradient id={`edge-${measure}`}><stop offset=".84" stop-color="#fff" /><stop class="land-edge" offset="1" stop-color="#fff" /></linearGradient>
-          <mask id={`fade-${measure}`} maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill={`url(#edge-${measure})`} /></mask>
+          <linearGradient id={`${id}land`} x1="0" y1="0" x2="0" y2="1"><stop class="land-top" offset="0" /><stop class="land-foot" offset="1" /></linearGradient>
+          <linearGradient id={`${id}edge`}><stop offset=".84" stop-color="#fff" /><stop class="land-edge" offset="1" stop-color="#fff" /></linearGradient>
+          <mask id={`${id}fade`} maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill={`url(#${id}edge)`} /></mask>
         </defs>
-        {land.length > 1 && <path class="land" fill={`url(#land-${measure})`} mask={`url(#fade-${measure})`} d={`${drawing.path(land)}L${n(land.at(-1)!.x)} ${n(ground)}L${n(land[0]!.x)} ${n(ground)}Z`} />}
+        {land.length > 1 && <path class="land" fill={`url(#${id}land)`} mask={`url(#${id}fade)`} d={`${drawing.path(land)}L${n(land.at(-1)!.x)} ${n(ground)}L${n(land[0]!.x)} ${n(ground)}Z`} />}
         <g class="lines">
           {scale.marks.map(({ value, text }) => (
             <g key={text} transform={`translate(0 ${n(up(value))})`}><path d={`M${n(left)} 0H${width}`} /><text x={em} y={em * 0.35}>{text}</text></g>
