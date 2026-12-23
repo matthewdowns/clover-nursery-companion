@@ -29,6 +29,10 @@ Measurement decode(const uint16_t words[4]) {
   return m;
 }
 
+uint16_t pressureAt(int32_t metres) {
+  return metres ? uint16_t(lroundf(101325 * powf(1 - 2.25577e-5f * float(metres), 5.25588f) / 2)) : usualPressure;
+}
+
 }  // namespace stcc4
 
 namespace sgp41 {

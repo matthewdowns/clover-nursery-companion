@@ -584,6 +584,7 @@ void applySettings() {
   timeService.setQuietHours({uint16_t(values[Setting::QuietStartMinute]), uint16_t(values[Setting::QuietEndMinute])});
   sensors.setRoomLux(values[Setting::DarkLux] / 10.0f, values[Setting::LightLux] / 10.0f);
   sensors.setTemperatureOffset(values[Setting::TemperatureOffsetC] / 10.0f);
+  sensors.setAltitude(int32_t(values[Setting::AltitudeM]));
   flowers.setNightLimit(uint8_t(values[Setting::NightLimitPercent]));
   flowers.scenes().setNightLevel(uint8_t(values[Setting::NightLightLevel]));
   nightLight = values[Setting::NightLight];

@@ -52,6 +52,11 @@ static void stcc4Tests() {
   const uint16_t odd[4] = {0xFFFF, 0xFFFF, 0xFFFF, 0};
   const stcc4::Measurement o = stcc4::decode(odd);
   assert(!o.climateValid && o.co2 == 0 && o.humidity == 100);
+
+  // The standard atmosphere's own table, in the STCC4's steps of 2 Pa
+  const float atmosphere[][2] = {{-400, 106223}, {1500, 84556}, {2000, 79495}, {3000, 70109}, {5000, 54020}};
+  for (const auto& [metres, pascals] : atmosphere) assert(near(stcc4::pressureAt(int32_t(metres)) * 2, pascals, 2));
+  assert(stcc4::pressureAt(0) == 50650);  // Nothing set: what it has when its power comes on, as in the datasheet
 }
 
 static void sgp41Tests() {

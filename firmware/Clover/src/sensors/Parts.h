@@ -12,7 +12,9 @@ constexpr uint16_t startContinuous = 0x218B;  // 1 s sampling; not accepted whil
 constexpr uint16_t stopContinuous = 0x3F86;   // 1200 ms, no ACK meanwhile
 constexpr uint16_t readMeasurement = 0xEC05;  // 1 ms; NACK when no new data
 constexpr uint16_t getProductId = 0x365B;     // 1 ms; not accepted while measuring
+constexpr uint16_t setPressure = 0xE016;      // 1 ms, also while measuring. One word: the air pressure in 2 Pa
 constexpr uint32_t productId = 0x0901018A;
+constexpr uint16_t usualPressure = 101300 / 2;  // What it assumes when its power comes on
 constexpr uint32_t stopMs = 1200;
 constexpr uint32_t bypassMs = 20000;  // The first 20 s of continuous mode report a fixed 390 ppm.
 constexpr uint32_t noDataRetryMs = 150;  // Datasheet: if no data yet, wait 150 ms and read again.
@@ -31,6 +33,9 @@ float humidity(uint16_t raw);
 float humidityAt(float humidity, float celsius, float otherCelsius);
 // words: CO₂, temperature, humidity, status.
 Measurement decode(const uint16_t words[4]);
+// The word for setPressure at this many metres above the sea, by the standard atmosphere.
+// 0 is a family that set nothing, so it's what the STCC4 assumes by itself.
+uint16_t pressureAt(int32_t metres);
 }  // namespace stcc4
 
 // Sensirion SGP41 VOC and NOx sensor.

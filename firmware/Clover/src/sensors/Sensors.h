@@ -29,6 +29,7 @@ class Sensors {
   void setFlowerLevel(uint8_t percentOfCap) { light_.setFlowerLevel(percentOfCap); }
 
   void setTemperatureOffset(float celsius) { pod_.setOffset(celsius); }
+  void setAltitude(int32_t metres) { pod_.setAltitude(metres); }
   void setRoomLux(float dark, float light) { light_.setRoomLux(dark, light); }
   // What the VOC index has learned about the room. See Sgp41.
   VocState vocState() const { return voc_.state(); }

@@ -521,7 +521,7 @@ POST takes any of these and returns them all. If one can't be used, nothing chan
 | `zone` | `{"name": "America/Chicago", "rule": "CST6CDT,M3.2.0,M11.1.0"}`. The name is for showing. Clover works from the POSIX rule. |
 | `quietStartMinute`, `quietEndMinute` | 0–1439, minutes after local midnight. The same twice means none. |
 | `darkLux`, `lightLux` | 0.1–1000, dark below light |
-| `altitudeM` | −400 to 5000. Stored, not used yet. |
+| `altitudeM` | −400 to 5000, in metres. Clover works out the air pressure from it for the CO₂ sensor, which is made for up to about 3,000 m. 0, the default, leaves the sensor what it assumes by itself: 101,300 Pa, as near sea level. |
 | `temperatureOffsetC` | −10 to 10 |
 | `nightLimitPercent` | 1–7 % of the current cap |
 | `wifiBand` | `auto`, `2.4` or `5` |

@@ -41,6 +41,9 @@ struct AccessPoint {
   std::string fault;  // Or "hidden", "noaddress", "refuses" or "overlaps"
 };
 
+// What the CO2 sensor was last told the air pressure is, in Pa, or 0 if nobody has since its power came on
+uint32_t pressureTold();
+
 // Parts that can be unplugged. The pod is the CO2 board and the VOC board together.
 enum PartId { Co2Part, VocPart, LightPart, ClockPart, partCount };
 
@@ -60,6 +63,7 @@ struct World {
   double clockUtcAtBoot = 1767268800;  // The DS3231's time then. It starts right.
   bool sntpStarted = false;
   bool clockStopped = false;           // The DS3231's oscillator-stop flag.
+  bool pressureRefused = false;        // The CO2 sensor won't be told the air pressure.
   int jam = 0;                         // SDA held low: > 0 until that many SCL clocks, < 0 for good.
   bool wireStarted = false;
   bool rmtStarted = false;

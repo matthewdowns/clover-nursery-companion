@@ -160,6 +160,7 @@ void help() {
        "  !coincell dead|good            the clock's coin cell; a dead one loses the time at the next power cut\n"
        "  !jam [stuck]                   a part holds SDA low: freed by clocking, or for good with stuck\n"
        "  !unjam                         the bus is free again\n"
+       "  !pressure refused|taken        the CO2 sensor won't be told the air pressure, or will again\n"
        "  !ntp [YYYY-MM-DDTHH:MM:SSZ]    deliver internet time, once SNTP has started; with a time,\n"
        "                                 the world's time jumps to it first\n"
        "  !clockdrift <seconds>          put the DS3231 that far ahead (or behind, if negative)\n"
@@ -188,6 +189,7 @@ void help() {
        "  !expect light <colour>         stop unless both flowers show that status: green, red, blue, amber,\n"
        "                                 purple or off; one red or one blue for a single flower\n"
        "  !expect said <text>            stop unless the console printed that since the last command\n"
+       "  !expect pressure <Pa>|none     what the CO2 sensor was last told the air pressure is\n"
        "  !expect flower <plate> <r> <g> <b> <w>   stop unless that plate's LEDs show those PWM steps\n"
        "  !expect flowers off            stop unless every LED is dark\n"
        "  !expect current below|above <mA>   the strip's draw now, from its PWM steps\n"
@@ -391,6 +393,12 @@ bool handle(const std::string& raw) {
   } else if (command == "unjam") {
     world().jam = 0;
     note("SDA released");
+  } else if (command == "pressure") {
+    std::string how;
+    words >> how;
+    if (how != "refused" && how != "taken") fail("use !pressure refused|taken");
+    world().pressureRefused = how == "refused";
+    note(how == "refused" ? "the CO2 sensor won't be told the air pressure" : "the CO2 sensor can be told the air pressure");
   } else if (command == "ntp") {
     std::string when;
     sim::World& w = world();
@@ -547,6 +555,9 @@ bool handle(const std::string& raw) {
           fail("expected plate " + std::to_string(plate) + " " + describeLed(want) + ", saw " + describeFlowers());
         }
       }
+    } else if (what == "pressure") {
+      const std::string told = sim::pressureTold() ? std::to_string(sim::pressureTold()) : "none";
+      if (told != rest) fail("expected the CO2 sensor to be told a pressure of " + rest + ", it has " + told);
     } else if (what == "flowers") {
       for (const sim::Led& led : world().strip) {
         if (led != sim::Led()) fail("expected the flowers off, saw " + describeFlowers());
@@ -586,7 +597,7 @@ bool handle(const std::string& raw) {
              " mA, saw " + std::to_string(int(seen + 0.5)) + " mA");
       }
     } else {
-      fail("use !expect light, said, flower, flowers, current, peak, step, upload, status, body, nobody or head");
+      fail("use !expect light, said, pressure, flower, flowers, current, peak, step, upload, status, body, nobody or head");
     }
   } else {
     printf("Unknown simulator command !%s\n", command.c_str());

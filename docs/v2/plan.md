@@ -61,7 +61,6 @@ Build the screens in the order of the [Must list](app.md#order-of-work), against
 
 - **Night can't be set by hand.** No route does it. A choice in the app changes that phone's screen, not the limit on the flowers.
 - **Clover can't learn that an update exists,** so the app can't announce one. Updates need the computer that holds the key.
-- **Altitude is stored but not sent to the CO₂ sensor.**
 - **Home Screen storage on an iPhone is untested** over plain HTTP.
 - **A failed save can still appear after a power cut.** The phone was told `not_saved`, but the entry had reached flash. Sending it again is safe: it answers `same`.
 - **Slow senders can hold the server** for up to 10 s each, because it answers one request at a time.

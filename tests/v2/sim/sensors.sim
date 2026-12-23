@@ -68,3 +68,69 @@ reboot
 sensors
 !expect said Pod (STCC4 + SHT41 at 0x64): ok
 !expect said CO2         390 ppm (warming up
+
+# Without an altitude the CO2 sensor keeps the pressure it assumes by itself.
+!wait 30
+!expect pressure none
+
+# A home at 1,600 m: the sensor is told at once, and its readings go on without another warm-up.
+!http POST /api/v2/join {"code":"$CODE"}
+!http POST /api/v2/settings {"altitudeM":1600}
+!expect status 200
+!wait 0.1
+!expect pressure 83524
+!wait 11
+sensors
+!expect said CO2         1250 ppm (good
+!http GET /api/v2/health
+!expect body "pod":{"state":"ok","errors":0
+
+# It forgets when its power goes, so it's told again after each start.
+!unplug co2
+!wait 40
+!plug co2
+!expect pressure none
+!wait 35
+!expect pressure 83524
+!reset power
+!expect pressure none
+!wait 3
+!expect pressure 83524
+
+# If it won't take it, CO2 goes on without, also from a start, and it's told as soon as it will.
+!pressure refused
+!http POST /api/v2/settings {"altitudeM":2000}
+!wait 60
+!expect pressure 83524
+sensors
+!expect said CO2         1250 ppm (good
+!unplug co2
+!wait 40
+!plug co2
+!wait 60
+!expect pressure none
+sensors
+!expect said CO2         1250 ppm (good
+!expect said Pod (STCC4 + SHT41 at 0x64): ok
+!pressure taken
+!wait 11
+!expect pressure 79496
+
+# Set back to nothing while the bus is stuck: the sensor still has its power, and so the old pressure. Once it answers,
+# it's told what it assumes by itself. After its next start that needs no telling.
+!jam stuck
+!wait 15
+!http POST /api/v2/settings {"altitudeM":0}
+!expect status 200
+!wait 1
+!expect pressure 79496
+!unjam
+!wait 45
+!expect pressure 101300
+!unplug co2
+!wait 40
+!plug co2
+!wait 60
+!expect pressure none
+sensors
+!expect said CO2         1250 ppm (good

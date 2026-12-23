@@ -1,12 +1,12 @@
 #include "Stcc4.h"
-#include "Parts.h"
 
 namespace clover {
 
 using namespace stcc4;
 
-// Probe: stop any measurement left running from before a restart, check the product ID, then
-// start continuous mode. Each step is one transaction; the waits between them are turns away.
+// Probe: stop any measurement left running from before a restart, check the product ID, tell it the
+// air pressure, then start continuous mode. Each step is one transaction; the waits between them are
+// turns away.
 void Stcc4::turn(Bus& bus, uint32_t now) {
   switch (step_) {
     case Step::Stop: {
@@ -25,8 +25,21 @@ void Stcc4::turn(Bus& bus, uint32_t now) {
       if (bus.readWords(address, words, 6) != I2c::Ok) return problem(now);
       if ((uint32_t(words[0]) << 16 | words[1]) != productId) return problem(now);
       health_.found();
-      step_ = Step::Start;
+      // It forgets the pressure when its power goes, so it's told before each start, unless it assumes it anyway.
+      step_ = pressure_ == usualPressure ? Step::Start : Step::Tell;
       return comeBack(now, 1);
+    }
+    case Step::Tell: {
+      const bool measuring = health_.state() == PartState::Ok;
+      const bool taken = bus.command(address, setPressure, &pressure_, 1) == I2c::Ok;
+      told_ = taken ? pressure_ : 0;
+      if (!taken && failed(now)) {
+        step_ = Step::Stop;
+        return;
+      }
+      // Without it CO₂ is only less exact. So the readings go on, and it's told again after the next one.
+      step_ = measuring ? Step::Ask : Step::Start;
+      return comeBack(now, measuring ? firstReadMs : 2);
     }
     case Step::Start:
       if (bus.command(address, startContinuous) != I2c::Ok) return problem(now);
@@ -56,8 +69,8 @@ void Stcc4::turn(Bus& bus, uint32_t now) {
       health_.success();
       health_.ready();
       retried_ = false;
-      step_ = Step::Ask;
-      comeBack(now, readEveryMs);
+      step_ = pressure_ == told_ ? Step::Ask : Step::Tell;
+      comeBack(now, pressure_ == told_ ? readEveryMs : readEveryMs - firstReadMs);
 
       const Measurement m = decode(words);
       climateOk_ = m.climateValid;
@@ -76,6 +89,15 @@ void Stcc4::turn(Bus& bus, uint32_t now) {
       return;
     }
   }
+}
+
+void Stcc4::setAltitude(int32_t metres) {
+  const uint16_t pressure = pressureAt(metres);
+  if (pressure == pressure_) return;
+  pressure_ = pressure;
+  if (step_ != Step::Ask || health_.state() != PartState::Ok) return;  // Then it's told on the way.
+  step_ = Step::Tell;
+  hurry();
 }
 
 void Stcc4::problem(uint32_t now) {

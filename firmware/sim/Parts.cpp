@@ -92,6 +92,7 @@ class Stcc4Part : public SensirionPart {
     SensirionPart::powerOn();
     measuring = false;
     reading_ = false;
+    pressure = 0;
   }
   // After a restart of the board alone, the STCC4 is still measuring.
   void keepMeasuring() {
@@ -103,8 +104,15 @@ class Stcc4Part : public SensirionPart {
   bool write(const uint8_t* data, size_t length) override {
     if (busy()) return false;  // No ACK during stop_continuous_measurement.
     if (length == 0) return true;
-    if (length != 2) return false;
     reading_ = false;
+    uint16_t word;
+    if (length > 1 && data[0] == 0xE0 && data[1] == 0x16) {  // set_pressure_compensation, in steps of 2 Pa
+      if (world().pressureRefused || !args(data, length, &word, 1)) return false;
+      pressure = word * 2 < 40000 ? 40000 : word * 2 > 110000 ? 110000 : word * 2;
+      busyUntil_ = now() + 1;
+      return true;
+    }
+    if (length != 2) return false;
     switch (data[0] << 8 | data[1]) {
       case 0x3F86:  // stop_continuous_measurement
         measuring = false;
@@ -149,6 +157,7 @@ class Stcc4Part : public SensirionPart {
   }
 
   bool measuring = false;
+  uint32_t pressure = 0;  // As told, in Pa. Kept until its power goes, also through a restart of the board alone
 
  private:
   bool reading_ = false;
@@ -369,6 +378,8 @@ void powerCycleParts() {
   stripDark();
 }
 
+uint32_t pressureTold() { return stcc4.pressure; }
+
 std::string saveHardware() {
   const World& w = world();
   std::ostringstream out;
@@ -378,7 +389,8 @@ std::string saveHardware() {
   for (bool in : w.plugged) out << (in ? '1' : '0');
   out << ",coincell=" << w.coinCell << ",true=" << w.trueUtcAtBoot + w.nowMs / 1000.0
       << ",clock=" << w.clockUtcAtBoot + w.nowMs / 1000.0
-      << ",stopped=" << w.clockStopped << ",jam=" << w.jam << ",measuring=" << stcc4.measuring << ",router=" << w.routerUp << ",networks=" << saveNetworks()
+      << ",stopped=" << w.clockStopped << ",jam=" << w.jam << ",measuring=" << stcc4.measuring
+      << ",pressure=" << stcc4.pressure << ",router=" << w.routerUp << ",networks=" << saveNetworks()
       << ",flash=" << saveFlash() << ",ota=" << saveOta() << ",strip=";
   // The LEDs keep showing their last frame through a restart of the board alone.
   for (const Led& led : w.strip) out << std::hex << std::setw(8) << std::setfill('0') << (led.r << 24 | led.g << 16 | led.b << 8 | led.w);
@@ -415,6 +427,7 @@ void loadHardware(const std::string& saved) {
     else if (key == "stopped") w.clockStopped = number != 0;
     else if (key == "jam") w.jam = int(number);
     else if (key == "measuring" && number != 0) stcc4.keepMeasuring();
+    else if (key == "pressure") stcc4.pressure = uint32_t(number);
     else if (key == "strip") {
       for (size_t i = 0; i < stripLength && (i + 1) * 8 <= value.size(); ++i) {
         const uint32_t v = uint32_t(strtoul(value.substr(i * 8, 8).c_str(), nullptr, 16));
