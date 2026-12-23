@@ -169,25 +169,25 @@
 .care .ask [aria-checked=true] .tick svg { opacity: 1; transform: none; }
 .care .ask [aria-checked=true] .question { opacity: .5; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .care .ask .field { margin-top: 10px; }
-[data-look=hills] .care { --ask: 30; }
+[data-look=hills] .care { --ask: 30; --sum: 24; }
 [data-look=bloom] .care { --ask: 21; }
 [data-look=blocks] .care { --ask: 24; }
 .care .numbers { container-type: inline-size; font-size: calc(16 * var(--px)); }
 .care .numbers table { width: 100%; border-collapse: collapse; }
-.care .numbers caption { padding: 0 10px 6px; text-align: left; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.care .numbers caption { padding: 0 10px 6px; text-align: left; text-wrap: balance; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 .care .numbers th { padding: 8px 6px 8px 10px; text-align: left; font-weight: 500; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
-.care .numbers thead th { padding: 8px 10px 8px 0; vertical-align: top; text-align: right; font-weight: 600; font-size: calc(15 * var(--px)); }
+.care .numbers thead th { width: 22%; padding: 8px 10px 8px 0; vertical-align: top; text-align: right; font-weight: 600; font-size: calc(15 * var(--px)); }
 .care .numbers thead small { display: block; text-wrap: balance; font-weight: 500; font-size: calc(13.5 * var(--px)); line-height: calc(17 * var(--px)); color: var(--sheet-soft); }
-.care .numbers td { padding: 6px 10px 6px 0; text-align: right; white-space: nowrap; font: var(--title); font-size: calc(24 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: var(--title-space); font-variant-numeric: tabular-nums; }
+.care .numbers td { padding: 6px 10px 6px 0; text-align: right; white-space: nowrap; font: var(--title); font-size: calc(var(--sum, 22) * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: var(--title-space); font-variant-numeric: tabular-nums; }
 .care .numbers tbody tr { border-top: 1px solid var(--line); }
 /* Where the letters are too large for three columns, each name gets a line of its own. */
 @container (max-width: 20.5em) {
   .care .numbers tr { display: grid; grid-template-columns: repeat(3, 1fr); }
   .care .numbers thead td { display: none; }
-  .care .numbers :is(thead th, td) { padding-left: 10px; text-align: left; white-space: normal; }
+  .care .numbers :is(thead th, td) { width: auto; padding-inline: 10px 0; text-align: left; white-space: normal; }
   .care .numbers tbody th { grid-column: 1 / -1; padding-bottom: 0; color: var(--sheet-soft); }
 }
-.care .footnotes { padding: 10px 10px 0; color: var(--sheet-soft); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
+.care .footnotes { padding: 10px 10px 0; color: var(--sheet-soft); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-wrap: pretty; }
 .care .footnotes li + li { margin-top: 4px; }
 .care .two { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
 

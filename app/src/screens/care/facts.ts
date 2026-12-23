@@ -4,7 +4,7 @@ import { dayAt, utcOf, type Entry, type Kind } from '../../core/index.ts'
 import { isDaily } from '../../day/log.ts'
 import { child, clover, entries, items, local, log, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
-import { titleInside, upper } from '../../words/entries.ts'
+import { details, titleInside, upper } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
 import { amountOf } from './given.ts'
 import { countDays, dosesOf, type Counted } from './sums.ts'
@@ -61,7 +61,7 @@ export function factsSince(from: number): Facts {
     crying: cryingSince(from),
     medicines: dosesOf(mine('medicine', from), from, (one) => [upper(titleInside(one)), amountOf(one), one.d.reason?.trim()].filter(Boolean).join(', '))
       .map(({ what, ids, times }) => ({ id: ids[0]!, what, when: words.givenTimes(times, local.value) })),
-    temperatures: mine('temperature', from).filter((one) => one.d.value !== undefined).map((one) => ({ id: one.id, what: words.reading(one.d), when: words.dayAndTime(one.at, local.value) })),
+    temperatures: mine('temperature', from).filter((one) => one.d.value !== undefined).map((one) => ({ id: one.id, what: details(one, now.value, local.value), when: words.dayAndTime(one.at, local.value) })),
     sizes: mine('growth', from).map((one) => ({ id: one.id, what: words.sizesLine(one.d, local.value), when: shortDate(one.at, local.value) })).filter((one) => one.what),
   }
 }
