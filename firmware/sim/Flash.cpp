@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <filesystem>
 #include <string>
 #include <vector>
 #include "Sim.h"
@@ -75,8 +76,9 @@ void nvsChanged() {
     fputc('\n', out);
   }
   fclose(out);
-  remove(nvsPath.c_str());
-  rename((nvsPath + ".new").c_str(), nvsPath.c_str());
+  // In one step, so a kill leaves the old settings or the new. C's rename refuses to on Windows.
+  std::error_code failed;
+  std::filesystem::rename(nvsPath + ".new", nvsPath, failed);
 }
 
 bool openFlash(const std::string& path) {
