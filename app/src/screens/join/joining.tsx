@@ -5,7 +5,7 @@ import { ApiError } from '../../core/index.ts'
 import { child, clover, nameOf, people } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import * as words from '../../words/join.ts'
-import { Ask, Phrase, startTyping, TypedName, Way } from './ask.tsx'
+import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
 import { asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
 import { answers, most, Picture, waits } from './picture.tsx'
 import type { Stop } from './rules.ts'
@@ -162,7 +162,7 @@ export function Join() {
     <main class="ask" data-step={page}>
       <Picture />
       <Way.Provider value={{ back: page === at && at !== first ? () => goBack(first) : undefined }}>
-        {page === 'which' ? <Which /> : page === 'going' ? <Ask title={words.oneMoment} answers={undefined}>{clover.state.value.link === 'away' && <p class="aside" role="status">{words.stillTrying}</p>}</Ask>
+        {page === 'which' ? <Which /> : page === 'going' ? <Moment />
           : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} />
             : page === 'gone' ? <Gone ended={access === 'ended'} /> : <Who name={name} onType={setName} />}
       </Way.Provider>

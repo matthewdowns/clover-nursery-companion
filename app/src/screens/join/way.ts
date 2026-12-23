@@ -10,17 +10,24 @@ const mark = () => (history.state ?? {}) as Mark
 const put = (step: string, nth: number, add: boolean) => history[add ? 'pushState' : 'replaceState']({ ...mark(), step, nth }, '')
 
 export const step = signal('')
+let since = 0 // When it last changed
 
-export function goTo(next: string) {
-  put(next, (mark().nth ?? 0) + 1, true)
+function show(next: string) {
+  if (step.value) since = performance.now()
   step.value = next
 }
+export function goTo(next: string) {
+  put(next, (mark().nth ?? 0) + 1, true)
+  show(next)
+}
+// The next question's buttons lie in the same place, so the second of two quick taps would answer that one too.
+export const justCame = () => performance.now() - since < 350
 
 // `before` is where to go if the page was opened right here.
 export function goBack(before: string) {
   if (mark().nth) return history.back()
   put(before, 0, false)
-  step.value = before
+  show(before)
 }
 
 // Leaves nothing of the way behind, so Back in Today leaves the app.
@@ -33,7 +40,7 @@ export function useWay(first: string) {
   useLayoutEffect(() => {
     if (mark().step !== first) put(first, mark().nth ?? 0, false)
     step.value = first
-    const move = () => { step.value = mark().step ?? step.value }
+    const move = () => show(mark().step ?? step.value)
     window.addEventListener('popstate', move)
     return () => window.removeEventListener('popstate', move)
   }, [])

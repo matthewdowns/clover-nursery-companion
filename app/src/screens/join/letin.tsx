@@ -1,8 +1,9 @@
 // The sheet `join`, on a parent's phone: someone asks to join, or needs a way in
 import type { ComponentChildren } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ApiError, type Person } from '../../core/index.ts'
-import { clover, flowers, line, me, people } from '../../state.ts'
+import { lineAt } from '../../day/line.ts'
+import { clover, flowers, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
@@ -11,8 +12,8 @@ import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
 import { Phrase } from './ask.tsx'
-import { access, followAsking } from './asking.ts'
-import { endOf, likely, mays, sameName, type Length, type May } from './rules.ts'
+import { access, asking, followAsking } from './asking.ts'
+import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
 import { newPerson } from './save.ts'
 
 interface Wish {
@@ -75,9 +76,19 @@ export function LetIn() {
     }
     setBusy(false)
   }
-  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endOf(wish.length, line.value.utc, clover.dayStart.value) })
+  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endOf(wish.length, lineAt(now.value, clover.zone.value).utc, clover.dayStart.value) })
+  // If Clover goes out of reach halfway, a second try doesn't add them twice.
+  const added = useRef(new Map<string, number>())
+  const someoneNew = async (name: string) => {
+    const number = added.current.get(name) ?? (await newPerson(name))
+    added.current.set(name, number)
+    return number
+  }
   const letIn = (name: string, is?: Person, more = {}) => act(async () => {
-    access.value = await clover.api.allow(request!.request, is?.number ?? (await newPerson(name)), more)
+    // Nobody new comes into the family for a phone that gave up meanwhile.
+    if (!is) access.value = await clover.api.access()
+    if (!asking.value.some((one) => one.request === request!.request)) throw new ApiError('not_found', 404, '')
+    access.value = await clover.api.allow(request!.request, is?.number ?? (await someoneNew(name)), more)
     setCame({ name, is })
   })
   const refuse = () => act(async () => {
@@ -95,7 +106,7 @@ export function LetIn() {
     const name = wish.name.trim()
     if (!name) return document.querySelector<HTMLElement>('.letin .field input')!.focus()
     const is = people.value.find((one) => sameName(one.name, name) && helps(one))
-    setMade({ name, ...(await clover.invite({ name, person: is?.number ?? (await newPerson(name)), ...rights() })) })
+    setMade({ name, ...(await clover.invite({ name: phoneName(name), person: is?.number ?? (await someoneNew(name)), ...rights() })) })
   })
 
   // Once the phone is in, there's nothing left to do here.
@@ -130,14 +141,17 @@ export function LetIn() {
     return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone)}</>,
       <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
   }
-  const { name, phrase } = request
-  const is = other ? undefined : likely(name, people.value, phones)
-  const no = <button class="wide" onClick={() => void refuse()}>{is ? words.dont : words.dontLet}</button>
+  const is = other ? undefined : likely(request.name, people.value, phones)
+  const name = is?.name ?? request.name
+  // Before anyone has said who they are, it can only be this phone's own app on the Home Screen.
+  const own = !people.value.some((one) => one.number > 0)
+  const yes = is ? () => pick(is) : own ? () => void letIn(name) : undefined
+  const no = <button class="wide" onClick={() => void refuse()}>{yes ? words.dont : words.dontLet}</button>
   return show(`asks${request.request}`, words.wantsIn(name), (
     <>
-      <p class="same"><Phrase words={phrase} /></p>
+      <p class="same"><Phrase words={request.phrase} /></p>
       {say(words.theseWords)}
-      {is ? <button class="quiet" onClick={() => setOther(true)}>{words.notThem(name)}</button> : (
+      {is ? <button class="quiet" onClick={() => setOther(true)}>{words.notThem(name)}</button> : !own && (
         <Group title={words.whoIsIt}>
           {people.value.filter((one) => one.number > 0).sort((a, b) => a.number - b.number).map((one) => (
             <Row key={one.id} name={one.name} note={one.number === me.value ? words.thatsYou : undefined} sign={<span data-flower={one.colour}><Flower shape={one.shape} /></span>} onClick={() => pick(one)} />
@@ -147,11 +161,15 @@ export function LetIn() {
         </Group>
       )}
     </>
-  ), is ? <div class="ways">{main(words.letThemIn(name), () => pick(is))}{no}</div> : no)
+  ), yes ? <div class="ways">{main(words.letThemIn(name), yes)}{no}</div> : no)
 }
 
-// What was tapped is gone on the next page, so the title takes the focus.
+// Each page starts at its top. What was tapped is gone from it, so the title takes the focus, or the first thing to fill in.
 function Page({ children }: { children: ComponentChildren }) {
-  useEffect(() => { if (document.activeElement === document.body || document.activeElement?.tagName === 'DIALOG') document.querySelector<HTMLElement>('.letin h2')!.focus({ preventScroll: true }) }, [])
-  return <div class="page-in">{children}</div>
+  const page = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    page.current!.parentElement!.scrollTop = 0
+    ;(page.current!.querySelector<HTMLElement>('[autofocus]') ?? document.querySelector<HTMLElement>('.letin h2')!).focus({ preventScroll: true })
+  }, [])
+  return <div class="page-in" ref={page}>{children}</div>
 }

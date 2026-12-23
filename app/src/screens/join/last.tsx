@@ -10,8 +10,12 @@ import { light } from './save.ts'
 
 export function Glow({ done }: Step) {
   const [shown, setShown] = useState(0)
+  const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const save = async (feedingGlow: 'on' | 'off') => {
+    if (busy) return
+    setBusy(true)
+    setFailed(false)
     try {
       await clover.api.setSettings({ feedingGlow })
       done()
@@ -19,6 +23,7 @@ export function Glow({ done }: Step) {
       if (!(error instanceof ApiError)) throw error
       setFailed(true)
     }
+    setBusy(false)
   }
   const show = () => {
     setShown(shown + 1)
@@ -27,7 +32,7 @@ export function Glow({ done }: Step) {
   return (
     <Ask
       title={shouldGlow}
-      answers={<div class="pick"><button class="main" onClick={() => void save('on')}>{yesGlow}</button><button class="main" onClick={done}>{stayDark}</button></div>}
+      answers={<div class="pick"><button class="main" aria-busy={busy} onClick={() => void save('on')}>{yesGlow}</button><button class="main" onClick={done}>{stayDark}</button></div>}
     >
       <div class="body">
         <button class="wall" onClick={show} data-flower="amber" key={shown} data-shown={shown > 0}><Lamp shape="round" /><Lamp shape="pointed" /><span class="other">{showMe}</span></button>

@@ -7,7 +7,7 @@ import { drawBloom } from '../../look/bloom.ts'
 import { Crowd, ease, still } from '../../look/canvas.ts'
 import { clamp, landOf, landUntil, lerp, type Span } from '../../look/day.ts'
 import { drawHills } from '../../look/hills.ts'
-import { look, night, time as light } from '../../state.ts'
+import { night, time as light } from '../../state.ts'
 import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { pickLook } from '../../ui/looks.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
@@ -107,9 +107,11 @@ export function LookChooser({ near }: { near?: (look: LookName) => void }) {
   const settled = useRef<ReturnType<typeof setTimeout>>(undefined)
   const middle = useSignal<LookName>(choices.value.look ?? looks[Math.floor(looks.length / 2)]!)
   const card = (one: LookName) => box.current!.querySelector<HTMLElement>(`[data-look=${one}]`)!
+  const sent = useRef(0) // Where they were made to scroll to. Only a finger that leaves them elsewhere has chosen.
   const centre = (one: LookName, behavior: ScrollBehavior) => {
-    const el = card(one)
-    box.current!.scrollTo({ left: el.offsetLeft + el.offsetWidth / 2 - box.current!.clientWidth / 2, behavior })
+    const [el, all] = [card(one), box.current!]
+    sent.current = clamp(el.offsetLeft + el.offsetWidth / 2 - all.clientWidth / 2, 0, all.scrollWidth - all.clientWidth)
+    all.scrollTo({ left: sent.current, behavior })
   }
   const pick = (one: LookName, from?: { x: number; y: number }) => {
     middle.value = one
@@ -127,7 +129,8 @@ export function LookChooser({ near }: { near?: (look: LookName) => void }) {
   const scrolled = () => {
     clearTimeout(settled.current)
     settled.current = setTimeout(() => {
-      const at = box.current!.scrollLeft + box.current!.clientWidth / 2
+      if (!box.current || Math.abs(box.current.scrollLeft - sent.current) < 2) return
+      const at = box.current.scrollLeft + box.current.clientWidth / 2
       const off = (one: LookName) => Math.abs(card(one).offsetLeft + card(one).offsetWidth / 2 - at)
       const one = [...looks].sort((a, b) => off(a) - off(b))[0]!
       if (one === middle.value) return
@@ -143,7 +146,7 @@ export function LookChooser({ near }: { near?: (look: LookName) => void }) {
           <label key={one} class="look" data-look={one} data-time={light.value} data-amber={choices.value.night} onClick={(e) => { if (e.clientX) finger.current = { x: e.clientX, y: e.clientY } }}>
             <input
               type="radio" name={name} value={one} checked={middle.value === one} aria-label={`${lookWords[one].name}. ${lookWords[one].note}`}
-              onChange={() => pick(one, finger.current)} onClick={() => { if (look.value !== one) pick(one, finger.current) }}
+              onChange={() => pick(one, finger.current)} onClick={() => { if (middle.value === one) pick(one, finger.current) }}
             />
             <span class="picture" aria-hidden="true"><Picture at={at} /></span>
           </label>

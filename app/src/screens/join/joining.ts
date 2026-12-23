@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals'
 import { ApiError } from '../../core/index.ts'
 import { clover, keep, recall } from '../../state.ts'
-import { fresh, stopOf, type Asked, type Stop } from './rules.ts'
+import { fresh, phoneName, stopOf, type Asked, type Stop } from './rules.ts'
 
 const kept = 'clover.asked'
 export const asked = signal(fresh(recall<Asked>(kept), Date.now()))
@@ -41,7 +41,7 @@ async function send(how: { name: string } | { code: string }) {
 }
 export const sendCode = (code: string) => send({ code })
 export async function askToJoin(name: string) {
-  const reply = await send({ name })
+  const reply = await send({ name: phoneName(name) })
   if (reply?.waiting) setAsked({ request: reply.request, secret: reply.secret, phrase: reply.phrase, name, at: Date.now() })
 }
 

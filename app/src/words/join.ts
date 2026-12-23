@@ -165,7 +165,7 @@ export const isIn = (name: string) => `${name} is in`
 
 export const canLog = 'They can log'
 export const mayWords: Record<May, string> = { feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep', medicine: 'Medicine', baths: 'Baths and tummy time', notes: 'Notes', lights: 'The lights' }
-export const helperSees = 'They see the room, and the last feed, diaper and sleep. Nothing else that you write.'
+export const helperSees = 'They see the room, who to call, and the last feed, diaper, sleep and medicine. Your notes and letters stay yours.'
 export const howLong = 'For'
 export const lengths: Record<Length, string> = { day: 'Today', week: 'A week', open: 'Until we remove them' }
 export const makeCode = 'Make the code'

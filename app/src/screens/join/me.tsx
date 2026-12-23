@@ -11,14 +11,15 @@ import { Ask, startTyping, TypedName } from './ask.tsx'
 import { LookChooser } from './looks.tsx'
 import { petal } from './picture.tsx'
 import { picks, type Pick } from './rules.ts'
-import { known, light, lit, mine, ownerOf, saveMe } from './save.ts'
+import { light, lit, mine, ownerOf, saveMe } from './save.ts'
 
 export interface Step {
   done: () => void
 }
 
 export function Name({ done }: Step) {
-  const [name, setName] = useState(mine.value?.name ?? '')
+  const [typed, setName] = useState<string>()
+  const name = typed ?? mine.value?.name ?? ''
   const save = () => {
     void saveMe({ name: name.trim() })
     done()
@@ -32,20 +33,31 @@ export function Name({ done }: Step) {
 
 export function PickFlower({ done }: Step) {
   const person = mine.value
-  const [pick, setPick] = useState<Pick>(() => {
-    const has = person ?? picks[0]!
-    return known(person?.id).colour || !ownerOf(has) ? { colour: has.colour, shape: has.shape } : picks.find((one) => !ownerOf(one))!
-  })
-  petal.value = pick.shape
+  const had = person ?? picks[0]!
+  const [wish, setWish] = useState<Pick>()
+  // If somebody has it, or takes it while they look, it's the next one that's free.
+  const { colour, shape } = [wish, had, ...picks].find((one) => one && !ownerOf(one)) ?? had
+  petal.value = shape
   const lights = family.value.flowers
   useEffect(() => {
-    if (lights) light(pick.colour)
+    if (lights) light(colour)
     return () => { lit.value = false }
-  }, [pick.colour, lights])
+  }, [colour, lights])
   const save = () => {
-    void saveMe({ ...pick })
-    if (lights) light(pick.colour, { flower: 'both', level: 25, seconds: 3, after: 0 })
+    void saveMe({ colour, shape })
+    if (lights) light(colour, { flower: 'both', level: 25, seconds: 3, after: 0 })
     done()
+  }
+  // Arrow keys go through them as through any group of choices, and pass over those that are taken.
+  const turn = (e: KeyboardEvent) => {
+    const by = { ArrowRight: 1, ArrowDown: 6, ArrowLeft: -1, ArrowUp: -6 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    const all = picks.length
+    let at = picks.findIndex((one) => one.colour === colour && one.shape === shape)
+    for (let tried = 0; !tried || (ownerOf(picks[at]!) && tried < all); tried++) at = (at + by + all) % all
+    setWish(picks[at]!)
+    ;(e.currentTarget as HTMLElement).querySelectorAll('button')[at]!.focus()
   }
   const title = pickFlower(person?.name ?? '')
   return (
@@ -53,13 +65,14 @@ export function PickFlower({ done }: Step) {
       title={title}
       answers={
         <>
-          <div class="bed" role="radiogroup" aria-label={title}>
+          <div class="bed" role="radiogroup" aria-label={title} onKeyDown={turn}>
             {picks.map((one) => {
               const owner = ownerOf(one)
+              const chosen = one.colour === colour && one.shape === shape
               return (
                 <button
-                  key={one.colour + one.shape} role="radio" aria-checked={one.colour === pick.colour && one.shape === pick.shape} disabled={!!owner}
-                  aria-label={flowerName(one.colour, one.shape, owner?.name)} data-flower={one.colour} onClick={() => setPick(one)}
+                  key={one.colour + one.shape} role="radio" aria-checked={chosen} tabIndex={chosen ? 0 : -1} disabled={!!owner}
+                  aria-label={flowerName(one.colour, one.shape, owner?.name)} data-flower={one.colour} onClick={() => setWish(one)}
                 >
                   <Flower shape={one.shape} size={36} />
                 </button>
@@ -70,8 +83,8 @@ export function PickFlower({ done }: Step) {
         </>
       }
     >
-      <div class="body mine" data-flower={pick.colour}>
-        <Lamp shape={pick.shape} key={pick.shape} />
+      <div class="body mine" data-flower={colour}>
+        <Lamp shape={shape} key={shape} />
         <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span><button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button></p>
       </div>
     </Ask>

@@ -7,7 +7,7 @@ import { flowerColours, waysToFeed, type Person } from '../../src/core/shared.ts
 import { posixZone, utcOf } from '../../src/core/time.ts'
 import type { AccessList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
-import { endOf, fresh, likely, mays, otherShape, picks, safariOf, sameName, stopOf, unitsIn } from '../../src/screens/join/rules.ts'
+import { endOf, fresh, likely, mays, otherShape, phoneName, picks, safariOf, sameName, stopOf, unitsIn } from '../../src/screens/join/rules.ts'
 import { looks } from '../../src/ui/choices.ts'
 import { drawn, qr } from '../../src/ui/qr.ts'
 import * as words from '../../src/words/join.ts'
@@ -61,6 +61,14 @@ test('a phone that asks is taken for someone only if their own phone isn’t her
   assert.equal(likely('Jo', all, []), undefined, 'Clover hasn’t given Jo a number yet.')
   assert.equal(likely('Tablet', all, []), undefined)
   assert.ok(sameName('Zoë ', 'zoë'))
+})
+
+test('a long name fits what Clover keeps, in any script', () => {
+  assert.equal(phoneName(' Ash '), 'Ash')
+  for (const name of ['Maximiliana Alexandrina of the Long Hallway', 'अ'.repeat(40), '👩🏽‍🍼'.repeat(12), `${'a'.repeat(59)} b`]) {
+    const kept = phoneName(name)
+    assert.ok(new TextEncoder().encode(kept).length <= 60 && name.startsWith(kept) && kept === kept.trim(), name)
+  }
 })
 
 test('a helper may log only what Clover knows, and nothing about the family', () => {

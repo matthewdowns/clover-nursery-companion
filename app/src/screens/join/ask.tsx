@@ -1,8 +1,9 @@
 // One question on the look's picture, and its answers where Today has its buttons
 import { createContext, type ComponentChildren } from 'preact'
 import { useContext, useLayoutEffect, useRef } from 'preact/hooks'
+import { clover } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { back as goingBack, counted } from '../../words/join.ts'
+import { back as goingBack, counted, oneMoment, stillTrying } from '../../words/join.ts'
 import { answers as given, most, room } from './picture.tsx'
 
 interface Path {
@@ -55,6 +56,9 @@ export function Ask({ title, lead, children, answers }: AskProps) {
     </>
   )
 }
+
+// While Clover is being asked, and there's nothing to ask anyone. The words only come if it takes a while.
+export const Moment = () => <Ask title={oneMoment} answers={undefined}>{clover.state.value.link === 'away' && <p class="aside" role="status">{stillTrying}</p>}</Ask>
 
 interface TypedProps {
   name: string // For those who can't see the question

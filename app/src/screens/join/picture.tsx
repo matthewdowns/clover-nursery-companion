@@ -32,10 +32,11 @@ function hills(): Paint {
   return (ctx, w, h, time) => {
     lights.see(given(), time)
     const at = moves.follow('at', answers.value, time, 1300)
-    // The land sinks away where the words need the room.
-    const base = moves.follow('base', between() > 130 ? room.value.floor - 9 : h + 60, time, 900)
+    // The land and the moon sink away where the words need the room.
+    const { words, floor } = between() > 130 ? room.value : { words: h + 200, floor: h + 200 }
+    const base = moves.follow('base', floor - 9, time, 900)
     drawHills(ctx, {
-      w, h, base, words: moves.follow('words', room.value.words, time, 500), under: base + 26, now: at * apart, at: at * apart,
+      w, h, base, words: moves.follow('words', words, time, 500), under: base + 26, now: at * apart, at: at * apart,
       sky: lerp(4.7, 7.25, at / most.value), dot: 1, night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red',
       rise: moves.at('rise', time, 1), land, past, labels: 0, clock: () => '',
       lights: [...lights].map(({ item, k }) => ({ t: item.id * apart, open: ease.out(k(time)), last: item.id === answers.value - 1 ? 1 : 0, breath: breath(time) })),

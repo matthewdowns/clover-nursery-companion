@@ -23,6 +23,13 @@ export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.t
 export const likely = (name: string, all: readonly Person[], phones: AccessList['phones']) =>
   all.find((one) => one.number > 0 && sameName(one.name, name) && !phones.some((phone) => phone.person === one.number && !phone.ended))
 
+// Clover keeps up to 60 bytes of a phone's name, which can be as few as 15 letters.
+export function phoneName(name: string) {
+  let letters = [...name.trim()]
+  while (new TextEncoder().encode(letters.join('')).length > 60) letters = letters.slice(0, -1)
+  return letters.join('').trim()
+}
+
 // ---- Helpers ----
 
 // What a parent ticks, and the kinds that it stands for

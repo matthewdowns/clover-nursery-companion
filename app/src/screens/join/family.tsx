@@ -10,7 +10,8 @@ import { mine, saveChild } from './save.ts'
 
 // The answer is also what the name is saved with, so a name is all that's typed.
 export function Baby({ go }: { go: (step: 'born' | 'due') => void }) {
-  const [name, setName] = useState(child.value?.name ?? '')
+  const [typed, setName] = useState<string>()
+  const name = typed ?? child.value?.name ?? ''
   const save = (step: 'born' | 'due') => {
     void saveChild({ name: name.trim(), ...(step === 'due' ? { born: null } : {}) })
     go(step)

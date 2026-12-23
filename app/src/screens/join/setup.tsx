@@ -5,7 +5,7 @@ import { ApiError, phoneZoneSetting } from '../../core/index.ts'
 import { child, clover, family, me, personAt, setUpTo, settingUp } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
-import { Way } from './ask.tsx'
+import { Moment, Way } from './ask.tsx'
 import { Born, Due } from './day.tsx'
 import { Baby, Feeding, Others } from './family.tsx'
 import { HomeScreen, safari, There } from './homescreen.tsx'
@@ -14,7 +14,7 @@ import { Name, PickFlower, PickLook, type Step } from './me.tsx'
 import { answers, most, Picture, waits } from './picture.tsx'
 import { Doctors, Place } from './place.tsx'
 import { known, mine } from './save.ts'
-import { arrive, goBack, goTo, step, useWay } from './way.ts'
+import { arrive, goBack, goTo, justCame, step, useWay } from './way.ts'
 
 const about = ['child', 'others', 'feeds', 'place', 'doctors', 'glow']
 const steps: Record<string, ComponentType<Step>> = {
@@ -43,7 +43,14 @@ async function giveZone() {
   }
 }
 
+// Who's in the family already decides what to ask, so the first page waits for that.
 export function Setup() {
+  const known = !!child.value && !!personAt(me.value)
+  if (settingUp.value || known || clover.state.value.caughtUp) return <Questions />
+  return <main class="ask" data-step="going"><Picture /><Moment /></main>
+}
+
+function Questions() {
   // A phone that joins a family later says only who it is, and how its day looks.
   const [all] = useState(() => {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
@@ -78,7 +85,7 @@ export function Setup() {
   waits.value = false
   const One = steps[now]!
   return (
-    <main class="ask" data-step={now}>
+    <main class="ask" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
       <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
         <One key={now} done={next} />
