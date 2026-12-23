@@ -61,7 +61,7 @@ export function OnPaper({ kind, children }: { kind: string; children: ComponentC
   const box = useRef<HTMLDivElement>(undefined)
   useEffect(() => {
     box.current = document.body.appendChild(document.createElement('div'))
-    box.current.className = `paper ${kind}`
+    box.current.className = `printed ${kind}`
     box.current.style.setProperty('--high', `${paperFor(family.value.country).high}mm`)
     return () => {
       render(null, box.current!)

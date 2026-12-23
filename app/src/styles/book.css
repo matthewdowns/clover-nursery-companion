@@ -111,18 +111,18 @@
 .proofs img { width: 100%; animation: appear .3s; }
 
 /* ---- On paper ---- */
-.paper:is(.sleeve, .bound) { width: 182mm; margin: 0 auto; }
-.paper.sleeve img { animation: none; }
-.paper.bound { font-size: 12pt; line-height: 1.45; color-scheme: light; } /* Safari would print the colors of an evening. */
+body > :is(.sleeve, .bound) { width: 182mm; margin: 0 auto; }
+body > .sleeve img { animation: none; }
+body > .bound { font-size: 12pt; line-height: 1.45; color-scheme: light; } /* Safari would print the colors of an evening. */
 .bound section { break-after: page; }
 .bound section:last-child { break-after: auto; }
 .bound img { display: block; width: 100%; animation: none; }
 .bound section > * + * { margin-top: 6mm; }
-.paper.bound h1 { font-size: 34pt; line-height: 1.1; text-wrap: balance; }
+body > .bound h1 { font-size: 34pt; line-height: 1.1; text-wrap: balance; }
 .bound :is(.front, .filled) { display: flex; flex-direction: column; min-height: var(--high); }
-.paper.bound .front h1 { margin: 26mm 0 0; font-size: min(200pt, 1040pt / var(--long)); line-height: .95; }
-[data-look=bloom] .paper.bound .front h1 { font-size: min(160pt, 760pt / var(--long)); }
-[data-look=blocks] .paper.bound .front h1 { font-size: min(170pt, 860pt / var(--long)); }
+body > .bound .front h1 { margin: 26mm 0 0; font-size: min(200pt, 1040pt / var(--long)); line-height: .95; }
+[data-look=bloom] .bound .front h1 { font-size: min(160pt, 760pt / var(--long)); }
+[data-look=blocks] .bound .front h1 { font-size: min(170pt, 860pt / var(--long)); }
 .bound .front img { margin: 14mm 0 auto; }
 .bound .verse { font-size: 25pt; line-height: 1.15; }
 .bound .verse.long { display: block; overflow: visible; font: 500 12pt/1.5 var(--font); }
