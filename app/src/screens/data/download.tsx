@@ -58,7 +58,10 @@ async function everything(own: boolean, onProgress: (part: number) => void): Pro
   const copy = await clover.copyBackup()
   return copy && { ...copy, note: copy.whole ? '' : dataWords.onlyCopy }
 }
-const isApart = () => clover.state.value.link === 'away' || clover.state.value.records === 'other'
+const isApart = () => {
+  const { link, records } = clover.state.value
+  return link === 'away' || records === 'other' || records === 'erasing'
+}
 
 export const useEverything = () => ({ own: isApart(), ...useFile((onProgress) => everything(isApart(), onProgress), dataWords.failed) })
 

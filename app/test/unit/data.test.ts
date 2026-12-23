@@ -311,7 +311,8 @@ test('a plan and what came of it are said right for none, for one and for many',
     const { say, more } = words.pausedSay(why, '412 of 1,204 entries are back.')
     fine(say)
     fine(more)
-    assert.ok(`${say} ${more}`.includes('412 of 1,204')) // Nobody has to wonder what's there by now.
+    // Nobody has to wonder what's there by now. If it's a different Clover, none of them is there.
+    assert.equal(`${say} ${more}`.includes('412 of 1,204'), why !== 'otherClover')
   }
 })
 

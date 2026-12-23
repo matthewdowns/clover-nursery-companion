@@ -3,7 +3,7 @@ import { clover, entries, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { cantRead, percent } from '../../words/clover.ts'
+import { cantRead, percent, startingOver } from '../../words/clover.ts'
 import { copySay, count, dataWords, fullSay, isFull, noCopy } from '../../words/data.ts'
 import { many } from '../../words/time.ts'
 import { Filling, useEverything, usePhotos, useTable } from './download.tsx'
@@ -28,6 +28,7 @@ export function Data() {
 
   const { say, more } = records === 'full' ? isFull
     : records === 'damaged' ? cantRead
+    : records === 'erasing' ? startingOver
     : filled >= nearly ? fullSay(filled, daysLeft({ used, total }, (now.value - first) / 86400))
     : copy === undefined ? { say: dataWords.title, more: '' }
     : copy || !n ? copySay({ whole: true, copiedAt: null, unsent: 0, ...copy?.backup, n: all.length, from: first, of: heard?.entries }, now.value, local.value)

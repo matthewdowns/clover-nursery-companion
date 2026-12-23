@@ -40,7 +40,7 @@ export function StartOver() {
     }
   }
 
-  if (step === 'over') {
+  if (step === 'over' || records === 'erasing') { // Another parent may have been faster.
     const going = records === 'erasing'
     return (
       <Telling

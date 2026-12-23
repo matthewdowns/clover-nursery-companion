@@ -127,7 +127,7 @@ export function pausedSay(why: Pausing, sofar: string): { say: string; more: str
     case 'damaged': return { say: 'Clover can’t save.', more: `${sofar} Its storage is damaged.` }
     case 'notSaving': return { say: 'Clover can’t save right now.', more: `${sofar} Restart Clover, and then go on.` }
     case 'notAllowed': return { say: 'This phone isn’t a parent’s any more.', more: sofar }
-    case 'otherClover': return { say: 'This is a different Clover now.', more: `${sofar} The rest belongs to the one before, so it can’t go on here.` }
+    case 'otherClover': return { say: 'This is a different Clover now.', more: 'This was for the one before, so it can’t go on here.' }
     case 'failed': return { say: 'Something went wrong on this phone.', more: `${sofar} Try to go on.` }
   }
 }

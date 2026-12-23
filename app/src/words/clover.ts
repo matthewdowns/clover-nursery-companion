@@ -35,6 +35,7 @@ interface About {
   now: number
   local: Local
 }
+export const startingOver = { say: 'Clover is starting over.', more: 'It takes a few minutes.' }
 export const cantRead = { say: 'Clover can’t save.', more: 'Some of its records are damaged. Download everything, and then start over. What you log waits on this phone.' }
 
 // `more` is what helps to know. `act` is what this phone can do about it.
@@ -45,7 +46,7 @@ export function illSay(ill: Ill, { health, heardAt, now, local }: About): { say:
       more: `Is it plugged in, and is this phone on your home Wi-Fi?${heardAt ? ` It last answered at ${when(heardAt, now, local)}.` : ''}`,
     }
     case 'waking': return { say: 'Clover is waking up.', more: 'It takes a few seconds.' }
-    case 'erasing': return { say: 'Clover is starting over.', more: 'It takes a few minutes.' }
+    case 'erasing': return startingOver
     case 'older': return { say: 'Clover can’t save. Update it.', more: 'It runs an older version than the one that wrote its log, so it only reads. Nothing is lost.', act: 'How to update' }
     case 'unreadable': return { ...cantRead, act: 'Your data' }
     case 'damaged': return { say: 'Clover can’t read its storage.', more: 'This phone has a copy. Download it first, and then restart Clover.', act: 'Your data' }
