@@ -1,6 +1,6 @@
 // What this phone keeps: a copy of Clover's records, and the changes that still have to get there.
 // It all goes through `run`, one transaction at a time: either everything in it is kept, or nothing.
-import type { Entry, Kind, Settings, You } from './types.ts'
+import type { Change, Entry, Kind, Settings, You } from './types.ts'
 import type { Waiting } from './model.ts'
 
 export interface Row {
@@ -14,8 +14,13 @@ export interface Row {
 export interface Meta {
   // Which set of records the copy is of, and where to go on from. `whole` once it has all of them,
   // unless older ones were `trimmed` to make room.
-  store: { storeId: string; next: number; whole: boolean; trimmed?: boolean }
+  // `you` is who this phone was there, since joining another Clover changes the one below. `at` is when
+  // the copy last had everything.
+  store: { storeId: string; next: number; whole: boolean; trimmed?: boolean; you?: You; at?: number }
   you: You
+  // Set just before asking Clover to erase everything, and kept until it's known whether it did. `entry` is
+  // the first thing the new records get, and `until` is when Clover stops taking the request.
+  startOver: { storeId: string; entry: Extract<Change, { op: 'create' }>['entry']; until: number }
   // The tab that may send, and until when
   sender: { tab: string; until: number }
   // Set once, so a tab notices if the browser threw everything away
@@ -64,24 +69,16 @@ const named = (error: unknown) =>
 
 const version = 1
 
-const asked = <T>(request: IDBRequest<T>) =>
+export const asked = <T>(request: IDBRequest<T>) =>
   new Promise<T>((yes, no) => {
     request.onsuccess = () => yes(request.result)
     request.onerror = () => no(request.error)
   })
 
-function open(factory: IDBFactory, name: string): Promise<IDBDatabase> {
+function open(factory: IDBFactory, name: string, make: (db: IDBDatabase) => void): Promise<IDBDatabase> {
   return new Promise((yes, no) => {
     const request = factory.open(name, version)
-    request.onupgradeneeded = () => {
-      const db = request.result
-      const entries = db.createObjectStore('entries', { keyPath: 'id' })
-      entries.createIndex('at', 'at')
-      entries.createIndex('kind', 'kind')
-      entries.createIndex('live', 'live')
-      db.createObjectStore('queue', { keyPath: 'n', autoIncrement: true })
-      db.createObjectStore('meta')
-    }
+    request.onupgradeneeded = () => make(request.result)
     request.onsuccess = () => yes(request.result)
     request.onerror = () => no(request.error)
     request.onblocked = () => no(new Error('blocked'))
@@ -148,20 +145,22 @@ class IndexedTx implements Tx {
   }
 }
 
-class IndexedDb implements Db {
-  readonly lasting = true
+// One IndexedDB database, opened again whenever the browser drops it
+export class Connection {
   #factory: IDBFactory
   #name: string
+  #make: (db: IDBDatabase) => void
   #db: IDBDatabase | null = null
   #opening: Promise<IDBDatabase> | null = null
-  constructor(factory: IDBFactory, name: string) {
+  constructor(factory: IDBFactory, name: string, make: (db: IDBDatabase) => void) {
     this.#factory = factory
     this.#name = name
+    this.#make = make
   }
 
   #open() {
     if (this.#db) return Promise.resolve(this.#db)
-    this.#opening ??= open(this.#factory, this.#name)
+    this.#opening ??= open(this.#factory, this.#name, this.#make)
       .then((db) => {
         db.onclose = db.onversionchange = () => this.close()
         return (this.#db = db)
@@ -171,8 +170,10 @@ class IndexedDb implements Db {
   }
 
   async #begin(write: boolean) {
-    const start = async () =>
-      (await this.#open()).transaction(['entries', 'queue', 'meta'], write ? 'readwrite' : 'readonly')
+    const start = async () => {
+      const db = await this.#open()
+      return db.transaction([...db.objectStoreNames], write ? 'readwrite' : 'readonly')
+    }
     try {
       return await start()
     } catch {
@@ -182,7 +183,7 @@ class IndexedDb implements Db {
     }
   }
 
-  async run<T>(write: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
+  async run<T>(write: boolean, work: (tx: IDBTransaction) => Promise<T>): Promise<T> {
     const tx = await this.#begin(write)
     const over = new Promise<void>((yes, no) => {
       tx.oncomplete = () => yes()
@@ -191,7 +192,7 @@ class IndexedDb implements Db {
     over.catch(() => {})
     let result: T
     try {
-      result = await work(new IndexedTx(tx))
+      result = await work(tx)
     } catch (error) {
       try {
         tx.abort()
@@ -207,6 +208,27 @@ class IndexedDb implements Db {
   close() {
     this.#db?.close()
     this.#db = null
+  }
+}
+
+class IndexedDb implements Db {
+  readonly lasting = true
+  #at: Connection
+  constructor(factory: IDBFactory, name: string) {
+    this.#at = new Connection(factory, name, (db) => {
+      const entries = db.createObjectStore('entries', { keyPath: 'id' })
+      entries.createIndex('at', 'at')
+      entries.createIndex('kind', 'kind')
+      entries.createIndex('live', 'live')
+      db.createObjectStore('queue', { keyPath: 'n', autoIncrement: true })
+      db.createObjectStore('meta')
+    })
+  }
+  run<T>(write: boolean, work: (tx: Tx) => Promise<T>) {
+    return this.#at.run(write, (tx) => work(new IndexedTx(tx)))
+  }
+  close() {
+    this.#at.close()
   }
 }
 

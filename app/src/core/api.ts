@@ -1,7 +1,7 @@
 // Every route the app uses, with its limits and errors. Nothing here keeps anything.
 import type {
-  AccessList, Change, ChangesPage, ChangesReply, Cue, Doses, EntriesPage, Hello, HistoryPage, JoinReply, Kind, Lights,
-  LightsWish, Now, RoomHistory, Settings, Shift, TimeQuality, ZoneSetting,
+  AccessList, Change, ChangesPage, ChangesReply, Cue, Doses, Entry, EntriesPage, Hello, HistoryPage, JoinReply, Kind, Lights,
+  LightsWish, Now, RestoreReply, RoomHistory, Settings, Shift, TimeQuality, ZoneSetting,
 } from './types.ts'
 
 // Codes from Clover, and three of the app's own: `away` (no answer), `late` (none in time) and
@@ -9,7 +9,7 @@ import type {
 export type ErrorCode =
   | 'bad_request' | 'not_joined' | 'ended' | 'wrong_page' | 'not_allowed' | 'wrong_code' | 'refused' | 'not_found'
   | 'too_slow' | 'full' | 'joined' | 'last_parent' | 'too_large' | 'too_many' | 'wrong_name' | 'wait' | 'no_memory'
-  | 'starting' | 'damaged' | 'live_full' | 'not_saved'
+  | 'starting' | 'damaged' | 'erasing' | 'wrong_token' | 'live_full' | 'not_saved'
   | 'away' | 'late' | 'strange'
 
 export class ApiError extends Error {
@@ -31,8 +31,8 @@ export class ApiError extends Error {
   }
 }
 
-// How long to leave Clover alone, in seconds. It sends no Retry-After today, so these stand in.
-const waits: Partial<Record<ErrorCode, number>> = { wait: 60, starting: 2 }
+// How long to leave Clover alone, in seconds, when it doesn't say so with Retry-After
+const waits: Partial<Record<ErrorCode, number>> = { wait: 60, starting: 2, erasing: 5 }
 
 export interface ApiOptions {
   origin?: string // Such as http://clover.local. The page's own if it's left out.
@@ -131,6 +131,12 @@ export class Api {
   health = () => this.#ask<Record<string, unknown>>('health')
 
   changes = (since: number, limit = 200) => this.#ask<ChangesPage>('changes', { since, limit })
+  // Every version there is, for a backup
+  versions = (since: number, limit = 500) => this.#ask<ChangesPage>('changes', { since, limit, versions: 'all' })
+  restore = (entries: Entry[]) => this.#ask<RestoreReply>('restore', {}, { entries })
+  // Nothing is erased until the token comes back, within `seconds`.
+  askToErase = () => this.#ask<{ token: string; seconds: number }>('erase', {}, {})
+  erase = (token: string) => this.#ask<{ state: 'erasing' }>('erase', {}, { token })
   save = (changes: Change[]) => this.#ask<ChangesReply>('changes', {}, { changes })
   entries = (query: {
     from?: number; to?: number; kind?: Kind; child?: number; text?: string; limit?: number; before?: string | number

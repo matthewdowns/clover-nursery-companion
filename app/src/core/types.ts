@@ -136,6 +136,17 @@ export interface ChangesReply {
   results: ChangeResult[]
 }
 
+export interface RestoreResult {
+  id?: string
+  result: 'saved' | 'same' | 'kept' | 'running' | 'refused' | 'full'
+  field?: string
+  entry?: Entry // `kept`: what's here. `running`: the one in the way.
+}
+export interface RestoreReply {
+  seq: number
+  results: RestoreResult[]
+}
+
 export type TimeQuality = 'unknown' | 'phone' | 'clock' | 'synced'
 export type Role = 'parent' | 'helper' | 'key'
 export interface You {
@@ -148,9 +159,12 @@ export interface You {
 export interface Hello {
   api: number
   version: string
+  // These are null while the records are being opened or erased.
   storeId: string | null
-  state: 'starting' | 'ready' | 'damaged'
-  claimed: boolean
+  storeOrigin: 'new' | 'erased' | null
+  previousStoreId: string | null // The set that was erased to make this one
+  claimed: boolean | null
+  state: 'starting' | 'ready' | 'damaged' | 'erasing'
   utc: number | null
   timeQuality: TimeQuality
   addresses: string[]
@@ -272,4 +286,4 @@ export interface AccessList {
   requests: { request: number; name: string; phrase: string; age: number }[]
 }
 
-export type LiveEvent = 'change' | 'settings' | 'room' | 'health' | 'access' | 'lights'
+export type LiveEvent = 'change' | 'settings' | 'room' | 'health' | 'access' | 'lights' | 'store'

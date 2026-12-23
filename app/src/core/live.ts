@@ -2,7 +2,7 @@
 import { newId } from './id.ts'
 import type { LiveEvent } from './types.ts'
 
-const events: LiveEvent[] = ['change', 'settings', 'room', 'health', 'access', 'lights']
+const events: LiveEvent[] = ['change', 'settings', 'room', 'health', 'access', 'lights', 'store']
 
 export type OpenStream = (url: string, heard: (event: LiveEvent) => void, lost: () => void) => { close(): void }
 
