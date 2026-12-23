@@ -9,9 +9,9 @@ import { posixZone } from '../../src/core/time.ts'
 import { forAll, forOne, nameFor, of, together } from '../../src/words/children.ts'
 import { newsWords } from '../../src/words/news.ts'
 import { receiptSay, type Did } from '../../src/words/receipt.ts'
-import { afterName, feedKey, latelyOf, onLine } from '../../src/words/shelf.ts'
+import { afterName, feedKey, keyInFull, keyName, lately, onLine } from '../../src/words/shelf.ts'
 import { goingOn, sameQuestion, sideQuestion, stillQuestion } from '../../src/words/slot.ts'
-import { feedSay, waitingFor, type Here, type Say } from '../../src/words/today.ts'
+import { type BelowAct, diaperTile, feedSay, type Here, type Say, sleepTile, waitingFor } from '../../src/words/today.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const now = Date.parse('2026-12-22T14:10-05:00') / 1000
@@ -151,10 +151,15 @@ test('a key says what it does, whose it is, and why now', () => {
 })
 
 test('a shelf says the diaper and the sleep in one breath', () => {
-  const words = (...entries: Entry[]) => latelyOf(here(...entries)).map((one) => one.words).join(', ')
+  const words = (...entries: Entry[]) => [diaperTile(here(...entries)), sleepTile(here(...entries))].map(lately).join(', ')
   assert.equal(words(entry('diaper', { at: minutes(55) }), entry('sleep', { at: minutes(200), end: minutes(86) })), 'diaper 55 min, awake 1 h 26')
   assert.equal(words(entry('diaper', { at: now }), entry('sleep', { at: minutes(27), running: true })), 'diaper just now, asleep 27 min')
-  assert.equal(words(), '')
+})
+
+test('a button on a shelf names what it logs, and says for whom to somebody who can’t see it', () => {
+  const said = (act: BelowAct, thing: string) => `${keyName(act, thing)}: ${keyInFull('Wren', act, thing)}`
+  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Asleep')], ['Wet: Wren, wet diaper', 'Asleep: Wren is asleep now', 'Woke up: Wren woke up'])
+  assert.deepEqual([said('add', 'Medicine'), said('stop', 'Tummy time')], ['Medicine: Wren, add medicine', 'Stop: Wren, stop tummy time'])
 })
 
 test('an older one’s line says how old they are, and that they’re ill as long as it matters', () => {

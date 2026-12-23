@@ -1,32 +1,31 @@
 // With more than one child: a shelf for each, with every button for them. Whatever somebody taps there is about that
 // child, whoever is in the picture, and the shelves never trade places. An older one stands on a line.
-import { batch } from '@preact/signals'
+import { batch, computed } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import type { Child } from '../../core/index.ts'
-import { forThem, numberInView, onLines, shelves, turnTo } from '../../children.ts'
-import { hereOf, local, logFor, lookAt, noFeeds, now, off } from '../../state.ts'
+import { forThem, numberInView, onLines, shelved, shelves, turnTo } from '../../children.ts'
+import { hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
-import { feedKey, latelyOf, onLine, shelfWords } from '../../words/shelf.ts'
-import { diaperToTell, keys, sleepTile, sleepToTell } from '../../words/today.ts'
-import { diaper, fallAsleep, wakeUp } from './acts.ts'
+import { feedKey, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
+import { keys } from '../../words/today.ts'
+import { ofUsAll } from '../things.ts'
 import { Over } from './corners.tsx'
-import { feedsOf, press, Sign } from './dock.tsx'
+import { type Below, below, belowOf, feedsOf, press, Sign } from './dock.tsx'
 
 export const Unseen = ({ children }: { children: ComponentChildren }) => <span class="unseen">{children}</span>
 
 // The whole of it turns the picture to them. For whoever is there already, each fact opens its entry instead.
-function Head({ one, inView }: { one: Child; inView: boolean }) {
-  const here = hereOf(one.number)
-  const lately = latelyOf(here).filter(({ about }) => !off.value.has(about))
+function Head({ one, inView, rows }: { one: Child; inView: boolean; rows: readonly Below[] }) {
+  const known = rows.filter(({ tile }) => tile.words)
   return (
     <div class="byname">
-      <button class="turn" aria-pressed={inView} aria-label={[nameFor(one), ...lately.map(({ full }) => full)].join(', ')} onClick={() => turnTo(one.number)} />
+      <button class="turn" aria-pressed={inView} aria-label={[nameFor(one), ...known.map(({ tile }) => latelyInFull(tile))].join(', ')} onClick={() => turnTo(one.number)} />
       <h2>{nameFor(one)}</h2>
       <p>
-        {lately.map(({ about, words }, i) => (
-          <span key={about}><span aria-hidden="true">{words}{i < lately.length - 1 && ','}</span>{inView && <Over of={(about === 'diaper' ? diaperToTell : sleepToTell)(here)} />}{' '}</span>
+        {known.map(({ kind, tile, of }, i) => (
+          <span key={kind}><span aria-hidden="true">{lately(tile)}{i < known.length - 1 && ','}</span>{inView && <Over of={of} />}{' '}</span>
         ))}
       </p>
       {!inView && <Icon name="later" size={20} />}
@@ -41,10 +40,10 @@ function Shelf({ one }: { one: Child }) {
   const feeds = feedsOf(here, number)
   const { main, running } = feeds
   const key = feedKey(name, feeds, here)
-  const { asleep } = sleepTile(here)
+  const rows = belowOf(here).filter(({ kind }) => !ofUsAll.has(kind))
   return (
     <section class={`shelf ${running ? 'lit' : ''}`} aria-label={name}>
-      <Head one={one} inView={number === numberInView.value} />
+      <Head one={one} inView={number === numberInView.value} rows={rows} />
       <div class="pair">
         {!noFeeds.value && (
           <button class="eat" onClick={forThem(number, () => press(main.act, true))}>
@@ -52,15 +51,11 @@ function Shelf({ one }: { one: Child }) {
             <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && <Unseen> ago</Unseen>}</small></span>
           </button>
         )}
-        {!off.value.has('diaper') && (
-          <>
-            <button aria-label={shelfWords.wet(name)} onClick={forThem(number, () => diaper('wet'))}>{keys.wet}</button>
-            <button aria-label={shelfWords.dirty(name)} onClick={forThem(number, () => diaper('dirty'))}>{keys.dirty}</button>
-          </>
-        )}
-        {!off.value.has('sleep') && (asleep
-          ? <button class="nod woke" aria-label={shelfWords.wokeUp(name)} onClick={forThem(number, wakeUp)}><Icon name="sun" size={20} /><span>{keys.awake}</span></button>
-          : <button class="nod" aria-label={shelfWords.isAsleep(name)} onClick={forThem(number, fallAsleep)}><Icon name="moon" size={20} /><span>{shelfWords.asleep}</span></button>)}
+        {rows.flatMap(({ kind, tile, buttons }) => buttons.map(({ act, icon, press }) => (
+          <button key={kind + act} class={icon && `nod ${act === 'awake' ? 'woke' : kind === 'sleep' ? '' : 'odd'}`} aria-label={keyInFull(name, act, tile.name)} onClick={forThem(number, press)}>
+            {icon ? <><Icon name={icon} size={20} /><span>{keyName(act, tile.name)}</span></> : keyName(act, tile.name)}
+          </button>
+        )))}
       </div>
     </section>
   )
@@ -82,7 +77,14 @@ const Line = ({ one }: { one: Child }) => (
     <span><b>{nameFor(one)}</b> {onLine(one, logFor(one.number), now.value, local.value)}</span><Icon name="later" size={20} />
   </button>
 )
-export const Lines = () => <>{onLines.value.map((one) => <Line key={one.id} one={one} />)}</>
+// And so is something the family chose to have here that's nobody's in particular, such as pumping
+const Ours = ({ one: { tile, buttons: [button] } }: { one: Below }) => (
+  <button class="older" onClick={button!.press}>
+    <span><b>{tile.name}</b> {tile.words}</span> <Icon name={button!.icon!} size={20} /><b>{keys[button!.act]}</b>
+  </button>
+)
+export const ours = computed(() => (shelved.value ? below.value.filter(({ kind }) => ofUsAll.has(kind)) : []))
+export const Lines = () => <>{onLines.value.map((one) => <Line key={one.id} one={one} />)}{ours.value.map((one) => <Ours key={one.kind} one={one} />)}</>
 
 export const Shelves = () => (
   <div class="dock shelves">

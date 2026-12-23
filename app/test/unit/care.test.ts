@@ -71,7 +71,7 @@ test('the temperature card goes by country and age, and there is no way to give 
   assert.equal(lead('US', 2, 'C'), '38 °C (100.4 °F) or higher: call the doctor right away, day or night.')
   assert.match(lead('GB', 2, 'C'), /^38 °C or higher: call 999 or go to A&E\.$/)
   assert.match(lead('GB', 4, 'C'), /^39 °C or higher/)
-  assert.match(lead('FR', 0), /We don’t have a card for your country/)
+  assert.match(lead('FR', 0), /Call your doctor for any temperature that worries you/)
   assert.equal(lead(null, 0), 'Call your doctor for any temperature that worries you.') // Nobody has said yet, which isn't the same
   // The youngest get the strictest one, whichever way their age is counted.
   const early = { born: '2026-09-15', due: '2026-11-10' }
@@ -214,6 +214,16 @@ test('a day nobody wrote down is left out and said, never counted as zero', () =
   assert.deepEqual(care.footnotes(notes), ['1 day has no feeds or diapers logged, so it isn’t counted.', '1 day has no diapers logged, so it isn’t counted.'])
   // A family that never logs diapers doesn't lose its days for that.
   assert.equal(count(household(10, (_, what) => what === 'diapers')).counted[1]!.days, 7)
+})
+
+test('the last 24 hours stand by themselves, once the log is that old', () => {
+  const { lately } = count(household(10))
+  assert.deepEqual(lately, { of: 1, days: 1, feeds: 8, milk: 800, wet: 5, dirty: 2, longest: 2 * hour })
+  const now0 = at('2026-12-22T06:00-05:00') + 20 * hour
+  assert.equal(count(household(0), now0).lately, undefined)
+  assert.equal(count(household(10).filter((one) => one.at < now - 2 * day)).lately, undefined) // Nobody wrote anything down
+  const milk = household(10).filter((one) => one.kind !== 'diaper' || one.at < now - 2 * day)
+  assert.equal(count(milk).lately!.wet, undefined) // Never counted as zero
 })
 
 test('today and the day the log began are not whole days', () => {

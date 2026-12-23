@@ -1,5 +1,5 @@
 // Digits, without the phone's own keyboard, which is bright at night and slow to come. A real keyboard works too.
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 
@@ -27,12 +27,26 @@ export function Pad({ press, point = false }: { press: (key: string) => void; po
     window.addEventListener('keydown', down)
     return () => window.removeEventListener('keydown', down)
   }, [press])
+  // A key counts as the thumb lands. Two thumbs that overlap would lose their clicks. A screen reader or a keyboard only clicks.
+  const landed = useRef({ key: '', at: 0 })
+  const on = (key: string) => ({
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button) return
+      landed.current = { key, at: performance.now() }
+      press(key)
+    },
+    onClick: () => {
+      const { key: was, at } = landed.current
+      landed.current = { key: '', at: 0 }
+      if (was !== key || performance.now() - at > 1000) press(key)
+    },
+  })
   return (
     <div class="digits-pad">
-      {digits.map((one) => <button key={one} onClick={() => press(one)}>{one}</button>)}
-      {point ? <button onClick={() => press('.')} aria-label={controls.point}>.</button> : <span />}
-      <button onClick={() => press('0')}>0</button>
-      <button class="erase" aria-label={controls.erase} onClick={() => press('erase')}><Icon name="erase" size={28} /></button>
+      {digits.map((one) => <button key={one} {...on(one)}>{one}</button>)}
+      {point ? <button {...on('.')} aria-label={controls.point}>.</button> : <span />}
+      <button {...on('0')}>0</button>
+      <button class="erase" aria-label={controls.erase} {...on('erase')}><Icon name="erase" size={28} /></button>
     </div>
   )
 }

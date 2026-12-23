@@ -1,6 +1,6 @@
 // One place between the picture and the buttons, for one thing at a time: a question, what was just saved with its
 // quick fixes, what's wrong, or a note.
-import { computed } from '@preact/signals'
+import { computed, signal } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { nameInView, numberInView, several, shelved, shelves, whose } from '../../children.ts'
@@ -70,7 +70,10 @@ const shown = computed((): Shown | undefined => {
   if (trouble) return { is: 'trouble', one: trouble }
   return note.value && { is: 'note', one: note.value }
 })
-export const empty = computed(() => !shown.value)
+// As the app opens, it takes a moment until it's known what there is to say. The picture doesn't fill that place before.
+const opening = signal(true)
+setTimeout(() => { opening.value = false }, 900)
+export const empty = computed(() => !opening.value && !shown.value)
 
 // Away from Today, only what someone just did shows, above the tabs and for a while.
 const passing = computed(() => {

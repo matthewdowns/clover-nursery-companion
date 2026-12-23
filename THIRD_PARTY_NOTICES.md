@@ -122,6 +122,21 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+# esptool-js 0.7.1, pako 2.2.0 and atob-lite 2.0.0
+
+The install page in `site/` writes Clover onto a board with these. Their licenses go with the page, in its `licenses.txt`.
+
+- https://github.com/espressif/esptool-js, Apache License 2.0
+- https://github.com/nodeca/pako, MIT and zlib
+- https://github.com/hughsk/atob-lite, MIT
+
+# Arduino core for the ESP32 3.3.13 and ESP-IDF
+
+The v2 firmware is built with these, so the image that the install page carries has them in it. `tools/v2.py setup` fetches them, and `tools/v2.py build --public` makes the image from source.
+
+- https://github.com/espressif/arduino-esp32/tree/3.3.13, GNU Lesser General Public License 2.1 or later
+- https://github.com/espressif/esp-idf, Apache License 2.0. Its `COPYRIGHT.rst` names what it brings along.
+
 # Instrument Serif, Nunito and Bricolage Grotesque
 
 The typefaces of the app's three looks. Clover carries a smaller set of their characters, made by

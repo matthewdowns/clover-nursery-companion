@@ -33,6 +33,13 @@ const between = (a: Lab, b: Lab, k: number): Lab => [a[0] + (b[0] - a[0]) * k, a
 
 export const mix = (a: string, b: string, k: number) => (k <= 0 ? a : k >= 1 ? b : hexOf(between(labOf(a), labOf(b), k)))
 
+// Another colour that's as light and as strong, by degrees around the wheel
+export function turned(hex: string, degrees: number): string {
+  const [L, a, b] = labOf(hex)
+  const [c, s] = [Math.cos((degrees / 180) * Math.PI), Math.sin((degrees / 180) * Math.PI)]
+  return hexOf([L, a * c - b * s, a * s + b * c])
+}
+
 // The colour a fraction of the way along a list of them
 export function ramp(colours: readonly string[], k: number): string {
   const n = (colours.length - 1) * Math.min(1, Math.max(0, k))

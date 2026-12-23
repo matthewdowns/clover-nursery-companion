@@ -17,12 +17,18 @@ interface When {
 export type Seen = Pick<BloomScene, 'petals' | 'diapers' | 'sleeps' | 'asleep'> & { busy: boolean }
 
 export class Flower {
-  readonly #petals = new Crowd<Drawn['feeds'][number]>(680)
-  readonly #dots = new Crowd<Drawn['diapers'][number]>(480)
+  readonly #petals: Crowd<Drawn['feeds'][number]>
+  readonly #dots: Crowd<Drawn['diapers'][number]>
   readonly #times = new Glide()
   readonly #lasts = new Glide()
   readonly #starts = new Glide()
   readonly #moves = new Moves()
+
+  // At first, one petal opens so many milliseconds after another.
+  constructor(apart: number) {
+    this.#petals = new Crowd(680, apart)
+    this.#dots = new Crowd(480, apart)
+  }
 
   at(day: Drawn, { t, view, asleep, feeding }: When, time: number): Seen {
     const [petals, dots, times, lasts, starts] = [this.#petals, this.#dots, this.#times, this.#lasts, this.#starts]

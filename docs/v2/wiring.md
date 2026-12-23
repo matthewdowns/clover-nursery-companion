@@ -177,7 +177,12 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 ### 1. Test the XIAO on its own
 
 1. Click the antenna onto the small round socket. Press straight down, once. The socket wears out quickly.
-2. Make a file called `device.local.json` in the main Clover folder, next to `device.example.json`. (If you keep a separate family folder, use its `device.json`.) Put this in it:
+2. Plug the XIAO into a computer, open Clover's install page there in Chrome or Edge, and follow it. When it asks for the lights, say that they aren't soldered on yet.
+3. "Clover is home" means that the XIAO works. Print its card, then unplug it.
+
+**With commands instead,** if you'd rather, or if your copy of this project has no install page yet:
+
+1. Make a file called `device.local.json` in the main Clover folder, next to `device.example.json`. (If you keep a separate family folder, use its `device.json`.) Put this in it:
 
    ```json
    {
@@ -186,8 +191,8 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
    ```
 
    The example file shows the other settings, such as your time zone. The build makes a password for Clover's setup hotspot, and a card to print with it: `build/hotspot-card.html`.
-3. Plug the XIAO into the computer. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload`.
-4. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works. Unplug it.
+2. Plug the XIAO into the computer. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload`.
+3. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works. Unplug it.
 
 ### 2. Prepare the board
 
@@ -396,7 +401,10 @@ With no power, check that:
 - A13 beeps with IN on the left Jewel only
 - A14, A13 and A12 don't beep with each other
 
-Then plug into the computer. **The lights should stay dark**, because the firmware starts with them off. Type `lights test`: each flower shows red, green, blue and white in turn, then both light up together. If the colours are in the wrong order, change `byteOrder`. Type `lights off`.
+Then plug into the computer. **The lights should stay dark**, because the firmware starts with them off.
+
+- **On the install page:** say which lights you made. It lights the left flower, then the right one.
+- **In the monitor:** type `lights test`: each flower shows red, green, blue and white in turn, then both light up together. If the colours are in the wrong order, change `byteOrder`. Type `lights off`.
 
 ### 10. Fit it in the housing
 
@@ -423,7 +431,7 @@ With the planter off, the printed key marked **BOOT** presses the XIAO's own Boo
 | Both amber | Wi-Fi is weak or gone |
 | Both purple | The clock's cell is dead, or it lost the time |
 
-**Rescue.** If an update leaves Clover unable to start, hold Boot while you plug it into the computer, then let go and run `python3 tools/v2.py upload`. Unplug it and plug it in again to leave this mode.
+**Rescue.** If an update leaves Clover unable to start, hold Boot while you plug it into the computer, then let go and open the install page, or run `python3 tools/v2.py upload`. Both keep your records. Unplug it and plug it in again to leave this mode.
 
 ## Bench checks
 
@@ -496,7 +504,7 @@ Unplug first, every time.
 | 5 V at E1, but none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel. |
 | The lights never light | `lights` shows what they should be doing. Check A13 to the left Jewel's **IN**, not OUT. Check that the chip's notch points left and that it says AHCT. |
 | Only the left flower lights | Left **OUT** to right **IN** |
-| Wrong colours, or some LEDs odd | `byteOrder`: `GRBW` for the listed Jewels, `GRB` for RGB boards |
+| Wrong colours, or some LEDs odd | The other kind of lights on the install page, or `byteOrder`: `GRBW` for the listed Jewels, `GRB` for RGB boards |
 | The lights are always dim | `lights` names the limit. A dark room, quiet hours or a weak charger all lower it. |
 | One sensor missing from `i2c scan` | Its four wires. SDA and SCL are easy to swap. |
 | CO₂ at the wrong address | Both small switches on its board must be off |

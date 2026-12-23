@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
 import { ApiError, phoneZoneSetting } from '../../core/index.ts'
-import { child, children, clover, family, me, personAt, setUpTo, settingUp } from '../../state.ts'
+import { child, children, clover, me, personAt, setUpTo, settingUp, wall } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
 import { Moment, Way } from './ask.tsx'
@@ -56,7 +56,7 @@ function Questions() {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
     return [...(first || !mine.value?.name ? ['name'] : []), 'flower', 'look', ...(first ? about : [])]
   })
-  const asks = all.filter((one) => one !== 'glow' || family.value.flowers)
+  const asks = all.filter((one) => one !== 'glow' || wall.value)
   const [onIPhone] = useState(() => !!safari())
   const [start] = useState(() => settingUp.value ?? (onIPhone ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
   useWay(start)
@@ -88,7 +88,7 @@ function Questions() {
   return (
     <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
-      <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
+      <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
         <One key={now} done={next} />
       </Way.Provider>
     </main>

@@ -2,7 +2,7 @@
 import { nameInView, several, whose } from '../children.ts'
 import { isFeed, readVolume, showVolume, type Units } from '../core/index.ts'
 import { lastMilk } from '../day/log.ts'
-import { clover, family, log, now } from '../state.ts'
+import { child, clover, family, log, now } from '../state.ts'
 import { Pad, useTyped } from '../ui/pad.tsx'
 import { shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
@@ -51,7 +51,7 @@ export function Amount({ id }: { id: string }) {
 
   return (
     <Sheet
-      title={several.value ? amountAsk.whose(entry ? whose(entry) : nameInView.value, kind) : amountAsk[kind]}
+      title={amountAsk[kind]((entry ? whose(entry) : nameInView.value) || child.value?.name, several.value)}
       foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? amountAsk.done : amountAsk.save(`${showVolume(ml, units).text} ${units.volume}`)}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{hint}</span>} <small>{units.volume}</small></p>

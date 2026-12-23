@@ -2,18 +2,17 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { onLines, shelved, shelves } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say, told } from '../../state.ts'
+import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, told } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { diaperTile, diaperToTell, keys, mainName, sleepTile, sleepToTell, type Tile } from '../../words/today.ts'
+import { keys, mainName, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
-import { diaper, fallAsleep, wakeUp } from './acts.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Over, Room } from './corners.tsx'
-import { feeds, press } from './dock.tsx'
+import { below, feeds, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
-import { Lines } from './shelves.tsx'
+import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingButtons } from './waiting.tsx'
 
@@ -39,9 +38,16 @@ function useFit(shape: string) {
   return box
 }
 
-// The headings say the same in full, so nobody hears these. `of` is the entry they're about.
-export function Digits({ pieces, ago = false, of }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined }) {
-  const zeros = pieces.map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
+// The widest of these, and never less than an hour and some minutes
+const hourly: Piece[] = [{ n: '0', unit: 'h' }, { n: '00', unit: '' }]
+const many = (all: Piece[]) => all.reduce((sum, one) => sum + one.n.length, all.length)
+const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one) > many(most) ? one : most), hourly)
+
+// The headings say the same in full, so nobody hears these. `of` is the entry they're about. Digits that stand beside
+// others are given all of them as `like`, and then they're all as large as the widest can be.
+export const aTime: Piece[][] = [[{ n: '00:00', unit: 'pm' }]] // While looking back, 9:54 and 10:45 are as large.
+export function Digits({ pieces, ago = false, of, like }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined; like?: readonly Piece[][] }) {
+  const zeros = (like ? widest(like) : pieces).map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
   const line = (all: Piece[]) => all.map((one, i) => (
     <span key={i}>{one.n}<small>{one.unit}{ago && i === all.length - 1 && <>{one.unit && <br />}ago</>}</small></span>
@@ -59,10 +65,11 @@ export function Words({ words }: { words: string }) {
 // "1 h 02", without the last unit
 export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
 
+export const kindOf = (kind: string) => (kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing')
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
 // An older one, or somebody who isn't there yet, stands on a line above everything.
-const Others = () => onLines.value.length > 0 && <div class="olders"><Lines /></div>
+const Others = () => (onLines.value.length > 0 || ours.value.length > 0) && <div class="olders"><Lines /></div>
 
 const Waiting = () => (
   <section aria-label={places.today} class="page today waiting">
@@ -92,15 +99,13 @@ export function BlocksToday() {
 function Today() {
   const s = say.value
   const { main, beside } = feeds.value
-  const nap = sleepTile(here.value)
-  const change = diaperTile(here.value)
+  const pair = below.value.map(({ tile }) => short(tile.pieces))
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
   const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
-  const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
   return (
-    <section aria-label={places.today} class={`page today ${changes && naps ? '' : 'fewer'}`}>
+    <section aria-label={places.today} class={`page today ${['none', 'fewer'][below.value.length] ?? ''}`}>
       <Others />
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
@@ -108,7 +113,7 @@ function Today() {
         {!s.time && <Baby />}
         <Over of={told.value} />
         <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
-          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} /> : <Words words={s.big} />}
+          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           <div class="ago" ref={strip}><Strip day={drawing.value} from={shown - furthest} to={shown} until={shown} mark={atHours.value - behind.value} /></div>
         </LookBack>
         {!noFeeds.value && (
@@ -118,20 +123,13 @@ function Today() {
           </div>
         )}
       </section>
-      {naps && (
-        <section class="block nap">
-          <Name {...nap} />
-          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} of={sleepToTell(here.value)} />}
-          <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>{keys.awake}</button> : <button class="main" onClick={fallAsleep}>{keys.asleep}</button>}</div>
+      {below.value.map(({ kind, tile, of, buttons }, i) => (
+        <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
+          <Name {...tile} />
+          {tile.pieces.length > 0 && <Digits pieces={short(tile.pieces)} like={pair} of={of} />}
+          <div class="buttons">{buttons.map(({ act, label, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{keys[act]}</button>)}</div>
         </section>
-      )}
-      {changes && (
-        <section class="block diaper">
-          <Name {...change} />
-          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} ago={change.ago} of={diaperToTell(here.value)} />}
-          <div class="buttons"><button onClick={() => diaper('wet')}>{keys.wet}</button><button onClick={() => diaper('dirty')}>{keys.dirty}</button></div>
-        </section>
-      )}
+      ))}
       <Slot><Room /></Slot>
     </section>
   )

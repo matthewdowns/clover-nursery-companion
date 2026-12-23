@@ -26,8 +26,8 @@ class Lights {
   // The least night limit while the status shows. Any dimmer, and its colours can't be told apart.
   static constexpr uint8_t statusNightPercent = 7;
 
-  Lights();
-  bool begin(uint8_t pin) { return strip_.begin(pin); }
+  // fitted: what this Clover was built with, for as long as it runs. Before any other task starts.
+  bool begin(uint8_t pin, const lights::Fitted& fitted);
   void tick(uint32_t now, const LightInputs& in);
 
   lights::Scenes& scenes() { return scenes_; }
@@ -43,7 +43,7 @@ class Lights {
  private:
   void showStatus(const Glow& status, lights::Rgbw plates[]) const;
 
-  lights::Layout layout_;
+  lights::Layout layout_ {};
   lights::Scenes scenes_;
   lights::Fader fader_;
   lights::LedStrip strip_;

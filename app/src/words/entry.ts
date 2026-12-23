@@ -79,7 +79,7 @@ export const times = {
   now: 'now', start: 'Started', end: 'Ended',
   changed: (to: Side) => `Changed to the ${to}`,
   to: 'to',
-  was: 'It was', started: 'It started', earlier: 'min earlier', ended: 'It ended', minAgo: 'min ago', took: 'It took', min: 'min',
+  was: 'It was', started: 'It started', earlier: 'min earlier', ended: 'It ended', minAgo: 'min ago', ago: 'ago', took: 'It took', min: 'min',
   when: 'When was it?', whenStart: 'When did it start?', whenEnd: 'When did it end?',
   howLong: 'How long was it?', long: 'In all', save: (time: string) => `Save ${time}`, done: 'Done',
   toCome: 'That’s still to come.', tooEarly: 'That’s before it started.',
@@ -88,9 +88,12 @@ export const times = {
 // ---- One that already happened ----
 
 export const late = {
-  what: (name?: string) => (name ? `What did ${name} do?` : 'What was it?'),
-  whats: { left: 'Fed, left side', right: 'Fed, right side', both: 'Fed, both sides', bottle: 'Had a bottle', tube: 'Tube feed', sleep: 'Slept' },
-  short: { left: 'Left', right: 'Right', both: 'Both', bottle: 'Bottle', tube: 'Tube', sleep: 'Slept' },
+  what: 'What was it?',
+  whats: {
+    left: 'Fed, left side', right: 'Fed, right side', both: 'Fed, both sides', bottle: 'Had a bottle', tube: 'Tube feed',
+    wet: 'Wet diaper', dirty: 'Dirty diaper', mixed: 'Wet and dirty', sleep: 'Slept',
+  },
+  short: { left: 'Left', right: 'Right', both: 'Both', bottle: 'Bottle', tube: 'Tube', wet: 'Wet', dirty: 'Dirty', mixed: 'Both', sleep: 'Slept' },
   lengths: { feed: [[5, '5'], [10, '10'], [20, '20'], [30, '30']], sleep: [[30, '30 min'], [60, '1 h'], [90, '1½ h'], [120, '2 h']] } as const,
 }
 
@@ -167,13 +170,16 @@ export const gone = {
 
 // ---- What the app filled in ----
 
-export function guessWords(one: Entry): string {
+// What to say about it, and how to agree. What was in the bottle alone isn't worth a question.
+export function guessWords(one: Entry, local: Local): { words: string; yes: string } | undefined {
   const of = one.assumed ?? []
-  if (of.includes('ml') || of.includes('contents')) return one.kind === 'tube' ? 'The same as the last tube feed' : 'The same as the last bottle'
-  if (of.includes('sides')) return 'Clover suggested this side'
-  return 'Clover filled this in'
+  if ((one.kind === 'bottle' || one.kind === 'tube') && of.includes('ml') && one.d.ml !== undefined) {
+    return { words: one.kind === 'tube' ? 'The same as the last tube feed' : 'The same as the last bottle', yes: `Yes, ${amount(one.d.ml, local)}` }
+  }
+  const all = one.kind === 'breast' && of.includes('sides') ? one.d.sides ?? [] : []
+  if (all.length) return { words: 'Clover suggested this side', yes: all.length > 1 ? 'Yes, both' : `Yes, ${all[0]!.side}` } // Never "right" for "correct"
+  return of.some((one) => one !== 'contents') ? { words: 'Clover filled this in', yes: 'Yes, it was' } : undefined
 }
-export const right = 'That’s right'
 
 // ---- Who, when, and what they changed ----
 

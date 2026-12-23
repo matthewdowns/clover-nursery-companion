@@ -21,8 +21,9 @@
 [data-look=bloom] .plain .picture > header { position: relative; }
 [data-look=bloom] .plain .words { position: relative; left: 0; top: 0 !important; translate: none; padding: 10px 20px 26px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .35em; white-space: normal; font-size: calc(18 * var(--px)); line-height: 1.35; }
 [data-look=bloom] .plain h1 { display: contents; }
-[data-look=bloom] .plain .words :is(.lead, .more) { display: block; flex: 0 0 100%; }
-[data-look=bloom] .plain .detail:empty { display: none; }
+[data-look=bloom] .plain .words :is(.lead, .more) { display: block; flex: 0 0 100%; text-wrap: balance; }
+[data-look=bloom] .plain :is(.detail:empty, .twice) { display: none; }
+@media (min-height: 780px) { [data-size=large][data-look=bloom] .plain .picture { padding-bottom: 188px; } } /* For the flower. On a short screen the buttons need the room more. */
 [data-look=bloom] .plain .words .big { width: auto; align-items: baseline; gap: 0 .3em; font-size: calc(20 * var(--px)); line-height: 1.1; }
 [data-look=bloom] .plain .words .big b { font-size: min(calc(56 * var(--px)), 17cqw); line-height: 1.1; }
 [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), 11.5cqw); }

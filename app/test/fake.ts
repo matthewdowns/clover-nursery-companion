@@ -31,6 +31,7 @@ export class FakeClover {
   room = Infinity // How many more versions fit
   timeQuality = 'synced'
   liveFull = false
+  liveSilent = false // A stream that was asked for as the power went
   claimed = true
   code: string | null = null // One that lets a parent's phone in, as after a held button
   joins = 0
@@ -74,6 +75,7 @@ export class FakeClover {
   }
 
   stream = (_url: string, heard: (event: LiveEvent) => void, lost: () => void) => {
+    if (this.liveSilent) return { close() {} }
     if (this.liveFull) setTimeout(lost)
     else {
       this.#streams.add(heard)
@@ -161,7 +163,7 @@ export class FakeClover {
     }
     if (path === 'entries') {
       const from = Number(query.get('from') ?? 0)
-      const before = Number(query.get('before') ?? Infinity)
+      const before = Math.min(Number(query.get('to') ?? Infinity), Number(query.get('before') ?? Infinity))
       const limit = Number(query.get('limit') ?? 50)
       const found = this.all().filter((one) => !one.removed && one.at >= from && one.at < before).sort((a, b) => b.at - a.at)
       return reply(200, { entries: found.slice(0, limit), next: found.length > limit ? found[limit - 1]!.at : null })

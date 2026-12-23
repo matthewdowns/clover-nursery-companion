@@ -3,11 +3,13 @@ import type { Child } from '../core/index.ts'
 import type { Log } from '../day/log.ts'
 import { of } from './children.ts'
 import { details, lower, title } from './entries.ts'
-import { ago, long, monthAndDay, since, type Local } from './time.ts'
-import { diaperTile, feedToTell, sleepTile, who, type FeedSay, type Here, type Say } from './today.ts'
+import { ago, long, monthAndDay, since, type Local, type Piece } from './time.ts'
+import { feedToTell, keys, who, type BelowAct, type FeedSay, type Here, type Say, type Tile } from './today.ts'
 
-// "1 h 15" and "55 min" are as clear as with every unit, and shorter.
-const short = (words: string) => words.replace(/ ago$/, '').replace(/( h \d+) min$/, '$1')
+// "1 h 15" and "55 min" are as clear as with every unit, and shorter. Of what was longer ago, the day is enough.
+const time = /,? \d+:\d\d.*$/
+const short = (words: string) => words.replace(/ ago$/, '').replace(/( h \d+) min$/, '$1').replace(time, '')
+export const shortPieces = (pieces: readonly Piece[]) => pieces.map(({ n, unit }) => (time.test(n) ? { n: n.replace(time, ''), unit: '' } : { n, unit }))
 
 // In half a block there's no room for who it was from.
 export const tight = (words: string) => words.split(',')[0]!
@@ -38,21 +40,22 @@ export function feedKey(name: string, { main, running }: FeedSay, here: Here): K
 }
 export const feedThem = (name: string) => `Feed ${name}: `
 
-export interface Lately {
-  about: 'diaper' | 'sleep'
-  words: string
-  full: string
-}
-// "diaper 55 min", "awake 1 h 26"
-export function latelyOf(here: Here): Lately[] {
-  const [change, nap] = [diaperTile(here), sleepTile(here)]
-  return ([['diaper', change], ['sleep', nap]] as const).flatMap(([about, one]) => (one.words ? [{ about, words: `${lower(one.name)} ${lower(short(one.words))}`, full: `${lower(one.name)} ${lower(one.words)}` }] : []))
-}
+// "diaper 55 min", "awake 1 h 26", "medicine Tue"
+const inside = (words: string) => words.replace(/^Just/, 'just')
+export const lately = ({ name, words }: Tile) => `${lower(name)} ${inside(short(words))}`
+export const latelyInFull = ({ name, words }: Tile) => `${lower(name)} ${inside(words)}`
 
-export const shelfWords = {
-  wet: (name: string) => `${name}, wet diaper`, dirty: (name: string) => `${name}, dirty diaper`,
-  asleep: 'Asleep', isAsleep: (name: string) => `${name} is asleep now`, wokeUp: (name: string) => `${name} woke up`,
-} as const
+// What else is to press for them. Above the buttons there's no heading, so one for something else has its name.
+export const keyName = (act: BelowAct, thing: string) => (act === 'asleep' ? 'Asleep' : act === 'add' || act === 'start' ? thing : keys[act])
+export function keyInFull(name: string, act: BelowAct, thing: string): string {
+  switch (act) {
+    case 'wet': return `${name}, wet diaper`
+    case 'dirty': return `${name}, dirty diaper`
+    case 'asleep': return `${name} is asleep now`
+    case 'awake': return `${name} woke up`
+    default: return `${name}, ${act} ${lower(thing)}`
+  }
+}
 
 // ---- Somebody without a shelf ----
 

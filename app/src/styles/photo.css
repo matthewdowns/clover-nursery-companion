@@ -1,5 +1,7 @@
-.photo { display: grid; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, currentColor 9%, transparent); }
+.photo { position: relative; display: grid; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, currentColor 9%, transparent); }
 .photo img { width: 100%; height: 100%; object-fit: cover; animation: appear .3s; }
 .photo.elsewhere { place-content: center; padding: 12px; text-align: center; text-wrap: balance; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); }
-/* Bright pictures would light up a dark room. */
-[data-time=night] .photo img { filter: sepia(.75) saturate(.8) brightness(.42); }
+/* A bright picture would light up a dark room, so at night it's seen by the look's own small light, and on a red night in red alone.
+   `.choose` is where one is picked. */
+[data-time=night] :is(.photo, .choose) img { filter: brightness(.6); }
+[data-time=night] :is(.photo, .choose):has(> img)::after { content: ''; position: absolute; inset: 0; background: var(--ink); mix-blend-mode: multiply; pointer-events: none; }

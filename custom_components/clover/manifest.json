@@ -1,6 +1,7 @@
 {
   "domain": "clover",
   "name": "Clover",
+  "after_dependencies": ["conversation"],
   "categories": ["health_wellbeing"],
   "codeowners": [],
   "config_flow": true,

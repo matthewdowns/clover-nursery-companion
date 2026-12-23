@@ -1,3 +1,7 @@
 # Home Assistant 2026.10.4 and what it's tested with. It needs Python 3.14.
 pytest-homeassistant-custom-component==0.13.375
+# What its own Assist brings, to ask it questions.
+hassil
+home-assistant-intents
+gazetteer-matcher
 -c https://raw.githubusercontent.com/home-assistant/core/2026.10.4/homeassistant/package_constraints.txt

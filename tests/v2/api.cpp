@@ -1,140 +1,11 @@
 // Host tests for what the API decides: who gets in, and what becomes of each change. Sockets, headers and
 // sizes are tested by web_test.py. tools/v2.py lists the files this needs.
-#include <assert.h>
+#include "api.h"
 #include <esp_heap_caps.h>
-#include <stdio.h>
-#include <string.h>
 #include <algorithm>
-#include <string>
 #include <vector>
-#include "board.h"
-#include "handmade.h"
-#include "web/Api.h"
-
-using namespace clover;
-using std::string;
 
 namespace {
-
-constexpr uint32_t start = handmade::at;
-const Who wren = {Role::Parent, 1, 1};
-const Who robin = {Role::Parent, 2, 2};
-
-struct Board {
-  Flash files;
-  CareLog care {files};
-  RoomHistory room {files};
-  StateStore state;
-  StoreTask task {care, room, files, state};
-  Settings settings;
-  Access access;
-  lights::Scenes scenes {2};
-  WifiBox wifi;
-  bool hotspot = false;  // Where requests come from
-  Api api {care, room, task, files, state, access, settings, scenes, wifi};
-  Buffer reply;
-  string body;
-  uint32_t retryAfter = 0;  // In seconds, with the last reply
-  Access::Token token = "";
-  uint32_t now = 1000;
-
-  explicit Board(bool timed = true) {
-    if (timed) setTime(start, TimeQuality::Clock);
-    files.begin();
-    room.begin(0);
-    settings.begin();
-    access.begin();
-    care.begin(board::random);
-    // As the sketch does before it lets anyone in
-    if (care.state() == CareLog::State::Erasing) access.keepOnly(care.keptPhone());
-    task.onStartOver([this](uint32_t phone) { return access.keepOnly(phone); });
-    while (care.state() == CareLog::State::Loading) care.loadSome();
-    assert(api.begin());
-  }
-  void setTime(uint32_t utc, TimeQuality quality) {
-    BoardReport report;
-    report.time.offer(quality, utc, now);
-    state.setBoard(report);
-  }
-
-  // The hotspot is on, by this hold of the button or by none.
-  void hold(uint32_t which) {
-    WifiReport report = wifi.report();
-    report.hotspot = true;
-    report.hold = which;
-    wifi.set(report);
-  }
-
-  int call(bool post, const char* target, const string& json, const Who& who) {
-    const string all = target;
-    const size_t mark = all.find('?');
-    const string path = all.substr(0, mark), query = mark == string::npos ? "" : all.substr(mark + 1);
-    ApiRequest request;
-    request.post = post;
-    request.path = path.c_str();
-    request.query = query.c_str();
-    if (!json.empty()) request.body = Json::parse(json.data(), json.size());
-    if (!json.empty() && !request.body.present()) return 400;  // As the web server answers
-    request.who = who;
-    request.hotspot = hotspot;
-    request.now = now;
-    reply.clear();
-    JsonOut out(reply);
-    token[0] = '\0';
-    const int status = api.answer(request, out, token);
-    assert(reply.ok() && Json::parse(reply.data(), reply.size()).isObject());
-    retryAfter = out.retryAfter;
-    assert(retryAfter || status != 429);
-    body.assign(reply.data(), reply.size());
-    return status;
-  }
-  Who known(const char* given) {
-    const TimeKeeper time = state.board().time;
-    return access.who(given, now, time.known() ? time.utc(now) : 0);
-  }
-  // A member of the last reply, such as the code in it
-  string member(const char* name) const {
-    char text[64] = "";
-    int64_t number;
-    const Json json = Json::parse(body.data(), body.size())[name];
-    if (json.number(number)) return std::to_string(number);
-    json.text(text, sizeof text);
-    return text;
-  }
-  int get(const char* target, const Who& who = wren) { return call(false, target, "", who); }
-  int post(const char* target, const string& json, const Who& who = wren) { return call(true, target, json, who); }
-  bool says(const char* text) const { return body.find(text) != string::npos; }
-
-  // The words the changes were answered with, such as "saved refused:ml".
-  string save(const string& changes, const Who& who = wren) {
-    const int status = post("changes", "{\"changes\":[" + changes + "]}", who);
-    return status == 200 ? words() : std::to_string(status);
-  }
-  string words() const {
-    string words;
-    const Json whole = Json::parse(body.data(), body.size());
-    for (Json one = whole["results"].first(); one.present(); one = one.next()) {
-      char word[24] = "";
-      if (!words.empty()) words += ' ';
-      assert(one["result"].text(word, sizeof word));
-      words += word;
-      if (one["field"].text(word, sizeof word)) words += string(":") + word;
-    }
-    return words;
-  }
-};
-
-string create(const char* id, const char* rest) {
-  return string(R"({"op":"create","entry":{"id":")") + id + R"(","at":1798000000,)" + rest + "}}";
-}
-string edit(const char* id, int base, const char* set) {
-  return string(R"({"op":"edit","id":")") + id + R"(","base":)" + std::to_string(base) + R"(,"set":)" + set + "}";
-}
-string only(const char* op, const char* id) { return string(R"({"op":")") + op + R"(","id":")" + id + "\"}"; }
-
-constexpr const char* a = "00000000000a0001";
-constexpr const char* b = "00000000000a0002";
-constexpr const char* c = "00000000000a0003";
 
 // The log's one way in, and it's shut to everyone else.
 void joinTests() {
@@ -145,7 +16,7 @@ void joinTests() {
     Board clover;
     const Who nobody;
     for (const char* path : {"now", "changes", "entries", "entries/00000000000a0001/history", "room/history",
-                             "settings", "health", "access", "doses", "shift", "live", "nothing/such"}) {
+                             "settings", "health", "access", "doses", "shift", "live", "logs", "say/feed", "nothing/such"}) {
       assert(clover.get(path, nobody) == 401 && clover.says("\"not_joined\""));
     }
     for (const char* path : {"changes", "restore", "settings", "clock", "access/allow", "access/key", "access/remove"}) {
@@ -576,6 +447,40 @@ void keyTests() {
 }
 
 // A save sent again, because its answer was lost
+// Whoever feeds the baby may change the side of a feed that somebody else began, and nothing else about it.
+void switchTests() {
+  board::blank();
+  Home clover;
+  const Who button = {Role::Key, 0, 7, 1u << kinds::kindBreast}, other = {Role::Key, 0, 8, 1u << kinds::kindBottle};
+  auto change = [](const char* side, uint32_t at) {
+    return string(R"({"op":"switch","id":")") + a + R"(","side":")" + side + R"(","at":)" + std::to_string(at) + "}";
+  };
+  assert(clover.save(create(a, R"("kind":"breast","running":true,"note":"Between us","d":{"sides":[{"side":"left","at":1798000000}]})")) == "saved");
+  assert(clover.save(change("right", start + 300), other) == "unknown" && !clover.says("\"entry\""));
+  assert(clover.save(change("right", start + 300), button) == "saved" && !clover.says("Between us"));
+  assert(clover.save(change("right", start + 300), button) == "same");
+  assert(clover.save(edit(a, 2, R"({"note":"x"})"), button) == "unknown" && clover.save(only("remove", a), button) == "unknown");
+  assert(clover.get("entries") == 200 && clover.says(R"([{"side":"left","at":1798000000,"end":1798000300},{"side":"right","at":1798000300}])"));
+  // Once it has ended, it's as closed to them as any other.
+  assert(clover.save(string(R"({"op":"stop","id":")") + a + R"(","end":1798000600})") == "saved");
+  assert(clover.save(change("left", start + 700), button) == "unknown" && !clover.says("\"entry\""));
+}
+
+// A script may leave the zone out. It's the family's, as it is on that day.
+void zoneTests() {
+  board::blank();
+  Board clover;
+  const string december = create(a, R"("kind":"note")");
+  const string july = R"({"op":"create","entry":{"id":"00000000000a0002","at":1783000000,"kind":"note"}})";
+  assert(clover.post("settings", R"({"zone":{"name":"America/New_York","rule":"EST5EDT,M3.2.0,M11.1.0"}})") == 200);
+  assert(clover.save(december + "," + july + "," + create(c, R"("kind":"note","zone":60)")) == "saved saved saved");
+  for (const char* zone : {"\"at\":1798000000,\"zone\":-300", "\"at\":1783000000,\"zone\":-240", "\"zone\":60"}) {
+    assert(clover.get("entries") == 200 && clover.says(zone));
+  }
+  // Sent again because its answer was lost, it's still the same entry.
+  assert(clover.save(december + "," + july) == "same same");
+}
+
 void repeatTests() {
   board::blank();
   Board clover;
@@ -2600,6 +2505,159 @@ void handoverTests() {
   }
 }
 
+// What a program on the USB cable gets, such as the install page: the API's own answers, without a phone.
+void cableTests() {
+  board::blank();
+  Board clover;
+  assert(clover.cable("hello") == 200 && clover.says(R"("claimed":false)") && clover.says(R"("state":"ready")"));
+  assert(clover.cable("wifi") == 200 && clover.says(R"("network":null)"));
+  assert(clover.cable("wifi/networks") == 200 && clover.says(R"("scanning":true)"));
+  assert(clover.cable(R"(wifi {"ssid":"Attic","password":"short"})") == 400);
+  Ssid ssid;
+  WifiPassword password;
+  assert(!clover.wifi.takeJoin(ssid, password));
+  assert(clover.cable(R"(wifi {"ssid":"Attic","password":" two words "})") == 200);
+  assert(clover.wifi.takeJoin(ssid, password) && strcmp(ssid, "Attic") == 0 && strcmp(password, " two words ") == 0);
+  assert(clover.cable(R"(lights/cue {"flower":"left","colour":[0,200,0,0],"seconds":10})") == 200);
+  assert(clover.scenes.view(clover.now).flower[0].cue && !clover.scenes.view(clover.now).flower[1].cue);
+  assert(!clover.api.takeRestart(clover.now + 60000) && clover.cable("restart {}") == 200);
+  assert(clover.api.takeRestart(clover.now + Api::replyMs));
+
+  // Nothing of the family's, and nothing that would wait for the log
+  for (const char* line : {"now", "entries", "changes", R"(changes {"changes":[]})", "erase {}", "access", "settings",
+                           "health", "", "handover {}", "restart", "a-route-with-a-very-long-name", "\xff\xfe"}) {
+    assert(clover.cable(line) == 404);
+  }
+  assert(clover.cable("wifi {") == 400 && clover.cable("wifi []") == 400 && clover.cable("wifi home") == 400);
+
+  // The code for the first phone, and only for that one
+  assert(clover.cable("code") == 200);
+  const string code = clover.member("code");
+  assert(code.size() == 8 && clover.member("link") == "http://clover.local/#join=" + code);
+  assert(clover.post("join", R"({"code":")" + code + R"(","name":"Wren's phone"})", {}) == 200);
+  const string phone = clover.token;
+  assert(clover.known(phone.c_str()).parent());
+  assert(clover.cable("code") == 409 && clover.says("joined"));
+}
+
+// What a board is told about itself: checked, stored whole, and in force after a restart
+void toldTests() {
+  const char* const told = "nvs:clover/device";
+  const string lamps = R"("plates":[1,6,1,6],"byteOrder":"GRB","milliampsPerChannel":20,"capMilliamps":120)";
+  board::blank();
+  {
+    Board clover;
+    // The build's, until it's told
+    assert(clover.cable("device") == 200 && clover.says(R"("plates":[1,6,1,6],"byteOrder":"GRBW")"));
+    assert(clover.says(R"("hostname":"clover")") && clover.says(R"("quietHours":"19:00-07:00")"));
+    assert(clover.says(R"("darkLux":5,"lightLux":15)") && clover.says(R"("nightLimitPercent":7)"));
+    assert(clover.says(R"("lightsKnown":true,"restart":false)") && !board::nvs.count(told));
+
+    const string all = "device {\"lights\":{" + lamps + R"(,"nightLimitPercent":5},"room":{"darkLux":2.5,"lightLux":20},)"
+                       R"("time":{"timezone":"GMT0BST,M3.5.0/1,M10.5.0","quietHours":"20:30-06:15"},)"
+                       R"("network":{"hostname":"nursery","hotspotName":"Our \"Clover\"","hotspotPassword":"fern \\ wren"}})";
+    assert(clover.cable(all) == 200 && clover.says(lamps.c_str()) && clover.says(R"("restart":true)"));
+    assert(clover.says(R"("timezone":"GMT0BST,M3.5.0/1,M10.5.0","quietHours":"20:30-06:15")"));
+    // Its lights and names wait for a restart. The rest is in force: a parent could change it in the app too.
+    assert(strcmp(clover.fittings.values().lights.byteOrder, "GRBW") == 0);
+    assert(strcmp(clover.fittings.values().hostname, "clover") == 0);
+    assert(clover.settings.values()[Setting::DarkLux] == 25 && clover.settings.values()[Setting::NightLimitPercent] == 5);
+  }
+  {
+    Board clover;
+    const Fittings::Values& own = clover.fittings.values();
+    assert(own.lightsTold && strcmp(own.lights.byteOrder, "GRB") == 0 && own.lights.capMilliamps == 120);
+    assert(strcmp(own.hostname, "nursery") == 0 && strcmp(own.hotspotName, "Our \"Clover\"") == 0);
+    assert(strcmp(own.hotspotPassword, "fern \\ wren") == 0);
+    assert(clover.cable("device") == 200 && clover.says(R"("restart":false)"));
+    assert(clover.cable("code") == 200 && clover.member("link").rfind("http://nursery.local/#join=", 0) == 0);
+    // Only what's sent changes. To have no lights is something to be told too, and null is the build's again.
+    assert(clover.cable(R"(device {"lights":{"plates":[]}})") == 200);
+    assert(clover.says(R"("plates":[],"byteOrder":"GRB")") && clover.says(R"("lightsKnown":true)"));
+    assert(clover.says(R"("hostname":"nursery")"));
+    assert(clover.cable(R"(device {"lights":null})") == 200 && clover.says(R"("plates":[1,6,1,6],"byteOrder":"GRBW")"));
+    assert(clover.says(R"("nightLimitPercent":5)"));
+  }
+
+  // Each of these is refused, and the good value beside it isn't stored either.
+  board::blank();
+  Board clover;
+  const string good = R"(device {"lights":{"capMilliamps":60)";
+  for (const char* wrong : {
+           R"("plates":[1,6,1,6,1])", R"("plates":[7,8])", R"("plates":[0,6])", R"("plates":[1.5])", R"("plates":"4")",
+           R"("byteOrder":"GRBG")", R"("byteOrder":"RG")", R"("byteOrder":"RGBWW")", R"("byteOrder":"grb")",
+           R"("byteOrder":"GRB ")", R"("byteOrder":"RGW")", R"("milliampsPerChannel":9)", R"("milliampsPerChannel":61)",
+           R"("capMilliamps":151)", R"("capMilliamps":19)", R"("capMilliamps":-1)", R"("capMilliamps":"150")",
+           R"("nightLimitPercent":8)", R"("nightLimitPercent":0)", R"("brightness":100)",
+       }) {
+    assert(clover.cable(good + "," + wrong + "}}") == 400);
+  }
+  for (const char* wrong : {
+           R"("network":{"hostname":""})", R"("network":{"hostname":"-clover"})", R"("network":{"hostname":"clover-"})",
+           R"("network":{"hostname":"Clover"})", R"("network":{"hostname":"a.b"})",
+           R"("network":{"hostname":"abcdefghijklmnopqrstuvwxyz012345"})", R"("network":{"hotspotName":""})",
+           R"("network":{"hotspotName":"Clöver"})", R"("network":{"hotspotPassword":"seven77"})",
+           R"("network":{"hotspotPassword":null})", R"("network":{"wifi":"Home"})", R"("network":null)", R"("lights":[])",
+           R"("room":{"darkLux":15})", R"("room":{"lightLux":1000.5})", R"("time":{"timezone":"London"})",
+           R"("time":{"quietHours":"24:00-07:00"})", R"("time":{"quietHours":"19:00 07:00"})",
+           R"("time":{"quietHours":"19:60-07:00"})", R"("garden":{"gnomes":7})",
+       }) {
+    assert(clover.cable(good + "}," + wrong + "}") == 400);
+  }
+  assert(!board::nvs.count(told) && !clover.fittings.waiting());
+
+  // What flash holds is checked again. One bad value costs only itself, and the console says so.
+  board::nvs[told] = R"({"lights":{"plates":[14],"byteOrder":"GRB","milliampsPerChannel":1,)"
+                     R"("capMilliamps":900},"network":{"hostname":"nursery","port":80}})";
+  Board mended;
+  const Fittings::Values& own = mended.fittings.values();
+  assert(own.lights.plateCount == 1 && own.lights.ledsOnPlate[0] == 14 && strcmp(own.lights.byteOrder, "GRB") == 0);
+  assert(own.lights.milliampsPerChannel == 18 && own.lights.capMilliamps == 150 && strcmp(own.hostname, "nursery") == 0);
+  for (const char* name : {"lights.milliampsPerChannel", "lights.capMilliamps", "network.port"}) {
+    assert(mended.said.text.find(name) != string::npos);
+  }
+  board::nvs[told] = R"({"lights":{"plates":[)";
+  Board fresh;
+  assert(!fresh.fittings.values().lightsTold && fresh.fittings.values().lights.plateCount == 4);
+  assert(fresh.said.text.find("can't be read") != string::npos);
+}
+
+// The power goes at any moment while a board is told about its lights: it has the old ones or the new, whole.
+void toldCutTests() {
+  const string first = R"(device {"lights":{"plates":[7],"byteOrder":"GRB","milliampsPerChannel":20,"capMilliamps":60}})";
+  const string second = R"(device {"lights":{"plates":[1,6],"byteOrder":"RGBW","milliampsPerChannel":15,"capMilliamps":90}})";
+  int before = 0, after = 0;
+  for (int cut = 0; cut < 4; ++cut) {
+    for (int torn = 0; torn < 3; ++torn) {
+      board::blank();
+      {
+        Board clover;
+        assert(clover.cable(first) == 200);
+      }
+      {
+        Board clover;
+        board::nvsOnChip = true;
+        board::chip.cutAt = board::chip.operations + cut;
+        board::chip.torn = torn;
+        const int status = clover.cable(second);
+        // It never says that something is stored when it isn't.
+        assert(status == 200 || (status == 507 && !clover.fittings.waiting()));
+      }
+      board::power();
+      Board clover;
+      const lights::Fitted& own = clover.fittings.values().lights;
+      const bool old = own.plateCount == 1 && strcmp(own.byteOrder, "GRB") == 0 && own.milliampsPerChannel == 20 &&
+                       own.capMilliamps == 60;
+      const bool young = own.plateCount == 2 && strcmp(own.byteOrder, "RGBW") == 0 && own.milliampsPerChannel == 15 &&
+                         own.capMilliamps == 90;
+      assert(old != young);
+      before += old;
+      after += young;
+    }
+  }
+  assert(before && after);
+}
+
 int main() {
   joinTests();
   phoneTests();
@@ -2608,6 +2666,8 @@ int main() {
   endingTests();
   guessTests();
   keyTests();
+  switchTests();
+  zoneTests();
   repeatTests();
   undoneTests();
   assumedTests();
@@ -2643,5 +2703,8 @@ int main() {
   wifiRightTests();
   wifiTests();
   handoverTests();
+  cableTests();
+  toldTests();
+  toldCutTests();
   puts("v2 API tests passed");
 }

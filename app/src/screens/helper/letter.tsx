@@ -2,11 +2,11 @@
 import { useEffect, useState } from 'preact/hooks'
 import { whose } from '../../children.ts'
 import { howToOf, type Entry } from '../../core/index.ts'
-import { children, clover, entries, family, items, local, look, me, nameOf, night, now, off, setNight } from '../../state.ts'
+import { children, clover, entries, family, items, local, look, me, nameOf, night, now, off } from '../../state.ts'
 import { choices, choose, looks, type Choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
-import { pickLook } from '../../ui/looks.ts'
+import { pickLook, turnNight } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
 import { details, title } from '../../words/entries.ts'
 import { about, callWords, cardsFor, doctorName, doseWords, helper, nightName, openUntil, otherName, parentName, phoneWords, saveWords } from '../../words/helper.ts'
@@ -107,7 +107,7 @@ function Foot() {
     <section class="options">
       <Choice title={helper.looks} options={looks.map((one) => ({ value: one, name: lookWords[one].name }))} value={look.value} onChange={(one) => pickLook(one)} />
       <Choice title={helper.text} options={sizes} value={choices.value.text} onChange={(text) => choose({ text })} />
-      <Toggle name={helper.dark} on={night.value} onChange={setNight} />
+      <Toggle name={helper.dark} on={night.value} onChange={(on) => turnNight(on)} />
       {ends && <p>{openUntil(ends, now.value, local.value)}</p>}
     </section>
   )

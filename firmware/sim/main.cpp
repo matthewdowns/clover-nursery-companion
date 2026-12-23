@@ -60,11 +60,9 @@ void note(const std::string& text) { printf("[sim %9.3f s] %s\n", world().nowMs 
 // flower is lit, "off", or "a scene".
 std::string statusNow() {
   const sim::Led* strip = world().strip;
-  uint8_t half = 0;
-  for (uint8_t p = 0; p < (clover::device::plateCount + 1) / 2; ++p) half += clover::device::ledsOnPlate[p];
-  const sim::Led first = strip[0], last = strip[clover::device::ledCount - 1];
-  for (uint8_t i = 0; i < clover::device::ledCount; ++i) {
-    if (strip[i] != (i < half ? first : last)) return "a scene";
+  const sim::Led first = strip[0], last = strip[sim::stripLength - 1];
+  for (int i = 0; i < sim::stripLength; ++i) {
+    if (strip[i] != (i < sim::stripLength / 2 ? first : last)) return "a scene";
   }
   if (first == sim::Led() && last == first) return "off";
   if (first.w || (last != first && last != sim::Led())) return "a scene";
@@ -82,13 +80,13 @@ std::string describeLed(const sim::Led& led) {
 
 std::string describeFlowers() {
   std::string text;
-  uint8_t led = 0;
-  for (uint8_t p = 0; p < clover::device::plateCount; ++p) {
+  int led = 0;
+  for (int p = 0; p < sim::stripPlates; ++p) {
     std::string plate = describeLed(world().strip[led]);
-    for (uint8_t n = 1; n < clover::device::ledsOnPlate[p]; ++n) {
+    for (int n = 1; n < sim::stripLedsOn[p]; ++n) {
       if (world().strip[led + n] != world().strip[led]) plate = "mixed";
     }
-    led += clover::device::ledsOnPlate[p];
+    led += sim::stripLedsOn[p];
     text += (p ? ", plate " : "plate ") + std::to_string(p + 1) + " " + plate;
   }
   char mA[32];
@@ -546,13 +544,13 @@ bool handle(const std::string& raw) {
     } else if (what == "flower") {
       std::istringstream values(rest);
       int plate, r, g, b, w;
-      if (!(values >> plate >> r >> g >> b >> w) || plate < 1 || plate > clover::device::plateCount) {
+      if (!(values >> plate >> r >> g >> b >> w) || plate < 1 || plate > sim::stripPlates) {
         fail("use !expect flower <plate> <r> <g> <b> <w>");
       }
-      uint8_t first = 0;
-      for (int p = 1; p < plate; ++p) first += clover::device::ledsOnPlate[p - 1];
+      int first = 0;
+      for (int p = 1; p < plate; ++p) first += sim::stripLedsOn[p - 1];
       const sim::Led want {uint8_t(r), uint8_t(g), uint8_t(b), uint8_t(w)};
-      for (uint8_t n = 0; n < clover::device::ledsOnPlate[plate - 1]; ++n) {
+      for (int n = 0; n < sim::stripLedsOn[plate - 1]; ++n) {
         if (world().strip[first + n] != want) {
           fail("expected plate " + std::to_string(plate) + " " + describeLed(want) + ", saw " + describeFlowers());
         }

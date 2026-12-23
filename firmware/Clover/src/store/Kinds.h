@@ -219,10 +219,23 @@ constexpr KindSpec all[] = {
 #undef CLOVER_KIND
 
 constexpr uint8_t kindBreast = 1, kindBottle = 2, kindTube = 3, kindPump = 5, kindDiaper = 6, kindSleep = 7;
-constexpr uint8_t kindMedicine = 8, kindCustom = 13, kindItem = 24;
+constexpr uint8_t kindMedicine = 8, kindBath = 10, kindTummy = 11, kindNote = 12, kindCustom = 13, kindItem = 24;
 constexpr uint8_t kindPerson = 32, kindChild = 33, kindFamily = 34, kindUnits = 36, kindHowTo = 37, kindContacts = 38;
 // A helper may be let log the kinds up to this one. The rest are the family's own.
 constexpr uint8_t lastCare = kindCustom;
+
+// Kinds that can't run at the same time for the same child share a group.
+enum Group : uint8_t { noGroup, feeds, sleeps, pumps };
+inline Group groupOf(uint8_t kind) {
+  switch (kind) {
+    case kindBreast:
+    case kindBottle:
+    case kindTube: return feeds;
+    case kindSleep: return sleeps;
+    case kindPump: return pumps;
+  }
+  return noGroup;
+}
 
 inline const KindSpec* byNumber(uint8_t number) {
   for (const KindSpec& kind : all) {

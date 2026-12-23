@@ -2,6 +2,7 @@
 from argparse import Namespace
 from contextlib import redirect_stdout
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -27,6 +28,19 @@ def one_address():
         assert first in (v2.CLOVER / name).read_text(encoding="utf-8"), name
 
 
+def one_limit():
+    """What this tool checks a device.json against are the firmware's own limits."""
+    limits = dict(re.findall(r"constexpr \w+ (\w+) = (\d+);", (v2.SKETCH / "src/lights/Pipeline.h").read_text(encoding="utf-8")))
+    assert [v2.MAX_LEDS, v2.MAX_PLATES, v2.MAX_CAP_MA] == [int(limits[n]) for n in ("maxLeds", "maxPlates", "ceilingMilliamps")]
+
+
+def one_image():
+    """The image that anyone may have holds nobody's lights and no password, whatever the example says."""
+    header = v2.device_header(v2.DEVICE_EXAMPLE, public=True)
+    assert "plateCount = 0;" in header and 'hotspotPassword = "";' in header
+    assert json.loads(v2.DEVICE_EXAMPLE.read_text(encoding="utf-8"))["network"]["hotspotPassword"] not in header
+
+
 def reads_utf8():
     """What other programs say is UTF-8, also on Windows, which has an encoding of its own."""
     assert v2.run(sys.executable, "-c", r"import sys; sys.stdout.buffer.write(b'Caf\xc3\xa9')", capture=True) == "Café"
@@ -36,12 +50,18 @@ def hears_on(folder):
     """A broken character, as in the middle of a board's first line, doesn't end the listening."""
     program = folder / "says"
     program.write_text("#!/bin/sh\nprintf 'Caf\\303\\251 \\377\\n'\n"
-                       "[ \"$1\" = monitor ] && read typed && echo 'Update key saved.'\nexit 0\n", encoding="utf-8")
+                       "[ \"$1\" = monitor ] && read typed && echo 'Update key saved.' &&\n"
+                       "echo '{\"api\":\"device\",\"reply\":{\"network\":{\"hostname\":\"clover\",\"hotspotName\":\"Clover setup\","
+                       "\"hotspotPassword\":\"acorn-fern-wren\"}},\"status\":200}'\nexit 0\n", encoding="utf-8")
     program.chmod(0o700)
     assert v2.boot(program, quiet=True) == (0, "Café �\n")
     v2.arduino_cli = lambda: program
     v2.time.sleep = lambda seconds: None
     v2.send_key("port", "key")
+    # A board that made its own password is asked for it.
+    (folder / "build" / "hotspot-card.html").unlink()
+    v2.card(Namespace(usb=True, port="port"))
+    assert "acorn-fern-wren" in (folder / "build" / "hotspot-card.html").read_text(encoding="utf-8")
 
 
 def kept_pages():
@@ -60,6 +80,8 @@ def kept_pages():
 
 def main():
     one_address()
+    one_limit()
+    one_image()
     reads_utf8()
     if os.name == "nt":
         print("v2 tool tests skipped: Windows keeps a user's folders private itself")
@@ -83,10 +105,10 @@ def main():
         assert not [path for path in copies if others_read(path, family)], copies
 
         # The simulator's program, in a new folder or in one that's there already
-        v2.build_sim = lambda folder, app: (Path(folder) / "sim").write_text("acorn-fern-wren", encoding="utf-8")
+        v2.build_sim = lambda folder, app, public: (Path(folder) / "sim").write_text("acorn-fern-wren", encoding="utf-8")
         (family / "there").mkdir()
         for folder in (family / "new", family / "there"):
-            v2.simulate(Namespace(build=folder, app_dir=None, lan=False, hotspot=None, web=None))
+            v2.simulate(Namespace(build=folder, app_dir=None, public=False, lan=False, hotspot=None, web=None))
             assert not others_read(folder / "sim", family), folder
 
         hears_on(family)

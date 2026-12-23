@@ -1,0 +1,55 @@
+// How this phone shows Clover, and the flower that everyone knows its person by
+import { useState } from 'preact/hooks'
+import { family, local, now } from '../../state.ts'
+import { choices, choose, type Choices, type LookName } from '../../ui/choices.ts'
+import { Choice } from '../../ui/kit.tsx'
+import { Sheet } from '../../ui/sheet.tsx'
+import { lookWords } from '../../words/looks.ts'
+import { lookWord as words, nightWords, onlyHere, pages } from '../../words/settings.ts'
+import { clock, clockTime } from '../../words/time.ts'
+import { LookChooser } from '../join/looks.tsx'
+import { Bed } from '../join/me.tsx'
+import { light, mine } from '../join/save.ts'
+import { edit } from './keep.ts'
+import { Kept } from './line.tsx'
+
+const nights = ['amber', 'red'] as const
+const hands = ['left', 'right'] as const
+const texts = ['phone', 'larger', 'largest'] as const
+
+export function Look() {
+  const [near, setNear] = useState<LookName>(choices.value.look ?? 'hills')
+  const { night, hand, text, clock: hours } = choices.value
+  const at = (twelve: boolean) => clockTime(now.value, { ...local.value, twelve })
+  const clocks: Choices['clock'][] = ['phone', '12', '24']
+  const person = mine.value
+  return (
+    <Sheet title={pages.look} kind="settings">
+      <h3>{onlyHere}</h3>
+      <LookChooser near={setNear} />
+      <p class="look-note"><b>{lookWords[near].name}</b> {lookWords[near].note}</p>
+      <fieldset class="nights">
+        <legend>{words.atNight}</legend>
+        <div class="ways">
+          {nights.map((one) => (
+            <label key={one} data-night={one}>
+              <input type="radio" name="night" checked={night === one} onChange={() => choose({ night: one })} />
+              <b aria-hidden="true">{clock(now.value, local.value)}</b>{nightWords[one]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Choice title={words.hand} options={hands.map((value) => ({ value, name: words.hands[value] }))} value={hand} onChange={(is) => choose({ hand: is })} />
+      <Choice title={words.text} options={texts.map((value) => ({ value, name: words.texts[value] }))} value={text} onChange={(is) => choose({ text: is })} />
+      <Choice title={words.clock} options={clocks.map((value) => ({ value, name: value === 'phone' ? words.asPhone : at(value === '12') }))} value={hours} onChange={(is) => choose({ clock: is })} />
+      {person && (
+        <section>
+          <h3>{words.flower}</h3>
+          <Bed title={words.flower} value={person} onPick={({ colour, shape }) => { void edit('flower', person.id, { colour, shape }); if (family.value.flowers) light(colour) }} />
+          <p class="aside">{words.everywhere}</p>
+          <Kept of="flower" />
+        </section>
+      )}
+    </Sheet>
+  )
+}

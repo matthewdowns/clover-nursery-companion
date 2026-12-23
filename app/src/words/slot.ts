@@ -4,7 +4,7 @@ import { lower, minutesOf, oneOf, sideWords, title } from './entries.ts'
 import { ago, clockTime, long, since, type Local } from './time.ts'
 
 export const asks = {
-  side: 'Which side?', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Neither', same: 'Same', both: 'Both', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
+  side: 'Which side?', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Neither', same: 'Yes', both: 'No, two', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
 } as const
 
 // `whose` is only said where it could be somebody else’s.

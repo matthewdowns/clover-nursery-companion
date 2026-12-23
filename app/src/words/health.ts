@@ -191,7 +191,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
     ], calls)
   }
   const anyone = 'Call your doctor for any temperature that worries you.'
-  return country ? told('We don’t have a card for your country.', [], [anyone]) : told(anyone, [])
+  return told(anyone, [], country ? ['We don’t have a card for your country.'] : [])
 }
 
 // ---- Medicine ----

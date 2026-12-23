@@ -16,17 +16,43 @@ import { Slot } from './slot.tsx'
 import { WaitingDock } from './waiting.tsx'
 
 // Where the dial goes. It takes the room between the top of the arch and the slot.
-export function dialIn(page: HTMLElement, w: number) {
-  const top = Math.round(w * 0.06)
-  const { floor, beside: apart } = floorOf(page)
-  const dock = apart ? floor + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
+// The arch begins low enough to leave the words in both corners alone.
+let known = ''
+let begins = 0
+function archTop(page: HTMLElement, w: number) {
+  const corners = page.querySelector<HTMLElement>('header')
+  const key = `${w} ${document.documentElement.dataset.size} ${corners?.textContent}`
+  if (key === known) return begins
+  known = key
+  const at = page.getBoundingClientRect()
+  const [r, needs] = [w / 2, [w * 0.06]]
+  for (const one of corners?.querySelectorAll('span') ?? []) {
+    const box = one.getBoundingClientRect()
+    const far = r - Math.min(box.right - at.left, at.right - box.left) - 7 // From the middle
+    if (box.width && far > 0) needs.push(box.bottom - at.top - 3 + Math.sqrt(r * r - far * far) - r)
+  }
+  return (begins = Math.round(Math.max(...needs)))
+}
+
+function dialIn(page: HTMLElement, w: number) {
+  const top = archTop(page, w)
+  const { floor: ends, beside } = floorOf(page)
   // With shelves beside it, what was just written down stands at the bottom of the picture.
-  const room = (apart && shelved.value ? page.querySelector<HTMLElement>('.slot')!.offsetTop : floor) - top - 6
+  const floor = beside && shelved.value ? page.querySelector<HTMLElement>('.slot')!.offsetTop : ends
+  const dock = beside ? ends + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
+  const room = floor - top - 6
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
   // The words in the dial can't grow. Where they'd be too small to read, they stand by themselves.
   const small = document.documentElement.dataset.size === 'large' && !(expecting.value && fits > 0.8)
-  const size = small || fits < (shelved.value ? 0.48 : 0.55) ? 0 : fits
-  return { top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
+  if (small || fits < (shelved.value ? 0.48 : 0.55)) {
+    // Then all of it is paper, with a smaller flower under the words if there's room.
+    const words = page.querySelector<HTMLElement>('.words')!
+    const under = words.offsetTop + words.offsetHeight
+    const own = Math.min(0.54, (floor - under - 10) / (reach * 2 + 8))
+    return { plain: true, top: -w, dock, size: own > 0.36 ? own : 0, x: w / 2, y: (under + floor) / 2 }
+  }
+  const size = fits
+  return { plain: false, top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
 }
 
 export function bloom(canvas: HTMLCanvasElement): Paint {
@@ -37,12 +63,13 @@ export function bloom(canvas: HTMLCanvasElement): Paint {
   return (ctx, w, h, time) => {
     const [t, view] = [today.value - behind.value, atHours.value - behind.value]
     const dial = dialIn(page, w)
-    page.classList.toggle('plain', !dial.size)
+    page.classList.toggle('plain', dial.plain)
     words.style.setProperty('--dial', dial.size.toFixed(4))
     words.style.top = `${dial.y}px`
     const seen = (nth: number) => {
       const { number, day, asleep, feeding } = pictureOf(nth)
-      const flower = flowers.get(number) ?? new Flower()
+      // By day it blooms as it opens, one petal after another. Whoever comes in later is in bloom already.
+      const flower = flowers.get(number) ?? new Flower(night.value || flowers.size ? 0 : 70)
       flowers.set(number, flower)
       return flower.at(day, { t, view, asleep, feeding }, time)
     }
@@ -95,7 +122,7 @@ export function BloomToday() {
               ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
           </h1>
-          {s.pieces.length > 0 && <p class="detail">{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
+          {s.pieces.length > 0 && <p class={s.ago ? 'detail' : 'detail twice'}>{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
           {s.more && <p class="more">{s.more}</p>}
           <Over of={told.value} />
         </div>

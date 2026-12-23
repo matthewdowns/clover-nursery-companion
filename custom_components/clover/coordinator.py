@@ -1,12 +1,10 @@
 """Hears from Clover how things are, and tells it what happened."""
 
-import asyncio
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from operator import itemgetter
-from secrets import token_hex
 from time import time
 from typing import Any, NamedTuple, override
 
@@ -27,9 +25,6 @@ from .const import DOMAIN, LOGGER
 
 UPDATE_INTERVAL = timedelta(seconds=30)
 
-# How long to go on trying after somebody pressed a button. A restart takes a few seconds.
-PATIENCE = 20
-
 # Older than this, a reading isn't how the room is now.
 READING_FRESH = 120
 
@@ -38,7 +33,6 @@ ASLEEP_AT_MOST = 14 * 3600
 AWAKE_AT_MOST = 12 * 3600
 
 type CloverConfigEntry = ConfigEntry[CloverCoordinator]
-type Changes = list[dict[str, Any]]
 
 
 class Sleep(NamedTuple):
@@ -74,13 +68,6 @@ class CloverData:
         last: dict[str, Any] | None = self.now["last"][what]
         return last
 
-    def running(self, *kinds: str) -> dict[str, Any] | None:
-        """Return what the first child is in the middle of."""
-        for entry in self.now["running"]:
-            if entry["kind"] in kinds and 1 in entry.get("child", [1]):
-                return dict(entry)
-        return None
-
     @property
     def sleep(self) -> Sleep | None:
         """Return asleep or awake, or None if nobody can say. One twin's sleep counts."""
@@ -102,14 +89,6 @@ class CloverData:
         return flowers
 
 
-def new_entry(kind: str, at: int, **fields: Any) -> dict[str, Any]:
-    """Return the change that adds an entry to the log."""
-    local = dt_util.as_local(dt_util.utc_from_timestamp(at))
-    zone = (local.utcoffset() or timedelta()) // timedelta(minutes=1)
-    entry = {"id": token_hex(8), "kind": kind, "at": at, "zone": zone, **fields}
-    return {"op": "create", "entry": entry}
-
-
 @contextmanager
 def in_words() -> Iterator[None]:
     """Turn Clover's errors into ones that Home Assistant shows to people."""
@@ -120,7 +99,7 @@ def in_words() -> Iterator[None]:
             translation_domain=DOMAIN, translation_key="out_of_reach"
         ) from error
     except CloverError as error:
-        raise HomeAssistantError(
+        raise ServiceValidationError(
             translation_domain=DOMAIN,
             translation_key="said_no",
             translation_placeholders={"say": str(error)},
@@ -146,7 +125,6 @@ class CloverCoordinator(DataUpdateCoordinator[CloverData]):
             entry.data[CONF_HOST],
             entry.data[CONF_API_KEY],
         )
-        self.diaper: dict[str, Any] | None = None  # The last one logged from here
 
     @override
     async def _async_update_data(self) -> CloverData:
@@ -178,32 +156,14 @@ class CloverCoordinator(DataUpdateCoordinator[CloverData]):
             version=hello["version"], utc=hello["utc"] or int(time()), may=may, now=now
         )
 
-    async def async_log(self, changes: Callable[[CloverCoordinator], Changes]) -> None:
-        """Log what follows from how things are right now, and show it at once."""
-        until = self.hass.loop.time() + PATIENCE
-        await self.async_refresh()
-        while not self.last_update_success:
-            if self.hass.loop.time() > until:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="out_of_reach"
-                ) from self.last_exception
-            await asyncio.sleep(2)
-            await self.async_refresh()
-
-        if not (wanted := changes(self)):
-            return
+    async def async_ask(self, about: str, child: str | None = None) -> str:
+        """Get Clover's answer to a question."""
         with in_words():
-            results = await self.client.change(wanted)
+            return await self.client.say(about, child)
+
+    async def async_log(self, what: str, **more: str) -> str:
+        """Log what one word says, show at once what it changed, and get the sentence."""
+        with in_words():
+            said = await self.client.log(what, **more)
         await self.async_refresh()
-        for result in results:
-            if result["result"] not in ("saved", "same"):
-                field = result.get("field", "")
-                raise ServiceValidationError(
-                    translation_domain=DOMAIN,
-                    translation_key=(
-                        "not_ticked" if field == "kind" else result["result"]
-                    ),
-                    translation_placeholders={"field": field},
-                )
-            if result["entry"]["kind"] == "diaper":
-                self.diaper = result["entry"]
+        return said

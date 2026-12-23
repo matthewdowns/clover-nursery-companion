@@ -1,21 +1,31 @@
-"""The action that logs anything the key may log."""
+"""The actions: one asks Clover, and one logs anything that the key may log."""
 
 from datetime import timedelta
+from secrets import token_hex
 from typing import Any
 
 import probatio
 
 from homeassistant.const import ATTR_CONFIG_ENTRY_ID
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_get_config_entry
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
-from .coordinator import Changes, CloverConfigEntry, CloverCoordinator, new_entry
+from .coordinator import CloverConfigEntry, CloverCoordinator, in_words
 
+SERVICE_ASK = "ask"
 SERVICE_LOG = "log"
 
+ATTR_ABOUT = "about"
 ATTR_KIND = "kind"
 ATTR_AT = "at"
 ATTR_DURATION = "duration"
@@ -23,6 +33,7 @@ ATTR_DETAILS = "details"
 ATTR_NOTE = "note"
 ATTR_CHILD = "child"
 
+QUESTIONS = ["feed", "diaper", "sleep", "medicine", "day", "room"]
 KINDS = [
     "breast",
     "bottle",
@@ -39,6 +50,13 @@ KINDS = [
     "custom",
 ]
 
+ASK_SCHEMA = probatio.Schema(
+    {
+        probatio.Optional(ATTR_CONFIG_ENTRY_ID): str,
+        probatio.Required(ATTR_ABOUT): probatio.In(QUESTIONS),
+        probatio.Optional(ATTR_CHILD): cv.string,
+    }
+)
 LOG_SCHEMA = probatio.Schema(
     {
         probatio.Optional(ATTR_CONFIG_ENTRY_ID): str,
@@ -52,34 +70,58 @@ LOG_SCHEMA = probatio.Schema(
 )
 
 
-async def _async_log(call: ServiceCall) -> None:
-    """Log something that has happened."""
+def _clover(call: ServiceCall) -> CloverCoordinator:
     entry: CloverConfigEntry = async_get_config_entry(
         call.hass, DOMAIN, call.data.get(ATTR_CONFIG_ENTRY_ID)
     )
+    return entry.runtime_data
 
-    def changes(clover: CloverCoordinator) -> Changes:
-        fields: dict[str, Any] = {}
-        took: timedelta | None = call.data.get(ATTR_DURATION)
-        length = int(took.total_seconds()) if took else 0
-        if at := call.data.get(ATTR_AT):
-            start = int(dt_util.as_utc(at).timestamp())
-        else:
-            start = clover.data.utc - length
-        if took:
-            fields["end"] = start + length
-        if details := call.data.get(ATTR_DETAILS):
-            fields["d"] = details
-        if note := call.data.get(ATTR_NOTE):
-            fields["note"] = note
-        if child := call.data.get(ATTR_CHILD):
-            fields["child"] = [child]
-        return [new_entry(call.data[ATTR_KIND], start, **fields)]
 
-    await entry.runtime_data.async_log(changes)
+async def _async_ask(call: ServiceCall) -> ServiceResponse:
+    """Get an answer in plain words."""
+    about, child = call.data[ATTR_ABOUT], call.data.get(ATTR_CHILD)
+    return {"answer": await _clover(call).async_ask(about, child)}
+
+
+async def _async_log(call: ServiceCall) -> None:
+    """Log something that has happened."""
+    clover = _clover(call)
+    took: timedelta = call.data.get(ATTR_DURATION, timedelta())
+    began = dt_util.as_utc(call.data.get(ATTR_AT, dt_util.utcnow() - took))
+    entry: dict[str, Any] = {
+        "id": token_hex(8),
+        "kind": call.data[ATTR_KIND],
+        "at": int(began.timestamp()),
+    }
+    if took:
+        entry["end"] = int((began + took).timestamp())
+    if details := call.data.get(ATTR_DETAILS):
+        entry["d"] = details
+    if note := call.data.get(ATTR_NOTE):
+        entry["note"] = note
+    if child := call.data.get(ATTR_CHILD):
+        entry["child"] = [child]
+
+    with in_words():
+        result = await clover.client.create(entry)
+    if result["result"] not in ("saved", "same"):
+        field = result.get("field", "")
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="not_ticked" if field == "kind" else result["result"],
+            translation_placeholders={"field": field},
+        )
+    await clover.async_refresh()
 
 
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
-    """Set up the action."""
+    """Set up the actions."""
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_ASK,
+        _async_ask,
+        schema=ASK_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
     hass.services.async_register(DOMAIN, SERVICE_LOG, _async_log, schema=LOG_SCHEMA)

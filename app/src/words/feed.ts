@@ -8,7 +8,7 @@ export const feedAsk = {
 } as const
 
 export const amountAsk = {
-  bottle: 'How much in the bottle?', tube: 'How much in the tube?',
-  whose: (name: string, kind: 'bottle' | 'tube') => `How much in ${of(name)} ${kind}?`, lately: 'Lately', done: 'Done',
+  bottle: (name = '') => (name ? `How much did ${name} drink?` : 'How much was it?'),
+  tube: (name = '', several = false) => (several ? `How much in ${of(name)} tube?` : 'How much in the tube?'), lately: 'Lately', done: 'Done',
   save: (amount: string) => `Save ${amount}`,
 } as const

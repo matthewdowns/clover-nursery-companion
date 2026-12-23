@@ -26,8 +26,8 @@ export const room = byHour([
   [9.6, { wall: ['#cdd3c7', '#c3cabd'], paper: ['#fefbf6', '#f6f1e9', '#ece5da'], clay: ['#dcb19b', '#d3a088', '#cd977d'] }],
   [15, { wall: ['#d0d2c3', '#c8c8b7'], paper: ['#fefbf4', '#f7f0e5', '#eee3d4'], clay: ['#dcb098', '#d39e84', '#cc9478'] }],
   [17.33, { wall: ['#dccab5', '#d2b59d'], paper: ['#fff8ec', '#faeddc', '#f1dcc6'], clay: ['#dca688', '#d29474', '#ca8a69'] }],
-  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#f5ece4', '#eaded6', '#dacbc4'], clay: ['#d5a996', '#ca9983', '#bf8b74'] }],
-  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#e2dcdb', '#d5cecf', '#c4bcbf'], clay: ['#d3a898', '#c89a88', '#bd8b78'] }],
+  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#fbebdc', '#f3dfcf', '#e7cfc0'], clay: ['#d5a996', '#ca9983', '#bf8b74'] }],
+  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#f0dccf', '#e8d0c4', '#d8bdb1'], clay: ['#d3a898', '#c89a88', '#bd8b78'] }],
 ])
 
 // The same room with the lights low, whatever the hour
@@ -46,17 +46,17 @@ export const edgesAt = (s: Room): [wall: string, clay: string] => {
 const byDay = {
   track: '#e2dace', high: '#ffffff', low: 'rgba(105,80,58,.26)', number: '#7d7064', dot: '#c3b7a9',
   petal: ['#ffe6d6', '#f4a988'], last: ['#ffcfae', '#ec7f4e'], glow: '#ee8250', glowing: 0.75, thick: 0.92, blend: 'multiply',
-  face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', diaper: '#86a47d', knob: '#fffdf9', age: 0.55,
+  face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', diaper: '#86a47d', knob: '#fffdf9', vein: '#c8583a', age: 0.55,
 } as const
 const byDusk = {
   track: '#735d54', high: 'rgba(255,232,216,.2)', low: 'rgba(24,12,8,.5)', number: '#d9c3b5', dot: '#94796c',
   petal: ['#9c5640', '#dc8b6b'], last: ['#ffb48c', '#ff9767'], glow: '#ff9a68', glowing: 0.5, thick: 0.92, blend: 'source-over',
-  face: ['#5f4c45', '#503f39'], cast: 'rgba(24,12,8,.55)', sleep: '#a3aae2', diaper: '#a4c698', knob: '#ffe9d8', age: 0.55,
+  face: ['#5f4c45', '#503f39'], cast: 'rgba(24,12,8,.55)', sleep: '#a3aae2', diaper: '#a4c698', knob: '#ffe9d8', vein: '#ffd9c2', age: 0.55,
 } as const
 const byNight = {
   track: '#1c110a', high: '#25160c', low: '#000000', number: '#a3622f', dot: '#4a2b15',
   petal: ['#3a1d0a', '#8a4517'], last: ['#c76a24', '#f59a4c'], glow: '#e07a28', glowing: 0.6, thick: 0.95, blend: 'lighten',
-  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#b56c31', knob: '#ffb469', age: 0.68,
+  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#b56c31', knob: '#ffb469', vein: '#e07a28', age: 0.68,
 } as const
 
 // `open` is how far it has opened, and `last` how much it's the latest one: 0 to 1, as one takes over from another.
@@ -331,10 +331,10 @@ export function drawBloom(ctx: Ctx, s: BloomScene, other?: BloomScene) {
 }
 
 // How light the room is
-interface Light { dusk: number; night: number; red: boolean }
+export interface Lamp { dusk: number; night: number; red: boolean }
 
 // The arch's paper on its own, over the whole picture
-export function drawPaper(ctx: Ctx, w: number, h: number, at: number, { dusk, night, red }: Light) {
+export function drawPaper(ctx: Ctx, w: number, h: number, at: number, { dusk, night, red }: Lamp) {
   const { paper } = roomAt({ at, dusk })
   const lit = ctx.createRadialGradient(w * 0.32, 30, 0, w * 0.32, 30, Math.max(w, h) * 1.02)
   ;[0, 0.46, 1].forEach((stop, i) => lit.addColorStop(stop, mix(paper[i]!, ['#120b06', '#080503', '#000000'][i]!, night)))
@@ -350,6 +350,9 @@ const byRed = {
   ...byNight, track: deep(byNight.track), sleep: deep(byNight.sleep), face: byNight.face.map(deep), petal: byNight.petal.map(deep), last: byNight.last.map(deep),
 }
 
+// The colours for a picture that doesn't fade from one light to another
+export const inkOf = ({ dusk, night, red }: Lamp) => (night > 0.5 ? red ? byRed : byNight : dusk > 0.5 ? byDusk : byDay)
+
 // A whole day as one small flower, drawn as the large one is. It goes around once, with noon at the top.
 export interface SmallFlower {
   x: number
@@ -361,7 +364,7 @@ export interface SmallFlower {
   strong: number // 0 to 1, for the one that's picked
 }
 
-export function drawFlower(ctx: Ctx, f: SmallFlower, { dusk, night, red }: Light) {
+export function drawFlower(ctx: Ctx, f: SmallFlower, { dusk, night, red }: Lamp) {
   const px = ctx.getTransform().a
   const around = (t: number) => ((t - 12) / 12) * Math.PI
   const bare = !f.petals.length && !f.sleeps.length

@@ -1,6 +1,7 @@
 // One question on the look's picture, and its answers where Today has its buttons
 import { createContext, type ComponentChildren } from 'preact'
 import { useContext, useLayoutEffect, useRef } from 'preact/hooks'
+import { still } from '../../look/canvas.ts'
 import { clover } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { back as goingBack, counted, oneMoment, stillTrying } from '../../words/join.ts'
@@ -95,7 +96,12 @@ export function TypedName({ onDone, own = false, also, note, ...first }: TypedPr
   )
 }
 // For a button that needs a name first
-export const startTyping = () => document.querySelector<HTMLElement>('.naming input')!.focus()
+// A button that needs the name first leads to it.
+export function startTyping() {
+  const field = document.querySelector<HTMLElement>('.naming input')!
+  field.focus()
+  if (!still()) field.animate({ translate: ['0', '7px', '-5px', '3px', '0'] }, { duration: 320, easing: 'ease-out' })
+}
 
 // The two words that both phones show, as large as they'll go
 export function Phrase({ words }: { words: string }) {

@@ -1,0 +1,135 @@
+// "Your turn": passing the watch with one tap, and taking it
+import { computed } from '@preact/signals'
+import { useEffect, useState } from 'preact/hooks'
+import type { Entry } from '../../core/index.ts'
+import { isTheirs, logOf } from '../../day/log.ts'
+import { readyOf } from '../../day/us.ts'
+import { children, clover, entries, local, me, nameOf, night, now, personAt } from '../../state.ts'
+import { shut } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import { inWords, when } from '../../words/time.ts'
+import { refused } from '../../words/trouble.ts'
+import { factsOf, factsReady, heartFor, quoted, sentSmall, together, turn as say, us, type Fact } from '../../words/us.ts'
+import { other } from '../today/acts.ts'
+import { glow, useGlow, useHeart, useOnce } from './acts.ts'
+import { Blossom } from './flowers.tsx'
+import { Missing, useEntry } from './kept.tsx'
+import { Us } from './place.tsx'
+import { OnItsWay, Said, Write } from './said.tsx'
+import { Scene } from './scene.tsx'
+import { askWho, isHere, others } from './who.ts'
+
+const most = 240
+
+// ---- What there is to know ----
+
+const facts = computed(() => {
+  const here = { now: now.value, local: local.value, me: me.value, nameOf }
+  const babies = children.value
+    .map(({ number, name }) => ({ name, facts: factsOf({ ...here, log: logOf(entries.value, number) }, night.value, children.value.length === 2) }))
+    .filter((one) => one.facts.length)
+  return { babies, ready: factsReady(readyOf(entries.value, now.value), now.value, local.value, night.value) }
+})
+
+const List = ({ all, more = false }: { all: readonly Fact[]; more?: boolean }) => (
+  <ul class={`facts ${more ? 'more' : ''}`}>
+    {all.map(({ about, name, big, small }, i) => (
+      <li key={i} class={about}>
+        <span>{name}</span>{' '}
+        <b style={{ '--n': inWords([...big]).length }}>{big.map(({ n, unit }) => <>{n}{unit && <i> {unit} </i>}</>)}</b>{' '}
+        {small && <small>{small}</small>}
+      </li>
+    ))}
+  </ul>
+)
+// The page can be longer than the phone, so a keyboard can stand on it to move it.
+function Facts() {
+  const { babies, ready } = facts.value
+  return (
+    <div class="known" role="group" aria-label={say.known} tabIndex={0}>
+      <div class={babies.length === 2 ? 'twins' : ''}>
+        {babies.map((one, i) => <section key={i}>{babies.length > 1 && <h3>{one.name}</h3>}<List all={one.facts} /></section>)}
+      </div>
+      {ready.length > 0 && <List all={ready} more />}
+    </div>
+  )
+}
+
+// ---- The sheet ----
+
+export function Turn({ id }: { id: string }) {
+  useEffect(() => {
+    void clover.loadKinds('milk', 'note')
+    const again = setInterval(askWho, 10_000)
+    return () => clearInterval(again)
+  }, [])
+  const { one, gone, looking } = useEntry(id, 'turn')
+  if (looking) return null
+  if (id && !one) return <Missing title={us.turn} />
+  if (!one && !others.value.length) return <Us id="" /> // Nobody to pass it on to
+  return one && isTheirs(one, me.value) ? <Taking turn={one} gone={gone} /> : <Passing id={id} />
+}
+
+function Passing({ id: known }: { id: string }) {
+  const [id, setId] = useState(known)
+  const seen = clover.entries.value.get(id)
+  const one = seen?.entry.kind === 'turn' ? seen.entry : undefined
+  const [words, type] = useState<string>()
+  const [wrong, setWrong] = useState('')
+  const { once } = useOnce()
+  const text = words ?? one?.d.text ?? ''
+  const to = together(others.value.map((each) => each.name))
+  const { takenAt, takenBy } = one?.d ?? {}
+  const glows = useGlow(!!takenAt)
+  const { sent, lit, send } = useHeart(others.value)
+  const pass = async () => {
+    const done = await other({ kind: 'turn', d: text.trim() ? { text: text.trim() } : {} })
+    if (!done.ok) return setWrong(refused(done))
+    setId(done.id)
+    void glow(others.value)
+  }
+  const save = () => { if (one && !takenAt && text.trim() !== (one.d.text ?? '')) void clover.edit(id, { d: { text: text.trim() || null } }) }
+  const small = wrong || (one && seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '')
+    : others.value.some((each) => isHere(each.number)) ? say.open(to) : say.later(to))
+  const by = nameOf(takenBy) || to
+  return (
+    <Sheet title={us.turn} kind="us heart">
+      <Scene
+        cells={others.value.map((who) => ({ who, to: true }))} lit={glows || lit}
+        words={sent ? <OnItsWay sent={sent} to={to} />
+          : takenAt ? <Said lines={{ big: say.taken(by), small: when(takenAt, now.value, local.value) }} />
+          : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={save} />}
+        acts={!one ? [{ name: say.tell(to), icon: 'switch', go: () => once(pass) }]
+          : takenAt ? [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button) }]
+          : [{ name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
+      />
+    </Sheet>
+  )
+}
+
+function Taking({ turn, gone }: { turn: Entry<'turn'>; gone: boolean }) {
+  const who = personAt(turn.by)
+  const { text, takenAt, takenBy } = turn.d
+  const gotIt = () => {
+    void clover.edit(turn.id, { d: { takenAt: clover.now(), takenBy: me.value } })
+    const you = personAt(me.value)
+    if (you) void glow([you])
+    shut()
+  }
+  // What's true now is only worth reading while the watch is being passed on.
+  const live = !takenAt && !gone && now.value - turn.at < 86_400
+  return (
+    <Sheet title={us.turn} kind="turn" foot={live && <button class="wide chief" onClick={gotIt}>{say.gotIt}</button>}>
+      {live && <Facts />}
+      <figure class="theirs" data-flower={who?.colour}>
+        {who && <Blossom of={who} />}
+        <blockquote>
+          {text ? quoted(text) : say.from(nameOf(turn.by))}
+          <small>{text && `${nameOf(turn.by)}, `}{when(turn.at, now.value, local.value)}</small>
+        </blockquote>
+      </figure>
+      {gone && <p class="aside" role="status">{say.over(nameOf(turn.by))}</p>}
+      {takenAt && <p class="aside">{say.taken(nameOf(takenBy))}, {when(takenAt, now.value, local.value)}</p>}
+    </Sheet>
+  )
+}

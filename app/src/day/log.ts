@@ -39,6 +39,9 @@ export function logOf(entries: Iterable<Entry>, child: number): Log {
   return log
 }
 
+// Somebody else logged it. What hasn't reached Clover yet has nobody's name on it, because it's from this phone.
+export const isTheirs = (one: Entry, me: number | undefined) => one.rev > 0 && one.by !== me
+
 // A running entry has no end yet, and a moment ends as it starts.
 type Timed = Pick<Entry, 'at' | 'end' | 'running'>
 export const endOf = (one: Timed) => (one.running ? Infinity : (one.end ?? one.at))

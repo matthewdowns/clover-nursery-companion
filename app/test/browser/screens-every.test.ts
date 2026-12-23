@@ -15,25 +15,29 @@ const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'tempe
 const screens: Partial<Record<State, string[]>> = {
   usual: [
     '', 'more', 'feed',
+    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'key'].map((page) => `settings/${page}`),
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
     'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
     'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
+    'us', 'us/letters', 'us/for-you', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
+    'book', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
   ],
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],
   helper: ['', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note'],
-  nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: ['', 'more'],
+  nosleep: [''], busy: [''], empty: ['', 'book'], waiting: ['', 'born', 'book', 'cover', 'printed'], day4: ['', 'book', 'month/1'], new: [''], join: [''],
+  away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'],
   // More than one child
   twins: [
     '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
-    'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2',
+    'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book',
   ],
   twinshelper: ['', 'entry/{bottle}', 'medicine'],
   siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11'],
 }
-const times = { day: '2026-12-22T14:20', evening: '2026-12-22T19:10', night: '2026-12-22T02:40' }
+const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
 // What stands beside each other once there's room for it. The sheets look the same there as on a phone.
 const wide: Partial<Record<State, string[]>> = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: ['', 'more'] }
 const sizes = [

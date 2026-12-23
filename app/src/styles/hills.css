@@ -8,6 +8,7 @@
   --chief: #f28a5c; --chief-ink: #2b1236; --curve: 34px; --corner: 24px;
   --title: 400 calc(36 * var(--px))/calc(40 * var(--px)) var(--serif); --title-space: -.01em; --figure: 400 calc(84 * var(--px))/1 var(--serif); --figure-space: -.02em;
 }
+[data-look=hills][data-time=day] { --sky: #21509a; } /* Until the sky itself is drawn */
 /* The sky has its own evening. Only what lies on it turns down. */
 [data-look=hills][data-time=evening] {
   --card: #f7d3b8; --card-soft: #67507a; --disc: #de6c3e; --side: #eabfa4; --side-ink: #452f5b;
@@ -27,9 +28,10 @@
 [data-look=hills][data-time=night] .today header { opacity: 0; visibility: hidden; }
 [data-look=hills] .words { padding: 20px 24px 0; }
 [data-look=hills] .words :is(.lead, .detail) { font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.1px; color: var(--soft); }
-[data-look=hills] .words .big { font: 400 min(calc(84 * var(--px)), var(--wide) * .216)/.95 var(--serif); letter-spacing: -.019em; word-spacing: .05em; margin: 0 0 6px -3px; color: var(--ink); white-space: nowrap; animation: settle .7s cubic-bezier(.2, .8, .2, 1); }
-[data-look=hills] .words .long { font-size: min(calc(71 * var(--px)), var(--wide) * .183); }
-[data-look=hills] .words .longer { font-size: min(calc(58 * var(--px)), var(--wide) * .149); }
+[data-look=hills] .words .big { font: 400 min(calc(84 * var(--px)), var(--wide) * .216)/.95 var(--serif); letter-spacing: -.019em; word-spacing: .05em; margin: 0 0 6px -3px; color: var(--ink); white-space: nowrap; animation: settle .26s cubic-bezier(.2, .9, .3, 1); }
+[data-look=hills] .words .calm { animation: none; }
+[data-look=hills] .words .big small { font-size: .45em; letter-spacing: -.01em; word-spacing: 0; }
+[data-look=hills] .words :is(.lead, .big, .detail) { width: fit-content; text-wrap: balance; }
 [data-look=hills] .words .ready { font-size: min(calc(76 * var(--px)), var(--wide) * .195); line-height: .92; white-space: normal; text-wrap: balance; }
 [data-look=hills] .feed { border-radius: calc(var(--pill) / 2); }
 [data-look=hills] .disc { font: 400 calc(var(--round) * .6)/1 var(--serif); }

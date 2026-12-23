@@ -38,6 +38,8 @@ class Updates {
   // healthy: the trial's test, such as being on home Wi-Fi if a network is saved.
   void tick(uint32_t now, bool healthy);
   bool onTrial() const { return trial_.onTrial(); }
+  // Ends a trial at the next tick: this firmware is kept.
+  void vouch() { trial_.vouch(); }
   // True once an update is in place and its reply has had time to leave. The sketch restarts.
   bool restartDue(uint32_t now) const { return restartWanted_ && int32_t(now - restartAt_) >= 0; }
 

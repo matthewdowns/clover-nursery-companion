@@ -1,0 +1,68 @@
+# What a board is told over USB about itself: its lights, its name and its hotspot. It's stored whole, and
+# it's in force after a restart.
+!wait 1
+!expect said Lights: 4 plates, GRBW, 18 mA for each channel, held to 150 mA.
+api device {"lights":{"plates":[1,6],"byteOrder":"GRBW","milliampsPerChannel":18,"capMilliamps":60},"network":{"hostname":"nursery"}}
+!expect said "restart":true
+lights colour 255 255 255 255
+!wait 3
+!expect current above 140
+api restart {}
+!wait 1
+!wait 3
+!expect said Lights: 2 plates, GRBW, 18 mA for each channel, held to 60 mA.
+!expect said Local name: nursery.local
+!expect flowers off
+!expect peak below 151
+lights colour 255 255 255 255
+!wait 3
+!expect flower 3 0 0 0 0
+!expect current above 55
+!expect peak below 61
+
+# The power goes just before it's stored: the old values are still there, all of them.
+!cut 1
+api device {"lights":{"plates":[1,6,1,6],"byteOrder":"RGBW","capMilliamps":150},"network":{"hostname":"attic"}}
+!wait 1
+!wait 3
+!expect said Lights: 2 plates, GRBW, 18 mA for each channel, held to 60 mA.
+!expect said Local name: nursery.local
+
+# It goes right after: the new ones are.
+api device {"lights":{"plates":[1,6,1,6],"capMilliamps":150},"network":{"hostname":"clover"}}
+!reset power
+!wait 3
+!expect said Lights: 4 plates, GRBW, 18 mA for each channel, held to 150 mA.
+!expect said Local name: clover.local
+
+# The wrong kind of light looks wrong, and still draws no more than the cap.
+api device {"lights":{"byteOrder":"GRB"}}
+api restart {}
+!wait 1
+!wait 1
+!expect peak below 1
+lights colour 255 255 255 255
+!wait 3
+!expect current above 100
+!expect peak below 151
+
+# Told that it has none, it sends the lights it had a dark frame, and leaves them dark.
+api device {"lights":{"plates":[]}}
+api restart {}
+!wait 1
+!wait 1
+!expect said Lights: none.
+!expect flowers off
+lights colour 255 255 255 255
+!expect said This Clover has no lights.
+!press
+!wait 3
+!expect flowers off
+
+# A value that can't be right changes nothing.
+api device {"lights":{"plates":[1,6,1,6],"capMilliamps":500}}
+!expect said "status":400
+api restart {}
+!wait 1
+!wait 1
+!expect said Lights: none.

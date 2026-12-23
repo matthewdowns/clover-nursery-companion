@@ -21,8 +21,10 @@ class Web {
   static constexpr size_t changesMax = 65536;     // Of a body with changes or a backup's entries in it
   static constexpr size_t bodyMax = 4096;         // Of any other
 
-  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state, lights::Scenes& scenes)
-      : api_(api), access_(access), log_(log), settings_(settings), state_(state), scenes_(scenes) {}
+  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state, lights::Scenes& scenes,
+      const Fittings& fittings)
+      : api_(api), access_(access), log_(log), settings_(settings), state_(state), scenes_(scenes),
+        fittings_(fittings) {}
 
   // Starts the server. Other modules register their routes on server() before serve().
   bool begin();
@@ -65,7 +67,7 @@ class Web {
   esp_err_t file(httpd_req_t* request, const char* path);
   esp_err_t newPage(httpd_req_t* request);
   esp_err_t live(httpd_req_t* request, const char* query, const Who& who);
-  esp_err_t send(httpd_req_t* request, int status, const char* headers, uint32_t retryAfter);
+  esp_err_t send(httpd_req_t* request, int status, const char* headers, JsonOut& out);
   esp_err_t refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close);
   // Sends a phone on the setup hotspot to its page.
   esp_err_t toSetup(httpd_req_t* request);
@@ -81,6 +83,7 @@ class Web {
   Settings& settings_;
   StateStore& state_;
   lights::Scenes& scenes_;
+  const Fittings& fittings_;
   httpd_handle_t server_ = nullptr;
   Patience patience_;
   Buffer reply_;

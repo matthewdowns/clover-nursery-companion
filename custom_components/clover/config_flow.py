@@ -45,13 +45,10 @@ class CloverConfigFlow(ConfigFlow, domain=DOMAIN):
         address = URL.build(
             scheme="http", host=discovery_info.host, port=discovery_info.port
         )
-        self._data = {
-            CONF_HOST: address.host_port_subcomponent,
-            CONF_ID: discovery_info.properties.get("id"),
-        }
+        self._data = {CONF_HOST: address.host_port_subcomponent}
         for entry in self._async_current_entries():
             # Known without asking, since it may still be starting
-            if CONF_ID in entry.data and entry.data[CONF_ID] == self._data[CONF_ID]:
+            if entry.data.get(CONF_ID, "") == discovery_info.properties.get("id"):
                 await self.async_set_unique_id(entry.unique_id)
                 self._abort_if_unique_id_configured(updates=self._data)
 
@@ -140,6 +137,7 @@ class CloverConfigFlow(ConfigFlow, domain=DOMAIN):
             return "invalid_auth"
         except CloverConnectionError, ValueError:
             return "cannot_connect"
+        self._data[CONF_ID] = hello["id"]
         await self.async_set_unique_id(hello["storeId"], raise_on_progress=False)
         return None
 

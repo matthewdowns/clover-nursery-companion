@@ -3,10 +3,13 @@
 from collections.abc import Awaitable, Callable, Generator
 from datetime import timedelta
 from ipaddress import ip_address
+import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
+from textwrap import dedent
 from typing import Any
 
 import pytest
@@ -17,9 +20,11 @@ from pytest_homeassistant_custom_component.common import (
 from web_test import Clover
 
 from custom_components.clover.const import DOMAIN
-from homeassistant.const import ATTR_ENTITY_ID, CONF_API_KEY, CONF_HOST
-from homeassistant.core import HomeAssistant
+from homeassistant.components.conversation import async_converse
+from homeassistant.const import ATTR_ENTITY_ID, CONF_API_KEY, CONF_HOST, CONF_ID
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -41,6 +46,58 @@ EVERYTHING = [
     "note",
     "custom",
 ]
+
+
+# What can be ticked for a key in Clover's app
+TICKS = {
+    "The room": "room",
+    "Care": "care",
+    "The lights": "lights",
+    "Breast feed": "breast",
+    "Bottle": "bottle",
+    "Diaper": "diaper",
+    "Sleep": "sleep",
+    "Pump": "pump",
+    "Bath": "bath",
+    "Tummy time": "tummy",
+    "Note": "note",
+}
+
+
+def ticked(text: str) -> list[str]:
+    """What a key may do with every tick that the text names."""
+    return [TICKS[tick] for tick in re.findall(r"\*\*(.+?)\*\*", text)]
+
+
+class Page:
+    """A page of the docs, for tests that do what it says."""
+
+    def __init__(self, name: str) -> None:
+        """Read it."""
+        self.text = (ROOT / "docs/v2" / name).read_text(encoding="utf-8")
+
+    def find(self, pattern: str) -> tuple[str, ...]:
+        """What the pattern finds, which the page says once."""
+        (found,) = re.finditer(pattern, self.text, re.MULTILINE)
+        return found.groups()
+
+    def blocks(self, language: str) -> list[str]:
+        """The blocks of code."""
+        fenced = rf"^ *```{language}\n(.*?)^ *```$"
+        found = re.findall(fenced, self.text, re.MULTILINE | re.DOTALL)
+        return [dedent(text) for text in found]
+
+    def quotes(self) -> list[str]:
+        """What Clover says there."""
+        return re.findall(r"^> (.+)$", self.text, re.MULTILINE)
+
+    def table(self, first: str) -> list[list[str]]:
+        """The rows of the table whose first column has this heading."""
+        (rows,) = self.find(rf"^ *\| {first} \|.*\n.*\n((?: *\|.*\n)+)")
+        return [
+            [cell.strip() for cell in row.strip().strip("|").split("|")]
+            for row in rows.splitlines()
+        ]
 
 
 class Family:
@@ -114,6 +171,34 @@ class Family:
         for result in self.ask("POST", "changes", {"changes": changes})["results"]:
             assert result["result"] == "saved", result
 
+    def name(self, *children: str) -> None:
+        """Write down what the children are called."""
+        self.write(
+            *(
+                {"kind": "child", "d": {"json": json.dumps({"name": child})}}
+                for child in children
+            )
+        )
+
+    def afternoon(self) -> None:
+        """Make it the afternoon that the docs tell of: 2:10, and Wren ate at 1:30."""
+        self.happen("!room temperature 22.2", "!wait 30", "!ntp 2026-12-23T14:10:00Z")
+        fed = self.ask("GET", "now")["utc"] - 40 * 60
+        left = {"side": "left", "at": fed, "end": fed + 14 * 60}
+        country = {"json": json.dumps({"country": "US"})}
+        self.name("Wren")
+        self.write(
+            {"kind": "family", "id": "0000000000000022", "d": country},
+            {"kind": "bottle", "ago": 7 * 3600, "d": {"ml": 88.7}},
+            {"kind": "diaper", "ago": 6 * 3600, "d": {"what": "both"}},
+            {"kind": "sleep", "ago": 6 * 3600, "took": 70 * 60},
+            {"kind": "bottle", "ago": 4 * 3600, "d": {"ml": 88.7}},
+            {"kind": "medicine", "ago": 3 * 3600, "d": {"name": "vitamin D"}},
+            {"kind": "breast", "at": fed, "end": left["end"], "d": {"sides": [left]}},
+            {"kind": "diaper", "ago": 25 * 60, "d": {"what": "wet"}},
+            {"kind": "sleep", "ago": 20 * 60, "running": True},
+        )
+
     def announced(self) -> ZeroconfServiceInfo:
         """What Home Assistant hears from Clover on the network."""
         said = self.clover.said(r"announces (_clover\._tcp) with id=(\S+)")
@@ -159,11 +244,16 @@ def connect(
     """Connect the family's Clover with a key that may do this, or everything."""
 
     async def connect(*may: str) -> MockConfigEntry:
+        hello = family.ask("GET", "hello")
         entry = MockConfigEntry(
             domain=DOMAIN,
             title="Clover",
-            unique_id=family.ask("GET", "hello")["storeId"],
-            data={CONF_HOST: family.host, CONF_API_KEY: family.key(*may)},
+            unique_id=hello["storeId"],
+            data={
+                CONF_HOST: family.host,
+                CONF_API_KEY: family.key(*may),
+                CONF_ID: hello["id"],
+            },
         )
         entry.add_to_hass(hass)
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -193,3 +283,16 @@ def press(hass: HomeAssistant) -> Callable[[str], Awaitable[None]]:
         await hass.services.async_call("button", "press", button, blocking=True)
 
     return press
+
+
+@pytest.fixture
+async def assist(hass: HomeAssistant) -> Callable[[str], Awaitable[str]]:
+    """Say something to Assist, as it comes with Home Assistant, and get its answer."""
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+
+    async def say(sentence: str) -> str:
+        heard = await async_converse(hass, sentence, None, Context(), language="en")
+        return heard.response.speech["plain"]["speech"]
+
+    return say

@@ -7,8 +7,8 @@
 #include <string.h>
 #include <algorithm>
 #include <new>
-#include "../Device.h"
 #include "../Version.h"
+#include "../time/TimeZone.h"
 #include "../update/Sha256.h"
 
 namespace clover {
@@ -45,22 +45,10 @@ const char* roleWord(Role role) {
   return "none";
 }
 
-// Kinds that can't run at the same time for the same child share a group.
-uint8_t runningGroup(uint8_t kind) {
-  switch (kind) {
-    case kinds::kindBreast:
-    case kinds::kindBottle:
-    case kinds::kindTube: return 1;
-    case kinds::kindSleep: return 2;
-    case kinds::kindPump: return 3;
-  }
-  return 0;
-}
-
 constexpr uint32_t ownSeconds = 86400;  // For how long a helper may change what they logged
 constexpr uint32_t careKinds = (2u << kinds::lastCare) - 2;
 
-bool isFeedOrSleep(uint8_t kind) { return runningGroup(kind) == 1 || runningGroup(kind) == 2; }
+bool isFeedOrSleep(uint8_t kind) { return kinds::groupOf(kind) == kinds::feeds || kinds::groupOf(kind) == kinds::sleeps; }
 
 // What a parent can tick, besides the kinds of entry
 struct Right {
@@ -109,6 +97,9 @@ int starting(JsonOut& out) { return apiError(out, 503, "starting", "Clover is st
 int erasing(JsonOut& out) { return apiError(out, 503, "erasing", "Clover is starting over. Try again in a minute."); }
 
 int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again."); }
+
+constexpr const char* unknownKey = "Clover doesn't know this key. Make a new one in Clover, under People and phones.";
+constexpr const char* nothingToLog = "This key can't log anything. Tick what it may log in Clover, under People and phones.";
 
 constexpr const char* byHold = "Hold Clover's button for 10 seconds, until both flowers turn blue. Then try again.";
 
@@ -187,6 +178,10 @@ int apiError(JsonOut& out, int status, const char* code, const char* say) {
   for (const auto& one : passing) {
     if (strcmp(code, one.code) == 0) out.retryAfter = one.seconds;
   }
+  if (out.plain) {
+    out.append(say, strlen(say));
+    return status;
+  }
   out.open('{');
   out.key("error").open('{');
   out.key("code").text(code);
@@ -259,7 +254,12 @@ bool Api::takeRestart(uint32_t now) {
   return true;
 }
 
+bool Api::speaks(const char* path) {
+  return strcspn(path, "?") == 3 && (strncmp(path, "log", 3) == 0 || strncmp(path, "say", 3) == 0);
+}
+
 int Api::allow(const ApiRequest& request, JsonOut& out) const {
+  out.plain = speaks(request.path);
   if (strcmp(request.path, "hello") == 0 || strcmp(request.path, "join") == 0) return 200;
   const Who& who = request.who;
   // The setup page has no token. It's trusted over the hotspot, on a Clover with no family yet or after
@@ -274,7 +274,9 @@ int Api::allow(const ApiRequest& request, JsonOut& out) const {
     return log_.state() == CareLog::State::Ready && access_.state(hasEntries()) == Access::State::Open ? 200 : holdButton(out);
   }
   if (who.ended) return apiError(out, 401, "ended", "This phone's time with Clover is over. A parent can give it more.");
-  if (who.role == Role::None) return apiError(out, 401, "not_joined", "This phone hasn't joined Clover.");
+  if (who.role == Role::None) {
+    return apiError(out, 401, "not_joined", !out.plain ? "This phone hasn't joined Clover." : request.bearer ? unknownKey : noKeySay);
+  }
   if (who.parent()) return 200;
   // The whole list for helpers and keys. A route that isn't here is a parent's.
   auto is = [&](const char* path, bool post) { return request.post == post && strcmp(request.path, path) == 0; };
@@ -283,9 +285,10 @@ int Api::allow(const ApiRequest& request, JsonOut& out) const {
   if (is("doses", false) && who.sees(mayCare)) return 200;
   if (is("room/history", false) && !helper && who.sees(mayRoom)) return 200;
   if ((is("shift", false) || is("live", false)) && helper) return 200;
-  if (is("changes", true) && (who.may & careKinds)) return 200;
+  if ((is("changes", true) || is("log", true)) && (who.may & careKinds)) return 200;
+  if (is("say", false) || is("log", false)) return 200;  // The first depends on the question, and the other gives a hint.
   if ((is("lights", false) || is("lights", true) || is("lights/cue", true)) && who.uses(mayLights)) return 200;
-  return apiError(out, 403, "not_allowed", "Only a parent's phone can do that.");
+  return apiError(out, 403, "not_allowed", out.plain ? nothingToLog : "Only a parent's phone can do that.");
 }
 
 int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
@@ -307,21 +310,18 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("access", false)) return phones(request, out);
   if (is("lights", false) || is("lights", true)) return lights(request, out);
   if (is("lights/cue", true)) return cue(request, out);
+  if (is("log", false)) return badRequest(out, "That's the right address. Now choose POST as its method.");
 
   // The rest needs the family's log.
   const bool one = !request.post && strncmp(request.path, "entries/", 8) == 0;
   const bool access = request.post && strncmp(request.path, "access/", 7) == 0;
   if (!one && !access && !is("join", true) && !is("now", false) && !is("doses", false) && !is("shift", false) &&
       !is("changes", false) && !is("changes", true) && !is("restore", true) && !is("erase", true) &&
-      !is("entries", false) && !is("handover", true)) {
+      !is("entries", false) && !is("handover", true) && !is("log", true) && !is("say", false)) {
     return notFound(out);
   }
-  switch (log_.state()) {
-    case CareLog::State::Loading: return starting(out);
-    case CareLog::State::Failed: return apiError(out, 503, "damaged", "Clover can't read its storage.");
-    case CareLog::State::Erasing: return erasing(out);
-    case CareLog::State::Ready: break;
-  }
+  const int ready = logReady(out);
+  if (ready != 200) return ready;
   if (is("join", true)) return join(request, out, token);
   if (access) return letIn(request, out);
   if (is("handover", true)) return handover(request, out);
@@ -331,6 +331,8 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("shift", false)) return shift(request, out);
   if (is("changes", false)) return changes(request, out);
   if (is("changes", true)) return save(request, out);
+  if (is("log", true)) return tap(request, out);
+  if (is("say", false)) return say(request, out);
   if (is("restore", true)) return restore(request, out);
   if (is("erase", true)) return erase(request, out);
   if (is("entries", false)) return entries(request, out);
@@ -338,6 +340,16 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   uint64_t id;
   if (strlen(request.path + 8) == 24 && strcmp(request.path + 24, "/history") == 0) memcpy(text, request.path + 8, 16);
   return readId(text, id) ? history(id, request, out) : notFound(out);
+}
+
+int Api::logReady(JsonOut& out) const {
+  switch (log_.state()) {
+    case CareLog::State::Loading: return starting(out);
+    case CareLog::State::Failed: return apiError(out, 503, "damaged", "Clover can't read its storage.");
+    case CareLog::State::Erasing: return erasing(out);
+    case CareLog::State::Ready: break;
+  }
+  return 200;
 }
 
 int Api::hello(const ApiRequest& request, JsonOut& out) const {
@@ -349,6 +361,7 @@ int Api::hello(const ApiRequest& request, JsonOut& out) const {
   out.open('{');
   out.key("api").number(2);
   out.key("version").text(version);
+  out.key("id").text(board.id);
   out.key("storeId");
   if (ready) writeId(out, log_.storeId());
   else out.null();
@@ -615,11 +628,11 @@ void Api::digest(uint32_t now) {
     if (record.removed()) return;
     if (record.running()) addRunning(record.id());
     LastOf of;
-    switch (runningGroup(record.kind())) {
-      case 1: of = LastFeed; break;
-      case 2: of = LastSleep; break;
-      case 3: of = LastPump; break;
-      default:
+    switch (kinds::groupOf(record.kind())) {
+      case kinds::feeds: of = LastFeed; break;
+      case kinds::sleeps: of = LastSleep; break;
+      case kinds::pumps: of = LastPump; break;
+      case kinds::noGroup:
         if (record.kind() != kinds::kindDiaper) return;
         of = LastDiaper;
     }
@@ -784,13 +797,18 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
   return 200;
 }
 
+uint32_t Api::newestSince(uint32_t wanted, uint32_t from) {
+  bool more = false;
+  return newest(maxFound, more, [&](const Record& record) {
+    const uint8_t kind = record.kind();
+    return !record.removed() && kind <= kinds::lastCare && (wanted >> kind & 1) && record.at() >= from;
+  });
+}
+
 // The medicine of the last 24 hours, so nobody gives a dose twice. All of it, if the time isn't known.
 int Api::doses(const ApiRequest& request, JsonOut& out) {
   const uint32_t utc = this->utc(request.now);
-  bool more = false;
-  const uint32_t count = newest(maxFound, more, [&](const Record& record) {
-    return !record.removed() && record.kind() == kinds::kindMedicine && record.at() + uint64_t(86400) > utc;
-  });
+  const uint32_t count = newestSince(1u << kinds::kindMedicine, utc - std::min<uint32_t>(utc, 86399));
   out.open('{');
   out.key("utc");
   if (utc) out.number(utc);
@@ -993,7 +1011,7 @@ int Api::entries(const ApiRequest& request, JsonOut& out) {
 }
 
 uint64_t Api::runningBeside(const Draft& entry) const {
-  const uint8_t group = runningGroup(entry.kind);
+  const kinds::Group group = kinds::groupOf(entry.kind);
   if (!group || !(entry.flags & flagRunning)) return 0;
   const Field* children = entry.find(fieldChildren);
   const uint32_t mine = children ? children->value : 1;
@@ -1001,7 +1019,7 @@ uint64_t Api::runningBeside(const Draft& entry) const {
     const uint64_t id = scratch_->running[i];
     if (id == entry.id) continue;
     const Record other = log_.latest(id);  // As this batch has it
-    if (!other.running() || other.removed() || runningGroup(other.kind()) != group) continue;
+    if (!other.running() || other.removed() || kinds::groupOf(other.kind()) != group) continue;
     if (other.value(fieldChildren, 1) & mine) return id;
   }
   return 0;
@@ -1017,6 +1035,12 @@ uint32_t Api::nextNumber(uint8_t kind) const {
   return most + 1;
 }
 
+int8_t Api::zoneAt(uint32_t utc) const {
+  TimeZone zone;
+  zone.parse(settings_.values().zoneRule);
+  return int8_t(zone.offsetAt(utc) / 900);
+}
+
 void Api::create(const Json& entry, const ApiRequest& request, Result& result) {
   Draft& now = scratch_->now;
   const uint64_t id = result.id;
@@ -1030,6 +1054,7 @@ void Api::create(const Json& entry, const ApiRequest& request, Result& result) {
   now.phone = request.who.phone;
   result.word = Result::Refused;
   if (!readEntry(entry, now, Entered::Whole, result.field)) return;
+  if (!entry["zone"].present()) now.zone = zoneAt(now.at);
   if (!request.who.parent() && !(now.kind <= kinds::lastCare && (request.who.may >> now.kind & 1))) return refuse("kind");
   const KindSpec& kind = *kinds::byNumber(now.kind);
   if (kind.shape == Shape::Single ? id != kind.number : id < kinds::firstFreeId) return refuse("id");
@@ -1111,11 +1136,11 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
   const uint32_t utc = this->utc(request.now);
   const Who& who = request.who;
   if (!who.parent() && !own(is, who, utc)) {
-    // The one thing a helper may do to anybody's entry is end the feed or sleep that's running, or the
-    // baby they pick up would stay asleep for ever.
-    const bool ending = stopping && !is.removed() && isFeedOrSleep(is.kind()) && (who.may >> is.kind() & 1) &&
+    // All that a helper may do to anybody's entry is end the feed or sleep that's running, or change a feed's side.
+    // Otherwise the baby they pick up would stay asleep for ever.
+    const bool timing = (stopping || switching) && !is.removed() && isFeedOrSleep(is.kind()) && (who.may >> is.kind() & 1) &&
                         (is.running() || is.value(fieldEditedPhone) == who.phone);
-    if (!ending) {
+    if (!timing) {
       result.word = is.phone() == who.phone ? Result::Refused : Result::Unknown;
       if (result.word == Result::Refused) return refuse("id");
       result.shown = 0;
@@ -1217,11 +1242,15 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
   if (result.seq && (now.flags & flagRunning)) addRunning(result.id);
 }
 
+int Api::allowWriting(JsonOut& out) const {
+  if (log_.readOnly() == CareLog::ReadOnly::No) return 200;
+  return apiError(out, 503, "damaged", "Clover can show its log but can't add to it. See its health page.");
+}
+
 int Api::allowBatch(const Json& list, JsonOut& out) const {
   if (!list.isArray()) return badRequest(out, "That wasn't a list of changes.");
-  if (log_.readOnly() != CareLog::ReadOnly::No) {
-    return apiError(out, 503, "damaged", "Clover can show its log but can't add to it. See its health page.");
-  }
+  const int allowed = allowWriting(out);
+  if (allowed != 200) return allowed;
   uint8_t count = 0;
   for (Json change = list.first(); change.present(); change = change.next()) {
     if (++count > maxChanges) return apiError(out, 413, "too_many", "Send at most 50 changes.");
@@ -1233,9 +1262,10 @@ int Api::commit(JsonOut& out) {
   digested_ = false;  // The running list may now hold entries that aren't saved.
   switch (log_.commit()) {
     case CareLog::Saved::Yes: break;
-    case CareLog::Saved::Full: return apiError(out, 409, "full", "Clover is full. It's still on this phone.");
+    case CareLog::Saved::Full: return apiError(out, 409, "full", out.plain ? fullSay : "Clover is full. It's still on this phone.");
     case CareLog::Saved::No:
-      return apiError(out, 507, "not_saved", "Clover couldn't save that. It's still on this phone.");
+      return apiError(out, 507, "not_saved", out.plain ? "Not saved. Try again in a moment."
+                                                       : "Clover couldn't save that. It's still on this phone.");
   }
   return 200;
 }
@@ -1674,14 +1704,19 @@ int Api::handover(const ApiRequest& request, JsonOut& out) {
     return hold ? apiError(out, 403, "hold_button", "A phone has used this code already. Hold Clover's button again for a new one.")
                 : holdButton(out);
   }
-  char link[64];
-  snprintf(link, sizeof link, "http://%s.local/#join=%s", device::hostname, code);
   out.open('{');
-  out.key("code").text(code);
-  out.key("link").text(link);
+  writeCode(out, code);
   out.key("left").number(left / 1000);
   out.close('}');
   return 200;
+}
+
+// A code for one phone, and the link that lets it in
+void Api::writeCode(JsonOut& out, const char* code) const {
+  char link[64];
+  snprintf(link, sizeof link, "http://%s.local/#join=%s", fittings_.values().hostname, code);
+  out.key("code").text(code);
+  out.key("link").text(link);
 }
 
 // The main loop saves everything first, then restarts.
@@ -1876,6 +1911,153 @@ int Api::health(const ApiRequest& request, JsonOut& out) const {
   out.key("free").number(ESP.getFreeHeap());
   out.key("freePsram").number(ESP.getFreePsram());
   out.close('}');
+  out.close('}');
+  return 200;
+}
+
+void Api::cable(const char* line, uint32_t now, Buffer& reply) {
+  char path[24] = "";
+  const size_t length = strcspn(line, " ");
+  if (length < sizeof path && soundUtf8(line, length)) memcpy(path, line, length);
+  const char* json = line + length + strspn(line + length, " ");
+  ApiRequest request;
+  request.path = path;
+  request.now = now;
+  request.post = *json;
+  request.body = Json::parse(json, strlen(json));
+  JsonOut out(reply);
+  out.open('{');
+  out.key("api").text(path);
+  out.key("reply");
+  const bool sound = !request.post || request.body.isObject();
+  const int status = sound ? overCable(request, out) : badRequest(out, "That wasn't sound JSON.");
+  out.key("status").number(status);
+  out.close('}');
+  reply.append("\n");
+}
+
+int Api::overCable(const ApiRequest& request, JsonOut& out) {
+  auto is = [&](const char* path, bool post) { return request.post == post && strcmp(request.path, path) == 0; };
+  if (is("hello", false)) return hello(request, out);
+  if (is("device", false)) return device(out);
+  if (is("device", true)) return tell(request, out);
+  if (is("wifi", false)) return wifi(out);
+  if (is("wifi", true)) return useNetwork(request, out);
+  if (is("wifi/networks", false)) return networks(request, out);
+  if (is("code", false)) return code(out);
+  if (is("lights/cue", true)) return cue(request, out);
+  if (is("restart", true)) return restart(request, out);
+  if (is("keep", true)) return keep(out);
+  return notFound(out);
+}
+
+// Ends the trial of a new firmware, if one is on, so a restart doesn't bring back the one before.
+int Api::keep(JsonOut& out) {
+  keepAsked_ = true;
+  out.open('{');
+  out.key("kept").flag(true);
+  out.close('}');
+  return 200;
+}
+
+// What this board goes by from its next start, in the form of device.json. It has the hotspot's password, so
+// it's only ever for the cable.
+int Api::device(JsonOut& out) const {
+  const Fittings::Values& told = fittings_.next();
+  const Settings::Values values = settings_.values();
+  out.open('{');
+  out.key("lights").open('{');
+  Fittings::write(out, told.lights);
+  out.key("nightLimitPercent").number(values[Setting::NightLimitPercent]);
+  out.close('}');
+  out.key("room").open('{');
+  out.key("darkLux").number(values[Setting::DarkLux], 1);
+  out.key("lightLux").number(values[Setting::LightLux], 1);
+  out.close('}');
+  out.key("time").open('{');
+  out.key("timezone").text(values.zoneRule);
+  const unsigned from = unsigned(values[Setting::QuietStartMinute]), to = unsigned(values[Setting::QuietEndMinute]);
+  char quiet[24];
+  snprintf(quiet, sizeof quiet, "%02u:%02u-%02u:%02u", from / 60, from % 60, to / 60, to % 60);
+  out.key("quietHours").text(quiet);
+  out.close('}');
+  out.key("network").open('{');
+  out.key("hostname").text(told.hostname);
+  out.key("hotspotName").text(told.hotspotName);
+  out.key("hotspotPassword").text(told.hotspotPassword);
+  out.close('}');
+  // False until somebody has said which lights it has, or that it has none
+  out.key("lightsKnown").flag(told.lightsTold || told.lights.plateCount);
+  out.key("restart").flag(fittings_.waiting());  // Some of this waits for one.
+  out.close('}');
+  return 200;
+}
+
+namespace {
+
+// Those of device.json's values that a parent can change in the app too
+bool takeSetting(const char* section, const char* name, const Json& value, Settings::Values& values) {
+  auto is = [&](const char* in, const char* what) { return strcmp(section, in) == 0 && strcmp(name, what) == 0; };
+  if (is("lights", "nightLimitPercent")) return value.number(values[Setting::NightLimitPercent]);
+  if (is("room", "darkLux")) return value.number(values[Setting::DarkLux], 1);
+  if (is("room", "lightLux")) return value.number(values[Setting::LightLux], 1);
+  if (is("time", "timezone")) {
+    values.zoneName[0] = '\0';  // The rule alone doesn't say.
+    return value.text(values.zoneRule, sizeof values.zoneRule);
+  }
+  char text[12];
+  unsigned from, fromMinute, to, toMinute;
+  if (!is("time", "quietHours") || !value.text(text, sizeof text) || strlen(text) != 11 ||
+      sscanf(text, "%2u:%2u-%2u:%2u", &from, &fromMinute, &to, &toMinute) != 4 || fromMinute > 59 || toMinute > 59) {
+    return false;
+  }
+  values[Setting::QuietStartMinute] = from * 60 + fromMinute;
+  values[Setting::QuietEndMinute] = to * 60 + toMinute;
+  return true;
+}
+
+}  // namespace
+
+// Any part of device.json. All of what was sent is stored, or none of it. `"lights": null` forgets what this
+// board was told of its lights, so it has the build's again.
+int Api::tell(const ApiRequest& request, JsonOut& out) {
+  Fittings::Values told = fittings_.next();
+  Settings::Values values = settings_.values();
+  bool settings = false;
+  for (Json section = request.body.first(); section.present(); section = section.next()) {
+    char in[16] = "", name[24] = "", both[48];
+    section.key(in, sizeof in);
+    if (section.isNull() && strcmp(in, "lights") == 0) {
+      told.lights = Fittings::defaults().lights;
+      told.lightsTold = false;
+    } else if (!section.isObject()) {
+      return wrongSetting(out, in);
+    }
+    for (Json value = section.first(); value.present(); value = value.next()) {
+      value.key(name, sizeof name);
+      if (Fittings::take(in, name, value, told)) continue;
+      snprintf(both, sizeof both, "%s.%s", in, name);
+      if (!takeSetting(in, name, value, values)) return wrongSetting(out, both);
+      settings = true;
+    }
+  }
+  if (const char* wrong = Settings::wrong(values)) return wrongSetting(out, wrong);
+  if (!fittings_.save(told) || (settings && !settings_.saveInLoop(values))) return notSaved(out);
+  return device(out);
+}
+
+// The setup code for the first phone, as `join` prints it
+int Api::code(JsonOut& out) const {
+  const int ready = logReady(out);
+  if (ready != 200) return ready;
+  Access::Code code;
+  if (!access_.setupCode(hasEntries(), code)) {
+    return access_.state(hasEntries()) == Access::State::Recovery
+               ? holdButton(out)
+               : apiError(out, 409, "joined", "A phone has joined already. A parent's phone can let in others.");
+  }
+  out.open('{');
+  writeCode(out, code);
   out.close('}');
   return 200;
 }

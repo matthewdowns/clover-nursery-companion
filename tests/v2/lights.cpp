@@ -14,7 +14,7 @@ using namespace clover::lights;
 
 static const uint8_t twoByTwo[] = {2, 2};
 static const uint8_t fourByTwo[] = {2, 2, 2, 2};
-static const Layout standard {2, twoByTwo, 4, true, 15, 250, 10};
+static const Layout standard {2, twoByTwo, 4, true, 9, 150, 10};
 
 static bool near(float a, float b, float within) { return fabsf(a - b) <= within; }
 
@@ -26,35 +26,35 @@ static void gammaTests() {
 
 static void renderTests() {
   const Rgbw off[2] {};
-  Rendered r = render(off, standard, {250, false});
+  Rendered r = render(off, standard, {150, false});
   assert(r.frame.count == 4 && r.milliamps == 0 && !r.capped && !r.nightLimited);
 
-  // One plate red at full: both its LEDs, 15 mA each.
+  // One plate red at full: both its LEDs, 9 mA each.
   const Rgbw red[2] = {{255, 0, 0, 0}, {}};
-  r = render(red, standard, {250, false});
+  r = render(red, standard, {150, false});
   assert(r.frame.led[0] == (Rgbw {255, 0, 0, 0}) && r.frame.led[1] == r.frame.led[0]);
-  assert(r.frame.led[2].dark() && r.frame.led[3].dark() && r.milliamps == 30);
+  assert(r.frame.led[2].dark() && r.frame.led[3].dark() && r.milliamps == 18);
 
-  // Every channel at full is 240 mA: under the default cap, held to a halved one.
+  // Every channel at full is 144 mA: under the default cap, held to a halved one.
   const Rgbw full[4] = {{255, 255, 255, 255}, {255, 255, 255, 255}, {255, 255, 255, 255}, {255, 255, 255, 255}};
-  r = render(full, standard, {250, false});
-  assert(r.milliamps == 240 && !r.capped);
-  r = render(full, standard, {125, false});
-  assert(r.capped && r.milliamps <= 125 && r.milliamps > 115);
+  r = render(full, standard, {150, false});
+  assert(r.milliamps == 144 && !r.capped);
+  r = render(full, standard, {75, false});
+  assert(r.capped && r.milliamps <= 75 && r.milliamps > 69);
   assert(r.frame.led[0].r == r.frame.led[0].w && r.frame.led[3] == r.frame.led[0]);
 
   // Dark room: the night limit holds it to 10 % of the family cap, and a lower cap still wins.
-  r = render(full, standard, {250, true});
-  assert(r.nightLimited && !r.capped && r.milliamps <= 25 && r.milliamps > 20);
-  r = render(full, standard, {20, true});
-  assert(r.capped && r.milliamps <= 20);
+  r = render(full, standard, {150, true});
+  assert(r.nightLimited && !r.capped && r.milliamps <= 15 && r.milliamps > 12);
+  r = render(full, standard, {12, true});
+  assert(r.capped && r.milliamps <= 12);
 
   // Eight LEDs at full would draw 480 mA. The cap holds them, and keeps each colour's hue.
-  const Layout eight {4, fourByTwo, 8, true, 15, 250, 10};
-  r = render(full, eight, {250, false});
-  assert(r.capped && r.milliamps <= 250 && r.frame.count == 8);
+  const Layout eight {4, fourByTwo, 8, true, 15, 150, 10};
+  r = render(full, eight, {150, false});
+  assert(r.capped && r.milliamps <= 150 && r.milliamps > 135 && r.frame.count == 8);
   const Rgbw orange[4] = {{255, 128, 0, 0}, {255, 128, 0, 0}, {255, 128, 0, 0}, {255, 128, 0, 0}};
-  const Rendered free = render(orange, eight, {250, false});
+  const Rendered free = render(orange, {4, fourByTwo, 8, true, 9, 150, 10}, {150, false});
   const Rendered held = render(orange, eight, {60, false});
   assert(!free.capped && held.capped && held.milliamps <= 60);
   const float before = float(free.frame.led[0].g) / free.frame.led[0].r;
@@ -62,10 +62,20 @@ static void renderTests() {
   assert(near(before, after, 0.05f));
 
   // An RGB strip has no white channel: white is mixed from red, green and blue.
-  const Layout rgb {2, twoByTwo, 4, false, 15, 250, 10};
+  const Layout rgb {2, twoByTwo, 4, false, 15, 150, 10};
   const Rgbw white[2] = {{0, 0, 0, 255}, {}};
-  r = render(white, rgb, {250, false});
+  r = render(white, rgb, {150, false});
   assert(r.frame.led[0] == (Rgbw {255, 255, 255, 0}));
+
+  // Whatever a board was told, its lights stay under the ceiling. Without lights there's nothing to send.
+  r = render(full, {4, fourByTwo, 8, true, 15, 5000, 100}, {5000, true});
+  assert(r.capped && r.milliamps <= ceilingMilliamps && r.milliamps > ceilingMilliamps - 15);
+  const Fitted none;
+  r = render(full, layoutOf(none, 7), {150, false});
+  assert(r.frame.count == 0 && r.milliamps == 0);
+  const Fitted jewels {4, {1, 6, 1, 6}, "GRB", 18, 150};
+  const Layout layout = layoutOf(jewels, 7);
+  assert(layout.plateCount == 4 && layout.ledCount == 14 && !layout.hasWhite && layout.ledsOnPlate[1] == 6);
 
   // Whatever the colours and limits, the frame never draws more than its budget.
   srand(7);
@@ -75,8 +85,8 @@ static void renderTests() {
     const uint16_t cap = uint16_t(rand() % 300);
     const bool night = rand() % 2;
     const Rendered x = render(plates, eight, {cap, night});
-    assert(x.milliamps <= cap);
-    if (night) assert(x.milliamps <= 25);
+    assert(x.milliamps <= cap && x.milliamps <= ceilingMilliamps);
+    if (night) assert(x.milliamps <= 15);
     assert(x.milliamps == estimateMilliamps(x.frame, 15));
   }
 }
@@ -244,6 +254,13 @@ static void orderTests() {
   one.setFeeding(rightFlower);
   one.targets(0, t);
   assert(one.flowers() == 1 && !t[0].dark());
+
+  // A Clover without lights takes every change, and shows nothing.
+  Scenes none;
+  none.change(to(Scene::Steady), 0);
+  none.setLimits({}, {150, false});
+  none.targets(0, t);
+  assert(none.flowers() == 0 && none.view(0).count == 0 && !none.set(0, {255, 0, 0, 0}, 0));
 }
 
 static void viewTests() {
@@ -254,18 +271,18 @@ static void viewTests() {
   white.level = 80;
   s.change(white, 0);
   uint32_t version = s.version();
-  s.setLimits(standard, {250, false});
+  s.setLimits(standard, {150, false});
   assert(s.version() != version);
   version = s.version();
-  s.setLimits(standard, {250, false});
+  s.setLimits(standard, {150, false});
   assert(s.version() == version);
-  // 4 LEDs × 4 channels × 15 mA, at 80 % and gamma 2.2, are about 147 mA: under the cap.
+  // 4 LEDs × 4 channels × 9 mA, at 80 % and gamma 2.2, are about 88 mA: under the cap.
   LightsView view = s.view(0);
   assert(view.flower[0].showing == 80 && !view.capped && !view.nightLimited);
-  s.setLimits(standard, {125, false});
+  s.setLimits(standard, {75, false});
   view = s.view(0);
   assert(view.capped && view.supplyWeak && view.flower[0].showing < 80 && view.flower[0].showing > 70);
-  s.setLimits(standard, {250, true});  // 25 mA of 147
+  s.setLimits(standard, {150, true});  // 15 mA of 88
   view = s.view(0);
   assert(view.nightLimited && !view.capped && view.flower[1].showing == 36 && view.flower[1].level == 80);
   s.change(to(Scene::Off, leftFlower), 0);

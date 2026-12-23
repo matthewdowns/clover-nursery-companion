@@ -83,7 +83,8 @@ async def test_by_its_address(hass: HomeAssistant, family) -> None:
     assert flow["errors"] == {"base": "invalid_auth"}
     flow = await fill_in(hass, flow, host=address, api_key=key)
     assert flow["type"] is FlowResultType.CREATE_ENTRY
-    assert flow["data"] == {CONF_HOST: family.host, CONF_API_KEY: key}
+    board = family.announced().properties["id"]
+    assert flow["data"] == {CONF_HOST: family.host, CONF_ID: board, CONF_API_KEY: key}
 
 
 @pytest.mark.parametrize("reply", ['{"api": 1}', "[1, 2]", "<html></html>"])
@@ -137,12 +138,6 @@ async def test_ignored(hass: HomeAssistant, family) -> None:
 async def test_new_address(hass: HomeAssistant, family, connect, later) -> None:
     """The router gives Clover another address, and Home Assistant follows."""
     entry = await connect("room")
-    # It was added by hand, so this is the first time it's heard.
-    flow = await hear(hass, family.announced())
-    assert flow["reason"] == "already_configured"
-    await hass.async_block_till_done()
-    assert entry.data[CONF_ID] == family.announced().properties["id"]
-
     family.unplug()
     await later()
     assert hass.states.get("sensor.clover_temperature").state == STATE_UNAVAILABLE
@@ -189,7 +184,7 @@ async def test_new_key(hass: HomeAssistant, family, connect, later) -> None:
     flow = await fill_in(hass, flow, api_key=key)
     assert flow["reason"] == "reauth_successful"
     await hass.async_block_till_done()
-    assert entry.data == {CONF_HOST: family.host, CONF_API_KEY: key}
+    assert (entry.data[CONF_HOST], entry.data[CONF_API_KEY]) == (family.host, key)
     assert hass.states.get("sensor.clover_temperature").state == "21.5"
 
 
@@ -209,8 +204,7 @@ async def test_started_over(hass: HomeAssistant, family, connect, later) -> None
     await later()
     # Clover announces itself after a restart. It's still the same one.
     flow = await hear(hass, family.announced())
-    assert flow["step_id"] == "key"
-    hass.config_entries.flow.async_abort(flow["flow_id"])
+    assert flow["reason"] == "already_configured"
 
     (flow,) = hass.config_entries.flow.async_progress()
     flow = await fill_in(hass, flow, api_key=family.key("room", "care"))

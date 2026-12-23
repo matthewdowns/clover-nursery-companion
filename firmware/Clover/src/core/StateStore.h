@@ -78,6 +78,7 @@ struct BoardReport {
   uint8_t capPercent = 0;
   int8_t wifiSignal = 0;  // dBm, or 0 when it isn't on home Wi-Fi
   char address[16] = "";
+  const char* id = "";  // As Clover announces it over mDNS
   const char* resetReason = "";
   uint32_t slowestLoopMicros = 0;
 };

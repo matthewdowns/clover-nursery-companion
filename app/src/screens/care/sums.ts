@@ -4,7 +4,7 @@ import { dayAt, dayBeside, type Entry, type Zone } from '../../core/index.ts'
 import { endOf, joined, type Log } from '../../day/log.ts'
 
 export interface Counted {
-  of: number // The last so many days, without today
+  of: number // The last so many days, without today. 1 is the last 24 hours.
   days: number // Those that were logged
   feeds?: number // A day, as all of these except the last
   milk?: number // Millilitres from bottles and tubes
@@ -23,7 +23,7 @@ export interface Notes {
 const isMilk = (one: Entry): one is Entry<'bottle' | 'tube'> => one.kind === 'bottle' || one.kind === 'tube'
 const inside = <E extends Entry>(list: readonly E[], { from, to }: { from: number; to: number }) => list.filter((one) => one.at >= from && one.at < to)
 
-export function countDays(log: Log, now: number, zone: Zone, dayStart: number, of: readonly number[]): { counted: Counted[]; notes: Notes } {
+export function countDays(log: Log, now: number, zone: Zone, dayStart: number, of: readonly number[]): { lately?: Counted; counted: Counted[]; notes: Notes } {
   const today = dayAt(now, zone, dayStart)
   const parts = joined(log.feeds)
   const first = Math.min(...[...log.feeds, ...log.diapers, ...log.sleeps].map((one) => one.at))
@@ -36,21 +36,27 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
   const isLogged = (day: (typeof all)[number]) => (fed || changed) && (!fed || day.feeds.length > 0) && (!changed || day.diapers.length > 0)
   const logged = all.filter(isLogged)
 
-  const counted = of.map((length): Counted => {
-    const some = logged.filter((day) => day.back <= length)
-    const out: Counted = { of: length, days: some.length }
+  const count = (of: number, some: typeof all, slept: typeof all): Counted => {
+    const out: Counted = { of, days: some.length }
     if (!some.length) return out
     const mean = (count: (day: (typeof all)[number]) => number) => some.reduce((sum, day) => sum + count(day), 0) / some.length
-    if (fed) out.feeds = mean((day) => day.feeds.filter((one) => !parts.has(one)).length)
+    if (some.some((day) => day.feeds.length)) out.feeds = mean((day) => day.feeds.filter((one) => !parts.has(one)).length)
     if (some.some((day) => day.feeds.some((one) => isMilk(one) && one.d.ml))) out.milk = mean((day) => day.feeds.reduce((sum, one) => sum + (isMilk(one) ? (one.d.ml ?? 0) : 0), 0))
-    if (changed) {
+    if (some.some((day) => day.diapers.length)) {
       out.wet = mean((day) => day.diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length)
       out.dirty = mean((day) => day.diapers.filter(({ d }) => d.what === 'dirty' || d.what === 'both').length)
     }
-    const sleeps = all.filter((day) => day.back <= length).flatMap((day) => day.sleeps).filter((one) => !one.running && one.end)
+    const sleeps = slept.flatMap((day) => day.sleeps).filter((one) => !one.running && one.end)
     if (sleeps.length) out.longest = Math.max(...sleeps.map((one) => endOf(one) - one.at))
     return out
-  })
+  }
+  const counted = of.map((length) => count(length, logged.filter((day) => day.back <= length), all.filter((day) => day.back <= length)))
+
+  // The first question at a newborn's visit. The log has to be as old as that.
+  const from = now - 86400
+  const last = { from, to: now + 1 }
+  const lastOnes = [{ back: 0, feeds: inside(log.feeds, last), diapers: inside(log.diapers, last), sleeps: inside(log.sleeps, last) }]
+  const lately = first <= from && lastOnes.some((one) => one.feeds.length || one.diapers.length) ? count(1, lastOnes, lastOnes) : undefined
 
   const milk = logged.flatMap((day) => day.feeds).filter(isMilk)
   const lack = (why: Notes['left'][number]['why'], is: (day: (typeof all)[number]) => boolean) => {
@@ -58,6 +64,7 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
     return count ? [{ of: count, why }] : []
   }
   return {
+    ...(lately && { lately }),
     counted,
     notes: {
       carried: milk.filter((one) => one.assumed?.includes('ml')).length,

@@ -62,10 +62,12 @@ class Scenes {
   static constexpr uint8_t nightLevel = 16;     // About 4 mA in all
   static constexpr uint8_t feedingLevel = 25;
 
-  explicit Scenes(uint8_t plates);
+  explicit Scenes(uint8_t plates = 0) { setPlates(plates); }
+  // Once, before any other task starts. 0 for a Clover without lights.
+  void setPlates(uint8_t plates) { plates_ = plates < maxPlates ? plates : maxPlates; }
 
   uint8_t plates() const { return plates_; }
-  uint8_t flowers() const { return plates_ > 1 ? 2 : 1; }
+  uint8_t flowers() const { return plates_ < maxFlowers ? plates_ : maxFlowers; }
   // Goes up whenever view() has something new to say, besides time passing.
   uint32_t version() const { return version_; }
 
@@ -116,7 +118,7 @@ class Scenes {
   void scenes(uint32_t now, Rgbw out[]) const;
   void bench(uint32_t now, Rgbw out[]);
 
-  const uint8_t plates_;
+  uint8_t plates_;
   mutable std::mutex lock_;
   std::atomic<uint32_t> version_ {1};
   Flower flowers_[maxFlowers];

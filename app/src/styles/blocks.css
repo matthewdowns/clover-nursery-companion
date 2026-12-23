@@ -24,12 +24,14 @@
   --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #be753d; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #b56c31;
   --receipt: #3a2010; --receipt-ink: #f09a4e; --receipt-soft: #ca7d3e; --receipt-key: #54301a; --veil: rgb(0 0 0 / .7);
   --feeds: #1b0f07; --feeds-ink: #f09a4e; --feeds-main: #d6863f; --feeds-main-ink: #180b04;
-  --naps: #1b0f07; --naps-ink: #f09a4e; --naps-main: #2d190c; --naps-main-ink: #f09a4e;
+  --naps: #1b0f07; --naps-ink: #f09a4e; --naps-main: #4d2c16; --naps-main-ink: #ffb676;
   --diapers: #1b0f07; --diapers-ink: #f09a4e; --air: #1b0f07; --air-ink: #f09a4e; --hand: #ffcf9d;
   --number: #cb7f3b; --faint: #ca7d3e;
   --chief: #d6863f; --chief-ink: #180b04;
 }
-[data-look=blocks] .today { display: grid; gap: 5px; padding: calc(5px + var(--top)) 5px calc(var(--tabs) + var(--bottom)); grid-template: 'fed fed' minmax(0, 1fr) 'nap diaper' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); --half: 226px; --slot: 86px; --keys: 58px; transition: --half var(--fade), --keys var(--fade); }
+[data-look=blocks] .today { display: grid; gap: 5px; padding: calc(5px + var(--top)) 5px calc(var(--tabs) + var(--bottom)); grid-template: 'fed fed' minmax(0, 1fr) 'left right' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); --half: 226px; --slot: 86px; --keys: 58px; transition: --half var(--fade), --keys var(--fade); }
+[data-look=blocks] .fewer { grid-template-areas: 'fed fed' 'left left' 'slot slot'; }
+[data-look=blocks] .today.none { --half: 0px; }
 .block { border-radius: 34px; min-width: 0; min-height: 0; background: var(--back); color: var(--front); transition: background-color var(--fade), color var(--fade); }
 .block :is(h1, h2) { font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; white-space: nowrap; }
 .block .buttons button { min-height: var(--keys); display: flex; align-items: center; justify-content: center; border-radius: 27px; background: color-mix(in srgb, var(--front) 13%, transparent); font-weight: 650; font-size: calc(17 * var(--px)); letter-spacing: -.2px; white-space: nowrap; }
@@ -44,12 +46,13 @@
 .fed .buttons:not(:has(:nth-child(2))) { grid-template-columns: 1fr; }
 .block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: calc(19 * var(--px)); }
 [data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }
-.block.nap { grid-area: nap; --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
-.block.diaper { grid-area: diaper; --back: var(--diapers); --front: var(--diapers-ink); }
-.nap, .diaper { display: flex; flex-direction: column; padding: 13px 9px 9px; }
-.nap h2, .diaper h2 { margin: 0 9px; }
-.nap .buttons, .diaper .buttons { margin-top: auto; }
-.nap .digits, .diaper .digits { margin: 8px 7px 14px; }
+.block.nap { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
+.block.diaper { --back: var(--diapers); --front: var(--diapers-ink); }
+.block.thing { --back: var(--air); --front: var(--air-ink); }
+:is(.nap, .diaper, .thing) { display: flex; flex-direction: column; padding: 13px 9px 9px; }
+:is(.nap, .diaper, .thing) h2 { margin: 0 9px; }
+:is(.nap, .diaper, .thing) .buttons { margin-top: auto; }
+:is(.nap, .diaper, .thing) .digits { margin: 8px 7px 14px; }
 .digits { position: relative; flex: 1; min-height: 0; min-width: 0; }
 .digits .opens { inset: -34px -14px -10px; z-index: 1; }
 .fed > .opens { position: static; grid-area: look; margin-bottom: 42px; }
@@ -58,7 +61,7 @@
 .digits .model { visibility: hidden; font-size: 100px; }
 :is(.digits small, .fed .detail, .fed .baby, .slot .room span) { color: var(--faint, var(--front)); transition: color var(--fade); }
 .digits small { font-weight: 650; font-stretch: 100%; font-size: max(.115em, calc(13 * var(--px))); line-height: 1.12; letter-spacing: -.01em; margin: 0 .55em 0 .5em; }
-.nap .digits small, .diaper .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
+:is(.nap, .diaper, .thing) .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
 .digits span:last-child small { margin-right: 0; }
 .digits.words p { flex-direction: column; align-items: flex-start; line-height: .86; letter-spacing: -.025em; bottom: auto; top: 0; margin-top: -.06em; }
 .waiting .block.fed { grid-area: 1 / 1 / 3 / 3; grid-template: 'look' minmax(0, 1fr) 'buttons' auto / minmax(0, 1fr); }
@@ -74,7 +77,7 @@
 .ago .strip .slept { background: color-mix(in srgb, var(--front) 25%, transparent); }
 .ago .strip .fed { width: auto !important; min-width: 4px; margin: 0; border-radius: 2px; background: var(--front); }
 .ago .strip .changed { display: none; }
-.ago .strip .mark { top: -5px; width: 5px !important; height: 28px; margin-left: -3px; border-radius: 3px; background: var(--hand); box-shadow: 0 1px 4px rgb(60 14 0 / .45); }
+.ago .strip .mark { top: -5px; width: 5px !important; height: 28px; margin-left: -3px; border-radius: 3px; background: var(--hand); box-shadow: 0 0 0 3px var(--back); } /* A gap on both sides, or it melts into the feed that has just begun. */
 [data-look=blocks] .slot { grid-area: slot; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 5px; }
 [data-look=blocks] .receipt { grid-column: 1 / -1; border-radius: 34px; padding: 0 12px 0 18px; }
 [data-look=blocks] .line:only-child { grid-column: 1 / -1; }

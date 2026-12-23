@@ -24,5 +24,6 @@
   const dawn = !dark && before.dark && Number(now) / 1000 - before.last > 600
   if (dawn) page.dataset.dawn = ''
   Object.assign(page.dataset, { look: look ?? 'hills', hand, amber: night, text, time: dark || dawn ? 'night' : dusk ? 'evening' : 'day' })
-  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = getComputedStyle(page).getPropertyValue('--page')
+  const colours = getComputedStyle(page)
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = colours.getPropertyValue('--sky') || colours.getPropertyValue('--page')
 }

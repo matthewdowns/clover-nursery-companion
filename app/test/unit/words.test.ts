@@ -20,7 +20,7 @@ import {
   age, ago, clock, clockTime, correctedAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
-  diaperTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
+  diaperTile, otherTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { notSaved, refused, wrong } from '../../src/words/trouble.ts'
 
@@ -140,7 +140,7 @@ test('every kind has a name, and says nothing about what nobody noted', () => {
     breast: ['Breast feed', 'at the breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
     diaper: ['Diaper', ''], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
     tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Something else', ''], growth: ['Growth', ''], letter: ['Letter', ''],
-    first: ['A first', ''], heart: ['Little heart', ''], pressed: ['Pressed flower', ''], month: ['The month', ''], turn: ['Your turn', ''],
+    first: ['A first', ''], heart: ['Little heart', ''], pressed: ['Kept day', ''], month: ['Line in the Book', ''], turn: ['Your turn', ''],
     visit: ['Visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
     family: ['Entry', ''], units: ['Entry', ''], howTo: ['Entry', ''], contacts: ['Entry', ''], display: ['Entry', ''],
   }
@@ -176,8 +176,8 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('visit', now, { said: 'All well', next: now, with: 'Dr. Osei' }), 'Visit', 'Dr. Osei'],
     [entry('letter', now, { text: 'Dear Wren', opens: now, to: 'Wren', openedAt: now }), 'Letter', ''],
     [entry('heart', now, { text: 'Robin', on: id }), 'Little heart', ''],
-    [entry('pressed', now, { text: 'Rain', on: id }), 'Pressed flower', ''],
-    [entry('month', now, { text: 'Snow', month: '2026-12' }), 'The month', ''],
+    [entry('pressed', now, { text: 'Rain', on: id }), 'Kept day', ''],
+    [entry('month', now, { text: 'Snow', month: '2026-12' }), 'Line in the Book', ''],
     [entry('turn', now, { text: 'Bins', takenAt: now, takenBy: 1 }), 'Your turn', ''],
     [entry('photo', now, { text: 'Snow', on: id, file: 'a.jpg' }), 'Photo', ''],
     [entry('milk', now, { ml: 60, where: 'fridge', state: 'ready', from: id, until: now }), 'Milk', ''],
@@ -352,6 +352,15 @@ test('the diaper tile says when the last one was', () => {
   assert.deepEqual(tile(entry('diaper', now - 26 * hour)), { name: 'Diaper', pieces: [{ n: 'Mon 1:00', unit: 'pm' }], ago: false, words: 'Mon 1:00 pm' })
 })
 
+test('a tile for anything else says when that was last, and counts while it goes on', () => {
+  const entries = [entry('medicine', now - 6 * hour), entry('bath', now - 3 * hour), entry('bath', now - 30 * hour), entry('pump', now - 12 * minute, {}, { running: true })]
+  const tile = (kind: Kind) => {
+    const { name, words, ago } = otherTile(kind, here(entries))
+    return [name, words, ago]
+  }
+  assert.deepEqual((['bath', 'medicine', 'pump', 'tummy'] as const).map(tile), [['Bath', '3 h ago', true], ['Medicine', '6 h ago', true], ['Pump', '12 min', false], ['Tummy time', '', false]])
+})
+
 test('the sleep tile counts while they sleep and while they are awake, unless nobody can say', () => {
   const tile = (...entries: Entry[]) => {
     const { name, words, asleep } = sleepTile(here(entries))
@@ -372,7 +381,7 @@ test('the feed button says what one tap does, for each way of feeding', () => {
   const right = breast(now - 3 * hour, ['left', 10], ['right', 12])
   for (const feeds of ['breast', 'both'] as const) {
     assert.deepEqual(button(feeds), ['side', 'Feed', 'Left or right', 'Bottle', false])
-    assert.deepEqual(button(feeds, right), ['right', 'Feed, right side', 'Last began on the left', 'Left Bottle', false])
+    assert.deepEqual(button(feeds, right), ['right', 'Feed, right side', 'Last began left', 'Left Bottle', false])
     assert.deepEqual(button(feeds, breast(now - 3 * hour, ['left', 10])), ['right', 'Feed, right side', 'Left was last', 'Left Bottle', false])
     assert.deepEqual(button(feeds, breast(now - 13 * hour, ['left', 10])), ['side', 'Feed', 'Left or right', 'Bottle', false])
   }

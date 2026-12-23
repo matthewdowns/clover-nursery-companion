@@ -19,7 +19,7 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 4. **Web app:** the interface on the phones. *Current stage.* The board's side of it comes first:
    - done: the family's records, settings, room history and the [API](api.md), with parents' phones, helpers, keys for other things, the flowers' lights, restoring a backup, starting over, and setup over the hotspot;
    - next: [the app itself](app.md). A stub page stands in for it.
-5. **[Your other things](connect.md):** Siri, NFC stickers, Home Assistant and scripts, each with a key that does only what you ticked. *Every recipe runs against the simulator; real phones and real homes still have to try them.*
+5. **[Your other things](connect.md):** Siri, NFC stickers, scripts and [Home Assistant](home-assistant.md), each with a key that does only what you ticked. *Every recipe runs against the simulator; real phones and real homes still have to try them.*
 
 [The plan](plan.md) has what is left, in order, and the known gaps.
 
@@ -29,7 +29,7 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 - **No part is required.** Every sensor, the clock battery, the antenna and the lights are optional. A dead or missing part is reported in the app and never stops the device.
 - **No batteries except the clock's coin cell.** The device runs from an ordinary USB-C phone charger.
 - **Family builds choose their lights:** LED type, count, colours and brightness cap, set the same way as the family profile.
-- **Updates go over Wi-Fi.** The first install goes through the same USB-C port that powers Clover.
+- **Updates go over Wi-Fi.** The first install goes through the same USB-C port that powers Clover, from [a web page](firmware.md#the-install-page).
 
 Clover is a companion, not a safety device. It isn't a medical monitor, and it doesn't detect smoke, gas or carbon monoxide.
 
@@ -46,5 +46,5 @@ Clover is a companion, not a safety device. It isn't a medical monitor, and it d
 
 ## Later
 
-- **Matter over Wi-Fi:** today, Clover reaches Apple Home, Google Home and Alexa [through Home Assistant](connect.md#apple-home-google-home-and-alexa), which can also switch a smart-plug humidifier to keep the room at 30–50 % humidity. With Matter, that would work without a computer that runs Home Assistant. Wi-Fi rather than Thread, so nobody needs to own a Thread border router.
+- **Matter over Wi-Fi:** today, Clover reaches Apple Home, Google Home and Alexa [through Home Assistant](home-assistant.md#apple-home-google-home-and-alexa), which can also switch a smart-plug humidifier to keep the room at 30–50 % humidity. With Matter, that would work without a computer that runs Home Assistant. Wi-Fi rather than Thread, so nobody needs to own a Thread border router.
 - **HTTPS:** phones use plain HTTP on the home network for now. There are no accounts: each phone has its own key.

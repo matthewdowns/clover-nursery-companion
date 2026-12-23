@@ -3,17 +3,17 @@
 import { useRef } from 'preact/hooks'
 import type { Child } from '../../core/index.ts'
 import { forThem, numberInView, shelves, turnTo } from '../../children.ts'
-import { atHours, drawingOf, furthest, hereOf, hours as today, noFeeds, off, say, sentence } from '../../state.ts'
+import { atHours, drawingOf, furthest, hereOf, hours as today, noFeeds, say, sentence } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import { nameFor } from '../../words/children.ts'
-import { feedThem, shelfWords, tight } from '../../words/shelf.ts'
+import { feedThem, keyInFull, shortPieces, tight } from '../../words/shelf.ts'
 import type { Piece } from '../../words/time.ts'
-import { diaperTile, diaperToTell, entryAt, feedToTell, keys, mainName, sleepTile, sleepToTell, type Tile } from '../../words/today.ts'
-import { diaper, fallAsleep, wakeUp } from './acts.ts'
-import { Digits, short, Words } from './blocks.tsx'
+import { entryAt, feedToTell, keys, mainName, type Tile } from '../../words/today.ts'
+import { ofUsAll } from '../things.ts'
+import { aTime, Digits, kindOf, short, Words } from './blocks.tsx'
 import { Over } from './corners.tsx'
-import { feedsOf, press } from './dock.tsx'
+import { belowOf, feedsOf, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
 import { Unseen } from './shelves.tsx'
 
@@ -23,7 +23,7 @@ const Pieces = ({ pieces }: { pieces: Piece[] }) => <>{pieces.map(({ n, unit }) 
 const Beside = ({ tile: { name, words, pieces }, of }: { tile: Tile; of: Parameters<typeof Over>[0]['of'] }) => (
   <div class="factual">
     <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
-    <b aria-hidden="true"><Pieces pieces={short(pieces)} /></b>
+    <b aria-hidden="true"><Pieces pieces={shortPieces(short(pieces))} /></b>
     <Over of={of} />
   </div>
 )
@@ -35,7 +35,7 @@ function Band({ one }: { one: Child }) {
   const inView = number === numberInView.value
   const s = inView ? say.value : sentence(here)
   const { main, running } = feedsOf(here, number)
-  const nap = sleepTile(here)
+  const rows = belowOf(here).filter(({ kind }) => !ofUsAll.has(kind))
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
@@ -48,32 +48,21 @@ function Band({ one }: { one: Child }) {
           <div class="ago" ref={strip}><Strip day={drawingOf(number)} from={shown - furthest} to={shown} until={shown} mark={at} /></div>
         </LookBack>
       </div>
-      <div class={`quilt ${off.value.has('sleep') || off.value.has('diaper') ? 'fewer' : ''}`}>
+      <div class={`quilt ${['none', 'fewer'][rows.length] ?? ''}`}>
         <section class={`block fed ${running ? 'lit' : ''} ${noFeeds.value ? 'none' : ''}`}>
           <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
-          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} /> : <Words words={s.big} />}
+          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
           {!noFeeds.value && <div class="buttons"><button class="main" onClick={forThem(number, () => press(main.act, true))}><Unseen>{feedThem(name)}</Unseen>{main.short ?? mainName(main)}</button></div>}
         </section>
-        {!off.value.has('sleep') && (
-          <section class="block nap">
-            <Beside tile={nap} of={sleepToTell(here)} />
+        {rows.map(({ kind, tile, of, buttons }, i) => (
+          <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'low' : 'high' }} key={kind}>
+            <Beside tile={tile} of={of} />
             <div class="buttons">
-              {nap.asleep
-                ? <button class="main" aria-label={shelfWords.wokeUp(name)} onClick={forThem(number, wakeUp)}>{keys.awake}</button>
-                : <button class="main" aria-label={shelfWords.isAsleep(name)} onClick={forThem(number, fallAsleep)}>{keys.asleep}</button>}
+              {buttons.map(({ act, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={keyInFull(name, act, tile.name)} onClick={forThem(number, press)}>{keys[act]}</button>)}
             </div>
           </section>
-        )}
-        {!off.value.has('diaper') && (
-          <section class="block diaper">
-            <Beside tile={diaperTile(here)} of={diaperToTell(here)} />
-            <div class="buttons">
-              <button aria-label={shelfWords.wet(name)} onClick={forThem(number, () => diaper('wet'))}>{keys.wet}</button>
-              <button aria-label={shelfWords.dirty(name)} onClick={forThem(number, () => diaper('dirty'))}>{keys.dirty}</button>
-            </div>
-          </section>
-        )}
+        ))}
       </div>
     </section>
   )

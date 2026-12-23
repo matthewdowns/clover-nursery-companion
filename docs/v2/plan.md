@@ -17,6 +17,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 - **[Erasing removed text](firmware.md#erasing-removed-text):** 30 days after an entry is removed, its words leave the chip too.
 - **[Packing](firmware.md#packing):** full files of records are packed, so two years of them fit beside 13 months of room history.
 - **[Wi-Fi setup and recovery](api.md#wi-fi):** the [setup hotspot](firmware.md#setup-hotspot) with its page, a way back in when every phone is lost, and a card to print with the hotspot's own password.
+- **[One image for every Clover](firmware.md#one-image-for-every-clover)** and **[the install page](firmware.md#the-install-page)** that puts it on a board: tested with a pretend board. The page isn't published anywhere yet.
 - **[Wiring guide](wiring.md)** and **[housing](../../hardware/v2/README.md).**
 - **Tools:** `tools/v2.py` builds, simulates, tests and updates. CI runs the tests and the C5 build.
 
@@ -40,11 +41,13 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | LEDs and sensors during saves | No flicker and no false I2C errors |
 | Free memory | With 4 live phones and 6 page loads |
 | Start-up with a full store | How long until `ready` |
+| [The install page](firmware.md#the-install-page), on macOS, Windows and Linux | It reaches the loader without the Boot button. The port comes back after each restart. A pulled cable and a failed update end as they should. How long writing takes, and the name in the browser's list |
 | Pulling the plug during saves | Nothing confirmed is lost |
 | Hotspot with home Wi-Fi | Both work together, and the sign-in window opens on iPhone, Android and Windows |
 | A computer on the hotspot, with a route to home by way of Clover | Nothing it sends arrives at home, also after the hotspot starts again or changes channel. An address, the setup page and `clover.local` still work |
 | Home router set to 192.168.71.x | The hotspot moves to 10.71.71.1, and the phone comes back and finishes. The [open questions](firmware.md#open-questions) have the rest |
 | `clover.local` | Works on iPhone and Android |
+| [The install page](firmware.md#the-install-page), on macOS, Windows and Linux | It reaches the loader without the Boot button. The port comes back after each restart. A pulled cable and a failed update end as they should. How long writing takes, and the name in the browser's list |
 | Home Screen app over HTTP | Keeps its storage and cookie, and opens with Clover unplugged, also after a day and in airplane mode. **Test this first,** with the simulator and `--lan`: [setup step B1](app.md#part-b-on-the-home-network) depends on it |
 
 Also the [wiring guide's checks](wiring.md#bench-checks) and the firmware page's [open questions](firmware.md#open-questions).

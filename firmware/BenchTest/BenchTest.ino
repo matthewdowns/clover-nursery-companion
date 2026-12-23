@@ -16,6 +16,7 @@
 #include "src/core/Health.h"
 #include "src/lights/LedStrip.h"
 #include "src/net/Network.h"
+#include "src/store/Fittings.h"
 
 using namespace clover;
 
@@ -23,6 +24,7 @@ namespace {
 
 constexpr uint32_t sampleEveryMs = 10;
 
+Fittings fittings;
 lights::LedStrip strip;
 clover::Network network;  // Not the core's own Network object
 WifiConsole wifiConsole;
@@ -48,7 +50,7 @@ class XiaoBoard : public BenchBoard {
   uint32_t sentKilobytes() override { return traffic.kilobytes(); }
 } xiao;
 
-Bench bench(xiao);
+Bench bench(xiao, fittings.values().lights);
 
 }  // namespace
 
@@ -57,9 +59,10 @@ void setup() {
   board::begin();
   health.begin();
   // Dark before anything else: the LEDs may still hold a run's colour from before a restart.
-  if (!strip.begin(pins::ledData)) Serial.println("The LED output didn't start.");
+  fittings.begin(Serial);
+  if (!strip.begin(pins::ledData, fittings.values().lights.byteOrder)) Serial.println("The LED output didn't start.");
   bench.begin(health.resetReason(), millis());
-  network.begin(Serial);
+  network.begin(Serial, fittings.values());
   if (!wifiConsole.begin()) Serial.println("The Wi-Fi console didn't start. Use USB.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board, and setup() turns the lights off.
 }

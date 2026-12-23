@@ -31,7 +31,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
       if (!done.ok) return
       tick()
       const still = receipts.value.get(number)
-      if (still?.id === one.id) leaveReceipt(number, change ? { ...still, ...change } : undefined)
+      if (still?.id === one.id) leaveReceipt(number, change ? { ...still, ...change, made: made() } : undefined)
     })
   }
   switch (act) {

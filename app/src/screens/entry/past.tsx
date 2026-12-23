@@ -1,7 +1,7 @@
-// A feed or a sleep that nobody logged while it happened. It's an entry that's made here, and kept when it's right.
+// A feed, a diaper or a sleep that nobody logged while it happened. It's an entry that's made here, and kept when it's right.
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { nameInView, nextSideFor, numberInView } from '../../children.ts'
+import { nextSideFor, numberInView } from '../../children.ts'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { family, local, log, now, off } from '../../state.ts'
@@ -19,11 +19,15 @@ import { Sentence, When } from './times.tsx'
 
 export const draft = signal<Entry | undefined>(undefined)
 
-type What = 'left' | 'right' | 'both' | 'bottle' | 'tube' | 'sleep'
+type What = 'left' | 'right' | 'both' | 'bottle' | 'tube' | 'wet' | 'dirty' | 'mixed' | 'sleep'
 const minute = 60
 const hour = 3600
 
+// How each group looks, and what can still be changed once it's chosen
+const toneOf = (what: What) => (what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'mixed' ? 'changed' : 'fed')
+
 const whatIs = (one: Entry): What => {
+  if (one.kind === 'diaper') return one.d.what === 'both' ? 'mixed' : (one.d.what as What)
   if (one.kind !== 'breast') return one.kind as What
   const [first, second] = one.d.sides!
   return second ? 'both' : first!.side
@@ -42,6 +46,7 @@ function make(what: What): Entry {
   const was = draft.value
   const end = was?.end ?? was?.at ?? Math.floor(now.value / minute) * minute
   if (what === 'bottle' || what === 'tube') return { id: 'new', kind: what, at: end, ...likeLast(log.value, what, end) } as unknown as Entry
+  if (toneOf(what) === 'changed') return { id: 'new', kind: 'diaper', at: end, d: { what: what === 'mixed' ? 'both' : what } } as unknown as Entry
   const sleep = what === 'sleep'
   const at = was?.end && (was.kind === 'sleep') === sleep ? was.at : end - (sleep ? hour : 20 * minute)
   const first = what === 'both' ? nextSideFor(numberInView.value) ?? 'left' : what
@@ -54,12 +59,13 @@ export function Past() {
   const one = draft.value
   const { feeds } = family.value
   const whats: What[] = [
-    ...(feeds === 'bottle' || feeds === 'tube' ? [] : ['left', 'right', 'both'] as const), ...(feeds === 'tube' ? ['tube'] as const : []), 'bottle', ...(off.value.has('sleep') ? [] : ['sleep'] as const),
+    ...(feeds === 'bottle' || feeds === 'tube' ? [] : ['left', 'right', 'both'] as const), ...(feeds === 'tube' ? ['tube'] as const : []), 'bottle',
+    ...(off.value.has('diaper') ? [] : ['wet', 'dirty', 'mixed'] as const), ...(off.value.has('sleep') ? [] : ['sleep'] as const),
   ]
   if (!one) return (
-    <Sheet kind="entry" title={late.what(nameInView.value)}>
+    <Sheet kind="entry" title={late.what}>
       <InView />
-      <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${what === 'sleep' ? 'slept' : ''}`} onClick={() => (draft.value = make(what))}>{late.whats[what]}</button>)}</div>
+      <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${toneOf(what)}`} onClick={() => (draft.value = make(what))}>{late.whats[what]}</button>)}</div>
       <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
   )
@@ -69,6 +75,8 @@ export function Past() {
     draft.value = { ...one, ...set, assumed, d: { ...one.d, ...d } } as Entry
   }
   const { at, end } = one
+  const tone = toneOf(whatIs(one))
+  const same = whats.filter((what) => toneOf(what) === tone)
   const save = async () => {
     const { kind, d, assumed } = one
     const done = await other({ kind, at, ...(end === undefined ? {} : { end }), d, ...(assumed?.length ? { assumed } : {}) } as NewEntry)
@@ -76,12 +84,12 @@ export function Past() {
   }
   return (
     <Sheet
-      kind={`entry ${one.kind === 'sleep' ? 'slept' : 'fed'}`} title={<Headline parts={headline(one, now.value, local.value)} assumed={one.assumed} />}
+      kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} assumed={one.assumed} />}
       foot={<button class="wide chief" onClick={() => void save()}>{times.save(end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
     >
       <div class="its">
         <InView />
-        <div class="chips tight" role="group">{whats.map((what) => <button key={what} aria-pressed={whatIs(one) === what} onClick={() => (draft.value = make(what))}>{late.short[what]}</button>)}</div>
+        {same.length > 1 && <div class="chips tight" role="group">{same.map((what) => <button key={what} aria-pressed={whatIs(one) === what} onClick={() => (draft.value = make(what))}>{late.short[what]}</button>)}</div>}
         <When entry={one} edit={edit} />
         <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />
         {end !== undefined && (

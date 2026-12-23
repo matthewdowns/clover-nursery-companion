@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. [Clover and your other things](connect.md) has recipes that are ready to use. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today.
+This page covers what the firmware answers today. A few of its routes answer [over the USB cable](firmware.md#the-console-for-programs) too.
 
 To try it without a board:
 
@@ -17,8 +17,8 @@ Then open `http://localhost:8080`. The simulator prints the setup code. Add `--h
 ## Rules for every request
 
 - **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's address, 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
-- **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256.
-- **Every POST** needs `Content-Type: application/json` and `X-Clover: 1`. It also needs an `Origin` that matches the `Host`, unless a valid `Bearer` token is sent. Clover never answers a cross-origin question with a yes.
+- **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256. People type a key into that header by hand, so capitals and spaces don't matter there, and the word `Bearer` may be missing. A request with that header is about that key alone: a cookie beside it doesn't count, and a wrong key gets 401.
+- **Every POST** sends JSON. With a key in its header, that's all. Without one, it also needs `Content-Type: application/json`, `X-Clover: 1` and an `Origin` that matches the `Host`, so another site's page can't use the cookie. Clover never answers a cross-origin question with a yes.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
 - **No body on a GET.** One that promises a body is refused and its connection closed.
 - **Time:** a request has 10 seconds to arrive, plus 1 ms for every 8 bytes that do.
@@ -35,11 +35,13 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 {"error": {"code": "not_joined", "say": "This phone hasn't joined Clover."}}
 ```
 
+[`POST log`](#post-log) and [`GET say`](#get-say) are for Siri and stickers. They answer in plain text (`text/plain; charset=utf-8`), and so do their refusals: the status is the same as anywhere else, and the reply is one or two sentences to show or to speak.
+
 | Status | Codes |
 | ---: | --- |
 | 400 | `bad_request` |
 | 401 | `not_joined`, `ended` (a helper's time is up) |
-| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `wrong_token` (see [Start over](#start-over)), `refused`, `hold_button` (see [Over the setup hotspot](#over-the-setup-hotspot)) |
+| 403 | `wrong_page` (no key, and no `X-Clover` or another page's `Origin`), `not_allowed`, `wrong_code`, `wrong_token` (see [Start over](#start-over)), `refused`, `hold_button` (see [Over the setup hotspot](#over-the-setup-hotspot)) |
 | 404 | `not_found` |
 | 408 | `too_slow` |
 | 409 | `full`, `joined`, `last_parent`, `no_time` |
@@ -61,12 +63,13 @@ Times are UTC in seconds since 1970. `zone` is minutes from UTC when the entry h
 Answers anybody, so it says nothing about the family.
 
 ```json
-{"api": 2, "version": "2.0.0-dev", "storeId": "b63bc03a408ff115", "storeOrigin": "new", "previousStoreId": null,
- "state": "ready", "claimed": true,
+{"api": 2, "version": "2.0.0-dev", "id": "02:00:00:C1:0E:05",
+ "storeId": "b63bc03a408ff115", "storeOrigin": "new", "previousStoreId": null, "state": "ready", "claimed": true,
  "utc": 1798000100, "timeQuality": "clock", "addresses": ["192.168.1.50"],
  "you": {"role": "parent", "person": 1, "phone": 1}}
 ```
 
+- **`id`** names the board, and never changes. Clover [announces](firmware.md#network) the same one on the network.
 - **`storeId`** names this set of records. It's null while Clover is starting or being erased. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
 - **`storeOrigin`** is `new`, or `erased` if a parent [started over](#start-over) to make this set. **`previousStoreId`** is then the ID of the set that was erased, and null otherwise. Both are null while `storeId` is.
 - **`state`** is `starting` for a moment after a restart, then `ready`. `erasing` means a parent has started over and it isn't done yet. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
@@ -159,19 +162,20 @@ A code or a key is shown only this once. The other routes answer as `GET access`
 | `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
 | `GET shift` | `{seq, country, quietStartMinute, quietEndMinute, shared, entries}`. `country` is the family's, or null: the app shows the numbers to call there. `shared` has the `child`, `units`, `howTo` and `contacts` entries, its own `person`, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
 | `GET live` | Only `change` and `room` |
-| `POST changes` | See below |
+| `GET say` | Every question |
+| `POST changes`, `POST log` | See below |
 
 Everything else is 403 `not_allowed`.
 
-In `changes`, a helper can:
+In `changes` and `log`, a helper can:
 
 - **create** the kinds it may log. Others are `refused`, with `kind` as the field.
 - **change or remove its own entries** for 24 hours, unless another phone has edited them since. After that they're `refused`, with `id` as the field.
-- **stop** a feed or a sleep that anyone started, if it may log that kind.
+- **stop** a feed or a sleep that anyone started, and **switch** a feed's side, if it may log that kind.
 
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
 
-**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; and `changes` if it may log any kind.
+**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `changes` and `log` if it may log any kind; and `say` about what it may see.
 
 ## Wi-Fi
 
@@ -249,7 +253,7 @@ An entry is anything a family logs:
 | --- | --- |
 | `id` | 16 lowercase hex digits, chosen at random by the phone. Sending the same entry twice is therefore safe. IDs below `0000000000010000` are for the shared settings kinds. |
 | `at`, `end` | When it started and ended. `running: true` marks one that hasn't ended. |
-| `zone` | A multiple of 15 |
+| `zone` | A multiple of 15. Left out, it's the family's own at that time. |
 | `child` | Child numbers. Left out, it means child 1. |
 | `note` | Up to 960 bytes |
 | `assumed` | The names of fields the app filled in without being told |
@@ -352,6 +356,39 @@ The reply has one result for each change, in the same order:
 
 **When it's nearly full,** new entries are refused first, then edits. Space is kept back so removals still work. `storage` in `now` and `health` shows it coming, with `used` and `total` in bytes: an entry that would take `used` past `total` is `full`.
 
+### `POST log`
+
+One call for each tap: a sticker, a button, or "Hey Siri, wet diaper". Clover picks the ID and the time, finds out for itself what's running, and says what it did:
+
+```
+{"what": "wet"}
+
+Got it. A wet diaper for Wren, at 2:10.
+```
+
+| `what` | Does |
+| --- | --- |
+| `wet`, `dirty`, `both` | Logs a diaper |
+| `bottle` | Logs a bottle with `ml` or `oz`. Without either it's as large as the last one, and that is marked in `assumed`. |
+| `left`, `right` | Starts a breast feed on this side. If one is running, it changes to this side. |
+| `stop` | Ends the feed |
+| `feed` | One sticker for both: ends the feed, or starts one on the side that didn't begin the last one. Where the family feeds by bottle or by tube, it logs one of those. |
+| `asleep`, `awake` | Starts a sleep, or ends it |
+| `sleep` | One sticker for both |
+| `pump` | Starts pumping, or ends it |
+| `bath`, `tummy` | Logs a bath or tummy time |
+| `note` | Logs the words in `text` |
+
+- **`child`** is a number or a name, in capitals or not. Left out, it's the first child. What Clover says has the name in it, so nobody has to guess.
+- **`source`** can say `nfc` or `shortcut`, as in an [entry](#entries).
+- **Twice is once.** Stickers get read twice, and Siri gets asked again. Within a minute, the same word from the same phone or key saves nothing new: "Already written down. A wet diaper for Wren, at 2:10."
+- **A slip can be put right** within that minute. `dirty` right after `wet` makes it one diaper with both, another amount corrects the bottle, and the other side corrects a feed that has just begun.
+- **Rights** are those of the entry it makes. With no `care`, a key hears nothing about what others have logged.
+- **A forgotten timer** isn't guessed at. After 2 hours of feeding or pumping, or 14 hours of sleep, the answer is 409 and asks for the real end, which goes in the app. `stop` and `awake` still end it now.
+- **Medicine isn't logged this way.** A dose needs eyes.
+
+Capitals and spaces around a word don't matter. An empty field counts as left out, and so does `the baby` as a child. A field that Clover doesn't know is refused by name.
+
 ## Backup and restore
 
 Only parents' phones can do either. The app makes the backup, so Clover has no route for one.
@@ -452,6 +489,27 @@ Clover remembers only the last erase. A phone that missed two sees an ID it does
 **`last` in `now`** leaves out entries more than an hour in the future, once Clover knows the time. A phone with a wrong clock made them. They still come with `entries`.
 
 **`room` in `now`:** each reading is `{value, quality, age}`, with `age` in seconds. `quality` is `missing`, `warming`, `good` or `reduced`. A `missing` one has no `value`. Its `age` says when the sensor was last read, and is null if that hasn't happened since Clover started.
+
+### `GET say`
+
+What someone would answer if you called into the next room. `GET say?about=feed` says:
+
+```
+Wren ate 40 minutes ago, at 2:10. The left side, for 14 minutes.
+```
+
+| `about` | Says | A key needs |
+| --- | --- | --- |
+| `feed` | When the last feed was, or since when one is running | `care` |
+| `diaper` | When the last one was, and what was in it | `care` |
+| `sleep` | Asleep or awake, and since when | `care` |
+| `medicine` | What was given in the past 24 hours, in the family's own words. Nothing is counted or worked out. | `care` |
+| `day` | Feeds, milk, diapers and the longest sleep since the family's day began. As in the app, a feed within half an hour of the last one's end is part of it. | `care` |
+| `room` | The temperature, and whether the air is fresh | `room` |
+
+With more than one child, it says a sentence about each. `child` picks one, by number or by name.
+
+Amounts and temperatures come in the family's units. The family's `country` decides them until somebody chooses, and also between 3:12 and 15:12.
 
 ### `GET live`
 

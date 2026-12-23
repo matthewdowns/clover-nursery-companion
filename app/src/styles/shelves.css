@@ -15,13 +15,15 @@
 .shelf .byname { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
 .shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* As wide as they ever get, so that the length of the name alone says whether there's a second line. */
-.shelf .byname p { flex: 1 0 calc(204 * var(--px)); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); white-space: nowrap; pointer-events: none; }
-.shelf .byname p > span { position: relative; }
+.shelf .byname p { flex: 1 1 max-content; min-width: min(calc(204 * var(--px)), 100%); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
+.shelf .byname p > span { position: relative; white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: calc(16 * var(--px)); }
 .shelf .pair .nod { flex: 1.62; white-space: nowrap; }
+.shelf .pair .odd { flex: 1.4; flex-direction: column; gap: 1px; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); white-space: normal; }
+.shelf .pair .eat:only-child { flex: 1; }
 .shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 7px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
 .eat .disc { width: 38px; height: 38px; font-size: 24px; }
 .eat .since { min-width: 0; text-align: left; white-space: nowrap; }
@@ -47,7 +49,7 @@
 }
 
 @container shelf (max-width: 15.5em) {
-  .shelf .byname p { flex-basis: 100%; white-space: normal; }
+  .shelf .byname p { flex-basis: 100%; }
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
   .eat .disc { width: 42px; height: 42px; font-size: 26px; }

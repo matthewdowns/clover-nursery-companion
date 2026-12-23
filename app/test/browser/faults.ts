@@ -6,9 +6,9 @@ import type { Page } from 'playwright-core'
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
 // What sticks out sideways, words that are cut off, and what's too small to read or to touch
-export const misfits = (page: Page) => page.evaluate(() => {
+export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
   const found = new Set<string>()
-  for (const el of document.querySelectorAll<HTMLElement>('.app *')) {
+  for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
@@ -27,7 +27,7 @@ export const misfits = (page: Page) => page.evaluate(() => {
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
   }
   return [...found]
-})
+}, within)
 
 // What axe finds. It judges contrast only on plain colours.
 export async function unfair(page: Page) {
@@ -48,6 +48,12 @@ export async function faint(page: Page) {
   await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity))
   const words = await page.evaluate(() => {
     const found: { text: string; ink: string; there: number; large: boolean; at: [number, number, number, number] }[] = []
+    // Above a bar, what scrolls fades out. Words there can be brought up as long as there's more to scroll.
+    const fades = [...document.querySelectorAll('.tabs, .foot')].flatMap((bar) => {
+      const [fade, { top, left, right }] = [getComputedStyle(bar, '::before'), bar.getBoundingClientRect()]
+      return fade.content !== 'none' && fade.display !== 'none' ? [{ from: top - parseFloat(fade.height), top, left, right }] : []
+    })
+    const goesOn = (el: Element | null): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight - el.clientHeight - el.scrollTop > 4) || goesOn(el.parentElement))
     const all = document.createTreeWalker(document.querySelector('.app')!, NodeFilter.SHOW_TEXT)
     for (let one = all.nextNode(); one; one = all.nextNode()) {
       const el = one.parentElement!, style = getComputedStyle(el), text = one.textContent!.trim()
@@ -59,13 +65,13 @@ export async function faint(page: Page) {
       range.selectNodeContents(one)
       const size = parseFloat(style.fontSize), large = size >= 24 || (size >= 18.66 && parseInt(style.fontWeight) >= 700)
       for (const { left, top, right, bottom } of range.getClientRects()) {
-        const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x, high = Math.min(innerHeight, bottom) - y
-        // A line that has scrolled halfway under something isn't to be read there.
-        const seen = wide > 2 && high > 2 && [0.15, 0.5, 0.85].every((down) => {
-          const over = document.elementFromPoint(x + wide / 2, y + high * down)
-          return over && (el.contains(over) || over.contains(el))
-        })
-        if (seen) found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
+        const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x
+        let high = Math.min(innerHeight, bottom) - y
+        const bare = (down: number) => { const over = document.elementFromPoint(x + wide / 2, y + down); return !!over && (el.contains(over) || over.contains(el)) }
+        if (wide <= 2 || high <= 2 || !bare(high / 2)) continue
+        while (high > 2 && !bare(high - 1)) high-- // The tabs may lie over the lower part of it.
+        if (fades.some((one) => y + high > one.from && top < one.top && left < one.right && right > one.left) && goesOn(el)) continue
+        found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
       }
     }
     return found

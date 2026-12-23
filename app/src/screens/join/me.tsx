@@ -1,6 +1,6 @@
 // Who this phone belongs to: a name, a flower, and a look
 import { useEffect, useState } from 'preact/hooks'
-import { clover, family } from '../../state.ts'
+import { clover, lampless, wall } from '../../state.ts'
 import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
@@ -31,6 +31,37 @@ export function Name({ done }: Step) {
   )
 }
 
+// Twelve flowers. Those that somebody has can't be picked. Arrow keys go through them as through any group of choices.
+export function Bed({ title, value, onPick }: { title: string; value: Pick; onPick: (one: Pick) => void }) {
+  const isIt = (one: Pick) => one.colour === value.colour && one.shape === value.shape
+  const turn = (e: KeyboardEvent) => {
+    const by = { ArrowRight: 1, ArrowDown: 6, ArrowLeft: -1, ArrowUp: -6 }[e.key]
+    if (!by) return
+    e.preventDefault()
+    const all = picks.length
+    let at = picks.findIndex(isIt)
+    for (let tried = 0; !tried || (ownerOf(picks[at]!) && tried < all); tried++) at = (at + by + all) % all
+    onPick(picks[at]!)
+    ;(e.currentTarget as HTMLElement).querySelectorAll('button')[at]!.focus()
+  }
+  return (
+    <div class="bed" role="radiogroup" aria-label={title} onKeyDown={turn}>
+      {picks.map((one) => {
+        const owner = ownerOf(one)
+        const chosen = isIt(one)
+        return (
+          <button
+            key={one.colour + one.shape} role="radio" aria-checked={chosen} tabIndex={chosen ? 0 : -1} disabled={!!owner}
+            aria-label={flowerName(one.colour, one.shape, owner?.name)} data-flower={one.colour} onClick={() => onPick(one)}
+          >
+            <Flower shape={one.shape} size={36} />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 export function PickFlower({ done }: Step) {
   const person = mine.value
   const had = person ?? picks[0]!
@@ -38,7 +69,7 @@ export function PickFlower({ done }: Step) {
   // If somebody has it, or takes it while they look, it's the next one that's free.
   const { colour, shape } = [wish, had, ...picks].find((one) => one && !ownerOf(one)) ?? had
   petal.value = shape
-  const lights = family.value.flowers
+  const lights = wall.value
   useEffect(() => {
     if (lights) light(colour)
     return () => { lit.value = false }
@@ -48,44 +79,20 @@ export function PickFlower({ done }: Step) {
     if (lights) light(colour, { flower: 'both', level: 25, seconds: 3, after: 0 })
     done()
   }
-  // Arrow keys go through them as through any group of choices, and pass over those that are taken.
-  const turn = (e: KeyboardEvent) => {
-    const by = { ArrowRight: 1, ArrowDown: 6, ArrowLeft: -1, ArrowUp: -6 }[e.key]
-    if (!by) return
-    e.preventDefault()
-    const all = picks.length
-    let at = picks.findIndex((one) => one.colour === colour && one.shape === shape)
-    for (let tried = 0; !tried || (ownerOf(picks[at]!) && tried < all); tried++) at = (at + by + all) % all
-    setWish(picks[at]!)
-    ;(e.currentTarget as HTMLElement).querySelectorAll('button')[at]!.focus()
-  }
   const title = pickFlower(person?.name ?? '')
   return (
     <Ask
       title={title}
       answers={
         <>
-          <div class="bed" role="radiogroup" aria-label={title} onKeyDown={turn}>
-            {picks.map((one) => {
-              const owner = ownerOf(one)
-              const chosen = one.colour === colour && one.shape === shape
-              return (
-                <button
-                  key={one.colour + one.shape} role="radio" aria-checked={chosen} tabIndex={chosen ? 0 : -1} disabled={!!owner}
-                  aria-label={flowerName(one.colour, one.shape, owner?.name)} data-flower={one.colour} onClick={() => setWish(one)}
-                >
-                  <Flower shape={one.shape} size={36} />
-                </button>
-              )
-            })}
-          </div>
+          <Bed title={title} value={{ colour, shape }} onPick={setWish} />
           <button class="main" onClick={save}>{thisOne}</button>
         </>
       }
     >
       <div class="body mine" data-flower={colour}>
         <Lamp shape={shape} key={shape} />
-        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span><button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button></p>
+        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span>{!lampless.value && <button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button>}</p>
       </div>
     </Ask>
   )

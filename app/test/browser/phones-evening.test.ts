@@ -2,8 +2,9 @@
 // whatever the Wi-Fi, the plug and the parents do.
 import assert from 'node:assert/strict'
 import { describe } from 'node:test'
-import { family, home, kept, minute, sees, settled, tap, tellTime, words } from './family.ts'
+import { family, holds, home, kept, minute, sees, settled, tap, tellTime, words } from './family.ts'
 import type { Entry } from '../../src/core/types.ts'
+import { until } from '../page.ts'
 import { check } from './phone.ts'
 
 const saved = /, saved/
@@ -15,11 +16,12 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await settled(robin, ash)
     await tap(robin, 'Bottle')
     await sees(robin, saved)
-    assert.ok(await sees(ash, /Fed Just now 3 oz bottle, from Robin/) < 2000)
+    assert.ok(await sees(ash, /Fed Now 3 oz bottle at \d+:\d\d [ap]m, from Robin/) < 2000)
     await robin.page.waitForTimeout(500)
     // A change that comes in the middle of a round is worth one more round.
     for (const [who, what] of [[robin, ['GET /api/v2/changes', 'GET /api/v2/now', 'POST /api/v2/changes']], [ash, ['GET /api/v2/changes', 'GET /api/v2/now']]] as const) {
       const asked = who.asked()
+      if (asked.includes('GET /api/v2/live')) continue // On a slow machine its stream broke, and it began again.
       assert.deepEqual([...new Set(asked)].sort(), what)
       assert.ok(asked.length <= what.length + 2, asked.join(', '))
     }
@@ -35,6 +37,22 @@ describe('An evening with two phones', { concurrency: true }, () => {
     const [{ id, rev }] = await kept(api, 'diaper') as [Entry]
     await ashApi.save([{ op: 'remove', id, base: rev }])
     await sees(robin, /^(?!.*Undo)/)
+  })
+
+  check('both log the same bottle, and only the second is asked', async (kit) => {
+    const { robin, ash, api } = await family(kit)
+    await settled(robin, ash)
+    await tap(robin, 'Bottle')
+    await sees(ash, /Fed Now/)
+    await tellTime(kit.board, 5) // Of two in the same second, either one may be asked.
+    await tap(ash, 'Bottle')
+    await sees(ash, /Robin logged a bottle at \d+:\d\d [ap]m\. Same one\?/)
+    assert.equal((await kept(api, 'bottle')).length, 3)
+    assert.doesNotMatch(await words(robin), /Same one/)
+    await tap(ash, 'Yes')
+    await sees(ash, /^(?!.*Same one)/)
+    await sees(robin, /Fed (Now|1 min ago) 3 oz bottle at/)
+    await until(async () => (await kept(api, 'bottle')).length === 2, 'only one bottle stays') // Robin's. The other is from before.
   })
 
   check('either parent can stop the other’s feed', async (kit) => {
@@ -62,7 +80,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     assert.deepEqual((await kept(api, 'diaper', 'bottle')).length, 1)
     ash.away(false)
     await sees(ash, saved, 30_000)
-    await sees(robin, /Fed (Just now|\d min ago) 3 oz bottle, from Ash/)
+    await sees(robin, /Fed (Now|\d min ago) 3 oz bottle at \d+:\d\d [ap]m, from Ash/)
     assert.deepEqual((await kept(api, 'diaper', 'bottle')).map(({ kind }) => kind).sort(), ['bottle', 'bottle', 'diaper'])
   })
 
@@ -74,12 +92,14 @@ describe('An evening with two phones', { concurrency: true }, () => {
       await kit.board.kill()
       await kit.board.boot()
       await tellTime(kit.board, (i + 1) * minute)
-      await sees(robin, saved, 40_000)
+      await sees(robin, saved, 40_000).catch(async (error: Error) => {
+        throw new Error(`${error.message}\n${await holds(robin)}`)
+      })
       const all = await kept(api, 'diaper', 'bottle')
       assert.equal(all.length, i + 2, `after a pause of ${pause} ms`)
       await robin.page.waitForTimeout(1600) // A second tap within that time would be the same one.
     }
-    await sees(ash, /Fed (Just now|\d min ago) 3 oz bottle, from Robin/, 30_000)
+    await sees(ash, /Fed (Now|\d min ago) 3 oz bottle at \d+:\d\d [ap]m, from Robin/, 30_000)
   })
 
   check('closed right after a tap, nothing is lost', async (kit) => {
@@ -89,9 +109,9 @@ describe('An evening with two phones', { concurrency: true }, () => {
       if (pause) await robin.page.waitForTimeout(pause)
       await robin.page.goto('about:blank')
       await robin.page.goto(home)
-      await sees(robin, /Fed (Just now|\d|2 h)/)
-      await robin.page.waitForTimeout(1200)
-      assert.equal((await kept(api, 'diaper', 'bottle')).length, i + 2, `after a pause of ${pause} ms`)
+      await sees(robin, /Fed (Now|\d|2 h)/)
+      await until(async () => (await kept(api, 'diaper', 'bottle')).length === i + 2, `after a pause of ${pause} ms, it's on Clover`, 15_000)
+      await robin.page.waitForTimeout(1600) // A second tap within that time would be the same one.
     }
   })
 

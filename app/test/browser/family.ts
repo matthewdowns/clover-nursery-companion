@@ -86,10 +86,14 @@ export async function sees(one: Handset, what: RegExp, within = 15_000) {
   for (;;) {
     const text = await words(one).catch((error) => `(${error.message})`) // It may be going to another page.
     if (what.test(text)) return Date.now() - began
-    if (Date.now() - began > within) throw new Error(`No ${what} in: ${text.slice(0, 600)}`)
+    if (Date.now() - began > within) throw new Error(`No ${what} in: ${text.slice(0, 600) || await blank(one)}`)
     await one.page.waitForTimeout(40)
   }
 }
+
+// What there is where nothing can be read
+const blank = async ({ page, wrong }: Handset) =>
+  `nothing at ${page.url()}, ${await page.evaluate(() => document.documentElement.outerHTML.slice(0, 400)).catch((error: Error) => error.message)}, ${wrong.join('; ')}`
 
 // Until a phone has asked for everything it wants as it opens
 export async function settled(...phones: Handset[]) {
@@ -97,3 +101,15 @@ export async function settled(...phones: Handset[]) {
 }
 
 export const tap = ({ page }: Handset, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).first().tap()
+
+// Everything a phone keeps, to print when something went missing
+export const holds = ({ page }: Handset) => page.evaluate(async () => {
+  const said: string[] = [`open for ${Math.round(performance.now() / 1000)} s`]
+  const done = <T>(ask: IDBRequest<T>) => new Promise<T>((yes, no) => { ask.onsuccess = () => yes(ask.result); ask.onerror = no })
+  for (const { name } of await indexedDB.databases()) {
+    const db = await done(indexedDB.open(name!))
+    for (const store of db.objectStoreNames) said.push(`${name}, ${store}: ${JSON.stringify(await done(db.transaction(store).objectStore(store).getAll())).slice(-900)}`)
+    db.close()
+  }
+  return said.join('\n')
+})

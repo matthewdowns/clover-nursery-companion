@@ -1,7 +1,7 @@
 // The sheet `born`, "They're here": the words of a birth card, with blanks to fill in
 import { useState } from 'preact/hooks'
 import { readLength, readWeight, utcOf, type Child, type Read } from '../../core/index.ts'
-import { child, childIn, children, clover, family, local, now } from '../../state.ts'
+import { child, childIn, children, clover, local, now, wall } from '../../state.ts'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
@@ -44,7 +44,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
     const size = { ...('value' in grams ? { grams: grams.value } : {}), ...('value' in long ? { lengthMm: long.value } : {}) }
     if (Object.keys(size).length) void clover.log({ kind: 'growth', ...childIn(is?.number), at: Math.min(now.value, at(minutes ?? 720)), d: size })
     // Both flowers on the wall come up with the sun, unless it's quiet there.
-    if (family.value.flowers) light('amber', { flower: 'both', level: 25, seconds: 8, after: 0, atNight: false })
+    if (wall.value) light('amber', { flower: 'both', level: 25, seconds: 8, after: 0, atNight: false })
     const next = withThem.find((one) => !one.born)
     if (next) swap(`born/${next.number}`)
     else shut()

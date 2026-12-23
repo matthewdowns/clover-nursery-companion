@@ -2,7 +2,8 @@
 import type { Details, Entry, Kind, NewEntry, Outcome, Side } from '../../core/index.ts'
 import { endFor, nextSideFor, numberInView } from '../../children.ts'
 import { lastMilk, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, clover, family, feeding, log, off, theChild, tick } from '../../state.ts'
+import { asleep, back, clover, family, feeding, items, log, off, theChild, tick } from '../../state.ts'
+import { crying } from '../../words/more.ts'
 import type { Did } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 import { fix } from './fixes.ts'
@@ -108,3 +109,13 @@ export function wakeUp() {
 
 export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }
 export const other = (entry: NewEntry) => keep('other', clover.log({ ...(entry.kind === 'pump' ? {} : theChild()), ...entry } as NewEntry))
+
+// Crying is one of the family's own kinds. The first tap makes it.
+export async function cry(): Promise<void> {
+  let what = items.value.find((one) => one.symbol === 'crying')?.id
+  if (!what) {
+    const made = await clover.log({ kind: 'item', d: { name: crying, symbol: 'crying', timed: true } })
+    if (made.ok) what = made.id
+  }
+  if (what) void other({ kind: 'custom', running: true, d: { what } })
+}

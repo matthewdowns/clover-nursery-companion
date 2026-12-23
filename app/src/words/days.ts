@@ -10,6 +10,7 @@ export const notHere = 'This day isn\u2019t on this phone yet. It comes as soon 
 export const fetching = 'Asking Clover for this day.'
 export const addTo = 'Add to this day'
 export const caption = 'What was logged, and how the room was.'
+export const noRoom = 'No readings of the room that day.'
 
 // The day of the week that a calendar starts with: 0 is Sunday.
 export function weekStart(language: string): number {
@@ -28,6 +29,9 @@ export const dayName = (utc: number, ago: number, local: Local) => (ago ? ago ==
 export const dateName = (utc: number, now: number, local: Local) => shortDate(utc, local, otherYear(utc, now, local))
 
 const dateIn = (utc: number, { zone }: Local) => civil(utc, zone).day
+// A day ends in the morning. After midnight, today still has yesterday's date, so it says until when.
+export const todayName = ({ from, to }: { from: number; to: number }, now: number, local: Local) =>
+  dateName(from, now, local) + (dateIn(from, local) === dateIn(now, local) ? '' : `, until ${hourName(civil(to, local.zone).hour, local.twelve)}`)
 export const ridgeName = (utc: number, ago: number, local: Local) => (ago ? `${weekday(utc, local)} ${dateIn(utc, local)}` : 'Today')
 export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
 // Where a month begins, its name says more than a 1.

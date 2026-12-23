@@ -338,9 +338,9 @@ void JsonOut::close(char bracket) {
   first_ = false;
 }
 
-void JsonOut::word(const char* raw) {
+void JsonOut::raw(const char* json) {
   comma();
-  out_.append(raw);
+  out_.append(json);
 }
 
 void JsonOut::number(int64_t value, int decimals) {
@@ -353,7 +353,7 @@ void JsonOut::number(int64_t value, int decimals) {
     while (digits[n - 1] == '0') digits[--n] = '\0';
     if (digits[n - 1] == '.') digits[--n] = '\0';
   }
-  word(digits);
+  raw(digits);
 }
 
 void JsonOut::base64(const uint8_t* data, size_t size) {

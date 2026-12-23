@@ -13,11 +13,25 @@ const codes = 'ADAEAFAGAIALAMAOARASATAUAWAXAZBABBBDBEBFBGBHBIBJBLBMBNBOBQBRBSBTB
 
 const guess = () => new Intl.Locale(navigator.language).maximize().region ?? 'US'
 
+export function countries() {
+  const names = new Intl.DisplayNames(navigator.language, { type: 'region' })
+  const nameOf = (code: string) => names.of(code) ?? code
+  return { nameOf, all: codes.map((code) => ({ code, name: nameOf(code) })).sort((a, b) => a.name.localeCompare(b.name)) }
+}
+
+// "ounces, pounds, inches and °F". A tap on one turns it into the other.
+export function Counting({ units, onChange, end = '' }: { units: Units; onChange: (units: Units) => void; end?: string }) {
+  const unit = <K extends keyof Units>(name: K) => {
+    const other = units[name] === metric[name] ? american[name] : metric[name]
+    return <button class="word" aria-label={turnInto(unitWords[units[name]], unitWords[other])} onClick={() => onChange({ ...units, [name]: other })}>{unitWords[units[name]]}</button>
+  }
+  return <><span>{unit('volume')},</span> <span>{unit('weight')},</span> {unit('length')} {and} <span>{unit('temperature')}{end}</span></>
+}
+
 export function Place({ done }: Step) {
   const [home, setHome] = useState(family.value.country ?? guess())
   const [units, setUnits] = useState<Units>(clover.single('units') ? clover.units.value : unitsIn(home))
-  const names = new Intl.DisplayNames(navigator.language, { type: 'region' })
-  const all = codes.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => a.name.localeCompare(b.name))
+  const { nameOf, all } = countries()
   const move = (to: string) => {
     setHome(to)
     setUnits(unitsIn(to))
@@ -27,18 +41,14 @@ export function Place({ done }: Step) {
     void clover.share('units', { ...units })
     done()
   }
-  const unit = <K extends keyof Units>(name: K) => {
-    const other = units[name] === metric[name] ? american[name] : metric[name]
-    return <button class="word" aria-label={turnInto(unitWords[units[name]], unitWords[other])} onClick={() => setUnits({ ...units, [name]: other })}>{unitWords[units[name]]}</button>
-  }
   return (
     <Ask title={isHome} answers={<button class="main" onClick={save}>{thatsRight}</button>}>
       <div class="body">
         <label class="picked">
-          <span>{names.of(home)}</span>
+          <span>{nameOf(home)}</span>
           <select aria-label={country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select>
         </label>
-        <p class="counting">{countIn} <span>{unit('volume')},</span> <span>{unit('weight')},</span> {unit('length')} {and} <span>{unit('temperature')}.</span></p>
+        <p class="counting">{countIn} <Counting units={units} onChange={setUnits} end="." /></p>
       </div>
     </Ask>
   )

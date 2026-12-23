@@ -27,7 +27,7 @@ after(async () => {
 })
 
 // The way from one phone to Clover: home Wi-Fi, or Clover's own hotspot. `cut` is a walk around the block.
-class Road {
+export class Road {
   readonly asked: string[] = []
   cut = false
   // Clover's page names its script so, as after an update. If it's gone, that's a page from before one, and comes only once.

@@ -26,8 +26,6 @@ const char* sceneName(Scene scene) {
   return "unknown";
 }
 
-Scenes::Scenes(uint8_t plates) : plates_(plates < maxPlates ? plates : maxPlates) {}
-
 // The night light has its own colour and level. A flower's own come back after it.
 void Scenes::enter(Flower& flower, Scene scene) const {
   const bool was = flower.scene == Scene::Night;

@@ -50,14 +50,16 @@ interface Props {
   doctor?: boolean // With the family's own number
   children?: ComponentChildren
 }
+// Where the first sentence stands somewhere else already, whoever there is to call comes first.
 export function HealthCard({ told: { lead, lines, calls, from }, title, doctor = false, children }: Props) {
+  const all = (doctor || calls.length > 0) && <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
   return (
     <section class="health">
       {title && <h3>{title}</h3>}
-      <p class="lead">{lead}</p>
+      {lead ? <p class="lead">{lead}</p> : all}
       {lines.map((one) => <p key={one}>{one}</p>)}
       {children}
-      {(doctor || calls.length > 0) && <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>}
+      {lead && all}
       <From from={from} />
     </section>
   )

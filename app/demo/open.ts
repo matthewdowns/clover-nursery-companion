@@ -7,6 +7,7 @@ import { civil, phoneZone, phoneZoneSetting, posixZone, ruleFor, utcOf, zoneMinu
 import type { Change, ChangeResult, NewEntry, ZoneSetting } from '../src/core/types.ts'
 import { DemoClover, type Mishap, type Readings } from './clover.ts'
 import { idFrom } from './chance.ts'
+import { Album, hang } from './photos.ts'
 import { beforeAway, codes, familyAt, homeOf, states, type State } from './family.ts'
 
 export interface Choices {
@@ -96,9 +97,11 @@ export function openDemo(choices: Choices = {}): Demo {
   if (state === 'full') Object.assign(home, { room: 0, usedBytes: 1400000 - 220 * home.versions.length })
 
   const { you } = family
+  const album = new Album()
   const clover = new Clover({
     api: new Api({ fetch: home.phone(you) }),
     db: Object.assign(new MemoryDb(), { lasting: true }), // Or the app would say that nothing is kept.
+    photos: album,
     tabs: () => ({ tab: idFrom(71), tell() {}, close() {} }),
     openStream: home.live(you),
     now,
@@ -120,6 +123,7 @@ export function openDemo(choices: Choices = {}): Demo {
   const opened = (async () => {
     home.run()
     await clover.open()
+    void hang(album, family)
     if (state !== 'away') return
     await until(caughtUp)
     moved += beforeAway * 1000

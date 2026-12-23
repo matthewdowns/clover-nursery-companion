@@ -35,7 +35,7 @@ function dim(to: Which, level: number, one: Flower, before?: Flower['scene']) {
 
 // The left flower is the first parent's, and the right one the second's.
 const owners = computed(() => people.value.toSorted((a, b) => a.number - b.number).slice(0, 2))
-const breath = (time: number) => 0.2 + 0.8 * (0.5 - 0.5 * Math.cos((time / 6000) * Math.PI * 2)) // As slow as the real ones
+const breath = (time: number) => 0.2 + 0.8 * (0.5 + 0.5 * Math.cos((time / 6000) * Math.PI * 2)) // As slow as the real ones. It begins full.
 
 function paint(canvas: HTMLCanvasElement): Paint {
   const moves = new Moves()
@@ -43,6 +43,19 @@ function paint(canvas: HTMLCanvasElement): Paint {
   const blend = (name: string, colour: string, time: number) => {
     const parts = [1, 3, 5].map((i) => moves.follow(name + i, parseInt(colour.slice(i, i + 2), 16), time, 400, ease.out))
     return `#${parts.map((one) => Math.round(one).toString(16).padStart(2, '0')).join('')}`
+  }
+  const breaths = new Map<FlowerName, { since: number; shone: number }>()
+  // It sets off from the brightness it has at that moment, also in the middle of a breath.
+  const shine = (name: FlowerName, showing: number, breathing: boolean, time: number, long: number) => {
+    const [key, was] = [`${name}shine`, breaths.get(name)]
+    if (breathing && !was) breaths.set(name, { since: time, shone: showing })
+    if (!breathing && was) {
+      breaths.delete(name)
+      moves.go(key, was.shone, showing, long)
+    }
+    const shone = moves.follow(key, showing, time, long, ease.out) * (breathing ? breath(time - breaths.get(name)!.since) : 1)
+    if (breathing) breaths.get(name)!.shone = shone
+    return shone
   }
   return (ctx, w, h, time) => {
     const now = lights.value
@@ -66,7 +79,7 @@ function paint(canvas: HTMLCanvasElement): Paint {
         colour: blend(name, onScreen(one.why === 'feeding' ? amber : one.colour), time),
         open: moves.follow(`${name}open`, isOn ? 1 : 0, time, 480, ease.out),
         level: moves.follow(`${name}level`, (finger ?? (isOn ? one.level : 0)) / 100, time, long, ease.out),
-        shine: moves.follow(`${name}shine`, one.showing / 100, time, finger === undefined ? 480 : 160, ease.out) * (breathesNow ? breath(time) : 1),
+        shine: shine(name, one.showing / 100, breathesNow, time, finger === undefined ? 480 : 160),
       }]
     })
     drawLamp(ctx, look.value, { w, h, floor: box.bottom - from.top, flowers: all }, night.value ? (choices.value.night === 'red' ? 'red' : 'amber') : 'no')

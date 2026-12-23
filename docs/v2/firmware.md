@@ -114,7 +114,7 @@ The reading is taken before the lights' fuse. If the fuse trips, the flowers go 
 
 ### Lights
 
-The family build sets the layout in `device.json`: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two flowers, each a centre plate with one LED and a ring with six: `[1, 6, 1, 6]`.
+The family build sets the layout in `device.json`: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two flowers, each a centre plate with one LED and a ring with six: `[1, 6, 1, 6]`. A board can be [told another](#one-image-for-every-clover) over USB, or that it has no lights.
 
 Each frame passes through these steps:
 
@@ -126,9 +126,9 @@ status when asked, cue, scene or feeding glow → each plate's target colour (RG
 - **Fade:** every change fades over 500 ms, and never less than 300 ms. A new target mid-fade starts from what the plate shows, so nothing jumps.
 - **Gamma:** each channel's level becomes a PWM duty with gamma 2.2. On an RGB strip, white is mixed from red, green and blue.
 - **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting above that. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
-- **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default, which is also the most allowed) times the power module's share. Every channel of 14 LEDs at full would be about 1000 mA.
+- **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default) times the power module's share. This is the last step before the LEDs, and it has a ceiling of 150 mA in the code (`ceilingMilliamps`), which nothing a board is told can lift. Every channel of 14 LEDs at full would be about 1000 mA.
 - **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
-- **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself.
+- **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself. It's always as long as the longest strip's, and dark after the last LED. So LEDs that Clover was never told of stay dark, even after a restart that found them lit.
 - **RMT output:** 100 ns ticks. A 0 is 0.3 µs high and 0.9 µs low, and a 1 is 0.7 µs high and 0.6 µs low. That is inside the limits of both the SK6812 and the WS2812B, so either kind of strip works. The line idles low between frames.
 - **What a flower shows** is the first of these that applies: the status, when somebody asked for it; a cue; its scene; the glow of a feed.
 - **Scenes,** each flower with its own:
@@ -188,7 +188,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **A new network** is tried before it's saved, so a wrong one never replaces one that works. Whatever goes wrong, a power cut included, the board goes back to the saved one. The name and password are saved in one write.
 - **How a try ends:** joined, wrong password, not found, no address from the router, refused, or not saved. It has 20 s. If the radio gives up sooner it gets a second go, since one lost packet can look like a wrong password.
 - **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
-- **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family.
+- **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family. [`hello`](api.md#get-hello) has it too.
 - **Internet time:** SNTP starts at the first join.
 - **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
 
@@ -261,7 +261,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 
    v1 uses the same scheme, with MD5 where v2 uses SHA-256. The proof is checked, in constant time, before anything is written.
 2. **Write and check.** The image goes into the inactive app slot, one 4 KB block at a time, letting the main loop run in between. Before anything switches, its SHA-256 and size must match the promise, and ESP-IDF must accept it as an app image for this chip.
-3. **Trial boot.** The new image boots on trial: the sketch tells the core it will decide, rather than letting the core mark every image good at boot. The image marks itself good after 2 minutes in a row of health: the loop is running, and it's on home Wi-Fi if a network is saved. No other update is accepted during the trial.
+3. **Trial boot.** The new image boots on trial: the sketch tells the core it will decide, rather than letting the core mark every image good at boot. The image marks itself good after 2 minutes in a row of health: the loop is running, and it's on home Wi-Fi if a network is saved. Someone at the cable who has seen it work can end the trial sooner, with [`api keep {}`](#the-console-for-programs). No other update is accepted during the trial.
 4. **Roll back.**
    - *A crash or any reboot during the trial:* the core's bootloader has rollback enabled (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`), so it goes back to the old slot.
    - *Never healthy within 10 minutes,* for example an image that breaks Wi-Fi: the image marks itself bad and restarts into the old slot.
@@ -373,12 +373,36 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Tries a network and saves it once it has joined, forgets it, or lists networks in range. Quote a name or password with spaces; a quoted password keeps them all. |
 | `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
 | `time set 2026-12-17T18:27:26Z` | Sets the time in UTC, as a phone would |
-| `hotspot` | Starts the setup hotspot, without the rights a held button gives |
+| `hotspot` | Starts the setup hotspot, without the rights a held button gives, and shows its password |
 | `key` / `key set <hex>` | Says whether an update key is set; stores one (64 hex digits). `tools/v2.py upload` does this over USB. |
 | `update` | The running app slot, its trial, and whether updates over Wi-Fi are ready |
 | `join` | The setup code for the first phone. `join reset` forgets every phone, but not which numbers were used, and only works while nothing has been logged. |
 | `storage` / `storage format` | How full the storage is, and anything unreadable in it. `format` erases it, and only works if it can't be read. |
+| `api <route> [<json>]` | [For programs](#the-console-for-programs), such as the install page: one line of JSON |
 | `reboot` | Restarts the board |
+
+#### The console for programs
+
+`api` gives a program at the other end of the cable the answers of [the API](api.md), so it never has to guess from sentences. A line with JSON is a POST, one without is a GET:
+
+```
+api wifi
+{"api":"wifi","reply":{"network":null,"try":null,"hotspot":null},"status":200}
+api wifi {"ssid":"Attic","password":"attic-password"}
+{"api":"wifi","reply":{"network":null,"try":{"ssid":"Attic","result":"joining"},"hotspot":null},"status":200}
+```
+
+Each answer is one line that starts with `{"api":`, with the route it was asked for, what the route answers, and the HTTP status that would come with it. Other lines may come in between. A line holds up to 511 bytes.
+
+| Route | Does |
+| --- | --- |
+| `hello`, `wifi`, `wifi/networks`, `lights/cue`, `restart` | As over Wi-Fi: see [API](api.md). Ask `wifi` again to learn how a try went. |
+| `code` | The setup code for the first phone, and a link that has it: `{"code":"…","link":"http://clover.local/#join=…"}`. `409 joined` once a phone has. |
+| `device` | What this board goes by from its next start, in the form of [`device.json`](#family-build-inputs), the hotspot's password included. `lightsKnown` is false until somebody has said which lights it has, or that it has none. `restart` is true while something waits for a restart. |
+| `device {…}` | Tells the board any part of that. All of what's sent is stored, or none of it. |
+| `keep {}` | Ends the [trial](#updates) of a new firmware. Until then, a restart brings back the one before. |
+
+Nobody is asked who they are: whoever holds the cable holds the board, and could erase it. None of these routes has anything of the family's, and none waits for the records or the files, because the main loop answers them.
 
 ### Health
 
@@ -405,6 +429,7 @@ The web layer never touches hardware, and never calls a module that belongs to t
 | `Api::takeClock` | A phone's time. The loop collects it. |
 | `Api::takeRestart` | A parent's wish to restart. The loop saves everything first. |
 | `WifiBox` | A new network to try and a wish to scan, one way. What the network is doing and the last scan, the other. Never a password. |
+| `Fittings` | This board's name, for links and the check of `Host`. It doesn't change while Clover runs. |
 | `CareLog`, `RoomHistory` | Records and history. The loop only reads their counters. |
 | `Updates` | The update route |
 
@@ -414,7 +439,7 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 
 | Setting | Default | Limits |
 | --- | --- | --- |
-| `lights.plates` | `[1, 6, 1, 6]`: two flowers, each a centre LED and a ring of six | 1–4 plates, 14 LEDs in all |
+| `lights.plates` | `[1, 6, 1, 6]`: two flowers, each a centre LED and a ring of six | Up to 4 plates, 14 LEDs in all, or `[]` for a Clover without lights |
 | `lights.byteOrder` | `"GRBW"` | Any order of RGBW, or of RGB for a strip without white |
 | `lights.milliampsPerChannel` | 18 | 1–60, measured on the bench |
 | `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
@@ -432,6 +457,44 @@ Anything left out takes the default from `device.example.json`.
 
 **The hotspot's password and card:** without a password in `device.json`, the first build makes a random one and keeps it in `build/hotspot-password`, which git ignores. Later builds use it again. Each build also writes `build/hotspot-card.html`: a card to print with the hotspot's name and password, a QR code to join it and one to open the setup page. If you delete `build/`, the next build has a new password and a new card. The committed `Device.h` still has the public one, so build with `tools/v2.py`, not the Arduino IDE. Only your own user can open the password, the card and the folders that builds go in, `build/v2` and `build/v2-bench`, since each holds the password.
 
+## One image for every Clover
+
+The [install page](../../site/install/) puts the same image on every board: `python3 tools/v2.py build --public`. It's built from the example, but it has no lights and no password for the hotspot. Each board is told its own over USB, and keeps them. So `device.json`'s values are defaults:
+
+| Told over USB | Kept in | In force |
+| --- | --- | --- |
+| Plates, byte order, mA per channel, cap, local name, the hotspot's name and password | One value beside the saved network, so a power cut leaves the old ones or the new ones, never a mix | After a restart |
+| Time zone, quiet hours, dark and light, night limit | The settings a parent changes in the app | At once |
+
+- **Which counts:** what the board was told, then `device.json`, then the example. An update of either kind leaves it alone, and so does starting over. `api device {"lights":null}` forgets the lights it was told.
+- **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. One that isn't costs only itself: the build's is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. Whatever is told, [the ceiling](#lights) holds.
+- **Lights** start dark, and a Clover that was never told of any has none. The app then shows it as one built without. It can be told later.
+- **The hotspot's password:** a board whose image has none makes a random one at its first start and keeps it. The console shows it then, and `hotspot` shows it again. A password in `device.json` counts before it. `python3 tools/v2.py card --usb` asks the board and makes its card, and the install page prints the same.
+- **Who built it** isn't in it: `--public` leaves out the folders that asserts would name.
+
+### The install page
+
+[site/install/](../../site/install/) puts Clover on a board from Chrome or Edge, with a USB cable and nothing to install. It finds the board, writes the image, asks which lights it has and tries them, joins the Wi-Fi, and shows the code for the first phone. It speaks to the chip's own loader through Espressif's esptool-js, and to Clover through [the console](#the-console-for-programs). It keeps nothing in the browser: someone who comes back later goes on where the board says things stand. It loads nothing from anywhere else, and tells nobody.
+
+**It looks before it writes.** It asks Clover first, and the loader only if nothing answers. Then it reads the chip, the flash size and the partition table:
+
+| On the board | It offers | What's written |
+| --- | --- | --- |
+| Another chip, or less than 8 MB | Nothing | Nothing |
+| Nothing of Clover's: the same partition table with the records' places never written, or another table without littlefs where the records go | Put Clover on it | Everything |
+| An older Clover | Update, or start fresh | The app into the slot that isn't running, then the word that it's next |
+| Something of Clover's, but no answer | The same | The bootloader and the partition table as well |
+| A newer Clover, or one with the page's own version | To go on from where it stands | Nothing |
+| Clover, but it can't read its records | Leave it, or start fresh | Nothing until then |
+| Clover with its records in other places | Start fresh, after a download in the app | Nothing until then |
+
+- **An update** never touches the records, the settings or the running version, and it starts [on trial](#updates), like one over Wi-Fi. A cable that comes out leaves the old version. The page ends the trial once the new one has read its records and answered. If it doesn't, the bootloader brings the old one back, and the page says so.
+- **Starting fresh** erases the records first, so a cable that comes out halfway leaves none behind.
+- **Before and after:** each part of the image is checked against its SHA-256 before anything is written, and each piece in the flash against its MD5.
+- **What a family's own build had built in,** such as its lights, is told to the new version, which is the one for everyone.
+
+`site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover.
+
 ## Code layout
 
 ```
@@ -442,13 +505,15 @@ firmware/Clover/
   src/core/             state store, events, health, calendar, flash gate
   src/power/  src/lights/  src/bus/  src/sensors/
   src/time/   src/net/     src/status/  src/update/
-  src/store/            records and their daily work, packing, settings, room history, VOC state
+  src/store/            records and their daily work, packing, settings, the board's own values, room history, VOC state
   src/web/              server, API, phones, JSON, the bundled app
   src/console/  src/third_party/gas_index/  src/third_party/littlefs/
 firmware/app-stub/      the page served until the app is built
 firmware/setup-page/    the setup hotspot's page
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
+site/install/           the install page, and site/build.ts makes its folder
+site/test/              its tests, and the pretend board
 ```
 
 ## Build and test
@@ -460,13 +525,21 @@ python3 tools/v2.py setup     # install the pinned ESP32 core (once)
 python3 tools/v2.py test      # host tests and simulator scenarios; no board needed
 python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
 python3 tools/v2.py build     # compile, and check the image fits its app slot (--device for a device.json)
+python3 tools/v2.py build --public   # the one image for every Clover, in build/v2-public
 python3 tools/v2.py device    # regenerate src/Device.h from device.example.json
 python3 tools/v2.py bundle    # regenerate src/web/Bundle.cpp from firmware/app-stub and firmware/setup-page
-python3 tools/v2.py card      # make the setup hotspot's card, as each build does
+python3 tools/v2.py card      # make the setup hotspot's card, as each build does (--usb asks the board)
 python3 tools/v2.py upload    # build, flash over the XIAO's USB port, and store the update key
 python3 tools/v2.py upload --erase   # the same, erasing the whole board first
 python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and send over Wi-Fi
 python3 tools/v2.py monitor   # open the console
+```
+
+The install page needs Node 24 and `npm ci` in `app/`, whose tools it shares:
+
+```
+node site/build.ts            # the folder for GitHub Pages, in build/site, around the image from build --public
+node site/test/run.ts         # its tests in Chromium; no board needed
 ```
 
 ## Simulator
@@ -489,6 +562,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `--lan` | Lets the rest of your network in too, to try a real phone |
 | `--flash FILE` | Keeps the board's flash in a file for next time. Without it, each run is a new board. |
 | `--app-dir DIR` | Serves that folder instead of the stub page. It's compiled in at the start, so restart to see a change. |
+| `--public` | Runs [the image for every Clover](#one-image-for-every-clover), which knows no lights until it's told |
 
 **Commands:** type console commands exactly as on the device. Commands starting with `!` change the simulated hardware:
 
@@ -526,7 +600,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 **Updates:** two simulated app slots and a bootloader with rollback, as ESP-IDF has. An update restarts the simulation into the new slot on trial; a reboot during the trial rolls back.
 
-**LED strip:** the simulated strip decodes each RMT frame bit by bit and checks every bit's timing against the SK6812 and WS2812B datasheets. Its current comes from its own model of 18 mA per channel at full. A malformed frame stops the simulation. The LEDs go dark in a power cut, and keep their last frame through a restart of the board alone.
+**LED strip:** the simulated strip decodes each RMT frame bit by bit and checks every bit's timing against the SK6812 and WS2812B datasheets. It's two RGBW Jewels whatever the firmware was told, and its current comes from its own model of 18 mA per channel at full. A malformed frame stops the simulation. The LEDs go dark in a power cut, and keep their last frame through a restart of the board alone.
 
 **Watching:** the simulator prints what the flowers show each time they settle, and warns if the LED data line ever goes high.
 
@@ -551,11 +625,14 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
   - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that refuses; saves and starting over between any two pieces; a chip that's nearly full; a log that runs out of files or of its index before flash; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
   - two years at 40 entries a day with packing on, beside room history, with entries removed all along;
+  - every sentence that Clover says after a tap or a question, word for word, in both units and both clocks;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
+  - what a board is told over USB: every limit, damaged values in flash, and the power cut at every write;
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;
   - starting over on a full log: the power cut at every flash operation, settings writes too, and again while finishing after it; flash that refuses; and the chip searched for an old note;
   - room history's gaps and late time, and when a saved VOC state may be used.
 - **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, four event streams with a refused fifth, and the setup hotspot: sign-in checks, each failure, the code and its handover, and a restart.
+- **Cable tests** ([cable_test.py](../../tests/v2/cable_test.py)) take a board with the image for every Clover from its first start to home Wi-Fi over the console, as the install page does, and cut its power while it stores what it's told.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, the room changing, and a family's records through restarts.
 - **Bench checks:** each milestone ends with console commands on the real board.
 - **CI:** the public repo's Checks workflow runs `tools/v2.py test` and `tools/v2.py build` on Windows, macOS and Linux. The Mac has an Intel chip, because GitHub often has no Apple silicon Mac free. A run started by hand uses Apple silicon.
@@ -601,7 +678,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *DS3231 write:* that writing the seconds register restarts the second, so a write at the start of a second keeps the DS3231 in step, and that writing 0 to the status register clears the oscillator-stop flag.
   - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the status purple.
   - *SNTP:* that the sync callback arrives once Wi-Fi is up (milestone 5), with the C library's own clock left unused.
-- **Hotspot password:** settled: each build has [its own](#family-build-inputs).
+- **Hotspot password:** settled: each build has [its own](#family-build-inputs), and each board with the public image makes one.
 - **Network details to check on the bench (milestone 5):**
   - *Band:* that `setBandMode(WIFI_BAND_MODE_AUTO)` lets the C5 pick 5 GHz, and how the bundled antenna does on each band.
   - *Router restarts:* that the board rejoins without a reboot, and how long the core takes to report a lost link.

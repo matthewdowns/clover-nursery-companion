@@ -1,13 +1,14 @@
 // The day someone picked: its name, what it adds up to, its strip and its entries
-import { useLayoutEffect, useRef } from 'preact/hooks'
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks'
 import { still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { child, family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { Strip } from '../../ui/strip.tsx'
-import { addTo, dateName, dayName, fetching, notHere, nothing } from '../../words/days.ts'
+import { addTo, dateName, dayName, fetching, notHere, nothing, todayName } from '../../words/days.ts'
 import { age } from '../../words/time.ts'
+import { KeepThis } from '../book/keep.tsx'
 import { dateOf } from './calendar.ts'
 import { countOn, summed, until, usual } from './day.ts'
 import { List } from './list.tsx'
@@ -45,7 +46,7 @@ export function Picked() {
   const born = child.value?.born
   const swipe = useSwipe()
   const was = useRef(n)
-  const from = Math.sign(n - was.current) * 22
+  const from = useMemo(() => Math.sign(n - was.current) * 22, [n]) // The side the other day comes from
   // Another day starts from its top, right under its name, unless the search led to something in it.
   useLayoutEffect(() => {
     was.current = n
@@ -58,10 +59,10 @@ export function Picked() {
     <section class="picked" {...swipe}>
       <header>
         <h2>{dayName(day.from, ago, local.value)}</h2>
-        <p>{dateName(day.from, now.value, local.value)}</p>
+        <p>{ago ? dateName(day.from, now.value, local.value) : todayName(day, now.value, local.value)}</p>
         {old && <p class="old">{old}</p>}
       </header>
-      <div class="about" key={n} style={{ '--from': `${from}px` }}>
+      <div class={`about ${from ? 'came' : ''}`} key={n} style={{ '--from': `${from}px` }}>
         {countOn(n) || isHere(n)
           ? <p class="sums">{(countOn(n) ? summed(n) : [nothing]).map((one) => <span key={one}>{one}</span>)}</p>
           : <p class="usual late" key={String(stuck.value)}>{stuck.value ? notHere : fetching}</p>}
@@ -70,6 +71,7 @@ export function Picked() {
         <RoomLane n={n}><Hours n={n} /></RoomLane>
         <List n={n} />
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
+        <KeepThis n={n} />
       </div>
     </section>
   )

@@ -1,16 +1,20 @@
 // A sheet over the page. It's a <dialog>, so the phone itself keeps the focus inside and everything else out of reach.
 import { createContext, type ComponentChildren, type ComponentType } from 'preact'
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { still } from '../look/canvas.ts'
 import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 import { place, shut } from './route.ts'
 
-const Leaving = createContext(false)
+// A sheet that leaves is shut at once, so what's behind it works again while it still slides away. One that lies on
+// another sheet stays in front of it until it's gone.
+type Leaving = false | 'shut' | 'slides'
+const Leaving = createContext<Leaving>(false)
 const exit = 220 // Milliseconds. The styles have the same.
 
 interface Shown {
   name: string
-  leaving: boolean
+  leaving: Leaving
 }
 const same = (a: readonly Shown[], b: readonly Shown[]) => a.length === b.length && a.every((one, i) => one.name === b[i]!.name && one.leaving === b[i]!.leaving)
 
@@ -19,7 +23,11 @@ export function Sheets({ Sheet: Named }: { Sheet: ComponentType<{ name: string }
   const { over } = place.value
   const [all, setAll] = useState<readonly Shown[]>([])
   useKeyboard()
-  const next = [...over.map((name) => ({ name, leaving: false })), ...all.filter((one) => !over.includes(one.name)).map(({ name }) => ({ name, leaving: true }))]
+  const uncovers = all.some((one) => one.name === over.at(-1) && !one.leaving)
+  const next: Shown[] = [
+    ...over.map((name) => ({ name, leaving: false as const })),
+    ...all.filter((one) => !over.includes(one.name)).map(({ name, leaving }) => ({ name, leaving: leaving || (uncovers ? 'slides' as const : 'shut' as const) })),
+  ]
   useLayoutEffect(() => { if (!same(all, next)) setAll(next) })
   const left = next.filter((one) => one.leaving).map((one) => one.name).join()
   useEffect(() => {
@@ -33,6 +41,7 @@ export function Sheets({ Sheet: Named }: { Sheet: ComponentType<{ name: string }
 // A finger can pull the sheet down, from its header or from anywhere once its content is at the top.
 function pull(panel: HTMLElement) {
   let from: { x: number; y: number; top: boolean } | undefined
+  const veil = panel.parentElement!
   let on = false
   let last = { y: 0, time: 0, speed: 0 }
   const start = (e: TouchEvent) => {
@@ -51,25 +60,42 @@ function pull(panel: HTMLElement) {
     if (!on && Math.hypot(dx, dy) > 8) {
       if (dy < Math.abs(dx)) return void (from = undefined)
       on = true
-      panel.classList.add('held')
+      from.y = touch.clientY // It sets off from where it is.
+      veil.classList.add('held')
     }
     if (!on) return
     e.preventDefault()
     last = { y: touch.clientY, time: e.timeStamp, speed: (touch.clientY - last.y) / Math.max(1, e.timeStamp - last.time) }
-    panel.style.setProperty('--pulled', `${Math.max(0, dy)}px`)
+    const far = Math.max(0, touch.clientY - from.y)
+    veil.style.setProperty('--pulled', `${far}px`)
+    veil.style.setProperty('--clear', (Math.min(1, far / panel.offsetHeight) * 0.8).toFixed(3))
   }
   const end = () => {
     if (!on) return
     on = false
-    panel.classList.remove('held')
-    const far = parseFloat(panel.style.getPropertyValue('--pulled'))
+    veil.classList.remove('held')
+    const far = parseFloat(veil.style.getPropertyValue('--pulled')) || 0
     if (far > panel.offsetHeight / 3 || (far > 24 && last.speed > 0.5)) shut()
-    else panel.style.removeProperty('--pulled')
+    else for (const name of ['--pulled', '--clear']) veil.style.removeProperty(name)
   }
   panel.addEventListener('touchstart', start, { passive: true })
   panel.addEventListener('touchmove', move, { passive: false })
   panel.addEventListener('touchend', end)
   panel.addEventListener('touchcancel', end)
+}
+
+// A sheet that gets taller or shorter moves there from where it was. It stands on the bottom edge, so its top would jump.
+function glide(panel: HTMLElement) {
+  let was = { high: 0, room: 0, since: performance.now() }
+  const sized = new ResizeObserver(() => {
+    const [high, room] = [panel.offsetHeight, panel.parentElement!.clientHeight - parseFloat(getComputedStyle(panel.parentElement!).paddingBottom)]
+    const by = high - was.high
+    const calm = performance.now() - was.since > 400 && !panel.parentElement!.classList.contains('held') && !still()
+    if (was.high && room === was.room && Math.abs(by) > 3 && calm) panel.animate({ translate: [`0 ${by}px`, '0 0'] }, { duration: 220, easing: 'cubic-bezier(.2, .9, .3, 1)' })
+    was = { ...was, high, room }
+  })
+  sized.observe(panel)
+  return () => sized.disconnect()
 }
 
 // An iPhone's keyboard covers the bottom of the page and tells nobody but the visual viewport.
@@ -109,13 +135,23 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
   const id = useId()
   useLayoutEffect(() => {
     const dialog = box.current!
+    const panel = dialog.firstElementChild as HTMLElement
+    pull(panel)
+    const settle = glide(panel)
+    return () => {
+      settle()
+      dialog.close()
+    }
+  }, [])
+  // Also one that's asked for again while it leaves
+  useLayoutEffect(() => {
+    const dialog = box.current!
+    if (leaving === 'shut') return dialog.close()
+    if (leaving || dialog.open) return
+    for (const name of ['--pulled', '--clear']) dialog.style.removeProperty(name)
     dialog.showModal()
     if (!dialog.querySelector('[autofocus]')) heading.current!.focus({ preventScroll: true })
-    pull(dialog.firstElementChild as HTMLElement)
-    return () => dialog.close()
-  }, [])
-  // Closed at once, so the page works again while the sheet still slides away.
-  useLayoutEffect(() => { if (leaving) box.current!.close() }, [leaving])
+  }, [leaving])
   // Long words with nothing to press can only be scrolled by keyboard if they can have the focus.
   useLayoutEffect(() => {
     const { scrollHeight, clientHeight } = body.current!

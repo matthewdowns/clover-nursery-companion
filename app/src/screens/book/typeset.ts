@@ -1,0 +1,83 @@
+// A poster: a picture with its words on a sheet of paper, 390 units wide. It always has the colours of the day.
+import { drawPaper } from '../../look/bloom.ts'
+import type { Ctx } from '../../look/canvas.ts'
+import { paints } from '../../look/hills.ts'
+import { skyOver } from '../../look/range.ts'
+import { allHere, type Drawing } from '../../look/plate.ts'
+import { numberFont } from '../../look/weave.ts'
+import type { LookName } from '../../ui/choices.ts'
+import { drawings, fontsReady, type Air, type Plated } from './plate.tsx'
+
+export interface Poster extends Plated {
+  look: LookName
+  title: string
+  name: string
+  dates: string
+}
+
+const [serif, round] = ['\'Instrument Serif\', serif', 'Nunito, sans-serif']
+const byDay: Air = { dusk: 0, night: 0, red: false, ground: '', ink: { slept: '#3d3a9e', fed: '#ff7f50', number: '#ffd24d', over: 'multiply' } }
+
+// As few lines as fit, and smaller letters only if two aren't enough
+function setTitle(ctx: Ctx, words: string, font: (size: number) => string, size: number, width: number): { lines: string[]; size: number } {
+  ctx.font = font(size)
+  const lines: string[] = []
+  for (const word of words.split(/\s+/)) {
+    const longer = lines.length ? `${lines.at(-1)} ${word}` : word
+    if (lines.length && ctx.measureText(longer).width <= width) lines[lines.length - 1] = longer
+    else lines.push(word)
+  }
+  const fits = lines.length < 3 && lines.every((one) => ctx.measureText(one).width <= width)
+  return fits || size < 12 ? { lines, size } : setTitle(ctx, words, font, size * 0.92, width)
+}
+
+type Set = (ctx: Ctx, s: Poster, high: number) => Drawing
+const sheets: Record<LookName, Set> = {
+  *hills(ctx, s, high) {
+    const { lines, size } = setTitle(ctx, s.title, (px) => `400 ${px}px ${serif}`, 48, 338)
+    const foot = 71 + (lines.length - 1) * size
+    yield* drawings.hills(ctx, s, { x: 0, y: 0, w: 390, h: high, words: foot + 48 }, byDay, allHere)
+    const dark = ctx.createLinearGradient(0, high * 0.9, 0, high)
+    dark.addColorStop(0, 'transparent')
+    dark.addColorStop(1, paints(skyOver(s.month)).ground)
+    ctx.fillStyle = dark
+    ctx.fillRect(0, high * 0.9, 390, high * 0.1)
+    ctx.fillStyle = '#fff'
+    ctx.font = `400 ${size}px ${serif}`
+    lines.forEach((one, i) => ctx.fillText(one, 26, 71 + i * size))
+    ctx.font = `400 15px ${serif}`
+    ctx.fillText(s.name, 27.5, foot + 24)
+    ctx.fillText(s.dates, 27.5, foot + 41)
+  },
+  *bloom(ctx, s, high) {
+    drawPaper(ctx, 390, high, 10, byDay)
+    const { lines, size } = setTitle(ctx, s.title, (px) => `700 ${px}px ${round}`, 25, 320)
+    const top = high - 82 - (lines.length - 1) * size * 1.2
+    yield* drawings.bloom(ctx, s, { x: 16, y: 20, w: 358, h: top - 20 - 34, words: 0 }, byDay, allHere)
+    ctx.fillStyle = '#2d2520'
+    ctx.textAlign = 'center'
+    ctx.font = `700 ${size}px ${round}`
+    lines.forEach((one, i) => ctx.fillText(one, 195, top + i * size * 1.2))
+    ctx.fillStyle = '#6e6258'
+    ctx.font = `600 10.4px ${round}`
+    ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 195, high - 59)
+  },
+  *blocks(ctx, s, high) {
+    ctx.fillStyle = '#fffaf1'
+    ctx.fillRect(0, 0, 390, high)
+    const { lines, size } = setTitle(ctx, s.title, (px) => `700 ${px}px ${numberFont}`, 37, 346)
+    const top = high - 46 - (lines.length - 1) * size
+    yield* drawings.blocks(ctx, s, { x: 22, y: 22, w: 346, h: top - size - 8 - 22, words: 0 }, byDay, allHere)
+    ctx.fillStyle = '#1f1410'
+    ctx.font = `700 ${size}px ${numberFont}`
+    lines.forEach((one, i) => ctx.fillText(one, 21, top + i * size))
+    ctx.font = `500 12px ${numberFont}`
+    ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 22, high - 24)
+  },
+}
+
+export const posterFonts = () => fontsReady(`400 40px ${serif}`, `700 25px ${round}`, `600 10px ${round}`, `700 condensed 40px ${numberFont}`, `700 37px ${numberFont}`, `500 12px ${numberFont}`)
+export function typeset(ctx: Ctx, s: Poster, width: number, ratio: number): Drawing {
+  ctx.scale(width / 390, width / 390)
+  return sheets[s.look](ctx, s, 390 * ratio)
+}

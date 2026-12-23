@@ -65,6 +65,7 @@ class Stream : public Print {
 class HardwareSerial : public Stream {
  public:
   void begin(unsigned long) {}
+  size_t setRxBufferSize(size_t size) { return size; }
   void flush();
   int available() override;
   int read() override;

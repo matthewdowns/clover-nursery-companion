@@ -2,7 +2,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "Device.h"
 
 namespace clover {
 
@@ -55,16 +54,14 @@ const BenchRun* Bench::find(const char* name) {
   return nullptr;
 }
 
-Frame Bench::frameFor(BenchRun::Lights which) {
-  constexpr bool hasWhite = device::channelCount == 4;
-  const uint8_t white = hasWhite ? 255 : 0;
+Frame Bench::frameFor(BenchRun::Lights which) const {
+  const lights::Layout layout = lights::layoutOf(fitted_, 100);
+  const uint8_t white = layout.hasWhite ? 255 : 0;
   if (which == BenchRun::Lights::Cap) {
     // Through the normal firmware's own pipeline, so this is its real cap.
-    const lights::Layout layout {device::plateCount, device::ledsOnPlate, device::ledCount, hasWhite,
-                                 device::milliampsPerChannel, device::capMilliamps, device::nightLimitPercent};
     Rgbw plates[lights::maxPlates];
     for (Rgbw& plate : plates) plate = {255, 255, 255, white};
-    return lights::render(plates, layout, {device::capMilliamps, false}).frame;
+    return lights::render(plates, layout, {layout.capMilliamps, false}).frame;
   }
   Rgbw led;
   switch (which) {
@@ -76,7 +73,7 @@ Frame Bench::frameFor(BenchRun::Lights which) {
     case BenchRun::Lights::Cap: break;
   }
   Frame frame;
-  frame.count = device::ledCount;
+  frame.count = layout.ledCount;
   for (uint8_t i = 0; i < frame.count; ++i) frame.led[i] = led;
   return frame;
 }
@@ -124,9 +121,7 @@ void Bench::status() {
 
 void Bench::dark(uint32_t now) {
   sentAt_ = now;
-  Frame frame;
-  frame.count = device::ledCount;
-  if (!board_.show(frame)) board_.say("The lights didn't take the command to go dark. UNPLUG IT if they are on.\n");
+  if (!board_.show(Frame())) board_.say("The lights didn't take the command to go dark. UNPLUG IT if they are on.\n");
 }
 
 void Bench::sample(uint16_t pinMv, uint32_t now) {
@@ -197,7 +192,11 @@ void Bench::command(From from, char* line, uint32_t now) {
 }
 
 bool Bench::canRun(const BenchRun& run) {
-  if (run.lights == BenchRun::Lights::White && device::channelCount != 4) {
+  if (!fitted_.plateCount) {
+    board_.say("This Clover has no lights.\n");
+    return false;
+  }
+  if (run.lights == BenchRun::Lights::White && strlen(fitted_.byteOrder) != 4) {
     board_.say("These LEDs have no white.\n");
     return false;
   }
@@ -214,7 +213,7 @@ void Bench::ask(const BenchRun& run, From from, uint32_t now) {
   askedFrom_ = from;
   askedAt_ = now;
   say("%s: %s. About %u mA for the lights. It stops by itself after %lu min.\n", run.name, run.what,
-      lights::estimateMilliamps(frameFor(run.lights), device::milliampsPerChannel),
+      lights::estimateMilliamps(frameFor(run.lights), fitted_.milliampsPerChannel),
       (unsigned long)(run.limitMs / minute));
   if (run.traffic) {
     say("Wi-Fi: %s.%s\n", linkName(board_.link()),

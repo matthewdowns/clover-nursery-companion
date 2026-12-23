@@ -8,14 +8,18 @@
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
 /* Whatever Today says opens its entry. */
-.opens { position: absolute; inset: 0; background: none; border-radius: 22px; }
+.opens { position: absolute; inset: 0; min-width: 44px; min-height: 44px; background: none; border-radius: 22px; }
 .words .opens, .fed > .opens { pointer-events: none; } /* A finger that starts here may also look back, so the picture hears it first. */
+/* Nobody sees that button, so the words answer the finger. */
+.opens[data-pressed] { scale: none; filter: none; }
+:is(.words, .shows, .digits) { transition: opacity .26s; }
+:is(.words, .shows, .digits):has(> .opens[data-pressed]), .fed:has(> .opens[data-pressed]) .digits { opacity: .62; transition-duration: .04s; }
 .lookback { position: absolute; inset: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .lookback:active { cursor: grabbing; }
 .lookback:focus-visible { outline-offset: -5px; border-radius: 34px; }
 
 .slot { flex: none; min-height: var(--slot); margin: 0 var(--edge); position: relative; display: grid; container: slot / inline-size; }
-.receipt { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .34s cubic-bezier(.2, .9, .3, 1.15); }
+.receipt { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 .receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 5px; }
 .receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
 .receipt b, .receipt small { display: block; text-wrap: balance; }
@@ -25,7 +29,7 @@
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
 .receipt .round .icon { display: block; margin: auto; }
 .receipt > .icon { flex: none; }
-.receipt [data-icon=check] path { stroke-dasharray: 1; animation: draw .42s .12s cubic-bezier(.5, 0, .2, 1) backwards; }
+.receipt [data-icon=check] path { stroke-dasharray: 1; animation: draw .26s .04s cubic-bezier(.5, 0, .2, 1) backwards; }
 .asks, .receipt:not(:has(b)) { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); }
 .asks { padding-left: 14px; }
 .receipt p { text-wrap: balance; }
@@ -55,19 +59,22 @@
 .side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
 .running .side { min-width: 84px; }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
-.tiles { display: grid; grid-template-columns: 1.22fr 1fr; gap: var(--gap); }
-@container dock (max-width: 345px) { .tiles { grid-template-columns: 1.08fr 1fr; } }
+/* Two buttons get a little more room than one. */
+.tiles { display: grid; grid-template-columns: var(--left-tile, 1fr) var(--right-tile, 1fr); gap: var(--gap); --two: 1.22fr; }
+.tiles:has(> :first-child button + button) { --left-tile: var(--two); }
+.tiles:has(> :nth-child(2) button + button) { --right-tile: var(--two); }
+@container dock (max-width: 345px) { .tiles { --two: 1.08fr; } }
 .tiles:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 .tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; background: var(--tile); color: var(--tile-ink); }
 .shows { flex: 1; position: relative; }
-.shows .opens { inset: -9px -7px 0; }
+.shows .opens { inset: -14px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
 .tile h2 { font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
-.tile:nth-child(2) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
+.tile:not(:has(button + button)) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
 @container tile (max-width: 178px) { .after { display: none; } }
 :is([data-size=larger], [data-size=large]) .after { display: none; }
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
-.tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; }
-.pair { display: flex; gap: 6px; }
+.tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; white-space: nowrap; }
+.pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
 .dock > .pair button { background: var(--tile); color: var(--tile-ink); }
 .pair button { flex: 1; min-height: var(--keys); display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--key); font-weight: 600; font-size: calc(16 * var(--px)); letter-spacing: -.2px; }
@@ -75,7 +82,7 @@
 
 /* For the left hand, what's tapped most is under the left thumb. */
 [data-hand=left] :is(.feed, .pair, .receipt) { flex-direction: row-reverse; }
-[data-hand=left] .tiles { grid-template-columns: 1fr 1.22fr; }
+[data-hand=left] .tiles { grid-template-columns: var(--right-tile, 1fr) var(--left-tile, 1fr); }
 [data-hand=left] .tiles .tile:first-child { order: 1; }
 [data-hand=left] .receipt { padding: 2px 16px 2px 6px; }
 
@@ -84,6 +91,7 @@
 .tabs button::before { content: ''; position: absolute; inset: -7px -6px; }
 .tabs [aria-current] { color: var(--tab-on); }
 .app:not([data-tab=today]) .tabs { background: var(--sheet); --tab: var(--sheet-soft); --tab-on: var(--sheet-ink); }
+.app:not([data-tab=today]) .tabs::before { content: ''; position: absolute; inset: auto 0 100%; height: 28px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; } /* What goes on below isn't cut off flat. */
 
 /* The day on one line */
 .strip { position: relative; height: 32px; }

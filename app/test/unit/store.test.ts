@@ -419,6 +419,51 @@ check('a long log comes in pages, and today comes first', async ({ clover, phone
   assert.equal(first.entries.value.size, 450)
 })
 
+check('a stretch long past is read without letting it into the entries', async ({ clover, phone, open }) => {
+  const day = 86400
+  const [who, name] = [phone(1), (i: number) => i.toString(16).padStart(16, '0')]
+  const kept = (i: number) => clover.apply({ op: 'create', entry: { id: name(i), kind: 'diaper', at: start - i * day, zone: 0, source: 'app', d: {} } as never }, who)
+  for (let i = 1; i <= 60; i++) kept(i)
+  const page = await open(who)
+  const inside = page.entries.value.size
+  const days = async (from: number, to: number) => {
+    const { entries, all } = await page.between(start - from * day, start - to * day)
+    return { all, days: entries.map((one) => (start - one.at) / day) }
+  }
+  assert.deepEqual(await days(43, 39), { all: true, days: [40, 41, 42, 43] })
+  assert.equal(page.entries.value.size, inside)
+
+  // Changes that Clover hasn't heard of yet count: one moves out, one moves in, and one is gone.
+  clover.fault = () => 'before'
+  await page.edit(name(40), { at: start - 20 * day })
+  await page.edit(name(50), { at: start - 41.5 * day })
+  await page.remove(name(43))
+  assert.deepEqual(await days(43, 39), { all: true, days: [41, 41.5, 42] })
+})
+
+check('without everything on the phone, a stretch long past comes from Clover', async ({ clover, phone, open }) => {
+  const day = 86400
+  const who = phone(1)
+  const db = new MemoryDb()
+  const first = await open(who, { db })
+  for (let i = 0; i < 450; i++) {
+    clover.apply({ op: 'create', entry: { id: i.toString(16).padStart(16, '0'), kind: 'diaper', at: start - 30 * day - i * 600, zone: 0, source: 'app', d: {} } as never }, who)
+  }
+  await first.sync.poke('changes')
+  await db.run(true, async (tx) => {
+    tx.clearEntries()
+    tx.setMeta('store', { ...(await tx.meta('store'))!, whole: false, trimmed: true })
+  })
+  first.kill()
+  const page = await open(who, { db })
+  assert.equal(page.whole.value, false)
+  const { entries, all } = await page.between(start - 32 * day, start - 29 * day)
+  assert.deepEqual([all, entries.length, entries[0]!.at], [true, 289, start - 30 * day])
+  assert.equal(await db.run(false, (tx) => tx.countEntries()), 0)
+  clover.fault = () => 'before'
+  assert.deepEqual(await page.between(start - 32 * day, start - 29 * day), { entries: [], all: false })
+})
+
 check('a Clover with less than before is copied again', async ({ clover, phone, open }) => {
   const page = await open(phone(1))
   const ids: string[] = []
@@ -441,6 +486,14 @@ check('live: hears changes, opens again, and asks in turn when all places are ta
   await until(() => page.state.value.link !== 'live', 'it notices')
   await until(() => page.state.value.link === 'polling', 'it asks in turn')
   assert.ok(clover.asked.includes('GET now'))
+})
+
+check("live: a stream that never says anything doesn't keep a phone waiting", async ({ clover, phone, open }) => {
+  clover.liveSilent = true
+  const [page, other] = [await open(phone(1), { openStream: clover.stream, firstWithin: 200 }), await open(phone(2))]
+  const { id } = await logged(other, diaper)
+  await until(() => page.state.value.link === 'polling', 'it asks in turn')
+  await until(() => shown(page, id)?.save === 'saved', 'it hears of an entry')
 })
 
 check('a Clover without the time is given it by a parent', async ({ clover, phone, open }) => {

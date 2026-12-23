@@ -22,6 +22,7 @@
 #include "src/status/Button.h"
 #include "src/status/StatusLight.h"
 #include "src/store/CareLog.h"
+#include "src/store/Fittings.h"
 #include "src/store/Flash.h"
 #include "src/store/RoomHistory.h"
 #include "src/store/Settings.h"
@@ -56,9 +57,10 @@ CareLog care(files);
 RoomHistory roomHistory(files);
 StoreTask storeTask(care, roomHistory, files, store);
 Settings settings;
+Fittings fittings;
 Access phones;
-Api api(care, roomHistory, storeTask, files, store, phones, settings, flowers.scenes(), network.box());
-Web web(api, phones, care, settings, store, flowers.scenes());
+Api api(care, roomHistory, storeTask, files, store, phones, settings, flowers.scenes(), network.box(), fittings);
+Web web(api, phones, care, settings, store, flowers.scenes(), fittings);
 Stuffy stuffy;
 VocSave vocSave;  // From before the restart, until the time is known
 
@@ -169,7 +171,11 @@ void cmdStatus(Print& out, const char*) {
   network.printStatus(out, millis());
   printTimeLine(out, "Time: ");
   printStorage(out);
-  out.printf("Flowers: %s, about %u mA\n", flowers.scenes().name(), flowers.rendered().milliamps);
+  if (flowers.layout().plateCount) {
+    out.printf("Flowers: %s, about %u mA\n", flowers.scenes().name(), flowers.rendered().milliamps);
+  } else {
+    out.println("Flowers: none");
+  }
   out.print("Parts:");
   const Readings readings = store.snapshot();
   for (uint8_t i = 0; i < sensorPartCount; ++i) {
@@ -300,7 +306,10 @@ void cmdLights(Print& out, const char* args) {
   const char* rest = args + consumed;
   lights::Rgbw colour;
   lights::Scenes& scenes = flowers.scenes();
-  if (!*word) {
+  if (!scenes.plates()) {
+    out.println(fittings.values().lightsTold ? "This Clover has no lights."
+                                             : "This Clover was never told of any lights. docs/v2/firmware.md says how.");
+  } else if (!*word) {
     printLights(out);
   } else if (strcmp(word, "off") == 0) {
     scenes.all(lights::Scene::Off, {}, 0, millis());
@@ -445,7 +454,8 @@ void cmdWifi(Print& out, const char* args) {
 
 void cmdHotspot(Print& out, const char*) {
   network.startHotspot(HotspotBy::Console);
-  out.println("Starting the setup hotspot.");
+  const Fittings::Values& own = fittings.values();
+  out.printf("Starting the setup hotspot: %s, password %s\n", own.hotspotName, own.hotspotPassword);
 }
 
 void cmdKey(Print& out, const char* args) {
@@ -459,6 +469,13 @@ void cmdKey(Print& out, const char* args) {
 }
 
 void cmdUpdate(Print& out, const char*) { updates.printStatus(out, millis()); }
+
+// For programs. Its answer leaves in one piece, so nothing Clover says meanwhile can land in the middle.
+void cmdApi(Print& out, const char* args) {
+  Buffer answer;
+  api.cable(args, millis(), answer);
+  out.write(reinterpret_cast<const uint8_t*>(answer.data()), answer.size());
+}
 
 void cmdReboot(Print& out, const char*) {
   out.println("Restarting.");
@@ -531,12 +548,13 @@ const Console::Command commands[] = {
              "                       time set YYYY-MM-DDTHH:MM:SSZ sets it as a phone would",
      cmdTime},
     {"wifi", "wifi                 Wi-Fi state; also set <network> <password>, forget, scan", cmdWifi},
-    {"hotspot", "hotspot              start the setup hotspot", cmdHotspot},
+    {"hotspot", "hotspot              start the setup hotspot, and show its password", cmdHotspot},
     {"key", "key                  whether an update key is set; key set <hex> stores one", cmdKey},
     {"update", "update               the running firmware, its trial, and updates over Wi-Fi", cmdUpdate},
     {"join", "join                 the setup code for the first phone; also reset", cmdJoin},
     {"storage", "storage              how full the storage is; storage format erases it if it can't be read",
      cmdStorage},
+    {"api", "api <route> [<json>] one line of JSON, for programs such as the install page", cmdApi},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
 Console console(Serial, commands, sizeof commands / sizeof commands[0]);
@@ -600,7 +618,7 @@ void webTurn(uint32_t now) {
   uint32_t utc, at;
   if (api.takeClock(utc, at)) timeService.fromPhone(utc, at);
   if (api.takeRestart(now)) {
-    Serial.println("A parent's phone asked for a restart.");
+    Serial.println("Asked to restart.");
     restartSoon();
   }
   if (vocSave.state.usable && timeService.keeper().quality() >= TimeQuality::Clock) {
@@ -622,6 +640,7 @@ void webTurn(uint32_t now) {
   report.capPercent = supply.capPercent();
   report.wifiSignal = network.signal();
   network.address(report.address);
+  report.id = network.id();
   report.resetReason = health.resetReason();
   report.slowestLoopMicros = health.slowestLoopMicros();
   store.setBoard(report);
@@ -666,17 +685,21 @@ void restartWhenSaved(uint32_t now) {
 extern "C" bool verifyRollbackLater() { return true; }
 
 void setup() {
-  Serial.begin(115200);  // USB CDC: never waits for a computer.
+  Serial.setRxBufferSize(1024);  // A program sends a whole line at once.
+  Serial.begin(115200);          // USB CDC: never waits for a computer.
   board::begin();
   health.begin();
   const uint32_t now = millis();
   supply.begin(health.afterBrownout(), now);
   supply.sample(board::supplyPinMillivolts(), now, false);
   lastSupplySample = now;
+  fittings.begin(Serial);
+  if (!flowers.begin(pins::ledData, fittings.values().lights)) Serial.println("The LED output didn't start. The flowers stay dark.");
   bus.begin(Serial);
   sensors.begin(Serial);
   timeService.begin(Serial);
-  network.begin(Serial);
+  network.begin(Serial, fittings.values());
+  fittings.makePassword(Serial, esp_random);
   updates.begin(Serial, now);
   settings.begin();
   applySettings();
@@ -694,7 +717,6 @@ void setup() {
     Serial.println("The web server didn't start.");
   }
   if (!storeTask.start()) Serial.println("The store task didn't start. Records stay closed.");
-  if (!flowers.begin(pins::ledData)) Serial.println("The LED output didn't start. The flowers stay dark.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
   Serial.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());
 }
@@ -711,6 +733,7 @@ void loop() {
     supply.sample(board::supplyPinMillivolts(), now, flowers.lit());
   }
   network.tick(now);
+  if (api.takeKeep()) updates.vouch();
   updates.tick(now, !network.saved() || network.connected());
   if (!updates.onTrial()) storeTask.firmwareKept();
   if (network.joined()) timeService.ntp().start();

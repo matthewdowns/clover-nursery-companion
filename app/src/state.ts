@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, kinds, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { childOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { firstInView } from './day/children.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
@@ -84,6 +84,13 @@ export const off = computed((): ReadonlySet<Kind> => {
   const can = may.value
   return can ? new Set((Object.keys(kinds) as Kind[]).filter((one) => !can.has(one))) : offOf(clover.single('display'))
 })
+// Crying is one of the family's own kinds, but More always has it, so it can be switched off like the others.
+export const cries = said(() => !off.value.has('custom') && membersOf(clover.single('display')).crying !== false)
+// The two kinds below the feed button on Today, first the one on the left. Blocks has sleep there unless the family chose.
+export const tiles = said((): readonly string[] => {
+  const { tiles } = membersOf(clover.single('display'))
+  return Array.isArray(tiles) ? (tiles as string[]) : look.value === 'blocks' ? ['sleep', 'diaper'] : ['diaper', 'sleep']
+})
 export const me = computed(() => clover.state.value.you?.person)
 // A helper can only change what they wrote down themselves. What hasn't reached Clover yet is always from this phone.
 export const canChange = (one: Entry) => !may.value || !one.rev || one.by === me.value
@@ -98,12 +105,20 @@ const awaited = computed(() => children.value.filter(({ born }) => !born).map(({
 
 // The flowers on the wall: both, only the left one, or none if Clover was built without
 export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
-
-// This Clover was built without its air sensor and without its lights.
-export const bare = computed(() => {
-  const room = clover.state.value.now?.room
-  return !!room && !flowers.value.length && [room.temperatureC, room.humidityPercent, room.co2Ppm].every(({ quality, age }) => quality === 'missing' && age === null)
+// Clover was told that it has no lights, so nobody has to say so here.
+export const lampless = computed(() => {
+  const has = clover.state.value.now?.lights?.flowers
+  return !!has && !Object.keys(has).length
 })
+export const wall = computed(() => family.value.flowers && !lampless.value)
+
+// This Clover was built without its air sensor.
+export const unmeasured = computed(() => {
+  const room = clover.state.value.now?.room
+  return !!room && [room.temperatureC, room.humidityPercent, room.co2Ppm].every(({ quality, age }) => quality === 'missing' && age === null)
+})
+// And without its lights too
+export const bare = computed(() => unmeasured.value && !flowers.value.length)
 
 const units = said(() => clover.units.value)
 export const local = computed((): Local => ({ zone: clover.zone.value, units: units.value, twelve: twelveHours(choices.value), language: navigator.language }))
@@ -189,9 +204,9 @@ const calm = 10_000 // How long nobody must have touched the phone before dusk f
 
 export const time = signal<'day' | 'evening' | 'night'>('day')
 export const night = computed(() => time.value === 'night')
-export function setNight(on: boolean) {
+export function setNight(on: boolean, ms = byTap) {
   byHand.value = { night: on, until: nextTurn(now.value, clover.zone.value, quiet.value) }
-  turn(wanted.value, byTap)
+  turn(wanted.value, ms)
   keep('clover.night', byHand.value)
 }
 
