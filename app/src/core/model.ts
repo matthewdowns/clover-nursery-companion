@@ -102,6 +102,13 @@ export function changed(entry: Entry | undefined, change: Change): Entry | null 
   return edited(entry, change.set)
 }
 
+// What was assumed merges name by name, and is never a conflict: a name that either side took away or added is gone or
+// there for both. So two parents can each correct one guessed value of the same bottle.
+export function joinAssumed(before: readonly string[] = [], wanted: readonly string[] = [], is: readonly string[] = []): string[] {
+  const kept = is.filter((name) => wanted.includes(name) || !before.includes(name))
+  return [...kept, ...wanted.filter((name) => !before.includes(name) && !kept.includes(name))]
+}
+
 // ---- The parts of an entry that Clover merges one by one. When it happened is a single part. ----
 
 const whenNames = ['at', 'end', 'running', 'd.sides']

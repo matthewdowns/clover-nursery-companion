@@ -124,6 +124,33 @@ check('what someone sets is no longer assumed, and undo makes it so again', asyn
   assert.equal(clover.latest(id)?.note, 'by the window')
 })
 
+check('two parents each correct something assumed in the same bottle, and nobody has to choose', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const { id } = await logged(page, { kind: 'bottle', assumed: ['at', 'ml', 'contents'], d: { ml: 60, contents: 'milk' } })
+  await page.sync.poke()
+  await other.sync.poke('changes')
+  // Both look at the same version. The first answer to this phone gets lost, so its second change has to wait for it.
+  let lost = true
+  clover.fault = (path, post) => {
+    if (path !== 'changes' || !post || !lost) return 'none'
+    lost = false
+    return 'after'
+  }
+  assert.ok((await page.edit(id, { d: { ml: 90 } })).ok)
+  await page.sync.poke()
+  assert.ok((await page.edit(id, { note: 'sleepy' })).ok)
+  assert.ok((await other.edit(id, { d: { contents: 'formula' } })).ok)
+  await other.sync.poke()
+  await page.sync.poke()
+  assert.ok((await page.edit(id, { at: start - 60 })).ok)
+  for (const one of [page, other, page]) await one.sync.poke()
+  await other.sync.poke('changes')
+  for (const one of [page, other]) {
+    const is = shown(one, id)!
+    assert.deepEqual([is.save, is.entry.kind === 'bottle' && is.entry.d, is.entry.at, is.entry.note, is.entry.assumed], ['saved', { ml: 90, contents: 'formula' }, start - 60, 'sleepy', undefined])
+  }
+})
+
 check('a side that Clover suggested stays assumed when the feed began earlier', async ({ phone, open }) => {
   const page = await open(phone(1))
   const at = page.now()

@@ -1,7 +1,7 @@
 // A small Clover for tests that need thousands of runs or odd failures. It saves by the rules in
 // docs/v2/api.md. test/sim runs the same things against the real firmware.
 import { runningGroup, childrenOf } from '../src/core/kinds.ts'
-import { createdEntry, edited, partValue, partsOf, sameContent, stopped, switched } from '../src/core/model.ts'
+import { createdEntry, edited, joinAssumed, partValue, partsOf, sameContent, stopped, switched } from '../src/core/model.ts'
 import type { Change, ChangeResult, Entry, LiveEvent, RestoreResult, Role } from '../src/core/types.ts'
 
 export interface Phone {
@@ -296,14 +296,17 @@ export class FakeClover {
       case 'edit': {
         if (is.removed || !seen) return say('conflict')
         const wanted = edited(seen, change.set)
-        const parts = partsOf(change.set).filter((part) => partValue(seen, part) !== partValue(wanted, part))
+        const parts = partsOf(change.set).filter((part) => part !== 'assumed' && partValue(seen, part) !== partValue(wanted, part))
+        const assumed = change.set.assumed === undefined ? is.assumed ?? [] : joinAssumed(seen.assumed, wanted.assumed, is.assumed)
+        const sameAssumed = partValue({ ...is, assumed }, 'assumed') === partValue(is, 'assumed')
         const open = parts.filter((part) => partValue(is, part) !== partValue(wanted, part))
         if (open.some((part) => partValue(is, part) !== partValue(seen, part))) return say('conflict')
-        if (!open.length) return say('same')
-        if (undone((one) => parts.every((part) => partValue(one, part) === partValue(wanted, part)))) return say('conflict')
+        if (!open.length && sameAssumed) return say('same')
+        if (open.length && undone((one) => parts.every((part) => partValue(one, part) === partValue(wanted, part)))) return say('conflict')
         const set = structuredClone(change.set) as Record<string, unknown> & { d?: Record<string, unknown> }
         for (const name of Object.keys(set)) if (name !== 'd' && !open.includes(whenOr(name))) delete set[name]
         for (const name of Object.keys(set.d ?? {})) if (!open.includes(whenOr(`d.${name}`))) delete set.d![name]
+        if (set.assumed !== undefined || !sameAssumed) set.assumed = assumed.length ? assumed : null
         return save(edited(stamped, set as never))
       }
     }

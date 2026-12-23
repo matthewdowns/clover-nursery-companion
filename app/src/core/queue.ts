@@ -2,7 +2,7 @@
 // that closes, or a second tab, never finds one half done.
 import type { Tx } from './db.ts'
 import {
-  activeChanges, changed, createdEntry, joined, partValue, partValues, partsOf, sameContent, seen, setBack, stopped,
+  activeChanges, changed, createdEntry, joinAssumed, joined, partValue, partValues, partsOf, sameContent, seen, setBack, stopped,
   type Held, type Waiting,
 } from './model.ts'
 import type { Change, ChangeResult, Entry, EntrySet, Side } from './types.ts'
@@ -176,9 +176,15 @@ function follow(tx: Tx, queue: Waiting[], done: Waiting, entry: Entry | undefine
       continue
     }
     const next: Waiting = { ...free, change: { ...one.change, base: entry.rev } }
+    const saw = one.saw?.assumed
+    if (next.change.op === 'edit' && next.change.set.assumed !== undefined && saw) {
+      const assumed = joinAssumed(JSON.parse(saw) as string[], next.change.set.assumed ?? [], entry.assumed)
+      next.change = { ...next.change, set: { ...next.change.set, assumed: assumed.length ? assumed : null } }
+    }
     // Somebody else's change came in with ours. If it's to what this one changes, a person decides.
     const mine = one.change.op === 'edit' ? changed(entry, one.change) : null
     const clash = Object.entries(one.saw ?? {}).some(([part, value]) => {
+      if (part === 'assumed') return false
       const is = partValue(entry, part)
       return is !== value && (!mine || is !== partValue(mine, part))
     })
