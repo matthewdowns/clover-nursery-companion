@@ -51,7 +51,7 @@ export interface Option<T extends string> {
   note?: ComponentChildren
 }
 interface ChoiceProps<T extends string> {
-  title?: string
+  title?: ComponentChildren
   options: readonly Option<T>[]
   value: T | undefined
   onChange: (value: T) => void
