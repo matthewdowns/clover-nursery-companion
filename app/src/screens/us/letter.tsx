@@ -1,0 +1,174 @@
+// A letter. It's written on paper with nothing around it. Folded, it waits in its writer's flower until it opens.
+import type { ComponentChildren } from 'preact'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import type { Entry, Person } from '../../core/index.ts'
+import { isFor, isOpen, oldest, opening, type Wish } from '../../day/letters.ts'
+import { isTheirs } from '../../day/log.ts'
+import { children, clover, family, keep, local, me, nameOf, now, personAt, quiet, recall } from '../../state.ts'
+import { Choice, Field } from '../../ui/kit.tsx'
+import { Sheet } from '../../ui/sheet.tsx'
+import { fullDate } from '../../words/time.ts'
+import { refused } from '../../words/trouble.ts'
+import { kept, letter as say, opensWords, turn, type Lines } from '../../words/us.ts'
+import { other } from '../today/acts.ts'
+import { useOnce } from './acts.ts'
+import { middleOf } from './flowers.tsx'
+import { Missing, useEntry } from './kept.tsx'
+import { Reading } from './reading.tsx'
+import { Said } from './said.tsx'
+import { Scene, type Act } from './scene.tsx'
+import { others, writerOf } from './who.ts'
+
+const most = 2000 // Letters of the alphabet
+
+interface Draft extends Wish {
+  text: string
+  to: string
+}
+type Put = (more: Partial<Draft>) => void
+
+// Where this phone has it until Clover does
+const place = (id: string) => `clover.letter${id && `.${id}`}`
+const dateOf = (utc: number) => new Date((utc + local.value.zone.offsetAt(utc)) * 1000).toISOString().slice(0, 10)
+function draftOf(one?: Entry<'letter'>): Draft {
+  const opens = one && !isOpen(one, now.value) ? one.d.opens! : 0
+  return {
+    text: one?.d.text ?? '', to: one?.d.to ?? children.value[0]?.name ?? '', way: !one ? 'age' : opens ? 'date' : 'now', years: 18,
+    date: dateOf(opens || now.value + 365 * 86_400), ...recall<Partial<Draft>>(place(one?.id ?? '')),
+  }
+}
+// Whoever has no name of their own yet, or changed it, is one of the children too.
+const childNamed = (name: string) => (others.value.some((one) => one.name === name) ? undefined : children.value.find((one) => one.name === name) ?? children.value[0])
+
+export function Letter({ id: known }: { id: string }) {
+  const [id, setId] = useState(known)
+  const { one, gone, looking } = useEntry(id, 'letter')
+  const [draft, setDraft] = useState(() => (known ? undefined : draftOf()))
+  const [open, unfold] = useState<boolean | undefined>(known ? undefined : true)
+  const [wrong, setWrong] = useState('')
+  const { once } = useOnce()
+  const { paused = false } = family.value
+  const here = { local: local.value, now: now.value, quiet: quiet.value }
+  const around = { paused, now: now.value, zone: local.value.zone, quiet: quiet.value }
+
+  if (looking) return null
+  if (draft) {
+    const { text, to } = draft
+    const child = childNamed(to)
+    const wish = opening(draft, { ...around, child })
+    const put: Put = (more) => {
+      const next = { ...draft, ...more }
+      setWrong('')
+      setDraft(next)
+      keep(place(id), next)
+    }
+    const save = async (button: Element) => {
+      if (wish.way === 'date' && !wish.opens) return button.closest('dialog')!.querySelector<HTMLInputElement>('[type=date]')!.focus()
+      const d = { text: text.trim(), ...(to ? { to } : {}) }
+      const opens = wish.opens || (child ? 0 : clover.now())
+      const done = one ? await clover.edit(id, { d: { ...d, opens: opens || null } }) : await other({ kind: 'letter', d: opens ? { ...d, opens } : d })
+      if (!done.ok) return setWrong(refused(done))
+      keep(place(id), null)
+      setId(done.id)
+      setDraft(undefined)
+    }
+    const names = [...new Set([...children.value, ...others.value].map((each) => each.name))]
+    return (
+      <Post
+        writer={personAt(me.value)} open={!!open} title={names.length > 1 ? say.toWhom : say.to(to)}
+        tools={<>
+          {names.length > 1 && (
+            <select class="whom" aria-label={say.toWhom} value={to} onChange={(e) => put({ to: e.currentTarget.value })}>
+              {names.map((name) => <option key={name} value={name}>{name || say.baby}</option>)}
+            </select>
+          )}
+          {open && text.trim() && <button class="next" onClick={() => unfold(false)}>{say.next}</button>}
+        </>}
+        lines={{ ...opensWords({ ...wish, to, child, paused }, here), ...(wrong ? { small: wrong } : {}) }}
+        ways={<Ways {...wish} date={draft.date} put={put} />}
+        acts={[{ name: kept.keep, icon: 'check', go: (button) => once(() => save(button)) }, { name: say.unfold, icon: 'note', go: () => unfold(true) }]}
+      ><Paper value={text} hint={say.dear(to)} onType={(typed) => put({ text: typed })} /></Post>
+    )
+  }
+  if (!one) return <Missing title={say.title} />
+
+  const { to = '', opens = 0 } = one.d
+  const [mine, forYou, waits] = [!isTheirs(one, me.value), isFor(one, others.value.map((each) => each.name)), !isOpen(one, now.value)]
+  const child = childNamed(to)
+  const read = () => {
+    if (forYou && !waits) void clover.edit(id, { d: { openedAt: clover.now() } })
+    unfold(true)
+  }
+  const remove: Act = { name: kept.remove, icon: 'close', go: () => { unfold(false); void clover.remove(id) } }
+  const change: Act = { name: kept.change, icon: 'note', go: () => { setDraft(draftOf(one)); unfold(true) } }
+  const acts: Act[] = gone ? [{ name: kept.putBack, icon: 'past', go: () => void clover.putBack(id) }]
+    : mine && (waits || !forYou || !opens) ? [change, remove]
+    : [{ name: waits || !forYou ? say.read : say.open, icon: 'letter', go: read }]
+  return (
+    <Post
+      writer={writerOf(one)} open={!gone && (open ?? (!!one.d.openedAt || !opens))} title={say.to(to)}
+      lines={gone ? { big: kept.removed } : waits || !opens ? opensWords({ opens, to, child, paused }, here)
+        : mine && !forYou ? { big: say.canRead(to), small: turn.later(to) }
+        : { big: mine ? say.forName(to) : say.from(nameOf(one.by)), small: fullDate(one.at, local.value) }}
+      acts={acts}
+    ><Reading letter={one} acts={mine ? [change, remove] : []} /></Post>
+  )
+}
+
+interface PostProps {
+  writer: Person | undefined
+  open: boolean // The paper lies over everything else.
+  title: string
+  tools?: ComponentChildren
+  lines: Lines
+  ways?: ComponentChildren
+  acts: readonly Act[]
+  children: ComponentChildren
+}
+function Post({ writer, open, title, tools, lines, ways, acts, children }: PostProps) {
+  const paper = useRef<HTMLDivElement>(null)
+  const was = useRef(open)
+  // The paper comes out of the middle of the flower, and goes back into it.
+  useLayoutEffect(() => {
+    const flower = writer && paper.current!.closest('dialog')!.querySelector('.blossom')
+    if (!flower) return
+    const { left, top } = paper.current!.getBoundingClientRect(), [x, y] = middleOf(flower)
+    paper.current!.style.setProperty('--x', `${x - left}px`)
+    paper.current!.style.setProperty('--y', `${y - top}px`)
+  }, [open, writer])
+  // The button that folded or unfolded it is out of reach now, so the focus goes to where someone writes, or to the title.
+  useEffect(() => {
+    if (was.current === open) return
+    was.current = open
+    const next = (open && paper.current!.querySelector('textarea')) || paper.current!.closest('dialog')!.querySelector('h2')!
+    requestAnimationFrame(() => next.focus({ preventScroll: true }))
+  }, [open])
+  return (
+    <Sheet title={title} kind={`us heart post ${open ? 'open' : ''}`} tools={tools}>
+      <Scene cells={writer ? [{ who: writer }] : []} closed={!open} covered={open} words={<Said lines={lines} />} tools={ways} acts={acts} />
+      <div class="folio" ref={paper} inert={!open}>{children}</div>
+    </Sheet>
+  )
+}
+
+function Paper({ value, hint, onType }: { value: string; hint: string; onType: (text: string) => void }) {
+  const box = useRef<HTMLTextAreaElement>(null)
+  // Whoever comes back to a letter goes on at its end.
+  useEffect(() => box.current!.setSelectionRange(value.length, value.length), [])
+  return <textarea class="hand" ref={box} autofocus aria-label={say.words} placeholder={hint} value={value} maxLength={most} onInput={(e) => onType(e.currentTarget.value)} />
+}
+
+function Ways({ ways, way, years, least, date, put }: Omit<ReturnType<typeof opening>, 'opens'> & { date: string; put: Put }) {
+  return (
+    <div class="ways-to-open">
+      <Choice title={say.opens} options={ways.map((value) => ({ value, name: say.ways[value] }))} value={way} onChange={(value) => put({ way: value })} />
+      {way === 'age' && (
+        <input
+          type="range" min={least} max={oldest} value={years} aria-label={say.age} style={{ '--far': (years - least) / (oldest - least) }}
+          onInput={(e) => put({ years: e.currentTarget.valueAsNumber })}
+        />
+      )}
+      {way === 'date' && <Field type="date" name={say.day} value={date} onType={(value) => put({ date: value })} onSave={(value) => put({ date: value })} />}
+    </div>
+  )
+}

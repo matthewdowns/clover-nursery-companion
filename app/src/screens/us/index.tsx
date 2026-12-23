@@ -5,6 +5,7 @@ import type { Sheets } from '../rest.ts'
 import { Soon } from '../soon.tsx'
 import { Away } from './away.tsx'
 import { Heart } from './heart.tsx'
+import { Letter } from './letter.tsx'
 import { Us } from './place.tsx'
 import { Turn } from './turn.tsx'
 import { askWho, known } from './who.ts'
@@ -27,7 +28,7 @@ export const usSheets: Sheets = {
   turn: named(Turn),
   away: Away,
   heart: named(Heart),
-  letter: () => <Soon title="letter" />,
+  letter: named(Letter),
   first: () => <Soon title="first" />,
   photo: () => <Soon title="photo" />,
 }
