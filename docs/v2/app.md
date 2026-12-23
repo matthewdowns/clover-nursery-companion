@@ -272,7 +272,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, start over, and removing a person.
 
-Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and the phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too.
+Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and the phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too. The phone keeps nothing of a removed entry, so "Recently removed" asks Clover, and says so when it's out of reach.
 
 ### The receipt
 
@@ -320,7 +320,7 @@ Requirements, counted from an open Today, one-handed.
 | Bottle, any amount | 2, digits, Done | | |
 | Diaper, wet or dirty | 1 | | 2 for both |
 | Sleep | 1 to start, 1 to stop | | |
-| A feed or sleep that already happened | | 2, two times | |
+| A feed or sleep that already happened | | 3, its time, Save | |
 | Pump | 1 to start, 1 to stop, if it has a tile | 2 and 1 | Digits for each side |
 | Solids | | 3 for a recent food | The name of a new one |
 | Bath, tummy time, custom | 1, if it has a tile | 2 | |
@@ -379,22 +379,31 @@ All health cards sit in one data file with their source, country and the date th
 
 ### Time
 
-- Chips first: *Now*, *10 min*, *30 min*, *1 h*, *Type it*.
-- Typing uses the number keyboard: "215" becomes 2:15, am or pm, whichever is nearest in the past, with a button to flip it. The result reads in full: "2:15 am, 50 minutes ago".
+- An entry logged a moment ago asks in words: "It was *10*, *30*, *60* min ago". One that can last also asks "It took *5*, *10*, *20*, *30* min".
+- Every time is a button. It opens large digits to type over it: "215" becomes 2:15, am or pm, whichever is nearest to the time that was there and isn't still to come. A button flips it, and the day has a step to either side.
+- **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
 - Never a spinning dial. A future time is refused where it's typed: "That's still to come."
-- Older entries get a date row, starting from the day on screen.
-- For something with two ends, change either end or type the length.
+
+**A feed or a sleep that already happened** first asks what it was, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. The button says them before anything is saved.
 
 ### Entry
 
-Every field on one sheet, saved as each one changes, with no Save button. Medicine and temperature keep one. At the foot: who logged it, when, its changes, *Make another like this*, and *Remove*.
+It leads with what happened, as a sentence in the look's large letters: "Fed 18 min, both sides", "4 oz bottle". Everything below can be touched to change. Each touch saves by itself, and *Undo* takes the last one back. Only medicine and temperature keep a Save button, in their own forms.
+
+- **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. What came before and after shows on the line too.
+- **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap sides* and *Left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *It was the right*. For keys and screen readers, every knob is a slider.
+- **A bottle** is a vessel lying on its side, filled to where the finger is.
+- **What was assumed** has a dashed edge. "The same as the last bottle" stands beside *That's right*, and changing it confirms it as well.
+- What nobody noted takes no room. It waits in one row: *+ Rash*, *+ Latch*, *+ Note*.
+- **At the foot:** who logged it, when, its changes, *Another like this*, and *Remove*, with *Put back* in its place. Another one ends now and lasts as long as the first.
+- In Blocks, the sheet has the colour of the block it belongs to.
 
 ### Two parents at once
 
 - A change shows on the other open phone within 2 seconds. Nothing pops over what the person is doing.
 - The receipt belongs to this phone. The other parent's entries appear in the picture, the tiles and the list only.
 - **The same kind within 5 minutes from two phones:** keep both, and ask the second person once, in the receipt: "Ash logged a diaper at 3:42. Same one?" *Same* keeps the first and merges the details. *Both*, or no answer, keeps both.
-- **`conflict`:** "Ash changed this just now" shows both versions, with *Keep Ash's* and *Use mine*.
+- **`conflict`:** "Ash changed this too" shows both versions of what differs, with *Keep Ash's* and *Use mine*.
 - Any parent can edit any entry. It then shows "Changed by Ash, 3:50".
 
 ## Timers and handover
@@ -750,7 +759,7 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
-| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." Pick a kind and a time, then "Add another". Three taps an entry, and the sheet stays open |
+| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open |
 | App closed, away from home | It can't open, and the guide says so |
 
 **Plain HTTP is the complete product.** It allows no service worker, so a closed app can't open away from Clover. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
