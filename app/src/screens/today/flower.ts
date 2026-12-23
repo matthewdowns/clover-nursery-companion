@@ -2,7 +2,7 @@
 import type { Entry } from '../../core/index.ts'
 import type { Drawn } from '../../day/drawn.ts'
 import type { BloomScene } from '../../look/bloom.ts'
-import { Crowd, Glide, Moves } from '../../look/canvas.ts'
+import { Crowd, Glide, Moves, type Moving } from '../../look/canvas.ts'
 import { shapeOf } from '../../state.ts'
 import { breathAt, breathes } from './picture.tsx'
 
@@ -14,7 +14,7 @@ interface When {
   asleep: Entry | undefined
   feeding: Entry | undefined
 }
-export type Seen = Pick<BloomScene, 'petals' | 'diapers' | 'sleeps' | 'asleep'> & { busy: boolean }
+export type Seen = Pick<BloomScene, 'petals' | 'diapers' | 'sleeps' | 'asleep'> & { busy: Moving }
 
 export class Flower {
   readonly #petals: Crowd<Drawn['feeds'][number]>
@@ -48,7 +48,7 @@ export class Flower {
       petals: all.sort((a, b) => a.t - b.t), diapers: [...dots].map(({ item, k }) => ({ t: item.t, open: k(time) })),
       sleeps: day.sleeps.filter((one) => one.from <= t && one.to > view - 12).map((one) => [starts.to(one.id, one.from, 0.002), Math.min(one.to, t)] as const),
       asleep: this.#moves.follow('asleep', asleep ? 1 : 0, time, 400),
-      busy: this.#moves.busy(time) || petals.busy(time) || dots.busy(time) || times.busy || lasts.busy || starts.busy || breathing,
+      busy: this.#moves.busy(time) || petals.busy(time) || dots.busy(time) || times.busy || lasts.busy || starts.busy || (breathing && 'slowly'),
     }
   }
 }

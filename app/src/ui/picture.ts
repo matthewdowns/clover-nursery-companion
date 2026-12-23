@@ -1,12 +1,12 @@
 // A canvas that's drawn again when something it shows has changed, and rests in between.
 import { effect } from '@preact/signals'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { Painter, type Ctx } from '../look/canvas.ts'
+import { Painter, type Ctx, type Moving } from '../look/canvas.ts'
 import { time as light } from '../state.ts'
 import { choices } from './choices.ts'
 
-// Draws one picture, `time` milliseconds into its life. True while something still moves.
-export type Paint = (ctx: Ctx, w: number, h: number, time: number) => boolean
+// Draws one picture, `time` milliseconds into its life
+export type Paint = (ctx: Ctx, w: number, h: number, time: number) => Moving
 
 interface Follow {
   watch: () => unknown // Reads each signal the picture depends on.
