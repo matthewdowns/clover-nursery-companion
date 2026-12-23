@@ -1,8 +1,8 @@
 /* Today with more than one child: a shelf for each of them */
 
 /* A name with what goes with it. All of it turns the picture to them. */
-.whom { position: relative; display: flex; align-items: center; min-height: 44px; }
-.whom .turn { position: absolute; inset: 0; background: none; border-radius: inherit; }
+.byname { position: relative; display: flex; align-items: center; min-height: 44px; }
+.byname .turn { position: absolute; inset: 0; background: none; border-radius: inherit; }
 
 .shelves { --high: 58px; }
 @media (max-height: 600px) { .shelves { --high: 56px; } }
@@ -12,14 +12,14 @@
   [data-time=night] .shelves { --high: 78px; }
 }
 .shelf { container: shelf / inline-size; font-size: calc(16 * var(--px)); padding: 0 7px 7px; border-radius: 32px; background: var(--tile); color: var(--tile-ink); }
-.shelf .whom { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
-.shelf .whom h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
+.shelf .byname { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
+.shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* As wide as they ever get, so that the length of the name alone says whether there's a second line. */
-.shelf .whom p { flex: 1 0 calc(204 * var(--px)); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); white-space: nowrap; pointer-events: none; }
-.shelf .whom p > span { position: relative; }
-.shelf .whom .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s; } /* The second of two quick taps opens nothing. */
+.shelf .byname p { flex: 1 0 calc(204 * var(--px)); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); white-space: nowrap; pointer-events: none; }
+.shelf .byname p > span { position: relative; }
+.shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
-.shelf .whom > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
+.shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: calc(16 * var(--px)); }
 .shelf .pair .nod { flex: 1.62; white-space: nowrap; }
 .shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 7px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
@@ -47,7 +47,7 @@
 }
 
 @container shelf (max-width: 15.5em) {
-  .shelf .whom p { flex-basis: 100%; white-space: normal; }
+  .shelf .byname p { flex-basis: 100%; white-space: normal; }
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
   .eat .disc { width: 42px; height: 42px; font-size: 26px; }

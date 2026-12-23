@@ -13,21 +13,21 @@
 /* What fits depends on how high it is, in lines of its own text. At night the buttons take more of that. */
 .band { container: band / size; flex: 1 1 0; min-height: 0; font-size: calc(16 * var(--px)); }
 [data-time=night] .band { font-size: calc(17.6 * var(--px)); }
-.band .whom { height: 44px; gap: 12px; padding: 0 12px 0 16px; }
-.band .whom h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
-.band:not(.inview) .whom h1 { color: color-mix(in srgb, var(--ink) 62%, var(--page)); }
-.band .whom .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.band .byname { height: 44px; gap: 12px; padding: 0 12px 0 16px; }
+.band .byname h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
+.band:not(.inview) .byname h1 { color: color-mix(in srgb, var(--ink) 62%, var(--page)); }
+.band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .band .lookback { position: relative; inset: auto; flex: 1; min-width: 90px; height: 44px; display: grid; align-content: center; }
-.band .whom .ago { margin: 0; }
-.band .whom .strip .track { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-.band .whom .strip .slept { background: var(--naps); }
-.band .whom .strip .fed { background: var(--feeds); }
-[data-time=night] .band .whom .strip .slept { background: color-mix(in srgb, var(--ink) 42%, transparent); }
-[data-time=night] .band .whom .strip .fed { background: var(--ink); }
+.band .byname .ago { margin: 0; }
+.band .byname .strip .track { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.band .byname .strip .slept { background: var(--naps); }
+.band .byname .strip .fed { background: var(--feeds); }
+[data-time=night] .band .byname .strip .slept { background: color-mix(in srgb, var(--ink) 42%, transparent); }
+[data-time=night] .band .byname .strip .fed { background: var(--ink); }
 
-.theirs { height: calc(100% - 44px); display: grid; gap: 5px; grid-template: 'fed nap' minmax(0, 1fr) 'fed diaper' minmax(0, 1fr) / minmax(0, 1.18fr) minmax(0, 1fr); }
-.theirs.fewer { grid-template: 'fed nap' minmax(0, 1fr) / minmax(0, 1.18fr) minmax(0, 1fr); }
-.theirs.fewer .block.diaper { grid-area: nap; }
+.quilt { height: calc(100% - 44px); display: grid; gap: 5px; grid-template: 'fed nap' minmax(0, 1fr) 'fed diaper' minmax(0, 1fr) / minmax(0, 1.18fr) minmax(0, 1fr); }
+.quilt.fewer { grid-template: 'fed nap' minmax(0, 1fr) / minmax(0, 1.18fr) minmax(0, 1fr); }
+.quilt.fewer .block.diaper { grid-area: nap; }
 .band .block { border-radius: 30px; }
 .band .block.fed { grid-area: fed; display: flex; flex-direction: column; padding: 11px 8px 8px; }
 .band .fed h2 { margin: 0 10px; }
@@ -48,9 +48,9 @@
 
 /* Without much height, the facts stand on the buttons they belong to, which so have all of the room. */
 @container band (max-height: 15.3em) {
-  .band .whom { height: 34px; min-height: 0; }
-  .band .whom h1 { font-size: calc(24 * var(--px)); line-height: calc(28 * var(--px)); }
-  .theirs { height: calc(100% - 34px); gap: 4px 5px; }
+  .band .byname { height: 34px; min-height: 0; }
+  .band .byname h1 { font-size: calc(24 * var(--px)); line-height: calc(28 * var(--px)); }
+  .quilt { height: calc(100% - 34px); gap: 4px 5px; }
   .band .block { border-radius: 26px; }
   .band .block.fed { padding: 8px 6px 6px; }
   .band .fed .digits { margin: 5px 8px; }
@@ -90,9 +90,9 @@
 
 /* Text so large that nothing fits beside anything: the page scrolls. */
 [data-size=large] .band { container-type: normal; flex: none; }
-[data-size=large] .band .whom { height: auto; min-height: 56px; }
-[data-size=large] .theirs, [data-size=large] .theirs.fewer { height: auto; grid-template: 'fed' 'nap' 'diaper' / minmax(0, 1fr); }
-[data-size=large] .theirs.fewer { grid-template: 'fed' 'nap' / minmax(0, 1fr); }
+[data-size=large] .band .byname { height: auto; min-height: 56px; }
+[data-size=large] .quilt, [data-size=large] .quilt.fewer { height: auto; grid-template: 'fed' 'nap' 'diaper' / minmax(0, 1fr); }
+[data-size=large] .quilt.fewer { grid-template: 'fed' 'nap' / minmax(0, 1fr); }
 [data-size=large] .band .fed .digits { min-height: 120px; }
 [data-size=large] .factual { min-height: 56px; }
 [data-size=large][data-look=blocks] .shelved .slot { --slot: 0px; height: auto; }

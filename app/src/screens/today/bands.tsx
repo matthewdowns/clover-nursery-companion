@@ -42,13 +42,13 @@ function Band({ one }: { one: Child }) {
   const at = inView ? atHours.value - behind.value : shown
   return (
     <section class={`band ${inView ? 'inview' : ''}`} aria-label={name}>
-      <div class="whom">
+      <div class="byname">
         <h1><button class="turn" aria-pressed={inView} onClick={() => turnTo(number)}>{name}</button></h1>
         <LookBack number={number} hours={(dx) => (-dx / wide()) * furthest} near={(x) => today.value - Math.min(1, Math.max(0, 1 - x / wide())) * furthest}>
           <div class="ago" ref={strip}><Strip day={drawingOf(number)} from={shown - furthest} to={shown} until={shown} mark={at} /></div>
         </LookBack>
       </div>
-      <div class={`theirs ${off.value.has('sleep') || off.value.has('diaper') ? 'fewer' : ''}`}>
+      <div class={`quilt ${off.value.has('sleep') || off.value.has('diaper') ? 'fewer' : ''}`}>
         <section class={`block fed ${running ? 'lit' : ''} ${noFeeds.value ? 'none' : ''}`}>
           <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} /> : <Words words={s.big} />}

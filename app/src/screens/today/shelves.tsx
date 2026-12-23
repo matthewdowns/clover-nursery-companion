@@ -21,7 +21,7 @@ function Head({ one, inView }: { one: Child; inView: boolean }) {
   const here = hereOf(one.number)
   const lately = latelyOf(here).filter(({ about }) => !off.value.has(about))
   return (
-    <div class="whom">
+    <div class="byname">
       <button class="turn" aria-pressed={inView} aria-label={[nameFor(one), ...lately.map(({ full }) => full)].join(', ')} onClick={() => turnTo(one.number)} />
       <h2>{nameFor(one)}</h2>
       <p>
