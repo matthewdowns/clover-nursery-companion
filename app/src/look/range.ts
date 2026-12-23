@@ -2,7 +2,7 @@
 import { grain, type Ctx } from './canvas.ts'
 import { clamp, landOf, lerp, smooth, stretches, type Land } from './day.ts'
 import { crescent, disc, glow, heaven, moonAt, paints, skyOf } from './hills.ts'
-import { fade, mix, ramp, redden } from './ink.ts'
+import { fade, mix, ramp } from './ink.ts'
 import { fedOn, type Come, type Drawing, type PlateDay } from './plate.ts'
 
 export interface RangeScene {
@@ -22,6 +22,11 @@ export interface RangeScene {
 const skies = [5.8, 6.8, 7.7, 8.7, 10, 12.5, 14.6, 16, 17.1, 17.9, 18.7, 19.8]
 export const skyOver = (month: number) => (month ? skies[(month - 1) % 12]! : 17.4) // 0 is the whole first year.
 
+// By night: the ridges, the lights with their glow, and the moon
+const amber = { line: '#e08a42', dot: '#ffb469', glow: [[0, 'rgba(255,180,105,.6)'], [1, 'rgba(255,154,92,0)']], moon: '#c67631' } as const
+const red = { line: '#ff0000', dot: '#ff0000', glow: [[0, 'rgba(255,0,0,.6)'], [1, 'rgba(255,0,0,0)']], moon: '#b40000' } as const
+const sun = [[0, 'rgba(255,224,176,.9)'], [0.3, 'rgba(255,214,160,.38)'], [1, 'rgba(255,190,130,0)']] as const
+
 function landIn({ sleeps, feeds, until }: PlateDay): Land {
   const land = landOf(stretches(sleeps, feeds.map(({ t }) => t), -12, 26))
   return until < 24 ? (t) => land(t) * smooth((until + 1 - t) / 2) : land
@@ -32,6 +37,7 @@ export function* drawRange(ctx: Ctx, s: RangeScene): Drawing {
   const n = days.length
   const k = w / 390
   const p = paints(s.sky)
+  const dark = s.red ? red : amber
   // A few days are high hills under a wide sky. More of them stand closer, and reach back to the horizon.
   const tall = Math.min(h * 0.3 * n ** -0.37, 66 * k)
   const low = h - 14 * k
@@ -44,7 +50,7 @@ export function* drawRange(ctx: Ctx, s: RangeScene): Drawing {
     ctx.fillStyle = s.ground
     ctx.fillRect(0, 0, w, h)
     const moon = moonAt(sky, 0.72 * k)
-    if (moon) crescent(ctx, moon.x, moon.y, 13 * k, '#c67631')
+    if (moon) crescent(ctx, moon.x, moon.y, 13 * k, dark.moon)
   } else {
     skyOf(ctx, { w, h, words: s.words, base: top + (h - top) * 0.14 }, p.sky)
     heaven(ctx, sky, 0.72 * k)
@@ -64,7 +70,7 @@ export function* drawRange(ctx: Ctx, s: RangeScene): Drawing {
     const tone = ramp(tones, near)
     ctx.beginPath()
     for (let x = -step; x <= w + step; x += step) ctx.lineTo(x, y((x / w) * 24))
-    ctx.strokeStyle = night ? fade('#e08a42', lerp(0.22, 0.62, near)) : fade(mix(p.rim, '#fff4e2', 0.4), lerp(0.2, 0.34, near))
+    ctx.strokeStyle = night ? fade(dark.line, lerp(0.22, 0.62, near)) : fade(mix(p.rim, '#fff4e2', 0.4), lerp(0.2, 0.34, near))
     ctx.lineWidth = lerp(0.8, 1.3, near) * k
     ctx.lineJoin = 'round'
     ctx.stroke()
@@ -83,14 +89,13 @@ export function* drawRange(ctx: Ctx, s: RangeScene): Drawing {
     for (const { t } of fedOn(day)) {
       const [x, up] = [(t / 24) * w, y(t) + (night ? 0 : high * 0.12)]
       ctx.globalAlpha = there * lerp(0.4, 1, near)
-      glow(ctx, x, up, lerp(3.4, 8.5, near) * k * small, night ? [[0, 'rgba(255,180,105,.6)'], [1, 'rgba(255,154,92,0)']] : [[0, 'rgba(255,224,176,.9)'], [0.3, 'rgba(255,214,160,.38)'], [1, 'rgba(255,190,130,0)']])
-      disc(ctx, x, up, lerp(0.75, 1.7, near) * k * small, night ? '#ffb469' : '#fff6e2')
+      glow(ctx, x, up, lerp(3.4, 8.5, near) * k * small, night ? dark.glow : sun)
+      disc(ctx, x, up, lerp(0.75, 1.7, near) * k * small, night ? dark.dot : '#fff6e2')
     }
     ctx.globalAlpha = 1
     yield
   }
   if (!night) grain(ctx, w, h, 0.05)
-  else if (s.red) redden(ctx, w, h, 1)
 }
 
 // One day on its own, as a line with its lights on it
