@@ -6,8 +6,10 @@ import { dist } from './bundle.ts'
 
 const goal = { first: 160, all: 300 }
 const most = { first: 250, all: 400 }
+const fonts = { Hills: 'instrument-serif', Bloom: 'nunito', Blocks: 'bricolage-grotesque' }
 
 const html = await readFile(join(dist, 'index.html'), 'utf8')
+const sizes: Record<string, number> = {}
 let first = 0
 let all = 0
 for (const file of await readdir(dist, { recursive: true, withFileTypes: true })) {
@@ -16,6 +18,7 @@ for (const file of await readdir(dist, { recursive: true, withFileTypes: true })
   const size = gzipSync(await readFile(path), { level: 9 }).length
   const name = path.slice(dist.length).replaceAll('\\', '/')
   const early = name === '/index.html' || html.includes(`"${name}"`)
+  sizes[file.name.replace(/-[^-]+$/, '')] = size
   all += size
   if (early) first += size
   console.log(`${String(size).padStart(8)}  ${name}${early ? '  (first load)' : ''}`)
@@ -28,4 +31,7 @@ for (const [name, bytes, part] of [['First load', first, 'first'], ['Everything'
   const word = over ? 'TOO BIG' : bytes > goal[part] * 1024 ? 'over the goal' : 'ok'
   console.log(`${name}: ${(bytes / 1024).toFixed(1)} KB. Goal ${goal[part]}, limit ${most[part]}. ${word}`)
 }
+// An iPhone has a font for Bloom already, and loads none.
+const extra = Object.entries(fonts).map(([look, font]) => `${look} ${((sizes[font] ?? 0) / 1024).toFixed(1)} KB`)
+console.log(`A first visit also loads its look's font: ${extra.join(', ')}.`)
 if (bad) process.exitCode = 1
