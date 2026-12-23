@@ -60,8 +60,12 @@ export async function faint(page: Page) {
       const size = parseFloat(style.fontSize), large = size >= 24 || (size >= 18.66 && parseInt(style.fontWeight) >= 700)
       for (const { left, top, right, bottom } of range.getClientRects()) {
         const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x, high = Math.min(innerHeight, bottom) - y
-        const over = wide > 2 && high > 2 && document.elementFromPoint(x + wide / 2, y + high / 2)
-        if (over && (el.contains(over) || over.contains(el))) found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
+        // A line that has scrolled halfway under something isn't to be read there.
+        const seen = wide > 2 && high > 2 && [0.15, 0.5, 0.85].every((down) => {
+          const over = document.elementFromPoint(x + wide / 2, y + high * down)
+          return over && (el.contains(over) || over.contains(el))
+        })
+        if (seen) found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
       }
     }
     return found
