@@ -63,6 +63,7 @@ Thumbs.db
 !app/package.json
 !app/package-lock.json
 !app/tsconfig.json
+!app/src/screens/data/
 !tests/v2/fixtures/*.json
 *.pdf
 *.zip
