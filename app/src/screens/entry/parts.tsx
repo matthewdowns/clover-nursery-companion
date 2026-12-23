@@ -166,14 +166,17 @@ function Pump({ entry, edit }: Its<'pump'>) {
   )
 }
 
-// The kinds with a form of their own, as they were written
+// Kinds with a form of their own. It opens as <kind>/<id>.
+const forms: ReadonlySet<Kind> = new Set<Kind>(['medicine', 'temperature'])
+
+// What the headline leaves out about those that can't be changed right here
 function Told({ entry }: { entry: Entry }) {
   const by = entry.kind === 'medicine' && nameOf(entry.d.givenBy)
   const facts = [told(entry, local.value), by && rest.given(by)].filter(Boolean)
   return (
     <>
       {facts.map((one) => <p class="said" key={one}>{one}</p>)}
-      {(entry.kind === 'medicine' || entry.kind === 'temperature') && <button class="wide" onClick={() => open(`${entry.kind}/${entry.id}`)}>{rest.change}</button>}
+      {forms.has(entry.kind) && <button class="wide" onClick={() => open(`${entry.kind}/${entry.id}`)}>{rest.change}</button>}
     </>
   )
 }
