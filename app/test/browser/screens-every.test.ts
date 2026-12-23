@@ -32,10 +32,11 @@ const screens: Partial<Record<State, string[]>> = {
   // More than one child
   twins: [
     '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
-    'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book',
+    'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book', 'settings/family', 'data', 'clover',
+    'us', 'turn', 'away/1797904800', 'letter', 'first', 'first/{first}', 'photo',
   ],
   twinshelper: ['', 'entry/{bottle}', 'medicine'],
-  siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11'],
+  siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11', 'settings/family', 'us'],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
 // What stands beside each other once there's room for it. The sheets look the same there as on a phone.

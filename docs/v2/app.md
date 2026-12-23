@@ -464,6 +464,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 - **The shelves never trade places.** Child 1 is always on top, whoever is in the picture, because hands learn places.
 - The feed button says what a tap does and why now: "Left, fed 1 h 15". Its accessible name says it all: "Feed Wren, left side, fed 1 h 15 ago".
 - *The other side* and *A bottle* are one tap further: the receipt offers them first.
+- Under the feed button are the two kinds that the family chose in Settings, for everyone the same. Pumping and hearts are nobody's in particular, so they stand on a line above the shelves.
 - While one of them feeds on the left, the other's button offers the right, and it does so for an hour afterwards.
 - A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.
 - At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls.
@@ -474,15 +475,17 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago."
 
-**Everything else about a child** is about the one this phone looks at: More, Days, growth, the visit sheet, First days, the page for a hard time. Each has the same switch on top, and the name wherever somebody might print or show it. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
+**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth, the visit sheet, First days, the page for a hard time. Each has the same switch on top, and the name wherever somebody might print or show it. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 
-**The family's own** stays the same whoever is chosen: the lights, the room, pumping, letters, hearts, notes between parents, Your turn, people and settings.
+**The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
+
+**Us** is about all of them: "11 weeks of Wren and Lark", counted since everyone was here. *Your turn* has the three facts of each side by side under their names, and says whose medicine that was. A letter is to one of them. A first or a photo can belong to both.
 
 **The helper's page** holds everyone at once, each with their three facts and their buttons right under them. A button says whose it is to anyone who hears it. There's no switch, except for the few things that a helper logs less often.
 
 **Two who look alike,** born within a month of each other, can have a line under their names: "How do you tell them apart?" "Green hat". At most 24 letters. It shows on the helper's page and wherever a child is chosen.
 
-**Adding one:** in setup, with "Twins? Add the other one" under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, "Another child" asks for a name, and whether they're here. While a family waits for two, Today names both.
+**Adding one:** in setup, with "Twins? Add the other one" under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, "Another child" in Settings, Family asks for a name, and whether they're here. If that was a mistake, it can be undone there for a day, as long as nothing was written down for them. While a family waits for two, Today names both.
 
 They're never charted together, and no sentence sets one beside the other.
 
