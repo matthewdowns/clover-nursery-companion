@@ -1,0 +1,173 @@
+// Medicine. It opens on what has been given, because knowing that is what keeps anybody from giving it twice.
+import { Fragment } from 'preact'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import type { Entry } from '../../core/index.ts'
+import { child, clover, entries, family, local, me, nameOf, now, people } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { Choice, Field } from '../../ui/kit.tsx'
+import { open, shut } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import * as words from '../../words/care.ts'
+import { medicineFoot, medicineTrouble } from '../../words/health.ts'
+import { clockTime, lengthPieces, since } from '../../words/time.ts'
+import { other } from '../today/acts.ts'
+import { change, takeAway, theChild } from './acts.ts'
+import { amountOf, givenBefore, givenLately, maybeSame, type Before as Previous, type Dose } from './given.ts'
+import { HealthCard } from './told.tsx'
+import { At } from './when.tsx'
+
+type Answer = { utc: number | null; doses: Entry[] } | 'none'
+
+// Clover's own answer comes first. This phone's copy may be a few hours old when the app opens.
+function useAnswer(): Answer | undefined {
+  const [answer, setAnswer] = useState<Answer>()
+  const { link } = clover.state.value
+  useEffect(() => {
+    let here = true
+    const slow = setTimeout(() => { if (here) setAnswer((was) => was ?? 'none') }, 2500)
+    clover.api.doses().then((one) => { if (here) setAnswer(one) }, () => { if (here) setAnswer('none') })
+    return () => {
+      here = false
+      clearTimeout(slow)
+    }
+  }, [link])
+  return link === 'away' ? 'none' : answer
+}
+
+const sureOf = (one: Dose) => one.timeQuality !== 'unknown'
+const whoGave = (one: Dose) => nameOf(one.d.givenBy ?? one.by)
+
+// It never says that nothing was given before Clover has answered, or when it can't.
+function Given({ doses, sure, answer }: { doses: readonly Dose[]; sure: boolean; answer: Answer | undefined }) {
+  if (!doses.length) return <p class="nothing">{!answer ? words.asking : answer === 'none' ? words.nothingHere : words.nothingGiven}</p>
+  return (
+    <ol class="given" aria-labelledby="past-day">
+      {doses.map((one) => {
+        const minutes = sure && sureOf(one) ? since(one.at, now.value) : undefined
+        const save = clover.entries.value.get(one.id)?.save
+        const small = [clockTime(one.at, local.value), whoGave(one), save === 'waiting' && words.onThisPhone, save === 'notSaved' && words.notSavedYet]
+        return (
+          <li key={one.id}>
+            <button onClick={() => open(`medicine/${one.id}`)}>
+              <span class="what">{[one.d.name?.trim() || words.unnamed, amountOf(one)].filter(Boolean).join(', ')}</span>
+              <span class={minutes === undefined ? 'unsure' : 'since'}>
+                {minutes === undefined ? words.notSure : minutes ? <>{lengthPieces(minutes).map(({ n, unit }) => <Fragment key={unit}><span>{n} <small>{unit}</small></span> </Fragment>)}<small>ago</small></> : 'Just now'}
+              </span>
+              <span class="small">{small.filter(Boolean).join(', ')}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+interface Form {
+  name: string
+  amount: string
+  reason: string
+  givenBy: string // A person's number. Empty is whoever holds the phone.
+  at: number | undefined // Without one it's now.
+}
+const formOf = ({ at, d }: Dose, amount: string): Form => ({ name: d.name ?? '', amount, reason: d.reason ?? '', givenBy: d.givenBy ? String(d.givenBy) : '', at })
+const blank: Form = { name: '', amount: '', reason: '', givenBy: '', at: undefined }
+
+export function Medicine({ id }: { id: string }) {
+  const entry = clover.entries.value.get(id)?.entry
+  const old = entry?.kind === 'medicine' ? entry : undefined
+  const [filled, setForm] = useState<Form | undefined>(() => old && formOf(old, amountOf(old)))
+  const [more, setMore] = useState(!!old?.d.reason || !!old?.d.givenBy)
+  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
+  const box = useRef<HTMLDivElement>(null)
+  const answer = useAnswer()
+  useEffect(() => void clover.loadKinds('medicine'), [])
+
+  // What was here while this sheet was open, and isn't anymore, has been removed.
+  const seen = useRef(new Set<string>())
+  for (const one of entries.value) if (one.kind === 'medicine') seen.current.add(one.id)
+  const gone = new Set([...seen.current].filter((one) => !clover.entries.value.has(one)))
+  const number = child.value?.number ?? 1
+  const heard = typeof answer === 'object' ? answer.doses : []
+  const doses = givenLately(entries.value, heard, gone, number, now.value)
+  const before = givenBefore([...entries.value, ...heard], number)
+  const form = filled ?? (before.length ? undefined : blank)
+
+  const state = clover.state.value
+  const sure = state.timeQuality !== 'unknown' && !(typeof answer === 'object' && answer.utc === null)
+  const twin = form && maybeSame(doses, { ...(old ? { id: old.id } : {}), name: form.name, at: form.at ?? now.value }, now.value, me.value, answered)
+  const set = (some: Partial<Form>) => setForm((was) => ({ ...(was ?? blank), ...some }))
+  const start = (some: Partial<Form>) => {
+    set({ ...blank, ...some })
+    requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+  }
+
+  const save = () => {
+    if (!form) return
+    const name = form.name.trim()
+    const givenBy = form.givenBy ? Number(form.givenBy) : undefined
+    if (old) {
+      void change(old.id, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, amount: form.amount.trim() || null, unit: null, reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
+    } else {
+      void other({
+        kind: 'medicine', ...theChild(), ...(form.at === undefined ? {} : { at: form.at }),
+        d: { name, ...(form.amount.trim() ? { amount: form.amount.trim() } : {}), ...(form.reason.trim() ? { reason: form.reason.trim() } : {}), ...(givenBy ? { givenBy } : {}), ...(answer === 'none' ? { unsent: true } : {}) },
+      })
+    }
+    shut()
+  }
+
+  const miss = answer === 'none' && <p class="aside miss"><Icon name="apart" size={20} />{words.mayMiss(state.heardAt, now.value, local.value)}</p>
+  const foot = form && (
+    <>
+      {miss}
+      {twin ? (
+        <div class="same" role="group" aria-label={words.same}>
+          <p role="alert">{words.sameDose({ name: twin.d.name?.trim() !== form.name.trim() ? twin.d.name?.trim() : undefined, at: twin.at, sure: sure && sureOf(twin) }, twin.by === me.value ? 'you' : nameOf(twin.by), local.value)}</p>
+          <button class="wide" onClick={() => { if (old) shut(); else setForm(undefined) }}>{words.same}</button>
+          <button class="wide" onClick={() => setAnswered(new Set([...answered, ...doses.map((one) => one.id)]))}>{words.different}</button>
+        </div>
+      ) : <button class="wide chief" disabled={!form.name.trim() || (!sure && form.at === undefined)} onClick={save}>{words.save}</button>}
+    </>
+  )
+
+  return (
+    <Sheet title={old ? words.changeDose : words.medicine} kind="care medicine" foot={foot}>
+      {!old && doses.length > 0 && <h3 id="past-day">{words.pastDay}</h3>}
+      {!old && <Given doses={doses} sure={sure} answer={answer} />}
+      {!old && !form && miss}
+      {!old && before.length > 0 && <Before all={before} form={form} start={start} />}
+      {form && (
+        <div class="form" ref={box}>
+          <div class="pair-fields">
+            <Field name={words.whatItWas} value={form.name} most={80} onType={(name) => set({ name })} onSave={(name) => set({ name })} />
+            <Field name={words.howMuch} value={form.amount} most={40} onType={(amount) => set({ amount })} onSave={(amount) => set({ amount })} />
+          </div>
+          <At at={form.at} onChange={(at) => set({ at })} sure={sure} />
+          {more ? (
+            <>
+              <Field name={words.reason} value={form.reason} most={120} onType={(reason) => set({ reason })} onSave={(reason) => set({ reason })} />
+              {people.value.length > 1 && (
+                <Choice title={words.whoGave} value={form.givenBy || String(me.value ?? '')} options={people.value.map((one) => ({ value: String(one.number), name: one.name }))} onChange={(who) => set({ givenBy: who === String(me.value) ? '' : who })} />
+              )}
+            </>
+          ) : <button class="quiet" onClick={() => setMore(true)}>{words.moreAboutIt}</button>}
+          {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
+        </div>
+      )}
+      <HealthCard title={medicineTrouble} told={medicineFoot(family.value.country, child.value?.name ?? '')} doctor={!family.value.country} />
+    </Sheet>
+  )
+}
+
+// One tap fills in the form with what was given the last time. Nothing is logged until Save.
+function Before({ all, form, start }: { all: readonly Previous[]; form: Form | undefined; start: (form: Partial<Form>) => void }) {
+  const is = (one: Previous) => form?.name === one.name && form.amount === one.amount
+  return (
+    <div class="before" role="group" aria-label={words.givenBefore}>
+      <div class="chips">
+        {all.map((one) => <button key={one.name + one.amount} aria-pressed={is(one)} onClick={() => start(one)}>{one.name}{one.amount && <small>{one.amount}</small>}</button>)}
+        <button aria-pressed={!!form && !all.some(is)} onClick={() => start({})}>{words.another}</button>
+      </div>
+    </div>
+  )
+}

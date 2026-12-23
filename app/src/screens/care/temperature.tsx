@@ -1,0 +1,71 @@
+// Temperature: digits, how it was taken, and then the card for the baby's age, which nobody can save without passing.
+// The card never depends on the number.
+import { useState } from 'preact/hooks'
+import { readTemperature } from '../../core/index.ts'
+import { child, clover, family, local, log, now } from '../../state.ts'
+import { Choice, Group, Row } from '../../ui/kit.tsx'
+import { Pad, useTyped } from '../../ui/pad.tsx'
+import { open, shut } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import * as words from '../../words/care.ts'
+import { details } from '../../words/entries.ts'
+import { cardMonths, temperatureCard } from '../../words/health.ts'
+import { when } from '../../words/time.ts'
+import { other } from '../today/acts.ts'
+import { change, takeAway, theChild } from './acts.ts'
+import { fits, inRange, isWhole, pointed, range, type Scale } from './reading.ts'
+import { Country, HealthCard } from './told.tsx'
+import { At } from './when.tsx'
+
+type Way = (typeof words.ways)[number][0]
+const week = 7 * 86400
+
+export function Temperature({ id }: { id: string }) {
+  const entry = clover.entries.value.get(id)?.entry
+  const old = entry?.kind === 'temperature' ? entry : undefined
+  const [unit, setUnit] = useState<Scale>(old?.d.unit ?? clover.units.value.temperature)
+  const [typed, press] = useTyped(fits[unit], old?.d.value?.toFixed(1))
+  const [how, setHow] = useState(old?.d.how === 'unknown' ? undefined : old?.d.how)
+  const [at, setAt] = useState(old?.at)
+  const [folded, setFolded] = useState(!!old)
+
+  const shown = pointed(typed, unit)
+  const read = readTemperature(shown)
+  const value = 'value' in read && inRange(read.value, unit) ? read.value : undefined
+  const slipped = value === undefined && !!typed && isWhole(typed, unit)
+  const months = cardMonths(child.value, now.value, local.value)
+  const before = log.value.others.filter((one) => one.kind === 'temperature' && one.id !== id && one.at <= now.value && now.value - one.at < week).reverse().slice(0, 5)
+
+  const save = () => {
+    if (value === undefined) return
+    const d = { value, unit, how: how ?? ('unknown' as const) }
+    if (old) void change(old.id, { ...(at === undefined ? {} : { at }), d })
+    else void other({ kind: 'temperature', ...theChild(), ...(at === undefined ? {} : { at }), d })
+    shut()
+  }
+  const number = <>{shown || <span class="none">{unit === 'C' ? '37.0' : '98.6'}</span>}</>
+
+  return (
+    <Sheet title={old ? words.changeDose : words.temperature} kind="care temperature">
+      <div class="reading">
+        {folded ? <button class="typed" aria-label={`${shown}. ${words.changeDigits}`} onClick={() => setFolded(false)}>{number}</button> : <p class="typed" aria-live="polite">{number}</p>}
+        <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}</button>
+        {slipped && <p class="aside" role="status">{words.range(...range[unit], unit)}</p>}
+      </div>
+      <div class={`padfold ${folded ? 'folded' : ''}`} inert={folded}><div><Pad press={press} point /></div></div>
+      <Choice<Way>
+        title={words.howTaken} value={how} options={words.ways.map(([value, name]) => ({ value, name }))}
+        onChange={(way) => { setHow(way); if (value !== undefined) setFolded(true) }} none={() => setHow(undefined)}
+      />
+      <At at={at} onChange={setAt} />
+      <HealthCard told={temperatureCard(family.value.country, months, child.value?.name ?? '', unit)} doctor><Country /></HealthCard>
+      <button class="wide chief" disabled={value === undefined} onClick={save}>{words.save}{value !== undefined && ` ${value.toFixed(1)} °${unit}`}</button>
+      {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
+      {!old && before.length > 0 && (
+        <Group title={words.earlier}>
+          {before.map((one) => <Row key={one.id} name={details(one, now.value, local.value)} value={when(one.at, now.value, local.value)} onClick={() => open(`temperature/${one.id}`)} />)}
+        </Group>
+      )}
+    </Sheet>
+  )
+}

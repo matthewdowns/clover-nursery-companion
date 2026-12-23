@@ -1,0 +1,64 @@
+// A health text, large, with whoever there is to call, and whose words they are
+import type { ComponentChildren } from 'preact'
+import { contactsOf } from '../../core/index.ts'
+import { clover, family, local, now } from '../../state.ts'
+import { Call } from '../../ui/kit.tsx'
+import { open } from '../../ui/route.ts'
+import { addDoctor, callDoctor, callOutOfHours, inUk, inUs } from '../../words/care.ts'
+import { checkedOn, gettingOld, saidBy, type Line, type Source, type Told } from '../../words/health.ts'
+
+// `alone` leaves out the number for the night, where there's only room for one.
+export function CallDoctor({ alone = false }: { alone?: boolean }) {
+  const { doctor, outOfHours } = contactsOf(clover.single('contacts'))
+  return (
+    <>
+      {doctor?.phone ? <Call name={callDoctor} number={doctor.phone} note={doctor.phone} /> : <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
+      {outOfHours?.phone && !alone && <Call name={callOutOfHours} number={outOfHours.phone} note={[outOfHours.name, outOfHours.phone].filter(Boolean).join(', ')} />}
+    </>
+  )
+}
+
+// A number of three digits is in the name already.
+export const CallLine = ({ name, number, url, note }: Line) =>
+  number ? <Call name={name} number={number} note={[number.length > 3 && number, note].filter(Boolean).join('\n')} />
+  : <a class="wide call" href={url} target="_blank" rel="noreferrer"><span>{name}{note && <small>{note}</small>}</span></a>
+
+// The pages it's from. A tap shows them, and after a year the day they were read shows by itself.
+export function From({ from }: { from: readonly Source[] }) {
+  if (!from.length) return null
+  const old = gettingOld(from, now.value, local.value)
+  return (
+    <details class="from">
+      <summary>{saidBy(from)}{old && `. ${old}`}</summary>
+      <ul>
+        {from.map((one) => <li key={one.url}><a href={one.url} target="_blank" rel="noreferrer">{one.page}<small>{checkedOn(one.checked, local.value)}</small></a></li>)}
+      </ul>
+    </details>
+  )
+}
+
+interface Props {
+  told: Told
+  title?: string
+  doctor?: boolean // With the family's own number
+  children?: ComponentChildren
+}
+export function HealthCard({ told: { lead, lines, calls, from }, title, doctor = false, children }: Props) {
+  return (
+    <section class="health">
+      {title && <h3>{title}</h3>}
+      <p class="lead">{lead}</p>
+      {lines.map((one) => <p key={one}>{one}</p>)}
+      {children}
+      {(doctor || calls.length > 0) && <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>}
+      <From from={from} />
+    </section>
+  )
+}
+
+// Until somebody has said where they live, one tap says it for the whole family.
+export function Country() {
+  if (family.value.country || clover.state.value.you?.role !== 'parent') return null
+  const live = (country: string) => void clover.share('family', { country })
+  return <div class="chips"><button onClick={() => live('US')}>{inUs}</button><button onClick={() => live('GB')}>{inUk}</button></div>
+}
