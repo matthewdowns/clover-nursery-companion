@@ -100,6 +100,7 @@ interface Stamps {
   editedPhone?: number
   removed?: boolean
   removedAt?: number
+  textDropped?: boolean // Removed so long ago that Clover has erased its note and details
   short?: boolean // Its long texts were cut
   raw?: unknown // What newer firmware wrote and this one can't name
 }
@@ -215,6 +216,7 @@ export interface Cue {
 export interface Now {
   seq: number
   utc: number | null
+  zone?: ZoneSetting
   room?: Room
   running?: Entry[]
   last?: Partial<Record<'feed' | 'diaper' | 'sleep' | 'pump', Entry | null>>
@@ -268,6 +270,24 @@ export interface Settings {
   nightLightLevel: number
   feedingGlow: 'off' | 'on'
 }
+
+// A network's name can be any 32 bytes. If it isn't plain text, `bytes` has the real one in base64: send that back.
+export interface WifiName {
+  ssid: string
+  bytes?: string
+}
+export type WifiResult = 'joining' | 'joined' | 'wrong_password' | 'not_found' | 'no_address' | 'refused' | 'not_saved'
+export interface Wifi {
+  network: (WifiName & { connected: boolean; signal: number | null; address: string | null }) | null
+  try: (WifiName & { result: WifiResult }) | null // The last new network since Clover started
+  hotspot: { held: boolean; left: number | null } | null
+}
+export interface WifiNetworks {
+  scanning: boolean // Ask again each second while it is.
+  age: number | null
+  networks: (WifiName & { signal: number; open: boolean })[]
+}
+export type WifiWish = ({ ssid: string } | { bytes: string }) & { password?: string }
 
 export interface PhoneInList {
   phone: number

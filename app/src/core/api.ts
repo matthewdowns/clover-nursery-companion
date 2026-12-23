@@ -1,7 +1,8 @@
 // Every route the app uses, with its limits and errors. Nothing here keeps anything.
 import type {
   AccessList, Change, ChangesPage, ChangesReply, Cue, Doses, Entry, EntriesPage, Hello, HistoryPage, JoinReply, Kind, Lights,
-  LightsWish, Now, RestoreReply, RoomHistory, Settings, Shift, TimeQuality, ZoneSetting,
+  LightsWish, Now, RestoreReply, RoomHistory, Settings, Shift, TimeQuality, Wifi, WifiNetworks,
+  WifiWish, ZoneSetting,
 } from './types.ts'
 
 // Codes from Clover, and three of the app's own: `away` (no answer), `late` (none in time) and
@@ -9,7 +10,8 @@ import type {
 export type ErrorCode =
   | 'bad_request' | 'not_joined' | 'ended' | 'wrong_page' | 'not_allowed' | 'wrong_code' | 'refused' | 'not_found'
   | 'too_slow' | 'full' | 'joined' | 'last_parent' | 'too_large' | 'too_many' | 'wrong_name' | 'wait' | 'no_memory'
-  | 'starting' | 'damaged' | 'erasing' | 'wrong_token' | 'live_full' | 'not_saved'
+  | 'starting' | 'damaged' | 'erasing' | 'wrong_token' | 'live_full' | 'not_saved' | 'no_time'
+  | 'hold_button'
   | 'away' | 'late' | 'strange'
 
 export class ApiError extends Error {
@@ -32,7 +34,7 @@ export class ApiError extends Error {
 }
 
 // How long to leave Clover alone, in seconds, when it doesn't say so with Retry-After
-const waits: Partial<Record<ErrorCode, number>> = { wait: 60, starting: 2, erasing: 5 }
+const waits: Partial<Record<ErrorCode, number>> = { wait: 60, starting: 2, erasing: 5, live_full: 10 }
 
 export interface ApiOptions {
   origin?: string // Such as http://clover.local. The page's own if it's left out.
@@ -153,4 +155,13 @@ export class Api {
   setSettings = (wish: Partial<Settings>) => this.#ask<Settings>('settings', {}, wish)
   clock = (utc?: number, zone?: ZoneSetting) =>
     this.#ask<{ timeQuality: TimeQuality }>('clock', {}, { utc, zone })
+
+  wifi = () => this.#ask<Wifi>('wifi')
+  networks = () => this.#ask<WifiNetworks>('wifi/networks')
+  // Its answer only says that the try has begun. Ask `wifi` each second for how it went. This phone may lose
+  // Clover meanwhile.
+  joinNetwork = (wish: WifiWish) => this.#ask<Wifi>('wifi', {}, wish)
+  restart = () => this.#ask<{ restarting: true }>('restart', {}, {})
+  // Over the setup hotspot only: the code that lets this phone in at home
+  handover = () => this.#ask<{ code: string; link: string; left: number }>('handover', {}, {})
 }
