@@ -128,7 +128,7 @@ export function helplines(country: Country): readonly Line[] {
 const emergency = (country: Country) => (country === 'US' ? 'call 911' : country === 'GB' ? 'call 999 or go to A&E' : 'call your emergency number')
 
 // A number never stands alone at the start of a line.
-const tie = (words: string) => words.replace(/ (?=°)|(?<=\bcall) (?=\d)/g, '\u00a0')
+const tie = (words: string) => words.replace(/ (?=°)|(?<=\bcall|\d to) (?=\d)|(?<=\d) (?=[a-z])/g, '\u00a0')
 const told = (lead: string, from: readonly Source[], lines: readonly string[] = [], calls: readonly Line[] = []): Told => ({ lead: tie(lead), lines: lines.map(tie), calls, from })
 const who = (name: string) => name || 'your baby'
 
