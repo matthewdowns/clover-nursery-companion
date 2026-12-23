@@ -1,15 +1,16 @@
 // Phones that log, edit and undo while everything around them fails. Whatever happens, nothing that was
 // kept may be lost, nothing may be there twice, and "saved" may only mean that Clover has it.
+// Each file in unit/ that uses this has its own share of the runs, so that they go at the same time.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { sameContent } from '../../src/core/model.ts'
-import type { Clover } from '../../src/core/store.ts'
-import type { Entry } from '../../src/core/types.ts'
-import { FakeClover, type Fault, type Phone } from '../fake.ts'
-import { Browser, openPage, random } from '../page.ts'
+import { sameContent } from '../src/core/model.ts'
+import type { Clover } from '../src/core/store.ts'
+import type { Entry } from '../src/core/types.ts'
+import { FakeClover, type Fault, type Phone } from './fake.ts'
+import { Browser, openPage, random } from './page.ts'
 
 const start = 1798000000
-const runs = Number(process.env.FUZZ_RUNS ?? 120)
+const runs = Number(process.env.FUZZ_RUNS ?? 120) // For one phone, and as many for two
 const only = process.env.FUZZ_SEED
 
 type Dice = ReturnType<typeof random>
@@ -57,9 +58,10 @@ async function act(page: Page, dice: Dice, note: string, kept: Map<string, Entry
 
 const faults: Fault[] = ['before', 'after', 'after', 'partly', 'afterSaving', 'starting', 'full']
 
-for (const phones of [1, 2]) {
-  test(`${phones} ${phones === 1 ? 'phone' : 'phones'}, ${runs} runs of random failures`, async () => {
-    for (let run = 1; run <= runs; run++) {
+export function fuzzing(phones: 1 | 2, share: number, shares: number) {
+  const mine = Array.from({ length: runs }, (_, i) => i + 1).filter((run) => run % shares === share)
+  test(`${phones} ${phones === 1 ? 'phone' : 'phones'}, ${mine.length} runs of random failures`, async () => {
+    for (const run of mine) {
       const seed = only ? Number(only) : run + phones * 100_000
       try {
         await fuzz(seed, phones)
