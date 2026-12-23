@@ -16,7 +16,7 @@
 .airnow b { display: block; font: var(--weight) calc(var(--measure) * var(--px))/calc(38 * var(--px)) var(--face, var(--font)); letter-spacing: var(--figure-space); white-space: nowrap; color: var(--sheet-ink); }
 .airnow b small { margin-left: .28em; font: 500 calc(15 * var(--px))/1 var(--font); letter-spacing: 0; }
 .airnow .silent { font: 600 calc(15 * var(--px))/calc(38 * var(--px)) var(--font); letter-spacing: 0; }
-.airnow span { display: block; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
+.airnow span { display: block; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.02em; }
 [data-look=hills] .airnow { --measure: 38; --weight: 400; --face: var(--serif); }
 [data-look=bloom] .airnow { --measure: 30; --weight: 600; }
 [data-look=blocks] .airnow { --measure: 38; --weight: 700 condensed; }

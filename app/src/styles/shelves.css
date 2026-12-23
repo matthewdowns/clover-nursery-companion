@@ -21,7 +21,7 @@
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
-.shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: calc(16 * var(--px)); }
+.shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: min(calc(16 * var(--px)), max(16px, 9cqi)); }
 .shelf .pair .nod { flex: 1.62; white-space: nowrap; }
 .shelf .pair .odd { flex: 1.4; flex-direction: column; gap: 1px; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); white-space: normal; }
 .shelf .pair .eat:only-child { flex: 1; }
@@ -57,7 +57,7 @@
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
   .eat .disc { width: 42px; height: 42px; font-size: 26px; }
-  .shelf .pair .nod { font-size: calc(16 * var(--px)); }
+  .shelf .pair .nod { font-size: min(calc(16 * var(--px)), max(16px, 8cqi)); }
   .shelf .pair .nod .icon { display: none; }
   .eat .since i { position: static; clip-path: none; }
 }
@@ -130,6 +130,8 @@
   [data-look=hills] .shelved header { max-width: calc(var(--wide) * .4); }
   .shelved header button { text-align: right; }
   [data-size=large] .shelved { --slot: calc(40 * var(--px) + 14px); } /* Two lines */
+  [data-size=large] .shelved.plain .line { padding-bottom: 6px; }
+  [data-size=large] .shelved.plain .more { display: none; } /* The words fit without it, and each shelf says when. */
 }
 /* On the smallest phone, in larger text, there's room for one of them. */
 @media (max-height: 340px) and (min-width: 540px) {

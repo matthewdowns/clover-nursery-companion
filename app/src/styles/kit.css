@@ -43,9 +43,10 @@ legend { padding: 0; }
 .when .chips button { padding: 0 11.5px; }
 .when .digits-pad { margin-top: 10px; }
 .turns { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
-.turns span { min-width: calc(150 * var(--px)); text-align: center; }
+.turns span { min-width: min(calc(150 * var(--px)), 100%); text-align: center; }
 .turns button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 22px; background: var(--line); }
 .half { align-self: center; min-height: 44px; min-width: 56px; padding: 0 14px; margin-left: 6px; border-radius: 22px; background: var(--line); font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; }
+[data-size=large] .half { padding: 0 8px; font-size: 26px; }
 
 .card { padding: 16px 18px; border-radius: var(--corner); background: color-mix(in srgb, var(--fed) 16%, var(--sheet)); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .sheet .card h3 { padding: 0 0 6px; font-weight: 700; color: inherit; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }

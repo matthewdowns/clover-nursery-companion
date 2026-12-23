@@ -132,6 +132,7 @@
   .sheet.settings > .body > :is(.looks, .look-note) { --as-tall: min(290px, 100dvh - 150px - var(--bottom)); margin: 12px 0 0; }
   .sheet.settings > .body > .looks { float: left; max-width: 72%; height: var(--as-tall); }
   .sheet.settings > .body > .look-note { min-height: var(--as-tall); display: grid; align-content: center; }
+  [data-size=large] .settings .look-note b { font-size: min(calc(32 * var(--px)), 8.5vw); }
   .settings .looks::before, .settings .looks::after { flex: 1 0 0; }
   .settings .looks ~ .nights { clear: both; }
 }

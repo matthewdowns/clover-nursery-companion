@@ -119,6 +119,8 @@
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
+[data-size^=large] .us .tile > .pair { flex-wrap: wrap; }
+[data-size^=large] .us .tile > .pair button { padding-inline: 10px; }
 .us .block .spoken { padding: 0 11px 20px; }
 .us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: -.025em; }
 .us .block .spoken .brief { font-size: min(calc(84 * var(--px)), 25cqw); line-height: .86; }
@@ -237,5 +239,7 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   [data-look=blocks] .us .kept { padding-top: 23px; } /* Its buttons begin under the Close button. */
   [data-look=blocks][data-time=evening] .us:not(.heart) > header .shut { --on: #ffeee2; } /* It stands on another block here. */
   [data-look=bloom] .us .spoken { padding: 58px 84px 0; }
-  [data-look=blocks] .ways-to-open { grid-template-columns: auto 1fr; gap: 24px; min-height: 56px; align-items: center; }
+  .us .block .spoken :is(b, textarea) { font-size: min(calc(58 * var(--px)), 10.5cqw); } /* It has about half of the sheet. */
+  .us .block .spoken .brief { font-size: min(calc(84 * var(--px)), 12.5cqw); }
+  [data-look=blocks] .ways-to-open { grid-template-columns: auto minmax(180px, 1fr); gap: 24px; min-height: 56px; align-items: center; }
 }

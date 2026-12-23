@@ -88,7 +88,7 @@
 :is([data-size=larger], [data-size=large]) .tile h2 small { display: block; min-height: calc(20 * var(--px)); } /* Always below it, or a tile would get lower with "0 min". */
 .pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
-.dock > .pair button { background: var(--tile); color: var(--tile-ink); }
+.dock > .pair button { padding-inline: 8px; background: var(--tile); color: var(--tile-ink); }
 .pair button { flex: 1; min-height: var(--keys); display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--key); font-weight: 600; font-size: calc(16 * var(--px)); letter-spacing: -.2px; }
 .pair .icon { flex: none; }
 

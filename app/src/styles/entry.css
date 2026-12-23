@@ -25,10 +25,10 @@
 
 /* The headline. A fact with a ground can be typed over, and one with a dashed edge was only assumed. */
 .sheet.entry > header { align-items: flex-start; padding: 20px 14px 0 24px; }
-.sheet.entry > header h2 { font-size: min(calc(42 * var(--px)), 15vw); line-height: 1.1; }
-[data-look=hills] .sheet.entry > header h2 { font-size: min(calc(54 * var(--px)), 17vw); line-height: 1; }
-[data-look=bloom] .sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vw); line-height: 1.18; }
-.sheet.entry.long > header h2 { font-size: min(calc(30 * var(--px)), 11vw); line-height: 1.16; }
+.sheet.entry > header h2 { font-size: min(calc(42 * var(--px)), 15vmin); line-height: 1.1; }
+[data-look=hills] .sheet.entry > header h2 { font-size: min(calc(54 * var(--px)), 17vmin); line-height: 1; }
+[data-look=bloom] .sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin); line-height: 1.18; }
+.sheet.entry.long > header h2 { font-size: min(calc(30 * var(--px)), 11vmin); line-height: 1.16; }
 .told { padding: 0 .24em; margin-left: -.24em; border-radius: .34em; background: var(--line); }
 .guess { outline: 2px dashed color-mix(in srgb, var(--sheet-ink) 42%, transparent); outline-offset: -2px; }
 span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
@@ -207,13 +207,14 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   [data-size=large] .quarters > div { grid-template-columns: calc(56 * var(--px)) repeat(2, 1fr); }
   [data-size=large] .quarters span { grid-row: span 2; }
   [data-size=large] .quarters .cell:nth-child(3) { margin-right: 0; }
+  [data-size=large] .cell i { font-size: min(calc(14 * var(--px)), (min(100vw, 330px) - 56 * var(--px) - 48px) / 8.8); }
 }
 .cell { position: relative; min-width: 44px; min-height: 50px; padding: 3px; display: grid; gap: 2px; border-radius: 13px; background: var(--line); }
 .cell.slept { background: var(--slept); }
 .cell.slept:has(+ .slept) { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -4px; }
 .cell.slept + .slept { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .cell[aria-pressed=true] { outline: 3px solid var(--sheet-ink); outline-offset: -1px; z-index: 1; }
-.cell i { display: grid; place-items: center; border-radius: 10px; font-style: normal; font-weight: 600; font-size: calc(14 * var(--px)); line-height: calc(20 * var(--px)); background: color-mix(in srgb, var(--sheet-ink) 18%, var(--sheet)); color: var(--sheet-ink); }
+.cell i { display: grid; place-items: center; border-radius: 10px; font-style: normal; font-weight: 600; font-size: min(calc(14 * var(--px)), 24px); line-height: calc(20 * var(--px)); background: color-mix(in srgb, var(--sheet-ink) 18%, var(--sheet)); color: var(--sheet-ink); }
 .cell i.fed { background: var(--fed); }
 .cell i.changed { background: var(--changed); }
 :is([data-time=evening], [data-time=night]) .cell i:is(.fed, .changed) { color: var(--sheet); }
@@ -234,7 +235,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   .palette:has(> :nth-child(7)) { grid-template-columns: repeat(3, 1fr); }
   .palette > :last-child:nth-child(3n + 2) { grid-column: span 2; }
 }
-.palette button { min-height: 56px; border-radius: 18px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(20 * var(--px)); background: var(--line); }
+.palette button { min-height: 56px; border-radius: 18px; font-weight: 600; font-size: min(calc(17 * var(--px)), 8vw); line-height: calc(20 * var(--px)); background: var(--line); }
 .palette button:disabled { opacity: .5; }
 .palette small { display: block; font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); }
 .palette .chief { background: var(--chief); color: var(--chief-ink); }
