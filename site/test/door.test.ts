@@ -47,7 +47,11 @@ const wears = (page: Page, look: Look, time: string) => page.waitForFunction(([l
   return phones.length === 1 && [document, phones[0]!.contentDocument!].every((one) => one.documentElement.dataset.look === look && one.documentElement.dataset.time === time)
     && [...document.querySelectorAll<HTMLAnchorElement>('.try, .over')].every((one) => one.search.startsWith(`?look=${look}&at=2026-12-22T${time === 'night' ? '03' : 14}`))
 }, [look, time] as const)
-const choose = (page: Page, name: string) => page.locator('label', { hasText: new RegExp(`^${name}$`, 'i') }).click()
+// In the instant in which a page changes, a browser hears no taps. Whoever sees that nothing happened taps again.
+const choose = async (page: Page, name: string) => {
+  const chip = page.locator('label', { hasText: new RegExp(`^${name}$`, 'i') })
+  while (!await chip.getByRole('radio').isChecked()) await chip.click()
+}
 const app = (page: Page) => page.frameLocator('iframe')
 const inside = (page: Page) => page.frames().at(-1)!
 
@@ -82,7 +86,11 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       document.title = 'before'
       location.reload()
     })
-    await page.waitForFunction(() => document.querySelector('iframe')!.contentDocument!.title !== 'before')
+    await page.waitForFunction(() => {
+      const { title, body } = document.querySelector('iframe')!.contentDocument!
+      return title !== 'before' && body?.innerText.includes('ago')
+    })
+    await wears(page, 'hills', 'day')
     await choose(page, 'bloom')
     await wears(page, 'bloom', 'day')
     assert.match(await today.innerText(), /min\s*ago/)
@@ -97,12 +105,16 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       const chip = document.querySelector<HTMLInputElement>(`[value=${look}]`)!
       const from = chip.closest('label')!.getBoundingClientRect()
       chip.click()
-      const grows = (one: Document) => one.getAnimations().some((move) => (move as CSSAnimation).animationName === 'reveal')
-      while (!grows(document) || !grows(phone.contentDocument!)) await new Promise(requestAnimationFrame)
+      const grown = async (one: Document) => {
+        while (!one.getAnimations().some((move) => (move as CSSAnimation).animationName === 'reveal')) await new Promise(requestAnimationFrame)
+        return ['--x', '--y', '--whole'].map((name) => parseFloat(one.documentElement.style.getPropertyValue(name))) as [number, number, number]
+      }
+      // The page's own begins once the phone has changed.
+      const there = await grown(phone.contentDocument!)
+      const here = await grown(document)
       const { left, top, width } = phone.getBoundingClientRect()
       const scale = width / phone.offsetWidth
-      const [here, there] = [document, phone.contentDocument!].map((one) => ['--x', '--y', '--whole'].map((name) => parseFloat(one.documentElement.style.getPropertyValue(name)))) as [number[], number[]]
-      return [here, [left + there[0]! * scale, top + there[1]! * scale, there[2]! * scale], [from.left + from.width / 2, from.top + from.height / 2, here[2]!]].map((one) => one.map(Math.round))
+      return [here, [left + there[0] * scale, top + there[1] * scale, there[2] * scale], [from.left + from.width / 2, from.top + from.height / 2, here[2]]].map((one) => one.map(Math.round))
     }, look)
     // The second begins before the first is over.
     for (const look of ['bloom', 'blocks'] as const) {
