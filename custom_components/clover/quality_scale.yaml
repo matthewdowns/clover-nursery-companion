@@ -1,0 +1,88 @@
+# Home Assistant's own checklist: https://developers.home-assistant.io/docs/core/integration-quality-scale/
+# The docs are in docs/v2/connect.md.
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling: done
+  brands: done
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: exempt
+    comment: It needs nothing beyond Home Assistant.
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: It has no conditions of its own.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: It has no triggers of its own.
+  entity-event-setup:
+    status: exempt
+    comment: Clover is asked, and sends no events.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: exempt
+    comment: There are no options. What it may do is ticked in Clover's app.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner:
+    status: todo
+    comment: The manifest doesn't name anyone yet.
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery: done
+  discovery-update-info: done
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: Each entry is one Clover, which is one device.
+  entity-category:
+    status: exempt
+    comment: No entity is about Clover's settings or its health.
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: There are few entities, and a family ticks the ones it wants.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: A lost key asks to sign in again. Nothing else needs a person.
+  stale-devices:
+    status: exempt
+    comment: Each entry is one Clover, which is one device.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: It has no dependency.
+  inject-websession: done
+  strict-typing: done

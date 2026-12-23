@@ -1,0 +1,65 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "sleep": {
+        "default": "mdi:sleep-off",
+        "state": {
+          "on": "mdi:sleep"
+        }
+      }
+    },
+    "button": {
+      "asleep": {
+        "default": "mdi:sleep"
+      },
+      "awake": {
+        "default": "mdi:sleep-off"
+      },
+      "dirty": {
+        "default": "mdi:emoticon-poop"
+      },
+      "feed_left": {
+        "default": "mdi:arrow-left-circle-outline"
+      },
+      "feed_right": {
+        "default": "mdi:arrow-right-circle-outline"
+      },
+      "stop_feed": {
+        "default": "mdi:stop-circle-outline"
+      },
+      "wet": {
+        "default": "mdi:water-outline"
+      }
+    },
+    "light": {
+      "left_flower": {
+        "default": "mdi:flower"
+      },
+      "right_flower": {
+        "default": "mdi:flower-outline"
+      }
+    },
+    "sensor": {
+      "air_index": {
+        "default": "mdi:weather-windy"
+      },
+      "last_diaper": {
+        "default": "mdi:human-baby-changing-table"
+      },
+      "last_feed": {
+        "default": "mdi:baby-bottle-outline"
+      },
+      "last_feed_side": {
+        "default": "mdi:swap-horizontal"
+      },
+      "sleep_since": {
+        "default": "mdi:clock-outline"
+      }
+    }
+  },
+  "services": {
+    "log": {
+      "service": "mdi:notebook-edit-outline"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+log:
+  fields:
+    kind:
+      required: true
+      example: bottle
+      selector:
+        select:
+          translation_key: kind
+          options:
+            - breast
+            - bottle
+            - tube
+            - solids
+            - pump
+            - diaper
+            - sleep
+            - medicine
+            - temperature
+            - bath
+            - tummy
+            - note
+            - custom
+    details:
+      example: '{"ml": 90}'
+      selector:
+        object:
+    at:
+      example: "2026-03-14 08:30:00"
+      selector:
+        datetime:
+    duration:
+      example: "00:10:00"
+      selector:
+        duration:
+    note:
+      example: Took it all
+      selector:
+        text:
+          multiline: true
+    child:
+      example: 2
+      selector:
+        number:
+          min: 1
+          max: 8
+          mode: box
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: clover

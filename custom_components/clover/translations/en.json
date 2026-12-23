@@ -1,0 +1,221 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Clover",
+        "description": "Make a key for Home Assistant in Clover's app, under Settings. Then put it here.",
+        "data": {
+          "host": "Address",
+          "api_key": "Key"
+        },
+        "data_description": {
+          "host": "What opens Clover in a browser: its name or its address.",
+          "api_key": "32 letters and digits. Spaces don't matter."
+        }
+      },
+      "key": {
+        "title": "Connect Clover",
+        "description": "Clover is at {host}. Make a key for Home Assistant in its app, under Settings. Then put it here.",
+        "data": {
+          "api_key": "Key"
+        },
+        "data_description": {
+          "api_key": "32 letters and digits. Spaces don't matter."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Clover needs a new key",
+        "description": "The key doesn't open Clover anymore. Someone removed it, or started Clover over. Make a new one in Clover's app, under Settings. Then put it here.",
+        "data": {
+          "api_key": "Key"
+        },
+        "data_description": {
+          "api_key": "32 letters and digits. Spaces don't matter."
+        }
+      },
+      "reconfigure": {
+        "title": "Clover's address",
+        "description": "Home Assistant looks for Clover at {host}. The key stays the same.",
+        "data": {
+          "host": "Address"
+        },
+        "data_description": {
+          "host": "What opens Clover in a browser: its name or its address."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Clover didn't answer at this address. Is it plugged in, and on the same network?",
+      "invalid_auth": "Clover doesn't know this key. Copy it again, or make a new one."
+    },
+    "abort": {
+      "already_configured": "This Clover is connected.",
+      "cannot_connect": "Clover didn't answer."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "sleep": {
+        "name": "Sleep",
+        "state": {
+          "off": "Awake",
+          "on": "Asleep"
+        }
+      }
+    },
+    "button": {
+      "asleep": {
+        "name": "Asleep"
+      },
+      "awake": {
+        "name": "Awake"
+      },
+      "dirty": {
+        "name": "Dirty diaper"
+      },
+      "feed_left": {
+        "name": "Feed left"
+      },
+      "feed_right": {
+        "name": "Feed right"
+      },
+      "stop_feed": {
+        "name": "Stop feed"
+      },
+      "wet": {
+        "name": "Wet diaper"
+      }
+    },
+    "light": {
+      "left_flower": {
+        "name": "Left flower",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "breathing": "Breathing",
+              "night": "Night light",
+              "off": "Steady"
+            }
+          }
+        }
+      },
+      "right_flower": {
+        "name": "Right flower",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "breathing": "Breathing",
+              "night": "Night light",
+              "off": "Steady"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "air_index": {
+        "name": "Air index"
+      },
+      "last_diaper": {
+        "name": "Last diaper"
+      },
+      "last_feed": {
+        "name": "Last feed"
+      },
+      "last_feed_side": {
+        "name": "Last feed side",
+        "state": {
+          "left": "Left",
+          "right": "Right"
+        }
+      },
+      "sleep_since": {
+        "name": "Asleep or awake since"
+      }
+    }
+  },
+  "exceptions": {
+    "conflict": {
+      "message": "Someone else changed this at the same moment. What they wrote stays."
+    },
+    "full": {
+      "message": "Clover's storage is full."
+    },
+    "not_ticked": {
+      "message": "Home Assistant's key may not log this. A parent can tick it in Clover's app, under Settings."
+    },
+    "out_of_reach": {
+      "message": "Can't reach Clover. Try again in a moment."
+    },
+    "refused": {
+      "message": "Clover can't use this value for {field}."
+    },
+    "running": {
+      "message": "Another feed or sleep is running. End that one first."
+    },
+    "said_no": {
+      "message": "Clover said: {say}"
+    },
+    "signed_out": {
+      "message": "Clover doesn't know Home Assistant's key anymore."
+    },
+    "unknown": {
+      "message": "This entry isn't Home Assistant's to change."
+    }
+  },
+  "selector": {
+    "kind": {
+      "options": {
+        "bath": "Bath",
+        "bottle": "Bottle",
+        "breast": "Breast feed",
+        "custom": "Something else",
+        "diaper": "Diaper",
+        "medicine": "Medicine",
+        "note": "Note",
+        "pump": "Pump",
+        "sleep": "Sleep",
+        "solids": "Solids",
+        "temperature": "Temperature",
+        "tube": "Tube feed",
+        "tummy": "Tummy time"
+      }
+    }
+  },
+  "services": {
+    "log": {
+      "name": "Log",
+      "description": "Writes something that has happened in Clover's log.",
+      "fields": {
+        "kind": {
+          "name": "Kind",
+          "description": "What happened. The key has to be ticked for it."
+        },
+        "details": {
+          "name": "Details",
+          "description": "More about it, such as ml: 90 for a bottle, or what: both for a diaper."
+        },
+        "at": {
+          "name": "Time",
+          "description": "When it was, or when it began. If it's left out, it's now."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long it took. Without a time, it ended just now."
+        },
+        "note": {
+          "name": "Note",
+          "description": "A few words about it."
+        },
+        "child": {
+          "name": "Child",
+          "description": "Which child, if there's more than one: 1 is the first."
+        },
+        "config_entry_id": {
+          "name": "Clover",
+          "description": "Which Clover, if there's more than one."
+        }
+      }
+    }
+  }
+}
