@@ -192,7 +192,10 @@ jobs:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: tests/v2/home_assistant/requirements.txt
-      - name: The integration, beside the real firmware code
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The integration, and every recipe in docs/v2/connect.md, beside the real firmware code
         env:
           CLOVER_SIM: ${{ runner.temp }}/sim/clover-sim
         run: |

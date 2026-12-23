@@ -878,7 +878,7 @@ python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your ne
 7. Large-screen layouts
 8. A demo that runs in any browser, with an invented family and no Clover
 
-**Later:** an app for two children (a *Both* button, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, NFC stickers, webhooks and MQTT.
+**Later:** an app for two children (a *Both* button, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
 
 **Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 
