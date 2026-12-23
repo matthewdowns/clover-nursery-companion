@@ -1,10 +1,12 @@
 // Months of a family's log, and then their Clover is started over, or breaks. Every way from there to "it's all back".
 import assert from 'node:assert/strict'
+import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { familyAt, homeOf } from '../../demo/family.ts'
 import { childOf, personOf, type Entry, type NewEntry } from '../../src/core/index.ts'
-import type { Api } from '../../src/core/api.ts'
+import { Api } from '../../src/core/api.ts'
 import { Crc } from '../../src/core/backup.ts'
+import { newId } from '../../src/core/id.ts'
 import { until } from '../page.ts'
 import { Board } from '../sim/board.ts'
 import { apiOf, family, home, log, minute, sees, settled, tap, tellTime, words } from './family.ts'
@@ -49,6 +51,9 @@ function fileOf(versions: readonly Entry[]) {
 const choose = (one: Handset, buffer: Buffer, name = 'clover-2026-12-22.jsonl') => one.page.locator('input[type=file]').first().setInputFiles({ name, mimeType: '', buffer })
 const goTo = (one: Handset, sheet: string) => one.page.evaluate((to) => { location.hash = `#/${to}` }, sheet)
 
+// A question that just came is deaf, so that two quick taps answer one.
+const moment = (one: Handset) => one.page.waitForTimeout(450)
+
 async function download(one: Handset, button: string | RegExp) {
   const [file] = await Promise.all([one.page.waitForEvent('download'), tap(one, button)])
   return { name: file.suggestedFilename(), buffer: await readFile(await file.path()) }
@@ -69,6 +74,15 @@ async function hold(one: Handset, name: string) {
   await one.page.mouse.down()
   await one.page.waitForTimeout(2300)
   await one.page.mouse.up()
+}
+
+async function erase(one: Handset) {
+  await goTo(one, 'startover')
+  await tap(one, 'Go on without a download')
+  await tap(one, 'I can’t hold a button')
+  await one.page.waitForTimeout(900) // Until then it's deaf, so that two quick taps erase nothing.
+  await tap(one, 'Erase everything')
+  await sees(one, /Clover is empty\./, 30_000)
 }
 
 async function letIn(robin: Handset, name: string) {
@@ -140,6 +154,33 @@ check('started over by mistake: the file brings everything back, and the other p
   ash.wrong.splice(0, Infinity, ...ash.wrong.filter((one) => !/^(401|50\d) /.test(one)))
 })
 
+check('started over without a file: what the other phone still has brings it back', async (kit) => {
+  const { robin, ash, api, ashApi } = await family(kit)
+  await log(api, { kind: 'letter', d: { text: 'For the day you can read this.' } } as NewEntry)
+  await settled(robin, ash)
+  const before = await book(api)
+  await erase(robin)
+  // Whoever looks around first gets back to where it says what to do.
+  await tap(robin, 'Set it up again')
+  await sees(robin, /Who is Clover for\?/)
+  await moment(robin)
+  await tap(robin, 'Back')
+  await sees(robin, /Clover is empty\..*so do the copies on other phones/)
+
+  await sees(ash, /This phone still has 3 entries\. If that was a mistake, join again and put back what’s missing\./, 30_000)
+  await tap(ash, 'Join again')
+  await tap(ash, 'Ask to join')
+  await tap(robin, 'Let Ash in')
+  await tap(robin, /^Another parent/)
+  await sees(ash, /This phone adds 3 entries\./)
+  assert.deepEqual((await book(api)).map((one) => one.split(',')[0]), ['person Ash', 'person Robin']) // Nothing goes before somebody says so.
+  await tap(ash, 'Add them')
+  await sees(ash, /3 entries are back\./)
+  await sees(robin, /Wren.*Fed 2 h 1\d min ago/) // By itself
+  assert.deepEqual(await book(ashApi), before)
+  for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^(401|50\d) /.test(it)))
+})
+
 check('another Clover: the file on its first page, and then the other phone with what it has', async (kit) => {
   const { robin, ash, api } = await family(kit)
   await log(api, { kind: 'letter', d: { text: 'For the day you can read this.' } } as NewEntry, { kind: 'photo', d: { file: '00000000000000aa-4x3', text: 'First bath' } } as NewEntry)
@@ -178,7 +219,7 @@ check('another Clover: the file on its first page, and then the other phone with
     await tap(jo, 'Done')
     // It asks for what's still missing: how the day looks on this phone. No name, and no birth date.
     await sees(jo, /2 of 2 .*How should your day look/)
-    await jo.page.waitForTimeout(450)
+    await moment(jo)
     await tap(jo, /^Use /)
     await sees(jo, /Wren/)
     assert.deepEqual(await book(newApi), before)
@@ -237,7 +278,7 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
 
   await robin.reopen()
   await sees(robin, /How should your day look/)
-  await robin.page.waitForTimeout(450)
+  await moment(robin)
   await tap(robin, /^Use /)
   await sees(robin, /Entries are still coming back\./)
   await tap(robin, 'Look')
@@ -254,4 +295,127 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   await sees(robin, /Every entry in this file is on Clover already\./)
   await tap(robin, 'Done')
   robin.wrong.splice(0, Infinity, ...robin.wrong.filter((one) => !/^50\d /.test(one)))
+})
+
+check('another Clover, and the other phone alone has what was on the old one', async (kit) => {
+  const { robin, ash, api } = await family(kit)
+  await settled(robin, ash)
+  const before = await book(api)
+  await kit.board.kill()
+
+  const next = await Board.start()
+  try {
+    await tellTime(next)
+    const fresh = await kit.phone() // Robin's new one
+    fresh.moveTo(next)
+    await fresh.page.goto(`${home}#join=${await next.code()}`)
+    await sees(fresh, /Who’s this phone/)
+    await moment(fresh)
+    await tap(fresh, 'We had a Clover before')
+    await sees(fresh, /No file\? Another phone in the family may still have everything\. Open Clover there\./)
+    ash.moveTo(next)
+    await ash.page.reload()
+    await tap(ash, 'Put your entries back')
+    await tap(ash, 'Ask to join')
+    // Robin says first who they are. Then their phone asks about Ash by itself.
+    await tap(fresh, 'Let Ash in')
+    await fresh.page.locator('dialog').waitFor({ state: 'detached' })
+    await moment(fresh)
+    await fresh.page.getByRole('textbox').fill('Robin')
+    await tap(fresh, 'That’s me')
+    await tap(fresh, /^Another parent/)
+    await tap(ash, 'Add them')
+    // It was about to ask for a flower, a name for the baby and more. All of that is here by now.
+    await sees(fresh, /2 of 2 .*How should your day look/)
+    await moment(fresh)
+    await tap(fresh, /^Use /)
+    await sees(fresh, /Wren/)
+    assert.deepEqual(await book(apiOf(fresh.page)), before)
+    for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^(401|50\d) /.test(it)))
+  } finally {
+    await next.kill()
+  }
+})
+
+check('a full Clover says how much is back, and the rest waits', async (kit) => {
+  const { robin, ash, api } = await family(kit)
+  const { utc } = await api.hello()
+  const file = fileOf(familyAt('usual', utc! - 5 * minute, homeOf('usual'), 14).versions)
+  // Noise, which packing makes no smaller
+  for (let n = 0, full = false; !full; n += 5) {
+    const some = Array.from({ length: 5 }, (_, i) => ({ id: newId(), kind: 'letter', at: utc! - 20 * 86400 + n + i, zone: -360, loggedAt: utc!, by: 1, phone: 0, rev: 1, d: { text: randomBytes(5800).toString('base64') } }) as Entry)
+    full = (await api.restore(some)).results.some(({ result }) => result === 'full')
+  }
+  await goTo(robin, 'restore')
+  await choose(robin, file)
+  await sees(robin, /This file adds \d+ entries\./)
+  await tap(robin, 'Add them')
+  await sees(robin, /Clover is full\. .*The rest doesn’t fit\. .*Leave it at that Go on/, 30_000)
+  const before = (await everything(api)).length
+  await tap(robin, 'Go on')
+  await moment(robin)
+  await sees(robin, /Clover is full\./, 30_000)
+  assert.ok((await everything(api)).length >= before)
+  await tap(robin, 'Leave it at that')
+  await sees(robin, /Choose a file|Wren.*Today Days Book/)
+  for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^507 /.test(it)))
+})
+
+check('whoever is on the way in, or lets somebody in, gets back from every page', async (kit) => {
+  const { robin, ash, api } = await family(kit)
+  const typed = (one: Handset) => one.page.getByRole('textbox')
+  const jo = await kit.phone()
+  await jo.page.goto(`${home}#join=12345678`) // From a link that was used before
+  await sees(jo, /That didn’t work/)
+  await typed(jo).pressSequentially('5')
+  await sees(jo, /Type the code/)
+  await tap(jo, 'Back')
+  await sees(jo, /Who’s there/)
+  await moment(jo)
+  await tap(jo, 'I have a code')
+  await sees(jo, /Type the code/)
+  await moment(jo)
+  await tap(jo, 'Back')
+  await sees(jo, /Who’s there/)
+  await moment(jo)
+  await typed(jo).fill('Jo')
+  await tap(jo, 'Ask to join')
+  await sees(robin, /Jo would like to join/)
+  await tap(robin, 'Look')
+  await tap(robin, /^A helper/)
+  await sees(robin, /They can log/)
+  await tap(robin, 'Back')
+  await tap(robin, 'Don’t let them in')
+  await sees(jo, /Not this time/)
+  await tap(jo, 'Back')
+  await sees(jo, /Who’s there/)
+  assert.equal(await typed(jo).inputValue(), 'Jo')
+
+  // Ash's phone is lost, and somebody asks under that name.
+  await api.removePhone((await api.access()).phones.find((one) => one.person === 2)!.phone)
+  await typed(jo).fill('Ash')
+  await tap(jo, 'Ask to join')
+  await tap(robin, 'Look')
+  await tap(robin, 'It’s not Ash')
+  await sees(robin, /Another parent/)
+  await tap(robin, 'Back')
+  await sees(robin, /Let Ash in/)
+  await tap(robin, 'Don’t')
+  await sees(jo, /Not this time/)
+
+  // Whoever holds Clover's button gets a code that nobody's name goes with.
+  kit.board.type('!press 10.5')
+  const setup = new Api({ origin: 'http://192.168.71.1', fetch: kit.board.hotspot })
+  await until(async () => !!(await setup.wifi().catch(() => null))?.hotspot?.held, 'the hotspot is on', 30_000)
+  const { code } = (await setup.handover()) as { code: string }
+  await jo.page.goto('about:blank')
+  await jo.page.goto(`${home}#join=${code}`)
+  await sees(jo, /Who’s this phone\? Robin Ash Someone else/)
+  await moment(jo)
+  await tap(jo, 'Someone else')
+  await sees(jo, /Back .*Who’s this phone\? That’s me/)
+  await moment(jo)
+  await tap(jo, 'Back')
+  await sees(jo, /Robin Ash Someone else/)
+  for (const one of [ash, jo]) one.wrong.length = 0 // Their codes and tokens were wrong on purpose.
 })
