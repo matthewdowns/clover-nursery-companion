@@ -1,7 +1,10 @@
-# A set-up board joins its saved home network, takes its local name, and starts internet time.
+# A set-up board joins its saved home network, takes its local name, tells Home Assistant where
+# it is, and starts internet time.
 !wait 3
 !expect said Wi-Fi: joined Home, -55 dBm, 5 GHz channel 36.
 !expect said Local name: clover.local
+!expect said announces _clover._tcp on port 80
+!expect said announces _clover._tcp with id=02:00:00:C1:0E:05
 wifi
 !expect said Wi-Fi: connected to Home, -55 dBm, 5 GHz channel 36, 192.168.1.50
 !ntp

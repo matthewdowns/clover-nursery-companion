@@ -104,6 +104,12 @@ void aboutToWrite() {
   if (world().cutAtWrite && --world().cutAtWrite == 0) sim::restart("power");
 }
 
+// What the other devices on the network hear
+void announce(const std::string& what) {
+  printf("[sim] announces %s\n", what.c_str());
+  world().said += "announces " + what + "\n";
+}
+
 std::vector<std::string> split(const std::string& text, char by) {
   std::vector<std::string> parts;
   std::string part;
@@ -195,6 +201,8 @@ uint8_t WiFiClass::channel() {
   return ap ? uint8_t(ap->channel) : 0;
 }
 
+String WiFiClass::macAddress() { return "02:00:00:C1:0E:05"; }
+
 IPAddress WiFiClass::localIP() {
   const auto own = sim::boardAddress(false);
   return radio.joined ? IPAddress(own[0], own[1], own[2], own[3]) : IPAddress();
@@ -285,7 +293,13 @@ ssize_t lwip_sendto(int, const void* data, size_t size, int, const sockaddr*, so
 
 bool MDNSResponder::begin(const char* name) { return name && *name; }
 void MDNSResponder::end() {}
-bool MDNSResponder::addService(const char*, const char*, uint16_t) { return true; }
+bool MDNSResponder::addService(const char* service, const char* proto, uint16_t port) {
+  announce(std::string("_") + service + "._" + proto + " on port " + std::to_string(port));
+  return true;
+}
+void MDNSResponder::addServiceTxt(const char* service, const char* proto, const char* key, const char* value) {
+  announce(std::string("_") + service + "._" + proto + " with " + key + "=" + value);
+}
 
 bool Preferences::begin(const char* name, bool readOnly, const char* label) {
   if (!name || !*name || strlen(name) > 15) return open_ = false;

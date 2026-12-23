@@ -62,6 +62,7 @@ class WiFiClass {
   wl_status_t status();
   int8_t RSSI();
   uint8_t channel();
+  String macAddress();
   IPAddress localIP();
   IPAddress subnetMask();
   bool softAP(const char* ssid, const char* passphrase = nullptr, int channel = 1, int ssid_hidden = 0,
