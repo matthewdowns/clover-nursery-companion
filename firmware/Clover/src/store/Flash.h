@@ -113,6 +113,7 @@ class FlashFile {
   bool trim(uint32_t want);  // Cuts the file to this size. False if it was already shorter.
   bool sync();
   bool close();
+  bool isOpen() const { return open_; }
   long read(void* data, size_t size);
   bool seek(uint32_t at);
   uint32_t size();

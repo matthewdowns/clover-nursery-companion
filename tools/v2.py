@@ -129,6 +129,7 @@ QR_VECTOR = "2b4420abf7f5dfabe2978c31d83e44abdc1f5ca42041d7bd72977898c1d343f2"
 USB_IDS = {("303A", "1001")}
 FAKE_BOARD = ["tests/v2/board.cpp", "firmware/Clover/src/store/Record.cpp", "firmware/Clover/src/store/Flash.cpp",
               "firmware/Clover/src/store/CareLog.cpp", "firmware/Clover/src/store/CareLogTend.cpp",
+              "firmware/Clover/src/store/Packed.cpp", "firmware/sim/Miniz.cpp",
               "firmware/Clover/src/third_party/littlefs/lfs.c", "firmware/Clover/src/third_party/littlefs/lfs_util.c"]
 HOST_TESTS = {
     "v2-bench-test": ["tests/v2/bench.cpp", "firmware/BenchTest/src/Bench.cpp",
@@ -148,6 +149,8 @@ HOST_TESTS = {
                        "firmware/Clover/src/lights/Scenes.cpp"],
     "v2-store-test": ["tests/v2/store.cpp", *FAKE_BOARD],
     "v2-tend-test": ["tests/v2/tend.cpp", *FAKE_BOARD],
+    "v2-pack-test": ["tests/v2/pack.cpp", *FAKE_BOARD, "firmware/Clover/src/store/RoomHistory.cpp",
+                     "firmware/Clover/src/core/Calendar.cpp"],
     "v2-api-test": ["tests/v2/api.cpp", *FAKE_BOARD,
                     *("firmware/Clover/src/" + name for name in (
                         "web/Api.cpp", "web/Access.cpp", "web/Entries.cpp", "web/Json.cpp", "store/Settings.cpp",

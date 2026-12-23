@@ -703,6 +703,7 @@ void loop() {
   }
   network.tick(now);
   updates.tick(now, !network.saved() || network.connected());
+  if (!updates.onTrial()) storeTask.firmwareKept();
   if (network.joined()) timeService.ntp().start();
   timeService.tick(now);
 

@@ -102,7 +102,7 @@ uint32_t StoreTask::tend(uint32_t now) {
   const TimeKeeper time = state_.board().time;
   const bool trusted = time.quality() >= TimeQuality::Clock;
   std::lock_guard<std::mutex> hold(care_.lock());
-  const CareLog::Tended done = care_.tendSome(trusted ? time.utc(now) : 0);
+  const CareLog::Tended done = care_.tendSome(trusted ? time.utc(now) : 0, CareLog::writesPacked && kept_);
   if (done == CareLog::Tended::Refused) {
     tendAt_ = now;
     if (++tendRefusals_ < tendTries) return idleMs;

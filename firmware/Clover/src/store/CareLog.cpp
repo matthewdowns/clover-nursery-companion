@@ -27,6 +27,8 @@ CareLog::~CareLog() {
   heap_caps_free(slots_);
   heap_caps_free(table_);
   heap_caps_free(start_);
+  heap_caps_free(packedFile_);
+  unpacker_.end();
   job_.end();
 }
 
@@ -80,7 +82,7 @@ int CareLog::findFiles(uint32_t& low, uint32_t& high) {
   int got = lfs_dir_open(fs, &dir, "care");
   if (got != 0) return got;
   while ((got = lfs_dir_read(fs, &dir, &info)) > 0) {
-    if (info.type != LFS_TYPE_REG || !strstr(info.name, ".log")) continue;
+    if (info.type != LFS_TYPE_REG || (!strstr(info.name, ".log") && !strstr(info.name, ".z"))) continue;
     const uint32_t number = uint32_t(strtoul(info.name, nullptr, 10));
     if (number < low) low = number;
     if (number > high) high = number;
@@ -299,11 +301,17 @@ void CareLog::loadSome() {
 // False if there's no memory for the log.
 bool CareLog::loadStep() {
   if (!loadOpen_ && loadNumber_ > loadLast_) return true;
+  if (packedFile_) return loadPacked();
   char name[32];
   nameOf(loadNumber_, "log", name);
   std::lock_guard<std::mutex> files(flash_.lock());
   FlashFile file(flash_);
-  if (!file.open(name, LFS_O_RDONLY)) {
+  bool isPacked = false;
+  if (!file.open(name, LFS_O_RDONLY) && !loadOpen_ && file.error() == LFS_ERR_NOENT) {
+    nameOf(loadNumber_, "z", name);
+    isPacked = file.open(name, LFS_O_RDONLY);
+  }
+  if (!file.isOpen()) {
     if (loadOpen_) endFile(true);
     else if (file.error() != LFS_ERR_NOENT) {
       ++lost_;
@@ -331,6 +339,14 @@ bool CareLog::loadStep() {
     segment->firstSeq = seq_ + 1;  // Until its header says
     loadOpen_ = true;
     loadRead_ = loadParsed_ = loadBad_ = 0;
+    if (isPacked) {
+      segment->packed = packedSize_ = loadSize_;
+      segment->closed = true;
+      packedRead_ = loadSize_ = 0;
+      packedLost_ = false;
+      packedFile_ = static_cast<uint8_t*>(heap_caps_malloc(packedSize_, MALLOC_CAP_SPIRAM));
+      return packedFile_;
+    }
   }
   Segment& segment = segments_[segmentCount_ - 1];
   const uint32_t part = loadSize_ - loadRead_ < loadBytes ? loadSize_ - loadRead_ : loadBytes;
@@ -346,7 +362,48 @@ bool CareLog::loadStep() {
   return true;
 }
 
+// The next piece of a packed file: read it, then unpack it, then index its records. They're only looked at
+// once all are unpacked, because parse() may move them, and unpacking still refers to them.
+bool CareLog::loadPacked() {
+  Segment& segment = segments_[segmentCount_ - 1];
+  if (packedRead_ < packedSize_ && !packedLost_) {
+    char name[32];
+    nameOf(loadNumber_, "z", name);
+    std::lock_guard<std::mutex> files(flash_.lock());
+    FlashFile file(flash_);
+    const uint32_t part = packedSize_ - packedRead_ < loadBytes ? packedSize_ - packedRead_ : loadBytes;
+    packedLost_ = !file.open(name, LFS_O_RDONLY) || !file.seek(packedRead_) ||
+                  file.read(packedFile_ + packedRead_, part) != long(part);
+    if (!packedLost_) packedRead_ += part;
+    return true;
+  }
+  if (!loadSize_) {
+    uint32_t size = segmentBytes;
+    const packed::Header header = packed::look(packedFile_, packedRead_, size);
+    if (header == packed::Header::Newer) {
+      if (readOnly_ == ReadOnly::No) readOnly_ = ReadOnly::Newer;
+    } else {
+      if (!unpacker_.begun() && !unpacker_.begin()) return false;
+      // Past a damaged header, the data may still be whole.
+      const packed::Went went = unpacker_.some(packedFile_, packedRead_, segment.bytes, fileMax);
+      if (went == packed::Went::On) return true;
+      loadSize_ = unpacker_.done;
+      const bool ended = went == packed::Went::Done && header == packed::Header::Damaged;
+      if (!ended && loadSize_ < size) loadBad_ += size - loadSize_;
+      if (header == packed::Header::Damaged) loadBad_ += packed::headerBytes;
+      unpacker_.end();
+    }
+  }
+  loadRead_ += loadSize_ - loadRead_ < loadBytes ? loadSize_ - loadRead_ : loadBytes;
+  const bool whole = loadRead_ == loadSize_;
+  if (!parse(segment, whole)) return false;
+  if (whole) endFile(packedLost_);
+  return true;
+}
+
 void CareLog::endFile(bool lost) {
+  heap_caps_free(packedFile_);
+  packedFile_ = nullptr;
   if (lost) {
     ++lost_;
     readOnly_ = ReadOnly::Unreadable;
@@ -414,7 +471,7 @@ uint32_t CareLog::mostBlocks() const {
 uint32_t CareLog::blocks() const {
   uint32_t blocks = 0;
   for (uint32_t i = 0; i < segmentCount_; ++i) {
-    blocks += (segments_[i].staged + (fileMax - segmentBytes) + blockBytes - 1) / blockBytes;
+    blocks += blocksOf(segments_[i].packed ? segments_[i].packed : segments_[i].staged);
   }
   return blocks;
 }

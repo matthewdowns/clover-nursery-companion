@@ -1,6 +1,6 @@
 // The task that looks after storage, so the main loop never does: loads the family's log, saves room
 // history and the VOC index's state, saves what's waiting before a planned restart, follows which side a
-// running feed is on, erases the text of entries removed long ago, and erases everything when a parent
+// running feed is on, erases the text of entries removed long ago, packs full files, and erases everything when a parent
 // starts over.
 #pragma once
 #include <stdint.h>
@@ -27,6 +27,8 @@ class StoreTask {
       : care_(care), room_(room), flash_(flash), state_(state) {}
 
   bool start();
+  // This firmware has passed its trial, so Clover won't go back by itself to the one before.
+  void firmwareKept() { kept_ = true; }
   // One piece of work. Returns how long to rest before the next.
   uint32_t turn(uint32_t now);
 
@@ -56,6 +58,7 @@ class StoreTask {
   Flash& flash_;
   StateStore& state_;
   std::function<bool(uint32_t phone)> forgetPhones_;
+  std::atomic<bool> kept_ {false};
   std::atomic<bool> saveAll_ {false};
   std::atomic<bool> saved_ {false};
   std::atomic<uint32_t> used_ {0};

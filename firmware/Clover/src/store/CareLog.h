@@ -4,6 +4,9 @@
 // was never confirmed. Only the text of an entry removed long ago is ever taken out, by writing its
 // files again (CareLogTend.cpp).
 //
+// A file is `<number>.log`, or `<number>.z` once it's packed (Packed.h). If both are there, they hold the
+// same, and the first counts.
+//
 // Phones ask for what changed after a seq, so seq never goes down: not when a file's header is
 // damaged, and not when the newest records are. littlefs can fall back to an older state of a folder
 // without a word, so the store's ID and the last confirmed seq are also kept in the `settings`
@@ -20,6 +23,7 @@
 #include <functional>
 #include <mutex>
 #include "Flash.h"
+#include "Packed.h"
 #include "Record.h"
 
 namespace clover {
@@ -41,6 +45,9 @@ class CareLog {
   static constexpr uint32_t loadBytes = 4096;  // Read in one turn while loading
   static constexpr uint8_t kindSegment = 0;    // Two of these start each file, in case one is damaged.
   static constexpr uint32_t formatVersion = 1;
+  // Whether full files are packed. Turn it on only in a release after the first that reads packed files:
+  // Clover may go back to the firmware before, and that must be able to read the log.
+  static constexpr bool writesPacked = false;
   static constexpr uint32_t textKeptSeconds = 30 * 24 * 60 * 60;  // After an entry is removed
 
   explicit CareLog(Flash& flash) : flash_(flash) {}
@@ -68,10 +75,11 @@ class CareLog {
 
   // The next piece of the daily work on the log's files, on the store task: see CareLogTend.cpp. utc is 0
   // while the time can't be trusted: then no entry's text becomes due, but what was begun is finished.
+  // pack: full files may be packed. Files that are packed already stay so either way.
   // Worked: it wrote or erased, so rest a little longer. Refused: flash or memory said no, so wait. It
   // begins again by itself. Needs lock().
   enum class Tended : uint8_t { Looked, Worked, Refused, Done };
-  Tended tendSome(uint32_t utc);
+  Tended tendSome(uint32_t utc, bool pack = false);
 
   std::mutex& lock() { return lock_; }
   State state() const { return state_; }
@@ -139,7 +147,9 @@ class CareLog {
     uint32_t firstSeq = 0;
     uint32_t saved = 0;   // On flash
     uint32_t staged = 0;  // In memory: at least `saved`
-    bool closed = false;  // Nothing more goes in: the file has bad bytes.
+    bool closed = false;  // Nothing more goes in: the file has bad bytes, or is packed.
+    uint32_t packed = 0;  // Its size on flash, if it's packed
+    bool tight = false;   // Packing it saves no block.
   };
   struct Slot {
     uint64_t id;
@@ -163,20 +173,28 @@ class CareLog {
   enum class Step : uint8_t { Wipe, Renew, Phones, Finish };
 
   // Where the daily work is. Its large parts are in PSRAM, and only while it runs.
-  enum class Chore : uint8_t { Begin, Notices, Look, Write, Compare, Swap, Sweep };
+  enum class Chore : uint8_t { Begin, Pairs, Notices, Look, Pack, Squeeze, Check, Write, Compare, Swap, Drop, Sweep };
   struct Job {
     Chore at = Chore::Begin;
     bool due = false;    // Some text has to go.
     bool sweep = false;  // As the `settings` partition remembers it: free blocks may hold such text.
     bool doubt = false;  // The new file may have taken the old one's place already.
-    uint32_t segment = 0;       // The one being looked at. Look goes down from here.
+    bool pack = false;   // Full files may be packed.
+    bool packed = false;        // The new file is.
+    uint32_t segment = 0;       // The one being looked at. Look and Pack go down from here.
     uint32_t saved = 0;         // How much of it the image was made from
-    uint8_t* image = nullptr;   // The new file
-    uint32_t size = 0;
-    uint32_t done = 0;          // How much of it is written, or read back
+    uint8_t* image = nullptr;   // Its records without the text, or nullptr if they stay as they are
+    uint32_t imageSize = 0;
+    packed::Packer packer;      // Holds the new file, if that's packed
+    packed::Unpacker unpacker;
+    uint8_t* check = nullptr;   // What the new file unpacks to
+    uint32_t done = 0;          // How much of the new file is written, or read back
     uint32_t block = 0;         // Of the new file: the next to write
     uint8_t redone = 0;         // Files begun again because of saves
     Draft* draft = nullptr;
+    const uint8_t* file() const { return packed ? packer.file : image; }
+    uint32_t size() const { return packed ? packer.size : imageSize; }
+    void drop();  // The new file, in memory
     void end();
   };
 
@@ -190,11 +208,17 @@ class CareLog {
   static bool writeSweep(bool due);
   Tended refuse();
   Tended tendBegin();
+  Tended tendPairs();
   Tended tendNotices(uint32_t utc);
   Tended tendLook();
+  Tended tendPack();
+  Tended tendSqueeze();
+  Tended tendCheck();
   Tended tendWrite();
   Tended tendCompare();
   Tended tendSwap();
+  Tended tendDrop();
+  bool dropOld();
   bool dropNew();
   bool drops(const Record& record) const;
   bool makeImage(const Segment& segment);
@@ -210,6 +234,7 @@ class CareLog {
   void release(Segment& last);
   bool startSegment(uint32_t utc, uint32_t most);
   bool loadStep();
+  bool loadPacked();
   void endFile(bool lost);
   bool parse(Segment& segment, bool whole);
   Saved save(Segment& segment);
@@ -219,6 +244,7 @@ class CareLog {
   bool index(const uint8_t* frame, uint32_t seq);
   const Slot* find(uint64_t id) const;
   bool rehash(uint32_t want);
+  static uint32_t blocksOf(uint32_t size) { return (size + (fileMax - segmentBytes) + blockBytes - 1) / blockBytes; }
   uint32_t blocks() const;
   uint32_t mostBlocks() const;
 
@@ -257,6 +283,12 @@ class CareLog {
   uint32_t loadRead_ = 0;
   uint32_t loadParsed_ = 0;
   uint32_t loadBad_ = 0;
+  // And of a packed file
+  uint8_t* packedFile_ = nullptr;  // While it's read and unpacked
+  uint32_t packedSize_ = 0;
+  uint32_t packedRead_ = 0;
+  bool packedLost_ = false;  // The rest of it couldn't be read.
+  packed::Unpacker unpacker_;
 };
 
 }  // namespace clover
