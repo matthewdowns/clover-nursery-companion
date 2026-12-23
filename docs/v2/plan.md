@@ -41,6 +41,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | LEDs and sensors during saves | No flicker and no false I2C errors |
 | Free memory | With 4 live phones and 6 page loads |
 | Start-up with a full store | How long until `ready` |
+| [The install page](firmware.md#the-install-page), on macOS, Windows and Linux | It reaches the loader without the Boot button. The port comes back after each restart. A pulled cable and a failed update end as they should. How long writing takes, and the name in the browser's list |
 | Pulling the plug during saves | Nothing confirmed is lost |
 | Hotspot with home Wi-Fi | Both work together, and the sign-in window opens on iPhone, Android and Windows |
 | A computer on the hotspot, with a route to home by way of Clover | Nothing it sends arrives at home, also after the hotspot starts again or changes channel. An address, the setup page and `clover.local` still work |

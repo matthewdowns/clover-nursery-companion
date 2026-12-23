@@ -167,10 +167,6 @@ jobs:
           npm test
           npm run build
           npm run size
-      - name: What the install page writes onto a board
-        run: |
-          app/node_modules/.bin/tsc -p site
-          node --test site/test/flash.test.ts
       - name: Against the simulator
         working-directory: app
         env:
@@ -258,6 +254,7 @@ jobs:
         run: |
           npm ci --prefix app
           (cd app && npx playwright-core install --with-deps chromium)
+          app/node_modules/.bin/tsc -p site
           node site/test/run.ts
 
   enclosure:
