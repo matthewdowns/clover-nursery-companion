@@ -46,7 +46,7 @@ export const Icon = ({ name, size = 24, width = 1.9 }: { name: IconName; size?: 
 )
 
 // Everyone picks a shape: five round petals, or eight pointed ones.
-const petals = {
+export const petals = {
   round: { count: 5, d: 'M-1.7-4C-6.6-7.4-7.6-13.6 0-14.6 7.6-13.6 6.6-7.4 1.7-4Z' },
   pointed: { count: 8, d: 'M-1.2-4C-4.4-8-3-11.8 0-15.4 3-11.8 4.4-8 1.2-4Z' },
 }
