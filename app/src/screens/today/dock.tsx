@@ -3,8 +3,9 @@ import { computed } from '@preact/signals'
 import { canChange, clover, family, feeding, here, may, noFeeds, off } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { diaperTile, type FeedAct, feedSay, keys, mainName, sleepTile } from '../../words/today.ts'
+import { diaperTile, diaperToTell, type FeedAct, feedSay, keys, mainName, sleepTile, sleepToTell } from '../../words/today.ts'
 import { asking, diaper, fallAsleep, feed, stopFeed, switchSide, wakeUp } from './acts.ts'
+import { Over } from './corners.tsx'
 
 export const feeds = computed(() => {
   const can = may.value
@@ -49,7 +50,7 @@ export function FeedButtons() {
     <div class={`feed ${running ? 'running' : ''}`}>
       <button class="main" onClick={() => press(main.act, true)}>
         <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
+        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.smaller ? <><span class="full">{main.small}</span><span class="tiny">{main.smaller}</span></> : main.small}</small>}</span>
       </button>
       {beside.map((one) => (
         <button class="side" key={one.act} onClick={() => press(one.act)}>
@@ -69,7 +70,10 @@ export function Dock() {
       <div class="tiles">
         {!off.value.has('diaper') && (
           <section class="tile">
-            <h2>{change.name} <small>{change.words.replace(/ ago$/, '')}{change.ago && <span class="after"> ago</span>}</small></h2>
+            <div class="shows">
+              <h2>{change.name} <small>{change.words.replace(/ ago$/, '')}{change.ago && <span class="after"> ago</span>}</small></h2>
+              <Over of={diaperToTell(here.value)} />
+            </div>
             <div class="pair">
               <button onClick={() => diaper('wet')}>{keys.wet}</button>
               <button onClick={() => diaper('dirty')}>{keys.dirty}</button>
@@ -78,7 +82,10 @@ export function Dock() {
         )}
         {!off.value.has('sleep') && (
           <section class="tile">
-            <h2>{nap.name} <small>{nap.words}</small></h2>
+            <div class="shows">
+              <h2>{nap.name} <small>{nap.words}</small></h2>
+              <Over of={sleepToTell(here.value)} />
+            </div>
             <div class="pair">
               {nap.asleep
                 ? <button onClick={wakeUp}><Icon name="sun" size={20} />{keys.awake}</button>

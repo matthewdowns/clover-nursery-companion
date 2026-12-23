@@ -1,5 +1,5 @@
 // What Today says: the sentence, the tiles, the feed button and the corners
-import { civil, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Now, type Side } from '../core/index.ts'
+import { civil, isFeed, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Now, type Side } from '../core/index.ts'
 import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
 import { amount, details, diaperWords, feedTimes, feedWords, sideWords, title } from './entries.ts'
@@ -37,6 +37,7 @@ export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'
 
 // What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
+export const diaperToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => lastOf(log.diapers, now)
 export const sleepToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => during(log.sleeps, now) ?? lastOf(log.sleeps, now)
 
 // The minutes on the side it's on now, and on the other one before it. Together they're as many as the whole feed has.
@@ -96,19 +97,23 @@ function thatTime(at: number, now: number, { zone }: Local) {
   return daysBetween(at, now, zone) ? 'Yesterday' : 'Earlier today'
 }
 
-// While someone looks back in the picture, it says what was going on then.
-export function lookingBack(at: number, { log, now, local, me, nameOf }: Here): Say {
-  const off = (one: { at: number }) => Math.abs(one.at - at)
-  const near = <E extends { at: number }>(list: readonly E[], within: number) => list.filter((one) => one.at <= now && off(one) < within).sort((a, b) => off(a) - off(b))[0]
+// What was going on at a moment that someone looks back to
+export function entryAt(at: number, { log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined {
+  const off = (one: Entry) => Math.abs(one.at - at)
+  const near = (list: readonly Entry[], within: number) => list.filter((one) => one.at <= now && off(one) < within).sort((a, b) => off(a) - off(b))[0]
   // A tap on a feed goes right to its start. It tells about that one, also if it's a bottle given during another feed.
-  const fed = near(log.feeds, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420)
-  const changed = near(log.diapers, 300)
-  const other = near(log.others, 300)
-  const sleep = during(log.sleeps, at)
+  return near(log.feeds, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420) ?? near(log.diapers, 300) ?? near(log.others, 300) ?? during(log.sleeps, at)
+}
+// While someone looks back in the picture, it says so.
+export function lookingBack(at: number, here: Here): Say {
+  const { log, now, local, me, nameOf } = here
+  const one = entryAt(at, here)
   const up = upSince(log, at)
-  const what = other && [title(other), details(other, now, local)].filter(Boolean).join(', ')
-  const more = fed ? feedWords(fed, Math.min(now, endOf(fed)), local, fed.by !== me ? nameOf(fed.by) : '')
-    : changed ? diaperWords(changed) : what ? what : sleep ? `Asleep since ${clockTime(sleep.at, local)}` : up !== undefined ? `Awake since ${clockTime(up, local)}` : ''
+  const more = !one ? (up === undefined ? '' : `Awake since ${clockTime(up, local)}`)
+    : isFeed(one.kind) ? feedWords(one as Feed, Math.min(now, endOf(one)), local, one.by !== me ? nameOf(one.by) : '')
+    : one.kind === 'diaper' ? diaperWords(one)
+    : one.kind === 'sleep' ? `Asleep since ${clockTime(one.at, local)}`
+    : [title(one), details(one, now, local)].filter(Boolean).join(', ')
   return timed(thatTime(at, now, local), clockPiece(at, local), more)
 }
 
@@ -150,6 +155,7 @@ export interface FeedButton {
   name: string
   rest?: string // After the name, on the large button
   small?: string
+  smaller?: string // The same where there's hardly any room
   short?: string // For Blocks
   brief?: string // Where there's hardly any room
 }
@@ -191,7 +197,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const both = bothSides(log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)!)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: both ? `Last began on the ${last}` : `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, ...(both ? { small: `Last began on the ${last}`, smaller: `${last === 'left' ? 'Left' : 'Right'} went first` } : { small: `${last === 'left' ? 'Left' : 'Right'} was last` }), short: `Start ${next}`, brief: `Feed ${next}` },
     beside: [last === 'left' ? left : right, bottle],
   }
 }

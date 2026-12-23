@@ -7,7 +7,7 @@ import type { Entry } from '../../src/core/types.ts'
 import { check } from './phone.ts'
 
 const saved = /, saved/
-const waiting = /on this phone/i
+const waiting = /not sent yet/
 
 describe('An evening with two phones', { concurrency: true }, () => {
   check('one tap logs, and the other phone knows', async (kit) => {
@@ -45,7 +45,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(ash, /1\d min/)
     await tap(ash, /Stop/)
     await sees(ash, saved)
-    await sees(robin, /Fed 15 min ago Right side, for 15 min/)
+    await sees(robin, /Fed 1[45] min ago \d+:\d\d (am )?to \d+:\d\d (am|pm), right side/)
     assert.doesNotMatch(await words(robin), /Undo|earlier/) // Nothing is left to undo there.
     const [feed] = await kept(api, 'breast')
     assert.ok(feed && !feed.running && Math.abs(feed.end! - feed.at - 890) < 30, JSON.stringify(feed))

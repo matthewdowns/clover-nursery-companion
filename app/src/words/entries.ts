@@ -35,11 +35,11 @@ function milkWords(one: Entry<'bottle' | 'tube'>, local: Local): string {
   return one.kind === 'tube' ? (how ? `${how} by tube` : 'By tube') : how ? `${how} bottle` : 'A bottle'
 }
 
-// "Right side, for 14 min", "4 oz bottle, from Ash"
+// "Right side, 14 min", "4 oz bottle, from Ash"
 export function feedWords(one: Feed, now: number, local: Local, from = ''): string {
   if (one.kind === 'breast') {
     const time = lasted(one, now)
-    return time ? `${whereWords(one)}, for ${time}` : whereWords(one)
+    return time ? `${whereWords(one)}, ${time}` : whereWords(one)
   }
   return from ? `${milkWords(one, local)}, from ${from}` : milkWords(one, local)
 }

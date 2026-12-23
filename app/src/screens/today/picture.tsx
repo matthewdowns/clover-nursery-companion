@@ -46,6 +46,11 @@ const home = (wait = 0) => glide(0, 520, wait)
 const pull = (v: number) => (v * 0.35) / (1 + v * 1.4)
 const stretched = (v: number) => (v < 0 ? -pull(-v) : v > furthest ? furthest + pull(v - furthest) : v)
 
+function holds(el: Element, { clientX: x, clientY: y }: PointerEvent) {
+  const { left, right, top, bottom } = el.getBoundingClientRect()
+  return x >= left && x <= right && y >= top && y <= bottom
+}
+
 interface Ways {
   // How many hours a drag is worth, for a finger that was at `x`, `y`
   hours: (dx: number, dy: number, x: number, y: number) => number
@@ -78,8 +83,15 @@ export function LookBack({ hours, near, children }: Ways) {
     const one = held.current
     if (one?.id !== e.pointerId) return
     held.current = undefined
+    const tapped = one.moved <= 6 && e.type === 'pointerup'
+    // A tap on the words is about what they say.
+    const over = (e.currentTarget as Element).parentElement!.querySelector<HTMLElement>('.opens')
+    if (tapped && over && holds(over, e)) {
+      over.click()
+      return home()
+    }
     const box = (e.currentTarget as Element).getBoundingClientRect()
-    const t = one.moved <= 6 && e.type === 'pointerup' ? near(e.clientX - box.left, e.clientY - box.top) : undefined
+    const t = tapped ? near(e.clientX - box.left, e.clientY - box.top) : undefined
     if (t !== undefined && t <= today.value) glide(clamp(today.value - t, 0, furthest), 520, 0, () => home(2800))
     else home()
   }

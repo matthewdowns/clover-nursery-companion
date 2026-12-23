@@ -27,7 +27,7 @@
   .block .buttons:has(:nth-child(3)) .main { grid-column: 1 / -1; }
 }
 @media (max-height: 500px) and (min-width: 540px) and (max-width: 740px) { .feed .text small { display: none; } }
-@media (max-height: 310px) and (min-width: 540px) { .tile h2 { display: none; } }
+@media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }
 
 /* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
 @media (min-width: 744px) and (min-height: 501px) {

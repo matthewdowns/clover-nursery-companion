@@ -71,7 +71,10 @@ export function wrong(
   // Private windows and some settings keep nothing. That only matters while something waits.
   if (storage !== 'kept' && waiting) return say(`This browser keeps nothing. Leave this page open until ${waiting === 1 ? 'it’s' : 'they’re'} sent.`, true)
   if (link === 'waking') return say('Clover is waking up.', false)
-  if (link === 'away') return say(heardAt ? `Can’t reach Clover. This is from ${when(heardAt, now, local)}.` : 'Can’t reach Clover.', false)
+  if (link === 'away') {
+    const here = !waiting ? '' : waiting === 1 ? ', and 1 entry waits here' : `, and ${waiting} entries wait here`
+    return say(heardAt ? `Can’t reach Clover. This is from ${when(heardAt, now, local)}${here}.` : 'Can’t reach Clover. What you log waits here.', false)
+  }
   if (timeQuality === 'unknown') return say('Clover doesn’t know the time.', true, { act: 'settings', name: 'Set it' })
   return undefined
 }

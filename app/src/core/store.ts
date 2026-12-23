@@ -442,7 +442,8 @@ export class Clover {
     })
   }
 
-  // Entries that may be the same event, logged on another phone within five minutes
+  // Entries that may be the same event, logged on another phone within a quarter of an hour. Only the later of two has
+  // any. If both phones asked, each could take its own away.
   alike(id: string): Entry[] {
     const mine = this.entries.value.get(id)?.entry
     if (!mine) return []
@@ -451,8 +452,8 @@ export class Clover {
       .map((one) => one.entry)
       .filter(
         (one) =>
-          one.id !== id && one.kind === mine.kind && one.rev > 0 && one.phone !== undefined && one.phone !== (mine.phone ?? me) &&
-          Math.abs(one.at - mine.at) <= 300 && childrenOf(one).some((n) => childrenOf(mine).includes(n)),
+          one.id !== id && sameEvent(one, mine) && one.rev > 0 && one.phone !== undefined && one.phone !== (mine.phone ?? me) &&
+          mine.at - one.at <= 900 && (one.at < mine.at || (one.at === mine.at && one.id < mine.id)) && childrenOf(one).some((n) => childrenOf(mine).includes(n)),
       )
   }
 
@@ -732,6 +733,14 @@ export class Clover {
       return this.api.invite(wish)
     }
   }
+}
+
+// What happens once, though both parents may write it down
+const events = new Set<Kind>(['breast', 'bottle', 'tube', 'solids', 'diaper', 'sleep', 'medicine', 'temperature', 'bath', 'tummy', 'custom'])
+function sameEvent(a: Entry, b: Entry): boolean {
+  if (a.kind === 'medicine' && b.kind === 'medicine') return a.d.name?.trim().toLowerCase() === b.d.name?.trim().toLowerCase()
+  if (a.kind === 'custom' && b.kind === 'custom') return a.d.what === b.d.what
+  return a.kind === b.kind && events.has(a.kind)
 }
 
 // What someone sets is no longer assumed.

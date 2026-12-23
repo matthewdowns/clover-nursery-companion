@@ -78,17 +78,17 @@ test('half an ounce more is what someone would have typed', () => {
 })
 
 test('10 ml more or less keeps the rest of the number', () => {
-  assert.deepEqual([60, 62.3, 5, 999.9 - 10].map((ml) => stepVolume(ml, 1, metric)), [70, 72.3, 15, 999.9])
-  assert.deepEqual([60, 62.3, 20].map((ml) => stepVolume(ml, -1, metric)), [50, 52.3, 10])
-  assert.equal(stepVolume(60, 3, metric), 90)
+  assert.deepEqual([60, 62.3, 5, 145, 150, 999.9 - 10].map((ml) => stepVolume(ml, 1, metric)), [65, 67.3, 10, 150, 160, 999.9])
+  assert.deepEqual([60, 62.3, 20, 150, 160].map((ml) => stepVolume(ml, -1, metric)), [55, 57.3, 15, 145, 150])
+  assert.equal(stepVolume(60, 3, metric), 75)
 })
 
 test('less never makes it more, and stops at one step', () => {
-  assert.deepEqual([15, 10, 5, 0].map((ml) => stepVolume(ml, -1, metric)), [10, 10, 5, 0])
+  assert.deepEqual([15, 10, 5, 0].map((ml) => stepVolume(ml, -1, metric)), [10, 5, 5, 0])
   assert.deepEqual([0.75, 0.5, 0.25, 0].map((many) => stepVolume(ounces(many), -1, american)), [0.5, 0.5, 0.25, 0].map(ounces))
   for (const units of [american, metric]) {
     for (let tenths = 0; tenths <= 1500; tenths++) assert.ok(stepVolume(tenths / 10, -1, units) <= tenths / 10, `${tenths / 10} ml`)
-    assert.equal(stepVolume(0, 1, units), units === metric ? 10 : ounces(0.5))
+    assert.equal(stepVolume(0, 1, units), units === metric ? 5 : ounces(0.5))
   }
 })
 

@@ -481,11 +481,25 @@ check('shared settings change one member at a time', async ({ phone, open }) => 
 
 check('entries that may be the same event are pointed out', async ({ phone, open }) => {
   const [page, other] = [await open(phone(1)), await open(phone(2))]
-  const theirs = await logged(other, diaper)
+  const at = page.now()
+  const theirs = await logged(other, { ...diaper, at: at - 800 })
+  const feed = await logged(other, { kind: 'bottle', at: at - 1000, d: { ml: 90 } })
+  await logged(other, { kind: 'note', at: at - 60, note: 'Two notes are two notes' })
+  await logged(other, { kind: 'medicine', at: at - 60, d: { name: 'Tylenol' } })
   await other.sync.poke()
-  const mine = await logged(page, diaper)
+  const mine = await logged(page, { ...diaper, at })
+  const ids = (one: { id: string }, on = page) => on.alike(one.id).map(({ id }) => id)
   await page.sync.poke('changes')
-  assert.deepEqual(page.alike(mine.id).map((one) => one.id), [theirs.id])
+  assert.deepEqual(ids(mine), [theirs.id])
+  assert.deepEqual(ids(await logged(page, { kind: 'bottle', at, d: { ml: 90 } })), [], 'more than a quarter of an hour later')
+  assert.deepEqual(ids(await logged(page, { kind: 'bottle', at: at - 400, d: { ml: 90 } })), [feed.id])
+  assert.deepEqual(ids(await logged(page, { kind: 'note', at, note: 'And one more' })), [])
+  assert.deepEqual(ids(await logged(page, { kind: 'medicine', at, d: { name: 'Vitamin D' } })), [])
+  assert.equal(ids(await logged(page, { kind: 'medicine', at, d: { name: 'tylenol ' } })).length, 1)
+  // The other phone isn't asked as well, or both could take theirs away.
+  await page.sync.poke()
+  await other.sync.poke('changes')
+  assert.deepEqual([ids(mine, other).length, ids(theirs, other).length], [1, 0])
 })
 
 // ---- The phone's storage ----

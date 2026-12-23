@@ -9,7 +9,7 @@ import { still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
-import { feedSentence, lookingBack, room, sleepSentence, waitingFor, who, type Here, type Say } from './words/today.ts'
+import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, type Here, type Say } from './words/today.ts'
 
 export let clover: Clover
 
@@ -104,6 +104,9 @@ export const say = said((): Say =>
   expecting.value ? waitingFor(child.value?.name)
   : back.value > 0.01 ? lookingBack(at.value, here.value)
   : noFeeds.value ? sleepSentence(here.value) : feedSentence(here.value))
+// The entry that it's about, to put it right
+export const told = computed((): Entry | undefined =>
+  expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
 
 export const baby = said(() => who(child.value, now.value, local.value))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))

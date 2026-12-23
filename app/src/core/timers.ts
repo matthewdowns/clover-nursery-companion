@@ -16,7 +16,7 @@ export function sideSeconds(entry: Entry, now: number): { left: number; right: n
 }
 
 // How long until it's worth asking "Still feeding?". It's only ever a question: nothing ends by itself.
-const askAfter = (entry: Entry) => (entry.kind === 'sleep' ? 14 : isFeed(entry.kind) || entry.kind === 'pump' ? 2 : Infinity)
+const askAfter = (entry: Entry) => (entry.kind === 'sleep' ? 14 : isFeed(entry.kind) || entry.kind === 'pump' ? 1 : Infinity)
 
 export const maybeForgotten = (entry: Entry, now: number) =>
   entry.running === true && now - entry.at >= askAfter(entry) * 3600
