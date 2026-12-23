@@ -493,7 +493,7 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 - **Before and after:** each part of the image is checked against its SHA-256 before anything is written, and each piece in the flash against its MD5.
 - **What a family's own build had built in,** such as its lights, is told to the new version, which is the one for everyone.
 
-`site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover.
+`site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover. The folder opens with [a front page](../../site/door/), where anyone can try the real app with an invented family, and which leads to this one.
 
 ## Code layout
 
@@ -512,8 +512,9 @@ firmware/app-stub/      the page served by firmware built without the app
 firmware/setup-page/    the setup hotspot's page
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
-site/install/           the install page, and site/build.ts makes its folder
-site/test/              its tests, and the pretend board
+site/door/              the front page, with the app to try
+site/install/           the install page, and site/build.ts makes the folder with both
+site/test/              their tests, and the pretend board
 ```
 
 ## Build and test
@@ -535,11 +536,11 @@ python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and 
 python3 tools/v2.py monitor   # open the console
 ```
 
-The install page needs Node 24 and `npm ci` in `app/`, whose tools it shares:
+The install page and the front page need Node 24 and `npm ci` in `app/`, whose tools they share:
 
 ```
 node site/build.ts            # the folder for GitHub Pages, in build/site, around the image from build --public
-node site/test/run.ts         # its tests in Chromium; no board needed
+node site/test/run.ts         # their tests in Chromium, and the front page's in WebKit too; no board needed
 ```
 
 ## Simulator

@@ -1,5 +1,6 @@
-# Makes the folder for GitHub Pages: the install page, with the firmware that it puts onto boards. It starts by hand and publishes
-# nothing. The folder waits in the run as `github-pages`, where a job with actions/deploy-pages would look for it.
+# Makes the folder for GitHub Pages: the front page, where anyone can try the app, and the install page, with the firmware that it
+# puts onto boards. It starts by hand and publishes nothing. The folder waits in the run as `github-pages`, where a job with
+# actions/deploy-pages would look for it.
 name: Site
 
 on:
@@ -46,7 +47,7 @@ jobs:
         run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
       - name: Compile the image for every Clover, with the app inside
         run: python tools/v2.py build --public --app-dir app/dist
-      - name: Make the page around it
+      - name: Make the pages around it
         run: node site/build.ts --guide "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/v2/wiring.md"
       - uses: actions/upload-pages-artifact@v5
         with:
