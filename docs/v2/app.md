@@ -629,17 +629,29 @@ A poster can also be saved as a picture, or printed by itself.
 
 ## Settings
 
+The last page of a notebook: small printed words, and what the family chose in large letters on dotted lines. The first page already answers: "Robin, Ash and Jo", "Everything but solids", "Quiet from 10 pm to 6:30 am". Most people never open a line. A dotted line is a blank, and it's filled in where it stands.
+
 | Row | Holds |
 | --- | --- |
 | **Family** | Names, birthdays, due date, country, units, day start, phone numbers, how we do things. Last: Pause Clover |
-| **People and phones** | Who is in, helper codes, remove |
-| **What we track** | A switch for each kind, and the tiles in Today. Turning one off hides its totals and keeps its entries |
-| **Look** | Hills, Bloom or Blocks, flower colours, night colour, hand, text |
-| **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
+| **People and phones** | Who is in, helper codes, what a helper may do and until when, remove, and [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
+| **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
+| **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
+| **Lights and quiet hours** | Hours, night light and how bright, feeding glow, how high Clover hangs above the sea, the room you like, and "This Clover has no lights" |
 | **Clover itself** | "Everything is working.", or the one most useful fix: "Clover's charger is weak. Try another one." [What's behind it](#clover-itself-and-its-wi-fi) |
 | **Your data** | How much there is, download everything, a spreadsheet, put entries back, start over. [What's behind it](#copies-restore-and-start-over) |
 
-Everything a family sets is shared, except the look, night colour, hand and text size. Those belong to the phone.
+Everything a family sets is shared, except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
+
+**A change is kept at once,** without a button, and "Saved" appears next to it once Clover has it. If Clover turns it down, the old value comes back and says why. Out of reach, what the family shares waits on the phone. What only Clover can change (who's in, keys, quiet hours, lights) has no dots then, and one sentence says so.
+
+**Two phones at once** keep both changes. Only if they changed the same thing does the later one count. What's taken out of a list leaves "Removed Bottles. Put back" in its place.
+
+**Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
+
+**A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button.
+
+**The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. Feeds always have the large button.
 
 **Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every phone. Logging still works.
 
