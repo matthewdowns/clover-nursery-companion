@@ -41,6 +41,7 @@
 [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), 11.5cqw); }
 
 [data-size=large][data-look=blocks] .page.today { grid-template-rows: minmax(min-content, 1fr) auto max-content; background: none; --slot: calc(66px + 37 * var(--px)); }
+[data-size=large][data-look=blocks] .page.today:not(.shelved):has(> .olders) { grid-template-rows: auto minmax(min-content, 1fr) auto max-content; }
 [data-size=large] .block { min-height: auto; }
 [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 10.5cqw); }
 [data-size=large] .block.fed { grid-template: 'lead name' auto 'look look' minmax(max-content, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }

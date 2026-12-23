@@ -53,12 +53,12 @@ describe('what a thumb is on its way to', { concurrency: 6 }, () => {
     test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
       await Promise.all(phones.flatMap((phone) => texts.map(({ text, ...more }) => visit({ look, text, ...phone }, async (page) => {
-        for (const state of ['usual', 'twins', 'empty']) {
+        for (const state of ['usual', 'twins', 'siblings', 'empty']) {
           await page.goto(`${demo}?state=${state}&at=${at}`)
           await page.waitForSelector('.page.today .slot', { state: 'attached' })
           if ('twice' in more) await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
           // A feed for the first child, and a diaper for the last. The very first feed isn't tried: in large text its words are higher.
-          const [feed, wet] = [page.locator('.page.today :is(.dock, .buttons) button:not(.byname *)').first(), page.getByText('Wet', { exact: true }).last()]
+          const [feed, wet] = [page.locator('.page.today :is(.dock, .buttons) button:not(.byname *, .older)').first(), page.getByText('Wet', { exact: true }).last()]
           await page.waitForTimeout(400)
           const where = `${state} at ${phone.width} by ${phone.height}, text ${'twice' in more ? 'twice as large' : text}`
           if (await page.evaluate(buried)) wrong.push(`${where}: the words lie over the buttons`)

@@ -86,7 +86,7 @@
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
 .fixable b { display: inline; }
 .fixable small { display: inline-block; }
-[data-size=large] .shelved .receipt b { font-size: min(calc(17 * var(--px)), 7.4cqw); line-height: 1.24; }
+[data-size=large] .today:is(.shelved, :has(> .olders)) .receipt b { font-size: min(calc(17 * var(--px)), 7.4cqw); line-height: 1.24; }
 [data-size=large] .fixable .full { display: none; }
 [data-size=large] .fixable .tiny { display: inline; }
 [data-size=large] .fixable button:not(.about) { font-size: min(calc(15 * var(--px)), 6cqw); }
