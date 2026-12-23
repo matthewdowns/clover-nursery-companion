@@ -297,6 +297,7 @@
   .letin .code { font-size: min(calc(60 * var(--px)), 8vw); }
   .asking .body { min-height: 0; }
   :is([data-look=hills], [data-look=bloom]) .asking .question { padding-bottom: calc(12px + var(--bottom)); }
+  [data-look=bloom] .asking .question { --wide: calc(100cqw - var(--beside) - var(--left)); padding-right: var(--left); } /* In the middle of the flower */
   .asking[data-step=home] .placed { display: none; }
   @container pane (min-height: 300px) { [data-look=bloom] .asking .head header:empty { min-height: 42px; } } /* The words begin under the arch. */
   .asking[data-step=look] { grid-template-columns: minmax(0, 1fr); }

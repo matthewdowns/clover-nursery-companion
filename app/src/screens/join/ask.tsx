@@ -26,9 +26,10 @@ export function Ask({ title, lead, children, answers }: AskProps) {
   const question = useRef<HTMLElement>(null)
   const below = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => heading.current!.focus({ preventScroll: true }), [])
+  // After each change: an answer can bring new words, like the day that was picked and how old that makes the baby.
   useLayoutEffect(() => {
     const [top, foot] = [question.current!, below.current!]
-    heading.current!.focus({ preventScroll: true })
     const look = () => {
       const last = top.lastElementChild as HTMLElement
       // On its side, a phone has the answers beside the question, and the picture reaches the edge.
@@ -38,7 +39,7 @@ export function Ask({ title, lead, children, answers }: AskProps) {
     const sized = new ResizeObserver(look)
     for (const one of [top, ...top.children, foot]) sized.observe(one)
     return () => sized.disconnect()
-  }, [])
+  })
   return (
     <>
       <section class="question" ref={question}>
