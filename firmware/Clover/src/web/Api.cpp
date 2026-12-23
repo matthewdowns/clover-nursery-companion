@@ -588,7 +588,7 @@ int Api::letIn(const ApiRequest& request, JsonOut& out) {
     case Access::Outcome::NotSaved: return notSaved(out);
     case Access::Outcome::NoTime:
       return apiError(out, 409, "no_time", "Clover doesn't know the time yet, so a code would never run out. Set its clock first.");
-    default: return apiError(out, 404, "not_found", is("allow") || is("refuse") ? "That phone isn't waiting any more." : "There's no such phone.");
+    default: return apiError(out, 404, "not_found", is("allow") || is("refuse") ? "That phone isn't waiting anymore." : "There's no such phone.");
   }
   if (!who.phone) return phones(request, out);
   // The only time the code or the key is ever shown
