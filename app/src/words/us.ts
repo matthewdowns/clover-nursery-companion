@@ -194,7 +194,7 @@ export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, lo
 
 // ---- Firsts and photos ----
 
-export const kept = { keep: 'Keep it', keeping: 'Keeping it', change: 'Change it', remove: 'Remove', removed: 'Removed', putBack: 'Put back', missing: 'It isn’t here anymore.' } as const
+export const kept = { keep: 'Keep it', keeping: 'Keeping it', kept: 'Kept', change: 'Change it', remove: 'Remove', removed: 'Removed', putBack: 'Put back', missing: 'It isn’t here anymore.' } as const
 
 export const first = {
   name: 'A first', title: 'What it was', what: 'What was it?', day: 'The day', time: 'Add the time', note: 'A few words', hint: 'A few words, if you like',

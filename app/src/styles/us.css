@@ -170,7 +170,7 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 .post.open > header { color: var(--sheet-ink); }
 .post > header, .post > header .shut { transition: color .15s, background .15s, padding .15s; }
 .post.open > header, .post.open > header .shut { transition-delay: .65s; } /* When the paper gets there */
-.sheet.post.open > header .shut { background: var(--line); color: inherit; }
+.sheet.post.open > header .shut { background: var(--line); color: var(--sheet-ink); }
 .post > header:has(.whom) h2 { flex: none; }
 .whom { flex: 1; min-width: 48px; height: 48px; margin-left: -2px; appearance: none; background: none; border: 0; color: inherit; text-overflow: ellipsis; }
 .next { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(17 * var(--px)); }

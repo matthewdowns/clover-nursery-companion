@@ -6,6 +6,7 @@ import { isFor, isOpen, oldest, opening, type Wish } from '../../day/letters.ts'
 import { isTheirs } from '../../day/log.ts'
 import { child, children, clover, family, keep, local, me, nameOf, now, personAt, quiet, recall } from '../../state.ts'
 import { Choice, Field } from '../../ui/kit.tsx'
+import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { fullDate } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
@@ -46,6 +47,7 @@ export function Letter({ id: known }: { id: string }) {
   const [draft, setDraft] = useState(() => (known ? undefined : draftOf()))
   const [open, unfold] = useState<boolean | undefined>(known ? undefined : true)
   const [wrong, setWrong] = useState('')
+  const [isKept, setKept] = useState(false) // Just now
   const { once } = useOnce()
   const { paused = false } = family.value
   const here = { local: local.value, now: now.value, quiet: quiet.value }
@@ -70,6 +72,7 @@ export function Letter({ id: known }: { id: string }) {
       if (!done.ok) return setWrong(refused(done))
       keep(place(id), null)
       setId(done.id)
+      setKept(true)
       setDraft(undefined)
     }
     const names = [...new Set([...children.value, ...others.value].map((each) => each.name))]
@@ -101,8 +104,10 @@ export function Letter({ id: known }: { id: string }) {
   }
   const remove: Act = { name: kept.remove, icon: 'close', go: () => { unfold(false); void clover.remove(id) } }
   const change: Act = { name: kept.change, icon: 'note', go: () => { setDraft(draftOf(one)); unfold(true) } }
+  const canChange = mine && (waits || !forYou || !opens)
   const acts: Act[] = gone ? [{ name: kept.putBack, icon: 'past', go: () => void clover.putBack(id) }]
-    : mine && (waits || !forYou || !opens) ? [change, remove]
+    : isKept ? [{ name: kept.kept, icon: 'check', go: shut }, ...(canChange ? [change] : [])] // A second tap on Keep it changes nothing.
+    : canChange ? [change, remove]
     : [{ name: waits || !forYou ? say.read : say.open, icon: 'letter', go: read }]
   return (
     <Post
