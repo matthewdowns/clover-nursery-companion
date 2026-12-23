@@ -42,10 +42,12 @@ export function Opening() {
 
 // A sheet that was asked for before it came
 export function Fetching() {
-  if (!missing.value) return null
+  const late = useLater(900)
+  const lost = missing.value || clover.state.value.link === 'away'
+  if (!lost && !late) return null
   return (
-    <Sheet title={notHere.title} foot={<button class="wide chief" onClick={shut}>{controls.close}</button>}>
-      <p>{notHere.why}</p>
+    <Sheet title={lost ? notHere.title : looking} foot={<button class="wide chief" onClick={shut}>{controls.close}</button>}>
+      {lost && <p>{notHere.why}</p>}
     </Sheet>
   )
 }

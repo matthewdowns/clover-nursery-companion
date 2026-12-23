@@ -78,6 +78,8 @@ export async function family({ board, phone }: Kit, look: LookName = 'hills', sh
     await one.page.evaluate((look) => localStorage.setItem('clover.choices', JSON.stringify({ look })), look)
     await one.page.goto(home)
     await sees(one, /2 h 1\d min ago/)
+    // The sheets come after Today. A phone that leaves the house before that has none yet.
+    await one.page.waitForFunction(() => performance.getEntriesByType('resource').some(({ name }) => /\/a\/rest-/.test(name)))
   }))
   return { robin, ash, api: first, ashApi: second }
 }

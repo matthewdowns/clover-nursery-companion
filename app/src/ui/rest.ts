@@ -1,8 +1,7 @@
 // Every screen but Today comes in a second file, once Today is drawn. Then a first visit doesn't wait for all of it.
 import { effect, signal, untracked } from '@preact/signals'
-import { clover } from '../state.ts'
+import { answering } from '../state.ts'
 import { startAgain } from './fresh.ts'
-import { place } from './route.ts'
 
 export const rest = signal<typeof import('../screens/rest.ts') | undefined>(undefined)
 export const missing = signal(false) // It didn't come. It's asked for again when Clover is back.
@@ -16,8 +15,9 @@ async function fetchRest() {
     missing.value = false
   } catch {
     missing.value = true
-    // A file that Clover no longer has means Clover was updated, and this page is the old one.
-    if (clover.state.value.link === 'live' && !place.value.over.length) startAgain()
+    // It got lost on the way, and Chrome never asks for a file again on the same page. Or Clover was updated and no longer
+    // has it. A new page helps with both, and an open sheet has nothing in it yet that could be lost.
+    void startAgain()
   }
   asking = false
 }
@@ -30,7 +30,7 @@ export function whenIdle(then: () => void) {
 
 export function followRest() {
   whenIdle(() => void fetchRest())
-  effect(() => {
-    if (missing.value && clover.state.value.link === 'live') untracked(() => void fetchRest())
-  })
+  const again = () => { if (missing.value && answering.value) untracked(() => void fetchRest()) }
+  effect(again)
+  setInterval(again, 10_000)
 }

@@ -153,3 +153,42 @@ check('the second half of the app gets lost on the way, and comes later', async 
     await sees(robin, open.source === 'Days' ? /Today .* Yesterday|December/ : /Add something earlier/, 20_000)
   }
 })
+
+check('the second half of the app is slow, or never comes because the phone leaves the house', async (kit) => {
+  const { robin } = await family(kit)
+  await robin.page.route(/\/a\//, (route) => route.continue()) // From now on, its browser keeps no files.
+  const opened = async () => {
+    const come = robin.hold(/^\/a\/rest-/)
+    robin.asked()
+    await robin.page.goto('about:blank')
+    await robin.page.goto(home)
+    const asked: string[] = []
+    await until(() => {
+      asked.push(...robin.asked())
+      return ['live', 'changes'].every((one) => asked.includes(`GET /api/v2/${one}`))
+    }, 'it listens', 15_000)
+    await robin.page.waitForTimeout(500)
+    return come
+  }
+  const medicine = async () => {
+    await tap(robin, /More/)
+    await tap(robin, 'Medicine')
+  }
+  const come = await opened()
+  await medicine()
+  await sees(robin, /Looking for Clover/)
+  come()
+  await sees(robin, /Nothing logged in the past 24 hours/)
+
+  // Loading the page again would now leave the browser's error in place of the app.
+  const lose = await opened()
+  let pages = 0
+  robin.page.on('request', (one) => { if (one.isNavigationRequest()) pages++ })
+  lose(true)
+  await robin.page.waitForTimeout(500)
+  await medicine()
+  await sees(robin, /Not on this phone yet/)
+  assert.equal(pages, 0, 'it asks for the page where Clover isn’t')
+  robin.away(false)
+  await sees(robin, /Nothing logged in the past 24 hours/, 40_000)
+})

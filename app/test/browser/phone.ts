@@ -2,7 +2,7 @@
 // own, so the address is http://clover.local/ as at home: a browser trusts `localhost` with more than a phone gets.
 import assert from 'node:assert/strict'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { createServer, request, type Server } from 'node:http'
+import { createServer, request, type RequestListener, type Server } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -33,6 +33,8 @@ export class Road {
   cut = false
   // A file that doesn't arrive so many times, as when Clover has no connection left
   lost: { file: RegExp; times: number } | undefined
+  // These wait on the way until it's decided what becomes of them.
+  held: { file: RegExp; then: ((lost: boolean) => void)[] } | undefined
   // Clover's page names its script so, as after an update. If it's gone, that's a page from before one, and comes only once.
   script: { name: string; gone: boolean; was?: string } | undefined
   readonly #server: Server
@@ -40,11 +42,12 @@ export class Road {
 
   constructor(to: () => number) {
     this.to = to
-    this.#server = createServer((ask, answer) => {
+    const pass: RequestListener = (ask, answer) => {
       if (this.cut) return void ask.socket.destroy()
       const { pathname, search } = new URL(ask.url!, 'http://clover.local')
       this.asked.push(`${ask.method} ${pathname}`)
       if (this.lost?.file.test(pathname) && this.lost.times-- > 0) return void ask.socket.destroy()
+      if (this.held?.file.test(pathname)) return void this.held.then.push((lost) => (lost ? ask.socket.destroy() : pass(ask, answer)))
       const { 'proxy-connection': _, ...headers } = ask.headers
       const { script } = this
       const renamed = script && pathname === '/'
@@ -70,7 +73,8 @@ export class Road {
       on.on('error', () => answer.destroy())
       answer.on('close', () => on.destroy())
       ask.pipe(on)
-    })
+    }
+    this.#server = createServer(pass)
     this.#server.on('connection', (socket) => {
       this.#open.add(socket)
       socket.on('close', () => this.#open.delete(socket)).on('error', () => {})
@@ -169,6 +173,17 @@ class Handset {
 
   get lost() {
     return this.#road.lost?.times
+  }
+
+  // Until this is called, the file is on its way. If it's lost then, the phone is at the edge of the Wi-Fi: what's open stays open,
+  // and nothing new gets through.
+  hold(file: RegExp) {
+    const held = (this.#road.held = { file, then: [] as ((lost: boolean) => void)[] })
+    return (lost = false) => {
+      this.#road.held = undefined
+      this.#road.cut = lost
+      for (const one of held.then) one(lost)
+    }
   }
 
   away(yes: boolean) {
