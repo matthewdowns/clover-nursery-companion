@@ -241,17 +241,22 @@ CareLog::Erased CareLog::erase() {
   if (state_ == State::Erasing) return Erased::No;  // The store task is at it.
   if (flash_.state() != Flash::State::Damaged) return Erased::Readable;
   std::lock_guard<std::mutex> files(flash_.lock());
-  std::lock_guard<std::mutex> burst(flashGate());
-  if (flash_.remount()) {
-    uint32_t low, high;
-    const int found = findFiles(low, high);
-    flash_.distrust();  // Until the restart
-    if (found == 0 && high) return Erased::Readable;
+  {
+    std::lock_guard<std::mutex> burst(flashGate());
+    if (flash_.remount()) {
+      uint32_t low, high;
+      const int found = findFiles(low, high);
+      flash_.distrust();  // Until the restart
+      if (found == 0 && high) return Erased::Readable;
+    }
   }
+  if (!writeSweep(true)) return Erased::No;  // A new file system only forgets the old blocks.
+  std::lock_guard<std::mutex> burst(flashGate());
   if (!flash_.format()) return Erased::No;
   state_ = State::Failed;  // What memory still holds is gone too, until the restart.
   Preferences flash;
-  const bool forgotten = flash.begin(markSpace, false, Settings::partition) && flash.clear();
+  const bool forgotten =
+      flash.begin(markSpace, false, Settings::partition) && (!flash.isKey(markKey) || flash.remove(markKey));
   flash.end();
   return forgotten ? Erased::Yes : Erased::No;
 }

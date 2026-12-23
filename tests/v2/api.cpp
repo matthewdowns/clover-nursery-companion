@@ -1599,7 +1599,7 @@ void formatTests() {
   board::blank();
   {
     Board clover;
-    assert(clover.save(create(a, R"("kind":"note")")) == "saved");
+    assert(clover.save(create(a, (string("\"kind\":\"note\",\"note\":\"") + secretNote + "\"").c_str())) == "saved");
     assert(format(clover) == CareLog::Erased::Readable && clover.get("entries") == 200 && clover.says(a));
   }
   // A fault that passed since the start: the records are there again after the restart.
@@ -1630,10 +1630,14 @@ void formatTests() {
     clover.task.turn(clover.now);
     assert(clover.task.saved() && board::chip.bytes == bytes && board::nvs == nvs);
   }
-  // Started afresh, and nothing of the old log is missed. A restart asked for in the same moment waits its turn.
+  // Started afresh, and nothing of the old log is missed. Its words go from the chip too.
   Board clover;
   assert(clover.get("hello") == 200 && clover.says("\"state\":\"ready\"") && clover.care.missing() == 0);
   assert(clover.get("entries") == 200 && !clover.says(a) && clover.save(create(b, R"("kind":"note")")) == "saved");
+  assert(onChip(board::chip.bytes, secretNote));
+  tend(clover);
+  assert(!onChip(board::chip.bytes, secretNote));
+  // A restart asked for in the same moment waits its turn.
   clover.task.saveAll();
   assert(format(clover) == CareLog::Erased::Readable && clover.task.saved());
 }
