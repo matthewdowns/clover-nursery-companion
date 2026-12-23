@@ -72,7 +72,7 @@ The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to
 
 ### Add-ons
 
-Every sensor is optional, and Clover works without any of them. The board has a labelled place for each, so you can add one later.
+Every sensor is optional, and Clover works without any of them. The board has a place for each, so you can add one later.
 
 | Part | Price | Buy |
 | --- | ---: | --- |
@@ -103,7 +103,6 @@ This is what you save by leaving it out.
 | GY-SGP41 | Nothing cheaper | An **SGP40** looks the same and answers at the same address, but it won't work: `sensors` calls it faulty. |
 | DFR0641 | Another DS3231 board, for the electronics only | **Not a ZS-042.** Many of those try to charge the coin cell, which can make it leak or burst. |
 | XF025 fuse | Another 0.25 A **hold** resettable fuse with two legs 5.1 mm apart, no bigger than 7.4 × 12.7 mm | It must be rated for at least 6 V. A bigger one won't protect the lights. |
-| 330 Ω resistor | Anything from 220 to 470 Ω | The pictures say 330 |
 
 ### Tools
 
