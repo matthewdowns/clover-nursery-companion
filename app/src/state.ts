@@ -50,9 +50,9 @@ function comeBack() {
 
 // ---- The family ----
 
-const all = computed(() => [...clover.entries.value.values()].map((one) => one.entry))
-export const people = said(() => all.value.flatMap((one) => (one.kind === 'person' ? personOf(one) : [])))
-export const children = said(() => all.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).sort((a, b) => a.number - b.number))
+export const entries = computed(() => [...clover.entries.value.values()].map((one) => one.entry)) // Newest first
+export const people = said(() => entries.value.flatMap((one) => (one.kind === 'person' ? personOf(one) : [])))
+export const children = said(() => entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).sort((a, b) => a.number - b.number))
 export const child = computed(() => children.value[0])
 export const family = said(() => familyOf(clover.single('family')))
 export const off = computed(() => offOf(clover.single('display')))
@@ -61,7 +61,7 @@ export const personAt = (number: number | undefined): Person | undefined => peop
 export const nameOf = (number: number | undefined) => personAt(number)?.name ?? ''
 export const shapeOf = (number: number | undefined) => personAt(number)?.shape ?? 'round'
 // What the family added to keep track of, such as "Vitamin D"
-export const items = said(() => all.value.flatMap(({ id, kind, d }) => (kind === 'item' && d.name ? [{ id, ...d, name: d.name }] : [])))
+export const items = said(() => entries.value.flatMap(({ id, kind, d }) => (kind === 'item' && d.name ? [{ id, ...d, name: d.name }] : [])))
 // They're still waiting for the baby.
 export const expecting = computed(() => !!child.value && !child.value.born)
 
@@ -70,7 +70,7 @@ export const local = computed((): Local => ({ zone: clover.zone.value, units: un
 
 // ---- The day ----
 
-export const log = computed(() => logOf(all.value, child.value?.number ?? 1))
+export const log = computed(() => logOf(entries.value, child.value?.number ?? 1))
 export const drawing: ReadonlySignal<Drawn> = said(() => drawnOf(log.value, line.value))
 export const feeding = computed(() => during(log.value.feeds, now.value))
 export const asleep = computed(() => during(log.value.sleeps, now.value))
@@ -88,14 +88,14 @@ export const roomNow = said(() => room(clover.state.value.now, now.value, local.
 // ---- Night, and the look ----
 
 // Kept on the phone for `first.ts`, which draws the page before Clover has answered.
-function recall<T>(name: string): T | undefined {
+export function recall<T>(name: string): T | undefined {
   try {
     return (JSON.parse(localStorage.getItem(name) ?? 'null') as T | null) ?? undefined
   } catch {
     return undefined
   }
 }
-function keep(name: string, value: unknown) {
+export function keep(name: string, value: unknown) {
   try {
     localStorage.setItem(name, JSON.stringify(value))
   } catch {
@@ -105,7 +105,7 @@ function keep(name: string, value: unknown) {
 
 const phoneDark = signal(false)
 const usual = recall<{ from: number; to: number }>('clover.quiet') ?? { from: 19 * 60, to: 7 * 60 }
-const quiet = said(() => {
+export const quiet = said(() => {
   const { quietStartMinute = usual.from, quietEndMinute = usual.to } = clover.state.value.settings ?? {}
   return { quietStartMinute, quietEndMinute }
 })

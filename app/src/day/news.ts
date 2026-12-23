@@ -1,0 +1,158 @@
+// What's worth telling someone who opens the app, the most important first. It's worked out from the log. What this
+// phone has told already is for whoever asks.
+import { civil, isFeed, utcOf, type Child, type Entry, type RoomHistory, type Zone } from '../core/index.ts'
+import type { Quiet } from './night.ts'
+
+export type News = { id: string } & (
+  | { is: 'turn'; turn: Entry<'turn'> }
+  | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
+  | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
+  | { is: 'away'; entries: Entry[]; from: number }
+  | { is: 'back' }
+  | { is: 'pinned'; note: Entry<'note'> }
+  | { is: 'letter'; letter: Entry<'letter'> }
+  | { is: 'heart'; heart: Entry<'heart'> }
+  | { is: 'month'; months: number }
+  | { is: 'firstDay'; day: number }
+  | { is: 'settled' }
+  | { is: 'thisDay'; first: Entry<'first'>; months: number }
+  | { is: 'kind'; day: number }
+)
+
+export interface Visit {
+  from: number // When this phone last showed the app before now, and 0 if it never did
+  at: number // When it was opened this time
+}
+
+export interface Facts {
+  entries: readonly Entry[] // Newest first
+  visit: Visit
+  now: number
+  me: number | undefined
+  night: boolean
+  quiet: Quiet
+  zone: Zone
+  child: Child | undefined
+  paused: boolean // The family asked for no ages, memories or kind words.
+}
+type Rule = (facts: Facts) => News | undefined
+
+const HOUR = 3600
+const DAY = 24 * HOUR
+
+const isCare = (one: Entry) => isFeed(one.kind) || ['diaper', 'sleep', 'solids', 'medicine', 'temperature', 'pump', 'bath', 'tummy', 'custom'].includes(one.kind)
+const dayNumber = (utc: number, zone: Zone) => Math.floor((utc + zone.offsetAt(utc)) / DAY)
+const daysOld = ({ now, zone, child }: Facts) => (child?.born ? dayNumber(now, zone) - Date.parse(child.born) / 1000 / DAY : -1)
+
+// How many months ago a day was, if it was on this day of the month. In a shorter month, the last day stands for the rest.
+export function monthsSince(then: { year: number; month: number; day: number }, now: number, zone: Zone): number {
+  const { year, month, day } = civil(now, zone)
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate()
+  return Math.min(then.day, last) === day ? (year - then.year) * 12 + month - then.month : 0
+}
+
+// After a medicine, a temperature or blood in a diaper, the app says nothing cheerful for 12 hours.
+const isGrave = ({ entries, now }: Facts) =>
+  entries.some((one) => now - one.at < 12 * HOUR && (one.kind === 'medicine' || one.kind === 'temperature' || (one.kind === 'diaper' && one.d.colour === 'red')))
+
+// The last quiet hours that are over
+function lastNight({ visit: { at }, zone, quiet: { quietStartMinute: from, quietEndMinute: to } }: Facts) {
+  const today = civil(at, zone)
+  const ends = [0, 1].map((back) => utcOf(zone, today.year, today.month, today.day - back, to * 60))
+  const end = ends.find((one) => one <= at)!
+  const { year, month, day } = civil(end, zone)
+  return { from: utcOf(zone, year, month, from < to ? day : day - 1, from * 60), to: end }
+}
+
+// ---- The rules ----
+
+const turn: Rule = ({ entries, me, now }) => {
+  const one = entries.find((each) => each.kind === 'turn')
+  return one?.kind === 'turn' && one.by !== me && !one.d.takenAt && now - one.at < DAY ? { is: 'turn', id: `turn:${one.id}`, turn: one } : undefined
+}
+
+const latest: Rule = ({ entries, me, visit }) => {
+  const entry = visit.from ? entries.find((one) => isCare(one) && one.by !== me && one.at > visit.from) : undefined
+  return entry && { is: 'latest', id: `latest:${entry.id}`, entry }
+}
+
+// On the first visit after quiet hours, if anyone was up in them
+const slept: Rule = (facts) => {
+  const { entries, me, visit, quiet } = facts
+  if (!visit.from || quiet.quietStartMinute === quiet.quietEndMinute) return undefined
+  const { from, to } = lastNight(facts)
+  if (visit.from >= to || visit.at - to > 8 * HOUR) return undefined
+  const inIt = entries.filter((one) => isCare(one) && one.at >= from && one.at < to)
+  const up = [...new Set(inIt.map((one) => one.by))]
+  return inIt.length ? { is: 'slept', id: `slept:${to}`, entries: inIt, from, to, by: up.length === 1 && up[0] !== me ? up[0] : undefined } : undefined
+}
+
+const away: Rule = ({ entries, me, visit }) => {
+  if (!visit.from || visit.at - visit.from < 3 * HOUR) return undefined
+  const theirs = entries.filter((one) => isCare(one) && one.by !== me && one.at > visit.from && one.at <= visit.at)
+  if (theirs.length) return { is: 'away', id: `away:${visit.from}`, entries: theirs, from: visit.from }
+  return visit.at - visit.from >= 3 * DAY ? { is: 'back', id: `back:${visit.from}` } : undefined
+}
+
+const pinned: Rule = ({ entries, now, zone }) => {
+  const one = entries.find((each) => each.kind === 'note' && each.d.pinned && !!each.note)
+  return one?.kind === 'note' ? { is: 'pinned', id: `pinned:${one.id}:${dayNumber(now, zone)}`, note: one } : undefined
+}
+
+const letter: Rule = ({ entries, now }) => {
+  const one = entries.find((each) => each.kind === 'letter' && !!each.d.opens && each.d.opens <= now && !each.d.openedAt)
+  return one?.kind === 'letter' ? { is: 'letter', id: `letter:${one.id}`, letter: one } : undefined
+}
+
+const heart: Rule = ({ entries, me, now }) => {
+  const one = entries.find((each) => each.kind === 'heart' && each.by !== me && now - each.at < 2 * DAY)
+  return one?.kind === 'heart' ? { is: 'heart', id: `heart:${one.id}`, heart: one } : undefined
+}
+
+const month: Rule = ({ now, zone, child }) => {
+  const [year = 0, of = 0, day = 0] = child?.born?.split('-').map(Number) ?? []
+  const months = year ? monthsSince({ year, month: of, day }, now, zone) : 0
+  return months > 0 ? { is: 'month', id: `month:${months}`, months } : undefined
+}
+
+const firstDay: Rule = (facts) => {
+  const day = daysOld(facts)
+  return day >= 0 && day < 14 ? { is: 'firstDay', id: `day:${day}`, day } : undefined
+}
+
+const settled: Rule = (facts) => {
+  const day = daysOld(facts)
+  return day >= 14 && day < 21 ? { is: 'settled', id: 'settled' } : undefined
+}
+
+// A first from one, two, three or six months ago, or any number of years
+const thisDay: Rule = ({ entries, now, zone }) => {
+  for (const one of entries) {
+    const months = one.kind === 'first' && one.d.title ? monthsSince(civil(one.at, zone), now, zone) : 0
+    if (one.kind === 'first' && months > 0 && ([1, 2, 3, 6].includes(months) || months % 12 === 0)) return { is: 'thisDay', id: `first:${one.id}:${months}`, first: one, months }
+  }
+  return undefined
+}
+
+const kind: Rule = ({ now, zone }) => {
+  const day = dayNumber(now, zone)
+  return { is: 'kind', id: `kind:${day}`, day }
+}
+
+const byNight: readonly Rule[] = [turn, latest]
+const byDay: readonly Rule[] = [turn, (facts) => slept(facts) ?? away(facts), pinned, letter, heart, month, firstDay, settled, thisDay, kind]
+const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
+
+export function newsOf(facts: Facts): News[] {
+  const grave = isGrave(facts)
+  const waits = (rule: Rule) => (cheerful.has(rule) && (grave || facts.paused)) || (rule === firstDay && facts.paused)
+  return (facts.night ? byNight : byDay).flatMap((rule) => (waits(rule) ? [] : rule(facts) ?? []))
+}
+
+// Whether the room stayed as the family likes it. Without readings for nine tenths of the time, nobody can say.
+export function stayedComfortable({ temperatureC, co2Ppm }: RoomHistory, [low, high]: readonly [number, number]): boolean {
+  const heard = temperatureC.filter((one) => one !== null)
+  const most = (list: readonly number[], fine: (one: number) => boolean) => list.filter(fine).length >= list.length * 0.95
+  return heard.length > 0 && heard.length >= temperatureC.length * 0.9 && most(heard, (one) => one >= low - 0.5 && one <= high + 0.5)
+    && most(co2Ppm.filter((one) => one !== null), (one) => one <= 1200)
+}

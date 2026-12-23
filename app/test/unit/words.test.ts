@@ -13,8 +13,9 @@ import { american, metric, readVolume, showVolume } from '../../src/core/units.t
 import { logOf } from '../../src/day/log.ts'
 import { random } from '../../src/look/day.ts'
 import { amount, details, feedWords, title } from '../../src/words/entries.ts'
+import { meanwhile } from '../../src/words/news.ts'
 import { receiptSay, type Did, type Done } from '../../src/words/receipt.ts'
-import { meanwhile, sameQuestion, stillQuestion } from '../../src/words/slot.ts'
+import { sameQuestion, stillQuestion } from '../../src/words/slot.ts'
 import {
   age, ago, clock, clockTime, correctedAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'

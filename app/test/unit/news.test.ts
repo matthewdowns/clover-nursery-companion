@@ -1,0 +1,155 @@
+// The notes: which come, in what order, when the app keeps quiet, and how they read.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { Child } from '../../src/core/shared.ts'
+import { posixZone } from '../../src/core/time.ts'
+import type { Details, Entry, Kind } from '../../src/core/types.ts'
+import { american } from '../../src/core/units.ts'
+import { monthsSince, newsOf, stayedComfortable, type Facts } from '../../src/day/news.ts'
+import { counts, kindWords, newsWords } from '../../src/words/news.ts'
+
+const at = (text: string) => Date.parse(`2026-12-${text}:00-05:00`) / 1000
+const zone = posixZone('EST5EDT,M3.2.0,M11.1.0')!
+const [robin, ash] = [1, 2]
+const wren: Child = { id: 'c', number: 1, name: 'Wren', born: '2026-10-05', bornAt: null, due: null }
+
+let made = 0
+function entry<K extends Kind>(kind: K, time: number, d: Details[K] = {}, rest: Partial<Entry> = {}): Entry {
+  return { id: `e${++made}`, kind, at: time, zone: -300, by: ash, d, rev: 1, ...rest } as Entry
+}
+function facts(change: Partial<Facts> = {}): Facts {
+  const visit = { from: at('22T13:00'), at: at('22T14:00') }
+  return {
+    entries: [], visit, now: (change.visit ?? visit).at, me: robin, night: false, quiet: { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }, zone, child: wren, paused: false,
+    ...change, ...(change.entries ? { entries: [...change.entries].sort((a, b) => b.at - a.at) } : {}),
+  }
+}
+const kinds = (change?: Partial<Facts>) => newsOf(facts(change)).map((one) => one.is)
+const words = (change: Partial<Facts>, comfortable = false) =>
+  newsOf(facts(change)).map((one) => newsWords(one, { nameOf: (n) => ({ [robin]: 'Robin', [ash]: 'Ash' })[n ?? 0] ?? '', baby: 'Wren', local: { zone, units: american, twelve: true, language: 'en-US' }, comfortable }))
+
+test('an ordinary day has a kind word, and only that', () => {
+  assert.deepEqual(kinds(), ['kind'])
+  assert.equal(new Set(kindWords).size, kindWords.length)
+  // Each day has its own, until all of them have been used.
+  const days = Array.from({ length: kindWords.length }, (_, i) => words({ now: at('01T12:00') + i * 86400 }).at(-1)!.words)
+  assert.equal(new Set(days).size, kindWords.length)
+})
+
+test('no word in them judges, urges or shouts', () => {
+  for (const one of kindWords) {
+    assert.doesNotMatch(one, /!|\bshould\b|\bonly\b|\bmissed\b|great job|well done|mom|dad/i)
+    assert.ok(one.length <= 84, one)
+  }
+})
+
+test('the first visit after a night tells what happened in it', () => {
+  const night = [entry('breast', at('21T22:10')), entry('diaper', at('22T02:00'), {}, { by: robin }), entry('bottle', at('22T05:30'))]
+  const morning = { visit: { from: at('22T02:05'), at: at('22T07:40') }, entries: [...night, entry('sleep', at('21T18:00')), entry('diaper', at('22T07:10'))] }
+  assert.deepEqual(kinds(morning), ['slept', 'kind'])
+  assert.equal(words(morning)[0]!.words, 'Two feeds and a change in the night.')
+  assert.equal(words(morning, true)[0]!.words, 'Two feeds and a change in the night. The room stayed comfortable.')
+  assert.equal(words(morning)[0]!.open, `away/${at('21T19:00')}`)
+  // Later the same morning, on a phone that has been open since
+  assert.ok(!kinds({ ...morning, visit: { from: at('22T07:30'), at: at('22T08:40') } }).includes('slept'))
+  assert.ok(!kinds({ ...morning, quiet: { quietStartMinute: 0, quietEndMinute: 0 } }).includes('slept'))
+})
+
+test('a parent who was up alone is named, but only to the other one', () => {
+  const night = [entry('breast', at('22T01:00')), entry('diaper', at('22T01:20')), entry('diaper', at('22T04:20'))]
+  const visit = { from: at('21T21:00'), at: at('22T07:15') }
+  assert.equal(words({ visit, entries: night }, true)[0]!.words, 'Ash had this one. A feed and two changes.')
+  assert.equal(words({ visit, entries: night, me: ash })[0]!.words, 'A feed and two changes in the night.')
+})
+
+test('after three hours away it says what the other parent did', () => {
+  const visit = { from: at('22T09:00'), at: at('22T14:00') }
+  const one = entry('diaper', at('22T12:40'))
+  assert.equal(words({ visit, entries: [one] })[0]!.words, 'Ash changed Wren at 12:40 pm.')
+  const more = [one, entry('bottle', at('22T11:00')), entry('sleep', at('22T11:30'), {}, { end: at('22T12:30') }), entry('diaper', at('22T10:00'), {}, { by: robin })]
+  assert.equal(words({ visit, entries: more })[0]!.words, 'While you were away: a feed, a change and a nap.')
+  assert.deepEqual(kinds({ visit: { from: at('22T12:00'), at: at('22T14:00') }, entries: more }), ['kind'])
+  assert.deepEqual(kinds({ visit: { from: 0, at: at('22T14:00') }, entries: more }), ['kind']) // The first visit ever
+})
+
+test('coming back after days says nothing about the gap', () => {
+  const visit = { from: at('10T09:00'), at: at('22T14:00') }
+  assert.equal(words({ visit })[0]!.words, 'Lovely to see you.')
+  assert.equal(kinds({ visit, entries: [entry('diaper', at('21T12:00'))] })[0], 'away')
+})
+
+test('at night there is one line at most, and only about the other parent', () => {
+  const entries = [entry('diaper', at('22T02:40')), entry('note', at('21T12:00'), { pinned: true }, { note: 'Bottle in the door' }), entry('heart', at('22T01:00'))]
+  const night = { night: true, visit: { from: at('22T01:00'), at: at('22T03:00') }, entries }
+  assert.deepEqual(words(night).map((one) => one.words), ['Ash changed Wren at 2:40 am.'])
+  assert.deepEqual(kinds({ ...night, me: ash }), [])
+  assert.deepEqual(kinds({ ...night, entries: [...entries, entry('turn', at('22T02:50'), { text: 'Bottle’s in the fridge door.' })] }), ['turn', 'latest'])
+})
+
+test('they come in order: your turn, the night, pinned, a letter, a heart, a month, a memory, a kind word', () => {
+  const entries = [
+    entry('turn', at('22T06:50')), entry('diaper', at('22T03:00')), entry('note', at('20T12:00'), { pinned: true }, { note: 'Bottle in the door' }),
+    entry('letter', at('01T12:00'), { opens: at('22T06:00') }), entry('heart', at('21T20:00'), { text: 'For last night.' }),
+    entry('first', at('05T12:00') - 30 * 86400, { title: 'First smile' }),
+  ]
+  const visit = { from: at('21T23:00'), at: at('22T07:30') }
+  const child = { ...wren, born: '2026-09-22' }
+  assert.deepEqual(kinds({ entries, visit, child }), ['turn', 'slept', 'pinned', 'letter', 'heart', 'month', 'kind'])
+  const said = words({ entries, visit, child }).map((one) => one.words)
+  assert.equal(said[0], 'Ash says it’s your turn.')
+  assert.equal(said[4], 'Ash: “For last night.”')
+  assert.equal(said[5], 'Wren is 3 months old today. It’s all in the Book.')
+  assert.equal(words({ entries: entries.slice(-1), now: at('05T15:00') })[1]!.words, 'A month ago today: first smile.') // Wren is two months old that day too.
+})
+
+test('a turn that was taken, or a day old, is over', () => {
+  assert.deepEqual(kinds({ entries: [entry('turn', at('22T12:00'), { takenAt: at('22T12:30') })] }), ['kind'])
+  assert.deepEqual(kinds({ entries: [entry('turn', at('21T12:00'))] }), ['kind'])
+  assert.deepEqual(kinds({ entries: [entry('turn', at('22T12:00'))], me: ash }), ['kind'])
+})
+
+test('after a medicine, a temperature or blood, nothing cheerful for 12 hours', () => {
+  const child = { ...wren, born: '2026-09-22' }
+  const [letter, heart] = [entry('letter', at('01T12:00'), { opens: at('22T06:00') }), entry('heart', at('22T09:00'))]
+  for (const grave of [entry('medicine', at('22T04:00')), entry('temperature', at('22T04:00')), entry('diaper', at('22T04:00'), { colour: 'red' })]) {
+    assert.deepEqual(kinds({ child, entries: [grave, letter, heart] }), ['heart'])
+    assert.deepEqual(kinds({ child, entries: [grave, letter, heart], now: at('22T16:01') }), ['letter', 'heart', 'month', 'kind'])
+  }
+  assert.ok(kinds({ entries: [entry('diaper', at('22T04:00'), { colour: 'yellow' })] }).includes('kind'))
+})
+
+test('a family that paused hears of no ages, months, memories or letters', () => {
+  const entries = [entry('letter', at('01T12:00'), { opens: at('22T06:00') }), entry('note', at('21T12:00'), { pinned: true }, { note: 'Call the midwife' })]
+  assert.deepEqual(kinds({ paused: true, child: { ...wren, born: '2026-12-18' }, entries }), ['pinned'])
+})
+
+test('the first two weeks count the days, and the third says that counting may stop', () => {
+  const child = { ...wren, born: '2026-12-18' }
+  assert.equal(words({ child })[0]!.words, 'Day 4. What to expect.')
+  assert.equal(words({ child: { ...wren, born: '2026-12-22' } })[0]!.words, 'The very first day. What to expect.')
+  assert.deepEqual(kinds({ child: { ...wren, born: '2026-12-08' } }), ['settled', 'kind'])
+  assert.deepEqual(kinds({ child: { ...wren, born: null } }), ['kind'])
+})
+
+test('months are counted by the calendar', () => {
+  const on = (text: string) => Date.parse(`${text}T12:00:00-05:00`) / 1000
+  const jan31 = { year: 2026, month: 1, day: 31 }
+  assert.deepEqual(['2026-02-28', '2026-03-31', '2026-04-30', '2026-04-29', '2027-01-31'].map((one) => monthsSince(jan31, on(one), zone)), [1, 2, 3, 0, 12])
+})
+
+test('counts read like a sentence', () => {
+  const list = (...all: Kind[]) => all.map((kind) => entry(kind, 0))
+  assert.equal(counts(list('breast')), 'A feed')
+  assert.equal(counts(list('breast', 'bottle', 'diaper', 'sleep', 'sleep')), 'Two feeds, a change and two naps')
+  assert.equal(counts(list('medicine', 'medicine', 'bath')), 'Two doses of medicine and an other thing')
+})
+
+test('the room was comfortable only if nearly all of the night was heard', () => {
+  const night = (temperatureC: (number | null)[], co2Ppm: (number | null)[] = [700]) => ({ temperatureC, co2Ppm }) as Parameters<typeof stayedComfortable>[0]
+  const calm = Array.from({ length: 40 }, () => 20)
+  assert.ok(stayedComfortable(night(calm), [18, 22]))
+  assert.ok(!stayedComfortable(night(calm.map((one, i) => (i < 5 ? null : one))), [18, 22]))
+  assert.ok(!stayedComfortable(night(calm.map((one, i) => (i < 5 ? 25 : one))), [18, 22]))
+  assert.ok(!stayedComfortable(night(calm, calm.map(() => 1500)), [18, 22]))
+  assert.ok(!stayedComfortable(night([]), [18, 22]))
+})

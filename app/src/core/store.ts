@@ -20,7 +20,7 @@ import { Shelf } from './shelf.ts'
 import { Sync, type SyncState } from './sync.ts'
 import { sidesWithin } from './timers.ts'
 import { Clock, dayAt, phoneZone, posixZone, zoneMinutes, type Day, type Zone } from './time.ts'
-import type { Entry, EntrySet, JoinReply, LiveEvent, NewEntry, Side } from './types.ts'
+import type { Entry, EntrySet, JoinReply, Kind, LiveEvent, NewEntry, Side } from './types.ts'
 import type { Units } from './units.ts'
 
 // Why an action did nothing. Nothing was kept, so the screen should leave what was typed where it is.
@@ -88,6 +88,7 @@ export class Clover {
   #millis: () => number
   #state: Signal<SyncState>
   #events = new Set<(event: LiveEvent) => void>()
+  #always = new Set<Kind>(lastingKinds)
   #loadedFrom = Infinity // What a screen asked for, if that's more than the last two weeks
   #lastOff = 0
   #dirty = false
@@ -286,7 +287,7 @@ export class Clover {
           await this.#keep.run(false, async (tx) => {
             const queue = await tx.queue()
             const from = Math.min(this.#loadedFrom, this.now() - windowDays * 86400)
-            const lists = [await tx.entriesFrom(from), await tx.entriesOf(lastingKinds), await tx.runningEntries()]
+            const lists = [await tx.entriesFrom(from), await tx.entriesOf([...this.#always]), await tx.runningEntries()]
             const stored = new Map(lists.flat().map((one) => [one.id, one]))
             for (const { id } of queue) {
               const one = stored.has(id) ? undefined : await tx.entry(id)
@@ -305,6 +306,12 @@ export class Clover {
       }
     })()
     return this.#reading
+  }
+
+  // Also keeps every entry of these kinds in `entries`, whatever its age.
+  async loadKinds(...kinds: Kind[]): Promise<void> {
+    for (const one of kinds) this.#always.add(one)
+    await this.#read()
   }
 
   // Makes sure entries from this time on are in `entries`. False if only what the phone had is.

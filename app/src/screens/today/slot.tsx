@@ -6,11 +6,11 @@ import { useLayoutEffect, useRef } from 'preact/hooks'
 import { maybeForgotten, type Entry } from '../../core/index.ts'
 import { clover, local, nameOf, now, say } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { open } from '../../ui/route.ts'
+import { go, open } from '../../ui/route.ts'
 import { sameQuestion, stillQuestion } from '../../words/slot.ts'
 import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne } from './acts.ts'
-import { note, type Note } from './notes.ts'
+import { note, opened, type Note } from './notes.ts'
 
 type Shown =
   | { is: 'refusal'; words: string }
@@ -120,9 +120,12 @@ function Row({ what }: { what: Shown }) {
         {what.one.remedies.map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
       </div>
     )
-    case 'note': return what.one.open
-      ? <button class="line" onClick={() => open(what.one.open!)}>{what.one.words}</button>
-      : <p class="line">{what.one.words}</p>
+    case 'note': {
+      const { words, open: sheet, book } = what.one
+      return sheet || book
+        ? <button class="line" onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}>{words}</button>
+        : <p class="line">{words}</p>
+    }
   }
 }
 

@@ -64,7 +64,7 @@ const done = await clover.log({ kind: 'diaper', d: { what: 'wet' } })
 if (done.ok) await clover.undo(done.receipt)
 ```
 
-- **Reading:** `entries`, `running`, `waiting`, `held`, `state`, `storage`, `zone`, `dayStart` and `units` are signals, so a screen redraws by itself. `entries` has the last two weeks and everything lasting, such as people and children. `loadFrom(time)` brings in older ones.
+- **Reading:** `entries`, `running`, `waiting`, `held`, `state`, `storage`, `zone`, `dayStart` and `units` are signals, so a screen redraws by itself. `entries` has the last two weeks and everything lasting, such as people and children. `loadFrom(time)` brings in older ones, and `loadKinds('first', 'letter')` all of a kind.
 - **Writing:** `log`, `edit`, `remove`, `putBack`, `stop`, `switchSide`, `keepGoing`, `share` and `undo`. Each is kept on the phone, then sent. `ok: true` means the phone has it, **not** that Clover does.
 - **"Saved"** is only for `save === 'saved'`: Clover has stored it.
 - **`held`** lists what Clover turned down. Each one needs a person to choose: `keepMine`, `letGo`, `tryAgain` or `stopOther`.
