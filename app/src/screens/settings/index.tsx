@@ -1,8 +1,6 @@
-// Settings, copies, and starting over
+// Settings
 import type { Sheets } from '../rest.ts'
-import { Soon, SoonPage } from '../soon.tsx'
-
-export const OtherClover = () => <SoonPage title="Another Clover" />
+import { Soon } from '../soon.tsx'
 
 export const settingsSheets: Sheets = {
   settings: () => <Soon title="settings" />,

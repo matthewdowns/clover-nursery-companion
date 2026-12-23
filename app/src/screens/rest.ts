@@ -2,6 +2,7 @@
 import type { ComponentType } from 'preact'
 import { bookSheets } from './book/index.tsx'
 import { careSheets } from './care/index.tsx'
+import { dataSheets } from './data/index.tsx'
 import { entrySheets } from './entry/index.tsx'
 import { joinSheets } from './join/index.tsx'
 import { roomSheets } from './room/index.tsx'
@@ -16,6 +17,6 @@ export { Days } from './days/index.tsx'
 export { Helper } from './helper/index.tsx'
 export { Join, Setup } from './join/index.tsx'
 export { RoomColumn } from './room/index.tsx'
-export { OtherClover } from './settings/index.tsx'
+export { OtherClover } from './data/index.tsx'
 
-export const sheets: Sheets = { ...entrySheets, ...careSheets, ...bookSheets, ...roomSheets, ...usSheets, ...settingsSheets, ...joinSheets }
+export const sheets: Sheets = { ...entrySheets, ...careSheets, ...bookSheets, ...roomSheets, ...usSheets, ...settingsSheets, ...dataSheets, ...joinSheets }
