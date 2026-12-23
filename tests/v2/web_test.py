@@ -3,6 +3,7 @@
 Usage: python3 tests/v2/web_test.py <clover-sim program>. tools/v2.py test runs it. It needs only
 Python's standard library. Rules that don't need a socket are in tests/v2/api.cpp.
 """
+import copy
 import json
 import re
 import socket
@@ -17,21 +18,33 @@ JSON = {"Content-Type": "application/json", "X-Clover": "1"}
 
 
 class Clover:
-    """One simulated board that serves on a free port until it's closed."""
+    """One simulated board that serves on free ports until it's closed. after: an earlier one that restarted."""
 
-    def __init__(self, program, folder):
-        with socket.socket() as probe:
+    def __init__(self, program, folder, after=None):
+        with socket.socket() as probe, socket.socket() as other:
             probe.bind(("127.0.0.1", 0))
-            self.port = probe.getsockname()[1]
-        self.origin = f"http://127.0.0.1:{self.port}"
+            other.bind(("127.0.0.1", 0))
+            self.port, self.hotspot_port = probe.getsockname()[1], other.getsockname()[1]
+        self.host = f"127.0.0.1:{self.port}"
+        self.origin = "http://" + self.host
+        self.flash = after.flash if after else str(Path(folder) / f"web-{self.port}.flash")
+        # The parts keep their state, and the clock its time, as when tools/v2.py boots it again.
+        parts = ["--reset-reason", "restart", "--hardware", after.said(r"@restart restart \d+ (\S+)")[1]] if after else []
         self.lines = []
         self.process = subprocess.Popen(
-            [str(program), "--flash", str(Path(folder) / f"web-{self.port}.flash"), "--web", str(self.port)],
+            [str(program), "--flash", self.flash, "--web", str(self.port),
+             "--hotspot", str(self.hotspot_port), *parts],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
             errors="replace", bufsize=1)
         threading.Thread(target=self._listen, daemon=True).start()
-        self.said(r"serving on port \d+")
+        self.said(r"setup hotspot is on port \d+")
         self.type("!wait 1")
+
+    def over_hotspot(self):
+        """The same board, as a phone on its setup hotspot reaches it."""
+        side = copy.copy(self)
+        side.port, side.host, side.origin = self.hotspot_port, "192.168.4.1", "http://192.168.4.1"
+        return side
 
     def _listen(self):
         for line in self.process.stdout:
@@ -65,7 +78,7 @@ class Clover:
 
     def send(self, method, path, headers=None, body=b"", length=None):
         """Sends a request and returns its socket. A header of None leaves out the usual one."""
-        fields = {"Host": f"127.0.0.1:{self.port}", "Content-Length": str(len(body) if length is None else length)}
+        fields = {"Host": self.host, "Content-Length": str(len(body) if length is None else length)}
         if method == "POST":
             fields.update(JSON, Origin=self.origin)
         fields.update(headers or {})
@@ -432,6 +445,113 @@ def starting_over(clover, token):
     mine.phone.close()
 
 
+def until(ask, seconds=10):
+    """The first answer that isn't empty, from a board whose clock runs with ours."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        found = ask()
+        if found:
+            return found
+        time.sleep(0.05)
+    raise AssertionError("it never happened")
+
+
+def hotspot(program, folder):
+    """A new board on its setup hotspot, up to the first phone on home Wi-Fi, and then a lost one."""
+    clover = Clover(program, folder)
+    try:
+        page = clover.over_hotspot()
+        wifi = "/api/v2/wifi"
+        clover.type("wifi forget")  # The simulator starts with a home network.
+        clover.said("Setup hotspot on")
+
+        # Every name leads to the setup page, so a phone's sign-in check opens it.
+        for host, path in (("captive.apple.com", "/hotspot-detect.html"), ("connectivitycheck.gstatic.com", "/generate_204"),
+                           ("www.msftconnecttest.com", "/connecttest.txt"), ("www.msftncsi.com", "/ncsi.txt"),
+                           ("example.com", "/api/v2/hello"), (None, "/"), ("192.168.4.1", "/"),
+                           ("192.168.4.1", "/generate_204"), ("192.168.1.50", "/")):
+            with page.send("GET", path, {"Host": host}) as phone:
+                status, fields, body = answer(phone)
+                assert (status, fields["location"], body) == (302, "http://192.168.4.1/setup", b""), (host, path)
+                assert fields["cache-control"] == "no-store" and closed(phone)
+        status, fields, setup = page.ask("GET", "/setup")
+        assert status == 200 and fields["content-type"].startswith("text/html") and fields["content-encoding"] == "gzip"
+        assert "default-src 'self'" in fields["content-security-policy"]
+        assert page.ask("GET", "/", {"Host": "clover.local"})[0] == 200  # The app, by Clover's own name
+        page.refused(421, "wrong_name", "POST", wifi, {"Host": "example.com", "Origin": "http://example.com"}, {})
+        page.refused(403, "wrong_page", "POST", wifi, {"Origin": "http://example.com"}, {})
+        page.refused(403, "wrong_page", "POST", wifi, {"X-Clover": None}, {})
+        # At home nothing leads there, and the hotspot's address isn't a name.
+        for host in ("example.com", "captive.apple.com", "192.168.4.1"):
+            clover.refused(421, "wrong_name", "GET", "/", {"Host": host})
+        for claim in ({"X-Forwarded-For": "192.168.4.2"}, {"Forwarded": "for=192.168.4.2"}, {}):
+            clover.refused(401, "not_joined", "GET", wifi, claim)
+            clover.refused(401, "not_joined", "POST", "/api/v2/handover", claim, {})
+
+        # Choosing a network
+        clover.type('!network "Oak House" acorns-and-rain -50 2.4')
+        clover.type('!network "Old Barn" - -70 2.4')
+        near = until(lambda: page.ask("GET", wifi + "/networks")[2]["networks"])
+        assert [one["ssid"] for one in near] == ["Oak House", "Home", "Old Barn"] and near[2]["open"], near
+        assert page.ask("POST", "/api/v2/clock", body={"utc": int(time.time())})[0] == 200
+        assert page.ask("GET", wifi)[2]["network"] is None
+
+        def tried():
+            last = page.ask("GET", wifi)[2]["try"]
+            return last["result"] != "joining" and last["result"]
+
+        for name, password, result in (("Oak House", "not-the-one", "wrong_password"), ("Elm House", "12345678", "not_found")):
+            status, _, reply = page.ask("POST", wifi, body={"ssid": name, "password": password})
+            assert status == 200 and reply["try"]["result"] == "joining" and password not in json.dumps(reply), reply
+            assert until(tried, 60) == result
+        page.ask("POST", wifi, body={"ssid": "Oak House", "password": "acorns-and-rain"})
+        assert until(tried, 60) == "joined"
+        now = page.ask("GET", wifi)[2]
+        assert now["network"]["connected"] and now["network"]["address"] and 0 < now["hotspot"]["left"] <= 120, now
+        assert not any("acorns" in line or "not-the-one" in line for line in clover.lines)
+
+        # The code goes from the hotspot's page to the app at home.
+        reply = page.ask("POST", "/api/v2/handover", body={})[2]
+        assert reply["link"] == "http://clover.local/#join=" + reply["code"]
+        status, fields, _ = clover.ask("POST", "/api/v2/join", body={"code": reply["code"], "name": "Wren's phone"})
+        assert status == 200
+        first = {"Cookie": fields["set-cookie"].split(";")[0]}
+        assert clover.ask("GET", "/api/v2/now", first)[0] == 200
+        assert clover.ask("GET", wifi, first)[0] == 200
+        page.refused(403, "hold_button", "POST", "/api/v2/handover", body={})
+        page.refused(403, "hold_button", "GET", wifi)
+
+        # Every phone lost: a hold of the button lets in one more parent.
+        clover.type("!press 10.5")
+        until(lambda: page.ask("GET", wifi)[0] == 200)
+        assert page.ask("GET", wifi)[2]["hotspot"]["held"]
+        code = page.ask("POST", "/api/v2/handover", body={})[2]["code"]
+        status, fields, reply = clover.ask("POST", "/api/v2/join", body={"code": code, "name": "New phone"})
+        assert status == 200 and reply["role"] == "parent"
+        second = {"Cookie": fields["set-cookie"].split(";")[0]}
+        assert clover.ask("GET", "/api/v2/access", second)[0] == clover.ask("GET", "/api/v2/access", first)[0] == 200
+        page.refused(403, "hold_button", "POST", "/api/v2/handover", body={})
+
+        # A restart is a parent's, and what was saved comes back.
+        page.refused(401, "not_joined", "POST", "/api/v2/restart", body={})
+        clover.type("!wait 600")
+        def minutes():
+            return sum(value is not None for value in clover.ask("GET", "/api/v2/room/history", second)[2]["co2Ppm"])
+
+        before = until(lambda: minutes() >= 5 and minutes(), 60)
+        assert clover.ask("POST", "/api/v2/restart", second, {})[0] == 200
+        clover.said("A parent's phone asked for a restart")
+        assert clover.process.wait(20) == 75  # The simulator's way to restart
+        clover = Clover(program, folder, clover)
+        assert clover.ask("GET", "/api/v2/now", second)[0] == 200
+        assert minutes() >= before, (minutes(), before)
+    except BaseException:
+        print("".join(clover.lines[-20:]))
+        raise
+    finally:
+        clover.close()
+
+
 def dawdler(program, folder, failures):
     """A sender that gives a byte now and then doesn't hold the server for longer than 10 seconds."""
     clover = None
@@ -482,6 +602,7 @@ def main():
         finally:
             clover.close()
             slow.join()
+        hotspot(program, folder)
         if failures:
             raise failures[0]
     print("v2 web server tests passed")

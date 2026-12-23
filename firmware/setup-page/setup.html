@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1B2333" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEF5F1" media="(prefers-color-scheme: light)">
+<title>Clover setup</title>
+<link rel="stylesheet" href="/setup.css">
+<script src="/setup.js" defer></script>
+</head>
+<body>
+<main>
+<picture>
+<source srcset="/setup-day.svg" media="(prefers-color-scheme: light)">
+<img src="/setup-dusk.svg" width="320" height="120" alt="">
+</picture>
+<noscript><p>This page needs JavaScript. Allow it for this page, or open 192.168.4.1 in another browser.</p></noscript>
+
+<section id="wait">
+<h1 tabindex="-1">Looking for Clover…</h1>
+<p id="wait-say">This takes a moment.</p>
+</section>
+
+<section id="hello" hidden>
+<h1 tabindex="-1">Hello. Let's put Clover on your Wi-Fi.</h1>
+<p>You'll pick your home network and type its password. It takes about a minute.</p>
+<button type="button" class="main" id="start">Pick a network</button>
+</section>
+
+<section id="pick" hidden>
+<h1 tabindex="-1">Which network is yours?</h1>
+<p id="found" role="status"></p>
+<ul id="networks"></ul>
+<button type="button" id="unlisted">My network isn't here</button>
+<button type="button" class="quiet" id="again">Look again</button>
+</section>
+
+<section id="type" hidden>
+<h1 tabindex="-1" id="type-title"></h1>
+<p id="problem" class="problem" role="alert"></p>
+<form id="form" novalidate>
+<div id="name-part">
+<label for="name">The network's name, exactly as your router has it</label>
+<input id="name" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+</div>
+<div id="password-part">
+<label for="password">Its password</label>
+<input id="password" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<label class="check"><input id="hide" type="checkbox"> <span>Hide it while I type</span></label>
+</div>
+<button type="submit" class="main" id="join">Join</button>
+<button type="button" id="other">Pick another network</button>
+</form>
+</section>
+
+<section id="joining" hidden>
+<h1 tabindex="-1">Joining…</h1>
+<p id="joining-say" role="status"></p>
+</section>
+
+<section id="home" hidden>
+<h1 tabindex="-1">Clover is home.</h1>
+<div id="code-part">
+<p>Go back to your Wi-Fi, then scan this code.</p>
+<div id="qr"></div>
+<p>Using this phone? Go back to your Wi-Fi, open <b class="address" id="address"></b> and type this code:</p>
+<p class="code" id="code"></p>
+<button type="button" id="copy">Copy the link instead</button>
+<p id="copied" role="status"></p>
+<p class="small" id="life">The code lets in one phone, and works for 10 minutes.</p>
+</div>
+<p id="no-code" hidden></p>
+<p class="small" id="ip-part">If that address doesn't open, use <b class="address" id="ip"></b>.</p>
+<button type="button" class="quiet" id="move">Use a different network</button>
+</section>
+
+<section id="hold" hidden>
+<h1 tabindex="-1">Hold Clover's button.</h1>
+<p>This Clover has a family already. To change its Wi-Fi or let in a new parent's phone from here, hold the button for 10 seconds, until both flowers turn blue.</p>
+<p>Nothing is deleted.</p>
+<button type="button" class="main" id="held">Try again</button>
+</section>
+</main>
+</body>
+</html>

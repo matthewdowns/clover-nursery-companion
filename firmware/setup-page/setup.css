@@ -1,0 +1,86 @@
+/* The setup page's look: the app's Dusk colours, or its Day ones on a light phone. See docs/v2/app.md. */
+:root {
+  --page: #1B2333;
+  --surface: #263145;
+  --ink: #F4EBDD;
+  --ink-2: #B7BFCB;
+  --action: #EDBE7B;
+  --on-action: #1B2333;
+  --edge: #8490A6;
+  --problem: #FFB4A6;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --page: #EEF5F1;
+    --surface: #FFFFFF;
+    --ink: #16301F;
+    --ink-2: #4A6152;
+    --action: #1F6B3F;
+    --on-action: #FFFFFF;
+    --edge: #6F8673;
+    --problem: #9A2B1E;
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.0625rem/1.5 system-ui, -apple-system, sans-serif;
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+img { display: block; width: 100%; height: auto; border-radius: 28px; }
+[hidden] { display: none !important; }
+h1 {
+  margin: 1.5rem 0 .75rem;
+  font: 600 min(1.75rem, 14vw)/1.25 ui-serif, Georgia, serif;
+  text-wrap: balance;
+}
+h1:focus { outline: none; }
+p { margin: 0 0 1rem; }
+.small { color: var(--ink-2); font-size: .9375rem; }
+.problem { color: var(--problem); font-weight: 600; }
+.problem:empty, [role=status]:empty { margin: 0; }
+button, input:not([type=checkbox]) {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 12px;
+  border: 1.5px solid var(--edge);
+  border-radius: 22px;
+  padding: .75rem 1.125rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+button { cursor: pointer; font-weight: 600; }
+button.main { border-color: var(--action); background: var(--action); color: var(--on-action); }
+button.quiet { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+label { display: block; margin: 0 0 .5rem; color: var(--ink-2); font-size: .9375rem; }
+label.check { display: flex; align-items: center; gap: .75rem; min-height: 44px; margin-bottom: 1rem; color: var(--ink); }
+.check input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--action); }
+ul { margin: 0; padding: 0; list-style: none; }
+li button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; text-align: left; }
+li small { color: var(--ink-2); font-size: .9375rem; font-weight: 400; }
+#qr { width: 13.5rem; max-width: 100%; margin: 0 auto 1.25rem; }
+#qr svg { display: block; width: 100%; height: auto; border-radius: 22px; background: #FFF; }
+.address { font-size: min(1em, 9vw); }
+.code {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

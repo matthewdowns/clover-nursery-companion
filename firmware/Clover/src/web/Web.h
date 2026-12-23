@@ -66,7 +66,9 @@ class Web {
   esp_err_t live(httpd_req_t* request, const char* query, const Who& who);
   esp_err_t send(httpd_req_t* request, int status, const char* headers);
   esp_err_t refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close);
-  bool ours(httpd_req_t* request, char* host, size_t room);
+  // Sends a phone on the setup hotspot to its page.
+  esp_err_t toSetup(httpd_req_t* request);
+  bool ours(httpd_req_t* request, bool hotspot, char* host, size_t room);
   Who caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool& bearer);
   void close(httpd_req_t* request, int fd);
   void tell(Stream& stream, const Hints& now, uint32_t ms);

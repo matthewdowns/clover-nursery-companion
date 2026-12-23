@@ -6,6 +6,7 @@
 #include <string.h>
 #include <strings.h>
 #include "../Device.h"
+#include "../net/HotspotNames.h"
 #include "Bundle.h"
 
 namespace clover {
@@ -17,6 +18,7 @@ constexpr size_t headRoom = 640;  // Kept free in front of each reply for its st
 const char* statusText(int status) {
   switch (status) {
     case 200: return "200 OK";
+    case 302: return "302 Found";
     case 304: return "304 Not Modified";
     case 400: return "400 Bad Request";
     case 401: return "401 Unauthorized";
@@ -51,11 +53,42 @@ bool header(httpd_req_t* request, const char* name, char* out, size_t size) {
   return httpd_req_get_hdr_value_str(request, name, out, size) == ESP_OK;
 }
 
+// One end of a connection. The server listens on IPv6 sockets, so an IPv4 address may come inside one.
+bool addressOf(const sockaddr_storage& end, uint8_t (&out)[4]) {
+  if (end.ss_family == AF_INET) {
+    memcpy(out, &reinterpret_cast<const sockaddr_in&>(end).sin_addr, 4);
+    return true;
+  }
+  if (end.ss_family != AF_INET6) return false;
+  static const uint8_t inside[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF};
+  uint8_t whole[16];
+  memcpy(whole, &reinterpret_cast<const sockaddr_in6&>(end).sin6_addr, sizeof whole);
+  memcpy(out, whole + 12, 4);
+  return memcmp(whole, inside, sizeof inside) == 0;
+}
+
+// Whether a request came in over the setup hotspot. Only the connection says so, never the request.
+bool overHotspot(int fd) {
+  sockaddr_storage here = {}, there = {};
+  socklen_t hereSize = sizeof here, thereSize = sizeof there;
+  uint8_t mine[4], theirs[4];
+  return lwip_getsockname(fd, reinterpret_cast<sockaddr*>(&here), &hereSize) == 0 &&
+         lwip_getpeername(fd, reinterpret_cast<sockaddr*>(&there), &thereSize) == 0 && addressOf(here, mine) &&
+         addressOf(there, theirs) && onHotspot(mine, theirs);
+}
+
 bool isJson(const char* type) {
   constexpr size_t size = sizeof "application/json" - 1;
   if (strncasecmp(type, "application/json", size) != 0) return false;
   while (type[size] == ' ' && type[size + 1]) ++type;
   return type[size] == '\0' || type[size] == ';';
+}
+
+const BundleFile* fileAt(const char* path) {
+  for (uint32_t i = 0; i < bundleCount; ++i) {
+    if (strcmp(bundle[i].path, path) == 0) return &bundle[i];
+  }
+  return nullptr;
 }
 
 // The part states, as one number that changes when any of them does.
@@ -154,7 +187,7 @@ esp_err_t Web::refuse(httpd_req_t* request, int status, const char* code, const 
 
 // Only this board's own names. Without this, a web page anywhere could reach Clover through a name
 // that it points at this address.
-bool Web::ours(httpd_req_t* request, char* host, size_t room) {
+bool Web::ours(httpd_req_t* request, bool hotspot, char* host, size_t room) {
   if (!header(request, "Host", host, room)) return false;
   char name[80];
   snprintf(name, sizeof name, "%s.local", device::hostname);
@@ -165,7 +198,7 @@ bool Web::ours(httpd_req_t* request, char* host, size_t room) {
     const size_t digits = strspn(host + size + 1, "0123456789");
     if (digits && strcasecmp(host + size + 1 + digits, ".local") == 0) return true;
   }
-  if (strcmp(host, "192.168.4.1") == 0) return true;
+  if (hotspot) return strcmp(host, hotspotAddressText) == 0;
   std::lock_guard<std::mutex> hold(addressLock_);
   return address_[0] && strcmp(host, address_) == 0;
 }
@@ -192,7 +225,11 @@ Who Web::caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool&
 esp_err_t Web::answer(httpd_req_t* request) {
   char host[80];
   const bool post = request->method == HTTP_POST;
-  if (!ours(request, host, sizeof host)) {
+  const bool hotspot = overHotspot(httpd_req_to_sockfd(request));
+  const bool reads = request->method == HTTP_GET || request->method == HTTP_HEAD;
+  if (!ours(request, hotspot, host, sizeof host)) {
+    // Every name leads here on the hotspot, so this is a phone's sign-in check or somebody's browser.
+    if (hotspot && reads && !request->content_len) return toSetup(request);
     return refuse(request, 421, "wrong_name", "Open Clover by its own name or address.", true);
   }
   char path[128];
@@ -208,6 +245,8 @@ esp_err_t Web::answer(httpd_req_t* request) {
   path[length] = '\0';
   if (strncmp(path, "/api/v2/", 8) != 0) {
     if (post) return refuse(request, 404, "not_found", "There's nothing here.", true);
+    // The hotspot's address is for setting up. Clover's name still opens the app.
+    if (hotspot && strcmp(host, hotspotAddressText) == 0 && !fileAt(path[1] ? path : "")) return toSetup(request);
     return file(request, path);
   }
 
@@ -216,6 +255,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
   call.post = post;
   call.path = path + 8;
   call.query = query;
+  call.hotspot = hotspot;
   call.now = millis();
   call.who = caller(request, call.now, token, call.bearer);
 
@@ -271,11 +311,19 @@ esp_err_t Web::answer(httpd_req_t* request) {
   return send(request, status, headers);
 }
 
+// The connection closes, since a phone checks many addresses at once and Clover has few sockets.
+esp_err_t Web::toSetup(httpd_req_t* request) {
+  char head[headRoom];
+  const int n = snprintf(head, sizeof head,
+                         "HTTP/1.1 %s\r\nLocation: http://%s/setup\r\nCache-Control: no-store\r\n"
+                         "Content-Type: text/plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                         statusText(302), hotspotAddressText);
+  sendAll(request, head, size_t(n));
+  return ESP_FAIL;
+}
+
 esp_err_t Web::file(httpd_req_t* request, const char* path) {
-  const BundleFile* found = nullptr;
-  for (uint32_t i = 0; i < bundleCount; ++i) {
-    if (strcmp(bundle[i].path, path) == 0) found = &bundle[i];
-  }
+  const BundleFile* found = fileAt(path);
   if (!found) return refuse(request, 404, "not_found", "There's nothing here.", false);
   char seen[48];
   const bool same = header(request, "If-None-Match", seen, sizeof seen) && strcmp(seen, found->etag) == 0;
