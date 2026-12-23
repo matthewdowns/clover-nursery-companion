@@ -105,6 +105,7 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
   const leaving = useContext(Leaving)
   const box = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const id = useId()
   useLayoutEffect(() => {
     const dialog = box.current!
@@ -115,10 +116,17 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
   }, [])
   // Closed at once, so the page works again while the sheet still slides away.
   useLayoutEffect(() => { if (leaving) box.current!.close() }, [leaving])
+  // Long words with nothing to press can only be scrolled by keyboard if they can have the focus.
+  useLayoutEffect(() => {
+    const { scrollHeight, clientHeight } = body.current!
+    if (scrollHeight > clientHeight && !body.current!.querySelector('a, button, input:not([hidden]), select, textarea, [tabindex]')) body.current!.tabIndex = 0
+    else body.current!.removeAttribute('tabindex')
+  })
   return (
     <dialog
       class={`over ${leaving ? 'leaving' : ''}`} aria-labelledby={id} ref={box}
-      onCancel={(e) => { e.preventDefault(); shut() }} onClose={() => { if (!leaving) shut() }}
+      onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); shut() } }} // Not one from choosing a file
+      onClose={() => { if (!leaving && box.current) shut() }}
       onClick={(e) => { if (e.target === e.currentTarget) shut() }}
     >
       <div class={`sheet ${kind}`}>
@@ -127,7 +135,7 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
           {tools}
           <button class="shut" aria-label={controls.close} onClick={shut}><Icon name="close" /></button>
         </header>
-        <div class="body">{children}</div>
+        <div class="body" ref={body}>{children}</div>
         {foot && <div class="foot">{foot}</div>}
       </div>
     </dialog>
