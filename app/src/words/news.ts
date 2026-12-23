@@ -1,11 +1,13 @@
 // The one line that may stand in the slot when nothing else does
-import { isFeed, type Entry } from '../core/index.ts'
+import { isFeed, type Entry, type Kind } from '../core/index.ts'
+import { countFeeds } from '../day/log.ts'
 import type { News } from '../day/news.ts'
 import { lower, oneOf, upper } from './entries.ts'
 import { clockTime, many, type Local } from './time.ts'
 
 export interface Told {
   nameOf: (person: number | undefined) => string
+  itemOf?: (one: Entry) => string // What the family calls one of its own kinds
   baby: string
   local: Local
   comfortable?: boolean // The room was, all night.
@@ -13,28 +15,33 @@ export interface Told {
 }
 
 // "Ash changed Wren at 12:40."
-export function meanwhile(entry: Entry, by: string, baby: string, local: Local): string {
+export function meanwhile(entry: Entry, by: string, baby: string, local: Local, itemName = ''): string {
   const at = clockTime(entry.at, local)
   if (entry.kind === 'diaper') return `${by} changed ${baby} at ${at}.`
   if (isFeed(entry.kind)) return `${by} fed ${baby} at ${at}.`
   if (entry.kind === 'sleep') return `${baby} fell asleep at ${at}.`
-  return `${by} logged ${oneOf(entry)} at ${at}.`
+  return `${by} logged ${oneOf(entry, itemName)} at ${at}.`
 }
 
 const numbers = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 const counted = (n: number, one: string) => `${numbers[n] ?? n} ${one}${n === 1 ? '' : 's'}`
 
-// "Two feeds, a change and a nap"
-export function counts(entries: readonly Entry[]): string {
-  const number = (is: (one: Entry) => boolean) => entries.filter(is).length
-  const feeds = number((one) => isFeed(one.kind))
-  const changes = number((one) => one.kind === 'diaper')
-  const naps = number((one) => one.kind === 'sleep')
-  const doses = number((one) => one.kind === 'medicine')
-  const rest = entries.length - feeds - changes - naps - doses
-  const all = ([[feeds, 'feed'], [changes, 'change'], [naps, 'nap'], [doses, 'dose', ' of medicine'], [rest, 'other thing']] as const)
-    .flatMap(([n, one, of = '']) => (!n ? [] : n === 1 && one === 'other thing' ? ['something else'] : [counted(n, one) + of]))
-  return upper(all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0] ?? '')
+// "Two feeds, a diaper, a nap and Vitamin D". Whatever has a name is called by it, so that nobody has to wonder.
+export function counts(entries: readonly Entry[], itemOf: Told['itemOf'] = () => ''): string {
+  const of = (kind: Kind) => entries.filter((one) => one.kind === kind).length
+  const feeds = countFeeds(entries.filter((one) => isFeed(one.kind)).sort((a, b) => a.at - b.at))
+  const named = new Map<string, number>()
+  for (const one of entries) {
+    if (isFeed(one.kind) || one.kind === 'diaper' || one.kind === 'sleep') continue
+    const words = oneOf(one, itemOf(one))
+    named.set(words, (named.get(words) ?? 0) + 1)
+  }
+  const all = [
+    ...([[feeds, 'feed'], [of('diaper'), 'diaper'], [of('sleep'), 'nap']] as const).flatMap(([n, one]) => (n ? [counted(n, one)] : [])),
+    ...[...named].map(([words, n]) => (n > 1 ? `${words} ${n === 2 ? 'twice' : `${numbers[n] ?? n} times`}` : words)),
+  ]
+  const shown = all.length > 4 ? [...all.slice(0, 3), `${numbers[all.length - 3]} other things`] : all
+  return upper(shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown[0] ?? '')
 }
 
 // One a day, in turn. A kind friend who has washed up without mentioning it.
@@ -74,23 +81,23 @@ export interface NewsWords {
   book?: boolean // It's in the Book.
 }
 
-export function newsWords(news: News, { nameOf, baby, local, comfortable, country }: Told): NewsWords {
+export function newsWords(news: News, { nameOf, itemOf = () => '', baby, local, comfortable, country }: Told): NewsWords {
   const by = (one: Entry) => nameOf(one.by) || 'Someone'
   switch (news.is) {
     case 'turn': return { words: news.turn.d.text ? `${by(news.turn)}: “${news.turn.d.text}”` : `${by(news.turn)} says it’s your turn.`, open: `turn/${news.turn.id}` }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
     case 'sleepy': return { words: `Feeling sleepy? Not on the ${country === 'GB' ? 'sofa' : 'couch'} or armchair.`, open: 'sleepy' }
-    case 'latest': return { words: meanwhile(news.entry, by(news.entry), baby, local), open: `entry/${news.entry.id}` }
+    case 'latest': return { words: meanwhile(news.entry, by(news.entry), baby, local, itemOf(news.entry)), open: `entry/${news.entry.id}` }
     case 'slept': {
       const name = nameOf(news.by)
-      const first = name ? `${name} had this one. ${counts(news.entries)}.` : `${counts(news.entries)} in the night.`
+      const first = name ? `${name} had this one. ${counts(news.entries, itemOf)}.` : `${counts(news.entries, itemOf)} in the night.`
       return { words: comfortable && !name ? `${first} The room stayed comfortable.` : first, open: `away/${news.from}` }
     }
     case 'away': {
       const [one] = news.entries
       return one && news.entries.length === 1
-        ? { words: meanwhile(one, by(one), baby, local), open: `entry/${one.id}` }
-        : { words: `While you were away: ${lower(counts(news.entries))}.`, open: `away/${news.from}` }
+        ? { words: meanwhile(one, by(one), baby, local, itemOf(one)), open: `entry/${one.id}` }
+        : { words: `${news.entries.every(({ by }) => by === one?.by) && one ? `${by(one)} logged` : 'While you were away:'} ${lower(counts(news.entries, itemOf))}.`, open: `away/${news.from}` }
     }
     case 'back': return { words: 'Lovely to see you.' }
     case 'out': return { words: 'Been out? Add the day in one go.', open: 'catchup' }

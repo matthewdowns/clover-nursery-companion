@@ -1,9 +1,9 @@
 // The one line that may stand in the slot when nothing else does. It leaves once it has been opened, and at most
 // three come in a day.
 import { batch, computed, effect, signal } from '@preact/signals'
-import { dayAt } from '../../core/index.ts'
+import { dayAt, type Entry } from '../../core/index.ts'
 import { newsOf, stayedComfortable, type News } from '../../day/news.ts'
-import { child, clover, entries, family, keep, local, me, nameOf, night, now, quiet, recall } from '../../state.ts'
+import { child, clover, entries, family, items, keep, local, me, nameOf, night, now, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
@@ -58,10 +58,11 @@ async function askRoom({ id, from, to }: News & { is: 'slept' }) {
 export interface Note extends NewsWords {
   id: string
 }
+const itemOf = (one: Entry) => (one.kind === 'custom' && items.value.find(({ id }) => id === one.d.what)?.name) || ''
 export const note = computed((): Note | undefined => {
   const one = news.value
   if (!one) return undefined
-  return { id: one.id, ...newsWords(one, { nameOf, baby: child.value?.name || 'the baby', local: local.value, comfortable: comfortable.value, country: family.value.country }) }
+  return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: child.value?.name || 'the baby', local: local.value, comfortable: comfortable.value, country: family.value.country }) }
 })
 export const opened = (one: Note) => leave(one.id)
 

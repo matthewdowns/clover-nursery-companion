@@ -36,9 +36,15 @@ function useFit(shape: string) {
   return box
 }
 
-// The headings say the same in full, so nobody hears these. `of` is the entry they're about.
-export function Digits({ pieces, ago = false, of }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined }) {
-  const zeros = pieces.map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
+// The widest of these, and never less than an hour and some minutes
+const hourly: Piece[] = [{ n: '0', unit: 'h' }, { n: '00', unit: '' }]
+const many = (all: Piece[]) => all.reduce((sum, one) => sum + one.n.length, all.length)
+const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one) > many(most) ? one : most), hourly)
+
+// The headings say the same in full, so nobody hears these. `of` is the entry they're about. Digits that stand beside
+// others are given all of them as `like`, and then they're all as large as the widest can be.
+export function Digits({ pieces, ago = false, of, like }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined; like?: readonly Piece[][] }) {
+  const zeros = (like ? widest(like) : pieces).map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
   const line = (all: Piece[]) => all.map((one, i) => (
     <span key={i}>{one.n}<small>{one.unit}{ago && i === all.length - 1 && <>{one.unit && <br />}ago</>}</small></span>
@@ -79,6 +85,7 @@ function Today() {
   const { main, beside } = feeds.value
   const nap = sleepTile(here.value)
   const change = diaperTile(here.value)
+  const pair = [short(nap.pieces), short(change.pieces)]
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
@@ -105,14 +112,14 @@ function Today() {
       {naps && (
         <section class="block nap">
           <Name {...nap} />
-          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} of={sleepToTell(here.value)} />}
+          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} like={pair} of={sleepToTell(here.value)} />}
           <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>{keys.awake}</button> : <button class="main" onClick={fallAsleep}>{keys.asleep}</button>}</div>
         </section>
       )}
       {changes && (
         <section class="block diaper">
           <Name {...change} />
-          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} ago={change.ago} of={diaperToTell(here.value)} />}
+          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} like={pair} of={diaperToTell(here.value)} />}
           <div class="buttons"><button onClick={() => diaper('wet')}>{keys.wet}</button><button onClick={() => diaper('dirty')}>{keys.dirty}</button></div>
         </section>
       )}

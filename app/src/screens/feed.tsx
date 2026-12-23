@@ -50,7 +50,7 @@ export function Amount({ id }: { id: string }) {
 
   return (
     <Sheet
-      title={amountAsk[kind]}
+      title={amountAsk[kind](child.value?.name)}
       foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? amountAsk.done : amountAsk.save(`${showVolume(ml, units).text} ${units.volume}`)}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{hint}</span>} <small>{units.volume}</small></p>

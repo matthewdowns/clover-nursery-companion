@@ -7,7 +7,7 @@ import { local, log, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { agoWords, dayWords, sides as words, times } from '../../words/entry.ts'
-import { clockTime } from '../../words/time.ts'
+import { clockTime, long } from '../../words/time.ts'
 import { Hold, type Knob } from './hold.tsx'
 import { around, flipped, knobsOf, minutesOn, moved, onSide, shifted, sideToo, stepOf, type Span } from './spells.ts'
 
@@ -19,7 +19,7 @@ export const Sentence = ({ lead, tail, children }: { lead: string; tail?: string
 // Whether it may have gone on for a while. For a bottle, only what was in it matters.
 const lasts = (one: Entry) => canRun(one.kind) && one.kind !== 'bottle' && one.kind !== 'tube' && !(one.kind === 'custom' && one.d.value !== undefined)
 
-const quick = [10, 30, 60]
+const quick = [10, 30, 60, 120, 180]
 const fresh = 15 * 60 // How long the quick ways stay, in seconds
 interface Props {
   entry: Entry
@@ -43,8 +43,8 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
           : <>{dayWords(at, time, local.value)}, <span>{from} {times.to} {at0(end, 'end', times.whenEnd)}</span></>}
       </p>
       {!running && end === undefined && offer && (
-        <Sentence lead={times.was} tail={times.minAgo}>
-          {quick.map((one) => <button key={one} aria-pressed={Math.abs(time - one * 60 - at) < 45} onClick={() => edit({ at: time - one * 60 })}>{one}</button>)}
+        <Sentence lead={times.was} tail={times.ago}>
+          {quick.map((one) => <button key={one} aria-pressed={Math.abs(time - one * 60 - at) < 45} onClick={() => edit({ at: time - one * 60 })}>{long(one)}</button>)}
         </Sentence>
       )}
       {!running && end === undefined && lasts(entry) && (

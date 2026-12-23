@@ -68,6 +68,7 @@ function ForDoctor() {
         title={words.since} value={span} onChange={setPicked}
         options={[...(last ? [{ value: 'visit' as const, name: words.lastVisit(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
       />
+      <List title={words.crying} all={facts.crying} sheet="entry" />
       <List title={words.medicines} all={facts.medicines} sheet="medicine" />
       <List title={words.temperatures} all={facts.temperatures} sheet="temperature" />
       <List title={words.sizes} all={facts.sizes} sheet="growth" />
@@ -87,7 +88,7 @@ export function Numbers({ counted, footnotes }: Pick<Facts, 'counted' | 'footnot
     <section class="numbers">
       <table>
         <caption>{words.average}</caption>
-        <thead><tr><td />{counted.map((one) => <th key={one.of} scope="col">{words.lastDays(one.of)}<small>{words.overDays(one.days)}</small></th>)}</tr></thead>
+        <thead><tr><td />{counted.map((one) => <th key={one.of} scope="col">{words.lastDays(one.of)}{one.of > one.days && <small>{words.overDays(one.days)}</small>}</th>)}</tr></thead>
         <tbody>{columns(counted).map(({ name, values }) => <tr key={name}><th scope="row">{name}</th>{values.map((value, i) => <td key={i}>{value}</td>)}</tr>)}</tbody>
       </table>
       {footnotes.length > 0 && <ul class="footnotes">{footnotes.map((one) => <li key={one}>{one}</li>)}</ul>}

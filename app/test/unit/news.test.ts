@@ -47,8 +47,8 @@ test('the first visit after a night tells what happened in it', () => {
   const night = [entry('breast', at('21T22:10')), entry('diaper', at('22T02:00'), {}, { by: robin }), entry('bottle', at('22T05:30')), entry('sleep', at('22T02:30'))]
   const morning = { visit: { from: at('22T02:05'), at: at('22T07:40') }, entries: [...night, entry('sleep', at('21T18:00')), entry('diaper', at('22T07:10'))] }
   assert.deepEqual(kinds(morning), ['slept', 'kind'])
-  assert.equal(words(morning)[0]!.words, 'Two feeds and a change in the night.')
-  assert.equal(words(morning, true)[0]!.words, 'Two feeds and a change in the night. The room stayed comfortable.')
+  assert.equal(words(morning)[0]!.words, 'Two feeds and a diaper in the night.')
+  assert.equal(words(morning, true)[0]!.words, 'Two feeds and a diaper in the night. The room stayed comfortable.')
   assert.equal(words(morning)[0]!.open, `away/${at('21T19:00')}`)
   // Later the same morning, on a phone that has been open since
   assert.ok(!kinds({ ...morning, visit: { from: at('22T07:30'), at: at('22T08:40') } }).includes('slept'))
@@ -58,8 +58,8 @@ test('the first visit after a night tells what happened in it', () => {
 test('a parent who was up alone is named, but only to the other one', () => {
   const night = [entry('breast', at('22T01:00')), entry('diaper', at('22T01:20')), entry('diaper', at('22T04:20'))]
   const visit = { from: at('21T21:00'), at: at('22T07:15') }
-  assert.equal(words({ visit, entries: night }, true)[0]!.words, 'Ash had this one. A feed and two changes.')
-  assert.equal(words({ visit, entries: night, me: ash })[0]!.words, 'A feed and two changes in the night.')
+  assert.equal(words({ visit, entries: night }, true)[0]!.words, 'Ash had this one. A feed and two diapers.')
+  assert.equal(words({ visit, entries: night, me: ash })[0]!.words, 'A feed and two diapers in the night.')
 })
 
 test('after three hours away it says what the other parent did', () => {
@@ -67,7 +67,12 @@ test('after three hours away it says what the other parent did', () => {
   const one = entry('diaper', at('22T12:40'))
   assert.equal(words({ visit, entries: [one] })[0]!.words, 'Ash changed Wren at 12:40 pm.')
   const more = [one, entry('bottle', at('22T11:00')), entry('sleep', at('22T11:30'), {}, { end: at('22T12:30') }), entry('diaper', at('22T10:00'), {}, { by: robin })]
-  assert.equal(words({ visit, entries: more })[0]!.words, 'While you were away: a feed, a change and a nap.')
+  assert.equal(words({ visit, entries: more })[0]!.words, 'Ash logged a feed, a diaper and a nap.')
+  assert.equal(words({ visit, entries: [one, entry('medicine', at('22T12:45'), { name: 'Vitamin D' })] })[0]!.words, 'Ash logged a diaper and Vitamin D.')
+  assert.equal(words({ visit, entries: [...more, entry('bath', at('22T13:00'), {}, { by: 7 })] })[0]!.words, 'While you were away: a feed, a diaper, a nap and a bath.')
+  // Today's own sentence is about the last feed already.
+  assert.deepEqual(kinds({ visit, entries: [entry('bottle', at('22T12:30'))] }), ['kind'])
+  assert.equal(words({ visit, entries: [entry('bottle', at('22T13:00')), one] })[0]!.words, 'Ash logged a feed and a diaper.')
   assert.deepEqual(kinds({ visit: { from: at('22T12:00'), at: at('22T14:00') }, entries: more }), ['kind'])
   assert.deepEqual(kinds({ visit: { from: 0, at: at('22T14:00') }, entries: more }), ['kind']) // The first visit ever
 })
@@ -161,9 +166,12 @@ test('months are counted by the calendar', () => {
 test('counts read like a sentence', () => {
   const list = (...all: Kind[]) => all.map((kind) => entry(kind, 0))
   assert.equal(counts(list('breast')), 'A feed')
-  assert.equal(counts(list('breast', 'bottle', 'diaper', 'sleep', 'sleep')), 'Two feeds, a change and two naps')
-  assert.equal(counts(list('medicine', 'medicine', 'bath')), 'Two doses of medicine and something else')
-  assert.equal(counts(list('medicine', 'bath', 'tummy')), 'A dose of medicine and two other things')
+  assert.equal(counts(list('breast', 'bottle', 'diaper', 'sleep', 'sleep')), 'A feed, a diaper and two naps')
+  assert.equal(counts(list('medicine', 'medicine', 'bath')), 'Medicine twice and a bath')
+  assert.equal(counts(list('medicine', 'bath', 'tummy')), 'Medicine, a bath and tummy time')
+  const named = [entry('medicine', 0, { name: 'Vitamin D' }), entry('medicine', 60, { name: 'Vitamin D' }), entry('custom', 0, { what: 'cry' })]
+  assert.equal(counts(named, (one) => (one.kind === 'custom' ? 'Crying' : '')), 'Vitamin D twice and Crying')
+  assert.equal(counts(list('breast', 'diaper', 'sleep', 'bath', 'tummy', 'note')), 'A feed, a diaper, a nap and three other things')
 })
 
 test('the room was comfortable only if nearly all of the night was heard', () => {

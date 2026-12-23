@@ -26,8 +26,8 @@ export const room = byHour([
   [9.6, { wall: ['#cdd3c7', '#c3cabd'], paper: ['#fefbf6', '#f6f1e9', '#ece5da'], clay: ['#dcb19b', '#d3a088', '#cd977d'] }],
   [15, { wall: ['#d0d2c3', '#c8c8b7'], paper: ['#fefbf4', '#f7f0e5', '#eee3d4'], clay: ['#dcb098', '#d39e84', '#cc9478'] }],
   [17.33, { wall: ['#dccab5', '#d2b59d'], paper: ['#fff8ec', '#faeddc', '#f1dcc6'], clay: ['#dca688', '#d29474', '#ca8a69'] }],
-  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#f5ece4', '#eaded6', '#dacbc4'], clay: ['#d5a996', '#ca9983', '#bf8b74'] }],
-  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#e2dcdb', '#d5cecf', '#c4bcbf'], clay: ['#d3a898', '#c89a88', '#bd8b78'] }],
+  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#fbebdc', '#f3dfcf', '#e7cfc0'], clay: ['#d5a996', '#ca9983', '#bf8b74'] }],
+  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#f0dccf', '#e8d0c4', '#d8bdb1'], clay: ['#d3a898', '#c89a88', '#bd8b78'] }],
 ])
 
 // The same room with the lights low, whatever the hour

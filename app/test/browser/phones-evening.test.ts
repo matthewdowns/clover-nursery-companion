@@ -15,7 +15,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await settled(robin, ash)
     await tap(robin, 'Bottle')
     await sees(robin, saved)
-    assert.ok(await sees(ash, /Fed Just now 3 oz bottle, from Robin/) < 2000)
+    assert.ok(await sees(ash, /Fed Just now 3 oz bottle at \d+:\d\d [ap]m, from Robin/) < 2000)
     await robin.page.waitForTimeout(500)
     // A change that comes in the middle of a round is worth one more round.
     for (const [who, what] of [[robin, ['GET /api/v2/changes', 'GET /api/v2/now', 'POST /api/v2/changes']], [ash, ['GET /api/v2/changes', 'GET /api/v2/now']]] as const) {
@@ -35,6 +35,22 @@ describe('An evening with two phones', { concurrency: true }, () => {
     const [{ id, rev }] = await kept(api, 'diaper') as [Entry]
     await ashApi.save([{ op: 'remove', id, base: rev }])
     await sees(robin, /^(?!.*Undo)/)
+  })
+
+  check('both log the same bottle, and only the second is asked', async (kit) => {
+    const { robin, ash, api } = await family(kit)
+    await settled(robin, ash)
+    await tap(robin, 'Bottle')
+    await sees(ash, /Fed Just now/)
+    await tap(ash, 'Bottle')
+    await sees(ash, /Robin logged a bottle at \d+:\d\d [ap]m\. Same one\?/)
+    assert.equal((await kept(api, 'bottle')).length, 3)
+    assert.doesNotMatch(await words(robin), /Same one/)
+    await tap(ash, 'Yes')
+    await sees(ash, /^(?!.*Same one)/)
+    await sees(robin, /Fed (Just now|1 min ago) 3 oz bottle at/)
+    await robin.page.waitForTimeout(300)
+    assert.equal((await kept(api, 'bottle')).length, 2) // Robin's, and the one from before
   })
 
   check('either parent can stop the other’s feed', async (kit) => {
@@ -62,7 +78,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     assert.deepEqual((await kept(api, 'diaper', 'bottle')).length, 1)
     ash.away(false)
     await sees(ash, saved, 30_000)
-    await sees(robin, /Fed (Just now|\d min ago) 3 oz bottle, from Ash/)
+    await sees(robin, /Fed (Just now|\d min ago) 3 oz bottle at \d+:\d\d [ap]m, from Ash/)
     assert.deepEqual((await kept(api, 'diaper', 'bottle')).map(({ kind }) => kind).sort(), ['bottle', 'bottle', 'diaper'])
   })
 
@@ -79,7 +95,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
       assert.equal(all.length, i + 2, `after a pause of ${pause} ms`)
       await robin.page.waitForTimeout(1600) // A second tap within that time would be the same one.
     }
-    await sees(ash, /Fed (Just now|\d min ago) 3 oz bottle, from Robin/, 30_000)
+    await sees(ash, /Fed (Just now|\d min ago) 3 oz bottle at \d+:\d\d [ap]m, from Robin/, 30_000)
   })
 
   check('closed right after a tap, nothing is lost', async (kit) => {

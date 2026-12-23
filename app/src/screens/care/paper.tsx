@@ -48,6 +48,7 @@ function Page({ facts, questions, since }: Props) {
       <Numbers {...facts} />
       <p class="since">{`${words.since} ${since}`}</p>
       <div class="lists">
+        <List title={words.crying} all={facts.crying} />
         <List title={words.medicines} all={facts.medicines} />
         <List title={words.temperatures} all={facts.temperatures} />
         <List title={words.sizes} all={facts.sizes} />

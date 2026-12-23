@@ -30,8 +30,8 @@
 [data-look=bloom][data-time=night] .today header { color: var(--soft); }
 [data-look=bloom] .words { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; white-space: nowrap; font-size: max(13px, calc(5px + 11px * var(--dial, 1))); line-height: 1.24; color: var(--soft); }
 [data-look=bloom] .words > * { display: block; }
-[data-look=bloom] .words .big { font-size: calc(23px * var(--dial, 1)); line-height: 0; font-weight: 600; letter-spacing: -.2px; color: var(--ink); display: flex; gap: .24em; justify-content: center; }
-[data-look=bloom] .words .big b { font-size: calc(62px * var(--dial, 1)); line-height: calc(62px * var(--dial, 1)); letter-spacing: -.034em; margin-right: .07em; }
+[data-look=bloom] .words .big { font-size: calc(23px * var(--dial, 1)); line-height: 0; font-weight: 600; letter-spacing: -.2px; color: var(--ink); display: flex; gap: .42em; justify-content: center; }
+[data-look=bloom] .words .big b { font-size: calc(62px * var(--dial, 1)); line-height: calc(62px * var(--dial, 1)); letter-spacing: -.034em; margin-right: -.02em; }
 [data-look=bloom] .words .big:is(.time, :has(span + span)) { font-size: calc(18px * var(--dial, 1)); }
 [data-look=bloom] .words .big:is(.time, :has(span + span)) b { font-size: calc(46px * var(--dial, 1)); }
 [data-look=bloom] .ready .big { font-size: calc(27px * var(--dial, 1)); line-height: 1.16; letter-spacing: -.5px; width: calc(176px * var(--dial, 1)); white-space: normal; text-wrap: balance; }
@@ -51,3 +51,7 @@
 [data-look=bloom] .tile { border-radius: 28px; box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(var(--shine, .9) * .4)); }
 [data-look=bloom] .pair button { border-radius: 22px; }
 [data-look=bloom] .text b { letter-spacing: -.15px; }
+
+/* On clay all the tabs are brown, so the chosen one lies on a pale pill. */
+[data-look=bloom]:not([data-time=night]) .tabs [aria-current] .icon { box-sizing: content-box; padding: 2px 16px; margin: -4px -16px 0; border-radius: 14px; background: rgb(255 250 243 / .62); }
+[data-look=bloom][data-time=evening] .tabs [aria-current] .icon { background: rgb(255 226 206 / .16); }

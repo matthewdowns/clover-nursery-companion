@@ -7,7 +7,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { rest as everything } from '../../ui/rest.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { guessWords, headline, lost, plain, rest, right, type Part } from '../../words/entry.ts'
+import { guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
 import { refused } from '../../words/trouble.ts'
 import { Apart } from './apart.tsx'
 import { Foot } from './foot.tsx'
@@ -98,6 +98,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   }
 
   const removed = !seen
+  const guess = guessWords(is, local.value)
   const flows = is.kind === 'bottle' || is.kind === 'tube' // Its line is for how much, not for how long.
   const side = is.kind === 'breast' && is.running ? sideOf(is) : undefined
   return (
@@ -113,8 +114,8 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     >
       {seen?.held && <Apart seen={seen} />}
       {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
-      {!removed && is.assumed?.length && (
-        <div class="sure"><p>{guessWords(is)}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{right}</button></div>
+      {!removed && guess && (
+        <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
       )}
       <div class="its" inert={removed}>
         <When entry={entry} edit={edit} />

@@ -2,7 +2,8 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { stepVolume, type Details, type Entry, type Kind, type NewEntry, type Outcome, type Receipt as Undoing, type Side, type WayToFeed } from '../../core/index.ts'
 import { endOf, lastMilk, lastOf, nextSide, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, canChange, clover, family, feeding, local, log, now, off, theChild, tick } from '../../state.ts'
+import { asleep, back, canChange, clover, family, feeding, items, local, log, now, off, theChild, tick } from '../../state.ts'
+import { crying } from '../../words/more.ts'
 import { receiptSay, type Did, type FixAct } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 
@@ -151,6 +152,16 @@ export function wakeUp() {
 
 export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }
 export const other = (entry: NewEntry) => keep('other', clover.log({ ...theChild(), ...entry } as NewEntry))
+
+// Crying is one of the family's own kinds. The first tap makes it.
+export async function cry(): Promise<void> {
+  let what = items.value.find((one) => one.symbol === 'crying')?.id
+  if (!what) {
+    const made = await clover.log({ kind: 'item', d: { name: crying, symbol: 'crying', timed: true } })
+    if (made.ok) what = made.id
+  }
+  if (what) void other({ kind: 'custom', running: true, d: { what } })
+}
 
 // ---- The receipt's fixes ----
 

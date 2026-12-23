@@ -8,7 +8,7 @@
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
 /* Whatever Today says opens its entry. */
-.opens { position: absolute; inset: 0; background: none; border-radius: 22px; }
+.opens { position: absolute; inset: 0; min-width: 44px; min-height: 44px; background: none; border-radius: 22px; }
 .words .opens, .fed > .opens { pointer-events: none; } /* A finger that starts here may also look back, so the picture hears it first. */
 .lookback { position: absolute; inset: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .lookback:active { cursor: grabbing; }
@@ -60,14 +60,14 @@
 .tiles:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 .tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; background: var(--tile); color: var(--tile-ink); }
 .shows { flex: 1; position: relative; }
-.shows .opens { inset: -9px -7px 0; }
+.shows .opens { inset: -14px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
 .tile h2 { font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
 .tile:nth-child(2) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
 @container tile (max-width: 178px) { .after { display: none; } }
 :is([data-size=larger], [data-size=large]) .after { display: none; }
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
 .tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; }
-.pair { display: flex; gap: 6px; }
+.pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
 .dock > .pair button { background: var(--tile); color: var(--tile-ink); }
 .pair button { flex: 1; min-height: var(--keys); display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--key); font-weight: 600; font-size: calc(16 * var(--px)); letter-spacing: -.2px; }

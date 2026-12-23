@@ -78,10 +78,13 @@ export const paints = byHour([
 // `open` is how far it has arrived, and `last` how much it's the latest one: 0 to 1, as one takes over from another.
 export interface Light { t: number; open: number; last: number; breath: number }
 
+export interface Box { left: number; top: number; right: number; bottom: number }
+
 export interface HillsScene {
   w: number
   h: number
   words: number // where the words end
+  clear?: () => readonly Box[] // where words are, asked only when there are stars
   base: number // where the land meets the ground
   now: number
   at: number // the moment in view. It's earlier than `now` while someone looks back
@@ -98,7 +101,7 @@ export interface HillsScene {
   clock: (t: number) => string
 }
 
-type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky'>
+type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky' | 'clear'>
 const size = (s: Pick<HillsScene, 'base' | 'words'>) => clamp((s.base - s.words) / 250, 0.3, 1.2)
 const hourOf = (t: number) => ((t % 24) + 24) % 24
 
@@ -178,11 +181,15 @@ function heaven(ctx: Ctx, s: Sky, k: number) {
   const hour = hourOf(s.sky)
   const dark = Math.max(smooth((hour - 18) / 1.4), 1 - smooth((hour - 5) / 1.5)) * (hour > 12 || hour < 7 ? 1 : 0)
   if (dark > 0) {
+    // Right beside a word a star looks like a full stop.
+    const words = s.clear?.() ?? []
     ctx.fillStyle = '#fff'
     for (const one of stars) {
+      const [x, y] = [one.x * s.w, one.y * (s.base - 150 * k)]
+      if (words.some((box) => x > box.left - 9 && x < box.right + 9 && y > box.top - 9 && y < box.bottom + 9)) continue
       ctx.globalAlpha = one.a * dark
       ctx.beginPath()
-      ctx.arc(one.x * s.w, one.y * (s.base - 150 * k), one.r, 0, Math.PI * 2)
+      ctx.arc(x, y, one.r, 0, Math.PI * 2)
       ctx.fill()
     }
     ctx.globalAlpha = 1

@@ -14,7 +14,9 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 from fontTools.designspaceLib import AxisDescriptor, DesignSpaceDocument, SourceDescriptor
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.subset import Options, Subsetter
+from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.otTraverse import dfs_base_table
 from fontTools.varLib import build
@@ -47,6 +49,22 @@ def cut(original, letters, **place):
     return font
 
 
+# Instrument Serif's 1 has a flat flag, so "11 min" reads like "ll min". This one has the same stem and foot, and a
+# flag that slants. There is no other 1 in the font to switch to.
+ONE = """M42 0Q27 0 27 11Q27 22 40 23L79 27Q100 29 107.5 37Q115 45 115 66V622Q86 600 41 587Q22 582 19 595Q17 606 33 613
+Q105 645 141 716Q151 735 163 735Q179 735 179 713V66Q179 45 186.5 37Q194 29 215 27L248 23Q261 22 261 11Q261 0 246 0Z"""
+
+
+def redraw(font, name, path, width):
+    pen = TTGlyphPen(None)
+    parse_path(path, pen)
+    glyph = pen.glyph()
+    font["glyf"][name] = glyph
+    glyph.recalcBounds(font["glyf"])
+    font["hmtx"][name] = (width, glyph.xMin)
+    return font
+
+
 def join(axes, corners):
     """Make a variable font from cut ones. The first gives its kerning to all, since it hardly differs."""
     doc = DesignSpaceDocument()
@@ -72,7 +90,7 @@ def save(font, name):
 
 def main():
     serif = load("instrumentserif/InstrumentSerif-Regular.ttf")
-    save(cut(serif, LETTERS | ACCENTS), "Instrument Serif")
+    save(redraw(cut(serif, LETTERS | ACCENTS), "one", ONE, 276), "Instrument Serif")
 
     # Nunito is nearly a straight line between these two weights. The bend puts 600 and 700 where they were.
     nunito = load("nunito/Nunito[wght].ttf")

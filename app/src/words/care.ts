@@ -3,7 +3,7 @@ import { showVolume, type Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
 import { lengthWords, weight } from './entries.ts'
-import { age, ageAt, clockTime, fullDate, long, longDate, many, shortDate, when, type Local } from './time.ts'
+import { age, ageAt, clockTime, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
 
 // ---- Calling somebody ----
 
@@ -113,9 +113,9 @@ export const nextOn = (at: number, local: Local) => `Next visit ${longDate(at, l
 export const bornOn = (at: number, local: Local) => `Born ${fullDate(at, local)}`
 export const questions = 'Questions'
 export const newQuestion = 'Add a question'
-export const average = 'A day, on average'
-export const lastDays = (days: number) => `Last ${days} days`
-export const overDays = (days: number) => `over ${many(days, 'logged day')}`
+export const average = 'A day, on average over the last' // And above each column, how many
+export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
+export const overDays = (days: number) => `${days} logged`
 export const noAverage = 'The averages start after the first whole day.'
 export const rows = { feeds: 'Feeds', milk: 'By bottle', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep' } as const
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
@@ -125,6 +125,7 @@ export function milkADay(ml: number, { units }: Local): string {
   return `${text} ${unit}`
 }
 export const sleptFor = (seconds: number) => long(Math.round(seconds / 60))
+export const inHours = (seconds: number) => `${tenths(seconds / 3600)} h` // Short enough for a column
 
 // What the numbers can't say by themselves
 export function footnotes({ carried, noAmount, noKind, joined, left }: Notes): string[] {
@@ -142,6 +143,9 @@ export function footnotes({ carried, noAmount, noKind, joined, left }: Notes): s
 export const since = 'Since'
 export const lastVisit = (at: number, local: Local) => `Last visit, ${shortDate(at, local)}`
 export const oneWeek = '7 days ago'
+export const crying = 'Crying'
+// "Dec 21, 5:10 to 7:20 pm, 8 to 8:30 pm"
+export const cried = (day: number, all: readonly (readonly [number, number])[], local: Local) => [shortDate(day, local), ...all.map(([from, to]) => spanWords(from, to, local))].join(', ')
 export const medicines = 'Medicines'
 export const temperatures = 'Temperatures'
 export const sizes = 'Weight and length'

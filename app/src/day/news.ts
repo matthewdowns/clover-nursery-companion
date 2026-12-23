@@ -79,8 +79,12 @@ const turn: Rule = ({ entries, me, now }) => {
 const sleepy: Rule = ({ entries, me, now, zone }) =>
   entries.some((one) => one.kind === 'breast' && one.running && one.by === me) ? { is: 'sleepy', id: `sleepy:${dayNumber(now - DAY / 2, zone)}` } : undefined
 
+// Today's own sentence is about the last feed, and says who gave it.
+const saidAbove = (entries: readonly Entry[]) => entries.find((one) => isFeed(one.kind))
+
 const latest: Rule = ({ entries, me, visit }) => {
-  const entry = visit.from ? entries.find((one) => isCare(one) && one.by !== me && one.at > visit.from) : undefined
+  const above = saidAbove(entries)
+  const entry = visit.from ? entries.find((one) => isCare(one) && one !== above && one.by !== me && one.at > visit.from) : undefined
   return entry && { is: 'latest', id: `latest:${entry.id}`, entry }
 }
 
@@ -98,6 +102,7 @@ const slept: Rule = (facts) => {
 const away: Rule = ({ entries, me, visit }) => {
   if (!visit.from || visit.at - visit.from < 3 * HOUR) return undefined
   const theirs = entries.filter((one) => isCare(one) && one.by !== me && one.at > visit.from && one.at <= visit.at)
+  if (theirs.length === 1 && theirs[0] === saidAbove(entries)) return undefined
   if (theirs.length) return { is: 'away', id: `away:${visit.from}`, entries: theirs, from: visit.from }
   return visit.at - visit.from >= 3 * DAY ? { is: 'back', id: `back:${visit.from}` } : undefined
 }

@@ -92,7 +92,7 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
   const its = local.value.units
   const { ml = 0, contents } = entry.d
   const ounces = its.volume === 'oz'
-  const [one, step] = ounces ? [29.5735295625, 29.5735295625 / 2] : [30, 10]
+  const [one, step] = ounces ? [29.5735295625, 29.5735295625 / 2] : [30, 5]
   const [full, setFull] = useState(8 * one)
   const wants = Math.max(8, Math.ceil(ml * 1.25 / (2 * one)) * 2) * one
   const near = (value: number) => Math.round(Math.max(step, Math.round(value / step) * step) * 10) / 10

@@ -50,7 +50,7 @@ export function FeedButtons() {
     <div class={`feed ${running ? 'running' : ''}`}>
       <button class="main" onClick={() => press(main.act, true)}>
         <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.smaller ? <><span class="full">{main.small}</span><span class="tiny">{main.smaller}</span></> : main.small}</small>}</span>
+        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
       </button>
       {beside.map((one) => (
         <button class="side" key={one.act} onClick={() => press(one.act)}>

@@ -4,7 +4,7 @@ import { minutesOf, oneOf, title } from './entries.ts'
 import { ago, clockTime, long, since, type Local } from './time.ts'
 
 export const asks = {
-  side: 'Which side?', left: 'Left', right: 'Right', neither: 'Neither', same: 'Same', both: 'Both', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
+  side: 'Which side?', left: 'Left', right: 'Right', neither: 'Neither', same: 'Yes', both: 'No, two', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
 } as const
 
 export const sameQuestion = (theirs: Entry, by: string, local: Local, itemName = '') =>

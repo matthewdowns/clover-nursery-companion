@@ -10,6 +10,7 @@ import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { clock } from '../../words/time.ts'
 import { places } from '../../words/frame.ts'
+import type { Say } from '../../words/today.ts'
 import { Corners, Over } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
@@ -24,6 +25,13 @@ let risen = false
 function hills(canvas: HTMLCanvasElement): Paint {
   const page = canvas.parentElement!
   const words = page.querySelector<HTMLElement>('.words')!
+  const clear = () => {
+    const { left, top } = canvas.getBoundingClientRect()
+    return [...page.querySelectorAll('header > *, .words :is(.lead, .big, .detail)')].map((one) => {
+      const box = one.getBoundingClientRect()
+      return { left: box.left - left, right: box.right - left, top: box.top - top, bottom: box.bottom - top }
+    })
+  }
   const moves = new Moves()
   const lights = new Crowd<Drawn['feeds'][number]>(520)
   const times = new Glide()
@@ -71,7 +79,7 @@ function hills(canvas: HTMLCanvasElement): Paint {
     // For a family that still waits, it's always just before sunrise. The sun comes up once the baby is there.
     const dawn = moves.follow('dawn', expecting.value ? 1 : 0, time, 3200)
     drawHills(ctx, {
-      w, h, words: words.offsetTop + words.offsetHeight, base, under: base + 26, now: t, at: atHours.value - late,
+      w, h, words: words.offsetTop + words.offsetHeight, clear, base, under: base + 26, now: t, at: atHours.value - late,
       sky: lerp((((atHours.value - late) % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
       night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1), land: shown, past: past.value,
       lights: lit.sort((a, b) => a.t - b.t), labels: moves.follow('labels', empty.value ? 1 : 0, time, 220), clock: (one) => clock(line.value.utc(one), local.value),
@@ -79,6 +87,11 @@ function hills(canvas: HTMLCanvasElement): Paint {
     return moves.busy(time) || lights.busy(time) || times.busy || lasts.busy || breathing
   }
 }
+
+// "1 h 15 min ago": the figures large, and always as large, so that what's under them stays where it is
+const Number = ({ pieces, big, ago }: Say) => pieces.length
+  ? <span class="big">{pieces.map(({ n, unit }, i) => <span key={unit}>{n}<small> {unit}{ago && i === pieces.length - 1 && ' ago'}</small> </span>)}</span>
+  : <span class="big ready">{big}</span>
 
 export function HillsToday() {
   const canvas = useTodayPicture(hills)
@@ -89,7 +102,6 @@ export function HillsToday() {
     const one = drawing.value.feeds.filter((two) => two.t <= hours.value).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]
     return one && Math.abs(one.t - t) < hoursAcross(26, w) ? one.t : undefined
   }
-  const long = !s.pieces.length ? 'ready' : s.big.length > 13 ? 'longer' : s.big.length > 10 ? 'long' : ''
   return (
     <section aria-label={places.today} class="page today">
       <canvas ref={canvas} aria-hidden="true" />
@@ -97,7 +109,7 @@ export function HillsToday() {
         {!expecting.value && <LookBack hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near} />}
         <Corners />
         <div class="words">
-          <h1>{s.lead && <span class="lead">{s.lead}</span>} <span class={`big ${long}`} key={s.time ? 'time' : s.lead}>{s.big}</span></h1>
+          <h1>{s.lead && <span class="lead">{s.lead}</span>} <Number {...s} key={s.time ? 'time' : s.lead} /></h1>
           {s.more && <p class="detail">{s.more}</p>}
           <Over of={told.value} />
         </div>

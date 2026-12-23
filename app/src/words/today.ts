@@ -155,7 +155,6 @@ export interface FeedButton {
   name: string
   rest?: string // After the name, on the large button
   small?: string
-  smaller?: string // The same where there's hardly any room
   short?: string // For Blocks
   brief?: string // Where there's hardly any room
 }
@@ -197,7 +196,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const both = bothSides(log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)!)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, ...(both ? { small: `Last began on the ${last}`, smaller: `${last === 'left' ? 'Left' : 'Right'} went first` } : { small: `${last === 'left' ? 'Left' : 'Right'} was last` }), short: `Start ${next}`, brief: `Feed ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: both ? `Last began ${last}` : `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
     beside: [last === 'left' ? left : right, bottle],
   }
 }
