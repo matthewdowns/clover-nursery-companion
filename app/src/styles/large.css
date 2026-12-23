@@ -24,9 +24,14 @@
 
 /* What goes with it has two lines, also when it says less, so that the buttons below stay where they are. */
 [data-size=large] .words p:last-of-type { min-height: 2lh; }
+/* Before the first feed, the greeting takes the room of a time and the word above it. */
+[data-size=large][data-look=hills] .words h1:has(+ .detail) .ready { height: calc(24 * var(--px) + 1.053em); }
 [data-size=large][data-look=hills] .words .detail { font-size: min(calc(18 * var(--px)), var(--wide) * .096); line-height: 1.34; }
 [data-size=large][data-look=hills] .today .picture { padding-bottom: 84px; }
-@media (max-height: 700px) { [data-size=large][data-look=hills] .today .picture { padding-bottom: calc(20px + 20 * var(--px)); } }
+@media (max-height: 700px) {
+  [data-size=large][data-look=hills] .words h1:has(+ .detail) .ready { height: calc(24 * var(--px) + .95em); }
+  [data-size=large][data-look=hills] .today .picture { padding-bottom: calc(20px + 20 * var(--px)); }
+}
 
 [data-look=bloom] .plain .picture > header { position: relative; }
 [data-look=bloom] .plain .words { position: relative; left: 0; top: 0 !important; translate: none; padding: 10px 20px 26px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .35em; white-space: normal; font-size: min(calc(18 * var(--px)), 9.6cqw); line-height: 1.35; }
@@ -39,6 +44,7 @@
 [data-look=bloom] .plain .words .big { width: auto; align-items: baseline; gap: 0 .3em; font-size: min(calc(20 * var(--px)), 9.6cqw); line-height: 1.1; }
 [data-look=bloom] .plain .words .big b { font-size: min(calc(56 * var(--px)), 17cqw); line-height: 1.1; }
 [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), 11.5cqw); }
+[data-look=bloom] .plain .ready:has(.more) .big { min-height: calc(1.35 * min(18 * var(--px), 9.6cqw) + 1.624em); }
 
 [data-size=large][data-look=blocks] .page.today { grid-template-rows: minmax(min-content, 1fr) auto max-content; background: none; --slot: calc(66px + 37 * var(--px)); }
 [data-size=large][data-look=blocks] .page.today:not(.shelved):has(> .olders) { grid-template-rows: auto minmax(min-content, 1fr) auto max-content; }
@@ -46,12 +52,16 @@
 [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 10.5cqw); }
 [data-size=large] .block.fed { grid-template: 'lead name' auto 'look look' minmax(max-content, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }
 [data-size=large] .block:not(.fed) .digits { min-height: 66px; }
-[data-size=large] .today > .fed .words { min-height: calc(78px + 21 * var(--px)); } /* Before the first feed, as high as a time and the line below it */
+[data-size=large] .today > .fed .words { min-height: calc(42px + 21 * var(--px)); } /* Before the first feed, as high as a time and the line below it */
 [data-size=large] .fed .detail { margin: 0 11px; padding: 0 0 12px; font-size: min(calc(16 * var(--px)), 7.2cqw); white-space: normal; }
 [data-size=large] .fed .baby span { display: none; }
 [data-size=large] .ago { margin-bottom: 10px; }
-@media (max-height: 700px) { [data-size=large] .today > .fed .ago { display: none; } } /* The buttons need the room more. */
-[data-size=large] .block .buttons button { font-size: min(calc(17 * var(--px)), 26px); }
+@media (max-height: 700px) {
+  [data-size=large] .today > .fed .words { min-height: calc(78px + 19 * var(--px)); }
+  [data-size=large] .today > .fed .ago { display: none; } /* The buttons need the room more. */
+}
+@media (max-width: 340px) { [data-size=large] .today > .fed .words { min-height: calc(78px + 17 * var(--px)); } }
+[data-size=large] .block .buttons button { font-size: min(calc(17 * var(--px)), 26px, 6.9cqw); }
 [data-size=large] .fed .buttons.buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
 [data-size=large] .fed .buttons :is(.main, .main + :last-child) { grid-column: 1 / -1; } /* So a running feed takes as many rows. */
 [data-size=large][data-look=blocks] .slot { height: auto; margin: 0; }

@@ -96,7 +96,7 @@ export function HillsToday() {
         {shelved.value ? <header><Room /></header> : <Corners />}
         <div class="words">
           <h1 key={key} {...turned}><Lead /> <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
-          {(s.more || s.pieces.length > 0) && <p class="detail">{s.more}</p>}
+          {!expecting.value && <p class="detail">{s.more}</p>}
           <Over of={told.value} />
         </div>
       </div>

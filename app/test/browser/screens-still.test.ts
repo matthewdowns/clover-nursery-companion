@@ -57,12 +57,13 @@ describe('what a thumb is on its way to', { concurrency: 6 }, () => {
           await page.goto(`${demo}?state=${state}&at=${at}`)
           await page.waitForSelector('.page.today .slot', { state: 'attached' })
           if ('twice' in more) await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
-          // A feed for the first child, and a diaper for the last. The very first feed isn't tried: in large text its words are higher.
-          const [feed, wet] = [page.locator('.page.today :is(.dock, .buttons) button:not(.byname *, .older)').first(), page.getByText('Wet', { exact: true }).last()]
+          // A feed for the first child, and a diaper for the last. For the very first feed, the main button asks which side it is.
+          const feeds = page.locator('.page.today :is(.dock, .buttons) button:not(.byname *, .older)')
+          const [feed, wet] = [feeds.nth(state === 'empty' ? 1 : 0), page.getByText('Wet', { exact: true }).last()]
           await page.waitForTimeout(400)
           const where = `${state} at ${phone.width} by ${phone.height}, text ${'twice' in more ? 'twice as large' : text}`
           if (await page.evaluate(buried)) wrong.push(`${where}: the words lie over the buttons`)
-          for (const button of state === 'empty' ? [wet] : [feed, wet]) {
+          for (const button of [feed, wet]) {
             await button.evaluate((one) => one.scrollIntoView({ block: 'center' }))
             await page.evaluate(keep)
             await button.click()
