@@ -12,9 +12,9 @@ export const misfits = (page: Page) => page.evaluate(() => {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
-    let row = el.parentElement // A row that scrolls sideways goes on past the edge, and shows it.
-    while (row && !(/auto|scroll/.test(getComputedStyle(row).overflowX) && row.scrollWidth > row.clientWidth + 1)) row = row.parentElement
-    if (!row && (box.right > innerWidth + 1 || box.left < -1)) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
+    let strip = el.parentElement // A row that scrolls sideways goes on past the edge, and shows it.
+    while (strip && !(/auto|scroll/.test(getComputedStyle(strip).overflowX) && strip.scrollWidth > strip.clientWidth + 1)) strip = strip.parentElement
+    if (!strip && (box.right > innerWidth + 1 || box.left < -1)) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
     if (words && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'visible' && el.clientWidth) found.add(`cut off: ${words}`)
     if (words && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${words}`)
     if (!el.matches('button:enabled, a, input, select, textarea, [role=button]') || style.opacity === '0') continue
@@ -22,7 +22,8 @@ export const misfits = (page: Page) => page.evaluate(() => {
     const more = getComputedStyle(el, '::before')
     const room = (side: 'left' | 'right' | 'top' | 'bottom') =>
       more.content !== 'none' && more.position === 'absolute' ? Math.max(0, -parseFloat(more[side]) || 0) : 0
-    const wide = box.width + room('left') + room('right'), high = box.height + room('top') + room('bottom')
+    const row = (el.matches('input') && el.closest('label') || el).getBoundingClientRect() // A switch's whole row turns it.
+    const wide = Math.max(box.width, row.width) + room('left') + room('right'), high = Math.max(box.height, row.height) + room('top') + room('bottom')
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
   }
   return [...found]

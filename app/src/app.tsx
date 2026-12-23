@@ -1,6 +1,6 @@
 // The whole app: which part of it this phone sees, the look someone picked, the tabs, and the sheets on top
 import '@preact/signals'
-import { effect } from '@preact/signals'
+import { computed, effect, untracked } from '@preact/signals'
 import { render } from 'preact'
 import type { Clover } from './core/index.ts'
 import { Opening } from './screens/opening.tsx'
@@ -16,7 +16,7 @@ import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
 import { followRest, rest, whenIdle } from './ui/rest.ts'
-import { follow, place } from './ui/route.ts'
+import { follow, go, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
 import { Tabs } from './ui/tabs.tsx'
@@ -44,13 +44,16 @@ function Home() {
   )
 }
 
+// Not in, or not in any longer: what was open is for those who are.
+const outside = computed(() => stage.value === 'Join' || stage.value === 'OtherClover')
+
 function App() {
   const which = stage.value
   const Page = which === 'home' ? Home : which === 'opening' ? Opening : rest.value?.[which] ?? Opening
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
-      <Sheets Sheet={SheetNamed} />
+      {!outside.value && <Sheets Sheet={SheetNamed} />}
       <p class="unseen" role="status">{announced}</p>
     </div>
   )
@@ -76,6 +79,7 @@ export function start(clover: Clover, where: Element) {
   followVisits()
   followAsking()
   rememberNotes()
+  effect(() => { if (outside.value) untracked(() => { if (place.value.over.length) go('today') }) })
   colourEdges()
   effect(() => { document.title = place.value.tab === 'today' ? 'Clover' : `${places[place.value.tab]} \u00b7 Clover` })
   where.replaceChildren()

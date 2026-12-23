@@ -32,7 +32,7 @@ export function shortened(entry: Entry): Entry {
 }
 
 // Kinds whose words a helper needs
-const told: readonly Kind[] = ['medicine', 'item', 'child', 'units', 'howTo', 'contacts']
+const told: readonly Kind[] = ['medicine', 'item', 'child', 'person', 'units', 'howTo', 'contacts']
 
 export function forCare(entry: Entry): Entry {
   const { fields } = kinds[entry.kind]

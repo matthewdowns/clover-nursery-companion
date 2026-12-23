@@ -1,7 +1,7 @@
 // The first evening with a new Clover: one parent sets it up, the other one's phone asks to come in.
 import assert from 'node:assert/strict'
 import { personOf, type Entry } from '../../src/core/index.ts'
-import { apiOf, home, kept, sees, tap, tellTime, words } from './family.ts'
+import { apiOf, family, home, kept, log, sees, tap, tellTime, words } from './family.ts'
 import { check } from './phone.ts'
 
 check('from the first question to two parents in Today', async (kit) => {
@@ -55,4 +55,32 @@ check('from the first question to two parents in Today', async (kit) => {
   await sees(robin, /Diaper Just now/)
   const people = await kept(apiOf(robin.page), 'person')
   assert.deepEqual(people.map((one) => personOf(one as Entry<'person'>).name).sort(), ['Ash', 'Robin']) // Ash was named in setup, and stays one person.
+})
+
+check('a helper sees their page and nothing else, until a parent ends it', async (kit) => {
+  const { robin, api } = await family(kit)
+  await log(api, { kind: 'person', d: { json: JSON.stringify({ name: 'Jo', colour: 'iris', shape: 'round' }) } as never })
+  const person = (await kept(api, 'person')).map((one) => personOf(one as Entry<'person'>)).find(({ name }) => name === 'Jo')!.number
+  const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'] })
+  const jo = await kit.phone()
+  await jo.page.goto(`${home}#join=${code}`)
+  await sees(jo, /Hello, Jo\. Fed .*, 3 oz bottle/)
+
+  // What Jo logs is there for the parents, with Jo's name on it.
+  await tap(jo, 'Wet diaper')
+  await sees(robin, /Diaper Just now/)
+  assert.equal((await kept(api, 'diaper'))[0]!.by, person)
+
+  // Nothing of the family's opens, not even from an old link.
+  for (const address of ['settings', 'growth', 'us', 'days', 'entry/00000000000b0001']) {
+    await jo.page.evaluate((to) => { location.hash = `#/${to}` }, address)
+    await sees(jo, /^Hello, Jo\./)
+    assert.doesNotMatch(await words(jo), /Settings|Growth|Letter/)
+  }
+
+  const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
+  await api.removePhone(phone)
+  await sees(jo, /This phone isn’t on Clover anymore/)
+  assert.doesNotMatch(await words(jo), /Jo|Wren|oz/)
+  jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })

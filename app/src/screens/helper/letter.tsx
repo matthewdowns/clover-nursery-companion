@@ -1,7 +1,7 @@
 // Everything to read, on one sheet of paper: the family's own words, the numbers, and what someone wrote down here
 import { useEffect, useState } from 'preact/hooks'
 import { howToOf, type Entry } from '../../core/index.ts'
-import { child, clover, entries, items, local, look, me, nameOf, night, now, off, setNight } from '../../state.ts'
+import { child, clover, entries, family, items, local, look, me, nameOf, night, now, off, setNight } from '../../state.ts'
 import { choices, choose, looks, type Choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
@@ -15,7 +15,7 @@ import { callable, contacts } from './calls.tsx'
 import { mine } from './mine.ts'
 
 function HowTo() {
-  const cards = cardsFor(howToOf(clover.single('howTo')))
+  const cards = cardsFor(howToOf(clover.single('howTo')), family.value.country)
   return (
     <section>
       <h2>{helper.howTo}</h2>

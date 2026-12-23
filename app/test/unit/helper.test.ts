@@ -97,14 +97,14 @@ test('no day makes a fact that reads oddly', () => {
 
 test('the card about sleep comes first, and there always is one', () => {
   const [bottles, nap, bath] = [{ title: 'Bottles', text: 'Warm water.' }, { title: 'Naps and bedtime', text: 'Song, then the fan.' }, { title: 'Bath', text: 'Not today.' }]
-  assert.deepEqual(cardsFor([bottles, nap, bath]), [nap, bottles, bath])
-  const [first, ...rest] = cardsFor([bottles, bath])
+  assert.deepEqual(cardsFor([bottles, nap, bath], 'US'), [nap, bottles, bath])
+  const [first, ...rest] = cardsFor([bottles, bath], 'US')
   assert.equal(first!.title, 'How we do sleep')
   assert.match(first!.text, /^On the back, .*firm.*\.$/)
   assert.deepEqual(rest, [bottles, bath])
-  for (const title of ['Sleeping', 'Bedtime', 'Going to bed', 'How they fall asleep']) assert.equal(cardsFor([bottles, { title, text: '' }])[0]!.title, title)
-  for (const title of ['Nappies', 'Bedding', 'Snaps and buttons']) assert.equal(cardsFor([{ title, text: '' }]).length, 2) // None of these is about sleep.
-  assert.equal(cardsFor([]).length, 1)
+  for (const title of ['Sleeping', 'Bedtime', 'Going to bed', 'How they fall asleep']) assert.equal(cardsFor([bottles, { title, text: '' }], 'US')[0]!.title, title)
+  for (const title of ['Nappies', 'Bedding', 'Snaps and buttons']) assert.equal(cardsFor([{ title, text: '' }], 'US').length, 2) // None of these is about sleep.
+  assert.equal(cardsFor([], 'US').length, 1)
 })
 
 test('who the baby is, in one sentence for a doctor', () => {

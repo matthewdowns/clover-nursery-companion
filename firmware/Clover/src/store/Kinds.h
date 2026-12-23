@@ -49,6 +49,7 @@ namespace kinds {
 
 constexpr uint32_t anyTime = 4294967295u;
 constexpr uint8_t fieldNumber = 17;  // Of people and children
+constexpr uint8_t fieldJson = 16;    // What the app keeps in one text
 constexpr uint64_t firstFreeId = 0x10000;  // Lower ids are for Single kinds
 
 // The fields every kind shares that are plain numbers. With each kind's own fields and a record's `by`
@@ -219,7 +220,7 @@ constexpr KindSpec all[] = {
 
 constexpr uint8_t kindBreast = 1, kindBottle = 2, kindTube = 3, kindPump = 5, kindDiaper = 6, kindSleep = 7;
 constexpr uint8_t kindMedicine = 8, kindCustom = 13, kindItem = 24;
-constexpr uint8_t kindPerson = 32, kindChild = 33, kindUnits = 36, kindHowTo = 37, kindContacts = 38;
+constexpr uint8_t kindPerson = 32, kindChild = 33, kindFamily = 34, kindUnits = 36, kindHowTo = 37, kindContacts = 38;
 // A helper may be let log the kinds up to this one. The rest are the family's own.
 constexpr uint8_t lastCare = kindCustom;
 

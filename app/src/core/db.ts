@@ -1,6 +1,6 @@
 // What this phone keeps: a copy of Clover's records, and the changes that still have to get there.
 // It all goes through `run`, one transaction at a time: either everything in it is kept, or nothing.
-import type { Change, Entry, Kind, Settings, You, ZoneSetting } from './types.ts'
+import type { Change, Entry, Kind, Settings, Told, You, ZoneSetting } from './types.ts'
 import type { Waiting } from './model.ts'
 
 export interface Row {
@@ -26,6 +26,7 @@ export interface Meta {
   // Set once, so a tab notices if the browser threw everything away
   born: string
   settings: Settings
+  told: Told
   zone: ZoneSetting // Clover's. Helpers can't read the settings.
   // This phone may have come in as somebody else, so ask who it belongs to.
   asksWho: true

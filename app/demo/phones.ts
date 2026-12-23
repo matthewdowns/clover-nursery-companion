@@ -59,7 +59,7 @@ export class Phones {
   }
 
   find = (phone: unknown) => this.places.find((one) => one.phone === phone)
-  // A phone that isn't on the list any more finds out when it next asks.
+  // A phone that isn't on the list anymore finds out when it next asks.
   isIn = (who: Place, utc: number) => who.in && this.places.includes(who) && !this.isOver(who, utc)
   isOver = ({ ends, code }: Place, utc: number) => (ends ? utc >= ends : false) || (code ? utc >= code.until : false)
   may = (who: Place, what: string) => who.role === 'parent' || (who.may ?? []).includes(what)
@@ -161,14 +161,14 @@ export class Phones {
         const wrong = grant(wish, body, utc, isPerson)
         if (wrong) return no('bad_request', wrong)
         const asked = this.#open(utc).find((one) => one.request === body.request)
-        if (!asked) return no('not_found', "That phone isn't waiting any more.")
+        if (!asked) return no('not_found', "That phone isn't waiting anymore.")
         if (this.places.length >= most) return this.#full()
         Object.assign(asked, { answer: wish, at: utc })
         break
       }
       case 'refuse': {
         const asked = this.#open(utc).find((one) => one.request === body.request)
-        if (!asked) return no('not_found', "That phone isn't waiting any more.")
+        if (!asked) return no('not_found', "That phone isn't waiting anymore.")
         asked.answer = 'refused'
         break
       }

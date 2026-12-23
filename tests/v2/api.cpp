@@ -435,7 +435,14 @@ void helperTests() {
   assert(!clover.says("Private") && !clover.says("Between us"));
   assert(clover.get("doses") == 200 && clover.says("Private"));
   assert(clover.get("shift", jo) == 200 && clover.says("White noise") && clover.says("Fern") && clover.says("\"entries\":[]"));
-  assert(!clover.says("Dear") && !clover.says("Between us") && !clover.says("person"));
+  assert(!clover.says("Dear") && !clover.says("Between us"));
+  // Its own name, the country for the numbers to call, and the quiet hours: that's all it learns of the family.
+  assert(clover.says("\"country\":null") && clover.says("\"quietStartMinute\":1140,\"quietEndMinute\":420"));
+  assert(clover.save(edit("00000000000c0001", 1, R"({"d":{"json":"{\"name\":\"Robin\"}"}})")) == "saved");
+  assert(clover.save(edit("00000000000c0002", 1, R"({"d":{"json":"{\"name\":\"Jo\"}"}})")) == "saved");
+  assert(clover.save(create("0000000000000022", R"("kind":"family","d":{"json":"{\"country\":\"AU\",\"dedication\":\"Dear\"}"})")) == "saved");
+  assert(clover.get("shift", jo) == 200 && clover.says("\"country\":\"AU\"") && clover.says("\"number\":2") && clover.says("Jo"));
+  assert(!clover.says("Robin") && !clover.says("Dear"));
 
   // It adds what it may, and sees and mends its own.
   assert(clover.save(create(a, R"("kind":"bottle","note":"All gone","d":{"ml":60})"), jo) == "saved" && clover.says("All gone"));

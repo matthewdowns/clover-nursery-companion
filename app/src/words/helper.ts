@@ -1,5 +1,6 @@
 // The helper's page: what it says to someone who has never seen this app, and is alone with the baby for the first time
 import { fixedZone, type Card, type Child, type Entry, type Kind, type SaveState } from '../core/index.ts'
+import { sleepCard } from './health.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
 import { details, lower, title } from './entries.ts'
 import { age, ago, clockTime, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
@@ -65,13 +66,11 @@ export const factsOf = (here: Here, off: ReadonlySet<Kind>): Fact[] =>
 
 // ---- How we do things ----
 
-// Until the family has said it in their own words. These are the ones in `words/health.ts`, where their source is too.
-const sleepCard: Card = { title: 'How we do sleep', text: 'On the back, on their own firm, flat surface, with nothing else in it.' }
-
 // The one about sleep comes first.
-export function cardsFor(cards: readonly Card[]): Card[] {
+const howWeSleep = 'How we do sleep'
+export function cardsFor(cards: readonly Card[], country: string | null): Card[] {
   const sleep = cards.findIndex((one) => /\b(a?sleep\w*|naps?|bed(time)?)\b/i.test(one.title))
-  if (sleep < 0) return [sleepCard, ...cards]
+  if (sleep < 0) return [{ title: howWeSleep, text: sleepCard(country).lead }, ...cards] // Until the family says it in their own words
   return [cards[sleep]!, ...cards.filter((_, i) => i !== sleep)]
 }
 

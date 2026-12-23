@@ -22,6 +22,7 @@ const screens: Partial<Record<State, string[]>> = {
   ],
   feeding: ['', 'feed', 'entry/{breast}'],
   asleep: ['', 'entry/{sleep}'],
+  helper: ['', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note'],
   nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: [''], twins: [''],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T19:10', night: '2026-12-22T02:40' }

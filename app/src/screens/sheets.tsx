@@ -1,5 +1,6 @@
 // Every sheet by its name, such as 'more' or 'amount/00000000000000a1'. These come with Today, and `rest.ts` has the others.
 import { useEffect } from 'preact/hooks'
+import { may } from '../state.ts'
 import { rest } from '../ui/rest.ts'
 import { shut } from '../ui/route.ts'
 import { Amount, FirstFeed } from './feed.tsx'
@@ -13,6 +14,9 @@ export const sheets: Sheets = {
   amount: Amount,
 }
 
+// All that a helper's phone can open. The others would be empty there, because Clover doesn't send it what they show.
+const forHelpers = new Set(['amount', 'feed', 'entry', 'medicine', 'temperature', 'solids', 'note', 'custom'])
+
 // An old link may name a sheet that's gone.
 function Gone() {
   useEffect(shut, [])
@@ -21,6 +25,6 @@ function Gone() {
 
 export function SheetNamed({ name }: { name: string }) {
   const [first = '', ...id] = name.split('/')
-  const One = sheets[first] ?? (rest.value ? rest.value.sheets[first] ?? Gone : Fetching)
+  const One = (may.value && !forHelpers.has(first) ? Gone : sheets[first]) ?? (rest.value ? rest.value.sheets[first] ?? Gone : Fetching)
   return <One id={id.join('/')} />
 }

@@ -1,7 +1,7 @@
 // Who logged it and what was changed since, and what to do with the whole of it
 import { useEffect, useState } from 'preact/hooks'
 import type { Entry, Outcome, Seen } from '../../core/index.ts'
-import { clover, local, nameOf, now } from '../../state.ts'
+import { clover, local, may, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { swap } from '../../ui/route.ts'
 import { changeWords, factWords, foot, versions as says } from '../../words/entry.ts'
@@ -47,7 +47,7 @@ export function Foot({ entry, seen, act, undo }: Props) {
         {seen ? <button onClick={() => void act(clover.remove(id))}>{foot.remove}</button>
           : <button class="wide chief" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button>}
       </div>
-      {!seen && <p class="aside">{foot.kept}</p>}
+      {!seen && !may.value && <p class="aside">{foot.kept}</p>}
     </footer>
   )
 }

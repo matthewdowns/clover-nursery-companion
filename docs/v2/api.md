@@ -157,7 +157,7 @@ A code or a key is shown only this once. The other routes answer as `GET access`
 | --- | --- |
 | `GET now` | The time and `zone`, the room, and `running` and `last` without who logged them, notes or other free text. No pump, `entries` or `storage`. |
 | `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
-| `GET shift` | `{seq, shared, entries}`. `shared` has the `child`, `units`, `howTo` and `contacts` entries, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
+| `GET shift` | `{seq, country, quietStartMinute, quietEndMinute, shared, entries}`. `country` is the family's, or null: the app shows the numbers to call there. `shared` has the `child`, `units`, `howTo` and `contacts` entries, its own `person`, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
 | `GET live` | Only `change` and `room` |
 | `POST changes` | See below |
 

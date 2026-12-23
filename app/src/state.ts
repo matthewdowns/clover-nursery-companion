@@ -61,7 +61,7 @@ export const may = computed(() => (ticked.value ? new Set(ticked.value) : undefi
 // Clover doesn't tell a helper how the family feeds, or what it leaves out. What they may log says as much as they need.
 const fedBy = (can: ReadonlySet<string>): WayToFeed =>
   can.has('breast') ? (can.has('bottle') ? 'both' : 'breast') : can.has('tube') ? 'tube' : can.has('bottle') ? 'bottle' : 'see'
-export const family = said(() => ({ ...familyOf(clover.single('family')), ...(may.value ? { feeds: fedBy(may.value) } : {}) }))
+export const family = said(() => ({ ...familyOf(clover.single('family')), ...(may.value ? { feeds: fedBy(may.value), country: clover.state.value.told?.country ?? null } : {}) }))
 export const off = computed((): ReadonlySet<Kind> => {
   const can = may.value
   return can ? new Set((Object.keys(kinds) as Kind[]).filter((one) => !can.has(one))) : offOf(clover.single('display'))
@@ -121,7 +121,7 @@ export function keep(name: string, value: unknown) {
 const phoneDark = signal(false)
 const usual = recall<{ from: number; to: number }>('clover.quiet') ?? { from: 19 * 60, to: 7 * 60 }
 export const quiet = said(() => {
-  const { quietStartMinute = usual.from, quietEndMinute = usual.to } = clover.state.value.settings ?? {}
+  const { quietStartMinute = usual.from, quietEndMinute = usual.to } = clover.state.value.settings ?? clover.state.value.told ?? {}
   return { quietStartMinute, quietEndMinute }
 })
 

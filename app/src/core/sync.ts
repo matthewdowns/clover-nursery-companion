@@ -5,7 +5,7 @@ import type { Db, Meta, Tx } from './db.ts'
 import type { OpenStream } from './live.ts'
 import { addChange, claim, mostChanges, settle, takeEntry, type Sender } from './queue.ts'
 import { dayAt, phoneZone, posixZone, type Clock } from './time.ts'
-import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, You, ZoneSetting } from './types.ts'
+import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, Told, You, ZoneSetting } from './types.ts'
 
 // connecting: nothing heard yet. live: changes come as they happen. polling: Clover's four live places
 // are taken, so it's asked every few seconds. waking: Clover is starting. away: it can't be reached.
@@ -33,6 +33,7 @@ export interface SyncState {
   timeQuality: TimeQuality | null
   now: Now | null
   settings: Settings | null
+  told: Told | null // On a helper's phone, instead of the settings
   zone: ZoneSetting | null // Clover's, once it has said so
 }
 
@@ -61,7 +62,7 @@ type Need = 'hello' | 'changes' | 'now' | 'settings'
 export class Sync {
   state: SyncState = {
     link: 'connecting', access: 'unknown', you: null, claimed: null, records: 'fine', other: null,
-    caughtUp: false, heardAt: null, timeQuality: null, now: null, settings: null, zone: null,
+    caughtUp: false, heardAt: null, timeQuality: null, now: null, settings: null, told: null, zone: null,
   }
   #at: SyncOptions
   #needs = new Set<Need>(['hello', 'changes', 'now', 'settings'])
@@ -87,12 +88,13 @@ export class Sync {
 
   // Reads what was kept, so there's something to show before Clover answers.
   async start() {
-    const { you, settings, zone } = await this.#at.db.run(false, async (tx) => ({
+    const { you, settings, told, zone } = await this.#at.db.run(false, async (tx) => ({
       you: await tx.meta('you'),
       settings: await tx.meta('settings'),
+      told: await tx.meta('told'),
       zone: await tx.meta('zone'),
     }))
-    this.#say({ ...(you ? { you, access: 'joined' as const } : {}), settings: settings ?? null, zone: zone ?? null })
+    this.#say({ ...(you ? { you, access: 'joined' as const } : {}), settings: settings ?? null, told: told ?? null, zone: zone ?? null })
     this.poke()
   }
 
@@ -262,13 +264,14 @@ export class Sync {
         tx.clearEntries()
         tx.dropMeta('store')
         tx.dropMeta('settings')
+        tx.dropMeta('told')
         tx.dropMeta('zone')
       }
       return { you, store: over || changed ? undefined : store, cleared: Boolean(over || changed) }
     })
     if (before.cleared) {
       this.#needs.add('changes').add('now').add('settings')
-      this.#say({ now: null, settings: null, zone: null, caughtUp: false })
+      this.#say({ now: null, settings: null, told: null, zone: null, caughtUp: false })
       await this.#at.onKept()
     }
     this.#needs.delete('hello')
@@ -311,7 +314,7 @@ export class Sync {
     if (!done) return false
     for (const one of await tx.queue()) tx.removeWaiting(one.n)
     tx.clearEntries()
-    for (const name of ['store', 'sender', 'settings', 'zone', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
+    for (const name of ['store', 'sender', 'settings', 'told', 'zone', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
     tx.setMeta('you', hello.you!)
     await addChange(tx, { op: 'create', entry: asked.entry }, this.#at.clock.now())
     return true
@@ -478,14 +481,18 @@ export class Sync {
     }
     const now = this.state.now
     const others = [...(now?.running ?? []), ...Object.values(now?.last ?? {}).filter((one) => one !== null)] as Entry[]
+    const { country = null, quietStartMinute, quietEndMinute } = shift
+    const told = { country, quietStartMinute, quietEndMinute }
     await this.#name()
     await db.run(true, async (tx) => {
+      tx.setMeta('told', told)
       const mine = new Set([...shift.shared, ...shift.entries].map((one) => one.id))
       const keep = new Set([...mine, ...others.map((one) => one.id), ...(await tx.queue()).map((one) => one.id)])
       for (const one of await tx.entriesFrom(0)) if (!keep.has(one.id)) tx.removeEntry(one.id)
       for (const one of [...shift.shared, ...shift.entries]) await takeEntry(tx, one)
       for (const one of others) if (!mine.has(one.id)) await takeEntry(tx, one)
     })
+    this.#say({ told })
     await this.#at.onKept()
     if (!this.state.caughtUp) this.#say({ caughtUp: true })
   }
@@ -602,10 +609,10 @@ export class Sync {
     await this.#at.db.run(true, async (tx) => {
       for (const one of await tx.queue()) tx.removeWaiting(one.n)
       tx.clearEntries()
-      for (const name of ['store', 'you', 'sender', 'settings', 'zone', 'startOver', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
+      for (const name of ['store', 'you', 'sender', 'settings', 'told', 'zone', 'startOver', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
     })
     this.#seq = -1
-    this.#say({ access: 'unknown', you: null, now: null, settings: null, zone: null, caughtUp: false, records: 'fine', other: null })
+    this.#say({ access: 'unknown', you: null, now: null, settings: null, told: null, zone: null, caughtUp: false, records: 'fine', other: null })
     await this.#at.onKept()
     await this.poke('hello', 'changes', 'now', 'settings')
   }

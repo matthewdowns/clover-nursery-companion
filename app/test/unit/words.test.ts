@@ -564,7 +564,7 @@ test('a change that Clover turned down says what it was about', () => {
 
 const well: SyncState = {
   link: 'live', access: 'joined', you: null, claimed: true, records: 'fine', other: null, caughtUp: true, heardAt: now, timeQuality: 'synced',
-  now: null, settings: null, zone: null,
+  now: null, settings: null, told: null, zone: null,
 }
 const trouble = (change: Partial<SyncState>, storage: StorageState = 'kept', waiting = 0) => wrong({ ...well, ...change }, storage, now, us, waiting)
 

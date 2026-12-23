@@ -798,10 +798,21 @@ int Api::shift(const ApiRequest& request, JsonOut& out) {
   const size_t from = out.size();
   out.open('{');
   out.key("seq").number(log_.seq());
+  char country[3] = "";
   out.key("shared").open('[');
   log_.all([&](uint32_t, const Record& record) {
     if (record.removed()) return;
     switch (record.kind()) {
+      case kinds::kindFamily:
+        // Which numbers to call depends on the country. The rest is between the parents.
+        if (Field json; record.find(kinds::fieldJson, json)) {
+          const Json family = Json::parse(reinterpret_cast<const char*>(json.data), json.value);
+          if (!family["country"].text(country, sizeof country)) country[0] = 0;
+        }
+        return;
+      case kinds::kindPerson:
+        if (record.value(kinds::fieldNumber) != request.who.person) return;
+        break;
       case kinds::kindItem:
         if (!(request.who.may >> kinds::kindCustom & 1) && !request.who.parent()) return;
         break;
@@ -814,6 +825,12 @@ int Api::shift(const ApiRequest& request, JsonOut& out) {
     writeEntry(out, record, 0, Detail::Care);
   });
   out.close(']');
+  out.key("country");
+  if (country[0]) out.text(country);
+  else out.null();
+  const Settings::Values values = settings_.values();
+  out.key("quietStartMinute").number(values[Setting::QuietStartMinute]);
+  out.key("quietEndMinute").number(values[Setting::QuietEndMinute]);
   bool more = false;
   const uint32_t count = newest(maxFound, more, [&](const Record& record) {
     return !record.removed() && own(record, request.who, utc);

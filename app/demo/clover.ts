@@ -2,6 +2,7 @@
 // The room and the night follow from the time and the entries alone, so the same moment always looks the same.
 import { earliestTime, isFeed, isSingle, kinds, latestTime, round, singleIds, wrongField } from '../src/core/kinds.ts'
 import type { OpenStream } from '../src/core/live.ts'
+import { familyOf } from '../src/core/shared.ts'
 import { civil, posixZone } from '../src/core/time.ts'
 import type {
   Change, ChangeResult, Cue, Entry, FlowerName, Hello, Kind, Lights, LiveEvent, Now, Reading, Room, Settings, TimeQuality,
@@ -317,7 +318,9 @@ export class DemoClover extends FakeClover {
     const all = this.all().filter((one) => !one.removed)
     return {
       seq: this.versions.length,
-      shared: all.filter((one) => shared.includes(one.kind)).map(forCare),
+      country: familyOf(all.find((one) => one.kind === 'family')).country,
+      quietStartMinute: this.settings.quietStartMinute, quietEndMinute: this.settings.quietEndMinute,
+      shared: all.filter((one) => shared.includes(one.kind) || (one.kind === 'person' && one.d.number === who.person)).map(forCare),
       entries: all.filter((one) => this.#isOwn(one, who)).sort(newestFirst).slice(0, 200),
     }
   }

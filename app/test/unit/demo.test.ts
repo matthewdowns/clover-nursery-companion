@@ -5,6 +5,7 @@ import { codes, familyAt, homeOf, states, type State } from '../../demo/family.t
 import { openDemo, type Choices, type Demo } from '../../demo/open.ts'
 import { ApiError } from '../../src/core/api.ts'
 import { childrenOf, isFeed, isSingle, runningGroup, singleIds, wrongField } from '../../src/core/kinds.ts'
+import { personOf } from '../../src/core/shared.ts'
 import { civil, posixZone, utcOf } from '../../src/core/time.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { until } from '../page.ts'
@@ -302,7 +303,10 @@ test("a helper's phone may do what a parent ticked", async (t) => {
   assert.deepEqual([its(demo).you!.role, its(demo).you!.may], ['helper', ['lights', 'bottle', 'diaper', 'sleep', 'tummy']])
   await assert.rejects(clover.api.settings(), refusal('not_allowed'))
   const { shared, entries } = await clover.api.shift()
-  assert.deepEqual(shared.map((one) => one.kind).sort(), ['child', 'contacts', 'howTo', 'units'])
+  assert.deepEqual(shared.map((one) => one.kind).sort(), ['child', 'contacts', 'howTo', 'person', 'units'])
+  // Its own name, the country for the numbers to call, and the quiet hours. The family's other words stay with the parents.
+  assert.equal(personOf(shared.find((one) => one.kind === 'person') as Entry<'person'>).name, 'Jo')
+  assert.deepEqual(its(demo).told, { country: 'US', quietStartMinute: 1320, quietEndMinute: 390 })
   assert.ok(entries.length > 2 && entries.every((one) => one.by === 3))
   assert.ok(its(demo).now!.last!.feed && !('by' in its(demo).now!.last!.feed!))
   const save = async (change: object) => (await clover.api.save([change as never])).results[0]!

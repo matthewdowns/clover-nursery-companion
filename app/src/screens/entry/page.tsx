@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { isFeed, type ApiError, type Entry, type Kind, type Outcome, type Receipt } from '../../core/index.ts'
 import { otherSide, sideOf } from '../../day/log.ts'
-import { clover, items, local, now } from '../../state.ts'
+import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -23,6 +23,7 @@ export function useEntry(id: string) {
   const missing = !seen && !last.current
   useEffect(() => {
     if (!missing) return
+    if (may.value) return setFrom({ why: lost.gone }) // A helper's phone has all that it may see.
     clover.api.history(id).then(async ({ versions }) => {
       const is = versions.at(-1)
       if (is && !is.removed) await clover.loadFrom(is.at)
