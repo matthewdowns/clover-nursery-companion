@@ -426,7 +426,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **While running:** *Stop* and *Switch* are in Today. Entry adds *Started earlier* and *Stopped earlier* (5, 10, 15 min, type it).
 - **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
 - **Forgotten:** after 2 hours for a feed or pump and 14 hours for a sleep, on the next open: "Still feeding? Started 2 h ago." with *Yes*, *Ended about…* and *Remove*. Clover never ends a timer by itself.
-- Elapsed time shows minutes, not seconds, worked out from the start. Once it's over, it counts by the clock, so a nap from 11:23 to 12:43 is 1 h 20 min.
+- Elapsed time shows minutes, not seconds, counted by the clock from the start: at 12:43, a nap that began at 11:23 is 1 h 20 min, whatever the seconds say. The first minute lasts its 60 seconds.
 
 **"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
 

@@ -1,6 +1,6 @@
 // When it was, in digits to type over. With two ends, changing one shows at once how long that makes it.
 import { useState } from 'preact/hooks'
-import { civil, elapsedMinutes, isFeed, utcOf, type Entry } from '../../core/index.ts'
+import { civil, isFeed, minutesBetween, utcOf, type Entry } from '../../core/index.ts'
 import { clover, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
@@ -44,7 +44,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const read = typed ? typedEnds(base, on, typed, time, zone) : base
   const { at, end } = read ?? base
   const two = end !== undefined || !!entry.running || on !== 'at'
-  const minutes = Math.max(0, elapsedMinutes({ at, end }, time))
+  const minutes = minutesBetween(at, end ?? time)
 
   const set = (ends: Ends) => {
     setBase(ends)

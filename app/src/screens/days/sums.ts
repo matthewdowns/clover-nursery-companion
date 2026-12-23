@@ -1,5 +1,5 @@
 // What a day adds up to. These are facts from the family's own log. None of them says how a day should be.
-import { addVolumes, elapsedMinutes, type Entry, type Units } from '../../core/index.ts'
+import { addVolumes, minutesBetween, type Entry, type Units } from '../../core/index.ts'
 import { joined, type Feed } from '../../day/log.ts'
 
 const [minute, hour] = [60, 3600]
@@ -18,7 +18,7 @@ export function usualGap(feeds: readonly { at: number }[], now: number): number 
 
 // In minutes. One that's still going counts up to now.
 export const longestSleep = (sleeps: readonly Entry<'sleep'>[], now: number) =>
-  Math.max(0, ...sleeps.map((one) => (one.running || one.end !== undefined ? elapsedMinutes(one, now) : 0)))
+  Math.max(0, ...sleeps.map((one) => (one.running || one.end !== undefined ? minutesBetween(one.at, one.end ?? now) : 0)))
 
 // The milk in the day's bottles and tubes. A sum that leaves some out would mislead, so then there's none.
 export function milkOf(feeds: readonly Feed[], units: Units): number | undefined {

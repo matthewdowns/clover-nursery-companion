@@ -1,5 +1,5 @@
 // What the sheet of one entry says, and the forms for what takes more than a tap
-import { addVolumes, showTemperature, sideSeconds, type Entry, type Side } from '../core/index.ts'
+import { addVolumes, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, title, upper, weight } from './entries.ts'
 import { ago, clockTime, long, longDate, since, spanWords, type Local } from './time.ts'
@@ -204,8 +204,8 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
     case 'when': {
       const time = one.end === undefined ? clockTime(one.at, local) : spanWords(one.at, one.end, local)
       if (one.kind !== 'breast' || !one.d.sides?.length) return time
-      const { left, right } = sideSeconds(one, now)
-      const on = [left && `left ${long(Math.round(left / 60))}`, right && `right ${long(Math.round(right / 60))}`].filter(Boolean).join(', ')
+      const { left, right } = sideMinutes(one, now)
+      const on = [left && `left ${long(left)}`, right && `right ${long(right)}`].filter(Boolean).join(', ')
       return `${time}, ${on}`
     }
     case 'note': return one.note ? quoted(one.note) : ''

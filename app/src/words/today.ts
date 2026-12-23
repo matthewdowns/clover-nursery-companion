@@ -1,5 +1,5 @@
 // What Today says: the sentence, the tiles, the feed button and the corners
-import { civil, isFeed, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Kind, type Now, type Side } from '../core/index.ts'
+import { civil, isFeed, minutesBetween, sideMinutes, type Child, type Entry, type Family, type Kind, type Now, type Side } from '../core/index.ts'
 import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
 import { together } from './children.ts'
@@ -48,7 +48,7 @@ export const otherToTell = (kind: Kind, { log, now }: Pick<Here, 'log' | 'now'>)
 
 // The minutes on the side it's on now, and on the other one before it. Together they're as many as the whole feed has.
 function onSides(one: Feed, side: Side, now: number) {
-  const here = Math.floor(sideSeconds(one, now)[side] / 60)
+  const here = sideMinutes(one, now)[side]
   return { here, there: Math.max(0, minutesBetween(one.at, now) - here) }
 }
 
