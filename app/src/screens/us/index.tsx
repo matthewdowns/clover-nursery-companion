@@ -2,10 +2,11 @@
 import type { ComponentType } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import type { Sheets } from '../rest.ts'
-import { Soon } from '../soon.tsx'
 import { Away } from './away.tsx'
+import { First } from './first.tsx'
 import { Heart } from './heart.tsx'
 import { Letter } from './letter.tsx'
+import { PhotoSheet } from './photo.tsx'
 import { Us } from './place.tsx'
 import { Turn } from './turn.tsx'
 import { askWho, known } from './who.ts'
@@ -29,6 +30,6 @@ export const usSheets: Sheets = {
   away: Away,
   heart: named(Heart),
   letter: named(Letter),
-  first: () => <Soon title="first" />,
-  photo: () => <Soon title="photo" />,
+  first: named(First),
+  photo: named(PhotoSheet),
 }
