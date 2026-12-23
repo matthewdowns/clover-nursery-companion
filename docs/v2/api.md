@@ -466,7 +466,7 @@ The token works once. A new first call or a restart ends it. A token that is wro
 
 | It sees | It does |
 | --- | --- |
-| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, then clears its copy and its queue |
+| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, and keeps its copy and its queue until somebody there lets go of them. It may put them back only if Clover has some of the same entries again. |
 | `new`, or an ID it doesn't know | Offers "Put your entries back" |
 
 Clover remembers only the last erase. A phone that missed two sees an ID it doesn't know.

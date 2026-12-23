@@ -20,13 +20,13 @@ export function OtherClover() {
   const other = records === 'other'
   const job = clover.restorer.state.value
   // One that has begun here shows itself, after a reload too. Any other was for the Clover before.
-  const goes = other && !!job?.back && job.state !== 'over' && job.why !== 'otherClover'
+  const goes = !!job && job.state !== 'over' && job.why !== 'otherClover' && (!other || job.back)
   const put = async () => {
     if (job) await clover.restorer.dismiss()
     begin()
   }
   if (!puts && !goes) return other ? <Another onPut={() => void put()} /> : <Emptied onPut={() => void put()} />
-  return other && access !== 'joined' && !goes ? <Join /> : <PutBack from={other ? 'back' : ''} onLeave={leave} />
+  return other && access !== 'joined' && !goes ? <Join onLeave={leave} /> : <PutBack from={other ? 'back' : ''} onLeave={leave} />
 }
 
 // Putting entries back is a step in the phone's history, so its Back leads here again. What Join adds to the history keeps
@@ -89,17 +89,16 @@ function Another({ onPut }: { onPut: () => void }) {
   }
   const has = stillHas(all.length, local.value)
   const aside = file.say || photos.say || (unsent ? stillWaiting(unsent, local.value) : '')
-  const kept = file.made && (photos.made || !photos.n)
   return (
     <OnPage
-      say={say} more={copy && (different ? `${has} ${otherWords.differentMore}` : `${otherWords.erasedMore} ${has}`)}
+      say={say} more={copy && `${different ? '' : `${otherWords.erasedMore} `}${has} ${different ? otherWords.differentMore : otherWords.againMore}`}
       foot={
         <>
-          {different && <button class="wide chief" onClick={onPut}>{otherWords.back}</button>}
+          <button class="wide chief" onClick={onPut}>{different ? otherWords.back : otherWords.again}</button>
           {file.made && photos.n > 0 && !photos.made
-            ? <Filling chief={!different} part={photos.part} name={photosToo(photos.n)} onClick={() => void photos.start()} />
-            : <Filling chief={!different && !file.made} part={file.part} name={file.made ? dataWords.again : otherWords.download} onClick={() => void file.start()} />}
-          <button class={!different && kept ? 'wide chief' : 'quiet'} onClick={() => setLeaving(true)}>{otherWords.fresh}</button>
+            ? <Filling chief={false} part={photos.part} name={photosToo(photos.n)} onClick={() => void photos.start()} />
+            : <Filling chief={false} part={file.part} name={file.made ? dataWords.again : otherWords.download} onClick={() => void file.start()} />}
+          <button class="quiet" onClick={() => setLeaving(true)}>{otherWords.fresh}</button>
         </>
       }
     >

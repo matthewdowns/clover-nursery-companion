@@ -4,6 +4,7 @@ import { signal, type ReadonlySignal } from '@preact/signals-core'
 import { ApiError, type Api } from './api.ts'
 import { mayPass, patiently, versionIn, waitFor, type BackupFile, type Pause, type PhoneCopy } from './backup.ts'
 import { newId } from './id.ts'
+import { isSingle } from './kinds.ts'
 import { stopped } from './model.ts'
 import { makePlan, winning, type Choices, type Here, type Numbers, type Plan, type Source } from './plan.ts'
 import { mostBytes, mostChanges } from './queue.ts'
@@ -24,7 +25,7 @@ export interface Ready extends Plan {
 export type Unready =
   | { ok: false; why: 'notAllowed' } // This phone isn't a parent's, here or where the copy came from.
   | { ok: false; why: 'otherClover' } // The phone's copy is of another Clover, or this isn't the one it was planned for.
-  | { ok: false; why: 'erased' } // A parent erased these records, so they don't go back from a phone's copy.
+  | { ok: false; why: 'erased' } // A parent erased these records, and nobody has put any of them back. So a phone's copy doesn't.
   | { ok: false; why: 'nothing' } // There's no copy to put back.
   | { ok: false; why: 'erasing' }
   | { ok: false; why: 'restoring' } // One is on its way already.
@@ -64,7 +65,9 @@ export interface RestorerOptions {
   over(): void
 }
 
-const lease = 25_000 // Longer than one request may take
+// How long a page may send before it says again that it's still there. An app that was closed never says so, and whoever
+// opens it again waits this long at most. If two pages do send the same, it costs nothing but time.
+const lease = 6000
 const bytesOf = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
 const good = (one: RestoreResult | undefined) => one?.result === 'saved' || one?.result === 'same'
 const isEnd = (state: Row['state']): state is End => (ends as readonly unknown[]).includes(state)
@@ -136,6 +139,8 @@ export class Restorer {
       more = page.more
       next = page.next
     }
+    const erased = back && source.storeId === hello.previousStoreId
+    if (erased && !source.versions.some((one) => !(one.kind && isSingle(one.kind)) && entries.has(one.id))) return { ok: false, why: 'erased' }
     const untouched = { family: { dayStart: defaultDayStart }, units: { ...unitsOf(undefined, language) } }
     const { storeId, previousStoreId } = hello
     const here: Here = { storeId, previousStoreId, entries, you: hello.you.person, used, untouched }
@@ -164,7 +169,7 @@ export class Restorer {
       count: ready.items.length, next: 0, thinned: 0, state: 'going',
       tally: { added: 0, updated: 0, here: ready.already, kept: ready.summary.gone, refused: 0, leftOut: ready.summary.leftOut },
     }
-    await shelf.begin(ready.items.map((one, i) => ({ ...one, i })), job)
+    await shelf.begin(ready.items.map((one, i) => ({ ...one, i, ...(one.change ? { state: 'settle' as const } : {}) })), job)
     this.#fresh()
     await this.#show(job)
     this.#at.tell()
@@ -329,8 +334,8 @@ export class Restorer {
     for (let tries = 0; !this.#closed; ) {
       try {
         const turn = await this.#turn()
-        if (turn === 'theirs') {
-          this.#timer = setTimeout(() => void this.look(), lease)
+        if (typeof turn === 'number') {
+          this.#timer = setTimeout(() => void this.look(), turn)
           return
         }
         if (!turn) return
@@ -370,8 +375,8 @@ export class Restorer {
     return mayPass(error) ? null : 'failed'
   }
 
-  // The job, if this tab may send
-  #turn(): Promise<Job | 'theirs' | null> {
+  // The job, if this tab may send. Or for how many milliseconds that's still another one's to do.
+  #turn(): Promise<Job | number | null> {
     const { millis, shelf, tab } = this.#at
     return shelf.run(true, async (space) => {
       const job = await space.job()
@@ -379,7 +384,7 @@ export class Restorer {
       const { holder } = job
       const now = millis()
       // A time far ahead comes from a clock that was put back.
-      if (holder && holder.tab !== tab() && holder.until > now && holder.until < now + 4 * lease) return 'theirs'
+      if (holder && holder.tab !== tab() && holder.until > now && holder.until < now + 4 * lease) return holder.until - now
       job.holder = { tab: tab(), until: now + lease }
       space.putJob(job)
       return job
@@ -488,7 +493,7 @@ export class Restorer {
       const more = sent.length - first < left.length
       if (more) {
         const turn = await this.#turn()
-        if (turn === 'theirs' || turn?.key !== job.key) return null // It was stopped meanwhile.
+        if (typeof turn === 'number' || turn?.key !== job.key) return null // It was stopped meanwhile.
       }
       let results
       try {

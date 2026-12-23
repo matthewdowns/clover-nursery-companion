@@ -132,6 +132,20 @@ test('nobody here is ever mixed up with somebody in the file', () => {
   assert.deepEqual([chosen.people[0]!.to, chosen.people[0]!.why, chosen.children[0]!.to], [3, 'chosen', 1])
 })
 
+test('on a new Clover, somebody who was just typed in gets what the file knows about them', () => {
+  const [robin, wren] = [{ name: 'Robin', colour: 'iris', shape: 'pointed' }, { name: 'Wren', born: '2026-10-05', bornAt: 372 }]
+  const written = (n: number, kind: 'person' | 'child', d: object) => entry(n, { kind, d: { number: 1, json: JSON.stringify(d) } })
+  const file = [written(1, 'person', robin), written(2, 'child', wren), entry(3)]
+  const typed = [written(100, 'person', { name: 'Robin' }), written(101, 'child', { name: 'Wren', born: null })]
+  const got = plan(file, here(typed))
+  const changes = got.items.flatMap(({ change }) => (change?.op === 'edit' ? [[change.id, change.base, JSON.parse((change.set.d as { json: string }).json)]] : []))
+  assert.deepEqual(changes, [[idOf(0xa0064), 1, robin], [idOf(0xa0065), 1, wren]])
+  assert.deepEqual([got.already, got.summary.adds, got.summary.updates, got.summary.here], [0, 1, 2, 0])
+  // What was typed in stays, and so does everybody once there's a log.
+  assert.equal(plan([written(2, 'child', wren)], here([written(101, 'child', { name: 'Wren', born: '2026-10-06', bornAt: 5 })])).already, 1)
+  assert.equal(plan(file, here([...typed, entry(200)])).already, 2)
+})
+
 test('two people in the file never become one by accident', () => {
   const got = makePlan(
     { storeId: old, versions: [person(1, 1, 'Wren'), person(2, 2, 'Robin')], you: 2 }, here([person(100, 1, 'Wren')]),
@@ -251,6 +265,19 @@ check('no room: it stops, and goes on when there is', async ({ clover, phone, op
   await ended(page)
   assert.equal(page.restorer.state.value?.tally.added, 60)
   same(clover, file)
+})
+
+check('somebody who was typed in on a new Clover is completed by the file, once', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  await logged(page, { kind: 'person', d: { json: '{"name":"Robin"}' } })
+  await page.sync.poke()
+  const robin = '{"name":"Robin","colour":"iris","shape":"pointed"}'
+  const file = fileOf([entry(1, { kind: 'person', d: { number: 1, json: robin } }), entry(2), entry(3)])
+  for (const [added, updated] of [[2, 1], [0, 0]]) {
+    const got = await restored(page, file)
+    assert.deepEqual([got.state, got.tally.added, got.tally.updated], ['over', added, updated])
+    assert.deepEqual(clover.versions.filter((one) => one.kind === 'person').map((one) => [one.rev, one.d]).at(-1), [2, { json: robin, number: 1 }])
+  }
 })
 
 check('what Clover keeps or refuses is counted and can be listed', async ({ clover, phone, open }) => {
