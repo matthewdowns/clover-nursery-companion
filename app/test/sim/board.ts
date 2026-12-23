@@ -1,6 +1,6 @@
 // The real firmware in the simulator, and phones that reach it over real sockets.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { request, type IncomingMessage } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -65,10 +65,6 @@ export class Board {
   // Starts it again after `kill`, with the flash as the power cut left it.
   async boot() {
     this.#said = ''
-    // The simulator removes its settings file just before the new one takes its name. A kill between
-    // the two would lose every setting, which the board's own flash doesn't do.
-    const settings = `${this.#flash}.nvs`
-    if (!existsSync(settings) && existsSync(`${settings}.new`)) renameSync(`${settings}.new`, settings)
     const running = spawn(simulator(), ['--flash', this.#flash, '--web', String(this.port)], { stdio: ['pipe', 'pipe', 'pipe'] })
     this.#process = running
     const hear = (words: Buffer) => {
