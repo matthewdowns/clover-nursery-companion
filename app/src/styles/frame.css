@@ -56,7 +56,7 @@
   button, .tile, .feed, .block, .receipt, .sheet, .slot .room { border: 1px solid; }
   .feed .main, .receipt .about, .today header button, .tabs button:not([aria-current]) { border: 0; }
   .digits p, .strip i { forced-color-adjust: none; }
-  .digits p { color: CanvasText; }
+  .digits p { color: CanvasText; --faint: CanvasText; }
   .tabs [aria-current] { border-color: Highlight; }
   .chips :is(button[aria-pressed=true], label:has(:checked)) { outline: 3px solid Highlight; }
 }
