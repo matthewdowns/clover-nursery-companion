@@ -37,7 +37,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
 | `tools` | Build, development server and size check |
 
-In `src/core`: `store.ts` is what screens use. `sync.ts` talks to Clover through `api.ts` and `live.ts`. `keep.ts` and `db.ts` hold the phone's copy. `queue.ts` and `model.ts` work out what waits and how it looks meanwhile. `backup.ts` writes and reads backup files. `plan.ts` works out what a restore should send, `shelf.ts` holds that on the phone, and `restore.ts` sends it. `time.ts`, `timers.ts` and `units.ts` do the sums.
+In `src/core`: `store.ts` is what screens use. `sync.ts` talks to Clover through `api.ts` and `live.ts`. `keep.ts` and `db.ts` hold the phone's copy. `queue.ts` and `model.ts` work out what waits and how it looks meanwhile. `backup.ts` writes and reads backup files. `plan.ts` works out what a restore should send, `shelf.ts` holds that on the phone, and `restore.ts` sends it. `link.ts` takes the code out of a joining link. `time.ts`, `timers.ts` and `units.ts` do the sums.
 
 ## Read and write from a screen
 
@@ -66,6 +66,14 @@ if (done.ok) await clover.undo(done.receipt)
 - **Time:** use `clover.now()`, not the phone's clock, which may be wrong.
 - Show names and notes as text, never as HTML.
 
+## Join, and set up Wi-Fi
+
+- **A link with a code** (`#join=`) works by itself. The code leaves the address at once, and `linkJoin` says how it went. For a typed code, call `join`.
+- **`asksWho`** is true for a phone that came in with a code on a Clover that has a family, since Clover takes it for the first person. Ask "Who's this phone?", then call `iAm(person)`. It stays true after a reload.
+- **`invite`** makes a code for a helper. If Clover doesn't know the time, it sends the phone's and tries once more.
+- **`clover.api`** has the Wi-Fi calls: `wifi`, `networks`, `joinNetwork`, `restart` and `handover`. `hold_button` means somebody has to hold Clover's button first.
+- **`state.zone`** is Clover's time zone, for helpers too.
+
 ## Back up, restore and start over
 
 These are for a parent's phone, and most of them throw an `ApiError` when Clover says no or can't be reached.
@@ -84,5 +92,6 @@ if (read.ok) {
 - **`readBackup`** sends nothing. If the file has `trouble`, ask first, then start with `{ anyway: true }`.
 - **`restorer.plan`** sends nothing either. Show its `summary` and `people`. To match people another way, pass your choices to `restorer.choose`. **`planBack`** is the same for "Put your entries back".
 - **`restorer.state`** is a signal with how far it is. A restore goes on by itself after a reload or a power cut. If it's `asking`, something was still going in the backup and something else is now: call `answer`. When it's `over`, `tally` counts what was added, updated, already here, kept and refused, and `rows` lists them.
+- **Removed text:** 30 days after an entry is removed, Clover erases its note and details, and the phone does the same. It can't be put back then. A backup made earlier still has the text, so say so.
 - **`askToStartOver`** then **`startOver`**, after a second tap. The token lasts a minute.
 - When `state.other` is `'erased'`, a parent erased the records. The phone keeps its copy until you call **`forget`**, so say what happened and offer `copyBackup` first.
