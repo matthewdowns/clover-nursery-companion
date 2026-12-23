@@ -57,7 +57,7 @@ RoomHistory roomHistory(files);
 StoreTask storeTask(care, roomHistory, files, store);
 Settings settings;
 Access phones;
-Api api(care, roomHistory, storeTask, files, store, phones, settings, flowers.scenes());
+Api api(care, roomHistory, storeTask, files, store, phones, settings, flowers.scenes(), network.box());
 Web web(api, phones, care, settings, store, flowers.scenes());
 Stuffy stuffy;
 VocSave vocSave;  // From before the restart, until the time is known
@@ -515,7 +515,8 @@ void cmdJoin(Print& out, const char* args) {
   } else if (phones.setupCode(api.hasEntries(), code)) {
     out.printf("Setup code: %s. It lets in the first phone, until the next restart.\n", code);
   } else if (phones.state(api.hasEntries()) == Access::State::Recovery) {
-    out.println("No setup code: this Clover holds a family's records, but no phone can be recognised.");
+    out.println("No setup code: this Clover holds a family's records, but knows no parent's phone. "
+                "Hold the button for 10 seconds and join the setup hotspot.");
   } else {
     out.println("No setup code: a phone has already joined. A parent's phone can let in others.");
   }
@@ -603,6 +604,10 @@ void webTurn(uint32_t now) {
   applySettings();
   uint32_t utc, at;
   if (api.takeClock(utc, at)) timeService.fromPhone(utc, at);
+  if (api.takeRestart(now)) {
+    Serial.println("A parent's phone asked for a restart.");
+    restartSoon();
+  }
   if (vocSave.state.usable && timeService.keeper().quality() >= TimeQuality::Clock) {
     if (vocSave.fresh(timeService.keeper(), now)) sensors.restoreVoc(vocSave.state);
     vocSave.state.usable = false;

@@ -28,7 +28,9 @@ struct Board {
   Settings settings;
   Access access;
   lights::Scenes scenes {2};
-  Api api {care, room, task, files, state, access, settings, scenes};
+  WifiBox wifi;
+  bool hotspot = false;  // Where requests come from
+  Api api {care, room, task, files, state, access, settings, scenes, wifi};
   Buffer reply;
   string body;
   Access::Token token = "";
@@ -53,6 +55,14 @@ struct Board {
     state.setBoard(report);
   }
 
+  // The hotspot is on, by this hold of the button or by none.
+  void hold(uint32_t which) {
+    WifiReport report = wifi.report();
+    report.hotspot = true;
+    report.hold = which;
+    wifi.set(report);
+  }
+
   int call(bool post, const char* target, const string& json, const Who& who) {
     const string all = target;
     const size_t mark = all.find('?');
@@ -64,6 +74,7 @@ struct Board {
     if (!json.empty()) request.body = Json::parse(json.data(), json.size());
     if (!json.empty() && !request.body.present()) return 400;  // As the web server answers
     request.who = who;
+    request.hotspot = hotspot;
     request.now = now;
     reply.clear();
     JsonOut out(reply);
@@ -276,7 +287,7 @@ void phoneTests() {
   assert(clover.save(create(a, R"("kind":"note","note":"private")")) == "saved");
   assert(clover.api.hasEntries() && clover.access.state(true) == Access::State::Recovery);
   assert(!clover.access.setupCode(true, code) && clover.access.setupCode(false, code));
-  assert(clover.post("join", string("{\"code\":\"") + code + "\"}", Who()) == 403 && clover.says("can't be claimed again"));
+  assert(clover.post("join", string("{\"code\":\"") + code + "\"}", Who()) == 403 && clover.says("knows no parent's phone"));
   assert(clover.get("hello", Who()) == 200 && clover.says("\"claimed\":true"));
 }
 
@@ -1912,6 +1923,285 @@ void roomTests() {
 
 }  // namespace
 
+// Who may change the Wi-Fi: a parent from anywhere, and the setup page on the hotspot, if nobody has
+// claimed Clover or someone has held its button.
+void wifiRightTests() {
+  board::blank();
+  const Who nobody;
+  const Who visitor = {Role::Helper, 0, 9};
+  constexpr const char* network = R"({"ssid":"Oak House","password":"acorns-and-rain"})";
+  {
+    Board clover;
+    for (const char* path : {"wifi", "wifi/networks"}) assert(clover.get(path, nobody) == 401 && clover.says("\"not_joined\""));
+    for (const char* path : {"wifi", "handover", "restart"}) assert(clover.post(path, network, nobody) == 401);
+    for (const char* path : {"wifi", "wifi/networks"}) assert(clover.get(path, visitor) == 403 && clover.get(path) == 200);
+    assert(clover.post("wifi", network, visitor) == 403 && clover.post("restart", "{}", visitor) == 403);
+    assert(clover.post("wifi", network) == 200);
+    assert(clover.post("handover", "{}") == 403 && clover.says("\"not_allowed\""));  // Home Wi-Fi has no need of it.
+    clover.hold(1);
+    assert(clover.post("handover", "{}") == 403 && clover.post("handover", "{}", nobody) == 401);
+    assert(clover.get("wifi", nobody) == 401);  // A hold opens the hotspot's side only.
+
+    clover.hotspot = true;
+    clover.hold(0);
+    // Nobody has claimed this one.
+    for (const char* path : {"wifi", "wifi/networks"}) assert(clover.get(path, nobody) == 200);
+    assert(clover.post("wifi", network, nobody) == 200);
+    assert(clover.post("clock", R"({"utc":1798000000})", nobody) == 200);
+    // The rest stays shut there.
+    for (const char* path : {"now", "changes", "entries", "access", "settings", "health", "live"}) {
+      assert(clover.get(path, nobody) == 401);
+    }
+    for (const char* path : {"changes", "restart", "settings", "erase", "access/remove"}) {
+      assert(clover.post(path, "{}", nobody) == 401);
+    }
+    // Once somebody has, the hotspot's password alone opens nothing.
+    assert(clover.save(create(a, R"("kind":"note","note":"hello")"), {Role::Parent, 0, 1}) == "saved");
+    for (const Who& who : {nobody, visitor}) {
+      for (const char* path : {"wifi", "wifi/networks"}) assert(clover.get(path, who) == 403 && clover.says("\"hold_button\""));
+      for (const char* path : {"wifi", "clock", "handover"}) {
+        assert(clover.post(path, network, who) == 403 && clover.says("10 seconds"));
+      }
+    }
+    assert(clover.get("wifi") == 200);  // A parent needs no hold.
+    clover.hold(1);
+    assert(clover.get("wifi", nobody) == 200 && clover.post("wifi", network, nobody) == 200);
+    assert(clover.get("entries", nobody) == 401 && clover.post("restart", "{}", nobody) == 401);
+    clover.hold(0);
+    assert(clover.get("wifi", nobody) == 403);
+  }
+}
+
+void wifiTests() {
+  board::blank();
+  Board clover;
+  assert(clover.get("wifi") == 200 && clover.body == R"({"network":null,"try":null,"hotspot":null})");
+  Ssid ssid;
+  WifiPassword password;
+  assert(clover.post("wifi", R"({"ssid":"Oak House","password":"acorns-and-rain"})") == 200);
+  assert(!clover.says("acorns") && clover.wifi.takeJoin(ssid, password));
+  assert(!strcmp(ssid, "Oak House") && !strcmp(password, "acorns-and-rain") && !clover.wifi.takeJoin(ssid, password));
+
+  // Any name a router can have, and any password
+  const string longest(32, 'n'), secret(63, 'p');
+  const struct { string name, password; } odd[] = {
+      {"Quote \\\" and \\\\ slash", "pass word"}, {"Café \U0001F407", "pässwörd"},
+      {longest, "12345678"}, {" ", secret}, {"Open one", ""}};
+  for (const auto& one : odd) {
+    assert(clover.post("wifi", "{\"ssid\":\"" + one.name + "\",\"password\":\"" + one.password + "\"}") == 200);
+    assert(clover.wifi.takeJoin(ssid, password) && password == one.password);
+  }
+  assert(clover.post("wifi", R"({"ssid":"Open one"})") == 200 && clover.wifi.takeJoin(ssid, password) && !password[0]);
+  assert(clover.post("wifi", R"({"ssid":"Open one","password":null})") == 200 && clover.wifi.takeJoin(ssid, password));
+  assert(clover.post("wifi", R"({"bytes":"T2Fr/yE=","password":"12345678"})") == 200);
+  assert(clover.wifi.takeJoin(ssid, password) && !strcmp(ssid, "Oak\xFF!"));
+
+  const string over(33, 'n'), tooMuch(64, 'p');
+  for (const string& bad : {string(R"({"password":"12345678"})"), string(R"({"ssid":"","password":"12345678"})"),
+                            "{\"ssid\":\"" + over + "\",\"password\":\"12345678\"}", string(R"({"ssid":7,"password":"12345678"})"),
+                            string(R"({"ssid":"Oak House","password":"1234567"})"),
+                            "{\"ssid\":\"Oak House\",\"password\":\"" + tooMuch + "\"}",
+                            string(R"({"ssid":"Oak House","password":12345678})"),
+                            string(R"({"bytes":"T2FrAA==","password":"12345678"})"), string(R"({"bytes":"??"})"),
+                            string(R"({"bytes":""})")}) {
+    assert(clover.post("wifi", bad) == 400 && clover.says("\"bad_request\"") && !clover.says("1234"));
+    assert(!clover.wifi.takeJoin(ssid, password));
+  }
+
+  // Each way a try can end
+  WifiReport report;
+  report.saved = report.connected = report.hotspot = true;
+  strcpy(report.ssid, "Old Barn");
+  strcpy(report.tried, "Oak\xFF!");
+  strcpy(report.address, "192.168.1.42");
+  report.signal = -61;
+  report.hotspotLeftMs = 119001;
+  report.hold = 3;
+  const struct { Trial trial; const char* word; } ends[] = {
+      {Trial::Running, "joining"}, {Trial::Joined, "joined"}, {Trial::WrongPassword, "wrong_password"},
+      {Trial::NotFound, "not_found"}, {Trial::NoAddress, "no_address"}, {Trial::Refused, "refused"}, {Trial::NotSaved, "not_saved"}};
+  for (const auto& end : ends) {
+    report.trial = end.trial;
+    clover.wifi.set(report);
+    assert(clover.get("wifi") == 200);
+    assert(clover.says(R"("network":{"ssid":"Old Barn","connected":true,"signal":-61,"address":"192.168.1.42"})"));
+    assert(clover.says("\"bytes\":\"T2Fr/yE=\"") && clover.says((string("\"result\":\"") + end.word + "\"").c_str()));
+    assert(clover.says(R"("hotspot":{"held":true,"left":120})"));
+  }
+
+  // The list, and when asking for it starts a scan
+  report.trial = Trial::None;
+  clover.wifi.set(report);
+  assert(clover.get("wifi/networks") == 200 && clover.body == R"({"scanning":true,"age":null,"networks":[]})");
+  assert(clover.wifi.takeScan() && !clover.wifi.takeScan());
+  NearbyList list;
+  list.scanned = true;
+  list.at = clover.now;
+  list.count = 2;
+  strcpy(list.network[0].ssid, "Oak House");
+  list.network[0].rssi = -50;
+  strcpy(list.network[1].ssid, "Oak\xFF!");
+  list.network[1].rssi = -70;
+  list.network[1].open = true;
+  clover.wifi.set(list);
+  clover.wifi.set(report);
+  clover.now += 4000;
+  assert(clover.get("wifi/networks") == 200 && !clover.wifi.takeScan());
+  assert(clover.says(R"("scanning":false,"age":4,)") && clover.says(R"({"ssid":"Oak House","signal":-50,"open":false})"));
+  assert(clover.says("\"bytes\":\"T2Fr/yE=\",\"signal\":-70,\"open\":true"));
+  clover.now += Api::scanEveryMs;
+  report.trial = Trial::Running;  // A scan would only get in the way.
+  clover.wifi.set(report);
+  assert(clover.get("wifi/networks") == 200 && !clover.wifi.takeScan() && clover.says("\"scanning\":false"));
+  report.trial = Trial::None;
+  report.scanning = true;
+  clover.wifi.set(report);
+  assert(clover.get("wifi/networks") == 200 && !clover.wifi.takeScan() && clover.says("\"scanning\":true"));
+
+  // A restart waits for its reply to leave, and happens once.
+  assert(!clover.api.takeRestart(clover.now) && clover.post("restart", "{}") == 200);
+  assert(!clover.api.takeRestart(clover.now + Api::replyMs - 1));
+  assert(clover.api.takeRestart(clover.now + Api::replyMs) && !clover.api.takeRestart(clover.now + 5000));
+}
+
+// A new parent's way in when no phone is left, or for the first one
+void handoverTests() {
+  board::blank();
+  const Who nobody;
+  const auto body = [](const string& code) { return "{\"code\":\"" + code + "\",\"name\":\"Wren's new phone\"}"; };
+  const auto ask = [&](Board& clover) {
+    clover.hotspot = true;
+    const int status = clover.post("handover", "{}", nobody);
+    clover.hotspot = false;
+    return status;
+  };
+  {
+    // The first phone, and nobody has to touch the button.
+    Board clover;
+    assert(ask(clover) == 200 && clover.says("#join=") && clover.says("\"left\":600"));
+    const string code = clover.member("code");
+    assert(code.size() == Access::codeDigits && clover.says(("http://clover.local/#join=" + code + "\"").c_str()));
+    clover.now += 1000;
+    assert(ask(clover) == 200 && clover.member("code") == code && clover.member("left") == "599");
+    // It isn't the USB console's code.
+    Access::Code setup;
+    assert(clover.access.setupCode(false, setup) && code != setup);
+    assert(clover.post("join", body(code), nobody) == 200);
+    // The reply may be lost. The same code works until the phone has used its token.
+    assert(clover.post("join", body(code), nobody) == 200);
+    const string token = clover.token;
+    const Who who = clover.known(token.c_str());
+    assert(who.parent() && who.person == 1);
+    assert(clover.post("join", body(code), nobody) != 200);
+    assert(ask(clover) == 403 && clover.says("\"hold_button\""));
+
+    // One phone in. A hold lets in another, and changes nothing else.
+    assert(clover.save(create(a, R"("kind":"note","note":"hello")"), who) == "saved");
+    clover.hold(1);
+    assert(ask(clover) == 200);
+    const string next = clover.member("code");
+    assert(next != code && clover.post("join", body(code), nobody) == 403);
+    assert(clover.post("join", body(next), nobody) == 200);
+    const string other = clover.token;
+    assert(clover.post("join", body(next), nobody) == 200 && clover.token != other);  // The lost answer again
+    const string second = clover.token;
+    assert(!clover.known(other.c_str()).parent() && clover.known(second.c_str()).parent() && clover.known(token.c_str()).parent());
+    assert(clover.get("entries", clover.known(second.c_str())) == 200 && clover.says("hello"));
+    // That hold is used up. The next one isn't.
+    assert(clover.post("join", body(next), nobody) == 403);
+    assert(ask(clover) == 403 && clover.says("used this code already"));
+    clover.hold(2);
+    assert(ask(clover) == 200 && clover.member("code") != next);
+    // The time runs out.
+    const string late = clover.member("code");
+    clover.now += Access::handoverMs;
+    assert(clover.post("join", body(late), nobody) == 403);
+    assert(ask(clover) == 200 && clover.member("code") != late);
+    // A hold after that has its own code, and ends the last.
+    const string old = clover.member("code");
+    clover.hold(3);
+    assert(ask(clover) == 200 && clover.member("code") != old && clover.post("join", body(old), nobody) == 403);
+  }
+  {
+    // A code made with no hold stops when Clover has a family.
+    board::blank();
+    Board clover;
+    assert(ask(clover) == 200);
+    const string code = clover.member("code");
+    Access::Code setup;
+    assert(clover.access.setupCode(false, setup) && clover.post("join", body(setup), nobody) == 200);
+    assert(clover.known(string(clover.token).c_str()).parent());
+    assert(clover.post("join", body(code), nobody) == 403);
+  }
+  {
+    // Every phone lost
+    board::blank();
+    {
+      Board clover;
+      assert(clover.save(create(a, R"("kind":"note","note":"hello")"), {Role::Parent, 0, 1}) == "saved");
+    }
+    Board clover;
+    assert(clover.access.state(true) == Access::State::Recovery);
+    assert(clover.post("join", body("12345678"), nobody) == 403 && clover.says("10 seconds"));
+    assert(ask(clover) == 403);
+    clover.hold(1);
+    assert(ask(clover) == 200);
+    const string code = clover.member("code");
+    // Guesses run out, and don't spoil the code.
+    const string wrong = code == "12345678" ? "12345679" : "12345678";
+    for (int i = 0; i < 5; ++i) assert(clover.post("join", body(wrong), nobody) == 403);
+    assert(clover.post("join", body(code), nobody) == 429);
+    clover.now += 60000;
+    // The hotspot may have closed by now.
+    clover.hold(0);
+    assert(clover.post("join", body(code), nobody) == 200);
+    const Who who = clover.known(string(clover.token).c_str());
+    assert(who.parent() && clover.get("entries", who) == 200 && clover.says("hello"));
+    assert(clover.access.state(true) == Access::State::Claimed);
+  }
+  {
+    // A code doesn't outlive a restart.
+    board::blank();
+    string code;
+    {
+      Board clover;
+      clover.hold(1);
+      assert(ask(clover) == 200);
+      code = clover.member("code");
+    }
+    Board clover;
+    assert(clover.post("join", body(code), nobody) == 403);
+  }
+  {
+    // With all 16 places taken, there's still one for this.
+    board::blank();
+    Board clover;
+    Access::Token token;
+    Who who;
+    for (int i = 0; i < Access::maxPhones; ++i) {
+      Access::Grant grant;
+      grant.role = Role::Parent;
+      grant.person = 1;
+      snprintf(grant.name, sizeof grant.name, "Phone %d", i);
+      assert(clover.access.add(grant, start, token, who) == Access::Outcome::Done);
+      assert(clover.known(token).parent());
+    }
+    assert(clover.access.add({}, start, token, who) != Access::Outcome::Done);
+    clover.hold(1);
+    assert(ask(clover) == 200);
+    assert(clover.post("join", body(clover.member("code")), nobody) == 200);
+    const string kept = clover.token;
+    assert(clover.known(kept.c_str()).parent() && clover.get("access") == 200 && clover.says("Wren's new phone"));
+    clover.hold(2);
+    assert(ask(clover) == 200);
+    assert(clover.post("join", body(clover.member("code")), nobody) == 409);
+    // It's kept like the others.
+    Access again;
+    again.begin();
+    assert(again.who(kept.c_str(), 1, start).parent());
+  }
+}
+
 int main() {
   joinTests();
   phoneTests();
@@ -1946,5 +2236,8 @@ int main() {
   lightsTests();
   feedingTests();
   roomTests();
+  wifiRightTests();
+  wifiTests();
+  handoverTests();
   puts("v2 API tests passed");
 }

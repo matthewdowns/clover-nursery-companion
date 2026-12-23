@@ -305,7 +305,7 @@ void Network::publish(uint32_t now) {
   memcpy(report.tried, trialSsid_, sizeof report.tried);
   report.scanning = scanning_ || scanWanted_;
   report.hotspot = connection_.hotspot();
-  report.held = connection_.held();
+  report.hold = connection_.hold();
   report.hotspotLeftMs = connection_.hotspotLeftMs(now);
   box_.set(report);
 }

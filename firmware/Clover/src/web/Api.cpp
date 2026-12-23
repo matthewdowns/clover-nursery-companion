@@ -7,6 +7,7 @@
 #include <string.h>
 #include <algorithm>
 #include <new>
+#include "../Device.h"
 #include "../Version.h"
 #include "../update/Sha256.h"
 
@@ -100,9 +101,37 @@ bool readName(const Json& json, Access::Name& out) {
   return true;
 }
 
+int starting(JsonOut& out) { return apiError(out, 503, "starting", "Clover is starting. Try again in a moment."); }
+
 int erasing(JsonOut& out) { return apiError(out, 503, "erasing", "Clover is starting over. Try again in a minute."); }
 
 int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again."); }
+
+constexpr const char* byHold = "Hold Clover's button for 10 seconds, until both flowers turn blue. Then try again.";
+
+int holdButton(JsonOut& out) { return apiError(out, 403, "hold_button", byHold); }
+
+const char* trialWord(Trial trial) {
+  switch (trial) {
+    case Trial::Running: return "joining";
+    case Trial::Joined: return "joined";
+    case Trial::WrongPassword: return "wrong_password";
+    case Trial::NotFound: return "not_found";
+    case Trial::NoAddress: return "no_address";
+    case Trial::NotSaved: return "not_saved";
+    case Trial::Refused:
+    case Trial::None: break;
+  }
+  return "refused";
+}
+
+// A name to show, and its bytes too if they aren't all in it
+void writeSsid(JsonOut& out, const char* ssid) {
+  ShownName name;
+  const bool same = showName(ssid, name);
+  out.key("ssid").text(name);
+  if (!same) out.key("bytes").base64(reinterpret_cast<const uint8_t*>(ssid), strlen(ssid));
+}
 
 int hexOf(char c) {
   if (c >= '0' && c <= '9') return c - '0';
@@ -207,9 +236,27 @@ bool Api::takeClock(uint32_t& utc, uint32_t& at) {
   return true;
 }
 
+bool Api::takeRestart(uint32_t now) {
+  std::lock_guard<std::mutex> hold(clockLock_);
+  if (!restartWaiting_ || int32_t(now - restartAt_) < 0) return false;
+  restartWaiting_ = false;
+  return true;
+}
+
 int Api::allow(const ApiRequest& request, JsonOut& out) const {
   if (strcmp(request.path, "hello") == 0 || strcmp(request.path, "join") == 0) return 200;
   const Who& who = request.who;
+  // The setup page has no token. It's trusted over the hotspot, on a Clover with no family yet or after
+  // a hold of the button. The hotspot's password alone, which may be on a card, is never enough.
+  const bool setup = request.post ? strcmp(request.path, "wifi") == 0 || strcmp(request.path, "clock") == 0 ||
+                                        strcmp(request.path, "handover") == 0
+                                  : strcmp(request.path, "wifi") == 0 || strcmp(request.path, "wifi/networks") == 0;
+  if (setup && request.hotspot && !who.parent()) {
+    if (wifi_.report().hold) return 200;
+    // Until the log is read, nobody can say that there's no family.
+    if (log_.state() == CareLog::State::Loading) return starting(out);
+    return log_.state() == CareLog::State::Ready && access_.state(hasEntries()) == Access::State::Open ? 200 : holdButton(out);
+  }
   if (who.ended) return apiError(out, 401, "ended", "This phone's time with Clover is over. A parent can give it more.");
   if (who.role == Role::None) return apiError(out, 401, "not_joined", "This phone hasn't joined Clover.");
   if (who.parent()) return 200;
@@ -234,6 +281,10 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("settings", true)) return change(request, out);
   if (is("health", false)) return health(request, out);
   if (is("clock", true)) return clock(request, out);
+  if (is("wifi", false)) return wifi(out);
+  if (is("wifi", true)) return useNetwork(request, out);
+  if (is("wifi/networks", false)) return networks(request, out);
+  if (is("restart", true)) return restart(request, out);
   if (is("room/history", false)) {
     return log_.state() == CareLog::State::Erasing ? erasing(out) : roomHistory(request, out);
   }
@@ -246,17 +297,18 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   const bool access = request.post && strncmp(request.path, "access/", 7) == 0;
   if (!one && !access && !is("join", true) && !is("now", false) && !is("doses", false) && !is("shift", false) &&
       !is("changes", false) && !is("changes", true) && !is("restore", true) && !is("erase", true) &&
-      !is("entries", false)) {
+      !is("entries", false) && !is("handover", true)) {
     return notFound(out);
   }
   switch (log_.state()) {
-    case CareLog::State::Loading: return apiError(out, 503, "starting", "Clover is starting. Try again in a moment.");
+    case CareLog::State::Loading: return starting(out);
     case CareLog::State::Failed: return apiError(out, 503, "damaged", "Clover can't read its storage.");
     case CareLog::State::Erasing: return erasing(out);
     case CareLog::State::Ready: break;
   }
   if (is("join", true)) return join(request, out, token);
   if (access) return letIn(request, out);
+  if (is("handover", true)) return handover(request, out);
   std::lock_guard<std::mutex> hold(log_.lock());
   if (is("now", false)) return now(request, out);
   if (is("doses", false)) return doses(request, out);
@@ -377,7 +429,7 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
                             : apiError(out, 429, "wait", "Other phones are waiting to join. Try again in a few minutes.");
     default:
       if (access_.state(hasEntries()) == Access::State::Recovery) {
-        return apiError(out, 403, "not_allowed", "This Clover has a family's log but no phone it knows. It can't be claimed again.");
+        return apiError(out, 403, "not_allowed", "Clover holds a family's log but knows no parent's phone. Hold its button for 10 seconds, then join its hotspot.");
       }
       return apiError(out, 403, "not_allowed", "This Clover is new. The first phone needs its setup code.");
   }
@@ -393,7 +445,7 @@ int Api::phones(const ApiRequest& request, JsonOut& out) const {
   const uint32_t utc = this->utc(request.now);
   out.open('{');
   out.key("phones").open('[');
-  for (uint8_t i = 0; i < Access::maxPhones; ++i) {
+  for (uint8_t i = 0; i < Access::maxPlaces; ++i) {
     Access::Phone phone;
     if (!access_.at(i, utc, phone)) continue;
     out.open('{');
@@ -1443,6 +1495,130 @@ int Api::clock(const ApiRequest& request, JsonOut& out) {
   out.open('{');
   out.key("timeQuality");  // Before this one: a better source is kept.
   writeChoice(out, uint32_t(state_.board().time.quality()), timeQualityChoices);
+  out.close('}');
+  return 200;
+}
+
+// The home network, the last try of a new one, and the hotspot. No password is ever in it.
+int Api::wifi(JsonOut& out) const {
+  const WifiReport report = wifi_.report();
+  out.open('{');
+  out.key("network");
+  if (report.saved) {
+    out.open('{');
+    writeSsid(out, report.ssid);
+    out.key("connected").flag(report.connected);
+    out.key("signal");
+    if (report.connected) out.number(report.signal);
+    else out.null();
+    out.key("address");
+    if (report.connected && report.address[0]) out.text(report.address);
+    else out.null();
+    out.close('}');
+  } else {
+    out.null();
+  }
+  out.key("try");
+  if (report.trial != Trial::None) {
+    out.open('{');
+    writeSsid(out, report.tried);
+    out.key("result").text(trialWord(report.trial));
+    out.close('}');
+  } else {
+    out.null();
+  }
+  out.key("hotspot");
+  if (report.hotspot) {
+    out.open('{');
+    out.key("held").flag(report.hold != 0);
+    out.key("left");  // Seconds, or null with no limit
+    if (report.hotspotLeftMs) out.number((report.hotspotLeftMs + 999) / 1000);
+    else out.null();
+    out.close('}');
+  } else {
+    out.null();
+  }
+  out.close('}');
+  return 200;
+}
+
+// The last scan. Asking starts a new one if it's old, so a page asks again while `scanning` is true.
+int Api::networks(const ApiRequest& request, JsonOut& out) {
+  const NearbyList list = wifi_.nearby();
+  WifiReport report = wifi_.report();
+  const bool old = !list.scanned || request.now - list.at >= scanEveryMs;
+  if (old && !report.scanning && report.trial != Trial::Running) {
+    wifi_.scan();
+    report.scanning = true;
+  }
+  out.open('{');
+  out.key("scanning").flag(report.scanning);
+  out.key("age");
+  if (list.scanned) out.number(int32_t(request.now - list.at) > 0 ? (request.now - list.at) / 1000 : 0);
+  else out.null();
+  out.key("networks").open('[');
+  for (uint8_t i = 0; i < list.count; ++i) {
+    out.open('{');
+    writeSsid(out, list.network[i].ssid);
+    out.key("signal").number(list.network[i].rssi);
+    out.key("open").flag(list.network[i].open);
+    out.close('}');
+  }
+  out.close(']');
+  out.close('}');
+  return 200;
+}
+
+// Tries a network. The old one stays saved until this one has joined.
+int Api::useNetwork(const ApiRequest& request, JsonOut& out) {
+  const Json name = request.body["ssid"], bytes = request.body["bytes"], secret = request.body["password"];
+  Ssid ssid = "";
+  WifiPassword password = "";
+  size_t size = 0;
+  const bool named = bytes.present() ? bytes.base64(reinterpret_cast<uint8_t*>(ssid), ssidMax, size)
+                                     : name.text(ssid, sizeof ssid, &size);
+  // A zero byte would end the name early, and the radio can't join one.
+  if (!named || strlen(ssid) != size || !size) return badRequest(out, "A network's name is 1 to 32 bytes.");
+  if (secret.present() && !secret.isNull() && !secret.text(password, sizeof password)) {
+    return badRequest(out, "A Wi-Fi password is 8 to 63 characters.");
+  }
+  const bool wrong = wifiProblem(ssid, password) != nullptr;
+  if (!wrong) wifi_.join(ssid, password);
+  memset(password, 0, sizeof password);
+  if (wrong) return badRequest(out, "A Wi-Fi password is 8 to 63 characters.");
+  return wifi(out);
+}
+
+// A cookie belongs to one address, so the setup page can't sign in a phone for home Wi-Fi. It hands over
+// a code instead.
+int Api::handover(const ApiRequest& request, JsonOut& out) {
+  if (!request.hotspot) return apiError(out, 403, "not_allowed", "Only Clover's own hotspot gives that code.");
+  const uint32_t hold = wifi_.report().hold;
+  Access::Code code;
+  uint32_t left = 0;
+  if (access_.handover(hold, hasEntries(), request.now, code, left) != Access::Outcome::Done) {
+    return hold ? apiError(out, 403, "hold_button", "A phone has used this code already. Hold Clover's button again for a new one.")
+                : holdButton(out);
+  }
+  char link[64];
+  snprintf(link, sizeof link, "http://%s.local/#join=%s", device::hostname, code);
+  out.open('{');
+  out.key("code").text(code);
+  out.key("link").text(link);
+  out.key("left").number(left / 1000);
+  out.close('}');
+  return 200;
+}
+
+// The main loop saves everything first, then restarts.
+int Api::restart(const ApiRequest& request, JsonOut& out) {
+  {
+    std::lock_guard<std::mutex> hold(clockLock_);
+    if (!restartWaiting_) restartAt_ = request.now + replyMs;
+    restartWaiting_ = true;
+  }
+  out.open('{');
+  out.key("restarting").flag(true);
   out.close('}');
   return 200;
 }

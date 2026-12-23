@@ -60,6 +60,8 @@ class Connection {
   HotspotBy hotspotBy() const { return by_; }
   // Someone held the button in the last 15 minutes, and its hotspot is still on.
   bool held() const { return held_; }
+  // Which hold that was, from 1, or 0 for none. What a hold allows, it allows once.
+  uint32_t hold() const { return held_ ? holds_ : 0; }
   // The amber status: home Wi-Fi lost for 3 minutes, or connected but weak.
   bool problem(uint32_t now) const;
   uint32_t retryMs() const { return retryMs_; }
@@ -107,6 +109,7 @@ class Connection {
   uint32_t hotspotFor_ = 0;
   uint32_t heldAt_ = 0;
   bool held_ = false;
+  uint32_t holds_ = 0;
 };
 
 }  // namespace clover

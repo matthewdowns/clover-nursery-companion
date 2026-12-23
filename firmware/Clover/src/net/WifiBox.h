@@ -48,7 +48,7 @@ struct WifiReport {
   Ssid tried = "";  // The last new network
   bool scanning = false;
   bool hotspot = false;
-  bool held = false;  // It was started by the button, in the last 15 minutes.
+  uint32_t hold = 0;  // Which hold of the button started it, or 0 if none did in the last 15 minutes
   uint32_t hotspotLeftMs = 0;  // 0 for no limit
 };
 

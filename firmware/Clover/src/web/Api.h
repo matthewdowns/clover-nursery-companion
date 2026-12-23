@@ -2,12 +2,13 @@
 // describes every route.
 //
 // Only the web server's task calls it. It never touches the main loop's objects, besides those with a
-// lock of their own: it reads what the loop publishes in StateStore, changes the flowers' scenes, and
-// leaves a phone's time in a small locked box for the loop to take.
+// lock of their own: it reads what the loop publishes in StateStore and WifiBox, changes the flowers'
+// scenes, and leaves a phone's time, a new network or a restart in a small locked box for the loop to take.
 #pragma once
 #include <mutex>
 #include "../core/StateStore.h"
 #include "../lights/Scenes.h"
+#include "../net/WifiBox.h"
 #include "../store/CareLog.h"
 #include "../store/RoomHistory.h"
 #include "../store/Settings.h"
@@ -25,19 +26,22 @@ struct ApiRequest {
   Json body;
   Who who;
   bool bearer = false;    // The token came in an Authorization header: not Clover's own page
+  bool hotspot = false;   // It came in over the setup hotspot, by the connection's own two ends.
   uint32_t now = 0;       // millis()
 };
 
 class Api {
  public:
   static constexpr uint8_t maxChanges = 50;
+  static constexpr uint32_t scanEveryMs = 15000;  // At most this often, however often a page asks
+  static constexpr uint32_t replyMs = 500;        // For the reply to leave before a restart
   static constexpr uint32_t eraseMs = 60000;  // For the second call that starts over
   static constexpr size_t pageBytes = 65536;  // A list ends its page once its reply is this long.
 
   Api(CareLog& log, RoomHistory& room, StoreTask& task, Flash& flash, StateStore& state, Access& access,
-      Settings& settings, lights::Scenes& scenes)
+      Settings& settings, lights::Scenes& scenes, WifiBox& wifi)
       : log_(log), room_(room), task_(task), flash_(flash), state_(state), access_(access), settings_(settings),
-        scenes_(scenes) {}
+        scenes_(scenes), wifi_(wifi) {}
 
   bool begin();
   // Writes the reply's JSON and returns its HTTP status. `token` is filled when a phone is let in.
@@ -50,6 +54,8 @@ class Api {
   bool hasEntries() const;
   // For the main loop: the last time a phone sent, once.
   bool takeClock(uint32_t& utc, uint32_t& at);
+  // For the main loop: whether a parent asked for a restart, once, when the reply has had time to leave.
+  bool takeRestart(uint32_t now);
 
  private:
   struct Result {
@@ -108,6 +114,11 @@ class Api {
   int change(const ApiRequest& request, JsonOut& out);
   int health(const ApiRequest& request, JsonOut& out) const;
   int clock(const ApiRequest& request, JsonOut& out);
+  int wifi(JsonOut& out) const;
+  int networks(const ApiRequest& request, JsonOut& out);
+  int useNetwork(const ApiRequest& request, JsonOut& out);
+  int handover(const ApiRequest& request, JsonOut& out);
+  int restart(const ApiRequest& request, JsonOut& out);
   int erase(const ApiRequest& request, JsonOut& out);
   int lights(const ApiRequest& request, JsonOut& out);
   int cue(const ApiRequest& request, JsonOut& out);
@@ -141,6 +152,7 @@ class Api {
   Access& access_;
   Settings& settings_;
   lights::Scenes& scenes_;
+  WifiBox& wifi_;
   Scratch* scratch_ = nullptr;
 
   // What `now` needs from the whole log, worked out again only after something was saved.
@@ -160,6 +172,8 @@ class Api {
   bool clockWaiting_ = false;
   uint32_t clockUtc_ = 0;
   uint32_t clockAt_ = 0;
+  bool restartWaiting_ = false;
+  uint32_t restartAt_ = 0;
 };
 
 int apiError(JsonOut& out, int status, const char* code, const char* say);

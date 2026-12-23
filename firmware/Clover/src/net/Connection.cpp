@@ -38,6 +38,7 @@ NetAction Connection::tick(const NetInputs& in, uint32_t now) {
     wanted_ = HotspotBy::Nobody;
     if (by == HotspotBy::Button) {
       held_ = true;
+      ++holds_;
       heldAt_ = now;
     }
     // A hold always starts 15 new minutes. The console leaves a running hotspot as it is.

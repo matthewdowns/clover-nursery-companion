@@ -141,7 +141,7 @@ void Access::begin() {
       broken_ = true;
     }
   }
-  for (uint8_t i = 0; i < maxPhones; ++i) {
+  for (uint8_t i = 0; i < maxPlaces; ++i) {
     char key[8];
     keyOf(i, key);
     if (!flash.isKey(key)) continue;
@@ -204,6 +204,7 @@ Who Access::who(const char* token, uint32_t now, uint32_t utc) {
       place.seenAt = now;
       first = isSet(place.code) || (who.parent() && !claimed_);
       for (const Request& request : requests_) first |= request.id && request.phone == place.phone;
+      first |= handover_.phone == place.phone;
     }
   }
   if (first) firstUse(who.phone);
@@ -218,6 +219,7 @@ void Access::firstUse(uint32_t phone) {
   for (Request& request : requests_) {
     if (request.phone == phone) request = Request();
   }
+  if (handover_.phone == phone) handover_ = Handover();
   const int i = placeOf(phone);
   if (i < 0) return;
   if (isSet(places_[i].code)) {
@@ -246,12 +248,30 @@ bool Access::setupCode(bool hasEntries, Code& out) const {
   return true;
 }
 
+Access::Outcome Access::handover(uint32_t hold, bool hasEntries, uint32_t now, Code& out, uint32_t& leftMs) {
+  std::lock_guard<std::mutex> lock(lock_);
+  const bool open = stateLocked(hasEntries) == State::Open;
+  if (!open && !hold) return Outcome::Closed;
+  const bool live = handover_.code[0] && now - handover_.at < handoverMs;
+  if (!live || (!open && handover_.hold != hold)) {
+    if (!open && hold == usedHold_) return Outcome::Closed;
+    handover_ = Handover();
+    makeCode(handover_.code);
+    handover_.hold = hold;
+    handover_.at = now;
+  }
+  memcpy(out, handover_.code, sizeof out);
+  leftMs = handoverMs - (now - handover_.at);
+  return Outcome::Done;
+}
+
 Access::Outcome Access::join(const char* code, const char* name, bool hasEntries, uint32_t now, uint32_t utc, Token& token,
                              Who& who) {
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
   const State state = stateLocked(hasEntries);
-  if (state == State::Recovery) return Outcome::Closed;
+  const bool handed = handover_.code[0] && now - handover_.at < handoverMs && (state == State::Open || handover_.hold);
+  if (state == State::Recovery && !handed) return Outcome::Closed;
   if (guesses_ >= maxGuesses) {
     if (now - guessedAt_ < guessWaitMs) return Outcome::TooMany;
     guesses_ = 0;
@@ -259,17 +279,31 @@ Access::Outcome Access::join(const char* code, const char* name, bool hasEntries
   Hash given, setup;
   hashOf(code, given);
   hashOf(code_, setup);
-  if (state == State::Open && same(given, setup)) {
+  Hash wanted;
+  hashOf(handover_.code, wanted);
+  const bool byHandover = handed && same(given, wanted);
+  if (byHandover || (state == State::Open && same(given, setup))) {
     guesses_ = 0;
-    places_[0] = Place();  // One whose token was never used
+    if (state == State::Open) {
+      places_[0] = Place();  // One whose token was never used
+    } else if (handover_.phone) {  // The last answer was lost.
+      const int i = placeOf(handover_.phone);
+      return i < 0 ? Outcome::WrongCode : renewLocked(uint8_t(i), token, who);
+    }
     Grant grant;
     grant.role = Role::Parent;
     grant.person = 1;
     copyText(grant.name, name);
     makeToken(token);
-    return addLocked(grant, utc, token, nullptr, who);
+    const Outcome added = addLocked(grant, utc, token, nullptr, who, maxPlaces);
+    if (added != Outcome::Done) token[0] = '\0';
+    if (added == Outcome::Done && byHandover) {
+      handover_.phone = who.phone;
+      if (handover_.hold) usedHold_ = handover_.hold;
+    }
+    return added;
   }
-  for (uint8_t i = 0; i < maxPhones; ++i) {
+  for (uint8_t i = 0; i < maxPlaces; ++i) {
     const Place& place = places_[i];
     if (place.grant.role == Role::None || !isSet(place.code) || !same(place.code, given) || over(place, utc)) continue;
     guesses_ = 0;
@@ -282,7 +316,7 @@ Access::Outcome Access::join(const char* code, const char* name, bool hasEntries
 }
 
 int Access::placeOf(uint32_t phone) const {
-  for (int i = 0; phone && i < maxPhones; ++i) {
+  for (int i = 0; phone && i < maxPlaces; ++i) {
     if (places_[i].grant.role != Role::None && places_[i].phone == phone) return i;
   }
   return -1;
@@ -290,17 +324,18 @@ int Access::placeOf(uint32_t phone) const {
 
 // An empty one, or else one that's over. A phone whose time is up keeps its place until it's needed, so
 // a parent can give it more time.
-int Access::freePlace(uint32_t utc) const {
+int Access::freePlace(uint32_t utc, uint8_t places) const {
   int found = -1;
-  for (int i = 0; i < maxPhones; ++i) {
+  for (int i = 0; i < places; ++i) {
     if (places_[i].grant.role == Role::None) return i;
     if (over(places_[i], utc) && (found < 0 || places_[i].phone < places_[found].phone)) found = i;
   }
   return found;
 }
 
-Access::Outcome Access::addLocked(const Grant& grant, uint32_t utc, const char* token, const char* code, Who& who) {
-  const int i = freePlace(utc);
+Access::Outcome Access::addLocked(const Grant& grant, uint32_t utc, const char* token, const char* code, Who& who,
+                                  uint8_t places) {
+  const int i = freePlace(utc, places);
   if (i < 0 || next_ == UINT32_MAX) return Outcome::Full;
   Place place;
   place.grant = grant;
@@ -333,7 +368,7 @@ bool Access::saveNext(uint32_t next) {
 bool Access::removePlaces(int but) {
   Preferences flash;
   bool removed = flash.begin(space, false, Settings::partition);
-  for (int i = 0; removed && i < maxPhones; ++i) {
+  for (int i = 0; removed && i < maxPlaces; ++i) {
     char key[8];
     keyOf(uint8_t(i), key);
     if (i != but && flash.isKey(key)) removed = flash.remove(key);
@@ -474,6 +509,7 @@ Access::Outcome Access::remove(uint32_t phone) {
   for (const Place& place : places_) {
     bool used = place.grant.role == Role::Parent;
     for (const Request& request : requests_) used &= !request.id || request.phone != place.phone;
+    used &= handover_.phone != place.phone;
     parents += used && place.phone != phone;
   }
   const int i = placeOf(phone);
@@ -506,7 +542,7 @@ Access::Phone Access::phoneOf(const Place& place, uint32_t utc) {
 
 bool Access::at(uint8_t place, uint32_t utc, Phone& out) const {
   std::lock_guard<std::mutex> hold(lock_);
-  if (place >= maxPhones || places_[place].grant.role == Role::None) return false;
+  if (place >= maxPlaces || places_[place].grant.role == Role::None) return false;
   out = phoneOf(places_[place], utc);
   return true;
 }
@@ -531,10 +567,11 @@ bool Access::keepOnly(uint32_t phone) {
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
   const int kept = placeOf(phone);
-  for (int i = 0; i < maxPhones; ++i) {
+  for (int i = 0; i < maxPlaces; ++i) {
     if (i != kept) places_[i] = Place();
   }
   for (Request& request : requests_) request = Request();
+  handover_ = Handover();
   claimed_ = true;
   ++version_;
   if (kept >= 0) places_[kept].grant.person = 1;
@@ -557,6 +594,7 @@ bool Access::forget() {
   if (!cleared) return false;
   for (Place& place : places_) place = Place();
   for (Request& request : requests_) request = Request();
+  handover_ = Handover();
   claimed_ = broken_ = false;
   ++version_;
   return true;

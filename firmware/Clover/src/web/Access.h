@@ -5,6 +5,9 @@
 // only someone at the board can see, and a Clover with an entry isn't open. After that a parent lets
 // each one in: by answering its request, or with a code made for one helper.
 //
+// If every parent's phone is lost, a 10-second hold of the button lets in one new parent, with a code from the
+// setup hotspot. It deletes nothing.
+//
 // Any answer that carries a token may be lost on the way. So whatever let a phone in lets it in again,
 // in its own place, until its token has been used once.
 #pragma once
@@ -39,6 +42,7 @@ struct Who {
 class Access {
  public:
   static constexpr uint8_t maxPhones = 16;
+  static constexpr uint8_t maxPlaces = maxPhones + 1;  // The last is only for a hold's new parent.
   static constexpr uint8_t maxRequests = 4;
   static constexpr size_t tokenDigits = 32;
   static constexpr size_t codeDigits = 8;
@@ -47,6 +51,7 @@ class Access {
   static constexpr uint32_t guessWaitMs = 60000;
   static constexpr uint32_t requestMs = 600000;
   static constexpr uint32_t codeSeconds = 7 * 86400;  // A helper's code nobody has used by then is over.
+  static constexpr uint32_t handoverMs = 600000;      // The setup hotspot's code
   using Token = char[tokenDigits + 1];
   using Code = char[codeDigits + 1];
   using Name = char[nameBytes + 1];
@@ -104,10 +109,14 @@ class Access {
   // Goes up with every change to the phones or their requests.
   uint32_t version() const { return version_; }
 
-  // The code for the first phone, new at each start. A later step may show it during the setup
-  // hotspot, or after a button press. False unless Clover is open.
+  // The code for the first phone, new at each start, for the USB console. False unless Clover is open.
   bool setupCode(bool hasEntries, Code& out) const;
-  // With the setup code while Clover is open, and then with a helper's.
+  // The setup hotspot's code for one new parent's phone, and how long it has left. hold: which hold of
+  // the button started the hotspot, or 0. Without one, only while Clover is open, and the code stops
+  // working once it isn't. A hold's code works on any Clover, for one phone. Until it's used up, asking
+  // again gives the same one.
+  Outcome handover(uint32_t hold, bool hasEntries, uint32_t now, Code& out, uint32_t& leftMs);
+  // With the setup code while Clover is open, the setup hotspot's, or a helper's.
   Outcome join(const char* code, const char* name, bool hasEntries, uint32_t now, uint32_t utc, Token& token, Who& who);
 
   // A phone asks to be let in, then asks for the answer until it comes.
@@ -123,7 +132,7 @@ class Access {
   Outcome invite(const Grant& grant, uint32_t utc, Code& code, Who& who);
   Outcome change(uint32_t phone, const Grant& grant);  // All but its role
   Outcome remove(uint32_t phone);
-  // The phone in this place, from 0 to maxPhones - 1. False if there's none.
+  // The phone in this place, from 0 to maxPlaces - 1. False if there's none.
   bool at(uint8_t place, uint32_t utc, Phone& out) const;
   bool find(uint32_t phone, uint32_t utc, Phone& out) const;
   // The same for those waiting for an answer
@@ -149,6 +158,12 @@ class Access {
     bool seen = false;
     uint32_t seenAt = 0;
   };
+  struct Handover {
+    Code code = "";
+    uint32_t hold = 0;   // 0 if it's only good while Clover is open
+    uint32_t at = 0;
+    uint32_t phone = 0;  // The one it let in, until that uses its token
+  };
   static bool readPlace(const char* text, Place& out);
   static bool savePlace(uint8_t i, const Place& place);
   static bool saveNext(uint32_t next);
@@ -156,16 +171,17 @@ class Access {
   static bool over(const Place& place, uint32_t utc);
   static Phone phoneOf(const Place& place, uint32_t utc);
   static Who whoOf(const Place& place);
-  int freePlace(uint32_t utc) const;
+  int freePlace(uint32_t utc, uint8_t places = maxPhones) const;
   int placeOf(uint32_t phone) const;
-  Outcome addLocked(const Grant& grant, uint32_t utc, const char* token, const char* code, Who& who);
+  Outcome addLocked(const Grant& grant, uint32_t utc, const char* token, const char* code, Who& who,
+                    uint8_t places = maxPhones);
   Outcome renewLocked(uint8_t i, Token& token, Who& who);
   State stateLocked(bool hasEntries) const;
   Request* requestLocked(uint32_t id, uint32_t now);
   void firstUse(uint32_t phone);
 
   mutable std::mutex lock_;
-  Place places_[maxPhones];
+  Place places_[maxPlaces];
   Request requests_[maxRequests];
   uint32_t nextRequest_ = 1;
   uint32_t next_ = 1;     // The next phone's number
@@ -173,6 +189,8 @@ class Access {
   bool claimed_ = false;  // A parent's token has been used.
   std::atomic<uint32_t> version_ {0};
   Code code_ = "";
+  Handover handover_;
+  uint32_t usedHold_ = 0;  // The last hold that let in a phone
   uint8_t guesses_ = 0;
   uint32_t guessedAt_ = 0;
 };
