@@ -1,12 +1,14 @@
 // Setting up: one question after the other, each saved as it's answered
-import { useSignalEffect } from '@preact/signals'
+import { untracked, useComputed, useSignalEffect } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
 import { child, children, clover, me, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
+import { open, place } from '../../ui/route.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
 import { left } from '../data/emptied.tsx'
 import { Moment, Way } from './ask.tsx'
+import { asking } from './asking.ts'
 import { Born, Due } from './day.tsx'
 import { Baby, Feeding, Marks, Others } from './family.tsx'
 import { HomeScreen, safari, There } from './homescreen.tsx'
@@ -28,28 +30,39 @@ const answered: Record<string, () => unknown> = {
 // The baby's day is part of who Clover is for, and so is what tells two of them apart.
 const partOf = (name: string) => (['born', 'due', 'marks'].includes(name) ? 'child' : name)
 
+// Past the baby's name. Once that's typed in here, the place kept for this phone never goes back before it. So a child who is
+// here earlier than that came from another phone, or from an earlier Clover.
+const isPast = (name = '') => name === 'truths' || (name !== 'child' && about.includes(partOf(name)))
+function reach(name: string) {
+  if (isPast(name) || !isPast(settingUp.value)) setUpTo(name)
+}
+
 function go(next: string) {
-  setUpTo(next)
+  reach(next)
   goTo(next)
 }
 
-// Who's in the family already decides what to ask, so the first page waits for that. What's put back from an earlier Clover
-// brings answers along, and people first. Once they're here, it starts again with what's still missing.
+// Who's in the family already decides what to ask, so the first page waits for that. An earlier Clover's entries may come back
+// meanwhile, from this phone or another one, and people first. Then it starts again with what's still missing, once no sheet
+// is on top of it.
 export function Setup() {
-  const known = !!child.value && !!personAt(me.value)
-  const job = clover.restorer.state
-  const [returned, setReturned] = useState(!!job.value)
+  const isKnown = useComputed(() => !!child.value && !!personAt(me.value))
+  const [was] = useState(isKnown.value)
+  const [again, setAgain] = useState(false)
   useSignalEffect(() => {
-    if (returned || !job.value) return
+    if (again || !isKnown.value || place.value.over.length || (isPast(settingUp.value) && !clover.restorer.state.value)) return
     setUpTo(undefined)
-    setReturned(true)
+    setAgain(true)
   })
-  const comes = !known && job.value?.state === 'going'
-  if (!comes && (settingUp.value || known || clover.state.value.caughtUp)) return <Questions key={String(returned && known)} returned={returned} />
+  // Another phone asks to join, and nothing else here says so.
+  const asks = useComputed(() => personAt(me.value) && asking.value[0]?.request)
+  useSignalEffect(() => { if (asks.value) untracked(() => { if (place.value.over.at(-1) !== 'join') open('join') }) })
+  const job = clover.restorer.state.value
+  if ((isKnown.value || job?.state !== 'going') && (settingUp.value || isKnown.value || clover.state.value.caughtUp)) return <Questions key={String(again)} again={!!job || (again && !was)} />
   return <main class="asking" data-step="going"><Picture /><Moment /></main>
 }
 
-function Questions({ returned }: { returned: boolean }) {
+function Questions({ again }: { again: boolean }) {
   // A phone that joins a family later says only who it is, and how its day looks.
   const [all] = useState(() => {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
@@ -57,7 +70,7 @@ function Questions({ returned }: { returned: boolean }) {
   })
   const asks = all.filter((one) => one !== 'glow' || wall.value)
   const [onIPhone] = useState(() => !!safari())
-  const [start] = useState(() => settingUp.value ?? (onIPhone && !returned ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
+  const [start] = useState(() => settingUp.value ?? (onIPhone && !again ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
   useWay(start)
   const { link } = clover.state.value
 
@@ -83,7 +96,7 @@ function Questions({ returned }: { returned: boolean }) {
   answers.value = now === 'truths' ? asks.length : Math.max(0, nth)
   most.value = asks.length
   waits.value = false
-  const back = left.value && !child.value && now === start ? () => setEmptied(true) : before ? () => { setEnds(false); setUpTo(before); goBack(before) } : undefined
+  const back = left.value && !child.value && now === start ? () => setEmptied(true) : before ? () => { setEnds(false); reach(before); goBack(before) } : undefined
   const One = steps[now]!
   return (
     <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
