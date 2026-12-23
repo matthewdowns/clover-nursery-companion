@@ -32,7 +32,7 @@ export function Ask({ title, lead, children, answers }: AskProps) {
     const look = () => {
       const last = top.lastElementChild as HTMLElement
       // On its side, a phone has the answers beside the question, and the picture reaches the edge.
-      room.value = { words: last.offsetTop + last.offsetHeight, floor: foot.offsetTop || foot.offsetHeight }
+      room.value = { top: (top.firstElementChild as HTMLElement).offsetTop, words: last.offsetTop + last.offsetHeight, floor: foot.offsetTop || foot.offsetHeight }
     }
     look()
     const sized = new ResizeObserver(look)
