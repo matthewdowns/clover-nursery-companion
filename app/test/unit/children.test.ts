@@ -134,9 +134,10 @@ test('on a shelf, the receipt first offers what the shelf has no button for', ()
   assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['It’s the right', 'A bottle', 'Lark too', 'Undo'])
   assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['It’s the left', 'A bottle', 'Undo'])
   assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Dirty too', 'Lark too', 'Undo'])
-  // A name that's too long for a small phone has a short form, and whoever hears it gets both.
-  const long = say('diaper', entry('diaper', { d: { what: 'both' } }), { too: 'Nightingale' }).fixes[0]!
-  assert.deepEqual([long.name, long.tiny, long.label], ['Nightingale too', 'Both', 'Both, Nightingale too'])
+  // A name that's too long for a small phone has a short form, a longer one has nothing else, and whoever hears it gets both.
+  const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!
+  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Maxwell too', 'Both', 'Both, Maxwell too'])
+  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Both', undefined, 'Both, Nightingale too'])
 })
 
 test('a key says what it does, whose it is, and why now', () => {

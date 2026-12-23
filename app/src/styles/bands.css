@@ -1,7 +1,9 @@
 /* Blocks with more than one child: everything about each of them under their name, and their day beside it */
 
 [data-look=blocks] .page.shelved { display: flex; flex-direction: column; gap: 5px; }
-[data-look=blocks] .shelved .slot { --slot: 98px; flex: none; align-content: stretch; }
+[data-look=blocks] .shelved .slot { --slot: 98px; flex: none; grid-template-rows: minmax(100%, max-content); }
+[data-look=blocks] .receipt.fixable { gap: 4px 6px; padding-block: 6px; }
+[data-look=blocks] .fixable button:not(.about) { min-height: 44px; }
 
 /* An older one, or one who isn't there yet, on a line of its own */
 [data-look=blocks] .today:has(> .olders) { grid-template: 'olders olders' auto 'fed fed' minmax(0, 1fr) 'left right' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
@@ -37,6 +39,10 @@
 .band .block .buttons { grid-template-columns: none; margin-top: auto; }
 .band .block .buttons button { min-height: 56px; border-radius: 24px; font-size: calc(17 * var(--px)); }
 [data-time=night] .band .block .buttons button { min-height: 66px; }
+@container band (min-height: 18.5em) {
+  .band .block .buttons button { min-height: 70px; }
+  [data-time=night] .band .block .buttons button { min-height: 78px; }
+}
 .band :is(.nap, .diaper, .thing) { padding: 6px 7px 7px; }
 .band .block h2 { font-size: calc(18 * var(--px)); line-height: calc(23 * var(--px)); }
 .factual { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 9px 0 10px; }
@@ -97,9 +103,9 @@
 @media (max-height: 640px) {
   [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; overscroll-behavior: contain; }
   .band { min-height: 10em; }
-  .band ~ .slot { position: sticky; bottom: 0; z-index: 2; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
+  :root:not([data-size=large]) .band ~ .slot { position: sticky; bottom: 0; z-index: 2; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
 }
-@media (max-height: 640px) { [data-look=blocks] .shelved .slot { --slot: 96px; } }
+@media (max-height: 640px) { [data-look=blocks] .shelved .slot { --slot: 100px; } }
 
 /* Text so large that nothing fits beside anything: the page scrolls. */
 [data-size=large] .band { container-type: normal; flex: none; }
@@ -108,7 +114,8 @@
 [data-size=large] .quilt.fewer { grid-template: 'fed' 'high' / minmax(0, 1fr); }
 [data-size=large] .band .fed .digits { min-height: 120px; }
 [data-size=large] .factual { min-height: 56px; }
-[data-size=large][data-look=blocks] .shelved .slot { --slot: 0px; height: auto; }
+[data-size=large][data-look=blocks] .shelved .slot { --slot: 56px; height: auto; }
+[data-size=large] .band ~ .slot:has(.receipt) { bottom: 0; background: var(--page); box-shadow: 0 0 0 8px var(--page); }
 
 /* On its side, a phone has them beside each other. */
 @media (max-height: 500px) and (min-width: 540px) {

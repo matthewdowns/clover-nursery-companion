@@ -16,8 +16,9 @@
 .shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* As wide as they ever get, so that the length of the name alone says whether there's a second line. */
 .shelf .byname p { flex: 1 1 max-content; min-width: min(calc(204 * var(--px)), 100%); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
-.shelf .byname p > span { position: relative; white-space: nowrap; }
-.shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s; } /* The second of two quick taps opens nothing. */
+.shelf .byname p > span { position: relative; }
+.shelf .byname p > span > span { white-space: nowrap; }
+.shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: calc(16 * var(--px)); }
@@ -49,7 +50,10 @@
 }
 
 @container shelf (max-width: 15.5em) {
+  .shelf .byname { padding-right: 11px; }
+  .shelf .byname h2 { max-width: calc(100% - 30px); }
   .shelf .byname p { flex-basis: 100%; }
+  .shelf .byname > .icon { top: calc(4px + 11.5 * var(--px)); } /* On the line of the name */
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
   .eat .disc { width: 42px; height: 42px; font-size: 26px; }
@@ -74,16 +78,23 @@
 
 /* What was just written down, with the fixes in a row of their own. It grows over the picture, so the shelves never move. */
 .shelved .slot { height: var(--slot); min-height: 0; align-content: end; }
+[data-size=large] .shelved .line { height: auto; min-height: auto; }
+.shelved.plain .line { padding-bottom: 12px; }
 @media (min-height: 780px) { .shelved { --slot: 90px; } }
+/* In large text the page scrolls, and this stays in sight. The second of two quick taps does nothing on it. */
+[data-size=large] .shelved .slot:has(.receipt) { position: sticky; top: calc(var(--over, 0px) + var(--top) + 8px); z-index: 2; }
+[data-size=large] .shelved .receipt { position: relative; }
+[data-size=large] .shelved .receipt::after { content: ''; position: absolute; inset: 0; visibility: hidden; animation: shield .5s !important; }
+@keyframes shield { from, to { visibility: visible; } }
 .receipt.fixable { gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
 @media (max-height: 640px) {
   .fixable button:not(.about) { min-height: 44px; }
 }
-.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0; }
+.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0; white-space: normal; }
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
 .fixable b { display: inline; }
 .fixable small { display: inline-block; }
-.fixable button:not(.about) { flex: 1 0 auto; min-height: 46px; padding: 0 10px; }
+.fixable button:not(.about) { flex: 1 0 auto; min-height: 46px; padding: 0 5px; }
 @container slot (min-width: 560px) {
   .fixable .about { flex: 1 1 0; }
   .fixable button:not(.about) { flex: none; }
@@ -96,7 +107,7 @@
 
 /* ---- Hills ---- */
 /* It covers the land, so it's as solid as the ground. */
-[data-look=hills] .receipt.fixable { background: linear-gradient(var(--receipt) 0 0), var(--ground); }
+[data-look=hills] .shelved .receipt { background: linear-gradient(var(--receipt) 0 0), var(--ground); }
 [data-look=hills] .shelved header { position: absolute; right: 24px; top: calc(12px + var(--top)); padding: 0; }
 [data-look=hills] .shelved .words { padding-top: calc(10px + var(--top)); }
 [data-look=hills] .shelved .lead { max-width: calc(100% - 88px); font-size: calc(22 * var(--px)); line-height: calc(27 * var(--px)); letter-spacing: -.3px; }

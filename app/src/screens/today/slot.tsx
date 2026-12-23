@@ -99,6 +99,22 @@ function remedy(act: Remedy, n = 0) {
   }
 }
 
+// The shelves stay where they are, so what was just written down can reach up over the words of the picture. The lines
+// that it would cut through aren't shown as long as it's there.
+const topOf = (one: HTMLElement): number => one.offsetTop + (one.offsetParent ? topOf(one.offsetParent as HTMLElement) : 0)
+function keepWhole(slot: HTMLElement) {
+  const [what, picture] = [slot.firstElementChild as HTMLElement | null, slot.previousElementSibling as HTMLElement | null]
+  const over = what && picture && shelved.value ? Math.max(0, what.offsetHeight - slot.offsetHeight) : 0
+  slot.style.setProperty('--over', `${over}px`)
+  const words = picture?.querySelector<HTMLElement>('.words')
+  if (!words) return
+  // In Bloom it stands 7 px higher, and in the flower the words are centered on its middle.
+  const bloom = document.documentElement.dataset.look === 'bloom'
+  const up = bloom && !slot.parentElement!.classList.contains('plain') ? words.offsetHeight / 2 : 0
+  const ends = over ? topOf(picture!) + picture!.offsetHeight - over - (bloom ? 7 : 0) + 2 : Infinity
+  for (const line of words.querySelectorAll<HTMLElement>('.lead, .big, .detail, .more')) line.style.opacity = topOf(line) - up + line.offsetHeight > ends ? '0' : ''
+}
+
 // `children` is what a look puts here when there's nothing to say. Where each child has a place for their own receipt,
 // it's `apart`.
 export function Slot({ children, apart = false }: { children?: ComponentChildren; apart?: boolean }) {
@@ -112,6 +128,20 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
     if (pressed.current && !box.current!.contains(document.activeElement)) box.current!.querySelector<HTMLElement>('button:last-of-type')?.focus({ preventScroll: true })
     pressed.current = false
   }, [key])
+  // In large text the page scrolls, and Safari loses its place there as the words of the picture change. A finger that
+  // comes down a moment later would be on the other child's button.
+  const at = useRef(0)
+  useLayoutEffect(() => {
+    const page = box.current!.parentElement!
+    const keep = () => { at.current = page.scrollTop }
+    page.addEventListener('scroll', keep, { passive: true })
+    return () => page.removeEventListener('scroll', keep)
+  }, [])
+  useLayoutEffect(() => {
+    const page = box.current!.parentElement!
+    if (page.scrollTop < at.current) page.scrollTop = at.current
+    keepWhole(box.current!)
+  })
   return (
     <div class="slot" ref={box} onClickCapture={() => { pressed.current = true }}>
       {what ? <><Row key={key} what={what} />{what.is === 'note' && children}</> : children ?? (say.value.time && <p class="line looking">{say.value.more}</p>)}

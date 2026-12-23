@@ -83,12 +83,17 @@ function titleOf({ did, entry, itemName }: Done, name: string, plain: string, lo
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? titleInside(entry, itemName) : lower(plain)}`
 }
+// A long name would push the last button into a row of its own.
+function alsoFor(name: string): Fix {
+  const [words, label] = [`${name} too`, `Both, ${name} too`]
+  return { act: 'too', ...(name.length > 7 ? { name: 'Both', label } : name.length > 6 ? { name: words, tiny: 'Both', label } : { name: words }) }
+}
 function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix[] {
   const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
   const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
     ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'It’s the right', tiny: 'Right' } : { name: 'It’s the left', tiny: 'Left' }) }] : []), { act: 'aBottle', name: 'A bottle', tiny: 'Bottle' }]
     : plain.filter((one) => one !== undo)
-  return [...first, ...(too ? [{ act: 'too' as const, name: `${too} too`, ...(too.length > 6 ? { tiny: 'Both', label: `Both, ${too} too` } : {}) }] : []), ...(plain.includes(undo) ? [undo] : [])]
+  return [...first, ...(too ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
 }
 
 export function receiptSay(one: Done, local: Local): ReceiptSay {
