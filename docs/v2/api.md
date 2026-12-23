@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today. The setup hotspot's pages come in a later step.
+This page covers what the firmware answers today.
 
 To try it without a board:
 
@@ -12,12 +12,12 @@ To try it without a board:
 python3 tools/v2.py sim --web 8080
 ```
 
-Then open `http://localhost:8080`. The simulator prints the setup code.
+Then open `http://localhost:8080`. The simulator prints the setup code. Add `--hotspot 8081` for the [setup hotspot's side](firmware.md#simulator).
 
 ## Rules for every request
 
-- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, its address, or 192.168.4.1. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own.
-- **Token:** every route except `hello` and `join` needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256.
+- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), 192.168.4.1 works too, and a GET for any other name is sent to the setup page.
+- **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256.
 - **Every POST** needs `Content-Type: application/json` and `X-Clover: 1`. It also needs an `Origin` that matches the `Host`, unless a valid `Bearer` token is sent. Clover never answers a cross-origin question with a yes.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
 - **No body on a GET.** One that promises a body is refused and its connection closed.
@@ -39,7 +39,7 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 | ---: | --- |
 | 400 | `bad_request` |
 | 401 | `not_joined`, `ended` (a helper's time is up) |
-| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `wrong_token` (see [Start over](#start-over)), `refused` |
+| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `wrong_token` (see [Start over](#start-over)), `refused`, `hold_button` (see [Over the setup hotspot](#over-the-setup-hotspot)) |
 | 404 | `not_found` |
 | 408 | `too_slow` |
 | 409 | `full`, `joined`, `last_parent` |
@@ -76,11 +76,12 @@ Answers anybody, so it says nothing about the family.
 
 ### `POST join`
 
-There are three ways in. Each ends with `{"role": "parent", "person": 1, "phone": 1}` and the token in a cookie that page scripts can't read. `name` is what to call the phone, up to 60 bytes.
+There are four ways in. Each ends with `{"role": "parent", "person": 1, "phone": 1}` and the token in a cookie that page scripts can't read. `name` is what to call the phone, up to 60 bytes.
 
 | Who | Sends | Notes |
 | --- | --- | --- |
 | The first phone | `{"code": "36206126", "name"}` | The setup code is new at each start and shown only on the USB console and in the simulator. It stops working once a phone has used its token. |
+| A phone that used the setup hotspot | `{"code": "80417735", "name"}` | The code from [`POST handover`](#post-handover). It works for one phone, within 10 minutes. |
 | Another parent's phone, or a helper's | `{"name": "Ash's phone"}` | Asks to be let in. See below. |
 | A helper with a code | `{"code": "52901846"}` | A parent makes the code. It works for one phone, within a week. |
 
@@ -100,6 +101,8 @@ Up to four phones can wait at once. After five wrong codes, Clover waits a minut
 **If the first phone loses its token** before anything is logged, type `join reset` on the USB console. It's refused once there are entries. The next phone still gets a new number.
 
 A Clover that has entries but can't read its list of phones stays closed too. Nobody becomes a parent because a list is empty.
+
+**If every parent's phone is lost,** someone holds Clover's button for 10 seconds and joins its hotspot. That lets in one new parent and deletes nothing. The new phone comes in as person 1, so the app should ask who it is and put that right with [`access/change`](#post-access). It can then remove the lost phones. A 17th place is kept for this, so 409 `full` comes only if that is taken too.
 
 ## Phones
 
@@ -168,6 +171,67 @@ In `changes`, a helper can:
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
 
 **A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; and `changes` if it may log any kind.
+
+## Wi-Fi
+
+For parents, and for the setup page [over the hotspot](#over-the-setup-hotspot). No route ever returns a password.
+
+### `GET wifi`
+
+```json
+{"network": {"ssid": "Oak House", "connected": true, "signal": -55, "address": "192.168.1.50"},
+ "try": {"ssid": "Oak House", "result": "joined"},
+ "hotspot": {"held": true, "left": 104}}
+```
+
+- **`network`** is the saved one, or null. `signal` is in dBm, and null with `address` while it isn't connected.
+- **`try`** is the last new network since Clover started, or null.
+- **`hotspot`** is null while it's off. `held` says a hold of the button started it. `left` is in seconds, or null if it has no time limit.
+- **`bytes`** comes with an `ssid` that isn't plain text, since a network may have any 32 bytes as its name. It holds the real name in base64, and `ssid` is only for showing. Send `bytes` back to choose that network.
+
+| `result` | Meaning |
+| --- | --- |
+| `joining` | Still trying. At most about 20 s |
+| `joined` | It's in, and saved |
+| `wrong_password` | Or the router said no in the same way |
+| `not_found` | Not in range, or on a band the `wifiBand` setting leaves out |
+| `no_address` | It joined, but the router gave it no address |
+| `refused` | The router turned it away, or the old network didn't let go |
+| `not_saved` | It joined, but flash failed |
+
+After anything but `joined`, Clover keeps the network it had and goes back to it.
+
+### `GET wifi/networks`
+
+`{"scanning": false, "age": 3, "networks": [{"ssid": "Oak House", "signal": -55, "open": false}]}`, strongest first, one for each name, at most 24. Hidden networks aren't listed.
+
+Asking starts a scan if the last is over 15 seconds old, except during a try. While `scanning` is true, ask again each second. `age` is null before the first scan.
+
+### `POST wifi`
+
+`{"ssid": "Oak House", "password": "…"}`, or `bytes` in place of `ssid`. The name is 1–32 bytes. The password is 8–63 bytes, and an accented letter takes two. Leave it out for an open network.
+
+The reply is the same as `GET wifi`, with the try under way. Ask `GET wifi` each second for how it went. Clover leaves its old network for the try, so a phone at home loses it for a moment, and must find Clover on the new network if that works.
+
+### `POST restart`
+
+Parents only. `{}` answers `{"restarting": true}`. Clover then saves everything and restarts, within a second or so. If it was still on trial after an update, it goes back to the version before.
+
+## Over the setup hotspot
+
+Clover knows which side a request came in on from the connection itself, not from anything the phone sends.
+
+**Without a token,** these work over the hotspot while Clover has no family yet, or once someone has held its button for 10 seconds: `GET wifi`, `GET wifi/networks`, `POST wifi`, [`POST clock`](#post-clock) and `POST handover`. Otherwise they answer 403 `hold_button`. A hotspot that started because no network is saved, or from the console, isn't enough on a Clover with a family. A hold counts for 15 minutes, while its hotspot is on.
+
+### `POST handover`
+
+`{}` answers `{"code": "80417735", "link": "http://clover.local/#join=80417735", "left": 600}`.
+
+A cookie belongs to one address, so the setup page can't sign a phone in to `clover.local`. The code does: the app takes it from the link and sends it with [`POST join`](#post-join). `left` is in seconds. Asking again gives the same code while it's good.
+
+- It's only given over the hotspot. At home, even a parent gets 403 `not_allowed`.
+- **Each hold lets in one phone.** After that it's `hold_button` until someone holds the button again.
+- A code made on a Clover with no family stops working once someone else has claimed it. No code outlives a restart.
 
 ## Entries
 

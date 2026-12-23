@@ -4,7 +4,7 @@
 
 What is built, what is left and in what order, with the design for each firmware step that remains. Move a step's design into the [firmware](firmware.md) or [API](api.md) page when it ships.
 
-**Contents:** [Built](#built) · [Left](#left-in-order) · [Wi-Fi and setup](#2-wi-fi-setup-hotspot-and-recovery) · [Removed text](#3-erasing-removed-text) · [Packing](#4-packing) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Decisions](#decisions)
+**Contents:** [Built](#built) · [Left](#left-in-order) · [Removed text](#3-erasing-removed-text) · [Packing](#4-packing) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Decisions](#decisions)
 
 ## Built
 
@@ -13,6 +13,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 - **Core firmware:** [milestones 1 to 7](firmware.md#milestones): sensors, lights, clock, Wi-Fi, signed updates, records and web server.
 - **[API](api.md):** joining, parents, helpers, keys, entries, room history, lights, settings and live events.
 - **[Start over](api.md#start-over):** [erases everything for good](firmware.md#starting-over), and finishes by itself after a power cut.
+- **[Wi-Fi setup and recovery](api.md#wi-fi):** the [setup hotspot](firmware.md#setup-hotspot) with its page, a way back in when every phone is lost, and a card to print with the hotspot's own password.
 - **[Wiring guide](wiring.md)** and **[housing](../../hardware/v2/README.md).**
 - **Tools:** `tools/v2.py` builds, simulates, tests and updates. CI runs the tests and the C5 build.
 
@@ -21,48 +22,13 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | Step | State |
 | --- | --- |
 | Backup and restore | **In progress** |
-| 2. Wi-Fi, setup hotspot and recovery | Designed |
 | 3. Erasing removed text | Designed, tried in a lab program |
 | 4. Packing | Designed, ratio measured on invented data |
 | 5. Bench tests | The test program is written. Running it waits for hardware |
 | 6. The app | [Specified](app.md) |
 | 7. A 14-day trial with two parents | |
 
-App work can start now against the simulator. Only the screens for step 2 have to wait.
-
-## 2. Wi-Fi, setup hotspot and recovery
-
-**Routes:**
-
-| Route | Does |
-| --- | --- |
-| `GET wifi` | The network's name, state, signal, and why the last try failed |
-| `GET wifi/networks` | The last scan, strongest first |
-| `POST wifi` | `{"ssid", "password"}`. The name is 1–32 bytes. The password is 8–63 characters, or left out for an open network |
-
-The password is never returned or printed.
-
-**Hotspot page:**
-
-- `/setup` is a small separate file, with no storage and no framework. It must work in a phone's sign-in window.
-- While the hotspot is on, Clover answers every DNS name with `192.168.4.1` and redirects requests for unknown hosts to `/setup`. Today those get 421, which must stay so on the home network.
-- The phone sends its time and zone with `POST clock`. The app carries a table from zone names to POSIX rules (about 4.3 KB compressed). If the rule doesn't match the phone's offset today, send a fixed offset and correct it later.
-
-**Joining:**
-
-- The hotspot and home Wi-Fi run together until 2 minutes after joining, so the page can show the result. Today, saving a network closes the hotspot at once.
-- A try ends after 20 s, with its own reason: wrong password, network not seen, or no address from the router. The network choice is kept.
-- If a network is saved, the hotspot closes after 15 minutes, as today.
-
-**Handing over to `clover.local`:** a cookie belongs to one address, so the hotspot page can't sign the phone in. It shows a one-time code, valid for 10 minutes, as a link and a QR code: `http://clover.local/#join=<code>`.
-
-**Recovery:** hold the Boot button for 10 s and join the hotspot.
-
-- **Only a hotspot started by the button may let in a new parent** on a Clover that has records. One that started because no network is saved, or from the console, may not.
-- It deletes nothing. The new parent can remove the lost phones.
-- `Access` already knows the state where records exist but no parent's phone does (`Recovery`). Joining is closed in it today.
-
-**Password and card:** `tools/v2.py` makes a random hotspot password for each build, replacing the public `clover-setup`, and a printable card with the hotspot's name and password and two QR codes: *Join Clover's Wi-Fi* and *Open Clover*.
+App work can start now against the simulator.
 
 ## 3. Erasing removed text
 
@@ -119,7 +85,7 @@ A lab program did this with 90 entries and 882 power cuts. No other entry change
 | Free memory | With 4 live phones and 6 page loads |
 | Start-up with a full store | How long until `ready` |
 | Pulling the plug during saves | Nothing confirmed is lost |
-| Hotspot with home Wi-Fi | Both work together, and the sign-in window opens |
+| Hotspot with home Wi-Fi | Both work together, and the sign-in window opens on iPhone, Android and Windows. The [open questions](firmware.md#open-questions) have the rest |
 | `clover.local` | Works on iPhone and Android |
 | Home Screen app over HTTP | Keeps its storage and cookie. **Test this first,** with the simulator and `--lan`: [setup step B1](app.md#part-b-on-the-home-network) depends on it |
 
@@ -158,5 +124,6 @@ Build it in the order of the [Must list](app.md#order-of-work). First:
 - **Edited text stays.** Only a removed entry's text is erased, in all its versions. An edited entry keeps its history, which is what undo and "who changed this" read. To erase words for good, remove the entry and write it again.
 - **First paint and photos:** the pages' security policy will let in `blob:` images, and the app's own inline style and theme script by their hashes, which the build works out. Nothing else inline, and nothing from another site.
 - **Setup page and trust:** a page without a token may use the Wi-Fi routes only over the hotspot, and only if Clover has no family yet or the hotspot was started by the button. Otherwise it takes a parent's phone.
+- **One hold, one phone:** each hold of the button lets in one new parent at most. It shows in the list of phones, so it can't happen unseen.
 - **Start over, the phone that stays:** it keeps its token and phone number, and becomes person 1. The app asks for a name and writes the new `person` entry first.
 - **Start over and the air sensor:** what the VOC sensor has learned is kept. It describes the room, not the family.

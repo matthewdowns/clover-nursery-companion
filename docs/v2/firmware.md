@@ -184,10 +184,35 @@ A better source always replaces a worse one, and a worse one never replaces a be
 
 - **Home Wi-Fi:** joins using the saved network. The C5 chooses 2.4 or 5 GHz itself, unless the `wifiBand` setting picks one. The network's name and password are kept in flash, in their own small NVS namespace. The password is never printed.
 - **Reconnecting:** the firmware does its own reconnecting; the core's auto-reconnect is off. Each try gives up after 20 s. Retries back off from 1 s, doubling up to 60 s, and go back to 1 s once joined. The status turns amber after 3 minutes without home Wi-Fi, or while connected below −75 dBm. Wi-Fi trouble never reboots the board.
-- **Setup hotspot:** starts when no network is saved, or on a 10-second button hold, or from the console. Its name and password come from `device.json`. While it's on, the board leaves home Wi-Fi. If a home network is saved, it closes after 15 minutes and the board rejoins home. Saving a network closes it at once. Forgetting the network starts it, with no time limit. Its setup pages come in a later step.
+- **Setup hotspot:** starts when no network is saved, or on a 10-second button hold, or from the console. It runs beside home Wi-Fi: see [Setup hotspot](#setup-hotspot).
+- **A new network** is tried before it's saved, so a wrong one never replaces one that works. Whatever goes wrong, a power cut included, the board goes back to the saved one. The name and password are saved in one write.
+- **How a try ends:** joined, wrong password, not found, no address from the router, refused, or not saved. It has 20 s. If the radio gives up sooner it gets a second go, since one lost packet can look like a wrong password.
 - **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
 - **Internet time:** SNTP starts at the first join.
 - **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
+
+### Setup hotspot
+
+| Started by | Stays on | May let in a new parent on a claimed Clover |
+| --- | --- | --- |
+| No saved network | Until 2 minutes after one joins | No |
+| `hotspot` on the console | 15 minutes | No |
+| A 10-second hold | 15 minutes, from the last hold | One, for each hold |
+
+- **Joining** leaves it on for 2 more minutes, so the page can say how it went. A failed try leaves at least 2.
+- **One radio:** the hotspot is always on the same channel as home Wi-Fi. Joining a network on another channel moves it, and a phone may drop off for a moment. The page keeps asking, and says how to come back.
+- **Radar channels** (52–144): the board can't run a hotspot there, so it leaves such a home network until the hotspot closes. While it's on and home Wi-Fi is lost, the board doesn't look for it, because each look would drop the phones.
+- **Name lookups:** while it's on, Clover answers every name with 192.168.4.1. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
+- **Which side a request came in on** is read from the connection's own two addresses. Both must be in 192.168.4.0/24. Nothing the phone sends counts.
+- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 10 KB compressed. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
+- **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
+
+**Who may do what:** with only the hotspot's password, someone at a Clover with a family gets nothing. The password may be on a card on the wall. They need the button too, and so to be in the room.
+
+- **The code** for `clover.local` is random, lasts 10 minutes, works for one phone, and is gone after a restart. It is only ever in the reply to a POST from the hotspot, and after the `#` of a link, which browsers don't send.
+- **Guessing:** five wrong codes, then a minute's wait. Wrong guesses never spoil the real code, but someone on the home network can make it wait.
+- **Another web page** can't reach any of this: Clover checks the name it was asked for, the page's `Origin` and its own header.
+- **When the list of phones is full,** recovery uses a place kept for it.
 
 ### Service button and status
 
@@ -290,7 +315,7 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 
 ### Web server
 
-The [API](api.md) and the app's page. Until the real app is built, the page is a stub from [firmware/app-stub](../../firmware/app-stub/), compiled into the firmware. After changing it, run `tools/v2.py bundle`. `--app-dir` puts in another folder of files for one build.
+The [API](api.md) and the app's page. Until the real app is built, the page is a stub from [firmware/app-stub](../../firmware/app-stub/), compiled into the firmware. The [setup page](#setup-hotspot) is always beside it. After changing either, run `tools/v2.py bundle`. `--app-dir` puts in another folder of files for one build.
 
 - Up to 10 connections, 4 of them event streams. The one used longest ago makes way for a new one.
 - One request is handled at a time, and each has [a deadline](api.md#rules-for-every-request), so no phone can hold the server.
@@ -310,10 +335,10 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `lights colour <r> <g> <b> <w>` / `lights breathe <r> <g> <b> <w>` / `lights set <plate> <r> <g> <b> <w>` | A steady colour, slow breathing, or one plate, each channel 0–255 |
 | `power` | Supply voltage, LED cap and brownout history |
 | `wifi` | State, network, signal, band, channel and address; the hotspot and its time left; the local name |
-| `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Saves and joins a network, forgets it, or lists networks in range. Quote a name or password with spaces; a quoted password keeps them all. |
+| `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Tries a network and saves it once it has joined, forgets it, or lists networks in range. Quote a name or password with spaces; a quoted password keeps them all. |
 | `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
 | `time set 2026-12-17T18:27:26Z` | Sets the time in UTC, as a phone would |
-| `hotspot` | Starts the setup hotspot |
+| `hotspot` | Starts the setup hotspot, without the rights a held button gives |
 | `key` / `key set <hex>` | Says whether an update key is set; stores one (64 hex digits). `tools/v2.py upload` does this over USB. |
 | `update` | The running app slot, its trial, and whether updates over Wi-Fi are ready |
 | `join` | The setup code for the first phone. `join reset` forgets every phone, but not which numbers were used, and only works while nothing has been logged. |
@@ -343,6 +368,8 @@ The web layer never touches hardware, and never calls a module that belongs to t
 | `Scenes` | What the flowers should show, and what they really come to under the limits |
 | `StoreTask::feeding` | Which side a running feed is on, for the glow |
 | `Api::takeClock` | A phone's time. The loop collects it. |
+| `Api::takeRestart` | A parent's wish to restart. The loop saves everything first. |
+| `WifiBox` | A new network to try and a wish to scan, one way. What the network is doing and the last scan, the other. Never a password. |
 | `CareLog`, `RoomHistory` | Records and history. The loop only reads their counters. |
 | `Updates` | The update route |
 
@@ -362,11 +389,13 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
 | `network.hostname` | `"clover"` | The local name, as `clover.local`: 1–31 lowercase letters, digits and inner hyphens |
 | `network.hotspotName` | `"Clover setup"` | 1–32 characters |
-| `network.hotspotPassword` | `"clover-setup"` | 8–63 characters. The example's is public, so the build warns if a family's `device.json` keeps it. |
+| `network.hotspotPassword` | A random one | 8–63 characters. The example's `clover-setup` is public, so it counts as not choosing one. |
 
 Anything left out takes the default from `device.example.json`.
 
-`tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A family build uses `device.json` beside the `clover` submodule, or `--device` names another file. In a plain checkout, `device.local.json` does the same. The build then copies the sketch to `build/v2-custom/` with that device's header, so the checkout stays clean.
+`tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A family build uses `device.json` beside the `clover` submodule, or `--device` names another file. In a plain checkout, `device.local.json` does the same. Every build works on a copy of the sketch in `build/v2/`, with that device's header, so the checkout stays clean.
+
+**The hotspot's password and card:** without a password in `device.json`, the first build makes a random one and keeps it in `build/hotspot-password`, which git ignores. Later builds use it again. Each build also writes `build/hotspot-card.html`: a card to print with the hotspot's name and password, a QR code to join it and one to open the setup page. If you delete `build/`, the next build has a new password and a new card. The committed `Device.h` still has the public one, so build with `tools/v2.py`, not the Arduino IDE.
 
 ## Code layout
 
@@ -382,6 +411,7 @@ firmware/Clover/
   src/web/              server, API, phones, JSON, the bundled app
   src/console/  src/third_party/gas_index/  src/third_party/littlefs/
 firmware/app-stub/      the page served until the app is built
+firmware/setup-page/    the setup hotspot's page
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
 ```
@@ -396,7 +426,8 @@ python3 tools/v2.py test      # host tests and simulator scenarios; no board nee
 python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
 python3 tools/v2.py build     # compile, and check the image fits its app slot (--device for a device.json)
 python3 tools/v2.py device    # regenerate src/Device.h from device.example.json
-python3 tools/v2.py bundle    # regenerate src/web/Bundle.cpp from firmware/app-stub
+python3 tools/v2.py bundle    # regenerate src/web/Bundle.cpp from firmware/app-stub and firmware/setup-page
+python3 tools/v2.py card      # make the setup hotspot's card, as each build does
 python3 tools/v2.py upload    # build, flash over the XIAO's USB port, and store the update key
 python3 tools/v2.py upload --erase   # the same, erasing the whole board first
 python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and send over Wi-Fi
@@ -419,6 +450,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | Option | Does |
 | --- | --- |
 | `--web PORT` | Serves on that port |
+| `--hotspot PORT` | With `--web`: serves the setup hotspot's side on that port while it's on. Type `hotspot`, or `!press 10.5` to hold the button, then open `http://localhost:PORT/setup`. |
 | `--lan` | Lets the rest of your network in too, to try a real phone |
 | `--flash FILE` | Keeps the board's flash in a file for next time. Without it, each run is a new board. |
 | `--app-dir DIR` | Serves that folder instead of the stub page. It's compiled in at the start, so restart to see a change. |
@@ -475,7 +507,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source, POSIX timezones against known 2026 transitions, and quiet hours;
-  - the network's decisions: joining, back-off, amber, the hotspot's window, and saving or forgetting a network at any moment;
+  - the network's decisions: joining, back-off, amber, the hotspot's window, each way a try can fail, odd names, and name lookups;
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
@@ -484,7 +516,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;
   - starting over on a full log: the power cut at every flash operation, settings writes too, and again while finishing after it; flash that refuses; and the chip searched for an old note;
   - room history's gaps and late time, and when a saved VOC state may be used.
-- **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, and four event streams with a refused fifth.
+- **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, four event streams with a refused fifth, and the setup hotspot: sign-in checks, each failure, the code and its handover, and a restart.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, the room changing, and a family's records through restarts.
 - **Bench checks:** each milestone ends with console commands on the real board.
 - **CI:** the public repo's Checks workflow runs `tools/v2.py test` and `tools/v2.py build` on Windows, macOS and Linux.
@@ -529,12 +561,16 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *DS3231 write:* that writing the seconds register restarts the second, so a write at the start of a second keeps the DS3231 in step, and that writing 0 to the status register clears the oscillator-stop flag.
   - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the status purple.
   - *SNTP:* that the sync callback arrives once Wi-Fi is up (milestone 5), with the C library's own clock left unused.
-- **Hotspot password:** settled: the family build sets the hotspot's name and password in `device.json`.
+- **Hotspot password:** settled: each build has [its own](#family-build-inputs).
 - **Network details to check on the bench (milestone 5):**
   - *Band:* that `setBandMode(WIFI_BAND_MODE_AUTO)` lets the C5 pick 5 GHz, and how the bundled antenna does on each band.
   - *Router restarts:* that the board rejoins without a reboot, and how long the core takes to report a lost link.
   - *Local name:* that `clover.local` answers on home Wi-Fi and on the hotspot.
-  - *Scanning:* scans are refused while the hotspot is on, because the board runs it alone. The setup pages will want a list of networks; running the hotspot and home Wi-Fi together is the likely answer.
+  - *Scanning:* how long a scan takes, and that phones stay on the hotspot and live streams stay open meanwhile.
+  - *Hotspot beside home Wi-Fi:* that a phone comes back by itself after the channel changes, also to 5 GHz, and what happens on a radar channel.
+  - *Reason codes:* that a wrong password and a missing network are told apart, with WPA2 and WPA3 routers.
+  - *Sign-in window:* that it opens on iPhone, Android and Windows, and stays open through the join.
+  - *Home networks that use 192.168.4.x:* they overlap the hotspot's own, and some common routers use them. Replies should still leave by the side the request came in on. Check that the page shows its result, that `clover.local` works at home meanwhile, and that a phone at home gets nothing by sending to 192.168.4.1.
 - **Records and web details to check on the bench (milestone 7):**
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
   - *Erase pauses:* how long a save really stops the loop, and that the flowers don't flicker.

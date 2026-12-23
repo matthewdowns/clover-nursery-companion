@@ -87,7 +87,7 @@ There are three places. Everything else is a sheet over one of them.
 
 ### Part A: Clover's hotspot
 
-This part belongs to the setup page, a separate small file with no storage, animation or framework, because a phone shows it in its sign-in window. Its routes aren't built: see [the plan](plan.md#2-wi-fi-setup-hotspot-and-recovery). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
+This part belongs to the setup page, a separate small file with no storage, animation or framework, because a phone shows it in its sign-in window. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
 
 1. Scan code 1. The page opens by itself: "Hello. Let's put Clover on your Wi-Fi." If it doesn't, the card gives `192.168.4.1`.
 2. Pick a network, strongest first, or "My network isn't here".
@@ -130,10 +130,10 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 
 | Who | How |
 | --- | --- |
-| **First phone** | Gives the setup code. The hotspot page will hand it over as a link and QR code. |
+| **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
 | **Another parent** | Opens the address and taps "Ask to join". A parent's phone shows "Ash wants to join. Let them in?", and both screens show the same two-word phrase. |
 | **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week. |
-| **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in a new parent and deletes nothing. Not built yet. |
+| **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
