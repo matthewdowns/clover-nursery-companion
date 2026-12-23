@@ -15,8 +15,9 @@
 //   Drop     remove the plain file, now that the packed one is there
 //
 // Each call does one small piece and keeps no file open, so saves come in between, and a power cut or a
-// failed write costs at most the file being written. The promise to sweep is stored before the first
-// file is written, so the old text is gone for good even if the power goes in between.
+// failed write costs at most the file being written. A piece writes about as much as a save, in one burst,
+// and never rests: a request may be waiting for the locks it holds. The promise to sweep is stored before
+// the first file is written, so the old text is gone for good even if the power goes in between.
 #include <Preferences.h>
 #include <esp_heap_caps.h>
 #include <string.h>
@@ -209,7 +210,7 @@ CareLog::Tended CareLog::tendBegin() {
   }
   lfs_dir_close(flash_.fs(), &dir);
   if (name[0]) {
-    Flash::Paced paced(flash_);
+    std::lock_guard<std::mutex> burst(flashGate());
     return lfs_remove(flash_.fs(), name) == 0 ? Tended::Worked : Tended::Refused;
   }
   if (got < 0) return Tended::Refused;
@@ -236,7 +237,7 @@ CareLog::Tended CareLog::tendPairs() {
     const uint32_t size = info.size;
     is = lfs_stat(flash_.fs(), plain, &info);
     if (is == 0) {
-      Flash::Paced paced(flash_);
+      std::lock_guard<std::mutex> burst(flashGate());
       if (lfs_remove(flash_.fs(), packed) != 0) return Tended::Refused;
       ++job_.segment;
       return Tended::Worked;
@@ -438,7 +439,7 @@ CareLog::Tended CareLog::tendWrite() {
   char name[32];
   nameOf(segments_[job_.segment].number, "new", name);
   const uint32_t left = job_.size() - job_.done, most = dataIn(job_.block), part = left < most ? left : most;
-  Flash::Paced paced(flash_);
+  std::lock_guard<std::mutex> burst(flashGate());
   FlashFile file(flash_);
   const int start = job_.done ? LFS_O_APPEND : LFS_O_CREAT | LFS_O_TRUNC;
   bool ok = file.open(name, LFS_O_WRONLY | start) && file.size() == job_.done;
@@ -477,7 +478,7 @@ CareLog::Tended CareLog::tendSwap() {
   nameOf(segments_[job_.segment].number, job_.packed ? "z" : "log", to);
   int moved;
   {
-    Flash::Paced paced(flash_);
+    std::lock_guard<std::mutex> burst(flashGate());
     moved = lfs_rename(flash_.fs(), from, to);
   }
   if (moved == 0) {
@@ -495,7 +496,7 @@ CareLog::Tended CareLog::tendSwap() {
 }
 
 CareLog::Tended CareLog::tendDrop() {
-  Flash::Paced paced(flash_);
+  std::lock_guard<std::mutex> burst(flashGate());
   return dropOld() ? Tended::Worked : Tended::Refused;
 }
 

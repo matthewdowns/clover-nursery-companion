@@ -31,6 +31,8 @@ extern bool nvsOnChip;                          // Its writes are the chip's ope
 extern int nvsWritesLeft;                       // Then every write fails. -1 for no limit
 extern int nvsFailsOnce;                        // Only this write from now fails, counting from 1. 0 for none
 
+extern long rests;  // How often a task rested in the middle of its work. None runs by itself here.
+
 uint32_t random();
 void setMillis(uint32_t now);
 

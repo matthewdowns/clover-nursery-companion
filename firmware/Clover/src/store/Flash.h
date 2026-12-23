@@ -47,20 +47,9 @@ class Flash {
   // Erases the next block that isn't blank already, of the files' partition and then of the one a crash
   // leaves its memory in. Some: it only looked. Only after distrust(), which starts it from the first.
   Wiped wipeSome();
-  // A new file system with its folders, on a wiped partition. False leaves it as after distrust().
+  // A new file system with its folders, on a wiped partition. False leaves it as after distrust(). It rests
+  // after each block while it holds lock(). Only this may: no request needs the files during a start over.
   bool renew();
-
-  // While one of these lives, littlefs's own writes take the gate one by one and erases rest after it, so
-  // a piece of work on the store task lets the main loop go on. Needs lock(), and never the gate.
-  class Paced {
-   public:
-    explicit Paced(Flash& flash) : flash_(flash) { flash_.paced_ = true; }
-    ~Paced() { flash_.paced_ = false; }
-    Paced(const Paced&) = delete;
-
-   private:
-    Flash& flash_;
-  };
 
   // Erases what files that were removed or rewritten leave behind: littlefs only forgets it. First the
   // folder's own blocks are written afresh, as they hold the smallest files whole, then every block that
@@ -96,7 +85,7 @@ class Flash {
   uint32_t sweepTries_ = 0;
   bool sweepMissed_ = false;  // A block that wouldn't erase
   uint8_t touched_[128] = {};  // A bit for each block that a sweep found in use, or that was erased since it began
-  bool paced_ = false;      // littlefs's writes take the gate one by one, and erases rest after it.
+  bool paced_ = false;      // During renew(): writes take the gate one by one, and erases rest after it.
   std::atomic<State> state_ {State::NoPartition};
   alignas(4) uint8_t readCache_[cacheBytes];
   alignas(4) uint8_t programCache_[cacheBytes];

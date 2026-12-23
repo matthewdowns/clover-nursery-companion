@@ -107,12 +107,13 @@ Flash::Wiped Flash::wipeSome() {
 
 bool Flash::renew() {
   if (state_ != State::Damaged) return false;
-  Paced paced(*this);
+  paced_ = true;
   bool made = lfs_format(&fs_, &config_) == 0 && lfs_mount(&fs_, &config_) == 0;
   if (made) {
     state_ = State::Formatted;
     made = makeFolders();
   }
+  paced_ = false;
   if (!made) distrust();
   return made;
 }
@@ -174,8 +175,8 @@ Flash::Wiped Flash::refresh(const char* folder) {
   lfs_dir_close(&fs_, &dir);
   if (!name[0]) return got == 0 ? Wiped::All : Wiped::Failed;
   if (++sweepTries_ > 200) return Wiped::Failed;
-  Paced paced(*this);
   const uint8_t n = uint8_t(sweepTries_);
+  std::lock_guard<std::mutex> burst(flashGate());
   for (uint8_t i = 0; i < 8; ++i) {
     if (lfs_setattr(&fs_, name, 's', &n, 1) != 0) return Wiped::Failed;
   }

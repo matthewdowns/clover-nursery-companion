@@ -90,7 +90,7 @@ One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`
 - **State store:** holds the latest value of everything. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
 - **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over.
-- **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others.
+- **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others. No task rests while it holds one, because a request may be waiting for it. The one exception is making the new file system when a parent starts over: no request needs a lock then.
 - **Event queue:** carries one-off happenings between modules, such as "button held 10 s", "time synced" or "power weak".
 
 ## Modules
@@ -312,6 +312,7 @@ What phones see is in the [API](api.md#removed-text). The store task does this o
 5. **Sweep:** erase every block that no file uses. littlefs only forgets old blocks, and the words would stay on the chip.
 
 - **Saves come first.** No file stays open between turns. If a save needs the space a new file has taken, that file is dropped and written another time.
+- **A request waits for one turn at most,** which writes about as much as a save. The store task rests between turns, never during one.
 - **The newest file** is written again too, and goes on growing. If saves keep coming, it waits.
 - **Speed:** about 2 seconds for each file and, by our sums, 40 seconds for a sweep of a nearly empty chip. It uses about 75 KB of PSRAM meanwhile.
 - **What may stay on the chip:** damaged bytes in the log aren't recognised as text until their file is written again, and what a crash leaves in its own partition isn't touched. A log that is read-only isn't changed at all.
@@ -610,7 +611,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
   - *Erase pauses:* how long a save really stops the loop, and that the flowers don't flicker.
   - *Starting over:* how long it takes on a full store, how a moving scene looks meanwhile, and whether 50 ms between blocks is enough for the network.
-  - *Removed text and packing:* how long each takes, whether the flowers move smoothly meanwhile, and whether 1 KB packed in one piece takes about 3 ms, as assumed. Check too that a file packed on the board is read by the tests' own code, and the other way round.
+  - *Removed text and packing:* how long each takes, how long a request waits meanwhile, whether the flowers move smoothly, and whether 1 KB packed in one piece takes about 3 ms, as assumed. Check too that a file packed on the board is read by the tests' own code, and the other way round.
   - *Slow phones:* the deadline while headers arrive. The simulator only covers bodies.
   - *Streams:* that four phones stay live through sleep, weak signal and a router restart.
   - *Memory:* free heap with ten connections open, and the web server's and store task's spare stack.

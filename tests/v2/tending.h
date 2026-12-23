@@ -164,10 +164,13 @@ bool onChip(const char* text) {
   return std::search(chip.bytes.begin(), chip.bytes.end(), text, text + strlen(text)) != chip.bytes.end();
 }
 
-// The whole of the work, as the store task does it. False if it was refused `tries` times.
+// The whole of the work, as the store task does it. False if it was refused `tries` times. No piece may rest:
+// the store task holds the log's lock around it, and a request may be waiting for that.
 bool tend(CareLog& care, uint32_t utc, int tries = 1, const std::function<void()>& between = nullptr, bool pack = false) {
   while (true) {
+    const long rests = board::rests;
     const Tended done = care.tendSome(utc, pack);
+    assert(board::rests == rests);
     if (done == Tended::Done) return true;
     if (done == Tended::Refused && --tries == 0) return false;
     if (between) between();

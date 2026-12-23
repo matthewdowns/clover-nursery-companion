@@ -107,19 +107,18 @@ check('text that Clover erased goes from the phone, and an older backup of it st
   const backup = await page.backup()
   assert.ok((await page.remove(id)).ok)
   await saved(page)
-  // It looks for old text once it can trust the time, so it starts without any. Nothing may ask it anything
-  // meanwhile: the simulator stops for good if a request comes while the store rests between two blocks.
+  // It looks for old text once it can trust the time, so it starts without any.
   const later = page.now() + 31 * 86400
   board.type('!coincell dead')
   board.type('!reset power')
   await board.restarted()
-  board.type('!wait 30') // Until it's on Wi-Fi
+  await board.said(/joined Wi-Fi/)
   board.type(`!ntp ${new Date(later * 1000).toISOString().slice(0, 19)}Z`)
-  board.type('!wait 60')
-  board.type('join')
-  await board.said(/No setup code/) // So all of that is over.
-  const now = (await page.api.changes(0)).entries.find((one) => one.id === id)
-  assert.ok(now?.textDropped && now.removed && !now.note)
+  const asked = async () => (await page.api.changes(0)).entries.find((one) => one.id === id)
+  const now = await once(asked, (got) => got?.textDropped, 'its text goes')
+  assert.ok(now?.removed && !now.note)
+  // Then it writes the file again and sweeps, for about half a second. It answers all the while.
+  for (const end = Date.now() + 1_000; Date.now() < end; await rest(10)) await asked()
   await page.sync.poke('hello', 'changes')
   assert.deepEqual(await page.putBack(id), { ok: false, why: 'gone' })
   const [refused] = (await page.api.save([{ op: 'putBack', id, base: now.rev }])).results

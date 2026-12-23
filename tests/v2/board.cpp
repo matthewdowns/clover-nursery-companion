@@ -17,6 +17,7 @@ bool nvsOnChip = false;
 std::vector<uint8_t> crash;
 int nvsWritesLeft = -1;
 int nvsFailsOnce = 0;
+long rests = 0;
 
 static esp_partition_t storage = {0x610000, 464 * 4096, "littlefs"};
 static esp_partition_t crashed = {0x7F0000, 0, "coredump"};
@@ -166,4 +167,4 @@ uint32_t EspClass::getFreeHeap() { return 300 * 1024; }
 uint32_t EspClass::getFreePsram() { return 8 * 1024 * 1024; }
 uint32_t millis() { return board::clock; }
 BaseType_t xTaskCreate(TaskFunction_t, const char*, uint32_t, void*, UBaseType_t, TaskHandle_t*) { return pdFAIL; }
-void vTaskDelay(TickType_t) {}
+void vTaskDelay(TickType_t) { ++board::rests; }
