@@ -99,6 +99,34 @@ jobs:
       - name: Compile the bench test
         run: python tools/v2.py bench --build-only
 
+  v2-app:
+    name: v2 app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Types, core tests, build and size
+        working-directory: app
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+          npm run size
+      - name: Against the simulator
+        working-directory: app
+        run: npm run test:sim
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install the pinned ESP32 core
+        run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
+      - name: Compile the firmware with the app inside
+        run: python tools/v2.py build --app-dir app/dist
+
   enclosure:
     name: Enclosure
     runs-on: ubuntu-latest
