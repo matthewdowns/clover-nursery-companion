@@ -22,8 +22,8 @@ export const Board = ({ boot = false }: { boot?: boolean }) => (
 )
 
 export const Lead = () => (
-  <svg viewBox="0 0 64 64" aria-hidden="true">
-    <path class="wire" d="M32 34v6c0 15 22 14 22 0V8" /><path class="wire" d="M32 34v6" />
+  <svg viewBox="6 0 64 64" aria-hidden="true">
+    <path class="wire" d="M32 34v6c0 15 22 14 22 0V8" />
     <rect class="can" x="24" y="6" width="16" height="13" rx="4" /><rect class="ink" x="20" y="17" width="24" height="21" rx="5" /><path class="shade" d="M29 12h6" />
   </svg>
 )

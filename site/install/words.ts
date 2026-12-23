@@ -95,7 +95,7 @@ export const goOn = 'Go on'
 
 export const fresh = 'Start fresh?'
 export const freshWhy = 'This erases everything on this Clover, and nobody can bring it back:'
-export const freshLoses = ['Every feed, diaper, sleep and visit', 'Letters, photos and the Book', 'The phones it knows, its Wi-Fi and its lights']
+export const freshLoses = ['Every feed, diaper, sleep and visit', 'The Book, with its letters and firsts', 'The phones it knows, its Wi-Fi and its lights']
 export const freshFirst = 'To keep a copy, download everything in the app first, under Settings, Your data.'
 export const keepAll = 'Keep everything'
 export const eraseAll = 'Erase it and start fresh'

@@ -24,11 +24,19 @@ function Land() {
   useLayoutEffect(() => {
     const [own, way, main] = [canvas.current!, document.querySelector<HTMLElement>('.way')!, document.querySelector('main')!]
     const painter = paint(own, () => {
-      const words = [...document.querySelectorAll('.words, .doing p')].map((one) => one.getBoundingClientRect().bottom)
+      const end = (which: string) => Math.max(...[...main.querySelectorAll(which)].map((one) => one.getBoundingClientRect().bottom))
+      const floor = own.offsetHeight - way.offsetHeight
+      const { hour, sun, done } = scene()
       const { right, width } = main.getBoundingClientRect()
       const { paddingRight, columnGap } = getComputedStyle(main)
       const [edge, gap] = [parseFloat(paddingRight), parseFloat(columnGap)]
-      return { ...scene(), floor: own.offsetHeight - way.offsetHeight, words: Math.max(...words) + 24, beside: right - edge - Math.min(480, (width - 2 * edge - gap) / 2.1) }
+      return {
+        hour, sun, floor,
+        done: way.getBoundingClientRect().top < floor + 8 ? done : 0, // The lights wait until their names are in view.
+        words: end('.words, .doing p') + 24,
+        beside: right - edge - Math.min(480, (width - 2 * edge - gap) / 2.1),
+        clear: [end(':scope > :not(.doing)'), main.querySelector('.doing')?.getBoundingClientRect().top ?? floor],
+      }
     })
     const stop = effect(() => {
       scene()
@@ -37,9 +45,14 @@ function Land() {
     painter.draw()
     const sized = new ResizeObserver(painter.kick)
     sized.observe(own)
+    const said = new MutationObserver(painter.kick)
+    said.observe(main, { childList: true, subtree: true })
+    addEventListener('scroll', painter.kick, { passive: true })
     return () => {
       stop()
       sized.disconnect()
+      said.disconnect()
+      removeEventListener('scroll', painter.kick)
       painter.stop()
     }
   }, [])

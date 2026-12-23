@@ -79,7 +79,7 @@ class Someone {
 
 const check = (name: string, work: (one: Someone) => Promise<void>, { proxy = false, ...options }: Omit<BrowserContextOptions, 'proxy'> & { proxy?: boolean } = {}) =>
   test(name, { timeout: 120_000 }, async () => {
-    const road = new Road(() => desk.xiao!.board!.port) // Home's Wi-Fi, once Clover is on it
+    const road = new Road(() => desk.xiao?.board?.port ?? 1) // Home's Wi-Fi. Nobody answers there while Clover is off.
     const context = await browser.newContext({ viewport: { width: 1280, height: 760 }, locale: 'en-US', timezoneId: 'America/Chicago', ...(proxy && { proxy: { server: await road.start(), bypass: '127.0.0.1' } }), ...options })
     const { page, desk } = await Desk.start(context)
     const one = new Someone(page, desk)
@@ -144,6 +144,17 @@ describe('the install page', { concurrency: 4 }, () => {
     await one.sees('Did the right flower light up?')
     await one.press('Yes, like that')
     await one.joinsWifi()
+
+    // The card has the password that this board made up, and leaves the page as it was.
+    await page.addInitScript(() => { window.print = () => document.body.append('Printed') })
+    await one.press('Print its card')
+    const card = page.frameLocator('iframe')
+    await card.getByText('Printed').waitFor()
+    const [, password] = await xiao.board!.said(/"hotspotPassword":"([^"]+)"/)
+    assert.deepEqual(await card.locator('dd').allInnerTexts(), ['Clover setup', password])
+    assert.equal(await card.getByRole('img').count(), 2)
+    await card.getByText('type 192.168.71.1').waitFor()
+    await card.getByText('http://clover.local').waitFor()
 
     // This computer opens the app with the code that a phone would scan, and it starts with its first question.
     const [app] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('link', { name: 'Or open Clover here' }).click()])

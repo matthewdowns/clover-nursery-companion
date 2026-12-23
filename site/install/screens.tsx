@@ -230,7 +230,7 @@ function Password({ network, problem: came }: { network: Network | null; problem
   const id = useId()
   const form = useRef<HTMLFormElement>(null)
   const field = (name: string) => form.current!.elements.namedItem(name) as HTMLInputElement | null
-  useEffect(() => { if (!network?.open) (field('ssid') ?? field('password'))?.focus() }, [])
+  useLayoutEffect(() => { if (!network?.open) (field('ssid') ?? field('password'))?.focus() }, [])
   const wrong = (name: string, say: string) => {
     setProblem(say)
     field(name)!.focus()
@@ -250,7 +250,7 @@ function Password({ network, problem: came }: { network: Network | null; problem
       big={network ? network.ssid : words.yourNetwork}
       paper={
         <Paper class="typing">
-          <form ref={form} onSubmit={send} noValidate>
+          <form ref={form} onSubmit={send} noValidate aria-label={network?.ssid ?? words.yourNetwork}>
             <p class="problem" role="alert" id={`${id}p`}>{problem}</p>
             {!network && <label>{words.networkName}<input name="ssid" type="text" {...about} /></label>}
             {!network?.open && (

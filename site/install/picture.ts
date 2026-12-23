@@ -10,8 +10,9 @@ export interface Scene {
   sun: number // How far it's up: 0 is behind the hills, 1 clear of them, and more than that goes on into the day
   done: number // How many places have their light
   floor: number // Where the land meets the ground
-  beside: number // The left edge of the paper. The moon stands beside it, and then the sun comes up there.
   words: number // How far down the words go. The sky stays deep behind them.
+  beside: number // The left edge of the paper. The moon stands beside it, and then the sun comes up there.
+  clear: [number, number] // On a narrow window, the sky between what's to read and what's to press. The sun keeps to it, or stays behind the hills.
 }
 
 const places = 5
@@ -60,11 +61,15 @@ function draw(ctx: Ctx, w: number, h: number, s: Scene, shine: (i: number) => nu
 
   // It clears the farthest hills as the last of Clover is written.
   const low = horizon - 118 * k
-  const sun = { x: wide ? between : w * 0.7, y: low - lerp(-58, 118, s.sun) * k, r: 33 * k }
+  const r = 33 * k
+  const [top, bottom] = wide || s.sun < 1 ? [0, h] : [s.clear[0] + 1.6 * r, s.clear[1] - 1.6 * r]
+  const room = top < bottom
+  const up = low - lerp(-58, 118, room ? s.sun : 0) * k
+  const sun = { x: wide ? between : w * 0.7, y: room ? clamp(up, top, bottom) : up }
   const lit = smooth((s.hour - 5.7) / 1)
   if (lit > 0) {
     glow(ctx, sun.x, sun.y, 300 * k * clamp(w / 1300, 0.6, 1), fall(p.halo, 0.85 * lit))
-    disc(ctx, sun.x, sun.y, sun.r, p.disc)
+    if (room) disc(ctx, sun.x, sun.y, r, p.disc)
   }
 
   far.forEach((land, i) => {
@@ -106,8 +111,8 @@ export function paint(canvas: HTMLCanvasElement, scene: () => Scene) {
   const slow = still() ? 1 : 1600
   return new Painter(canvas, (ctx, w, h, time) => {
     const to = scene()
-    const follow = (name: keyof Scene, long: number) => moves.follow(name, to[name], time, long, ease.out)
-    draw(ctx, w, h, { hour: follow('hour', slow), sun: follow('sun', slow), done: to.done, beside: to.beside, floor: follow('floor', 500), words: follow('words', 700) },
+    const follow = (name: 'hour' | 'sun' | 'floor' | 'words', long: number) => moves.follow(name, to[name], time, long, ease.out)
+    draw(ctx, w, h, { hour: follow('hour', slow), sun: follow('sun', slow), done: to.done, beside: to.beside, clear: to.clear, floor: follow('floor', 500), words: follow('words', 700) },
       (i) => moves.follow(`light${i}`, i < to.done ? 1 : 0, time, 700))
     return moves.busy(time)
   })
