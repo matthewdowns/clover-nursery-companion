@@ -535,7 +535,9 @@ def base():
         b += cyl(x, y, 0.5, top, 2.1 if (x, y) == sgp_hole() else 2.5)
     for x, y in HOLES:
         b += cyl(*np.add((x, y), further_in(x, y)) / 2, 0.5, BZ, 2.5)
-    b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z)              # carries the Boot key
+    b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z) + box(-1.0, 1.0, 86.6, 90.4, BASE_T - 0.1, FORKS[0][3])   # carries the Boot key
+    for x, y0, y1, floor in FORKS:                                      # the antenna's lead goes straight over the gap between the flowers
+        b += box(x - 2.2, x + 2.2, y0, y1, BASE_T - 0.1, FORK_TOP) - box(x - 0.7, x + 0.7, y0 - 1, y1 + 1, floor, 20)
     x, y = CO2_XY
     b += box(x + 8.0, x + 14.0, y + 26.0, y + 29.0, BASE_T - 0.1, BASE_T + POST_S)      # under the CO2 board's plug
     x, y = SGP_XY
