@@ -111,9 +111,10 @@ class Handset {
   }
 
   #watch(page: Page) {
-    page.on('pageerror', (error) => this.wrong.push(error.message))
+    page.on('pageerror', ({ message }) => this.#engine === 'webkit' && / due to access control checks\.$/.test(message) || this.wrong.push(message))
     // WebKit refuses a style of its own whenever a page has a drop-down list. If it were the app's, Chromium would say so too.
-    // On Linux it also remarks on a setting that only other browsers know.
+    // On Linux it also remarks on a setting that only other browsers know. A page that's left while it asks for something
+    // is said to have failed "due to access control checks", which can't be: every address the app asks is its own.
     const known = this.#engine === 'webkit' ? /Failed to load resource|^Refused to apply a stylesheet|"interactive-widget" not recognized/ : /Failed to load resource/
     page.on('console', (said) => said.type() === 'error' && !known.test(said.text()) && this.wrong.push(said.text()))
     page.on('response', (reply) => reply.status() >= 400 && this.wrong.push(`${reply.status()} ${new URL(reply.url()).pathname}`))
