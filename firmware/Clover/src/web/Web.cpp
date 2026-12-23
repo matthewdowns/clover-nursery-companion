@@ -352,6 +352,9 @@ void Web::tell(Stream& stream, const Hints& is, uint32_t now) {
              (unsigned long)is.seq);
     stream.finished = !say(stream, text, now);
   }
+  if (!stream.finished && !stream.fresh && stream.told.store != is.store) {
+    stream.finished = !say(stream, "event: store\ndata: {}\n\n", now);
+  }
   if (!stream.finished && !stream.fresh && stream.lights && stream.told.lights != is.lights) {
     stream.finished = !say(stream, "event: lights\ndata: {}\n\n", now);
   }
@@ -383,7 +386,7 @@ void Web::tick(uint32_t now, const char* address) {
     partsAt_ = now;
     parts_ = partStates(state_.snapshot());
   }
-  const Hints is = {log_.seq(), settings_.version(), parts_, access_.version(), scenes_.version()};
+  const Hints is = {log_.seq(), log_.state(), settings_.version(), parts_, access_.version(), scenes_.version()};
   const TimeKeeper time = state_.board().time;
   const uint32_t utc = time.known() ? time.utc(now) : 0;
   bool wantClose = false;

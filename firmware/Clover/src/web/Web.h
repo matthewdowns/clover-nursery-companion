@@ -36,6 +36,7 @@ class Web {
   // What a page that follows Clover has been told of, to tell it only what's new.
   struct Hints {
     uint32_t seq = 0;
+    CareLog::State store = CareLog::State::Loading;
     uint32_t settings = 0;
     uint32_t parts = 0;
     uint32_t access = 0;

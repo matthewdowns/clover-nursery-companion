@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <new>
 #include "../Version.h"
+#include "../update/Sha256.h"
 
 namespace clover {
 
@@ -99,6 +100,8 @@ bool readName(const Json& json, Access::Name& out) {
   return true;
 }
 
+int erasing(JsonOut& out) { return apiError(out, 503, "erasing", "Clover is starting over. Try again in a minute."); }
+
 int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again."); }
 
 int hexOf(char c) {
@@ -186,7 +189,8 @@ bool Api::begin() {
 }
 
 bool Api::hasEntries() const {
-  return log_.entries() || log_.badBytes() || log_.lostFiles() || log_.missing() || log_.readOnly() != CareLog::ReadOnly::No;
+  return log_.state() == CareLog::State::Erasing || log_.entries() || log_.badBytes() || log_.lostFiles() ||
+         log_.missing() || log_.readOnly() != CareLog::ReadOnly::No;
 }
 
 uint32_t Api::utc(uint32_t now) const {
@@ -230,7 +234,9 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("settings", true)) return change(request, out);
   if (is("health", false)) return health(request, out);
   if (is("clock", true)) return clock(request, out);
-  if (is("room/history", false)) return roomHistory(request, out);
+  if (is("room/history", false)) {
+    return log_.state() == CareLog::State::Erasing ? erasing(out) : roomHistory(request, out);
+  }
   if (is("access", false)) return phones(request, out);
   if (is("lights", false) || is("lights", true)) return lights(request, out);
   if (is("lights/cue", true)) return cue(request, out);
@@ -239,12 +245,14 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   const bool one = !request.post && strncmp(request.path, "entries/", 8) == 0;
   const bool access = request.post && strncmp(request.path, "access/", 7) == 0;
   if (!one && !access && !is("join", true) && !is("now", false) && !is("doses", false) && !is("shift", false) &&
-      !is("changes", false) && !is("changes", true) && !is("restore", true) && !is("entries", false)) {
+      !is("changes", false) && !is("changes", true) && !is("restore", true) && !is("erase", true) &&
+      !is("entries", false)) {
     return notFound(out);
   }
   switch (log_.state()) {
     case CareLog::State::Loading: return apiError(out, 503, "starting", "Clover is starting. Try again in a moment.");
     case CareLog::State::Failed: return apiError(out, 503, "damaged", "Clover can't read its storage.");
+    case CareLog::State::Erasing: return erasing(out);
     case CareLog::State::Ready: break;
   }
   if (is("join", true)) return join(request, out, token);
@@ -256,6 +264,7 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("changes", false)) return changes(request, out);
   if (is("changes", true)) return save(request, out);
   if (is("restore", true)) return restore(request, out);
+  if (is("erase", true)) return erase(request, out);
   if (is("entries", false)) return entries(request, out);
   char text[17] = "";
   uint64_t id;
@@ -275,9 +284,17 @@ int Api::hello(const ApiRequest& request, JsonOut& out) const {
   out.key("storeId");
   if (ready) writeId(out, log_.storeId());
   else out.null();
-  out.key("state").text(!ready ? "starting" : log_.readOnly() == CareLog::ReadOnly::No ? "ready" : "damaged");
+  const uint64_t previous = ready ? log_.previousStoreId() : 0;
+  out.key("storeOrigin");
+  if (ready) out.text(previous ? "erased" : "new");
+  else out.null();
+  out.key("previousStoreId");
+  if (previous) writeId(out, previous);
+  else out.null();
+  const bool over = state == CareLog::State::Erasing;
+  out.key("state").text(over ? "erasing" : !ready ? "starting" : log_.readOnly() == CareLog::ReadOnly::No ? "ready" : "damaged");
   out.key("claimed");
-  if (ready) out.flag(access_.state(hasEntries()) != Access::State::Open);
+  if (ready || over) out.flag(access_.state(hasEntries()) != Access::State::Open);
   else out.null();
   out.key("utc");
   if (board.time.known()) out.number(board.time.utc(request.now));
@@ -1279,6 +1296,38 @@ int Api::restore(const ApiRequest& request, JsonOut& out) {
   return 200;
 }
 
+// Starts over, in two calls: the first gives a token, and the second, with it, erases. The store task does
+// the slow part, so all this waits for is one small write.
+int Api::erase(const ApiRequest& request, JsonOut& out) {
+  const Json given = request.body["token"];
+  if (!given.present()) {
+    Access::makeToken(eraseToken_);
+    erasePhone_ = request.who.phone;
+    eraseAt_ = request.now;
+    out.open('{');
+    out.key("token").text(eraseToken_);
+    out.key("seconds").number(eraseMs / 1000);
+    out.close('}');
+    return 200;
+  }
+  Access::Token token = "";
+  const bool whole = given.text(token, sizeof token) && strlen(token) == Access::tokenDigits;
+  if (!whole || !eraseToken_[0] || request.who.phone != erasePhone_ || request.now - eraseAt_ >= eraseMs ||
+      !sameBytes(reinterpret_cast<const uint8_t*>(token), reinterpret_cast<const uint8_t*>(eraseToken_),
+                 Access::tokenDigits)) {
+    return apiError(out, 403, "wrong_token", "That took too long, or was already used. Start again.");
+  }
+  if (!log_.startOver(request.who.phone)) return notSaved(out);
+  eraseToken_[0] = '\0';
+  // If flash won't take this now, the store task asks again before it's done.
+  access_.keepOnly(request.who.phone);
+  digested_ = false;
+  out.open('{');
+  out.key("state").text("erasing");
+  out.close('}');
+  return 200;
+}
+
 int Api::roomHistory(const ApiRequest& request, JsonOut& out) {
   const uint32_t step = queryNumber(request.query, "step", 60);
   if (step != 60 && step != 900) return badRequest(out, "A step is 60 or 900 seconds.");
@@ -1559,7 +1608,7 @@ int Api::health(const ApiRequest& request, JsonOut& out) const {
   if (board.wifiSignal) out.number(board.wifiSignal);
   else out.null();
   out.close('}');
-  constexpr const char* logState[] = {"starting", "ready", "damaged"};
+  constexpr const char* logState[] = {"starting", "ready", "damaged", "erasing"};
   constexpr const char* readOnly[] = {"no", "newer", "unreadable"};
   out.key("storage").open('{');
   out.key("state").text(logState[uint8_t(log_.state())]);

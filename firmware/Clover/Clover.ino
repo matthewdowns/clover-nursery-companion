@@ -122,6 +122,10 @@ void printTimeLine(Print& out, const char* label) {
 }
 
 void printStorage(Print& out) {
+  if (care.state() == CareLog::State::Erasing) {
+    out.println("Records: starting over. Everything is being erased, which takes up to a few minutes.");
+    return;
+  }
   switch (files.state()) {
     case Flash::State::NoPartition: out.println("Records: no storage partition. Flash this firmware over USB."); return;
     case Flash::State::Damaged:
@@ -460,6 +464,10 @@ void cmdReboot(Print& out, const char*) {
 
 void cmdStorage(Print& out, const char* args) {
   if (strcmp(args, "format") == 0) {
+    if (care.state() == CareLog::State::Erasing) {
+      out.println("Not needed: Clover is starting over, and erases it already.");
+      return;
+    }
     if (files.state() != Flash::State::Damaged) {
       out.println("Not needed: the storage can be read.");
       return;
@@ -492,6 +500,8 @@ void cmdJoin(Print& out, const char* args) {
   char code[Access::codeDigits + 1];
   if (care.state() == CareLog::State::Loading) {
     out.println("Still loading. Try again in a moment.");
+  } else if (care.state() == CareLog::State::Erasing) {
+    out.println("No setup code: Clover is starting over. The phone that asked for it is still in.");
   } else if (strcmp(args, "reset") == 0) {
     // Nothing is private yet, and whoever is at the USB port could erase the board anyway.
     if (api.hasEntries()) out.println("Not reset: this Clover holds a family's records.");
@@ -658,6 +668,8 @@ void setup() {
   care.begin(esp_random);
   roomHistory.begin(now);
   phones.begin();
+  if (care.state() == CareLog::State::Erasing) phones.keepOnly(care.keptPhone());  // The power went while starting over.
+  storeTask.onStartOver([](uint32_t phone) { return phones.keepOnly(phone); });
   if (web.begin()) {
     updates.serve(web.server());
     web.serve();

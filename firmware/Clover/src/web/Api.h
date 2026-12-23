@@ -31,6 +31,7 @@ struct ApiRequest {
 class Api {
  public:
   static constexpr uint8_t maxChanges = 50;
+  static constexpr uint32_t eraseMs = 60000;  // For the second call that starts over
   static constexpr size_t pageBytes = 65536;  // A list ends its page once its reply is this long.
 
   Api(CareLog& log, RoomHistory& room, StoreTask& task, Flash& flash, StateStore& state, Access& access,
@@ -107,6 +108,7 @@ class Api {
   int change(const ApiRequest& request, JsonOut& out);
   int health(const ApiRequest& request, JsonOut& out) const;
   int clock(const ApiRequest& request, JsonOut& out);
+  int erase(const ApiRequest& request, JsonOut& out);
   int lights(const ApiRequest& request, JsonOut& out);
   int cue(const ApiRequest& request, JsonOut& out);
   void writeLights(JsonOut& out, uint32_t now) const;
@@ -149,6 +151,10 @@ class Api {
   uint8_t runningCount_ = 0;
   uint64_t last_[lastCount] = {};
   uint32_t numbers_[2] = {};  // The next person's and child's, while a batch is being saved
+
+  Access::Token eraseToken_ = "";  // For the second call, from this phone only
+  uint32_t erasePhone_ = 0;
+  uint32_t eraseAt_ = 0;
 
   std::mutex clockLock_;
   bool clockWaiting_ = false;
