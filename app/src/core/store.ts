@@ -369,15 +369,25 @@ export class Clover {
     return { entries, all }
   }
 
-  // Asks Clover for entries that the phone's copy may not have. False if it should have been asked, but can't be.
-  async #ask(which: { from: number; to?: number }, take: (entries: Entry[]) => void | Promise<void>): Promise<boolean> {
+  // The newest entry before this time that fits, however long before it was. `all` is false if Clover couldn't be asked.
+  async newestBefore(to: number, fits: (one: Entry) => boolean): Promise<{ entry: Entry | undefined; all: boolean }> {
+    let entry: Entry | undefined
+    const all = await this.#ask({ to }, (entries) => !!(entry = entries.find(fits)))
+    // The phone's copy may hold years, so it's read as far back as it takes.
+    for (let span = 50 * 86400; !entry && this.#whole.value && span < to; span *= 2) entry = (await this.between(to - span, to)).entries.find(fits)
+    return { entry, all }
+  }
+
+  // Asks Clover for entries that the phone's copy may not have, until `take` has enough. False if it should have been
+  // asked, but can't be.
+  async #ask(which: { from?: number; to?: number }, take: (entries: Entry[]) => unknown): Promise<boolean> {
     if (this.state.value.records === 'other') return this.#whole.value // Clover's entries aren't these.
     if (this.#whole.value || this.state.value.you?.role !== 'parent') return true
     try {
       let before: string | number | undefined
       do {
         const page = await this.api.entries({ ...which, limit: 200, ...(before === undefined ? {} : { before }) })
-        await take(page.entries)
+        if ((await take(page.entries)) === true) break
         before = page.next ?? undefined
       } while (before !== undefined)
       return true

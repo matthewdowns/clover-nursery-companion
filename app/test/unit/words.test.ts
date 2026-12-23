@@ -490,8 +490,8 @@ test('a receipt for a timer says when it began or how long it was', () => {
   assert.deepEqual(stopped(breast(now, ['right', 12])), ['Fed 12 min', 'right side', '−5 min | Keep going'])
   assert.deepEqual(stopped(entry('breast', now, {}, end)), ['Fed 12 min', '3:00 pm', '−5 min | Keep going']) // Nobody noted a side.
   assert.deepEqual(stopped(entry('tube', now, {}, end)), ['Fed 12 min', '3:00 pm', '−5 min | Keep going'])
-  assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped 12 min', '3:00 pm', 'How much? | Keep going'])
-  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped 12 min', '3:00 pm', '−5 min | Keep going'])
+  assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped', '12 min', 'How much? | Keep going'])
+  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped', '12 min', '−5 min | Keep going'])
   assert.deepEqual(stopped(entry('bath', now, {}, end)), ['Bath, 12 min', '3:00 pm', '−5 min | Keep going'])
   assert.deepEqual(stopped(entry('tummy', now, {}, end)), ['Tummy time, 12 min', '3:00 pm', '−5 min | Keep going'])
   assert.deepEqual(stopped(entry('custom', now, {}, end), { itemName: 'Walk' }), ['Walk, 12 min', '3:00 pm', '−5 min | Keep going'])

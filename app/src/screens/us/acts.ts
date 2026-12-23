@@ -7,6 +7,7 @@ import { lamps } from '../../ui/flowers.tsx'
 import { refused } from '../../words/trouble.ts'
 import { other } from '../today/acts.ts'
 import { middleOf } from './flowers.tsx'
+import { others } from './who.ts'
 
 const long = 4000 // Milliseconds that a flower glows, on the wall and on the screen
 
@@ -19,6 +20,13 @@ export async function glow([one, two]: readonly Person[]): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+// Passes the watch on, with a few words if there are any.
+export async function passOn(text = '') {
+  const done = await other({ kind: 'turn', d: text ? { text } : {} })
+  if (done.ok) void glow(others.value)
+  return done
 }
 
 // The heart leaves the button and goes up to each of their flowers.

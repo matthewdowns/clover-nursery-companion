@@ -18,8 +18,9 @@
 .lookback:active { cursor: grabbing; }
 .lookback:focus-visible { outline-offset: -5px; border-radius: 34px; }
 
-.slot { flex: none; min-height: var(--slot); margin: 0 var(--edge); position: relative; display: grid; container: slot / inline-size; }
-.receipt { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
+/* What's in it can be higher than it is. That reaches up over the picture then, so the buttons below never move. */
+.slot { flex: none; height: var(--slot); margin: 0 var(--edge); position: relative; z-index: 1; display: grid; grid-auto-rows: max-content; align-content: end; container: slot / inline-size; }
+.receipt { min-width: 0; min-height: var(--slot); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 .receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 5px; }
 .receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
 .receipt b, .receipt small { display: block; text-wrap: balance; }
@@ -37,10 +38,18 @@
 [data-time=night] .feed .full { display: none; }
 [data-time=night] .feed .tiny { display: inline; }
 @container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
+@container pane (max-width: 345px) and (min-height: 700px) { :is([data-time=night], [data-size=larger]) .feed small { display: none; } } /* On an upright tablet */
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
-[data-size=larger] .receipt .full { display: none; }
-[data-size=larger] .receipt .tiny { display: inline; }
+[data-size=larger] :is(.receipt, .feed) .full { display: none; }
+[data-size=larger] :is(.receipt, .feed) .tiny { display: inline; }
+[data-size=larger] .receipt { gap: 4px; }
+[data-size=larger] .receipt:not(.fixable) :is(p, .about) { flex-basis: 25cqw; }
+[data-size=larger] .receipt:not(:has(b)) { font-size: min(calc(15 * var(--px)), 5cqw); line-height: 1.25; }
+[data-size=larger] .receipt b { font-size: min(calc(17 * var(--px)), 5.6cqw); }
+[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt b { font-size: min(calc(17 * var(--px)), 5cqw); line-height: 1.2; } /* It says whose it is, too. */
+[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt small { font-size: min(calc(14 * var(--px)), 4.3cqw); }
+[data-size=larger] .receipt button:not(.about) { font-size: min(calc(15 * var(--px)), 5.2cqw); }
 @container slot (max-width: 312px) {
   .receipt .full { display: none; }
   .receipt .tiny { display: inline; }
@@ -48,7 +57,7 @@
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 
 .dock { flex: none; display: grid; gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; }
-.feed { min-height: var(--pill); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
+.feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
 .feed .main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 13px; text-align: left; }
 .disc { flex: none; width: var(--round); height: var(--round); border-radius: 50%; display: grid; place-items: center; background: var(--disc); color: var(--disc-ink); }
 .disc i { width: 34%; height: 34%; border-radius: 22%; background: currentColor; }
@@ -73,7 +82,9 @@
 @container tile (max-width: 178px) { .after { display: none; } }
 :is([data-size=larger], [data-size=large]) .after { display: none; }
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
+@container tile (max-width: 145px) { [data-size=larger] .pair .icon { display: none; } }
 .tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; white-space: nowrap; }
+:is([data-size=larger], [data-size=large]) .tile h2 small { display: block; min-height: calc(20 * var(--px)); } /* Always below it, or a tile would get lower with "0 min". */
 .pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
 .dock > .pair button { background: var(--tile); color: var(--tile-ink); }

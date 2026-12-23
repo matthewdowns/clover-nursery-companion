@@ -3,7 +3,7 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
-import { newsOf, stayedComfortable, type News } from '../../day/news.ts'
+import { isCounted, newsOf, noteOf, stayedComfortable, type News } from '../../day/news.ts'
 import { child, children, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
@@ -32,7 +32,6 @@ const heard = computed(() => {
   return link === 'away' || (caughtUp && !!settings)
 })
 
-const mostInDay = 3
 const news = computed((): News | undefined => {
   if (!heard.value) return undefined
   const all = newsOf({
@@ -40,8 +39,7 @@ const news = computed((): News | undefined => {
     zone: clover.zone.value, child: child.value, paused: !!family.value.paused,
   })
   const { gone, day, shown } = told.value
-  const before = day === today.value ? shown : []
-  return all.find(({ id, is }) => !gone.includes(id) && (night.value || is === 'turn' || is === 'taken' || before.includes(id) || before.length < mostInDay))
+  return noteOf(all, gone, day === today.value ? shown : [], night.value)
 })
 
 // Asked once, on the first visit after a night
@@ -94,7 +92,7 @@ export function rememberNotes() {
     batch(() => {
       const { gone, day, shown } = told.peek()
       const before = day === today.value ? shown : []
-      if (!before.includes(one.id)) remember({ gone, day: today.value, shown: [...before, one.id] })
+      if (isCounted(one) && !before.includes(one.id)) remember({ gone, day: today.value, shown: [...before, one.id] })
     })
     if (one.is === 'slept') void askRoom(one)
   })

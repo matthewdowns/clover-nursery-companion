@@ -101,13 +101,12 @@ function remedy(act: Remedy, n = 0) {
   }
 }
 
-// The shelves stay where they are, so what was just written down can reach up over the words of the picture. The lines
+// The buttons stay where they are, so what was just written down can reach up over the words of the picture. The lines
 // that it would cut through aren't shown as long as it's there.
 const topOf = (one: HTMLElement): number => one.offsetTop + (one.offsetParent ? topOf(one.offsetParent as HTMLElement) : 0)
 function keepWhole(slot: HTMLElement) {
   const [what, picture] = [slot.firstElementChild as HTMLElement | null, slot.previousElementSibling as HTMLElement | null]
-  const over = what && picture && shelved.value ? Math.max(0, what.offsetHeight - slot.offsetHeight) : 0
-  slot.style.setProperty('--over', `${over}px`)
+  const over = what && picture ? Math.max(0, what.offsetHeight - slot.offsetHeight) : 0
   const words = picture?.querySelector<HTMLElement>('.words')
   if (!words) return
   // In Bloom it stands 7 px higher, and in the flower the words are centered on its middle.
@@ -137,7 +136,12 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
     const page = box.current!.parentElement!
     const keep = () => { at.current = page.scrollTop }
     page.addEventListener('scroll', keep, { passive: true })
-    return () => page.removeEventListener('scroll', keep)
+    const sized = new ResizeObserver(() => keepWhole(box.current!))
+    for (const one of page.querySelectorAll('.words')) sized.observe(one)
+    return () => {
+      page.removeEventListener('scroll', keep)
+      sized.disconnect()
+    }
   }, [])
   useLayoutEffect(() => {
     const page = box.current!.parentElement!

@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks'
 import { shelved } from '../../children.ts'
 import { ease, Moves } from '../../look/canvas.ts'
 import { lerp } from '../../look/day.ts'
-import { drawHills, hoursAcross, place } from '../../look/hills.ts'
+import { beforeSunrise, drawHills, hoursAcross, place } from '../../look/hills.ts'
 import { atHours, drawing, expecting, fading, hours, line, local, night, say, told } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
@@ -18,8 +18,6 @@ import { Shelves } from './shelves.tsx'
 import { empty, Slot } from './slot.tsx'
 import { between, Valley } from './valley.ts'
 import { WaitingDock } from './waiting.tsx'
-
-const beforeSunrise = 6.75
 
 let risen = false
 
@@ -55,7 +53,7 @@ export function hills(canvas: HTMLCanvasElement): Paint {
     const is = left === right ? seen(left) : between(seen(left), seen(right), stands - left, at + hoursAcross(1 - place, 1))
     const { floor, beside } = floorOf(page)
     const base = beside ? floor - 40 : floor - 9
-    // For a family that still waits, it's always just before sunrise. The sun comes up once the baby is there.
+    // The sun comes up once the baby is there.
     const dawn = moves.follow('dawn', expecting.value ? 1 : 0, time, 3200)
     drawHills(ctx, {
       w, h, words: words.offsetTop + words.offsetHeight, clear, base, under: base + 26, now: t, at, sky: lerp(((at % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
@@ -98,7 +96,7 @@ export function HillsToday() {
         {shelved.value ? <header><Room /></header> : <Corners />}
         <div class="words">
           <h1 key={key} {...turned}><Lead /> <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
-          {s.more && <p class="detail">{s.more}</p>}
+          {!expecting.value && <p class="detail">{s.more}</p>}
           <Over of={told.value} />
         </div>
       </div>

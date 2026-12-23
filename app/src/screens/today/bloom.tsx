@@ -123,7 +123,7 @@ export function BloomToday() {
               : <span class="big">{s.big}</span>}
           </h1>
           {s.pieces.length > 0 && <p class={s.ago ? 'detail' : 'detail twice'}>{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
-          {s.more && <p class="more">{s.more}</p>}
+          {!expecting.value && <p class="more">{s.more}</p>}
           <Over of={told.value} />
         </div>
       </div>
