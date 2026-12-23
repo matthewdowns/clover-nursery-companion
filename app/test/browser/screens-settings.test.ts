@@ -141,6 +141,17 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal(await sheet(page).getByRole('button', { name: 'Take it off' }).count(), 0)
   }))
 
+  // docs/v2/connect.md counts on these.
+  test('one tap ticks what Siri needs, and what stickers need', () => visit(phone, async (page) => {
+    await open(page, 'settings/key')
+    const ticked = () => sheet(page).getByRole('checkbox').evaluateAll((all) =>
+      (all as HTMLInputElement[]).filter((one) => one.checked).map((one) => one.closest('label')!.innerText.trim()))
+    await sheet(page).getByText('Siri', { exact: true }).tap()
+    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Care'])
+    await sheet(page).getByText('Stickers', { exact: true }).tap()
+    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Care'])
+  }))
+
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
     await open(page, 'settings/people')
     await tap(page, /Let something else log/)

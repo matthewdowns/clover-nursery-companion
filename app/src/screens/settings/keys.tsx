@@ -72,7 +72,7 @@ function New() {
   const isHome = (thing: string) => thing === words.things[2]
   const pick = (thing: string) => {
     setName(thing)
-    const most = logs().filter((one) => isFeed(one) || one === 'diaper' || one === 'sleep')
+    const most = logs().filter((one) => isFeed(one) || one === 'diaper' || one === 'sleep' || (one === 'note' && thing === words.things[0])) // Siri can take down a sentence.
     setMay([...most, ...(isHome(thing) ? uses() : ['care'])])
   }
   const make = () => ask('key', async () => {
