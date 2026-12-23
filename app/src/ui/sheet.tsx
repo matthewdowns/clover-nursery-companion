@@ -17,6 +17,7 @@ const same = (a: readonly Shown[], b: readonly Shown[]) => a.length === b.length
 export function Sheets({ Sheet: Named }: { Sheet: ComponentType<{ name: string }> }) {
   const { over } = place.value
   const [all, setAll] = useState<readonly Shown[]>([])
+  useKeyboard()
   const next = [...over.map((name) => ({ name, leaving: false })), ...all.filter((one) => !over.includes(one.name)).map(({ name }) => ({ name, leaving: true }))]
   useLayoutEffect(() => { if (!same(all, next)) setAll(next) })
   const left = next.filter((one) => one.leaving).map((one) => one.name).join()
@@ -68,6 +69,25 @@ function pull(panel: HTMLElement) {
   panel.addEventListener('touchmove', move, { passive: false })
   panel.addEventListener('touchend', end)
   panel.addEventListener('touchcancel', end)
+}
+
+// An iPhone's keyboard covers the bottom of the page and tells nobody but the visual viewport.
+function useKeyboard() {
+  useEffect(() => {
+    const view = window.visualViewport
+    if (!view) return
+    const look = () => {
+      const covered = view.scale === 1 ? Math.max(0, innerHeight - view.height - view.offsetTop) : 0
+      document.documentElement.style.setProperty('--keyboard', `${covered < 60 ? 0 : Math.round(covered)}px`)
+    }
+    look()
+    view.addEventListener('resize', look)
+    view.addEventListener('scroll', look)
+    return () => {
+      view.removeEventListener('resize', look)
+      view.removeEventListener('scroll', look)
+    }
+  }, [])
 }
 
 interface Props {

@@ -39,6 +39,7 @@
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes slide { from { opacity: 0; translate: 26px 0; } }
 @keyframes reveal { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--far) at var(--x) var(--y)); } }
+::view-transition { pointer-events: none; }
 ::view-transition-old(root) { animation: none; }
 ::view-transition-new(root) { animation: reveal .75s cubic-bezier(.4, .1, .2, 1); mix-blend-mode: normal; }
 

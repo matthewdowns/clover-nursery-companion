@@ -1,0 +1,147 @@
+// What forms and lists are made of. Every sheet uses the same ones.
+import type { ComponentChildren } from 'preact'
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { Icon, type IconName } from './icons.tsx'
+
+// ---- Lists ----
+
+// Rows on one card, with a title above
+export const Group = ({ title, children, note }: { title?: string; children: ComponentChildren; note?: ComponentChildren }) => (
+  <section class="group">
+    {title && <h3>{title}</h3>}
+    <div class="rows">{children}</div>
+    {note && <p class="note">{note}</p>}
+  </section>
+)
+
+interface RowProps {
+  name: ComponentChildren
+  value?: ComponentChildren // At the end of the row
+  note?: ComponentChildren // Under the name
+  icon?: IconName
+  sign?: ComponentChildren // In place of the icon
+  onClick?: (() => void) | undefined // Without one it only tells.
+}
+export function Row({ name, value, note, icon, sign, onClick }: RowProps) {
+  const inside = (
+    <>
+      {(icon || sign) && <span class="sign">{sign ?? <Icon name={icon!} />}</span>}
+      <span class="name">{name}{note && <small>{note}</small>}</span>
+      {value !== undefined && value !== '' && <span class="value">{value}</span>}
+      {onClick && <Icon name="later" size={18} width={2.2} />}
+    </>
+  )
+  return onClick ? <button class="row" onClick={onClick}>{inside}</button> : <div class="row">{inside}</div>
+}
+
+export function Toggle({ name, note, on, onChange, disabled = false }: { name: string; note?: ComponentChildren; on: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
+  return (
+    <label class="row toggle">
+      <span class="name">{name}{note && <small>{note}</small>}</span>
+      <input type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} />
+    </label>
+  )
+}
+
+// ---- Choices ----
+
+export interface Option<T extends string> {
+  value: T
+  name: ComponentChildren
+  note?: ComponentChildren
+}
+interface ChoiceProps<T extends string> {
+  title?: string
+  options: readonly Option<T>[]
+  value: T | undefined
+  onChange: (value: T) => void
+  list?: boolean // One under the other, with notes. Otherwise they're chips.
+  none?: () => void // A tap on the chosen chip takes it back.
+}
+export function Choice<T extends string>({ title, options, value, onChange, list = false, none }: ChoiceProps<T>) {
+  const name = useId()
+  return (
+    <fieldset class="choice">
+      {title && <legend>{title}</legend>}
+      <div class={list ? 'rows' : 'chips'}>
+        {options.map((one) => (
+          <label key={one.value} class={list ? 'row' : undefined}>
+            <input
+              type="radio" name={name} value={one.value} checked={one.value === value}
+              onChange={() => onChange(one.value)} onClick={() => { if (none && one.value === value) none() }}
+            />
+            {list ? <span class="name">{one.name}{one.note && <small>{one.note}</small>}</span> : one.name}
+            {list && <Icon name="check" size={22} width={2.4} />}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+// ---- Words ----
+
+interface FieldProps {
+  name: string
+  value: string
+  onSave: (words: string) => void // When the field is left, and when its sheet closes
+  onType?: (words: string) => void // With every letter
+  type?: 'text' | 'tel' | 'date'
+  most?: number // How many letters fit
+  hint?: string
+  note?: ComponentChildren
+  long?: boolean // Several lines
+  first?: boolean // It has the focus when the sheet opens.
+}
+export function Field({ name, value, onSave, onType, type = 'text', most = 240, hint, note, long = false, first = false }: FieldProps) {
+  const [words, setWords] = useState(value)
+  const id = useId()
+  const box = useRef<HTMLTextAreaElement & HTMLInputElement>(null)
+  const latest = useRef({ words, value, onSave })
+  latest.current = { words, value, onSave }
+  // Another phone may change it while nobody types here.
+  useLayoutEffect(() => { if (document.activeElement !== box.current) setWords(value) }, [value])
+  const save = () => {
+    const { words: is, value: was, onSave: keep } = latest.current
+    if (is.trim() !== was.trim()) keep(is.trim())
+  }
+  useLayoutEffect(() => save, [])
+  const grow = () => {
+    const el = box.current!
+    if (!long || CSS.supports('field-sizing: content')) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }
+  useLayoutEffect(grow, [words])
+  const shared = {
+    id, ref: box, value: words, maxLength: type === 'date' ? undefined : most, placeholder: hint, autofocus: first, onBlur: save,
+    onInput: (e: Event) => {
+      const typed = (e.currentTarget as HTMLInputElement).value
+      setWords(typed)
+      onType?.(typed)
+    },
+  }
+  const left = most - words.length
+  return (
+    <div class="field">
+      <label for={id}>{name}</label>
+      {long
+        ? <textarea rows={3} {...shared} />
+        : <input type={type as 'text'} enterKeyHint="done" autoComplete="off" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} {...shared} />}
+      {type !== 'date' && left <= 20 && <p class="note" role="status">{left} left</p>}
+      {note && <p class="note">{note}</p>}
+    </div>
+  )
+}
+
+// ---- Things to read ----
+
+// A card that stands apart from the rest, for what matters more than the form around it
+export const Card = ({ children, title }: { children: ComponentChildren; title?: string }) => (
+  <section class="card">{title && <h3>{title}</h3>}{children}</section>
+)
+
+// A phone number that's a button
+export const Call = ({ name, number, note }: { name: string; number: string; note?: string }) => (
+  <a class="wide call" href={`tel:${number.replace(/[^\d+*#]/g, '')}`}><Icon name="call" size={22} /><span>{name}{note && <small>{note}</small>}</span></a>
+)

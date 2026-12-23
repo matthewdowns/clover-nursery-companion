@@ -90,3 +90,4 @@ a { color: inherit; }
 .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 :root { transition: --page .9s, --ink .9s, --soft .9s, --card .9s, --card-ink .9s, --card-soft .9s, --disc .9s, --disc-ink .9s, --side .9s, --side-ink .9s, --tile .9s, --tile-ink .9s, --tile-soft .9s, --key .9s, --tab .9s, --tab-on .9s, --sheet .9s, --sheet-ink .9s, --sheet-soft .9s, --line .9s, --fed .9s, --slept .9s, --changed .9s, --chief .9s, --chief-ink .9s, --receipt .9s, --receipt-ink .9s, --receipt-soft .9s, --receipt-key .9s, --veil .9s, --pill .8s, --round .8s, --keys .8s, --slot .8s; }
+:root.turning, .turning * { transition: none; }

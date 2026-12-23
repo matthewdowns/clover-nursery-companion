@@ -5,7 +5,7 @@ import { shut } from '../ui/route.ts'
 import { Amount, FirstFeed } from './feed.tsx'
 import { More } from './more.tsx'
 
-const sheets: Readonly<Record<string, ComponentType<{ id: string }>>> = {
+export const sheets: Record<string, ComponentType<{ id: string }>> = {
   more: More,
   feed: FirstFeed,
   amount: Amount,
