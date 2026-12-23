@@ -1,0 +1,85 @@
+// One question on the look's picture, and its answers where Today has its buttons
+import { createContext, type ComponentChildren } from 'preact'
+import { useContext, useLayoutEffect, useRef } from 'preact/hooks'
+import { Icon } from '../../ui/icons.tsx'
+import { back as goingBack, counted } from '../../words/join.ts'
+import { answers as given, most, room } from './picture.tsx'
+
+interface Path {
+  back?: (() => void) | undefined
+  count?: readonly [nth: number, of: number] | undefined // Left out where it isn't one of the questions
+  note?: string | undefined // What stands in the way, above the answers
+}
+export const Way = createContext<Path>({})
+
+interface AskProps {
+  title?: ComponentChildren
+  lead?: ComponentChildren // Small, above the question
+  children?: ComponentChildren
+  answers: ComponentChildren
+}
+
+export function Ask({ title, lead, children, answers }: AskProps) {
+  const { back, count, note } = useContext(Way)
+  const question = useRef<HTMLElement>(null)
+  const below = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    const [top, foot] = [question.current!, below.current!]
+    heading.current!.focus({ preventScroll: true })
+    const look = () => {
+      const last = top.lastElementChild as HTMLElement
+      // On its side, a phone has the answers beside the question, and the picture reaches the edge.
+      room.value = { words: last.offsetTop + last.offsetHeight, floor: foot.offsetTop || foot.offsetHeight }
+    }
+    look()
+    const sized = new ResizeObserver(look)
+    for (const one of [top, ...top.children, foot]) sized.observe(one)
+    return () => sized.disconnect()
+  }, [])
+  return (
+    <>
+      <section class="question" ref={question}>
+        <div class="head">
+          <header>
+            {back && <button onClick={back}><Icon name="earlier" size={20} width={2.4} />{goingBack}</button>}
+            {count && <span>{counted(...count)}</span>}
+          </header>
+          <h1 tabIndex={-1} ref={heading}>{lead && <span class="lead">{lead}</span>} {title && <span class="big">{title}</span>}</h1>
+          {/* What the lights and the petals are to the other looks */}
+          {count && <p class="marks" aria-hidden="true">{Array.from({ length: most.value }, (_, i) => <i key={i} class={i < given.value ? 'given' : ''} />)}</p>}
+        </div>
+        {children}
+      </section>
+      <div class="answers" ref={below}>{note && <p class="aside" role="status">{note}</p>}{answers}</div>
+    </>
+  )
+}
+
+interface TypedProps {
+  name: string // For those who can't see the question
+  value: string
+  onType: (words: string) => void
+  onDone: () => void
+  own?: boolean // It's this person's own name, which the phone may know.
+}
+
+// A name in the look's largest letters. They get smaller as it gets longer.
+export function TypedName({ name, value, onType, onDone, own = false }: TypedProps) {
+  return (
+    <form class="naming" onSubmit={(e) => { e.preventDefault(); if (value.trim()) onDone() }} style={{ '--letters': String(Math.max((value || name).length, 5)) }}>
+      <input
+        value={value} aria-label={name} placeholder={name} maxLength={40} enterKeyHint="done" autoCapitalize="words"
+        autoComplete={own ? 'given-name' : 'off'} autoCorrect="off" spellcheck={false} onInput={(e) => onType(e.currentTarget.value)}
+      />
+    </form>
+  )
+}
+// For a button that needs a name first
+export const startTyping = () => document.querySelector<HTMLElement>('.naming input')!.focus()
+
+// The two words that both phones show, as large as they'll go
+export function Phrase({ words }: { words: string }) {
+  const both = words.split(' ')
+  return <span class="phrase" style={{ '--letters': String(Math.max(...both.map((one) => one.length))) }}>{both.map((one) => <span key={one}>{one} </span>)}</span>
+}

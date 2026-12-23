@@ -1,0 +1,171 @@
+// A phone that isn't in yet. It asks the phones that are, or has a code.
+import { useSignal } from '@preact/signals'
+import { useEffect, useState } from 'preact/hooks'
+import { ApiError } from '../../core/index.ts'
+import { child, clover, nameOf, people } from '../../state.ts'
+import { Flower } from '../../ui/icons.tsx'
+import * as words from '../../words/join.ts'
+import { Ask, Phrase, startTyping, TypedName, Way } from './ask.tsx'
+import { asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
+import { answers, most, Picture, waits } from './picture.tsx'
+import type { Stop } from './rules.ts'
+import { newPerson } from './save.ts'
+import { goBack, goTo, step, useWay } from './way.ts'
+
+const every = 2500 // Milliseconds between two looks for an answer
+
+function Who({ name, onType }: { name: string; onType: (words: string) => void }) {
+  const ask = () => (name.trim() ? void askToJoin(name.trim()) : startTyping())
+  return (
+    <Ask lead={words.hello} title={words.whoIsThere} answers={<><button class="main" aria-busy={busy.value} onClick={ask}>{words.askToJoin}</button><button class="other" onClick={() => goTo('code')}>{words.haveCode}</button></>}>
+      <TypedName name={words.yourName} value={name} onType={onType} onDone={ask} own />
+    </Ask>
+  )
+}
+
+// Eight digits. The last one sends them. After a wrong code the next digit starts a new one.
+function Code({ isNew, code, onType }: { isNew: boolean; code: string; onType: (code: string) => void }) {
+  const type = (typed: string) => {
+    const digits = typed.replace(/\D/g, '').slice(0, 8)
+    onType(digits)
+    wrong.value = false
+    if (digits.length === 8 && digits !== code) void sendCode(digits)
+  }
+  useEffect(() => { if (wrong.value) document.querySelector<HTMLInputElement>('.naming input')!.select() }, [wrong.value])
+  return (
+    <Ask title={words.typeCode} answers={<button class="main" aria-busy={busy.value} onClick={() => (code.length === 8 ? void sendCode(code) : startTyping())}>{words.letMeIn}</button>}>
+      <div class="naming">
+        <p class="aside" role="status">{wrong.value ? words.wrongCode : isNew ? words.newCode : words.helperCode}</p>
+        <input
+          value={code.replace(/^(.{4})(?=.)/, '$1 ')} aria-label={words.code} placeholder={words.eightDigits} inputMode="numeric" autoComplete="one-time-code" enterKeyHint="done"
+          onInput={(e) => type(e.currentTarget.value)}
+        />
+      </div>
+    </Ask>
+  )
+}
+
+function Asked() {
+  const { phrase, name } = asked.value!
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    let over = false
+    const later = () => { timer = setTimeout(async () => { await lookForAnswer(); if (!over) later() }, every) }
+    later()
+    return () => { over = true; clearTimeout(timer) }
+  }, [])
+  const away = clover.state.value.link === 'away'
+  return (
+    <Ask lead={words.bothShow} title={<Phrase words={phrase} />} answers={<button class="other" onClick={stopAsking}>{words.stopAsking}</button>}>
+      <p class="aside" role="status">{away ? words.stillTrying : words.letIn(name)}</p>
+    </Ask>
+  )
+}
+
+function Stopped({ why, until, again }: { why: Stop; until: number; again: () => void }) {
+  const left = useSignal(Math.ceil((until - Date.now()) / 1000))
+  useEffect(() => {
+    if (why !== 'wait') return
+    const timer = setInterval(() => {
+      left.value = Math.ceil((until - Date.now()) / 1000)
+      if (left.value <= 0) goOn()
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const [title, more, name] = words.stops[why]
+  return (
+    <Ask
+      title={title}
+      answers={why === 'wait' ? undefined : <><button class="main" onClick={again}>{name}</button>{why !== 'away' && <button class="other" onClick={() => { goOn(); goTo('code') }}>{words.haveCode}</button>}</>}
+    >
+      <p class="aside">{why === 'wait' ? words.waitFor(Math.max(1, left.value)) : more}</p>
+    </Ask>
+  )
+}
+
+// It was in before: a parent took it off, its cookie is gone, or a helper's time is up. What it still holds isn't lost.
+function Gone({ ended }: { ended: boolean }) {
+  const kept = clover.waiting.value + clover.held.value.length
+  const [copy, setCopy] = useState<{ url: string; name: string }>()
+  useEffect(() => {
+    let url: string | undefined
+    if (kept) void clover.copyBackup().then((one) => { if (one) setCopy({ url: (url = URL.createObjectURL(one.file)), name: one.name }) })
+    return () => { if (url) URL.revokeObjectURL(url) }
+  }, [kept > 0])
+  return (
+    <Ask title={ended ? words.over : words.offClover} answers={<><button class="main" onClick={() => goTo('who')}>{words.askToJoin}</button>{copy && <a class="other" href={copy.url} download={copy.name}>{words.saveCopy}</a>}</>}>
+      {kept > 0 && <p class="aside">{words.stillHolds(kept)}</p>}
+    </Ask>
+  )
+}
+
+// Someone held the button on Clover, so it doesn't know who came in.
+function Which() {
+  const [name, setName] = useState<string>()
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const iAm = async (person: number | Promise<number>) => {
+    if (sending) return
+    setSending(true)
+    try {
+      await clover.iAm(await person)
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error
+      setFailed(true)
+    }
+    setSending(false)
+  }
+  const add = () => (name?.trim() ? void iAm(newPerson(name)) : startTyping())
+  const note = failed && <p class="aside" role="status">{words.notKept}</p>
+  if (name !== undefined) {
+    return (
+      <Ask title={words.whoIsThis} answers={<button class="main" aria-busy={sending} onClick={add}>{words.thatsMe}</button>}>
+        <TypedName name={words.yourName} value={name} onType={setName} onDone={add} own />{note}
+      </Ask>
+    )
+  }
+  return (
+    <Ask
+      lead={words.lookingAfter(child.value?.name ?? '')} title={words.whoIsThis}
+      answers={
+        <>
+          <div class="pick many people">
+            {people.value.filter((one) => one.number).sort((a, b) => a.number - b.number).map((one) => <button key={one.id} class="main" data-flower={one.colour} onClick={() => void iAm(one.number)}><Flower shape={one.shape} size={30} />{one.name}</button>)}
+          </div>
+          <button class="other" onClick={() => setName('')}>{words.someoneElse}</button>
+        </>
+      }
+    >{note}</Ask>
+  )
+}
+
+export function Join() {
+  const { access, claimed, you } = clover.state.value
+  const link = clover.linkJoin.value
+  const [name, setName] = useState(() => nameOf(you?.person))
+  const [code, setCode] = useState('')
+  const first = access === 'removed' || access === 'ended' ? 'gone' : claimed === false ? 'code' : 'who'
+  useWay(first)
+  useEffect(() => { if (link?.state === 'failed') void stop(link.error) }, [link])
+
+  const at = step.value === 'code' || step.value === 'who' ? step.value : first
+  const page = clover.asksWho.value ? 'which' : link?.state === 'going' ? 'going' : asked.value ? 'asked' : stopped.value ? 'stopped' : wrong.value ? 'code' : at
+  answers.value = page === 'asked' || page === 'going' ? 1 : 0
+  waits.value = answers.value > 0
+  most.value = 9
+  const again = () => {
+    goOn()
+    if (at === 'who' && name.trim() && link?.state !== 'failed') void askToJoin(name.trim())
+    else if (link?.state === 'failed') goTo('code') // A code from a link isn't kept.
+  }
+  return (
+    <main class="ask" data-step={page}>
+      <Picture />
+      <Way.Provider value={{ back: page === at && at !== first ? () => goBack(first) : undefined }}>
+        {page === 'which' ? <Which /> : page === 'going' ? <Ask title={words.oneMoment} answers={undefined}>{clover.state.value.link === 'away' && <p class="aside" role="status">{words.stillTrying}</p>}</Ask>
+          : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} />
+            : page === 'gone' ? <Gone ended={access === 'ended'} /> : <Who name={name} onType={setName} />}
+      </Way.Provider>
+    </main>
+  )
+}

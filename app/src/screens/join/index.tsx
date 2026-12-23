@@ -1,11 +1,8 @@
 // Letting a phone in, and setting up
 import type { Sheets } from '../rest.ts'
-import { Soon, SoonPage } from '../soon.tsx'
+import { TheyreHere } from './born.tsx'
+import { LetIn } from './letin.tsx'
 
-export const Join = () => <SoonPage title="Joining" />
-export const Setup = () => <SoonPage title="Setting up" />
-
-export const joinSheets: Sheets = {
-  join: () => <Soon title="join" />,
-  born: () => <Soon title="born" />,
-}
+export { Join } from './joining.tsx'
+export { Setup } from './setup.tsx'
+export const joinSheets: Sheets = { join: LetIn, born: TheyreHere }

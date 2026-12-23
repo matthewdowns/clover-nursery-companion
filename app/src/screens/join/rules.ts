@@ -1,0 +1,56 @@
+// What setting up and joining work out, apart from any page
+import { american, flowerColours, flowerShapes, metric, type AccessList, type ErrorCode, type FlowerColour, type FlowerShape, type Kind, type Person, type Units } from '../../core/index.ts'
+
+// The version of Safari on an iPhone, or nothing in any other browser, and in the app on the Home Screen
+export const safariOf = (agent: string, standalone: boolean) =>
+  standalone ? undefined : Number(/iPhone.* Version\/(\d+)\S* Mobile\/\w+ Safari\//.exec(agent)?.[1]) || undefined
+
+// The United States, Liberia and Myanmar
+export const unitsIn = (country: string): Units => (/US|LR|MM/.test(country) ? american : metric)
+
+// ---- People ----
+
+export interface Pick {
+  colour: FlowerColour
+  shape: FlowerShape
+}
+export const picks: Pick[] = flowerShapes.flatMap((shape) => flowerColours.map((colour) => ({ colour, shape })))
+// Another parent's petals should look different, since their shape says who fed.
+export const otherShape = (shape: FlowerShape): FlowerShape => (shape === 'round' ? 'pointed' : 'round')
+export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+// Whose phone it is, going by the name they gave: someone of the family whose own phone isn't here yet
+export const likely = (name: string, all: readonly Person[], phones: AccessList['phones']) =>
+  all.find((one) => one.number > 0 && sameName(one.name, name) && !phones.some((phone) => phone.person === one.number && !phone.ended))
+
+// ---- Helpers ----
+
+// What a parent ticks, and the kinds that it stands for
+export const mays = {
+  feeds: ['breast', 'bottle', 'tube', 'solids'], diapers: ['diaper'], sleep: ['sleep'], medicine: ['medicine', 'temperature'], baths: ['bath', 'tummy'], notes: ['note', 'custom'], lights: ['lights'],
+} satisfies Record<string, (Kind | 'lights')[]>
+export type May = keyof typeof mays
+
+// A day lasts until the next one begins, since a helper may stay until after midnight. `utc` turns hours since midnight
+// into a time, and `dayStart` is in minutes.
+export type Length = 'day' | 'week' | 'open'
+export const endOf = (length: Length, utc: (hours: number) => number, dayStart: number) =>
+  length === 'open' ? null : Math.round(utc((length === 'day' ? 1 : 7) * 24 + dayStart / 60))
+
+// ---- A phone that asks ----
+
+// What a request came with. Clover only tells it once, so it's kept until there's an answer.
+export interface Asked {
+  request: number
+  secret: string
+  phrase: string
+  name: string
+  at: number // Milliseconds, by this phone's clock
+}
+const lasts = 600_000 // Clover forgets a request after ten minutes.
+export const fresh = (one: Asked | undefined, now: number) => (one && now >= one.at && now - one.at < lasts ? one : undefined)
+
+// What came in the way, and what someone can do about it
+export type Stop = 'refused' | 'nobody' | 'wait' | 'full' | 'away'
+const stops: Partial<Record<ErrorCode, Stop>> = { refused: 'refused', not_found: 'nobody', wait: 'wait', full: 'full' }
+export const stopOf = (code: ErrorCode): Stop => stops[code] ?? 'away'
