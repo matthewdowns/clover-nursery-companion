@@ -1,8 +1,9 @@
 // A phone that isn't in yet. It asks the phones that are, or has a code.
 import { useSignal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
+import { names } from '../../children.ts'
 import { ApiError } from '../../core/index.ts'
-import { child, clover, nameOf, people } from '../../state.ts'
+import { clover, nameOf, people } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import * as words from '../../words/join.ts'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
@@ -126,7 +127,7 @@ function Which() {
   }
   return (
     <Ask
-      lead={words.lookingAfter(child.value?.name ?? '')} title={words.whoIsThis}
+      lead={words.lookingAfter(names.value)} title={words.whoIsThis}
       answers={
         <>
           <div class="pick many people">

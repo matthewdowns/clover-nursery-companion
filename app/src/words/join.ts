@@ -49,10 +49,20 @@ export const whoFor = 'Who is Clover for?'
 export const babysName = 'Baby’s name'
 export const here = 'They’re here'
 export const waiting = 'Still waiting'
+export const twins = 'Twins? Add the other one'
+export const justOne = 'Just one'
+export const twinsNames = ['First one’s name', 'Second one’s name'] as const
+export const firstBorn = 'Whoever was born first goes first.'
 
-const them = (name: string) => name || 'the baby'
-export const whenBorn = (name: string) => `When was ${them(name)} born?`
-export const whenDue = (name: string) => `When is ${them(name)} due?`
+// Two are "they" in every question. Both of their names would be too long for some, and it's plain who's meant.
+const them = (name: string, two = false) => (two ? 'them' : name || 'the baby')
+export const whenBorn = (name: string, two = false) => (two ? 'When were they born?' : `When was ${them(name)} born?`)
+export const whenDue = (name: string, two = false) => (two ? 'When are they due?' : `When is ${them(name)} due?`)
+export const bothOld = (age: string) => (/^\d/.test(age) ? `Both ${age} old` : `Both ${age.toLowerCase()}`)
+export const theOne = (nth: number) => (nth ? 'The second' : 'The first')
+export const anotherDayFor = (name: string) => `${name || theOne(1)} on another day?`
+export const onDay = (name: string, day: string) => `${name || theOne(1)}: ${day}`
+export const weJustKnow = 'We just know'
 export const today = 'Today'
 export const yesterday = 'Yesterday'
 export const anotherDay = 'Another day'
@@ -64,13 +74,14 @@ export const dueOn = (day: string) => `Due ${day}`
 // `age` as the rest of the app says it, such as '1 day' or 'Born today'
 export const old = (age: string) => (/^\d/.test(age) ? `${age} old` : age)
 
-export const whoElse = (name: string) => `Who else looks after ${them(name)}?`
+export const whoElse = (name: string, two = false) => `Who else looks after ${them(name, two)}?`
 export const add = (name: string) => `Add ${name || 'them'}`
 export const theirName = 'Their name'
 export const justMe = 'Just me'
 export const justUs = 'That’s everyone'
 
-export const howFed = (name: string, waits: boolean) => (waits ? `How will ${them(name)} be fed?` : `How is ${them(name)} fed?`)
+export const howFed = (name: string, waits: boolean, two = false) =>
+  waits ? `How will ${two ? 'they' : them(name)} be fed?` : two ? 'How are they fed?' : `How is ${them(name)} fed?`
 export const ways: Record<WayToFeed, string> = { breast: 'Breast', bottle: 'Bottle', both: 'Both', tube: 'A tube', see: 'We’ll see' }
 
 export const isHome = 'Is this home?'
@@ -81,7 +92,7 @@ export const unitWords = { ml: 'milliliters', oz: 'ounces', C: '°C', F: '°F', 
 export const turnInto = (unit: string, other: string) => `${unit}. Change to ${other}`
 export const thatsRight = 'That’s right'
 
-export const doctors = (name: string) => `Who do you call about ${them(name)}?`
+export const doctors = (name: string, two = false) => `Who do you call about ${them(name, two)}?`
 export const doctor = 'Doctor or midwife'
 export const closed = 'When they’re closed'
 export const number = 'Number'
@@ -94,9 +105,9 @@ export const stayDark = 'Stay dark'
 export const showMe = 'Show me'
 
 export const truths = 'Three plain truths'
-export const truthsOf = (name: string): [truth: string, more: string][] => [
+export const truthsOf = (name: string, two = false): [truth: string, more: string][] => [
   ['What you write stays home.', 'It’s on Clover, and on the phones you let in.'],
-  ['Clover is a notebook and a lamp.', `It doesn’t watch ${them(name)}, and it can’t tell you if ${them(name)} is safe or well.`],
+  ['Clover is a notebook and a lamp.', `It doesn’t watch ${them(name, two)}, and it can’t tell you if ${two ? 'they are' : `${them(name)} is`} safe or well.`],
   ['Keep your alarms.', 'Clover doesn’t detect carbon monoxide, smoke or gas.'],
 ]
 export const begin = 'Begin'
@@ -183,6 +194,8 @@ export const noAnswer = 'Can’t reach Clover. Try again in a moment.'
 export const helloName = (name: string) => (name ? `Hello, ${name}` : 'Hello')
 export const theirDay = { today: 'today', yesterday: 'yesterday' }
 export const born = 'born'
+export const due = 'due'
+export const whatDay = 'what day'
 export const at = 'at'
 export const whatTime = 'what time'
 export const weightIn = { lb: 'Weight in pounds', oz: 'and ounces', kg: 'Weight in kilograms' }

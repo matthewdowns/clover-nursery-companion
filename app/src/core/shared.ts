@@ -85,10 +85,12 @@ export interface Child {
   born: string | null // Null while the family is still waiting
   bornAt: number | null // Minutes after midnight
   due: string | null
+  mark: string // How the family tells them apart from another child of the same age, such as "Green hat". Often empty.
 }
+export const longestMark = 24 // letters
 
 export function childOf(entry: Entry<'child'>): Child {
-  const { name, born, bornAt, due } = membersOf(entry)
+  const { name, born, bornAt, due, mark } = membersOf(entry)
   return {
     id: entry.id,
     number: entry.d.number ?? 0,
@@ -96,6 +98,7 @@ export function childOf(entry: Entry<'child'>): Child {
     born: dateOf(born),
     bornAt: minuteOf(bornAt),
     due: dateOf(due),
+    mark: [...textOf(mark)].slice(0, longestMark).join('').trim(),
   }
 }
 

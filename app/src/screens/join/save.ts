@@ -11,12 +11,13 @@ export const mine = computed(() => personAt(me.value) ?? people.value.find((one)
 const entryOf = (id: string | undefined) => (id ? clover.entries.value.get(id)?.entry : undefined)
 export const known = (id: string | undefined) => membersOf(entryOf(id))
 
-function write(kind: 'person' | 'child', id: string | undefined, members: Members) {
+function write(kind: 'person' | 'child', id: string | undefined, members: Members, at?: number) {
   const json = JSON.stringify({ ...known(id), ...members })
-  return id ? clover.edit(id, { d: { json } }) : clover.log({ kind, d: { json } })
+  return id ? clover.edit(id, { d: { json } }) : clover.log({ kind, d: { json }, ...(at === undefined ? {} : { at }) })
 }
 export const saveMe = (members: Members) => write('person', mine.value?.id, members)
-export const saveChild = (members: Members) => write('child', child.value?.id, members)
+// Of two that are written down together, the first one is a second older: that's their order until Clover has numbered them.
+export const saveChild = (members: Members, id?: string, at?: number) => write('child', id, members, at)
 
 // Who picked this one already. A flower that somebody has only because of their number can still be taken.
 export const ownerOf = ({ colour, shape }: Pick) =>

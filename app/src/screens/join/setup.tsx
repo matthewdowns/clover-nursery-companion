@@ -2,12 +2,12 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
 import { ApiError, phoneZoneSetting } from '../../core/index.ts'
-import { child, clover, family, me, personAt, setUpTo, settingUp } from '../../state.ts'
+import { child, children, clover, family, me, personAt, setUpTo, settingUp } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
 import { Moment, Way } from './ask.tsx'
 import { Born, Due } from './day.tsx'
-import { Baby, Feeding, Others } from './family.tsx'
+import { Baby, Feeding, Marks, Others } from './family.tsx'
 import { HomeScreen, safari, There } from './homescreen.tsx'
 import { Glow, Truths } from './last.tsx'
 import { Name, PickFlower, PickLook, type Step } from './me.tsx'
@@ -19,13 +19,13 @@ import { arrive, goBack, goTo, justCame, step, useWay } from './way.ts'
 const about = ['child', 'others', 'feeds', 'place', 'doctors', 'glow']
 const steps: Record<string, ComponentType<Step>> = {
   home: ({ done }) => <HomeScreen done={done} go={go} />, there: There,
-  name: Name, flower: PickFlower, look: PickLook, child: () => <Baby go={go} />, born: Born, due: Due, others: Others, feeds: Feeding, place: Place, doctors: Doctors, glow: Glow, truths: Truths,
+  name: Name, flower: PickFlower, look: PickLook, child: () => <Baby go={go} />, born: Born, due: Due, marks: Marks, others: Others, feeds: Feeding, place: Place, doctors: Doctors, glow: Glow, truths: Truths,
 }
 const answered: Record<string, () => unknown> = {
   name: () => mine.value?.name, flower: () => known(mine.value?.id).colour, look: () => choices.value.look, child: () => child.value,
 }
-// The baby's day is part of who Clover is for.
-const partOf = (name: string) => (name === 'born' || name === 'due' ? 'child' : name)
+// The baby's day is part of who Clover is for, and so is what tells two of them apart.
+const partOf = (name: string) => (['born', 'due', 'marks'].includes(name) ? 'child' : name)
 
 function go(next: string) {
   setUpTo(next)
@@ -78,6 +78,7 @@ function Questions() {
   }, [ends, known])
   const next = () => {
     if (now === last) return setEnds(true)
+    if (now === 'born' && children.value.length > 1) return go('marks')
     go(now === 'home' || now === 'there' ? asks.find((one) => !answered[one]?.()) ?? asks[0]! : asks[nth + 1] ?? 'truths')
   }
   answers.value = now === 'truths' ? asks.length : Math.max(0, nth)

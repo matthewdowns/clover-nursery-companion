@@ -1,4 +1,4 @@
-// An invented family: Robin and Ash, their baby Wren, and Jo, who helps on Saturdays. Everything they've logged follows
+// An invented family: Robin and Ash, their baby Wren, and Jo, who helps on Saturdays. Some have Lark as well. Everything they've logged follows
 // from the time the page is opened at, so the same minute always shows the same family.
 import { isFeed, kinds, singleIds, type SingleKind } from '../src/core/kinds.ts'
 import { civil, posixZone, utcOf, zoneMinutes } from '../src/core/time.ts'
@@ -10,7 +10,7 @@ import { morningAiring } from './room.ts'
 
 export const states = [
   'usual', 'feeding', 'asleep', 'empty', 'waiting', 'day4', 'busy', 'nosleep', 'bottle', 'tube', 'see', 'metric', 'away', 'old',
-  'noroom', 'new', 'join', 'helper', 'twins', 'twinshelper', 'full',
+  'noroom', 'new', 'join', 'helper', 'twins', 'twinshelper', 'siblings', 'full',
 ] as const
 export type State = (typeof states)[number]
 
@@ -60,10 +60,11 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
 
   const metric = state === 'metric'
   const twins = state === 'twins' || state === 'twinshelper'
-  const age = state === 'waiting' ? -21 : state === 'day4' ? 4 : 78
+  const siblings = state === 'siblings' // Lark is new, and Wren was two in June.
+  const age = state === 'waiting' ? -21 : state === 'day4' ? 4 : siblings ? 11 : 78
   const born = state === 'day4' ? on(4, 14.6) : on(age, 4.2)
-  const isLong = !['empty', 'waiting', 'day4', 'see', 'new'].includes(state)
-  const began = isLong ? on(days - 1, 7.5) : state === 'day4' ? born + 2400 : state === 'see' ? at - 5 * 3600 : state === 'waiting' ? on(2, 19) : at - 600
+  const isLong = !['empty', 'waiting', 'day4', 'see', 'new', 'siblings'].includes(state)
+  const began = isLong ? on(days - 1, 7.5) : state === 'day4' ? born + 2400 : siblings ? on(age - 1, 11.2) : state === 'see' ? at - 5 * 3600 : state === 'waiting' ? on(2, 19) : at - 600
   const until = state === 'away' ? at - beforeAway : at
   const versions: Entry[] = []
 
@@ -94,11 +95,11 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     if (isLong) settle('person', { name: 'Jo', colour: 'iris', shape: 'round' }, idFrom(22, 3), 3)
     const due = state === 'waiting' ? dateOf(-21) : state === 'tube' ? dateOf(age - 35) : undefined
     const birth = state === 'waiting' ? { born: null } : { born: dateOf(age), bornAt: state === 'day4' ? 876 : 252 }
-    settle('child', { name: 'Wren', ...birth, ...(due ? { due } : {}) }, idFrom(23, 1), 1)
-    if (twins) settle('child', { name: 'Lark', ...birth, bornAt: 266 }, idFrom(23, 2), 2)
+    settle('child', { name: 'Wren', ...(siblings ? { born: dateOf(915) } : birth), ...(due ? { due } : {}), ...(twins ? { mark: 'Green hat' } : {}) }, idFrom(23, 1), 1)
+    if (twins || siblings) settle('child', { name: 'Lark', ...birth, bornAt: 266, ...(twins ? { mark: 'Yellow hat' } : {}) }, idFrom(23, 2), 2)
     const feeds = state === 'bottle' || state === 'tube' || state === 'see' ? state : 'both'
     const care = { feeds, country: metric ? 'GB' : 'US', room: metric ? [16, 20] : [20, 22.2], ...(state === 'noroom' ? { flowers: false } : {}) }
-    share('family', { dayStart: 360, ...care, ...(isLong ? { dedication: 'For Wren, from the two at the window.' } : {}) })
+    share('family', { dayStart: 360, ...care, ...(isLong ? { dedication: `For ${twins ? 'Wren and Lark' : 'Wren'}, from the two at the window.` } : {}) })
     share('units', metric ? { volume: 'ml', temperature: 'C', weight: 'kg', length: 'cm' } : { volume: 'oz', temperature: 'F', weight: 'lb', length: 'in' })
     if (state !== 'empty' && state !== 'waiting') share('display', { off: state === 'tube' ? ['solids'] : ['solids', 'tube'] })
   }
@@ -111,7 +112,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
 
   const habits: Habits = {
     feeds: state === 'bottle' || state === 'tube' ? state : 'both',
-    pace: state === 'day4' ? 'newborn' : state === 'busy' ? 'busy' : 'usual',
+    pace: state === 'day4' || siblings ? 'newborn' : state === 'busy' ? 'busy' : 'usual',
     twins, metric, born,
     isJoHere: (utc) => {
       const { weekday, hour } = civil(utc, zone)
@@ -124,7 +125,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
   for (const { kind, from, to, by, d, child, assumed } of lived) {
     const left = (state === 'nosleep' && kind === 'sleep') || (state === 'see' && (isFeed(kind) || kind === 'pump')) || (kind === 'custom' && !walk)
     if (left || from > until || from < began) continue
-    const more = { ...(child ? { child } : {}), ...(assumed ? { assumed } : {}) }
+    const more = { ...(siblings ? { child: [2] } : child ? { child } : {}), ...(assumed ? { assumed } : {}) }
     if (to === undefined || to <= until) {
       const entry = keep(kind, from, by, (kind === 'custom' ? { what: walk!.id } : d) as Details[typeof kind], { ...more, ...(to === undefined ? {} : { end: to }) })
       if (kind === 'pump') stash(entry)
@@ -161,6 +162,16 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     firstDay('growth', on(1, 10.2), { grams: grams(110), where: 'visit' })
     keep('note', on(1, 10.4), 1, { question: true }, { note: 'How often should we wake them to feed at night?' })
     keep('first', on(2, 17.25), 2, { title: 'First time home' }, { note: 'It rained the whole way, and they slept through all of it.' })
+  }
+  if (siblings) {
+    const [wrens, larks] = [{ child: [1] }, { child: [2] }]
+    firstDay('growth', on(184, 10.3), { grams: grams(452), lengthMm: mm(34.5), where: 'visit' }, wrens)
+    firstDay('growth', born + 2700, birthDay, larks)
+    keep('growth', on(7, 10.4), 1, { grams: grams(111), where: 'visit' }, larks)
+    keep('growth', on(1, 9.8), 1, { grams: grams(119), where: 'visit' }, larks)
+    keep('first', on(9, 16.4), 2, { title: 'Met Lark' }, { ...wrens, note: 'Looked for a long while, and then went to fetch the good spoon.' })
+    keep('temperature', on(5, 18.3), 1, { value: 99.3, unit: 'F', how: 'ear' }, wrens)
+    keep('bath', on(1, 18.6), 2, {}, { ...wrens, end: on(1, 18.9) })
   }
   if (!isLong) return done()
 
@@ -248,7 +259,7 @@ function whoIsIn(state: State, at: number): Pick<Family, 'places' | 'you'> {
     }
     default: {
       const you = { ...robin }
-      return { places: ['empty', 'waiting', 'day4', 'see'].includes(state) ? [you, theirs] : [you, theirs, { ...jo, seen: at - 30 * 3600 }], you }
+      return { places: ['empty', 'waiting', 'day4', 'see', 'siblings'].includes(state) ? [you, theirs] : [you, theirs, { ...jo, seen: at - 30 * 3600 }], you }
     }
   }
 }

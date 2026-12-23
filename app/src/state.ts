@@ -1,9 +1,10 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, kinds, offOf, personOf, type Child, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { childOf, familyOf, kinds, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { youngest } from './day/children.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
-import { during, logOf } from './day/log.ts'
+import { during, logOf, nothing } from './day/log.ts'
 import { isEvening, isNight, nextTurn } from './day/night.ts'
 import { still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
@@ -46,6 +47,8 @@ function comeBack() {
     tick()
     back.value = 0
     newDay()
+    const { tab, over } = place.value
+    if (tab === 'today' && !over.length) chosen.value = recall('clover.child')
   })
 }
 
@@ -53,17 +56,23 @@ function comeBack() {
 
 export const entries = computed(() => [...clover.entries.value.values()].map((one) => one.entry)) // Newest first
 export const people = said(() => entries.value.flatMap((one) => (one.kind === 'person' ? personOf(one) : [])))
-export const children = said(() => entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).sort((a, b) => a.number - b.number))
-// The one this phone looks at. Until somebody turns to another one, it's the youngest who is there.
+// In the order they were born, because Clover numbers them as they come. One that it hasn't heard of yet is the last.
+export const children = said(() =>
+  entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).reverse().sort((a, b) => (a.number || Infinity) - (b.number || Infinity) || 0))
+// The one this phone looks at. Until somebody turns to another one, that's the youngest.
 const chosen = signal(recall<number>('clover.child'))
-const youngest = (all: readonly Child[]) => all.filter((one) => one.born).sort((a, b) => (a.born! < b.born! ? 1 : a.born! > b.born! ? -1 : (b.bornAt ?? b.number) - (a.bornAt ?? a.number)))[0]
 export const child = computed(() => children.value.find((one) => one.number === chosen.value) ?? youngest(children.value) ?? children.value[0])
-export function lookAt(number: number) {
-  chosen.value = number
-  keep('clover.child', number)
+// `stays` until somebody turns to another one. Otherwise only until the phone is put away.
+export function lookAt(number: number, stays = true) {
+  batch(() => {
+    if (number !== child.peek()?.number) back.value = 0
+    chosen.value = number
+  })
+  if (stays) keep('clover.child', number)
 }
-// In an entry about them. The first one is what Clover assumes.
-export const theChild = () => (child.value && child.value.number !== 1 ? { child: [child.value.number] } : {})
+// In an entry about them. Clover takes an entry that names nobody for the first one's, so with one child nothing is said.
+export const childIn = (number: number | undefined) => (number && (number > 1 || children.value.length > 1) ? { child: [number] } : {})
+export const theChild = () => childIn(child.value?.number)
 // What a helper may do. A parent may do everything, so for them there's no list.
 const ticked = said(() => (clover.state.value.you?.role === 'helper' ? clover.state.value.you.may ?? [] : null))
 export const may = computed(() => (ticked.value ? new Set(ticked.value) : undefined))
@@ -100,14 +109,15 @@ export const local = computed((): Local => ({ zone: clover.zone.value, units: un
 
 // ---- The day ----
 
-const logs = computed(() => new Map([1, ...children.value.map((one) => one.number)].map((number) => [number, logOf(entries.value, number)])))
-export const log = computed(() => logs.value.get(child.value?.number ?? 1)!)
+const logs = computed(() => new Map(children.value.map(({ number }) => [number, logOf(entries.value, number)])))
+export const logFor = (number: number) => logs.value.get(number) ?? nothing
+export const log = computed(() => (child.value ? logFor(child.value.number) : logOf(entries.value, 1)))
 export const drawing: ReadonlySignal<Drawn> = said(() => drawnOf(log.value, line.value))
 export const feeding = computed(() => during(log.value.feeds, now.value))
 export const asleep = computed(() => during(log.value.sleeps, now.value))
 
 export const here = computed((): Here => ({ log: log.value, now: now.value, local: local.value, me: me.value, nameOf }))
-export const hereOf = (number: number): Here => ({ ...here.value, log: logs.value.get(number)! })
+export const hereOf = (number: number): Here => ({ ...here.value, log: logFor(number) })
 export const noFeeds = computed(() => ['breast', 'bottle', 'tube'].every((kind) => off.value.has(kind as Kind)))
 export const say = said((): Say =>
   expecting.value ? waitingFor(child.value?.name)

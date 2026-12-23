@@ -60,22 +60,37 @@ export function Ask({ title, lead, children, answers }: AskProps) {
 // While Clover is being asked, and there's nothing to ask anyone. The words only come if it takes a while.
 export const Moment = () => <Ask title={oneMoment} answers={undefined}>{clover.state.value.link === 'away' && <p class="aside" role="status">{stillTrying}</p>}</Ask>
 
-interface TypedProps {
+interface Typing {
   name: string // For those who can't see the question
   value: string
   onType: (words: string) => void
+}
+interface TypedProps extends Typing {
   onDone: () => void
   own?: boolean // It's this person's own name, which the phone may know.
+  also?: Typing | undefined // A second name under it, as large as the first
+  note?: string | undefined // Small, under the names
 }
 
 // A name in the look's largest letters. They get smaller as it gets longer.
-export function TypedName({ name, value, onType, onDone, own = false }: TypedProps) {
+export function TypedName({ onDone, own = false, also, note, ...first }: TypedProps) {
+  const all = also ? [first, also] : [first]
+  const next = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || !also) return
+    e.preventDefault() // With two of them, the phone wouldn't send the form by itself.
+    const other = (e.currentTarget as HTMLElement).nextElementSibling as HTMLElement | null
+    if (other) other.focus()
+    else onDone()
+  }
   return (
-    <form class="naming" onSubmit={(e) => { e.preventDefault(); if (value.trim()) onDone() }} style={{ '--letters': String(Math.max((value || name).length, 5)) }}>
-      <input
-        value={value} aria-label={name} placeholder={name} maxLength={40} enterKeyHint="done" autoCapitalize="words"
-        autoComplete={own ? 'given-name' : 'off'} autoCorrect="off" spellcheck={false} onInput={(e) => onType(e.currentTarget.value)}
-      />
+    <form class={also ? 'naming twain' : 'naming'} onSubmit={(e) => { e.preventDefault(); if (first.value.trim()) onDone() }} style={{ '--letters': String(Math.max(...all.map((one) => (one.value || one.name).length), 5)) }}>
+      {all.map(({ name, value, onType }, i) => (
+        <input
+          key={i} value={value} aria-label={name} placeholder={name} maxLength={40} enterKeyHint={i < all.length - 1 ? 'next' : 'done'} autoCapitalize="words"
+          autoComplete={own ? 'given-name' : 'off'} autoCorrect="off" spellcheck={false} onInput={(e) => onType(e.currentTarget.value)} onKeyDown={next}
+        />
+      ))}
+      {note && <p class="aside">{note}</p>}
     </form>
   )
 }
