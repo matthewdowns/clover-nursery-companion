@@ -84,7 +84,7 @@ export interface HillsScene {
   w: number
   h: number
   words: number // where the words end
-  clear?: () => readonly Box[] // where words are, asked only when there are stars
+  clear?: () => readonly Box[] // where words are, asked only when there are stars, or when the sky is low
   base: number // where the land meets the ground
   now: number
   at: number // the moment in view. It's earlier than `now` while someone looks back
@@ -151,13 +151,19 @@ export function crescent(ctx: Ctx, x: number, y: number, r: number, colour: stri
   ctx.fill()
 }
 
+// In a low sky, the sun and the moon stand behind the ridge rather than behind the words.
+const underWords = (s: Sky, x: number, y: number, r: number) =>
+  (y - r > s.words ? [] : s.clear?.() ?? []).reduce((at, box) => (x > box.left - r && x < box.right + r && at > box.top - r && at < box.bottom + r ? box.bottom + r : at), y)
+
 // The moon goes up on the left after sunset and down on the right before the sun comes back.
-export function moonAt(s: Sky, k: number) {
+export function moonAt(s: Sky, k: number, r = 0) {
   const m = ((hourOf(s.sky) - 17.7 + 24) % 24) / 13.6
   if (m > 1) return undefined
   const low = s.base - 128 * k
   const high = Math.min(low - 16, s.words + 34)
-  return { x: s.w * lerp(0.1, 0.93, m), y: low - Math.sin(Math.PI * m) ** 0.6 * (low - high), m }
+  const [x, up] = [s.w * lerp(0.1, 0.93, m), low - Math.sin(Math.PI * m) ** 0.6 * (low - high)]
+  const y = underWords(s, x, up, r)
+  return y - up > r / 2 ? undefined : { x, y } // Without room it isn't there, rather than only its tip.
 }
 
 const stars = (() => {
@@ -208,12 +214,13 @@ export function heaven(ctx: Ctx, s: Sky, k: number) {
     // It looks larger when it's low, and spreads its light further.
     const near = 1 - clamp(Math.sin(Math.PI * clamp(up)) * 1.6)
     const [r, wide] = [lerp(21, 29, near) * clamp(k, 0.72, 1), lerp(88, 190, near) * clamp(k, 0.8, 1.1)]
+    sun.y = underWords(s, sun.x, sun.y, r)
     glow(ctx, sun.x, sun.y, wide, fall(p.halo, lerp(0.42, 0.8, near) * lit))
     if (up > -0.08 && up < 1.08) disc(ctx, sun.x, sun.y, r, p.disc)
   }
-  const moon = moonAt(s, k)
-  if (moon && dark > 0) {
-    const r = 17 * clamp(k, 0.75, 1)
+  const r = 17 * clamp(k, 0.75, 1)
+  const moon = dark > 0 && moonAt(s, k, r)
+  if (moon) {
     glow(ctx, moon.x, moon.y, r * 5.4, fall('#ffe9c9', 0.34 * dark))
     ctx.globalAlpha = dark
     crescent(ctx, moon.x, moon.y, r, '#fff0d6')
@@ -327,8 +334,9 @@ function byNight(ctx: Ctx, s: HillsScene) {
   const x = (t: number) => now - (s.at - t) * (now / span)
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, s.w, s.h)
-  const moon = moonAt(s, k)
-  if (moon) crescent(ctx, moon.x, moon.y, 19 * clamp(k, 0.75, 1), '#c67631')
+  const r = 19 * clamp(k, 0.75, 1)
+  const moon = moonAt(s, k, r)
+  if (moon) crescent(ctx, moon.x, moon.y, r, '#c67631')
   s.past.forEach((land, i) => {
     const base = s.base - (132 - 33 * i) * k
     crest(ctx, s, land, base, 34 * k * smooth(s.rise * 1.5 - i * 0.12))

@@ -28,9 +28,10 @@ export function hills(canvas: HTMLCanvasElement): Paint {
   const words = page.querySelector<HTMLElement>('.words')!
   const clear = () => {
     const { left, top } = canvas.getBoundingClientRect()
-    return [...page.querySelectorAll('header > *, .words :is(.lead, .big, .detail)')].map((one) => {
-      const box = one.getBoundingClientRect()
-      return { left: box.left - left, right: box.right - left, top: box.top - top, bottom: box.bottom - top }
+    return [...page.querySelectorAll('header > *, .words :is(.lead, .big, .detail)')].flatMap((one) => {
+      const lines = document.createRange()
+      lines.selectNodeContents(one)
+      return Array.from(lines.getClientRects(), (box) => ({ left: box.left - left, right: box.right - left, top: box.top - top, bottom: box.bottom - top }))
     })
   }
   const moves = new Moves()
