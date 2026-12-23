@@ -145,7 +145,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | Who | How |
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
-| **Another parent** | Opens the address, types a name and taps "Ask to join". A parent's phone shows "Ash wants to join", and on both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
+| **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash would like to join.", and *Look* opens the request. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
 | **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
 
@@ -255,7 +255,7 @@ Night is the same screen with the lights off: black, amber and dim. Every button
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
 - **At most 25 words** outside the buttons.
-- During a breast feed, once a night, in the slot: "Feeling sleepy? Bed is safer than the sofa or armchair." `[REVIEW]`
+- During one's own breast feed, once a night, in the slot: "Feeling sleepy? Not on the couch or armchair." `[REVIEW]` It opens a sheet that says why, with a button to call the other parent.
 
 The phone's own sleep turns the screen off.
 
@@ -471,7 +471,7 @@ There is no list of recommended visits, and never "overdue".
 
 ## The helper's page
 
-One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`. It never says when something is likely next: how long ago it was, large, answers that without a guess.
+One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
 1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't.
 
@@ -488,7 +488,7 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
 6. **What you wrote down:** their own entries, to edit or take back for 24 hours.
 7. **At the end:** the look, larger text, dark colors, and until when this page is open.
 
-In the last half hour the slot says "This page closes at 6:00 pm. All you wrote down is saved.", and the second sentence only if it's true. They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them.
+In the last half hour the slot says "This page closes at 6:00 pm. All you wrote down is saved.", and the second sentence only if it's true. They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
 
 ## Room and lights
 
@@ -802,7 +802,7 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
-| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open |
+| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. *Add to this day* in Days opens the same table for any earlier day |
 | App closed, away from home | It can't open, and the guide says so |
 
 **Plain HTTP is the complete product.** It allows no service worker, so a closed app can't open away from Clover. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
