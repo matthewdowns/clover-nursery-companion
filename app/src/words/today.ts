@@ -25,7 +25,9 @@ export interface Say {
 }
 const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces: [piece], ago: false, big: inWords([piece]), more, time: true })
 
-export const ready: Say = { lead: '', pieces: [], ago: false, big: 'Whenever you’re ready', more: '', time: false }
+const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
+export const ready = plain('Whenever you’re ready')
+export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'}`)
 
 export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
   // A bottle given during a breast feed doesn't end it.

@@ -12,7 +12,8 @@ export const upper = (words: string) => words.charAt(0).toUpperCase() + words.sl
 const parts: Record<string, string> = { '25': '¼', '5': '½', '75': '¾' }
 export function amount(ml: number | undefined, { units }: Local): string {
   if (ml === undefined) return ''
-  const { text, unit } = showVolume(ml, units)
+  // From 10 ml on, tenths only come from an amount that was typed in ounces.
+  const { text, unit } = showVolume(units.volume === 'ml' && ml >= 10 && (ml * 2) % 1 ? Math.round(ml) : ml, units)
   return `${unit === 'oz' ? text.replace(/^(\d+)\.(25|5|75)$/, (_, whole: string, part: string) => (whole === '0' ? '' : whole) + parts[part]) : text} ${unit}`
 }
 

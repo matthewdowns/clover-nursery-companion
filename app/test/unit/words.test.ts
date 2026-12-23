@@ -129,7 +129,7 @@ test('a baby born early also has an age from the due date, until two years', () 
 // ---- Entries ----
 
 test('an amount is in ml, or in ounces with quarters', () => {
-  assert.deepEqual([undefined, 0, 60, 62.5].map((ml) => amount(ml, uk)), ['', '0 ml', '60 ml', '62.5 ml'])
+  assert.deepEqual([undefined, 0, 0.3, 60, 62.5, 118.3].map((ml) => amount(ml, uk)), ['', '0 ml', '0.3 ml', '60 ml', '62.5 ml', '118 ml'])
   assert.deepEqual([undefined, 0, 14.8, 22.2, 37, 118.3, 133.1, 100].map((ml) => amount(ml, us)),
     ['', '0 oz', '½ oz', '¾ oz', '1¼ oz', '4 oz', '4½ oz', '3.4 oz'])
 })
@@ -156,7 +156,7 @@ test('with everything noted, each kind says it in one line', () => {
   const all = [
     [latched(breast(now, ['right', 14])), 'Breast feed', 'right side, for 14 min'],
     [latched(breast(now, ['right', 14], ['left', 48])), 'Breast feed', 'both sides, for 1 h 2 min'],
-    [entry('bottle', now, { ml: 118.3, contents: 'milk', from: id }), 'Bottle', '4 oz, breast milk', '118.3 ml, breast milk'],
+    [entry('bottle', now, { ml: 118.3, contents: 'milk', from: id }), 'Bottle', '4 oz, breast milk', '118 ml, breast milk'],
     [entry('tube', now, { ml: 60, contents: 'formula', from: id }), 'Tube feed', '2 oz, formula', '60 ml, formula'],
     [entry('solids', now, { foods: 'Banana, oats', liked: 'liked', reaction: 'none' }), 'Solids', 'Banana, oats'],
     [entry('pump', now, { leftMl: 60, rightMl: 45, kept: true }, lasted(15)), 'Pump', '3.6 oz, 15 min', '105 ml, 15 min'],
@@ -460,11 +460,11 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
 
 test('a receipt for a timer says when it began or how long it was', () => {
   const both = breast(now, ['left', 5], ['right', 9])
-  assert.deepEqual(receipt('started', running('left', 0)), ['Left side', 'from 3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('started', running('left', 0), { asleep: true }), ['Left side', 'from 3:00 pm', 'End sleep | Undo'])
-  assert.deepEqual(receipt('started', entry('breast', now, {}, { running: true })), ['Feeding', 'from 3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('switched', both), ['Right side', 'since 3:05 pm', 'Undo'])
-  assert.deepEqual(receipt('asleep', entry('sleep', now, {}, { running: true })), ['Asleep', 'from 3:00 pm', '5 min earlier | Undo'])
+  assert.deepEqual(receipt('started', running('left', 0)), ['Left side', '3:00 pm', '5 min earlier | Undo'])
+  assert.deepEqual(receipt('started', running('left', 0), { asleep: true }), ['Left side', '3:00 pm', 'End sleep | Undo'])
+  assert.deepEqual(receipt('started', entry('breast', now, {}, { running: true })), ['Feeding', '3:00 pm', '5 min earlier | Undo'])
+  assert.deepEqual(receipt('switched', both), ['Right side', '3:05 pm', 'Undo'])
+  assert.deepEqual(receipt('asleep', entry('sleep', now, {}, { running: true })), ['Asleep', '3:00 pm', '5 min earlier | Undo'])
   assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 38 * minute })), ['Slept 38 min', 'until 3:38 pm', 'Still asleep'])
 
   const stopped = (one: Entry, more?: Partial<Done>) => receipt('stopped', one, more)

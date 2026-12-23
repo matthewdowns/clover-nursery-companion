@@ -10,6 +10,7 @@ export interface Fix {
   act: FixAct
   name: string
   label?: string // For a screen reader, where the name is only a sign
+  tiny?: string // Where there's hardly any room
 }
 export interface ReceiptSay {
   title: string
@@ -28,7 +29,7 @@ export interface Done {
 }
 
 const undo: Fix = { act: 'undo', name: 'Undo' }
-const earlier: Fix = { act: 'earlier', name: '5 min earlier' }
+const earlier: Fix = { act: 'earlier', name: '5 min earlier', tiny: '−5 min' }
 
 function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay {
   const at = clockTime(entry.at, local)
@@ -50,7 +51,7 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
   }
   if (entry.kind === 'breast' && (did === 'started' || did === 'switched')) {
     const side = sideOf(entry)
-    const small = did === 'switched' ? `since ${clockTime(entry.d.sides?.at(-1)?.at ?? entry.at, local)}` : `from ${at}`
+    const small = did === 'switched' ? clockTime(entry.d.sides?.at(-1)?.at ?? entry.at, local) : at
     const first: Fix[] = did === 'switched' ? [] : asleep ? [{ act: 'endSleep', name: 'End sleep' }] : [earlier]
     return { title: side ? sideWords[side] : 'Feeding', small, fixes: [...first, undo] }
   }
@@ -60,7 +61,7 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
     const where = entry.kind === 'breast' && bothSides(entry) ? 'both sides' : side ? lower(sideWords[side]) : at
     return { title: `${what} ${length}`, small: where, fixes: [{ act: 'keepGoing', name: 'Keep going' }] }
   }
-  if (did === 'asleep') return { title: 'Asleep', small: `from ${at}`, fixes: [earlier, undo] }
+  if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: `until ${clockTime(entry.end ?? entry.at, local)}`, fixes: [{ act: 'stillAsleep', name: 'Still asleep' }] }
   return { title: title(entry, itemName), small: at, fixes: [undo] }
 }
