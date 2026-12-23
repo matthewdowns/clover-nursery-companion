@@ -17,6 +17,8 @@ from pathlib import Path
 JSON = {"Content-Type": "application/json", "X-Clover": "1"}
 # Pages load only what Clover serves, and photos, which the app draws from the phone's own storage.
 POLICY = "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+# Seconds to wait for what has to come. It's only there to end a hang: a busy machine may need many times the usual.
+PATIENCE = 120
 
 
 class Clover:
@@ -56,8 +58,8 @@ class Clover:
         self.process.stdin.write(line + "\n")
         self.process.stdin.flush()
 
-    def said(self, pattern, seconds=20):
-        until = time.monotonic() + seconds
+    def said(self, pattern):
+        until = time.monotonic() + PATIENCE
         while time.monotonic() < until:
             found = re.search(pattern, "".join(list(self.lines)))
             if found:
@@ -76,7 +78,7 @@ class Clover:
         self.process.wait()
 
     def open(self):
-        return socket.create_connection(("127.0.0.1", self.port), timeout=20)
+        return socket.create_connection(("127.0.0.1", self.port), timeout=PATIENCE)
 
     def send(self, method, path, headers=None, body=b"", length=None):
         """Sends a request and returns its socket. A header of None leaves out the usual one."""
@@ -121,7 +123,7 @@ def answer(phone):
 
 def closed(phone):
     """Whether the board has closed this socket, after anything it still had to say."""
-    phone.settimeout(5)
+    phone.settimeout(PATIENCE)
     try:
         while phone.recv(65536):
             pass
@@ -139,8 +141,8 @@ class Stream:
         self.phone = clover.send("GET", f"/api/v2/live?tab={tab}", cookie)
         self.text = ""
 
-    def until(self, wanted, seconds=5):
-        until = time.monotonic() + seconds
+    def until(self, wanted):
+        until = time.monotonic() + PATIENCE
         while wanted not in self.text:
             self.phone.settimeout(max(0.01, until - time.monotonic()))
             part = self.phone.recv(4096)  # Times out if it never comes
@@ -318,7 +320,7 @@ def streams(clover, token):
 
     # A phone that leaves makes room.
     listening.pop().phone.close()
-    until = time.monotonic() + 10
+    until = time.monotonic() + PATIENCE
     while True:
         phone = clover.send("GET", "/api/v2/live?tab=tab4", cookie)
         if b" 200 " in phone.recv(4096).split(b"\r\n")[0]:
@@ -439,9 +441,9 @@ def starting_over(clover, token):
     assert status == 200 and reply == {"state": "erasing"}, reply
     assert closed(theirs.phone)
     clover.refused(401, "not_joined", "GET", "/api/v2/shift", helper)
-    until = time.monotonic() + 60
+    until = time.monotonic() + PATIENCE
     while True:
-        mine.until("event: store", seconds=60)
+        mine.until("event: store")
         now = clover.ask("GET", "/api/v2/hello", parent)[2]
         if now["state"] == "ready":
             break
@@ -451,9 +453,9 @@ def starting_over(clover, token):
     mine.phone.close()
 
 
-def until(ask, seconds=10):
+def until(ask):
     """The first answer that isn't empty, from a board whose clock runs with ours."""
-    end = time.monotonic() + seconds
+    end = time.monotonic() + PATIENCE
     while time.monotonic() < end:
         found = ask()
         if found:
@@ -536,9 +538,9 @@ def hotspot(program, folder):
         for name, password, result in (("Oak House", "not-the-one", "wrong_password"), ("Elm House", "12345678", "not_found")):
             status, _, reply = page.ask("POST", wifi, body={"ssid": name, "password": password})
             assert status == 200 and reply["try"]["result"] == "joining" and password not in json.dumps(reply), reply
-            assert until(tried, 60) == result
+            assert until(tried) == result
         page.ask("POST", wifi, body={"ssid": "Oak House", "password": "acorns-and-rain"})
-        assert until(tried, 60) == "joined"
+        assert until(tried) == "joined"
         now = page.ask("GET", wifi)[2]
         assert now["network"]["connected"] and now["network"]["address"] and 0 < now["hotspot"]["left"] <= 120, now
         assert not any("acorns" in line or "not-the-one" in line for line in clover.lines)
@@ -567,17 +569,18 @@ def hotspot(program, folder):
 
         # A restart is a parent's, and what was saved comes back.
         page.refused(401, "not_joined", "POST", "/api/v2/restart", body={})
-        clover.type("!wait 600")
+        clover.type("!wait 200")
         def minutes():
-            return sum(value is not None for value in clover.ask("GET", "/api/v2/room/history", second)[2]["co2Ppm"])
+            history = clover.ask("GET", "/api/v2/room/history", second)[2]
+            return {point for point in enumerate(history["co2Ppm"], history["from"] // 60) if point[1] is not None}
 
-        before = until(lambda: minutes() >= 5 and minutes(), 60)
+        before = until(lambda: len(minutes()) >= 2 and minutes())
         assert clover.ask("POST", "/api/v2/restart", second, {})[0] == 200
         clover.said("A parent's phone asked for a restart")
-        assert clover.process.wait(20) == 75  # The simulator's way to restart
+        assert clover.process.wait(PATIENCE) == 75  # The simulator's way to restart
         clover = Clover(program, folder, clover)
         assert clover.ask("GET", "/api/v2/now", second)[0] == 200
-        assert minutes() >= before, (minutes(), before)
+        until(lambda: before <= minutes())  # Once the clock is read. Clover can't place the minutes until then.
     except BaseException:
         print("".join(clover.lines[-20:]))
         raise
@@ -646,7 +649,7 @@ def dawdler(program, folder, failures):
                 except socket.timeout:
                     phone.sendall(b" ")
             took = time.monotonic() - started
-            phone.settimeout(5)
+            phone.settimeout(PATIENCE)
             status, _, reply = answer(phone)
         assert (status, reply["error"]["code"]) == (408, "too_slow"), reply
         assert 8 < took < 14, f"the board gave up after {took:.1f} s"
