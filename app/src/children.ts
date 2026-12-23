@@ -7,7 +7,7 @@ import { child, children, clover, logFor, lookAt, now, said } from './state.ts'
 import { nameFor, together } from './words/children.ts'
 
 export const several = computed(() => children.value.length > 1)
-export const numberInView = computed(() => child.value?.number ?? 1)
+export const numberInView = computed(() => child.value?.number || 1) // Before Clover has numbered the first one, that's 1 too.
 
 // Their name, or "Baby 2". Nobody has to be named when there's only one.
 export const nameOfChild = (number: number) => nameFor(children.value.find((one) => one.number === number) ?? { name: '', number })
@@ -36,6 +36,12 @@ export const shelves = said(() => children.value.filter((one) => isOpen(one, log
 // Somebody who looked at the older one's day must not log tonight's feed for them. So that only lasts until the phone is
 // put away.
 export const turnTo = (number: number) => lookAt(number, !shelves.value.length || shelves.value.some((one) => one.number === number))
+
+// For a button that says whose it is: the phone turns to them first, so whatever it does is theirs.
+export const forThem = (number: number, act: () => unknown) => () => {
+  turnTo(number)
+  void act()
+}
 
 // ---- Writing about them ----
 

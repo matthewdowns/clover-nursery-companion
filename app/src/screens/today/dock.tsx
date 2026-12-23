@@ -1,19 +1,21 @@
 // The buttons. Hills and Bloom share all of them, and Blocks has its own.
 import { computed } from '@preact/signals'
-import { canChange, clover, family, feeding, here, may, noFeeds, off } from '../../state.ts'
+import { during } from '../../day/log.ts'
+import { canChange, clover, family, here, may, noFeeds, off } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { diaperTile, type FeedAct, feedSay, keys, mainName, sleepTile } from '../../words/today.ts'
+import { diaperTile, type FeedAct, feedSay, keys, mainName, sleepTile, type Here } from '../../words/today.ts'
 import { asking, diaper, fallAsleep, feed, stopFeed, switchSide, wakeUp } from './acts.ts'
 
-export const feeds = computed(() => {
+export function feedsOf(here: Here) {
   const can = may.value
-  if (!can) return feedSay(here.value, family.value)
+  if (!can) return feedSay(here, family.value)
   // A helper can stop a feed that someone else started, if they may log its kind. Nothing else about it is theirs to change.
-  const { log } = here.value
-  const say = feedSay({ ...here.value, log: { ...log, feeds: log.feeds.filter((one) => !one.running || can.has(one.kind)) } }, family.value)
-  return { ...say, beside: say.beside.filter(({ act }) => (act === 'bottle' ? can.has('bottle') : act !== 'switch' || canChange(feeding.value!))) }
-})
+  const { log, now } = here
+  const say = feedSay({ ...here, log: { ...log, feeds: log.feeds.filter((one) => !one.running || can.has(one.kind)) } }, family.value)
+  return { ...say, beside: say.beside.filter(({ act }) => (act === 'bottle' ? can.has('bottle') : act !== 'switch' || canChange(during(log.feeds, now)!))) }
+}
+export const feeds = computed(() => feedsOf(here.value))
 
 export function press(act: FeedAct, suggested = false) {
   switch (act) {

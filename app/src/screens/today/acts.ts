@@ -1,8 +1,11 @@
 // What the buttons do: each writes one entry at once, and the receipt can fix it.
 import { batch, computed, effect, signal } from '@preact/signals'
-import { stepVolume, type Details, type Entry, type Kind, type NewEntry, type Outcome, type Receipt as Undoing, type Side, type WayToFeed } from '../../core/index.ts'
-import { endOf, lastMilk, lastOf, nextSide, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, canChange, clover, family, feeding, local, log, now, off, theChild, tick } from '../../state.ts'
+import { childrenOf, stepVolume, type Details, type Entry, type Kind, type NewEntry, type Outcome, type Receipt as Undoing, type Side, type WayToFeed } from '../../core/index.ts'
+import { nameOfChild, numberInView, several, shelves, turnTo } from '../../children.ts'
+import { canJoin } from '../../day/children.ts'
+import { during, endOf, isFamilys, lastMilk, lastOf, nextSide, otherSide, sideOf, type Log } from '../../day/log.ts'
+import { asleep, back, canChange, childIn, clover, family, feeding, local, log, logFor, now, off, theChild, tick } from '../../state.ts'
+import { together } from '../../words/children.ts'
 import { receiptSay, type Did, type FixAct } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 
@@ -20,8 +23,19 @@ interface Taught {
   was: WayToFeed
   is: WayToFeed
 }
-export const receipt = signal<Receipt | undefined>()
-export const receiptEntry = computed(() => receipt.value && (clover.entries.value.get(receipt.value.id)?.entry ?? receipt.value.entry))
+// One for each child, so that a quick tap for one of them doesn't take away what another one's can still put right
+export const receipts = signal<ReadonlyMap<number, Receipt>>(new Map())
+export const receipt = computed(() => receipts.value.get(numberInView.value))
+export function leaveReceipt(number: number, one: Receipt | undefined) {
+  const all = new Map(receipts.value)
+  if (one) all.set(number, one)
+  else all.delete(number)
+  receipts.value = all
+}
+// The family's own things stand wherever this phone is.
+export const placeFor = (one: Entry) => (isFamilys(one) || childrenOf(one).includes(numberInView.value) ? numberInView.value : childrenOf(one)[0]!)
+const entryOf = (one: Receipt | undefined) => one && (clover.entries.value.get(one.id)?.entry ?? one.entry)
+export const receiptEntry = computed(() => entryOf(receipt.value))
 
 // Why the last tap did nothing
 export const refusal = signal<{ words: string; made: number } | undefined>()
@@ -38,17 +52,30 @@ function made() {
   return time
 }
 
-export const receiptWords = computed(() => {
-  const one = receipt.value
-  const entry = receiptEntry.value
+// Who else could have had the same just now
+function tooFor(number: number): number | undefined {
+  const one = receipts.value.get(number)
+  const entry = entryOf(one)
+  if (!one || !entry || one.removed || isFamilys(entry) || childrenOf(entry).length > 1) return undefined
+  return shelves.value.find((other) => other.number !== number && canJoin(one.did, entry, logFor(other.number), now.value))?.number
+}
+
+// `beside` where their name already stands right beside it
+export function wordsFor(number: number, beside = false) {
+  const one = receipts.value.get(number)
+  const entry = entryOf(one)
   if (!one || !entry) return undefined
+  const too = tooFor(number)
   const save = clover.entries.value.get(one.id)?.save
   const item = entry.kind === 'custom' ? clover.entries.value.get(entry.d.what ?? '')?.entry : undefined
   return receiptSay({
     did: one.did, entry, removed: one.removed, asleep: one.asleep, waiting: clover.waiting.value, kept: clover.storage.value === 'kept',
     save: save === 'waiting' && settled.value < one.made ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
+    ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 } : {}),
+    ...(too ? { too: nameOfChild(too) } : {}),
   }, local.value)
-})
+}
+export const receiptWords = computed(() => wordsFor(numberInView.value))
 
 // Said once by a screen reader, when it's known where the entry is.
 export const announced = computed(() => {
@@ -60,9 +87,10 @@ export const announced = computed(() => {
   return known ? `${words.title}, ${words.small}.` : ''
 })
 
-// Two taps on one button in a moment are one.
+// Two taps on one button in a moment are one. On two children's buttons they're two.
 let last = { on: '', time: 0 }
-function twice(on: string) {
+function twice(button: string) {
+  const on = `${button} ${numberInView.value}`
   const time = running()
   const again = last.on === on && time - last.time < 1500
   if (!again) last = { on, time }
@@ -70,6 +98,7 @@ function twice(on: string) {
 }
 
 async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): Promise<Outcome> {
+  const number = numberInView.value // Until Clover has it, somebody may have turned to the other one.
   const slept = !!asleep.value && !off.value.has('sleep')
   const done = await work
   asking.value = undefined
@@ -77,7 +106,7 @@ async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): Promise<
     tick()
     back.value = 0
     refusal.value = undefined
-    receipt.value = { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught }
+    leaveReceipt(number, { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught })
     navigator.vibrate?.(8)
   } else {
     refusal.value = { words: refused(done), made: running() }
@@ -150,23 +179,24 @@ export function wakeUp() {
 }
 
 export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }
-export const other = (entry: NewEntry) => keep('other', clover.log({ ...theChild(), ...entry } as NewEntry))
+export const other = (entry: NewEntry) => keep('other', clover.log({ ...(entry.kind === 'pump' ? {} : theChild()), ...entry } as NewEntry))
 
 // ---- The receipt's fixes ----
 
 const fixing = signal(false)
 
 // Five minutes earlier, but never into the one before it
-const before = (one: Entry) => {
-  const list: readonly Entry[] = one.kind === 'sleep' ? log.value.sleeps : log.value.feeds
+const before = (one: Entry, { sleeps, feeds }: Log) => {
+  const list: readonly Entry[] = one.kind === 'sleep' ? sleeps : feeds
   const had = lastOf(list.filter((two) => two.id !== one.id), one.at)
   return Math.max(one.at - 300, Math.min(one.at, had ? endOf(had) : 0))
 }
 
-export async function fix(act: FixAct): Promise<void> {
-  const one = receipt.value
-  const entry = receiptEntry.value
+export async function fix(act: FixAct, number = numberInView.value): Promise<void> {
+  const one = receipts.value.get(number)
+  const entry = entryOf(one)
   if (!one || !entry) return
+  const its = entry.child ? { child: entry.child } : childIn(number)
   last = { on: '', time: 0 }
   const again = async (work: Promise<Outcome>, change: Partial<Receipt> | null = {}) => {
     fixing.value = true
@@ -176,7 +206,8 @@ export async function fix(act: FixAct): Promise<void> {
       refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
       if (!done.ok) return
       tick()
-      if (receipt.value?.id === one.id) receipt.value = change ? { ...receipt.value, ...change } : undefined
+      const still = receipts.value.get(number)
+      if (still?.id === one.id) leaveReceipt(number, change ? { ...still, ...change } : undefined)
     })
   }
   switch (act) {
@@ -192,10 +223,10 @@ export async function fix(act: FixAct): Promise<void> {
     case 'stillAsleep': return again(
       canChange(entry)
         ? clover.keepGoing(one.id)
-        : clover.log({ ...theChild(), kind: entry.kind, at: entry.end, running: true, d: entry.kind === 'sleep' ? entry.d : {} } as NewEntry), null)
+        : clover.log({ ...its, kind: entry.kind, at: entry.end, running: true, d: entry.kind === 'sleep' ? entry.d : {} } as NewEntry), null)
     case 'dirtyToo':
     case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }))
-    case 'earlier': return again(clover.startedAt(one.id, before(entry)))
+    case 'earlier': return again(clover.startedAt(one.id, before(entry, logFor(number))))
     case 'less':
     case 'more': {
       if (entry.kind !== 'bottle' && entry.kind !== 'tube') return
@@ -203,10 +234,41 @@ export async function fix(act: FixAct): Promise<void> {
       return again(clover.edit(one.id, (is) => ({ d: { ml: stepVolume((is as typeof entry).d.ml ?? 0, step, clover.units.value) } })))
     }
     case 'endSleep': {
-      const slept = asleep.value
+      const slept = during(logFor(number).sleeps, now.value)
       if (slept) return again(clover.stop(slept.id, Math.max(entry.at, slept.at)), { asleep: false })
+      return
     }
+    // The wrong button, or the wrong guess. It began when it began.
+    case 'otherSide': {
+      const side = entry.kind === 'breast' && sideOf(entry)
+      if (side) return again(clover.edit(one.id, { d: { sides: [{ side: otherSide(side), at: entry.at }] } }))
+      return
+    }
+    case 'aBottle': {
+      const { ml, contents } = lastMilk(logFor(number), 'bottle', entry.at)
+      const d = { ...(ml === undefined ? {} : { ml }), ...(contents ? { contents } : {}) }
+      if ((await clover.undo(one.undo)).ok) await keep('bottle', clover.log({ ...its, kind: 'bottle', at: entry.at, d, ...(Object.keys(d).length ? { assumed: Object.keys(d) } : {}) } as NewEntry))
+      return
+    }
+    case 'too': return joinIn(one, entry, tooFor(number))
   }
+}
+
+// "Lark too" writes an entry of Lark's own: at the breast it's the other side, and each of them has their own amount and end.
+async function joinIn({ did }: Receipt, entry: Entry, number: number | undefined) {
+  if (!number) return
+  turnTo(number)
+  const { feeds, sleeps } = logFor(number)
+  const at = entry.at
+  if (did === 'woke' || did === 'stopped') {
+    const theirs = during<Entry>(did === 'woke' ? sleeps : feeds, now.value)
+    if (theirs) await keep(did, clover.stop(theirs.id, Math.max(theirs.at, entry.end ?? now.value)))
+  } else if (did === 'asleep') await add('asleep', 'sleep', { at, running: true })
+  else if (entry.kind === 'breast') {
+    const side = sideOf(entry)
+    await add('started', 'breast', { at, running: true, d: side ? { sides: [{ side: otherSide(side), at }] } : {}, ...(side ? { assumed: ['sides'] } : {}) })
+  } else if (entry.kind === 'diaper') await add('diaper', 'diaper', { at, d: entry.d.what ? { what: entry.d.what } : {} })
+  else await add('bottle', entry.kind as 'bottle', { at, d: (entry as Entry<'bottle'>).d, assumed: Object.keys(entry.d) })
 }
 
 // ---- Questions ----
@@ -227,22 +289,27 @@ export async function sameOne(theirs: Entry) {
   const note = theirs.note ? {} : mine.note ? { note: mine.note } : {}
   if (Object.keys(d).length || note.note) await clover.edit(theirs.id, { ...note, ...(Object.keys(d).length ? { d } : {}) })
   const done = await clover.remove(mine.id)
-  if (done.ok) receipt.value = undefined
+  if (done.ok) leaveReceipt(placeFor(mine), undefined)
 }
 
 // The receipt stays until the next entry, or until nobody has looked for ten minutes. It also goes when the other parent
 // stopped, went on with or removed what it's about, because then its buttons no longer fit.
 export function forgetReceipts() {
   effect(() => {
-    const one = receipt.value
-    if (!one || one.removed || fixing.value) return
-    const entry = clover.entries.value.get(one.id)?.entry
-    const [began, ended] = [['started', 'switched', 'asleep'].includes(one.did), ['stopped', 'woke'].includes(one.did)]
-    if (!entry || (began && !entry.running) || (ended && entry.running)) receipt.value = undefined
+    if (fixing.value) return
+    for (const [number, one] of receipts.value) {
+      if (one.removed) continue
+      const entry = clover.entries.value.get(one.id)?.entry
+      const [began, ended] = [['started', 'switched', 'asleep'].includes(one.did), ['stopped', 'woke'].includes(one.did)]
+      if (!entry || (began && !entry.running) || (ended && entry.running)) leaveReceipt(number, undefined)
+    }
   })
   let left = 0
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') left = running()
-    else if (left && running() - left > 600000) receipt.value = refusal.value = asking.value = undefined
+    else if (left && running() - left > 600000) {
+      receipts.value = new Map()
+      refusal.value = asking.value = undefined
+    }
   })
 }

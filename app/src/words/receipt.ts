@@ -5,7 +5,7 @@ import { amount, diaperWords, lower, minutesOf, sideWords, title, titleInside } 
 import { clockTime, long, type Local } from './time.ts'
 
 export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'other'
-export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'less' | 'more' | 'amount' | 'keepGoing' | 'stillAsleep' | 'endSleep'
+export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'less' | 'more' | 'amount' | 'keepGoing' | 'stillAsleep' | 'endSleep' | 'otherSide' | 'aBottle' | 'too'
 export interface Fix {
   act: FixAct
   name: string
@@ -27,6 +27,9 @@ export interface Done {
   kept?: boolean // False if this phone forgets them when the page closes
   asleep?: boolean // The baby was asleep when this feed started.
   itemName?: string
+  name?: string // Whose it is, with more than one child
+  onShelf?: boolean // Their buttons are on a shelf, which has no other side and no bottle.
+  too?: string // Somebody who could have had the same
 }
 
 const undo: Fix = { act: 'undo', name: 'Undo' }
@@ -68,9 +71,27 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
   return { title: entry.running && entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), small: at, fixes: [undo] }
 }
 
+// With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
+function titleOf({ did, entry, itemName }: Done, name: string, plain: string, local: Local): string {
+  const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
+  if (entry.kind === 'breast' && did === 'started') return `Feeding ${name}${side ? `, ${lower(sideWords[side])}` : ''}`
+  if (did === 'asleep' || did === 'woke' || (did === 'stopped' && isFeed(entry.kind))) return `${name} ${lower(plain)}`
+  if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
+  return `${name}, ${did === 'other' ? titleInside(entry, itemName) : lower(plain)}`
+}
+function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix[] {
+  const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
+  const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
+    ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'It’s the right', tiny: 'Right' } : { name: 'It’s the left', tiny: 'Left' }) }] : []), { act: 'aBottle', name: 'A bottle', tiny: 'Bottle' }]
+    : plain.filter((one) => one !== undo)
+  return [...first, ...(too ? [{ act: 'too' as const, name: `${too} too` }] : []), ...(plain.includes(undo) ? [undo] : [])]
+}
+
 export function receiptSay(one: Done, local: Local): ReceiptSay {
-  if (one.removed) return { title: 'Removed', small: `${titleInside(one.entry, one.itemName)}, ${clockTime(one.entry.at, local)}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
-  const { title: name, small, fixes } = said(one, local)
+  if (one.removed) return { title: 'Removed', small: `${one.name ? `${one.name}, ` : ''}${titleInside(one.entry, one.itemName)}, ${clockTime(one.entry.at, local)}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
+  const plain = said(one, local)
+  const { small } = plain
+  const [name, fixes] = one.name ? [titleOf(one, one.name, plain.title, local), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
   if (one.save === 'saved') return { title: name, small: `${small}, saved`, fixes }
   if (one.save === 'notSaved') return { title: name, small: `${small}, not saved`, wrong: true, fixes }
   // Then where it is matters more than the time, and there's no room for both.

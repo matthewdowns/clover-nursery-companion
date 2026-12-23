@@ -1,6 +1,6 @@
 // More than one child: whom a phone looks at first, and whose buttons stand on Today
-import type { Child } from '../core/index.ts'
-import { endOf, type Log } from './log.ts'
+import { isFeed, type Child, type Entry } from '../core/index.ts'
+import { during, endOf, type Log } from './log.ts'
 
 const DAY = 86400
 const midnight = (day: string) => Date.parse(day) / 1000
@@ -16,3 +16,18 @@ export const isOpen = ({ born }: Child, { feeds, sleeps, diapers }: Log, now: nu
 // Born so close together that somebody could take one for the other
 export const closeTo = (one: string | null, other: string | null) => !!one && !!other && Math.abs(midnight(one) - midnight(other)) <= 31 * DAY
 export const alike = ({ born, id }: Child, all: readonly Child[]) => all.some((one) => one.id !== id && closeTo(one.born, born))
+
+// Whether somebody can say "the other one too" about what was just written down: it has to be possible, and not on their
+// log already.
+export function canJoin(did: string, entry: Entry, { feeds, sleeps, diapers }: Log, now: number): boolean {
+  const none = (all: readonly Entry[], minutes: number) => !all.some((one) => Math.abs(one.at - entry.at) < minutes * 60)
+  switch (did) {
+    case 'started':
+    case 'bottle': return !during(feeds, now) && none(feeds, 30)
+    case 'stopped': return isFeed(entry.kind) && !!during(feeds, now)
+    case 'diaper': return none(diapers, 15)
+    case 'asleep': return !during(sleeps, now)
+    case 'woke': return !!during(sleeps, now)
+    default: return false
+  }
+}

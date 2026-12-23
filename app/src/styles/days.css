@@ -16,12 +16,11 @@
 
 /* Whose days they are */
 .days .ofwhom { z-index: 1; margin: 6px 12px 10px; }
-[data-look=hills] .days .ofwhom { background: var(--tile); color: var(--tile-ink); }
-[data-look=hills] .days .ofwhom label:has(:checked) { background: var(--card); color: var(--card-ink); }
-[data-look=bloom] .days .ofwhom { margin-bottom: 14px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
-[data-look=bloom] .days .ofwhom label:has(:checked) { background: var(--card); color: var(--card-ink); box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 6px 12px -7px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
+[data-look=hills] .days .ofwhom { --whose: var(--tile); --whose-ink: var(--tile-ink); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
+[data-look=bloom] .days .ofwhom { margin-bottom: 14px; --whose: color-mix(in srgb, var(--ink) 8%, transparent); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
+[data-look=bloom] .days .ofwhom label:has(:checked) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 6px 12px -7px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
 [data-look=blocks] .days .ofwhom { margin: 2px 4px 12px; }
-[data-time=night]:not([data-look=blocks]) .days .ofwhom label:has(:checked) { background: var(--disc); color: var(--disc-ink); }
+[data-time=night]:not([data-look=blocks]) .days .ofwhom { --whose-on: var(--disc); --whose-on-ink: var(--disc-ink); }
 
 .pages { position: relative; display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; font-size: calc(15 * var(--px)); }
 .leaf { position: relative; flex: 0 0 100%; direction: ltr; scroll-snap-align: start; height: calc(var(--rows) * var(--row)); display: grid; grid-auto-rows: minmax(0, 1fr); }

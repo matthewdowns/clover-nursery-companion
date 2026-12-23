@@ -84,11 +84,12 @@ function remedy(act: Remedy, n = 0) {
   }
 }
 
-// `children` is what a look puts here when there's nothing to say.
-export function Slot({ children }: { children?: ComponentChildren }) {
+// `children` is what a look puts here when there's nothing to say. Where each child has a place for their own receipt,
+// it's `apart`.
+export function Slot({ children, apart = false }: { children?: ComponentChildren; apart?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const pressed = useRef(false)
-  const what = shown.value
+  const what = apart && shown.value?.is === 'receipt' ? undefined : shown.value
   const mine = receipt.value
   const key = what?.is === 'receipt' ? `${mine?.made}${mine?.removed ? ' removed' : ''}` : what?.is
   // A button that was pressed may leave with its row, so the one that takes its place gets the focus.
