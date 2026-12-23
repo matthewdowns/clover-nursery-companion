@@ -1,6 +1,6 @@
 // Every route the app uses, with its limits and errors. Nothing here keeps anything.
 import type {
-  AccessList, Change, ChangesPage, ChangesReply, Cue, Doses, Entry, EntriesPage, Hello, HistoryPage, JoinReply, Kind, Lights,
+  AccessList, Change, ChangesPage, ChangesReply, Cue, Doses, Entry, EntriesPage, Hello, HistoryPage, JoinReply, Kind, LetIn, Lights,
   LightsWish, Now, RestoreReply, RoomHistory, Settings, Shift, TimeQuality, Wifi, WifiNetworks,
   WifiWish, ZoneSetting,
 } from './types.ts'
@@ -111,9 +111,9 @@ export class Api {
 
   hello = () => this.#ask<Hello>('hello')
 
-  joinWithCode = (code: string, name?: string) => this.#ask<JoinReply>('join', {}, { code, name })
+  joinWithCode = (code: string, name?: string) => this.#ask<LetIn>('join', {}, { code, name })
   askToJoin = (name: string) => this.#ask<JoinReply>('join', {}, { name })
-  checkJoin = (request: number, secret: string) => this.#ask<JoinReply>('join', {}, { request, secret })
+  checkJoin = (request: number, secret: string) => this.#ask<LetIn | { waiting: true }>('join', {}, { request, secret })
 
   access = () => this.#ask<AccessList>('access')
   allow = (request: number, person: number, more: Omit<PersonAccess, 'person'> = {}) =>

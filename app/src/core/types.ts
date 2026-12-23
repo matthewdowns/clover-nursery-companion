@@ -172,9 +172,14 @@ export interface Hello {
   you: You | null
   ended?: boolean
 }
-export type JoinReply =
-  | { waiting: true; request: number; secret: string; phrase: string }
-  | { waiting?: undefined; role: Role; person: number; phone: number }
+export interface LetIn {
+  waiting?: undefined
+  role: Role
+  person: number
+  phone: number
+}
+// To a phone that asks. All three are only sent this once, and collecting the answer takes the first two.
+export type JoinReply = { waiting: true; request: number; secret: string; phrase: string } | LetIn
 
 export interface Reading {
   value: number | null
