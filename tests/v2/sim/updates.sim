@@ -91,3 +91,19 @@ update
 !wait 3
 wifi
 !expect said connected to Home
+
+# Someone at the cable has seen the new image work. It's kept from then on, through a restart too.
+!upload good
+!expect upload 200
+!wait 1
+update
+!expect said Running: app0, on trial
+api keep {}
+!expect said {"api":"keep","reply":{"kept":true},"status":200}
+!wait 1
+!expect said The new firmware passed its trial and is kept.
+reboot
+!wait 2
+!wait 2
+update
+!expect said Running: app0

@@ -732,6 +732,7 @@ void loop() {
     supply.sample(board::supplyPinMillivolts(), now, flowers.lit());
   }
   network.tick(now);
+  if (api.takeKeep()) updates.vouch();
   updates.tick(now, !network.saved() || network.connected());
   if (!updates.onTrial()) storeTask.firmwareKept();
   if (network.joined()) timeService.ntp().start();

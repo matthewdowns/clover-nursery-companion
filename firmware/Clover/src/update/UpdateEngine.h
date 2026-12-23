@@ -80,6 +80,7 @@ class UpdateEngine {
 
 // The first boots of a new image. It marks itself good after 2 minutes of health: running, and
 // on home Wi-Fi if a network is saved. If it never gets there within 10 minutes, it rolls back.
+// Somebody at the cable who has seen it work can vouch for it.
 // A crash or reboot before then rolls back in the bootloader. Pure logic.
 class TrialBoot {
  public:
@@ -91,8 +92,10 @@ class TrialBoot {
     onTrial_ = onTrial;
     since_ = now;
     healthySince_ = 0;
-    healthy_ = false;
+    healthy_ = vouched_ = false;
   }
+
+  void vouch() { vouched_ = true; }
 
   Verdict tick(bool healthy, uint32_t now) {
     if (!onTrial_) return Verdict::None;
@@ -102,7 +105,7 @@ class TrialBoot {
       healthy_ = true;
       healthySince_ = now;
     }
-    if (healthy_ && now - healthySince_ >= healthyMs) {
+    if (vouched_ || (healthy_ && now - healthySince_ >= healthyMs)) {
       onTrial_ = false;
       return Verdict::Keep;
     }
@@ -119,6 +122,7 @@ class TrialBoot {
  private:
   bool onTrial_ = false;
   bool healthy_ = false;
+  bool vouched_ = false;
   uint32_t since_ = 0;
   uint32_t healthySince_ = 0;
 };

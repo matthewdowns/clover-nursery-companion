@@ -261,7 +261,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 
    v1 uses the same scheme, with MD5 where v2 uses SHA-256. The proof is checked, in constant time, before anything is written.
 2. **Write and check.** The image goes into the inactive app slot, one 4 KB block at a time, letting the main loop run in between. Before anything switches, its SHA-256 and size must match the promise, and ESP-IDF must accept it as an app image for this chip.
-3. **Trial boot.** The new image boots on trial: the sketch tells the core it will decide, rather than letting the core mark every image good at boot. The image marks itself good after 2 minutes in a row of health: the loop is running, and it's on home Wi-Fi if a network is saved. No other update is accepted during the trial.
+3. **Trial boot.** The new image boots on trial: the sketch tells the core it will decide, rather than letting the core mark every image good at boot. The image marks itself good after 2 minutes in a row of health: the loop is running, and it's on home Wi-Fi if a network is saved. Someone at the cable who has seen it work can end the trial sooner, with [`api keep {}`](#the-console-for-programs). No other update is accepted during the trial.
 4. **Roll back.**
    - *A crash or any reboot during the trial:* the core's bootloader has rollback enabled (`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE`), so it goes back to the old slot.
    - *Never healthy within 10 minutes,* for example an image that breaks Wi-Fi: the image marks itself bad and restarts into the old slot.
@@ -400,6 +400,7 @@ Each answer is one line that starts with `{"api":`, with the route it was asked 
 | `code` | The setup code for the first phone, and a link that has it: `{"code":"…","link":"http://clover.local/#join=…"}`. `409 joined` once a phone has. |
 | `device` | What this board goes by from its next start, in the form of [`device.json`](#family-build-inputs), the hotspot's password included. `lightsKnown` is false until somebody has said which lights it has, or that it has none. `restart` is true while something waits for a restart. |
 | `device {…}` | Tells the board any part of that. All of what's sent is stored, or none of it. |
+| `keep {}` | Ends the [trial](#updates) of a new firmware. Until then, a restart brings back the one before. |
 
 Nobody is asked who they are: whoever holds the cable holds the board, and could erase it. None of these routes has anything of the family's, and none waits for the records or the files, because the main loop answers them.
 

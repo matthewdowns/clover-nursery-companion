@@ -1922,7 +1922,17 @@ int Api::overCable(const ApiRequest& request, JsonOut& out) {
   if (is("code", false)) return code(out);
   if (is("lights/cue", true)) return cue(request, out);
   if (is("restart", true)) return restart(request, out);
+  if (is("keep", true)) return keep(out);
   return notFound(out);
+}
+
+// Ends the trial of a new firmware, if one is on, so a restart doesn't bring back the one before.
+int Api::keep(JsonOut& out) {
+  keepAsked_ = true;
+  out.open('{');
+  out.key("kept").flag(true);
+  out.close('}');
+  return 200;
 }
 
 // What this board goes by from its next start, in the form of device.json. It has the hotspot's password, so

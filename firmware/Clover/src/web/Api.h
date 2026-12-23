@@ -7,6 +7,7 @@
 // to take.
 #pragma once
 #include <mutex>
+#include <utility>
 #include "../core/StateStore.h"
 #include "../lights/Scenes.h"
 #include "../net/WifiBox.h"
@@ -67,6 +68,8 @@ class Api {
   bool takeClock(uint32_t& utc, uint32_t& at);
   // For the main loop: whether somebody asked for a restart, once, when the reply has had time to leave.
   bool takeRestart(uint32_t now);
+  // For the main loop: whether somebody at the cable has seen this firmware work, once.
+  bool takeKeep() { return std::exchange(keepAsked_, false); }
 
  private:
   struct Result {
@@ -130,6 +133,7 @@ class Api {
   int useNetwork(const ApiRequest& request, JsonOut& out);
   int handover(const ApiRequest& request, JsonOut& out);
   int restart(const ApiRequest& request, JsonOut& out);
+  int keep(JsonOut& out);
   int erase(const ApiRequest& request, JsonOut& out);
   int lights(const ApiRequest& request, JsonOut& out);
   int cue(const ApiRequest& request, JsonOut& out);
@@ -194,6 +198,7 @@ class Api {
   uint32_t clockAt_ = 0;
   bool restartWaiting_ = false;
   uint32_t restartAt_ = 0;
+  bool keepAsked_ = false;  // The main loop's own: it answers the cable.
 };
 
 int apiError(JsonOut& out, int status, const char* code, const char* say);

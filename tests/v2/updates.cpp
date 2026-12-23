@@ -209,6 +209,15 @@ static void trialTests() {
   TrialBoot::Verdict v = TrialBoot::Verdict::None;
   for (int i = 0; v == TrialBoot::Verdict::None; ++i, now += 1000) v = t.tick(i % 100 < 90, now);
   assert(v == TrialBoot::Verdict::RollBack && now - (UINT32_MAX - 1000) >= TrialBoot::limitMs);
+
+  // Somebody saw it work. That counts for this trial only, and means nothing outside of one.
+  t.begin(true, 0);
+  t.vouch();
+  assert(t.tick(false, 1) == TrialBoot::Verdict::Keep && !t.onTrial());
+  t.vouch();
+  assert(t.tick(true, 2) == TrialBoot::Verdict::None);
+  t.begin(true, 3);
+  assert(t.tick(true, 4) == TrialBoot::Verdict::None && t.onTrial());
 }
 
 int main() {
