@@ -10,7 +10,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { diaryDate, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search } from '../../words/days.ts'
 import { dateOf } from './calendar.ts'
 import { itemOf, whoOf } from './day.ts'
-import { marked, matches, textsOf, wordsIn } from './find.ts'
+import { marked, matches, sentencesOf, wordsIn } from './find.ts'
 import { dayNumber, lit } from './model.ts'
 
 const typed = signal('')
@@ -97,7 +97,6 @@ type Written = (typeof lines.value)[number]
 function Line({ line: { one, month, said: [name, more], key, more: same }, before }: { line: Written; before: Written | undefined }) {
   const n = dayNumber(one.at)
   const [date, weekday] = diaryDate(one.at, local.value)
-  const texts = textsOf(one, itemOf(one)?.name).filter((text) => text !== name && text !== more)
   const go = () => {
     lit.value = { id: one.id, day: n }
     goBeyond(dateOf(n))
@@ -114,7 +113,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
         <time>{(!before || before.month !== month || dayNumber(before.one.at) !== n) && <><b>{date}</b>{weekday}</>}</time>
         <span>
           {name && <><b><Marked text={name} /></b><Small all={[more]} /></>}
-          {texts.map((text) => <q key={text}><Marked text={text} /></q>)}
+          {sentencesOf(one).map((text) => <q key={text}><Marked text={text} /></q>)}
           <Small all={[name ? '' : more, whoOf(one)]} />
         </span>
       </button>

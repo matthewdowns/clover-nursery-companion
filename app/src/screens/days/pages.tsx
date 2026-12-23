@@ -26,6 +26,7 @@ export function Pages({ children }: { children: (days: number[], page: number) =
   const box = useRef<HTMLDivElement>(null)
   const settling = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const at = page.value
+  const wide = () => box.current!.getBoundingClientRect().width // To the last fraction, as it adds up over many pages
 
   const settle = () => {
     clearTimeout(settling.current)
@@ -33,20 +34,20 @@ export function Pages({ children }: { children: (days: number[], page: number) =
     if (Math.abs(flow.value - to) < 0.02 && to !== page.value) turn(to - page.value)
   }
   const scrolled = () => {
-    const el = box.current!
-    flow.value = Math.max(0, -el.scrollLeft / el.clientWidth)
+    flow.value = Math.max(0, -box.current!.scrollLeft / wide())
     clearTimeout(settling.current)
     settling.current = setTimeout(settle, 140)
   }
   useLayoutEffect(() => {
     const el = box.current!
-    const to = -at * el.clientWidth
+    const to = -at * wide()
     const far = Math.abs(el.scrollLeft - to)
-    if (far > 1) el.scrollTo({ left: to, behavior: far > el.clientWidth * 1.5 || still() ? 'instant' : 'smooth' })
+    if (far > 1) el.scrollTo({ left: to, behavior: far > wide() * 1.5 || still() ? 'instant' : 'smooth' })
   }, [at])
   useLayoutEffect(() => {
+    flow.value = page.value
     const el = box.current!
-    const sized = new ResizeObserver(() => el.scrollTo({ left: -page.value * el.clientWidth, behavior: 'instant' }))
+    const sized = new ResizeObserver(() => el.scrollTo({ left: -page.value * wide(), behavior: 'instant' }))
     sized.observe(el)
     return () => {
       sized.disconnect()

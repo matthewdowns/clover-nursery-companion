@@ -447,8 +447,9 @@ function week(ctx: Ctx, s: WeekScene, dark: boolean) {
     ctx.strokeStyle = rim
     ctx.lineWidth = lerp(1.4, 3.6, on)
     ctx.stroke()
-    ctx.lineTo(s.w + 6, s.h)
-    ctx.lineTo(-6, s.h)
+    const under = back > 0 ? base + s.gap + 2 : s.h // The next one hides the rest.
+    ctx.lineTo(s.w + 6, under)
+    ctx.lineTo(-6, under)
     ctx.closePath()
     const body = ctx.createLinearGradient(0, base - s.gap, 0, base + s.gap)
     body.addColorStop(0, tone)

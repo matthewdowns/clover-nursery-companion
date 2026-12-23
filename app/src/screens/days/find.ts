@@ -9,10 +9,13 @@ export const wordsIn = (typed: string) => plain(typed).split(/\s+/).filter(Boole
 // Nobody looks for all the feeds, only for what was written beside one. Clover may still have older ones than this phone, too.
 const everyday = new Set<Kind>(['breast', 'bottle', 'tube', 'sleep', 'diaper', 'pump'])
 
+const there = (all: (string | undefined)[]) => all.filter((words) => !!words) as string[]
+// The sentences in an entry
+export const sentencesOf = (one: Entry) => there([one.note, one.kind === 'solids' ? one.d.reaction : one.kind === 'visit' ? one.d.said : ''])
+// And everything else that someone typed
 export function textsOf(one: Entry, itemName = ''): string[] {
-  const more = one.kind === 'solids' ? [one.d.foods, one.d.reaction] : one.kind === 'medicine' ? [one.d.reason] : one.kind === 'visit' ? [one.d.with, one.d.said] : one.kind === 'sleep' ? [one.d.place] : []
   const name = everyday.has(one.kind) || (one.kind === 'note' && !one.d.question) ? '' : title(one, itemName)
-  return [name, one.note, ...more].filter((words) => !!words) as string[]
+  return there([name, one.kind === 'solids' ? one.d.foods : one.kind === 'medicine' ? one.d.reason : one.kind === 'visit' ? one.d.with : one.kind === 'sleep' ? one.d.place : '', ...sentencesOf(one)])
 }
 
 export function matches(one: Entry, words: readonly string[], itemName = '', who = ''): boolean {

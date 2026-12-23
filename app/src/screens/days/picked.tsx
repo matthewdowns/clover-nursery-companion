@@ -15,7 +15,7 @@ import { first, isHere, lit, logOn, pick, picked, stuck, today } from './model.t
 import { RoomLane } from './room.tsx'
 import { Hours } from './strip.tsx'
 
-// A swipe across it goes to the day before or after, and it follows the finger a little on the way.
+// A swipe across it goes to the day before or after, and it follows the finger a little on the way. A mouse has the arrows.
 function useSwipe() {
   const box = useRef<HTMLElement>(null)
   const from = useRef<{ id: number; x: number; y: number } | undefined>(undefined)
@@ -34,7 +34,7 @@ function useSwipe() {
   }
   return {
     ref: box, onPointerUp: end, onPointerCancel: end, onPointerMove: (e: PointerEvent) => { if (from.current) pull(aside(e)) },
-    onPointerDown: (e: PointerEvent) => { if (e.isPrimary && !e.button) from.current = { id: e.pointerId, x: e.clientX, y: e.clientY } },
+    onPointerDown: (e: PointerEvent) => { if (e.isPrimary && e.pointerType !== 'mouse') from.current = { id: e.pointerId, x: e.clientX, y: e.clientY } },
   }
 }
 
@@ -62,7 +62,9 @@ export function Picked() {
         {old && <p class="old">{old}</p>}
       </header>
       <div class="about" key={n} style={{ '--from': `${from}px` }}>
-        <p class="sums">{(countOn(n) ? summed(n) : [isHere(n) ? nothing : stuck.value ? notHere : fetching]).map((one) => <span key={one}>{one}</span>)}</p>
+        {countOn(n) || isHere(n)
+          ? <p class="sums">{(countOn(n) ? summed(n) : [nothing]).map((one) => <span key={one}>{one}</span>)}</p>
+          : <p class="usual late" key={String(stuck.value)}>{stuck.value ? notHere : fetching}</p>}
         {!ago && beside.value.length > 0 && <p class="usual">{beside.value.map((one) => <span key={one}>{one}</span>)}</p>}
         <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />
         <RoomLane n={n}><Hours n={n} /></RoomLane>

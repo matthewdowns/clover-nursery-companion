@@ -113,6 +113,7 @@ let asking = false
 async function load(from: number) {
   if (asking || from >= known.value) return
   asking = true
+  stuck.value = false
   const all = await clover.loadFrom(from)
   asking = false
   batch(() => {

@@ -10,6 +10,7 @@ import { open } from '../../ui/route.ts'
 import { inList, milkWords, saveWords, tied } from '../../words/days.ts'
 import { clockTime } from '../../words/time.ts'
 import { itemOf, whoOf } from './day.ts'
+import { sentencesOf } from './find.ts'
 import { isHere, lit, logOn, stuck } from './model.ts'
 
 const groups: Partial<Record<Entry['kind'], string>> = { breast: 'fed', bottle: 'fed', tube: 'fed', sleep: 'slept', diaper: 'changed', note: 'noted', first: 'noted first' }
@@ -18,6 +19,7 @@ const groups: Partial<Record<Entry['kind'], string>> = { breast: 'fed', bottle: 
 function Line({ one, sameMilk, led }: { one: Entry; sameMilk: boolean; led: boolean }) {
   const [words, more] = inList(one, now.value, local.value, itemOf(one))
   const quiet = [sameMilk && isFeed(one.kind) ? '' : more, whoOf(one), saveWords(clover.entries.value.get(one.id)?.save)].filter(Boolean)
+  const said = sentencesOf(one).map((text) => <q key={text} class={text.length > 120 ? 'long' : ''}>{text}</q>)
   const loud = one.kind === 'note' || one.kind === 'first'
   const hours = one.kind === 'sleep' ? (Math.min(endOf(one), now.value) - one.at) / 3600 : 0
   const line = useRef<HTMLLIElement>(null)
@@ -33,11 +35,10 @@ function Line({ one, sameMilk, led }: { one: Entry; sameMilk: boolean; led: bool
         <time>{one.kind === 'first' && one.d.timeUnknown ? '' : clockTime(one.at, local.value)}</time>
         <i>{one.kind === 'first' && <Flower shape={shapeOf(one.by)} size={18} />}</i>
         <span>
-          {one.kind === 'note' && one.note && <q>{one.note}</q>}
           {words && <b>{tied(words)}</b>}
-          {loud && one.kind !== 'note' && one.note && <q>{one.note}</q>}
+          {loud && said}
           {quiet.map((part) => <small key={part}>{part}</small>)}
-          {!loud && one.note && <q>{one.note}</q>}
+          {!loud && said}
         </span>
       </button>
     </li>

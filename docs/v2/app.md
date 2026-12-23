@@ -88,7 +88,7 @@ Dragging across the picture goes back in time, and the whole screen goes with it
 
 ### Where else the day is drawn
 
-- **Days** draws 8 days of ridges in Hills, a month of small flowers in Bloom, and 8 rows in Blocks.
+- **Days** draws a ridge for each day in Hills, five weeks of small flowers in Bloom, and a row for each day in Blocks.
 - **The strip** of a picked day is the same in every look: 24 hours in a line.
 - **The month's poster** in [the Book](#the-book) puts every day of a month on one page.
 
@@ -436,15 +436,19 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 
 | Look | The picture | At once |
 | --- | --- | --- |
-| Hills | A ridge for each day, the newest in front | 8 days |
-| Bloom | A small flower for each day, in a calendar | A month |
-| Blocks | A strip for each day, one under the other | 8 days |
+| Hills | A ridge for each day, the newest in front, with lights where the feeds were. Turning the page walks back through them | 8 days on most phones |
+| Bloom | A small flower for each day, with its date in the middle and its sleep around it, in a calendar that ends with this week | 5 weeks |
+| Blocks | A strip for each day, the newest at the bottom, and the picked one is a block of its own | 8 days on most phones |
 
-- Tap a day to pick it. The arrows, or a swipe, turn to earlier days.
-- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list.
-- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours. The caption is always "What was logged, and how the room was." Nothing links the two.
-- **Search,** top right, covers notes, names, foods, medicines and firsts, with a chip for each kind in use.
-- **An empty day** is flat land, a dot in the calendar or an empty strip, and the sheet says "Nothing written". There's no average line and no best day.
+- A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The hours stand where they were, also when the clocks change.
+- The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one.
+- Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
+- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list. Milk is added up only when every bottle has its amount.
+- **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a first stands in large letters. Names are there only for what someone else gave or wrote.
+- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. The caption is always "What was logged, and how the room was." Nothing links the two.
+- **Search,** top right, is the diary: it opens with everything that was written down, month by month, before anyone types. It covers notes, names, foods, medicines and firsts, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more like this". Tapping a line goes to its day and shows it there, and Back returns to the search.
+- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "Nothing written". There's no average line and no best day.
+- **On its side,** a phone has the picture on the left and the picked day on the right.
 
 ### The visit sheet
 
@@ -540,8 +544,8 @@ An insight is a fact from this family's own log, with how much it rests on.
 | Insight | Where | Rule |
 | --- | --- | --- |
 | Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 45 min and ignores gaps over 8 h. "Lately, about every 2 h 40 min" |
-| Today beside usual | Open day | Compared at the same hour with the last 7 logged days, as a range: "5 feeds by now. Usually 4 to 6." Hidden under 5 logged days, or when the range is wider than its middle |
-| Longest sleep | Days | "Longest logged sleep, 3 h 20 min" |
+| Today beside usual | Days, under today's totals | Compared at the same hour with the last 7 logged days, as a range without the most unusual day at each end: "5 feeds", and under it "Usually 4 to 6 feeds by now." Hidden under 5 logged days, or when the range is wider than its middle |
+| Longest sleep | Days, in the totals | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
