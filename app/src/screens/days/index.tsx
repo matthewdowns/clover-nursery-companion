@@ -20,7 +20,7 @@ const pictures = { hills: HillsDays, bloom: BloomDays, blocks: BlocksDays }
 function fit(box: HTMLElement) {
   const [leaves, sheet] = ['.pages', '.picked'].map((one) => box.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
   const [w, h] = [leaves.clientWidth, box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom)]
-  const free = h - (sheet.offsetLeft ? 0 : clamp(h * 0.38, 190, 430)) - leaves.offsetTop - 12
+  const free = h - (sheet.offsetLeft ? 0 : clamp(h * 0.38, 190, 430)) - leaves.offsetTop - (look.value === 'hills' ? 38 : 12) // The hills have their hours below them.
   const bloom = look.value === 'bloom'
   const cell = w / 7
   room.value = bloom ? clamp(Math.round(free / cell), 4, w > 480 ? 7 : 5) : clamp(Math.floor(free / 44), 5, 14)

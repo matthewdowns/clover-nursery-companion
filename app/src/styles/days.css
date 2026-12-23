@@ -23,9 +23,9 @@
 :where(.days) .day:active { scale: none; }
 :where(.days) .day:focus-visible { outline-offset: -3px; border-radius: 14px; }
 
-[data-look=hills] .pages { font-size: min(calc(15 * var(--px)), var(--row) / 2); margin-top: calc(var(--row) * (1.2 + .8 * max(0, 4 - var(--rows)))); }
+[data-look=hills] .pages { font-size: min(calc(15 * var(--px)), var(--row) / 2); margin-top: calc(var(--row) * (.6 + .8 * max(0, 4 - var(--rows)))); }
 [data-look=hills] :where(.days) .day [data-words] { display: none; } /* The drawing has the names. */
-[data-look=hills] .days .picture { padding-bottom: 4px; background: var(--ground); }
+[data-look=hills] .days .picture { padding-bottom: calc(4px + var(--row) * .6); background: var(--ground); } /* The hours stand below the days. */
 
 [data-look=bloom] .pages { margin: 0 6px; }
 [data-look=bloom] .leaf { grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -80,6 +80,8 @@
 .late { animation: appear .2s .4s both; }
 :where(.days) .about > .strip { margin-top: 12px; }
 .room-lines { display: block; width: 100%; height: 34px; margin: 2px 0; overflow: visible; color: var(--sheet-soft); }
+.room-lines, .room-words { transition: opacity .2s; }
+.to-come { opacity: 0; }
 .room-lines path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .room-lines path + path { stroke-dasharray: 0 3.5; stroke-width: 2; }
 .room-words { font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }

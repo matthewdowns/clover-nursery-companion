@@ -24,8 +24,15 @@ function dialIn(page: HTMLElement, w: number) {
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
   // The words in the dial can't grow. Where they'd be too small to read, they stand by themselves.
   const small = document.documentElement.dataset.size === 'large' && !(expecting.value && fits > 0.8)
-  const size = small || fits < 0.55 ? 0 : fits
-  return { top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
+  if (small || fits < 0.55) {
+    // Then all of it is paper, with a smaller flower under the words if there's room.
+    const words = page.querySelector<HTMLElement>('.words')!
+    const under = words.offsetTop + words.offsetHeight
+    const own = Math.min(0.54, (floor - under - 10) / (reach * 2 + 8))
+    return { plain: true, top: -w, dock, size: own > 0.36 ? own : 0, x: w / 2, y: (under + floor) / 2 }
+  }
+  const size = fits
+  return { plain: false, top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
 }
 
 function bloom(canvas: HTMLCanvasElement): Paint {
@@ -40,7 +47,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
   return (ctx, w, h, time) => {
     const [t, view] = [today.value - behind.value, atHours.value - behind.value]
     const dial = dialIn(page, w)
-    page.classList.toggle('plain', !dial.size)
+    page.classList.toggle('plain', dial.plain)
     words.style.setProperty('--dial', dial.size.toFixed(4))
     words.style.top = `${dial.y}px`
     const live = <T extends { t: number }>(list: readonly T[]) => list.filter((one) => one.t <= Math.min(t, view + 0.02) && view - one.t < around)
@@ -99,7 +106,7 @@ export function BloomToday() {
               ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
           </h1>
-          {s.pieces.length > 0 && <p class="detail">{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
+          {s.pieces.length > 0 && <p class={s.ago ? 'detail' : 'detail twice'}>{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
           {s.more && <p class="more">{s.more}</p>}
           <Over of={told.value} />
         </div>

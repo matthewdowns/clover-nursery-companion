@@ -10,6 +10,7 @@ export const notHere = 'This day isn\u2019t on this phone yet. It comes as soon 
 export const fetching = 'Asking Clover for this day.'
 export const addTo = 'Add to this day'
 export const caption = 'What was logged, and how the room was.'
+export const noRoom = 'No readings of the room that day.'
 
 // The day of the week that a calendar starts with: 0 is Sunday.
 export function weekStart(language: string): number {

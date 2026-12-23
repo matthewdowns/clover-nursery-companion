@@ -82,11 +82,13 @@ export const expecting = computed(() => !!child.value && !child.value.born)
 // The flowers on the wall: both, only the left one, or none if Clover was built without
 export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
 
-// This Clover was built without its air sensor and without its lights.
-export const bare = computed(() => {
+// This Clover was built without its air sensor.
+export const unmeasured = computed(() => {
   const room = clover.state.value.now?.room
-  return !!room && !flowers.value.length && [room.temperatureC, room.humidityPercent, room.co2Ppm].every(({ quality, age }) => quality === 'missing' && age === null)
+  return !!room && [room.temperatureC, room.humidityPercent, room.co2Ppm].every(({ quality, age }) => quality === 'missing' && age === null)
 })
+// And without its lights too
+export const bare = computed(() => unmeasured.value && !flowers.value.length)
 
 const units = said(() => clover.units.value)
 export const local = computed((): Local => ({ zone: clover.zone.value, units: units.value, twelve: twelveHours(choices.value), language: navigator.language }))

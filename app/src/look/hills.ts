@@ -403,7 +403,7 @@ const readable = (on: string, dark: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? dark : '#fff'
 }
 
-// The days as ridges, the oldest far away and the newest in front. The ground is flat under their names.
+// The days as ridges, the oldest far away and the newest in front. Each begins flat, and there its name stands.
 function week(ctx: Ctx, s: WeekScene, dark: boolean) {
   const p = paints(s.sky)
   const horizon = s.ground - s.gap * (s.count - 0.55)
@@ -427,18 +427,21 @@ function week(ctx: Ctx, s: WeekScene, dark: boolean) {
   const x = (t: number) => left + (t / 24) * wide
   const tones = [...p.ridge, p.front[0]!, mix(p.front[0]!, p.ground, 0.4)]
   const names: (() => void)[] = []
+  const bodyAt = (back: number) => {
+    const k = 1 - clamp(back / Math.max(3, s.count - 1))
+    const tone = ramp(tones, k)
+    return { k, tone, foot: mix(mix(tone, p.haze[0]!, lerp(0.46, 0.2, k)), p.ground, smooth(1 - back)) }
+  }
   ctx.textAlign = 'left'
   for (let ago = Math.ceil(s.away + s.count); ago > s.away - 1; ago--) {
     const one = s.ridge(ago)
     const back = ago - s.away // How far back it stands. In front it's 0, and below that it has gone by.
     const there = clamp(1 + back) * clamp(s.count - back)
     if (!one || there <= 0) continue
-    const k = 1 - clamp(back / Math.max(3, s.count - 1))
+    const { k, tone, foot } = bodyAt(back)
     const { on } = one
     const base = s.ground - s.gap * back
     const high = s.gap * 1.12 * smooth(s.rise * 1.6 - (0.6 * k * s.count) / 8)
-    const tone = ramp(tones, k)
-    const foot = mix(mix(tone, p.haze[0]!, lerp(0.46, 0.2, k)), p.ground, smooth(1 - back))
     const y = (t: number) => base - one.land(t) * high * smooth(t + 1)
 
     ctx.globalAlpha = there
@@ -471,15 +474,17 @@ function week(ctx: Ctx, s: WeekScene, dark: boolean) {
       glow(ctx, at, up, lerp(8, 15, on), [[0, dark ? 'rgba(255,180,105,.75)' : 'rgba(255,222,172,.9)'], [1, 'rgba(255,164,104,0)']])
       disc(ctx, at, up, lerp(2.1, 3.6, on), dark ? '#ffb469' : '#fff6e2')
     }
+    // A name stands on the flat start of its own ridge, so what's behind it is the day before, or the sky.
+    const behind = back + 1 < s.count ? bodyAt(back + 1) : undefined
     names.push(() => {
-      const middle = base + s.gap / 2
+      const middle = base - s.letters * 0.9 - 5
       const write = (weight: number, colour: string, alpha: number) => {
         ctx.globalAlpha = there * alpha
         ctx.font = `${weight} ${s.letters}px ${text}`
         ctx.fillStyle = colour
         ctx.fillText(one.name, 24, middle + s.letters * 0.36)
       }
-      write(600, dark ? '#b87039' : readable(mix(tone, foot, 0.75), p.ground), 1 - on)
+      write(600, dark ? '#b87039' : readable(behind ? mix(behind.tone, behind.foot, 0.8) : p.sky[5]!, p.ground), 1 - on)
       if (!on) return
       ctx.globalAlpha = there * on
       ctx.fillStyle = dark ? '#ef9a50' : '#fff4e2'
