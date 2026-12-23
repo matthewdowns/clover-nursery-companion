@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact'
 import { useId } from 'preact/hooks'
 import type { FlowerName } from '../../core/index.ts'
-import { child, clover, family } from '../../state.ts'
+import { children, clover, family } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 
 export type Glow = 'fine' | 'off' | 'unplugged' | 'power' | 'part' | 'wifi' | 'clock' | 'hotspot'
@@ -34,10 +34,10 @@ const Lamp = ({ side, light }: { side: FlowerName; light: string }) => (
   </g>
 )
 
-// On the planter there's room for one word of a dozen letters.
-const nameOn = (name = '') => {
-  const [first = ''] = name.trim().split(/\s+/)
-  return first.length > 12 ? '' : first
+// On the planter there's room for a dozen letters: one word, or two short ones.
+const nameOn = () => {
+  const all = children.value.map(({ name }) => name.trim().split(/\s+/)[0]).filter(Boolean).join(' & ')
+  return all.length > 12 ? '' : all
 }
 
 interface Props {
@@ -77,7 +77,7 @@ export function Box({ glow = 'fine', waves, view = '-60 -10 120 172', planter = 
         <Lamp side="right" light={`${id}r`} />
         <g class="planter" transform={`translate(0 ${planter})`}>
           <path d="M-48 112h96v34a6 6 0 0 1-6 6h-84a6 6 0 0 1-6-6Z" />
-          {named && <text y="136.5">{nameOn(child.value?.name)}</text>}
+          {named && <text y="136.5">{nameOn()}</text>}
         </g>
         {children}
       </g>
