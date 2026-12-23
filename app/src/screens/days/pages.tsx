@@ -1,0 +1,88 @@
+// The days in view. A swipe or the arrows turn the page, and the phone itself does the moving.
+import { computed, signal } from '@preact/signals'
+import type { ComponentChildren } from 'preact'
+import { useLayoutEffect, useRef } from 'preact/hooks'
+import { still } from '../../look/canvas.ts'
+import { clamp } from '../../look/day.ts'
+import { local, look } from '../../state.ts'
+import { dayLabel } from '../../words/days.ts'
+import { countOn, summed } from './day.ts'
+import { dayOf, daysOn, first, onPage, pageOf, pages, pick, picked, rows, today, turn } from './model.ts'
+
+export const flow = signal(0) // The page in view. It's in between two of them while one turns.
+const nearest = computed(() => Math.round(flow.value))
+export const page = computed(() => pageOf(picked.value))
+export const resting = computed(() => Math.abs(flow.value - page.value) < 0.02)
+
+// While the page turns, the day that passes where the picked one was
+export const passing = computed(() => {
+  const [far, turned] = [flow.value - page.value, look.value === 'hills' ? rows.value : 1]
+  return clamp(picked.value - Math.round(far * turned) * (onPage.value / turned), first.value, today.value)
+})
+
+let byKey = false // The focus goes with the picked day.
+
+export function Pages({ children }: { children: (days: number[], page: number) => ComponentChildren }) {
+  const box = useRef<HTMLDivElement>(null)
+  const settling = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const at = page.value
+
+  const settle = () => {
+    clearTimeout(settling.current)
+    const to = nearest.value
+    if (Math.abs(flow.value - to) < 0.02 && to !== page.value) turn(to - page.value)
+  }
+  const scrolled = () => {
+    const el = box.current!
+    flow.value = Math.max(0, -el.scrollLeft / el.clientWidth)
+    clearTimeout(settling.current)
+    settling.current = setTimeout(settle, 140)
+  }
+  useLayoutEffect(() => {
+    const el = box.current!
+    const to = -at * el.clientWidth
+    const far = Math.abs(el.scrollLeft - to)
+    if (far > 1) el.scrollTo({ left: to, behavior: far > el.clientWidth * 1.5 || still() ? 'instant' : 'smooth' })
+  }, [at])
+  useLayoutEffect(() => {
+    const el = box.current!
+    const sized = new ResizeObserver(() => el.scrollTo({ left: -page.value * el.clientWidth, behavior: 'instant' }))
+    sized.observe(el)
+    return () => {
+      sized.disconnect()
+      clearTimeout(settling.current)
+    }
+  }, [])
+
+  const key = (e: KeyboardEvent) => {
+    const down = look.value === 'bloom' ? 7 : 1
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -down, ArrowDown: down, PageUp: -onPage.value, PageDown: onPage.value, Home: -Infinity, End: Infinity }[e.key]
+    if (by === undefined || e.altKey || e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    const to = clamp(picked.value + by, first.value, today.value)
+    byKey = to !== picked.value
+    if (byKey) pick(to)
+  }
+  return (
+    <div class={`pages ${resting.value ? '' : 'turning'}`} ref={box} style={{ '--rows': rows.value }} onScroll={scrolled} onScrollEnd={settle} onKeyDown={key}>
+      {Array.from({ length: pages.value }, (_, i) => (
+        <div class="leaf" key={i} inert={i !== at}>{Math.abs(i - nearest.value) < 2 || i === at ? children(daysOn(i), i) : null}</div>
+      ))}
+    </div>
+  )
+}
+
+export function DayButton({ n, children }: { n: number; children?: ComponentChildren }) {
+  const box = useRef<HTMLButtonElement>(null)
+  const on = n === picked.value
+  useLayoutEffect(() => {
+    if (on && byKey) box.current!.focus({ preventScroll: true })
+    if (on) byKey = false
+  }, [on])
+  return (
+    <button
+      ref={box} class={`day ${countOn(n) ? '' : 'bare'}`} aria-pressed={on} tabIndex={on ? 0 : -1} onClick={() => pick(n)}
+      aria-label={dayLabel(dayOf(n).from, today.value - n, summed(n), countOn(n), local.value)}
+    ><span class="face" aria-hidden="true">{children}</span></button>
+  )
+}

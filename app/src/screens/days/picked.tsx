@@ -1,0 +1,74 @@
+// The day someone picked: its name, what it adds up to, its strip and its entries
+import { useLayoutEffect, useRef } from 'preact/hooks'
+import { still } from '../../look/canvas.ts'
+import { clamp } from '../../look/day.ts'
+import { child, family, local, now } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { open } from '../../ui/route.ts'
+import { Strip } from '../../ui/strip.tsx'
+import { addTo, dateName, dayName, fetching, notHere, nothing } from '../../words/days.ts'
+import { age } from '../../words/time.ts'
+import { dateOf } from './calendar.ts'
+import { beside, countOn, summed, until } from './day.ts'
+import { List } from './list.tsx'
+import { first, isHere, lit, logOn, pick, picked, stuck, today } from './model.ts'
+import { RoomLane } from './room.tsx'
+import { Hours } from './strip.tsx'
+
+// A swipe across it goes to the day before or after, and it follows the finger a little on the way.
+function useSwipe() {
+  const box = useRef<HTMLElement>(null)
+  const from = useRef<{ id: number; x: number; y: number } | undefined>(undefined)
+  const aside = (e: PointerEvent) => {
+    const one = from.current
+    if (one?.id !== e.pointerId) return 0
+    const [dx, dy] = [e.clientX - one.x, e.clientY - one.y]
+    return Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5 ? dx : 0
+  }
+  const pull = (dx: number) => box.current!.style.setProperty('--aside', still() ? '0px' : `${Math.round(dx * 0.4)}px`)
+  const end = (e: PointerEvent) => {
+    const dx = aside(e)
+    from.current = undefined
+    pull(0)
+    if (e.type === 'pointerup' && Math.abs(dx) > 56) pick(clamp(picked.value - Math.sign(dx), first.value, today.value))
+  }
+  return {
+    ref: box, onPointerUp: end, onPointerCancel: end, onPointerMove: (e: PointerEvent) => { if (from.current) pull(aside(e)) },
+    onPointerDown: (e: PointerEvent) => { if (e.isPrimary && !e.button) from.current = { id: e.pointerId, x: e.clientX, y: e.clientY } },
+  }
+}
+
+export function Picked() {
+  const n = picked.value
+  const { day, drawn } = logOn(n)
+  const ago = today.value - n
+  const born = child.value?.born
+  const swipe = useSwipe()
+  const was = useRef(n)
+  const from = Math.sign(n - was.current) * 22
+  // Another day starts from its top, right under its name, unless the search led to something in it.
+  useLayoutEffect(() => {
+    was.current = n
+    if (lit.value?.day === n) return
+    const page = swipe.ref.current!.parentElement!
+    page.scrollTop = Math.min(page.scrollTop, swipe.ref.current!.offsetTop)
+  }, [n])
+  const old = born && !family.value.paused ? age(born, day.from + 43200, local.value) : ''
+  return (
+    <section class="picked" {...swipe}>
+      <header>
+        <h2>{dayName(day.from, ago, local.value)}</h2>
+        <p>{dateName(day.from, now.value, local.value)}</p>
+        {old && <p class="old">{old}</p>}
+      </header>
+      <div class="about" key={n} style={{ '--from': `${from}px` }}>
+        <p class="sums">{(countOn(n) ? summed(n) : [isHere(n) ? nothing : stuck.value ? notHere : fetching]).map((one) => <span key={one}>{one}</span>)}</p>
+        {!ago && beside.value.length > 0 && <p class="usual">{beside.value.map((one) => <span key={one}>{one}</span>)}</p>}
+        <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />
+        <RoomLane n={n}><Hours n={n} /></RoomLane>
+        <List n={n} />
+        <button class="wide add" onClick={() => open(`past/${dateOf(n)}`)}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
+      </div>
+    </section>
+  )
+}
