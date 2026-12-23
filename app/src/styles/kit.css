@@ -53,6 +53,14 @@ legend { padding: 0; }
 .call { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
 .call small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); opacity: .8; }
 
+/* How bright. `--far` is how far along it is, from 0 to 1. Its colour is `--light`, or `--lit` and `--knob` if they're set. */
+.dimmer { appearance: none; display: block; width: 100%; height: 48px; margin: 4px 0 0; background: none; cursor: pointer; --track: linear-gradient(90deg, var(--lit, var(--light)) calc(17px + (100% - 34px) * var(--far)), var(--line) 0); }
+.dimmer::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--track); }
+.dimmer::-moz-range-track { height: 14px; border-radius: 7px; background: var(--track); }
+.dimmer::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 50%; background: var(--knob, #fff5ea); box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
+.dimmer::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--knob, #fff5ea); box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
+[data-time=night] .dimmer { filter: brightness(.7) saturate(1.2); }
+
 /* Everyone's own flower: a colour for light grounds, and one for dark */
 [data-flower=marigold] { --light: #c2410c; --dark: #ff9e6b; }
 [data-flower=peony] { --light: #b4236b; --dark: #ff8fbf; }
