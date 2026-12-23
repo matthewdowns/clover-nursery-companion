@@ -75,7 +75,7 @@ function ForDoctor() {
       <List title={words.medicines} all={facts.medicines} sheet="medicine" />
       <List title={words.temperatures} all={facts.temperatures} sheet="temperature" />
       <List title={words.sizes} all={facts.sizes} sheet="growth" />
-      {last && <Row name={words.lastVisit(last.at, local.value)} note={last.d.said} onClick={() => open(`doctor/${last.id}`)} />}
+      {last && <Group><Row name={words.lastVisit(last.at, local.value)} note={last.d.said} onClick={() => open(`doctor/${last.id}`)} /></Group>}
       <Paper facts={facts} questions={questions.filter((one) => !isAsked(one)).map((one) => one.note!)} since={shortDate(from, local.value)} />
     </Sheet>
   )

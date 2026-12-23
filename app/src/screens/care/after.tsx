@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { clover, entries, local, theChild } from '../../state.ts'
-import { Field, Row } from '../../ui/kit.tsx'
+import { Field, Group, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -41,7 +41,7 @@ export function After({ old }: { old?: Entry<'visit'> }) {
   return (
     <Sheet title={words.afterVisit} kind="care after" foot={<button class="wide chief" disabled={!some} onClick={() => void save()}>{words.save}</button>}>
       {!old && <InView />}
-      {old ? theirs && <Row name={words.measurements} value={words.sizesLine(theirs.d as Entry<'growth'>['d'], local.value)} onClick={() => open(`growth/${theirs.id}`)} /> : (
+      {old ? theirs && <Group title={words.measurements}><Row name={words.sizesLine(theirs.d as Entry<'growth'>['d'], local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group> : (
         <>
           <Sizes typed={typed} onType={setTyped} folded />
           {measured && <Field name={words.percentile} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
