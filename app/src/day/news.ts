@@ -1,6 +1,7 @@
 // What's worth telling someone who opens the app, the most important first. It's worked out from the log. What this
 // phone has told already is for whoever asks.
 import { civil, isFeed, utcOf, type Child, type Entry, type RoomHistory, type Zone } from '../core/index.ts'
+import { arrived, isFor } from './letters.ts'
 import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
@@ -12,8 +13,9 @@ export type News = { id: string } & (
   | { is: 'back' }
   | { is: 'out' } // Nobody logged a thing for some hours of the day.
   | { is: 'pinned'; note: Entry<'note'> }
-  | { is: 'letter'; letter: Entry<'letter'> }
+  | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
   | { is: 'heart'; heart: Entry<'heart'> }
+  | { is: 'taken'; turn: Entry<'turn'> } // Somebody has yours.
   | { is: 'month'; months: number }
   | { is: 'firstDay'; day: number }
   | { is: 'settled' }
@@ -31,6 +33,7 @@ export interface Facts {
   visit: Visit
   now: number
   me: number | undefined
+  people: readonly { number: number; name: string }[]
   night: boolean
   quiet: Quiet
   zone: Zone
@@ -42,9 +45,9 @@ type Rule = (facts: Facts) => News | undefined
 const HOUR = 3600
 const DAY = 24 * HOUR
 
-const isCare = (one: Entry) => isFeed(one.kind) || ['diaper', 'sleep', 'solids', 'medicine', 'temperature', 'pump', 'bath', 'tummy', 'custom'].includes(one.kind)
+export const isCare = (one: Entry) => isFeed(one.kind) || ['diaper', 'sleep', 'solids', 'medicine', 'temperature', 'pump', 'bath', 'tummy', 'custom'].includes(one.kind)
 // Asleep is what one is at night, so a sleep is nothing to tell in the morning.
-const isUp = (one: Entry) => isCare(one) && one.kind !== 'sleep'
+export const isUp = (one: Entry) => isCare(one) && one.kind !== 'sleep'
 const dayNumber = (utc: number, zone: Zone) => Math.floor((utc + zone.offsetAt(utc)) / DAY)
 const daysOld = ({ now, zone, child }: Facts) => (child?.born ? dayNumber(now, zone) - Date.parse(child.born) / 1000 / DAY : -1)
 
@@ -70,9 +73,13 @@ function lastNight({ visit: { at }, zone, quiet: { quietStartMinute: from, quiet
 
 // ---- The rules ----
 
+// Theirs waits until someone has it. That somebody has yours is good to know before lying down.
 const turn: Rule = ({ entries, me, now }) => {
   const one = entries.find((each) => each.kind === 'turn')
-  return one?.kind === 'turn' && one.by !== me && !one.d.takenAt && now - one.at < DAY ? { is: 'turn', id: `turn:${one.id}`, turn: one } : undefined
+  if (one?.kind !== 'turn') return undefined
+  const { takenAt } = one.d
+  if (one.by !== me) return !takenAt && now - one.at < DAY ? { is: 'turn', id: `turn:${one.id}`, turn: one } : undefined
+  return takenAt && now - takenAt < 2 * HOUR ? { is: 'taken', id: `taken:${one.id}`, turn: one } : undefined
 }
 
 // Once a night. A night is counted by the noon before it.
@@ -129,9 +136,12 @@ const written: Rule = (facts) => {
   return one?.is === 'pinned' && one.note.by !== facts.me && one.note.at > facts.visit.from ? one : undefined
 }
 
-const letter: Rule = ({ entries, now }) => {
-  const one = entries.find((each) => each.kind === 'letter' && !!each.d.opens && each.d.opens <= now && !each.d.openedAt)
-  return one?.kind === 'letter' ? { is: 'letter', id: `letter:${one.id}`, letter: one } : undefined
+// At night, only one that was to open at the night feed
+const letter: Rule = ({ entries, me, people, now, night, zone, quiet }) => {
+  const others = people.flatMap((each) => (each.number === me ? [] : each.name))
+  const one = entries.find((each) => each.kind === 'letter' && arrived(each, now) && isFor(each, others))
+  if (one?.kind !== 'letter' || (night && !(now - one.d.opens! < 12 * HOUR && isQuiet(one.d.opens!, zone, quiet)))) return undefined
+  return { is: 'letter', id: `letter:${one.id}`, letter: one, toYou: people.some((each) => each.number === me && each.name === one.d.to) }
 }
 
 const heart: Rule = ({ entries, me, now }) => {
@@ -169,11 +179,13 @@ const kind: Rule = ({ now, zone }) => {
   return { is: 'kind', id: `kind:${day}`, day }
 }
 
-const byNight: readonly Rule[] = [turn, sleepy, latest]
+const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
 const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, letter, heart, month, firstDay, settled, thisDay, kind]
 const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
 
-export function newsOf(facts: Facts): News[] {
+export function newsOf(given: Facts): News[] {
+  // What hasn't reached Clover yet has nobody's name on it, because it's from this phone.
+  const facts = { ...given, entries: given.entries.map((one) => (one.rev ? one : { ...one, by: given.me })) }
   const grave = isGrave(facts)
   const waits = (rule: Rule) => (cheerful.has(rule) && (grave || facts.paused)) || (rule === firstDay && facts.paused)
   return (facts.night ? byNight : byDay).flatMap((rule) => (waits(rule) ? [] : rule(facts) ?? []))

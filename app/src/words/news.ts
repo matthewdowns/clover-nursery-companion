@@ -102,12 +102,13 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, local, 
     case 'back': return { words: 'Lovely to see you.' }
     case 'out': return { words: 'Been out? Add the day in one go.', open: 'catchup' }
     case 'pinned': return { words: news.note.note ?? '', open: `entry/${news.note.id}` }
-    case 'letter': return { words: 'A letter has opened.', open: `letter/${news.letter.id}` }
+    case 'letter': return { words: news.toYou ? `A letter from ${by(news.letter)}.` : `A letter to ${news.letter.d.to || baby} has opened.`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: news.heart.d.text ? `${by(news.heart)}: “${news.heart.d.text}”` : `A heart from ${by(news.heart)}.`, open: `heart/${news.heart.id}` }
+    case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} has got it.`, open: `turn/${news.turn.id}` }
     case 'month': return { words: `${baby} is ${many(news.months, 'month')} old today. It’s all in the Book.`, book: true }
     case 'firstDay': return { words: news.day ? `Day ${news.day}. What to expect.` : 'The very first day. What to expect.', open: 'expect' }
     case 'settled': return { words: 'Is feeding settled? You can stop counting whenever you like.' }
-    case 'thisDay': return { words: `${spanWords(news.months)}: ${lower(news.first.d.title ?? '')}.`, open: `entry/${news.first.id}` }
+    case 'thisDay': return { words: `${spanWords(news.months)}: ${lower(news.first.d.title ?? '')}.`, open: `first/${news.first.id}` }
     case 'kind': return { words: kindWords[(news.day * 7) % kindWords.length]! }
   }
 }

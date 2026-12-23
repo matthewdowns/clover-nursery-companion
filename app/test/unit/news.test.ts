@@ -20,7 +20,8 @@ function entry<K extends Kind>(kind: K, time: number, d: Details[K] = {}, rest: 
 function facts(change: Partial<Facts> = {}): Facts {
   const visit = { from: at('22T13:00'), at: at('22T14:00') }
   return {
-    entries: [], visit, now: (change.visit ?? visit).at, me: robin, night: false, quiet: { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }, zone, child: wren, paused: false,
+    entries: [], visit, now: (change.visit ?? visit).at, me: robin, people: [{ number: robin, name: 'Robin' }, { number: ash, name: 'Ash' }],
+    night: false, quiet: { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }, zone, child: wren, paused: false,
     ...change, ...(change.entries ? { entries: [...change.entries].sort((a, b) => b.at - a.at) } : {}),
   }
 }
@@ -132,6 +133,29 @@ test('a turn that was taken, or a day old, is over', () => {
   assert.deepEqual(kinds({ entries: [entry('turn', at('22T12:00'), { takenAt: at('22T12:30') })] }), ['kind'])
   assert.deepEqual(kinds({ entries: [entry('turn', at('21T12:00'))] }), ['kind'])
   assert.deepEqual(kinds({ entries: [entry('turn', at('22T12:00'))], me: ash }), ['kind'])
+})
+
+test('whoever passed a turn on hears for two hours that somebody has it, also at night', () => {
+  const entries = [entry('turn', at('22T03:00'), { takenAt: at('22T03:05'), takenBy: ash }, { by: robin })]
+  const visit = { from: at('22T03:01'), at: at('22T03:06') }
+  assert.equal(words({ visit, entries, night: true })[0]!.words, 'Ash has got it.')
+  assert.deepEqual(kinds({ visit, entries, night: true, me: ash }), [])
+  assert.deepEqual(kinds({ visit, entries, night: true, now: at('22T05:06') }), [])
+})
+
+test('what hasn’t reached Clover yet is from this phone, so it’s no news here', () => {
+  const mine = (kind: Kind) => entry(kind, at('22T13:55'), {}, { by: undefined, rev: 0 })
+  assert.deepEqual(kinds({ entries: [mine('turn'), mine('heart')] }), ['kind'])
+  assert.deepEqual(kinds({ visit: { from: at('22T10:00'), at: at('22T14:00') }, entries: [mine('diaper')] }), ['kind'])
+})
+
+test('a letter is news for whoever it’s for, and one for the night feed comes at night', () => {
+  const [mine, theirs] = [entry('letter', at('21T14:00'), { to: 'Robin', opens: at('21T19:00') }), entry('letter', at('21T14:00'), { to: 'Wren', opens: at('21T08:00') }, { by: robin })]
+  const night = { visit: { from: at('21T18:00'), at: at('22T03:06') }, night: true }
+  assert.equal(words({ ...night, entries: [mine, theirs] })[0]!.words, 'A letter from Ash.')
+  assert.deepEqual(kinds({ ...night, entries: [mine], me: ash }), [])
+  assert.deepEqual(kinds({ ...night, entries: [theirs] }), [])
+  assert.equal(words({ entries: [theirs] })[0]!.words, 'A letter to Wren has opened.')
 })
 
 test('after a medicine, a temperature or blood, nothing cheerful for 12 hours', () => {

@@ -3,7 +3,7 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { dayAt, type Entry } from '../../core/index.ts'
 import { newsOf, stayedComfortable, type News } from '../../day/news.ts'
-import { child, clover, entries, family, items, keep, local, me, nameOf, night, now, quiet, recall } from '../../state.ts'
+import { child, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
@@ -34,12 +34,12 @@ const mostInDay = 3
 const news = computed((): News | undefined => {
   if (!heard.value) return undefined
   const all = newsOf({
-    entries: entries.value, visit: visit.value, now: now.value, me: me.value, night: night.value, quiet: quiet.value, zone: clover.zone.value,
-    child: child.value, paused: !!family.value.paused,
+    entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
+    zone: clover.zone.value, child: child.value, paused: !!family.value.paused,
   })
   const { gone, day, shown } = told.value
   const before = day === today.value ? shown : []
-  return all.find(({ id, is }) => !gone.includes(id) && (night.value || is === 'turn' || before.includes(id) || before.length < mostInDay))
+  return all.find(({ id, is }) => !gone.includes(id) && (night.value || is === 'turn' || is === 'taken' || before.includes(id) || before.length < mostInDay))
 })
 
 // Asked once, on the first visit after a night
@@ -64,7 +64,8 @@ export const note = computed((): Note | undefined => {
   if (!one) return undefined
   return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: child.value?.name || 'the baby', local: local.value, comfortable: comfortable.value, country: family.value.country }) }
 })
-export const opened = (one: Note) => leave(one.id)
+// A turn stays until somebody has it.
+export const opened = (one: Note) => { if (!one.id.startsWith('turn:')) leave(one.id) }
 
 // What notes can be about, and may be older than the days that Today needs
 const older = ['first', 'letter', 'heart', 'turn', 'pressed', 'month', 'photo', 'growth', 'note'] as const
