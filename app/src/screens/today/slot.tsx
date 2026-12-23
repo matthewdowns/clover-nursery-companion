@@ -1,0 +1,138 @@
+// One place between the picture and the buttons, for one thing at a time: a question, what was just saved with its
+// quick fixes, what's wrong, or a note.
+import { computed } from '@preact/signals'
+import type { ComponentChildren } from 'preact'
+import { useLayoutEffect, useRef } from 'preact/hooks'
+import { maybeForgotten, type Entry } from '../../core/index.ts'
+import { clover, local, nameOf, now, say } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { open } from '../../ui/route.ts'
+import { sameQuestion, stillQuestion } from '../../words/slot.ts'
+import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
+import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne } from './acts.ts'
+import { note, type Note } from './notes.ts'
+
+type Shown =
+  | { is: 'refusal'; words: string }
+  | { is: 'side' }
+  | { is: 'receipt' }
+  | { is: 'trouble'; one: Trouble }
+  | { is: 'same'; theirs: Entry }
+  | { is: 'still'; one: Entry }
+  | { is: 'note'; one: Note }
+
+const younger = (made: number, seconds: number) => performance.now() - made < seconds * 1000
+const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
+
+const shown = computed((): Shown | undefined => {
+  void now.value
+  if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
+  if (asking.value) return { is: 'side' }
+  const mine = receipt.value
+  if (mine && younger(mine.made, 10)) return { is: 'receipt' }
+
+  const held = clover.held.value[0]
+  const seen = held && clover.entries.value.get(held.id)
+  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value)
+  if (trouble?.grave) return { is: 'trouble', one: trouble }
+
+  const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
+  if (theirs) return { is: 'same', theirs }
+  const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && unanswered(one.id))
+  if (long) return { is: 'still', one: long }
+
+  if (mine) return { is: 'receipt' }
+  if (trouble) return { is: 'trouble', one: trouble }
+  return note.value && { is: 'note', one: note.value }
+})
+export const empty = computed(() => !shown.value)
+
+function remedy(act: Remedy, n = 0) {
+  switch (act) {
+    case 'tryAgain': return void clover.tryAgain(n)
+    case 'letGo': return void clover.letGo(n)
+    case 'keepMine': return void clover.keepMine(n)
+    case 'stopOther': return void clover.stopOther(n)
+    case 'join': return open('join')
+    case 'data': return open('settings/data')
+    case 'settings': return open('settings/clover')
+    case 'us': return open('us')
+  }
+}
+
+// `children` is what a look puts here when there's nothing to say.
+export function Slot({ children }: { children?: ComponentChildren }) {
+  const box = useRef<HTMLDivElement>(null)
+  const pressed = useRef(false)
+  const what = shown.value
+  const mine = receipt.value
+  const key = what?.is === 'receipt' ? `${mine?.made}${mine?.removed ? ' removed' : ''}` : what?.is
+  // A button that was pressed may leave with its row, so the one that takes its place gets the focus.
+  useLayoutEffect(() => {
+    if (pressed.current && !box.current!.contains(document.activeElement)) box.current!.querySelector<HTMLElement>('button:last-of-type')?.focus({ preventScroll: true })
+    pressed.current = false
+  }, [key])
+  return (
+    <div class="slot" ref={box} onClickCapture={() => { pressed.current = true }}>
+      {what ? <><Row key={key} what={what} />{what.is === 'note' && children}</> : children ?? (say.value.time && <p class="line looking">{say.value.more}</p>)}
+    </div>
+  )
+}
+
+function Row({ what }: { what: Shown }) {
+  switch (what.is) {
+    case 'receipt': return <Receipt />
+    case 'refusal': return <div class="receipt"><Icon name="close" size={26} width={2.4} /><p>{what.words}</p></div>
+    case 'side': return (
+      <div class="receipt asks" role="group" aria-label="Which side?">
+        <p><b>Which side?</b></p>
+        <button onClick={() => feed('left')}>Left</button>
+        <button onClick={() => feed('right')}>Right</button>
+        <button class="round" aria-label="Neither" onClick={() => (asking.value = undefined)}><Icon name="close" /></button>
+      </div>
+    )
+    case 'same': return (
+      <div class="receipt asks">
+        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value)}</p>
+        <button onClick={() => sameOne(what.theirs)}>Same</button>
+        <button onClick={() => answer(receipt.value!.id)}>Both</button>
+      </div>
+    )
+    case 'still': return (
+      <div class="receipt asks">
+        <p>{stillQuestion(what.one, now.value)}</p>
+        <button onClick={() => answer(what.one.id, now.value + 7200)}>Yes</button>
+        <button onClick={() => open(`entry/${what.one.id}`)}>It ended</button>
+      </div>
+    )
+    case 'trouble': return (
+      <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
+        <Icon name={what.one.grave ? 'warning' : 'apart'} size={24} />
+        <p>{what.one.words}</p>
+        {what.one.remedies.map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
+      </div>
+    )
+    case 'note': return what.one.open
+      ? <button class="line" onClick={() => open(what.one.open!)}>{what.one.words}</button>
+      : <p class="line">{what.one.words}</p>
+  }
+}
+
+function Receipt() {
+  const words = receiptWords.value
+  const entry = receiptEntry.value
+  if (!words || !entry) return null
+  const { title, small, fixes } = words
+  const text = <><b>{title}</b> <small>{small}</small></>
+  return (
+    <div class="receipt">
+      <Icon name={receipt.value?.removed ? 'close' : 'check'} size={26} width={2.4} />
+      {receipt.value?.removed ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button>}
+      {fixes.map((one) => (
+        <button key={one.name} class={one.label ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => (one.act === 'amount' ? open(`amount/${entry.id}`) : fix(one.act))}>
+          {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
+        </button>
+      ))}
+    </div>
+  )
+}

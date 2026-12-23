@@ -1,0 +1,117 @@
+// Blocks: a colour for each thing, and numbers as large as they'll go. It's all plain HTML.
+import { useLayoutEffect, useRef } from 'preact/hooks'
+import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say } from '../../state.ts'
+import { Strip } from '../../ui/strip.tsx'
+import type { Piece } from '../../words/time.ts'
+import { diaperTile, mainName, sleepTile, type Tile } from '../../words/today.ts'
+import { diaper, fallAsleep, wakeUp } from './acts.ts'
+import { Baby, Room } from './corners.tsx'
+import { feeds, press } from './dock.tsx'
+import { LookBack } from './picture.tsx'
+import { Slot } from './slot.tsx'
+import { WaitingButtons } from './waiting.tsx'
+
+// As large as its box allows. The size comes from a hidden model, so it doesn't change with each minute.
+function useFit(shape: string) {
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current!
+    const model = el.lastElementChild as HTMLElement
+    const fit = () => {
+      const size = Math.min(el.clientWidth / model.offsetWidth, el.clientHeight / model.offsetHeight) * 100
+      if (size > 0 && size < Infinity) el.style.setProperty('--size', `${Math.floor(size * 2) / 2}px`)
+    }
+    fit()
+    const sized = new ResizeObserver(fit)
+    sized.observe(el)
+    document.fonts.addEventListener('loadingdone', fit)
+    return () => {
+      sized.disconnect()
+      document.fonts.removeEventListener('loadingdone', fit)
+    }
+  }, [shape])
+  return box
+}
+
+// The headings say the same in full, so nobody hears these.
+function Digits({ pieces, ago = false }: { pieces: Piece[]; ago?: boolean }) {
+  const zeros = pieces.map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
+  const box = useFit(JSON.stringify([zeros, ago]))
+  const line = (all: Piece[]) => all.map((one, i) => (
+    <span key={i}>{one.n}<small>{one.unit}{ago && i === all.length - 1 && <>{one.unit && <br />}ago</>}</small></span>
+  ))
+  return <div class="digits" ref={box} aria-hidden="true"><p>{line(pieces)}</p><p class="model">{line(zeros)}</p></div>
+}
+
+// A word on each line
+function Words({ words }: { words: string }) {
+  const box = useFit(words)
+  const lines = () => words.split(' ').map((one, i) => <span key={i}>{one}</span>)
+  return <div class="digits words" ref={box} aria-hidden="true"><p>{lines()}</p><p class="model">{lines()}</p></div>
+}
+
+// "1 h 02", without the last unit
+const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
+
+const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
+
+const Waiting = () => (
+  <main class="page today waiting">
+    <section class="block fed">
+      <h1 class="unseen">{say.value.big}</h1>
+      <Words words={say.value.big} />
+      <WaitingButtons />
+    </section>
+    <Slot><Room /></Slot>
+  </main>
+)
+
+export function BlocksToday() {
+  if (expecting.value) return <Waiting />
+  return <Today />
+}
+
+function Today() {
+  const s = say.value
+  const { main, beside } = feeds.value
+  const nap = sleepTile(here.value)
+  const change = diaperTile(here.value)
+  const strip = useRef<HTMLDivElement>(null)
+  const wide = () => strip.current!.offsetWidth
+  const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
+  const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
+  return (
+    <main class={`page today ${changes && naps ? '' : 'fewer'}`}>
+      <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
+        <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
+        {s.pieces.length > 0 && <p class="detail">{s.more}</p>}
+        {!s.time && <Baby />}
+        <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
+          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} /> : <Words words={s.big} />}
+          <div class="ago" ref={strip}><Strip day={drawing.value} from={today.value - furthest} to={today.value} until={today.value} mark={atHours.value} /></div>
+        </LookBack>
+        {!noFeeds.value && (
+          <div class="buttons">
+            <button class="main" onClick={() => press(main.act, true)}>{main.short ?? mainName(main)}</button>
+            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}>{one.short ?? one.name}</button>)}
+          </div>
+        )}
+      </section>
+      {naps && (
+        <section class="block nap">
+          <Name {...nap} />
+          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} />}
+          <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>Woke up</button> : <button class="main" onClick={fallAsleep}>Asleep now</button>}</div>
+        </section>
+      )}
+      {changes && (
+        <section class="block diaper">
+          <Name {...change} />
+          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} ago={change.ago} />}
+          <div class="buttons"><button onClick={() => diaper('wet')}>Wet</button><button onClick={() => diaper('dirty')}>Dirty</button></div>
+        </section>
+      )}
+      <Slot><Room /></Slot>
+    </main>
+  )
+}

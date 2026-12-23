@@ -1,0 +1,42 @@
+/* Hills */
+[data-look=hills] {
+  --page: #1e1639; --ink: #fff; --soft: #fff;
+  --card: #fff3e4; --card-ink: #2b1d47; --card-soft: #6f6283; --disc: #f28a5c; --disc-ink: #fff; --side: #f3dfcf; --side-ink: #4d3a63;
+  --tile: rgb(255 226 214 / .13); --tile-ink: #fff; --tile-soft: #dccde0; --key: rgb(255 226 214 / .15); --tab: #c0afcc; --tab-on: #fff;
+  --sheet: #fff5e9; --sheet-ink: #2b1d47; --sheet-soft: #6f6283; --line: #f4e3d6; --fed: #ec7a4b; --slept: #7a6aa8; --changed: #4f8f86;
+  --receipt: rgb(255 240 230 / .2); --receipt-ink: #fff; --receipt-soft: #f0e2ea; --receipt-key: rgb(255 240 230 / .2); --veil: rgb(20 14 30 / .45);
+  --chief: #f28a5c; --chief-ink: #2b1236; --curve: 34px; --corner: 24px;
+  --title: 400 calc(36 * var(--px))/calc(40 * var(--px)) var(--serif); --title-space: -.01em; --figure: 400 calc(84 * var(--px))/1 var(--serif); --figure-space: -.02em;
+}
+/* The sky has its own evening. Only what lies on it turns down. */
+[data-look=hills][data-time=evening] {
+  --card: #f7d3b8; --card-soft: #67507a; --disc: #ee8052; --side: #eabfa4; --side-ink: #452f5b;
+  --sheet: #281d43; --sheet-ink: #fdf0e4; --sheet-soft: #bfaecd; --line: #392c57; --slept: #9688cc; --changed: #6db3a7;
+}
+[data-look=hills][data-time=night] {
+  --page: #000; --ink: #ef9a50; --soft: #b87039;
+  --card: #29160b; --card-ink: #ef9a50; --card-soft: #b87039; --disc: #ef9a50; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
+  --tile: #190e07; --tile-ink: #ef9a50; --tile-soft: #b87039; --key: #2c180c; --tab: #ab6831; --tab-on: #ef9a50;
+  --sheet: #0f0804; --sheet-ink: #ef9a50; --sheet-soft: #b87039; --line: #28160b; --fed: #ef9a50; --slept: #7c4a26; --changed: #a8622c;
+  --receipt: #29160b; --receipt-ink: #ef9a50; --receipt-soft: #b87039; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
+  --chief: #ef9a50; --chief-ink: #160b05;
+}
+[data-look=hills] .today header { padding: calc(14px + var(--top)) 24px 0; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; transition: opacity .9s, visibility .9s; }
+[data-look=hills] .today header span { opacity: .86; }
+[data-look=hills] .today header b { font-weight: 600; }
+[data-look=hills][data-time=night] .today header { opacity: 0; visibility: hidden; }
+[data-look=hills] .words { padding: 20px 24px 0; }
+[data-look=hills] .words :is(.lead, .detail) { font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.1px; color: var(--soft); }
+[data-look=hills] .words .big { font: 400 min(calc(84 * var(--px)), var(--wide) * .216)/.95 var(--serif); letter-spacing: -.019em; word-spacing: .05em; margin: 0 0 6px -3px; color: var(--ink); white-space: nowrap; animation: settle .7s cubic-bezier(.2, .8, .2, 1); }
+[data-look=hills] .words .long { font-size: min(calc(71 * var(--px)), var(--wide) * .183); }
+[data-look=hills] .words .longer { font-size: min(calc(58 * var(--px)), var(--wide) * .149); }
+[data-look=hills] .words .ready { font-size: min(calc(76 * var(--px)), var(--wide) * .195); line-height: .92; white-space: normal; text-wrap: balance; }
+[data-look=hills] .feed { border-radius: calc(var(--pill) / 2); }
+[data-look=hills] .disc { font: 400 calc(var(--round) * .6)/1 var(--serif); }
+[data-look=hills] .side { border-radius: 25px; }
+[data-look=hills] .tile { border-radius: 32px; }
+[data-look=hills] .pair button { border-radius: 26px; }
+[data-look=hills] .slot { margin-bottom: 10px; }
+[data-look=hills] .line { position: absolute; left: 12px; right: 0; top: 29px; display: flex; align-items: center; gap: 6px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--soft); white-space: nowrap; }
+[data-look=hills] .line .flower { color: #ffb784; }
+[data-look=hills] .looking { display: none; }

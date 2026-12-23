@@ -1,7 +1,11 @@
-/* Only for the placeholder. The real look comes with the first screens. */
-body {
-  margin: 0 auto;
-  max-width: 34rem;
-  padding: 2rem 1rem;
-  font: 1.0625rem/1.5 system-ui, sans-serif;
-}
+@import './fonts.css';
+@import './base.css';
+@import './today.css';
+@import './sheet.css';
+@import './hills.css';
+@import './bloom.css';
+@import './blocks.css';
+@import './red.css';
+@import './fit.css';
+@import './large.css';
+@import './frame.css';

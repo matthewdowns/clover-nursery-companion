@@ -1,0 +1,87 @@
+/* What Today has in every look */
+.today .picture { position: relative; flex: 1; min-height: 0; }
+.today .picture > header { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 16px; pointer-events: none; }
+.today header button { pointer-events: auto; position: relative; text-align: left; }
+.today header button:last-child:not(:first-child) { text-align: right; }
+.today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
+.today .words { position: relative; pointer-events: none; }
+.today .words :is(.lead, .big) { display: block; }
+.lookback { position: absolute; inset: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.lookback:active { cursor: grabbing; }
+.lookback:focus-visible { outline-offset: -5px; border-radius: 34px; }
+
+.slot { flex: none; min-height: var(--slot); margin: 0 var(--edge); position: relative; display: grid; container: slot / inline-size; }
+.receipt { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .34s cubic-bezier(.2, .9, .3, 1.15); }
+.receipt :is(p, .about) { flex: 1 1 calc(92 * var(--px)); min-width: 0; margin-left: 5px; }
+.receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
+.receipt b, .receipt small { display: block; text-wrap: balance; }
+.receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
+.receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
+.receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 13px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
+.receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
+.receipt .round .icon { display: block; margin: auto; }
+.receipt > .icon { flex: none; }
+.receipt [data-icon=check] path { stroke-dasharray: 1; animation: draw .42s .12s cubic-bezier(.5, 0, .2, 1) backwards; }
+.asks, .receipt:not(:has(b)) { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); }
+.asks { padding-left: 14px; }
+.receipt p { text-wrap: balance; }
+.receipt .tiny { display: none; }
+@container slot (max-width: 352px) { .receipt > .icon { display: none; } }
+[data-size=larger] .receipt > .icon { display: none; }
+[data-size=larger] .receipt .full { display: none; }
+[data-size=larger] .receipt .tiny { display: inline; }
+@container slot (max-width: 312px) {
+  .receipt .full { display: none; }
+  .receipt .tiny { display: inline; }
+}
+.line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
+
+.dock { flex: none; display: grid; gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; }
+.feed { min-height: var(--pill); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
+.feed .main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 13px; text-align: left; }
+.disc { flex: none; width: var(--round); height: var(--round); border-radius: 50%; display: grid; place-items: center; background: var(--disc); color: var(--disc-ink); }
+.disc i { width: 34%; height: 34%; border-radius: 22%; background: currentColor; }
+.text { min-width: 0; }
+.text b { display: block; font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.35px; }
+.text small { display: block; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); }
+.side { position: relative; flex: none; min-width: 60px; min-height: max(var(--round), 50px); padding: 0 6px; display: grid; justify-items: center; align-content: center; gap: 2px; background: var(--side); color: var(--side-ink); font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); }
+.side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
+.running .side { min-width: 84px; }
+.letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
+.tiles { display: grid; grid-template-columns: 1.22fr 1fr; gap: var(--gap); }
+@container dock (max-width: 345px) { .tiles { grid-template-columns: 1.08fr 1fr; } }
+.tiles:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
+.tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; background: var(--tile); color: var(--tile-ink); }
+.tile h2 { flex: 1; font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
+.tile:nth-child(2) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
+@container tile (max-width: 178px) { .after { display: none; } }
+@container tile (max-width: 118px) { .pair .icon { display: none; } }
+.tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; }
+.pair { display: flex; gap: 6px; }
+.dock > .pair { gap: var(--gap); }
+.dock > .pair button { background: var(--tile); color: var(--tile-ink); }
+.pair button { flex: 1; min-height: var(--keys); display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--key); font-weight: 600; font-size: calc(16 * var(--px)); letter-spacing: -.2px; }
+.pair .icon { flex: none; }
+
+/* For the left hand, what's tapped most is under the left thumb. */
+[data-hand=left] :is(.feed, .pair, .receipt) { flex-direction: row-reverse; }
+[data-hand=left] .tiles { grid-template-columns: 1fr 1.22fr; }
+[data-hand=left] .tiles .tile:first-child { order: 1; }
+[data-hand=left] .receipt { padding: 2px 16px 2px 6px; }
+
+.tabs { position: absolute; z-index: 1; inset: auto 0 0; height: calc(var(--tabs) + var(--bottom)); padding: 0 16px var(--bottom); display: flex; justify-content: space-around; align-items: center; color: var(--tab); }
+.tabs button { position: relative; flex: 0 1 74px; min-height: 46px; display: grid; justify-items: center; align-content: center; gap: 1px; font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); border-radius: 16px; }
+.tabs button::before { content: ''; position: absolute; inset: -7px -6px; }
+.tabs [aria-current] { color: var(--tab-on); }
+.app:not([data-tab=today]) .tabs { background: var(--sheet); --tab: var(--sheet-soft); --tab-on: var(--sheet-ink); }
+
+/* The day on one line */
+.strip { position: relative; height: 32px; }
+.strip i { position: absolute; }
+.strip :is(.track, .slept) { top: 11px; height: 15px; border-radius: 5px; }
+.strip .track { background: var(--line); border-radius: 7px; }
+.strip .slept { background: var(--slept); }
+.strip .fed { top: 0; width: 7px !important; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--fed); }
+.strip .changed { bottom: 0; width: 4px !important; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--changed); }
+.strip .mark { top: 9px; width: 19px !important; height: 19px; margin-left: -9px; border: 3px solid var(--sheet-ink); border-radius: 50%; background: var(--sheet); }
+.hours { display: grid; grid-template-columns: repeat(4, 25%); margin-top: 3px; font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }

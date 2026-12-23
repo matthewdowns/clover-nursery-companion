@@ -1,0 +1,92 @@
+/* The colours change on the page itself, so everything in it fades together when night comes. */
+@property --page { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --card { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --card-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --card-soft { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --disc { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --disc-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --side { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --side-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --tile { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --tile-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --tile-soft { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --key { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --tab { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --tab-on { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --sheet { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --sheet-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --sheet-soft { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --fed { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --slept { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --changed { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --pill { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --round { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --keys { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --slot { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --chief { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --chief-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --receipt { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --receipt-ink { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --receipt-soft { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --receipt-key { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --veil { syntax: '<color>'; inherits: true; initial-value: #000; }
+
+:root {
+  /* What 1 px of text is at the size this phone asks for. Text grows to about twice its size, and not beyond. */
+  --one: calc(.0625rem * env(preferred-text-scale, 1));
+  --zoom: 1;
+  --px: min(var(--one) * var(--zoom), 2.1px);
+  --serif: 'Instrument Serif', 'Instrument Serif Before', serif;
+  --font: system-ui, -apple-system, sans-serif;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --focus: currentColor;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+:root { color-scheme: light; }
+:root:is([data-time=evening], [data-time=night]) { color-scheme: dark; }
+[data-text=larger] { --zoom: 1.2; }
+[data-text=largest] { --zoom: 1.45; }
+/* iPhones and iPads give their own text size to this font, and to nothing else on a page. */
+@supports (-webkit-touch-callout: none) and (font: -apple-system-body) {
+  html { font: -apple-system-body; --one: calc(1rem / 17); }
+}
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html, body, #app { height: 100%; }
+body { background: var(--sky, var(--page)); color: var(--ink); font: 500 calc(16 * var(--px))/calc(20 * var(--px)) var(--font); font-synthesis: none; overflow: hidden; overscroll-behavior: none; }
+#app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, .copied { -webkit-user-select: text; user-select: text; }
+h1, h2, h3, small, b, legend { font: inherit; }
+ul, ol { list-style: none; padding: 0; }
+button, input, textarea, select { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; }
+button {
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: scale .22s cubic-bezier(.3, 1.6, .5, 1);
+}
+button:active { scale: .96; transition-duration: .06s; }
+button:disabled { cursor: default; opacity: .4; scale: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:is(h1, h2):focus-visible { outline: none; } /* They only take the focus so that a screen reader starts there. */
+.probe { position: absolute; visibility: hidden; width: calc(100 * var(--px)); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.app { position: relative; height: 100%; height: 100dvh; overflow: hidden; }
+.pane { position: absolute; inset: 0; container: pane / size; }
+
+:root {
+  --tabs: max(60px, calc(38 * var(--px)));
+  --pill: 80px; --round: 58px; --slot: 56px; --keys: 56px;
+  --gap: 10px; --edge: 14px;
+}
+@media (max-height: 700px) { :root { --tabs: max(50px, calc(35 * var(--px))); --pill: 66px; --round: 46px; --gap: 7px; --edge: 10px; } }
+/* Everything to tap grows at night, where the phone has room for it. */
+@media (min-height: 750px) { :root[data-time=night] { --pill: 98px; --round: 72px; --keys: 70px; --slot: 64px; } }
+
+.page { position: absolute; inset: 0; --wide: 100cqw; display: flex; flex-direction: column; padding-bottom: calc(var(--tabs) + var(--bottom)); animation: appear .4s; }
+.page canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+:root { transition: --page .9s, --ink .9s, --soft .9s, --card .9s, --card-ink .9s, --card-soft .9s, --disc .9s, --disc-ink .9s, --side .9s, --side-ink .9s, --tile .9s, --tile-ink .9s, --tile-soft .9s, --key .9s, --tab .9s, --tab-on .9s, --sheet .9s, --sheet-ink .9s, --sheet-soft .9s, --line .9s, --fed .9s, --slept .9s, --changed .9s, --chief .9s, --chief-ink .9s, --receipt .9s, --receipt-ink .9s, --receipt-soft .9s, --receipt-key .9s, --veil .9s, --pill .8s, --round .8s, --keys .8s, --slot .8s; }

@@ -1,0 +1,81 @@
+// The buttons. Hills and Bloom share all of them, and Blocks has its own.
+import { computed } from '@preact/signals'
+import { clover, family, here, noFeeds, off } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { open } from '../../ui/route.ts'
+import { diaperTile, feedSay, mainName, sleepTile, type FeedAct } from '../../words/today.ts'
+import { asking, diaper, fallAsleep, feed, stopFeed, switchSide, wakeUp } from './acts.ts'
+
+export const feeds = computed(() => feedSay(here.value, family.value))
+
+export function press(act: FeedAct, suggested = false) {
+  switch (act) {
+    case 'left':
+    case 'right': return void feed(act, suggested)
+    case 'bottle':
+    case 'tube': return void feed(act)
+    case 'stop': return void stopFeed()
+    case 'switch': return void switchSide()
+    case 'side': asking.value = { at: clover.now() }; return
+    case 'ask': return open('feed')
+    case 'amount': return open('amount')
+  }
+}
+
+function Sign({ act }: { act: FeedAct }) {
+  switch (act) {
+    case 'left': return <>L</>
+    case 'right': return <>R</>
+    case 'stop': return <i />
+    case 'switch': return <Icon name="switch" />
+    case 'bottle': return <Icon name="bottle" />
+    case 'tube': return <Icon name="drop" />
+    case 'amount': return <>{clover.units.value.volume}</>
+    default: return <Icon name="plus" />
+  }
+}
+const inRing: FeedAct[] = ['left', 'right', 'amount']
+
+export function Dock() {
+  const { main, beside, running } = feeds.value
+  const change = diaperTile(here.value)
+  const nap = sleepTile(here.value)
+  return (
+    <div class="dock">
+      {!noFeeds.value && (
+        <div class={`feed ${running ? 'running' : ''}`}>
+          <button class="main" onClick={() => press(main.act, true)}>
+            <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
+            <span class="text"><b>{mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
+          </button>
+          {beside.map((one) => (
+            <button class="side" key={one.act} onClick={() => press(one.act)}>
+              {inRing.includes(one.act) ? <span class="letter" aria-hidden="true"><Sign act={one.act} /></span> : <Sign act={one.act} />}{one.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="tiles">
+        {!off.value.has('diaper') && (
+          <section class="tile">
+            <h2>{change.name} <small>{change.words.replace(/ ago$/, '')}{change.ago && <span class="after"> ago</span>}</small></h2>
+            <div class="pair">
+              <button onClick={() => diaper('wet')}>Wet</button>
+              <button onClick={() => diaper('dirty')}>Dirty</button>
+            </div>
+          </section>
+        )}
+        {!off.value.has('sleep') && (
+          <section class="tile">
+            <h2>{nap.name} <small>{nap.words}</small></h2>
+            <div class="pair">
+              {nap.asleep
+                ? <button onClick={wakeUp}><Icon name="sun" size={20} />Woke up</button>
+                : <button onClick={fallAsleep}><Icon name="moon" size={20} />Asleep now</button>}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,55 @@
+/* Sheets. The dialog is the veil over the page, and the panel in it slides. */
+.over { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; margin: 0; overflow: hidden; background: none; color: var(--sheet-ink); }
+.over::backdrop { display: none; }
+.over:is([open], .leaving) { display: flex; align-items: flex-end; justify-content: center; }
+.over::before { content: ''; position: absolute; inset: 0; background: var(--veil); pointer-events: none; transition: opacity .22s; animation: appear .25s; }
+.over.leaving { pointer-events: none; }
+.over.leaving::before { opacity: 0; }
+.sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: calc(100% - var(--top) - 16px); display: flex; flex-direction: column;
+  border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); translate: 0 var(--pulled, 0px);
+  transition: translate .22s cubic-bezier(.3, .2, .6, 1); animation: lift .36s cubic-bezier(.2, .9, .3, 1);
+}
+.sheet.held { transition: none; }
+.leaving .sheet { translate: 0 100%; }
+@keyframes lift { from { translate: 0 100%; } }
+
+.sheet > header { flex: none; display: flex; align-items: center; gap: 8px; padding: 16px 12px 6px 24px; }
+.sheet > header h2 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
+.shut { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
+.sheet > .body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 14px calc(20px + var(--bottom)); }
+.sheet > .body:has(+ .foot) { padding-bottom: 12px; }
+.sheet > .foot { flex: none; padding: 4px 14px calc(14px + var(--bottom)); }
+
+/* What sheets are made of */
+.sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.sheet .body > * + * { margin-top: 20px; }
+.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kinds button { min-height: 78px; padding: 10px 4px 9px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
+.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.doors button { min-height: 60px; padding: 8px 16px; border-radius: var(--corner); background: var(--line); text-align: left; }
+.doors b, .doors small { display: block; }
+.doors b { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
+.doors small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }
+.wide { width: 100%; min-height: 58px; padding: 8px 20px; border-radius: 29px; background: var(--line); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
+.wide.chief { background: var(--chief); color: var(--chief-ink); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
+.earlier { display: flex; align-items: center; justify-content: center; gap: 9px; }
+.earlier .icon { flex: none; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ways .wide { min-height: 84px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
+.sheet .body > .aside { margin-top: 14px; text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+
+/* Digits, without the phone's own keyboard, which is bright at night and slow to come */
+.typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: tabular-nums; min-height: 1.1em; }
+.typed small { font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; color: var(--sheet-soft); }
+.typed .none { opacity: .3; }
+.sheet .body > .chips { margin-top: 12px; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
+.sheet .body > .digits-pad { margin-top: 14px; }
+.digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.digits-pad button { min-height: 58px; border-radius: var(--corner); display: grid; place-items: center; font-weight: 600; font-size: calc(26 * var(--px)); line-height: 1.1; background: var(--line); }
+.digits-pad .erase { background: none; }
+@media (max-height: 700px) { .digits-pad button { min-height: 50px; } }
+@media (min-height: 750px) { [data-time=night] .digits-pad button { min-height: 66px; } }

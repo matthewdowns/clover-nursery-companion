@@ -1,0 +1,83 @@
+/* Blocks */
+[data-look=blocks] {
+  --page: #f5f0e7; --ink: #1f1410; --soft: #1f1410; --tab: #6f645a; --tab-on: #1f1410;
+  --sheet: #fffaf1; --sheet-ink: #1f1410; --sheet-soft: #6f645a; --line: #ede5d8; --fed: #ff7f50; --slept: #3d3a9e; --changed: #58a96a;
+  --receipt: #ffd970; --receipt-ink: #1f1410; --receipt-soft: #4b3a16; --receipt-key: rgb(80 50 0 / .13);
+  --font: 'Bricolage Grotesque', 'Bricolage Grotesque Before', system-ui, sans-serif; --veil: rgb(31 20 16 / .5);
+  --feeds: #ff7f50; --feeds-ink: #1f1410; --feeds-main: #1f1410; --feeds-main-ink: #ffe9dc;
+  --naps: #3d3a9e; --naps-ink: #efeaff; --naps-main: #efeaff; --naps-main-ink: #25226e;
+  --diapers: #bfe5c5; --diapers-ink: #11291a; --air: #fffaf1; --air-ink: #1f1410; --hand: #fff5ea;
+  --chief: #1f1410; --chief-ink: #ffe9dc; --curve: 34px; --corner: 24px;
+  --title: 700 calc(32 * var(--px))/calc(36 * var(--px)) var(--font); --title-space: -.03em; --figure: 700 condensed calc(92 * var(--px))/1 var(--font); --figure-space: -.01em;
+}
+[data-look=blocks][data-time=evening] {
+  --page: #17100c; --ink: #fdeadb; --soft: #fdeadb; --tab: #b5a394; --tab-on: #ffeedd;
+  --sheet: #241a14; --sheet-ink: #fdeadb; --sheet-soft: #bda998; --line: #382a21; --fed: #ff8d61; --slept: #8f8be6; --changed: #6fbf80;
+  --receipt: #6a4e10; --receipt-ink: #ffeab4; --receipt-soft: #efd593; --receipt-key: rgb(255 234 180 / .16); --veil: rgb(8 5 3 / .6);
+  --feeds: #a5412a; --feeds-ink: #ffeadd; --feeds-main: #ffb597; --feeds-main-ink: #360f04;
+  --naps: #2a2769; --naps-ink: #e2ddff; --naps-main: #c1bbfb; --naps-main-ink: #1a1754;
+  --diapers: #1f4d37; --diapers-ink: #d9f4de; --air: #2e221a; --air-ink: #fdeadb; --hand: #fff5ea;
+  --chief: #ffb597; --chief-ink: #360f04;
+}
+[data-look=blocks][data-time=night] {
+  --page: #000; --ink: #f09a4e; --soft: #b87039; --tab: #ab6831; --tab-on: #f09a4e;
+  --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #b87039; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #a8622c;
+  --receipt: #3a2010; --receipt-ink: #f09a4e; --receipt-soft: #c67a3c; --receipt-key: #54301a; --veil: rgb(0 0 0 / .7);
+  --feeds: #1b0f07; --feeds-ink: #f09a4e; --feeds-main: #d6863f; --feeds-main-ink: #180b04;
+  --naps: #1b0f07; --naps-ink: #f09a4e; --naps-main: #2d190c; --naps-main-ink: #f09a4e;
+  --diapers: #1b0f07; --diapers-ink: #f09a4e; --air: #1b0f07; --air-ink: #f09a4e; --hand: #ffcf9d;
+  --number: #cb7f3b; --faint: #c67a3c;
+  --chief: #d6863f; --chief-ink: #180b04;
+}
+[data-look=blocks] .today { display: grid; gap: 5px; padding: calc(5px + var(--top)) 5px calc(var(--tabs) + var(--bottom)); grid-template: 'fed fed' minmax(0, 1fr) 'nap diaper' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); --half: 226px; --slot: 86px; --keys: 58px; }
+.block { border-radius: 34px; min-width: 0; min-height: 0; background: var(--back); color: var(--front); transition: background-color .9s, color .9s; }
+.block :is(h1, h2) { font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; white-space: nowrap; }
+.block .buttons button { min-height: var(--keys); display: flex; align-items: center; justify-content: center; border-radius: 27px; background: color-mix(in srgb, var(--front) 13%, transparent); font-weight: 650; font-size: calc(17 * var(--px)); letter-spacing: -.2px; white-space: nowrap; }
+.block .buttons .main { background: var(--main); color: var(--main-ink); }
+.block .buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.block.fed { grid-area: fed; display: grid; grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; padding: 18px 11px 11px; --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
+.fed h1, .fed .detail, .fed .baby { margin: 0 11px; }
+.fed .detail { grid-area: detail; padding: 8px 0 14px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
+.fed .baby { grid-area: name; font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; }
+.fed .buttons { grid-area: buttons; grid-template-columns: 1.7fr 1fr 1fr; }
+.fed .buttons:not(:has(:nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
+.fed .buttons:not(:has(:nth-child(2))) { grid-template-columns: 1fr; }
+.block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: calc(19 * var(--px)); }
+[data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }
+.block.nap { grid-area: nap; --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
+.block.diaper { grid-area: diaper; --back: var(--diapers); --front: var(--diapers-ink); }
+.nap, .diaper { display: flex; flex-direction: column; padding: 13px 9px 9px; }
+.nap h2, .diaper h2 { margin: 0 9px; }
+.nap .buttons, .diaper .buttons { margin-top: auto; }
+.nap .digits, .diaper .digits { margin: 8px 7px 14px; }
+.digits { position: relative; flex: 1; min-height: 0; min-width: 0; }
+.digits p { color: var(--number, inherit); position: absolute; left: 0; bottom: 0; display: flex; align-items: last baseline; font-weight: 700; font-stretch: 84%; font-size: var(--size, 100px); line-height: .74; letter-spacing: -.006em; white-space: nowrap; }
+.digits p span { display: flex; align-items: last baseline; }
+.digits .model { visibility: hidden; font-size: 100px; }
+:is(.digits small, .fed .detail, .fed .baby, .slot .room span) { color: var(--faint, inherit); }
+.digits small { font-weight: 650; font-stretch: 100%; font-size: max(.115em, calc(13 * var(--px))); line-height: 1.12; letter-spacing: -.01em; margin: 0 .55em 0 .5em; }
+.nap .digits small, .diaper .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
+.digits span:last-child small { margin-right: 0; }
+.digits.words p { flex-direction: column; align-items: flex-start; line-height: .86; letter-spacing: -.025em; bottom: auto; top: 0; margin-top: -.06em; }
+.waiting .block.fed { grid-area: 1 / 1 / 3 / 3; grid-template: 'look' minmax(0, 1fr) 'buttons' auto / minmax(0, 1fr); }
+.waiting .digits { grid-area: look; margin: 6px 8px 14px; }
+.waiting .buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
+.waiting .buttons .main { grid-column: 1 / -1; }
+.fed .digits { margin: 10px 4px 14px; }
+.ago { margin: 0 6px; }
+.fed:not(:has(.detail)) .ago { margin-bottom: 14px; }
+.ago .strip { height: 18px; }
+.ago .strip i { top: 0; height: 18px; border-radius: 6px; }
+.ago .strip .track { background: color-mix(in srgb, var(--front) 10%, transparent); }
+.ago .strip .slept { background: color-mix(in srgb, var(--front) 25%, transparent); }
+.ago .strip .fed { width: auto !important; min-width: 4px; margin: 0; border-radius: 2px; background: var(--front); }
+.ago .strip .changed { display: none; }
+.ago .strip .mark { top: -5px; width: 5px !important; height: 28px; margin-left: -3px; border-radius: 3px; background: var(--hand); box-shadow: 0 1px 4px rgb(60 14 0 / .45); }
+[data-look=blocks] .slot { grid-area: slot; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 5px; }
+[data-look=blocks] .receipt { grid-column: 1 / -1; border-radius: 34px; padding: 0 12px 0 18px; }
+[data-look=blocks] .line:only-child { grid-column: 1 / -1; }
+[data-look=blocks] .line { display: flex; align-items: center; padding: 6px 18px; border-radius: 34px; background: var(--receipt); color: var(--receipt-ink); text-align: left; font-weight: 650; font-size: calc(20 * var(--px)); line-height: calc(25 * var(--px)); letter-spacing: -.3px; }
+.slot .room { grid-column: 1 / -1; display: flex; align-items: baseline; align-content: center; flex-wrap: wrap; gap: 0 10px; padding: 0 20px; border-radius: 34px; background: var(--air); color: var(--air-ink); text-align: left; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.slot .line + .room { grid-column: auto; padding: 0 16px; }
+.slot .room b { font-weight: 700; font-size: calc(34 * var(--px)); line-height: calc(38 * var(--px)); letter-spacing: -.03em; }
+

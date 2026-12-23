@@ -1,0 +1,57 @@
+// Where someone is in the app. The phone's own back button closes the sheet on top, and then leaves the tab.
+import { signal } from '@preact/signals'
+
+export type Tab = 'today' | 'days' | 'book'
+export interface Place {
+  tab: Tab
+  day?: string | undefined // YYYY-MM-DD in Days. Without one it's today.
+  over: readonly string[] // The open sheets, such as 'more' or 'entry/00000000000000a1'. The last one is on top.
+}
+interface Step {
+  place: Place
+  added: boolean // Going back stays in the app.
+}
+
+const tabs: readonly Tab[] = ['today', 'days', 'book']
+const isDay = (words: string | undefined) => !!words && /^\d{4}-\d\d-\d\d$/.test(words)
+
+export function placeOf(hash: string): Place {
+  const words = hash.replace(/^#?\/?/, '')
+  const [first = '', then] = words.split('/')
+  if (first === 'days') return { tab: 'days', day: isDay(then) ? then : undefined, over: [] }
+  if (!first || tabs.includes(first as Tab)) return { tab: (first as Tab) || 'today', over: [] }
+  return { tab: 'today', over: /^[a-z]+(\/[\w-]+)*$/.test(words) ? [words] : [] }
+}
+export const hashOf = ({ tab, day, over }: Place) => `#/${over.at(-1) ?? (tab === 'today' ? '' : tab === 'days' && day ? `days/${day}` : tab)}`
+
+const step = () => history.state as Step | null
+export const place = signal<Place>(step()?.place ?? placeOf(location.hash))
+
+function show(next: Place, add: boolean) {
+  const state: Step = { place: next, added: add || !!step()?.added }
+  history[add ? 'pushState' : 'replaceState'](state, '', hashOf(next))
+  place.value = next
+}
+
+// Today is home, so the other two are one step away from it, and never from each other.
+export function go(tab: Tab, day?: string) {
+  const was = place.value
+  if (tab === 'today' && was.tab !== 'today' && step()?.added && !was.over.length) history.back()
+  else show({ tab, day, over: [] }, was.tab === 'today' && tab !== 'today')
+}
+
+export const open = (sheet: string) => show({ ...place.value, over: [...place.value.over, sheet] }, true)
+
+// Puts another sheet in place of the one on top.
+export const swap = (sheet: string) => show({ ...place.value, over: [...place.value.over.slice(0, -1), sheet] }, false)
+
+export function shut() {
+  if (!place.value.over.length) return
+  if (step()?.added) history.back()
+  else show({ ...place.value, over: place.value.over.slice(0, -1) }, false)
+}
+
+export function follow() {
+  const move = () => { place.value = step()?.place ?? placeOf(location.hash) }
+  window.addEventListener('popstate', move)
+}
