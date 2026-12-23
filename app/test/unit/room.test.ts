@@ -1,0 +1,205 @@
+// The room: what it says about the air and the lights, and the sums behind its pictures.
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { posixZone } from '../../src/core/time.ts'
+import type { Flower, Lights, Now, Reading, Room } from '../../src/core/types.ts'
+import { american, metric } from '../../src/core/units.ts'
+import { heightAt } from '../../src/screens/room/curve.ts'
+import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../../src/screens/room/light.ts'
+import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
+import {
+  airNow, airSay, bandSay, changedAt, figure, lampSay, limitSay, markSay, neither, readingSay, sinceSay, stretchSay, timeSay, toCheck,
+} from '../../src/words/room.ts'
+import type { Local } from '../../src/words/time.ts'
+
+const at = (text: string) => Date.parse(text) / 1000
+const [minute, hour, day] = [60, 3600, 86400]
+const us: Local = { zone: posixZone('EST5EDT,M3.2.0,M11.1.0')!, units: american, twelve: true, language: 'en-US' }
+const uk: Local = { zone: posixZone('GMT0BST,M3.5.0/1,M10.5.0')!, units: metric, twelve: false, language: 'en-GB' }
+const now = at('2026-12-22T15:00-05:00') // A Tuesday
+const band = [20, 22.2] as const
+
+const good = (value: number, age = 3): Reading => ({ value, quality: 'good', age })
+const missing: Reading = { value: null, quality: 'missing', age: null }
+const warming: Reading = { value: null, quality: 'warming', age: null }
+const heard = (room: Partial<Room>, utc = now) => ({
+  utc, room: { temperatureC: good(21.6), humidityPercent: good(42), co2Ppm: good(680), vocIndex: good(100), lux: good(120), pressureHpa: good(1012), stuffy: false, airedAt: null, ...room },
+}) as unknown as Now
+const say = (room: Partial<Room>, local = us, reached = true, later = 0) => airSay(heard(room), now + later, band, local, reached)
+
+test('one sentence answers how the room is', () => {
+  assert.equal(say({}).big, 'Fresh enough.\n71 °F at the wall.')
+  assert.equal(say({}, uk).big, 'Fresh enough.\n21.6 °C at the wall.')
+  assert.equal(say({ temperatureC: good(24) }).big, 'Warmer than you like it.\n75 °F at the wall.')
+  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Cooler than you like it.\n64 °F at the wall.', outside: true })
+  assert.equal(say({ stuffy: true, co2Ppm: good(1480) }).big, 'Getting stuffy.')
+  assert.match(say({ stuffy: true, co2Ppm: good(1480) }).more!, /^A window or an open door/)
+  assert.deepEqual([say({ stuffy: true, temperatureC: good(24) }).big, say({ stuffy: true, temperatureC: good(17) }).big], ['Getting stuffy, and warm.', 'Getting stuffy, and cool.'])
+})
+
+test('what people read decides whether it’s outside their band, not what’s behind it', () => {
+  // 22.3 is above 22.2, but both are 72 °F.
+  assert.ok(!say({ temperatureC: good(22.3) }).outside)
+  assert.equal(say({ temperatureC: good(22.3) }, uk).outside, true)
+})
+
+test('it never says that the air is fresh without knowing', () => {
+  assert.equal(say({ co2Ppm: warming }).big, '71 °F at the wall.')
+  assert.equal(say({ co2Ppm: { value: 700, quality: 'reduced', age: 3 } }).big, '71 °F at the wall.')
+  assert.deepEqual(say({ temperatureC: { value: 21.6, quality: 'reduced', age: 3 } }), { big: 'Fresh enough.\nAbout 71 °F at the wall.', more: 'The air sensor is less sure than usual.' })
+})
+
+test('a sensor that wakes up, stops or was never there each has its own sentence', () => {
+  assert.equal(say({ temperatureC: warming, co2Ppm: warming }).big, 'The air sensor is waking up.')
+  assert.equal(say({ temperatureC: good(21.6, 500) }).big, '71 °F at 2:51 pm.')
+  assert.deepEqual(say({ temperatureC: good(21.6, 3600) }), { big: 'Clover can’t hear from its air sensor.', more: 'Everything else works.' })
+  assert.equal(airNow(heard({ temperatureC: missing, co2Ppm: missing }), now).is, 'never')
+  assert.equal(airNow(null, now).is, 'never')
+  assert.equal(neither.big, 'This Clover has no air sensor and no lights.')
+})
+
+test('what Clover said keeps getting older while it can’t be reached', () => {
+  assert.equal(airNow(heard({}), now + 60).is, 'now')
+  assert.equal(airNow(heard({}), now + 600).is, 'old')
+  assert.deepEqual(say({}, us, false, 600), { big: 'Clover is out of reach.', more: 'It was 71 °F at 2:59 pm.' })
+  assert.deepEqual(airSay(null, now, band, us, false), { big: 'Clover is out of reach.' })
+})
+
+test('figures are as exact as their sensor', () => {
+  assert.deepEqual(figure('co2Ppm', 1043, us), { n: '1,040', unit: 'ppm' })
+  assert.deepEqual(figure('temperatureC', 21.64, us), { n: '71', unit: '°F' })
+  assert.deepEqual(figure('temperatureC', 21.64, uk), { n: '21.6', unit: '°C' })
+  assert.deepEqual(figure('humidityPercent', 42.5, us), { n: '43', unit: '%' })
+})
+
+test('words around the picture', () => {
+  assert.equal(bandSay('temperatureC', band, us), 'You like 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, uk), 'You like 20 to 22.2\u00a0°C')
+  assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
+  assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')
+  assert.equal(toCheck(['Wren']), 'To check Wren, feel their chest or the back of their neck.')
+  assert.equal(toCheck(['Wren', 'Baby B']), 'To check Wren or Baby B, feel their chest or the back of their neck.')
+  assert.equal(toCheck(['']), 'To check the baby, feel their chest or the back of their neck.')
+  assert.equal(changedAt(now, us), 'Something in the air changed at 3:00 pm. Paint, cleaning or cooking can do that.')
+  assert.equal(readingSay('2:26 am', undefined), 'No reading, 2:26 am')
+  assert.deepEqual([sinceSay(now, 'day', us), sinceSay(now, 'week', us)], ['Since 3:00 pm', 'Since Tue'])
+})
+
+test('the marks under a day are the hours that people know', () => {
+  const said = (local: Local) => marksIn(spanAt('day', now, local.zone), 'day', local.zone).map((utc) => markSay(utc, 'day', local))
+  assert.deepEqual(said(us), ['6 pm', 'midnight', '6 am', 'noon'])
+  assert.deepEqual(said(uk), ['00:00', '06:00', '12:00', '18:00'])
+  assert.deepEqual(marksIn(spanAt('week', now, us.zone), 'week', us.zone).map((utc) => markSay(utc, 'week', us)), ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue'])
+  assert.deepEqual(marksIn(spanAt('year', now, us.zone), 'year', us.zone).map((utc) => markSay(utc, 'year', us)), ['Jan 1', 'Apr 1', 'Jul 1', 'Oct 1'])
+  assert.equal(marksIn({ from: now - 28 * day, to: now, count: 26 }, 'year', us.zone).length, 4)
+})
+
+test('the marks stay on the hour through the night the clocks change', () => {
+  const [spring, fall] = [at('2026-03-08T15:00-04:00'), at('2026-11-01T15:00-05:00')]
+  for (const one of [spring, fall]) assert.deepEqual(marksIn(spanAt('day', one, us.zone), 'day', us.zone).map((utc) => markSay(utc, 'day', us)), ['6 pm', 'midnight', '6 am', 'noon'])
+})
+
+test('a line of the list says what it’s about', () => {
+  assert.equal(stretchSay(now, now + hour, 'day', us), '3 pm')
+  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue, Dec 22')
+  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov 24 to Dec 22')
+})
+
+test('every picture ends now, on a whole step', () => {
+  const span = spanAt('day', now + 25, us.zone)
+  assert.deepEqual([span.to - now, span.to - span.from, span.count], [minute, day, 24])
+  const year = spanAt('year', now, us.zone)
+  assert.equal((year.to + us.zone.offsetAt(now)) % day, 0)
+  assert.equal(year.to - year.from, 364 * day)
+})
+
+const past = (temperatureC: (number | null)[], more: Partial<Past> = {}): Past => ({ from: 0, step: 60, temperatureC, humidityPercent: [], co2Ppm: [], vocIndex: [], ...more })
+
+test('a part without a reading stays a gap', () => {
+  const row = [20, 22, null, null, 21, 25]
+  assert.deepEqual(partsOf(row, past(row), 0, 360, 3), [{ low: 20, high: 22, mean: 21 }, null, { low: 21, high: 25, mean: 23 }])
+  // Before the first reading, and after the last
+  assert.deepEqual(partsOf(row, past(row), -240, 480, 3).map((one) => one?.mean ?? null), [null, 21, 23])
+})
+
+test('a finger reads what was there, or right beside it', () => {
+  const row = [20, null, null, null, 24]
+  assert.equal(valueAt(row, past(row), 30), 20)
+  assert.equal(valueAt(row, past(row), 90), null)
+  assert.equal(valueAt(row, past(row), 90, 60), 20)
+  assert.equal(valueAt(row, past(row), 150, 60), null)
+  assert.equal(valueAt(row, past(row), 9999), null)
+})
+
+test('the curve never crosses a gap', () => {
+  const curve = [0, 1, null, 0.5]
+  assert.equal(heightAt(curve, 0.25), 0.5)
+  assert.equal(heightAt(curve, 0.625), null)
+  assert.equal(heightAt(curve, 1), 0.5)
+  assert.equal(heightAt([], 0.5), null)
+})
+
+test('a change in the air is worth a word for an hour', () => {
+  const row = (from: number, long: number) => Array.from({ length: 240 }, (_, i) => (i >= from && i < from + long ? 240 : 100))
+  const changed = (from: number, long: number, later = 0) => changeIn(past([], { vocIndex: row(from, long) }), 240 * minute + later)
+  assert.equal(changed(200, 15), 200 * minute)
+  assert.equal(changed(200, 2), undefined) // Somebody opened a wet wipe.
+  assert.equal(changed(200, 15, hour), undefined)
+  assert.equal(changed(300, 0), undefined)
+})
+
+test('the picture holds the family’s band and everything there is', () => {
+  const part = (low: number, high: number) => ({ low, high, mean: (low + high) / 2 })
+  assert.deepEqual(scaleOf('temperatureC', band, [part(20.5, 21.5), null]), [19.4, 22.8])
+  const [low, high] = scaleOf('temperatureC', band, [part(15, 21)])
+  assert.ok(low < 15 && high === 22.8)
+  assert.ok(scaleOf('co2Ppm', bands(band).co2Ppm, [part(600, 3000)])[1] > 3000)
+})
+
+const flower = (one: Partial<Flower> = {}): Flower => ({ scene: 'steady', colour: amber, level: 40, offInSeconds: null, showing: 40, ...one })
+const off = flower({ scene: 'off', showing: 0 })
+const lights = (left: Flower, right?: Flower, limitedBy: Lights['limitedBy'] = null): Lights => ({ flowers: { left, ...(right ? { right } : {}) }, limitedBy })
+
+test('the title is what the flowers are set to', () => {
+  assert.equal(lampSay({ left: off, right: off }), 'Both off')
+  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both at 40%')
+  assert.equal(lampSay({ left: flower({ scene: 'night', level: 16 }), right: flower({ scene: 'night', level: 16 }) }), 'Night light at 16%')
+  assert.equal(lampSay({ left: flower(), right: off }), 'Left 40%, right off')
+  assert.deepEqual([lampSay({ left: off }), lampSay({ left: flower() })], ['Off', 'On at 40%'])
+  assert.deepEqual([15, 60].map(timeSay), ['15 min', '1 hour'])
+})
+
+test('it says why a flower shows less than it’s set to, and nothing when it doesn’t', () => {
+  assert.equal(limitSay(lights(flower(), flower())), '')
+  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Night keeps them low. 18% for now.')
+  assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'They’re as bright as they go.')
+  assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'The charger can’t give them more.')
+  assert.equal(limitSay(lights(off, off, 'night')), '')
+  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'The glow is for the feed.')
+})
+
+test('the screen shows a wish as Clover will', () => {
+  const around = { own: { colour: flowerLight.iris.light, level: 65 }, nightLevel: 16, most: 100 }
+  const night = foreseen(flower(), { scene: 'night' }, around)
+  assert.deepEqual([night.colour, night.level, night.showing], [candle, 16, 16])
+  // After the night light, a flower gets its own look back.
+  const back = foreseen(night, { scene: 'steady' }, around)
+  assert.deepEqual([back.colour, back.level], [flowerLight.iris.light, 65])
+  assert.deepEqual(foreseen(flower({ offInSeconds: 600 }), { scene: 'off' }, around), flower({ scene: 'off', showing: 0 }))
+  assert.equal(foreseen(flower(), { offInMinutes: 30 }, around).offInSeconds, 1800)
+  assert.equal(foreseen(flower(), { level: 80 }, { ...around, most: 18 }).showing, 18)
+  assert.equal(foreseen(flower({ why: 'feeding' }), { level: 80 }, around).why, undefined)
+})
+
+test('nothing is asked for twice', () => {
+  assert.ok(holds(flower(), { level: 40 }) && holds(flower(), { scene: 'steady', colour: [...amber] }))
+  assert.ok(!holds(flower(), { level: 45 }) && !holds(flower(), { colour: candle }) && !holds(flower(), { offInMinutes: null }) && !holds(undefined, {}))
+})
+
+test('every light has a color on screen, at its brightest', () => {
+  for (const light of [...Object.values(warm), ...Object.values(flowerLight).map((one) => one.light)]) {
+    const colour = onScreen(light)
+    assert.match(colour, /^#[0-9a-f]{6}$/)
+    assert.ok(colour.includes('ff'), colour)
+  }
+})
