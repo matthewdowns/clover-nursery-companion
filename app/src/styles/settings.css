@@ -128,6 +128,13 @@
 .sheet.settings > .body > .looks { margin: 12px -24px 0; }
 .sheet.settings > .body > .look-note { margin-top: 14px; min-height: calc(66 * var(--px)); text-align: center; text-wrap: balance; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
 .settings .look-note b { display: block; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
+@media (max-height: 500px) and (min-width: 540px) { /* All three pictures, and the words beside them */
+  .sheet.settings > .body > :is(.looks, .look-note) { --as-tall: min(290px, 100dvh - 150px - var(--bottom)); margin: 12px 0 0; }
+  .sheet.settings > .body > .looks { float: left; max-width: 72%; height: var(--as-tall); }
+  .sheet.settings > .body > .look-note { min-height: var(--as-tall); display: grid; align-content: center; }
+  .settings .looks::before, .settings .looks::after { flex: 1 0 0; }
+  .settings .looks ~ .nights { clear: both; }
+}
 .settings .nights label { position: relative; min-height: 84px; padding: 12px; display: grid; justify-items: center; align-content: center; border-radius: var(--corner); background: #000; color: #f09a4e; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); cursor: pointer; }
 .settings .nights [data-night=red] { color: #e0503c; }
 .settings .nights b { font: var(--title); }

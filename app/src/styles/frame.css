@@ -40,6 +40,30 @@
   @keyframes lift { from { translate: 0 40px; opacity: 0; } }
 }
 
+/* A sheet has its buttons on the right too, so that they never cover what they're about. */
+@media (max-height: 500px) and (min-width: 540px) {
+  .sheet { max-width: 800px; }
+  .sheet:has(> .foot) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 42%); }
+  .sheet > header { grid-column: 1 / -1; }
+  .sheet > .body.body:has(+ .foot) { padding-bottom: calc(20px + var(--bottom)); }
+  .sheet > .foot { align-self: end; }
+  .sheet > .foot::before { display: none; }
+  .kinds { grid-template-columns: repeat(auto-fit, minmax(max(18%, calc(88 * var(--px))), 1fr)); }
+  .ways { grid-template-columns: repeat(auto-fit, minmax(max(20%, calc(120 * var(--px))), 1fr)); }
+  .ways .wide { padding-inline: 12px; }
+  /* Digits have the right half. What they change stays on the left, over the button that keeps it. */
+  .sheet > .body:has(> :is(.digits-pad, .sizes, .reading)) { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .sheet > .body:has(> :is(.digits-pad, .sizes, .reading)) + .foot { grid-area: 2 / 1 / 3 / 3; width: 50%; }
+  .sheet > .body:has(> .digits-pad) { grid-template-rows: repeat(4, auto) minmax(calc(50 * var(--px) + 14px), 1fr); }
+  .sheet > .body:has(+ .foot) > .digits-pad { grid-area: 1 / 2 / -1 / 3; margin: 0; }
+  .sheet :is(.body > .digits-pad, .padfold) button { min-height: clamp(44px, (100dvh - 130px - var(--bottom)) / 4, 58px); }
+  .sheet > .body:has(> :is(.sizes, .reading)) { grid-template-rows: none; }
+  .sheet .body:has(> :is(.sizes, .reading)) > * { grid-column: 2; }
+  .sheet .body:has(> :is(.sizes, .reading)) > .ofwhom { grid-column: 1 / -1; }
+  .sheet .body > :is(.sizes, .reading) { grid-area: 1 / 1 / span 9 / 2; position: sticky; top: 0; align-self: start; padding-bottom: calc(50 * var(--px) + 14px); }
+  .sheet .body > .ofwhom ~ :is(.sizes, .reading) { grid-row: 2 / span 9; }
+}
+
 @media (min-width: 1100px) and (min-height: 501px) {
   :root { --first: clamp(380px, 35vw, 460px); --third: clamp(310px, 27vw, 400px); }
   .third { left: auto; width: var(--third); }

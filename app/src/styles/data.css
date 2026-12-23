@@ -167,6 +167,7 @@ ul.tells li + li { margin-top: 7px; }
 .on-page .clover-wall { flex: 1 1 184px; min-height: 112px; max-height: 400px; }
 .ways-on { display: grid; gap: 8px; margin-top: auto; }
 @media (min-width: 540px) { .on-page .clover-wall { margin-inline: 0; border-radius: var(--corner); } }
+@media (max-height: 500px) and (min-width: 540px) { .sheet:has(> .foot) .clover-wall { margin-inline: 0; border-radius: var(--corner); } } /* The button is beside it. */
 @media (min-width: 540px) and (min-height: 700px) {
   .on-page { justify-content: center; }
   .on-page .clover-wall { flex-grow: 0; }

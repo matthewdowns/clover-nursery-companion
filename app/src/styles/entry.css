@@ -211,6 +211,10 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .palette > :last-child:nth-child(4n + 3) { grid-column: span 2; }
 .palette.two { grid-template-columns: 1fr; align-content: end; }
 [data-size=large] .palette { grid-template-columns: repeat(3, 1fr); }
+@media (max-height: 500px) and (min-width: 540px) { /* Beside the hours it's narrower, and there's room above. */
+  .palette:has(> :nth-child(7)) { grid-template-columns: repeat(3, 1fr); }
+  .palette > :last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
 .palette button { min-height: 56px; border-radius: 18px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(20 * var(--px)); background: var(--line); }
 .palette button:disabled { opacity: .5; }
 .palette small { display: block; font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); }
