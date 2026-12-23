@@ -5,12 +5,13 @@ import { ease, still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { asleep, back, drawing, expecting, furthest, hours as today, night, say } from '../../state.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
+import { behind } from '../../visit.ts'
 import { empty } from './slot.tsx'
 
 const minute = computed(() => Math.floor(today.value * 60))
 
 export const useTodayPicture = (make: (canvas: HTMLCanvasElement) => Paint) => usePicture(make, {
-  watch: () => [drawing.value, minute.value, back.value, empty.value, asleep.value, expecting.value],
+  watch: () => [drawing.value, minute.value, back.value, behind.value, empty.value, asleep.value, expecting.value],
   beside: '.picture, .slot, .dock, .words',
 })
 

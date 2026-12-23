@@ -2,23 +2,11 @@
 // three come in a day.
 import { batch, computed, effect, signal } from '@preact/signals'
 import { dayAt } from '../../core/index.ts'
-import { newsOf, stayedComfortable, type News, type Visit } from '../../day/news.ts'
+import { newsOf, stayedComfortable, type News } from '../../day/news.ts'
 import { child, clover, entries, family, keep, local, me, nameOf, night, now, quiet, recall } from '../../state.ts'
+import { visit } from '../../visit.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
 import { receipt } from './acts.ts'
-
-// ---- This visit, and the one before ----
-
-const sameVisit = 600 // Seconds out of sight that still count as one visit
-interface Seen extends Visit {
-  last: number
-}
-const seen = recall<Seen>('clover.visit')
-export const visit = signal<Visit>({ from: 0, at: 0 })
-const visitNow = (before: Seen | undefined): Visit => {
-  const at = clover.now()
-  return before && at - before.last < sameVisit ? { from: before.from, at: before.at } : { from: before?.last ?? 0, at }
-}
 
 // ---- What this phone told already ----
 
@@ -76,20 +64,13 @@ export const note = computed((): Note | undefined => {
 })
 export const opened = (one: Note) => leave(one.id)
 
-export function keepSeen() {
-  visit.value = visitNow(seen)
-  const write = () => keep('clover.visit', { ...visit.value, last: clover.now() })
-  write()
+export function rememberNotes() {
+  // What has nothing behind it was read, and that was all.
   const hide = () => {
-    write()
-    // What has nothing behind it was read, and that was all.
     const one = note.value
     if (one && !one.open && !one.book && !receipt.value) leave(one.id)
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') hide()
-    else visit.value = visitNow(recall<Seen>('clover.visit'))
-  })
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && hide())
   window.addEventListener('pagehide', hide)
 
   effect(() => {

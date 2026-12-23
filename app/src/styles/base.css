@@ -44,6 +44,7 @@
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
   --focus: currentColor;
+  --fade: .9s;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 :root { color-scheme: light; }
@@ -89,5 +90,5 @@ a { color: inherit; }
 .page { position: absolute; inset: 0; --wide: 100cqw; display: flex; flex-direction: column; padding-bottom: calc(var(--tabs) + var(--bottom)); animation: appear .4s; }
 .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-:root { transition: --page .9s, --ink .9s, --soft .9s, --card .9s, --card-ink .9s, --card-soft .9s, --disc .9s, --disc-ink .9s, --side .9s, --side-ink .9s, --tile .9s, --tile-ink .9s, --tile-soft .9s, --key .9s, --tab .9s, --tab-on .9s, --sheet .9s, --sheet-ink .9s, --sheet-soft .9s, --line .9s, --fed .9s, --slept .9s, --changed .9s, --chief .9s, --chief-ink .9s, --receipt .9s, --receipt-ink .9s, --receipt-soft .9s, --receipt-key .9s, --veil .9s, --pill .8s, --round .8s, --keys .8s, --slot .8s; }
+:root { transition: --page var(--fade), --ink var(--fade), --soft var(--fade), --card var(--fade), --card-ink var(--fade), --card-soft var(--fade), --disc var(--fade), --disc-ink var(--fade), --side var(--fade), --side-ink var(--fade), --tile var(--fade), --tile-ink var(--fade), --tile-soft var(--fade), --key var(--fade), --tab var(--fade), --tab-on var(--fade), --sheet var(--fade), --sheet-ink var(--fade), --sheet-soft var(--fade), --line var(--fade), --fed var(--fade), --slept var(--fade), --changed var(--fade), --chief var(--fade), --chief-ink var(--fade), --receipt var(--fade), --receipt-ink var(--fade), --receipt-soft var(--fade), --receipt-key var(--fade), --veil var(--fade), --pill .8s, --round .8s, --keys .8s, --slot .8s; }
 :root.turning, .turning * { transition: none; }

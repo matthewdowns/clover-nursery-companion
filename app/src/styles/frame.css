@@ -45,7 +45,7 @@
 }
 
 @media (prefers-contrast: more) {
-  :root[data-look][data-time] { --soft: var(--ink); --card-soft: var(--card-ink); --tile-soft: var(--tile-ink); --tab: var(--tab-on); --sheet-soft: var(--sheet-ink); --receipt-soft: var(--receipt-ink); --side-ink: var(--card-ink); --faint: inherit; --number: inherit; }
+  :root[data-look][data-time] { --soft: var(--ink); --card-soft: var(--card-ink); --tile-soft: var(--tile-ink); --tab: var(--tab-on); --sheet-soft: var(--sheet-ink); --receipt-soft: var(--receipt-ink); --side-ink: var(--card-ink); --faint: var(--front); --number: var(--front); }
   .tabs [aria-current] { text-decoration: underline 2px; text-underline-offset: 4px; }
 }
 

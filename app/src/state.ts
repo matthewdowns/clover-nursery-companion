@@ -5,6 +5,7 @@ import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf } from './day/log.ts'
 import { isEvening, isNight, nextTurn } from './day/night.ts'
+import { still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
@@ -115,7 +116,7 @@ interface ByHand {
   until: number
 }
 const byHand = signal(recall<ByHand>('clover.night'))
-const wanted = computed((): 'day' | 'evening' | 'night' => {
+export const wanted = computed((): 'day' | 'evening' | 'night' => {
   const { now: heard } = clover.state.value
   const zone = clover.zone.value
   const chosen = byHand.value && byHand.value.until > now.value ? byHand.value.night : undefined
@@ -124,11 +125,23 @@ const wanted = computed((): 'day' | 'evening' | 'night' => {
 })
 
 const touching = signal(false)
+let touched = -Infinity // When someone last did
+
+// How long the colours take to change, in milliseconds. The styles read it as `--fade`.
+export const fading = signal(900)
+function turn(to: 'day' | 'evening' | 'night', ms: number) {
+  fading.value = ms
+  document.documentElement.style.setProperty('--fade', `${ms}ms`)
+  time.value = to
+}
+const [byTap, dawn, dusk] = [900, 1200, 4000]
+const calm = 10_000 // How long nobody must have touched the phone before dusk falls
+
 export const time = signal<'day' | 'evening' | 'night'>('day')
 export const night = computed(() => time.value === 'night')
 export function setNight(on: boolean) {
   byHand.value = { night: on, until: nextTurn(now.value, clover.zone.value, quiet.value) }
-  time.value = wanted.value
+  turn(wanted.value, byTap)
   keep('clover.night', byHand.value)
 }
 
@@ -160,10 +173,15 @@ export const stage = computed((): Stage => {
 
 export function begin(one: Clover) {
   clover = one
+  // The first visit after a night starts dark, and then the day comes up. `first.ts` has seen to the page.
+  const page = document.documentElement
+  const waking = signal('dawn' in page.dataset && !still())
+  delete page.dataset.dawn
   batch(() => {
     now.value = opened.value = clover.now()
-    time.value = wanted.value
+    time.value = waking.value ? 'night' : wanted.value
   })
+  requestAnimationFrame(() => requestAnimationFrame(() => { waking.value = false }))
   effect(() => {
     void [clover.entries.value, clover.state.value]
     untracked(tick)
@@ -179,14 +197,26 @@ export function begin(one: Clover) {
   phoneDark.value = dark.matches
   dark.addEventListener('change', () => (phoneDark.value = dark.matches))
   // The colours never change under a finger, or while someone is writing.
-  const touch = (on: boolean) => () => (touching.value = on)
+  const touch = (on: boolean) => () => {
+    touched = performance.now()
+    touching.value = on
+    // Whoever touches the phone at dusk has waited long enough.
+    if (on) for (const one of [page, document.body].flatMap((it) => it.getAnimations())) one.finish()
+  }
   window.addEventListener('pointerdown', touch(true), true)
   for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, touch(false), true)
+  const again = signal(0)
   effect(() => {
-    if (!touching.value && !place.value.over.length) time.value = wanted.value
+    void again.value
+    const next = wanted.value
+    if (waking.value || touching.value || place.value.over.length || next === time.peek()) return
+    const left = next === 'night' ? touched + calm - performance.now() : 0
+    if (left <= 0) return untracked(() => turn(next, next === 'day' ? dawn : dusk))
+    const later = setTimeout(() => { again.value++ }, left)
+    return () => clearTimeout(later)
   })
   effect(() => {
-    document.documentElement.dataset.time = time.value
+    page.dataset.time = time.value
   })
   effect(() => keep('clover.quiet', { from: quiet.value.quietStartMinute, to: quiet.value.quietEndMinute }))
 }

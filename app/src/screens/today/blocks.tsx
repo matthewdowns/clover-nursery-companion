@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
+import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
 import { diaperTile, mainName, sleepTile, type Tile } from '../../words/today.ts'
 import { diaper, fallAsleep, wakeUp } from './acts.ts'
@@ -77,6 +78,7 @@ function Today() {
   const nap = sleepTile(here.value)
   const change = diaperTile(here.value)
   const strip = useRef<HTMLDivElement>(null)
+  const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
   const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
   const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
@@ -88,7 +90,7 @@ function Today() {
         {!s.time && <Baby />}
         <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} /> : <Words words={s.big} />}
-          <div class="ago" ref={strip}><Strip day={drawing.value} from={today.value - furthest} to={today.value} until={today.value} mark={atHours.value} /></div>
+          <div class="ago" ref={strip}><Strip day={drawing.value} from={shown - furthest} to={shown} until={shown} mark={atHours.value - behind.value} /></div>
         </LookBack>
         {!noFeeds.value && (
           <div class="buttons">

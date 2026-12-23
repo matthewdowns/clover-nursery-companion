@@ -2,9 +2,10 @@
 import type { Drawn } from '../../day/drawn.ts'
 import { drawBloom, reach } from '../../look/bloom.ts'
 import { Crowd, Glide, Moves } from '../../look/canvas.ts'
-import { asleep, atHours, drawing, expecting, feeding, hours as today, night, say, shapeOf, time as light } from '../../state.ts'
+import { asleep, atHours, drawing, expecting, fading, feeding, hours as today, night, say, shapeOf, time as light } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
+import { behind } from '../../visit.ts'
 import { Corners } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
@@ -36,7 +37,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
   const lasts = new Glide()
   const starts = new Glide()
   return (ctx, w, h, time) => {
-    const [t, view] = [today.value, atHours.value]
+    const [t, view] = [today.value - behind.value, atHours.value - behind.value]
     const dial = dialIn(page, w)
     page.classList.toggle('plain', !dial.size)
     words.style.setProperty('--dial', dial.size.toFixed(4))
@@ -54,7 +55,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
       last: lasts.to(item.id, item.id === last?.id ? 1 : 0, 0.01), breath: item.id === feeding.value?.id ? breath : 0,
     }))
     drawBloom(ctx, {
-      ...dial, w, h, at: view, dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, 900), night: moves.follow('night', night.value ? 1 : 0, time, 900),
+      ...dial, w, h, at: view, dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, fading.value), night: moves.follow('night', night.value ? 1 : 0, time, fading.value),
       red: choices.value.night === 'red', bud: moves.follow('bud', expecting.value ? 1 : 0, time, 2600), knob: moves.follow('knob', expecting.value ? 0 : 1, time, 900), asleep: moves.follow('asleep', asleep.value ? 1 : 0, time, 400),
       petals: all.sort((a, b) => a.t - b.t), diapers: [...dots].map(({ item, k }) => ({ t: item.t, open: k(time) })),
       sleeps: drawing.value.sleeps.filter((one) => one.from <= t && one.to > view - 12).map((one) => [starts.to(one.id, one.from, 0.002), Math.min(one.to, t)] as const),

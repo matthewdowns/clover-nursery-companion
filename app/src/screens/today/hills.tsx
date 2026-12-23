@@ -4,9 +4,10 @@ import { landsBefore, type Drawn } from '../../day/drawn.ts'
 import { Crowd, ease, Glide, Moves } from '../../look/canvas.ts'
 import { keepLand, landUntil, lerp, rolling, type Land, type Span } from '../../look/day.ts'
 import { drawHills, hoursAcross, place } from '../../look/hills.ts'
-import { asleep, atHours, drawing, expecting, feeding, hours, line, local, night, say } from '../../state.ts'
+import { asleep, atHours, drawing, expecting, fading, feeding, hours, line, local, night, say } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
+import { behind } from '../../visit.ts'
 import { clock } from '../../words/time.ts'
 import { Corners } from './corners.tsx'
 import { Dock } from './dock.tsx'
@@ -26,7 +27,7 @@ function hills(canvas: HTMLCanvasElement): Paint {
   const lights = new Crowd<Drawn['feeds'][number]>(520)
   const times = new Glide()
   const lasts = new Glide()
-  if (!risen) moves.go('rise', 0, 1, 1300, ease.out, 150)
+  if (!risen && !behind.value) moves.go('rise', 0, 1, 1300, ease.out, 150)
   risen = true
 
   // When something is added, taken back or changed, the land flows into its new shape.
@@ -35,16 +36,18 @@ function hills(canvas: HTMLCanvasElement): Paint {
   let known: unknown
   let dreaming = false
   return (ctx, w, h, time) => {
-    const [t, sleeping] = [hours.value, !!asleep.value]
     const { feeds: all, sleeps } = drawing.value
-    if (known !== drawing.value || dreaming !== sleeping) {
+    const late = behind.value
+    const t = hours.value - late
+    const sleeping = late ? sleeps.some((one) => one.from <= t && one.to > t) : !!asleep.value
+    if (known !== drawing.value || (dreaming !== sleeping && !late)) {
       if (known) {
         was = keepLand(shown, t - 30, t + 5)
         moves.go('land', 0, 1, 800, ease.both)
       }
       known = drawing.value
-      dreaming = sleeping
     }
+    dreaming = sleeping
     const slept = sleeps.map((one): Span => [one.from, one.to])
     const fed = all.map((one) => one.t)
     const is = rolling(landUntil(slept, fed, t - 48, t, sleeping), slept, fed, t - 48, t)
@@ -67,9 +70,9 @@ function hills(canvas: HTMLCanvasElement): Paint {
     // For a family that still waits, it's always just before sunrise. The sun comes up once the baby is there.
     const dawn = moves.follow('dawn', expecting.value ? 1 : 0, time, 3200)
     drawHills(ctx, {
-      w, h, words: words.offsetTop + words.offsetHeight, base, under: base + 26, now: t, at: atHours.value,
-      sky: lerp(((atHours.value % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
-      night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red', rise: moves.at('rise', time, 1), land: shown, past: past.value,
+      w, h, words: words.offsetTop + words.offsetHeight, base, under: base + 26, now: t, at: atHours.value - late,
+      sky: lerp((((atHours.value - late) % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
+      night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1), land: shown, past: past.value,
       lights: lit.sort((a, b) => a.t - b.t), labels: moves.follow('labels', empty.value ? 1 : 0, time, 220), clock: (one) => clock(line.value.utc(one), local.value),
     })
     return moves.busy(time) || lights.busy(time) || times.busy || lasts.busy || breathing

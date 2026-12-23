@@ -2,7 +2,8 @@
 import { effect } from '@preact/signals'
 import { edgesAt } from '../look/bloom.ts'
 import { paints } from '../look/hills.ts'
-import { hours, look, night, time } from '../state.ts'
+import { still } from '../look/canvas.ts'
+import { fading, hours, look, night, time } from '../state.ts'
 import { place } from './route.ts'
 
 function edges(): readonly [top: string, ground: string] {
@@ -18,19 +19,30 @@ function edges(): readonly [top: string, ground: string] {
 export function colourEdges() {
   const page = document.documentElement
   const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!
-  let later: ReturnType<typeof setTimeout> | undefined
+  const behind = () => getComputedStyle(document.body).backgroundColor
+  let following: ReturnType<typeof setInterval> | undefined
+  let hour = time.peek()
   effect(() => {
-    void [look.value, time.value, place.value.tab]
-    const set = () => {
-      const [top, ground] = edges()
-      page.style.setProperty('--sky', top)
-      page.style.setProperty('--ground', ground)
-      const plain = top.startsWith('var') ? getComputedStyle(page).getPropertyValue(top.slice(4, -1)) : top
-      if (meta.content !== plain) meta.content = plain
+    void [look.value, place.value.tab]
+    const from = behind()
+    const [top, ground] = edges()
+    page.style.setProperty('--sky', top)
+    page.style.setProperty('--ground', ground)
+    // From day to night and back, the edges change as slowly as the page does. What comes from it does so by itself.
+    const slowly = hour !== time.value && !still()
+    hour = time.value
+    if (slowly && !top.startsWith('var')) document.body.animate([{ backgroundColor: from }, {}], { duration: fading.peek(), easing: 'ease' })
+    const follow = () => {
+      const now = behind()
+      if (meta.content !== now) meta.content = now
     }
-    set()
-    // The page's own colours take 0.9 s to change.
-    clearTimeout(later)
-    later = setTimeout(set, 1000)
+    clearInterval(following)
+    follow()
+    if (!slowly) return
+    const until = performance.now() + fading.peek() + 400
+    following = setInterval(() => {
+      follow()
+      if (performance.now() > until) clearInterval(following)
+    }, 100)
   })
 }

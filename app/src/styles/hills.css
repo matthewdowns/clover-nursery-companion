@@ -21,7 +21,7 @@
   --receipt: #29160b; --receipt-ink: #ef9a50; --receipt-soft: #be753d; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
   --chief: #ef9a50; --chief-ink: #160b05;
 }
-[data-look=hills] .today header { padding: calc(14px + var(--top)) 24px 0; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; transition: opacity .9s, visibility .9s; }
+[data-look=hills] .today header { padding: calc(14px + var(--top)) 24px 0; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; transition: opacity var(--fade), visibility var(--fade); }
 [data-look=hills] .today header span { opacity: .86; }
 [data-look=hills] .today header b { font-weight: 600; }
 [data-look=hills][data-time=night] .today header { opacity: 0; visibility: hidden; }

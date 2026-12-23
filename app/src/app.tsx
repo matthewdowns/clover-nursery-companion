@@ -9,7 +9,7 @@ import { announced, forgetReceipts } from './screens/today/acts.ts'
 import { BlocksToday } from './screens/today/blocks.tsx'
 import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
-import { keepSeen } from './screens/today/notes.ts'
+import { rememberNotes } from './screens/today/notes.ts'
 import { Passing } from './screens/today/slot.tsx'
 import { begin, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
@@ -20,6 +20,7 @@ import { follow, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
 import { Tabs } from './ui/tabs.tsx'
+import { followVisits } from './visit.ts'
 import { places } from './words/frame.ts'
 
 const todays = { hills: HillsToday, bloom: BloomToday, blocks: BlocksToday }
@@ -61,7 +62,8 @@ export function start(clover: Clover, where: Element) {
   followColumns()
   follow()
   forgetReceipts()
-  keepSeen()
+  followVisits()
+  rememberNotes()
   colourEdges()
   effect(() => { document.title = place.value.tab === 'today' ? 'Clover' : `${places[place.value.tab]} \u00b7 Clover` })
   where.replaceChildren()
