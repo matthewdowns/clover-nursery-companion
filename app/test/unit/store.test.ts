@@ -2,53 +2,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MemoryDb, openDb, PhoneFull, type Db, type Tx } from '../../src/core/db.ts'
-import type { NewEntry } from '../../src/core/types.ts'
-import { FakeClover, type Phone } from '../fake.ts'
-import { Browser, openPage, until, type PageOptions } from '../page.ts'
-
-const start = 1798000000
-
-function home() {
-  const clover = new FakeClover(start)
-  const clock = { ms: start * 1000 }
-  const now = () => clock.ms
-  const pages: { kill(): void }[] = []
-  const phone = (number: number, more: Partial<Phone> = {}): Phone => ({ phone: number, person: number, role: 'parent', in: true, ...more })
-  const open = async (who: Phone, more: Partial<PageOptions> = {}) => {
-    const page = await openPage({ browser: new Browser(), fetch: clover.phone(who), openStream: () => ({ close() {} }), now, ...more })
-    pages.push(page)
-    await page.sync.poke()
-    return page
-  }
-  return {
-    clover, clock, phone, open,
-    pass(seconds: number) {
-      clock.ms += seconds * 1000
-      clover.utc += seconds
-    },
-    end: () => pages.forEach((one) => one.kill()),
-  }
-}
-type Home = ReturnType<typeof home>
-type Page = Awaited<ReturnType<Home['open']>>
-
-const check = (name: string, work: (at: Home) => Promise<void>) =>
-  test(name, async () => {
-    const at = home()
-    try {
-      await work(at)
-    } finally {
-      at.end()
-    }
-  })
-
-async function logged(page: Page, wish: NewEntry) {
-  const outcome = await page.log(wish)
-  assert.ok(outcome.ok, JSON.stringify(outcome))
-  return outcome
-}
-const shown = (page: Page, id: string) => page.entries.value.get(id)
-const diaper: NewEntry = { kind: 'diaper', d: { what: 'wet' } }
+import { check, diaper, logged, shown, start, type Page } from '../home.ts'
+import { Browser, until } from '../page.ts'
 
 check('an entry waits, then is saved, and only then says so', async ({ clover, phone, open }) => {
   const page = await open(phone(1))

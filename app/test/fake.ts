@@ -2,7 +2,7 @@
 // docs/v2/api.md. test/sim runs the same things against the real firmware.
 import { runningGroup, childrenOf } from '../src/core/kinds.ts'
 import { createdEntry, edited, partValue, partsOf, sameContent, stopped, switched } from '../src/core/model.ts'
-import type { Change, ChangeResult, Entry, LiveEvent, Role } from '../src/core/types.ts'
+import type { Change, ChangeResult, Entry, LiveEvent, RestoreResult, Role } from '../src/core/types.ts'
 
 export interface Phone {
   phone: number
@@ -13,16 +13,19 @@ export interface Phone {
 }
 
 type Fetch = typeof fetch
-export type Fault = 'none' | 'before' | 'after' | 'partly' | 'afterSaving' | 'starting' | 'full'
+export type Fault = 'none' | 'before' | 'after' | 'partly' | 'afterSaving' | 'starting' | 'full' | 'not_saved'
 
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 const error = (status: number, code: string) => reply(status, { error: { code, say: `${code}, in words.` } })
 
 export class FakeClover {
   storeId = 'a000000000000001'
+  previousStoreId: string | null = null
+  people: number[] = [] // Whose phones are in
+  token = ''
   versions: Entry[] = [] // In order. A `seq` is a place in it.
   utc: number
-  state: 'ready' | 'damaged' = 'ready'
+  state: 'ready' | 'damaged' | 'erasing' = 'ready'
   room = Infinity // How many more versions fit
   timeQuality = 'synced'
   liveFull = false
@@ -50,6 +53,7 @@ export class FakeClover {
       if (fault === 'before') throw new TypeError('failed')
       if (fault === 'starting') return error(503, 'starting')
       if (fault === 'full' && post) return error(409, 'full')
+      if (fault === 'not_saved') return error(507, 'not_saved')
       const body = post ? JSON.parse(String(init!.body)) : undefined
       if (fault === 'partly' && path === 'changes' && post) {
         for (const one of body.changes.slice(0, Math.floor(body.changes.length / 2))) this.apply(one, who)
@@ -88,11 +92,34 @@ export class FakeClover {
     const you = who.in ? { role: who.role, person: who.person, phone: who.phone } : null
     if (path === 'hello') {
       return reply(200, {
-        api: 2, version: 'test', storeId: this.storeId, state: this.state, claimed: true, utc: this.utc,
+        api: 2, version: 'test', storeId: this.state === 'erasing' ? null : this.storeId, previousStoreId: this.previousStoreId,
+        storeOrigin: this.previousStoreId ? 'erased' : 'new', state: this.state, claimed: true, utc: this.utc,
         timeQuality: this.timeQuality, addresses: [], you, ...(who.ended ? { ended: true } : {}),
       })
     }
     if (!who.in) return error(401, who.ended ? 'ended' : 'not_joined')
+    if (path === 'health') return reply(200, { storage: { missing: 0 } })
+    if (path === 'access') return reply(200, { phones: this.people.map((person, i) => ({ phone: i + 1, role: 'parent', person, name: '', seen: null })), most: 20, requests: [] })
+    if (path === 'erase') {
+      if (this.state === 'erasing') return error(503, 'erasing')
+      if (!body.token) return reply(200, { token: (this.token = 'aa11'), seconds: 60 })
+      if (body.token !== this.token) return error(403, 'wrong_token')
+      this.token = ''
+      this.state = 'erasing'
+      return reply(200, { state: 'erasing' })
+    }
+    if (this.state === 'erasing') return error(503, 'erasing')
+    if (path === 'restore') {
+      if (body.entries.length > 50) return error(413, 'too_many')
+      if (body.entries.some((one: Entry) => one.note === 'cannot be read')) return error(400, 'bad_request')
+      return reply(200, { seq: this.versions.length, results: this.restore(body.entries) })
+    }
+    if (path === 'changes' && query.get('versions') === 'all') {
+      const since = Number(query.get('since'))
+      const entries = this.versions.map((one, i) => ({ ...one, seq: i + 1 })).slice(since, since + Number(query.get('limit')))
+      const next = since + entries.length
+      return reply(200, { storeId: this.storeId, entries, more: next < this.versions.length, next })
+    }
     if (path === 'changes' && body) {
       if (this.state === 'damaged') return error(503, 'damaged')
       const before = this.versions.length
@@ -133,6 +160,49 @@ export class FakeClover {
     return error(404, 'not_found')
   }
 
+  // Ends an erase that `erase` began.
+  erased(storeId: string) {
+    this.previousStoreId = this.storeId
+    this.storeId = storeId
+    this.versions = []
+    this.state = 'ready'
+  }
+
+  restore(entries: Entry[]): RestoreResult[] {
+    let full = false
+    const kept = new Set<string>()
+    return entries.map((one, i): RestoreResult => {
+      const say = (result: RestoreResult['result'], entry?: Entry, field?: string) => {
+        if (result !== 'saved' && result !== 'same') kept.add(`${one.id} ${one.rev}`)
+        return { id: one.id, rev: one.rev, result, ...(entry ? { entry: structuredClone(entry) } : {}), ...(field ? { field } : {}) } as RestoreResult
+      }
+      if (full) return say('full')
+      if (one.note === 'refuse me') return say('refused', undefined, 'note')
+      const is = this.latest(one.id)
+      const plain = (entry: Entry) => JSON.stringify(Object.entries(entry).filter(([name]) => name !== 'seq').sort())
+      if (is && one.rev <= is.rev) {
+        const held = this.of(one.id).find((old) => old.rev === one.rev)
+        return held && plain(held) === plain(one) ? say('same') : say('kept', is)
+      }
+      const earlier = entries.slice(0, i).findLast((old) => old.id === one.id)
+      if (is && (earlier ? kept.has(`${one.id} ${earlier.rev}`) : one.rev !== is.rev + 1)) return say('kept', is)
+      if (is && (is.kind !== one.kind || is.loggedAt !== one.loggedAt)) return say('kept', is)
+      const ends = entries.slice(i + 1).some((later) => later.id === one.id && (!later.running || later.removed))
+      const other = one.running && !one.removed && !ends && this.all().find(
+        (old) => old.id !== one.id && old.running && !old.removed && runningGroup(old.kind) !== undefined &&
+          runningGroup(old.kind) === runningGroup(one.kind) && childrenOf(old).some((n) => childrenOf(one).includes(n)),
+      )
+      if (other) return say('running', other)
+      if (this.room <= 0) {
+        full = true
+        return say('full')
+      }
+      this.room--
+      this.versions.push(JSON.parse(JSON.stringify(one)))
+      return say('saved')
+    })
+  }
+
   apply(change: Change, who: Phone): ChangeResult {
     const id = change.op === 'create' ? change.entry.id : change.id
     const is = this.latest(id)
@@ -154,6 +224,11 @@ export class FakeClover {
     if (change.op === 'create') {
       const given = createdEntry(change.entry)
       if (given.note === 'refuse me') return say('refused', undefined, { field: 'note' })
+      if ((given.kind === 'person' || given.kind === 'child') && !given.d.number) {
+        const first = is && (this.of(id)[0] as typeof given)
+        const used = this.versions.map((one) => (one.kind === given.kind && one.d.number) || 0)
+        given.d = { ...given.d, number: first ? first.d.number! : Math.max(0, ...used) + 1 }
+      }
       if (is) return say(sameContent(this.of(id)[0]!, given) && this.of(id)[0]!.by === who.person ? 'same' : 'conflict')
       return save({ ...given, by: who.person, phone: who.phone })
     }

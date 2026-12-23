@@ -5,6 +5,7 @@ import { Api } from '../src/core/api.ts'
 import { MemoryDb, openDb, type Db } from '../src/core/db.ts'
 import { newId } from '../src/core/id.ts'
 import type { OpenStream, Tabs } from '../src/core/live.ts'
+import { Shelf } from '../src/core/shelf.ts'
 import { Clover } from '../src/core/store.ts'
 
 // One phone's browser: its storage, and the messages between its tabs
@@ -35,6 +36,7 @@ export interface PageOptions {
   db?: Db
   origin?: string
   language?: string
+  pause?: (ms: number) => Promise<void>
 }
 
 // A page that's killed: its timers and requests come to nothing, but what it stored stays.
@@ -59,6 +61,8 @@ export async function openPage(options: PageOptions): Promise<Clover & { kill():
     tabs: options.browser.tabs(options.tab),
     openStream: (url, heard, lost) => options.openStream(url, (event) => void (dead || heard(event)), () => void (dead || lost())),
     language: options.language ?? 'en-GB',
+    shelf: new Shelf(options.browser.factory),
+    ...(options.pause ? { pause: options.pause } : {}),
     ...(options.now ? { now: options.now } : {}),
   })
   await clover.open()
