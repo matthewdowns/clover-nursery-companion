@@ -101,7 +101,7 @@ export class Glide {
 
   // Once for each frame, before any `to`
   begin(time: number) {
-    this.#last = Math.min(50, time - this.#now)
+    this.#last = clamp(time - this.#now, 0, 50) // A frame's time can lie before that of a picture drawn right away.
     this.#now = time
     this.#far = false
   }

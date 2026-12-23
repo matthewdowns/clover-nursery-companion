@@ -54,7 +54,7 @@
 /* Nothing to fill in while Clover is out of reach, so no dots either */
 .settings .needs:disabled :is(.fillin b, .digits-in) { border-color: transparent; }
 .settings .needs:disabled .fillin { pointer-events: none; }
-.settings :is(.birth-card, .say) { font: var(--title); font-size: calc(var(--written) * 1.12 * var(--px)); line-height: 1.5; letter-spacing: var(--title-space); text-wrap: balance; }
+.settings :is(.birth-card, .say) { font: var(--title); font-size: min(calc(var(--written) * 1.12 * var(--px)), 14vw); line-height: 1.5; letter-spacing: var(--title-space); text-wrap: balance; }
 .settings :is(.birth-card, .say) .fillin b { font-weight: inherit; white-space: nowrap; border-bottom: 2px dotted var(--dots); }
 .settings .say > span { white-space: nowrap; }
 .settings .digits-in { width: calc(var(--letters) * .6em); min-width: 44px; padding: 0; text-align: center; border-bottom: 2px dotted var(--dots); border-radius: 0; font: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; }
@@ -96,7 +96,7 @@
 .settings :is(.till-then, .someone) small { display: block; }
 
 /* People. A flower is lit while they have Clover open. */
-.settings .someone { width: 100%; min-height: 84px; padding: 8px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 1fr; column-gap: 18px; align-items: center; text-align: left; border-radius: 0; }
+.settings .someone { width: 100%; min-height: 84px; padding: 8px 0; display: grid; grid-template-columns: min(calc(72 * var(--px)), 26vw) 1fr; column-gap: 18px; align-items: center; text-align: left; border-radius: 0; }
 .settings .someone b { display: block; font: var(--title); font-size: calc(var(--written) * 1.1 * var(--px)); line-height: 1.12; letter-spacing: var(--title-space); overflow-wrap: anywhere; }
 .settings .someone .lamp { width: 100%; }
 .settings :is(.someone, .portrait):not(.here) .lamp { opacity: .45; }
@@ -129,6 +129,15 @@
 .sheet.settings > .body > .looks { margin: 12px -24px 0; }
 .sheet.settings > .body > .look-note { margin-top: 14px; min-height: calc(66 * var(--px)); text-align: center; text-wrap: balance; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
 .settings .look-note b { display: block; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
+@media (max-height: 500px) and (min-width: 540px) { /* All three pictures, and the words beside them */
+  .sheet.settings > .body > :is(.looks, .look-note) { --as-tall: min(290px, 100dvh - 150px - var(--bottom)); margin: 12px 0 0; }
+  .sheet.settings > .body > .looks { float: left; max-width: 72%; height: var(--as-tall); }
+  .sheet.settings > .body > .look-note { min-height: var(--as-tall); display: grid; align-content: center; }
+  [data-size=large] .settings .look-note b { font-size: min(calc(32 * var(--px)), 8.5vw); }
+  .settings .looks::before, .settings .looks::after { flex: 1 0 0; }
+  .settings .looks ~ .nights { clear: both; }
+  .settings .someone b { font-size: min(calc(var(--written) * 1.1 * var(--px)), 6.5vw); }
+}
 .settings .nights label { position: relative; min-height: 84px; padding: 12px; display: grid; justify-items: center; align-content: center; border-radius: var(--corner); background: #000; color: #f09a4e; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); cursor: pointer; }
 .settings .nights [data-night=red] { color: #e0503c; }
 .settings .nights b { font: var(--title); }
@@ -153,7 +162,9 @@
 [data-size=large] .settings .written:has(> .whose, > .takes-off) { grid-template-columns: 1fr; }
 [data-size=large] .settings .written > .whose { grid-area: 3 / 1; margin-top: 8px; }
 [data-size=large] .settings .written > .takes-off { grid-area: 3 / 1; justify-self: start; margin-top: 8px; }
-[data-size=large] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(84 * var(--px)), 1fr)); }
+[data-size=larger] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(100 * var(--px)), 1fr)); }
+[data-size=large] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(90 * var(--px)), 1fr)); }
+@media (max-width: 340px) { [data-size=large] .settings .kinds label { font-size: calc(13 * var(--px)); } }
 
 /* Keys */
 .settings .secret { font: var(--title); font-variant-numeric: tabular-nums; text-wrap: balance; user-select: all; }

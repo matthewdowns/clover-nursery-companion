@@ -6,7 +6,7 @@ import { demo, tested, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const times = { day: '2026-12-22T14:20', night: '2026-12-22T02:40' }
-const phones = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 820, height: 1180 }]
+const phones = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 568, height: 320 }, { width: 820, height: 1180 }]
 const texts = [{ text: 'phone' }, { text: 'larger' }, { text: 'largest' }, { text: 'phone', twice: true }] as const // The last is the phone's own setting.
 
 type Kept = { button: HTMLElement; box: DOMRect; places: (readonly [number, number])[] }[]

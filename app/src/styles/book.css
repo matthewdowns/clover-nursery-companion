@@ -3,15 +3,20 @@
 [data-time=evening] :is(.book, .proof) { --print: #6a4e10; }
 [data-time=night] :is(.book, .proof) { --print: #3a2010; }
 [data-amber=red][data-time=night] :is(.book, .proof) { --print: #3d0000; }
-.book { --gutter: 24px; background: var(--sheet); color: var(--sheet-ink); padding-bottom: calc(var(--tabs) + var(--bottom) + 56px); }
+.book { --gutter: 24px; --outer: calc(24px + var(--right, 0px)); --inner: 24px; background: var(--sheet); color: var(--sheet-ink); padding-bottom: calc(var(--tabs) + var(--bottom) + 56px); }
+
+[data-look=bloom] .book { --inner: var(--outer); } /* It's all centered. */
 
 /* ---- The cover ---- */
-.book > .ofwhom { margin: calc(8px + var(--top)) 14px 0; }
+.book > .ofwhom { margin: calc(8px + var(--top)) calc(14px + var(--right, 0px)) 0 14px; }
 .cover {
   --cloth: #2a1d49; --foil: #f7d2ab; --spine: 17px; --across: calc(100cqw - 52px); color: var(--foil); position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(min(170px, 30vh), 1fr) auto;
   width: var(--across); min-height: calc(var(--across) * 1.3); margin: 20px auto 0; padding: 18px 18px 20px calc(var(--spine) + 19px); border-radius: 4px 12px 12px 4px; overflow: clip;
 }
-@media (max-height: 500px) { .cover { --across: min(100cqw - 52px, 70vh); } } /* A phone in landscape */
+@media (max-height: 500px) { /* A phone in landscape */
+  .cover { --across: min(100cqw - 52px, 70vh); }
+  .ofwhom ~ .cover { --across: calc(70vh - 44px); grid-template-rows: auto minmax(20vh, 1fr) auto; margin-top: 14px; }
+}
 .cover canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
 .cover::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--spine); background: linear-gradient(90deg, rgb(255 255 255 / .1), rgb(0 0 0 / .1) 70%, rgb(0 0 0 / .38) 94%, rgb(255 255 255 / .2)); }
 .book .cover h1 { font: var(--title); letter-spacing: var(--title-space); font-size: min(calc(150 * var(--px)), (var(--across) - 56px) / var(--long) / .44); line-height: 1; overflow-wrap: anywhere; }
@@ -48,7 +53,7 @@
 .keeps b { font-weight: 600; color: var(--sheet-ink); overflow-wrap: anywhere; }
 .verse { font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
 .verse.long { font: 500 calc(17 * var(--px))/1.5 var(--font); letter-spacing: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 16; overflow: hidden; }
-.book > .verse { margin: 44px var(--gutter) 0; }
+.book > .verse { margin: 44px var(--outer) 0 var(--inner); }
 .ruled { height: calc(52 * var(--px)); border-bottom: 1px solid color-mix(in srgb, var(--sheet-ink) 34%, transparent); }
 .chronicle li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; }
 .chronicle li + li { margin-top: 8px; }
@@ -59,7 +64,7 @@
 .shots { columns: 2; column-gap: 8px; margin-bottom: -8px; }
 .shots figure { break-inside: avoid; padding-bottom: 8px; }
 .shots figure:first-child:nth-last-child(odd) { column-span: all; }
-.colophon { margin: 76px var(--gutter) 0; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
+.colophon { margin: 76px var(--outer) 0 var(--inner); font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
 
 /* Hills goes from edge to edge, with its name in the sky. */
 [data-look=hills] .plate:has(canvas) { display: grid; }
@@ -93,7 +98,7 @@
 .proof span { display: block; padding: 13px 16px; }
 .sheet .shots button { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; }
 .pair-up { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-.sheet .sleeve { display: grid; place-items: center; width: min(100%, 56vh); margin: 0 auto; background: var(--line); }
+.sheet .sleeve { display: grid; place-items: center; text-align: center; width: min(100%, 56vh); margin: 0 auto; background: var(--line); }
 .sleeve img { display: block; width: 100%; -webkit-touch-callout: default; user-select: auto; animation: appear .3s; }
 [data-look=bloom] .proof canvas { aspect-ratio: 1; width: min(100% - 28px, 40vh); margin: 14px auto; }
 [data-look=blocks] .proof canvas { aspect-ratio: 5 / 4; width: calc(100% - 28px); margin: 14px auto; }
@@ -106,7 +111,8 @@
 [data-time=night] :is(.sheet .sleeve, .proofs)::after { content: ''; position: absolute; inset: 0; background: var(--ink); mix-blend-mode: multiply; pointer-events: none; }
 
 /* The question on the day a month closes comes once its days are there. */
-.closing { padding: 26px var(--gutter) 0; }
+.closing { padding: 26px var(--outer) 0 var(--inner); }
+@media (max-height: 500px) and (min-width: 540px) { .foot .pair-up { grid-auto-flow: row; } }
 .closing .pair-up { margin-top: 18px; }
 @media (prefers-reduced-motion: no-preference) { .closing { animation: appear .5s 1.7s both; } }
 

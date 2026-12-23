@@ -66,23 +66,31 @@
 .care .reading .aside { flex-basis: 100%; text-align: center; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .care.temperature .choice legend { position: absolute; }
 .care.temperature .choice .chips { justify-content: center; }
-.care .fever { padding: 2px 6px 0; text-align: center; text-wrap: balance; font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
+.care .fever { flex-basis: 100%; margin-top: 20px; padding: 2px 6px 0; text-align: center; text-wrap: balance; font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .sheet .body > .padfold { display: grid; grid-template-rows: 1fr; margin-top: 10px; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1), opacity .2s, margin .32s; }
 .care .padfold > div { min-height: 0; overflow: hidden; }
 .sheet .body > .padfold.folded { grid-template-rows: 0fr; opacity: 0; margin: -10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .care .padfold { transition: none !important; } }
-/* With more than one child it says for whom, and there's a switch. All the keys still fit on a small phone. */
+/* With more than one child it says for whom, and there's a switch. All the keys still fit on a small phone, and so does large text. */
 @media (max-height: 700px) {
-  .care.temperature:has(.ofwhom) > header { padding-block: 10px 0; }
+  .care.temperature:has(.ofwhom) > header, [data-size^=large] .care.temperature > header { padding-block: 10px 0; }
   .care.temperature:has(.ofwhom) > header h2 { font-size: min(calc(36 * var(--px)), var(--narrow, 9.4vw)); line-height: 1.1; }
   [data-look=bloom] .care.temperature { --narrow: 7.1vw; }
-  .care.temperature .ofwhom ~ .reading { margin-top: 0; }
-  .care.temperature .ofwhom ~ .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
-  .care.temperature .ofwhom ~ .fever { margin-top: 2px; }
+  .care.temperature .ofwhom ~ .reading, [data-size^=large] .care.temperature .reading { margin-top: 0; }
+  .care.temperature .ofwhom ~ .reading .typed, [data-size^=large] .care.temperature .reading .typed { padding-top: 0; font-size: min(calc(54 * var(--px)), 19dvh); }
+  .care.temperature .ofwhom ~ .reading .fever, [data-size^=large] .care.temperature .fever { margin-top: 2px; }
+}
+@media (max-height: 340px) {
+  .care:has(.sizes, .reading) > header { padding-block: 10px 0; }
+  .care > .body:has(> :is(.sizes, .reading)) { padding-top: 2px; }
+  .care .ofwhom:has(~ :is(.sizes, .reading)) { margin-bottom: 6px; }
+  .care .body > .padfold { margin-top: 0; }
+  .care.temperature .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
+  .care.temperature .fever { margin-top: 2px; }
 }
 @media (max-height: 600px) {
-  .care.temperature .ofwhom ~ .padfold .digits-pad { gap: 5px; }
-  .care.temperature .ofwhom ~ .padfold button { min-height: 44px; }
+  .care .ofwhom ~ :is(.digits-pad, .padfold) { --between: 5px; }
+  .care .ofwhom ~ :is(.digits-pad, .padfold) button { min-height: 44px; }
 }
 
 /* ---- Growth ---- */
@@ -134,7 +142,7 @@
 .care .sizes div + div { border-top: 1px solid var(--line); }
 .care .sizes span { flex: 1; font-weight: 600; font-size: calc(17 * var(--px)); }
 .care .sizes button { min-width: 64px; min-height: 60px; padding: 0 10px; text-align: right; border-radius: 14px; white-space: nowrap; }
-.care .sizes b { font: var(--title); font-size: calc(38 * var(--px)); letter-spacing: var(--title-space); font-variant-numeric: proportional-nums; border-bottom: 3px solid transparent; }
+.care .sizes b { font: var(--title); font-size: calc(38 * var(--px)); line-height: 1; letter-spacing: var(--title-space); font-variant-numeric: proportional-nums; border-bottom: 3px solid transparent; }
 .care .sizes i { font-style: normal; opacity: .55; }
 .care .sizes [aria-pressed=true] b { border-color: var(--chief); }
 @media (max-height: 700px) { .care .sizes button { min-height: 52px; } }
@@ -212,8 +220,8 @@
 
 /* ---- The first days ---- */
 .care .day { display: flex; align-items: center; gap: 8px; padding-left: 10px; }
-.care .day .big { flex: 1; font: var(--figure); font-size: min(calc(var(--day, 72) * var(--px)), 22vw); line-height: .95; white-space: nowrap; letter-spacing: var(--figure-space); }
-[data-look=bloom] .care { --day: 54; }
+.care .day .big { flex: 1; font: var(--figure); font-size: min(calc(var(--day, 72) * var(--px)), var(--day-most, 22vw)); line-height: .95; white-space: nowrap; letter-spacing: var(--figure-space); }
+[data-look=bloom] .care { --day: 54; --day-most: 17vw; }
 [data-look=blocks] .care { --day: 68; }
 .care .day .named { --day: 44; white-space: normal; }
 .care .turn { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }

@@ -1,6 +1,6 @@
-// Every screen in every look, by day, in the evening and at night, on two phones and with large text: nothing sticks out, is cut
-// off, faint, or too small to read or touch, and axe finds nothing. The demo page has a pretend Clover inside, so any state
-// is an address away.
+// Every screen in every look, by day, in the evening and at night, on phones upright and on their side, and with large text:
+// nothing sticks out, is cut off, faint, too small to read or touch, or in the margins that a phone keeps, and axe finds nothing.
+// The demo page has a pretend Clover inside, so any state is an address away.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { State } from '../../demo/family.ts'
@@ -39,11 +39,23 @@ const screens: Partial<Record<State, string[]>> = {
   siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11', 'settings/family', 'us'],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
-// What stands beside each other once there's room for it. The sheets look the same there as on a phone.
-const wide: Partial<Record<State, string[]>> = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: ['', 'more'] }
+// What stands beside each other once there's room for it. On a tablet the sheets look the same as on a phone.
+const wide = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: ['', 'more'] }
+// On its side, a phone has a sheet's buttons beside what they're about, or its digits.
+const sideways: Partial<Record<State, string[]>> = {
+  ...wide,
+  usual: [
+    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
+    'wifi/networks', 'us', 'us/letters', 'us/for-you', 'letter', 'letter/{letter}', 'photo/{photo}', 'first', 'month/3', 'poster/2',
+  ],
+  feeding: ['', 'entry/{breast}'], helper: ['', 'amount', 'temperature'], twins: ['', 'days', 'more'], twinshelper: [''], siblings: [''],
+}
+// Beside the digits, there's least room on the smallest phones.
+const pads = { usual: ['when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left', 'custom/{item}', 'temperature', 'growth/new'], twins: ['temperature', 'growth/new'], helper: ['amount'] }
 const sizes = [
-  { width: 320, height: 568, text: 'phone', of: screens }, { width: 390, height: 844, text: 'phone', of: screens }, { width: 390, height: 844, text: 'largest', of: screens },
-  { width: 844, height: 390, text: 'phone', of: wide }, { width: 820, height: 1180, text: 'phone', of: wide }, { width: 1100, height: 820, text: 'phone', of: wide },
+  { width: 320, height: 568, text: 'phone', of: screens }, { width: 390, height: 844, text: 'phone', margins: { top: 54, bottom: 34 }, of: screens }, { width: 390, height: 844, text: 'largest', of: screens },
+  { width: 844, height: 390, text: 'phone', margins: { left: 59, right: 59, bottom: 21 }, of: sideways }, { width: 667, height: 375, text: 'phone', of: pads }, { width: 568, height: 320, text: 'phone', of: pads },
+  { width: 820, height: 1180, text: 'phone', of: wide }, { width: 1100, height: 820, text: 'phone', of: wide },
 ] as const
 
 // Goes there as a link does. False if the demo family has no such entry.

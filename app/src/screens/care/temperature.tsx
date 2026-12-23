@@ -68,8 +68,8 @@ export function Temperature({ id }: { id: string }) {
         {folded ? <button class="typed" aria-label={`${shown}. ${words.changeDigits}`} onClick={() => setFolded(false)}>{number}</button> : <p class="typed" aria-live="polite">{number}</p>}
         <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}</button>
         {slipped && <p class="aside" role="status">{words.range(...range[unit], unit)}</p>}
+        <p class="fever">{told.lead}</p>
       </div>
-      <p class="fever">{told.lead}</p>
       <div class={`padfold ${folded ? 'folded' : ''}`} inert={folded}><div><Pad press={press} point /></div></div>
       <Choice<Way>
         title={<span class="unseen">{words.howTaken}</span>} value={how} options={words.ways.map(([value, name]) => ({ value, name }))}

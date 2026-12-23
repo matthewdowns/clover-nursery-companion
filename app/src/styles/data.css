@@ -3,9 +3,9 @@
 .telling > header h2 { padding-top: 4px; overflow-wrap: anywhere; }
 .in-lines > span { display: block; text-wrap: balance; }
 /* However large the text is, "Everything" still fits beside the Close button. */
-[data-look=hills] :is(.telling > header h2, .on-page h1) { font-size: min(calc(44 * var(--px)), 19vw); line-height: 1.05; }
-[data-look=bloom] :is(.telling > header h2, .on-page h1) { font-size: min(calc(32 * var(--px)), 14.5vw); line-height: 1.19; }
-[data-look=blocks] :is(.telling > header h2, .on-page h1) { font-size: min(calc(39 * var(--px)), 14vw); line-height: 1.05; }
+[data-look=hills] :is(.telling > header h2, .on-page h1) { font-size: min(calc(44 * var(--px)), 19vmin); line-height: 1.05; }
+[data-look=bloom] :is(.telling > header h2, .on-page h1) { font-size: min(calc(32 * var(--px)), 14.5vmin); line-height: 1.19; }
+[data-look=blocks] :is(.telling > header h2, .on-page h1) { font-size: min(calc(39 * var(--px)), 14vmin); line-height: 1.05; }
 .telling .halves + .halves { margin-top: 8px; }
 .tells { padding: 0 10px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
 .telling a.wide { display: grid; place-items: center; text-decoration: none; }
@@ -104,6 +104,7 @@ ul.tells li + li { margin-top: 7px; }
 /* The button, in three small pictures */
 .shown { display: grid; gap: 8px; }
 .shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; padding-right: 8px; }
+@media (max-width: 350px) { [data-size=large] .shown li { grid-template-columns: 1fr; } }
 .shown .clover-box { height: 132px; border-radius: var(--corner); background: var(--wall); }
 .behind .base { fill: color-mix(in srgb, var(--arch) 86%, var(--stem)); }
 .behind .board { fill: var(--board); }
@@ -167,6 +168,7 @@ ul.tells li + li { margin-top: 7px; }
 .on-page .clover-wall { flex: 1 1 184px; min-height: 112px; max-height: 400px; }
 .ways-on { display: grid; gap: 8px; margin-top: auto; }
 @media (min-width: 540px) { .on-page .clover-wall { margin-inline: 0; border-radius: var(--corner); } }
+@media (max-height: 500px) and (min-width: 540px) { .sheet:has(> .foot) .clover-wall { margin-inline: 0; border-radius: var(--corner); } } /* The button is beside it. */
 @media (min-width: 540px) and (min-height: 700px) {
   .on-page { justify-content: center; }
   .on-page .clover-wall { flex-grow: 0; }

@@ -26,9 +26,9 @@ function archTop(page: HTMLElement, w: number) {
   known = key
   const at = page.getBoundingClientRect()
   const [r, needs] = [w / 2, [w * 0.06]]
-  for (const one of corners?.querySelectorAll('span') ?? []) {
+  for (const one of corners?.querySelectorAll('b, span') ?? []) {
     const box = one.getBoundingClientRect()
-    const far = r - Math.min(box.right - at.left, at.right - box.left) - 7 // From the middle
+    const far = r - Math.min(box.right - at.left, at.right - box.left) - 10 // From the middle
     if (box.width && far > 0) needs.push(box.bottom - at.top - 3 + Math.sqrt(r * r - far * far) - r)
   }
   return (begins = Math.round(Math.max(...needs)))
@@ -36,9 +36,7 @@ function archTop(page: HTMLElement, w: number) {
 
 function dialIn(page: HTMLElement, w: number) {
   const top = archTop(page, w)
-  const { floor: ends, beside } = floorOf(page)
-  // With shelves beside it, what was just written down stands at the bottom of the picture.
-  const floor = beside && shelved.value ? page.querySelector<HTMLElement>('.slot')!.offsetTop : ends
+  const { ends, beside, floor } = floorOf(page)
   const dock = beside ? ends + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
   const room = floor - top - 6
   const fits = Math.min(w / 390, room / (reach * 2 + 8))

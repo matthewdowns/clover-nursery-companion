@@ -32,10 +32,13 @@ export const useTodayPicture = (make: (canvas: HTMLCanvasElement) => Paint) => u
   beside: '.picture, .slot, .dock, .words',
 })
 
-// Where the picture ends, and whether the buttons stand beside it, as on a phone that lies on its side
+// Where the picture ends, and whether the buttons stand beside it, as on a phone that lies on its side. If they're
+// shelves, what was just written down stands in the picture, and that's where it ends.
 export function floorOf(page: HTMLElement) {
-  const box = page.querySelector<HTMLElement>('.picture')!
-  return { floor: box.offsetTop + box.offsetHeight, beside: box.offsetWidth < page.offsetWidth - 40 }
+  const [box, slot] = ['.picture', '.slot'].map((one) => page.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
+  const [ends, beside] = [box.offsetTop + box.offsetHeight, box.offsetWidth < page.offsetWidth - 40]
+  const within = beside && slot.offsetHeight > 0 && slot.offsetLeft < box.offsetWidth
+  return { ends, beside, within, floor: within ? slot.offsetTop : ends }
 }
 
 // A running feed breathes, unless it's night or the phone asks for stillness.

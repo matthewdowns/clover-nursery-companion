@@ -13,7 +13,7 @@ export const answers = signal(0) // How many were given
 export const most = signal(1)
 export const waits = signal(false) // For the other phone. The last light breathes.
 export const petal = signal<Shape>('round')
-export const room = signal({ words: 200, floor: 480 }) // Where the words end, and where the answers begin
+export const room = signal({ top: 0, words: 200, floor: 480 }) // Where the words begin and end, and where the answers begin
 
 const apart = 1.2 // Hours between two answers
 // The land of a day that nothing is known of yet. Today begins with the same one.
@@ -58,7 +58,7 @@ function bloom(): Paint {
     const floor = moves.follow('floor', room.value.floor, time, 500) - 8
     const up = Math.min(lerp(-34, 150, answers.value / most.value), between() / size - reach - 18)
     const scene = {
-      w, h, top: Math.round(Math.min(w, 520) * 0.06), dock: floor, at: 12, knob: 0, dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, 900),
+      w, h, top: room.value.top + Math.round(Math.min(w, 520) * 0.06), dock: floor, at: 12, knob: 0, dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, 900),
       night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red', bud: 0, asleep: 0, sleeps: [], diapers: [],
     }
     drawBloom(ctx, { ...scene, x: 0, y: 0, size: 0, petals: [] })

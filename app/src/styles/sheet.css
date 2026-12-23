@@ -17,50 +17,50 @@
 
 .sheet > header { flex: none; display: flex; align-items: center; gap: 8px; padding: 16px 12px 6px 24px; }
 .sheet > header h2 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
-:where([data-look=blocks]) .sheet > header h2 { font-stretch: 84%; font-size: min(calc(42 * var(--px)), 13vw); line-height: 1; }
+:where([data-look=blocks]) .sheet > header h2 { font-stretch: 84%; font-size: min(calc(42 * var(--px)), 13vmin); line-height: 1; }
 .shut { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
 .sheet > .body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 14px calc(20px + var(--bottom)); }
 .sheet > .body:has(+ .foot) { padding-bottom: 12px; }
 .sheet > .foot { position: relative; flex: none; padding: 4px 14px calc(14px + var(--bottom)); }
-.sheet > .foot::before { content: ''; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; }
+.sheet > .foot::before { content: ''; position: absolute; inset: auto 0 100%; height: 12px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; } /* As high as the room under the last line, so that nothing is faint at the end */
 
 /* What sheets are made of */
 .sheet p { text-wrap: pretty; }
 .sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .sheet .body > * + * { margin-top: 20px; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(30%, calc(88 * var(--px))), 1fr)); gap: 8px; }
-.kinds button { min-height: 78px; padding: 10px 4px 9px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
+.kinds button { min-height: 78px; padding: 10px 4px 9px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: min(calc(15 * var(--px)), 27px); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
 @media (max-width: 340px) { .kinds button { font-size: calc(13 * var(--px)); letter-spacing: -.2px; } }
 /* Blocks gives each kind the tile it has in the log. */
 [data-look=blocks]:not([data-time=night]) .kinds .fed { background: var(--feeds); color: var(--feeds-ink); }
 [data-look=blocks]:not([data-time=night]) .kinds .slept { background: var(--naps); color: var(--naps-ink); }
 [data-look=blocks]:not([data-time=night]) .kinds .changed { background: var(--diapers); color: var(--diapers-ink); }
 [data-look=blocks]:not([data-time=night]) .kinds .written { background: var(--receipt); color: var(--receipt-ink); }
-.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.doors, .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(40%, calc(72 * var(--px))), 1fr)); gap: 8px; }
 .doors button { min-height: 60px; padding: 8px 16px; border-radius: var(--corner); background: var(--line); text-align: left; }
 .doors button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .doors b, .doors small { display: block; }
 .doors b { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
 .doors small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }
 .wide { width: 100%; min-height: 58px; padding: 8px 20px; border-radius: 29px; background: var(--line); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
-.wide.chief { background: var(--chief); color: var(--chief-ink); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
+.wide.chief { background: var(--chief); color: var(--chief-ink); font-size: min(calc(19 * var(--px)), 10.5vw); line-height: calc(24 * var(--px)); }
 .also { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(136 * var(--px)), 1fr)); gap: 8px; }
 .also button { min-height: 64px; padding: 8px 14px; border-radius: var(--corner); display: flex; align-items: center; gap: 10px; background: var(--line); text-align: left; text-wrap: balance; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.1px; }
 .also .icon { flex: none; }
-.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ways .wide { min-height: 84px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
 .sheet .body > .aside { margin-top: 14px; text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
 .typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; min-height: 1.1em; }
+@media (max-height: 340px) { .typed { font-size: calc(72 * var(--px)); } }
 .typed small { font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .typed .none { color: var(--sheet-soft); }
 .sheet .body > .chips { margin-top: 12px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .sheet .body > .digits-pad { margin-top: 14px; }
-.digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--between, 7px); }
 .digits-pad button { min-height: 58px; border-radius: var(--corner); display: grid; place-items: center; font-weight: 600; font-size: calc(26 * var(--px)); line-height: 1.1; background: var(--line); }
 .digits-pad .erase { background: none; }
 @media (max-height: 700px) { .digits-pad button { min-height: 50px; } }

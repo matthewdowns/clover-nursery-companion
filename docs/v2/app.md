@@ -242,7 +242,7 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 
 - **744 px and up:** Today on the left (at most 460 px, with its dock), Days or Book on the right, tabs down the left edge.
 - **1100 px and up:** the open entry or Room is a third column instead of a sheet.
-- **Phones in landscape:** the picture and the sentence on the left, the dock on the right.
+- **Phones in landscape:** the picture and the sentence on the left, the dock on the right. A sheet has its buttons on the right too. A number pad fills that half, under the switch for whose it is. The number, what belongs to it and Save are on the left, in sight without scrolling. Only pictures and backgrounds reach into the margins that the phone keeps.
 
 ## Night
 
@@ -298,7 +298,7 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
 
 - The second line says where the entry is: "3:12 am, on this phone", then "3:12 am, saved".
 - Tapping its text opens Entry.
-- **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. In Blocks there's no picture, so the slot is always as high as a receipt.
+- **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
 - It never leaves while someone looks at it.
 
 ### The feed button
@@ -470,7 +470,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 - Under the feed button are the two kinds that the family chose in Settings, for everyone the same. Pumping and hearts are nobody's in particular, so they stand on a line above the shelves.
 - While one of them feeds on the left, the other's button offers the right, and it does so for an hour afterwards.
 - A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.
-- At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls.
+- At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls. On its side, the shelves scroll beside the picture.
 
 **Receipts:** one for each child, and each names whose it is: "Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
 
@@ -880,7 +880,7 @@ WCAG 2.2 AA is the least the app must reach.
 - A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
 - Every drag has a button, a slider or a key that does the same.
-- It works at 200 % text and at 320 px wide with no sideways scrolling. Zoom is never blocked.
+- It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
 - It honours reduced motion, higher contrast, reduced transparency and forced colours.
 - Focus is always visible (3 px, 3:1) and never hidden by the dock.
 - There are no time limits.
@@ -919,7 +919,7 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
-| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. *Add to this day* in Days opens the same table for any earlier day |
+| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
@@ -1033,7 +1033,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 - **Unit tests** (`node --test`) for the queue, sync, time, units and sentences. They read the same example replies as the C++ tests, in `tests/v2/fixtures/`.
 - **Browser tests** in Chromium, WebKit and Firefox, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
-- **axe** on every screen in every look, by day and at night.
+- **axe** on every screen in every look, by day and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
 - **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;

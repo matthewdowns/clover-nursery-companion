@@ -6,6 +6,11 @@
 button.row[data-pressed], label.row[data-pressed] { background: color-mix(in srgb, var(--sheet-ink) 6%, transparent); }
 .row .name { flex: 1; min-width: 0; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; overflow-wrap: anywhere; }
 .row .value { flex: 0 1 auto; max-width: 60%; text-align: right; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); overflow-wrap: anywhere; }
+/* With large text the value goes below a name that has no room beside it. */
+[data-size=large] .row:has(> .value):not(:has(small)) { flex-wrap: wrap; }
+[data-size=large] .row > .name:not(:has(small)):has(+ .value) { flex-basis: auto; }
+[data-size=large] .row .value { max-width: 100%; }
+[data-size=large] .row > .icon { margin-left: auto; }
 .row small { display: block; margin-top: 1px; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
 .row > .icon { flex: none; color: var(--sheet-soft); }
 .row .sign { flex: none; width: 28px; display: grid; place-items: center; }
@@ -43,9 +48,10 @@ legend { padding: 0; }
 .when .chips button { padding: 0 11.5px; }
 .when .digits-pad { margin-top: 10px; }
 .turns { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
-.turns span { min-width: calc(150 * var(--px)); text-align: center; }
+.turns span { min-width: min(calc(150 * var(--px)), 100% - 110px); max-width: calc(100% - 110px); text-align: center; text-wrap: balance; } /* Between its arrows */
 .turns button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 22px; background: var(--line); }
 .half { align-self: center; min-height: 44px; min-width: 56px; padding: 0 14px; margin-left: 6px; border-radius: 22px; background: var(--line); font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; }
+[data-size=large] .half { padding: 0 8px; font-size: 26px; }
 
 .card { padding: 16px 18px; border-radius: var(--corner); background: color-mix(in srgb, var(--fed) 16%, var(--sheet)); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .sheet .card h3 { padding: 0 0 6px; font-weight: 700; color: inherit; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
@@ -88,7 +94,7 @@ button[aria-busy=true] { opacity: .55; transition: opacity .25s .1s; }
 /* Whose it is: their names beside each other, each as wide as the others */
 .ofwhom { margin-bottom: 14px; display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--whose, var(--line)); color: var(--whose-ink, inherit); position: relative; }
 .ofwhom label { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 6px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: background-color .16s, color .16s; }
-.ofwhom b { max-width: 100%; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); overflow-wrap: anywhere; }
+.ofwhom b { max-width: 100%; font-weight: 600; font-size: min(calc(17 * var(--px)), 8vmin); line-height: calc(21 * var(--px)); overflow-wrap: anywhere; }
 .ofwhom small { font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); }
 .ofwhom input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ofwhom label:has(:checked) { background: var(--whose-on, var(--chief)); color: var(--whose-on-ink, var(--chief-ink)); }

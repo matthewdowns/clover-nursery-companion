@@ -38,6 +38,7 @@
 [data-time=night] .feed .full { display: none; }
 [data-time=night] .feed .tiny { display: inline; }
 @container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
+@container dock (max-width: 330px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
 @container pane (max-width: 345px) and (min-height: 700px) { :is([data-time=night], [data-size=larger]) .feed small { display: none; } } /* On an upright tablet */
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
@@ -45,11 +46,11 @@
 [data-size=larger] :is(.receipt, .feed) .tiny { display: inline; }
 [data-size=larger] .receipt { gap: 4px; }
 [data-size=larger] .receipt:not(.fixable) :is(p, .about) { flex-basis: 25cqw; }
-[data-size=larger] .receipt:not(:has(b)) { font-size: min(calc(15 * var(--px)), 5cqw); line-height: 1.25; }
-[data-size=larger] .receipt b { font-size: min(calc(17 * var(--px)), 5.6cqw); }
-[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt b { font-size: min(calc(17 * var(--px)), 5cqw); line-height: 1.2; } /* It says whose it is, too. */
-[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt small { font-size: min(calc(14 * var(--px)), 4.3cqw); }
-[data-size=larger] .receipt button:not(.about) { font-size: min(calc(15 * var(--px)), 5.2cqw); }
+[data-size=larger] .receipt:not(:has(b)) { font-size: clamp(13px, 5cqw, calc(15 * var(--px))); line-height: 1.25; }
+[data-size=larger] .receipt b { font-size: clamp(13px, 5.6cqw, calc(17 * var(--px))); }
+[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt b { font-size: clamp(13px, 5cqw, calc(17 * var(--px))); line-height: 1.2; } /* It says whose it is, too. */
+[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt small { font-size: clamp(13px, 4.3cqw, calc(14 * var(--px))); }
+[data-size=larger] .receipt button:not(.about) { font-size: clamp(13px, 5.2cqw, calc(15 * var(--px))); }
 @container slot (max-width: 312px) {
   .receipt .full { display: none; }
   .receipt .tiny { display: inline; }
@@ -82,7 +83,7 @@
 .shows { flex: 1; position: relative; }
 .shows .opens { inset: -14px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
 .tile h2 { font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
-.tile:not(:has(button + button)) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
+.tile:not(:has(button + button)) h2 { font-size: clamp(calc(13 * var(--px)), 10.5cqw, calc(16 * var(--px))); } /* With "Asleep 1 h 30 min" in one line */
 @container tile (max-width: 178px) { .after { display: none; } }
 :is([data-size=larger], [data-size=large]) .after { display: none; }
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
@@ -91,7 +92,7 @@
 :is([data-size=larger], [data-size=large]) .tile h2 small { display: block; min-height: calc(20 * var(--px)); } /* Always below it, or a tile would get lower with "0 min". */
 .pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
-.dock > .pair button { background: var(--tile); color: var(--tile-ink); }
+.dock > .pair button { padding-inline: 8px; background: var(--tile); color: var(--tile-ink); }
 .pair button { flex: 1; min-height: var(--keys); display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--key); font-weight: 600; font-size: calc(16 * var(--px)); letter-spacing: -.2px; }
 .pair .icon { flex: none; }
 

@@ -8,7 +8,7 @@
   --naps: #3d3a9e; --naps-ink: #efeaff; --naps-main: #efeaff; --naps-main-ink: #25226e;
   --diapers: #bfe5c5; --diapers-ink: #11291a; --air: #fffaf1; --air-ink: #1f1410; --hand: #fff5ea;
   --chief: #1f1410; --chief-ink: #ffe9dc; --curve: 34px; --corner: 24px;
-  --title: 700 calc(32 * var(--px))/calc(36 * var(--px)) var(--font); --title-space: -.03em; --figure: 700 condensed calc(92 * var(--px))/1 var(--font); --figure-space: -.01em;
+  --title: 700 min(calc(32 * var(--px)), 14vmin)/min(calc(36 * var(--px)), 15.8vmin) var(--font); --title-space: -.03em; --figure: 700 condensed calc(92 * var(--px))/1 var(--font); --figure-space: -.01em;
 }
 [data-look=blocks][data-time=evening] {
   --page: #17100c; --ink: #fdeadb; --soft: #fdeadb; --tab: #b5a394; --tab-on: #ffeedd;

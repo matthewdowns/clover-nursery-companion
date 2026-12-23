@@ -5,9 +5,17 @@ import type { Page } from 'playwright-core'
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
-// What sticks out sideways, words that are cut off, and what's too small to read or to touch
+// What sticks out sideways, words that are cut off, what's too small to read or to touch, what lies in the margins that a phone keeps
+// for its camera and its round corners, and digits on a phone on its side that don't leave everything else in sight
 export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
   const found = new Set<string>()
+  const kept = (side: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--${side}`)) || 0
+  const margins = ([
+    ['left', 0, 0, kept('left'), innerHeight], ['right', innerWidth - kept('right'), 0, innerWidth, innerHeight],
+    ['top', 0, 0, innerWidth, kept('top')], ['bottom', 0, innerHeight - kept('bottom'), innerWidth, innerHeight],
+  ] as const).filter(([, left, top, right, bottom]) => right > left && bottom > top)
+  const goesOn = (el: Element | null, up: boolean): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY)
+    && (up ? el.scrollTop : el.scrollHeight - el.clientHeight - el.scrollTop) > 4) || goesOn(el.parentElement, up))
   for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
@@ -17,7 +25,18 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     if (!strip && (box.right > innerWidth + 1 || box.left < -1)) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
     if (words && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'visible' && el.clientWidth) found.add(`cut off: ${words}`)
     if (words && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${words}`)
-    if (!el.matches('button:enabled, a, input, select, textarea, [role=button]') || style.opacity === '0') continue
+    const taps = el.matches('button:enabled, a, input, select, textarea, [role=button]')
+    // Pictures and colours may go into the margins, and the paper of a letter too. What scrolls passes through them.
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const says = [...el.childNodes].some((one) => one instanceof Text && one.data.trim())
+    for (const [side, left, top, right, bottom] of el.matches('textarea') ? [] : margins) for (const one of taps ? [box] : says ? range.getClientRects() : []) {
+      const [x, y, to, end] = [Math.max(one.left, left), Math.max(one.top, top), Math.min(one.right, right), Math.min(one.bottom, bottom)]
+      if (to - x < 1 || end - y < 1 || (side === 'left' || side === 'right' ? strip : goesOn(el, side === 'top'))) continue
+      const seen = document.elementFromPoint((x + to) / 2, (y + end) / 2)
+      if (el.contains(seen) || (style.pointerEvents === 'none' && seen?.contains(el))) found.add(`in the ${side} margin: ${words || el.ariaLabel || el.textContent || el.id}`)
+    }
+    if (!taps || style.opacity === '0') continue
     // A ::before may give the finger more room than the words take.
     const more = getComputedStyle(el, '::before')
     const room = (side: 'left' | 'right' | 'top' | 'bottom') =>
@@ -25,6 +44,15 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     const row = (el.matches('input') && el.closest('label') || el).getBoundingClientRect() // A switch's whole row turns it.
     const wide = Math.max(box.width, row.width) + room('left') + room('right'), high = Math.max(box.height, row.height) + room('top') + room('bottom')
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
+  }
+  // On its side, a phone shows all the digits, and what they're for, without scrolling.
+  const sheet = [...document.querySelectorAll('[data-size=usual] .over:not(.leaving) > .sheet')].at(-1)
+  if (innerHeight < 500 && sheet) {
+    const end = (selector: string) => Math.max(0, ...[...sheet.querySelectorAll(selector)].map((el) => el.getBoundingClientRect().bottom))
+    const beside = sheet.querySelector(':scope > .body:not(:has(.sizes)):has(> .digits-pad)')
+    if (beside && beside.scrollHeight > beside.clientHeight + 1) found.add('scrolls beside the digits')
+    if (end('.digits-pad:not([inert] *) button') > innerHeight) found.add('digits out of sight')
+    if (end('.sizes button, .fever') > (sheet.querySelector(':scope > .foot')?.getBoundingClientRect().top ?? innerHeight) + 1) found.add('lies under Save')
   }
   return [...found]
 }, within)
@@ -106,7 +134,8 @@ export async function faint(page: Page, within = '.app') {
       drop.fillRect(0, 0, 1, 1)
       const [r = 0, g = 0, b = 0, full = 0] = drop.getImageData(0, 0, 1, 1).data
       const a = (full / 255) * there
-      const place = at.map(Math.round) as [number, number, number, number]
+      // Only what's wholly inside: a frame beside it isn't behind it, and past the edge of the screen all is black.
+      const place = at.map((one, i) => (i < 2 ? Math.ceil(one) : Math.floor(one))) as [number, number, number, number]
       const [{ data: letters }, { data }] = [withWords.getImageData(...place), without.getImageData(...place)]
       const seen: { ratio: number; back: string }[] = []
       const inked = (i: number) => Math.abs(letters[i]! - data[i]!) + Math.abs(letters[i + 1]! - data[i + 1]!) + Math.abs(letters[i + 2]! - data[i + 2]!) > 30
