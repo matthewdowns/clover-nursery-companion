@@ -82,7 +82,7 @@ Build the screens in the order of the [Must list](app.md#order-of-work), against
 - **Three looks:** the app has Hills, Bloom and Blocks, and each phone picks its own. Every other screen has one layout, and takes its letters, colours and corners from the look.
 - **Edited text stays.** Only a removed entry's text is erased, in all its versions. An edited entry keeps its history, which is what undo and "who changed this" read. To erase words for good, remove the entry and write it again.
 - **Names stay.** A removed person, child or item of a family's own keeps its name, because other entries still show it. The family's shared settings, such as contacts, aren't erased either.
-- **First paint and photos:** the pages' security policy will let in `blob:` images, and the app's own inline style and theme script by their hashes, which the build works out. Nothing else inline, and nothing from another site.
+- **First paint and photos:** the pages' security policy lets in `blob:` images, for photos. The app has no inline script or style, so it needs nothing else: what picks day or night before the first paint is a small file of its own. Nothing comes from another site.
 - **Setup page and trust:** a page without a token may use the Wi-Fi routes only over the hotspot, and only if Clover has no family yet or the hotspot was started by the button. Otherwise it takes a parent's phone.
 - **One hold, one phone:** each hold of the button lets in one new parent at most. It shows in the list of phones, so it can't happen unseen.
 - **Start over, the phone that stays:** it keeps its token and phone number, and becomes person 1. The app asks for a name and writes the new `person` entry first.

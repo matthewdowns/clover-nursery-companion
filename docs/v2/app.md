@@ -708,7 +708,7 @@ All text sits in one file, ready for translation. v2.0 is in English.
 WCAG 2.2 AA is the least the app must reach.
 
 - The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs.
-- Buttons have full names: "Start feeding on the left. Last fed 2 hours 10 minutes ago."
+- A button is called what stands on it, "Feed, left side", so that voice control finds it too. The sentence above it has said when the last feed was.
 - A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
 - Every drag has a button, a slider or a key that does the same.
@@ -784,7 +784,7 @@ python3 tools/v2.py sim --web 8080 --app-dir app/dist          this computer
 python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your network too
 ```
 
-**Security policy:** pages carry `default-src 'self'`, which today blocks inline scripts, inline styles, `data:` images and `blob:` images. The app needs two exceptions, [already decided](plan.md#decisions): `blob:` images, for photos, and its own inline first-paint style and theme script, each by its hash. Setting `element.style` from a script is allowed.
+**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:`. The `blob:` is for photos, which the app draws from the phone's own storage. Nothing is inline: the script that picks day or night before the first paint is a small file of its own, and so are the styles. Setting `element.style` from a script is allowed.
 
 **Size,** compressed:
 
