@@ -5,9 +5,17 @@ import type { Page } from 'playwright-core'
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
-// What sticks out sideways, words that are cut off, and what's too small to read or to touch
+// What sticks out sideways, words that are cut off, what's too small to read or to touch, and what lies in the margins that a phone
+// keeps for its camera and its round corners
 export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
   const found = new Set<string>()
+  const kept = (side: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--${side}`)) || 0
+  const margins = ([
+    ['left', 0, 0, kept('left'), innerHeight], ['right', innerWidth - kept('right'), 0, innerWidth, innerHeight],
+    ['top', 0, 0, innerWidth, kept('top')], ['bottom', 0, innerHeight - kept('bottom'), innerWidth, innerHeight],
+  ] as const).filter(([, left, top, right, bottom]) => right > left && bottom > top)
+  const goesOn = (el: Element | null, up: boolean): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY)
+    && (up ? el.scrollTop : el.scrollHeight - el.clientHeight - el.scrollTop) > 4) || goesOn(el.parentElement, up))
   for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
@@ -17,7 +25,18 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     if (!strip && (box.right > innerWidth + 1 || box.left < -1)) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
     if (words && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'visible' && el.clientWidth) found.add(`cut off: ${words}`)
     if (words && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${words}`)
-    if (!el.matches('button:enabled, a, input, select, textarea, [role=button]') || style.opacity === '0') continue
+    const taps = el.matches('button:enabled, a, input, select, textarea, [role=button]')
+    // Pictures and colours may go into the margins, and the paper of a letter too. What scrolls passes through them.
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const says = [...el.childNodes].some((one) => one instanceof Text && one.data.trim())
+    for (const [side, left, top, right, bottom] of el.matches('textarea') ? [] : margins) for (const one of taps ? [box] : says ? range.getClientRects() : []) {
+      const [x, y, to, end] = [Math.max(one.left, left), Math.max(one.top, top), Math.min(one.right, right), Math.min(one.bottom, bottom)]
+      if (to - x < 1 || end - y < 1 || (side === 'left' || side === 'right' ? strip : goesOn(el, side === 'top'))) continue
+      const seen = document.elementFromPoint((x + to) / 2, (y + end) / 2)
+      if (el.contains(seen) || (style.pointerEvents === 'none' && seen?.contains(el))) found.add(`in the ${side} margin: ${words || el.ariaLabel || el.textContent || el.id}`)
+    }
+    if (!taps || style.opacity === '0') continue
     // A ::before may give the finger more room than the words take.
     const more = getComputedStyle(el, '::before')
     const room = (side: 'left' | 'right' | 'top' | 'bottom') =>
