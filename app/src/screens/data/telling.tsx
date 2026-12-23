@@ -15,6 +15,9 @@ export const Said = ({ say, quiet = false }: Pick<Told, 'say' | 'quiet'>) => (
   <span class="in-lines" aria-live={quiet ? 'off' : 'polite'}>{unbroken(say).split(/(?<=[.?]) (?=\p{Lu})/u).map((one, i) => <span key={i}>{one} </span>)}</span>
 )
 
+// People read it here and type it on a computer, so a line only ends where there's a space.
+export const Command = ({ words }: { words: string }) => <code class="copied">{words.split(' ').map((one, i) => <span key={i}>{i ? ' ' : ''}<span class="unsplit">{one}</span></span>)}</code>
+
 export const Telling = ({ say, more, quiet = false, foot, children }: Told) => (
   <Sheet title={<Said say={say} quiet={quiet} />} kind="telling" foot={foot}>
     {more && <p class="tells" role="status">{unbroken(more)}</p>}

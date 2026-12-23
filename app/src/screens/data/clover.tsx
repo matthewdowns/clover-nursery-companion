@@ -8,14 +8,14 @@ import { useAsked } from './asked.ts'
 import { Box, type Glow } from './box.tsx'
 import { ills, stopped, type Health, type Ill } from './health.ts'
 import { Drawn, Inside } from './inside.tsx'
-import { Telling } from './telling.tsx'
+import { Command, Telling } from './telling.tsx'
 
 const glows: Partial<Record<Ill, Glow>> = { away: 'unplugged', waking: 'off', erasing: 'off', power: 'power', parts: 'part', wifi: 'wifi', time: 'clock' }
 const longest = 60_000 // Milliseconds that a restart may take, before it counts as out of reach
 
 const Update = () => (
   <Telling say={updateWords.title}>
-    <ol class="commands">{updateWords.steps.map((step, i) => <li key={step}>{step}<code class="copied">{updateWords.commands[i]}</code></li>)}</ol>
+    <ol class="commands">{updateWords.steps.map((step, i) => <li key={step}>{step}<Command words={updateWords.commands[i]!} /></li>)}</ol>
     <p class="tells">{updateWords.back}</p>
   </Telling>
 )

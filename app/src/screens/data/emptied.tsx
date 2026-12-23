@@ -5,7 +5,7 @@ import { setEmptied } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { dataWords, startWords } from '../../words/data.ts'
 import { Box } from './box.tsx'
-import { Said } from './telling.tsx'
+import { Command, Said } from './telling.tsx'
 
 export function Emptied() {
   useEffect(() => () => setEmptied(false), []) // Somebody has put entries back, or set it up on another phone.
@@ -14,7 +14,7 @@ export function Emptied() {
       <h1><Said say={startWords.done} /></h1>
       <p class="tells">{startWords.doneMore}</p>
       <div class="clover-wall"><Box glow="off" named={false} /></div>
-      <p class="commands">{startWords.handOn}<code class="copied">{startWords.command}</code></p>
+      <p class="commands">{startWords.handOn}<Command words={startWords.command} /></p>
       <div class="ways-on">
         <button class="wide" onClick={() => open('restore')}>{dataWords.restore}</button>
         <button class="wide" onClick={() => setEmptied(false)}>{startWords.again}</button>
