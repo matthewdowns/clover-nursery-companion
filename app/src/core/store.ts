@@ -21,7 +21,7 @@ import { dayStartOf, membersOf, unitsOf, type Members } from './shared.ts'
 import { Shelf } from './shelf.ts'
 import { Sync, type SyncState } from './sync.ts'
 import { sidesWithin } from './timers.ts'
-import { Clock, dayAt, phoneZone, posixZone, zoneMinutes, type Day, type Zone } from './time.ts'
+import { Clock, dayAt, phoneZone, posixZone, ruleOf, zoneMinutes, type Day, type Zone } from './time.ts'
 import type { Entry, EntrySet, JoinReply, Kind, LiveEvent, NewEntry, Side } from './types.ts'
 import type { Units } from './units.ts'
 
@@ -207,7 +207,7 @@ export class Clover {
     this.waiting = computed(() => this.#queue.value.filter((one) => !one.held).length)
     this.held = computed(() => this.#queue.value.filter((one) => one.held))
     // The rule on its own first, so a new reading from the room doesn't look like a new zone.
-    const rule = computed(() => this.#state.value.zone?.rule ?? '')
+    const rule = computed(() => ruleOf(this.#state.value.zone))
     this.zone = computed(() => posixZone(rule.value) ?? phoneZone)
     this.dayStart = computed(() => dayStartOf(this.single('family')))
     const language = options.language ?? globalThis.navigator?.language ?? ''

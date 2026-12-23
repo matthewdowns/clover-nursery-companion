@@ -4,7 +4,7 @@ import { ApiError, type Api } from './api.ts'
 import type { Db, Meta, Tx } from './db.ts'
 import type { OpenStream } from './live.ts'
 import { addChange, claim, mostChanges, settle, takeEntry, type Sender } from './queue.ts'
-import { dayAt, phoneZone, posixZone, type Clock } from './time.ts'
+import { dayAt, phoneZone, posixZone, ruleOf, type Clock } from './time.ts'
 import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, Told, You, ZoneSetting } from './types.ts'
 
 // connecting: nothing heard yet. live: changes come as they happen. polling: Clover's four live places
@@ -398,7 +398,7 @@ export class Sync {
   // The first time, today comes before the rest of the log.
   async #today() {
     const { api, clock, db } = this.#at
-    const zone = posixZone(this.state.zone?.rule ?? '') ?? phoneZone
+    const zone = posixZone(ruleOf(this.state.zone)) ?? phoneZone
     const page = await this.#ask(api.entries({ from: dayAt(clock.now(), zone).from, limit: 200 }))
     await db.run(true, async (tx) => {
       for (const one of page.entries) await takeEntry(tx, one)

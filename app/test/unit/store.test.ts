@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MemoryDb, openDb, PhoneFull, type Db, type Tx } from '../../src/core/db.ts'
+import { phoneZone } from '../../src/core/time.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { check, diaper, logged, shown, start, type Page } from '../home.ts'
 import { Browser, until } from '../page.ts'
@@ -529,6 +530,17 @@ check('old days that a screen asked for are let go again, and come back when som
   clover.fault = () => 'before'
   assert.equal(await page.loadFrom(page.now() - 61 * 86400), true, 'this phone has them')
   assert.ok(shown(page, old.id))
+})
+
+check('a new Clover runs on UTC until a phone says where it is, and until then the phone’s own zone counts', async ({ clover, phone, open }) => {
+  clover.zone = { name: '', rule: 'UTC0' }
+  const page = await open(phone(1))
+  await page.sync.poke('now')
+  assert.deepEqual([page.state.value.zone, page.zone.value], [clover.zone, phoneZone])
+  clover.zone = { name: 'Atlantic/Reykjavik', rule: 'UTC0' }
+  await page.sync.poke('now')
+  assert.equal(page.zone.value.offsetAt(page.now()), 0)
+  assert.notEqual(page.zone.value, phoneZone)
 })
 
 check('a Clover without the time is given it by a parent', async ({ clover, phone, open }) => {
