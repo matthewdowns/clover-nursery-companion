@@ -121,6 +121,7 @@
 .settings .pill { grid-column: 1 / -1; min-height: 54px; display: grid; place-items: center; border-radius: 27px; background: var(--card); color: var(--card-ink); font-weight: 600; font-size: calc(17 * var(--px)); }
 .settings .places .fillin { min-height: 72px; padding: 6px 10px; display: grid; place-items: center; text-align: center; border-radius: var(--corner); background: var(--tile); color: var(--tile-ink); font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 .settings .places .fillin b { font-weight: 600; border-bottom: 2px dotted var(--dots); }
+[data-hand=left]:not([data-look=blocks]) .settings .places > :nth-child(2) { order: 1; } /* As Today has them */
 
 /* The look */
 .sheet.settings > .body > .looks { margin: 12px -24px 0; }
