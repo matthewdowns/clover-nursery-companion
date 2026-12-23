@@ -96,7 +96,7 @@ Dragging across the picture goes back in time, and the whole screen goes with it
 
 ### Part A: Clover's hotspot
 
-This part belongs to the setup page, a separate small file with no storage, animation or framework, because a phone shows it in its sign-in window. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
+This part belongs to the setup page, a separate small page with no storage or framework, because a phone shows it in its sign-in window. It looks like Hills just before sunrise: the sun shows between the ridges while Clover joins, and rises once it's home. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
 
 1. Scan code 1. The page opens by itself: "Hello. Let's put Clover on your Wi-Fi." If it doesn't, the card gives `192.168.71.1`.
 2. Pick a network, strongest first, or "My network isn't here".
@@ -106,7 +106,7 @@ This part belongs to the setup page, a separate small file with no storage, anim
 When it fails, say which, and keep the chosen network:
 
 - "That password didn't work. Try it again."
-- "Clover can't see Oak House any more. Move it closer, or pick another."
+- "Clover can't see Oak House anymore. Move it closer, or pick another."
 - "Clover joined, but your router gave it no address. Restart the router and try again."
 
 ### Part B: on the home network

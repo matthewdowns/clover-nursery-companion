@@ -4,28 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#1B2333" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#EEF5F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1232">
 <title>Clover setup</title>
 <link rel="stylesheet" href="/setup.css">
 <script src="/setup.js" defer></script>
 </head>
-<body>
+<body data-view="wait">
+<div id="land" aria-hidden="true">
+<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMax slice">
+<defs>
+<radialGradient id="glow"><stop offset=".12" stop-color="#ffd9a3" stop-opacity=".95"/><stop offset=".4" stop-color="#ffc58c" stop-opacity=".32"/><stop offset="1" stop-color="#ffb57f" stop-opacity="0"/></radialGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop class="t1"/><stop class="b1" offset="1"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop class="t2"/><stop class="b2" offset="1"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop class="t3"/><stop class="b3" offset="1"/></linearGradient>
+<linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop class="t4"/><stop class="b4" offset="1"/></linearGradient>
+</defs>
+<g id="sun"><circle cx="152" cy="46" r="96" fill="url(#glow)"/><circle cx="152" cy="46" r="23" fill="#fff4dc"/></g>
+<path fill="url(#g1)" d="M0 96Q10 96 15 96Q20 96 25 95Q30 94 35 92Q40 90 45 85Q50 80 55 72Q60 63 65 55Q70 47 75 47Q80 47 85 52Q90 56 95 62Q100 68 105 74Q110 79 115 83Q120 87 125 90Q130 92 135 93Q140 94 145 95Q150 95 155 95Q160 95 165 94Q170 92 175 87Q180 82 185 74Q190 65 195 62Q200 58 205 63Q210 68 215 74Q220 80 225 85Q230 89 235 91Q240 93 245 93Q250 93 255 92Q260 90 265 86Q270 81 275 73Q280 65 285 56Q290 47 295 42Q300 37 305 40Q310 42 315 47Q320 52 325 58Q330 64 335 69Q340 74 345 77Q350 80 355 81Q360 82 365 80Q370 77 375 72Q380 66 385 59L390 51V250H0z"/>
+<path fill="url(#g2)" d="M0 128Q10 128 15 128Q20 128 25 128Q30 128 35 128Q40 128 45 128Q50 127 55 126Q60 124 65 119Q70 114 75 106Q80 97 85 95Q90 93 95 98Q100 103 105 109Q110 114 115 118Q120 122 125 124Q130 126 135 127Q140 127 145 128Q150 128 155 128Q160 128 165 127Q170 126 175 123Q180 119 185 112Q190 104 195 98Q200 92 205 96Q210 99 215 105Q220 110 225 115Q230 119 235 121Q240 123 245 124Q250 124 255 122Q260 120 265 116Q270 111 275 105Q280 98 285 90Q290 81 295 75Q300 68 305 67Q310 65 315 68Q320 71 325 76Q330 80 335 85Q340 90 345 95Q350 99 355 102Q360 104 365 104Q370 104 375 101Q380 98 385 92L390 86V250H0z"/>
+<path fill="url(#g3)" d="M0 164Q10 162 15 160Q20 157 25 151Q30 144 35 135Q40 126 45 123Q50 120 55 124Q60 127 65 133Q70 139 75 145Q80 150 85 154Q90 157 95 159Q100 161 105 162Q110 163 115 164Q120 164 125 164Q130 164 135 164Q140 164 145 164Q150 163 155 162Q160 160 165 154Q170 148 175 140Q180 132 185 133Q190 133 195 139Q200 144 205 149Q210 154 215 158Q220 161 225 162Q230 163 235 163Q240 162 245 160Q250 158 255 154Q260 149 265 141Q270 132 275 125Q280 117 285 117Q290 116 295 121Q300 125 305 131Q310 137 315 142Q320 147 325 150Q330 153 335 155Q340 156 345 155Q350 153 355 150Q360 146 365 141Q370 135 375 128Q380 120 385 113L390 106V250H0z"/>
+<path fill="url(#g4)" d="M0 170Q10 183 15 189Q20 194 25 198Q30 201 35 203Q40 204 45 205Q50 205 55 206Q60 206 65 206Q70 206 75 205Q80 204 85 201Q90 198 95 191Q100 184 105 175Q110 165 115 165Q120 165 125 171Q130 177 135 183Q140 189 145 194Q150 198 155 201Q160 203 165 204Q170 204 175 204Q180 204 185 202Q190 200 195 196Q200 192 205 185Q210 178 215 169Q220 159 225 150Q230 141 235 137Q240 133 245 136Q250 139 255 144Q260 149 265 155Q270 161 275 166Q280 170 285 173Q290 176 295 175Q300 173 305 168Q310 163 315 155Q320 147 325 141Q330 134 335 134Q340 134 345 138Q350 142 355 148Q360 154 365 161Q370 167 375 173Q380 178 385 183L390 188V260H0z"/>
+</svg>
+</div>
 <main>
-<picture>
-<source srcset="/setup-day.svg" media="(prefers-color-scheme: light)">
-<img src="/setup-dusk.svg" width="320" height="120" alt="">
-</picture>
-<noscript><p>This page needs JavaScript. Allow it for this page, or open 192.168.71.1 in another browser.</p></noscript>
-
 <section id="wait">
 <h1 tabindex="-1">Looking for Clover…</h1>
 <p id="wait-say">This takes a moment.</p>
+<noscript><p>This page needs JavaScript. Allow it for this page, or open 192.168.71.1 in another browser.</p></noscript>
 </section>
 
 <section id="hello" hidden>
-<h1 tabindex="-1">Hello. Let's put Clover on your Wi-Fi.</h1>
-<p>You'll pick your home network and type its password. It takes about a minute.</p>
+<h1 tabindex="-1">Hello. Let’s put Clover on your <i>Wi-Fi</i>.</h1>
+<p>You’ll pick your home network and type its password. It takes about a minute.</p>
 <button type="button" class="main" id="start">Pick a network</button>
 </section>
 
@@ -33,7 +43,7 @@
 <h1 tabindex="-1">Which network is yours?</h1>
 <p id="found" role="status"></p>
 <ul id="networks"></ul>
-<button type="button" id="unlisted">My network isn't here</button>
+<button type="button" id="unlisted">My network isn’t here</button>
 <button type="button" class="quiet" id="again">Look again</button>
 </section>
 
@@ -42,7 +52,7 @@
 <p id="problem" class="problem" role="alert"></p>
 <form id="form" novalidate>
 <div id="name-part">
-<label for="name">The network's name, exactly as your router has it</label>
+<label for="name">The network’s name, exactly as your router has it</label>
 <input id="name" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 </div>
 <div id="password-part">
@@ -63,22 +73,22 @@
 <section id="home" hidden>
 <h1 tabindex="-1">Clover is home.</h1>
 <div id="code-part">
-<p>Go back to your Wi-Fi, then scan this code.</p>
+<p>Go back to your <i>Wi-Fi</i>, then scan this code.</p>
 <div id="qr"></div>
-<p>Using this phone? Go back to your Wi-Fi, open <b class="address" id="address"></b> and type this code:</p>
+<p>Using this phone? Go back to your <i>Wi-Fi</i>, open <b class="address" id="address"></b> and type this code:</p>
 <p class="code" id="code"></p>
 <button type="button" id="copy">Copy the link instead</button>
 <p id="copied" role="status"></p>
 <p class="small" id="life">The code lets in one phone, and works for 10 minutes.</p>
 </div>
 <p id="no-code" hidden></p>
-<p class="small" id="ip-part">If that address doesn't open, use <b class="address" id="ip"></b>.</p>
+<p class="small" id="ip-part">If that address doesn’t open, use <b class="address" id="ip"></b>.</p>
 <button type="button" class="quiet" id="move">Use a different network</button>
 </section>
 
 <section id="hold" hidden>
-<h1 tabindex="-1">Hold Clover's button.</h1>
-<p>This Clover has a family already. To change its Wi-Fi or let in a new parent's phone from here, hold the button for 10 seconds, until both flowers turn blue.</p>
+<h1 tabindex="-1">Hold Clover’s button.</h1>
+<p>This Clover has a family already. To change its <i>Wi-Fi</i> or let in a new parent’s phone from here, hold the button for 10 seconds, until both flowers turn blue.</p>
 <p>Nothing is deleted.</p>
 <button type="button" class="main" id="held">Try again</button>
 </section>
