@@ -1,0 +1,35 @@
+// What's under a finger answers the moment the finger lands. A phone's own `:active` comes later, once it's sure that this
+// won't be a scroll, and for a quick tap that's after the finger has left.
+const what = 'button:not(:disabled), a[href], summary, label:has(> [type=radio], > [type=checkbox])'
+const [atLeast, inLists] = [80, 50] // Milliseconds. In a list, a finger that lands may be about to scroll.
+
+let landed: { x: number; y: number } | undefined
+export const lastFinger = () => landed ?? { x: innerWidth / 2, y: innerHeight / 2 } // Where the last one landed
+
+export const press = (one: Element) => one.setAttribute('data-pressed', '')
+export const release = (one: Element, tapped = false) => void setTimeout(() => one.removeAttribute('data-pressed'), tapped ? atLeast : 0)
+
+export function followFingers() {
+  const held = new Map<number, { one: Element; soon?: ReturnType<typeof setTimeout> }>() // By finger
+  addEventListener('pointerdown', ({ target, clientX: x, clientY: y, pointerId, button }) => {
+    if (button) return
+    landed = { x, y }
+    const one = (target as Element).closest?.(what)
+    if (!one) return
+    if (one.closest('.log, .row')) held.set(pointerId, { one, soon: setTimeout(press, inLists, one) })
+    else {
+      held.set(pointerId, { one })
+      press(one)
+    }
+  }, { capture: true, passive: true })
+  const lets = (tapped: boolean) => ({ pointerId }: PointerEvent) => {
+    const was = held.get(pointerId)
+    if (!was) return
+    held.delete(pointerId)
+    clearTimeout(was.soon)
+    if (tapped) press(was.one)
+    setTimeout(() => { if (![...held.values()].some(({ one }) => one === was.one)) was.one.removeAttribute('data-pressed') }, tapped ? atLeast : 0)
+  }
+  addEventListener('pointerup', lets(true), { capture: true, passive: true })
+  addEventListener('pointercancel', lets(false), { capture: true, passive: true })
+}

@@ -16,6 +16,7 @@ import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
 import { followPage } from './ui/fresh.ts'
+import { followFingers } from './ui/press.ts'
 import { followRest, rest, whenIdle } from './ui/rest.ts'
 import { follow, go, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
@@ -87,5 +88,6 @@ export function start(clover: Clover, where: Element) {
   render(<App />, where)
   followRest()
   followPage()
+  followFingers()
   tidyPhotos(clover)
 }

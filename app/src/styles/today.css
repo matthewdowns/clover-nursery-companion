@@ -10,12 +10,16 @@
 /* Whatever Today says opens its entry. */
 .opens { position: absolute; inset: 0; min-width: 44px; min-height: 44px; background: none; border-radius: 22px; }
 .words .opens, .fed > .opens { pointer-events: none; } /* A finger that starts here may also look back, so the picture hears it first. */
+/* Nobody sees that button, so the words answer the finger. */
+.opens[data-pressed] { scale: none; filter: none; }
+:is(.words, .shows, .digits) { transition: opacity .26s; }
+:is(.words, .shows, .digits):has(> .opens[data-pressed]), .fed:has(> .opens[data-pressed]) .digits { opacity: .62; transition-duration: .04s; }
 .lookback { position: absolute; inset: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .lookback:active { cursor: grabbing; }
 .lookback:focus-visible { outline-offset: -5px; border-radius: 34px; }
 
 .slot { flex: none; min-height: var(--slot); margin: 0 var(--edge); position: relative; display: grid; container: slot / inline-size; }
-.receipt { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .34s cubic-bezier(.2, .9, .3, 1.15); }
+.receipt { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 .receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 5px; }
 .receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
 .receipt b, .receipt small { display: block; text-wrap: balance; }
@@ -25,7 +29,7 @@
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
 .receipt .round .icon { display: block; margin: auto; }
 .receipt > .icon { flex: none; }
-.receipt [data-icon=check] path { stroke-dasharray: 1; animation: draw .42s .12s cubic-bezier(.5, 0, .2, 1) backwards; }
+.receipt [data-icon=check] path { stroke-dasharray: 1; animation: draw .26s .04s cubic-bezier(.5, 0, .2, 1) backwards; }
 .asks, .receipt:not(:has(b)) { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); }
 .asks { padding-left: 14px; }
 .receipt p { text-wrap: balance; }
@@ -84,6 +88,7 @@
 .tabs button::before { content: ''; position: absolute; inset: -7px -6px; }
 .tabs [aria-current] { color: var(--tab-on); }
 .app:not([data-tab=today]) .tabs { background: var(--sheet); --tab: var(--sheet-soft); --tab-on: var(--sheet-ink); }
+.app:not([data-tab=today]) .tabs::before { content: ''; position: absolute; inset: auto 0 100%; height: 28px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; } /* What goes on below isn't cut off flat. */
 
 /* The day on one line */
 .strip { position: relative; height: 32px; }

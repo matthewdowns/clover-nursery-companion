@@ -87,7 +87,7 @@ function Questions() {
   return (
     <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
-      <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
+      <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
         <One key={now} done={next} />
       </Way.Provider>
     </main>

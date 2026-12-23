@@ -34,7 +34,7 @@ function hills(): Paint {
     const at = moves.follow('at', answers.value, time, 1300)
     // The land and the moon sink away where the words need the room.
     const { words, floor } = between() > 130 ? room.value : { words: h + 200, floor: h + 200 }
-    const base = moves.follow('base', floor - 9, time, 900)
+    const base = moves.follow('base', floor - 46, time, 900) // The lights stand clear of the buttons.
     drawHills(ctx, {
       w, h, base, words: moves.follow('words', words, time, 500), under: base + 26, now: at * apart, at: at * apart,
       sky: lerp(4.7, 7.25, at / most.value), dot: 1, night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red',

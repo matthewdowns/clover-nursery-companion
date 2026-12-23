@@ -460,7 +460,7 @@ It opens from More, "For the doctor". It's one screen and one printed page (A4 o
 1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. Anyone who can write notes can add one here, or from More, Note, "Ask the doctor".
 2. **Since a date** the parent chooses (the last visit, or 7 days). Daily averages over the last 3 and 7 days for feeds, bottle amount, wet and dirty, plus longest sleep. Always with the count: "over 6 logged days".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
-   - A bottle within 45 minutes of a breast feed is part of that feed, with a footnote.
+   - A bottle within 30 minutes of a breast feed is part of that feed, with a footnote.
 3. Medicines and temperatures as written. A medicine given more than six times shows how often and from when to when, and nothing is added up. Weights and lengths.
 4. Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
 5. **After the visit:** measurements, "What they said", and the next date. "What they said" is kept word for word.
@@ -556,7 +556,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 45 min and ignores gaps over 8 h. "Lately, about every 2 h 40 min" |
+| Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, about every 2 h 40 min" |
 | Today beside usual | Days, under today's totals | Compared at the same hour with the last 7 logged days, as a range without the most unusual day at each end: "5 feeds", and under it "Usually 4 to 6 feeds by now." Hidden under 5 logged days, or when the range is wider than its middle |
 | Longest sleep | Days, in the totals | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |

@@ -167,9 +167,9 @@ const calm = 10_000 // How long nobody must have touched the phone before dusk f
 
 export const time = signal<'day' | 'evening' | 'night'>('day')
 export const night = computed(() => time.value === 'night')
-export function setNight(on: boolean) {
+export function setNight(on: boolean, ms = byTap) {
   byHand.value = { night: on, until: nextTurn(now.value, clover.zone.value, quiet.value) }
-  turn(wanted.value, byTap)
+  turn(wanted.value, ms)
   keep('clover.night', byHand.value)
 }
 

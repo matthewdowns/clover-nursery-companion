@@ -47,7 +47,7 @@ export const receiptWords = computed(() => {
   const item = entry.kind === 'custom' ? clover.entries.value.get(entry.d.what ?? '')?.entry : undefined
   return receiptSay({
     did: one.did, entry, removed: one.removed, asleep: one.asleep,
-    save: save === 'waiting' && settled.value < one.made ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
+    save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
   }, local.value)
 })
 
@@ -187,7 +187,7 @@ export async function fix(act: FixAct): Promise<void> {
       refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
       if (!done.ok) return
       tick()
-      if (receipt.value?.id === one.id) receipt.value = change ? { ...receipt.value, ...change } : undefined
+      if (receipt.value?.id === one.id) receipt.value = change ? { ...receipt.value, ...change, made: made() } : undefined
     })
   }
   switch (act) {

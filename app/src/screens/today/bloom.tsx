@@ -16,8 +16,26 @@ import { WaitingDock } from './waiting.tsx'
 const around = 11.8 // hours a petal stays
 
 // Where the dial goes. It takes the room between the top of the arch and the slot.
+// The arch begins low enough to leave the words in both corners alone.
+let known = ''
+let begins = 0
+function archTop(page: HTMLElement, w: number) {
+  const corners = page.querySelector<HTMLElement>('header')
+  const key = `${w} ${document.documentElement.dataset.size} ${corners?.textContent}`
+  if (key === known) return begins
+  known = key
+  const at = page.getBoundingClientRect()
+  const [r, needs] = [w / 2, [w * 0.06]]
+  for (const one of corners?.querySelectorAll('span') ?? []) {
+    const box = one.getBoundingClientRect()
+    const far = r - Math.min(box.right - at.left, at.right - box.left) - 7 // From the middle
+    if (box.width && far > 0) needs.push(box.bottom - at.top - 3 + Math.sqrt(r * r - far * far) - r)
+  }
+  return (begins = Math.round(Math.max(...needs)))
+}
+
 function dialIn(page: HTMLElement, w: number) {
-  const top = Math.round(w * 0.06)
+  const top = archTop(page, w)
   const { floor, beside } = floorOf(page)
   const dock = beside ? floor + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
   const room = floor - top - 6
@@ -39,8 +57,9 @@ function bloom(canvas: HTMLCanvasElement): Paint {
   const page = canvas.parentElement!
   const words = page.querySelector<HTMLElement>('.words')!
   const moves = new Moves()
-  const petals = new Crowd<Drawn['feeds'][number]>(680)
-  const dots = new Crowd<Drawn['diapers'][number]>(480)
+  // By day it blooms as it opens, one petal after another.
+  const petals = new Crowd<Drawn['feeds'][number]>(680, night.value ? 0 : 70)
+  const dots = new Crowd<Drawn['diapers'][number]>(480, night.value ? 0 : 70)
   const times = new Glide()
   const lasts = new Glide()
   const starts = new Glide()

@@ -1,7 +1,8 @@
 // Everything else there is to log, and the doors to the other places
 import type { NewEntry } from '../core/index.ts'
-import { baby, bare, expecting, items, night, off, roomNow, setNight } from '../state.ts'
+import { baby, bare, expecting, items, night, off, roomNow } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
+import { turnNight } from '../ui/looks.ts'
 import { shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { crying, doorWords, more, thingNames } from '../words/more.ts'
@@ -42,7 +43,7 @@ export function More() {
     <Sheet
       title={more.title}
       tools={(
-        <button class="shut" aria-label={night.value ? more.leaveNight : more.night} onClick={() => { setNight(!night.value); shut() }}>
+        <button class="shut" aria-label={night.value ? more.leaveNight : more.night} onClick={() => turnNight(!night.value, shut)}>
           <Icon name={night.value ? 'sun' : 'moon'} />
         </button>
       )}

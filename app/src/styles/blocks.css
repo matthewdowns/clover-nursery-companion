@@ -74,7 +74,7 @@
 .ago .strip .slept { background: color-mix(in srgb, var(--front) 25%, transparent); }
 .ago .strip .fed { width: auto !important; min-width: 4px; margin: 0; border-radius: 2px; background: var(--front); }
 .ago .strip .changed { display: none; }
-.ago .strip .mark { top: -5px; width: 5px !important; height: 28px; margin-left: -3px; border-radius: 3px; background: var(--hand); box-shadow: 0 1px 4px rgb(60 14 0 / .45); }
+.ago .strip .mark { top: -5px; width: 5px !important; height: 28px; margin-left: -3px; border-radius: 3px; background: var(--hand); box-shadow: 0 0 0 3px var(--back); } /* A gap on both sides, or it melts into the feed that has just begun. */
 [data-look=blocks] .slot { grid-area: slot; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 5px; }
 [data-look=blocks] .receipt { grid-column: 1 / -1; border-radius: 34px; padding: 0 12px 0 18px; }
 [data-look=blocks] .line:only-child { grid-column: 1 / -1; }

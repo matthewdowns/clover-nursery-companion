@@ -48,7 +48,7 @@
 .helper .wrote > p { color: var(--sheet-soft); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
 .helper .wrote ul { margin: 12px 0 0; }
 .helper .wrote li button { width: 100%; min-height: 60px; padding: 10px 0; display: flex; gap: 4px 16px; text-align: left; align-items: baseline; }
-.helper .wrote li button:active { scale: none; opacity: .6; }
+.helper .wrote li button[data-pressed] { scale: none; opacity: .6; }
 .helper .wrote time { flex: none; min-width: calc(88 * var(--px)); color: var(--sheet-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .helper .wrote b { font-weight: 650; }
 .helper .wrote .wide { margin-top: 12px; }

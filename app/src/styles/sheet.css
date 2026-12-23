@@ -1,8 +1,8 @@
 /* Sheets. The dialog is the veil over the page, and the panel in it slides. */
-.over { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; margin: 0; overflow: hidden; background: none; color: var(--sheet-ink); }
+.over { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; margin: 0; overflow: clip; background: none; color: var(--sheet-ink); } /* `hidden` would let the browser scroll to a sheet that's still on its way up. */
 .over::backdrop { display: none; }
 .over:is([open], .leaving) { display: flex; align-items: flex-end; justify-content: center; padding-bottom: var(--keyboard, 0px); }
-.over::before { content: ''; position: absolute; inset: 0; background: var(--veil); pointer-events: none; transition: opacity .22s; animation: appear .25s; }
+.over::before { content: ''; position: absolute; inset: 0; background: var(--veil); pointer-events: none; opacity: calc(1 - var(--clear, 0)); transition: opacity .22s; animation: appear .25s; }
 .over.leaving { pointer-events: none; }
 .over.leaving::before { opacity: 0; }
 .sheet {
@@ -10,7 +10,8 @@
   border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); translate: 0 var(--pulled, 0px);
   transition: translate .22s cubic-bezier(.3, .2, .6, 1); animation: lift .36s cubic-bezier(.2, .9, .3, 1);
 }
-.sheet.held { transition: none; }
+.held > .sheet, .over.held::before { transition: none; }
+.sheet::after { content: ''; position: absolute; inset: 100% 0 auto; height: 50vh; background: inherit; } /* For a moment after it got shorter */
 .leaving .sheet { translate: 0 100%; }
 @keyframes lift { from { translate: 0 100%; } }
 
@@ -20,9 +21,11 @@
 .shut { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
 .sheet > .body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 14px calc(20px + var(--bottom)); }
 .sheet > .body:has(+ .foot) { padding-bottom: 12px; }
-.sheet > .foot { flex: none; padding: 4px 14px calc(14px + var(--bottom)); }
+.sheet > .foot { position: relative; flex: none; padding: 4px 14px calc(14px + var(--bottom)); }
+.sheet > .foot::before { content: ''; position: absolute; inset: auto 0 100%; height: 24px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; }
 
 /* What sheets are made of */
+.sheet p { text-wrap: pretty; }
 .sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .sheet .body > * + * { margin-top: 20px; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(30%, calc(88 * var(--px))), 1fr)); gap: 8px; }
@@ -50,7 +53,7 @@
 .quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
-.typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: tabular-nums; min-height: 1.1em; }
+.typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; min-height: 1.1em; }
 .typed small { font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .typed .none { color: var(--sheet-soft); }
 .sheet .body > .chips { margin-top: 12px; }

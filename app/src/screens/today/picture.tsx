@@ -5,6 +5,7 @@ import { ease, still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { asleep, back, drawing, expecting, furthest, hours as today, night, say } from '../../state.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
+import { press, release } from '../../ui/press.ts'
 import { behind } from '../../visit.ts'
 import { controls } from '../../words/controls.ts'
 import { empty } from './slot.tsx'
@@ -36,12 +37,12 @@ function glide(to: number, long: number, wait = 0, then?: () => void) {
   moving = requestAnimationFrame(function step(time) {
     if (back.value !== last) return
     const k = still() ? (time >= start ? 1 : 0) : clamp((time - start) / long)
-    last = back.value = k < 1 ? from + (to - from) * ease.both(k) : to
+    last = back.value = k < 1 ? from + (to - from) * ease.out(k) : to
     if (k < 1) moving = requestAnimationFrame(step)
     else then?.()
   })
 }
-const home = (wait = 0) => glide(0, 520, wait)
+const home = (wait = 0) => glide(0, 420, wait)
 
 const pull = (v: number) => (v * 0.35) / (1 + v * 1.4)
 const stretched = (v: number) => (v < 0 ? -pull(-v) : v > furthest ? furthest + pull(v - furthest) : v)
@@ -60,12 +61,16 @@ interface Ways {
 }
 
 export function LookBack({ hours, near, children }: Ways) {
-  const held = useRef<{ id: number; x: number; y: number; far: number; moved: number } | undefined>(undefined)
+  const held = useRef<{ id: number; x: number; y: number; far: number; moved: number; words?: HTMLElement } | undefined>(undefined)
 
   const down = (e: PointerEvent) => {
     if (held.current || e.button) return
     cancelAnimationFrame(moving)
-    held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: back.value, moved: 0 }
+    // A tap on the words is about what they say.
+    const words = (e.currentTarget as Element).parentElement!.querySelector<HTMLElement>('.opens')
+    const on = words && holds(words, e)
+    if (on) press(words)
+    held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: back.value, moved: 0, ...(on ? { words } : {}) }
     ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
   }
   const move = (e: PointerEvent) => {
@@ -77,17 +82,19 @@ export function LookBack({ hours, near, children }: Ways) {
     one.far += hours(dx, dy, one.x - box.left, one.y - box.top)
     one.x = e.clientX
     one.y = e.clientY
-    if (one.moved > 6) back.value = stretched(one.far)
+    if (one.moved <= 6) return
+    if (one.words) release(one.words)
+    delete one.words
+    back.value = stretched(one.far)
   }
   const up = (e: PointerEvent) => {
     const one = held.current
     if (one?.id !== e.pointerId) return
     held.current = undefined
     const tapped = one.moved <= 6 && e.type === 'pointerup'
-    // A tap on the words is about what they say.
-    const over = (e.currentTarget as Element).parentElement!.querySelector<HTMLElement>('.opens')
-    if (tapped && over && holds(over, e)) {
-      over.click()
+    if (one.words) release(one.words, tapped)
+    if (tapped && one.words) {
+      one.words.click()
       return home()
     }
     const box = (e.currentTarget as Element).getBoundingClientRect()

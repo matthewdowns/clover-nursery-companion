@@ -43,7 +43,7 @@ const garden = (which: number) => (): Paint => {
       open = true
       moves.go('open', 0, 1, 1500, ease.out, 80)
     }
-    const [wide, high] = [w / 7, h / rows.value]
+    const [wide, high] = [(w - 12) / 7, h / rows.value]
     const lit = lightNow(moves, time)
     const days = daysOn(which)
     const order = days.map((n, i) => [n, i] as const).sort(([a], [b]) => Number(a === picked.value) - Number(b === picked.value))
@@ -51,7 +51,7 @@ const garden = (which: number) => (): Paint => {
       if (!isDay(n)) continue
       const strong = moves.follow(`on ${n}`, n === picked.value ? 1 : 0, time, 260)
       drawFlower(ctx, {
-        x: ((i % 7) + 0.5) * wide, y: (Math.floor(i / 7) + 0.5) * high, size: Math.min(wide, high) * (1 + 0.14 * strong), strong,
+        x: 6 + ((i % 7) + 0.5) * wide, y: (Math.floor(i / 7) + 0.5) * high, size: Math.min(wide, high) * (1 + 0.14 * strong), strong,
         open: open ? clamp(moves.at('open', time, 1) * 2 - i / days.length) : 0, ...flowerOf(n),
       }, lit)
     }

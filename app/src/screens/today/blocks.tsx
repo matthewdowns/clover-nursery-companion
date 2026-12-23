@@ -43,6 +43,7 @@ const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one)
 
 // The headings say the same in full, so nobody hears these. `of` is the entry they're about. Digits that stand beside
 // others are given all of them as `like`, and then they're all as large as the widest can be.
+const aTime: Piece[][] = [[{ n: '00:00', unit: 'pm' }]] // While looking back, 9:54 and 10:45 are as large.
 export function Digits({ pieces, ago = false, of, like }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined; like?: readonly Piece[][] }) {
   const zeros = (like ? widest(like) : pieces).map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
@@ -99,7 +100,7 @@ function Today() {
         {!s.time && <Baby />}
         <Over of={told.value} />
         <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
-          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} /> : <Words words={s.big} />}
+          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           <div class="ago" ref={strip}><Strip day={drawing.value} from={shown - furthest} to={shown} until={shown} mark={atHours.value - behind.value} /></div>
         </LookBack>
         {!noFeeds.value && (

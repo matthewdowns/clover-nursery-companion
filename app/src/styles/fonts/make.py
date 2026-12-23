@@ -65,6 +65,13 @@ def redraw(font, name, path, width):
     return font
 
 
+def widen(font, name, by):
+    """Give a letter more room after it. The W's serif touched the h in "Who", "When" and "What"."""
+    width, left = font["hmtx"][name]
+    font["hmtx"][name] = (width + by, left)
+    return font
+
+
 def join(axes, corners):
     """Make a variable font from cut ones. The first gives its kerning to all, since it hardly differs."""
     doc = DesignSpaceDocument()
@@ -90,7 +97,7 @@ def save(font, name):
 
 def main():
     serif = load("instrumentserif/InstrumentSerif-Regular.ttf")
-    save(redraw(cut(serif, LETTERS | ACCENTS), "one", ONE, 276), "Instrument Serif")
+    save(widen(redraw(cut(serif, LETTERS | ACCENTS), "one", ONE, 276), "W", 28), "Instrument Serif")
 
     # Nunito is nearly a straight line between these two weights. The bend puts 600 and 700 where they were.
     nunito = load("nunito/Nunito[wght].ttf")

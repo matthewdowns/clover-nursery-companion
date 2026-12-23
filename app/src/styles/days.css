@@ -20,15 +20,14 @@
 :where(.days) .day { min-width: 0; -webkit-tap-highlight-color: transparent; }
 .face { display: contents; }
 .leaf [data-words]::before { content: attr(data-words); } /* The button's label says it in full. */
-:where(.days) .day:active { scale: none; }
+:where(.days) .day[data-pressed] { scale: none; }
 :where(.days) .day:focus-visible { outline-offset: -3px; border-radius: 14px; }
 
 [data-look=hills] .pages { font-size: min(calc(15 * var(--px)), var(--row) / 2); margin-top: calc(var(--row) * (.6 + .8 * max(0, 4 - var(--rows)))); }
 [data-look=hills] :where(.days) .day [data-words] { display: none; } /* The drawing has the names. */
 [data-look=hills] .days .picture { padding-bottom: calc(4px + var(--row) * .6); background: var(--ground); } /* The hours stand below the days. */
 
-[data-look=bloom] .pages { margin: 0 6px; }
-[data-look=bloom] .leaf { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+[data-look=bloom] .leaf { padding: 0 6px; grid-template-columns: repeat(7, minmax(0, 1fr)); } /* A flower at the edge needs those 6 px. */
 [data-look=bloom] .leaf > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 [data-look=bloom] .days .picture { padding-bottom: 12px; }
 .weekdays { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin: 2px 6px 0; text-align: center; font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--soft); }
@@ -65,14 +64,14 @@
 @container (max-width: 12.5em) { :where(.days) .at span:nth-child(4) { display: none; } }
 
 :where(.days) .picked { position: relative; z-index: 2; min-height: calc(100cqh - var(--tabs) - var(--bottom)); padding: 0 0 24px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); color: var(--sheet-ink); touch-action: pan-y; }
-:where(.days) .picked > header { position: sticky; top: calc(-1 * var(--top)); z-index: 1; margin-top: calc(-1 * var(--top)); padding: calc(14px + var(--top)) var(--in) 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); }
-:where(.days) .picked > header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 10px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
+:where(.days) .picked > header { position: sticky; top: calc(-1 * var(--top)); z-index: 1; margin-top: calc(-1 * var(--top)); padding: calc(14px + var(--top)) var(--in) 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); }
+:where(.days) .picked > header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 6px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
 :where(.days) .picked h2 { font: var(--title); letter-spacing: var(--title-space); }
 :where(.days) .picked > header p { color: var(--sheet-soft); }
 :where(.days) .picked .old { margin-left: auto; }
-:where(.days) .about { padding: 0 var(--in); translate: var(--aside, 0px); transition: translate .2s; animation: come .28s cubic-bezier(.2, .8, .3, 1); }
-@keyframes come { from { opacity: 0; translate: var(--from); } }
-@media (prefers-reduced-motion: reduce) { :where(.days) .about { animation: appear .2s; } }
+:where(.days) .about { padding: 6px var(--in) 0; translate: var(--aside, 0px); transition: translate .2s; }
+:where(.days) .came { animation: come .26s cubic-bezier(.2, .9, .3, 1); }
+@keyframes come { from { opacity: .3; translate: var(--from); } }
 .sums { margin-left: -14px; clip-path: inset(0 0 0 14px); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.2px; }
 .sums span { position: relative; display: inline-block; padding-left: 14px; }
 .sums span::before { content: '·'; position: absolute; left: 5px; }
@@ -91,7 +90,7 @@
 
 .log { container-type: inline-size; margin: 16px 0 0; font-size: calc(17 * var(--px)); }
 .log button { width: 100%; min-height: 44px; padding: 7px 14px 7px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 26px minmax(0, 1fr); align-content: center; align-items: baseline; text-align: left; }
-.log button:active { scale: .985; }
+.log button[data-pressed] { scale: .985; }
 .log time { text-align: right; font-size: calc(15 * var(--px)); font-variant-numeric: tabular-nums; letter-spacing: -.1px; color: var(--sheet-soft); }
 .log button > span { text-wrap: pretty; overflow-wrap: anywhere; }
 .log i { --dot: 0px; place-self: start center; width: var(--dot); height: var(--dot); margin-top: calc((22 * var(--px) - var(--dot)) / 2); border-radius: 50%; } /* In the middle of the first line */
@@ -171,7 +170,7 @@
 .diary { container-type: inline-size; font-size: calc(17 * var(--px)); }
 .diary h3 { padding: 14px 10px 6px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
 .diary > button { width: 100%; min-height: 48px; padding: 8px 10px; display: grid; grid-template-columns: calc(52 * var(--px)) minmax(0, 1fr); align-items: baseline; border-radius: 18px; text-align: left; }
-.diary > button:active { scale: .985; }
+.diary > button[data-pressed] { scale: .985; }
 .diary > .same { min-height: 44px; margin-top: -8px; padding: 0 10px 16px calc(10px + 52 * var(--px)); display: block; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .diary time { font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); color: var(--sheet-soft); }
 .diary time b { display: block; font-weight: 700; font-size: calc(22 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.02em; color: var(--sheet-ink); }

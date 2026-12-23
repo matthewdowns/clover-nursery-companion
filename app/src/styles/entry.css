@@ -53,7 +53,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .hold .axis { left: -28px; right: -28px; top: calc(50% - 1px); height: 2px; background: var(--hair); }
 .spell { top: 0; height: 100%; overflow: hidden; font-size: calc(16 * var(--px)); container-type: inline-size; --its: var(--tone); --text: var(--on); background: var(--its); color: var(--text); text-align: left; transition: left .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s; }
 .held .spell, .held .knob { transition: none; }
-.spell:active { scale: none; }
+.spell[data-pressed] { scale: none; }
 .spell:is(i, :first-of-type) { border-top-left-radius: 28px; border-bottom-left-radius: 28px; }
 .spell:is(i, :last-of-type) { border-top-right-radius: 28px; border-bottom-right-radius: 28px; }
 .spell.right { --its: var(--other); --text: var(--on-other); text-align: right; }
@@ -196,13 +196,18 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .cell i.fed { background: var(--fed); }
 .cell i.changed { background: var(--changed); }
 :is([data-time=evening], [data-time=night]) .cell i:is(.fed, .changed) { color: var(--sheet); }
-.there { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 48px; padding: 0 0 6px 10px; }
+.there { display: flex; align-items: center; gap: 10px; min-height: 50px; margin: 0 -14px 0 0; padding: 0 14px 6px 10px; overflow: auto hidden; scrollbar-width: none; } /* One row, however much there was at that time, so the grid stays where it is. */
+.there > * { flex: none; }
 .there > :first-child { font: var(--title); letter-spacing: var(--title-space); }
 .there button { min-height: 44px; padding: 0 10px 0 14px; display: flex; align-items: center; gap: 4px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); }
+/* The buttons for the end of a sleep lie where the others were, as high as they are: the grid above may not move under a finger. */
+.palettes { display: grid; }
+.palettes > * { grid-area: 1 / 1; }
+.palettes > [inert] { visibility: hidden; }
 .palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .palette:has(> :nth-child(7)) { grid-template-columns: repeat(4, 1fr); }
 .palette > :last-child:nth-child(4n + 3) { grid-column: span 2; }
-.palette.two { grid-template-columns: 1fr 1fr; }
+.palette.two { grid-template-columns: 1fr; align-content: end; }
 [data-size=large] .palette { grid-template-columns: repeat(3, 1fr); }
 .palette button { min-height: 56px; border-radius: 18px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(20 * var(--px)); background: var(--line); }
 .palette button:disabled { opacity: .5; }

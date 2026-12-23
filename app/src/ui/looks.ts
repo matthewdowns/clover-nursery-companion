@@ -1,17 +1,19 @@
-// Changing the look: the new one grows in a circle from the finger until it fills the screen.
+// Another look, and night by hand: what's new grows in a circle from the finger until it fills the screen. Colours that
+// change into each other would meet halfway, where nothing can be read.
 import { options } from 'preact'
 import { still } from '../look/canvas.ts'
+import { setNight } from '../state.ts'
 import { choices, choose, type LookName } from './choices.ts'
+import { lastFinger } from './press.ts'
 
-export function pickLook(look: LookName, from?: { x: number; y: number }) {
-  if (choices.value.look === look) return
+function reveal(turn: () => void, { x, y } = lastFinger()) {
   const page = document.documentElement
-  // Everything is drawn before this returns, so the picture of the new look is whole.
+  // Everything is drawn before this returns, so the picture of what's new is whole.
   const change = () => {
     const usual = options.debounceRendering
     options.debounceRendering = (run) => run()
     page.classList.add('turning')
-    choose({ look })
+    turn()
     if (usual) options.debounceRendering = usual
     else delete options.debounceRendering
   }
@@ -20,11 +22,22 @@ export function pickLook(look: LookName, from?: { x: number; y: number }) {
     change()
     return void requestAnimationFrame(() => requestAnimationFrame(done))
   }
-  const { x, y } = from ?? { x: innerWidth / 2, y: innerHeight / 2 }
-  page.style.setProperty('--x', `${x}px`)
-  page.style.setProperty('--y', `${y}px`)
-  page.style.setProperty('--far', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`)
-  const turn = document.startViewTransition(change)
-  turn.ready.catch(() => undefined) // Another look was picked before this one had begun.
-  void turn.finished.finally(done)
+  const circle = { '--x': `${x}px`, '--y': `${y}px`, '--whole': `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px` }
+  for (const [name, value] of Object.entries(circle)) page.style.setProperty(name, value)
+  const shown = document.startViewTransition(change)
+  shown.ready.catch(() => undefined) // Another one began before this one had.
+  void shown.finished.finally(() => {
+    done()
+    for (const name of Object.keys(circle)) page.style.removeProperty(name)
+  })
 }
+
+export function pickLook(look: LookName, from?: { x: number; y: number }) {
+  if (choices.value.look !== look) reveal(() => choose({ look }), from)
+}
+
+// `also` is what goes at the same time, like the sheet that had the button.
+export const turnNight = (on: boolean, also?: () => void) => reveal(() => {
+  setNight(on, 1)
+  also?.()
+})

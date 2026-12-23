@@ -1,4 +1,5 @@
 // Hills: the day as a landscape, with the feeds as lights on it.
+import { useState } from 'preact/hooks'
 import { computed } from '@preact/signals'
 import { landsBefore, type Drawn } from '../../day/drawn.ts'
 import { Crowd, ease, Glide, Moves } from '../../look/canvas.ts'
@@ -89,9 +90,18 @@ function hills(canvas: HTMLCanvasElement): Paint {
 }
 
 // "1 h 15 min ago": the figures large, and always as large, so that what's under them stays where it is
-const Number = ({ pieces, big, ago }: Say) => pieces.length
-  ? <span class="big">{pieces.map(({ n, unit }, i) => <span key={unit}>{n}<small> {unit}{ago && i === pieces.length - 1 && ' ago'}</small> </span>)}</span>
-  : <span class="big ready">{big}</span>
+let lookedBack = false
+function Figures({ pieces, big, ago, time }: Say) {
+  // It comes up from below when it says something else. The time that a finger moves is there at once, and so is the way back.
+  const [calm] = useState(() => {
+    const was = lookedBack
+    lookedBack = time
+    return time || was ? 'calm' : ''
+  })
+  return pieces.length
+    ? <span class={`big ${calm}`}>{pieces.map(({ n, unit }, i) => <span key={unit}>{n}<small> {unit}{ago && i === pieces.length - 1 && ' ago'}</small> </span>)}</span>
+    : <span class={`big ready ${calm}`}>{big}</span>
+}
 
 export function HillsToday() {
   const canvas = useTodayPicture(hills)
@@ -109,7 +119,7 @@ export function HillsToday() {
         {!expecting.value && <LookBack hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near} />}
         <Corners />
         <div class="words">
-          <h1>{s.lead && <span class="lead">{s.lead}</span>} <Number {...s} key={s.time ? 'time' : s.lead} /></h1>
+          <h1>{s.lead && <span class="lead">{s.lead}</span>} <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
           {s.more && <p class="detail">{s.more}</p>}
           <Over of={told.value} />
         </div>

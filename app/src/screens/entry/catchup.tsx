@@ -88,8 +88,8 @@ export function CatchUp({ id }: { id: string }) {
             {from !== undefined ? <p>{say.until}</p> : on === undefined ? <p>{say.when}</p> : <b>{clockTime(on, local.value)}</b>}
             {from === undefined && inside.map((one) => <button key={one.id} class={tone(one)} onClick={() => open(`entry/${one.id}`)}>{plain(headline(one, time, local.value))}<Icon name="later" size={16} width={2.4} /></button>)}
           </div>
-          {from === undefined ? (
-            <div class="palette">
+          <div class="palettes">
+            <div class="palette" inert={from !== undefined}>
               {kinds.map((what) => (
                 <button
                   key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={added.current.has(`${what} ${on}`)}
@@ -98,12 +98,11 @@ export function CatchUp({ id }: { id: string }) {
               ))}
               <button class="chief" onClick={shut}>{say.done}{count > 0 && <small>{say.added(count)}</small>}</button>
             </div>
-          ) : (
-            <div class="palette two">
+            {from !== undefined && <div class="palette two">
               {!day && <button onClick={() => { void put('sleep', from); setFrom(undefined) }}>{say.still}</button>}
               <button onClick={() => setFrom(undefined)}>{say.back}</button>
-            </div>
-          )}
+            </div>}
+          </div>
         </>
       )}
     >

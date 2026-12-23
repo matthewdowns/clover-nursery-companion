@@ -92,7 +92,7 @@
 .hung { flex: 1 0 150px; display: flex; gap: 5px; margin: 0 -9px; }
 .hung canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
 .bud { flex: 1; touch-action: none; border-radius: 34px; }
-.bud:active { scale: none; }
+.bud[data-pressed] { scale: none; }
 .lampwork { flex: 0 1 auto; min-height: 0; margin: 0 -6px -6px; padding: 0 6px 6px; overflow: hidden auto; overscroll-behavior: contain; container-type: inline-size; }
 .lamps:disabled > .lampwork { opacity: .45; }
 .hung:has(:disabled) canvas { filter: saturate(.4) brightness(.7); }
@@ -101,7 +101,8 @@
 .lamps .chips { justify-content: center; gap: 2px; }
 .lamps .chips label { padding: 0 13px; background: none; }
 .lamps .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
-.lamps .which .chips { justify-content: space-around; }
+.lamps .which { margin-top: 10px; }
+.lamps .which .chips { display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; padding: 0 10%; }
 .lamps .which label:has(:checked) { background: color-mix(in srgb, var(--sheet-ink) 15%, transparent); color: var(--sheet-ink); }
 [data-look=bloom][data-time=evening] .which label:has(:checked) { background: rgb(52 24 14 / .4); }
 .scenes { margin-top: 4px; }
