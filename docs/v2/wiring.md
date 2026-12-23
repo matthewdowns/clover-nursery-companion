@@ -322,12 +322,12 @@ The XIAO is still off, and nothing is plugged in. Set the meter to beep, and pro
    | Between | Reading |
    | --- | --- |
    | A1 and C1, the fuse | about 1 to 3 Ω |
-   | E1 and K1 | about 100 kΩ |
-   | K1 and E2 | about 47 kΩ |
    | E7 and E2 | about 10 kΩ |
    | H9 and L9 | the resistor you used, 220 to 470 Ω |
+   | E1 and K1 | about 100 kΩ after a minute. It climbs while the big capacitor fills. |
+   | K1 and E2 | about 47 kΩ after a minute, the same way |
 
-5. **Look** at every joint under a bright light. Reheat any that look dull or cracked.
+4. **Look** at every joint under a bright light. Reheat any that look dull or cracked. Then look once more at the two parts that can be the wrong way round: the chip's notch is on the left, and the capacitor's stripe is at O9.
 
 If anything is wrong, fix it and start this list again.
 
@@ -342,18 +342,18 @@ If anything is wrong, fix it and start this list again.
 
 The lights and sensors aren't connected yet.
 
-1. Rest the board on something dry that doesn't conduct. Plug in the charger. If you smell anything odd, or a part gets hot, unplug it at once.
-2. Set the meter to DC volts, with the black probe on **E2**.
+1. Rest the board on something dry that doesn't conduct, with the XIAO on top. Plug in the charger. If you smell anything odd, or a part gets hot, unplug it at once.
+2. Set the meter to DC volts. Hold the black probe on **E2**, and don't let the red one slip onto it: that shorts the charger.
 
 | Red probe on | Reading |
 | --- | --- |
-| E1, the XIAO's 5 V | 4.75 to 5.25 V |
+| E1, the XIAO's 5 V | 4.75 to 5.5 V |
 | A14, after the fuse | the same, or a hair less |
 | E3 | about 3.3 V |
 | K1, supply sense | about 1.6 V |
 | A13, light data | near 0 V |
 
-3. **Don't go on unless every reading matches.** Then **unplug the charger.**
+3. **Don't go on unless every reading matches.** [If something is wrong](#if-something-is-wrong) says where to look. Then **unplug the charger.**
 
 ### 8. Add the sensors
 
