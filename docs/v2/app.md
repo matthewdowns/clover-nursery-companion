@@ -829,7 +829,7 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 - Steps of 4, 8, 12, 16, 24, 32 and 48 px. Words keep 24 px from the edge of the screen, and buttons 5 to 14 px.
 - Corners are 25 to 34 px, and fully round on the feed button. Only Bloom has soft shadows, and none at night.
 - Targets are at least 56 px in logging, 70 px at night and 44 px elsewhere. The quick fixes in the receipt are 44 px.
-- The whole dock is visible at 390×664 with 200 % text. The narrowest width supported is 320 px.
+- At 390×664, the whole dock is visible with 130 % text. With 200 % text the feed buttons are, and the page scrolls to the others. The narrowest width supported is 320 px.
 - One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it.
 
 ### Motion

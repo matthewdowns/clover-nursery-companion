@@ -29,11 +29,13 @@
 [data-size=large][data-look=hills] .words .detail { font-size: min(calc(18 * var(--px)), var(--wide) * .096); line-height: 1.34; }
 [data-size=large][data-look=hills] .today .picture { padding-bottom: 84px; }
 @media (max-height: 700px) {
+  [data-size=large][data-look=hills] .words { padding-top: 12px; }
   [data-size=large][data-look=hills] .words h1:has(+ .detail) .ready { height: calc(24 * var(--px) + .95em); }
   [data-size=large][data-look=hills] .today .picture { padding-bottom: calc(20px + 20 * var(--px)); }
 }
 
 [data-look=bloom] .plain .picture > header { position: relative; }
+@media (max-height: 700px) { [data-size=large][data-look=bloom] .plain header b { display: inline; font-size: inherit; line-height: inherit; letter-spacing: 0; } } /* One line, as in Hills. The buttons need the other. */
 [data-look=bloom] .plain .words { position: relative; left: 0; top: 0 !important; translate: none; padding: 10px 20px 26px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .35em; white-space: normal; font-size: min(calc(18 * var(--px)), 9.6cqw); line-height: 1.35; }
 [data-look=bloom] .plain h1 { display: contents; }
 [data-look=bloom] .plain .words :is(.lead, .more) { display: block; flex: 0 0 100%; text-wrap: balance; }
