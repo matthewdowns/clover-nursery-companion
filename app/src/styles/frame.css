@@ -65,6 +65,11 @@
   .sheet .body:has(> :is(.sizes, .reading)) > * { grid-column: 2; }
   .sheet .body > :is(.sizes, .reading) { grid-area: 1 / 1 / span 9 / 2; position: sticky; top: 0; align-self: start; padding-bottom: calc(50 * var(--px) + 14px); }
 }
+@media (max-height: 500px) and (min-width: 640px) { [data-size=large] .sheet.table { grid-template-columns: 1fr 1fr; } }
+@media (max-height: 340px) and (min-width: 540px) {
+  [data-size=large] .sheet:not(:has(.digits-pad)) > .foot { max-height: 100%; overflow: hidden auto; } /* It never covers the title. */
+  .sheet .palette button { font-size: min(calc(17 * var(--px)), 3.2vw); }
+}
 
 /* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
 @media (min-width: 744px) and (min-height: 501px) {

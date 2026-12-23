@@ -240,7 +240,7 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 
 - **744 px and up:** Today on the left (at most 460 px, with its dock), Days or Book on the right, tabs down the left edge.
 - **1100 px and up:** the open entry or Room is a third column instead of a sheet.
-- **Phones in landscape:** the picture and the sentence on the left, the dock on the right. A sheet has its buttons on the right too. A number pad fills that half, with the number and Save on the left. Only pictures and backgrounds reach into the margins that the phone keeps.
+- **Phones in landscape:** the picture and the sentence on the left, the dock on the right. A sheet has its buttons on the right too. A number pad fills that half, under the switch for whose it is, with the number and Save on the left. Only pictures and backgrounds reach into the margins that the phone keeps.
 
 ## Night
 
@@ -916,7 +916,7 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
-| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. *Add to this day* in Days opens the same table for any earlier day |
+| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
