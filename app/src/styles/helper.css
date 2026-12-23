@@ -1,1 +1,202 @@
-/* The page for a helper */
+/* The helper's page: the facts and the buttons fill the first screen, then comes a sheet of paper with everything to
+   read. The parents' numbers stay at the bottom, where the tabs are for everyone else. */
+.helper { --bar: calc(max(62px, 38 * var(--px)) + var(--bottom)); --tall: min(100cqh - var(--bar) - var(--peek), 740px); }
+/* As much of the paper as shows its title */
+[data-look=hills] .helper { --peek: calc(48 * var(--px)); }
+[data-look=bloom] .helper { --peek: calc(33 * var(--px)); }
+[data-look=blocks] .helper { --peek: calc(41 * var(--px)); }
+@media (max-height: 700px) { [data-look=hills] .helper { --peek: calc(42 * var(--px)); } }
+.helper:not(:has(.callbar)) { --bar: var(--bottom); }
+.helper .scroll { position: absolute; inset: 0 0 var(--bar); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; background: linear-gradient(var(--sky) 50%, var(--sheet) 50%); }
+
+.helper .hero { position: relative; display: flex; flex-direction: column; min-height: var(--tall); padding: var(--top) 0 calc(10px + var(--curve)); background: var(--ground); }
+.helper .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.helper .hero > * { position: relative; }
+.helper .hero h1 { font: var(--title); letter-spacing: var(--title-space); color: var(--ink); overflow-wrap: anywhere; --room: 100cqw; }
+.helper .facts { flex: 1; display: grid; grid-auto-rows: 1fr; }
+.helper .facts li { display: flex; flex-direction: column; }
+.helper .hero .lead { font-size: calc(18 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.1px; }
+.helper .hero .lead b, .helper .resting b { font-weight: 650; }
+.helper .hero .resting { display: flex; justify-content: space-between; align-items: center; gap: 28px; text-align: left; text-wrap: balance; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.helper .resting .saying { flex: 0 1 42%; }
+.helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
+@container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; } }
+.helper .helps.lots button { flex-basis: calc(33.3% - var(--gap)); min-height: 56px; }
+@media (min-height: 750px) { [data-time=night] .helper .helps button { min-height: 70px; } }
+
+.helper .callbar { position: absolute; inset: auto 0 0; height: var(--bar); padding: 6px var(--edge) calc(9px + var(--bottom)); display: flex; gap: var(--gap); background: var(--sheet); color: var(--sheet-ink); }
+.helper .callbar a { position: relative; flex: 1 1 0; min-width: 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 26px; background: var(--line); font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.helper .callbar a::before { content: ''; position: absolute; inset: -6px calc(var(--gap) / -2) -9px; } /* The whole height of the bar reacts. */
+.helper .callbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.helper .callbar .icon, .helper .numbers .icon { flex: none; }
+
+/* The paper */
+.helper .leaflet { position: relative; margin-top: calc(var(--curve) * -1); padding: 20px 24px 34px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); color: var(--sheet-ink); font-size: calc(20 * var(--px)); line-height: calc(30 * var(--px)); display: grid; gap: 52px; align-content: start; }
+.helper .leaflet h2 { font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
+.helper .leaflet h3 { font-weight: 650; font-size: calc(22 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
+.helper .leaflet p { white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
+.helper .howto { margin-top: 26px; }
+.helper .howto p { margin-top: 4px; }
+.helper .howto.short p { font: var(--title); font-size: calc(32 * var(--px)); line-height: calc(37 * var(--px)); letter-spacing: var(--title-space); text-wrap: balance; }
+.helper .numbers > p { margin: 8px 0 18px; }
+.helper .numbers a { min-height: 84px; margin-top: 12px; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 32px; background: var(--line); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.helper .numbers .chief { background: var(--chief); color: var(--chief-ink); }
+.helper .numbers :is(b, small) { display: block; overflow-wrap: anywhere; }
+.helper .numbers b { font-weight: 650; font-size: calc(23 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
+.helper .numbers small { font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); font-variant-numeric: tabular-nums; }
+.helper .wrote > p { color: var(--sheet-soft); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
+.helper .wrote ul { margin: 12px 0 0; }
+.helper .wrote li button { width: 100%; min-height: 60px; padding: 10px 0; display: flex; gap: 4px 16px; text-align: left; align-items: baseline; }
+.helper .wrote li button:active { scale: none; opacity: .6; }
+.helper .wrote time { flex: none; min-width: calc(88 * var(--px)); color: var(--sheet-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.helper .wrote b { font-weight: 650; }
+.helper .wrote .wide { margin-top: 12px; }
+.helper .doses .wide { margin-top: 20px; }
+.helper .doses > p { margin-top: 14px; }
+.helper .options > * + * { margin-top: 22px; }
+.helper .options legend { padding: 0 0 8px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); color: var(--sheet-soft); }
+.helper .options .chips label:has(:checked) { background: var(--sheet-ink); color: var(--sheet); }
+.helper .options .row { padding: 9px 0; }
+
+/* Hills */
+[data-look=hills] .helper .hero h1 { padding: 10px 24px 0; font-size: clamp(30 * var(--px), (var(--room) - 48px) / (var(--letters) * .37), var(--most)); line-height: 1.045; --most: calc(46 * var(--px)); }
+[data-look=hills] .helper .facts { margin-top: 34px; container: facts / inline-size; --figures: min(calc(38 * var(--px)), 4.6cqh); }
+[data-look=hills] .helper .facts li { padding: 4px 24px 0; color: var(--ink); }
+[data-look=hills] .helper .hero .lead { color: var(--soft); }
+[data-look=hills] .helper .facts li .big { display: block; margin-left: -2px; font: 400 min(var(--figures), (100cqw - 48px) / 7.6)/.92 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+[data-look=hills] .helper .facts li .big b { font: inherit; font-size: 2em; letter-spacing: -.025em; margin-right: -.02em; }
+[data-look=hills] .helper .facts li .unwritten { font-size: min(var(--figures) * 1.25, 12cqw); line-height: 1.2; }
+[data-look=hills] .helper .hero .slot { margin-bottom: 8px; }
+[data-look=hills] .helper .hero .resting { align-self: center; margin: 0 14px; }
+[data-look=hills] .helper .helps button { border-radius: 26px; }
+[data-look=hills] .helper .leaflet h2 { font-size: calc(46 * var(--px)); line-height: calc(48 * var(--px)); }
+@media (max-height: 700px) {
+  [data-look=hills] .helper .hero h1 { padding-top: 5px; --most: calc(40 * var(--px)); }
+  [data-look=hills] .helper .facts { margin-top: 30px; }
+  [data-look=hills] .helper .leaflet h2 { font-size: calc(40 * var(--px)); line-height: calc(42 * var(--px)); }
+}
+
+/* Bloom. Each leaf of the clover has its own words: the drawing says where, and how large they may be. */
+[data-look=bloom] .helper { --on-leaf: #2d2520; }
+[data-look=bloom][data-time=evening] .helper { --on-leaf: #fff0e6; }
+[data-look=bloom][data-time=night] .helper { --on-leaf: var(--ink); }
+[data-look=bloom] .helper .hero h1 { padding: 12px 20px 0; font-size: clamp(21 * var(--px), (var(--room) - 40px) / (var(--letters) * .5), 27 * var(--px)); line-height: 1.22; }
+[data-look=bloom] .helper .facts { display: block; min-height: 262px; margin: 12px 0 -14px; }
+[data-look=bloom] .helper .facts li { position: absolute; translate: -50% -50%; align-items: center; text-align: center; color: var(--on-leaf); font-weight: 600; font-size: max(13px, var(--leaf) * .115); line-height: 1.2; transition: color var(--fade); }
+[data-look=bloom] .helper .hero .lead { font-size: inherit; line-height: inherit; letter-spacing: 0; }
+[data-look=bloom] .helper .lead span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-look=bloom] .helper .facts li .big { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .22em; }
+[data-look=bloom] .helper .facts li .big b { font-weight: 650; font-size: calc(var(--leaf) * .28); line-height: .98; letter-spacing: -.04em; }
+[data-look=bloom] .helper .facts li .two b { font-size: calc(var(--leaf) * .255); }
+[data-look=bloom] .helper .facts li small { flex: 0 0 100%; }
+[data-look=bloom] .helper .helps button { border-radius: 22px; }
+[data-look=bloom][data-time=day] .helper .numbers .chief { background: #c2542a; } /* Its number is too small for the usual one. */
+[data-look=bloom] .helper .hero .resting { margin: 0 8px; }
+
+/* Blocks: three stripes, with the number on one side and its buttons on the other */
+[data-look=blocks] .helper .hero { padding: calc(4px + var(--top)) 5px calc(8px + var(--curve)); gap: 5px; }
+[data-look=blocks] .helper .hero h1 { padding: 4px 13px 5px; font-size: clamp(22 * var(--px), (var(--room) - 36px) / (var(--letters) * .49), var(--most)); line-height: 1.12; --most: calc(34 * var(--px)); }
+[data-look=blocks] .helper .facts { gap: 5px; }
+.helper .facts .block { grid-area: auto; display: grid; grid-template: 'lead buttons' auto 'look buttons' minmax(66px, 1fr) / minmax(0, 1fr) var(--two); gap: 0 8px; padding: 8px; --two: min(38cqw, 190px); }
+.helper .facts .block:not(:has(.buttons)) { grid-template-columns: 1fr 0; }
+.helper .facts .block .lead { grid-area: lead; margin: 5px 0 0 11px; line-height: calc(26 * var(--px)); letter-spacing: -.2px; }
+.helper .facts .block .lead b { font-size: calc(21 * var(--px)); letter-spacing: -.3px; }
+.helper .facts .block .digits { grid-area: look; margin: 8px 4px 7px 9px; }
+.helper .facts .block .buttons { grid-area: buttons; margin: 0; grid-template-columns: 1fr; grid-auto-flow: row; grid-auto-rows: 1fr; }
+.helper .facts .block .buttons button { min-height: 56px; padding: 4px 8px; border-radius: 27px; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); white-space: normal; text-wrap: balance; }
+.helper .facts .block .buttons:has(:nth-child(3)) { grid-template-columns: 1fr 1fr; }
+.helper .facts .block .buttons:has(:nth-child(3)) .main { grid-column: 1 / -1; }
+@container pane (max-width: 345px) {
+  .helper .facts .block { --two: 36cqw; }
+  .helper .facts .block .lead { margin-left: 9px; font-size: calc(15 * var(--px)); }
+  .helper .facts .block .lead b { font-size: calc(19 * var(--px)); }
+}
+[data-look=blocks] .helper .hero .slot { --slot: 56px; grid-template-columns: 1fr; }
+[data-look=blocks] .helper .hero .resting { background: none; color: var(--ink); font-size: calc(18 * var(--px)); }
+[data-look=blocks] .helper .helps { --gap: 5px; }
+[data-look=blocks] .helper .helps button { border-radius: 27px; background: var(--air); color: var(--air-ink); }
+[data-look=blocks] .helper .leaflet h2 { font-size: calc(38 * var(--px)); line-height: calc(41 * var(--px)); }
+[data-hand=left] .helper .facts .block { grid-template-areas: 'buttons lead' 'buttons look'; grid-template-columns: var(--two) minmax(0, 1fr); }
+
+@media (max-height: 600px) {
+  [data-look=hills] .helper .hero h1 { padding-top: 2px; --most: calc(36 * var(--px)); }
+  [data-look=hills] .helper .facts { margin-top: 24px; --figures: 4.4cqh; }
+  [data-look=bloom] .helper .hero h1 { padding-top: 8px; }
+  [data-look=bloom] .helper .facts { min-height: 236px; margin-top: 8px; }
+  [data-look=blocks] .helper .hero h1 { padding: 1px 13px 2px; --most: calc(30 * var(--px)); }
+  .helper .facts .block { padding: 5px; }
+}
+
+/* Text so large that a row can't hold it: everything takes the room it needs, and the page scrolls. */
+[data-size=large] .helper { --tall: 0px; }
+[data-size=large][data-look] .helper .hero h1 { font-size: min(34 * var(--px), 15cqw); line-height: 1.1; }
+[data-size=large] .helper .hero .lead, [data-size=large] .helper .hero .resting { font-size: min(calc(17 * var(--px)), 30px); line-height: 1.25; }
+[data-size=large] .helper .hero .resting { flex-wrap: wrap; gap: 0 1em; }
+[data-size=large] .helper .helps button { flex-basis: calc(50% - var(--gap)); min-height: 56px; padding: 8px; font-size: min(calc(16 * var(--px)), 28px); line-height: 1.15; }
+[data-size=large] .helper .callbar a { padding: 0 10px; font-size: min(calc(18 * var(--px)), 28px); line-height: 1.1; }
+[data-size=large] .helper .leaflet { font-size: min(calc(20 * var(--px)), 36px); line-height: 1.4; }
+[data-size=large] .helper .leaflet :is(h2, .howto.short p) { font-size: min(calc(38 * var(--px)), 13cqw); line-height: 1.1; }
+[data-size=large] .helper .leaflet h3 { font-size: min(calc(22 * var(--px)), 38px); line-height: 1.2; }
+[data-size=large] .helper .wrote li button { flex-wrap: wrap; }
+[data-size=large][data-look=hills] .helper .facts { --figures: 40px; }
+[data-size=large][data-look=hills] .helper .facts li { padding-bottom: 14px; }
+[data-size=large][data-look=bloom] .helper .hero h1 { padding: 14px 20px 0; }
+[data-size=large][data-look=bloom] .helper .facts { display: grid; gap: 7px; min-height: 0; margin: 16px 12px 10px; }
+[data-size=large][data-look=bloom] .helper .facts li { position: static; translate: none; align-items: flex-start; text-align: left; padding: 11px 22px 13px; border-radius: 40px 40px 40px 14px; font-size: min(calc(17 * var(--px)), 30px); --leaf: 190px; }
+[data-size=large][data-look=bloom] .helper .facts li .big { justify-content: flex-start; }
+[data-size=large][data-look=bloom] .helper .facts li small { flex: none; }
+[data-size=large][data-look=bloom] .helper .fed { background: #f9cdb4; }
+[data-size=large][data-look=bloom] .helper .changed { background: #cfe0c8; }
+[data-size=large][data-look=bloom] .helper .slept { background: #cdd2f0; }
+[data-size=large][data-look=bloom][data-time=evening] .helper .fed { background: #8a4a32; }
+[data-size=large][data-look=bloom][data-time=evening] .helper .changed { background: #4a6443; }
+[data-size=large][data-look=bloom][data-time=evening] .helper .slept { background: #4c5590; }
+[data-size=large][data-look=bloom][data-time=night] .helper .facts li { background: var(--tile); }
+[data-size=large] .helper .facts .block { grid-template: 'lead' auto 'look' minmax(72px, 1fr) 'buttons' auto / minmax(0, 1fr); }
+[data-size=large] .helper .facts .block .lead b { font-size: min(calc(21 * var(--px)), 36px); line-height: 1.2; }
+[data-size=large] .helper .facts .block .buttons { grid-template-columns: 1fr 1fr; }
+[data-size=large] .helper .facts .block .buttons button { font-size: min(calc(18 * var(--px)), 28px); line-height: 1.1; padding: 10px 6px; }
+
+/* On its side, a phone has the facts on the left and the buttons on the right. */
+@media (max-height: 500px) and (min-width: 540px) {
+  .helper { left: 0; --bar: calc(56px + var(--bottom)); }
+  [data-look] .helper { --peek: -16px; }
+  [data-look] .helper .hero { padding-bottom: calc(6px + var(--curve)); }
+  .helper .hero:has(canvas) { display: grid; grid-template: 'title .' auto 'facts .' minmax(0, 1fr) 'facts slot' auto 'facts dock' auto / minmax(0, 1fr) var(--beside); column-gap: 8px; padding-right: var(--right); padding-left: var(--left); }
+  .helper .hero:has(canvas) h1 { grid-area: title; --room: calc(100cqw - var(--beside) - 8px); }
+  .helper .hero canvas { width: calc(100% - var(--beside) - var(--right) - 8px); }
+  .helper .hero:has(canvas) .facts { grid-area: facts; }
+  .helper .hero:has(canvas) .slot { grid-area: slot; }
+  .helper .hero:has(canvas) .dock { grid-area: dock; }
+  .helper .hero .lead { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .helper .callbar { padding: 5px calc(var(--edge) + var(--right)) calc(7px + var(--bottom)) calc(var(--edge) + var(--left)); }
+  .helper .leaflet { padding-left: calc(24px + var(--left)); padding-right: calc(24px + var(--right)); }
+  [data-look=hills] .helper .facts { margin-top: 14px; --figures: 6.9cqh; }
+  [data-look=bloom] .helper .facts { min-height: 200px; margin: 0; }
+  [data-look=bloom] .helper .hero .resting { color: var(--tile-ink); }
+  [data-look=blocks] .helper .facts { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .helper .facts .block, [data-hand=left] .helper .facts .block { grid-template: 'lead' auto 'look' minmax(60px, 1fr) 'buttons' auto / minmax(0, 1fr); }
+  .helper .facts .block .buttons { grid-template-columns: 1fr 1fr; }
+}
+
+/* On large screens the facts and the buttons stay on the left, with the paper beside them. */
+@media (min-width: 744px) and (min-height: 501px) {
+  .helper { left: 0; --bar: calc(78px + var(--bottom)); }
+  .helper .scroll { inset: 0; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / var(--first) minmax(0, 1fr); background: var(--sheet); }
+  [data-look] .helper .hero { overflow: hidden auto; scrollbar-width: none; padding-bottom: calc(var(--bar) + 4px); }
+  .helper .hero h1 { --room: var(--first); }
+  .helper .callbar { right: auto; width: var(--first); padding: 8px var(--edge) calc(14px + var(--bottom)); background: none; color: var(--tile-ink); }
+  .helper .callbar a { background: var(--tile); }
+  [data-look=blocks] .helper .callbar { padding: 5px 5px calc(14px + var(--bottom)); gap: 5px; color: var(--air-ink); }
+  [data-look=blocks] .helper .callbar a { background: var(--air); }
+  .helper .leaflet { overflow: hidden auto; margin: 0; padding: 60px clamp(36px, 8cqw, 110px) 80px; border-radius: 0; gap: 72px; }
+  [data-look=hills] .helper .facts { --figures: min(calc(56 * var(--px)), 5cqh); }
+  .helper .facts .block, [data-hand=left] .helper .facts .block { grid-template: 'lead' auto 'look' minmax(60px, 1fr) 'buttons' auto / minmax(0, 1fr); }
+  .helper .facts .block .buttons { grid-template-columns: 1fr 1fr; }
+}
+
+@media (forced-colors: active) {
+  .helper .hero canvas { visibility: hidden; }
+  .helper .callbar a, .helper .numbers a { border: 1px solid; }
+}
