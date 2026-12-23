@@ -29,7 +29,8 @@ const options: esbuild.BuildOptions = {
   logLevel: 'warning',
 }
 
-// Fills in the names that carry a hash. The first load is the page and whatever it names here.
+// Fills in the names that carry a hash. The first load is the page and whatever it names here. The first script goes into
+// the page itself: it helps when a file got lost, so it can't be one. Clover's security policy names it by its hash.
 async function writePage(result: esbuild.BuildResult) {
   const outputs = Object.entries(result.metafile!.outputs)
   const named = (entry: string) => {
@@ -42,10 +43,14 @@ async function writePage(result: esbuild.BuildResult) {
   const soon = script.output.imports
     .filter((one) => one.kind === 'import-statement')
     .map((one) => `<link rel="modulepreload" href="/${relative('dist', one.path).replaceAll('\\', '/')}">\n`)
+  const first = join(root, 'dist', named('src/first.ts').path)
+  const within = (await readFile(first, 'utf8')).trim()
+  if (/<\/script|<!--/i.test(within)) throw new Error('first.ts has something in it that would end its element')
+  await rm(first)
   const page = (await readFile(join(root, 'src/index.html'), 'utf8'))
     .replace('<!-- preload -->\n', soon.join(''))
     .replace('/style.css', style.path)
-    .replace('/first.js', named('src/first.ts').path)
+    .replace('<script src="/first.js"></script>', () => `<script>${within}</script>`)
     .replace('/main.js', script.path)
   await mkdir(dist, { recursive: true })
   await writeFile(join(dist, 'index.html'), page)

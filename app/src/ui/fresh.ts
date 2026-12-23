@@ -1,7 +1,7 @@
 // Phones keep the app's page, so it opens at once, and also where Clover isn't. In return, the app itself finds out
 // when Clover has a newer one, and starts again at a moment when nobody minds.
 import { effect, untracked } from '@preact/signals'
-import { clover, untouched } from '../state.ts'
+import { clover, stage, untouched } from '../state.ts'
 import { place } from './route.ts'
 
 const [between, calm] = [600_000, 60_000]
@@ -18,13 +18,24 @@ export function startAgain() {
   }
 }
 
+// `first.ts` counts how often it had to load the page again because a file got lost. Everything is here now.
+export function arrived() {
+  try {
+    sessionStorage.removeItem('clover.lost')
+  } catch {
+    // Then nothing was counted.
+  }
+}
+
 export function followPage() {
   // The files this page is made of. Their names change with what's in them. The demo has none.
   const files = [...document.head.querySelectorAll('[src^="/a/"], [href^="/a/"]')].map((one) => one.getAttribute('src') ?? one.getAttribute('href')!)
   if (!files.length) return
   let [looked, old] = [0, false]
+  // Setup and a restore have more to lose: words half typed, or a file that's just being chosen in another app.
+  const nobodyMinds = () => (stage.value === 'home' || stage.value === 'Helper' ? document.visibilityState === 'hidden' || untouched() > calm : untouched() > between)
   const turnOver = () => {
-    if (old && !place.value.over.length && (document.visibilityState === 'hidden' || untouched() > calm)) startAgain()
+    if (old && !place.value.over.length && nobodyMinds()) startAgain()
   }
   const look = async () => {
     looked = Date.now()

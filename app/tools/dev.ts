@@ -1,6 +1,7 @@
 // Builds, watches, and serves app/dist beside a real API: `npm run dev [port] [address of a Clover]`.
 // Start one with `python3 tools/v2.py sim --web 8080`. This server is only for a computer at home.
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { dist, watch } from './bundle.ts'
@@ -38,10 +39,12 @@ createServer((from, to) => {
     return
   }
   // The same policy as the firmware's, so nothing works here that wouldn't there.
+  const script = extname(file) === '.html' && /<script>(.*?)<\/script>/s.exec(readFileSync(file, 'utf8'))?.[1]
+  const named = script ? `; script-src 'self' 'sha256-${createHash('sha256').update(script).digest('base64')}'` : ''
   to.writeHead(200, {
     'Content-Type': types[extname(file)] ?? 'application/octet-stream',
     'Cache-Control': 'no-store',
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" + named,
   })
   createReadStream(file).pipe(to)
 }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}, with the Clover at ${clover.origin}`))

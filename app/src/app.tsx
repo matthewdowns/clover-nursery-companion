@@ -15,7 +15,7 @@ import { begin, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
-import { followPage } from './ui/fresh.ts'
+import { arrived, followPage } from './ui/fresh.ts'
 import { followFingers } from './ui/press.ts'
 import { followRest, rest, whenIdle } from './ui/rest.ts'
 import { follow, go, place } from './ui/route.ts'
@@ -86,6 +86,7 @@ export function start(clover: Clover, where: Element) {
   effect(() => { document.title = place.value.tab === 'today' ? 'Clover' : `${places[place.value.tab]} \u00b7 Clover` })
   where.replaceChildren()
   render(<App />, where)
+  arrived()
   followRest()
   followPage()
   followFingers()

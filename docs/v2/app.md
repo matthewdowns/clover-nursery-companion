@@ -937,7 +937,7 @@ python3 tools/v2.py sim --web 8080 --app-dir app/dist          this computer
 python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your network too
 ```
 
-**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:`. The `blob:` is for photos, which the app draws from the phone's own storage. Nothing is inline: the script that picks day or night before the first paint is a small file of its own, and so are the styles. Setting `element.style` from a script is allowed.
+**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:`. The `blob:` is for photos, which the app draws from the phone's own storage. One small script is part of the page itself, and the policy names it by its hash. It picks day or night before the first paint, and it loads the page again if one of the app's files got lost on the way, which it couldn't do as a file. No other inline script runs. Setting `element.style` from a script is allowed.
 
 **Size,** compressed:
 

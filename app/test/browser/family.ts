@@ -8,7 +8,7 @@ import { singleIds } from '../../src/core/kinds.ts'
 import { creation, makeCreated } from '../../src/core/model.ts'
 import type { Entry, NewEntry } from '../../src/core/types.ts'
 import type { LookName } from '../../src/ui/choices.ts'
-import type { Kit } from './phone.ts'
+import { patience, type Kit } from './phone.ts'
 
 type Handset = Awaited<ReturnType<Kit['phone']>>
 export const home = 'http://clover.local/'
@@ -28,10 +28,14 @@ export const minute = 60
 const zone = { name: 'America/Chicago', rule: 'CST6CDT,M3.2.0,M11.1.0' }
 const start = Date.parse('2026-12-22T20:10:00Z') // 2:10 pm there. The phones' own clocks are days off, as they may be.
 
-// The simulator's own clock begins in January each time. This is what the internet tells it, `after` seconds into the test.
-export async function tellTime(board: Kit['board'], after = 0) {
+const startedAt = new WeakMap<Kit['board'], number>()
+
+// The simulator's own clock begins in January each time. This is what the internet tells it: the time in the test, which
+// runs on as time does, and `ahead` seconds more.
+export async function tellTime(board: Kit['board'], ahead = 0) {
   await board.said(/Wi-Fi: joined/)
-  board.type(`!ntp ${new Date(start + after * 1000).toISOString().slice(0, 19)}Z`)
+  if (!startedAt.has(board)) startedAt.set(board, Date.now())
+  board.type(`!ntp ${new Date(start + Date.now() - startedAt.get(board)! + ahead * 1000).toISOString().slice(0, 19)}Z`)
   await board.said(/internet time delivered/)
 }
 
@@ -86,14 +90,29 @@ export async function sees(one: Handset, what: RegExp, within = 15_000) {
   for (;;) {
     const text = await words(one).catch((error) => `(${error.message})`) // It may be going to another page.
     if (what.test(text)) return Date.now() - began
-    if (Date.now() - began > within) throw new Error(`No ${what} in: ${text.slice(0, 600) || await blank(one)}`)
+    if (Date.now() - began > within * patience) throw new Error(`No ${what} in: ${text.slice(0, 600) || await blank(one)}`)
     await one.page.waitForTimeout(40)
   }
 }
 
 // What there is where nothing can be read
-const blank = async ({ page, wrong }: Handset) =>
-  `nothing at ${page.url()}, ${await page.evaluate(() => document.documentElement.outerHTML.slice(0, 400)).catch((error: Error) => error.message)}, ${wrong.join('; ')}`
+const blank = async ({ page, wrong }: Handset) => {
+  const how = await page.evaluate(async () => {
+    const files = performance.getEntriesByType('resource').map((one) => `${one.name.slice(-24)} ${Math.round(one.startTime)} to ${Math.round((one as PerformanceResourceTiming).responseEnd)}`)
+    const opens = (name: string) => new Promise<string>((done) => {
+      const began = performance.now()
+      const ask = indexedDB.open(name)
+      for (const what of ['success', 'error', 'blocked', 'upgradeneeded']) ask.addEventListener(what, () => done(`${what} after ${Math.round(performance.now() - began)} ms`))
+      setTimeout(() => done('nothing within 3 s'), 3000)
+    })
+    const app = document.getElementById('app')
+    return [
+      `open for ${Math.round(performance.now())} ms`, document.readyState, document.visibilityState, `app: ${app?.innerHTML.slice(0, 200) ?? 'none'}`, files.join(', '),
+      `clover ${await opens('clover')}`, `another ${await opens('probe')}`,
+    ].join('\n')
+  }).catch((error: Error) => error.message)
+  return `nothing at ${page.url()}\n${how}\n${wrong.join('; ')}`
+}
 
 // Until a phone has asked for everything it wants as it opens
 export async function settled(...phones: Handset[]) {

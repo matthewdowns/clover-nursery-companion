@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { personOf, type Entry } from '../../src/core/index.ts'
 import { apiOf, family, home, kept, log, sees, tap, tellTime, words } from './family.ts'
+import { until } from '../page.ts'
 import { check } from './phone.ts'
 
 check('from the first question to two parents in Today', async (kit) => {
@@ -110,4 +111,45 @@ check('when one parent answers at the door, the other one’s phone says so', as
   await sees(robin, /Jo is in/)
   await sees(jo, /Pick your flower, Jo/)
   assert.deepEqual(jo.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
+})
+
+check('a page whose files get lost on the way opens all the same', async (kit) => {
+  await tellTime(kit.board)
+  for (const [file, times] of [['app', 2], ['chunk', 1], ['style', 2]] as const) {
+    const one = await kit.phone()
+    one.lose(new RegExp(`^/a/${file}-`), times)
+    await one.page.goto(home)
+    await sees(one, /Type the code/, 20_000)
+    const styled = () => one.page.evaluate(() => getComputedStyle(document.querySelector('.app')!).position === 'relative')
+    await until(() => styled().catch(() => false), `it has its style, after ${file} got lost`, 20_000) // It may be loading again.
+    assert.ok(one.lost! <= 0, `${file} was never asked for again`)
+    assert.equal(await one.page.evaluate(() => sessionStorage.getItem('clover.lost')), null)
+  }
+})
+
+check('a page that never gets its files says what to do', async (kit) => {
+  const one = await kit.phone()
+  await one.page.addInitScript(() => sessionStorage.setItem('clover.lost', '9')) // It has tried often enough.
+  one.lose(/^\/a\/app-/, Infinity)
+  await one.page.goto(home)
+  const said = one.page.getByRole('heading', { name: 'Clover is slow to open' })
+  assert.equal(await said.count(), 0) // It says nothing for a while, since most of the time the app is only a moment away.
+  await said.waitFor()
+  one.lose(/never/, 0)
+  await one.page.getByRole('link', { name: 'Try again' }).tap()
+  await sees(one, /Type the code/)
+})
+
+check('the second half of the app gets lost on the way, and comes later', async (kit) => {
+  await tellTime(kit.board)
+  const { robin } = await family(kit)
+  for (const open of [/Days/, /More/]) {
+    robin.lose(/^\/a\/rest-/, 1)
+    await robin.page.evaluate(() => sessionStorage.clear())
+    await robin.page.goto('about:blank')
+    await robin.page.goto(home)
+    await sees(robin, /Fed 2 h/)
+    await tap(robin, open)
+    await sees(robin, open.source === 'Days' ? /Today .* Yesterday|December/ : /Add something earlier/, 20_000)
+  }
 })

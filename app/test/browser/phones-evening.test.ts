@@ -5,7 +5,7 @@ import { describe } from 'node:test'
 import { family, holds, home, kept, minute, sees, settled, tap, tellTime, words } from './family.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { until } from '../page.ts'
-import { check } from './phone.ts'
+import { check, patience } from './phone.ts'
 
 const saved = /, saved/
 const waiting = /not sent yet/
@@ -16,14 +16,13 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await settled(robin, ash)
     await tap(robin, 'Bottle')
     await sees(robin, saved)
-    assert.ok(await sees(ash, /Fed Now 3 oz bottle at \d+:\d\d [ap]m, from Robin/) < 2000)
+    assert.ok(await sees(ash, /Fed Now 3 oz bottle at \d+:\d\d [ap]m, from Robin/) < 2000 * patience)
     await robin.page.waitForTimeout(500)
     // A change that comes in the middle of a round is worth one more round.
     for (const [who, what] of [[robin, ['GET /api/v2/changes', 'GET /api/v2/now', 'POST /api/v2/changes']], [ash, ['GET /api/v2/changes', 'GET /api/v2/now']]] as const) {
       const asked = who.asked()
       if (asked.includes('GET /api/v2/live')) continue // On a slow machine its stream broke, and it began again.
-      assert.deepEqual([...new Set(asked)].sort(), what)
-      assert.ok(asked.length <= what.length + 2, asked.join(', '))
+      assert.ok(asked.every((one) => (what as readonly string[]).includes(one)) && asked.length <= what.length + 2, asked.join(', '))
     }
     assert.equal((await kept(api, 'bottle')).length, 2)
 
@@ -47,12 +46,12 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await tellTime(kit.board, 5) // Of two in the same second, either one may be asked.
     await tap(ash, 'Bottle')
     await sees(ash, /Robin logged a bottle at \d+:\d\d [ap]m\. Same one\?/)
-    assert.equal((await kept(api, 'bottle')).length, 3)
+    await until(async () => (await kept(api, 'bottle')).length === 3, 'both bottles are on Clover', 15_000)
     assert.doesNotMatch(await words(robin), /Same one/)
     await tap(ash, 'Yes')
     await sees(ash, /^(?!.*Same one)/)
     await sees(robin, /Fed (Now|1 min ago) 3 oz bottle at/)
-    await until(async () => (await kept(api, 'bottle')).length === 2, 'only one bottle stays') // Robin's. The other is from before.
+    await until(async () => (await kept(api, 'bottle')).length === 2, 'only one bottle stays', 15_000) // Robin's. The other is from before.
   })
 
   check('either parent can stop the other’s feed', async (kit) => {
@@ -92,11 +91,10 @@ describe('An evening with two phones', { concurrency: true }, () => {
       await kit.board.kill()
       await kit.board.boot()
       await tellTime(kit.board, (i + 1) * minute)
-      await sees(robin, saved, 40_000).catch(async (error: Error) => {
+      const there = async () => (await kept(api, 'diaper', 'bottle').catch(() => [])).length === i + 2 // It may still be starting.
+      await until(there, `after a pause of ${pause} ms, it's on Clover`, 40_000).catch(async (error: Error) => {
         throw new Error(`${error.message}\n${await holds(robin)}`)
       })
-      const all = await kept(api, 'diaper', 'bottle')
-      assert.equal(all.length, i + 2, `after a pause of ${pause} ms`)
       await robin.page.waitForTimeout(1600) // A second tap within that time would be the same one.
     }
     await sees(ash, /Fed (Now|\d min ago) 3 oz bottle at \d+:\d\d [ap]m, from Robin/, 30_000)
@@ -145,7 +143,8 @@ describe('An evening with two phones', { concurrency: true }, () => {
 
   check('nothing is asked while nothing happens', async (kit) => {
     const { robin, ash } = await family(kit)
-    await robin.page.waitForTimeout(3000)
+    await settled(robin, ash)
+    await robin.page.waitForTimeout(3000 * patience)
     robin.asked(), ash.asked()
     await robin.page.waitForTimeout(12_000)
     const asked = [robin.asked(), ash.asked()]

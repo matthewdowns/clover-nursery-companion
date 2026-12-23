@@ -30,6 +30,8 @@ after(async () => {
 export class Road {
   readonly asked: string[] = []
   cut = false
+  // A file that doesn't arrive so many times, as when Clover has no connection left
+  lost: { file: RegExp; times: number } | undefined
   // Clover's page names its script so, as after an update. If it's gone, that's a page from before one, and comes only once.
   script: { name: string; gone: boolean; was?: string } | undefined
   readonly #server: Server
@@ -40,6 +42,7 @@ export class Road {
       if (this.cut) return void ask.socket.destroy()
       const { pathname, search } = new URL(ask.url!, 'http://clover.local')
       this.asked.push(`${ask.method} ${pathname}`)
+      if (this.lost?.file.test(pathname) && this.lost.times-- > 0) return void ask.socket.destroy()
       const { 'proxy-connection': _, ...headers } = ask.headers
       const { script } = this
       const renamed = script && pathname === '/'
@@ -150,6 +153,14 @@ class Handset {
   // Everything asked of Clover since the last time, such as 'GET /api/v2/now'
   asked() {
     return this.#road.asked.splice(0)
+  }
+
+  lose(file: RegExp, times: number) {
+    this.#road.lost = { file, times }
+  }
+
+  get lost() {
+    return this.#road.lost?.times
   }
 
   away(yes: boolean) {

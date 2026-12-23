@@ -11,4 +11,8 @@
 .opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; background: var(--page); color: var(--ink); }
 .opening h1 { font: var(--title); letter-spacing: var(--title-space); }
 .opening p { max-width: 21em; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--soft); text-wrap: balance; }
-.opening button { width: auto; min-width: 180px; margin-top: 8px; }
+.opening :is(button, a) { width: auto; min-width: 180px; margin-top: 8px; display: grid; place-items: center; text-decoration: none; }
+/* What the page comes with. It shows if the app takes very long, or never comes. With less motion it waits as long. */
+.unopened { visibility: hidden; animation: unopened 0s 10s forwards; animation-delay: 10s !important; }
+@keyframes unopened { to { visibility: visible; } }
+:root:not([data-old]) .old { display: none; }
