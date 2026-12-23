@@ -187,13 +187,27 @@ const mark = (colour: string, size: number): Draw => (ctx, s) => {
   ctx.restore()
 }
 
-const looks: Record<LookName, readonly [day: readonly Draw[], night: readonly Draw[]]> = {
+const looks: Record<LookName, readonly [day: readonly [Draw, Draw?], night: readonly [Draw, Draw?]]> = {
   hills: [[hills, mark('#ffffff', 6)], [night(false), mark('#ef9a50', 6)]],
   bloom: [[bloom, mark('#fffaf4', 10)], [night(true), mark('#ffb469', 10)]],
   blocks: [[blocksIn()], [blocksIn('night')]],
 }
 
+// While a finger reads along, only the marker moves. So everything behind it is kept.
+let behind: { of: readonly unknown[]; onto: (to: Ctx) => void } | undefined
 export function drawAir(ctx: Ctx, look: LookName, s: AirScene, night: 'no' | 'amber' | 'red') {
-  for (const draw of looks[look][night === 'no' ? 0 : 1]) draw(ctx, s)
+  const [draw, marker] = looks[look][night === 'no' ? 0 : 1]
+  if (!marker) draw(ctx, s)
+  else {
+    const px = ctx.getTransform().a
+    const of = [draw, s.curve, s.band, s.w, s.h, s.hours, s.dusk, s.paper, px]
+    if (!behind || of.some((one, i) => one !== behind!.of[i])) {
+      const { ctx: on, onto } = layer('behind', 0, 0, s.w, s.h, px)
+      draw(on, s)
+      behind = { of, onto }
+    }
+    behind.onto(ctx)
+    marker(ctx, s)
+  }
   if (night === 'red') redden(ctx, s.w, s.h, 1)
 }

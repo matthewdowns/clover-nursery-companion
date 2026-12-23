@@ -1,7 +1,7 @@
 // The flowers on the wall, as each look draws them: lanterns in the dusk, lit paper, or blocks that fill with light
 import type { FlowerShape } from '../../core/index.ts'
 import { drawRoom } from '../../look/bloom.ts'
-import { grain, type Ctx } from '../../look/canvas.ts'
+import { grain, layer, type Ctx } from '../../look/canvas.ts'
 import { clamp, lerp, random } from '../../look/day.ts'
 import { paints } from '../../look/hills.ts'
 import { fade, mix, redden } from '../../look/ink.ts'
@@ -62,6 +62,29 @@ function halo(ctx: Ctx, x: number, y: number, r: number, colour: string, alpha: 
   ctx.fillStyle = light
   ctx.fillRect(x - r, y - r, r * 2, r * 2)
 }
+// What the flowers throw on the wall. It fades towards the words beside them, which are there to be read however bright it is.
+function glow(ctx: Ctx, s: LampScene, reach: number, alpha: number) {
+  const fine = 0.5 // Light is soft, so a small picture of it is enough.
+  const { ctx: on } = layer('glow', 0, 0, s.w, s.h, fine)
+  on.globalCompositeOperation = 'lighter'
+  for (const f of s.flowers) {
+    const { x, y, r } = middle(f)
+    halo(on, x, y, r * lerp(2.2, reach, f.shine), f.colour, f.open * lerp(0.3, alpha, f.shine))
+  }
+  const [x, y, w] = s.flowers.at(-1)!.box
+  const isSmall = s.h < 100
+  const mask = isSmall ? on.createLinearGradient(x + w - 20, 0, x + w + 14, 0) : on.createLinearGradient(0, 0, 0, s.h)
+  const stops: readonly (readonly [at: number, k: number])[] = isSmall ? [[0, 1], [s.h, 0.12]]
+  : [[0, 0.02], [y - 16, 0.14], [y + 16, 0.38], [y + 56, 0.78], [y + 100, 1], [s.floor - 60, 1], [s.floor, 0.34], [s.floor + 40, 0.1]]
+  for (const [at, k] of stops) mask.addColorStop(clamp(at / s.h), `rgba(0,0,0,${k})`)
+  on.globalCompositeOperation = 'destination-in'
+  on.fillStyle = mask
+  on.fillRect(0, 0, s.w, s.h)
+  ctx.save()
+  ctx.globalCompositeOperation = 'screen'
+  ctx.drawImage(on.canvas, 0, 0, on.canvas.width / fine, on.canvas.height / fine)
+  ctx.restore()
+}
 const sizeOf = (f: Lit) => (middle(f).r / 15.4) * lerp(0.86, lerp(0.93, 1.04, f.level), f.open)
 // Brighter light is whiter. It's mixed as light, where `mix` would make amber pink on the way.
 const hot = (f: Lit, k: number) =>
@@ -93,13 +116,7 @@ const hills: Draw = (ctx, s) => {
     ctx.fill()
   }
   ctx.globalAlpha = 1
-  ctx.save()
-  ctx.globalCompositeOperation = 'screen'
-  for (const f of s.flowers) {
-    const { x, y, r } = middle(f)
-    halo(ctx, x, y, r * lerp(2.2, 5.6, f.shine), f.colour, f.open * lerp(0.3, 0.75, f.shine))
-  }
-  ctx.restore()
+  glow(ctx, s, 5.6, 0.75)
   const crest = (x: number) => s.floor - s.floor * 0.035 * (1.6 + Math.sin((x / s.w) * 5.2 + 0.6) + 0.5 * Math.sin((x / s.w) * 11 + 2))
   ctx.beginPath()
   ctx.moveTo(0, s.h)
@@ -114,7 +131,7 @@ const hills: Draw = (ctx, s) => {
   ctx.save()
   ctx.clip()
   ctx.globalCompositeOperation = 'screen'
-  for (const f of s.flowers) halo(ctx, middle(f).x, s.floor * 0.86, s.w * 0.6, f.colour, 0.42 * f.shine * f.open)
+  for (const f of s.flowers) halo(ctx, middle(f).x, s.floor * 0.86, s.w * 0.6, f.colour, 0.3 * f.shine * f.open)
   ctx.restore()
   for (const f of s.flowers) {
     const bright = f.open * lerp(0.62, 1, f.shine ** 0.5)
@@ -134,13 +151,7 @@ const hills: Draw = (ctx, s) => {
 const bloom: Draw = (ctx, s) => {
   const px = ctx.getTransform().a
   drawRoom(ctx, { w: s.w, h: s.h, top: s.flowers[0] ? s.flowers[0].box[1] + 6 : 0, dock: s.floor, at: 19, dusk: 1, night: 0 })
-  ctx.save()
-  ctx.globalCompositeOperation = 'screen'
-  for (const f of s.flowers) {
-    const { x, y, r } = middle(f)
-    halo(ctx, x, y, r * lerp(2.2, 5, f.shine), f.colour, f.open * lerp(0.28, 0.66, f.shine))
-  }
-  ctx.restore()
+  glow(ctx, s, 5, 0.66)
   for (const f of s.flowers) {
     const { r } = middle(f)
     const bright = f.open * lerp(0.6, 1, f.shine ** 0.5)
