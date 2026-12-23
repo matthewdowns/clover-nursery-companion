@@ -35,8 +35,15 @@ const remember = (next: Told) => {
 const today = computed(() => dayAt(now.value, clover.zone.value, clover.dayStart.value).date)
 const leave = (id: string) => remember({ ...told.peek(), gone: [...told.peek().gone, id].slice(-80) })
 
+// Until the phone has caught up, half of what a note says could be missing.
+const heard = computed(() => {
+  const { link, caughtUp, settings } = clover.state.value
+  return link === 'away' || (caughtUp && !!settings)
+})
+
 const mostInDay = 3
 const news = computed((): News | undefined => {
+  if (!heard.value) return undefined
   const all = newsOf({
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, night: night.value, quiet: quiet.value, zone: clover.zone.value,
     child: child.value, paused: !!family.value.paused,

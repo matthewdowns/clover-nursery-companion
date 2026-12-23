@@ -21,18 +21,18 @@ export function meanwhile(entry: Entry, by: string, baby: string, local: Local):
 }
 
 const numbers = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
-const counted = (n: number, one: string) => `${n === 1 && /^[aeiou]/.test(one) ? 'an' : numbers[n] ?? n} ${one}${n === 1 ? '' : 's'}`
+const counted = (n: number, one: string) => `${numbers[n] ?? n} ${one}${n === 1 ? '' : 's'}`
 
 // "Two feeds, a change and a nap"
-export function counts(entries: readonly Entry[], nap = 'nap'): string {
+export function counts(entries: readonly Entry[]): string {
   const number = (is: (one: Entry) => boolean) => entries.filter(is).length
   const feeds = number((one) => isFeed(one.kind))
   const changes = number((one) => one.kind === 'diaper')
   const naps = number((one) => one.kind === 'sleep')
   const doses = number((one) => one.kind === 'medicine')
   const rest = entries.length - feeds - changes - naps - doses
-  const all = ([[feeds, 'feed'], [changes, 'change'], [naps, nap], [doses, 'dose of medicine'], [rest, 'other thing']] as const)
-    .flatMap(([n, one]) => (n ? [n > 1 && one === 'dose of medicine' ? `${numbers[n] ?? n} doses of medicine` : counted(n, one)] : []))
+  const all = ([[feeds, 'feed'], [changes, 'change'], [naps, 'nap'], [doses, 'dose', ' of medicine'], [rest, 'other thing']] as const)
+    .flatMap(([n, one, of = '']) => (!n ? [] : n === 1 && one === 'other thing' ? ['something else'] : [counted(n, one) + of]))
   return upper(all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0] ?? '')
 }
 
@@ -80,7 +80,7 @@ export function newsWords(news: News, { nameOf, baby, local, comfortable }: Told
     case 'latest': return { words: meanwhile(news.entry, by(news.entry), baby, local), open: `entry/${news.entry.id}` }
     case 'slept': {
       const name = nameOf(news.by)
-      const first = name ? `${name} had this one. ${counts(news.entries, 'sleep')}.` : `${counts(news.entries, 'sleep')} in the night.`
+      const first = name ? `${name} had this one. ${counts(news.entries)}.` : `${counts(news.entries)} in the night.`
       return { words: comfortable && !name ? `${first} The room stayed comfortable.` : first, open: `away/${news.from}` }
     }
     case 'away': {

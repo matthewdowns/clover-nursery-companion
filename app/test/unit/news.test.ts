@@ -44,7 +44,7 @@ test('no word in them judges, urges or shouts', () => {
 })
 
 test('the first visit after a night tells what happened in it', () => {
-  const night = [entry('breast', at('21T22:10')), entry('diaper', at('22T02:00'), {}, { by: robin }), entry('bottle', at('22T05:30'))]
+  const night = [entry('breast', at('21T22:10')), entry('diaper', at('22T02:00'), {}, { by: robin }), entry('bottle', at('22T05:30')), entry('sleep', at('22T02:30'))]
   const morning = { visit: { from: at('22T02:05'), at: at('22T07:40') }, entries: [...night, entry('sleep', at('21T18:00')), entry('diaper', at('22T07:10'))] }
   assert.deepEqual(kinds(morning), ['slept', 'kind'])
   assert.equal(words(morning)[0]!.words, 'Two feeds and a change in the night.')
@@ -141,7 +141,8 @@ test('counts read like a sentence', () => {
   const list = (...all: Kind[]) => all.map((kind) => entry(kind, 0))
   assert.equal(counts(list('breast')), 'A feed')
   assert.equal(counts(list('breast', 'bottle', 'diaper', 'sleep', 'sleep')), 'Two feeds, a change and two naps')
-  assert.equal(counts(list('medicine', 'medicine', 'bath')), 'Two doses of medicine and an other thing')
+  assert.equal(counts(list('medicine', 'medicine', 'bath')), 'Two doses of medicine and something else')
+  assert.equal(counts(list('medicine', 'bath', 'tummy')), 'A dose of medicine and two other things')
 })
 
 test('the room was comfortable only if nearly all of the night was heard', () => {

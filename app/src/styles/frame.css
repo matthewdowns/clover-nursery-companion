@@ -14,7 +14,6 @@
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
   .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
-  [data-look=hills] .line { position: static; }
   [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed nap diaper' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
   [data-look=blocks] .page.fewer { grid-template: 'fed nap' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
   .fewer .block.diaper { grid-area: nap; }

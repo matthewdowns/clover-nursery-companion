@@ -41,6 +41,8 @@ const HOUR = 3600
 const DAY = 24 * HOUR
 
 const isCare = (one: Entry) => isFeed(one.kind) || ['diaper', 'sleep', 'solids', 'medicine', 'temperature', 'pump', 'bath', 'tummy', 'custom'].includes(one.kind)
+// Asleep is what one is at night, so a sleep is nothing to tell in the morning.
+const isUp = (one: Entry) => isCare(one) && one.kind !== 'sleep'
 const dayNumber = (utc: number, zone: Zone) => Math.floor((utc + zone.offsetAt(utc)) / DAY)
 const daysOld = ({ now, zone, child }: Facts) => (child?.born ? dayNumber(now, zone) - Date.parse(child.born) / 1000 / DAY : -1)
 
@@ -82,7 +84,7 @@ const slept: Rule = (facts) => {
   if (!visit.from || quiet.quietStartMinute === quiet.quietEndMinute) return undefined
   const { from, to } = lastNight(facts)
   if (visit.from >= to || visit.at - to > 8 * HOUR) return undefined
-  const inIt = entries.filter((one) => isCare(one) && one.at >= from && one.at < to)
+  const inIt = entries.filter((one) => isUp(one) && one.at >= from && one.at < to)
   const up = [...new Set(inIt.map((one) => one.by))]
   return inIt.length ? { is: 'slept', id: `slept:${to}`, entries: inIt, from, to, by: up.length === 1 && up[0] !== me ? up[0] : undefined } : undefined
 }
