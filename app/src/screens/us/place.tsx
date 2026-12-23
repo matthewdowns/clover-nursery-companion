@@ -65,7 +65,7 @@ function Home() {
       {look.value === 'blocks' ? (
         <>
           <section class="block kept"><h3 style={{ '--n': longest(names) }}>{names}{letters}</h3><div class="buttons">{keys}</div></section>
-          <section class="block you" data-flower={you?.colour}><h3>{you?.name}</h3><div class="buttons">{helping}{forYou}</div></section>
+          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{helping}{forYou}</div></section>
         </>
       ) : (
         <div class="dock">

@@ -32,6 +32,7 @@
 .settings .went .word { margin-left: -4px; font-weight: 600; color: var(--sheet-ink); }
 .settings .word:focus-visible { outline-offset: -8px; border-radius: 14px; }
 .settings .written > .whose { grid-area: 1 / 2 / span 2; align-self: end; display: flex; gap: 3px; margin-bottom: 1px; }
+.settings .whose svg { width: min(34px, 14vw - 21px); }
 .settings .written:has(> .whose > :nth-child(4)) { grid-template-columns: 1fr; }
 .settings .written > .whose:has(> :nth-child(4)) { grid-area: 3 / 1; margin-top: 8px; }
 .settings .written > .takes-off { grid-area: 1 / 2 / span 2; align-self: end; }
