@@ -6,9 +6,9 @@ import type { AddressInfo } from 'node:net'
 import { extname, join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core'
+import type { BrowserContextOptions, Page } from 'playwright-core'
 import { misfits, unfair } from '../../app/test/browser/faults.ts'
-import { Road } from '../../app/test/browser/phone.ts'
+import { browser, Road } from '../../app/test/browser/phone.ts'
 import { Phone } from '../../app/test/sim/board.ts'
 import { everything, logged, saved } from '../../app/test/sim/home.ts'
 import { freshStart, tableOf } from '../install/flash.ts'
@@ -21,17 +21,13 @@ const server = createServer(async (ask, answer) => {
   const data = await readFile(join(scratch, 'site', path)).catch(() => undefined)
   answer.writeHead(data ? 200 : 404, { 'Content-Type': kinds[extname(path)] ?? 'application/octet-stream' }).end(data)
 })
-let browser: Browser
 let address: string
 before(async () => {
-  browser = await chromium.launch()
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   address = `http://127.0.0.1:${(server.address() as AddressInfo).port}/install/`
 })
-after(async () => {
-  await browser.close()
-  server.close()
-})
+after(() => { server.close() })
+const slow = !!process.env.CI // GitHub's machines have few cores, and draw without a graphics chip.
 
 // ---- Someone at a desk ----
 
@@ -43,7 +39,7 @@ class Someone {
   constructor(page: Page, desk: Desk) {
     this.page = page
     this.desk = desk
-    page.setDefaultTimeout(20_000)
+    page.setDefaultTimeout(slow ? 90_000 : 20_000)
     page.on('pageerror', (error) => this.wrong.push(error.message))
     page.on('console', (said) => said.type() === 'error' && this.wrong.push(said.text()))
     // Nobody else hears that this page is open.
@@ -78,9 +74,9 @@ class Someone {
 }
 
 const check = (name: string, work: (one: Someone) => Promise<void>, { proxy = false, ...options }: Omit<BrowserContextOptions, 'proxy'> & { proxy?: boolean } = {}) =>
-  test(name, { timeout: 120_000 }, async () => {
+  test(name, { timeout: slow ? 600_000 : 120_000 }, async () => {
     const road = new Road(() => desk.xiao?.board?.port ?? 1) // Home's Wi-Fi. Nobody answers there while Clover is off.
-    const context = await browser.newContext({ viewport: { width: 1280, height: 760 }, locale: 'en-US', timezoneId: 'America/Chicago', ...(proxy && { proxy: { server: await road.start(), bypass: '127.0.0.1' } }), ...options })
+    const context = await (await browser('chromium')).newContext({ viewport: { width: 1280, height: 760 }, locale: 'en-US', timezoneId: 'America/Chicago', ...(proxy && { proxy: { server: await road.start(), bypass: '127.0.0.1' } }), ...options })
     const { page, desk } = await Desk.start(context)
     const one = new Someone(page, desk)
     try {
@@ -125,7 +121,7 @@ async function settled({ board }: Xiao) {
   }
 }
 
-describe('the install page', { concurrency: 4 }, () => {
+describe('the install page', { concurrency: slow ? 1 : 4 }, () => {
   check('a new board, from the cable to the app', async (one) => {
     const { page, desk } = one
     const xiao = new Xiao()
