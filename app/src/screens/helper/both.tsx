@@ -18,7 +18,7 @@ import { others } from './keys.ts'
 import { drawRidges } from './ridges.ts'
 
 const Said = ({ lead, pieces, ago, big }: Fact) => (
-  <p class="tells">
+  <p class="howlong">
     <span>{lead}</span>
     {pieces.length
       ? <span class="figure">{short(pieces).map(({ n, unit }) => <span key={unit}><b>{n}</b>{unit && <small> {unit} </small>}</span>)}</span>
