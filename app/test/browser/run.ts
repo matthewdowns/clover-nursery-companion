@@ -1,0 +1,19 @@
+// Builds the app and a simulated Clover that serves it, then runs the tests beside this file. A name runs only
+// the files that have it: npm run test:browser wifi
+import { execFileSync, spawnSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const app = fileURLToPath(new URL('../../', import.meta.url))
+const here = join(app, 'test/browser')
+const node = (...parts: string[]) => spawnSync(process.execPath, parts, { cwd: app, stdio: 'inherit', env: process.env }).status
+
+if (node('tools/build.ts')) process.exit(1)
+const python = process.platform === 'win32' ? 'python' : 'python3'
+const said = execFileSync(python, ['../tools/v2.py', 'sim', '--build', 'build/sim', '--app-dir', 'dist'], { cwd: app, encoding: 'utf8' })
+process.env.CLOVER_SIM = said.trim().split('\n').at(-1)!.trim()
+
+const names = process.argv.slice(2)
+const files = readdirSync(here).filter((file) => file.endsWith('.test.ts') && (!names.length || names.some((name) => file.includes(name))))
+process.exitCode = node('--test', '--test-force-exit', '--test-concurrency=4', ...files.map((file) => join(here, file))) ?? 1

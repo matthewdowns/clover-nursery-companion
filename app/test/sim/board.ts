@@ -28,7 +28,8 @@ function simulator() {
   return (program = said.trim().split('\n').at(-1)!.trim())
 }
 
-let nextPort = Number(process.env.CLOVER_PORT ?? 8180)
+// Each test file is a process, and looks for ports in a stretch of its own.
+let nextPort = Number(process.env.CLOVER_PORT ?? 8180 + (process.pid % 500) * 40)
 async function freePort() {
   for (;;) {
     const port = nextPort++
@@ -43,14 +44,14 @@ async function freePort() {
 
 export class Board {
   readonly port: number
-  readonly #hotspotPort: number
+  readonly hotspotPort: number
   #flash: string
   #process: ChildProcess | null = null
   #said = ''
 
   private constructor(port: number, hotspotPort: number) {
     this.port = port
-    this.#hotspotPort = hotspotPort
+    this.hotspotPort = hotspotPort
     this.#flash = join(scratch, `${port}.flash`)
   }
 
@@ -68,7 +69,7 @@ export class Board {
   // Starts it again after `kill`, with the flash as the power cut left it.
   async boot(more: string[] = []) {
     this.#said = ''
-    const parts = ['--flash', this.#flash, '--web', String(this.port), '--hotspot', String(this.#hotspotPort), ...more]
+    const parts = ['--flash', this.#flash, '--web', String(this.port), '--hotspot', String(this.hotspotPort), ...more]
     const running = spawn(simulator(), parts, { stdio: ['pipe', 'pipe', 'pipe'] })
     this.#process = running
     const hear = (words: Buffer) => {
@@ -106,7 +107,7 @@ export class Board {
     const headers = new Headers(init?.headers)
     headers.set('Host', '192.168.71.1')
     headers.set('Origin', 'http://192.168.71.1')
-    return ask(new URL(pathname + search, `http://127.0.0.1:${this.#hotspotPort}`), { ...init, headers })
+    return ask(new URL(pathname + search, `http://127.0.0.1:${this.hotspotPort}`), { ...init, headers })
   }
 
   type(line: string) {

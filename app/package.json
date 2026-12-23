@@ -2,14 +2,17 @@
   "name": "clover-app",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "node tools/dev.ts",
     "build": "node tools/build.ts",
     "check": "tsc",
     "demo": "node demo/build.ts build/demo.html",
     "test": "node --test --test-force-exit \"test/unit/*.test.ts\"",
-    "test:sim": "node --test --test-force-exit --test-concurrency=1 \"test/sim/*.test.ts\"",
+    "test:sim": "node --test --test-force-exit \"test/sim/*.test.ts\"",
+    "test:browser": "node test/browser/run.ts",
     "size": "node tools/size.ts"
   },
   "dependencies": {
@@ -19,8 +22,10 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.9",
+    "playwright-core": "1.64.1",
     "typescript": "7.1.2"
   }
 }

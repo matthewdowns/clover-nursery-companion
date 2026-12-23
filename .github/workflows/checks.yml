@@ -181,6 +181,25 @@ jobs:
       - name: Compile the firmware with the app inside
         run: python tools/v2.py build --app-dir app/dist
 
+  v2-browser:
+    name: v2 app in browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: On the real firmware code, in Chromium and WebKit
+        working-directory: app
+        run: |
+          npm ci
+          npx playwright-core install --with-deps chromium webkit
+          npm run test:browser
+
   enclosure:
     name: Enclosure
     runs-on: ubuntu-latest
