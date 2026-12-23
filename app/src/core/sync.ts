@@ -71,6 +71,7 @@ export class Sync {
   #stopped = false
   #visible = true
   #timer: ReturnType<typeof setTimeout> | undefined
+  #unsure: ReturnType<typeof setTimeout> | undefined // Set while nobody knows if Clover is starting over
   #waits = 0 // Until when Clover asked to be left alone
   #stream: { close(): void } | null = null
   #streamHeard = 0
@@ -96,6 +97,7 @@ export class Sync {
   stop() {
     this.#stopped = true
     clearTimeout(this.#timer)
+    clearTimeout(this.#unsure)
     this.#closeStream()
   }
 
@@ -275,7 +277,7 @@ export class Sync {
       you: hello.you ?? before.you ?? null,
       claimed: hello.claimed,
       timeQuality: hello.timeQuality,
-      records: other ? 'other' : hello.state === 'damaged' ? 'damaged' : records === 'full' || records === 'notSaving' ? records : 'fine',
+      records: other ? 'other' : this.#unsure ? 'erasing' : hello.state === 'damaged' ? 'damaged' : records === 'full' || records === 'notSaving' ? records : 'fine',
       other,
       ...(this.state.link === 'live' || this.state.link === 'polling' ? {} : { link: 'connecting' as const }),
     })
@@ -290,12 +292,17 @@ export class Sync {
   // Whether Clover did what this phone asked: erase everything. If so, the copy goes too, and the new records
   // start with who this is.
   async #startedOver(tx: Tx, hello: Hello): Promise<boolean> {
+    clearTimeout(this.#unsure)
+    this.#unsure = undefined
     const asked = await tx.meta('startOver')
     if (!asked) return false
     const done = hello.storeId !== asked.storeId && hello.previousStoreId === asked.storeId && hello.you !== null
-    // The request may still be on its way.
+    // The request may still be on its way, so ask again once its time is up.
     const left = asked.until - this.#at.clock.now()
-    if (!done && hello.storeId === asked.storeId && left >= 0 && left <= 60) return false
+    if (!done && hello.storeId === asked.storeId && left >= 0 && left <= 60) {
+      if (!this.#stopped) this.#unsure = setTimeout(() => void this.poke('hello'), (left + 1) * 1000)
+      return false
+    }
     tx.dropMeta('startOver')
     if (!done) return false
     for (const one of await tx.queue()) tx.removeWaiting(one.n)

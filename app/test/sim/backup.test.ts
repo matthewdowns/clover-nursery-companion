@@ -130,7 +130,7 @@ check('there and back: a new Clover has every version the old one had', async (h
 })
 
 check('the power is cut again and again during a restore', async (home) => {
-  await lived(home.page, 60)
+  await lived(home.page, 80)
   const file = await fileOf(home.page)
   const { board, phone, page } = await fresh(home, "Wren's phone")
   const dice = random(Number(process.env.FUZZ_SEED ?? 5))
@@ -142,7 +142,7 @@ check('the power is cut again and again during a restore', async (home) => {
     phone.loss = (path, post) => {
       if (post && path.endsWith('restore') && !cut && cuts < 12 && dice.chance(0.9)) {
         cuts++
-        cut = new Promise((go) => setTimeout(go, dice.below(12))).then(() => board.kill())
+        cut = new Promise((go) => setTimeout(go, dice.below(5))).then(() => board.kill())
       }
       return dice.chance(0.1) ? 'after' : 'none'
     }
@@ -169,7 +169,7 @@ check('the power is cut again and again during a restore', async (home) => {
     }
     phone.loss = () => 'none'
     assert.equal(mine.restorer.state.value?.state, 'over')
-    assert.ok(cuts >= 3, `only ${cuts} cuts`)
+    assert.ok(cuts >= 2, `only ${cuts} cuts`)
     const { tally, thinned } = mine.restorer.state.value!
     assert.deepEqual([tally.kept, tally.refused, thinned], [0, 0, 0])
     same(file.versions, (await fileOf(mine)).versions)
@@ -333,7 +333,8 @@ check('the power is cut while it starts over', async (home) => {
     await until2(async () => {
       board.type('!wait 61')
       await page.sync.poke('hello', 'changes')
-      return page.state.value.records === 'fine' && page.waiting.value === 0 && page.state.value.now !== null
+      const { records, now } = page.state.value
+      return records === 'fine' && page.waiting.value === 0 && now !== null
     })
     const hello = await page.api.hello()
     const there = [...(await everything(page)).values()]

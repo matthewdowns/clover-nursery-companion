@@ -453,3 +453,26 @@ check('start over: a lost answer, a Clover that is busy, and one that says no', 
   pass(61)
   assert.deepEqual(await mine.startOver(), { ok: false, why: 'late' })
 })
+
+check('start over: the page closes before the answer, and nothing was erased', async (at) => {
+  const { clover, phone, open, pass } = at
+  const [who, browser] = [phone(1), new Browser()]
+  const page = await open(who, { browser, pause: () => new Promise(() => {}) })
+  await logged(page, { kind: 'person', d: { json: '{"name":"Wren"}' } })
+  await page.sync.poke()
+  await page.askToStartOver()
+  let lost = false
+  clover.fault = (path) => (path === 'erase' ? ((lost = true), 'before') : 'none')
+  void page.startOver()
+  await until(() => lost, 'it asks')
+  page.kill()
+  const again = await open(who, { browser })
+  assert.equal(again.state.value.records, 'erasing')
+  // By itself, once the token's time is up
+  pass(60)
+  await again.sync.poke('hello')
+  assert.equal(again.state.value.records, 'erasing')
+  pass(1)
+  await until(() => again.state.value.records === 'fine', 'it can be used again')
+  assert.ok((await again.log(diaper)).ok)
+})
