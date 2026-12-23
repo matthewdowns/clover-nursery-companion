@@ -15,7 +15,7 @@ import { begin, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
-import { followRest, rest } from './ui/rest.ts'
+import { followRest, rest, whenIdle } from './ui/rest.ts'
 import { follow, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
@@ -55,6 +55,16 @@ function App() {
   )
 }
 
+// Photos that no entry holds any longer go, once on each visit. If it fails, the next one tries again.
+function tidyPhotos(clover: Clover) {
+  let tidied = false
+  effect(() => {
+    if (tidied || !clover.state.value.caughtUp) return
+    tidied = true
+    whenIdle(() => void clover.tidyPhotos().catch(() => {}))
+  })
+}
+
 export function start(clover: Clover, where: Element) {
   begin(clover)
   showChoices()
@@ -69,4 +79,5 @@ export function start(clover: Clover, where: Element) {
   where.replaceChildren()
   render(<App />, where)
   followRest()
+  tidyPhotos(clover)
 }
