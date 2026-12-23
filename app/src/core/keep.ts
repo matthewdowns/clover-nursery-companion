@@ -109,7 +109,7 @@ export class Keep implements Db {
       // Marked as sent, so they stay as they are on the disk, in case that's what the next page sends.
       for (const one of await from.queue()) into.putWaiting(one.held ? one : { ...one, sent: true })
       for (const one of await from.entriesFrom(0)) into.putEntry(one)
-      for (const name of ['store', 'you', 'settings', 'startOver'] as const) {
+      for (const name of ['store', 'you', 'settings', 'zone', 'startOver', 'asksWho', 'dropped'] as const) {
         const value = await from.meta(name)
         if (value) into.setMeta(name, value)
       }

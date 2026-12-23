@@ -8,7 +8,7 @@ import { stopped } from './model.ts'
 import { makePlan, winning, type Choices, type Here, type Numbers, type Plan, type Source } from './plan.ts'
 import { mostBytes, mostChanges } from './queue.ts'
 import { membersOf, unitsOf } from './shared.ts'
-import { ends, type End, type Job, type Pausing, type Row, type Shelf } from './shelf.ts'
+import { ends, type End, type Job, type Pausing, type Row, type Shelf, type Space } from './shelf.ts'
 import { defaultDayStart } from './time.ts'
 import type { Entry, RestoreResult, You } from './types.ts'
 
@@ -162,7 +162,7 @@ export class Restorer {
     const job: Job = {
       key: newId(), storeId: ready.here.storeId, from: ready.source.storeId, back: ready.back, numbers: ready.numbers,
       count: ready.items.length, next: 0, thinned: 0, state: 'going',
-      tally: { added: 0, updated: 0, here: ready.already, kept: 0, refused: 0, leftOut: ready.summary.leftOut },
+      tally: { added: 0, updated: 0, here: ready.already, kept: ready.summary.gone, refused: 0, leftOut: ready.summary.leftOut },
     }
     await shelf.begin(ready.items.map((one, i) => ({ ...one, i })), job)
     this.#fresh()
@@ -235,6 +235,39 @@ export class Restorer {
     await this.#at.shelf.run(true, async (space) => space.clear())
     this.#state.value = null
     this.#at.tell()
+  }
+
+  // Drops text from what's kept here that Clover has erased. `find` gives those of these entries that lost theirs,
+  // as they are now.
+  async dropText(find: (ids: ReadonlySet<string>) => Promise<ReadonlyMap<string, Entry>>) {
+    const { shelf } = this.#at
+    if (!(await shelf.job())) return
+    const ids = new Set<string>()
+    await shelf.run(false, (space) =>
+      eachRow(space, (row) => {
+        ids.add(row.id)
+        if (row.other) ids.add(row.other.id)
+      }),
+    )
+    const dropped = await find(ids)
+    if (!dropped.size) return
+    await shelf.run(true, async (space) => {
+      const job = await space.job()
+      if (!job) return
+      await eachRow(space, (row) => {
+        const mine = dropped.get(row.id)
+        const other = dropped.get(row.other?.id ?? '')
+        if (!mine && !other) return
+        const ended = isEnd(row.state)
+        const next = mine ? { ...over(row, ended ? (row.state as End) : 'kept'), versions: [mine] } : { ...row }
+        if (other) next.other = other
+        if (mine && !ended) job.tally.kept++
+        space.put(next)
+      })
+      if (job.state === 'asking' && !(await space.marked('asks')).length) job.state = 'going'
+      space.putJob(job)
+    })
+    await this.#news()
   }
 
   #fresh() {
@@ -514,6 +547,7 @@ export class Restorer {
       const json = winning(row.versions[row.versions.length - 1]!, here, this.#untouched(row))
       if (json) return { ...row, state: 'settle', change: { op: 'edit', id: row.id, base: 1, set: { d: { json } } } }
     }
+    if (here?.textDropped) return { ...over(row, 'kept'), versions: [here], other: here }
     const equal = here && row.mayWin && JSON.stringify(membersOf(here)) === JSON.stringify(membersOf(row.versions.at(-1)))
     return { ...over(row, equal ? 'here' : 'kept'), ...(here ? { other: here } : {}) }
   }
@@ -528,7 +562,7 @@ export class Restorer {
       if (!now || now.key !== job.key || now.next !== job.next) return null // Another tab was faster.
       for (const row of rows) {
         const [was] = await space.rows(row.i, 1)
-        if (isEnd(was?.state)) continue
+        if (isEnd(was?.state)) continue // Such as one whose text went meanwhile
         space.put(row)
         if (isEnd(row.state)) now.tally[row.state]++
         if (row.thinned) now.thinned++
@@ -563,6 +597,15 @@ export class Restorer {
     await this.#show(await shelf.job())
     this.#at.tell()
     this.#at.over()
+  }
+}
+
+async function eachRow(space: Space, work: (row: Row) => void) {
+  for (let i = 0; ; ) {
+    const rows = await space.rows(i, 500)
+    if (!rows.length) return
+    rows.forEach(work)
+    i = rows[rows.length - 1]!.i + 1
   }
 }
 

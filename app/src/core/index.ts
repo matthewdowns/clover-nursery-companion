@@ -1,11 +1,13 @@
 // The core, wired to a browser. Screens import from here only.
 import { Api } from './api.ts'
 import { openDb } from './db.ts'
+import { takeCode } from './link.ts'
 import { openStream, openTabs } from './live.ts'
 import { Shelf } from './shelf.ts'
 import { Clover } from './store.ts'
 
 export async function openClover(): Promise<Clover> {
+  const code = takeCode(window)
   let factory: IDBFactory | undefined
   try {
     factory = window.indexedDB
@@ -21,6 +23,13 @@ export async function openClover(): Promise<Clover> {
   window.addEventListener('online', () => void clover.sync.poke('hello'))
   look()
   await clover.open()
+  // A link opened in a tab that's here already only changes the part after the #.
+  const follow = (first: string | null = null) => {
+    const next = takeCode(window) ?? first
+    if (next) void clover.useCode(next)
+  }
+  window.addEventListener('hashchange', () => follow())
+  follow(code)
   return clover
 }
 
@@ -35,7 +44,7 @@ export type { Choices, Match, Plan, Summary } from './plan.ts'
 export type { Ready, Restorer, Restoring, Unready } from './restore.ts'
 export { membersOf } from './shared.ts'
 export type { End, Pausing, Row } from './shelf.ts'
-export type { Clover, CopyState, Outcome, Receipt, Refusal, StartedOver } from './store.ts'
+export type { Clover, CopyState, LinkJoin, Outcome, Receipt, Refusal, StartedOver } from './store.ts'
 export type { Access, Link, Records, SyncState } from './sync.ts'
 export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTime, utcOf, type Day, type Zone } from './time.ts'
 export { elapsedMinutes, maybeForgotten, minutesBetween, sideSeconds } from './timers.ts'

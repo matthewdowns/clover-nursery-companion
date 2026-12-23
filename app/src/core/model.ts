@@ -95,7 +95,7 @@ export function changed(entry: Entry | undefined, change: Change): Entry | null 
   if (change.op === 'create') return entry ?? createdEntry(change.entry)
   if (!entry) return null
   if (change.op === 'remove') return { ...entry, removed: true }
-  if (change.op === 'putBack') return drop(entry, 'removed', 'removedAt')
+  if (change.op === 'putBack') return entry.textDropped ? null : drop(entry, 'removed', 'removedAt')
   if (entry.removed) return null
   if (change.op === 'stop') return stopped(entry, change.end)
   if (change.op === 'switch') return switched(entry, change.side, change.at)

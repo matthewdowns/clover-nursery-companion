@@ -5,7 +5,7 @@ import type { Db, Meta, Tx } from './db.ts'
 import type { OpenStream } from './live.ts'
 import { addChange, claim, mostChanges, settle, takeEntry, type Sender } from './queue.ts'
 import { dayAt, phoneZone, posixZone, type Clock } from './time.ts'
-import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, You } from './types.ts'
+import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, You, ZoneSetting } from './types.ts'
 
 // connecting: nothing heard yet. live: changes come as they happen. polling: Clover's four live places
 // are taken, so it's asked every few seconds. waking: Clover is starting. away: it can't be reached.
@@ -33,6 +33,7 @@ export interface SyncState {
   timeQuality: TimeQuality | null
   now: Now | null
   settings: Settings | null
+  zone: ZoneSetting | null // Clover's, once it has said so
 }
 
 export interface SyncOptions {
@@ -60,7 +61,7 @@ type Need = 'hello' | 'changes' | 'now' | 'settings'
 export class Sync {
   state: SyncState = {
     link: 'connecting', access: 'unknown', you: null, claimed: null, records: 'fine', other: null,
-    caughtUp: false, heardAt: null, timeQuality: null, now: null, settings: null,
+    caughtUp: false, heardAt: null, timeQuality: null, now: null, settings: null, zone: null,
   }
   #at: SyncOptions
   #needs = new Set<Need>(['hello', 'changes', 'now', 'settings'])
@@ -86,11 +87,12 @@ export class Sync {
 
   // Reads what was kept, so there's something to show before Clover answers.
   async start() {
-    const { you, settings } = await this.#at.db.run(false, async (tx) => ({
+    const { you, settings, zone } = await this.#at.db.run(false, async (tx) => ({
       you: await tx.meta('you'),
       settings: await tx.meta('settings'),
+      zone: await tx.meta('zone'),
     }))
-    this.#say({ ...(you ? { you, access: 'joined' as const } : {}), settings: settings ?? null })
+    this.#say({ ...(you ? { you, access: 'joined' as const } : {}), settings: settings ?? null, zone: zone ?? null })
     this.poke()
   }
 
@@ -185,6 +187,7 @@ export class Sync {
         this.#needs.delete('settings')
         await db.run(true, async (tx) => tx.setMeta('settings', settings))
         this.#say({ settings })
+        await this.#zone(settings.zone)
       }
       if (this.#needs.has('changes')) {
         if (parent) await this.#catchUp()
@@ -259,12 +262,13 @@ export class Sync {
         tx.clearEntries()
         tx.dropMeta('store')
         tx.dropMeta('settings')
+        tx.dropMeta('zone')
       }
       return { you, store: over || changed ? undefined : store, cleared: Boolean(over || changed) }
     })
     if (before.cleared) {
       this.#needs.add('changes').add('now').add('settings')
-      this.#say({ now: null, settings: null, caughtUp: false })
+      this.#say({ now: null, settings: null, zone: null, caughtUp: false })
       await this.#at.onKept()
     }
     this.#needs.delete('hello')
@@ -285,7 +289,7 @@ export class Sync {
       this.#closeStream()
       return false
     }
-    if (hello.timeQuality === 'unknown') await this.#giveTime(hello)
+    if (hello.timeQuality === 'unknown') await this.giveTime()
     return true
   }
 
@@ -307,15 +311,15 @@ export class Sync {
     if (!done) return false
     for (const one of await tx.queue()) tx.removeWaiting(one.n)
     tx.clearEntries()
-    for (const name of ['store', 'sender', 'settings'] as const) tx.dropMeta(name)
+    for (const name of ['store', 'sender', 'settings', 'zone', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
     tx.setMeta('you', hello.you!)
     await addChange(tx, { op: 'create', entry: asked.entry }, this.#at.clock.now())
     return true
   }
 
-  // Clover has no idea what time it is, and this phone does.
-  async #giveTime(hello: Hello) {
-    if (hello.you?.role !== 'parent') return
+  // For a Clover that has no idea what time it is. It takes a moment to use it.
+  async giveTime() {
+    if (this.state.you?.role !== 'parent') return
     try {
       await this.#at.api.clock(Math.floor(this.#at.millis() / 1000))
       this.#say({ timeQuality: 'phone' })
@@ -388,7 +392,7 @@ export class Sync {
   // The first time, today comes before the rest of the log.
   async #today() {
     const { api, clock, db } = this.#at
-    const zone = posixZone(this.state.settings?.zone.rule ?? '') ?? phoneZone
+    const zone = posixZone(this.state.zone?.rule ?? '') ?? phoneZone
     const page = await this.#ask(api.entries({ from: dayAt(clock.now(), zone).from, limit: 200 }))
     await db.run(true, async (tx) => {
       for (const one of page.entries) await takeEntry(tx, one)
@@ -407,6 +411,15 @@ export class Sync {
       this.#needs.add('changes')
     }
     this.#say({ now })
+    if (now.zone) await this.#zone(now.zone)
+  }
+
+  // It comes with `now` as well as the settings, for helpers.
+  async #zone(zone: ZoneSetting) {
+    const { zone: known } = this.state
+    if (known?.name === zone.name && known.rule === zone.rule) return
+    await this.#at.db.run(true, async (tx) => tx.setMeta('zone', zone))
+    this.#say({ zone })
   }
 
   async #catchUp() {
@@ -589,10 +602,10 @@ export class Sync {
     await this.#at.db.run(true, async (tx) => {
       for (const one of await tx.queue()) tx.removeWaiting(one.n)
       tx.clearEntries()
-      for (const name of ['store', 'you', 'sender', 'settings', 'startOver'] as const) tx.dropMeta(name)
+      for (const name of ['store', 'you', 'sender', 'settings', 'zone', 'startOver', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
     })
     this.#seq = -1
-    this.#say({ access: 'unknown', you: null, now: null, settings: null, caughtUp: false, records: 'fine', other: null })
+    this.#say({ access: 'unknown', you: null, now: null, settings: null, zone: null, caughtUp: false, records: 'fine', other: null })
     await this.#at.onKept()
     await this.poke('hello', 'changes', 'now', 'settings')
   }

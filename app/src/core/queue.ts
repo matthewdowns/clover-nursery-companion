@@ -26,12 +26,22 @@ const mineIn = (queue: Waiting[], id: string) => queue.filter((one) => one.id ==
 // Takes a copy of an entry if it's newer than the one here.
 export async function takeEntry(tx: Tx, entry: Entry): Promise<boolean> {
   if (entry.short) return false
+  if (entry.textDropped) await dropText(tx, entry)
   const had = await tx.entry(entry.id)
   // One that a helper gets without who logged it is thinner than a whole one of the same version.
   const fuller = had && entry.rev === had.rev && had.by === undefined && entry.by !== undefined
   if (had && entry.rev <= had.rev && !fuller) return false
   tx.putEntry(entry)
   return true
+}
+
+// Its text is gone from Clover for good, so it goes from what waits here too. Clover would refuse any change.
+async function dropText(tx: Tx, entry: Entry) {
+  for (const one of await tx.queue()) {
+    if (one.id === entry.id) tx.removeWaiting(one.n)
+    else if (one.held?.entry?.id === entry.id) tx.putWaiting({ ...one, held: { ...one.held, entry } })
+  }
+  tx.setMeta('dropped', ((await tx.meta('dropped')) ?? 0) + 1)
 }
 
 export async function addChange(tx: Tx, wish: Wish, madeAt: number): Promise<void> {
@@ -193,6 +203,7 @@ export async function settle(tx: Tx, batch: Waiting[], results: ChangeResult[]):
     const { entry } = result
     const ours = entry?.id === sent.id ? entry : undefined
     if (ours && (await takeEntry(tx, ours))) out.entries.push(ours)
+    if (ours?.textDropped) continue // Taking it has cleared what waited.
     // Another tab dealt with it, or the person changed it since.
     if (!one || one.v !== sent.v) continue
     let word = result.result

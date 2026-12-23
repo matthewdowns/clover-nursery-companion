@@ -220,6 +220,7 @@ export interface Summary {
   adds: number // Entries that aren't here
   updates: number // Here, but the file goes on from there
   here: number // Here already. Nothing will change.
+  gone: number // Removed here so long ago that Clover erased their text. It doesn't take that back.
   leftOut: number // Can't be put in: they're only about somebody who can't have a number here
   removed: number // Of those it adds, ones that somebody had removed. They come back as removed.
   running: number // Of those it adds, ones that never ended in the file
@@ -284,12 +285,16 @@ export function makePlan(source: Source, here: Here, choices: Choices = {}): Pla
     else groups.set(one.id, [one])
   }
   const summary: Summary = {
-    adds: 0, updates: 0, here: already.size, leftOut: 0, removed: 0, running: 0, unknown: 0, kinds: {}, from: null, to: null,
+    adds: 0, updates: 0, here: already.size, gone: 0, leftOut: 0, removed: 0, running: 0, unknown: 0, kinds: {}, from: null, to: null,
   }
   const items: Item[] = []
   for (const [id, all] of groups) {
     if (already.has(id)) continue
     const last = latest.get(id)!
+    if (here.entries.get(id)?.textDropped && !last.textDropped) {
+      summary.gone++
+      continue
+    }
     const versions = all.sort((a, b) => a.rev - b.rev).flatMap((one) => {
       const there = moved(one, numbers)
       return (there && numbered(there)) ?? []

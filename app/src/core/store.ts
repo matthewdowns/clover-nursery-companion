@@ -2,7 +2,7 @@
 import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals-core'
 import { ApiError, type Api } from './api.ts'
 import {
-  backupFrom, backupOfCopy, pause, phoneCopy, waitFor, type Backup, type BackupOptions, type Pause, type PhoneBackup,
+  backupFrom, backupOfCopy, mayPass, pause, phoneCopy, waitFor, type Backup, type BackupOptions, type Pause, type PhoneBackup,
 } from './backup.ts'
 import type { Db, Tx } from './db.ts'
 import { newId } from './id.ts'
@@ -56,6 +56,10 @@ export interface Receipt {
 // `storage` whether "here" survives a reload.
 export type Outcome = { ok: true; id: string; receipt: Receipt } | Refusal
 
+// How it goes with the code from a link. failed: `error` says why, such as `wrong_code` for one that's been used
+// or is too old.
+export type LinkJoin = { state: 'going' | 'in' } | { state: 'failed'; error: ApiError }
+
 export interface CloverOptions {
   api: Api
   db: Db
@@ -69,6 +73,8 @@ export interface CloverOptions {
 
 const windowDays = 14
 const sameTap = 1_500
+const codeLasts = 600_000
+const timeTaken = 500 // Milliseconds. Clover answers before it uses the time it's given.
 
 export class Clover {
   readonly api: Api
@@ -88,12 +94,17 @@ export class Clover {
   #reading: Promise<void> | null = null
   #lastTap = { what: '', at: 0, outcome: null as Promise<Outcome> | null }
 
+  #closed = false
+  #code = '' // From a link, while it's being used. It's never kept.
+
   #storage: Signal<StorageState>
   #stored = signal<ReadonlyMap<string, Entry>>(new Map())
   #queue = signal<readonly Waiting[]>([])
   #whole = signal(false)
   #copy = signal<CopyState | null>(null)
   #opened = signal(false)
+  #asksWho = signal(false)
+  #linkJoin = signal<LinkJoin | null>(null)
 
   // ---- What to read ----
 
@@ -108,11 +119,14 @@ export class Clover {
   readonly waiting: ReadonlySignal<number>
   // Changes Clover turned down. Each needs a person: `keepMine`, `letGo`, `tryAgain`, `stopOther`, or an edit.
   readonly held: ReadonlySignal<Waiting[]>
-  readonly zone: ReadonlySignal<Zone> // Clover's. The phone's own if it isn't known, as for helpers.
+  readonly zone: ReadonlySignal<Zone> // Clover's. The phone's own if it isn't known yet.
   readonly dayStart: ReadonlySignal<number>
   readonly units: ReadonlySignal<Units>
   readonly whole: ReadonlySignal<boolean> // The phone's copy has everything Clover has
   readonly copy: ReadonlySignal<CopyState | null>
+  // Ask "Who's this phone?" before anything else, then call `iAm`. It came in as person 1, whoever that is.
+  readonly asksWho: ReadonlySignal<boolean>
+  readonly linkJoin: ReadonlySignal<LinkJoin | null> // Null unless the page was opened with a code
 
   constructor(options: CloverOptions) {
     this.api = options.api
@@ -149,6 +163,11 @@ export class Clover {
     this.opened = this.#opened
     this.whole = this.#whole
     this.copy = this.#copy
+    this.linkJoin = this.#linkJoin
+    this.asksWho = computed(() => {
+      const { access, you } = this.#state.value
+      return this.#asksWho.value && access === 'joined' && you?.role === 'parent'
+    })
     this.entries = computed(() => {
       const queue = byEntry([...this.#queue.value])
       const out: Seen[] = []
@@ -163,7 +182,7 @@ export class Clover {
     this.running = computed(() => [...this.entries.value.values()].filter((one) => one.entry.running))
     this.waiting = computed(() => this.#queue.value.filter((one) => !one.held).length)
     this.held = computed(() => this.#queue.value.filter((one) => one.held))
-    this.zone = computed(() => posixZone(this.#state.value.settings?.zone.rule ?? '') ?? phoneZone)
+    this.zone = computed(() => posixZone(this.#state.value.zone?.rule ?? '') ?? phoneZone)
     this.dayStart = computed(() => dayStartOf(this.single('family')))
     const language = options.language ?? globalThis.navigator?.language ?? ''
     this.units = computed(() => unitsOf(this.single('units'), language))
@@ -189,10 +208,11 @@ export class Clover {
     await this.#read()
     this.#opened.value = true
     await this.sync.start()
-    void this.restorer.look()
+    void this.#dropText().then(() => this.restorer.look())
   }
 
   close() {
+    this.#closed = true
     this.sync.stop()
     this.restorer.close()
     this.#tabs.close()
@@ -224,9 +244,34 @@ export class Clover {
     await this.restorer.look()
   }
 
-  #kept() {
+  async #kept() {
     this.#tabs.tell()
-    return this.#read()
+    await this.#read()
+    await this.#dropText()
+  }
+
+  // A restore is kept apart from the copy, so text that Clover erased goes from there in a second step. The copy
+  // says so until that's done, even if the page closes in between.
+  async #dropText() {
+    const dropped = await this.#keep.run(false, (tx) => tx.meta('dropped'))
+    if (!dropped) return
+    const find = (ids: ReadonlySet<string>) =>
+      this.#keep.run(false, async (tx) => {
+        const out = new Map<string, Entry>()
+        for (const id of ids) {
+          const one = await tx.entry(id)
+          if (one?.textDropped) out.set(id, one)
+        }
+        return out
+      })
+    try {
+      await this.restorer.dropText(find)
+    } catch (error) {
+      return console.error(error) // Next time, then.
+    }
+    await this.#keep.run(true, async (tx) => {
+      if ((await tx.meta('dropped')) === dropped) tx.dropMeta('dropped')
+    })
   }
 
   // Reads everything on show again. Always the whole of it, so two reads can't leave an old one on top.
@@ -246,6 +291,7 @@ export class Clover {
               if (one) stored.set(id, one)
             }
             const store = await tx.meta('store')
+            this.#asksWho.value = (await tx.meta('asksWho')) ?? false
             this.#stored.value = stored
             this.#queue.value = queue
             this.#whole.value = store?.whole ?? false
@@ -399,6 +445,7 @@ export class Clover {
       const wish = make(before)
       if (!wish) return { ok: false, why: 'gone' }
       if ('ok' in wish) return wish
+      if (before?.textDropped) return { ok: false, why: 'gone' }
       if (wish.op !== 'create' && wish.op !== 'putBack' && before?.removed) return { ok: false, why: 'gone' }
       const wrong = await this.#wrong(tx, queue, before, wish)
       if (wrong) return wrong
@@ -568,14 +615,86 @@ export class Clover {
   // With a code, or by asking the other parent. If it's `waiting`, show the phrase and call `checkJoin`
   // every few seconds. Throws ApiError.
   async join(how: { code: string; name?: string } | { name: string }): Promise<JoinReply> {
-    return this.#joined('code' in how ? await this.api.joinWithCode(how.code, how.name) : await this.api.askToJoin(how.name))
+    if (!('code' in how)) {
+      await this.#askWho(false) // The parent who lets it in says whose it is.
+      return this.#joined(await this.api.askToJoin(how.name))
+    }
+    // A code for a parent on a Clover that has a family is one from a held button. That's noted before it's sent,
+    // so a lost answer or a reload can't lose it.
+    await this.sync.poke('hello')
+    if (this.state.value.access !== 'joined') await this.#askWho(this.state.value.claimed !== false)
+    return this.#joined(await this.api.joinWithCode(how.code, how.name))
   }
   checkJoin = async (request: number, secret: string) => this.#joined(await this.api.checkJoin(request, secret))
 
   // Clover only counts the phone as in once it has used its token, so it's used straight away.
   async #joined(reply: JoinReply): Promise<JoinReply> {
-    if (!reply.waiting) await this.sync.poke('hello', 'changes', 'now', 'settings')
+    if (!reply.waiting) await this.#useToken()
     return reply
+  }
+  async #useToken() {
+    await this.sync.poke('hello', 'changes', 'now', 'settings')
+    if (this.state.value.you?.role === 'helper') await this.#askWho(false) // It was an invite.
+  }
+
+  // Joins with the code from a link, again and again until there's an answer. `linkJoin` shows how it goes.
+  // Does nothing on a phone that's in already.
+  async useCode(code: string): Promise<void> {
+    const until = this.#millis() + codeLasts
+    this.#code = code
+    const over = () => this.#closed || this.#code !== code
+    const end = (how: LinkJoin | null) => {
+      if (over()) return
+      this.#code = ''
+      this.#linkJoin.value = how
+    }
+    this.#linkJoin.value = { state: 'going' }
+    await this.sync.poke('hello')
+    if (this.state.value.access === 'joined') return end(null)
+    for (let tries = 1; !over(); tries++) {
+      try {
+        await this.join({ code })
+        return end({ state: 'in' })
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error
+        // The answer to an earlier try was lost, but it did let the phone in.
+        if (error.code === 'joined') {
+          await this.#useToken()
+          return end({ state: 'in' })
+        }
+        const wait = waitFor(error, tries)
+        if (!mayPass(error) || this.#millis() + wait >= until) return end({ state: 'failed', error })
+        await this.#rest(wait)
+      }
+    }
+  }
+
+  async #askWho(asks: boolean) {
+    await this.#keep.run(true, async (tx) => (asks ? tx.setMeta('asksWho', true) : tx.dropMeta('asksWho')))
+    this.#tabs.tell()
+    await this.#read()
+  }
+
+  // Says which person this phone belongs to, by the `number` of their entry. For somebody new, log them first and
+  // wait for Clover to give them one. Throws ApiError. It's safe to call again.
+  async iAm(person: number): Promise<void> {
+    const { you } = this.state.value
+    if (!you) return
+    if (you.person !== person) await this.api.changePhone(you.phone, { person })
+    await this.#askWho(false)
+    await this.sync.poke('hello')
+  }
+
+  // A code for a helper's phone. Throws ApiError. It runs out after a week, so Clover has to know the time.
+  async invite(wish: Parameters<Api['invite']>[0]): ReturnType<Api['invite']> {
+    try {
+      return await this.api.invite(wish)
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.code !== 'no_time') throw error
+      await this.sync.giveTime()
+      await this.#rest(timeTaken)
+      return this.api.invite(wish)
+    }
   }
 }
 

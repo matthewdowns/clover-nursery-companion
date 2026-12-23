@@ -29,6 +29,10 @@ export class FakeClover {
   room = Infinity // How many more versions fit
   timeQuality = 'synced'
   liveFull = false
+  claimed = true
+  code: string | null = null // One that lets a parent's phone in, as after a held button
+  joins = 0
+  zone = { name: 'Test', rule: 'CST6CDT,M3.2.0,M11.1.0' }
   fault: (path: string, post: boolean) => Fault = () => 'none'
   asked: string[] = []
   #streams = new Set<(event: LiveEvent) => void>()
@@ -93,13 +97,29 @@ export class FakeClover {
     if (path === 'hello') {
       return reply(200, {
         api: 2, version: 'test', storeId: this.state === 'erasing' ? null : this.storeId, previousStoreId: this.previousStoreId,
-        storeOrigin: this.previousStoreId ? 'erased' : 'new', state: this.state, claimed: true, utc: this.utc,
+        storeOrigin: this.previousStoreId ? 'erased' : 'new', state: this.state, claimed: this.claimed, utc: this.utc,
         timeQuality: this.timeQuality, addresses: [], you, ...(who.ended ? { ended: true } : {}),
       })
+    }
+    if (path === 'join') {
+      this.joins++
+      if (who.in) return error(409, 'joined')
+      if (body.code !== this.code) return error(403, 'wrong_code')
+      this.code = null
+      Object.assign(who, { in: true, person: 1, role: 'parent' })
+      return reply(200, { role: who.role, person: who.person, phone: who.phone })
     }
     if (!who.in) return error(401, who.ended ? 'ended' : 'not_joined')
     if (path === 'health') return reply(200, { storage: { missing: 0 } })
     if (path === 'access') return reply(200, { phones: this.people.map((person, i) => ({ phone: i + 1, role: 'parent', person, name: '', seen: null })), most: 20, requests: [] })
+    if (path === 'access/change') {
+      if (!this.all().some((one) => one.kind === 'person' && one.d.number === body.person)) return error(400, 'bad_request')
+      who.person = body.person
+      return reply(200, {})
+    }
+    if (path === 'access/invite') {
+      return this.timeQuality === 'unknown' ? error(409, 'no_time') : reply(200, { phone: 9, code: '12345678' })
+    }
     if (path === 'erase') {
       if (this.state === 'erasing') return error(503, 'erasing')
       if (!body.token) return reply(200, { token: (this.token = 'aa11'), seconds: 60 })
@@ -144,10 +164,10 @@ export class FakeClover {
       const found = this.all().filter((one) => !one.removed && one.at >= from && one.at < before).sort((a, b) => b.at - a.at)
       return reply(200, { entries: found.slice(0, limit), next: found.length > limit ? found[limit - 1]!.at : null })
     }
-    if (path === 'now') return reply(200, { seq: this.versions.length, utc: this.utc, night: { on: false }, running: [], last: {} })
+    if (path === 'now') return reply(200, { seq: this.versions.length, utc: this.utc, zone: this.zone, night: { on: false }, running: [], last: {} })
     if (path === 'settings') {
       if (who.role !== 'parent') return error(403, 'not_allowed')
-      return reply(200, { zone: { name: 'Test', rule: 'CST6CDT,M3.2.0,M11.1.0' } })
+      return reply(200, { zone: this.zone })
     }
     if (path === 'shift') {
       const mine = this.all().filter((one) => one.phone === who.phone && !one.removed)
@@ -168,6 +188,15 @@ export class FakeClover {
     this.state = 'ready'
   }
 
+  // A removed entry's text goes from every version, and one more says so.
+  dropText(id: string) {
+    const bare = ({ note: _, d: _d, ...rest }: Entry) => ({ ...rest, d: {} }) as unknown as Entry
+    this.versions = this.versions.map((one) => (one.id === id ? bare(one) : one))
+    const is = this.latest(id)!
+    this.versions.push({ ...is, rev: is.rev + 1, textDropped: true } as Entry)
+    this.tell()
+  }
+
   restore(entries: Entry[]): RestoreResult[] {
     let full = false
     const kept = new Set<string>()
@@ -180,6 +209,7 @@ export class FakeClover {
       if (one.note === 'refuse me') return say('refused', undefined, 'note')
       const is = this.latest(one.id)
       const plain = (entry: Entry) => JSON.stringify(Object.entries(entry).filter(([name]) => name !== 'seq').sort())
+      if (is?.textDropped && !one.textDropped) return say('kept', is)
       if (is && one.rev <= is.rev) {
         const held = this.of(one.id).find((old) => old.rev === one.rev)
         return held && plain(held) === plain(one) ? say('same') : say('kept', is)
@@ -243,6 +273,7 @@ export class FakeClover {
         return undone((one) => one.removed === true) ? say('conflict') : save({ ...stamped, removed: true })
       case 'putBack': {
         if (!is.removed) return say('same')
+        if (is.textDropped) return say('refused', is, { field: 'textDropped' })
         const { removed: _, ...back } = stamped
         return undone((one) => !one.removed) ? say('conflict') : save(back as Entry)
       }
