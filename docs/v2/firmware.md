@@ -554,7 +554,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 - **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, four event streams with a refused fifth, and the setup hotspot: sign-in checks, each failure, the code and its handover, and a restart.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, the room changing, and a family's records through restarts.
 - **Bench checks:** each milestone ends with console commands on the real board.
-- **CI:** the public repo's Checks workflow runs `tools/v2.py test` and `tools/v2.py build` on Windows, macOS and Linux.
+- **CI:** the public repo's Checks workflow runs `tools/v2.py test` and `tools/v2.py build` on Windows, macOS and Linux. The Mac has an Intel chip, because GitHub often has no Apple silicon Mac free. A run started by hand uses Apple silicon.
 
 ## Milestones
 

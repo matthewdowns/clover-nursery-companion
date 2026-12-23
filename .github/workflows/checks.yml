@@ -3,6 +3,8 @@ name: Checks
 on:
   push:
   pull_request:
+  # A run started by hand uses a Mac with Apple silicon
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,7 +23,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: &systems
+          - ubuntu-latest
+          # GitHub often has no Apple silicon Mac free, and gives up on a job that waited 15 minutes:
+          # https://github.com/actions/runner-images/issues/15291
+          - ${{ github.event_name == 'workflow_dispatch' && 'macos-latest' || 'macos-26-intel' }}
+          - windows-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: *systems
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +88,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: *systems
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
