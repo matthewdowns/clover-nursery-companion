@@ -1,5 +1,6 @@
 // Digits, without the phone's own keyboard, which is bright at night and slow to come. A real keyboard works too.
 import { useEffect, useState } from 'preact/hooks'
+import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 
 const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -29,9 +30,9 @@ export function Pad({ press, point = false }: { press: (key: string) => void; po
   return (
     <div class="digits-pad">
       {digits.map((one) => <button key={one} onClick={() => press(one)}>{one}</button>)}
-      {point ? <button onClick={() => press('.')} aria-label="Point">.</button> : <span />}
+      {point ? <button onClick={() => press('.')} aria-label={controls.point}>.</button> : <span />}
       <button onClick={() => press('0')}>0</button>
-      <button class="erase" aria-label="Delete the last digit" onClick={() => press('erase')}><Icon name="erase" size={28} /></button>
+      <button class="erase" aria-label={controls.erase} onClick={() => press('erase')}><Icon name="erase" size={28} /></button>
     </div>
   )
 }

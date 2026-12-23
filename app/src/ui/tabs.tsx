@@ -1,4 +1,5 @@
 // Three places, and a sheet with everything else
+import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 import { places } from '../words/frame.ts'
 import { columns } from './columns.ts'
@@ -12,7 +13,7 @@ export function Tabs() {
   const alone = columns.value === 1
   const chosen = alone || tab === 'book' ? tab : 'days'
   return (
-    <nav class="tabs" aria-label="Places">
+    <nav class="tabs" aria-label={controls.places}>
       {names.map((name) => (alone || name !== 'today') && (
         <button key={name} aria-current={chosen === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={name} />{places[name]}</button>
       ))}

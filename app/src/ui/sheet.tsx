@@ -1,6 +1,7 @@
 // A sheet over the page. It's a <dialog>, so the phone itself keeps the focus inside and everything else out of reach.
 import { createContext, type ComponentChildren, type ComponentType } from 'preact'
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 import { place, shut } from './route.ts'
 
@@ -122,7 +123,7 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
         <header>
           <h2 id={id} tabIndex={-1} ref={heading}>{title}</h2>
           {tools}
-          <button class="shut" aria-label="Close" onClick={shut}><Icon name="close" /></button>
+          <button class="shut" aria-label={controls.close} onClick={shut}><Icon name="close" /></button>
         </header>
         <div class="body">{children}</div>
         {foot && <div class="foot">{foot}</div>}

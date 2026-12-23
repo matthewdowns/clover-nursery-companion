@@ -5,16 +5,17 @@ import { child, clover, family, log, now } from '../state.ts'
 import { Pad, useTyped } from '../ui/pad.tsx'
 import { shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
+import { amountAsk, feedAsk } from '../words/feed.ts'
 import { feed, setAmount } from './today/acts.ts'
 
-const ways = [['left', 'Left side'], ['right', 'Right side'], ['bottle', 'Bottle'], ['tube', 'Tube']] as const
+const ways = ['left', 'right', 'bottle', 'tube'] as const
 
 export const FirstFeed = () => (
-  <Sheet title={`How is ${child.value?.name || 'the baby'} feeding?`}>
+  <Sheet title={feedAsk.how(child.value?.name)}>
     <div class="ways">
-      {ways.map(([how, name]) => <button class="wide" key={how} onClick={() => { void feed(how); shut() }}>{name}</button>)}
+      {ways.map((how) => <button class="wide" key={how} onClick={() => { void feed(how); shut() }}>{feedAsk[how]}</button>)}
     </div>
-    <p class="aside">Clover remembers it for the next one.</p>
+    <p class="aside">{feedAsk.remembers}</p>
   </Sheet>
 )
 
@@ -49,12 +50,12 @@ export function Amount({ id }: { id: string }) {
 
   return (
     <Sheet
-      title={kind === 'tube' ? 'How much in the tube?' : 'How much in the bottle?'}
-      foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? 'Done' : `Save ${showVolume(ml, units).text} ${units.volume}`}</button>}
+      title={amountAsk[kind]}
+      foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? amountAsk.done : amountAsk.save(`${showVolume(ml, units).text} ${units.volume}`)}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{hint}</span>} <small>{units.volume}</small></p>
       {!typed && lately(units).length > 0 && (
-        <div class="chips" role="group" aria-label="Lately">
+        <div class="chips" role="group" aria-label={amountAsk.lately}>
           {lately(units).map((one) => <button key={one.words} onClick={() => save(one.ml)}>{one.words} {units.volume}</button>)}
         </div>
       )}

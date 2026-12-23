@@ -6,6 +6,7 @@ import { clamp } from '../../look/day.ts'
 import { asleep, back, drawing, expecting, furthest, hours as today, night, say } from '../../state.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
+import { controls } from '../../words/controls.ts'
 import { empty } from './slot.tsx'
 
 const minute = computed(() => Math.floor(today.value * 60))
@@ -93,7 +94,7 @@ export function LookBack({ hours, near, children }: Ways) {
   const { lead, big, more } = say.value
   return (
     <div
-      class="lookback" role="slider" tabIndex={0} aria-label="Look back" aria-valuemin={-furthest * 60} aria-valuemax={0}
+      class="lookback" role="slider" tabIndex={0} aria-label={controls.lookBack} aria-valuemin={-furthest * 60} aria-valuemax={0}
       aria-valuenow={-Math.round(back.value * 60) || 0} aria-valuetext={[[lead, big].filter(Boolean).join(' '), more].filter(Boolean).join('. ')}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => back.value && home()}
     >

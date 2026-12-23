@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks'
 import { civil, typedTime, utcOf } from '../core/index.ts'
 import { local, now } from '../state.ts'
 import { ago, clockPiece, longDate, since } from '../words/time.ts'
+import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 import { Pad, useTyped } from './pad.tsx'
 
@@ -15,7 +16,7 @@ interface Props {
   title?: string
 }
 
-export function When({ at, onChange, most = now.value, title = 'When' }: Props) {
+export function When({ at, onChange, most = now.value, title = controls.when }: Props) {
   const [typing, setTyping] = useState(false)
   const [typed, press, setTyped] = useTyped(/^\d{0,4}$/)
   const { zone } = local.value
@@ -41,21 +42,21 @@ export function When({ at, onChange, most = now.value, title = 'When' }: Props) 
     <fieldset class="when">
       <legend>{title}</legend>
       <p class="time" aria-live="polite">
-        <span class="typed">{typing && typed && typedTime(typed, most, zone) === null ? <span class="none">{shown}</span> : n}{unit && (typing ? <button class="half" aria-label={unit === 'am' ? 'Make it pm' : 'Make it am'} onClick={() => onChange(moved(0, 12))}>{unit}</button> : <small>{unit}</small>)}</span>
+        <span class="typed">{typing && typed && typedTime(typed, most, zone) === null ? <span class="none">{shown}</span> : n}{unit && (typing ? <button class="half" aria-label={unit === 'am' ? controls.toPm : controls.toAm} onClick={() => onChange(moved(0, 12))}>{unit}</button> : <small>{unit}</small>)}</span>
         <span class="aside">{minutes === undefined ? longDate(at, local.value) : ago(minutes)}</span>
       </p>
       <div class="chips">
         {chips.map(([back, name]) => (
           <button key={back} aria-label={back ? `${name} ago` : undefined} aria-pressed={chosen === back} onClick={() => { setTyping(false); onChange(Math.min(most, now.value - back * 60)) }}>{name}</button>
         ))}
-        <button aria-pressed={typing} onClick={() => { setTyping(!typing); setTyped('') }}>Type it</button>
+        <button aria-pressed={typing} onClick={() => { setTyping(!typing); setTyped('') }}>{controls.typeTime}</button>
       </div>
       {typing && (
         <>
           <div class="turns">
-            <button aria-label="The day before" onClick={() => onChange(moved(-1))}><Icon name="earlier" /></button>
+            <button aria-label={controls.dayBefore} onClick={() => onChange(moved(-1))}><Icon name="earlier" /></button>
             <span>{longDate(at, local.value)}</span>
-            <button aria-label="The day after" disabled={moved(1) > most} onClick={() => onChange(moved(1))}><Icon name="later" /></button>
+            <button aria-label={controls.dayAfter} disabled={moved(1) > most} onClick={() => onChange(moved(1))}><Icon name="later" /></button>
           </div>
           <Pad press={type} />
         </>

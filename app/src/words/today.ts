@@ -26,6 +26,11 @@ export interface Say {
 const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces: [piece], ago: false, big: inWords([piece]), more, time: true })
 
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
+// What stands on the buttons
+export const keys = {
+  wet: 'Wet', dirty: 'Dirty', asleep: 'Asleep now', awake: 'Woke up', letter: 'Write a letter', room: 'The room', born: 'They’re here',
+} as const
+
 export const ready = plain('Whenever you’re ready')
 export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'}`)
 

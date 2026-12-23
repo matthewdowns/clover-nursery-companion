@@ -7,7 +7,7 @@ import { maybeForgotten, type Entry } from '../../core/index.ts'
 import { clover, local, nameOf, now, say } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { go, open } from '../../ui/route.ts'
-import { sameQuestion, stillQuestion } from '../../words/slot.ts'
+import { asks, sameQuestion, stillQuestion } from '../../words/slot.ts'
 import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne } from './acts.ts'
 import { note, opened, type Note } from './notes.ts'
@@ -92,25 +92,25 @@ function Row({ what }: { what: Shown }) {
     case 'receipt': return <Receipt />
     case 'refusal': return <div class="receipt"><Icon name="close" size={26} width={2.4} /><p>{what.words}</p></div>
     case 'side': return (
-      <div class="receipt asks" role="group" aria-label="Which side?">
-        <p><b>Which side?</b></p>
-        <button onClick={() => feed('left')}>Left</button>
-        <button onClick={() => feed('right')}>Right</button>
-        <button class="round" aria-label="Neither" onClick={() => (asking.value = undefined)}><Icon name="close" /></button>
+      <div class="receipt asks" role="group" aria-label={asks.side}>
+        <p><b>{asks.side}</b></p>
+        <button onClick={() => feed('left')}>{asks.left}</button>
+        <button onClick={() => feed('right')}>{asks.right}</button>
+        <button class="round" aria-label={asks.neither} onClick={() => (asking.value = undefined)}><Icon name="close" /></button>
       </div>
     )
     case 'same': return (
       <div class="receipt asks">
         <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value)}</p>
-        <button onClick={() => sameOne(what.theirs)}>Same</button>
-        <button onClick={() => answer(receipt.value!.id)}>Both</button>
+        <button onClick={() => sameOne(what.theirs)}>{asks.same}</button>
+        <button onClick={() => answer(receipt.value!.id)}>{asks.both}</button>
       </div>
     )
     case 'still': return (
       <div class="receipt asks">
         <p>{stillQuestion(what.one, now.value)}</p>
-        <button onClick={() => answer(what.one.id, now.value + 7200)}>Yes</button>
-        <button onClick={() => open(`entry/${what.one.id}`)}>It ended</button>
+        <button onClick={() => answer(what.one.id, now.value + 7200)}>{asks.still}</button>
+        <button onClick={() => open(`entry/${what.one.id}`)}>{asks.ended}</button>
       </div>
     )
     case 'trouble': return (

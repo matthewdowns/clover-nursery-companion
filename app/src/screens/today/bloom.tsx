@@ -6,6 +6,7 @@ import { asleep, atHours, drawing, expecting, fading, feeding, hours as today, n
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
+import { places } from '../../words/frame.ts'
 import { Corners } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
@@ -86,7 +87,7 @@ export function BloomToday() {
     return feed && off(feed.t) < 0.6 ? feed.t : undefined
   }
   return (
-    <section aria-label="Today" class="page today">
+    <section aria-label={places.today} class="page today">
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
         {!expecting.value && <LookBack hours={hours} near={near} />}

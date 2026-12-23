@@ -4,7 +4,8 @@ import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, o
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { diaperTile, mainName, sleepTile, type Tile } from '../../words/today.ts'
+import { diaperTile, keys, mainName, sleepTile, type Tile } from '../../words/today.ts'
+import { places } from '../../words/frame.ts'
 import { diaper, fallAsleep, wakeUp } from './acts.ts'
 import { Baby, Room } from './corners.tsx'
 import { feeds, press } from './dock.tsx'
@@ -57,7 +58,7 @@ const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: the
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
 const Waiting = () => (
-  <section aria-label="Today" class="page today waiting">
+  <section aria-label={places.today} class="page today waiting">
     <section class="block fed">
       <h1 class="unseen">{say.value.big}</h1>
       <Words words={say.value.big} />
@@ -83,7 +84,7 @@ function Today() {
   const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
   const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
   return (
-    <section aria-label="Today" class={`page today ${changes && naps ? '' : 'fewer'}`}>
+    <section aria-label={places.today} class={`page today ${changes && naps ? '' : 'fewer'}`}>
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
         {s.pieces.length > 0 && <p class="detail">{s.more}</p>}
@@ -103,14 +104,14 @@ function Today() {
         <section class="block nap">
           <Name {...nap} />
           {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} />}
-          <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>Woke up</button> : <button class="main" onClick={fallAsleep}>Asleep now</button>}</div>
+          <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>{keys.awake}</button> : <button class="main" onClick={fallAsleep}>{keys.asleep}</button>}</div>
         </section>
       )}
       {changes && (
         <section class="block diaper">
           <Name {...change} />
           {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} ago={change.ago} />}
-          <div class="buttons"><button onClick={() => diaper('wet')}>Wet</button><button onClick={() => diaper('dirty')}>Dirty</button></div>
+          <div class="buttons"><button onClick={() => diaper('wet')}>{keys.wet}</button><button onClick={() => diaper('dirty')}>{keys.dirty}</button></div>
         </section>
       )}
       <Slot><Room /></Slot>

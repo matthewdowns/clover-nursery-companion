@@ -5,6 +5,7 @@ import { shut } from '../ui/route.ts'
 import { missing } from '../ui/rest.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { looking, notFound, notHere } from '../words/frame.ts'
+import { controls } from '../words/controls.ts'
 
 // Most of the time it's only a moment, and then it says nothing.
 function useLater(ms: number) {
@@ -36,7 +37,7 @@ export function Opening() {
 export function Fetching() {
   if (!missing.value) return null
   return (
-    <Sheet title={notHere.title} foot={<button class="wide chief" onClick={shut}>Close</button>}>
+    <Sheet title={notHere.title} foot={<button class="wide chief" onClick={shut}>{controls.close}</button>}>
       <p>{notHere.why}</p>
     </Sheet>
   )

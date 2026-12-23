@@ -3,7 +3,7 @@ import { computed } from '@preact/signals'
 import { clover, family, here, noFeeds, off } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { diaperTile, feedSay, mainName, sleepTile, type FeedAct } from '../../words/today.ts'
+import { diaperTile, type FeedAct, feedSay, keys, mainName, sleepTile } from '../../words/today.ts'
 import { asking, diaper, fallAsleep, feed, stopFeed, switchSide, wakeUp } from './acts.ts'
 
 export const feeds = computed(() => feedSay(here.value, family.value))
@@ -60,8 +60,8 @@ export function Dock() {
           <section class="tile">
             <h2>{change.name} <small>{change.words.replace(/ ago$/, '')}{change.ago && <span class="after"> ago</span>}</small></h2>
             <div class="pair">
-              <button onClick={() => diaper('wet')}>Wet</button>
-              <button onClick={() => diaper('dirty')}>Dirty</button>
+              <button onClick={() => diaper('wet')}>{keys.wet}</button>
+              <button onClick={() => diaper('dirty')}>{keys.dirty}</button>
             </div>
           </section>
         )}
@@ -70,8 +70,8 @@ export function Dock() {
             <h2>{nap.name} <small>{nap.words}</small></h2>
             <div class="pair">
               {nap.asleep
-                ? <button onClick={wakeUp}><Icon name="sun" size={20} />Woke up</button>
-                : <button onClick={fallAsleep}><Icon name="moon" size={20} />Asleep now</button>}
+                ? <button onClick={wakeUp}><Icon name="sun" size={20} />{keys.awake}</button>
+                : <button onClick={fallAsleep}><Icon name="moon" size={20} />{keys.asleep}</button>}
             </div>
           </section>
         )}

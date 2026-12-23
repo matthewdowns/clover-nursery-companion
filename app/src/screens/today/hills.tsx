@@ -9,6 +9,7 @@ import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { clock } from '../../words/time.ts'
+import { places } from '../../words/frame.ts'
 import { Corners } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
@@ -90,7 +91,7 @@ export function HillsToday() {
   }
   const long = !s.pieces.length ? 'ready' : s.big.length > 13 ? 'longer' : s.big.length > 10 ? 'long' : ''
   return (
-    <section aria-label="Today" class="page today">
+    <section aria-label={places.today} class="page today">
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
         {!expecting.value && <LookBack hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near} />}
