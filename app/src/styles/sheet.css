@@ -53,13 +53,14 @@
 
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
 .typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; min-height: 1.1em; }
+@media (max-height: 340px) { .typed { font-size: calc(72 * var(--px)); } }
 .typed small { font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .typed .none { color: var(--sheet-soft); }
 .sheet .body > .chips { margin-top: 12px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .sheet .body > .digits-pad { margin-top: 14px; }
-.digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--between, 7px); }
 .digits-pad button { min-height: 58px; border-radius: var(--corner); display: grid; place-items: center; font-weight: 600; font-size: calc(26 * var(--px)); line-height: 1.1; background: var(--line); }
 .digits-pad .erase { background: none; }
 @media (max-height: 700px) { .digits-pad button { min-height: 50px; } }

@@ -81,12 +81,15 @@
   .care.temperature .ofwhom ~ .reading .fever, [data-size^=large] .care.temperature .fever { margin-top: 2px; }
 }
 @media (max-height: 340px) {
-  .care.temperature > header { padding-block: 10px 0; }
+  .care:has(.sizes, .reading) > header { padding-block: 10px 0; }
+  .care > .body:has(> :is(.sizes, .reading)) { padding-top: 2px; }
+  .care .ofwhom:has(~ :is(.sizes, .reading)) { margin-bottom: 6px; }
+  .care .body > .padfold { margin-top: 0; }
   .care.temperature .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
   .care.temperature .fever { margin-top: 2px; }
 }
 @media (max-height: 600px) {
-  .care .ofwhom ~ :is(.digits-pad, .padfold .digits-pad) { gap: 5px; }
+  .care .ofwhom ~ :is(.digits-pad, .padfold) { --between: 5px; }
   .care .ofwhom ~ :is(.digits-pad, .padfold) button { min-height: 44px; }
 }
 
