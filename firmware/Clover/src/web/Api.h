@@ -164,6 +164,7 @@ class Api {
   uint32_t digestUntil_ = 0;    // When an entry that was too far ahead stops being so
   uint8_t runningCount_ = 0;
   uint64_t last_[lastCount] = {};
+  uint64_t lastOf_[maxChildren][LastPump] = {};  // Each child's own feed, diaper and sleep
   uint32_t numbers_[2] = {};  // The next person's and child's, while a batch is being saved
 
   Access::Token eraseToken_ = "";  // For the second call, from this phone only

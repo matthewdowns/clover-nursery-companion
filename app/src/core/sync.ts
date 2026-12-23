@@ -480,7 +480,7 @@ export class Sync {
       throw error
     }
     const now = this.state.now
-    const others = [...(now?.running ?? []), ...Object.values(now?.last ?? {}).filter((one) => one !== null)] as Entry[]
+    const others = [...(now?.running ?? []), ...Object.values(now?.last ?? {}).filter((one) => one !== null), ...(now?.also ?? [])] as Entry[]
     const { country = null, quietStartMinute, quietEndMinute } = shift
     const told = { country, quietStartMinute, quietEndMinute }
     await this.#name()

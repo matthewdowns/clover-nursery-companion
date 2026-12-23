@@ -225,6 +225,7 @@ export interface Now {
   room?: Room
   running?: Entry[]
   last?: Partial<Record<'feed' | 'diaper' | 'sleep' | 'pump', Entry | null>>
+  also?: Entry[] // With more than one child: the last of each that `last` doesn't have
   night: { on: boolean; why?: string }
   lights?: Lights
   entries?: number

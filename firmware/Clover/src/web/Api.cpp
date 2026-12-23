@@ -608,8 +608,9 @@ void Api::digest(uint32_t now) {
   digestUntil_ = UINT32_MAX;
   digestSeq_ = log_.seq();
   runningCount_ = 0;
-  uint32_t at[lastCount] = {};
-  for (uint64_t& id : last_) id = 0;
+  uint32_t at[lastCount] = {}, atOf[maxChildren][LastPump] = {};
+  std::fill(std::begin(last_), std::end(last_), 0);
+  for (auto& child : lastOf_) std::fill(std::begin(child), std::end(child), 0);
   log_.all([&](uint32_t, const Record& record) {
     if (record.removed()) return;
     if (record.running()) addRunning(record.id());
@@ -626,9 +627,16 @@ void Api::digest(uint32_t now) {
       digestUntil_ = std::min(digestUntil_, record.at() - aheadSeconds);
       return;
     }
-    if (record.at() < at[of]) return;
-    at[of] = record.at();
-    last_[of] = record.id();
+    if (record.at() >= at[of]) {
+      at[of] = record.at();
+      last_[of] = record.id();
+    }
+    const uint32_t whose = of == LastPump ? 0 : record.value(fieldChildren, 1);
+    for (uint8_t i = 0; i < maxChildren; ++i) {
+      if (!(whose >> i & 1) || record.at() < atOf[i][of]) continue;
+      atOf[i][of] = record.at();
+      lastOf_[i][of] = record.id();
+    }
   });
 }
 
@@ -700,8 +708,9 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
     if (missing) out.null();
     else out.number(lroundf(r.value * (decimals ? 10 : 1)), decimals);
     out.key("quality").text(qualityWord(r.quality));
+    // A sensor that stopped still tells when it was last read, and one that was never there doesn't.
     out.key("age");
-    if (missing) out.null();
+    if (missing && !r.at) out.null();
     else out.number(since(r.at, request.now) / 1000);
     out.close('}');
   };
@@ -742,6 +751,19 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
       else out.null();
     }
     out.close('}');
+    // With twins, what came last for the one is rarely what came last for the other.
+    uint64_t also[maxChildren * LastPump];
+    uint8_t count = 0;
+    for (const auto& child : lastOf_) {
+      for (uint8_t i = 0; i < LastPump; ++i) {
+        if (child[i] && child[i] != last_[i] && std::find(also, also + count, child[i]) == also + count) also[count++] = child[i];
+      }
+    }
+    if (count) {
+      out.key("also").open('[');
+      for (uint8_t i = 0; i < count; ++i) writeEntry(out, log_.latest(also[i]), 0, detail);
+      out.close(']');
+    }
   }
   out.key("night").open('{');
   out.key("on").flag(board.night);

@@ -758,6 +758,30 @@ void runningTests() {
   assert(clover.save(create(d, R"("kind":"sleep","end":1798000900)") + "," + only("remove", d)) == "same saved");
 }
 
+// What came last for each child, when there are more
+void twinTests() {
+  board::blank();
+  Board clover;
+  auto add = [&](const char* id, uint32_t at, const char* rest) {
+    return clover.save(string(R"({"op":"create","entry":{"id":")") + id + R"(","at":)" + std::to_string(at) + "," + rest + "}}");
+  };
+  const char* d = "00000000000a0004";
+  assert(add(a, 1798000000, R"("kind":"bottle","child":[1,2],"d":{"ml":90})") == "saved");
+  assert(add(b, 1798000100, R"("kind":"diaper","d":{"what":"wet"})") == "saved");
+  // Both were fed together, and the second had no diaper yet: `last` says it all.
+  assert(clover.get("now") == 200 && clover.says(a) && clover.says(b) && !clover.says("\"also\""));
+  assert(add(c, 1798000200, R"("kind":"bottle","child":[2],"d":{"ml":60})") == "saved");
+  assert(clover.get("now") == 200);
+  size_t also = clover.body.find("\"also\":[");
+  assert(also != string::npos && clover.body.find(c) < also && clover.body.find(a) > also && clover.body.find(b) < also);
+  // The first is fed again, and each last feed is still there, once.
+  assert(add(d, 1798000300, R"("kind":"bottle","d":{"ml":70})") == "saved" && clover.get("now") == 200);
+  also = clover.body.find("\"also\":[");
+  assert(clover.body.find(d) < also && clover.body.find(c) > also && clover.body.find(c) != string::npos && !clover.says(a));
+  // Removed, the one before it counts again.
+  assert(clover.save(only("remove", c)) == "saved" && clover.get("now") == 200 && clover.says(a) && !clover.says(c));
+}
+
 void refusedTests() {
   board::blank();
   Board clover;
@@ -2186,6 +2210,11 @@ void roomTests() {
   // A reading that comes while a request waits its turn is new, not 49 days old.
   clover.state.update([&](Readings& r) { r.co2 = {640, Quality::Good, clover.now + 40}; });
   assert(clover.get("now") == 200 && clover.says(R"("co2Ppm":{"value":640,"quality":"good","age":0})"));
+  // A sensor that stopped tells when it was last read. One that was never there doesn't.
+  clover.state.update([](Readings& r) { r.co2.quality = Quality::Missing; });
+  clover.now += 90000;
+  assert(clover.get("now") == 200 && clover.says(R"("co2Ppm":{"value":null,"quality":"missing","age":89})"));
+  assert(clover.says(R"("temperatureC":{"value":null,"quality":"missing","age":null})"));
 }
 
 // On a real Clover the memory is taken once and for good, but these tests make thousands of them.
@@ -2585,6 +2614,7 @@ int main() {
   conflictTests();
   clocklessTests();
   runningTests();
+  twinTests();
   refusedTests();
   numberTests();
   kindTests();

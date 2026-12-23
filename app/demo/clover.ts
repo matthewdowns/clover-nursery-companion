@@ -285,11 +285,18 @@ export class DemoClover extends FakeClover {
     const parent = who.role === 'parent'
     const show = parent ? shortened : forCare
     const all = this.all().filter((one) => !one.removed)
+    const newest = (fits: (kind: Kind) => boolean, child?: number) =>
+      all.filter((one) => fits(one.kind) && one.at <= this.utc + 3600 && (!child || (one.child ?? [1]).includes(child))).sort(newestFirst)[0]
     const last = (fits: (kind: Kind) => boolean) => {
-      const one = all.filter((entry) => fits(entry.kind) && entry.at <= this.utc + 3600).sort(newestFirst)[0]
+      const one = newest(fits)
       return one ? show(one) : null
     }
     const pump = (kind: Kind) => kind === 'pump'
+    const isDiaper = (kind: Kind) => kind === 'diaper'
+    const isSleep = (kind: Kind) => kind === 'sleep'
+    const said = [isFeed, isDiaper, isSleep].map((fits) => newest(fits)?.id)
+    const theirs = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((child) => [isFeed, isDiaper, isSleep].map((fits) => newest(fits, child)))
+    const also = [...new Set(theirs)].filter((one) => !!one && !said.includes(one.id)).map((one) => show(one!))
     return {
       seq: this.versions.length,
       utc: this.#time,
@@ -297,9 +304,10 @@ export class DemoClover extends FakeClover {
       room: this.#room(),
       running: all.filter((one) => one.running && (parent || isFeed(one.kind) || one.kind === 'sleep')).map(show),
       last: {
-        feed: last(isFeed), diaper: last((kind) => kind === 'diaper'), sleep: last((kind) => kind === 'sleep'),
+        feed: last(isFeed), diaper: last(isDiaper), sleep: last(isSleep),
         ...(parent ? { pump: last(pump) } : {}),
       },
+      ...(also.length ? { also } : {}),
       night: this.#night(),
       ...(this.phones.may(who, 'lights') ? { lights: this.#lights() } : {}),
       ...(parent ? { entries: all.length, storage: this.#storage() } : {}),
