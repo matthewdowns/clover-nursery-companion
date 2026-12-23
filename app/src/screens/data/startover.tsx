@@ -6,7 +6,7 @@ import { clover, local, setEmptied } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { illSay } from '../../words/clover.ts'
 import { goesSay, notErased, photosToo, startWords, staysSay } from '../../words/data.ts'
-import { Box } from './box.tsx'
+import { Unlit } from './box.tsx'
 import { Filling, useEverything, usePhotos } from './download.tsx'
 import { Hold } from './hold.tsx'
 import { Days, useCopy } from './picture.tsx'
@@ -47,7 +47,7 @@ export function StartOver() {
 
   // Another parent may do it while this is open. The page behind this says when it's done, and this closes then.
   if (step === 'over' || (records === 'erasing' && !waits && why !== 'unsure')) {
-    return <Telling say={startWords.erasing} more={startWords.erasingMore}><div class="clover-wall"><Box glow="off" named={false} /></div></Telling>
+    return <Telling say={startWords.erasing} more={startWords.erasingMore}><Unlit /></Telling>
   }
   if (link === 'away') return <Telling say={illSay('away', { health: undefined, heardAt: null, now: 0, local: local.value }).say} more={startWords.away} />
   if (step === 'name') {

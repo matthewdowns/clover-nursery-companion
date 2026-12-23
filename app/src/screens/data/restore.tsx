@@ -12,6 +12,7 @@ import {
 import { percent } from '../../words/clover.ts'
 import { title } from '../../words/entries.ts'
 import { long, when } from '../../words/time.ts'
+import { Unlit } from './box.tsx'
 import { isSetting, logged } from './days.ts'
 import { Days } from './picture.tsx'
 import { backBy, endsOf, nextQuestion } from './questions.ts'
@@ -19,12 +20,14 @@ import { Telling, type Told } from './telling.tsx'
 
 const going = signal<Ready | undefined>(undefined) // What's being added, for the picture. A reload forgets it.
 
-// `from` is where the entries come from: a file, or `copy` or `back` for the ones on this phone.
-export function Restore({ id: from }: { id: string }) {
+export const Restore = ({ id }: { id: string }) => <Telling {...useRestore(id)} />
+
+// `from` is where the entries come from: a file, or `copy` or `back` for the ones on this phone. If it isn't on a sheet
+// but on a page, `onStart` says what comes after that.
+export function useRestore(from: string, onStart?: () => void): Told {
   const job = clover.restorer.state.value
-  const choosing = useChoosing(from, !job)
-  const progress = useProgress(job)
-  return <Telling {...(progress ?? choosing)} />
+  const choosing = useChoosing(from, !job, onStart)
+  return useProgress(job) ?? choosing
 }
 
 const isPhotos = async (files: readonly File[]) =>
@@ -44,7 +47,7 @@ const useSorted = (ready: Ready | undefined) => useMemo(() => (ready ? sort(read
 
 type Planned = { ok: true; ready: Ready } | Unready | undefined
 
-function useChoosing(from: string, free: boolean): Told {
+function useChoosing(from: string, free: boolean, onStart?: () => void): Told {
   const input = useRef<HTMLInputElement>(null)
   const last = useRef<() => Promise<Planned>>(async () => undefined)
   const [busy, setBusy] = useState(from && free ? restoreWords.comparing : '')
@@ -113,8 +116,10 @@ function useChoosing(from: string, free: boolean): Told {
     const start = async () => {
       setBusy(restoreWords.comparing)
       const it = await clover.restorer.start(ready, { anyway: true }).catch(() => null)
-      if (it?.ok) going.value = ready
-      else if (it?.why === 'changed') return attempt(restoreWords.comparing, last.current)
+      if (it?.ok) {
+        going.value = ready
+        onStart?.()
+      } else if (it?.why === 'changed') return attempt(restoreWords.comparing, last.current)
       else {
         setReady(undefined)
         setSaid(it && it.why !== 'trouble' ? unready(it.why) : cantAsk)
@@ -124,9 +129,10 @@ function useChoosing(from: string, free: boolean): Told {
     const lines = [...planSay({ ...summary, here: fresh.length ? same : 0, names: namesIn(ready) }, file.trouble, file.unreadable, local.value), ...[...ready.children, ...ready.people].map(matchSay).filter(Boolean)]
     return {
       say: addsSay(fresh.length, phone, local.value),
-      foot: summary.adds || summary.updates
-        ? <button class="wide chief" disabled={!!busy} onClick={() => void start()}>{file.trouble ? restoreWords.addAnyway : restoreWords.add}</button>
-        : <button class="wide chief" onClick={shut}>{restoreWords.done}</button>,
+      // A phone that was on another Clover goes on with this one, even if it has nothing to add.
+      foot: summary.adds || summary.updates || back
+        ? <button class="wide chief" disabled={!!busy} onClick={() => void start()}>{!summary.adds && !summary.updates ? restoreWords.goOn : file.trouble ? restoreWords.addAnyway : restoreWords.add}</button>
+        : !onStart && <button class="wide chief" onClick={shut}>{restoreWords.done}</button>,
       children: (
         <>
           <Days here={here} added={fresh} />
@@ -143,14 +149,17 @@ function useChoosing(from: string, free: boolean): Told {
       : said === cantAsk ? <button class="wide chief" onClick={() => void attempt(restoreWords.comparing, last.current)}>{restoreWords.retry}</button>
       : !from && <button class="wide chief" onClick={() => input.current!.click()}>{said ? restoreWords.other : restoreWords.choose}</button>,
     children: (
-      <input
-        ref={input} type="file" multiple hidden
-        onChange={(e) => {
-          const files = [...(e.currentTarget.files ?? [])]
-          e.currentTarget.value = '' // So the same one can be chosen again
-          if (files.length) void take(files)
-        }}
-      />
+      <>
+        {onStart && <Unlit />}
+        <input
+          ref={input} type="file" multiple hidden
+          onChange={(e) => {
+            const files = [...(e.currentTarget.files ?? [])]
+            e.currentTarget.value = '' // So the same one can be chosen again
+            if (files.length) void take(files)
+          }}
+        />
+      </>
     ),
   }
 }

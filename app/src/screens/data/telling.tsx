@@ -18,6 +18,16 @@ export const Said = ({ say, quiet = false }: Pick<Told, 'say' | 'quiet'>) => (
 // People read it here and type it on a computer, so a line only ends where there's a space.
 export const Command = ({ words }: { words: string }) => <code class="copied">{words.split(' ').map((one, i) => <span key={i}>{i ? ' ' : ''}<span class="unsplit">{one}</span></span>)}</code>
 
+// The same as a page, for a phone that isn't on this Clover yet, or not any longer
+export const OnPage = ({ say, more, quiet = false, foot, children }: Told) => (
+  <main class="place telling on-page">
+    <h1><Said say={say} quiet={quiet} /></h1>
+    {more && <p class="tells" role="status">{unbroken(more)}</p>}
+    {children}
+    <div class="ways-on">{foot}</div>
+  </main>
+)
+
 export const Telling = ({ say, more, quiet = false, foot, children }: Told) => (
   <Sheet title={<Said say={say} quiet={quiet} />} kind="telling" foot={foot}>
     {more && <p class="tells" role="status">{unbroken(more)}</p>}

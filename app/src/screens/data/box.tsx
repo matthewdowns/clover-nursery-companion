@@ -83,3 +83,6 @@ export function Box({ glow = 'fine', waves, view = '-60 -10 120 172', planter = 
     </svg>
   )
 }
+
+// With nothing to say: it's empty, or nobody knows how it's doing.
+export const Unlit = () => <div class="clover-wall"><Box glow="off" named={false} /></div>

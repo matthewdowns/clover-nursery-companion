@@ -64,7 +64,7 @@ export const isFull = { say: 'Clover is full.', more: 'Nothing new is saved. Wha
 export const restoreWords = {
   pick: 'Put entries back.', pickMore: 'Choose the file you downloaded. You’ll see what it adds first, and nothing that’s on Clover changes.', choose: 'Choose a file',
   reading: 'Reading the file.', comparing: 'Looking at what’s on Clover.', inFile: 'In the file', onPhone: 'On this phone', onClover: 'On Clover already',
-  add: 'Add them', addAnyway: 'Add what’s there', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Stop', goOn: 'Go on', leave: 'Leave it at that',
+  add: 'Add them', addAnyway: 'Add what’s there', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Stop', goOn: 'Go on', leave: 'Leave it at that', notNow: 'Not now',
   goes: 'You can close this. It goes on by itself.', waits: 'Clover is out of reach. This goes on when it’s back.', compares: 'Clover is comparing the rest.', file: 'The file', copy: 'This phone’s copy', stay: 'Keep this page open. This browser can’t pick it up again later.',
   nobody: 'Someone who isn’t here yet', notMe: 'None of these', whoAreYou: 'Which of these is you?', whoMore: 'The names are from the file.', inIt: 'That’s someone in the file.', onIt: 'That’s someone this phone knows.', leaveOut: 'Leave it out',
 } as const
