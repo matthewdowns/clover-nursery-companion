@@ -19,12 +19,12 @@ import { newPerson } from './save.ts'
 interface Wish {
   name: string
   may: May[]
-  length: Length
+  length?: Length // Without one, it ends when it did.
 }
 const { lengths } = words
 const lengthNames = Object.keys(lengths) as Length[]
 
-const Rights = ({ wish, onChange, named }: { wish: Wish; onChange: (wish: Wish) => void; named: boolean }) => (
+export const Rights = ({ wish, onChange, named }: { wish: Wish; onChange: (wish: Wish) => void; named: boolean }) => (
   <>
     {!named && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
     <fieldset class="choice">
@@ -50,9 +50,9 @@ function QR({ text, name }: { text: string; name: string }) {
   return <svg class="qr" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={name} shape-rendering="crispEdges"><path d={d} /></svg>
 }
 
-export function LetIn() {
+export function LetIn({ id }: { id: string }) {
   const [wish, setWish] = useState<Wish>({ name: '', may: ['feeds', 'diapers', 'sleep'], length: 'day' })
-  const [helper, setHelper] = useState(false)
+  const [helper, setHelper] = useState(id === 'helper')
   const [who, setWho] = useState<Person>() // The helper, if it's someone that Clover knows
   const [other, setOther] = useState(false) // The name isn't who it seems to be.
   const [made, setMade] = useState<{ phone: number; code: string; name: string }>()
@@ -88,7 +88,7 @@ export function LetIn() {
     }
     setBusy(false)
   }
-  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endOf(wish.length, lineAt(now.value, clover.zone.value).utc, clover.dayStart.value) })
+  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endOf(wish.length ?? 'day', lineAt(now.value, clover.zone.value).utc, clover.dayStart.value) })
   // If Clover goes out of reach halfway, a second try doesn't add them twice.
   const added = useRef(new Map<string, number>())
   const someoneNew = async (name: string) => {
