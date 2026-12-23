@@ -158,7 +158,10 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
     const before = await page.evaluate(() => scrollY)
     if (page.context().browser()!.browserType().name() === 'chromium') {
       const devtools = await page.context().newCDPSession(page)
-      await devtools.send('Input.synthesizeScrollGesture', { x: 195, y: 422, yDistance: 150, gestureSourceType: 'touch' })
+      const finger = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) => devtools.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: 195, y }] })
+      await finger('touchStart', 422)
+      for (let y = 432; y <= 582; y += 10) await finger('touchMove', y)
+      await finger('touchEnd')
       await until(() => page.evaluate((most) => scrollY < most, before - 100), `the page moves on from ${before}`)
     }
     await choose(page, 'Bloom')
