@@ -230,7 +230,7 @@ test('a parent looks after the phones, and others can ask to come in', async (t)
   await demo.ready
   const { api } = demo.clover
   const phones = (await api.access()).phones.map((one) => [one.phone, one.role, one.name])
-  assert.deepEqual(phones, [[1, 'parent', "Robin's phone"], [2, 'parent', "Ash's phone"], [3, 'helper', "Jo's phone"]])
+  assert.deepEqual(phones, [[1, 'parent', 'Robin'], [2, 'parent', 'Ash'], [3, 'helper', 'Jo']])
   const { phone, code } = await api.invite({ name: 'Night nurse', person: 3, may: ['diaper', 'lights'] })
   assert.match(code, /^\d{8}$/)
   const invited = (await api.access()).phones.find((one) => one.phone === phone)!

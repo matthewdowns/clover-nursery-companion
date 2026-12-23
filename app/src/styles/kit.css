@@ -11,7 +11,7 @@ button.row[data-pressed], label.row[data-pressed] { background: color-mix(in srg
 [data-size=large] .row > .name:not(:has(small)):has(+ .value) { flex-basis: auto; }
 [data-size=large] .row .value { max-width: 100%; }
 [data-size=large] .row > .icon { margin-left: auto; }
-.row small { display: block; margin-top: 1px; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
+.row small { display: block; margin-top: 1px; text-wrap: balance; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
 .row > .icon { flex: none; color: var(--sheet-soft); }
 .row .sign { flex: none; width: 28px; display: grid; place-items: center; }
 .note { padding: 8px 10px 0; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
