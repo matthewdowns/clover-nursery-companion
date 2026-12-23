@@ -13,6 +13,7 @@ import {
   byEntry, changed, creation, edited, makeCreated, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
+import { PhotoBox } from './photos.ts'
 import { movedChange } from './plan.ts'
 import { Restorer, type Unready } from './restore.ts'
 import { dayStartOf, membersOf, unitsOf, type Members } from './shared.ts'
@@ -66,6 +67,7 @@ export interface CloverOptions {
   tabs: (on: { told(): void; renamed(): void }) => Tabs
   openStream: OpenStream
   shelf?: Shelf // Holds a restore. In memory if it's left out.
+  photos?: PhotoBox // Keeps nothing if it's left out.
   pause?: Pause
   language?: string
   now?: () => number // Milliseconds
@@ -80,6 +82,7 @@ export class Clover {
   readonly api: Api
   readonly sync: Sync
   readonly restorer: Restorer // Restoring a backup, and "Put your entries back"
+  readonly photos: PhotoBox // The pictures on this phone
   #rest: Pause
   #eraseWith: { token: string; until: number } | null = null
   #keep: Keep
@@ -190,6 +193,7 @@ export class Clover {
     const language = options.language ?? globalThis.navigator?.language ?? ''
     this.units = computed(() => unitsOf(this.single('units'), language))
     this.#rest = options.pause ?? pause
+    this.photos = options.photos ?? new PhotoBox()
     this.restorer = new Restorer({
       api: options.api,
       shelf: options.shelf ?? new Shelf(),
@@ -571,6 +575,7 @@ export class Clover {
       throw outcome
     }
     this.#eraseWith = null
+    if (outcome) await this.photos.clear()
     void this.sync.poke('hello')
     return outcome ? { ok: true } : { ok: false, why: 'unsure' }
   }
@@ -612,12 +617,23 @@ export class Clover {
     }
   }
 
-  // Takes the copy, what's waiting and any restore off this phone. For one whose records a parent erased, once
+  // Takes the copy, what's waiting, the photos and any restore off this phone. For one whose records a parent erased, once
   // its person has been told and offered `copyBackup`.
   async forget() {
     await this.restorer.drop()
+    await this.photos.clear()
     await this.sync.forget()
   }
+
+  // Takes away the photos whose entries are gone. Once a day is enough.
+  tidyPhotos = () => this.photos.tidy((ids) => this.#keep.run(false, async (tx) => {
+    const out = new Map<string, Entry>()
+    for (const id of ids) {
+      const one = await tx.entry(id)
+      if (one) out.set(id, one)
+    }
+    return out
+  }), this.now())
 
   // ---- Joining ----
 

@@ -3,6 +3,7 @@ import { Api } from './api.ts'
 import { openDb } from './db.ts'
 import { takeCode } from './link.ts'
 import { openStream, openTabs } from './live.ts'
+import { PhotoBox } from './photos.ts'
 import { Shelf } from './shelf.ts'
 import { Clover } from './store.ts'
 
@@ -14,7 +15,7 @@ export async function openClover(): Promise<Clover> {
   } catch {
     // Some browsers throw instead of leaving it out. `storage` says that nothing is kept.
   }
-  const clover = new Clover({ api: new Api(), db: await openDb(factory), shelf: new Shelf(factory), tabs: openTabs, openStream })
+  const clover = new Clover({ api: new Api(), db: await openDb(factory), shelf: new Shelf(factory), photos: new PhotoBox(factory), tabs: openTabs, openStream })
   const look = () => clover.sync.setVisible(document.visibilityState === 'visible')
   document.addEventListener('visibilitychange', look)
   // Safari can bring back a whole page without a visibility event.
@@ -40,6 +41,7 @@ export {
 export type { StorageState } from './keep.ts'
 export { canRun, childrenOf, isFeed, kinds, type SingleKind } from './kinds.ts'
 export type { Held, SaveState, Seen, Waiting } from './model.ts'
+export { photoName, photoSize, takenAt, type NewPhoto, type Photo, type PhotoBox } from './photos.ts'
 export type { Choices, Match, Plan, Summary } from './plan.ts'
 export type { Ready, Restorer, Restoring, Unready } from './restore.ts'
 export {
@@ -50,6 +52,7 @@ export {
 export type { End, Pausing, Row } from './shelf.ts'
 export type { Clover, CopyState, LinkJoin, Outcome, Receipt, Refusal, StartedOver } from './store.ts'
 export type { Access, Link, Records, SyncState } from './sync.ts'
+export { unzip, zip, type Packed } from './zip.ts'
 export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTime, utcOf, type Day, type Zone } from './time.ts'
 export { elapsedMinutes, maybeForgotten, minutesBetween, sideSeconds } from './timers.ts'
 export type * from './types.ts'

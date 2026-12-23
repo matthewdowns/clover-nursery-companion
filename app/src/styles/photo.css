@@ -1,0 +1,5 @@
+.photo { display: grid; overflow: hidden; border-radius: 14px; background: color-mix(in srgb, currentColor 9%, transparent); }
+.photo img { width: 100%; height: 100%; object-fit: cover; animation: appear .3s; }
+.photo.elsewhere { place-content: center; padding: 12px; text-align: center; text-wrap: balance; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); }
+/* Bright pictures would light up a dark room. */
+[data-time=night] .photo img { filter: sepia(.75) saturate(.8) brightness(.42); }
