@@ -125,7 +125,7 @@ export async function faint(page: Page, within = '.app') {
       drop.fillRect(0, 0, 1, 1)
       const [r = 0, g = 0, b = 0, full = 0] = drop.getImageData(0, 0, 1, 1).data
       const a = (full / 255) * there
-      const place = at.map(Math.round) as [number, number, number, number]
+      const place = at.map(Math.floor) as [number, number, number, number] // Never a row past the edge, which would be black
       const [{ data: letters }, { data }] = [withWords.getImageData(...place), without.getImageData(...place)]
       const seen: { ratio: number; back: string }[] = []
       const inked = (i: number) => Math.abs(letters[i]! - data[i]!) + Math.abs(letters[i + 1]! - data[i + 1]!) + Math.abs(letters[i + 2]! - data[i + 2]!) > 30
