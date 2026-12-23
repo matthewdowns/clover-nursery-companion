@@ -1,7 +1,16 @@
 #include "Pipeline.h"
 #include <math.h>
+#include <string.h>
 
 namespace clover::lights {
+
+Layout layoutOf(const Fitted& fitted, uint8_t nightLimitPercent) {
+  uint8_t leds = 0;
+  for (uint8_t p = 0; p < fitted.plateCount; ++p) leds += fitted.ledsOnPlate[p];
+  return {fitted.plateCount,          fitted.ledsOnPlate,  leds,
+          strlen(fitted.byteOrder) == 4, fitted.milliampsPerChannel, fitted.capMilliamps,
+          nightLimitPercent};
+}
 
 float toDuty(uint8_t level) { return powf(float(level) / 255.0f, gammaExponent); }
 
@@ -41,14 +50,15 @@ Rendered render(const Rgbw plates[], const Layout& layout, const Limits& limits)
   }
   out.frame.count = led;
 
-  // Night limit, then the cap in force. Each scales the whole frame, so colours keep their hue.
+  // Night limit, then the cap in force, under the ceiling. Each scales the whole frame, so colours keep their hue.
   const float night = float(layout.capMilliamps) * layout.nightLimitPercent / 100.0f;
   if (limits.night && total > night) {
     out.scale = night / total;
     out.nightLimited = true;
   }
-  if (total * out.scale > limits.capMilliamps) {
-    out.scale = float(limits.capMilliamps) / total;
+  const float cap = limits.capMilliamps < ceilingMilliamps ? limits.capMilliamps : ceilingMilliamps;
+  if (total * out.scale > cap) {
+    out.scale = cap / total;
     out.capped = true;
   }
 

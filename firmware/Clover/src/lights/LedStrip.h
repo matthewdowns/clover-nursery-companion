@@ -15,13 +15,18 @@ class LedStrip {
   static constexpr uint16_t zeroHigh = 3, zeroLow = 9, oneHigh = 7, oneLow = 6;
   static constexpr uint32_t timeoutMs = 5;  // 14 LEDs take about 0.6 ms.
 
-  bool begin(uint8_t pin);
+  // byteOrder: the strip's, such as "GRBW"
+  bool begin(uint8_t pin, const char* byteOrder);
   // Sends one frame, in the strip's channel order. Returns false if the RMT refused it.
+  // It's always as long as the longest strip's, dark after the last LED, so lights this Clover was never
+  // told of stay dark too.
   bool send(const Frame& frame);
   bool ready() const { return ready_; }
 
  private:
   uint8_t pin_ = 0;
+  uint8_t channel_[4] = {};  // As places in red, green, blue and white
+  uint8_t channels_ = 0;
   bool ready_ = false;
   rmt_data_t symbols_[maxLeds * 4 * 8];
 };

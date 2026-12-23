@@ -5,6 +5,7 @@
 #pragma once
 #include <Arduino.h>
 #include <atomic>
+#include "../store/Fittings.h"
 #include "Connection.h"
 #include "HotspotNames.h"
 #include "HotspotRange.h"
@@ -21,7 +22,8 @@ class Network {
  public:
   static constexpr uint32_t rssiEveryMs = 1000;
 
-  void begin(Print& log);
+  // own: this Clover's name and its hotspot's, for as long as it runs. The radio is on once this is over.
+  void begin(Print& log, const Fittings::Values& own);
   void tick(uint32_t now);
 
   // Tries a new home network, and saves it once it has joined. False, with the reason in `why`, if it
@@ -65,6 +67,7 @@ class Network {
   void publish(uint32_t now);
 
   Print* log_ = nullptr;
+  const Fittings::Values* own_ = nullptr;
   Connection connection_;
   Ssid ssid_ = "";
   WifiPassword password_ = "";

@@ -58,6 +58,8 @@ class Settings {
   uint32_t version() const { return version_; }
   // Stores what changed. False if flash wouldn't take it, and then nothing changes until a restart.
   bool save(const Values& wanted);
+  // The same, for the main loop, which holds the flash gate already.
+  bool saveInLoop(const Values& wanted);
 
  private:
   mutable std::mutex lock_;

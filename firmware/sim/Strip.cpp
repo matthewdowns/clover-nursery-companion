@@ -1,10 +1,9 @@
 // The simulated SK6812 strip on D7. Each RMT frame is decoded bit by bit and its timing checked
 // against the SK6812RGBW and WS2812B datasheets. A bad frame stops the simulation: on the bench it
 // would show as a wrong colour or a flash.
-// The strip has the example device's LEDs and channel order.
 #include <Arduino.h>
 #include <math.h>
-#include "../Clover/src/Device.h"
+#include <string.h>
 #include "Sim.h"
 
 using sim::world;
@@ -44,7 +43,8 @@ bool rmtSetEOT(int pin, uint8_t level) {
 bool rmtWrite(int pin, rmt_data_t* data, size_t symbols, uint32_t) {
   sim::World& w = world();
   if (pin != D7 || !w.rmtStarted) return false;
-  const size_t channels = clover::device::channelCount;
+  static constexpr char names[] = "RGBW";
+  constexpr size_t channels = sizeof sim::stripOrder - 1;
   if (symbols % (8 * channels)) {
     fault("a frame that isn't a whole number of LEDs");
     return true;
@@ -73,9 +73,9 @@ bool rmtWrite(int pin, rmt_data_t* data, size_t symbols, uint32_t) {
     bytes[i / 8] = uint8_t(bytes[i / 8] << 1 | one);
   }
   // Each LED keeps the first data it sees and passes the rest on. Data past the last LED is lost.
-  for (size_t led = 0; led < clover::device::ledCount && led < length / channels; ++led) {
+  for (size_t led = 0; led < length / channels; ++led) {
     uint8_t values[4] = {};
-    for (size_t c = 0; c < channels; ++c) values[clover::device::channelOrder[c]] = bytes[led * channels + c];
+    for (size_t c = 0; c < channels; ++c) values[strchr(names, sim::stripOrder[c]) - names] = bytes[led * channels + c];
     w.strip[led] = {values[0], values[1], values[2], values[3]};
   }
   const double now = sim::stripMilliamps();

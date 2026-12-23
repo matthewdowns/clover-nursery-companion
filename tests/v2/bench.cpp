@@ -6,13 +6,14 @@
 #include <stdio.h>
 #include <string>
 #include "../../firmware/BenchTest/src/Bench.h"
-#include "Device.h"
 
 using namespace clover;
 
 namespace {
 
 constexpr uint32_t minute = 60000;
+constexpr uint8_t leds = 14;
+const lights::Fitted jewels {4, {1, 6, 1, 6}, "GRBW", 18, 150};
 
 struct FakeBoard : BenchBoard {
   std::string text;
@@ -24,7 +25,7 @@ struct FakeBoard : BenchBoard {
   uint32_t sent = 0;
 
   FakeBoard() {
-    frame.count = device::ledCount;
+    frame.count = leds;
     for (auto& led : frame.led) led.r = 255;
   }
   void say(const char* words) override { text += words; }
@@ -38,10 +39,10 @@ struct FakeBoard : BenchBoard {
   uint32_t sentKilobytes() override { return sent; }
 
   bool dark() const {
-    for (uint8_t i = 0; i < device::ledCount; ++i) {
-      if (!frame.led[i].dark()) return false;
+    for (const auto& led : frame.led) {
+      if (!led.dark()) return false;
     }
-    return frame.count == device::ledCount;
+    return true;
   }
   bool said(const char* words) {
     const bool found = text.find(words) != std::string::npos;
@@ -52,7 +53,7 @@ struct FakeBoard : BenchBoard {
 
 struct Rig {
   FakeBoard board;
-  Bench bench {board};
+  Bench bench {board, jewels};
   uint32_t now;
   uint16_t supplyMv = 5000;
 
@@ -172,14 +173,19 @@ void anyKey() {
 
 void lightLevels() {
   using L = BenchRun::Lights;
-  const auto milliamps = [](L lights) {
-    return lights::estimateMilliamps(Bench::frameFor(lights), device::milliampsPerChannel);
-  };
-  assert(milliamps(L::All) == device::ledCount * device::channelCount * device::milliampsPerChannel);
-  for (L one : {L::Red, L::Green, L::Blue, L::White}) {
-    assert(milliamps(one) == device::ledCount * device::milliampsPerChannel);
-  }
-  assert(milliamps(L::Cap) <= device::capMilliamps && milliamps(L::Cap) >= device::capMilliamps * 9 / 10);
+  Rig rig;
+  const auto milliamps = [&](L lights) { return lights::estimateMilliamps(rig.bench.frameFor(lights), 18); };
+  assert(milliamps(L::All) == leds * 4 * 18);
+  for (L one : {L::Red, L::Green, L::Blue, L::White}) assert(milliamps(one) == leds * 18);
+  assert(milliamps(L::Cap) <= 150 && milliamps(L::Cap) >= 135);
+
+  // A Clover that was never told of any lights has none to test.
+  const lights::Fitted none;
+  FakeBoard bare;
+  Bench without(bare, none);
+  without.begin("power on", 0);
+  for (const char* c = "fuse\nyes\n"; *c; ++c) without.key(From::Usb, *c, 100);
+  assert(!without.running() && bare.dark() && bare.said("This Clover has no lights."));
 
   // The fuse's frame is sent once, so lights a tripped fuse put out stay out. The cap's is repeated.
   Rig fuse;

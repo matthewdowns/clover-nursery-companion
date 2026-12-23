@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>
-#include "../Device.h"
 #include "../net/HotspotRange.h"
 #include "../net/Network.h"
 #include "Bundle.h"
@@ -201,12 +200,13 @@ esp_err_t Web::refuse(httpd_req_t* request, int status, const char* code, const 
 // that it points at this address.
 bool Web::ours(httpd_req_t* request, bool hotspot, char* host, size_t room) {
   if (!header(request, "Host", host, room)) return false;
+  const char* own = fittings_.values().hostname;
   char name[80];
-  snprintf(name, sizeof name, "%s.local", device::hostname);
-  if (strcasecmp(host, name) == 0 || strcasecmp(host, device::hostname) == 0) return true;
+  snprintf(name, sizeof name, "%s.local", own);
+  if (strcasecmp(host, name) == 0 || strcasecmp(host, own) == 0) return true;
   // mDNS adds a number, as in clover-2.local, when another device already has the name.
-  const size_t size = strlen(device::hostname);
-  if (strncasecmp(host, device::hostname, size) == 0 && host[size] == '-') {
+  const size_t size = strlen(own);
+  if (strncasecmp(host, own, size) == 0 && host[size] == '-') {
     const size_t digits = strspn(host + size + 1, "0123456789");
     if (digits && strcasecmp(host + size + 1 + digits, ".local") == 0) return true;
   }

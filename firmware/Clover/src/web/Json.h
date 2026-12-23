@@ -79,9 +79,9 @@ class JsonOut {
   void text(const char* value, size_t size);
   void text(const char* value);
   void base64(const uint8_t* data, size_t size);  // As a string
-  void flag(bool value) { word(value ? "true" : "false"); }
-  void null() { word("null"); }
-  void word(const char* raw);
+  void flag(bool value) { raw(value ? "true" : "false"); }
+  void null() { raw("null"); }
+  void raw(const char* json);  // Not `word`: Arduino.h has a macro of that name.
   size_t size() const { return out_.size(); }
 
   uint32_t retryAfter = 0;  // Seconds, beside an error that passes by itself

@@ -1,15 +1,17 @@
 // What each /api/v2 route does. Knows nothing of sockets, so tests call it directly. docs/v2/api.md
 // describes every route.
 //
-// Only the web server's task calls it. It never touches the main loop's objects, besides those with a
-// lock of their own: it reads what the loop publishes in StateStore and WifiBox, changes the flowers'
-// scenes, and leaves a phone's time, a new network or a restart in a small locked box for the loop to take.
+// Only the web server's task calls it, besides cable(). It never touches the main loop's objects, besides
+// those with a lock of their own: it reads what the loop publishes in StateStore and WifiBox, changes the
+// flowers' scenes, and leaves a phone's time, a new network or a restart in a small locked box for the loop
+// to take.
 #pragma once
 #include <mutex>
 #include "../core/StateStore.h"
 #include "../lights/Scenes.h"
 #include "../net/WifiBox.h"
 #include "../store/CareLog.h"
+#include "../store/Fittings.h"
 #include "../store/RoomHistory.h"
 #include "../store/Settings.h"
 #include "../store/StoreTask.h"
@@ -39,9 +41,9 @@ class Api {
   static constexpr size_t pageBytes = 65536;  // A list ends its page once its reply is this long.
 
   Api(CareLog& log, RoomHistory& room, StoreTask& task, Flash& flash, StateStore& state, Access& access,
-      Settings& settings, lights::Scenes& scenes, WifiBox& wifi)
+      Settings& settings, lights::Scenes& scenes, WifiBox& wifi, Fittings& fittings)
       : log_(log), room_(room), task_(task), flash_(flash), state_(state), access_(access), settings_(settings),
-        scenes_(scenes), wifi_(wifi) {}
+        scenes_(scenes), wifi_(wifi), fittings_(fittings) {}
   ~Api();
   Api(const Api&) = delete;
 
@@ -52,11 +54,18 @@ class Api {
   // 200, or the refusal's status with the refusal written.
   int allow(const ApiRequest& request, JsonOut& out) const;
 
+  // For the main loop: what a program at the other end of the USB cable asks, such as the install page. `line`
+  // is a route, then the JSON to post to it, if any. The answer is one line of JSON:
+  //   {"api":route,"reply":what the route answers,"status":its HTTP status}
+  // Whoever holds the cable holds the board, so nobody is asked who they are. It has only routes that never
+  // wait for the log or the files, and two of its own: device and code.
+  void cable(const char* line, uint32_t now, Buffer& out);
+
   // Whether the family's log holds anything, or might: such a Clover is never up for claiming.
   bool hasEntries() const;
   // For the main loop: the last time a phone sent, once.
   bool takeClock(uint32_t& utc, uint32_t& at);
-  // For the main loop: whether a parent asked for a restart, once, when the reply has had time to leave.
+  // For the main loop: whether somebody asked for a restart, once, when the reply has had time to leave.
   bool takeRestart(uint32_t now);
 
  private:
@@ -125,6 +134,13 @@ class Api {
   int lights(const ApiRequest& request, JsonOut& out);
   int cue(const ApiRequest& request, JsonOut& out);
   void writeLights(JsonOut& out, uint32_t now) const;
+  int overCable(const ApiRequest& request, JsonOut& out);
+  int device(JsonOut& out) const;
+  int tell(const ApiRequest& request, JsonOut& out);
+  int code(JsonOut& out) const;
+  void writeCode(JsonOut& out, const char* code) const;
+  // 200, or why the family's log can't be used, with the refusal written
+  int logReady(JsonOut& out) const;
 
   void apply(const Json& change, const ApiRequest& request, Result& result);
   void create(const Json& entry, const ApiRequest& request, Result& result);
@@ -155,6 +171,7 @@ class Api {
   Settings& settings_;
   lights::Scenes& scenes_;
   WifiBox& wifi_;
+  Fittings& fittings_;
   Scratch* scratch_ = nullptr;
 
   // What `now` needs from the whole log, worked out again only after something was saved.

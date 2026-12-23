@@ -28,8 +28,13 @@ struct Led {
   bool operator==(const Led& o) const { return r == o.r && g == o.g && b == o.b && w == o.w; }
   bool operator!=(const Led& o) const { return !(*this == o); }
 };
+// What's soldered to the simulated board, whatever its firmware was told: two flowers, each a plate with one LED
+// and a plate with six, of the kind with a white LED
+constexpr int stripPlates = 4;
+constexpr int stripLedsOn[stripPlates] = {1, 6, 1, 6};
 constexpr int stripLength = 14;
-constexpr double stripMilliampsPerChannel = 18;  // The simulated strip's draw for one channel at full
+constexpr char stripOrder[] = "GRBW";
+constexpr double stripMilliampsPerChannel = 18;  // One channel at full
 
 // A Wi-Fi network in range.
 struct AccessPoint {

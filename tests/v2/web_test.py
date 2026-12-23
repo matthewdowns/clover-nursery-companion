@@ -582,7 +582,7 @@ def hotspot(program, folder):
 
         before = until(lambda: len(minutes()) >= 2 and minutes())
         assert clover.ask("POST", "/api/v2/restart", second, {})[0] == 200
-        clover.said("A parent's phone asked for a restart")
+        clover.said("Asked to restart")
         assert clover.process.wait(PATIENCE) == 75  # The simulator's way to restart
         clover = Clover(program, folder, clover)
         assert clover.ask("GET", "/api/v2/now", second)[0] == 200

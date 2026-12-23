@@ -8,12 +8,24 @@ namespace clover::lights {
 
 constexpr uint8_t maxLeds = 14;
 constexpr uint8_t maxPlates = 4;
+// Nothing a board is told lifts the lights past this: the fuse holds 0.25 A in a cool room and less in a warm
+// case, and ordinary chargers must cope.
+constexpr uint16_t ceilingMilliamps = 150;
 
 struct Rgbw {
   uint8_t r = 0, g = 0, b = 0, w = 0;
   bool operator==(const Rgbw& o) const { return r == o.r && g == o.g && b == o.b && w == o.w; }
   bool operator!=(const Rgbw& o) const { return !(*this == o); }
   bool dark() const { return !(r | g | b | w); }
+};
+
+// The lights a board was built with: one kind of LED, on one chain
+struct Fitted {
+  uint8_t plateCount = 0;                // 0 for a Clover without lights
+  uint8_t ledsOnPlate[maxPlates] = {};   // In chain order
+  char byteOrder[5] = "";                // The order the strip takes its channels in, such as "GRBW"
+  uint16_t milliampsPerChannel = 0;      // One channel at full
+  uint16_t capMilliamps = 0;
 };
 
 struct Layout {
@@ -25,6 +37,9 @@ struct Layout {
   uint16_t capMilliamps;  // The family cap
   uint8_t nightLimitPercent;
 };
+
+// It points into `fitted`, which has to outlive it.
+Layout layoutOf(const Fitted& fitted, uint8_t nightLimitPercent);
 
 struct Limits {
   uint16_t capMilliamps;  // The cap in force: the family cap, less whatever the supply asks.

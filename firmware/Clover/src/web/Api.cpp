@@ -7,7 +7,6 @@
 #include <string.h>
 #include <algorithm>
 #include <new>
-#include "../Device.h"
 #include "../Version.h"
 #include "../update/Sha256.h"
 
@@ -316,12 +315,8 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
       !is("entries", false) && !is("handover", true)) {
     return notFound(out);
   }
-  switch (log_.state()) {
-    case CareLog::State::Loading: return starting(out);
-    case CareLog::State::Failed: return apiError(out, 503, "damaged", "Clover can't read its storage.");
-    case CareLog::State::Erasing: return erasing(out);
-    case CareLog::State::Ready: break;
-  }
+  const int ready = logReady(out);
+  if (ready != 200) return ready;
   if (is("join", true)) return join(request, out, token);
   if (access) return letIn(request, out);
   if (is("handover", true)) return handover(request, out);
@@ -338,6 +333,16 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   uint64_t id;
   if (strlen(request.path + 8) == 24 && strcmp(request.path + 24, "/history") == 0) memcpy(text, request.path + 8, 16);
   return readId(text, id) ? history(id, request, out) : notFound(out);
+}
+
+int Api::logReady(JsonOut& out) const {
+  switch (log_.state()) {
+    case CareLog::State::Loading: return starting(out);
+    case CareLog::State::Failed: return apiError(out, 503, "damaged", "Clover can't read its storage.");
+    case CareLog::State::Erasing: return erasing(out);
+    case CareLog::State::Ready: break;
+  }
+  return 200;
 }
 
 int Api::hello(const ApiRequest& request, JsonOut& out) const {
@@ -1674,14 +1679,19 @@ int Api::handover(const ApiRequest& request, JsonOut& out) {
     return hold ? apiError(out, 403, "hold_button", "A phone has used this code already. Hold Clover's button again for a new one.")
                 : holdButton(out);
   }
-  char link[64];
-  snprintf(link, sizeof link, "http://%s.local/#join=%s", device::hostname, code);
   out.open('{');
-  out.key("code").text(code);
-  out.key("link").text(link);
+  writeCode(out, code);
   out.key("left").number(left / 1000);
   out.close('}');
   return 200;
+}
+
+// A code for one phone, and the link that lets it in
+void Api::writeCode(JsonOut& out, const char* code) const {
+  char link[64];
+  snprintf(link, sizeof link, "http://%s.local/#join=%s", fittings_.values().hostname, code);
+  out.key("code").text(code);
+  out.key("link").text(link);
 }
 
 // The main loop saves everything first, then restarts.
@@ -1876,6 +1886,143 @@ int Api::health(const ApiRequest& request, JsonOut& out) const {
   out.key("free").number(ESP.getFreeHeap());
   out.key("freePsram").number(ESP.getFreePsram());
   out.close('}');
+  out.close('}');
+  return 200;
+}
+
+void Api::cable(const char* line, uint32_t now, Buffer& reply) {
+  char path[24] = "";
+  const size_t length = strcspn(line, " ");
+  if (length < sizeof path && soundUtf8(line, length)) memcpy(path, line, length);
+  const char* json = line + length + strspn(line + length, " ");
+  ApiRequest request;
+  request.path = path;
+  request.now = now;
+  request.post = *json;
+  request.body = Json::parse(json, strlen(json));
+  JsonOut out(reply);
+  out.open('{');
+  out.key("api").text(path);
+  out.key("reply");
+  const bool sound = !request.post || request.body.isObject();
+  const int status = sound ? overCable(request, out) : badRequest(out, "That wasn't sound JSON.");
+  out.key("status").number(status);
+  out.close('}');
+  reply.append("\n");
+}
+
+int Api::overCable(const ApiRequest& request, JsonOut& out) {
+  auto is = [&](const char* path, bool post) { return request.post == post && strcmp(request.path, path) == 0; };
+  if (is("hello", false)) return hello(request, out);
+  if (is("device", false)) return device(out);
+  if (is("device", true)) return tell(request, out);
+  if (is("wifi", false)) return wifi(out);
+  if (is("wifi", true)) return useNetwork(request, out);
+  if (is("wifi/networks", false)) return networks(request, out);
+  if (is("code", false)) return code(out);
+  if (is("lights/cue", true)) return cue(request, out);
+  if (is("restart", true)) return restart(request, out);
+  return notFound(out);
+}
+
+// What this board goes by from its next start, in the form of device.json. It has the hotspot's password, so
+// it's only ever for the cable.
+int Api::device(JsonOut& out) const {
+  const Fittings::Values& told = fittings_.next();
+  const Settings::Values values = settings_.values();
+  out.open('{');
+  out.key("lights").open('{');
+  Fittings::write(out, told.lights);
+  out.key("nightLimitPercent").number(values[Setting::NightLimitPercent]);
+  out.close('}');
+  out.key("room").open('{');
+  out.key("darkLux").number(values[Setting::DarkLux], 1);
+  out.key("lightLux").number(values[Setting::LightLux], 1);
+  out.close('}');
+  out.key("time").open('{');
+  out.key("timezone").text(values.zoneRule);
+  const unsigned from = unsigned(values[Setting::QuietStartMinute]), to = unsigned(values[Setting::QuietEndMinute]);
+  char quiet[24];
+  snprintf(quiet, sizeof quiet, "%02u:%02u-%02u:%02u", from / 60, from % 60, to / 60, to % 60);
+  out.key("quietHours").text(quiet);
+  out.close('}');
+  out.key("network").open('{');
+  out.key("hostname").text(told.hostname);
+  out.key("hotspotName").text(told.hotspotName);
+  out.key("hotspotPassword").text(told.hotspotPassword);
+  out.close('}');
+  // False until somebody has said which lights it has, or that it has none
+  out.key("lightsKnown").flag(told.lightsTold || told.lights.plateCount);
+  out.key("restart").flag(fittings_.waiting());  // Some of this waits for one.
+  out.close('}');
+  return 200;
+}
+
+namespace {
+
+// Those of device.json's values that a parent can change in the app too
+bool takeSetting(const char* section, const char* name, const Json& value, Settings::Values& values) {
+  auto is = [&](const char* in, const char* what) { return strcmp(section, in) == 0 && strcmp(name, what) == 0; };
+  if (is("lights", "nightLimitPercent")) return value.number(values[Setting::NightLimitPercent]);
+  if (is("room", "darkLux")) return value.number(values[Setting::DarkLux], 1);
+  if (is("room", "lightLux")) return value.number(values[Setting::LightLux], 1);
+  if (is("time", "timezone")) {
+    values.zoneName[0] = '\0';  // The rule alone doesn't say.
+    return value.text(values.zoneRule, sizeof values.zoneRule);
+  }
+  char text[12];
+  unsigned from, fromMinute, to, toMinute;
+  if (!is("time", "quietHours") || !value.text(text, sizeof text) || strlen(text) != 11 ||
+      sscanf(text, "%2u:%2u-%2u:%2u", &from, &fromMinute, &to, &toMinute) != 4 || fromMinute > 59 || toMinute > 59) {
+    return false;
+  }
+  values[Setting::QuietStartMinute] = from * 60 + fromMinute;
+  values[Setting::QuietEndMinute] = to * 60 + toMinute;
+  return true;
+}
+
+}  // namespace
+
+// Any part of device.json. All of what was sent is stored, or none of it. `"lights": null` forgets what this
+// board was told of its lights, so it has the build's again.
+int Api::tell(const ApiRequest& request, JsonOut& out) {
+  Fittings::Values told = fittings_.next();
+  Settings::Values values = settings_.values();
+  bool settings = false;
+  for (Json section = request.body.first(); section.present(); section = section.next()) {
+    char in[16] = "", name[24] = "", both[48];
+    section.key(in, sizeof in);
+    if (section.isNull() && strcmp(in, "lights") == 0) {
+      told.lights = Fittings::defaults().lights;
+      told.lightsTold = false;
+    } else if (!section.isObject()) {
+      return wrongSetting(out, in);
+    }
+    for (Json value = section.first(); value.present(); value = value.next()) {
+      value.key(name, sizeof name);
+      if (Fittings::take(in, name, value, told)) continue;
+      snprintf(both, sizeof both, "%s.%s", in, name);
+      if (!takeSetting(in, name, value, values)) return wrongSetting(out, both);
+      settings = true;
+    }
+  }
+  if (const char* wrong = Settings::wrong(values)) return wrongSetting(out, wrong);
+  if (!fittings_.save(told) || (settings && !settings_.saveInLoop(values))) return notSaved(out);
+  return device(out);
+}
+
+// The setup code for the first phone, as `join` prints it
+int Api::code(JsonOut& out) const {
+  const int ready = logReady(out);
+  if (ready != 200) return ready;
+  Access::Code code;
+  if (!access_.setupCode(hasEntries(), code)) {
+    return access_.state(hasEntries()) == Access::State::Recovery
+               ? holdButton(out)
+               : apiError(out, 409, "joined", "A phone has joined already. A parent's phone can let in others.");
+  }
+  out.open('{');
+  writeCode(out, code);
   out.close('}');
   return 200;
 }

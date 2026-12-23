@@ -112,16 +112,18 @@ Settings::Values Settings::values() const {
 }
 
 bool Settings::save(const Values& wanted) {
-  {
-    std::lock_guard<std::mutex> burst(flashGate());
-    Preferences flash;
-    if (!flash.begin(space, false, partition)) return false;
-    const bool ok = putAll(flash, wanted);
-    // Part of a refused change mustn't turn up after a restart.
-    if (!ok) putAll(flash, values());
-    flash.end();
-    if (!ok) return false;
-  }
+  std::lock_guard<std::mutex> burst(flashGate());
+  return saveInLoop(wanted);
+}
+
+bool Settings::saveInLoop(const Values& wanted) {
+  Preferences flash;
+  if (!flash.begin(space, false, partition)) return false;
+  const bool ok = putAll(flash, wanted);
+  // Part of a refused change mustn't turn up after a restart.
+  if (!ok) putAll(flash, values());
+  flash.end();
+  if (!ok) return false;
   {
     std::lock_guard<std::mutex> hold(lock_);
     values_ = wanted;

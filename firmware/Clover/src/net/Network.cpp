@@ -4,7 +4,6 @@
 #include <WiFi.h>
 #include <esp_netif_net_stack.h>
 #include <string.h>
-#include "../Device.h"
 #include "HotspotGuard.h"
 
 namespace clover {
@@ -60,8 +59,9 @@ HomeNetwork homeNetwork() {
   return {{ip[0], ip[1], ip[2], ip[3]}, {mask[0], mask[1], mask[2], mask[3]}};
 }
 
-void Network::begin(Print& log) {
+void Network::begin(Print& log, const Fittings::Values& own) {
   log_ = &log;
+  own_ = &own;
   Preferences saved;
   if (saved.begin(store, true)) {
     char home[homeSize] = "";
@@ -77,7 +77,7 @@ void Network::begin(Print& log) {
   }
   // The firmware keeps the network itself and does its own reconnecting, with back-off.
   WiFi.persistent(false);
-  WiFi.setHostname(device::hostname);
+  WiFi.setHostname(own.hostname);
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(false);
   WiFi.onEvent(
@@ -165,7 +165,7 @@ void Network::act(NetAction action) {
         WiFi.disconnect(false, false, 0);
       }
       if (openHotspot()) {
-        log_->printf("Setup hotspot on: %s. %s\n", device::hotspotName,
+        log_->printf("Setup hotspot on: %s. %s\n", own_->hotspotName,
                      saved_ ? "It closes in 15 minutes." : "It stays on until a home network is saved.");
       } else {
         log_->println("The setup hotspot didn't start.");
@@ -183,7 +183,8 @@ bool Network::openHotspot() {
   const uint8_t (&own)[4] = hotspotAddress();
   const IPAddress address(own[0], own[1], own[2], own[3]);
   WiFi.mode(WIFI_AP_STA);
-  if (WiFi.softAP(device::hotspotName, device::hotspotPassword) &&
+  // Without a password it would be open to the whole street.
+  if (own_->hotspotPassword[0] && WiFi.softAP(own_->hotspotName, own_->hotspotPassword) &&
       WiFi.softAPConfig(address, address, IPAddress(255, 255, 255, 0))) {
     guard();
     return true;
@@ -236,9 +237,9 @@ void Network::trialDone(Trial trial) {
 
 void Network::startName() {
   if (nameStarted_) return;
-  nameStarted_ = MDNS.begin(device::hostname);
+  nameStarted_ = MDNS.begin(own_->hostname);
   if (!nameStarted_) return;
-  log_->printf("Local name: %s.local\n", device::hostname);
+  log_->printf("Local name: %s.local\n", own_->hostname);
   // How Home Assistant finds Clover. The radio's own address never changes, and says nothing about the family.
   MDNS.addService("clover", "tcp", 80);
   MDNS.addServiceTxt("clover", "tcp", "id", WiFi.macAddress().c_str());
@@ -369,11 +370,11 @@ void Network::printStatus(Print& out, uint32_t now) const {
   if (hotspot()) {
     char own[16];
     hotspotAddressText(own);
-    out.printf("Hotspot: %s, %s, %u connected", device::hotspotName, own, unsigned(WiFi.softAPgetStationNum()));
+    out.printf("Hotspot: %s, %s, %u connected", own_->hotspotName, own, unsigned(WiFi.softAPgetStationNum()));
     if (saved_) out.printf(", closes in %lu s", (unsigned long)(connection_.hotspotLeftMs(now) / 1000));
     out.println();
   }
-  out.printf("Local name: %s.local%s\n", device::hostname, nameStarted_ ? "" : " (not started yet)");
+  out.printf("Local name: %s.local%s\n", own_->hostname, nameStarted_ ? "" : " (not started yet)");
   if (problem(now)) out.println("The status is amber: Wi-Fi is weak or has been down for 3 minutes.");
 }
 

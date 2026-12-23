@@ -21,8 +21,10 @@ class Web {
   static constexpr size_t changesMax = 65536;     // Of a body with changes or a backup's entries in it
   static constexpr size_t bodyMax = 4096;         // Of any other
 
-  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state, lights::Scenes& scenes)
-      : api_(api), access_(access), log_(log), settings_(settings), state_(state), scenes_(scenes) {}
+  Web(Api& api, Access& access, CareLog& log, Settings& settings, StateStore& state, lights::Scenes& scenes,
+      const Fittings& fittings)
+      : api_(api), access_(access), log_(log), settings_(settings), state_(state), scenes_(scenes),
+        fittings_(fittings) {}
 
   // Starts the server. Other modules register their routes on server() before serve().
   bool begin();
@@ -81,6 +83,7 @@ class Web {
   Settings& settings_;
   StateStore& state_;
   lights::Scenes& scenes_;
+  const Fittings& fittings_;
   httpd_handle_t server_ = nullptr;
   Patience patience_;
   Buffer reply_;

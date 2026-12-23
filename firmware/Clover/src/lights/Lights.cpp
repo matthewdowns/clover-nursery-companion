@@ -1,15 +1,14 @@
 #include "Lights.h"
-#include "../Device.h"
 
 namespace clover {
 
 using namespace lights;
 
-Lights::Lights()
-    : layout_ {device::plateCount,          device::ledsOnPlate,        device::ledCount,
-               device::channelCount == 4,   device::milliampsPerChannel, device::capMilliamps,
-               device::nightLimitPercent},
-      scenes_(device::plateCount) {}
+bool Lights::begin(uint8_t pin, const Fitted& fitted) {
+  layout_ = layoutOf(fitted, layout_.nightLimitPercent);
+  scenes_.setPlates(fitted.plateCount);
+  return strip_.begin(pin, fitted.byteOrder);
+}
 
 void Lights::tick(uint32_t now, const LightInputs& in) {
   if (started_ && now - lastFrame_ < frameMs) return;

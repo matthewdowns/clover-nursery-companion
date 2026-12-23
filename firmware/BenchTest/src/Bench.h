@@ -41,7 +41,8 @@ class Bench {
   static constexpr uint32_t quietMs = 300;  // After a key stops a run, the rest of that typing is dropped.
   static constexpr uint16_t passMv = 4750;  // The supply check's limit in docs/v2/wiring.md
 
-  explicit Bench(BenchBoard& board) : board_(board) {}
+  // fitted: the lights this board has, for as long as it runs
+  Bench(BenchBoard& board, const lights::Fitted& fitted) : board_(board), fitted_(fitted) {}
 
   // Sends a dark frame first: LEDs hold their last colour through a restart of the chip.
   void begin(const char* resetReason, uint32_t now);
@@ -57,7 +58,7 @@ class Bench {
   bool traffic() const { return run_ && run_->traffic; }
 
   static const BenchRun* find(const char* name);
-  static lights::Frame frameFor(BenchRun::Lights lights);
+  lights::Frame frameFor(BenchRun::Lights lights) const;
 
  private:
   struct Line {
@@ -77,6 +78,7 @@ class Bench {
   void report(uint32_t now);
 
   BenchBoard& board_;
+  const lights::Fitted& fitted_;
   const char* reset_ = "unknown";
   SupplyMonitor supply_;  // Since the start
   SupplyMonitor during_;  // This run only
