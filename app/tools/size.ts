@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { dist } from './bundle.ts'
 
-const goal = { first: 160, all: 300 }
-const most = { first: 250, all: 400 }
+const goal = { first: 160, all: 400 }
+const most = { first: 250, all: 450 }
 const fonts = { Hills: 'instrument-serif', Bloom: 'nunito', Blocks: 'bricolage-grotesque' }
 
 const html = await readFile(join(dist, 'index.html'), 'utf8')

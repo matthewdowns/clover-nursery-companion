@@ -972,19 +972,21 @@ No router, chart, date or CSS library. Node 22 or newer is needed only to build 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 
 ```
-python3 tools/v2.py sim --web 8080 --app-dir app/dist          this computer
-python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your network too
+python3 tools/v2.py sim --web 8080          this computer
+python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 ```
 
 **Security policy:** pages carry `default-src 'self'; img-src 'self' blob:`. The `blob:` is for photos, which the app draws from the phone's own storage. One small script is part of the page itself, and the policy names it by its hash. It picks day or night before the first paint, and it loads the page again if one of the app's files got lost on the way, which it couldn't do as a file. No other inline script runs. Setting `element.style` from a script is allowed.
 
 **Size,** compressed:
 
-| HTML | CSS | JavaScript for Today, night and logging | Other JavaScript | Fonts | Icons | First load | Everything |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 14 KB | 20 KB | 80 KB | 60 KB | About 40 KB for each look | 6 KB | **160 KB** | **300 KB** |
+| | Page | CSS | JavaScript for Today, night and logging | Other JavaScript | Fonts | Icons | First load | Everything |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Now | 2 KB | 48 KB | 93 KB | 147 KB | 17 to 41 KB, of the phone's own look | 13 KB | 143 KB | 394 KB |
+| Goal | | | | | | | **160 KB** | **400 KB** |
 
-- CI fails above 250 KB for the first load, or 400 KB in all.
+- CI fails above 250 KB for the first load, or 450 KB in all.
+- Only the first load is waited for. The rest comes once Today is on the screen, and phones keep all of it until Clover is updated.
 - The whole firmware, app included, must stay under 2,831,155 bytes: 90 % of its slot. `tools/v2.py` checks it.
 - At most 6 requests before Today can be used.
 - On home Wi-Fi with a warm cache, the first tile works within 1 s of opening, on a four-year-old mid-range phone.
