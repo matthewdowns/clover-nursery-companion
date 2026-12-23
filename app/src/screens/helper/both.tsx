@@ -85,8 +85,8 @@ function hills(canvas: HTMLCanvasElement): Paint {
     const words = [...hero.querySelectorAll<HTMLElement>('h1 > span, .slot')]
     const [right, bottom] = [Math.max(...words.map((one) => one.offsetLeft + one.offsetWidth)), Math.max(...words.map((one) => one.offsetTop + one.offsetHeight))]
     drawRidges(ctx, {
-      w, h, words: { right, bottom: w < 360 ? -80 : bottom }, ground: h + 60, hour: hours.value % 24, night: night.value ? 1 : 0, red: choices.value.night === 'red', rise: 1,
-      ridges: [...hero.querySelectorAll<HTMLElement>('.kid')].map((one) => ({ y: one.offsetTop + 6, ago: undefined, high: 0.62, breath: 0 })),
+      w, h, words: { right, bottom }, full: true, ground: h + 60, hour: hours.value % 24, night: night.value ? 1 : 0, red: choices.value.night === 'red', rise: 1,
+      ridges: [...hero.querySelectorAll<HTMLElement>('.kid')].map((one) => ({ y: one.offsetTop, ago: undefined, high: 0.62, breath: 0 })),
     })
     return false
   }

@@ -49,7 +49,7 @@ function Shelf({ one }: { one: Child }) {
         {!noFeeds.value && (
           <button class="eat" onClick={forThem(number, () => press(main.act, true))}>
             <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}</Unseen></b> <small>{key.small}{key.ago && <i> ago</i>}</small></span>
+            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && <Unseen> ago</Unseen>}</small></span>
           </button>
         )}
         {!off.value.has('diaper') && (
@@ -59,7 +59,7 @@ function Shelf({ one }: { one: Child }) {
           </>
         )}
         {!off.value.has('sleep') && (asleep
-          ? <button class="nod" aria-label={shelfWords.wokeUp(name)} onClick={forThem(number, wakeUp)}><Icon name="sun" size={20} /><span>{keys.awake}</span></button>
+          ? <button class="nod woke" aria-label={shelfWords.wokeUp(name)} onClick={forThem(number, wakeUp)}><Icon name="sun" size={20} /><span>{keys.awake}</span></button>
           : <button class="nod" aria-label={shelfWords.isAsleep(name)} onClick={forThem(number, fallAsleep)}><Icon name="moon" size={20} /><span>{shelfWords.asleep}</span></button>)}
       </div>
     </section>

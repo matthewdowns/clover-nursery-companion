@@ -20,7 +20,8 @@ export function dialIn(page: HTMLElement, w: number) {
   const top = Math.round(w * 0.06)
   const { floor, beside: apart } = floorOf(page)
   const dock = apart ? floor + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
-  const room = floor - top - 6
+  // With shelves beside it, what was just written down stands at the bottom of the picture.
+  const room = (apart && shelved.value ? page.querySelector<HTMLElement>('.slot')!.offsetTop : floor) - top - 6
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
   // The words in the dial can't grow. Where they'd be too small to read, they stand by themselves.
   const small = document.documentElement.dataset.size === 'large' && !(expecting.value && fits > 0.8)

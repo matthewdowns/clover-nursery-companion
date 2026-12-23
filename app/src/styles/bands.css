@@ -62,6 +62,30 @@
   .nap .factual { color: var(--main-ink); --number: var(--main-ink); }
   .factual .opens { display: none; }
 }
+/* A block that's too narrow for a number beside its name has it below. */
+@container band (max-width: 17em) {
+  .factual { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .band .factual h2 { line-height: calc(20 * var(--px)); }
+  .factual b { font-size: calc(24 * var(--px)); line-height: .92; }
+}
+@container band (max-width: 17em) and (max-height: 15.3em) { .band :is(.nap, .diaper) .buttons button { padding-top: calc(43 * var(--px)); } }
+/* With even less height, as for three children on a small phone, the feed's number stands beside its name too. */
+@container band (max-height: 12.8em) {
+  .band .block.fed { display: grid; grid-template: 'lead look' calc(28 * var(--px)) 'detail detail' minmax(0, 1fr) 'buttons buttons' auto / auto minmax(0, 1fr); }
+  .band .fed h2 { grid-area: lead; }
+  .band .fed .digits { grid-area: look; margin: 2px 8px 3px 14px; }
+  .band .fed .digits p { left: auto; right: 0; }
+  .band .fed .digits.words { grid-column: 1 / -1; margin: 2px 10px; }
+  .band .fed .digits.words p { position: static; flex-direction: row; gap: .3em; margin: 0; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.02em; }
+  .band .fed .detail { grid-area: detail; padding: 0; }
+  .band .fed .buttons { grid-area: buttons; }
+}
+/* And then the page scrolls. What was just written down stays in sight. */
+@media (max-height: 640px) {
+  [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; overscroll-behavior: contain; }
+  .band { min-height: 10em; }
+  .band ~ .slot { position: sticky; bottom: 0; z-index: 2; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
+}
 @media (max-height: 640px) { [data-look=blocks] .shelved .slot { --slot: 82px; } }
 
 /* Text so large that nothing fits beside anything: the page scrolls. */

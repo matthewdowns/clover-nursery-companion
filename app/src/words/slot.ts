@@ -15,7 +15,7 @@ export const sameQuestion = (theirs: Entry, by: string, local: Local, itemName =
 
 export function stillQuestion(entry: Entry, now: number, whose = ''): string {
   const still = `till ${entry.kind === 'sleep' ? 'asleep' : entry.kind === 'pump' ? 'pumping' : 'feeding'}?`
-  const what = whose ? `Is ${whose} s${still}` : `S${still}`
+  const what = whose ? `${/ and /.test(whose) ? 'Are' : 'Is'} ${whose} s${still}` : `S${still}`
   const minutes = since(entry.at, now)
   return minutes === undefined ? what : `${what} Started ${ago(minutes)}.`
 }

@@ -21,20 +21,28 @@
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf .whom > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: calc(16 * var(--px)); }
-.shelf .pair .nod { flex: 1.62; }
-.shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 8px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
-.eat .disc { width: 42px; height: 42px; font-size: 26px; }
+.shelf .pair .nod { flex: 1.62; white-space: nowrap; }
+.shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 7px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
+.eat .disc { width: 38px; height: 38px; font-size: 24px; }
 .eat .since { min-width: 0; text-align: left; white-space: nowrap; }
 .eat .since :is(b, small) { display: block; }
 .eat .since b { font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.3px; }
-/* "ago" is only there if it fits. */
-.eat .since small { display: flex; flex-wrap: wrap; height: calc(19 * var(--px)); overflow: hidden; font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
+.eat .since small { font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
 .eat .since small:empty { display: none; }
-.eat .since i { font-style: normal; margin-left: .25em; }
+.eat .since i { font-style: normal; }
+@container shelf (min-width: 24em) {
+  .shelf .pair .eat { gap: 8px; }
+  .eat .disc { width: 42px; height: 42px; font-size: 26px; }
+}
+@container shelf (min-width: 20.6em) and (max-width: 25em) { .shelf .woke .icon { display: none; } } /* Its words are longer. */
+@container shelf (max-width: 22em) {
+  .shelf .pair .eat { gap: 6px; padding: 0 5px; }
+  .eat .disc { width: 34px; height: 34px; }
+}
 @container shelf (max-width: 20.6em) {
   .shelf .pair { gap: 5px; }
-  .shelf .pair .eat { flex-basis: 35%; gap: 6px; padding: 0 5px; }
-  .eat .disc { width: 34px; height: 34px; font-size: 21px; }
+  .shelf .pair .eat { flex-basis: 35%; }
+  .eat .since i { position: absolute; clip-path: inset(50%); } /* Whoever hears it still gets the whole. */
   .shelf .pair .nod { flex: 1.2; flex-direction: column; gap: 1px; font-size: calc(13 * var(--px)); }
 }
 
@@ -42,8 +50,18 @@
   .shelf .whom p { flex-basis: 100%; white-space: normal; }
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
+  .eat .disc { width: 42px; height: 42px; font-size: 26px; }
   .shelf .pair .nod { font-size: calc(16 * var(--px)); }
   .shelf .pair .nod .icon { display: none; }
+  .eat .since i { position: static; clip-path: none; }
+}
+
+/* Three of them on a low phone: the picture keeps its room, and the page scrolls. */
+@media (max-height: 640px) and (max-width: 539px) {
+  .page.shelved:has(.shelf ~ .shelf ~ .shelf) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 8px; overflow: hidden auto; overscroll-behavior: contain; background: var(--ground); }
+  .shelved:has(.shelf ~ .shelf ~ .shelf) .picture { flex: 1 0 auto; }
+  [data-look=hills] .shelved:has(.shelf ~ .shelf ~ .shelf) .picture { padding-bottom: 84px; }
+  .app:has(.shelf ~ .shelf ~ .shelf) .tabs { background: var(--ground); }
 }
 
 /* An older one, on one line */
@@ -75,6 +93,8 @@
 @keyframes turned { from { opacity: 0; transform: translateX(calc(var(--way) * 90px)); } }
 
 /* ---- Hills ---- */
+/* It covers the land, so it's as solid as the ground. */
+[data-look=hills] .receipt.fixable { background: linear-gradient(var(--receipt) 0 0), var(--ground); }
 [data-look=hills] .shelved header { position: absolute; right: 24px; top: calc(12px + var(--top)); padding: 0; }
 [data-look=hills] .shelved .words { padding-top: calc(10px + var(--top)); }
 [data-look=hills] .shelved .lead { max-width: calc(100% - 88px); font-size: calc(22 * var(--px)); line-height: calc(27 * var(--px)); letter-spacing: -.3px; }

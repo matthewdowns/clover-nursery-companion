@@ -21,6 +21,7 @@ interface RidgesScene {
   red: boolean
   rise: number
   ridges: readonly Ridge[]
+  full?: boolean // Names and buttons stand on these hills too, so they're deeper, and so is the sky.
 }
 
 const sunUp = 7.2
@@ -49,9 +50,9 @@ const light = (hex: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 // As much darker as white words on it need
-function under(tone: string, dark: string): string {
+function under(tone: string, dark: string, most = 0.17): string {
   let out = tone
-  for (let k = 0.08; light(out) > 0.17 && k < 1; k += 0.08) out = mix(tone, dark, k)
+  for (let k = 0.08; light(out) > most && k < 1; k += 0.08) out = mix(tone, dark, k)
   return out
 }
 
@@ -100,7 +101,8 @@ function moon(ctx: Ctx, s: RidgesScene, tone: string, halo = 0) {
 function byDay(ctx: Ctx, s: RidgesScene) {
   const p = paints(s.hour)
   const first = s.ridges[0]?.y ?? s.ground
-  skyOf(ctx, { w: s.w, h: s.h, words: s.words.bottom, base: first }, p.sky)
+  skyOf(ctx, { w: s.w, h: s.h, words: s.words.bottom, base: s.full ? Math.max(first, s.words.bottom / 0.74) : first }, p.sky)
+  const most = s.full ? 0.12 : undefined
 
   // The sun rises from the valley. After a long greeting it stays low, and shows half.
   const up = clamp((s.hour - sunUp) / (sunDown - sunUp), -0.1, 1.1)
@@ -109,7 +111,9 @@ function byDay(ctx: Ctx, s: RidgesScene) {
   const clear = beside < s.w * edge
   const x = clear ? beside : s.w * 0.55
   const y = lerp(first + 24, Math.min(clear ? s.words.bottom - 14 : s.words.bottom + r, first - 8), Math.sin(Math.PI * clamp(up)) ** 0.7)
-  if (up > -0.1 && up < 1.1) {
+  if (s.full && s.w < 360) {
+    // There's no room beside the words for a sun.
+  } else if (up > -0.1 && up < 1.1) {
     glow(ctx, x, y, 150, fall(p.halo, 0.6))
     disc(ctx, x, y, r, p.disc)
   } else {
@@ -119,12 +123,12 @@ function byDay(ctx: Ctx, s: RidgesScene) {
   const tones = [p.ridge[3]!, mix(p.ridge[3]!, p.front[0]!, 0.55), p.front[0]!]
   s.ridges.forEach((one, i) => {
     const next = s.ridges[i + 1]?.y ?? s.ground
-    const tone = under(tones[i]!, p.ground)
+    const tone = under(tones[i]!, p.ground, most)
     trace(ctx, s, i)
     body(ctx, s, s.h)
     const down = ctx.createLinearGradient(0, one.y - 40, 0, Math.min(next + 20, s.ground))
     down.addColorStop(0, tone)
-    down.addColorStop(1, i === s.ridges.length - 1 ? p.ground : under(mix(tone, p.haze[3]!, 0.5), p.ground))
+    down.addColorStop(1, i === s.ridges.length - 1 ? p.ground : under(mix(tone, p.haze[3]!, 0.5), p.ground, most))
     ctx.fillStyle = down
     ctx.fill()
     trace(ctx, s, i)

@@ -14,19 +14,19 @@ export const tight = (words: string) => words.split(',')[0]!
 
 // ---- A shelf ----
 
-// "Left, 1 h 15 ago" on the key says what it does, and why now. Whoever hears it gets the name and the rest around it.
+// "Left, fed 1 h 15" on the key says what it does, and why now. Whoever hears it gets the name and the rest around it.
 export interface Key {
   before: string
   name: string
   after: string
   small: string
-  ago: boolean
+  fed: boolean // It's how long ago the last feed was.
 }
 export function feedKey(name: string, { main, running }: FeedSay, here: Here): Key {
   const one = feedToTell(here)
   const minutes = one && since(one.at, here.now)
-  const small = minutes === undefined ? '' : running ? short(long(minutes)) : minutes ? short(ago(minutes)) : 'just now'
-  const its = { before: `Feed ${name}, `, after: '', small, ago: !running && !!minutes }
+  const small = minutes === undefined ? '' : running ? short(long(minutes)) : minutes ? short(ago(minutes)) : 'just fed'
+  const its = { before: `Feed ${name}, `, after: '', small, fed: !running && !!minutes }
   switch (main.act) {
     case 'stop': return { ...its, before: '', name: 'Stop', after: ` ${of(name)} feed` }
     case 'left': return { ...its, name: 'Left', after: ' side' }
