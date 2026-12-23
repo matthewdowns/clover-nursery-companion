@@ -25,6 +25,7 @@ function Gone() {
 
 export function SheetNamed({ name }: { name: string }) {
   const [first = '', ...id] = name.split('/')
-  const One = (may.value && !forHelpers.has(first) ? Gone : sheets[first]) ?? (rest.value ? rest.value.sheets[first] ?? Gone : Fetching)
+  const closed = may.value && !forHelpers.has(first) && !(first === 'lights' && may.value.has('lights'))
+  const One = (closed ? Gone : sheets[first]) ?? (rest.value ? rest.value.sheets[first] ?? Gone : Fetching)
   return <One id={id.join('/')} />
 }

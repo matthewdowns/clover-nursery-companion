@@ -35,6 +35,7 @@
 [data-look=hills] .words .ready { font-size: min(calc(76 * var(--px)), var(--wide) * .195); line-height: .92; white-space: normal; text-wrap: balance; }
 [data-look=hills] .feed { border-radius: calc(var(--pill) / 2); }
 [data-look=hills] .disc { font: 400 calc(var(--round) * .6)/1 var(--serif); }
+[data-look=hills] .letter { font: 400 calc(25 * var(--px))/calc(22 * var(--px)) var(--serif); }
 [data-look=hills] .side { border-radius: 25px; }
 [data-look=hills] .tile { border-radius: 32px; }
 [data-look=hills] .pair button { border-radius: 26px; }

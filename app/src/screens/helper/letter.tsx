@@ -1,7 +1,7 @@
 // Everything to read, on one sheet of paper: the family's own words, the numbers, and what someone wrote down here
 import { useEffect, useState } from 'preact/hooks'
 import { howToOf, type Entry } from '../../core/index.ts'
-import { child, clover, entries, family, items, local, look, me, nameOf, night, now, off } from '../../state.ts'
+import { child, clover, entries, family, flowers, items, local, look, may, me, nameOf, night, now, off } from '../../state.ts'
 import { choices, choose, looks, type Choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
@@ -96,6 +96,10 @@ function Own() {
   )
 }
 
+// Only where whoever let them in has ticked them
+const Lamps = () => (may.value?.has('lights') && flowers.value.length > 0
+  ? <section><button class="wide" onClick={() => open('lights')}>{helper.lights}</button></section> : null)
+
 const sizes: { value: Choices['text']; name: string }[] = [
   { value: 'phone', name: helper.usual }, { value: 'larger', name: helper.larger }, { value: 'largest', name: helper.largest },
 ]
@@ -118,6 +122,7 @@ export const Letter = () => (
     <Numbers />
     {!off.value.has('medicine') && <Medicine />}
     <Own />
+    <Lamps />
     <Foot />
   </div>
 )

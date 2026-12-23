@@ -108,7 +108,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .tight button { min-width: 0 !important; padding: 0 !important; }
 :where(.entry) .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 :where(.entry) .three button { min-height: 64px; padding: 4px; line-height: 1.15; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(19 * var(--px)); }
-:where(.entry) .three [aria-pressed=true] { background: var(--tone); color: var(--on); }
+.entry :is(.three, .tight) [aria-pressed=true] { background: var(--tone); color: var(--on); }
 .colours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 4px; }
 .colours button { display: grid; justify-items: center; gap: 6px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 [data-size=large] .colours button { font-size: calc(13 * var(--px)); }
