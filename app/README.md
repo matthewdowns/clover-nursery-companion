@@ -132,6 +132,8 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 
 **Look at it** before calling it done, as pictures side by side: each look by day, in the evening and at night; 320, 390 and 820 px wide; text at 200 %; an empty family and a busy one. `npm run demo` makes a page with the real app and a pretend Clover in it, in any state: see [demo/](demo/).
 
+**The pictures in the guides** come from the same page. After a change that shows in them: `npm run demo`, then `node demo/pictures.ts`, with names after it to make only those, such as `days`. The moving one needs `img2webp`, from the `webp` package. `home` puts the screens into a render of the [housing](../hardware/v2/README.md#check-and-render).
+
 ## Join, and set up Wi-Fi
 
 - **A link with a code** (`#join=`) works by itself. The code leaves the address at once, and `linkJoin` says how it went. For a typed code, call `join`.
