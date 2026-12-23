@@ -71,7 +71,7 @@ RIB = 1.1                          # mask left between petals
 # ------------------------------------------------------------------ main board, a 40 x 60 mm perfboard
 # tools/v2_wiring.py says where each part sits on it. check.py makes sure the two agree.
 BX0, BY0, BW, BH = -23.65, 46.0, 60.0, 40.0
-UNDER = 1.5                        # the base is this thick behind it, which leaves 3 mm for the wires
+UNDER = 1.2                        # the base is this thick behind it, which leaves 3.3 mm, enough for two wires that cross
 BZ = BASE_T + 2.0                  # underside
 BOARD = 1.6                        # thickness of every board
 BTOP = BZ + BOARD
@@ -466,15 +466,17 @@ def further_in(x, y):
 
 
 def posts():
-    """(x, y, top) of the 15 posts that take a screw."""
-    out = [(x, y, BZ) for x, y in HOLES] + [(x, y, BASE_T + POST) for x, y in veml_holes() + clock_holes()]
+    """(x, y, top) of the 11 posts that take a screw in one place. The perfboard's four stand apart."""
+    out = [(x, y, BASE_T + POST) for x, y in veml_holes() + clock_holes()]
     return out + [(x, y, BASE_T + POST_S) for x, y in [*co2_holes(), sgp_hole()]] + [(x, y, BASE_T + POST_J) for x, y in jewel_holes()]
 
 
-def pilot(x, y, top, d=M2_HOLE):
-    """A hole for a self-tapping screw. It runs right through where little plastic would be left below it."""
+def pilot(x, y, top, d=M2_HOLE, to=None):
+    """A hole for a self-tapping screw, or a slot as far as `to`. It runs right through where little plastic would be left below it."""
     end = top - max(M2_DEEP, M2_LONG - 0.8 if top > BASE_T + 4 else 0)
-    return cyl(x, y, end if end >= 0.8 else -1, top + 1, d / 2) + cyl(x, y, top - 0.35, top + 0.05, d / 2, d / 2 + 0.4)
+    ends = [(x, y)] if to is None else [(x, y), to]
+    return (Manifold.batch_hull([cyl(*p, end if end >= 0.8 else -1, top + 1, d / 2) for p in ends])
+            + Manifold.batch_hull([cyl(*p, top - 0.35, top + 0.05, d / 2, d / 2 + 0.4) for p in ends]))
 
 
 def lock_lug(x, y, d):
@@ -531,6 +533,8 @@ def base():
 
     for x, y, top in posts():
         b += cyl(x, y, 0.5, top, 2.5)
+    for x, y in HOLES:
+        b += cyl(*np.add((x, y), further_in(x, y)) / 2, 0.5, BZ, 2.5)
     b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z)              # carries the Boot key
     x, y = CO2_XY
     b += box(x + 8.0, x + 14.0, y + 26.0, y + 29.0, BASE_T - 0.1, BASE_T + POST_S)      # under the CO2 board's plug
@@ -543,6 +547,8 @@ def base():
     b -= box(x + 1.0, x + 20.0, y + 4.0, y + 20.2, BASE_T, D) + box(x - 1, x + 22, y + 20.0, y + 22, BASE_T + 3.3, D)   # and leaves room for the joints
     for x, y, top in posts() + [(x, y, KEY_Z) for x, y in KEY_HOLES]:
         b -= pilot(x, y, top)
+    for x, y in HOLES:
+        b -= pilot(x, y, BZ, to=further_in(x, y))
     b += prism(text('BOOT', -12.4, 31.0, cap=3.0, width=0.8), BASE_T - 0.1, BASE_T + 0.6)
     b += box(*ANT, BASE_T - 0.1, 13.5)                                  # antenna pad
     for sx in (-1, 1):
