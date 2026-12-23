@@ -39,9 +39,7 @@ rules:
     comment: There are no options. What it may do is ticked in Clover's app.
   docs-installation-parameters: done
   entity-unavailable: done
-  integration-owner:
-    status: todo
-    comment: The manifest doesn't name anyone yet.
+  integration-owner: done
   log-when-unavailable: done
   parallel-updates: done
   reauthentication-flow: done
