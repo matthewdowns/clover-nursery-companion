@@ -35,7 +35,11 @@ function useStep(): [inside: boolean, begin: () => void, leave: () => void] {
   const isIn = () => !!history.state?.puts
   const [inside, setInside] = useState(isIn)
   useEffect(() => {
-    const move = () => (isIn() && clover.state.value.access === 'joined' ? history.back() : setInside(isIn()))
+    const move = () => {
+      const { access, records } = clover.state.value
+      if (isIn() && records === 'other' && access === 'joined') history.back()
+      else setInside(isIn())
+    }
     window.addEventListener('popstate', move)
     return () => window.removeEventListener('popstate', move)
   }, [])

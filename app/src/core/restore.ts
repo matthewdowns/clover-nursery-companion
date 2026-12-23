@@ -4,7 +4,6 @@ import { signal, type ReadonlySignal } from '@preact/signals-core'
 import { ApiError, type Api } from './api.ts'
 import { mayPass, patiently, versionIn, waitFor, type BackupFile, type Pause, type PhoneCopy } from './backup.ts'
 import { newId } from './id.ts'
-import { isSingle } from './kinds.ts'
 import { stopped } from './model.ts'
 import { makePlan, winning, type Choices, type Here, type Numbers, type Plan, type Source } from './plan.ts'
 import { mostBytes, mostChanges } from './queue.ts'
@@ -26,7 +25,6 @@ export interface Ready extends Plan {
 export type Unready =
   | { ok: false; why: 'notAllowed' } // This phone isn't a parent's, here or where the copy came from.
   | { ok: false; why: 'otherClover' } // The phone's copy is of another Clover, or this isn't the one it was planned for.
-  | { ok: false; why: 'erased' } // A parent erased these records, and nobody has put any of them back. So a phone's copy doesn't.
   | { ok: false; why: 'nothing' } // There's no copy to put back.
   | { ok: false; why: 'erasing' }
   | { ok: false; why: 'restoring' } // One is on its way already.
@@ -104,7 +102,7 @@ export class Restorer {
     return this.#plan({ storeId: file.storeId, versions }, about, false, choices)
   }
 
-  // The same for "Put your entries back", when this phone's copy is of another Clover
+  // The same for "Put your entries back", when this phone's copy is of another Clover, or of what a parent erased
   async planBack(choices: Choices = {}): Promise<{ ok: true; ready: Ready } | Unready> {
     const no = await this.#at.mayStart(true)
     if (no) return no
@@ -140,8 +138,6 @@ export class Restorer {
       more = page.more
       next = page.next
     }
-    const erased = back && source.storeId === hello.previousStoreId
-    if (erased && !source.versions.some((one) => !(one.kind && isSingle(one.kind)) && entries.has(one.id))) return { ok: false, why: 'erased' }
     const untouched = { family: { dayStart: defaultDayStart }, units: { ...unitsOf(undefined, language) } }
     const { storeId, previousStoreId } = hello
     const here: Here = { storeId, previousStoreId, entries, you: hello.you.person, used, untouched }

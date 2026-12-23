@@ -12,7 +12,7 @@ import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
 import { rememberNotes } from './screens/today/notes.ts'
 import { Passing } from './screens/today/slot.tsx'
-import { begin, line, look, stage } from './state.ts'
+import { begin, clover, emptied, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
@@ -49,6 +49,8 @@ function Home() {
 
 // Not in, or not in any longer: what was open is for those who are.
 const outside = computed(() => stage.value === 'Join' || stage.value === 'OtherClover')
+// Whoever has emptied Clover is in, though, and another phone may ask them to let it in.
+const letsIn = computed(() => stage.value === 'OtherClover' && emptied.value && clover.state.value.records !== 'other' && place.value.over.at(-1) === 'join')
 
 function App() {
   const which = stage.value
@@ -56,7 +58,7 @@ function App() {
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
-      {!outside.value && <Sheets Sheet={SheetNamed} />}
+      {(!outside.value || letsIn.value) && <Sheets Sheet={SheetNamed} />}
       <p class="unseen" role="status">{announced}</p>
     </div>
   )

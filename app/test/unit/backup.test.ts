@@ -466,13 +466,12 @@ check('start over: the first entry is who asked, and the other phone is told', a
   clover.fault = () => 'none'
   await theirs.sync.poke('hello')
   assert.deepEqual([theirs.state.value.records, theirs.state.value.other, theirs.entries.value.size > 0], ['other', 'erased', true])
-  assert.deepEqual(await theirs.restorer.planBack(), { ok: false, why: 'erased' })
   assert.ok((await theirs.copyBackup())!.entries >= 1)
   await theirs.forget()
   assert.deepEqual([theirs.entries.value.size > 1, theirs.copy.value?.storeId], [false, 'a000000000000002'])
 })
 
-check('start over, and all back from a file: the other phone goes on with what it has', async (at) => {
+for (const first of ['a file, and then the other phone', 'the other phone alone']) check(`start over, and all back from ${first}`, async (at) => {
   const { clover } = at
   const { mine, theirs } = await family(at)
   const read = await readBackup((await mine.backup()).file)
@@ -492,15 +491,17 @@ check('start over, and all back from a file: the other phone goes on with what i
   await theirs.edit(later.id, { note: 'and never sent' })
   clover.fault = () => 'none'
   await theirs.sync.poke('hello')
-  assert.deepEqual(await theirs.restorer.planBack(), { ok: false, why: 'erased' })
 
-  await restored(mine, read.file)
+  const hasFile = first.startsWith('a file')
+  if (hasFile) await restored(mine, read.file)
   const plan = ready(await theirs.restorer.planBack())
-  assert.equal(plan.summary.adds, 1)
+  assert.equal(plan.summary.adds, hasFile ? 1 : 2)
+  assert.equal(clover.latest(later.id), undefined) // Nothing goes before somebody says so.
   assert.deepEqual(await theirs.restorer.start(plan), { ok: true })
   await ended(theirs)
   await theirs.sync.poke()
   assert.deepEqual([theirs.state.value.records, theirs.waiting.value, clover.latest(later.id)?.note], ['fine', 0, 'and never sent'])
+  assert.deepEqual(clover.versions.filter((one) => one.rev === 1).map((one) => one.kind).sort(), ['diaper', 'diaper', 'person'])
 })
 
 check('start over: a lost answer, a Clover that is busy, and one that says no', async (at) => {

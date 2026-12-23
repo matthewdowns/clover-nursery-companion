@@ -14,6 +14,7 @@ import { title } from '../../words/entries.ts'
 import { long, when } from '../../words/time.ts'
 import { Unlit } from './box.tsx'
 import { logged } from './days.ts'
+import { LetIn } from './emptied.tsx'
 import { Days } from './picture.tsx'
 import { endsOf, nextQuestion } from './questions.ts'
 import { cameOf, sumUp, type Sums } from './sums.ts'
@@ -165,7 +166,7 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
     say, more,
     foot: busy ? undefined
       : said === cantAsk ? <button class="wide chief" onClick={() => void attempt(restoreWords.comparing, last.current)}>{restoreWords.retry}</button>
-      : !from && <Choose name={said ? restoreWords.other : restoreWords.choose} onTake={(files) => void take(files)} />,
+      : !from && <><Choose name={said ? restoreWords.other : restoreWords.choose} onTake={(files) => void take(files)} />{!child.value && <LetIn />}</>,
     children: (
       <>
         {!busy && !from && !child.value && <p class="tells">{restoreWords.noFile}</p>}

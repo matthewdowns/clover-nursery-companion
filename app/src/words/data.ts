@@ -82,7 +82,6 @@ export function unready(why: Exclude<Unready['why'], 'trouble' | 'changed'>): { 
   switch (why) {
     case 'notAllowed': return { say: 'Only a parent’s phone can do this.', more: 'Ask a parent, or join as one.' }
     case 'otherClover': return { say: 'This is a different Clover now.', more: 'Close this to see what to do.' }
-    case 'erased': return { say: 'A parent erased these entries.', more: 'So they don’t go back from a phone. You can still download them.' }
     case 'nothing': return { say: 'There’s nothing on this phone to put back.', more: '' }
     case 'erasing': return { say: 'Clover is starting over.', more: 'It takes a few minutes. Try again then.' }
     case 'restoring': return { say: 'A backup is being put back already.', more: '' }
@@ -171,7 +170,7 @@ export const startWords = {
   download: 'Download everything first', goOn: 'Go on', without: 'Go on without a download',
   hold: 'Nothing is erased yet.', holdMore: 'Hold the button for two seconds. Let go before that, and nothing happens.', tapMore: 'One tap erases everything, for everyone.', erase: 'Erase everything', cant: 'I can’t hold a button',
   erasing: 'Clover is erasing everything.', erasingMore: 'It takes a few minutes at most. You can close this.', wait: 'Asking Clover.',
-  done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy. Files you’ve downloaded stay.', again: 'Set it up again',
+  done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy. Files you’ve downloaded stay, and so do the copies on other phones.', again: 'Set it up again',
   handOn: 'Giving Clover to someone else? It still knows your Wi-Fi. On the computer it was built on, this clears that too:', command: 'python3 tools/v2.py upload --erase',
   name: 'Your name', nameSay: 'What’s your name?', nameMore: 'It’s the first thing Clover writes down again.',
 } as const
@@ -195,7 +194,7 @@ export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no
 
 export const otherWords = {
   erased: 'Clover was started over.', different: 'This is a different Clover.',
-  erasedMore: 'A parent erased everything on it.', againMore: 'If someone has put them back, join again.', again: 'Join again',
+  erasedMore: 'A parent erased everything on it.', againMore: 'If that was a mistake, join again and put back what’s missing.', again: 'Join again',
   differentMore: 'If it’s your family’s new one, put them back. If you’re only visiting, do nothing.',
   back: 'Put your entries back', download: 'Download them', fresh: 'Start fresh here',
   freshSay: 'This takes them off this phone.', freshMore: 'The entries here and the photos go. Then this phone starts with what’s on this Clover.', freshHold: 'Take them off this phone', keep: 'Keep them',
