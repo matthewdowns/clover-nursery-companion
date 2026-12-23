@@ -85,7 +85,6 @@
 [data-look=bloom] .helper .facts { display: block; min-height: 262px; margin: 12px 0 -14px; }
 [data-look=bloom] .helper .facts li { position: absolute; translate: -50% -50%; align-items: center; text-align: center; color: var(--on-leaf); font-weight: 600; font-size: max(13px, var(--leaf) * .115); line-height: 1.2; transition: color var(--fade); }
 [data-look=bloom] .helper .hero .lead { font-size: inherit; line-height: inherit; letter-spacing: 0; }
-[data-look=bloom] .helper .lead span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-look=bloom] .helper .facts li .big { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .22em; }
 [data-look=bloom] .helper .facts li .big b { font-weight: 650; font-size: calc(var(--leaf) * .28); line-height: .98; letter-spacing: -.04em; }
 [data-look=bloom] .helper .facts li .two b { font-size: calc(var(--leaf) * .255); }

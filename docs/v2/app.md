@@ -471,14 +471,24 @@ There is no list of recommended visits, and never "overdue".
 
 ## The helper's page
 
-One page in the phone's look, 20 px body text, no tabs. It works from `now`, `doses`, `shift` and `live`.
+One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
-1. "Hello, Jo." Then last feed, last diaper, and asleep or awake, as three facts.
-2. The same buttons, with only what the family allows.
-3. **How we do things:** the family's own text, starting with a "How we do sleep" card: "On the back, on their own firm flat surface, with nothing else in it." `[REVIEW]`
-4. **Numbers:** the parents, the doctor and out of hours, as call buttons.
+1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't.
 
-A helper can undo and edit their own entries for 24 hours. They can't see the Book, letters, notes between parents, past days, growth, people or settings. Medicine shows the last doses first, exactly as for parents.
+   | Look | The three facts |
+   | --- | --- |
+   | **Hills** | Three ridges. On each, a light stands where it last happened, and the crest is lit from there to now, so a longer line is a longer time. The third lies flat while the baby sleeps |
+   | **Bloom** | A clover with three leaves. A leaf is deep when its thing has just happened, and pales with the hours. Very large text gets three cards in the leaves' colors |
+   | **Blocks** | Three stripes, with the number on one side and its buttons on the other |
+
+2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Wet diaper". A helper can also stop a feed or a sleep that a parent started. The slot above says "Tap it when it happens. You can always take it back." until their first entry, and then the baby's name and age, and the room.
+3. **How we do things,** on a sheet whose title shows at the end of the first screen: the family's own text, starting with a "How we do sleep" card. Until they write one: "On the back, on their own firm, flat surface, with nothing else in it." `[REVIEW]`
+4. **Numbers:** the parents, the doctor and out of hours, as call buttons, under the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
+5. **Medicine,** if they may log it: the last doses first, exactly as for parents.
+6. **What you wrote down:** their own entries, to edit or take back for 24 hours.
+7. **At the end:** the look, larger text, dark colors, and until when this page is open.
+
+In the last half hour the slot says "This page closes at 6:00 pm. All you wrote down is saved.", and the second sentence only if it's true. They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them.
 
 ## Room and lights
 
