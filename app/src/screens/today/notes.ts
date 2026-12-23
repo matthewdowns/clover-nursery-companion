@@ -3,7 +3,7 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
-import { isCounted, newsOf, noteOf, stayedComfortable, type News } from '../../day/news.ts'
+import { isCounted, namesOne, newsOf, noteOf, stayedComfortable, type News } from '../../day/news.ts'
 import { child, children, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
@@ -17,14 +17,15 @@ interface Told {
   gone: string[] // Opened, or read and left
   day: string
   shown: string[] // That day
+  named?: number // The last morning it said who had been up alone
 }
 const told = signal<Told>(recall<Told>('clover.told') ?? { gone: [], day: '', shown: [] })
-const remember = (next: Told) => {
-  told.value = next
-  keep('clover.told', next)
+const remember = (next: Partial<Told>) => {
+  told.value = { ...told.peek(), ...next }
+  keep('clover.told', told.peek())
 }
 const today = computed(() => dayAt(now.value, clover.zone.value, clover.dayStart.value).date)
-const leave = (id: string) => remember({ ...told.peek(), gone: [...told.peek().gone, id].slice(-80) })
+const leave = (id: string) => remember({ gone: [...told.peek().gone, id].slice(-80) })
 
 // Until the phone has caught up, half of what a note says could be missing.
 const heard = computed(() => {
@@ -38,8 +39,9 @@ const news = computed((): News | undefined => {
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
     zone: clover.zone.value, child: child.value, paused: !!family.value.paused,
   })
-  const { gone, day, shown } = told.value
-  return noteOf(all, gone, day === today.value ? shown : [], night.value)
+  const { gone, day, shown, named } = told.value
+  const one = noteOf(all, gone, day === today.value ? shown : [], night.value)
+  return one?.is === 'slept' && !namesOne(one, named) ? { ...one, by: undefined } : one
 })
 
 // Asked once, on the first visit after a night
@@ -90,9 +92,10 @@ export function rememberNotes() {
     const one = news.value
     if (!one || receipt.value) return
     batch(() => {
-      const { gone, day, shown } = told.peek()
+      const { day, shown } = told.peek()
       const before = day === today.value ? shown : []
-      if (isCounted(one) && !before.includes(one.id)) remember({ gone, day: today.value, shown: [...before, one.id] })
+      if (isCounted(one) && !before.includes(one.id)) remember({ day: today.value, shown: [...before, one.id] })
+      if (one.is === 'slept' && one.by) remember({ named: one.to })
     })
     if (one.is === 'slept') void askRoom(one)
   })

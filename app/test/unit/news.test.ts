@@ -5,7 +5,7 @@ import type { Child } from '../../src/core/shared.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american } from '../../src/core/units.ts'
-import { isCounted, monthsSince, newsOf, noteOf, stayedComfortable, type Facts } from '../../src/day/news.ts'
+import { isCounted, monthsSince, namesOne, newsOf, noteOf, stayedComfortable, type Facts, type News } from '../../src/day/news.ts'
 import { counts, kindWords, newsWords } from '../../src/words/news.ts'
 
 const at = (text: string) => Date.parse(`2026-12-${text}:00-05:00`) / 1000
@@ -61,6 +61,17 @@ test('a parent who was up alone is named, but only to the other one', () => {
   const visit = { from: at('21T21:00'), at: at('22T07:15') }
   assert.equal(words({ visit, entries: night }, true)[0]!.words, 'Ash had this one. A feed and two diapers.')
   assert.equal(words({ visit, entries: night, me: ash })[0]!.words, 'A feed and two diapers in the night.')
+})
+
+test('who was up alone is said once a week at most, and all of that morning', () => {
+  const morning = (to: number, by?: number): News => ({ is: 'slept', id: `slept:${to}`, entries: [], from: to - 12 * 3600, to, by })
+  const first = at('22T07:00')
+  assert.ok(namesOne(morning(first, 2)), 'never said before')
+  assert.ok(namesOne(morning(first, 2), first), 'the same morning, opened again')
+  for (const days of [1, 3, 6]) assert.ok(!namesOne(morning(first + days * 86400, 2), first), `${days} days later`)
+  assert.ok(namesOne(morning(first + 7 * 86400, 2), first))
+  assert.ok(namesOne(morning(first + 7 * 86400 - 3600, 2), first), 'a week with an hour less in it')
+  assert.ok(!namesOne(morning(first)), 'both were up')
 })
 
 test('after three hours away it says what the other parent did', () => {
