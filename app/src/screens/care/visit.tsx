@@ -1,11 +1,13 @@
 // For the doctor: one screen, and one page to print. Questions come first, because a visit is over so soon.
 import { useEffect, useState } from 'preact/hooks'
+import { several } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { clover, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
@@ -45,8 +47,9 @@ function ForDoctor() {
       title={words.forDoctor} kind="care visit"
       foot={<div class="two"><button class="wide" onClick={() => window.print()}>{words.print}</button><button class="wide chief" onClick={() => open('doctor/after')}>{words.afterVisit}</button></div>}
     >
+      <InView />
       <p class="whose">
-        <b>{facts.name}</b>{facts.born !== undefined && ` ${words.bornOn(facts.born, local.value)}`}
+        {!several.value && <b>{facts.name}</b>}{facts.born !== undefined && ` ${words.bornOn(facts.born, local.value)}`}
         {next && <><br />{words.nextOn(next, local.value)}</>}
       </p>
       <section class="ask">

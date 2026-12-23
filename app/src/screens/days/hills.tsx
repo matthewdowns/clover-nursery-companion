@@ -19,7 +19,7 @@ function ridge(ago: number, on: (n: number) => number): Ridge | undefined {
 
 function ridges(canvas: HTMLCanvasElement): Paint {
   const box = canvas.parentElement!.querySelector<HTMLElement>('.pages')!
-  const header = canvas.parentElement!.querySelector<HTMLElement>('header')!
+  const words = [...canvas.parentElement!.querySelectorAll<HTMLElement>(':scope > :is(header, .ofwhom)')].at(-1)!
   const moves = new Moves()
   if (!night.value) moves.go('rise', 0, 1, 1200, ease.out, 60)
   return (ctx, w, h, time) => {
@@ -27,7 +27,7 @@ function ridges(canvas: HTMLCanvasElement): Paint {
     // While the page turns, no day has the light.
     const on = (n: number) => moves.follow(`on ${n}`, n === picked.value && resting.value ? 1 : 0, time, 240)
     drawWeek(ctx, {
-      w, h, gap, words: header.offsetTop + header.offsetHeight, ground: box.offsetTop + box.offsetHeight - gap * 0.75, letters: parseFloat(getComputedStyle(box).fontSize),
+      w, h, gap, words: words.offsetTop + words.offsetHeight, ground: box.offsetTop + box.offsetHeight - gap * 0.75, letters: parseFloat(getComputedStyle(box).fontSize),
       sky: ((hours.value % 24) + 24) % 24, night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red',
       rise: moves.at('rise', time, 1), count: rows.value, away: flow.value * rows.value, ridge: (ago) => ridge(ago, on),
       hours: hoursOn(dayOf(picked.value), local.value.zone, local.value.twelve),

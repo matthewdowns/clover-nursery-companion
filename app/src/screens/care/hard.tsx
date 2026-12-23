@@ -1,6 +1,7 @@
 // "This is hard right now." Three steps, slowly, and people to call. Nothing here is written down anywhere.
+import { babies } from '../../children.ts'
 import { contactsOf } from '../../core/index.ts'
-import { child, clover, family } from '../../state.ts'
+import { clover, family } from '../../state.ts'
 import { Call } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -10,7 +11,7 @@ import { CallLine, CallOthers, From, otherParents } from './told.tsx'
 
 export function Hard() {
   const { country } = family.value
-  const { steps, after, danger, from } = hardNow(country, child.value?.name ?? '')
+  const { steps, after, danger, from } = hardNow(country, babies.value[0]?.name ?? '', babies.value.length > 1)
   const { doctor } = contactsOf(clover.single('contacts'))
   return (
     <Sheet title={words.hard} kind="care hard">

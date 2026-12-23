@@ -10,6 +10,7 @@ export const together = (names: readonly string[]) => (names.length > 1 ? `${nam
 export const of = (name: string) => `${name}’s`
 
 export const forAll = (count: number) => (count > 2 ? 'All of them' : 'Both')
+export const aBaby = 'a baby' // Where it could be either of them
 export const whoseIsIt = 'Whose it is'
 export const whomToSee = 'Which child'
 

@@ -20,6 +20,7 @@ export const callName = (name: string) => `Call ${name || 'the other parent'}`
 
 export const whatToExpect = 'What to expect'
 export const dayNumber = (day: number) => `Day ${day}`
+export const dayNumberOf = (name: string, day: number) => `${name}, day\u00a0${day}`
 export const thatDay = 'Logged that day'
 export const noneLogged = 'None logged'
 export const hard = 'This is hard right now'

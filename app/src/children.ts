@@ -24,6 +24,12 @@ export const markOf = (number: number) => {
   return one && alike(one, children.value) ? one.mark : ''
 }
 
+// Everyone in their first year. A family that has only an older child, or is waiting, gets that one.
+export const babies = computed(() => {
+  const small = children.value.filter(({ born }) => born && now.value - Date.parse(born) / 1000 < 366 * 86400)
+  return small.length ? small : children.value.slice(0, 1)
+})
+
 // Who has buttons of their own on Today, in the order they were born. The others stand on a line.
 export const shelves = said(() => children.value.filter((one) => isOpen(one, logFor(one.number), now.value)))
 

@@ -77,10 +77,10 @@ legend { padding: 0; }
 button[aria-busy=true] { opacity: .55; transition: opacity .25s .1s; }
 
 /* Whose it is: their names beside each other, each as wide as the others */
-.whose { margin-bottom: 14px; display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--line); position: relative; }
-.whose label { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 6px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: background-color .16s, color .16s; }
-.whose b { max-width: 100%; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); overflow-wrap: anywhere; }
-.whose small { font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); opacity: .8; }
-.whose input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.whose label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
-.whose label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ofwhom { margin-bottom: 14px; display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--line); position: relative; }
+.ofwhom label { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 5px 6px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: background-color .16s, color .16s; }
+.ofwhom b { max-width: 100%; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); overflow-wrap: anywhere; }
+.ofwhom small { font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); opacity: .8; }
+.ofwhom input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ofwhom label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
+.ofwhom label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }

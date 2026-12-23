@@ -5,6 +5,7 @@ import { child, clover, entries, family, local, now } from '../../state.ts'
 import { Choice, Field, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView, ItsChild } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
@@ -37,6 +38,7 @@ function Shown() {
 
   return (
     <Sheet title={words.growth} kind="care growth" foot={<button class="wide chief" onClick={() => { setChosen(undefined); open('growth/new') }}>{words.newSizes}</button>}>
+      <InView />
       <Choice<Measure> value={measure} options={all.map((value) => ({ value, name: words.sizeWords[value] }))} onChange={(next) => { setMeasure(next); setChosen(undefined) }} />
       {one ? (
         <div class="size" aria-live="polite">
@@ -94,6 +96,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
 
   return (
     <Sheet title={words.measurements} kind="care growth" foot={<button class="wide chief" disabled={!some} onClick={save}>{words.save}</button>}>
+      {old ? <ItsChild entry={old} /> : <InView />}
       <Sizes typed={typed} onType={setTyped} />
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={setWhere} none={() => setWhere(undefined)} />
       <OnDay at={at} onChange={setAt} birth={!hasBirth} />

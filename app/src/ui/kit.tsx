@@ -122,13 +122,14 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
     },
   }
   const left = most - words.length
+  const few = most < 40 ? 5 : 20 // From how many on it's worth saying
   return (
     <div class="field">
       <label for={id}>{name}</label>
       {long
         ? <textarea rows={3} {...shared} />
         : <input type={type as 'text'} enterKeyHint="done" autoComplete="off" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} {...shared} />}
-      {type !== 'date' && left <= 20 && <p class="note" role="status">{left === 1 ? '1 letter' : `${left} letters`} left</p>}
+      {type !== 'date' && left <= few && <p class="note" role="status">{left === 1 ? '1 letter' : `${left} letters`} left</p>}
       {note && <p class="note">{note}</p>}
     </div>
   )

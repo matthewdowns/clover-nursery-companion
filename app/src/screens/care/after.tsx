@@ -5,6 +5,7 @@ import { clover, entries, local, theChild } from '../../state.ts'
 import { Field, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { other } from '../today/acts.ts'
 import { change, takeAway } from './acts.ts'
@@ -35,6 +36,7 @@ export function After({ old }: { old?: Entry<'visit'> }) {
 
   return (
     <Sheet title={words.afterVisit} kind="care after" foot={<button class="wide chief" disabled={!some} onClick={() => void save()}>{words.save}</button>}>
+      {!old && <InView />}
       {old ? theirs && <Row name={words.measurements} value={words.sizesLine(theirs.d as Entry<'growth'>['d'], local.value)} onClick={() => open(`growth/${theirs.id}`)} /> : (
         <>
           <Sizes typed={typed} onType={setTyped} folded />

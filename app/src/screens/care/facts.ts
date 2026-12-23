@@ -1,5 +1,7 @@
 // Everything the page for the doctor says, the same on the screen and on paper
-import { childrenOf, utcOf, type Entry, type Kind } from '../../core/index.ts'
+import { nameInView, numberInView } from '../../children.ts'
+import { utcOf, type Entry, type Kind } from '../../core/index.ts'
+import { isDaily } from '../../day/log.ts'
 import { child, clover, entries, local, log, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
 import { titleInside, upper } from '../../words/entries.ts'
@@ -23,19 +25,19 @@ export interface Facts {
 }
 
 const mine = <K extends Kind>(kind: K, from = 0) =>
-  entries.value.filter((one) => one.kind === kind && one.at >= from && one.at <= now.value && childrenOf(one).includes(child.value?.number ?? 1)) as unknown as Entry<K>[]
+  entries.value.filter((one) => one.kind === kind && one.at >= from && one.at <= now.value && isDaily(one, numberInView.value)) as unknown as Entry<K>[]
 
 export const questionsNow = () => mine('note').filter((one) => one.d.question && one.note).reverse()
 export const visits = () => mine('visit')
 
 export function factsSince(from: number): Facts {
-  const { born = null, name = '' } = child.value ?? {}
+  const { born = null } = child.value ?? {}
   const [year = 0, month = 1, day = 1] = born?.split('-').map(Number) ?? []
   const { counted, notes } = countDays(log.value, now.value, clover.zone.value, clover.dayStart.value, [3, 7])
   // In the first days, both columns would be about the same days.
   const wide = counted[1]!.days > counted[0]!.days
   return {
-    name,
+    name: nameInView.value,
     born: born ? utcOf(local.value.zone, year, month, day, 43200) : undefined,
     counted: counted.filter((one, i) => one.days && (!i || wide)),
     footnotes: words.footnotes(notes),
