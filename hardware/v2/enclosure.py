@@ -13,7 +13,7 @@ Axes: origin at the bottom centre, on the wall. x right, y up, z from the wall i
 """
 from argparse import ArgumentParser
 import importlib.util
-from math import cos, hypot, pi, sin, sqrt
+from math import copysign, cos, hypot, pi, sin, sqrt
 from pathlib import Path
 import struct
 import sys
@@ -75,9 +75,11 @@ UNDER = 1.5                        # the base is this thick behind it, which lea
 BZ = BASE_T + 2.0                  # underside
 BOARD = 1.6                        # thickness of every board
 BTOP = BZ + BOARD
-HOLES = [(BX0 + a, BY0 + b) for a in (2.4, 57.6) for b in (2.4, 37.6)]
+HOLES = [(BX0 + a, BY0 + b) for a in (2.0, 58.0) for b in (2.0, 38.0)]   # measured in Adafruit's photos
+HOLE_PLAY = 0.4                    # Adafruit's page puts each hole this much further in, both ways. The posts take either.
 XIAO = BTOP + 2.5 + 1.2            # its component side: the header's spacer and the XIAO's own board
 JACK_Z = XIAO + 1.6                # plug axis
+PLUG_W, PLUG_T = 12.35, 6.65       # the largest plug that fits. The Raspberry Pi charger's is 6.65 thick.
 
 # ------------------------------------------------------------------ Boot key: a printed lever, flat underneath
 KEY_Z = XIAO + 2.5                 # rests this far above the XIAO, clear of a button up to 2 mm tall
@@ -85,7 +87,7 @@ KEY_T = 1.4                        # its springy part
 KEY_PAD = (-15.4, -9.3, 36.5, 47.0)   # the finger pad, x and y
 KEY_HOLES = [(-8.0, 88.3), (-3.0, 88.3)]
 KEY_STOP = 6.4                     # the pad lands here, before the button is pushed too hard
-BOOT = (-4.24, 66.1)               # the button itself
+BOOT, RESET = (-4.42, 66.12), (4.06, 66.12)   # the buttons themselves, from Seeed's board file
 
 # ------------------------------------------------------------------ planter, ranges in x
 POCKET_L = (-46.0, -21.2)
@@ -104,8 +106,10 @@ LOCK_Y = 4.4                       # underside of the lug it screws into
 TOP_SCREW = (0.0, 105.5)           # wall screws, #8
 LOW_SCREW = (0.0, 18.0)
 CABLE_R = 2.6                      # groove for the power cable
-TIE = (4.0, 7.0)                   # cable tie slots, y
+TIE, TIE_R = (4.0, 7.4), (4.3, 6.3)   # the cable tie's curved way behind the cable: y, and its radius about the cable
 ANT = (-20.0, 20.0, 123.1, 143.1)
+FORKS = [(2.4, 86.6, 90.4, 11.2), (3.8, 119.8, 122.8, 12.9)]   # they keep the antenna's lead between the rings: x, y range, slot's floor
+FORK_TOP = 15.6
 SEAM_X = 44.3                      # the base keeps inside this at the gap, so the collar can pass
 VEML_XY = (-45.5, 52.0)            # lower left corners of the four small boards
 CO2_XY, SGP_XY, CLOCK_XY = (-44.0, 3.0), (32.8, 8.0), (7.9, 4.0)
@@ -454,6 +458,11 @@ def clock_holes():
 
 def jewel_holes():
     return [(x + dx, FY) for x in (-FX, FX) for dx in (-9.5, 9.5)]
+
+
+def further_in(x, y):
+    """Where the same corner hole sits on a perfboard drilled as Adafruit's page says."""
+    return x + copysign(HOLE_PLAY, BX0 + BW / 2 - x), y + copysign(HOLE_PLAY, BY0 + BH / 2 - y)
 
 
 def posts():

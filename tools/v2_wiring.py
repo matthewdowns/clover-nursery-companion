@@ -23,7 +23,7 @@ PITCH = 2.54  # mm
 # The housing's coordinates, in mm: the board's bottom-left corner, its size, and hole A1 from that corner.
 BOARD_X, BOARD_Y, BOARD_W, BOARD_H = -23.65, 46.0, 60.0, 40.0
 A1_X, A1_Y = 5.87, 3.49
-SCREWS = [(x, y) for x in (2.4, 57.6) for y in (2.4, 37.6)]
+SCREWS = [(x, y) for x in (2.0, 58.0) for y in (2.0, 38.0)]
 
 # Net: (name in the guide, wire colour, drawn colour, kind)
 NETS = {
@@ -199,7 +199,7 @@ def check():
 
 # ------------------------------------------------------------------ wire routes, for the back pictures
 FINE = 5  # Routing steps for each hole-to-hole gap
-POST = 3.4 / PITCH  # The base's screw posts are 5 mm across; leave room for them and half a wire
+POST = 3.7 / PITCH  # The base's screw posts are 5 mm across, 0.3 mm further in than the holes; leave room for them and half a wire
 
 
 def to_grid(x, y):

@@ -61,6 +61,25 @@ def check_layout():
     check(not bad, 'the wiring guide and the housing agree on where every part sits', ', '.join(bad) or f'{len(solids) - 1} parts')
 
 
+def check_corners(kit):
+    """The perfboard's corner holes are not where Adafruit's page says. A board of either kind must lie on its posts and take its screws."""
+    bad = []
+    for kind, holes in (('as measured', e.HOLES), ("as on Adafruit's page", [e.further_in(*h) for h in e.HOLES])):
+        board = real.perfboard(holes)
+        for x, y in holes:
+            if (v := overlap(real.m2_screw(x, y, e.BTOP), kit.base)) > 0.01:
+                bad.append(f'{kind}: the screw at ({x:.1f}, {y:.1f}) misses its hole by {v:.2f} mm3')
+            if (v := overlap(real.m2_screw(x, y, e.BTOP), sum_(board.values()))) > 0.01:
+                bad.append(f'{kind}: no room for the head at ({x:.1f}, {y:.1f})')
+            grip = (e.cyl(x, y, 1.0, e.BZ - 0.4, 1.0) - e.cyl(x, y, 0, 40, 0.84)) ^ kit.base
+            if grip.volume() < 0.5 * np.pi * (1.0 - 0.84 ** 2) * (e.BZ - 1.4):
+                bad.append(f'{kind}: the thread at ({x:.1f}, {y:.1f}) has little to bite')
+            seat = (e.cyl(x, y, e.BZ - 0.1, e.BZ, 1.9) - e.cyl(x, y, 0, 40, 1.3)) ^ kit.base
+            if seat.volume() < 0.75 * np.pi * (1.9 ** 2 - 1.3 ** 2) * 0.1:
+                bad.append(f'{kind}: the board hangs over its post at ({x:.1f}, {y:.1f})')
+    check(not bad, 'a perfboard fits with its corner holes 2.0 or 2.4 mm from the edges', '; '.join(bad))
+
+
 def check_fuse(kit):
     """A tripped fuse can pass 100 C."""
     fuse = real.perfboard()['Fuse'] ^ e.box(-60, 60, 0, 200, e.BTOP + 0.45, 40)
@@ -125,6 +144,8 @@ def check_build(kit):
         for i, b in enumerate(boxes):
             if (v := overlap(b, solid)) > 0.01:
                 bad.append(f'{n}, box {i + 1}: {v:.2f} mm3 in the way')
+    if real.lead_length() > real.LEAD:
+        bad.append(f"the antenna's lead has {real.lead_length():.1f} mm to go and may be only {real.LEAD:.1f} mm long")
     ends = {'CO2 wires': ('STCC4 + SHT40', 'Q7'), 'light sensor wires': ('VEML7700', None), 'air quality wires': ('SGP41', 'S7'), 'clock wires': ('clock', 'Q4'),
             'light wires': ('left Jewel', 'A14'), 'wires between the flowers': ('left Jewel', None), 'antenna lead': ('antenna', None)}
     for n, (part, pin) in ends.items():
@@ -290,7 +311,7 @@ def check_fit(kit):
                 continue
             near.append((house[s].min_gap(t, 3.0), s, b))
     near.sort()
-    check(near[0][0] >= 0.3, 'skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
+    check(round(near[0][0], 3) >= 0.3, 'skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
 
 
 def check_slide(kit):
@@ -300,13 +321,21 @@ def check_slide(kit):
     arch = kit.arch + sum_(kit.liners) + sum_(kit.masks)
     # The arch: pressed on SLIDE low, then up. The planter then goes the same way, with the arch home.
     drop = -e.SLIDE
+    lanes = {n: [e.box(*b) for b in boxes] for n, boxes in real.lanes().items()}
     for name, skin, others in (('arch', arch, fixed), ('planter', kit.planter, fixed + arch)):
         worst, where = 0.0, ''
         for dy, dz in [(drop, z) for z in np.arange(24.0, 0, -0.25)] + [(y, 0) for y in np.arange(drop, 0.001, 0.05)]:
-            v = overlap(skin.translate((0, dy, dz)), others)
-            if v > worst:
-                worst, where = v, f'{v:.2f} mm3 at y {dy:+.2f}, z {dz:+.2f}'
-        check(worst < 0.01, f'the {name} skin goes on along its path', where)
+            moved = skin.translate((0, dy, dz))
+            for what, v in [('a part', overlap(moved, others))] + [(n, sum(overlap(moved, b) for b in boxes)) for n, boxes in lanes.items()]:
+                if v > worst:
+                    worst, where = v, f'{v:.2f} mm3 into {what} at y {dy:+.2f}, z {dz:+.2f}'
+        check(worst < 0.01, f'the {name} skin goes on along its path and catches no wire', where)
+    # the cable tie goes in and out at the front, on the wall, with everything else in place
+    y0, y1 = sum(e.TIE) / 2 - 1.35, sum(e.TIE) / 2 + 1.35
+    way = (e.cyl_y(0, y0, y1, e.JACK_Z, 5.95) - e.cyl_y(0, 0, 10, e.JACK_Z, 4.65)) ^ e.box(-8, 8, 0, 10, 0, e.JACK_Z)
+    way += sum_(e.box(*e.span(sx, 4.6, 5.95), y0, y1, e.JACK_Z - 0.01, 60) for sx in (-1, 1))
+    v = overlap(way, kit.base + kit.key + sum_(s for n, s in things.items() if n != 'cable tie'))
+    check(v < 0.01, 'a cable tie can be threaded from the front', f'{v:.2f} mm3 in the way' if v >= 0.01 else '2.7 x 1.3 mm')
     # the screw backed out of its lug must let the planter slide and lift
     grip = e.LOCK_SEAT + e.M2_LONG - e.LOCK_Y
     free = lock.translate((0, -(grip + 0.1), 0))
@@ -449,6 +478,7 @@ def main():
     if not quick:
         check_repeat()
     check_layout()
+    check_corners(kit)
     check_meshes(e.HERE)
     check_sizes(kit)
     check_seam(kit)
