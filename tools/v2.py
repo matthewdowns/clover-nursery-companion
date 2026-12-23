@@ -141,7 +141,7 @@ HOST_TESTS = {
                      "firmware/Clover/src/core/Calendar.cpp"],
     "v2-network-test": ["tests/v2/network.cpp", "firmware/Clover/src/net/Connection.cpp",
                 "firmware/Clover/src/net/WifiBox.cpp", "firmware/Clover/src/net/HotspotNames.cpp",
-                "firmware/Clover/src/net/HotspotRange.cpp"],
+                "firmware/Clover/src/net/HotspotRange.cpp", "firmware/Clover/src/net/HotspotGuard.cpp"],
     "v2-updates-test": ["tests/v2/updates.cpp", "firmware/Clover/src/update/Sha256.cpp",
                         "firmware/Clover/src/update/UpdateEngine.cpp"],
     "v2-lights-test": ["tests/v2/lights.cpp", "firmware/Clover/src/lights/Pipeline.cpp",

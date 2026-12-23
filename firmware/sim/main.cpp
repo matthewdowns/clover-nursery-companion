@@ -168,6 +168,7 @@ void help() {
        "                                 \\xNN, and use - for no password\n"
        "  !network <name> gone           it goes out of range\n"
        "  !lookup <name>                 look up a name as a phone on the setup hotspot does\n"
+       "  !packet <address>              send a packet there from a phone on the setup hotspot\n"
        "  !router down|up                every network goes out of range, or comes back\n"
        "  !rssi <dBm>                    every network's signal strength\n"
        "  !wipe                          erase the flash, as on a new board\n"
@@ -433,6 +434,15 @@ bool handle(const std::string& raw) {
     std::string name;
     words >> name;
     lookUp(name);
+  } else if (command == "packet") {
+    std::string address;
+    words >> address;
+    unsigned to[4];
+    if (sscanf(address.c_str(), "%u.%u.%u.%u", &to[0], &to[1], &to[2], &to[3]) != 4) fail("use !packet <address>");
+    const bool taken = sim::sendOverHotspot({uint8_t(to[0]), uint8_t(to[1]), uint8_t(to[2]), uint8_t(to[3])});
+    const std::string result = "a packet to " + address + (taken ? " came in" : " went nowhere");
+    world().said += result + "\n";
+    note(result);
   } else if (command == "router") {
     std::string state;
     words >> state;

@@ -2,8 +2,10 @@
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <esp_netif_net_stack.h>
 #include <string.h>
 #include "../Device.h"
+#include "HotspotGuard.h"
 
 namespace clover {
 
@@ -25,6 +27,8 @@ const char* bandName() {
 
 // Channels shared with radar. A board isn't trusted to start a hotspot there.
 bool radarChannel(uint8_t channel) { return channel >= 52 && channel <= 144; }
+
+void guard() { guardHotspot(static_cast<netif*>(esp_netif_get_netif_impl(WiFi.AP.netif()))); }
 
 // A name to print
 struct Shown {
@@ -133,6 +137,7 @@ void Network::tick(uint32_t now) {
   if (connection_.trial() != before) trialDone(connection_.trial());
   act(action);
   scanTurn(now);
+  if (connection_.hotspot()) guard();
   names_.tick(connection_.hotspot(), now);
   publish(now);
 }
@@ -180,6 +185,7 @@ bool Network::openHotspot() {
   WiFi.mode(WIFI_AP_STA);
   if (WiFi.softAP(device::hotspotName, device::hotspotPassword) &&
       WiFi.softAPConfig(address, address, IPAddress(255, 255, 255, 0))) {
+    guard();
     return true;
   }
   WiFi.mode(WIFI_STA);  // Rather than at an address nothing here expects

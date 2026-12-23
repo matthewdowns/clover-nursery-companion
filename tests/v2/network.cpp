@@ -1,14 +1,16 @@
 // Host tests for the network's decisions: joining, back-off, amber, trying a new network and the setup
 // hotspot. Also what the web task may ask of it, odd network names, and the hotspot's name lookups and
-// addresses.
+// addresses, and what it lets in.
 // c++ -std=c++17 -Ifirmware/Clover/src -Ifirmware/sim/include tests/v2/network.cpp
-//   firmware/Clover/src/net/{Connection,WifiBox,HotspotNames,HotspotRange}.cpp -o v2-network-test
+//   firmware/Clover/src/net/{Connection,WifiBox,HotspotNames,HotspotRange,HotspotGuard}.cpp -o v2-network-test
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <lwip/netif.h>
 #include <lwip/sockets.h>
 #include <string>
 #include "net/Connection.h"
+#include "net/HotspotGuard.h"
 #include "net/HotspotNames.h"
 #include "net/HotspotRange.h"
 #include "net/WifiBox.h"
@@ -447,6 +449,54 @@ static void rangeTests() {
   useHotspotRange(0);
 }
 
+// An IPv4 packet to this address, as it comes from the Wi-Fi driver
+static std::string packetTo(uint8_t a, uint8_t b, uint8_t c, uint8_t d) {
+  std::string frame(60, '\0');
+  frame[12] = 8;
+  const uint8_t to[4] = {a, b, c, d};
+  frame.replace(30, 4, reinterpret_cast<const char*>(to), 4);
+  return frame;
+}
+
+static int tookIn = 0, freed = 0;
+uint8_t pbuf_free(pbuf*) { return uint8_t(++freed); }
+static err_t takeIn(pbuf*, netif*) { return err_t(++tookIn); }
+
+static void guardTests() {
+  const auto stays = [](const std::string& frame, size_t size = 60) {
+    return staysHere(reinterpret_cast<const uint8_t*>(frame.data()), size, hotspotAddress());
+  };
+  // Clover itself, everyone on the hotspot, and mDNS
+  assert(stays(packetTo(192, 168, 71, 1)) && stays(packetTo(255, 255, 255, 255)) && stays(packetTo(192, 168, 71, 255)));
+  assert(stays(packetTo(224, 0, 0, 251)) && stays(packetTo(239, 255, 255, 250)));
+  // Home Wi-Fi, Clover's address there, the internet, another phone, and what is no address at all
+  assert(!stays(packetTo(192, 168, 1, 1)) && !stays(packetTo(192, 168, 1, 50)) && !stays(packetTo(192, 168, 1, 255)));
+  assert(!stays(packetTo(8, 8, 8, 8)) && !stays(packetTo(192, 168, 71, 2)) && !stays(packetTo(223, 0, 0, 1)));
+  assert(!stays(packetTo(240, 0, 0, 1)) && !stays(packetTo(0, 0, 0, 0)));
+  // ARP and IPv6 come in, a hidden or cut-off packet doesn't.
+  std::string frame = packetTo(192, 168, 1, 1);
+  frame[13] = 6;
+  assert(stays(frame) && stays(frame, 14) && !stays(frame, 13));
+  frame[12] = char(0x86), frame[13] = char(0xDD);
+  assert(stays(frame));
+  frame[12] = char(0x81), frame[13] = 0;
+  assert(!stays(frame));
+  assert(stays(packetTo(192, 168, 71, 1), 34) && !stays(packetTo(192, 168, 71, 1), 33) && !stays("", 0));
+
+  // On the interface, put on again after each start and never twice. What's dropped is freed once.
+  netif hotspot {takeIn};
+  for (int start = 1; start <= 2; ++start) {
+    hotspot.input = takeIn;
+    guardHotspot(&hotspot);
+    guardHotspot(&hotspot);
+    std::string in = packetTo(192, 168, 71, 1), out = packetTo(192, 168, 1, 1);
+    pbuf good {nullptr, &in[0], 60, 60}, bad {nullptr, &out[0], 60, 60};
+    assert(hotspot.input(&good, &hotspot) == start && tookIn == start);  // lwIP's own answer, and it frees it
+    assert(hotspot.input(&bad, &hotspot) == ERR_OK && tookIn == start && freed == start);
+  }
+  guardHotspot(nullptr);
+}
+
 int main() {
   firstBootTests();
   backOffTests();
@@ -459,5 +509,6 @@ int main() {
   lookupTests();
   sideTests();
   rangeTests();
+  guardTests();
   puts("v2 network tests passed");
 }

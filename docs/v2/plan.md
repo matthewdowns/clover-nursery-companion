@@ -86,6 +86,7 @@ A lab program did this with 90 entries and 882 power cuts. No other entry change
 | Start-up with a full store | How long until `ready` |
 | Pulling the plug during saves | Nothing confirmed is lost |
 | Hotspot with home Wi-Fi | Both work together, and the sign-in window opens on iPhone, Android and Windows |
+| A computer on the hotspot, with a route to home by way of Clover | Nothing it sends arrives at home, also after the hotspot starts again or changes channel. An address, the setup page and `clover.local` still work |
 | Home router set to 192.168.71.x | The hotspot moves to 10.71.71.1, and the phone comes back and finishes. The [open questions](firmware.md#open-questions) have the rest |
 | `clover.local` | Works on iPhone and Android |
 | Home Screen app over HTTP | Keeps its storage and cookie. **Test this first,** with the simulator and `--lan`: [setup step B1](app.md#part-b-on-the-home-network) depends on it |

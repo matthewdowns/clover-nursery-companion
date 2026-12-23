@@ -2,6 +2,7 @@
 // Same calls, types and status codes as the core, for what the firmware uses.
 #pragma once
 #include <Arduino.h>
+#include <esp_netif_net_stack.h>
 #include <functional>
 
 typedef enum {
@@ -40,8 +41,14 @@ class IPAddress {
   uint8_t bytes_[4];
 };
 
+class APClass {
+ public:
+  esp_netif_t* netif();
+};
+
 class WiFiClass {
  public:
+  APClass AP;
   void persistent(bool persistent);
   static bool setHostname(const char* hostname);
   static bool mode(wifi_mode_t mode);

@@ -4,6 +4,7 @@
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <lwip/netif.h>
 #include <lwip/sockets.h>
 #include <array>
 #include <cstring>
@@ -51,6 +52,17 @@ void end(uint8_t reason, wl_status_t status) {
 int dnsSocket = -1;
 std::array<uint8_t, 4> dnsAddress {};
 std::deque<std::string> lookups, answers;
+
+// The hotspot's interface, and what reached lwIP through it. lwIP sends on any packet that isn't for it.
+netif apInterface;
+bool reached = false;
+int held = 0;  // Packets not yet freed
+
+err_t takeIn(pbuf* packet, netif*) {
+  reached = true;
+  pbuf_free(packet);
+  return ERR_OK;
+}
 
 const sim::AccessPoint* inRange(const std::string& ssid) {
   // The "nowifi" test image never finds a network.
@@ -195,6 +207,7 @@ bool WiFiClass::softAP(const char* ssid, const char* passphrase, int, int, int, 
   if (!ssid || !*ssid || strlen(ssid) > 32 || (length && (length < 8 || length > 63))) return false;
   if (radio.mode == WIFI_MODE_STA) radio.mode = WIFI_MODE_APSTA;
   if (radio.mode == WIFI_MODE_NULL) radio.mode = WIFI_MODE_AP;
+  if (!radio.apOn) apInterface.input = takeIn;  // Each start sets it afresh, as the core does.
   radio.apOn = true;
   return true;
 }
@@ -204,6 +217,10 @@ bool WiFiClass::softAPConfig(IPAddress ip, IPAddress, IPAddress mask) {
   radio.apAddress = {ip[0], ip[1], ip[2], ip[3]};
   return true;
 }
+
+esp_netif_t* APClass::netif() { return reinterpret_cast<esp_netif_t*>(&apInterface); }
+void* esp_netif_get_netif_impl(esp_netif_t* interface) { return interface; }
+uint8_t pbuf_free(pbuf*) { return uint8_t(held--); }
 
 uint8_t WiFiClass::softAPgetStationNum() { return 0; }
 
@@ -337,6 +354,24 @@ std::string hotspotHost() {
   std::string text;
   for (uint8_t part : radio.apAddress) text += (text.empty() ? "" : ".") + std::to_string(part);
   return text;
+}
+
+bool sendOverHotspot(const std::array<uint8_t, 4>& to) {
+  if (!radio.apOn) return false;
+  uint8_t frame[14 + 20] = {};
+  frame[12] = 0x08;  // IPv4
+  frame[14] = 0x45;
+  memcpy(frame + 30, to.data(), 4);
+  pbuf packet {nullptr, frame, sizeof frame, sizeof frame};
+  reached = false;
+  held = 1;
+  if (apInterface.input(&packet, &apInterface) != ERR_OK) pbuf_free(&packet);  // As the Wi-Fi driver does
+  if (held != 0) {
+    printf("[sim] a packet was freed %d times\n", 1 - held);
+    fflush(stdout);
+    std::_Exit(1);
+  }
+  return reached;
 }
 
 bool askName(const std::string& packet) {

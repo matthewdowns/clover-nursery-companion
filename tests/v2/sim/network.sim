@@ -166,6 +166,18 @@ hotspot
 !lookup captive.apple.com
 !expect said captive.apple.com is 192.168.71.1
 
+# A phone on it reaches Clover there, and nothing at home: not even Clover's own address on that side.
+!packet 192.168.71.1
+!expect said a packet to 192.168.71.1 came in
+!packet 255.255.255.255
+!expect said a packet to 255.255.255.255 came in
+!packet 192.168.1.1
+!expect said a packet to 192.168.1.1 went nowhere
+!packet 192.168.1.50
+!expect said a packet to 192.168.1.50 went nowhere
+!packet 8.8.8.8
+!expect said a packet to 8.8.8.8 went nowhere
+
 # Home Wi-Fi that uses the hotspot's addresses moves it to others, now and the next time.
 !network Fern fern-password -50 2.4 overlaps
 wifi set Fern fern-password
@@ -177,6 +189,10 @@ wifi
 !expect said Hotspot: Clover setup, 10.71.71.1, 0 connected
 !lookup captive.apple.com
 !expect said captive.apple.com is 10.71.71.1
+!packet 10.71.71.1
+!expect said a packet to 10.71.71.1 came in
+!packet 192.168.71.9
+!expect said a packet to 192.168.71.9 went nowhere
 !wait 900
 !expect said Setup hotspot off.
 hotspot

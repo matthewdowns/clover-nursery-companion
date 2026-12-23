@@ -102,6 +102,9 @@ bool wifiJoined();
 // The board's own address on its hotspot or on home Wi-Fi, and the hotspot's as text
 std::array<uint8_t, 4> boardAddress(bool hotspot);
 std::string hotspotHost();
+// Whether an IPv4 packet that a phone on the hotspot sends to this address reaches lwIP, which would pass
+// it on to home Wi-Fi if it isn't Clover's own
+bool sendOverHotspot(const std::array<uint8_t, 4>& to);
 // A name lookup from a phone on the hotspot. False if nothing listens there. The answer comes a few
 // passes later, or stays empty.
 bool askName(const std::string& packet);

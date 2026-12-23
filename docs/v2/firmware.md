@@ -205,6 +205,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Its address** is 192.168.71.1, the same on the card and the setup page. The usual 192.168.4.1 is also what eero and some other routers use at home, and with the same addresses on both sides a reply can go out of the wrong one.
   - **If home Wi-Fi overlaps it anyway,** the hotspot moves to 10.71.71.1 and starts again. Phones on it drop off for a moment, and the setup page opens at the new address. It stays there until a restart. The card's address doesn't work then, but any made-up name does, such as `http://clover.setup`.
   - **Until it has moved,** no request counts as from the hotspot. So nobody at home can pass for a phone on it.
+- **Phones on it can't reach the home network.** The core's network code (lwIP) passes packets on between the two sides, and that can't be switched off. So Clover looks at each packet from the hotspot first. It drops every IPv4 packet that isn't for Clover's address there, for everyone on the hotspot, or multicast. lwIP passes on no other kind. Each start of the hotspot takes this check off, and Clover puts it back straight after, or on the next pass of the loop if the Wi-Fi code restarted it.
 - **Name lookups:** while it's on, Clover answers every name with its own address there. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
 - **Which side a request came in on** is read from the connection's own two addresses. Both must be in the hotspot's own network, which home Wi-Fi mustn't share. Nothing the phone sends counts.
 - **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 10 KB compressed. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
@@ -511,7 +512,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source, POSIX timezones against known 2026 transitions, and quiet hours;
-  - the network's decisions: joining, back-off, amber, the hotspot's window, each way a try can fail, odd names, name lookups, and which addresses the hotspot uses;
+  - the network's decisions: joining, back-off, amber, the hotspot's window, each way a try can fail, odd names, name lookups, which addresses the hotspot uses, and which packets it lets in;
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
@@ -574,6 +575,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Hotspot beside home Wi-Fi:* that a phone comes back by itself after the channel changes, also to 5 GHz, and what happens on a radar channel.
   - *Reason codes:* that a wrong password and a missing network are told apart, with WPA2 and WPA3 routers.
   - *Sign-in window:* that it opens on iPhone, Android and Windows, and stays open through the join.
+  - *Phones kept out of the home network:* with a computer on the hotspot, and home Wi-Fi joined, add a route to the home network by way of Clover, such as `sudo route add -net 192.168.1.0/24 192.168.71.1` on a Mac. Watch with `tcpdump` on a computer at home: a `ping` or a UDP packet to it must never arrive. A program with this check left out should let it through, or the test shows nothing. Check too that phones still get an address, that the setup page opens, and that `clover.local` answers there. Repeat after the hotspot has closed and opened again, and after a channel or band change.
   - *Hotspot's address:* that phones get 192.168.71.x and the setup page opens. Then set the home router to 192.168.71.x: the hotspot should move to 10.71.71.1, the phone should come back by itself and see the result, and `clover.local` should work at home meanwhile. A phone at home should get nothing by sending to the hotspot's address.
 - **Records and web details to check on the bench (milestone 7):**
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
