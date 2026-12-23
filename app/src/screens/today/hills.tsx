@@ -53,8 +53,8 @@ export function hills(canvas: HTMLCanvasElement): Paint {
     const stands = moves.follow('who', inPicture.value, time, turning)
     const [left, right] = [Math.floor(stands), Math.ceil(stands)]
     const is = left === right ? seen(left) : between(seen(left), seen(right), stands - left, at + hoursAcross(1 - place, 1))
-    const { floor, beside } = floorOf(page)
-    const base = beside ? floor - 40 : floor - 9
+    const { floor, beside, within } = floorOf(page)
+    const base = floor - (within ? 0 : beside ? 40 : 9)
     // For a family that still waits, it's always just before sunrise. The sun comes up once the baby is there.
     const dawn = moves.follow('dawn', expecting.value ? 1 : 0, time, 3200)
     drawHills(ctx, {

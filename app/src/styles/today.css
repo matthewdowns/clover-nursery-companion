@@ -37,6 +37,7 @@
 [data-time=night] .feed .full { display: none; }
 [data-time=night] .feed .tiny { display: inline; }
 @container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
+@container dock (max-width: 330px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
 [data-size=larger] .receipt .full { display: none; }

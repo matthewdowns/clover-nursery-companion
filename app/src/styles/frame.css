@@ -7,12 +7,16 @@
   .tabs button { flex: 0 1 58px; width: 68px; }
   .pane { left: calc(var(--rail) + var(--left)); }
   .over { padding-inline: var(--left) var(--right); }
+  [data-size=large] .page.today { bottom: 0; padding-bottom: calc(8px + var(--bottom)); }
 }
 
 /* On its side, a phone has the picture on the left and the buttons on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
   :root { --beside: clamp(306px, 47cqw, 400px); --pill: 64px; --round: 46px; --keys: 56px; --slot: 56px; --gap: 7px; --edge: 10px; }
-  .page.today { --wide: calc(100cqw - var(--beside) - var(--right)); display: grid; grid-template: 'picture .' minmax(0, 1fr) 'picture slot' auto 'picture dock' auto / minmax(0, 1fr) var(--beside); padding: 0 var(--right) 0 0; background: var(--ground); }
+  .page.today { --wide: calc(100cqw - var(--beside) - var(--right)); display: grid; grid-template: 'picture .' minmax(0, 1fr) 'picture slot' max-content 'picture dock' auto / minmax(0, 1fr) var(--beside); padding: 0 var(--right) 0 0; background: var(--ground); }
+  [data-size=large] .page.today { padding-bottom: 0; }
+  [data-size=large] .today .picture { align-self: start; min-height: 100cqh; }
+  [data-size=large] .feed .main { min-height: 56px; }
   .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
@@ -20,26 +24,21 @@
   [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
   [data-look=blocks] .page.fewer { grid-template: 'fed left' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
   .waiting .block.fed { grid-area: 1 / 1 / 2 / -1; }
+  [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
   .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }
-  .fed .detail { margin: 0 11px; padding: 0 0 10px; }
+  .fed .detail { margin: 0 11px; padding: 0 0 10px; white-space: normal; }
+  .page:not(.waiting) .block.fed { grid-template-columns: auto minmax(0, 1fr); }
+  .block :is(h1, h2), .fed .baby { font-size: min(calc(21 * var(--px)), 25px); }
+  .fed .baby { margin-left: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fed .baby span { display: none; }
   .ago { margin-bottom: 8px; }
   .block .buttons:has(:nth-child(3)) { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
   .block .buttons:has(:nth-child(3)) .main { grid-column: 1 / -1; }
+  .block.fed .buttons button { padding-inline: 8px; font-size: calc(17 * var(--px)); white-space: normal; }
+  .fed .buttons:has(:nth-child(2):last-child) { grid-template-columns: 1fr auto; }
 }
-@media (max-height: 500px) and (min-width: 540px) and (max-width: 740px) { .feed .text small { display: none; } }
+@media (max-height: 500px) and (min-width: 540px) { @container dock (max-width: 310px) { .feed .text small { display: none; } } }
 @media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }
-
-/* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
-@media (min-width: 744px) and (min-height: 501px) {
-  :root { --first: clamp(320px, 46vw - 36px, 460px); --third: 0px; }
-  .first { right: auto; width: var(--first); }
-  .second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
-  .over:is([open], .leaving) { align-items: center; }
-  .sheet { border-radius: var(--curve); max-height: calc(100% - 48px); }
-  .leaving .sheet { translate: 0 40px; opacity: 0; transition: translate .22s, opacity .2s; }
-  @keyframes lift { from { translate: 0 40px; opacity: 0; } }
-}
 
 /* A sheet has its buttons on the right too, so that they never cover what they're about. */
 @media (max-height: 500px) and (min-width: 540px) {
@@ -63,6 +62,17 @@
   .sheet .body:has(> :is(.sizes, .reading)) > .ofwhom { grid-column: 1 / -1; }
   .sheet .body > :is(.sizes, .reading) { grid-area: 1 / 1 / span 9 / 2; position: sticky; top: 0; align-self: start; padding-bottom: calc(50 * var(--px) + 14px); }
   .sheet .body > .ofwhom ~ :is(.sizes, .reading) { grid-row: 2 / span 9; }
+}
+
+/* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
+@media (min-width: 744px) and (min-height: 501px) {
+  :root { --first: clamp(320px, 46vw - 36px, 460px); --third: 0px; }
+  .first { right: auto; width: var(--first); }
+  .second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
+  .over:is([open], .leaving) { align-items: center; }
+  .sheet { border-radius: var(--curve); max-height: calc(100% - 48px); }
+  .leaving .sheet { translate: 0 40px; opacity: 0; transition: translate .22s, opacity .2s; }
+  @keyframes lift { from { translate: 0 40px; opacity: 0; } }
 }
 
 @media (min-width: 1100px) and (min-height: 501px) {

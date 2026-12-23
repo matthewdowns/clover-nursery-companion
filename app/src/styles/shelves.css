@@ -128,7 +128,8 @@
 
 /* On its side, a phone has all of the shelves on the right, and what was just written down stands on the picture. */
 @media (max-height: 500px) and (min-width: 540px) {
-  html:not([data-look=blocks]) .page.shelved { grid-template: 'picture dock' minmax(0, 1fr) / minmax(0, 1fr) var(--beside); }
-  html:not([data-look=blocks]) .shelved .slot { grid-area: picture; align-self: end; margin: 0 14px calc(10px + var(--bottom)) 10px; }
+  html:not([data-look=blocks], [data-size=large]) .page.shelved { grid-template: 'picture dock' minmax(0, 1fr) / minmax(0, 1fr) var(--beside); }
+  html:not([data-look=blocks], [data-size=large]) .shelved .slot { grid-area: picture; align-self: end; margin: 0 14px calc(10px + var(--bottom)) 10px; }
   .shelved .dock { align-self: end; }
+  [data-size=large] .shelved { --slot: calc(40 * var(--px) + 14px); } /* Two lines */
 }

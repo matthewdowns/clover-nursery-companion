@@ -36,9 +36,7 @@ function archTop(page: HTMLElement, w: number) {
 
 function dialIn(page: HTMLElement, w: number) {
   const top = archTop(page, w)
-  const { floor: ends, beside } = floorOf(page)
-  // With shelves beside it, what was just written down stands at the bottom of the picture.
-  const floor = beside && shelved.value ? page.querySelector<HTMLElement>('.slot')!.offsetTop : ends
+  const { ends, beside, floor } = floorOf(page)
   const dock = beside ? ends + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
   const room = floor - top - 6
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
