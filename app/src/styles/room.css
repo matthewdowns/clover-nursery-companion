@@ -61,8 +61,7 @@
 /* The same as a list */
 .sheet.airlist > .body { container-type: inline-size; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .sheet.airlist table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.sheet.airlist :is(th, td) { padding: 10px 4px; text-align: right; font-weight: 400; hyphens: auto; }
-.sheet.airlist td small { white-space: nowrap; }
+.sheet.airlist :is(th, td) { padding: 10px 4px; text-align: right; font-weight: 400; white-space: nowrap; }
 .sheet.airlist th:first-child { padding-left: 10px; text-align: left; }
 .sheet.airlist :is(th, td):last-child { padding-right: 10px; }
 .sheet.airlist thead th { position: sticky; top: -8px; padding-top: 12px; background: var(--sheet); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
@@ -74,7 +73,7 @@
 @container (width < 20em) {
   .airlist thead { position: absolute; opacity: 0; pointer-events: none; }
   .airlist tr { display: flex; flex-wrap: wrap; column-gap: 14px; padding: 10px; }
-  .sheet.airlist :is(th, td) { padding: 0; }
+  .sheet.airlist :is(th, td):nth-child(n) { padding: 0; }
   .airlist tbody th { flex: 0 0 100%; }
 }
 
