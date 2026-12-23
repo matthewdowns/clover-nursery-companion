@@ -719,7 +719,7 @@ A day without entries is left out. At the end of the Book a line says how to rea
 
 **Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day.
 
-- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "Or press and hold the picture to put it in your photos."
+- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To put it in your photos, press and hold the picture."
 - *Print* opens the phone's own print dialog. For the printed book, the iPhone's Home Screen app adds "If no printer appears, open Clover in Safari and print it there."
 - A printed page is 182 mm wide, and at most 264 mm high on A4 and 240 mm on Letter. Safari enlarges every page to the width of the paper, so less fits on Letter than its size suggests.
 - No picture, letter or graph is cut in half. This is checked in Chrome and in the Mac's own WebKit.
