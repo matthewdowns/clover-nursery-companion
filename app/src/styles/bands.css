@@ -99,8 +99,8 @@
   .quilt:not(.fewer) > .thing .factual b { display: none; }
   .quilt:not(.fewer) > .thing .buttons button { padding-top: calc(23 * var(--px)); }
 }
-/* Two on the smallest phone, in larger text: everything stays on its button with smaller names. */
-@container band (max-width: 17em) and (max-height: 12.5em) {
+/* Two on a small phone, at night or in larger text: everything stays on its button with smaller names. */
+@container band (max-width: 18.5em) and (max-height: 12.5em) {
   .factual { flex-direction: row; justify-content: space-between; margin: 0 4px; }
   .band .block h2 { font-size: clamp(13px, 6.4cqi, calc(15 * var(--px))); }
   .factual b { font-size: min(calc(19 * var(--px)), 8cqi); }
