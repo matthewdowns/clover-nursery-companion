@@ -53,14 +53,14 @@ The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to
 
 | Part | Qty | Price | Buy |
 | --- | ---: | ---: | --- |
-| Seeed XIAO ESP32-C5, with antenna and two 7-pin headers | 1 | 12.99 | [Amazon](https://www.amazon.com/dp/B0GWQ8K461), or [6.90 plus shipping from Seeed](https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html) |
+| Seeed XIAO ESP32-C5, with antenna and two 7-pin headers | 1 | 12.99 | [Amazon](https://www.amazon.com/dp/B0GWQ8K461), or [6.90 plus shipping from Seeed](https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html). Amazon's page sells other XIAOs too: choose **ESP32C5, 1PCS**. |
 | DFRobot SEN0678: CO₂, temperature, humidity | 1 | 19.90 | [Amazon](https://www.amazon.com/dp/B0H33G1MPK), or [14.90 plus shipping from DFRobot](https://www.dfrobot.com/product-3098.html) |
-| NeoPixel Jewel, warm-white RGBW, 7 LEDs | 2 | 13.90 | [Adafruit 2858](https://www.adafruit.com/product/2858). 14 left when checked. |
+| NeoPixel Jewel, RGBW, 7 LEDs | 2 | 13.90 | Adafruit [2858](https://www.adafruit.com/product/2858), warm white, was sold out on 23 December. [2859](https://www.adafruit.com/product/2859), natural white, and [2860](https://www.adafruit.com/product/2860), cool white, cost and work the same. |
 | VEML7700 light sensor, right-angle | 1 | 4.95 | [Adafruit 5378](https://www.adafruit.com/product/5378) |
 | STEMMA QT cable, 300 mm, for the light sensor | 1 | 1.25 | [Adafruit 5384](https://www.adafruit.com/product/5384) |
 | USB-C charger with its own cable: Raspberry Pi 15 W | 1 | 8.74 | [Adafruit 4298](https://www.adafruit.com/product/4298). Any good USB-C phone charger and cable will do. |
 | 74AHCT14 chip, 14-pin DIP. It must say **AHCT**. | 1 | 0.95 | [Adafruit 3877](https://www.adafruit.com/product/3877) |
-| Resettable fuse, XF025, 0.25 A, pack of 10 | 1 | 8.93 | [Amazon](https://www.amazon.com/dp/B093LBTGL6), with $2 delivery |
+| Resettable fuse, XF025, 0.25 A, pack of 10 | 1 | 8.93 | [Amazon](https://www.amazon.com/dp/B093LBTGL6), with $2 delivery. It can take three weeks, so order it first. |
 | Perfboard, 60 × 40 mm, pack of 3 | 1 | 2.50 | [Adafruit 4785](https://www.adafruit.com/product/4785) |
 | Resistor packs: 330 Ω, 10 kΩ, 47 kΩ, 100 kΩ | 1 each | 3.20 | Adafruit [470 Ω](https://www.adafruit.com/product/2781) (it does the 330 Ω job), [10 kΩ](https://www.adafruit.com/product/2784), [47 kΩ](https://www.adafruit.com/product/2786), [100 kΩ](https://www.adafruit.com/product/2787) |
 | Capacitor packs: 100 nF ceramic, and 100 µF 16 V | 1 each | 3.90 | Adafruit [100 nF](https://www.adafruit.com/product/753), [100 µF](https://www.adafruit.com/product/2193) |
@@ -97,18 +97,17 @@ This is what you save by leaving it out.
 
 | Part | Use instead | Take care |
 | --- | --- | --- |
-| Jewel 2858 | [2859](https://www.adafruit.com/product/2859), natural white, or [2860](https://www.adafruit.com/product/2860), cool white | Same wiring and settings |
-| | [2226](https://www.adafruit.com/product/2226), or a generic 23 mm board with 7 WS2812B LEDs | RGB only, so white is mixed. Set `"byteOrder": "GRB"`. A generic board needs two holes 19 mm apart to fit the housing. |
-| XIAO ESP32-C5 | Nothing else | It must be a **C5**, board version **1.1**. That version passes 5 V to its 5V pin through a load switch. Other XIAO boards have other pins. |
+| RGBW Jewel | [2226](https://www.adafruit.com/product/2226), or a generic 23 mm board with 7 WS2812B LEDs | RGB only, so white is mixed. Set `"byteOrder": "GRB"`. A generic board needs two holes 19 mm apart to fit the housing. |
+| XIAO ESP32-C5 | Nothing else | Its metal lid must say **XIAO-ESP32-C5**. Other XIAO boards have other pins. |
 | SEN0678 | [Adafruit 6478](https://www.adafruit.com/product/6478), 27.50, for the electronics only | It doesn't fit the housing. Boards sold for "eCO₂" don't measure CO₂. |
-| GY-SGP41 | Nothing cheaper | An **SGP40** looks the same but won't work. Check that the chip answers at `0x59`. |
+| GY-SGP41 | Nothing cheaper | An **SGP40** looks the same and answers at the same address, but it won't work: `sensors` calls it faulty. |
 | DFR0641 | Another DS3231 board, for the electronics only | **Not a ZS-042.** Many of those try to charge the coin cell, which can make it leak or burst. |
 | XF025 fuse | Another 0.25 A **hold** resettable fuse with two legs 5.1 mm apart, no bigger than 7.4 × 12.7 mm | It must be rated for at least 6 V. A bigger one won't protect the lights. |
 | 330 Ω resistor | Anything from 220 to 470 Ω | The pictures say 330 |
 
 ### Tools
 
-Soldering iron with a fine tip, thin solder, side cutters, wire strippers, eye protection, a pen that marks circuit boards, and a multimeter that beeps for continuity. The bench checks also need a thermometer probe and, for one of them, an oscilloscope. A makerspace may lend you those.
+Soldering iron with a fine tip, thin solder, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe and, for one of them, an oscilloscope. A makerspace may lend you those.
 
 ## Circuit
 
