@@ -12,8 +12,7 @@ import { nameFor } from '../../words/children.ts'
 import { inWords, when } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
 import { factsOf, factsReady, heartFor, quoted, sentSmall, together, turn as say, us, type Fact } from '../../words/us.ts'
-import { other } from '../today/acts.ts'
-import { glow, useGlow, useHeart, useOnce } from './acts.ts'
+import { glow, passOn, useGlow, useHeart, useOnce } from './acts.ts'
 import { Blossom } from './flowers.tsx'
 import { Missing, useEntry } from './kept.tsx'
 import { Us } from './place.tsx'
@@ -86,10 +85,9 @@ function Passing({ id: known }: { id: string }) {
   const glows = useGlow(!!takenAt)
   const { sent, lit, send } = useHeart(others.value)
   const pass = async () => {
-    const done = await other({ kind: 'turn', d: text.trim() ? { text: text.trim() } : {} })
-    if (!done.ok) return setWrong(refused(done))
-    setId(done.id)
-    void glow(others.value)
+    const done = await passOn(text.trim())
+    if (done.ok) setId(done.id)
+    else setWrong(refused(done))
   }
   const save = () => { if (one && !takenAt && text.trim() !== (one.d.text ?? '')) void clover.edit(id, { d: { text: text.trim() || null } }) }
   const small = wrong || (one && seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '')

@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2 design](README.md) / API
+[Clover](../../README.md) / [v2](README.md) / API
 
 # v2 API
 
@@ -398,13 +398,13 @@ Only parents' phones can do either. The app makes the backup, so Clover has no r
 The app pages through `GET changes?versions=all` from the start, and writes a file of JSON Lines (UTF-8, each line ending in `\n`). `tools/backup.py` writes the same one [every night](connect.md#a-copy-every-night).
 
 ```
-{"format":"clover-backup","version":1,"storeId":"…","date":1798000000}
+{"format":"clover-backup","version":1,"storeId":"…","date":1798000000,"settings":{…}}
 {"id":"00000000000a0001","kind":"bottle","at":1797990000, …}
 {"id":"00000000000a0001","kind":"bottle","at":1797990000, … "rev":2, …}
 {"count":2,"crc32":"0a1b2c3d"}
 ```
 
-- **First line:** what it is, the format's version (1), the `storeId` it came from, and the date in UTC seconds.
+- **First line:** what it is, the format's version (1), the `storeId` it came from, the date in UTC seconds, and Clover's own settings, as [`GET settings`](#get-settings-post-settings) gives them. A file without those is fine.
 - **Then one version a line,** in `seq` order and just as Clover sent it, with `raw` and removed entries too.
 - **Last line:** the number of versions, and the CRC-32 (as in zip) of every byte before this line, as 8 hex digits. A file without it is cut short.
 
@@ -466,7 +466,7 @@ The token works once. A new first call or a restart ends it. A token that is wro
 
 | It sees | It does |
 | --- | --- |
-| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, then clears its copy and its queue |
+| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, and keeps its copy and its queue until somebody there lets go of them, or a parent has let it in again and it puts them back. Never by itself |
 | `new`, or an ID it doesn't know | Offers "Put your entries back" |
 
 Clover remembers only the last erase. A phone that missed two sees an ID it doesn't know.
@@ -527,7 +527,7 @@ An event stream that says **that** something changed, never what. The page then 
 
 `settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
 
-Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
+Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead, and `settings` if it shows them, since `now` doesn't tell when they change. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
 
 A browser's `EventSource` doesn't tell the page which status it got. If a stream fails before its first event, ask for `now`: a 401 there means the phone was removed, and a good answer means that all four streams are taken.
 

@@ -5,6 +5,7 @@
 [data-look=hills] .place h1 { font-size: calc(46 * var(--px)); line-height: calc(50 * var(--px)); }
 [data-look=blocks] .place h1 { font-size: calc(42 * var(--px)); line-height: calc(46 * var(--px)); }
 
+.slot.passing { height: auto; }
 .passing { position: absolute; left: 0; right: 0; bottom: calc(var(--tabs) + var(--bottom) + 8px); z-index: 3; border-radius: calc(var(--slot) / 2); background: var(--page); box-shadow: 0 6px 26px rgb(0 0 0 / .22); animation: appear .25s; }
 [data-look=blocks] .passing { left: 8px; right: 8px; border-radius: 34px; }
 

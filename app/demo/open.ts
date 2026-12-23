@@ -123,7 +123,7 @@ export function openDemo(choices: Choices = {}): Demo {
   const opened = (async () => {
     home.run()
     await clover.open()
-    void hang(album, family)
+    hang(album, family).catch(() => {}) // Whoever leaves the page meanwhile doesn't need the photos.
     if (state !== 'away') return
     await until(caughtUp)
     moved += beforeAway * 1000

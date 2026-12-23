@@ -1,11 +1,11 @@
 // Clover's settings, as a new one has them, and what each may be
 import { round } from '../src/core/kinds.ts'
+import { atFirst } from '../src/core/restore.ts'
 import { posixZone } from '../src/core/time.ts'
 import type { Settings } from '../src/core/types.ts'
 
 export const firstSettings: Omit<Settings, 'zone'> = {
-  quietStartMinute: 1140, quietEndMinute: 420, darkLux: 5, lightLux: 15, altitudeM: 0, temperatureOffsetC: 0, nightLimitPercent: 7,
-  wifiBand: 'auto', airedAt: 0, nightLight: 'off', nightLightLevel: 16, feedingGlow: 'off',
+  ...atFirst, temperatureOffsetC: 0, wifiBand: 'auto', airedAt: 0,
 }
 
 type Check = (value: any) => boolean

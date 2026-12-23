@@ -180,7 +180,7 @@ jobs:
       - *v2-setup
       - name: Compile the firmware with the app inside
         run: python tools/v2.py build --app-dir app/dist
-      - name: Compile the image for every Clover, and make the install page around it
+      - name: Compile the image for every Clover, and make the site around it
         run: |
           python tools/v2.py build --public --app-dir app/dist
           node site/build.ts
@@ -253,7 +253,7 @@ jobs:
       - name: From the cable to the app's first question
         run: |
           npm ci --prefix app
-          (cd app && npx playwright-core install --with-deps chromium)
+          (cd app && npx playwright-core install --with-deps chromium webkit)
           app/node_modules/.bin/tsc -p site
           node site/test/run.ts
 

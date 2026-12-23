@@ -43,7 +43,7 @@ export function cant(code: ErrorCode): string {
     case 'away': case 'late': case 'strange': return 'Clover didn’t answer, so this is how it was.'
     case 'last_parent': return 'This is the last parent’s phone, so it stays.'
     case 'not_found': return 'That one is gone already.'
-    case 'full': return 'Clover knows 16 phones and keys, and that’s all it can. Take one off first.'
+    case 'full': return 'All 16 places for phones and keys are taken. Take one off first.'
     case 'bad_request': return odd
     default: return turnedDownSay(false)
   }

@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { skyBehind } from '../../look/range.ts'
 import { child, clover, local, nameOf } from '../../state.ts'
-import { Photo } from '../../ui/photos.tsx'
+import { holder, Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import * as words from '../../words/book.ts'
 import { monthDay, type Local } from '../../words/time.ts'
@@ -69,7 +69,7 @@ function Keeps({ month, near = false, glad, away, ruled }: KeepsProps) {
       )}
       {days.length > 0 && <div class="specimens">{days.map((one) => <KeptDay key={one.id} day={one} near={near} />)}</div>}
       {shots.length > 0 && <div class="shots">{shots.map(({ photo, words: under }, i) => <figure key={photo.id}><Photo large={near && !i && shots.length % 2 > 0} name={photo.d.file!} by={photo.by} text={photo.d.text} />{under && <figcaption>{under}</figcaption>}</figure>)}</div>}
-      {elsewhere.length > 0 && <p>{words.photosElsewhere(elsewhere.length, nameOf(elsewhere[0]!.by))}</p>}
+      {elsewhere.length > 0 && <p>{words.photosElsewhere(elsewhere.length, holder(elsewhere[0]!.by))}</p>}
       {glad && <p>{glad}</p>}
     </div>
   )

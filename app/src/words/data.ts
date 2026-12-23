@@ -64,14 +64,17 @@ export const isFull = { say: 'Clover is full.', more: 'Nothing new is saved. Wha
 
 export const restoreWords = {
   pick: 'Put entries back.', pickMore: 'Choose the file you downloaded. You’ll see what it adds first, and nothing that’s on Clover changes.', choose: 'Choose a file',
+  noFile: 'No file? Another phone in the family may still have everything. Open Clover there.',
   reading: 'Reading the file.', comparing: 'Looking at what’s on Clover.', inFile: 'In the file', onPhone: 'On this phone', onClover: 'On Clover already',
   add: 'Add them', addAnyway: 'Add what’s there', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Stop', goOn: 'Go on', leave: 'Leave it at that', notNow: 'Not now',
   goes: 'You can close this. It goes on by itself.', waits: 'Clover is out of reach. This goes on when it’s back.', compares: 'Clover is comparing the rest.', file: 'The file', copy: 'This phone’s copy', stay: 'Keep this page open. This browser can’t pick it up again later.',
   nobody: 'Someone who isn’t here yet', notMe: 'None of these', whoAreYou: 'Which of these is you?', whoMore: 'The names are from the file.', inIt: 'That’s someone in the file.', onIt: 'That’s someone this phone knows.', leaveOut: 'Leave it out',
+  photos: 'Choose the photos',
 } as const
 
 export const notAFile = {
-  notBackup: { say: 'That isn’t a file from Clover.', more: 'Its name begins with “clover-” and ends with “.jsonl”.' },
+  notBackup: { say: 'That file can’t be put back.', more: 'The name of the right one begins with “clover-” and ends with “.jsonl”.' },
+  unreadable: { say: 'This phone couldn’t read that file.', more: 'If it’s in the cloud, save it on this phone first.' },
   newer: { say: 'A newer Clover made this file.', more: 'Update Clover first, and then choose it again.' },
   tooLarge: { say: 'That file is too large to be Clover’s.', more: 'Its name begins with “clover-” and ends with “.jsonl”.' },
 }
@@ -79,7 +82,6 @@ export function unready(why: Exclude<Unready['why'], 'trouble' | 'changed'>): { 
   switch (why) {
     case 'notAllowed': return { say: 'Only a parent’s phone can do this.', more: 'Ask a parent, or join as one.' }
     case 'otherClover': return { say: 'This is a different Clover now.', more: 'Close this to see what to do.' }
-    case 'erased': return { say: 'A parent erased these entries.', more: 'So they don’t go back from a phone. You can still download them.' }
     case 'nothing': return { say: 'There’s nothing on this phone to put back.', more: '' }
     case 'erasing': return { say: 'Clover is starting over.', more: 'It takes a few minutes. Try again then.' }
     case 'restoring': return { say: 'A backup is being put back already.', more: '' }
@@ -90,15 +92,19 @@ export const cantAsk = { say: 'Clover doesn’t answer.', more: 'Nothing has cha
 export const addsSay = (n: number, back: boolean, local: Local) =>
   (n ? `${back ? 'This phone' : 'This file'} adds ${count(n, 'entry', local)}.` : `Every entry ${back ? 'on this phone' : 'in this file'} is on Clover already.`)
 
+export const troubleSay = (trouble: 'cutShort' | 'damaged', n: number, local: Local): { say: string; more: string } => ({
+  say: trouble === 'cutShort' ? 'The end of this file is missing.' : 'Part of this file is damaged.',
+  more: `What can be read ${n ? `adds ${count(n, 'entry', local)}` : 'has nothing new'}. If you have a whole one, choose that.`,
+})
+
 // What else is good to know before it starts, the most important first
-export function planSay({ fresh, newer, same, gone, names, leftOut, unknown }: Sums & { unknown: number }, trouble: 'cutShort' | 'damaged' | null, unreadable: number, local: Local): string[] {
+export function planSay({ fresh, newer, same, gone, names, leftOut, unknown, waiting }: Sums & { unknown: number; waiting: number }, unreadable: number, local: Local): string[] {
   return lines(
-    trouble === 'cutShort' && 'The end of this file is missing. What’s there can still be added.',
-    trouble === 'damaged' && 'Part of this file was changed or damaged. What can be read can still be added.',
     unreadable > 0 && `${count(unreadable, 'line', local)} can’t be read.`,
     some(unknown, 'needs a newer Clover. Update it first, or it’s left out.', 'need a newer Clover. Update it first, or they’re left out.', local),
     some(leftOut, 'is about someone who can’t be added, so it’s left out.', 'are about someone who can’t be added, so they’re left out.', local),
     some(newer, 'is older on Clover. It gets the newer one.', 'are older on Clover. It gets the newer ones.', local),
+    some(waiting, 'that never got to Clover goes along too.', 'that never got to Clover go along too.', local),
     names > 0 && 'Names and settings that Clover doesn’t have come along.',
     fresh > 0 && some(same, 'is on Clover already, and stays as it is.', 'are on Clover already, and stay as they are.', local),
     some(gone, 'was removed here, and stays removed.', 'were removed here, and stay removed.', local),
@@ -149,10 +155,11 @@ export function tallySay({ newer, stayed, leftOut, refused }: Came, thinned: num
     some(refused, 'couldn’t be added:', 'couldn’t be added:', local),
   )
 }
+export const lackingSay = (n: number) => `${many(n, 'photo')} of yours ${n === 1 ? 'isn’t' : 'aren’t'} on this phone. If you downloaded ${n === 1 ? 'it' : 'them'}, choose that file too.`
 export function photosSay({ added, known, strange }: { added: number; known: number; strange: number }): { say: string; more: string } {
   return {
     say: added ? `${many(added, 'photo')} added to this phone.` : known ? 'These photos are here already.' : 'None of these photos are Clover’s.',
-    more: added && known ? `${many(known, 'photo')} ${known === 1 ? 'was' : 'were'} here already.` : strange && !added && !known ? 'It takes back only photos that were downloaded from this family’s Clover.' : '',
+    more: added && known ? `${many(known, 'photo')} ${known === 1 ? 'was' : 'were'} here already.` : strange && !added && !known ? 'It takes back photos that were downloaded from this family’s Clover, once their entries are back.' : '',
   }
 }
 
@@ -164,7 +171,7 @@ export const startWords = {
   download: 'Download everything first', goOn: 'Go on', without: 'Go on without a download',
   hold: 'Nothing is erased yet.', holdMore: 'Hold the button for two seconds. Let go before that, and nothing happens.', tapMore: 'One tap erases everything, for everyone.', erase: 'Erase everything', cant: 'I can’t hold a button',
   erasing: 'Clover is erasing everything.', erasingMore: 'It takes a few minutes at most. You can close this.', wait: 'Asking Clover.',
-  done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy. Files you’ve downloaded stay.', again: 'Set it up again',
+  done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy. Files you’ve downloaded stay, and so do the copies on other phones.', again: 'Set it up again',
   handOn: 'Giving Clover to someone else? It still knows your Wi-Fi. On the computer it was built on, this clears that too:', command: 'python3 tools/v2.py upload --erase',
   name: 'Your name', nameSay: 'What’s your name?', nameMore: 'It’s the first thing Clover writes down again.',
 } as const
@@ -188,7 +195,7 @@ export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no
 
 export const otherWords = {
   erased: 'Clover was started over.', different: 'This is a different Clover.',
-  erasedMore: 'A parent erased everything on it.',
+  erasedMore: 'A parent erased everything on it.', againMore: 'If that was a mistake, join again and put back what’s missing.', again: 'Join again',
   differentMore: 'If it’s your family’s new one, put them back. If you’re only visiting, do nothing.',
   back: 'Put your entries back', download: 'Download them', fresh: 'Start fresh here',
   freshSay: 'This takes them off this phone.', freshMore: 'The entries here and the photos go. Then this phone starts with what’s on this Clover.', freshHold: 'Take them off this phone', keep: 'Keep them',

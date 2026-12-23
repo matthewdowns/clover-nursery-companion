@@ -5,7 +5,7 @@ import type { Child } from '../../src/core/shared.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american } from '../../src/core/units.ts'
-import { monthsSince, newsOf, stayedComfortable, type Facts } from '../../src/day/news.ts'
+import { isCounted, monthsSince, namesOne, newsOf, noteOf, stayedComfortable, type Facts, type News } from '../../src/day/news.ts'
 import { counts, kindWords, newsWords } from '../../src/words/news.ts'
 
 const at = (text: string) => Date.parse(`2026-12-${text}:00-05:00`) / 1000
@@ -61,6 +61,17 @@ test('a parent who was up alone is named, but only to the other one', () => {
   const visit = { from: at('21T21:00'), at: at('22T07:15') }
   assert.equal(words({ visit, entries: night }, true)[0]!.words, 'Ash had this one. A feed and two diapers.')
   assert.equal(words({ visit, entries: night, me: ash })[0]!.words, 'A feed and two diapers in the night.')
+})
+
+test('who was up alone is said once a week at most, and all of that morning', () => {
+  const morning = (to: number, by?: number): News => ({ is: 'slept', id: `slept:${to}`, entries: [], from: to - 12 * 3600, to, by })
+  const first = at('22T07:00')
+  assert.ok(namesOne(morning(first, 2)), 'never said before')
+  assert.ok(namesOne(morning(first, 2), first), 'the same morning, opened again')
+  for (const days of [1, 3, 6]) assert.ok(!namesOne(morning(first + days * 86400, 2), first), `${days} days later`)
+  assert.ok(namesOne(morning(first + 7 * 86400, 2), first))
+  assert.ok(namesOne(morning(first + 7 * 86400 - 3600, 2), first), 'a week with an hour less in it')
+  assert.ok(!namesOne(morning(first)), 'both were up')
 })
 
 test('after three hours away it says what the other parent did', () => {
@@ -141,6 +152,25 @@ test('whoever passed a turn on hears for two hours that somebody has it, also at
   assert.equal(words({ visit, entries, night: true })[0]!.words, 'Ash has got it.')
   assert.deepEqual(kinds({ visit, entries, night: true, me: ash }), [])
   assert.deepEqual(kinds({ visit, entries, night: true, now: at('22T05:06') }), [])
+})
+
+test('three notes come in a day, and a turn, or who has it, comes on top of those', () => {
+  const [gone, shown]: [string[], string[]] = [[], []]
+  // Each one is read and opened before the next one.
+  const next = (change: Partial<Facts>) => {
+    const one = noteOf(newsOf(facts(change)), gone, shown, !!change.night)
+    if (one) gone.push(one.id)
+    if (one && isCounted(one)) shown.push(one.id)
+    return one?.is
+  }
+  const [theirs, mine] = [entry('turn', at('22T06:10')), entry('turn', at('22T06:20'), { takenAt: at('22T06:30'), takenBy: ash }, { by: robin })]
+  assert.equal(next({ entries: [theirs], now: at('22T06:15'), night: true }), 'turn')
+  assert.equal(next({ entries: [mine], now: at('22T06:31'), night: true }), 'taken')
+  const entries = [entry('note', at('21T12:00'), { pinned: true }, { note: 'Call the midwife' }), entry('heart', at('22T09:00')), entry('letter', at('01T12:00'), { opens: at('22T06:00') })]
+  assert.deepEqual([1, 2, 3, 4].map(() => next({ entries })), ['pinned', 'letter', 'heart', undefined])
+  assert.equal(next({ entries: [...entries, entry('turn', at('22T13:50'))] }), 'turn')
+  // The night's own come however many there were by day.
+  assert.equal(next({ entries: [entry('letter', at('22T12:00'), { to: 'Robin', opens: at('22T23:00') })], now: at('23T02:00'), night: true }), 'letter')
 })
 
 test('what hasn’t reached Clover yet is from this phone, so it’s no news here', () => {

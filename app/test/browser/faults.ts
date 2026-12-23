@@ -62,10 +62,10 @@ export async function unfair(page: Page) {
 
 // Words that are hard to read on what's behind them, pictures too, which axe can't judge. A photo without the words
 // shows what that is. Large letters may have less contrast, as in WCAG.
-export async function faint(page: Page) {
+export async function faint(page: Page, within = '.app') {
   // What goes on for as long as Clover is looking for something never ends by itself.
   await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity))
-  const words = await page.evaluate(() => {
+  const words = await page.evaluate((within) => {
     const found: { text: string; ink: string; there: number; large: boolean; at: [number, number, number, number] }[] = []
     // Above a bar, what scrolls fades out. Words there can be brought up as long as there's more to scroll.
     const fades = [...document.querySelectorAll('.tabs, .foot')].flatMap((bar) => {
@@ -73,7 +73,7 @@ export async function faint(page: Page) {
       return fade.content !== 'none' && fade.display !== 'none' ? [{ from: top - parseFloat(fade.height), top, left, right }] : []
     })
     const goesOn = (el: Element | null): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight - el.clientHeight - el.scrollTop > 4) || goesOn(el.parentElement))
-    const all = document.createTreeWalker(document.querySelector('.app')!, NodeFilter.SHOW_TEXT)
+    const all = document.createTreeWalker(document.querySelector(within)!, NodeFilter.SHOW_TEXT)
     for (let one = all.nextNode(); one; one = all.nextNode()) {
       const el = one.parentElement!, style = getComputedStyle(el), text = one.textContent!.trim()
       if (!text || style.visibility === 'hidden' || el.closest('.unseen, svg, :disabled')) continue
@@ -94,7 +94,7 @@ export async function faint(page: Page) {
       }
     }
     return found
-  })
+  }, within)
   const photo = async () => (await page.screenshot({ scale: 'css' })).toString('base64')
   const full = await photo()
   const hidden = await page.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }' })

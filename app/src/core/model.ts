@@ -53,6 +53,16 @@ export const sidesOf = (entry: Entry): SideSpell[] => (entry.kind === 'breast' &
 
 const withSides = (entry: Entry, sides: SideSpell[]) => ({ ...entry, d: { ...entry.d, sides } }) as Entry
 
+// Clover can put this phone's clock back between a tap and the moment its entry is kept. What was now by that clock is
+// now by this one, instead of being still to come. `was` is when the tap was, by the old clock.
+export function noLater(entry: Entry, was: number, now: number): Entry {
+  if (now >= was) return entry
+  const back = (at: number) => (at > now && at <= was ? now : at)
+  const both = <T extends { at: number; end?: number }>(one: T): T => ({ ...one, at: back(one.at), ...(one.end === undefined ? {} : { end: back(one.end) }) })
+  const moved = { ...both(entry), loggedAt: back(entry.loggedAt ?? now) }
+  return sidesOf(moved).length ? withSides(moved, sidesOf(moved).map(both)) : moved
+}
+
 // Null if Clover would refuse it.
 export function stopped(entry: Entry, end: number): Entry | null {
   if (!entry.running) return entry.end === end ? entry : null

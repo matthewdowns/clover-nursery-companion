@@ -2,7 +2,7 @@
 // that closes, or a second tab, never finds one half done.
 import type { Tx } from './db.ts'
 import {
-  activeChanges, changed, createdEntry, joinAssumed, joined, partValue, partValues, partsOf, sameContent, seen, setBack, stopped,
+  activeChanges, changed, createdEntry, joinAssumed, joined, partValue, partValues, partsOf, sameContent, seen, setBack, sidesOf, stopped,
   type Held, type Waiting,
 } from './model.ts'
 import type { Change, ChangeResult, Entry, EntrySet, Side } from './types.ts'
@@ -263,8 +263,9 @@ export async function stopOther(tx: Tx, n: number, end: number, madeAt: number):
   await takeEntry(tx, other)
   const now = seen(await tx.entry(other.id), mineIn(await tx.queue(), other.id))?.entry
   if (now?.running && !now.removed) {
-    if (!stopped(now, end)) return false
-    await addChange(tx, { op: 'stop', id: other.id, end }, madeAt)
+    const last = sidesOf(now).at(-1)
+    const after = Math.max(end, now.at, last ? last.end ?? last.at : 0) // By a clock that was wrong, it may have begun later.
+    await addChange(tx, { op: 'stop', id: other.id, end: after }, madeAt)
   }
   await tryAgain(tx, n)
   return true

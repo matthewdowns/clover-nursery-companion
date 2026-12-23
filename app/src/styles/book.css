@@ -105,7 +105,10 @@
 :is([data-look=bloom], [data-look=blocks]) .proof span { padding-top: 0; }
 
 /* White paper would light up a dark room. */
-[data-time=night] :is(.sheet .sleeve, .proofs) img { filter: sepia(.75) saturate(.8) brightness(.42); }
+/* White paper is seen by the look's own small light at night, as photos are. */
+[data-time=night] :is(.sheet .sleeve, .proofs) { position: relative; }
+[data-time=night] :is(.sheet .sleeve, .proofs) img { filter: brightness(.42); }
+[data-time=night] :is(.sheet .sleeve, .proofs)::after { content: ''; position: absolute; inset: 0; background: var(--ink); mix-blend-mode: multiply; pointer-events: none; }
 
 /* The question on the day a month closes comes once its days are there. */
 .closing { padding: 26px var(--outer) 0 var(--inner); }

@@ -1,6 +1,7 @@
 // Backup files, what a restore would do, and doing it with a Clover that fails in every way it can.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { firstSettings } from '../../demo/settings.ts'
 import { Crc, mostFileBytes, readBackup, type BackupFile } from '../../src/core/backup.ts'
 import { makePlan, winning, type Here } from '../../src/core/plan.ts'
 import type { Ready, Unready } from '../../src/core/restore.ts'
@@ -45,7 +46,9 @@ check('a backup is the documented file, with every version in order', async ({ c
   const backup = await page.backup({ onProgress: (part) => parts.push(part) })
   const lines = (await backup.file.text()).split('\n')
   assert.equal(lines.pop(), '')
-  assert.deepEqual(JSON.parse(lines[0]!), { format: 'clover-backup', version: 1, storeId: clover.storeId, date: page.now() })
+  assert.deepEqual(JSON.parse(lines[0]!), {
+    format: 'clover-backup', version: 1, storeId: clover.storeId, date: page.now(), settings: { zone: clover.zone, ...firstSettings },
+  })
   assert.equal(JSON.parse(lines.at(-1)!).count, clover.versions.length)
   assert.deepEqual(lines.slice(1, -1).map((one) => JSON.parse(one).seq), clover.versions.map((_, i) => i + 1))
   assert.equal(backup.versions, clover.versions.length)
@@ -130,6 +133,20 @@ test('nobody here is ever mixed up with somebody in the file', () => {
   assert.deepEqual([feed.by, feed.editedBy, feed.child, feed.phone], [5, 4, [2, 3], 0])
   const chosen = plan(file, at, { people: { 1: 3 }, children: { 1: 1 } })
   assert.deepEqual([chosen.people[0]!.to, chosen.people[0]!.why, chosen.children[0]!.to], [3, 'chosen', 1])
+})
+
+test('on a new Clover, somebody who was just typed in gets what the file knows about them', () => {
+  const [robin, wren] = [{ name: 'Robin', colour: 'iris', shape: 'pointed' }, { name: 'Wren', born: '2026-10-05', bornAt: 372 }]
+  const written = (n: number, kind: 'person' | 'child', d: object) => entry(n, { kind, d: { number: 1, json: JSON.stringify(d) } })
+  const file = [written(1, 'person', robin), written(2, 'child', wren), entry(3)]
+  const typed = [written(100, 'person', { name: 'Robin' }), written(101, 'child', { name: 'Wren', born: null })]
+  const got = plan(file, here(typed))
+  const changes = got.items.flatMap(({ change }) => (change?.op === 'edit' ? [[change.id, change.base, JSON.parse((change.set.d as { json: string }).json)]] : []))
+  assert.deepEqual(changes, [[idOf(0xa0064), 1, robin], [idOf(0xa0065), 1, wren]])
+  assert.deepEqual([got.already, got.summary.adds, got.summary.updates, got.summary.here], [0, 1, 2, 0])
+  // What was typed in stays, and so does everybody once there's a log.
+  assert.equal(plan([written(2, 'child', wren)], here([written(101, 'child', { name: 'Wren', born: '2026-10-06', bornAt: 5 })])).already, 1)
+  assert.equal(plan(file, here([...typed, entry(200)])).already, 2)
 })
 
 test('two people in the file never become one by accident', () => {
@@ -253,6 +270,19 @@ check('no room: it stops, and goes on when there is', async ({ clover, phone, op
   same(clover, file)
 })
 
+check('somebody who was typed in on a new Clover is completed by the file, once', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  await logged(page, { kind: 'person', d: { json: '{"name":"Robin"}' } })
+  await page.sync.poke()
+  const robin = '{"name":"Robin","colour":"iris","shape":"pointed"}'
+  const file = fileOf([entry(1, { kind: 'person', d: { number: 1, json: robin } }), entry(2), entry(3)])
+  for (const [added, updated] of [[2, 1], [0, 0]]) {
+    const got = await restored(page, file)
+    assert.deepEqual([got.state, got.tally.added, got.tally.updated], ['over', added, updated])
+    assert.deepEqual(clover.versions.filter((one) => one.kind === 'person').map((one) => [one.rev, one.d]).at(-1), [2, { json: robin, number: 1 }])
+  }
+})
+
 check('what Clover keeps or refuses is counted and can be listed', async ({ clover, phone, open }) => {
   const page = await open(phone(1))
   clover.versions.push(entry(1, { note: 'here' }), entry(2, { phone: 0 }))
@@ -330,6 +360,33 @@ check('it says no before it starts, when it should', async ({ clover, phone, ope
   assert.deepEqual(await page.restorer.planBack(), { ok: false, why: 'nothing' })
 })
 
+check('somebody who comes between the plan and its start changes nothing, unless they are in the file', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const file = fileOf([person(1, 1, 'Wren'), person(2, 2, 'Jo'), entry(3)])
+  const plan = ready(await page.restorer.plan(file))
+  clover.versions.push(person(50, 4, 'Jo'))
+  assert.deepEqual(await page.restorer.start(plan), { ok: false, why: 'changed' })
+  const next = ready(await page.restorer.plan(file))
+  clover.versions.push(person(51, 5, 'Lark'), entry(52))
+  assert.deepEqual(await page.restorer.start(next), { ok: true })
+  await ended(page)
+  assert.deepEqual(clover.versions.filter((one) => one.kind === 'person').map((one) => one.d.number), [4, 5, 1])
+})
+
+check('what the other parent puts back meanwhile is no reason to ask again', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const all = Array.from({ length: 300 }, (_, i) => entry(i))
+  for (const [theirs, mine] of [[250, 50], [300, 0]] as const) {
+    clover.versions = []
+    const plan = ready(await page.restorer.plan(fileOf(all)))
+    clover.versions.push(...all.slice(0, theirs))
+    assert.deepEqual(await page.restorer.start(plan), { ok: true })
+    await ended(page)
+    const { state, tally } = page.restorer.state.value!
+    assert.deepEqual([state, tally.added, clover.versions.length], ['over', mine, 300])
+  }
+})
+
 check('a phone that keeps nothing can still restore', async ({ clover, phone, open }) => {
   const browser = new Browser()
   browser.factory = undefined
@@ -360,6 +417,36 @@ check("a file from the phone's copy says what it lacks, and goes back", async ({
   const other = await open(phone(1))
   await restored(other, read.file)
   assert.deepEqual([clover.latest(id)?.note, clover.latest(id)?.rev, clover.latest(waits.id)?.note], ['never sent', 3, 'nor this'])
+})
+
+check("Clover's own settings come along to another Clover, where nobody has touched its own", async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  await logged(page, diaper)
+  await page.sync.poke()
+  const night = { quietStartMinute: 1200, quietEndMinute: 360, nightLight: 'on', feedingGlow: 'on' } as const
+  Object.assign(clover.settings, night, { wifiBand: '5', temperatureOffsetC: -1 })
+  const read = await readBackup((await page.backup()).file)
+  assert.ok(read.ok)
+
+  // Started over: Clover still has its own, and may have been given others since.
+  clover.erased('a000000000000002')
+  clover.versions = []
+  clover.settings.nightLight = 'off'
+  await restored(await open(phone(1)), read.file)
+  assert.equal(clover.settings.nightLight, 'off')
+
+  clover.versions = []
+  clover.storeId = 'a000000000000003'
+  clover.previousStoreId = null
+  clover.settings = { ...firstSettings, quietEndMinute: 390 }
+  const other = await open(phone(1))
+  await restored(other, read.file)
+  assert.deepEqual(clover.settings, { ...firstSettings, ...night, quietEndMinute: 390 })
+
+  // A second file, or the same one again, changes nothing here any more.
+  Object.assign(clover.settings, { feedingGlow: 'off' })
+  await restored(other, read.file)
+  assert.equal(clover.settings.feedingGlow, 'off')
 })
 
 check('put your entries back: the copy goes, then what was waiting', async ({ clover, phone, open }) => {
@@ -426,10 +513,42 @@ check('start over: the first entry is who asked, and the other phone is told', a
   clover.fault = () => 'none'
   await theirs.sync.poke('hello')
   assert.deepEqual([theirs.state.value.records, theirs.state.value.other, theirs.entries.value.size > 0], ['other', 'erased', true])
-  assert.deepEqual(await theirs.restorer.planBack(), { ok: false, why: 'erased' })
   assert.ok((await theirs.copyBackup())!.entries >= 1)
   await theirs.forget()
   assert.deepEqual([theirs.entries.value.size > 1, theirs.copy.value?.storeId], [false, 'a000000000000002'])
+})
+
+for (const first of ['a file, and then the other phone', 'the other phone alone']) check(`start over, and all back from ${first}`, async (at) => {
+  const { clover } = at
+  const { mine, theirs } = await family(at)
+  const read = await readBackup((await mine.backup()).file)
+  assert.ok(read.ok)
+  const later = await logged(theirs, { ...diaper, note: 'after the file' })
+  await theirs.sync.poke()
+  // A restore that was stopped was for what's gone now.
+  await mine.restorer.start(ready(await mine.restorer.plan(fileOf([entry(1)]))))
+  await mine.restorer.stop()
+  await mine.askToStartOver()
+  assert.deepEqual(await mine.startOver(), { ok: true })
+  assert.equal(mine.restorer.state.value, null)
+  clover.erased('a000000000000002')
+  await mine.sync.poke('hello')
+  await mine.sync.poke()
+  clover.fault = () => 'before'
+  await theirs.edit(later.id, { note: 'and never sent' })
+  clover.fault = () => 'none'
+  await theirs.sync.poke('hello')
+
+  const hasFile = first.startsWith('a file')
+  if (hasFile) await restored(mine, read.file)
+  const plan = ready(await theirs.restorer.planBack())
+  assert.equal(plan.summary.adds, hasFile ? 1 : 2)
+  assert.equal(clover.latest(later.id), undefined) // Nothing goes before somebody says so.
+  assert.deepEqual(await theirs.restorer.start(plan), { ok: true })
+  await ended(theirs)
+  await theirs.sync.poke()
+  assert.deepEqual([theirs.state.value.records, theirs.waiting.value, clover.latest(later.id)?.note], ['fine', 0, 'and never sent'])
+  assert.deepEqual(clover.versions.filter((one) => one.rev === 1).map((one) => one.kind).sort(), ['diaper', 'diaper', 'person'])
 })
 
 check('start over: a lost answer, a Clover that is busy, and one that says no', async (at) => {

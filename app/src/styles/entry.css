@@ -53,20 +53,25 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .hold { position: relative; height: max(104px, calc(76 * var(--px))); margin: 0 14px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .hold i, .hold .spell { position: absolute; font-style: normal; }
 .hold .axis { left: -28px; right: -28px; top: calc(50% - 1px); height: 2px; background: var(--hair); }
-.spell { top: 0; height: 100%; overflow: hidden; font-size: calc(16 * var(--px)); container-type: inline-size; --its: var(--tone); --text: var(--on); background: var(--its); color: var(--text); text-align: left; transition: left .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s; }
+.spell { top: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; overflow: hidden; font-size: calc(16 * var(--px)); container-type: inline-size; --its: var(--tone); --text: var(--on); background: var(--its); color: var(--text); text-align: left; transition: left .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s; }
 .held .spell, .held .knob { transition: none; }
 .spell[data-pressed] { scale: none; }
 .spell:is(i, :first-of-type) { border-top-left-radius: 28px; border-bottom-left-radius: 28px; }
 .spell:is(i, :last-of-type) { border-top-right-radius: 28px; border-bottom-right-radius: 28px; }
 .spell.right { --its: var(--other); --text: var(--on-other); text-align: right; }
-.hold:has([aria-pressed=true]) .spell[aria-pressed=false] { background: color-mix(in srgb, var(--its) 40%, var(--sheet)); color: color-mix(in srgb, var(--sheet-ink) 62%, var(--sheet)); }
+.hold:has([aria-pressed=true]) .spell[aria-pressed=false] { background: color-mix(in srgb, var(--its) 24%, var(--sheet)); color: var(--sheet-ink); }
+[data-time=night] .spell[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--sheet-ink); }
 .spell span, .spell b { display: block; padding: 0 22px; white-space: nowrap; }
 .spell span { font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 .spell b, .pumped b { font: var(--figure); letter-spacing: var(--figure-space); font-size: min(calc(54 * var(--px)), 19vw); line-height: 1.02; }
+.spell b { font-size: min(calc(54 * var(--px)), 19vw, max(calc(24 * var(--px)), 100cqi - 44px)); } /* Clear of the knobs */
 .spell small { font: 600 calc(15 * var(--px))/1 var(--font); letter-spacing: 0; }
-@container (max-width: 7.6em) { .spell b small { display: none; } }
-@container (max-width: 4.8em) { .spell :is(b, span) { padding: 0 15px; } }
-@container (max-width: 3.1em) { .spell :is(b, span) { display: none; } }
+@container (max-width: 7.6em) { .spell b small, .hold:has(+ .each) .spell > * { display: none; } }
+@container (max-width: 4.8em) {
+  .spell :is(b, span) { padding: 0 0 0 15px; }
+  .spell.right :is(b, span) { padding: 0 15px 0 0; }
+  .spell span { font-size: calc(14 * var(--px)); }
+}
 .slim .hold { height: 56px; }
 .slim .spell { border-radius: 28px; }
 :where(.entry) .mark { top: calc(50% - 6px); height: 12px; min-width: 6px; border-radius: 6px; background: var(--fed); }
@@ -83,6 +88,10 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .knob input { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; margin: 0; opacity: 0; pointer-events: none; }
 .knob input:focus-visible + i { outline: 3px solid var(--focus); outline-offset: 6px; }
 
+.each { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(46 * var(--px)), 1fr)); gap: 6px; }
+.each button { min-height: 50px; border-radius: 18px; background: var(--line); font-size: calc(14 * var(--px)); line-height: 1.2; font-weight: 600; }
+.each b { display: block; font-size: calc(18 * var(--px)); }
+.each [aria-pressed=true] { background: var(--chief); color: var(--chief-ink); }
 .sides, .adds { display: flex; flex-wrap: wrap; gap: 8px; }
 .sides, .timeline .sentence { margin-top: 14px; }
 .sides > button { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }

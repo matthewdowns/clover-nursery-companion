@@ -4,7 +4,7 @@ import { ApiError, type Api } from './api.ts'
 import type { Db, Meta, Tx } from './db.ts'
 import type { OpenStream } from './live.ts'
 import { addChange, claim, mostChanges, settle, takeEntry, type Sender } from './queue.ts'
-import { dayAt, phoneZone, posixZone, type Clock } from './time.ts'
+import { dayAt, phoneZone, posixZone, ruleOf, type Clock } from './time.ts'
 import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, Told, You, ZoneSetting } from './types.ts'
 
 // connecting: nothing heard yet. live: changes come as they happen. polling: Clover's four live places
@@ -203,7 +203,7 @@ export class Sync {
       const left = (await db.run(false, (tx) => tx.queue())).some((one) => !one.held)
       if (left) this.#later(retryAfter)
       else if (this.#visible && this.state.link === 'polling') {
-        this.#needs.add('now')
+        this.#needs.add('now').add('settings') // `now` tells about new entries, but not about settings.
         this.#later(retryAfter)
       }
     } catch (error) {
@@ -398,7 +398,7 @@ export class Sync {
   // The first time, today comes before the rest of the log.
   async #today() {
     const { api, clock, db } = this.#at
-    const zone = posixZone(this.state.zone?.rule ?? '') ?? phoneZone
+    const zone = posixZone(ruleOf(this.state.zone)) ?? phoneZone
     const page = await this.#ask(api.entries({ from: dayAt(clock.now(), zone).from, limit: 200 }))
     await db.run(true, async (tx) => {
       for (const one of page.entries) await takeEntry(tx, one)
@@ -540,7 +540,7 @@ export class Sync {
     this.#say({ link: 'live', heardAt: this.#at.clock.now() })
     this.#at.onEvent?.(event)
     if (event === 'store') void this.poke('hello', 'changes', 'now', 'settings')
-    else if (event === 'change') void this.poke('changes', ...(first ? [] : (['now'] as const)))
+    else if (event === 'change') void this.poke('changes', first ? 'settings' : 'now') // Nobody told this phone about those while it wasn't listening.
     else if (event === 'settings') void this.poke('settings', 'now')
     else if (event === 'room' || event === 'lights') void this.poke('now')
   }

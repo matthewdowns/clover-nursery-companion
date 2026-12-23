@@ -3,6 +3,7 @@
 // `phones-…` are phones at the simulated Clover, and `screens-…` pictures of the demo. ENGINE=webkit takes one engine, and LOOK=bloom one look.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -17,4 +18,6 @@ process.env.CLOVER_SIM = said.trim().split('\n').at(-1)!.trim()
 
 const names = process.argv.slice(2)
 const files = readdirSync(here).filter((file) => file.endsWith('.test.ts') && (!names.length || names.some((name) => file.includes(name))))
-process.exitCode = node('--test', '--test-force-exit', '--test-concurrency=4', ...files.map((file) => join(here, file))) ?? 1
+// Each file has a few phones open at once already. With more of them than cores, a receipt could be gone before Clover has answered.
+const atOnce = Math.min(4, Math.ceil(availableParallelism() / 4))
+process.exitCode = node('--test', '--test-force-exit', `--test-concurrency=${atOnce}`, ...files.map((file) => join(here, file))) ?? 1

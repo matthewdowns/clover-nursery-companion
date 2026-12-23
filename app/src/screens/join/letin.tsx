@@ -8,9 +8,10 @@ import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
 import { drawn } from '../../ui/qr.ts'
-import { shut } from '../../ui/route.ts'
+import { open as openSheet, place, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
+import { pages } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
 import { access, asking, followAsking } from './asking.ts'
 import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
@@ -59,6 +60,7 @@ export function LetIn({ id }: { id: string }) {
   const [came, setCame] = useState<{ name: string; is?: Person | undefined }>()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [full, setFull] = useState(false)
   const [also, setAlso] = useState('') // Its address without a name, for phones that can't find names
   useEffect(followAsking, [])
   useEffect(() => void clover.api.hello().then(({ addresses }) => setAlso(addresses[0] ?? ''), () => undefined), [])
@@ -84,7 +86,8 @@ export function LetIn({ id }: { id: string }) {
       await work()
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
-      setNote(error.code === 'not_found' ? words.gaveUp : error.code === 'full' ? words.noRoom : words.noAnswer)
+      if (error.code === 'full') setFull(true)
+      else setNote(error.code === 'not_found' ? words.gaveUp : words.noAnswer)
     }
     setBusy(false)
   }
@@ -136,6 +139,7 @@ export function LetIn({ id }: { id: string }) {
   }
   const say = (usual: string) => <p class="aside" role="status">{note || usual}</p>
   const main = (name: string, onClick: () => void) => <button class="wide chief" aria-busy={busy} onClick={onClick}>{name}</button>
+  const goBack = <button class="quiet" onClick={() => { setHelper(false); setWho(undefined); setOther(false) }}>{words.back}</button>
 
   if (used) {
     const is = came?.is ?? people.value.find((one) => sameName(one.name, used))
@@ -145,10 +149,14 @@ export function LetIn({ id }: { id: string }) {
     const link = `${address}/#join=${made.code}`
     return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name))}</>, main(words.done, shut))
   }
+  if (full) {
+    const phonesOpen = place.value.over.at(-2) === 'settings/people'
+    return show('full', words.stops.full[0], <p>{words.noRoom}</p>, main(pages.people, phonesOpen ? shut : () => { setFull(false); openSheet('settings/people') }))
+  }
   if (helper) {
     const name = request && (who?.name ?? request.name)
     return show('helper', name ?? words.aHelper, <><Rights wish={wish} onChange={setWish} named={!!name} />{say(words.helperSees)}</>,
-      name ? main(words.letThemIn(name), () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode()))
+      <>{name ? main(words.letThemIn(name), () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
     return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone)}</>,
@@ -174,7 +182,7 @@ export function LetIn({ id }: { id: string }) {
         </Group>
       )}
     </>
-  ), yes ? <div class="ways">{main(words.letThemIn(name), yes)}{no}</div> : no)
+  ), yes ? <div class="ways">{main(words.letThemIn(name), yes)}{no}</div> : <>{no}{other && goBack}</>)
 }
 
 // Each page starts at its top. What was tapped is gone from it, so the title takes the focus, or the first thing to fill in.

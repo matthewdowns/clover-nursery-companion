@@ -91,6 +91,7 @@
 .letin .code { text-align: center; font: var(--title); font-size: min(calc(60 * var(--px)), 14.6vw); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .letin .code small { display: block; font: 500 calc(16 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .letin .qr { display: block; width: min(232px, 60vw, 34vh); margin-inline: auto; border-radius: 22px; background: #fff; fill: #1a1430; }
+.letin p:only-child { padding: 0 10px; }
 .letin .came { display: grid; place-items: center; padding: 26px 0 34px; }
 .letin .came .lamp { width: 180px; animation: settle .5s cubic-bezier(.2, .9, .3, 1); }
 .letin .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }

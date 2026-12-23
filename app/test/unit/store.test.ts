@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MemoryDb, openDb, PhoneFull, type Db, type Tx } from '../../src/core/db.ts'
+import { phoneZone } from '../../src/core/time.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { check, diaper, logged, shown, start, type Page } from '../home.ts'
 import { Browser, until } from '../page.ts'
@@ -264,6 +265,18 @@ check('two feeds started apart: Clover keeps the first, and a person decides', a
   assert.equal(clover.latest(mine.id)?.running, true)
 })
 
+check('a feed in the way can be stopped although it began later than now, by a clock that was wrong', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const at = page.now() + 50
+  const first = await logged(other, { kind: 'breast', at, running: true, d: { sides: [{ side: 'left', at }] } })
+  await other.sync.poke()
+  const mine = await logged(page, { kind: 'bottle', running: true })
+  await page.sync.poke()
+  assert.equal(await page.stopOther(page.held.value[0]!.n), true)
+  for (let i = 0; i < 3; i++) await page.sync.poke()
+  assert.deepEqual([clover.latest(first.id)?.end, clover.latest(mine.id)?.running, page.held.value.length], [at, true, 0])
+})
+
 check('a feed that was in the way stops mattering once this one is over', async ({ clover, phone, open, pass }) => {
   const [page, other] = [await open(phone(1)), await open(phone(2))]
   await logged(other, { kind: 'bottle', running: true })
@@ -441,6 +454,29 @@ check('a stretch long past is read without letting it into the entries', async (
   assert.deepEqual(await days(43, 39), { all: true, days: [41, 41.5, 42] })
 })
 
+check('the newest one before a time is found, however long before it was', async ({ clover, phone, open }) => {
+  const [who, db, day] = [phone(1), new MemoryDb(), 86400]
+  const kept = (kind: string, ago: number) =>
+    clover.apply({ op: 'create', entry: { id: ago.toString(16).padStart(16, '0'), kind, at: start - ago * day, zone: 0, source: 'app', d: {} } as never }, who)
+  kept('diaper', 900)
+  for (let ago = 800; ago > 500; ago--) kept('heart', ago)
+  const before = async (page: Page, ago: number) => {
+    const { entry, all } = await page.newestBefore(start - ago * day, (one) => one.kind === 'diaper')
+    return { all, ago: entry && (start - entry.at) / day }
+  }
+  let page = await open(who, { db })
+  for (const whole of [true, false]) {
+    assert.equal(page.whole.value, whole)
+    assert.deepEqual(await before(page, 20), { all: true, ago: 900 })
+    assert.deepEqual(await before(page, 900), { all: true, ago: undefined })
+    page.kill()
+    await db.run(true, async (tx) => tx.setMeta('store', { ...(await tx.meta('store'))!, whole: false, trimmed: true }))
+    page = await open(who, { db })
+  }
+  clover.fault = () => 'before'
+  assert.equal((await before(page, 20)).all, false)
+})
+
 check('without everything on the phone, a stretch long past comes from Clover', async ({ clover, phone, open }) => {
   const day = 86400
   const who = phone(1)
@@ -488,12 +524,48 @@ check('live: hears changes, opens again, and asks in turn when all places are ta
   assert.ok(clover.asked.includes('GET now'))
 })
 
+check('live: a phone that was asleep hears of new quiet hours', async ({ clover, phone, open }) => {
+  const page = await open(phone(1), { openStream: clover.stream })
+  await until(() => page.state.value.link === 'live', 'live')
+  page.sync.setVisible(false)
+  clover.settings.quietStartMinute = 1200
+  page.sync.setVisible(true)
+  await until(() => page.state.value.settings?.quietStartMinute === 1200, 'the new quiet hours')
+})
+
 check("live: a stream that never says anything doesn't keep a phone waiting", async ({ clover, phone, open }) => {
   clover.liveSilent = true
   const [page, other] = [await open(phone(1), { openStream: clover.stream, firstWithin: 200 }), await open(phone(2))]
   const { id } = await logged(other, diaper)
   await until(() => page.state.value.link === 'polling', 'it asks in turn')
   await until(() => shown(page, id)?.save === 'saved', 'it hears of an entry')
+  clover.settings.quietStartMinute = 1200
+  await until(() => page.state.value.settings?.quietStartMinute === 1200, 'it hears of new quiet hours', 8000)
+})
+
+check('old days that a screen asked for are let go again, and come back when somebody asks', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const old = await logged(page, { ...diaper, at: page.now() - 60 * 86400 })
+  const late = await logged(page, diaper)
+  await page.sync.poke()
+  assert.equal(await page.loadFrom(page.now() - 61 * 86400), true)
+  assert.ok(shown(page, old.id) && shown(page, late.id))
+  await page.unload()
+  assert.deepEqual([shown(page, old.id), shown(page, late.id)?.save, page.loadedFrom.value], [undefined, 'saved', Infinity])
+  clover.fault = () => 'before'
+  assert.equal(await page.loadFrom(page.now() - 61 * 86400), true, 'this phone has them')
+  assert.ok(shown(page, old.id))
+})
+
+check('a new Clover runs on UTC until a phone says where it is, and until then the phone’s own zone counts', async ({ clover, phone, open }) => {
+  clover.zone = { name: '', rule: 'UTC0' }
+  const page = await open(phone(1))
+  await page.sync.poke('now')
+  assert.deepEqual([page.state.value.zone, page.zone.value], [clover.zone, phoneZone])
+  clover.zone = { name: 'Atlantic/Reykjavik', rule: 'UTC0' }
+  await page.sync.poke('now')
+  assert.equal(page.zone.value.offsetAt(page.now()), 0)
+  assert.notEqual(page.zone.value, phoneZone)
 })
 
 check('a Clover without the time is given it by a parent', async ({ clover, phone, open }) => {
@@ -516,6 +588,21 @@ check("with a phone whose clock is a year ahead, Clover's time counts", async ({
   const { id } = await logged(page, diaper)
   await page.sync.poke()
   assert.equal(shown(page, id)?.entry.at, clover.utc)
+})
+
+check('a tap while Clover puts a fast clock right is now, and not still to come', async ({ clover, clock, phone, open }) => {
+  const page = await open(phone(1))
+  clock.ms += 600_000
+  const at = page.now()
+  const tapped = page.log({ kind: 'breast', at, running: true, d: { sides: [{ side: 'left', at }] } })
+  const later = page.log({ ...diaper, at: at + 600 })
+  clock.ms -= 600_000
+  const done = await tapped
+  assert.ok(done.ok, JSON.stringify(done))
+  await page.sync.poke()
+  const { entry } = shown(page, done.id)!
+  assert.deepEqual([entry.at, entry.loggedAt, entry.kind === 'breast' && entry.d.sides], [clover.utc, clover.utc, [{ side: 'left', at: clover.utc }]])
+  assert.equal(((await later) as { why?: string }).why, 'future', 'what was planned for later stays that')
 })
 
 check('shared settings change one member at a time', async ({ phone, open }) => {

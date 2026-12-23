@@ -214,6 +214,7 @@ export interface Item {
   versions: Entry[]
   // The file's shared settings may win over this Clover's: nobody has changed those.
   mayWin?: boolean
+  change?: Change // For somebody who is here under another entry: what the file knows about them, and this Clover doesn't
 }
 
 export interface Summary {
@@ -237,7 +238,8 @@ export interface Plan {
   // True if it isn't known who in the file this phone belongs to. Ask, and plan again with `you`.
   askYou: boolean
   numbers: Numbers
-  already: number // People and children who are here under another entry, and stay as they are here
+  already: number // People and children who are here under another entry, and stay as they are
+  isNew: boolean // Another Clover than it came from, where nobody has logged anything yet
   items: Item[]
 }
 
@@ -250,8 +252,10 @@ export function makePlan(source: Source, here: Here, choices: Choices = {}): Pla
   const isShared = (one: Entry) => one.kind === 'person' || one.kind === 'child' || isSingle(one.kind)
   const isNew = source.storeId !== here.storeId && [...here.entries.values()].every(isShared)
 
-  // Somebody who is here under another entry stays as they are here.
+  // Somebody who is here under another entry stays as they are. Only a new Clover, where they've just been typed in, takes
+  // what it doesn't know yet, such as a flower or a birth date.
   const already = new Set<string>()
+  const filled: Item[] = []
   const taken = { person: new Set<number>(), child: new Set<number>() }
   for (const one of here.entries.values()) {
     if (one.kind !== 'person' && one.kind !== 'child') continue
@@ -260,8 +264,12 @@ export function makePlan(source: Source, here: Here, choices: Choices = {}): Pla
   for (const [id, one] of latest) {
     if ((one.kind !== 'person' && one.kind !== 'child') || here.entries.has(id)) continue
     const to = one.d.number === undefined ? undefined : numbers[one.kind][one.d.number]
-    if (to && taken[one.kind].has(to)) already.add(id)
-    else if (to) taken[one.kind].add(to)
+    if (to && taken[one.kind].has(to)) {
+      already.add(id)
+      const theirs = isNew && !one.removed && [...here.entries.values()].find((other) => other.kind === one.kind && numberOf(other) === to && !other.removed)
+      const json = theirs && winning(one, theirs, { born: null })
+      if (json) filled.push({ id: theirs.id, kind: one.kind, at: theirs.at, was: theirs.rev, versions: [theirs], mayWin: true, change: { op: 'edit', id: theirs.id, base: theirs.rev, set: { d: { json } } } })
+    } else if (to) taken[one.kind].add(to)
   }
 
   // Somebody who never got to the old Clover has no number yet, and nothing else refers to them.
@@ -284,10 +292,11 @@ export function makePlan(source: Source, here: Here, choices: Choices = {}): Pla
     if (mine) mine.push(one)
     else groups.set(one.id, [one])
   }
+  const stays = already.size - filled.length
   const summary: Summary = {
-    adds: 0, updates: 0, here: already.size, gone: 0, leftOut: 0, removed: 0, running: 0, unknown: 0, kinds: {}, from: null, to: null,
+    adds: 0, updates: filled.length, here: stays, gone: 0, leftOut: 0, removed: 0, running: 0, unknown: 0, kinds: {}, from: null, to: null,
   }
-  const items: Item[] = []
+  const items = filled
   for (const [id, all] of groups) {
     if (already.has(id)) continue
     const last = latest.get(id)!
@@ -328,7 +337,7 @@ export function makePlan(source: Source, here: Here, choices: Choices = {}): Pla
 
   const knowsYou = (choices.you ?? source.you) !== undefined || people.some((one) => one.to === here.you && one.why !== 'free')
   const askYou = !knowsYou && source.storeId !== here.storeId && people.some((one) => one.name)
-  return { summary, people, children: young, askYou, numbers, already: already.size, items }
+  return { summary, people, children: young, askYou, numbers, already: stays, isNew: isNew && !known, items }
 }
 
 // The members of the file's shared settings that win: those this Clover lacks, or only has as they were

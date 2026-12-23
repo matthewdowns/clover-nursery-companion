@@ -13,7 +13,8 @@ interface Stretch {
 
 export function Strip({ day, from, to, until, mark }: Stretch) {
   const at = (t: number) => clamp((t - from) / (to - from)) * 100
-  const place = (a: number, b = a) => ({ left: `${at(a).toFixed(2)}%`, width: `${(at(Math.min(b, until)) - at(a)).toFixed(2)}%` })
+  // Rounded to a third of a pixel, so the page isn't touched every five seconds while nothing happens.
+  const place = (a: number, b = a) => ({ left: `${at(a).toFixed(1)}%`, width: `${(at(Math.min(b, until)) - at(a)).toFixed(1)}%` })
   const inside = (a: number, b = a) => b >= from && a <= Math.min(to, until)
   return (
     <div class="strip" aria-hidden="true">

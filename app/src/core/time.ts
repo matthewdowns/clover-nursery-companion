@@ -55,6 +55,9 @@ export const phoneZone: Zone = {
   offsetAt: (utc) => -new Date(utc * 1000).getTimezoneOffset() * 60,
 }
 
+// The rule of Clover's zone. A new one runs on UTC until a phone has told it where it is, and that counts as none.
+export const ruleOf = (zone: ZoneSetting | null) => (zone && (zone.name || zone.rule !== 'UTC0') ? zone.rule : '')
+
 interface Rule {
   kind: 'M' | 'J' | 'D'
   day: number

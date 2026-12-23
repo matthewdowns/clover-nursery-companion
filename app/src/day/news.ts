@@ -191,6 +191,15 @@ export function newsOf(given: Facts): News[] {
   return (facts.night ? byNight : byDay).flatMap((rule) => (waits(rule) ? [] : rule(facts) ?? []))
 }
 
+const mostInDay = 3
+// A turn, and that somebody has it, can't wait for another day, so they come on top of the three.
+export const isCounted = ({ is }: News) => is !== 'turn' && is !== 'taken'
+export const noteOf = (news: readonly News[], gone: readonly string[], shown: readonly string[], night: boolean): News | undefined =>
+  news.find((one) => !gone.includes(one.id) && (night || !isCounted(one) || shown.includes(one.id) || shown.length < mostInDay))
+
+// Said every morning, "Ash had this one." would be a tally. `last` is the morning this phone last said it.
+export const namesOne = (news: News, last = 0) => news.is === 'slept' && !!news.by && (news.to === last || news.to - last >= 7 * DAY - 2 * HOUR)
+
 // Whether the room stayed as the family likes it. Without readings for nine tenths of the time, nobody can say.
 export function stayedComfortable({ temperatureC, co2Ppm }: RoomHistory, [low, high]: readonly [number, number]): boolean {
   const heard = temperatureC.filter((one) => one !== null)

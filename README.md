@@ -18,6 +18,8 @@ Clover serves its own mobile dashboard over Wi-Fi. Two caregivers can use the sa
 - **Journal** keeps feeds, diapers, and notes in a rolling log. Review a day or export it as CSV.
 - **Book** brings Firsts and dated medals together in a printable keepsake. A little rabbit tends the garden as the day unfolds.
 
+> **Clover v2 is in the works.** It's a new device, smaller than a paperback, with two flowers that light up and an app in three looks. It starts with a $13 board, and it has room for twins. Nobody has built one yet. [Take a look](docs/v2/README.md).
+
 ## Start with just the board
 
 1. Connect a **NodeMCU 1.0 (ESP8266)** with a data-capable micro-USB cable. The sensor, lights, and enclosure are optional.

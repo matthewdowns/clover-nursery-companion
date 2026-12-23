@@ -27,6 +27,7 @@ export const hello = 'Hello.'
 export const whoIsThis = 'Who’s this phone?'
 export const yourName = 'Your name'
 export const thatsMe = 'That’s me'
+export const hadOne = 'We had a Clover before'
 
 export const pickFlower = (name: string) => `Pick your flower, ${name}.`
 export const thisOne = 'This one'
@@ -140,7 +141,7 @@ export const stops: Record<Stop, [title: string, more: string, button: string]> 
   refused: ['Not this time.', 'Someone on another phone said no.', 'Ask again'],
   nobody: ['Nobody answered.', 'Open Clover on a phone that’s in, then ask again.', 'Ask again'],
   wait: ['Too many tries.', '', ''],
-  full: ['No room for one more.', 'Clover knows 16 phones, and that’s all it can. Take one off in Settings, on a phone that’s in.', 'Try again'],
+  full: ['No room for one more.', 'All 16 places for phones are taken. A parent can take an old one off in Settings, under People and phones.', 'Try again'],
   away: ['Can’t reach Clover.', 'Is this phone on your home Wi-Fi?', 'Try again'],
 }
 export const waitFor = (seconds: number) => `Try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`
@@ -186,7 +187,7 @@ export const leadsTo = (address: string) => `QR code for ${address}`
 export const done = 'Done'
 
 export const gaveUp = 'That phone isn’t waiting anymore.'
-export const noRoom = 'Clover knows 16 phones, and that’s all it can. Take one off in Settings first.'
+export const noRoom = 'All 16 places for phones are taken. Take off one that nobody uses, and there’s room again.'
 export const noAnswer = 'Can’t reach Clover. Try again in a moment.'
 
 // ---- They're here ----

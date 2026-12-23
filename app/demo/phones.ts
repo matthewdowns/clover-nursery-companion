@@ -112,6 +112,7 @@ export class Phones {
       return this.#enter(who, { role: 'parent', person: 1, phone: this.#given + 1, name })
     }
     if (utc < this.#handover.until && code === this.#handover.code) {
+      if (this.places.length > most) return this.#full() // One more place is kept for this.
       this.#handover.until = 0
       return this.#enter(who, { role: 'parent', person: 1, phone: this.#given + 1, name })
     }
@@ -144,6 +145,7 @@ export class Phones {
     if (!asked) return no('not_found', 'That took too long. Ask again.')
     if (!asked.answer) return yes({ waiting: true })
     if (asked.answer === 'refused') return no('refused')
+    if (this.places.length >= most) return this.#full() // Somebody else was faster.
     const { role = 'parent', person = 1, name, may = [], ends = null } = asked.answer
     this.#asked = this.#asked.filter((one) => one !== asked)
     return this.#enter(who, { role, person, phone: this.#given + 1, name: name || asked.name, ...(role === 'helper' ? { may, ends } : {}) })

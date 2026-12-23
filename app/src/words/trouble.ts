@@ -24,7 +24,7 @@ export function refused(refusal: Refusal): string {
   }
 }
 
-export type Remedy = 'tryAgain' | 'letGo' | 'keepMine' | 'stopOther' | 'join' | 'data' | 'settings' | 'us'
+export type Remedy = 'tryAgain' | 'letGo' | 'keepMine' | 'stopOther' | 'join' | 'data' | 'settings' | 'us' | 'restore'
 export interface Trouble {
   words: string
   grave: boolean // It comes back even after a receipt.
@@ -80,3 +80,7 @@ export function wrong(
   if (timeQuality === 'unknown') return say('Clover doesn’t know the time.', true, { act: 'settings', name: 'Set it' })
   return undefined
 }
+
+// While a backup goes back, what Today says may be older than what the family knows.
+export const comingBack = (state: 'going' | 'asking' | 'paused'): Trouble =>
+  ({ words: state === 'going' ? 'Entries are still coming back.' : 'Not every entry is back yet.', grave: false, remedies: [{ act: 'restore', name: 'Look' }] })
