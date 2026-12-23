@@ -650,6 +650,7 @@ test('the questions in the slot, and what someone did meanwhile', () => {
   assert.deepEqual(goingOn(entry('pump', now - 12 * minute, {}, going), now), { name: 'Pumping', long: '12 min' })
   assert.deepEqual(goingOn(entry('custom', now - 65 * minute, {}, going), now, 'Walk'), { name: 'Walk', long: '1 h 5 min' })
   assert.deepEqual(goingOn(entry('bath', now, {}, going), now), { name: 'Bath', long: '1 min' })
+  assert.equal(goingOn(entry('pump', now - 12 * minute, {}, going), now, '', '', true).long, '12 min, not sent yet')
 })
 
 // ---- Any log ----

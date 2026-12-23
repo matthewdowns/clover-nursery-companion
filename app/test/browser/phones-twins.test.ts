@@ -57,6 +57,19 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     assert.deepEqual(await runs(api), ['1 left runs'])
   })
 
+  check('a feed that isn’t on Clover yet says so for as long as it runs', async (kit) => {
+    const { robin, ash, api } = await twins(kit)
+    ash.away(true)
+    await tap(ash, /^Feed Lark/)
+    await sees(ash, /not sent yet/)
+    await sees(ash, /Lark, left side \d min, not sent yet ?Switch to the right/, 40_000) // Once the receipt has gone
+    assert.deepEqual(await runs(api), [])
+    ash.away(false)
+    await sees(robin, /Lark is feeding/, 30_000)
+    await sees(ash, /Lark, left side \d min ?Switch to the right/)
+    assert.deepEqual(await runs(api), ['2 left runs'])
+  })
+
   check('one tap says that the other one had it too, and Undo is about one of them', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     await tap(robin, 'Wren, wet diaper')
