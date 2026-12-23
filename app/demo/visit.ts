@@ -6,10 +6,12 @@ import type { Choices } from './open.ts'
 
 export interface Wishes extends Choices {
   look?: string // hills, bloom or blocks. Otherwise it's the one this phone has, or hills.
+  kept?: Record<string, unknown> // What the phone remembers from earlier visits, by the name the app keeps it under
 }
 
 const names = ['state', 'at', 'zone', 'look'] as const
-const looks: LookName[] = ['hills', 'bloom', 'blocks']
+// The app's own list reads the phone's storage as it loads, which is too soon here. This one can't miss a look either.
+const looks = Object.keys({ hills: 1, bloom: 1, blocks: 1 } satisfies Record<LookName, 1>) as LookName[]
 
 function read(): Wishes {
   const before = (window.demo ?? {}) as Wishes
@@ -42,7 +44,7 @@ function choicesFor({ state, look }: Wishes) {
 export const wishes = read()
 
 // Whatever the app keeps stays in this page. A reload starts afresh, and the visitor's phone keeps nothing.
-const kept = new Map([['clover.choices', JSON.stringify(choicesFor(wishes))]])
+const kept = new Map(Object.entries({ ...wishes.kept, 'clover.choices': choicesFor(wishes) }).map(([name, value]) => [name, JSON.stringify(value)]))
 const storage: Storage = {
   getItem: (name) => kept.get(name) ?? null,
   setItem: (name, value) => void kept.set(name, String(value)),
