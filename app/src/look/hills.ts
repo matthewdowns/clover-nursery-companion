@@ -152,7 +152,7 @@ export function crescent(ctx: Ctx, x: number, y: number, r: number, colour: stri
 }
 
 // The moon goes up on the left after sunset and down on the right before the sun comes back.
-function moonAt(s: Sky, k: number) {
+export function moonAt(s: Sky, k: number) {
   const m = ((hourOf(s.sky) - 17.7 + 24) % 24) / 13.6
   if (m > 1) return undefined
   const low = s.base - 128 * k
@@ -176,7 +176,7 @@ export function skyOf(ctx: Ctx, s: Pick<HillsScene, 'w' | 'h' | 'words' | 'base'
 }
 
 // Everything in the sky. Says where the sun is.
-function heaven(ctx: Ctx, s: Sky, k: number) {
+export function heaven(ctx: Ctx, s: Sky, k: number) {
   const p = paints(s.sky)
   const hour = hourOf(s.sky)
   const dark = Math.max(smooth((hour - 18) / 1.4), 1 - smooth((hour - 5) / 1.5)) * (hour > 12 || hour < 7 ? 1 : 0)
