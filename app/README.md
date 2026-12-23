@@ -133,10 +133,13 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 ## Join, and set up Wi-Fi
 
 - **A link with a code** (`#join=`) works by itself. The code leaves the address at once, and `linkJoin` says how it went. For a typed code, call `join`.
+- **`join({ name })`** asks the phones that are in. Clover tells the `request`, its `secret` and the two words of its `phrase` only in that first answer, so keep them until `checkJoin(request, secret)` says how it went.
 - **`asksWho`** is true for a phone that came in with a code on a Clover that has a family, since Clover takes it for the first person. Ask "Who's this phone?", then call `iAm(person)`. It stays true after a reload.
 - **`invite`** makes a code for a helper. If Clover doesn't know the time, it sends the phone's and tries once more.
 - **`clover.api`** has the Wi-Fi calls: `wifi`, `networks`, `joinNetwork`, `restart` and `handover`. `hold_button` means somebody has to hold Clover's button first.
 - **`state.zone`** is Clover's time zone, for helpers too.
+- **From `src/screens/join`:** `followAsking()` in `asking.ts` keeps `asking`, the phones that wait to be let in, and the sheet `join` answers them. `LookChooser` in `looks.tsx` shows every look as a live picture and changes the look by itself. Put it straight into a sheet.
+- **`Lamp` and `Mark`** in `ui/flowers.tsx` are the large flower as on the wall, in the colour of the nearest `data-flower`, and Clover's own mark. `drawn(text)` in `ui/qr.ts` is a QR code for up to 106 characters, as one path.
 
 ## Back up, restore and start over
 

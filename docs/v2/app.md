@@ -111,29 +111,32 @@ When it fails, say which, and keep the chosen network:
 
 ### Part B: on the home network
 
-One question on each screen, a Back button, and progress as words ("2 of 7").
+One question on each screen, a Back button, and progress as words ("2 of 9"). The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later.
 
 | Step | Asks | Rules |
 | --- | --- | --- |
-| B1 | On iPhone in Safari only: "Put Clover on your Home Screen first", with pictures | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. `[UNTESTED]` over HTTP |
-| B2 | "Who's this phone?" Your name, and your flower's colour and shape | The real left flower takes the colour as you choose |
+| B1 | On iPhone in Safari only: "Put Clover on your Home Screen.", with pictures of what to tap in this version of Safari. Then "Now open Clover from there." | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
+| B2 | "Who's this phone?" Your name. Then "Pick your flower, Robin.": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so "Mine has no lights" is offered here, and nothing speaks of them again |
 | B3 | "How should your day look?" Hills, Bloom or Blocks, as three live pictures of an example day | They say it's an example. The rest of setup is in the look you pick. "Each phone picks its own." |
-| B4 | "Who is Clover for?" A name, then *They're here* (birthday) or *Still waiting* (due date, optional) | A born baby also gets "Born early? Add the due date." |
-| B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined" |
+| B4 | "Who is Clover for?" A name, then *They're here* (today, yesterday or another day) or *Still waiting* (due date, or "Not sure") | A born baby also gets "Born early? Add the due date". A baby without a name yet is "the baby" |
+| B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined". They get the other shape of petals |
 | B6 | "How is Wren fed?" Breast, bottle, both, tube, or "We'll see" | Sets what the feed button does |
-| B7 | Country, units, the doctor's number, the out-of-hours number | Country and units are guessed from the phone and shown to confirm. Phone numbers are never guessed and can be skipped |
+| B7 | "Is this home?" The country, and "You count in ounces, pounds, inches and °F." Then "Who do you call about Wren?": the doctor or midwife, and when they're closed | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
+| B8 | "Should the flowers glow while you feed?" *Yes, glow* or *Stay dark*, and "Show me" lights the real ones | Off at first. Left out on a Clover without lights |
 
-Then "Should the flowers glow while you feed?", with a demonstration (off at first), and one screen of plain truths:
+Last comes one screen with three plain truths:
 
-> Everything you write stays on Clover, in your home, and on the phones you let in.
-> Clover is a notebook and a lamp. It doesn't watch Wren, and it can't tell you if Wren is safe or well.
-> Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms.
+> **What you write stays home.** It's on Clover, and on the phones you let in.
+> **Clover is a notebook and a lamp.** It doesn't watch Wren, and it can't tell you if Wren is safe or well.
+> **Keep your alarms.** Clover doesn't detect carbon monoxide, smoke or gas.
 
 Then Today, and its picture [draws itself once](#signature-moments).
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
-- Everything after B4 can be skipped. Clover asks later, in place, only where a feature needs the answer.
-- A phone that joins later answers only B1 to B3.
+- Everything after B4 can be skipped, always with an answer of its own beside the others, never with a small "Skip". Clover asks later, in place, only where a feature needs the answer.
+- A phone that joins later answers only B1 to B3, and its name is known by then.
+- A new Clover runs on UTC, so the first phone sends its time zone as soon as it's in.
+- If Clover can't be reached, the answers wait on the phone and the questions go on. Only *Yes, glow* and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
 
 ### Letting phones in
 
@@ -142,8 +145,8 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | Who | How |
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
-| **Another parent** | Opens the address and taps "Ask to join". A parent's phone shows "Ash wants to join. Let them in?", and both screens show the same two-word phrase. |
-| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week. |
+| **Another parent** | Opens the address, types a name and taps "Ask to join". A parent's phone shows "Ash wants to join", and on both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
+| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
@@ -208,7 +211,7 @@ A note never comes within 10 seconds of a save. At night only 1 to 3 appear, and
 | State | What it looks like |
 | --- | --- |
 | **Still waiting** | The land before sunrise, a closed bud on the dial, or one block. "Waiting for Wren." The buttons are *Write a letter*, *The room* and *They're here*. No countdown |
-| **They're here** | Asks birthday, time, weight and length, all skippable |
+| **They're here** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". Only the day is filled in already, and all the rest can wait |
 | **Empty** | The picture with nothing on it yet, and "Whenever you're ready." The first tap on *Feed* asks how, and remembers |
 | **Days 0 to 14** | A First days note, "Day 4. What to expect.", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
 | **Day 14** | Said once: "Feeding's settled? You can stop counting whenever you like. Clover will keep the memories." |
@@ -638,7 +641,7 @@ Any tap ends one. None delays logging, and none is the only way to learn somethi
 
 With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms or less.
 
-1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it at 15 %. On *That's me*, both rise to 25 % and rest over 2 s.
+1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it at 15 %. On *This one*, both rise to 25 % for 3 s.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
 3. **They're here.** *Once for each child.* The sun comes up over the land, the first petal opens, or the first block unfolds, over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours.
 4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
