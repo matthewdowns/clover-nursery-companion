@@ -1,0 +1,98 @@
+// A page of the Book to work on: the line, the picture to print, and everything that was put on it
+import { useEffect, useRef, useState } from 'preact/hooks'
+import type { Entry } from '../../core/index.ts'
+import { child, local, nameOf, now } from '../../state.ts'
+import { Group, Field, Row } from '../../ui/kit.tsx'
+import { Photo } from '../../ui/photos.tsx'
+import { open } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import * as words from '../../words/book.ts'
+import { photoWords } from '../../words/photos.ts'
+import { monthDay } from '../../words/time.ts'
+import { change, takeAway } from '../care/acts.ts'
+import { dateOf } from '../days/calendar.ts'
+import { dayNumber, today } from '../days/model.ts'
+import { other } from '../today/acts.ts'
+import { gladOf, insideOf, loadKept, monthAt } from './months.ts'
+import { keyOf, type Month } from './pages.ts'
+import { Plate } from './plate.tsx'
+import { useStretches } from './read.ts'
+import { Unsent, Wrong } from './saved.tsx'
+import { useShown } from './shown.ts'
+
+const { book } = words
+
+// The other parent may write a line at the same moment. Then there are two, and neither takes the other's place.
+function Lines({ month, first }: { month: Month; first: boolean }) {
+  const { lines } = insideOf(month)
+  const [begun, begin] = useState(false)
+  const [mine, setMine] = useState('') // The one that was begun here
+  const busy = useRef(false) // Leaving the field and closing the sheet come at once, and it's still only one line.
+  const write = async (text: string, was?: Entry<'month'>) => {
+    if (was) return void (text ? change(was.id, { d: { text } }) : takeAway(was))
+    if (busy.current) return
+    busy.current = true
+    const done = await other({ kind: 'month', at: now.value, d: { month: keyOf(month), text } })
+    if (done.ok) setMine(done.id)
+    busy.current = false
+  }
+  const fresh = begun || !lines.length
+  const all = fresh ? [lines.find((one) => one.id === mine), ...lines.filter((one) => one.id !== mine)] : lines
+  return (
+    <>
+      {all.map((one, i) => (
+        <div key={fresh && !i ? 'new' : one!.id}>
+          <Field
+            long name={i ? book.another : words.lineFor(month.n)} value={one?.d.text ?? ''} most={2000} first={first && !i}
+            onType={() => begin(fresh)} onSave={(text) => void write(text, one)}
+          />
+          <Unsent id={one?.id} />
+        </div>
+      ))}
+      <Wrong />
+    </>
+  )
+}
+
+export function MonthSheet({ id }: { id: string }) {
+  const [n = '', how] = id.split('/')
+  const month = monthAt(parseInt(n))!
+  const shown = useShown(n)
+  const [stretch] = useStretches(month.n ? [month] : [])
+  useEffect(() => void loadKept(), [])
+  const { firsts, letters, days, photos } = insideOf(month)
+  const glad = gladOf(month, stretch)
+  const on = (utc: number) => monthDay(utc, local.value)
+  const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
+  return (
+    <Sheet title={words.monthTitle(month.n, child.value?.name ?? '')}>
+      {!!shown?.plated?.days.length && (
+        <button class="proof" onClick={() => open(`poster/${n}`)}>
+          <Plate of={shown.plated} />
+          <span>{book.takeOut}</span>
+        </button>
+      )}
+      {month.n > 0 && <Lines month={month} first={how === 'line'} />}
+      {firsts.length + letters.length + days.length > 0 && (
+        <Group title={book.onIt} note={glad}>
+          {firsts.toReversed().map((one) => <Row key={one.id} name={one.d.title} value={on(one.at)} onClick={() => open(`first/${one.id}`)} />)}
+          {letters.map(({ letter, opened }) => <Row key={letter.id} name={book.letter(nameOf(letter.by))} value={on(opened)} onClick={() => open(`letter/${letter.id}`)} />)}
+          {days.map((one) => <Row key={one.id} name={one.d.text || book.keptDay} value={on(one.at)} onClick={() => open(`keep/${dateOf(dayNumber(one.at))}`)} />)}
+        </Group>
+      )}
+      {photos.length > 0 && (
+        <div class="shots">
+          {photos.map((one) => <button key={one.id} aria-label={one.d.text || photoWords.alt} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
+        </div>
+      )}
+      <fieldset>
+        <legend>{book.add}</legend>
+        <div class="chips">
+          <button onClick={() => open('first')}>{book.aFirst}</button>
+          <button onClick={() => open('photo')}>{book.aPhoto}</button>
+          {month.n > 0 ? <button onClick={() => open(`keep/${dateOf(last)}`)}>{book.aDay}</button> : <button onClick={() => open('letter')}>{book.aLetter}</button>}
+        </div>
+      </fieldset>
+    </Sheet>
+  )
+}
