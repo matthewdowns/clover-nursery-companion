@@ -51,6 +51,11 @@ const char* readHex(const char* in, char end, char* out, size_t size) {
 
 }  // namespace
 
+HomeNetwork homeNetwork() {
+  const IPAddress ip = WiFi.localIP(), mask = WiFi.subnetMask();
+  return {{ip[0], ip[1], ip[2], ip[3]}, {mask[0], mask[1], mask[2], mask[3]}};
+}
+
 void Network::begin(Print& log) {
   log_ = &log;
   Preferences saved;
@@ -106,6 +111,7 @@ void Network::tick(uint32_t now) {
   if (up && (!linkUp_ || now - lastRssi_ >= rssiEveryMs)) {
     rssi_ = WiFi.RSSI();
     lastRssi_ = now;
+    keepClear(now);
   }
   if (up && !linkUp_) {
     memcpy(joinedSsid_, connection_.state() == NetState::Trying ? trialSsid_ : ssid_, sizeof joinedSsid_);
@@ -153,8 +159,7 @@ void Network::act(NetAction action) {
         leaving_ = true;
         WiFi.disconnect(false, false, 0);
       }
-      WiFi.mode(WIFI_AP_STA);
-      if (WiFi.softAP(device::hotspotName, device::hotspotPassword)) {
+      if (openHotspot()) {
         log_->printf("Setup hotspot on: %s. %s\n", device::hotspotName,
                      saved_ ? "It closes in 15 minutes." : "It stays on until a home network is saved.");
       } else {
@@ -167,6 +172,33 @@ void Network::act(NetAction action) {
       log_->println("Setup hotspot off.");
       return;
   }
+}
+
+bool Network::openHotspot() {
+  const uint8_t (&own)[4] = hotspotAddress();
+  const IPAddress address(own[0], own[1], own[2], own[3]);
+  WiFi.mode(WIFI_AP_STA);
+  if (WiFi.softAP(device::hotspotName, device::hotspotPassword) &&
+      WiFi.softAPConfig(address, address, IPAddress(255, 255, 255, 0))) {
+    return true;
+  }
+  WiFi.mode(WIFI_STA);  // Rather than at an address nothing here expects
+  return false;
+}
+
+// Moves the hotspot when home Wi-Fi turns out to use its addresses. Starting it again makes the phones
+// on it ask for new ones. It stays there until a restart, or until home uses that range too.
+void Network::keepClear(uint32_t now) {
+  const uint8_t range = rangeFor(hotspotRange(), homeNetwork());
+  if (range == hotspotRange()) return;
+  useHotspotRange(range);
+  char own[16];
+  hotspotAddressText(own);
+  log_->printf("Setup hotspot: moved to %s, since home Wi-Fi uses the same addresses.\n", own);
+  if (!connection_.hotspot()) return;
+  names_.tick(false, now);
+  WiFi.mode(WIFI_STA);
+  if (!openHotspot()) log_->println("The setup hotspot didn't start.");
 }
 
 void Network::trialDone(Trial trial) {
@@ -325,7 +357,9 @@ void Network::printStatus(Print& out, uint32_t now) const {
   }
   out.println();
   if (hotspot()) {
-    out.printf("Hotspot: %s, %u connected", device::hotspotName, unsigned(WiFi.softAPgetStationNum()));
+    char own[16];
+    hotspotAddressText(own);
+    out.printf("Hotspot: %s, %s, %u connected", device::hotspotName, own, unsigned(WiFi.softAPgetStationNum()));
     if (saved_) out.printf(", closes in %lu s", (unsigned long)(connection_.hotspotLeftMs(now) / 1000));
     out.println();
   }

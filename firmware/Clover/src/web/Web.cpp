@@ -6,7 +6,8 @@
 #include <string.h>
 #include <strings.h>
 #include "../Device.h"
-#include "../net/HotspotNames.h"
+#include "../net/HotspotRange.h"
+#include "../net/Network.h"
 #include "Bundle.h"
 
 namespace clover {
@@ -74,7 +75,14 @@ bool overHotspot(int fd) {
   uint8_t mine[4], theirs[4];
   return lwip_getsockname(fd, reinterpret_cast<sockaddr*>(&here), &hereSize) == 0 &&
          lwip_getpeername(fd, reinterpret_cast<sockaddr*>(&there), &thereSize) == 0 && addressOf(here, mine) &&
-         addressOf(there, theirs) && onHotspot(mine, theirs);
+         addressOf(there, theirs) && onHotspot(mine, theirs, homeNetwork());
+}
+
+// The hotspot's own address as the name a request asks for
+bool hotspotHost(const char* host) {
+  char own[16];
+  hotspotAddressText(own);
+  return strcmp(host, own) == 0;
 }
 
 bool isJson(const char* type) {
@@ -202,7 +210,7 @@ bool Web::ours(httpd_req_t* request, bool hotspot, char* host, size_t room) {
     const size_t digits = strspn(host + size + 1, "0123456789");
     if (digits && strcasecmp(host + size + 1 + digits, ".local") == 0) return true;
   }
-  if (hotspot) return strcmp(host, hotspotAddressText) == 0;
+  if (hotspot) return hotspotHost(host);
   std::lock_guard<std::mutex> hold(addressLock_);
   return address_[0] && strcmp(host, address_) == 0;
 }
@@ -250,7 +258,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
   if (strncmp(path, "/api/v2/", 8) != 0) {
     if (post) return refuse(request, 404, "not_found", "There's nothing here.", true);
     // The hotspot's address is for setting up. Clover's name still opens the app.
-    if (hotspot && strcmp(host, hotspotAddressText) == 0 && !fileAt(path[1] ? path : "")) return toSetup(request);
+    if (hotspot && hotspotHost(host) && !fileAt(path[1] ? path : "")) return toSetup(request);
     return file(request, path);
   }
 
@@ -317,11 +325,12 @@ esp_err_t Web::answer(httpd_req_t* request) {
 
 // The connection closes, since a phone checks many addresses at once and Clover has few sockets.
 esp_err_t Web::toSetup(httpd_req_t* request) {
-  char head[headRoom];
+  char head[headRoom], own[16];
+  hotspotAddressText(own);
   const int n = snprintf(head, sizeof head,
                          "HTTP/1.1 %s\r\nLocation: http://%s/setup\r\nCache-Control: no-store\r\n"
                          "Content-Type: text/plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
-                         statusText(302), hotspotAddressText);
+                         statusText(302), own);
   sendAll(request, head, size_t(n));
   return ESP_FAIL;
 }

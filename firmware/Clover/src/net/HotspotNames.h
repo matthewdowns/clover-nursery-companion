@@ -6,15 +6,7 @@
 
 namespace clover {
 
-// The hotspot's address, as the core sets it, and its network: 192.168.4.0/24
-constexpr uint8_t hotspotAddress[4] = {192, 168, 4, 1};
-constexpr const char* hotspotAddressText = "192.168.4.1";
 constexpr size_t dnsMax = 512;
-
-// Whether a connection came in over the hotspot, from its own two ends. Both must be on the hotspot's
-// network: a phone on home Wi-Fi can send to 192.168.4.1, but not from there. Nothing the phone says
-// counts.
-bool onHotspot(const uint8_t (&here)[4], const uint8_t (&there)[4]);
 
 // The reply to one lookup, in place. Its size, or 0 for no reply. `room` is what `packet` can hold.
 size_t answerLookup(uint8_t* packet, size_t size, size_t room);

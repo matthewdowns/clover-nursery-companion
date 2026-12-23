@@ -163,8 +163,8 @@ void help() {
        "  !ntp [YYYY-MM-DDTHH:MM:SSZ]    deliver internet time, once SNTP has started; with a time,\n"
        "                                 the world's time jumps to it first\n"
        "  !clockdrift <seconds>          put the DS3231 that far ahead (or behind, if negative)\n"
-       "  !network <name> <password> [dBm] [2.4|5|<channel>] [hidden|noaddress|refuses]   a Wi-Fi\n"
-       "                                 network in range; quote names with spaces, write odd bytes as\n"
+       "  !network <name> <password> [dBm] [2.4|5|<channel>] [hidden|noaddress|refuses|overlaps]\n"
+       "                                 a Wi-Fi network in range; quote names with spaces, write odd bytes as\n"
        "                                 \\xNN, and use - for no password\n"
        "  !network <name> gone           it goes out of range\n"
        "  !lookup <name>                 look up a name as a phone on the setup hotspot does\n"
@@ -249,7 +249,7 @@ void askApi(std::istringstream& words) {
   std::map<std::string, std::string> headers;
   if (!world().nvs[phoneToken()].empty()) headers["Cookie"] = "clover=" + world().nvs[phoneToken()];
   if (method == "POST") {
-    headers["Origin"] = "http://" + (!askedHost.empty() ? askedHost : atHotspot ? "192.168.4.1" : "clover.local");
+    headers["Origin"] = "http://" + (!askedHost.empty() ? askedHost : atHotspot ? sim::hotspotHost() : "clover.local");
     headers["Content-Type"] = "application/json";
     headers["X-Clover"] = "1";
   }
@@ -414,7 +414,7 @@ bool handle(const std::string& raw) {
     std::string band;
     // A backslash is only ever \xNN here.
     if (!(words >> std::quoted(ap.ssid, '"', '\0') >> std::quoted(ap.password, '"', '\0'))) {
-      fail("use !network <name> <password> [dBm] [2.4|5|<channel>] [hidden|noaddress|refuses]");
+      fail("use !network <name> <password> [dBm] [2.4|5|<channel>] [hidden|noaddress|refuses|overlaps]");
     }
     const std::string typed = ap.ssid;
     ap.ssid = unescaped(ap.ssid);

@@ -5,6 +5,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <lwip/sockets.h>
+#include <array>
 #include <cstring>
 #include <deque>
 #include <sstream>
@@ -30,6 +31,7 @@ struct Radio {
   std::string ssid;
   std::string password;
   bool apOn = false;
+  std::array<uint8_t, 4> apAddress {192, 168, 4, 1};  // The core's own, until it's told another
   uint32_t scanDoneAt = 0;
   bool scanning = false;
   WiFiEventFuncCb ended;  // Hears why a link ended, or didn't start
@@ -47,6 +49,7 @@ void end(uint8_t reason, wl_status_t status) {
 }
 
 int dnsSocket = -1;
+std::array<uint8_t, 4> dnsAddress {};
 std::deque<std::string> lookups, answers;
 
 const sim::AccessPoint* inRange(const std::string& ssid) {
@@ -180,7 +183,12 @@ uint8_t WiFiClass::channel() {
   return ap ? uint8_t(ap->channel) : 0;
 }
 
-IPAddress WiFiClass::localIP() { return radio.joined ? IPAddress(192, 168, 1, 50) : IPAddress(); }
+IPAddress WiFiClass::localIP() {
+  const auto own = sim::boardAddress(false);
+  return radio.joined ? IPAddress(own[0], own[1], own[2], own[3]) : IPAddress();
+}
+
+IPAddress WiFiClass::subnetMask() { return radio.joined ? IPAddress(255, 255, 255, 0) : IPAddress(); }
 
 bool WiFiClass::softAP(const char* ssid, const char* passphrase, int, int, int, bool) {
   const size_t length = passphrase ? strlen(passphrase) : 0;
@@ -188,6 +196,12 @@ bool WiFiClass::softAP(const char* ssid, const char* passphrase, int, int, int, 
   if (radio.mode == WIFI_MODE_STA) radio.mode = WIFI_MODE_APSTA;
   if (radio.mode == WIFI_MODE_NULL) radio.mode = WIFI_MODE_AP;
   radio.apOn = true;
+  return true;
+}
+
+bool WiFiClass::softAPConfig(IPAddress ip, IPAddress, IPAddress mask) {
+  if (!radio.apOn || mask[2] != 255) return false;
+  radio.apAddress = {ip[0], ip[1], ip[2], ip[3]};
   return true;
 }
 
@@ -229,8 +243,8 @@ int lwip_socket(int, int, int) { return dnsSocket = 900; }
 
 int lwip_bind(int, const sockaddr* at, socklen_t) {
   const sockaddr_in& to = *reinterpret_cast<const sockaddr_in*>(at);
-  const uint8_t hotspot[4] = {192, 168, 4, 1};
-  return radio.apOn && ntohs(to.sin_port) == 53 && memcmp(&to.sin_addr, hotspot, 4) == 0 ? 0 : -1;
+  memcpy(dnsAddress.data(), &to.sin_addr, 4);
+  return radio.apOn && ntohs(to.sin_port) == 53 && dnsAddress == radio.apAddress ? 0 : -1;
 }
 
 int lwip_close(int) {
@@ -311,8 +325,22 @@ namespace sim {
 bool hotspotOn() { return radio.apOn; }
 bool wifiJoined() { return radio.joined; }
 
+std::array<uint8_t, 4> boardAddress(bool hotspot) {
+  if (hotspot) return radio.apAddress;
+  const AccessPoint* ap = inRange(radio.ssid);
+  // The worst of routers: it gives Clover the hotspot's own usual address.
+  if (ap && ap->fault == "overlaps") return {192, 168, 71, 1};
+  return {192, 168, 1, 50};
+}
+
+std::string hotspotHost() {
+  std::string text;
+  for (uint8_t part : radio.apAddress) text += (text.empty() ? "" : ".") + std::to_string(part);
+  return text;
+}
+
 bool askName(const std::string& packet) {
-  if (dnsSocket < 0) return false;
+  if (dnsSocket < 0 || dnsAddress != radio.apAddress) return false;
   lookups.push_back(packet);
   return true;
 }

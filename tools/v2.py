@@ -40,6 +40,7 @@ BENCH = CLOVER / "firmware" / "BenchTest"
 BENCH_SHARED = ["partitions.csv", "src/Device.h", "src/board", "src/core/Health.h", "src/core/Health.cpp",
                 "src/lights/LedStrip.h", "src/lights/LedStrip.cpp", "src/lights/Pipeline.h", "src/lights/Pipeline.cpp",
                 "src/net", "src/power"]
+HOTSPOT = "192.168.71.1"  # The first of hotspotRanges in src/net/HotspotRange.h
 BENCH_PORT = 2323  # WifiConsole::port in firmware/BenchTest
 WEB_TEST = CLOVER / "tests/v2/web_test.py"
 TOOL_TEST = CLOVER / "tests/v2/tool_test.py"
@@ -91,7 +92,7 @@ CARD = """<!doctype html>
     <div>
       <h2>2. Open Clover</h2>
       {open}
-      <p>The page may open by itself. If neither works, type <b>192.168.4.1</b> in your browser.</p>
+      <p>The page may open by itself. If neither works, type <b>{address}</b> in your browser.</p>
     </div>
   </div>
   <div class="after">
@@ -139,7 +140,8 @@ HOST_TESTS = {
     "v2-time-test": ["tests/v2/time.cpp", "firmware/Clover/src/time/TimeZone.cpp",
                      "firmware/Clover/src/core/Calendar.cpp"],
     "v2-network-test": ["tests/v2/network.cpp", "firmware/Clover/src/net/Connection.cpp",
-                "firmware/Clover/src/net/WifiBox.cpp", "firmware/Clover/src/net/HotspotNames.cpp"],
+                "firmware/Clover/src/net/WifiBox.cpp", "firmware/Clover/src/net/HotspotNames.cpp",
+                "firmware/Clover/src/net/HotspotRange.cpp"],
     "v2-updates-test": ["tests/v2/updates.cpp", "firmware/Clover/src/update/Sha256.cpp",
                         "firmware/Clover/src/update/UpdateEngine.cpp"],
     "v2-lights-test": ["tests/v2/lights.cpp", "firmware/Clover/src/lights/Pipeline.cpp",
@@ -367,9 +369,9 @@ def write_card(args):
     path.touch(mode=0o600)
     path.chmod(0o600)  # One from an older build may be open to others.
     path.write_text(CARD.format(
-        name=html.escape(name), password=html.escape(password), hostname=network["hostname"],
+        name=html.escape(name), password=html.escape(password), hostname=network["hostname"], address=HOTSPOT,
         join=qr.svg(join, "QR code that joins Clover's Wi-Fi"),
-        open=qr.svg("http://192.168.4.1/setup", "QR code that opens Clover")), encoding="utf-8", newline="\n")
+        open=qr.svg(f"http://{HOTSPOT}/setup", "QR code that opens Clover")), encoding="utf-8", newline="\n")
     print(f"The hotspot's card, to print: {path}")
 
 

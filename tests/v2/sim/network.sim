@@ -164,7 +164,25 @@ hotspot
 hotspot
 !wait 1
 !lookup captive.apple.com
-!expect said captive.apple.com is 192.168.4.1
+!expect said captive.apple.com is 192.168.71.1
+
+# Home Wi-Fi that uses the hotspot's addresses moves it to others, now and the next time.
+!network Fern fern-password -50 2.4 overlaps
+wifi set Fern fern-password
+!wait 3
+!expect said Setup hotspot: moved to 10.71.71.1, since home Wi-Fi uses the same addresses.
+!expect said Wi-Fi: joined Fern
+!wait 2
+wifi
+!expect said Hotspot: Clover setup, 10.71.71.1, 0 connected
+!lookup captive.apple.com
+!expect said captive.apple.com is 10.71.71.1
+!wait 900
+!expect said Setup hotspot off.
+hotspot
+!wait 1
+!lookup captive.apple.com
+!expect said captive.apple.com is 10.71.71.1
 !wait 900
 
 # Forgetting the network starts the hotspot, with no time limit.
@@ -174,7 +192,7 @@ wifi forget
 !wait 1800
 wifi
 !expect said Wi-Fi: idle, no home network saved
-!expect said Hotspot: Clover setup, 0 connected
+!expect said Hotspot: Clover setup, 10.71.71.1, 0 connected
 
 # A new board, with nothing in flash, starts in the hotspot. It stays for 2 minutes after joining.
 !wipe

@@ -16,7 +16,7 @@ Then open `http://localhost:8080`. The simulator prints the setup code. Add `--h
 
 ## Rules for every request
 
-- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), 192.168.4.1 works too, and a GET for any other name is sent to the setup page.
+- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's address, 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
 - **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256.
 - **Every POST** needs `Content-Type: application/json` and `X-Clover: 1`. It also needs an `Origin` that matches the `Host`, unless a valid `Bearer` token is sent. Clover never answers a cross-origin question with a yes.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.

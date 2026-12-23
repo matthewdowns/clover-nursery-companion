@@ -297,7 +297,7 @@ void acceptOne(const Listener& at) {
   phone.socket = socket;
   phone.used = ++uses;
   phone.hotspot = at.hotspot;
-  const std::string board = at.hotspot ? "192.168.4.1" : "clover.local";
+  const std::string board = at.hotspot ? sim::hotspotHost() : "clover.local";
   // This computer's address and names stand for the board's, so the firmware's checks see its own.
   sockaddr_in here {};
   SocketSize hereSize = sizeof here;
@@ -547,24 +547,21 @@ int lwip_setsockopt(int fd, int, int, const void*, unsigned) {
 }
 
 // The two ends of a phone's connection, as the board sees them: IPv4 inside IPv6.
-static int oneEnd(int fd, void* out, unsigned* size, int last) {
+static int oneEnd(int fd, void* out, unsigned* size, bool theirs) {
   const auto phone = phones.find(fd);
   if (phone == phones.end() || *size < 28) return -1;
   uint8_t end[28] = {28, 10};  // lwIP's sockaddr_in6
   end[18] = end[19] = 0xFF;
-  const uint8_t address[4] = {192, 168, uint8_t(phone->second.hotspot ? 4 : 1), uint8_t(last)};
-  memcpy(end + 20, address, 4);
+  auto address = sim::boardAddress(phone->second.hotspot);
+  if (theirs) address[3] = 2;
+  memcpy(end + 20, address.data(), 4);
   memcpy(out, end, sizeof end);
   *size = sizeof end;
   return 0;
 }
 
-int lwipHere(int fd, void* out, unsigned* size) {
-  const auto phone = phones.find(fd);
-  return oneEnd(fd, out, size, phone != phones.end() && phone->second.hotspot ? 1 : 50);
-}
-
-int lwipThere(int fd, void* out, unsigned* size) { return oneEnd(fd, out, size, 2); }
+int lwipHere(int fd, void* out, unsigned* size) { return oneEnd(fd, out, size, false); }
+int lwipThere(int fd, void* out, unsigned* size) { return oneEnd(fd, out, size, true); }
 
 namespace sim {
 
@@ -611,7 +608,7 @@ std::string http(const std::string& method, const std::string& uri, const std::m
   phone.stallAt = stallAt;
   phone.hotspot = hotspot;
   phone.in = method + " " + uri + " HTTP/1.1\r\nContent-Length: " + std::to_string(body.size()) + "\r\n";
-  if (!headers.count("Host")) phone.in += hotspot ? "Host: 192.168.4.1\r\n" : "Host: clover.local\r\n";
+  if (!headers.count("Host")) phone.in += "Host: " + (hotspot ? hotspotHost() : "clover.local") + "\r\n";
   for (const auto& header : headers) phone.in += header.first + ": " + header.second + "\r\n";
   phone.in += "\r\n" + body;
   handleOne(fd);

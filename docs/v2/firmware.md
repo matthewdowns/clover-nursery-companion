@@ -202,8 +202,11 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Joining** leaves it on for 2 more minutes, so the page can say how it went. A failed try leaves at least 2.
 - **One radio:** the hotspot is always on the same channel as home Wi-Fi. Joining a network on another channel moves it, and a phone may drop off for a moment. The page keeps asking, and says how to come back.
 - **Radar channels** (52–144): the board can't run a hotspot there, so it leaves such a home network until the hotspot closes. While it's on and home Wi-Fi is lost, the board doesn't look for it, because each look would drop the phones.
-- **Name lookups:** while it's on, Clover answers every name with 192.168.4.1. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
-- **Which side a request came in on** is read from the connection's own two addresses. Both must be in 192.168.4.0/24. Nothing the phone sends counts.
+- **Its address** is 192.168.71.1, the same on the card and the setup page. The usual 192.168.4.1 is also what eero and some other routers use at home, and with the same addresses on both sides a reply can go out of the wrong one.
+  - **If home Wi-Fi overlaps it anyway,** the hotspot moves to 10.71.71.1 and starts again. Phones on it drop off for a moment, and the setup page opens at the new address. It stays there until a restart. The card's address doesn't work then, but any made-up name does, such as `http://clover.setup`.
+  - **Until it has moved,** no request counts as from the hotspot. So nobody at home can pass for a phone on it.
+- **Name lookups:** while it's on, Clover answers every name with its own address there. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
+- **Which side a request came in on** is read from the connection's own two addresses. Both must be in the hotspot's own network, which home Wi-Fi mustn't share. Nothing the phone sends counts.
 - **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 10 KB compressed. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
 - **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
 
@@ -508,7 +511,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - supply-sense scaling;
   - button timing and status priority;
   - choosing a time source, POSIX timezones against known 2026 transitions, and quiet hours;
-  - the network's decisions: joining, back-off, amber, the hotspot's window, each way a try can fail, odd names, and name lookups;
+  - the network's decisions: joining, back-off, amber, the hotspot's window, each way a try can fail, odd names, name lookups, and which addresses the hotspot uses;
   - Sensirion CRC and framing, and each sensor's conversions and date decoding;
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
@@ -571,7 +574,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Hotspot beside home Wi-Fi:* that a phone comes back by itself after the channel changes, also to 5 GHz, and what happens on a radar channel.
   - *Reason codes:* that a wrong password and a missing network are told apart, with WPA2 and WPA3 routers.
   - *Sign-in window:* that it opens on iPhone, Android and Windows, and stays open through the join.
-  - *Home networks that use 192.168.4.x:* they overlap the hotspot's own, and some common routers use them. Replies should still leave by the side the request came in on. Check that the page shows its result, that `clover.local` works at home meanwhile, and that a phone at home gets nothing by sending to 192.168.4.1.
+  - *Hotspot's address:* that phones get 192.168.71.x and the setup page opens. Then set the home router to 192.168.71.x: the hotspot should move to 10.71.71.1, the phone should come back by itself and see the result, and `clover.local` should work at home meanwhile. A phone at home should get nothing by sending to the hotspot's address.
 - **Records and web details to check on the bench (milestone 7):**
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
   - *Erase pauses:* how long a save really stops the loop, and that the flowers don't flicker.

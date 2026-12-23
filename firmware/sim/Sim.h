@@ -1,6 +1,7 @@
 // The simulated board: pin levels, the supply, the button, the clock,
 // and the room and sensor parts on the I²C bus.
 #pragma once
+#include <array>
 #include <atomic>
 #include <map>
 #include <vector>
@@ -37,7 +38,7 @@ struct AccessPoint {
   int rssi = -55;
   bool fiveGHz = true;
   int channel = 36;
-  std::string fault;  // Or "hidden", "noaddress" or "refuses"
+  std::string fault;  // Or "hidden", "noaddress", "refuses" or "overlaps"
 };
 
 // Parts that can be unplugged. The pod is the CO2 board and the VOC board together.
@@ -98,6 +99,9 @@ std::string saveFlash();
 void loadFlash(const std::string& hex);
 bool hotspotOn();
 bool wifiJoined();
+// The board's own address on its hotspot or on home Wi-Fi, and the hotspot's as text
+std::array<uint8_t, 4> boardAddress(bool hotspot);
+std::string hotspotHost();
 // A name lookup from a phone on the hotspot. False if nothing listens there. The answer comes a few
 // passes later, or stays empty.
 bool askName(const std::string& packet);

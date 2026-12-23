@@ -7,11 +7,15 @@
 #include <atomic>
 #include "Connection.h"
 #include "HotspotNames.h"
+#include "HotspotRange.h"
 #include "WifiBox.h"
 
 namespace clover {
 
 enum class Band : uint8_t { Auto, Only24, Only5 };
+
+// As the radio has it now. Any task may ask.
+HomeNetwork homeNetwork();
 
 class Network {
  public:
@@ -51,6 +55,8 @@ class Network {
   static constexpr uint8_t scanTries = 5;
 
   void act(NetAction action);
+  bool openHotspot();
+  void keepClear(uint32_t now);
   void trialDone(Trial trial);
   bool keep(const char* ssid, const char* password);
   void startName();

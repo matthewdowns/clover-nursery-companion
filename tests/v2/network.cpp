@@ -1,7 +1,8 @@
 // Host tests for the network's decisions: joining, back-off, amber, trying a new network and the setup
-// hotspot. Also what the web task may ask of it, odd network names, and the hotspot's name lookups.
+// hotspot. Also what the web task may ask of it, odd network names, and the hotspot's name lookups and
+// addresses.
 // c++ -std=c++17 -Ifirmware/Clover/src -Ifirmware/sim/include tests/v2/network.cpp
-//   firmware/Clover/src/net/{Connection,WifiBox,HotspotNames}.cpp -o v2-network-test
+//   firmware/Clover/src/net/{Connection,WifiBox,HotspotNames,HotspotRange}.cpp -o v2-network-test
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,6 +10,7 @@
 #include <string>
 #include "net/Connection.h"
 #include "net/HotspotNames.h"
+#include "net/HotspotRange.h"
 #include "net/WifiBox.h"
 
 using namespace clover;
@@ -323,7 +325,7 @@ int lwip_socket(int, int, int) { return ++sockets; }
 int lwip_close(int) { return 0 * --sockets; }
 int lwip_bind(int, const sockaddr* at, socklen_t) {
   const sockaddr_in& to = *reinterpret_cast<const sockaddr_in*>(at);
-  assert(ntohs(to.sin_port) == 53 && memcmp(&to.sin_addr, hotspotAddress, 4) == 0);  // Never on home Wi-Fi
+  assert(ntohs(to.sin_port) == 53 && memcmp(&to.sin_addr, hotspotAddress(), 4) == 0);  // Never on home Wi-Fi
   return bindWorks ? 0 : -1;
 }
 ssize_t lwip_recvfrom(int, void* out, size_t size, int flags, sockaddr*, socklen_t*) {
@@ -344,7 +346,7 @@ static void lookupTests() {
   size_t size = ask(p, apple, 1);
   const size_t whole = answerLookup(p, size, sizeof p);
   assert(whole == size + 16 && p[0] == 0x12 && p[1] == 0x34 && p[2] == 0x85 && p[7] == 1);
-  assert(memcmp(p + whole - 4, hotspotAddress, 4) == 0);
+  assert(memcmp(p + whole - 4, hotspotAddress(), 4) == 0);
   // No IPv6 address, but no error either: the phone uses the other one.
   size = ask(p, apple, 28);
   assert(answerLookup(p, size, sizeof p) == size && p[7] == 0 && (p[3] & 15) == 0);
@@ -392,10 +394,57 @@ static void lookupTests() {
 }
 
 static void sideTests() {
-  const uint8_t here[4] = {192, 168, 4, 1}, home[4] = {192, 168, 1, 50}, phone[4] = {192, 168, 4, 2}, far[4] = {192, 168, 1, 9};
-  assert(onHotspot(here, phone));
-  assert(!onHotspot(home, far) && !onHotspot(home, phone));
-  assert(!onHotspot(here, far));  // A phone on home Wi-Fi that sends to the hotspot's address
+  const uint8_t here[4] = {192, 168, 71, 1}, home[4] = {192, 168, 1, 50}, phone[4] = {192, 168, 71, 2}, far[4] = {192, 168, 1, 9};
+  const HomeNetwork none {}, usual {{192, 168, 1, 50}, {255, 255, 255, 0}};
+  for (const HomeNetwork& now : {none, usual}) {
+    assert(onHotspot(here, phone, now));
+    assert(!onHotspot(home, far, now) && !onHotspot(home, phone, now));
+    assert(!onHotspot(here, far, now));  // A phone on home Wi-Fi that sends to the hotspot's address
+  }
+  // Home has the hotspot's addresses too, and its router even gave Clover the hotspot's own. Until the
+  // hotspot has moved, nobody counts as on it.
+  assert(!onHotspot(here, phone, {{192, 168, 71, 1}, {255, 255, 255, 0}}));
+  assert(!onHotspot(here, phone, {{192, 168, 71, 50}, {255, 255, 255, 0}}));
+  assert(!onHotspot(here, phone, {{192, 168, 3, 7}, {255, 255, 0, 0}}));
+}
+
+static void rangeTests() {
+  const auto range = [](uint8_t inUse, HomeNetwork home) { return int(rangeFor(inUse, home)); };
+  const uint8_t usual[4] = {255, 255, 255, 0}, wide[4] = {255, 255, 0, 0}, widest[4] = {255, 0, 0, 0}, narrow[4] = {255, 255, 255, 192};
+  const auto home = [](uint8_t a, uint8_t b, uint8_t c, uint8_t d, const uint8_t (&mask)[4]) {
+    return HomeNetwork {{a, b, c, d}, {mask[0], mask[1], mask[2], mask[3]}};
+  };
+  // It stays where it is with no home network, or one with addresses of its own, such as eero's.
+  for (uint8_t inUse : {0, 1}) {
+    assert(range(inUse, {}) == inUse);
+    assert(range(inUse, home(192, 168, 4, 30, usual)) == inUse);
+    assert(range(inUse, home(192, 168, 7, 30, home(0, 0, 0, 0, {255, 255, 252, 0}).mask)) == inUse);
+    assert(range(inUse, home(172, 16, 71, 1, wide)) == inUse);
+  }
+  // Home overlaps the first range: the same network, a wider one around it, or a part of it
+  for (const HomeNetwork& taken : {home(192, 168, 71, 1, usual), home(192, 168, 71, 50, usual), home(192, 168, 2, 9, wide),
+                                   home(192, 168, 71, 200, narrow)}) {
+    assert(range(0, taken) == 1 && range(1, taken) == 1);
+  }
+  for (const HomeNetwork& taken : {home(10, 71, 71, 9, usual), home(10, 0, 0, 9, widest)}) {
+    assert(range(1, taken) == 0 && range(0, taken) == 0);
+  }
+  // A router that claims every address leaves nowhere to go. onHotspot() then says no.
+  assert(range(0, home(9, 9, 9, 9, {0, 0, 0, 0})) == 0 && range(1, home(9, 9, 9, 9, {0, 0, 0, 0})) == 1);
+
+  char text[16];
+  hotspotAddressText(text);
+  assert(!strcmp(text, "192.168.71.1") && hotspotRange() == 0);
+  useHotspotRange(1);
+  hotspotAddressText(text);
+  assert(!strcmp(text, "10.71.71.1"));
+  const uint8_t here[4] = {10, 71, 71, 1}, phone[4] = {10, 71, 71, 2}, old[4] = {192, 168, 71, 1}, before[4] = {192, 168, 71, 2};
+  const HomeNetwork same = home(192, 168, 71, 1, usual);
+  assert(onHotspot(here, phone, same) && !onHotspot(old, before, same));
+  uint8_t p[dnsMax + 16];
+  const size_t whole = answerLookup(p, ask(p, "\6clover", 1), sizeof p);
+  assert(memcmp(p + whole - 4, here, 4) == 0);
+  useHotspotRange(0);
 }
 
 int main() {
@@ -409,5 +458,6 @@ int main() {
   boxTests();
   lookupTests();
   sideTests();
+  rangeTests();
   puts("v2 network tests passed");
 }

@@ -439,7 +439,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 1. Save your home Wi-Fi with the normal firmware first. The bench test uses the same network, and keeps your records and settings.
 2. Plug the XIAO into the computer and run `python3 tools/v2.py bench`. The lights stay dark.
 3. Unplug it, and plug it into **the wall charger and cable you will really use**.
-4. On a computer on the same Wi-Fi, run `python3 tools/v2.py bench --wifi`. Without home Wi-Fi, join Clover's setup hotspot, with the password on its card, and add `--address 192.168.4.1`. The supply check does need home Wi-Fi.
+4. On a computer on the same Wi-Fi, run `python3 tools/v2.py bench --wifi`. Without home Wi-Fi, join Clover's setup hotspot, with the password on its card, and add `--address 192.168.71.1`. The supply check does need home Wi-Fi.
 5. Type `status`. It shows the supply voltage and why Clover last restarted.
 
 `python3 tools/v2.py monitor` opens the same console over USB, for a first look.

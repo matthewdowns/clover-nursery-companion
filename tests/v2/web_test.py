@@ -43,7 +43,7 @@ class Clover:
     def over_hotspot(self):
         """The same board, as a phone on its setup hotspot reaches it."""
         side = copy.copy(self)
-        side.port, side.host, side.origin = self.hotspot_port, "192.168.4.1", "http://192.168.4.1"
+        side.port, side.host, side.origin = self.hotspot_port, "192.168.71.1", "http://192.168.71.1"
         return side
 
     def _listen(self):
@@ -458,6 +458,33 @@ def until(ask, seconds=10):
     raise AssertionError("it never happened")
 
 
+def same_addresses(program, folder):
+    """Home Wi-Fi uses the hotspot's addresses, and gives Clover the hotspot's own: nobody at home may pass for the hotspot."""
+    clover = Clover(program, folder)
+    try:
+        page = clover.over_hotspot()
+        wifi = "/api/v2/wifi"
+        clover.type("wifi forget")
+        clover.said("Setup hotspot on")
+        assert page.ask("GET", wifi)[0] == 200
+        clover.type('!network "Oak House" acorns-and-rain -50 2.4 overlaps')
+        assert page.ask("POST", wifi, body={"ssid": "Oak House", "password": "acorns-and-rain"})[0] == 200
+        clover.said("Setup hotspot: moved to 10.71.71.1")
+        clover.said("saved Oak House")
+
+        for host in ({}, {"Host": "clover.local"}, {"Host": "192.168.71.1"}):
+            clover.refused(401, "not_joined", "GET", wifi, host)
+        clover.refused(401, "not_joined", "POST", "/api/v2/handover", {}, {})
+        page.host, page.origin = "10.71.71.1", "http://10.71.71.1"
+        with page.send("GET", "/generate_204", {"Host": "captive.apple.com"}) as phone:
+            status, fields, _ = answer(phone)
+            assert (status, fields["location"]) == (302, "http://10.71.71.1/setup")
+        assert page.ask("GET", wifi)[2]["network"]["ssid"] == "Oak House"
+        assert re.fullmatch(r"\d{8}", page.ask("POST", "/api/v2/handover", body={})[2]["code"])
+    finally:
+        clover.close()
+
+
 def hotspot(program, folder):
     """A new board on its setup hotspot, up to the first phone on home Wi-Fi, and then a lost one."""
     clover = Clover(program, folder)
@@ -470,11 +497,11 @@ def hotspot(program, folder):
         # Every name leads to the setup page, so a phone's sign-in check opens it.
         for host, path in (("captive.apple.com", "/hotspot-detect.html"), ("connectivitycheck.gstatic.com", "/generate_204"),
                            ("www.msftconnecttest.com", "/connecttest.txt"), ("www.msftncsi.com", "/ncsi.txt"),
-                           ("example.com", "/api/v2/hello"), (None, "/"), ("192.168.4.1", "/"),
-                           ("192.168.4.1", "/generate_204"), ("192.168.1.50", "/")):
+                           ("example.com", "/api/v2/hello"), (None, "/"), ("192.168.71.1", "/"),
+                           ("192.168.71.1", "/generate_204"), ("192.168.1.50", "/")):
             with page.send("GET", path, {"Host": host}) as phone:
                 status, fields, body = answer(phone)
-                assert (status, fields["location"], body) == (302, "http://192.168.4.1/setup", b""), (host, path)
+                assert (status, fields["location"], body) == (302, "http://192.168.71.1/setup", b""), (host, path)
                 assert fields["cache-control"] == "no-store" and closed(phone)
         status, fields, setup = page.ask("GET", "/setup")
         assert status == 200 and fields["content-type"].startswith("text/html") and fields["content-encoding"] == "gzip"
@@ -484,9 +511,9 @@ def hotspot(program, folder):
         page.refused(403, "wrong_page", "POST", wifi, {"Origin": "http://example.com"}, {})
         page.refused(403, "wrong_page", "POST", wifi, {"X-Clover": None}, {})
         # At home nothing leads there, and the hotspot's address isn't a name.
-        for host in ("example.com", "captive.apple.com", "192.168.4.1"):
+        for host in ("example.com", "captive.apple.com", "192.168.71.1"):
             clover.refused(421, "wrong_name", "GET", "/", {"Host": host})
-        for claim in ({"X-Forwarded-For": "192.168.4.2"}, {"Forwarded": "for=192.168.4.2"}, {}):
+        for claim in ({"X-Forwarded-For": "192.168.71.2"}, {"Forwarded": "for=192.168.71.2"}, {}):
             clover.refused(401, "not_joined", "GET", wifi, claim)
             clover.refused(401, "not_joined", "POST", "/api/v2/handover", claim, {})
 
@@ -651,6 +678,7 @@ def main():
             clover.close()
             slow.join()
         hotspot(program, folder)
+        same_addresses(program, folder)
         one_hold_one_phone(program, folder, True)
         one_hold_one_phone(program, folder, False)
         guesser(program, folder)

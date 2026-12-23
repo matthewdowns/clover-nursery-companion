@@ -4,6 +4,7 @@ from contextlib import redirect_stdout
 import io
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 
@@ -17,7 +18,17 @@ def others_read(path, top):
     return all(step.stat().st_mode & (0o5 if step.is_dir() else 0o4) for step in steps)
 
 
+def one_address():
+    """What a person is told to type or scan is the address the firmware uses."""
+    ranges = (v2.SKETCH / "src/net/HotspotRange.h").read_text(encoding="utf-8")
+    first = ".".join(re.search(r"hotspotRanges\[2\]\[4\] = \{\{(\d+), (\d+), (\d+), (\d+)\}", ranges).groups())
+    assert v2.HOTSPOT == first
+    for name in ("firmware/setup-page/setup.html", "docs/v2/app.md", "docs/v2/api.md", "docs/v2/wiring.md", "docs/v2/firmware.md"):
+        assert first in (v2.CLOVER / name).read_text(encoding="utf-8"), name
+
+
 def main():
+    one_address()
     if os.name == "nt":
         print("v2 tool tests skipped: Windows keeps a user's folders private itself")
         return

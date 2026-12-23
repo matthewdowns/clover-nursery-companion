@@ -56,8 +56,10 @@ class WiFiClass {
   int8_t RSSI();
   uint8_t channel();
   IPAddress localIP();
+  IPAddress subnetMask();
   bool softAP(const char* ssid, const char* passphrase = nullptr, int channel = 1, int ssid_hidden = 0,
               int max_connection = 4, bool ftm_responder = false);
+  bool softAPConfig(IPAddress local_ip, IPAddress gateway, IPAddress subnet);
   uint8_t softAPgetStationNum();
   int16_t scanNetworks(bool async = false, bool show_hidden = false, bool passive = false,
                        uint32_t max_ms_per_chan = 300, uint8_t channel = 0, const char* ssid = nullptr,
