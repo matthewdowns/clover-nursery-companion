@@ -89,11 +89,11 @@ export const expecting = computed(() => !!child.value && !child.value.born)
 // The flowers on the wall: both, only the left one, or none if Clover was built without
 export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
 // Clover was told that it has no lights, so nobody has to say so here.
-export const bare = computed(() => {
+export const lampless = computed(() => {
   const has = clover.state.value.now?.lights?.flowers
   return !!has && !Object.keys(has).length
 })
-export const wall = computed(() => family.value.flowers && !bare.value)
+export const wall = computed(() => family.value.flowers && !lampless.value)
 
 // This Clover was built without its air sensor.
 export const unmeasured = computed(() => {

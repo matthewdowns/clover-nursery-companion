@@ -1,6 +1,6 @@
 // Who this phone belongs to: a name, a flower, and a look
 import { useEffect, useState } from 'preact/hooks'
-import { bare, clover, wall } from '../../state.ts'
+import { clover, lampless, wall } from '../../state.ts'
 import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
@@ -92,7 +92,7 @@ export function PickFlower({ done }: Step) {
     >
       <div class="body mine" data-flower={colour}>
         <Lamp shape={shape} key={shape} />
-        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span>{!bare.value && <button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button>}</p>
+        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span>{!lampless.value && <button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button>}</p>
       </div>
     </Ask>
   )
