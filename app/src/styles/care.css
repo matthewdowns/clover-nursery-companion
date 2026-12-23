@@ -162,7 +162,7 @@
   html:has(body > .printed), body:has(> .printed) { height: auto; overflow: visible; background: #fff; }
   body:has(> .printed) > :not(.printed) { display: none !important; }
   .printed { display: block; --px: 1px; --sheet-soft: #333; --sheet-ink: #000; --line: #aaa; color: #000; font: 500 11pt/1.36 var(--font); font-synthesis: none; }
-  .printed article { display: flex; flex-direction: column; gap: 6mm; min-height: 252mm; }
+  .printed article { display: flex; flex-direction: column; gap: 6mm; min-height: 232mm; }
   .printed header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #000; }
   .printed h1 { font: var(--title); font-size: 46pt; line-height: .95; letter-spacing: var(--title-space); overflow-wrap: anywhere; }
   .printed header p { flex: none; text-align: right; font-size: 12pt; }
