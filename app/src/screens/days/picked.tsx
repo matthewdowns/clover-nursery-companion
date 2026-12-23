@@ -69,7 +69,7 @@ export function Picked() {
         <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />
         <RoomLane n={n}><Hours n={n} /></RoomLane>
         <List n={n} />
-        <button class="wide add" onClick={() => open(`past/${dateOf(n)}`)}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
+        <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
       </div>
     </section>
   )

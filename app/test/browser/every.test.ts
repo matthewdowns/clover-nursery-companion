@@ -16,7 +16,7 @@ const screens: Partial<Record<State, string[]>> = {
   usual: [
     '', 'more', 'feed',
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
-    'past', 'note', 'custom/{item}', 'solids', 'catchup', 'removed',
+    'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
   ],

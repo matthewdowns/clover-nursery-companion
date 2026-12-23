@@ -4,6 +4,7 @@ import { isFeed, type ApiError, type Entry, type Kind, type Outcome, type Receip
 import { otherSide, sideOf } from '../../day/log.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { rest as everything } from '../../ui/rest.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { guessWords, headline, lost, plain, rest, right, type Part } from '../../words/entry.ts'
@@ -53,8 +54,18 @@ export const Headline = ({ parts, assumed = [], type }: Said) => (
   </>
 )
 
+// These have a sheet of their own, by the first part of its name. One that was removed is shown here, with the way back.
+const own: Partial<Record<Kind, string>> = {
+  medicine: 'medicine', temperature: 'temperature', growth: 'growth', visit: 'doctor', letter: 'letter', first: 'first', heart: 'heart', turn: 'turn', photo: 'photo',
+}
+
 export function EntrySheet({ id }: { id: string }) {
-  const { seen, entry: is, why } = useEntry(id)
+  const known = useEntry(id)
+  const Own = known.seen && everything.value?.sheets[own[known.seen.entry.kind] ?? '']
+  return Own ? <Own id={id} /> : <General id={id} known={known} />
+}
+
+function General({ id, known: { seen, entry: is, why } }: { id: string; known: ReturnType<typeof useEntry> }) {
   const turn = useRef(0)
   const [draft, setDraft] = useState<Entry>()
   const [wrong, setWrong] = useState('')

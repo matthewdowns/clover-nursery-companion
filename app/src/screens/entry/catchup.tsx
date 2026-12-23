@@ -1,6 +1,7 @@
 // Back from an afternoon out: the hours since then as a page to fill in. Tap a time, then what happened.
+// With a date it's that whole day, for what nobody wrote down back then.
 import { useEffect, useRef, useState } from 'preact/hooks'
-import type { Entry, NewEntry } from '../../core/index.ts'
+import { dayNamed, type Entry, type NewEntry } from '../../core/index.ts'
 import { bothSides, sideOf } from '../../day/log.ts'
 import { clover, entries, family, local, log, now, off } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
@@ -8,10 +9,12 @@ import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { amount, kindWords } from '../../words/entries.ts'
 import { catchUp as say, diaper, headline, late, plain, sides } from '../../words/entry.ts'
-import { clockPiece, clockTime } from '../../words/time.ts'
+import { clockPiece, clockTime, monthDay } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
+import { numberOf } from '../days/calendar.ts'
+import { logOn } from '../days/model.ts'
 import { other } from '../today/acts.ts'
-import { hoursSince, likeLast, most, putAt, quarter, sleptIn, startedIn, type Put } from './table.ts'
+import { hoursOf, hoursSince, likeLast, most, putAt, quarter, sleptIn, startedIn, type Put } from './table.ts'
 
 const tone = (one: Entry) => (one.kind === 'diaper' ? 'changed' : one.kind === 'breast' || one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'solids' ? 'fed' : '')
 
@@ -23,8 +26,10 @@ function short(one: Entry): string {
   return kindWords(one.kind)
 }
 
-export function CatchUp() {
+export function CatchUp({ id }: { id: string }) {
   const time = now.value
+  const day = id ? dayNamed(id, clover.zone.value, clover.dayStart.value) : undefined
+  useEffect(() => { if (day) void clover.loadFrom(day.from) }, [id])
   const [more, setMore] = useState(0)
   const [on, turn] = useState<number>() // The quarter that was tapped
   const [from, setFrom] = useState<number>() // Asleep since then, and nobody said yet until when
@@ -33,13 +38,14 @@ export function CatchUp() {
   const [wrong, setWrong] = useState('')
   const { zone } = local.value
   // The table stays as it opened, while what's added to it moves the last entry.
-  const hours = useRef(hoursSince(entries.value.filter((one) => one.at <= time), time, zone))
+  const hours = useRef(day ? hoursOf(day, time, zone) : hoursSince(entries.value.filter((one) => one.at <= time), time, zone))
   if (more) hours.current = hoursSince([{ at: hours.current[0]! } as Entry], time, zone, more)
   if (more) setMore(0)
   const end = useRef<HTMLDivElement>(null)
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [])
+  useEffect(() => { if (!day) end.current?.scrollIntoView({ block: 'end' }) }, [])
 
-  const things = [...log.value.feeds, ...log.value.diapers, ...log.value.others]
+  const its = day ? logOn(numberOf(id)).log : log.value
+  const things = [...its.feeds, ...its.diapers, ...its.others]
   const { feeds } = family.value
   const kinds: Put[] = [
     ...(feeds === 'bottle' || feeds === 'tube' ? [] : ['left', 'right'] as const), ...(feeds === 'tube' ? ['tube'] as const : []), 'bottle', ...(off.value.has('sleep') ? [] : ['sleep'] as const), 'wet', 'dirty', 'both',
@@ -57,7 +63,7 @@ export function CatchUp() {
       return
     }
     added.current.set(key, { id: '', made: performance.now() })
-    const done = await other({ ...putAt(what, at, until), ...(what === 'bottle' || what === 'tube' ? likeLast(log.value, what, at) : {}) } as NewEntry)
+    const done = await other({ ...putAt(what, at, until), ...(what === 'bottle' || what === 'tube' ? likeLast(its, what, at) : {}) } as NewEntry)
     setWrong(done.ok ? '' : refused(done))
     if (!done.ok) return void added.current.delete(key)
     added.current.set(key, { id: done.id, made: performance.now() })
@@ -71,10 +77,10 @@ export function CatchUp() {
     turn(at)
   }
 
-  const inside = on === undefined ? [] : [...log.value.sleeps.filter((one) => sleptIn([one], on, time)), ...startedIn(things, on)]
+  const inside = on === undefined ? [] : [...its.sleeps.filter((one) => sleptIn([one], on, time)), ...startedIn(things, on)]
   return (
     <Sheet
-      kind="table" title={say.title}
+      kind="table" title={day ? say.to(monthDay(day.from, local.value)) : say.title}
       foot={(
         <>
           {wrong && <p class="wrong" role="alert">{wrong}</p>}
@@ -94,7 +100,7 @@ export function CatchUp() {
             </div>
           ) : (
             <div class="palette two">
-              <button onClick={() => { void put('sleep', from); setFrom(undefined) }}>{say.still}</button>
+              {!day && <button onClick={() => { void put('sleep', from); setFrom(undefined) }}>{say.still}</button>}
               <button onClick={() => setFrom(undefined)}>{say.back}</button>
             </div>
           )}
@@ -102,7 +108,7 @@ export function CatchUp() {
       )}
     >
       <div class="quarters" ref={end}>
-        {hours.current.length < most && <div><button class="more" onClick={() => setMore(3)}>{say.earlier}</button></div>}
+        {!day && hours.current.length < most && <div><button class="more" onClick={() => setMore(3)}>{say.earlier}</button></div>}
         {hours.current.map((hour) => {
           const { n, unit } = clockPiece(hour, local.value)
           return (
@@ -111,7 +117,7 @@ export function CatchUp() {
               {[0, 1, 2, 3].map((i) => {
                 const at = hour + i * quarter
                 const here = startedIn(things, at)
-                const slept = sleptIn(log.value.sleeps, at, time) || (from !== undefined && at === from)
+                const slept = sleptIn(its.sleeps, at, time) || (from !== undefined && at === from)
                 return (
                   <button
                     key={at} class={`cell ${slept ? 'slept' : ''}`} disabled={at > time} aria-pressed={on === at} onClick={() => tap(at)}

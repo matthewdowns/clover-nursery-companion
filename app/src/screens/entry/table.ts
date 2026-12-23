@@ -18,6 +18,13 @@ export function hoursSince(entries: readonly Entry[], now: number, zone: Zone, m
   return all
 }
 
+// All the hours of a day, as far as it has come
+export function hoursOf({ from, to }: { from: number; to: number }, now: number, zone: Zone): number[] {
+  const all: number[] = []
+  for (let at = hourOf(from, zone); at < Math.min(to, now + 1); at += hour) all.push(at)
+  return all
+}
+
 // What began in this quarter, and whether they slept in it
 export const startedIn = <E extends Entry>(entries: readonly E[], at: number) => entries.filter((one) => one.at >= at && one.at < at + quarter)
 export const sleptIn = (sleeps: readonly Entry<'sleep'>[], at: number, now: number) => sleeps.some((one) => one.at < at + quarter && (one.running ? now : one.end ?? one.at) > at)

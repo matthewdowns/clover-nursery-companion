@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { kinds, wrongField } from '../../src/core/kinds.ts'
-import { civil, posixZone } from '../../src/core/time.ts'
+import { civil, dayNamed, posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind, Side, SideSpell } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { random } from '../../src/look/day.ts'
@@ -10,7 +10,7 @@ import { firsts, foodsOf, joined, known } from '../../src/screens/entry/foods.ts
 import {
   again, between, flipped, knobsOf, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
 } from '../../src/screens/entry/spells.ts'
-import { hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
+import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
 import { changeWords, factWords, headline, plain, told } from '../../src/words/entry.ts'
 import type { Local } from '../../src/words/time.ts'
@@ -187,6 +187,15 @@ test('the table shows the hours since the last entry, four at least and a day at
   assert.equal(hoursSince([last], now, us.zone, 40).length, 24)
   const india: Local = { ...uk, zone: posixZone('IST-5:30')! }
   assert.ok(clocks(hoursSince([], now, india.zone), india).every((one) => one!.endsWith(':00')))
+})
+
+test('an earlier day has all its hours, and today the ones that have come', () => {
+  const newYork = posixZone('EST5EDT,M3.2.0,M11.1.0')!
+  const rows = (date: string, time = now) => hoursOf(dayNamed(date, newYork), time, newYork)
+  assert.equal(rows('2026-12-19').length, 24)
+  assert.equal(rows('2026-10-31').length, 25) // The clocks go back in the night that belongs to it.
+  assert.equal(rows('2026-03-07').length, 23)
+  assert.equal(rows('2026-12-22').at(-1), Math.floor(now / hour) * hour)
 })
 
 test('a quarter of an hour knows what began in it, and who slept through it', () => {
