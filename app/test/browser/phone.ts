@@ -1,14 +1,20 @@
 // A phone with a real browser, on pages that the real firmware serves. It reaches Clover through a proxy of its
 // own, so the address is http://clover.local/ as at home: a browser trusts `localhost` with more than a phone gets.
 import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer, request, type Server } from 'node:http'
 import type { AddressInfo, Socket } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
 import { chromium, webkit, type Browser, type BrowserContext, type Page } from 'playwright-core'
+import { gunzipSync } from 'node:zlib'
 import { Board } from '../sim/board.ts'
 
 const engines = { chromium, webkit }
 type Engine = keyof typeof engines
+const wanted = (Object.keys(engines) as Engine[]).filter((one) => one === (process.env.ENGINE || one))
+export const patience = process.env.CI ? 6 : 1 // GitHub's machines have few cores, and draw without a graphics chip.
 
 const started = new Map<Engine, Promise<Browser>>()
 export const browser = (engine: Engine) => {
@@ -24,6 +30,8 @@ after(async () => {
 class Road {
   readonly asked: string[] = []
   cut = false
+  // Clover's page names its script so, as after an update. If it's gone, that's a page from before one, and comes only once.
+  script: { name: string; gone: boolean; was?: string } | undefined
   readonly #server: Server
   readonly #open = new Set<Socket>()
 
@@ -33,7 +41,23 @@ class Road {
       const { pathname, search } = new URL(ask.url!, 'http://clover.local')
       this.asked.push(`${ask.method} ${pathname}`)
       const { 'proxy-connection': _, ...headers } = ask.headers
-      const on = request({ host: '127.0.0.1', port: to(), method: ask.method, path: pathname + search, headers, agent: false }, (reply) => {
+      const { script } = this
+      const renamed = script && pathname === '/'
+      if (renamed) delete headers['if-none-match']
+      if (script?.gone) this.script = undefined
+      const path = (pathname === script?.name && script.was) || pathname
+      const on = request({ host: '127.0.0.1', port: to(), method: ask.method, path: path + search, headers, agent: false }, (reply) => {
+        if (renamed) {
+          const parts: Buffer[] = []
+          return void reply.on('data', (part) => parts.push(part)).on('end', () => {
+            const page = gunzipSync(Buffer.concat(parts)).toString().replace(/\/a\/app-\w+\.js/, (was) => {
+              script.was = was
+              return script.name
+            })
+            const { 'content-type': type, 'cache-control': cache } = reply.headers
+            answer.writeHead(200, { 'content-type': type, 'cache-control': cache, etag: `"${script.name}"` }).end(page)
+          })
+        }
         answer.writeHead(reply.statusCode!, reply.rawHeaders)
         reply.on('error', () => answer.destroy())
         reply.pipe(answer)
@@ -63,34 +87,64 @@ class Road {
   }
 }
 
-interface Shape { wide?: number; high?: number; hotspot?: boolean; dark?: boolean; calm?: boolean }
+interface Shape { wide?: number; high?: number; hotspot?: boolean; dark?: boolean; calm?: boolean; disk?: boolean } // `disk`: Safari's engine keeps files only then.
 
 class Handset {
-  readonly page: Page
+  page: Page
   readonly #context: BrowserContext
+  readonly #engine: Engine
   readonly #road: Road
+  readonly #folder: string | undefined
   // What went wrong in the page: errors, and answers that say so. A test takes out the ones it expects.
   readonly wrong: string[] = []
 
-  private constructor(context: BrowserContext, page: Page, road: Road) {
+  private constructor(context: BrowserContext, engine: Engine, page: Page, road: Road, folder?: string) {
     this.#context = context
+    this.#engine = engine
     this.page = page
     this.#road = road
+    this.#folder = folder
+    this.#watch(page)
+  }
+
+  #watch(page: Page) {
     page.on('pageerror', (error) => this.wrong.push(error.message))
     // WebKit refuses a style of its own whenever a page has a drop-down list. If it were the app's, Chromium would say so too.
-    const known = context.browser()?.browserType().name() === 'webkit' ? /Failed to load resource|^Refused to apply a stylesheet/ : /Failed to load resource/
+    // On Linux it also remarks on a setting that only other browsers know.
+    const known = this.#engine === 'webkit' ? /Failed to load resource|^Refused to apply a stylesheet|"interactive-widget" not recognized/ : /Failed to load resource/
     page.on('console', (said) => said.type() === 'error' && !known.test(said.text()) && this.wrong.push(said.text()))
     page.on('response', (reply) => reply.status() >= 400 && this.wrong.push(`${reply.status()} ${new URL(reply.url()).pathname}`))
   }
 
-  static async start(engine: Engine, board: Board, { wide = 390, high = 844, hotspot = false, dark = false, calm = false }: Shape = {}) {
+  static async start(engine: Engine, board: Board, { wide = 390, high = 844, hotspot = false, dark = false, calm = patience > 1 && engine === 'webkit', disk = false }: Shape = {}) {
     const road = new Road(() => (hotspot ? board.hotspotPort : board.port))
-    const context = await (await browser(engine)).newContext({
+    const folder = disk ? await mkdtemp(join(tmpdir(), 'clover-phone-')) : undefined
+    const options = {
       viewport: { width: wide, height: high }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'en-US',
       colorScheme: dark ? 'dark' : 'light', reducedMotion: calm ? 'reduce' : 'no-preference', proxy: { server: await road.start() },
-    })
-    context.setDefaultTimeout(15_000)
-    return new Handset(context, await context.newPage(), road)
+    } as const
+    const context = folder ? await engines[engine].launchPersistentContext(folder, options) : await (await browser(engine)).newContext(options)
+    context.setDefaultTimeout(15_000 * patience)
+    return new Handset(context, engine, await context.newPage(), road, folder)
+  }
+
+  // The app is closed, and opened again from the Home Screen.
+  async reopen() {
+    const { page } = this
+    const address = new URL('/', page.url()).href
+    this.page = await this.#context.newPage()
+    this.#watch(this.page)
+    await page.close()
+    await this.page.goto(address)
+  }
+
+  // Its own clock says what Clover's does, as it nearly always does at home.
+  async setClock(utc: number) {
+    await this.#context.clock.install({ time: utc * 1000 })
+  }
+
+  update(name: string, gone = false) {
+    this.#road.script = { name, gone }
   }
 
   // Everything asked of Clover since the last time, such as 'GET /api/v2/now'
@@ -106,6 +160,7 @@ class Handset {
   async close() {
     await this.#context.close()
     this.#road.stop()
+    if (this.#folder) await rm(this.#folder, { recursive: true, force: true })
   }
 }
 
@@ -118,8 +173,8 @@ export interface Kit {
 // One test in each engine, side by side. What it started is stopped at its end, and no phone may have had an error.
 export const check = (name: string, work: (kit: Kit) => Promise<void>) =>
   describe(name, { concurrency: true }, () => {
-    for (const engine of Object.keys(engines) as Engine[]) {
-      test(engine, { timeout: 90_000 }, async () => {
+    for (const engine of wanted) {
+      test(engine, { timeout: 90_000 * patience }, async () => {
         const board = await Board.start()
         const phones: Handset[] = []
         try {

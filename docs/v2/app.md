@@ -793,6 +793,7 @@ Clover is the record, and each phone holds a copy.
 - After 409 `full`, 500 or 507, keep every change and send the same batch again.
 - Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` every 5 s.
 - If a script file is missing because Clover was updated, reload once.
+- **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page as soon as Clover answers, and every ten minutes while it's in use. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. It never happens over an open sheet.
 
 **What people see:**
 
@@ -803,9 +804,9 @@ Clover is the record, and each phone holds a copy.
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
 | **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. *Add to this day* in Days opens the same table for any earlier day |
-| App closed, away from home | It can't open, and the guide says so |
+| App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
 
-**Plain HTTP is the complete product.** It allows no service worker, so a closed app can't open away from Clover. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
+**Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
 
 **One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows `http://clover.local` everywhere, with the IP beside it as a fallback, and says that using the other address means joining again.
 

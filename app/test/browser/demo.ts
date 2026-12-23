@@ -1,9 +1,10 @@
 // The demo page, with a pretend Clover inside, on a phone of any size and with any choices
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Page } from 'playwright-core'
-import type { Choices } from '../../src/ui/choices.ts'
+import { looks, type Choices } from '../../src/ui/choices.ts'
 import { browser } from './phone.ts'
 
+export const tested = looks.filter((one) => one === (process.env.LOOK || one))
 export const demo = pathToFileURL(fileURLToPath(new URL('../../build/demo.html', import.meta.url))).href
 
 type Visit = Partial<Choices> & { width: number; height: number }

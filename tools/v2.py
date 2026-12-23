@@ -364,7 +364,8 @@ def bundle_source(folder):
         lines.append(f"static const uint8_t {name}[] = {{")
         lines += ["    " + " ".join(f"0x{byte:02x}," for byte in packed[at:at + 16]) for at in range(0, len(packed), 16)]
         lines += ["};", ""]
-        fixed = "true" if FIXED_NAME.fullmatch(file.name) else "false"
+        # The app's page says that it looks for a newer one by itself. So a phone can open it where Clover isn't.
+        fixed = "true" if FIXED_NAME.fullmatch(file.name) or b'<meta name="kept"' in plain else "false"
         shown = {"/index.html": "/", "/setup.html": "/setup"}.get(path, path)
         table.append(f'    {{"{shown}", "{TYPES[file.suffix]}", "\\"{tag}\\"", {fixed}, {name}, sizeof {name}}},')
     lines += ["const BundleFile bundle[] = {", *table, "};",

@@ -45,7 +45,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | A computer on the hotspot, with a route to home by way of Clover | Nothing it sends arrives at home, also after the hotspot starts again or changes channel. An address, the setup page and `clover.local` still work |
 | Home router set to 192.168.71.x | The hotspot moves to 10.71.71.1, and the phone comes back and finishes. The [open questions](firmware.md#open-questions) have the rest |
 | `clover.local` | Works on iPhone and Android |
-| Home Screen app over HTTP | Keeps its storage and cookie. **Test this first,** with the simulator and `--lan`: [setup step B1](app.md#part-b-on-the-home-network) depends on it |
+| Home Screen app over HTTP | Keeps its storage and cookie, and opens with Clover unplugged, also after a day and in airplane mode. **Test this first,** with the simulator and `--lan`: [setup step B1](app.md#part-b-on-the-home-network) depends on it |
 
 Also the [wiring guide's checks](wiring.md#bench-checks) and the firmware page's [open questions](firmware.md#open-questions).
 

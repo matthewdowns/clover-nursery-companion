@@ -1,5 +1,6 @@
 // Builds the app, the demo page and a simulated Clover that serves the app, then runs the tests beside this file. A name runs only
 // the files that have it: npm run test:browser wifi
+// `phones-…` are phones at the simulated Clover, and `screens-…` pictures of the demo. ENGINE=webkit takes one engine, and LOOK=bloom one look.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'

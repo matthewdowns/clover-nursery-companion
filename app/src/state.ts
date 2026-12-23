@@ -148,6 +148,7 @@ export const wanted = computed((): 'day' | 'evening' | 'night' => {
 
 const touching = signal(false)
 let touched = -Infinity // When someone last did
+export const untouched = () => performance.now() - touched // For how long, in milliseconds
 
 // How long the colours take to change, in milliseconds. The styles read it as `--fade`.
 export const fading = signal(900)

@@ -182,9 +182,18 @@ jobs:
         run: python tools/v2.py build --app-dir app/dist
 
   v2-browser:
-    name: v2 app in browsers
+    name: v2 app in browsers (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: phones in Chromium, files: phones, engine: chromium}
+          - {part: phones in WebKit, files: phones, engine: webkit}
+          - {part: Hills, files: screens, engine: chromium, look: hills}
+          - {part: Bloom, files: screens, engine: chromium, look: bloom}
+          - {part: Blocks, files: screens, engine: chromium, look: blocks}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -193,12 +202,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: On the real firmware code, in Chromium and WebKit
+      - name: Phones on the real firmware code, and every screen
         working-directory: app
+        env:
+          ENGINE: ${{ matrix.engine }}
+          LOOK: ${{ matrix.look }}
         run: |
           npm ci
-          npx playwright-core install --with-deps chromium webkit
-          npm run test:browser
+          npx playwright-core install --with-deps ${{ matrix.engine }}
+          npm run test:browser ${{ matrix.files }}
 
   enclosure:
     name: Enclosure

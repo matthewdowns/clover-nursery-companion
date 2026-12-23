@@ -1,6 +1,7 @@
 // Every screen but Today comes in a second file, once Today is drawn. Then a first visit doesn't wait for all of it.
 import { effect, signal, untracked } from '@preact/signals'
 import { clover } from '../state.ts'
+import { startAgain } from './fresh.ts'
 import { place } from './route.ts'
 
 export const rest = signal<typeof import('../screens/rest.ts') | undefined>(undefined)
@@ -15,21 +16,10 @@ async function fetchRest() {
     missing.value = false
   } catch {
     missing.value = true
-    startAgain()
+    // A file that Clover no longer has means Clover was updated, and this page is the old one.
+    if (clover.state.value.link === 'live' && !place.value.over.length) startAgain()
   }
   asking = false
-}
-
-// A file that Clover no longer has means Clover was updated, and this page is the old one. Once is enough to find out.
-function startAgain() {
-  const mark = 'clover.again'
-  try {
-    if (clover.state.value.link !== 'live' || place.value.over.length || sessionStorage.getItem(mark)) return
-    sessionStorage.setItem(mark, '1')
-    location.reload()
-  } catch {
-    // Without storage it could go round for ever.
-  }
 }
 
 // Once what's on the screen is drawn. Safari has no way to ask, so there it's a moment later.
