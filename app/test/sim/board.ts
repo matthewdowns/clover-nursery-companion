@@ -46,6 +46,7 @@ export class Board {
   readonly port: number
   readonly hotspotPort: number
   heard: ((words: Buffer) => void) | undefined // Whoever holds the other end of its cable
+  program: string | undefined // If it isn't the usual simulator. The next start takes it.
   #flash: string
   #process: ChildProcess | null = null
   #said = ''
@@ -56,8 +57,9 @@ export class Board {
     this.#flash = join(scratch, `${port}.flash`)
   }
 
-  static async start() {
+  static async start(program?: string) {
     const board = new Board(await freePort(), await freePort())
+    board.program = program
     boards.add(board)
     await board.boot()
     return board
@@ -71,7 +73,7 @@ export class Board {
   async boot(more: string[] = []) {
     this.#said = ''
     const parts = ['--flash', this.#flash, '--web', String(this.port), '--hotspot', String(this.hotspotPort), ...more]
-    const running = spawn(simulator(), parts, { stdio: ['pipe', 'pipe', 'pipe'] })
+    const running = spawn(this.program ?? simulator(), parts, { stdio: ['pipe', 'pipe', 'pipe'] })
     this.#process = running
     const hear = (words: Buffer) => {
       if (this.#process !== running) return

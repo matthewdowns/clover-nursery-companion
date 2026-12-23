@@ -13,11 +13,18 @@ let port: SerialPort | undefined // The one in use. There's none while a restart
 let cable: Cable | undefined
 let chip: Chip | undefined
 let silent = false // This board doesn't answer as Clover.
+
+// What this page knows of one Clover, and that one can't say itself
+let records: string | undefined // The ID of its records, which tells it from any other
 let later = false // Its lights aren't soldered on yet.
 let testing: Side | undefined
 let swapped = false // It's being tested as the other kind than the one that was picked.
 let wrote = false // This page put a version on it, and hasn't heard from that one yet.
 let before: any // What the one before went by
+function forget() {
+  records = testing = before = undefined
+  later = swapped = wrote = false
+}
 
 // What the board and its loader said, for someone who helps from afar
 export const log: string[] = []
@@ -117,7 +124,7 @@ const connect = (at: SerialPort) => run(async (way) => {
   way.go({ at: 'found', found: { is: await whatIsOn(chip, (await parts(page)).table) } })
 })
 
-interface Hello { state: string; version?: string }
+interface Hello { state: string; version?: string; storeId?: string | null }
 
 // Clover's hello, once it has read its records. A board that runs something else says nothing.
 async function greet(way: Way, tries: number): Promise<Hello | undefined> {
@@ -131,7 +138,9 @@ async function greet(way: Way, tries: number): Promise<Hello | undefined> {
   return undefined
 }
 
-async function met(way: Way, { state, version: has }: Hello) {
+async function met(way: Way, { state, version: has, storeId }: Hello) {
+  if (records && storeId && storeId !== records) forget()
+  records = storeId ?? records
   const order = has === undefined ? 0 : compareVersions(has, version.value)
   // If it's older than what was just written, that one didn't start, and the bootloader took this one again.
   if (order < 0) return way.go(wrote ? { at: 'back' } : { at: 'found', found: { is: 'clover', version: has! } })
@@ -174,6 +183,7 @@ export const install = (mode: 'new' | 'update' | 'fresh') => run(async (way) => 
   const at = port!
   written.value = { part: 0, left: 60 }
   way.go({ at: 'writing', update: mode === 'update' })
+  if (mode !== 'update') forget()
   const page = await manifest()
   const all = await parts(page)
   before = mode === 'update' ? (await way.ask('device'))?.reply : undefined

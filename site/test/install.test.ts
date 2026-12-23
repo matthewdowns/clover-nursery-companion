@@ -232,9 +232,40 @@ describe('the install page', { concurrency: 4 }, () => {
     await same()
   })
 
+  check('what a family’s own build had built in stays with the one for everyone', async (one) => {
+    const { desk } = one
+    const xiao = await lived(image('1.9.0', { kind: 'family' }))
+    await desk.plug(xiao)
+    const goesBy = async () => {
+      xiao.board!.type('api device')
+      const [, device] = await xiao.board!.said(/"api":"device","reply":(.*),"status":200/)
+      return JSON.parse(device!)
+    }
+    const before = await goesBy()
+    await one.connects()
+    await one.press('Update it. Everything stays.')
+    await one.sees('Which network is yours?') // Nobody asks about the lights.
+    assert.equal(xiao.version, version)
+    assert.deepEqual(await goesBy(), before)
+  })
+
+  check('what one Clover went by isn’t told to another', async (one) => {
+    const { desk } = one
+    const xiao = await lived(image('1.9.0'))
+    await desk.plug(xiao)
+    await settled(xiao)
+    await one.connects()
+    await one.press('Update it. Everything stays.')
+    await one.whenWritten(40)
+    await desk.pull()
+    await one.sees('The cable came out.')
+    await desk.plug(await lived(image(version)))
+    await one.sees('Which lights did you make?')
+  })
+
   check('a Clover that doesn’t answer is never taken for a new board', async (one) => {
     const { page, desk } = one
-    const xiao = await lived(image('1.9.0', { broken: true }))
+    const xiao = await lived(image('1.9.0', { kind: 'broken' }))
     xiao.flash.write('littlefs', tableOf(await table()).littlefs!.at + 8)
     await desk.plug(xiao)
     await one.connects()

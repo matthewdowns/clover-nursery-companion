@@ -24,6 +24,8 @@ for (const [path, data] of Object.entries({
 
 if (node('app', 'tools/build.ts') || node('', 'site/build.ts', '--firmware', join(scratch, 'firmware'), join(scratch, 'site'))) process.exit(1)
 const python = process.platform === 'win32' ? 'python' : 'python3'
-const said = execFileSync(python, ['tools/v2.py', 'sim', '--public', '--build', join(scratch, 'sim'), '--app-dir', 'app/dist'], { cwd: root, encoding: 'utf8' })
-process.env.CLOVER_SIM = said.trim().split('\n').at(-1)!.trim()
+const simulator = (...more: string[]) =>
+  execFileSync(python, ['tools/v2.py', 'sim', '--build', join(scratch, 'sim'), '--app-dir', 'app/dist', ...more], { cwd: root, encoding: 'utf8' }).trim().split('\n').at(-1)!.trim()
+process.env.CLOVER_SIM = simulator('--public')
+process.env.CLOVER_FAMILY_SIM = simulator() // As if a family had built its own from the example
 process.exitCode = node('', '--test', '--test-force-exit', 'site/test/*.test.ts') ?? 1

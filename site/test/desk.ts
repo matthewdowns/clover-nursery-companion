@@ -8,18 +8,20 @@ import { Loader } from './loader.ts'
 
 // ---- An app, for a board that can't run one ----
 
-// Its version is where ESP-IDF keeps it, and it's as hard to pack as a real one. One that's `broken` crashes at its start.
-export function image(version: string, { size = 400_000, broken = false } = {}) {
+// Its version is where ESP-IDF keeps it, and it's as hard to pack as a real one. One that's `broken` crashes at its start,
+// and `family` is one that a family built for itself, with its own lights and hotspot password inside.
+export function image(version: string, { size = 400_000, kind = 'public' as 'public' | 'family' | 'broken' } = {}) {
   const bytes = Buffer.alloc(size)
   for (let i = 0, a = size; i < size; i++) bytes[i] = (a = Math.imul(a ^ a >>> 15, 0x2c1b3c6d) + i | 0) >>> 24
   bytes[0] = 0xe9
   bytes.writeUInt16LE(23, 12)
   bytes.fill(0, 48, 96)
   bytes.write(version, 48)
-  bytes.write(broken ? 'broken' : 'clover', 80)
+  bytes.write(kind, 80)
   return bytes
 }
-const nameOf = (app: Buffer) => ({ version: app.toString('latin1', 48, 80).replace(/\0.*/s, ''), runs: app[0] === 0xe9 && app.toString('latin1', 80, 86) === 'clover' })
+const text = (bytes: Buffer, from: number, to: number) => bytes.toString('latin1', from, to).replace(/\0.*/s, '')
+const nameOf = (app: Buffer) => ({ version: text(app, 48, 80), kind: app[0] === 0xe9 ? text(app, 80, 96) : '' })
 
 // ---- The board ----
 
@@ -90,7 +92,7 @@ export class Xiao {
     this.#running = 'app'
     this.version = app.version
     this.#say('ESP-ROM:esp32c5-eco2-20250121\r\nrst:0x1 (POWERON),boot:0x18 (SPI_FAST_FLASH_BOOT)\r\n')
-    await this.#start(app.trial)
+    await this.#start(app)
   }
 
   async off() {
@@ -105,7 +107,7 @@ export class Xiao {
   }
 
   // As ESP-IDF's bootloader does it, with rollback on
-  #pick(): { version: string; trial: boolean } | undefined {
+  #pick(): { version: string; kind: string; trial: boolean } | undefined {
     const places = tableOf(this.flash.subarray(0x8000, 0x8c00))
     if (this.flash[0x2000] !== 0xe9 || !places.app0 || !places.otadata) return undefined
     const entries = [0, 1].map((i) => {
@@ -118,19 +120,21 @@ export class Xiao {
     const slot = active ? (active.count - 1) % 2 : 0
     if (active?.state === 0) this.#mark(active, 1)
     const app = nameOf(this.flash.subarray(places[`app${slot}`]!.at, places[`app${slot}`]!.at + 96))
-    if (app.runs && !(this.breaks && active?.state === 1)) return { version: app.version, trial: active?.state === 1 }
+    if (['public', 'family'].includes(app.kind) && !(this.breaks && active?.state === 1)) return { ...app, trial: active?.state === 1 }
     return active?.state === 1 ? this.#pick() : undefined // It crashed on trial, so the next start goes back.
   }
 
   // Clover's records are the simulator's own, in a file. The flash here only knows whether there are any.
-  async #start(trial: boolean) {
+  async #start({ kind, trial }: { kind: string; trial: boolean }) {
+    const program = kind === 'family' ? process.env.CLOVER_FAMILY_SIM : undefined
     const { nvs, littlefs } = tableOf(this.flash.subarray(0x8000, 0x8c00))
     if (!this.board || this.flash[nvs!.at] === 0xff) {
-      this.board = await Board.start()
+      this.board = await Board.start(program)
       this.board.type('wifi forget') // The simulated world starts with one that's joined.
       this.flash[nvs!.at] = 0xfe
       this.flash.write('littlefs', littlefs!.at + 8)
     } else {
+      this.board.program = program
       await this.board.boot(trial ? ['--hardware', 'ota=1:1:good:2:good:1'] : [])
     }
     const board = this.board

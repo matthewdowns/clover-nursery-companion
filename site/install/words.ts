@@ -82,7 +82,7 @@ export const foundWhy = {
   new: 'Whatever is on it now makes room for Clover.',
   clover: (has: string | undefined, now: string) => has
     ? `It has version ${has}. This page brings ${now}.`
-    : `It isn’t answering right now. Putting version ${now} on it often helps.`,
+    : `It isn’t answering right now. If you held its Boot button, unplug it and plug it in again. If not, putting version ${now} on it often helps.`,
   newer: (has: string, now: string) => `It has version ${has}, and this page brings ${now}. So everything stays as it is.`,
   moved: 'This page can’t update it and keep what your family wrote down. Download everything in the app first, under Settings, Your data. Then come back and start fresh.',
   damaged: 'Part of its storage is damaged. If the app opens, download everything there first, under Settings, Your data. Starting fresh puts it right, and erases what’s left.',
