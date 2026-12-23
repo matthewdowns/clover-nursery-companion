@@ -1,0 +1,179 @@
+// What each kind of entry holds besides its time
+import type { ComponentChildren } from 'preact'
+import { useState } from 'preact/hooks'
+import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
+import { entries, local, nameOf } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { Field } from '../../ui/kit.tsx'
+import { open } from '../../ui/route.ts'
+import { amount } from '../../words/entries.ts'
+import { diaper, milk, rest, sides, solids, told } from '../../words/entry.ts'
+import { ColourHealth, DiaperHealth, FoodHealth } from './health.tsx'
+import { Hold } from './hold.tsx'
+import { Marks, paper } from './note.tsx'
+import { Meal } from './solids.tsx'
+
+interface Its<K extends Kind = Kind> {
+  entry: Entry<K>
+  edit: (set: EntrySet) => void
+  draft: (entry: Entry | undefined) => void // Shown while a finger holds it, and not kept yet
+}
+
+interface Chips<T extends string> {
+  name: string
+  all: readonly (readonly [T, string])[]
+  value: string | undefined
+  guess?: boolean | undefined // Nobody said so. The app filled it in.
+  two?: boolean // In two columns
+  onChange: (value: T | null) => void
+  children?: ComponentChildren
+}
+// Chips for one field. A tap on the chosen one takes it back.
+function Chips<T extends string>({ name, all, value, guess, two, onChange, children }: Chips<T>) {
+  return (
+    <div class={two ? 'chips two' : 'chips'} role="group" aria-label={name}>
+      {all.map(([one, words]) => <button key={one} class={guess && one === value ? 'guess' : undefined} aria-pressed={one === value} onClick={() => onChange(one === value ? null : one)}>{words}</button>)}
+      {children}
+    </div>
+  )
+}
+
+export function Details({ entry, edit, draft }: Its) {
+  const [asked, ask] = useState<readonly string[]>([])
+  const wants = (name: string) => asked.includes(name)
+  const dirty = entry.kind === 'diaper' && (entry.d.what === 'dirty' || entry.d.what === 'both')
+  const adds: [string, string][] = []
+  const shows = (name: string, words: string, there: unknown) => {
+    if (!there && !wants(name)) adds.push([name, words])
+    return !!there || wants(name)
+  }
+  if (entry.kind === 'diaper') adds.push(['rash', diaper.rash])
+  return (
+    <>
+      {(entry.kind === 'bottle' || entry.kind === 'tube') && <Milk entry={entry} edit={edit} draft={draft} />}
+      {entry.kind === 'diaper' && (
+        <>
+          <div class="three" role="group" aria-label={diaper.what}>
+            {diaper.kinds.map(([one, words]) => <button key={one} aria-pressed={one === entry.d.what} onClick={() => edit({ d: { what: one === entry.d.what ? 'unknown' : one } })}>{words}</button>)}
+          </div>
+          {shows('colour', diaper.colour, dirty || (entry.d.colour && entry.d.colour !== 'unknown')) && <Colours entry={entry} edit={edit} draft={draft} />}
+          {shows('size', diaper.size, dirty || (entry.d.size && entry.d.size !== 'unknown')) && <Chips name={diaper.size} all={diaper.sizes} value={entry.d.size} onChange={(size) => edit({ d: { size } })} />}
+        </>
+      )}
+      {entry.kind === 'sleep' && <Places entry={entry} edit={edit} draft={draft} />}
+      {entry.kind === 'sleep' && shows('place', rest.place, false) && <Field name={rest.place} value="" most={40} first onSave={(words) => { ask(asked.filter((one) => one !== 'place')); if (words) edit({ d: { place: words } }) }} />}
+      {entry.kind === 'solids' && <Meal entry={entry} edit={edit} more={shows('food', solids.more, !entry.d.foods)} />}
+      {entry.kind === 'solids' && shows('reaction', solids.reaction, entry.d.reaction) && (
+        <>
+          <Field name={solids.reaction} value={entry.d.reaction ?? ''} long first={wants('reaction')} onSave={(words) => edit({ d: { reaction: words || null } })} />
+          <FoodHealth />
+        </>
+      )}
+      {entry.kind === 'pump' && <Pump entry={entry} edit={edit} draft={draft} />}
+      <Told entry={entry} />
+      {entry.kind === 'breast' && shows('latch', rest.latch, entry.d.latch) && <Field name={rest.latch} value={entry.d.latch ?? ''} first={wants('latch')} onSave={(words) => edit({ d: { latch: words || null } })} />}
+      {entry.kind === 'note' ? <Words entry={entry} edit={edit} draft={draft} /> : shows('note', rest.note, entry.note) && <Field name={rest.note} value={entry.note ?? ''} long first={wants('note')} onSave={(words) => edit({ note: words || null })} />}
+      {adds.length > 0 && (
+        <div class="adds">
+          {adds.map(([name, words]) => {
+            const rash = name === 'rash' && entry.kind === 'diaper' && !!entry.d.rash
+            return <button key={name} aria-pressed={name === 'rash' ? rash : undefined} onClick={() => (name === 'rash' ? edit({ d: { rash: rash ? null : true } }) : ask([...asked, name]))}>{!rash && <Icon name="plus" size={18} width={2.2} />}{words}</button>
+          })}
+        </div>
+      )}
+      {entry.kind === 'diaper' && <DiaperHealth />}
+    </>
+  )
+}
+
+// How much, as a vessel lying on its side
+export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
+  const its = local.value.units
+  const { ml = 0, contents } = entry.d
+  const ounces = its.volume === 'oz'
+  const [one, step] = ounces ? [29.5735295625, 29.5735295625 / 2] : [30, 10]
+  const [full, setFull] = useState(8 * one)
+  const wants = Math.max(8, Math.ceil(ml * 1.25 / (2 * one)) * 2) * one
+  const near = (value: number) => Math.round(Math.max(step, Math.round(value / step) * step) * 10) / 10
+  const set = (value: number) => edit({ d: { ml: value } })
+  return (
+    <>
+      <div class="measure">
+        <button class="round" aria-label={milk.less} onClick={() => set(stepVolume(ml, -1, its))}>−</button>
+        <Hold
+          scale={[0, Math.max(full, wants)]} step={step} knobs={[{ value: ml, min: step, max: Math.max(full, wants), name: milk.level, text: amount(ml, local.value) }]}
+          onMove={(_, value) => { setFull(Math.max(full, wants)); draft({ ...entry, d: { ...entry.d, ml: near(value) } }) }}
+          onDone={(good) => (good ? set(ml) : draft(undefined))} onTap={(value) => set(near(value))}
+        >
+          {(place) => (
+            <>
+              <i class="spell" style={place(0, ml)} />
+              {Array.from({ length: Math.round(Math.max(full, wants) / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
+            </>
+          )}
+        </Hold>
+        <button class="round" aria-label={milk.more} onClick={() => set(stepVolume(ml, 1, its))}>+</button>
+      </div>
+      <Chips two name={milk.what} all={milk.contents} value={contents} guess={entry.assumed?.includes('contents')} onChange={(value) => edit({ d: { contents: value } })} />
+    </>
+  )
+}
+
+// A note is all words. Pressed, it's also a question for the doctor or something the other parent sees.
+function Words({ entry, edit }: Its<'note'>) {
+  const { question, pinned } = entry.d
+  return (
+    <>
+      <div class={paper(entry.note ?? '')}><Field name={rest.note} value={entry.note ?? ''} long onSave={(words) => edit({ note: words || null })} /></div>
+      <Marks question={question} pinned={pinned} set={(mark, on) => edit({ d: { [mark]: on || null } })} />
+    </>
+  )
+}
+
+function Colours({ entry: { d }, edit }: Its<'diaper'>) {
+  return (
+    <>
+      <div class="colours" role="group" aria-label={diaper.colour}>
+        {diaper.colours.map(([one, words]) => (
+          <button key={one} class={one} aria-pressed={one === d.colour} onClick={() => edit({ d: { colour: one === d.colour ? null : one } })}><i />{words}</button>
+        ))}
+      </div>
+      <ColourHealth />
+    </>
+  )
+}
+
+// Where they slept lately, in the family's own words
+function Places({ entry, edit }: Its<'sleep'>) {
+  const is = entry.d.place ?? ''
+  const all = new Set(entries.value.flatMap((one) => (one.kind === 'sleep' && one.d.place ? [one.d.place] : [])).slice(0, 40))
+  if (is) all.add(is)
+  return all.size > 0 && <Chips name={rest.place} all={[...all].slice(0, 8).sort().map((one) => [one, one] as const)} value={is} onChange={(place) => edit({ d: { place } })} />
+}
+
+function Pump({ entry, edit }: Its<'pump'>) {
+  const { leftMl, rightMl, kept } = entry.d
+  const { units } = local.value
+  return (
+    <>
+      <div class="pumped">
+        {([['left', leftMl], ['right', rightMl]] as const).map(([side, ml]) => (
+          <button key={side} onClick={() => open(`pump/${entry.id}/${side}`)}>{sides.short[side]} <b>{ml === undefined ? '–' : amount(ml, local.value).split(' ')[0]}<small> {units.volume}</small></b></button>
+        ))}
+      </div>
+      <div class="chips"><button aria-pressed={!!kept} onClick={() => edit({ d: { kept: kept ? null : true } })}>{rest.kept}</button></div>
+    </>
+  )
+}
+
+// The kinds with a form of their own, as they were written
+function Told({ entry }: { entry: Entry }) {
+  const by = entry.kind === 'medicine' && nameOf(entry.d.givenBy)
+  const facts = [told(entry, local.value), by && rest.given(by)].filter(Boolean)
+  return (
+    <>
+      {facts.map((one) => <p class="said" key={one}>{one}</p>)}
+      {(entry.kind === 'medicine' || entry.kind === 'temperature') && <button class="wide" onClick={() => open(`${entry.kind}/${entry.id}`)}>{rest.change}</button>}
+    </>
+  )
+}

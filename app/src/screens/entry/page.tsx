@@ -1,0 +1,119 @@
+// One entry: what happened in large letters, and everything about it to touch and change. Each touch saves by itself.
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { isFeed, type ApiError, type Entry, type EntrySet, type Kind, type Outcome, type Receipt } from '../../core/index.ts'
+import { otherSide, sideOf } from '../../day/log.ts'
+import { clover, items, local, now } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { open } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import { guessWords, headline, lost, plain, rest, right, type Part } from '../../words/entry.ts'
+import { refused } from '../../words/trouble.ts'
+import { Apart } from './apart.tsx'
+import { Foot } from './foot.tsx'
+import { Details } from './parts.tsx'
+import { setOf, spanOf, tidy, type Span } from './spells.ts'
+import { Late, Timeline, When } from './times.tsx'
+
+// The entry as it is now. One that was removed, or is older than what's loaded, comes from Clover itself.
+export function useEntry(id: string) {
+  const seen = clover.entries.value.get(id)
+  const [from, setFrom] = useState<{ entry?: Entry; why?: string }>({})
+  const last = useRef<Entry | undefined>(undefined)
+  if (seen) last.current = seen.entry
+  const missing = !seen && !last.current
+  useEffect(() => {
+    if (!missing) return
+    clover.api.history(id).then(async ({ versions }) => {
+      const is = versions.at(-1)
+      if (is && !is.removed) await clover.loadFrom(is.at)
+      setFrom(is ? { entry: is } : { why: lost.gone })
+    }, (e: Partial<ApiError>) => setFrom({ why: e.status ? lost.gone : lost.why }))
+  }, [id, missing])
+  return { seen, entry: seen?.entry ?? last.current ?? from.entry, why: from.why }
+}
+
+const tones: Partial<Record<Kind, string>> = { solids: 'fed', pump: 'fed', milk: 'fed', sleep: 'slept', diaper: 'changed', note: 'written' }
+const typed: Record<string, string> = { ml: 'amount', value: 'custom' } // The sheet with digits for a fact in the headline
+
+// A fact that can be typed is a button, and one that nobody said has a dashed edge.
+interface Said {
+  parts: Part[]
+  assumed?: readonly string[] | undefined
+  type?: (of: string) => (() => void) | undefined
+}
+export const Headline = ({ parts, assumed = [], type }: Said) => (
+  <>
+    {parts.map((one) => {
+      if (typeof one === 'string') return one
+      const guess = assumed.includes(one.of) ? 'guess' : ''
+      const onClick = type?.(one.of)
+      return onClick ? <button class={`told ${guess}`} onClick={onClick}>{one.words}</button> : <span class={guess}>{one.words}</span>
+    })}
+  </>
+)
+
+export function EntrySheet({ id }: { id: string }) {
+  const { seen, entry: is, why } = useEntry(id)
+  const [draft, setDraft] = useState<Entry>()
+  const [wrong, setWrong] = useState('')
+  const [last, setLast] = useState<Receipt>() // The last change made here, to take back
+  if (!is) return <Sheet kind="entry" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
+
+  const time = now.value
+  const entry = draft ?? is // With what a finger moves at this moment
+  const span = spanOf(entry, time)
+  const parts = headline(entry, time, local.value, is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined)
+
+  const act = async (work: Promise<Outcome>) => {
+    const done = await work
+    setDraft(undefined)
+    setWrong(done.ok ? '' : refused(done))
+    if (done.ok) setLast(done.receipt)
+    return done
+  }
+  const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
+    ? () => void act(clover.undo(last)).then(() => setLast(undefined))
+    : undefined
+  const edit = (set: EntrySet) => void act(clover.edit(id, set))
+  // A running one that was pulled back has stopped there.
+  const keep = (next: Span | undefined) => {
+    if (!next) return setDraft(undefined)
+    const good = tidy(next)
+    void act(is.running && !good.running ? clover.stop(id, good.end) : clover.edit(id, setOf(good)))
+  }
+
+  const removed = !seen
+  const flows = is.kind === 'bottle' || is.kind === 'tube' // Its line is for how much, not for how long.
+  const side = is.kind === 'breast' && is.running ? sideOf(is) : undefined
+  return (
+    <Sheet
+      kind={`entry ${isFeed(is.kind) ? 'fed' : tones[is.kind] ?? ''} ${removed ? 'gone' : ''} ${plain(parts).length > 40 ? 'long' : ''}`}
+      title={<Headline parts={parts} assumed={is.assumed} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
+      foot={is.running && !removed && (
+        <div class={side ? 'both' : ''}>
+          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{rest.stop}</button>
+          {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch}</button>}
+        </div>
+      )}
+    >
+      {seen?.held && <Apart seen={seen} />}
+      {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
+      {!removed && is.assumed?.length && (
+        <div class="sure"><p>{guessWords(is)}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{right}</button></div>
+      )}
+      <div class="its" inert={removed}>
+        <When entry={entry} edit={edit} />
+        {span && !flows && <Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} />}
+        {is.running && <Late entry={is} edit={edit} stop={(end) => void act(clover.stop(id, end))} />}
+        <Details entry={entry} edit={edit} draft={setDraft} />
+      </div>
+      <Foot entry={is} seen={seen} act={act} undo={undo} />
+    </Sheet>
+  )
+}
+
+// The entry with what someone is moving at this moment
+function shown(is: Entry, { at, end, running, sides }: Span): Entry {
+  const { end: _, running: __, ...rest } = is
+  return { ...rest, at, ...(running ? { running } : { end }), d: { ...is.d, ...(sides.length ? { sides } : {}) } } as Entry
+}
