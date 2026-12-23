@@ -177,7 +177,7 @@
   [data-look=blocks] .helper .glance { grid-auto-flow: column; grid-auto-columns: 1fr; }
   .helper .glance .block, [data-hand=left] .helper .glance .block { grid-template: 'lead' auto 'look' minmax(60px, 1fr) 'buttons' auto / minmax(0, 1fr); }
   .helper .glance .block .buttons { grid-template-columns: 1fr 1fr; }
-  [data-size=large] .helper .glance .block .buttons button { font-size: min(calc(18 * var(--px)), 3.6vw); }
+  [data-size^=large] .helper .glance .block .buttons button { font-size: min(calc(18 * var(--px)), 3.6vw); }
 }
 
 /* On large screens the facts and the buttons stay on the left, with the paper beside them. */

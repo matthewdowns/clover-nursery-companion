@@ -37,7 +37,7 @@
 .band .fed .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
 .band .fed .detail { margin: 0 10px; padding: 0 0 8px; }
 .band .block .buttons { grid-template-columns: none; margin-top: auto; }
-.band .block .buttons button { min-height: 56px; border-radius: 24px; font-size: calc(17 * var(--px)); }
+.band .block .buttons button { min-height: 56px; border-radius: 24px; font-size: min(calc(17 * var(--px)), 7.2cqi); }
 [data-time=night] .band .block .buttons button { min-height: 66px; }
 @container band (min-height: 18.5em) {
   .band .block .buttons button { min-height: 70px; }
