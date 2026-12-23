@@ -34,7 +34,8 @@ enum class Detail : uint8_t {
 void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail = Detail::Full);
 
 // Applies the changes from `base` to `wanted` to `now`. If someone else changed one of the same fields
-// to something else since `base`, the result is false and `now` is only half changed. Guesses never conflict.
+// to something else since `base`, or the two don't fit into one entry together, the result is false and `now` is
+// only half changed. Guesses never conflict.
 bool merge(const Draft& base, const Draft& wanted, Draft& now);
 // Whether `is` already has everything that changed from `base` to `wanted`, apart from which values are guesses.
 bool holds(const Draft& base, const Draft& wanted, const Draft& is);

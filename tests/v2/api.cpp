@@ -673,6 +673,14 @@ void conflictTests() {
   assert(clover.save(edit(a, 6, R"({"note":"cold"})"), robin) == "conflict" && clover.says("\"removed\":true"));
   assert(clover.save(only("putBack", a)) == "saved" && !clover.says("removed") && clover.says("\"note\":\"warm\""));
 
+  // Two long texts from two phones, too long for one entry together: a person decides, and neither is lost.
+  constexpr const char* letter = "00000000000a0004";
+  const string note = R"({"note":")" + string(960, 'n') + "\"}", words = R"({"d":{"text":")" + string(7990, 'x') + "\"}}";
+  assert(clover.save(create(letter, R"("kind":"letter","d":{"text":"Dear Rowan"})")) == "saved");
+  assert(clover.save(edit(letter, 1, words.c_str())) == "saved");
+  assert(clover.save(edit(letter, 1, note.c_str()), robin) == "conflict" && clover.says("xxxx"));
+  assert(clover.save(edit(letter, 2, note.c_str()), robin) == "refused:note");
+
   // One batch, several changes to one entry, each seeing the one before
   assert(clover.save(create(b, R"("kind":"note","note":"a")") + "," + edit(b, 1, R"({"note":"ab"})") + "," +
                      edit(b, 2, R"({"note":"abc"})") + "," + edit(b, 1, R"({"note":"x"})")) == "saved saved saved conflict");

@@ -293,11 +293,11 @@ bool sameWhen(const Draft& a, const Draft& b) {
   return a.kind != kinds::kindBreast || sameField(a.find(fieldSides), b.find(fieldSides));
 }
 
-void copyField(const Draft& from, Draft& to, uint8_t number) {
+// False if there's no room for it, which leaves `to` without the field.
+bool copyField(const Draft& from, Draft& to, uint8_t number) {
   const Field* f = from.find(number);
   if (!f) to.drop(number);
-  else if (f->bytes) to.set(number, f->data, f->value);
-  else to.set(number, f->value);
+  return !f || (f->bytes ? to.set(number, f->data, f->value) : to.set(number, f->value));
 }
 
 uint32_t loggedAt(const Draft& entry) {
@@ -680,8 +680,8 @@ bool merge(const Draft& base, const Draft& wanted, Draft& now) {
     const uint32_t logged = loggedAt(now);
     now.at = wanted.at;
     now.flags = uint8_t((now.flags & ~flagRunning) | (wanted.flags & flagRunning));
-    copyField(wanted, now, fieldLength);
-    if (now.kind == kinds::kindBreast) copyField(wanted, now, fieldSides);
+    if (!copyField(wanted, now, fieldLength)) return false;
+    if (now.kind == kinds::kindBreast && !copyField(wanted, now, fieldSides)) return false;
     if (logged) setLogged(now, logged);
   }
   if (base.zone != wanted.zone && wanted.zone != now.zone) {
@@ -699,8 +699,7 @@ bool merge(const Draft& base, const Draft& wanted, Draft& now) {
       if (!mergeAssumed(was, want, now)) return false;
       continue;
     }
-    if (!sameField(was, is)) return false;
-    copyField(wanted, now, number);
+    if (!sameField(was, is) || !copyField(wanted, now, number)) return false;
   }
   return true;
 }

@@ -340,7 +340,7 @@ The reply has one result for each change, in the same order:
 | `unknown` | There's no such entry | Drop the change |
 | `full` | No room | Keep it and say so |
 
-**Conflicts:** two people who edit *different* fields of an entry both get their way. If they change the *same* field to different values, the second gets `conflict` and nothing is overwritten. Editing a removed entry is a conflict too. `assumed` never is: its names merge one by one, so two parents can each correct a guessed value of the same entry.
+**Conflicts:** two people who edit *different* fields of an entry both get their way. If they change the *same* field to different values, the second gets `conflict` and nothing is overwritten. Editing a removed entry is a conflict too, and so are two long texts that don't fit into one entry together (9 KB). `assumed` never is: its names merge one by one, so two parents can each correct a guessed value of the same entry.
 
 **The reply's `seq` isn't a place to go on from.** Someone else's changes may lie before it. Only `next` from `GET changes` is.
 
