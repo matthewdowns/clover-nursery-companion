@@ -353,7 +353,7 @@ The [API](api.md) and the app's page. Until the real app is built, the page is a
 - Up to 10 connections, 4 of them event streams. The one used longest ago makes way for a new one.
 - One request is handled at a time, and each has [a deadline](api.md#rules-for-every-request), so no phone can hold the server.
 - Buffers live in PSRAM. Replies are sent whole.
-- **Phones keep the app for a year:** each file with a hash in its name, and the page too, because it [looks for a newer one itself](app.md#offline-and-honest-status). So the app opens at once, and also where Clover isn't. A phone that kept an old page but lost its script gets a few words of script that fetch the page of now. The stub and the setup page are never kept.
+- **Phones keep the app for a year:** each file with a hash in its name, and the page too, because it [looks for a newer one itself](app.md#sync-and-offline). So the app opens at once, and also where Clover isn't. A phone that kept an old page but lost its script gets a few words of script that fetch the page of now. The stub and the setup page are never kept.
 
 ### Console
 
