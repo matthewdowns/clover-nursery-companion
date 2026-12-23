@@ -1,7 +1,8 @@
 // The family's log: every version of every entry, in the order they were saved, in segment files of
 // just under 64 KB, mirrored in PSRAM with an index of each entry's latest version. Nothing is ever
 // changed in place, so the last sound version of an ID is the entry, and a power cut loses only what
-// was never confirmed.
+// was never confirmed. Only the text of an entry removed long ago is ever taken out, by writing its
+// files again (CareLogTend.cpp).
 //
 // Phones ask for what changed after a seq, so seq never goes down: not when a file's header is
 // damaged, and not when the newest records are. littlefs can fall back to an older state of a folder
@@ -31,14 +32,16 @@ class CareLog {
   // load can still be read and downloaded.
   enum class ReadOnly : uint8_t { No, Newer, Unreadable };
   // How close to full a save may go, in blocks left over. Removing must work on a Clover that's too
-  // full to log, and the last 64 KB are for rewriting a file.
-  enum class Use : uint8_t { New = 32, Edit = 24, Removal = 17 };
+  // full to log, and the last 64 KB are for rewriting a file. A notice says that a removed entry's text
+  // is gone, which makes room.
+  enum class Use : uint8_t { New = 32, Edit = 24, Removal = 17, Notice = 16 };
   static constexpr uint32_t fileMax = 65536;
   // A file this long fills its 16 blocks exactly: littlefs keeps 104 bytes of pointers in them.
   static constexpr uint32_t segmentBytes = fileMax - 104;
   static constexpr uint32_t loadBytes = 4096;  // Read in one turn while loading
   static constexpr uint8_t kindSegment = 0;    // Two of these start each file, in case one is damaged.
   static constexpr uint32_t formatVersion = 1;
+  static constexpr uint32_t textKeptSeconds = 30 * 24 * 60 * 60;  // After an entry is removed
 
   explicit CareLog(Flash& flash) : flash_(flash) {}
   ~CareLog();
@@ -62,6 +65,13 @@ class CareLog {
   uint32_t keptPhone() const { return over_.phone; }
   // The store that was erased to make this one, or 0 if this Clover was new.
   uint64_t previousStoreId() const { return storeId_ && storeId_ == over_.to ? over_.from : 0; }
+
+  // The next piece of the daily work on the log's files, on the store task: see CareLogTend.cpp. utc is 0
+  // while the time can't be trusted: then no entry's text becomes due, but what was begun is finished.
+  // Worked: it wrote or erased, so rest a little longer. Refused: flash or memory said no, so wait. It
+  // begins again by itself. Needs lock().
+  enum class Tended : uint8_t { Looked, Worked, Refused, Done };
+  Tended tendSome(uint32_t utc);
 
   std::mutex& lock() { return lock_; }
   State state() const { return state_; }
@@ -113,6 +123,9 @@ class CareLog {
 
  private:
   static constexpr uint32_t blockBytes = 4096;
+  static constexpr const char* markSpace = "log";  // In the `settings` partition
+  static constexpr const char* markKey = "mark";
+  static constexpr const char* sweepKey = "sweep";
   // Of the partition's 464 blocks. The rest is for room history and littlefs itself.
   static constexpr uint32_t careShare = 344;
   static constexpr uint32_t wideShare = 430;
@@ -149,10 +162,46 @@ class CareLog {
   };
   enum class Step : uint8_t { Wipe, Renew, Phones, Finish };
 
+  // Where the daily work is. Its large parts are in PSRAM, and only while it runs.
+  enum class Chore : uint8_t { Begin, Notices, Look, Write, Compare, Swap, Sweep };
+  struct Job {
+    Chore at = Chore::Begin;
+    bool due = false;    // Some text has to go.
+    bool sweep = false;  // As the `settings` partition remembers it: free blocks may hold such text.
+    bool doubt = false;  // The new file may have taken the old one's place already.
+    uint32_t segment = 0;       // The one being looked at. Look goes down from here.
+    uint32_t saved = 0;         // How much of it the image was made from
+    uint8_t* image = nullptr;   // The new file
+    uint32_t size = 0;
+    uint32_t done = 0;          // How much of it is written, or read back
+    uint32_t block = 0;         // Of the new file: the next to write
+    uint8_t redone = 0;         // Files begun again because of saves
+    Draft* draft = nullptr;
+    void end();
+  };
+
   static Over readOver();
   static bool writeOver(const Over& over);
   void clear();
   bool startStore(uint64_t id);
+  static void nameOf(uint32_t number, const char* end, char (&out)[32]);
+  static uint32_t writeHeader(Draft& draft, uint32_t utc, uint64_t storeId, uint32_t firstSeq, uint8_t* out);
+  static bool readSweep();
+  static bool writeSweep(bool due);
+  Tended refuse();
+  Tended tendBegin();
+  Tended tendNotices(uint32_t utc);
+  Tended tendLook();
+  Tended tendWrite();
+  Tended tendCompare();
+  Tended tendSwap();
+  bool dropNew();
+  bool drops(const Record& record) const;
+  bool makeImage(const Segment& segment);
+  bool stillSo() const;
+  Tended lookAgain();
+  bool settleDoubt();
+  void adopt();
   static Mark readMark();
   void writeMark();
   int findFiles(uint32_t& low, uint32_t& high);
@@ -164,6 +213,7 @@ class CareLog {
   void endFile(bool lost);
   bool parse(Segment& segment, bool whole);
   Saved save(Segment& segment);
+  Saved write(Segment& segment);
   bool tidy();
   void dropStaged(uint32_t from);
   bool index(const uint8_t* frame, uint32_t seq);
@@ -192,6 +242,7 @@ class CareLog {
   Mark mark_;
   Over over_;
   Step step_ = Step::Wipe;
+  Job job_;
   std::atomic<uint32_t> bad_ {0};
   std::atomic<uint32_t> lost_ {0};
   std::atomic<uint32_t> missing_ {0};

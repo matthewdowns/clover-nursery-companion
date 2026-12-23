@@ -50,7 +50,30 @@ class Flash {
   // A new file system with its folders, on a wiped partition. False leaves it as after distrust().
   bool renew();
 
+  // While one of these lives, littlefs's own writes take the gate one by one and erases rest after it, so
+  // a piece of work on the store task lets the main loop go on. Needs lock(), and never the gate.
+  class Paced {
+   public:
+    explicit Paced(Flash& flash) : flash_(flash) { flash_.paced_ = true; }
+    ~Paced() { flash_.paced_ = false; }
+    Paced(const Paced&) = delete;
+
+   private:
+    Flash& flash_;
+  };
+
+  // Erases what files that were removed or rewritten leave behind: littlefs only forgets it. First the
+  // folder's own blocks are written afresh, as they hold the smallest files whole, then every block that
+  // no file uses is erased, one at a time. Files may be saved in between. Failed: a block won't erase, or
+  // littlefs can't be read; begin again another day. Needs lock(), and takes the gate itself.
+  void startSweep();
+  Wiped sweepSome(const char* folder);
+
  private:
+  enum class Sweep : uint8_t { Folder, Count, Blocks };
+  Wiped refresh(const char* folder);
+  static int use(void* self, lfs_block_t block);
+  bool touched(lfs_block_t block) const { return touched_[block / 8] >> (block % 8) & 1; }
   static bool blank(const esp_partition_t* partition, uint32_t from, uint32_t to);
   bool removeUnreadable(const char* folder);
   static int read(const lfs_config* c, lfs_block_t block, lfs_off_t off, void* data, lfs_size_t size);
@@ -68,6 +91,11 @@ class Flash {
   std::mutex lock_;
   uint8_t rootErased_ = 0;  // Bit 0 and 1: that block of the root folder's, since settle() began
   uint32_t wipeAt_ = 0;     // The next block to look at
+  Sweep sweep_ = Sweep::Folder;
+  uint32_t sweepAt_ = 0;
+  uint32_t sweepTries_ = 0;
+  bool sweepMissed_ = false;  // A block that wouldn't erase
+  uint8_t touched_[128] = {};  // A bit for each block that a sweep found in use, or that was erased since it began
   bool paced_ = false;      // littlefs's writes take the gate one by one, and erases rest after it.
   std::atomic<State> state_ {State::NoPartition};
   alignas(4) uint8_t readCache_[cacheBytes];

@@ -107,15 +107,79 @@ Flash::Wiped Flash::wipeSome() {
 
 bool Flash::renew() {
   if (state_ != State::Damaged) return false;
-  paced_ = true;
+  Paced paced(*this);
   bool made = lfs_format(&fs_, &config_) == 0 && lfs_mount(&fs_, &config_) == 0;
   if (made) {
     state_ = State::Formatted;
     made = makeFolders();
   }
-  paced_ = false;
   if (!made) distrust();
   return made;
+}
+
+void Flash::startSweep() {
+  sweep_ = Sweep::Folder;
+  sweepAt_ = sweepTries_ = 0;
+  sweepMissed_ = false;
+  memset(touched_, 0, sizeof touched_);
+}
+
+int Flash::use(void* self, lfs_block_t block) {
+  if (block < sizeof touched_ * 8) static_cast<Flash*>(self)->touched_[block / 8] |= uint8_t(1 << (block % 8));
+  return 0;
+}
+
+Flash::Wiped Flash::sweepSome(const char* folder) {
+  if (!ready() || config_.block_count > sizeof touched_ * 8) return Wiped::Failed;
+  if (sweep_ == Sweep::Folder) {
+    const Wiped is = refresh(folder);
+    if (is != Wiped::All) return is;
+    sweep_ = Sweep::Count;
+    return Wiped::Some;
+  }
+  if (sweep_ == Sweep::Count) {
+    // littlefs erases each block before it uses it, so any taken after this is marked by then too.
+    memset(touched_, 0, sizeof touched_);
+    if (lfs_fs_traverse(&fs_, use, this) != 0) return Wiped::Failed;
+    sweep_ = Sweep::Blocks;
+    return Wiped::Some;
+  }
+  for (uint8_t looks = 0; looks < looksAtOnce; ++looks, ++sweepAt_) {
+    if (sweepAt_ >= config_.block_count) return sweepMissed_ ? Wiped::Failed : Wiped::All;
+    const uint32_t at = sweepAt_ * blockBytes;
+    if (touched(sweepAt_) || blank(partition_, at, at + blockBytes)) continue;
+    {
+      std::lock_guard<std::mutex> burst(flashGate());
+      esp_partition_erase_range(partition_, at, blockBytes);
+    }
+    if (!blank(partition_, at, at + blockBytes)) sweepMissed_ = true;
+    ++sweepAt_;
+    return Wiped::Block;
+  }
+  return Wiped::Some;
+}
+
+// A change to a file's attribute is added to the newer of its folder's two blocks until that's full, and
+// then what still counts goes to the other one. All once both have been erased.
+Flash::Wiped Flash::refresh(const char* folder) {
+  lfs_dir_t dir;
+  lfs_info info;
+  char name[48] = "";
+  if (lfs_dir_open(&fs_, &dir, folder) != 0) return Wiped::Failed;
+  int got = 0;
+  while (!name[0] && (got = lfs_dir_read(&fs_, &dir, &info)) > 0) {
+    if (info.type != LFS_TYPE_REG || (touched(dir.m.pair[0]) && touched(dir.m.pair[1]))) continue;
+    snprintf(name, sizeof name, "%.8s/%.32s", folder, info.name);
+  }
+  lfs_dir_close(&fs_, &dir);
+  if (!name[0]) return got == 0 ? Wiped::All : Wiped::Failed;
+  if (++sweepTries_ > 200) return Wiped::Failed;
+  Paced paced(*this);
+  const uint8_t n = uint8_t(sweepTries_);
+  for (uint8_t i = 0; i < 8; ++i) {
+    if (lfs_setattr(&fs_, name, 's', &n, 1) != 0) return Wiped::Failed;
+  }
+  return Wiped::Block;
 }
 
 bool Flash::mend(const char* spare) {
@@ -168,7 +232,7 @@ int Flash::erase(const lfs_config* c, lfs_block_t block) {
   }
   if (self.paced_) vTaskDelay(pdMS_TO_TICKS(restMs));
   if (block < 2) self.rootErased_ |= uint8_t(1 << block);
-  return 0;
+  return use(&self, block);
 }
 int Flash::sync(const lfs_config*) { return 0; }
 

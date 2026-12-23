@@ -64,6 +64,7 @@ uint32_t StoreTask::turn(uint32_t now) {
       used_ = flash_.usedBytes();
     }
   }
+  if (tendDue(now)) return tend(now);
   return idleMs;
 }
 
@@ -73,7 +74,8 @@ uint32_t StoreTask::erase(uint32_t now) {
   if (!erasing_) {
     erasing_ = true;
     room_.forget();
-    refused_ = retry_ = widened_ = measured_ = false;
+    refused_ = retry_ = widened_ = measured_ = tending_ = tended_ = tendedInTime_ = false;
+    tendRefusals_ = 0;
     trimming_ = true;
     feeding_ = 0;
     feedSeq_ = used_ = 0;
@@ -85,6 +87,35 @@ uint32_t StoreTask::erase(uint32_t now) {
   if (refused_) triedAt_ = now;
   if (done == CareLog::Erasing::Done) erasing_ = false;
   return done == CareLog::Erasing::Erased ? Flash::restMs : 1;
+}
+
+// Once after start-up, once more when the time can first be trusted, and then each day.
+bool StoreTask::tendDue(uint32_t now) {
+  if (care_.state() != CareLog::State::Ready || care_.readOnly() != CareLog::ReadOnly::No) return false;
+  if (tending_) return !tendRefusals_ || now - tendAt_ >= retryMs;
+  const bool trusted = state_.board().time.quality() >= TimeQuality::Clock;
+  tending_ = !tended_ || (trusted && !tendedInTime_) || now - tendAt_ >= tendEveryMs;
+  return tending_;
+}
+
+uint32_t StoreTask::tend(uint32_t now) {
+  const TimeKeeper time = state_.board().time;
+  const bool trusted = time.quality() >= TimeQuality::Clock;
+  std::lock_guard<std::mutex> hold(care_.lock());
+  const CareLog::Tended done = care_.tendSome(trusted ? time.utc(now) : 0);
+  if (done == CareLog::Tended::Refused) {
+    tendAt_ = now;
+    if (++tendRefusals_ < tendTries) return idleMs;
+  } else if (done != CareLog::Tended::Done) {
+    return done == CareLog::Tended::Worked ? Flash::restMs : 1;
+  }
+  tending_ = false;
+  tended_ = true;
+  tendedInTime_ = trusted;
+  tendRefusals_ = 0;
+  tendAt_ = now;
+  measured_ = false;  // There may be more room now.
+  return 1;
 }
 
 void StoreTask::followFeeds(uint32_t now) {

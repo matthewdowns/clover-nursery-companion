@@ -1,6 +1,7 @@
 // The task that looks after storage, so the main loop never does: loads the family's log, saves room
 // history and the VOC index's state, saves what's waiting before a planned restart, follows which side a
-// running feed is on, and erases everything when a parent starts over.
+// running feed is on, erases the text of entries removed long ago, and erases everything when a parent
+// starts over.
 #pragma once
 #include <stdint.h>
 #include <atomic>
@@ -17,6 +18,8 @@ class StoreTask {
   static constexpr uint32_t idleMs = 250;
   static constexpr uint32_t measureEveryMs = 60UL * 60 * 1000;
   static constexpr uint32_t retryMs = 60000;  // After flash refused room history, or an erase
+  static constexpr uint32_t tendEveryMs = 24UL * 60 * 60 * 1000;  // The daily work on the log's files
+  static constexpr uint8_t tendTries = 5;                         // Then it waits until the next day.
   static constexpr uint32_t feedEveryMs = 60000;
   static constexpr uint32_t feedMostSeconds = 2 * 60 * 60;  // A side open for longer was forgotten.
 
@@ -43,6 +46,8 @@ class StoreTask {
   static void run(void* self);
   void makeSpace();
   uint32_t erase(uint32_t now);
+  bool tendDue(uint32_t now);
+  uint32_t tend(uint32_t now);
   void followFeeds(uint32_t now);
   bool saveVoc(const BoardReport& board, uint32_t now);
 
@@ -62,10 +67,15 @@ class StoreTask {
   bool retry_ = false;
   bool erasing_ = false;
   bool refused_ = false;  // By flash, at triedAt_
+  bool tending_ = false;
+  bool tended_ = false;        // Once since start-up
+  bool tendedInTime_ = false;  // And with a time that can be trusted
+  uint8_t tendRefusals_ = 0;
   uint32_t sampledAt_ = 0;
   uint32_t measuredAt_ = 0;
   uint32_t vocAt_ = 0;
   uint32_t triedAt_ = 0;
+  uint32_t tendAt_ = 0;     // When the daily work last ended, or was last refused
   uint32_t feedSeq_ = 0;
   uint32_t feedAt_ = 0;
 };

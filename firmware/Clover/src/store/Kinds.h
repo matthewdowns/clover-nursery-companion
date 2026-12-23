@@ -230,5 +230,12 @@ inline const KindSpec* byNumber(uint8_t number) {
   return nullptr;
 }
 
+// Whether an entry's text goes for good some time after it's removed. A person's, a child's or an item's
+// name stays, because other entries still show it. An entry of a kind from newer firmware is left alone.
+inline bool textGoes(uint8_t number) {
+  const KindSpec* kind = byNumber(number);
+  return kind && kind->shape != Shape::Numbered && kind->shape != Shape::Single && number != kindItem;
+}
+
 }  // namespace kinds
 }  // namespace clover

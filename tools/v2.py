@@ -127,8 +127,8 @@ QR_VECTOR = "2b4420abf7f5dfabe2978c31d83e44abdc1f5ca42041d7bd72977898c1d343f2"
 # The ESP32-C5's own USB serial and JTAG port.
 USB_IDS = {("303A", "1001")}
 FAKE_BOARD = ["tests/v2/board.cpp", "firmware/Clover/src/store/Record.cpp", "firmware/Clover/src/store/Flash.cpp",
-              "firmware/Clover/src/store/CareLog.cpp", "firmware/Clover/src/third_party/littlefs/lfs.c",
-              "firmware/Clover/src/third_party/littlefs/lfs_util.c"]
+              "firmware/Clover/src/store/CareLog.cpp", "firmware/Clover/src/store/CareLogTend.cpp",
+              "firmware/Clover/src/third_party/littlefs/lfs.c", "firmware/Clover/src/third_party/littlefs/lfs_util.c"]
 HOST_TESTS = {
     "v2-bench-test": ["tests/v2/bench.cpp", "firmware/BenchTest/src/Bench.cpp",
                       "firmware/Clover/src/power/SupplyMonitor.cpp", "firmware/Clover/src/lights/Pipeline.cpp"],
@@ -145,6 +145,7 @@ HOST_TESTS = {
     "v2-lights-test": ["tests/v2/lights.cpp", "firmware/Clover/src/lights/Pipeline.cpp",
                        "firmware/Clover/src/lights/Scenes.cpp"],
     "v2-store-test": ["tests/v2/store.cpp", *FAKE_BOARD],
+    "v2-tend-test": ["tests/v2/tend.cpp", *FAKE_BOARD],
     "v2-api-test": ["tests/v2/api.cpp", *FAKE_BOARD,
                     *("firmware/Clover/src/" + name for name in (
                         "web/Api.cpp", "web/Access.cpp", "web/Entries.cpp", "web/Json.cpp", "store/Settings.cpp",

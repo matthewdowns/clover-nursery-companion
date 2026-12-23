@@ -31,7 +31,7 @@ struct Field {
 enum RecordFlag : uint8_t {
   flagRunning = 1,
   flagRemoved = 2,
-  flagTextDropped = 4,  // Reserved: the note and details of an entry removed long ago are gone.
+  flagTextDropped = 4,  // The note and details of an entry removed long ago are gone.
 };
 
 // Field numbers every kind shares. A kind's own fields start at 16.

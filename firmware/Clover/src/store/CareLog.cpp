@@ -14,13 +14,9 @@ namespace {
 
 constexpr uint8_t fieldFormat = 16;
 constexpr uint8_t fieldFirstSeq = 17;
-constexpr const char* markSpace = "log";
-constexpr const char* markKey = "mark";
 constexpr const char* overSpace = "startover";
 constexpr const char* overKey = "mark";
 constexpr uint32_t burstBytes = 4096;  // One block at a time, so the main loop gets a turn between them
-
-void nameOf(uint32_t number, char (&out)[32]) { snprintf(out, sizeof out, "care/%05lu.log", (unsigned long)number); }
 
 uint32_t hashOf(uint64_t id) { return uint32_t(id ^ id >> 32) * 2654435761u; }
 
@@ -31,6 +27,11 @@ CareLog::~CareLog() {
   heap_caps_free(slots_);
   heap_caps_free(table_);
   heap_caps_free(start_);
+  job_.end();
+}
+
+void CareLog::nameOf(uint32_t number, const char* end, char (&out)[32]) {
+  snprintf(out, sizeof out, "care/%05lu.%s", (unsigned long)number, end);
 }
 
 void CareLog::begin(uint32_t (*random)()) {
@@ -153,6 +154,7 @@ bool CareLog::startOver(uint32_t phone) {
 // As a log that has loaded nothing yet
 void CareLog::clear() {
   while (segmentCount_) release(segments_[segmentCount_ - 1]);
+  job_.end();
   entries_ = 0;
   if (table_) memset(table_, 0, room_ * 2 * sizeof(uint32_t));
   nextNumber_ = nextSeq_ = 1;
@@ -298,7 +300,7 @@ void CareLog::loadSome() {
 bool CareLog::loadStep() {
   if (!loadOpen_ && loadNumber_ > loadLast_) return true;
   char name[32];
-  nameOf(loadNumber_, name);
+  nameOf(loadNumber_, "log", name);
   std::lock_guard<std::mutex> files(flash_.lock());
   FlashFile file(flash_);
   if (!file.open(name, LFS_O_RDONLY)) {
@@ -423,16 +425,21 @@ bool CareLog::startSegment(uint32_t utc, uint32_t most) {
   if (!segment) return false;
   ++nextNumber_;
   segment->firstSeq = nextSeq_;
-  start_->clear();
-  start_->kind = kindSegment;
-  start_->id = storeId_;
-  start_->at = utc;
-  start_->set(fieldFormat, formatVersion);
-  start_->set(fieldFirstSeq, nextSeq_);
-  const size_t size = start_->encode(0, segment->bytes, segmentBytes);
-  memcpy(segment->bytes + size, segment->bytes, size);
-  segment->staged = uint32_t(2 * size);
-  return size > 0;
+  segment->staged = writeHeader(*start_, utc, storeId_, nextSeq_, segment->bytes);
+  return segment->staged > 0;
+}
+
+// Twice, in case one is damaged. Returns the size of both.
+uint32_t CareLog::writeHeader(Draft& draft, uint32_t utc, uint64_t storeId, uint32_t firstSeq, uint8_t* out) {
+  draft.clear();
+  draft.kind = kindSegment;
+  draft.id = storeId;
+  draft.at = utc;
+  draft.set(fieldFormat, formatVersion);
+  draft.set(fieldFirstSeq, firstSeq);
+  const size_t size = draft.encode(0, out, segmentBytes);
+  memcpy(out + size, out, size);
+  return uint32_t(2 * size);
 }
 
 uint32_t CareLog::stage(const Draft& draft, uint32_t utc, Use use) {
@@ -489,14 +496,32 @@ CareLog::Saved CareLog::save(Segment& segment) {
   while (entries_ + more > room_) {
     if (!rehash(room_ ? room_ * 2 : 1024)) return Saved::Full;
   }
+  const Saved saved = write(segment);
+  if (saved != Saved::Full) return saved;
+  // The daily work may hold the last free blocks. A save comes first.
+  bool freed;
+  {
+    std::lock_guard<std::mutex> files(flash_.lock());
+    std::lock_guard<std::mutex> burst(flashGate());
+    freed = dropNew();
+  }
+  return freed ? write(segment) : saved;
+}
+
+CareLog::Saved CareLog::write(Segment& segment) {
   char name[32];
-  nameOf(segment.number, name);
+  nameOf(segment.number, "log", name);
   std::lock_guard<std::mutex> files(flash_.lock());
   FlashFile file(flash_);
   bool ok;
   {
     std::lock_guard<std::mutex> burst(flashGate());
     if (!flash_.ready() && !flash_.remount()) return Saved::No;
+    // First it must be known which file this one is. That can change the log's copy, so save it again.
+    if (job_.doubt) {
+      settleDoubt();
+      return Saved::No;
+    }
     if (leftover_ && leftover_ != segment.number && !tidy()) return Saved::No;
     leftover_ = segment.number;  // Until this save is known to be whole
     ok = file.open(name, LFS_O_WRONLY | LFS_O_CREAT | LFS_O_APPEND) && file.trim(segment.saved);
@@ -523,7 +548,7 @@ CareLog::Saved CareLog::save(Segment& segment) {
 // go before another file is written. Without this, they'd be back after a restart.
 bool CareLog::tidy() {
   char name[32];
-  nameOf(leftover_, name);
+  nameOf(leftover_, "log", name);
   uint32_t keep = 0;
   for (uint32_t s = 0; s < segmentCount_; ++s) {
     if (segments_[s].number == leftover_) keep = segments_[s].saved;
