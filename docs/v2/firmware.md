@@ -89,7 +89,7 @@ One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`
 
 - **State store:** holds the latest value of everything. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
-- **Store task:** loads the records after a start, and saves room history and the VOC state.
+- **Store task:** loads the records after a start, saves room history and the VOC state, and erases everything when a parent starts over.
 - **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others.
 - **Event queue:** carries one-off happenings between modules, such as "button held 10 s", "time synced" or "power weak".
 
@@ -247,7 +247,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - An append-only log in files of 64 KB, on littlefs. Nothing is ever changed in place: an edit or a removal adds a new version. The last sound version of an entry is the entry.
 - Every record carries a CRC-32. `saved` is only answered once the record is on flash. A power cut can lose only what was never answered.
 - The whole log is mirrored in PSRAM with an index, so reads never wait for flash.
-- **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover says so on the console, in the API and in `hello`, and waits for a person. `storage format` on the console is the only way to erase it. It tries to read the storage once more first, and erases nothing if that works.
+- **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover says so on the console, in the API and in `hello`, and waits for a person. `storage format` on the console is the only way to erase such storage. It tries to read the storage once more first, and erases nothing if that works.
 - **Nothing goes missing quietly.** If a folder's newest state is damaged, littlefs goes back to an older one without saying so. So Clover also keeps the store's ID and the last confirmed version number in the `settings` partition, and compares them at every start:
   - newest entries gone: Clover goes on, never uses their numbers again, and says about how many are missing (`missing` in the health report). The family's phones may still hold them;
   - all the log's files gone: that counts as storage that can't be read, not as a new Clover.
@@ -259,7 +259,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 **Settings:**
 - Twelve settings and the timezone, listed in the [API](api.md#settings), in the `settings` partition.
 - Every setting has a default from the family build. Only what a parent changed is stored, so a new default reaches everyone who never touched it.
-- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, and the log's ID and last version number.
+- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, and the mark that [starting over](#starting-over) leaves.
 
 **Phones:**
 - The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, every join is refused until joining by approval arrives.
@@ -270,6 +270,23 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - One point each minute, kept for three days, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
 - Points wait in PSRAM and are saved each hour, and before a planned restart. A power cut costs up to an hour of graph, never a record.
 - A missing reading is stored as missing, so the graph shows a gap and never a zero. Minutes measured before the time was known are filed once it is.
+
+#### Starting over
+
+What a parent sees is in the [API](api.md#start-over). The order means a power cut leaves Clover untouched or finishes the job at the next start:
+
+1. **The promise.** The web task writes `erasing <old ID> <new ID> <phone>` to the `settings` partition. That one small write decides it. If it fails, nothing has changed.
+2. **At once, in memory,** the records are forgotten and every other phone is out. Only then is the phone answered.
+3. **The slow part,** on the store task: it erases every block of the storage and crash partitions that isn't blank, one at a time. Then it makes a new file system and starts a new log under the ID chosen in step 1.
+4. **The other phones** are removed from flash. The last phone number given out is stored first, so none is used twice.
+5. **Done.** The same mark becomes `erased <old ID> <new ID> <phone>`, in one write. `hello` reads where the store came from here.
+
+- **At start,** this mark is read before the log's own, which would take the missing files for damage. While it says `erasing`, whatever is in flash is erased, and Clover counts as claimed. Every step can be done again, and gives the same new ID.
+- **Speed:** a block takes about 45 ms to erase, then the store task rests 50 ms. With 464 blocks of storage and 16 for crashes, that's about 46 s when all are full, and about 3.6 minutes at the 400 ms a slow chip may take.
+- **The main loop** runs in every rest. The LEDs hold their colour while a block is erased, and no LED frame or sensor message is cut. A moving scene goes in coarser steps until it's done.
+- **If flash refuses,** it tries again each minute and stays closed until it works.
+- **A planned restart** doesn't wait for it, and writes no old room history. The rest is erased after it.
+- Room readings from while it runs aren't kept.
 
 ### Web server
 
@@ -299,7 +316,7 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `hotspot` | Starts the setup hotspot |
 | `key` / `key set <hex>` | Says whether an update key is set; stores one (64 hex digits). `tools/v2.py upload` does this over USB. |
 | `update` | The running app slot, its trial, and whether updates over Wi-Fi are ready |
-| `join` | The setup code for the first phone. `join reset` forgets every phone, and only works while nothing has been logged. |
+| `join` | The setup code for the first phone. `join reset` forgets every phone, but not which numbers were used, and only works while nothing has been logged. |
 | `storage` / `storage format` | How full the storage is, and anything unreadable in it. `format` erases it, and only works if it can't be read. |
 | `reboot` | Restarts the board |
 
@@ -465,6 +482,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;
+  - starting over on a full log: the power cut at every flash operation, settings writes too, and again while finishing after it; flash that refuses; and the chip searched for an old note;
   - room history's gaps and late time, and when a saved VOC state may be used.
 - **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, and four event streams with a refused fifth.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, the room changing, and a family's records through restarts.
@@ -520,6 +538,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 - **Records and web details to check on the bench (milestone 7):**
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
   - *Erase pauses:* how long a save really stops the loop, and that the flowers don't flicker.
+  - *Starting over:* how long it takes on a full store, how a moving scene looks meanwhile, and whether 50 ms between blocks is enough for the network.
   - *Slow phones:* the deadline while headers arrive. The simulator only covers bodies.
   - *Streams:* that four phones stay live through sleep, weak signal and a router restart.
   - *Memory:* free heap with ten connections open, and the web server's and store task's spare stack.

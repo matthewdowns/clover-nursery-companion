@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today. Erase and the setup hotspot's pages come in later steps.
+This page covers what the firmware answers today. The setup hotspot's pages come in a later step.
 
 To try it without a board:
 
@@ -39,7 +39,7 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 | ---: | --- |
 | 400 | `bad_request` |
 | 401 | `not_joined`, `ended` (a helper's time is up) |
-| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `refused` |
+| 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `wrong_token` (see [Start over](#start-over)), `refused` |
 | 404 | `not_found` |
 | 408 | `too_slow` |
 | 409 | `full`, `joined`, `last_parent` |
@@ -47,7 +47,7 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 | 421 | `wrong_name` |
 | 429 | `wait` |
 | 500 | `no_memory` |
-| 503 | `starting`, `damaged`, `live_full` |
+| 503 | `starting`, `damaged`, `erasing`, `live_full` |
 | 507 | `not_saved` |
 
 Times are UTC in seconds since 1970. `zone` is minutes from UTC when the entry happened. `timeQuality` is `unknown`, `phone`, `clock` or `synced`: see [Time](firmware.md#time).
@@ -59,13 +59,15 @@ Times are UTC in seconds since 1970. `zone` is minutes from UTC when the entry h
 Answers anybody, so it says nothing about the family.
 
 ```json
-{"api": 2, "version": "2.0.0-dev", "storeId": "b63bc03a408ff115", "state": "ready", "claimed": true,
+{"api": 2, "version": "2.0.0-dev", "storeId": "b63bc03a408ff115", "storeOrigin": "new", "previousStoreId": null,
+ "state": "ready", "claimed": true,
  "utc": 1798000100, "timeQuality": "clock", "addresses": ["192.168.1.50"],
  "you": {"role": "parent", "person": 1, "phone": 1}}
 ```
 
-- **`storeId`** names this set of records. It's null while Clover is starting. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
-- **`state`** is `starting` for a moment after a restart, then `ready`. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
+- **`storeId`** names this set of records. It's null while Clover is starting or being erased. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
+- **`storeOrigin`** is `new`, or `erased` if a parent [started over](#start-over) to make this set. **`previousStoreId`** is then the ID of the set that was erased, and null otherwise. Both are null while `storeId` is.
+- **`state`** is `starting` for a moment after a restart, then `ready`. `erasing` means a parent has started over and it isn't done yet. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
 - **`claimed`** is true once the first phone has used its token or any entry exists.
 - **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
 - **`ended: true`** appears when this phone's time as a helper is up.
@@ -93,7 +95,7 @@ Up to four phones can wait at once. After five wrong codes, Clover waits a minut
 
 **If the reply is lost,** send the same thing again. Until the new token has been used, the same code or request lets the phone in again, in the same place. So the app should ask for `hello` straight after joining.
 
-**If the first phone loses its token** before anything is logged, type `join reset` on the USB console. It's refused once there are entries.
+**If the first phone loses its token** before anything is logged, type `join reset` on the USB console. It's refused once there are entries. The next phone still gets a new number.
 
 A Clover that has entries but can't read its list of phones stays closed too. Nobody becomes a parent because a list is empty.
 
@@ -319,6 +321,44 @@ Errors for the whole request are the same as for [`POST changes`](#post-changes)
 - **A gap in an entry's versions,** left by damaged flash, is only accepted if the version before the gap is in the same request.
 - **Update first.** A backup from newer firmware may name kinds and fields that older firmware doesn't know, and those are refused.
 
+## Start over
+
+`POST erase` erases the family's records for good. Only a parent's phone may ask, and it takes two calls:
+
+1. `{}` answers `{"token": "…", "seconds": 60}`. Nothing has changed yet.
+2. `{"token": "…"}` from the same phone, within those 60 seconds, answers `{"state": "erasing"}`.
+
+The token works once. A new first call or a restart ends it. A token that is wrong, late, used or another phone's gets 403 `wrong_token`, and nothing changes.
+
+| Erased | Kept |
+| --- | --- |
+| Every entry, room history, every other phone and key, and what the last crash left in memory | Wi-Fi, the update key, the settings, what the air sensor has learned, and the phone that asked |
+
+- **The phone that asked** keeps its token and number and becomes person 1. No `person` entry exists yet, so the app asks for a name and writes one first.
+- **Every other phone** is out at once: its stream ends, and its token gets 401 `not_joined`. Their numbers are never used again.
+- **It takes a while:** about a minute if the storage is full, a few seconds if it's nearly empty, and up to about 4 minutes with a slow flash chip. These are worked out, not measured.
+- **Meanwhile** every route that needs the records or room history, joining too, answers 503 `erasing` straight away, so nothing is taken that would then be lost. `hello`, `health`, `settings`, `clock`, `lights`, `GET access` and `live` still work.
+- **When it's done,** `hello` has a new `storeId`. [`live`](#get-live) sends `store` when the erase starts and again when it's done.
+- **If the power goes,** Clover goes on erasing at the next start. It never asks for a setup code, and no other phone gets in.
+
+| Before | `POST erase` |
+| --- | --- |
+| Nearly full, or read-only (`state` is `damaged` but entries can be read) | Works. Files from newer firmware, and ones that can't be read, are erased too. |
+| Storage that can't be read at all | 503 `damaged`. Someone has to look at it: see [`storage format`](firmware.md#store). |
+| Clover is starting | 503 `starting` |
+| Flash won't take the first small write | 507 `not_saved`. Nothing has changed, and the same token still works. |
+
+**What another phone should do** when it's back in touch. `hello` answers it without a token:
+
+| It sees | It does |
+| --- | --- |
+| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, then clears its copy and its queue |
+| `new`, or an ID it doesn't know | Offers "Put your entries back" |
+
+Clover remembers only the last erase. A phone that missed two sees an ID it doesn't know.
+
+**What may stay on the chip:** every block of the storage and crash partitions that held anything is erased, not just unlinked. The `settings` partition is not, since it holds what is kept. Clover can't reach what was removed there: the other phones' names and the hashes of their tokens stay in it until the chip reuses the space. No token, entry or room reading is among them. Someone would need the board in hand and a cable to read them. To clear those too, run `python3 tools/v2.py upload --erase`, which erases everything, Wi-Fi and the update key included. Backups that were downloaded, and phones' own copies, are out of Clover's reach.
+
 ## Reading
 
 | Request | Query | Reply |
@@ -348,6 +388,7 @@ An event stream that says **that** something changed, never what. The page then 
 | `health` | `health` |
 | `access`: a phone asked to join, or the list changed | `access` |
 | `lights` | `lights` |
+| `store`: the records were opened, or someone is [starting over](#start-over) | `hello` |
 
 `settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
 
@@ -421,4 +462,4 @@ POST takes any of these and returns them all. If one can't be used, nothing chan
 - **Combine a waiting `create` and `stop`** into one entry with an `end`. A sleep that was both started and ended while the phone was away then can't be stopped by one that's running now.
 - **Combine waiting edits** to one entry before sending them, so a flood of small edits doesn't fill the log.
 - **Split a restore by bytes** as well as by count: 50 long letters are more than 64 KB. Try not to split an entry's versions.
-- **Offer a download** before anything that starts over.
+- **Offer a download** before the first call of [`POST erase`](#start-over).

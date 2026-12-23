@@ -4,7 +4,7 @@
 
 What is built, what is left and in what order, with the design for each firmware step that remains. Move a step's design into the [firmware](firmware.md) or [API](api.md) page when it ships.
 
-**Contents:** [Built](#built) · [Left](#left-in-order) · [Start over](#1-start-over) · [Wi-Fi and setup](#2-wi-fi-setup-hotspot-and-recovery) · [Removed text](#3-erasing-removed-text) · [Packing](#4-packing) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Decisions](#decisions)
+**Contents:** [Built](#built) · [Left](#left-in-order) · [Wi-Fi and setup](#2-wi-fi-setup-hotspot-and-recovery) · [Removed text](#3-erasing-removed-text) · [Packing](#4-packing) · [Bench](#5-bench-tests) · [App](#6-the-app) · [Known gaps](#known-gaps) · [People and hardware](#needs-a-person-or-real-hardware) · [Decisions](#decisions)
 
 ## Built
 
@@ -12,6 +12,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 
 - **Core firmware:** [milestones 1 to 7](firmware.md#milestones): sensors, lights, clock, Wi-Fi, signed updates, records and web server.
 - **[API](api.md):** joining, parents, helpers, keys, entries, room history, lights, settings and live events.
+- **[Start over](api.md#start-over):** [erases everything for good](firmware.md#starting-over), and finishes by itself after a power cut.
 - **[Wiring guide](wiring.md)** and **[housing](../../hardware/v2/README.md).**
 - **Tools:** `tools/v2.py` builds, simulates, tests and updates. CI runs the tests and the C5 build.
 
@@ -20,7 +21,6 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | Step | State |
 | --- | --- |
 | Backup and restore | **In progress** |
-| 1. Start over | Designed |
 | 2. Wi-Fi, setup hotspot and recovery | Designed |
 | 3. Erasing removed text | Designed, tried in a lab program |
 | 4. Packing | Designed, ratio measured on invented data |
@@ -28,44 +28,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 | 6. The app | [Specified](app.md) |
 | 7. A 14-day trial with two parents | |
 
-App work can start now against the simulator. Only the screens for steps 1 and 2 have to wait.
-
-## 1. Start over
-
-`POST erase`, for parents only.
-
-1. The first call returns a token, valid for 60 s.
-2. The second call, with that token, erases.
-
-The app offers a download before the first call.
-
-| Removed | Kept |
-| --- | --- |
-| All records, room history, every other phone and key | Wi-Fi, the update key, device settings, the phone that asked |
-
-**Order, so a power cut can't leave it half done:**
-
-1. Write an `erasing` mark in the `settings` partition.
-2. Erase the records and room history.
-3. Clear the log's own mark (its store ID and last version number), and remove the other phones and keys.
-4. Start a new log with a new `storeId`.
-5. Clear the `erasing` mark last.
-
-At start, an `erasing` mark means "finish the job". **Check it before the log's mark:** otherwise missing files are taken for damaged storage, and Clover waits for a person. Each step must be safe to repeat. Phone numbers are never used again, even after an erase.
-
-`CareLog::erase()` works only on damaged storage today, so it needs a second way in.
-
-**Other phones** need to tell an erased Clover from a new one. Add to `hello`:
-
-- **`storeOrigin`:** `new` or `erased`
-- **`previousStoreId`:** the ID before the erase
-
-| The phone sees | It does |
-| --- | --- |
-| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, then clears its copy and queue |
-| `new`, or another ID | Offers "Put your entries back" |
-
-**Test:** cut the power at every flash operation. Clover must come back either untouched or fully erased, never claimed by a stranger.
+App work can start now against the simulator. Only the screens for step 2 have to wait.
 
 ## 2. Wi-Fi, setup hotspot and recovery
 
