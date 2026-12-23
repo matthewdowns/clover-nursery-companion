@@ -264,6 +264,18 @@ check('two feeds started apart: Clover keeps the first, and a person decides', a
   assert.equal(clover.latest(mine.id)?.running, true)
 })
 
+check('a feed in the way can be stopped although it began later than now, by a clock that was wrong', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const at = page.now() + 50
+  const first = await logged(other, { kind: 'breast', at, running: true, d: { sides: [{ side: 'left', at }] } })
+  await other.sync.poke()
+  const mine = await logged(page, { kind: 'bottle', running: true })
+  await page.sync.poke()
+  assert.equal(await page.stopOther(page.held.value[0]!.n), true)
+  for (let i = 0; i < 3; i++) await page.sync.poke()
+  assert.deepEqual([clover.latest(first.id)?.end, clover.latest(mine.id)?.running, page.held.value.length], [at, true, 0])
+})
+
 check('a feed that was in the way stops mattering once this one is over', async ({ clover, phone, open, pass }) => {
   const [page, other] = [await open(phone(1)), await open(phone(2))]
   await logged(other, { kind: 'bottle', running: true })
@@ -525,6 +537,21 @@ check("with a phone whose clock is a year ahead, Clover's time counts", async ({
   const { id } = await logged(page, diaper)
   await page.sync.poke()
   assert.equal(shown(page, id)?.entry.at, clover.utc)
+})
+
+check('a tap while Clover puts a fast clock right is now, and not still to come', async ({ clover, clock, phone, open }) => {
+  const page = await open(phone(1))
+  clock.ms += 600_000
+  const at = page.now()
+  const tapped = page.log({ kind: 'breast', at, running: true, d: { sides: [{ side: 'left', at }] } })
+  const later = page.log({ ...diaper, at: at + 600 })
+  clock.ms -= 600_000
+  const done = await tapped
+  assert.ok(done.ok, JSON.stringify(done))
+  await page.sync.poke()
+  const { entry } = shown(page, done.id)!
+  assert.deepEqual([entry.at, entry.loggedAt, entry.kind === 'breast' && entry.d.sides], [clover.utc, clover.utc, [{ side: 'left', at: clover.utc }]])
+  assert.equal(((await later) as { why?: string }).why, 'future', 'what was planned for later stays that')
 })
 
 check('shared settings change one member at a time', async ({ phone, open }) => {

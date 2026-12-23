@@ -10,7 +10,7 @@ import { Keep, type StorageState } from './keep.ts'
 import { canRun, childrenOf, isSingle, lastingKinds, rounded, runningGroup, singleIds, wrongField, type SingleKind } from './kinds.ts'
 import type { OpenStream, Tabs } from './live.ts'
 import {
-  byEntry, changed, creation, edited, makeCreated, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
+  byEntry, changed, creation, edited, makeCreated, noLater, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
 import { Jotter, type Words } from './jotter.ts'
@@ -404,12 +404,13 @@ export class Clover {
 
   #log(wish: NewEntry): Promise<Outcome> {
     const id = isSingle(wish.kind) ? singleIds[wish.kind] : newId()
-    const at = wish.at ?? this.now()
-    const made = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
+    const tapped = this.now()
+    const at = wish.at ?? tapped
+    const made = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), tapped)
     made.d = rounded(made.kind, made.d) as never
     const entry = creation(made)
     if (!isSingle(wish.kind) && this.state.value.access === 'joined') this.#jotter.add(entry)
-    return this.#act(id, () => ({ op: 'create', entry })).finally(() => this.#jotter.drop(id))
+    return this.#act(id, () => ({ op: 'create', entry: creation(noLater(made, tapped, this.now())) })).finally(() => this.#jotter.drop(id))
   }
 
   // A step up or down is worked out from the entry as it is by then, so two quick taps are two steps.
@@ -543,7 +544,7 @@ export class Clover {
   letGo = (n: number) => this.#settle((tx) => letGo(tx, n))
   // False if it no longer makes sense, such as switching sides in a feed that's over.
   keepMine = (n: number) => this.#settle((tx) => keepMine(tx, n))
-  // Stops what was in the way, then sends this one again. False if it began after `end`.
+  // Stops what was in the way, then sends this one again. False if there's nothing in the way anymore.
   stopOther = (n: number, end = this.now()) => this.#settle((tx) => stopOther(tx, n, end, this.now()))
 
   async #settle<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
