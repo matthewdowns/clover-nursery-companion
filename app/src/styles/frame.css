@@ -57,4 +57,5 @@
   .digits p, .strip i { forced-color-adjust: none; }
   .digits p { color: CanvasText; }
   .tabs [aria-current] { border-color: Highlight; }
+  .chips :is(button[aria-pressed=true], label:has(:checked)) { outline: 3px solid Highlight; }
 }
