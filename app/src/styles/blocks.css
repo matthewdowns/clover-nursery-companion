@@ -51,6 +51,7 @@
 .block.thing { --back: var(--air); --front: var(--air-ink); }
 :is(.nap, .diaper, .thing) { display: flex; flex-direction: column; padding: 13px 9px 9px; }
 :is(.nap, .diaper, .thing) h2 { margin: 0 9px; }
+.today > .thing h2 { font-size: min(calc(21 * var(--px)), 6.3cqw); } /* "Temperature" */
 :is(.nap, .diaper, .thing) .buttons { margin-top: auto; }
 :is(.nap, .diaper, .thing) .digits { margin: 8px 7px 14px; }
 .digits { position: relative; flex: 1; min-height: 0; min-width: 0; }

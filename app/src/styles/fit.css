@@ -14,7 +14,7 @@
   .block { border-radius: 30px; }
   .block.fed { grid-template: 'lead detail name' auto 'look look look' minmax(0, 1fr) 'buttons buttons buttons' auto / auto minmax(0, 1fr) auto; padding-top: 13px; }
   .fed h1 { margin-right: 8px; }
-  .fed .detail { margin: 0; padding: 3px 0 0; white-space: nowrap; }
+  .fed .detail { margin: 0 8px 0 0; padding: 3px 0 0; line-height: calc(19 * var(--px)); text-wrap: balance; }
   .fed .baby span { display: none; }
   .fed .digits { margin: 9px 4px 11px; }
   .ago { margin-bottom: 14px; }
@@ -56,5 +56,5 @@
 
 /* The smallest phones */
 @media (max-width: 340px) {
-  .fed .detail { margin-right: 10px; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); white-space: normal; text-wrap: balance; }
+  .fed .detail { font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); }
 }
