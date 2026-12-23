@@ -42,6 +42,8 @@ class Api {
       Settings& settings, lights::Scenes& scenes, WifiBox& wifi)
       : log_(log), room_(room), task_(task), flash_(flash), state_(state), access_(access), settings_(settings),
         scenes_(scenes), wifi_(wifi) {}
+  ~Api();
+  Api(const Api&) = delete;
 
   bool begin();
   // Writes the reply's JSON and returns its HTTP status. `token` is filled when a phone is let in.

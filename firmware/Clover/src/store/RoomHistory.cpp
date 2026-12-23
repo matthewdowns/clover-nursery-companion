@@ -39,6 +39,11 @@ const Reading& readingOf(const Readings& r, uint8_t column) {
 
 }  // namespace
 
+RoomHistory::~RoomHistory() {
+  heap_caps_free(ring_);
+  heap_caps_free(bytes_);
+}
+
 bool RoomHistory::begin(uint32_t now) {
   flushedAt_ = sampledAt_ = now;
   ring_ = static_cast<Waiting*>(heap_caps_malloc(sizeof(Waiting) * pendingMax, MALLOC_CAP_SPIRAM));

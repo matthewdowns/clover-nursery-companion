@@ -221,6 +221,12 @@ bool queryText(const char* query, const char* name, char* out, size_t size) {
   return true;
 }
 
+Api::~Api() {
+  if (!scratch_) return;
+  scratch_->~Scratch();
+  heap_caps_free(scratch_);
+}
+
 bool Api::begin() {
   void* room = heap_caps_malloc(sizeof(Scratch), MALLOC_CAP_SPIRAM);
   if (room) scratch_ = new (room) Scratch();

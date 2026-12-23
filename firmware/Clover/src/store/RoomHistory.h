@@ -28,6 +28,7 @@ class RoomHistory {
   static constexpr uint8_t monthsWhenFull = 3;    // Once family records need the space
 
   explicit RoomHistory(Flash& flash) : flash_(flash) {}
+  ~RoomHistory();
   bool begin(uint32_t now);
   // The room as it is now, every sampleEveryMs. Each minute of samples becomes one point.
   void sample(const Readings& readings, const TimeKeeper& time, uint32_t now);

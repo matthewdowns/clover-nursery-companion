@@ -1,6 +1,7 @@
 // Host tests for what the API decides: who gets in, and what becomes of each change. Sockets, headers and
 // sizes are tested by web_test.py. tools/v2.py lists the files this needs.
 #include <assert.h>
+#include <esp_heap_caps.h>
 #include <stdio.h>
 #include <string.h>
 #include <algorithm>
@@ -2131,6 +2132,17 @@ void roomTests() {
   assert(clover.get("now") == 200 && clover.says(R"("co2Ppm":{"value":640,"quality":"good","age":0})"));
 }
 
+// On a real Clover the memory is taken once and for good, but these tests make thousands of them.
+void memoryTests() {
+  board::blank();
+  const int held = heap_caps_held;
+  {
+    Board clover;
+    assert(clover.get("now") == 200);
+  }
+  assert(heap_caps_held == held);
+}
+
 }  // namespace
 
 // Who may change the Wi-Fi: a parent from anywhere, and the setup page on the hotspot, if nobody has
@@ -2540,6 +2552,7 @@ int main() {
   lightsTests();
   feedingTests();
   roomTests();
+  memoryTests();
   wifiRightTests();
   wifiTests();
   handoverTests();
