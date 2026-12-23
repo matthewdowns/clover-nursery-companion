@@ -4,7 +4,7 @@ import { wrongField } from '../../src/core/kinds.ts'
 import { dayStartOf, membersOf, unitsOf } from '../../src/core/shared.ts'
 import type { Entry } from '../../src/core/types.ts'
 import {
-  american, metric, readLength, readTemperature, readVolume, readWeight, showLength, showTemperature, showVolume, showWeight,
+  addVolumes, american, metric, readLength, readTemperature, readVolume, readWeight, showLength, showTemperature, showVolume, showWeight, stepVolume,
 } from '../../src/core/units.ts'
 
 const value = (read: ReturnType<typeof readVolume>) => ('value' in read ? read.value : read.why)
@@ -60,6 +60,49 @@ test("one that's between two typed numbers says so", () => {
   assert.equal(showVolume(100, american).exact, false)
   assert.equal(showVolume(100, american).text, '3.4')
   assert.equal(showVolume(59.1, american).exact, true)
+})
+
+const ounces = (many: number) => value(readVolume(String(many), american)) as number
+
+test('half an ounce more is what someone would have typed', () => {
+  for (const parts of [10, 4]) {
+    for (let i = parts; i <= 16 * parts; i++) {
+      const more = (i * 10 + parts * 5) / (parts * 10)
+      assert.equal(stepVolume(ounces(i / parts), 1, american), ounces(more), `${i / parts} oz`)
+      assert.equal(stepVolume(ounces(more), -1, american), ounces(i / parts), `${more} oz`)
+    }
+  }
+  // Many taps don't add up to a little off.
+  let ml = ounces(0.5)
+  for (let taps = 2; taps <= 40; taps++) assert.equal(ml = stepVolume(ml, 1, american), ounces(taps / 2))
+})
+
+test('10 ml more or less keeps the rest of the number', () => {
+  assert.deepEqual([60, 62.3, 5, 999.9 - 10].map((ml) => stepVolume(ml, 1, metric)), [70, 72.3, 15, 999.9])
+  assert.deepEqual([60, 62.3, 20].map((ml) => stepVolume(ml, -1, metric)), [50, 52.3, 10])
+  assert.equal(stepVolume(60, 3, metric), 90)
+})
+
+test('less never makes it more, and stops at one step', () => {
+  assert.deepEqual([15, 10, 5, 0].map((ml) => stepVolume(ml, -1, metric)), [10, 10, 5, 0])
+  assert.deepEqual([0.75, 0.5, 0.25, 0].map((many) => stepVolume(ounces(many), -1, american)), [0.5, 0.5, 0.25, 0].map(ounces))
+  for (const units of [american, metric]) {
+    for (let tenths = 0; tenths <= 1500; tenths++) assert.ok(stepVolume(tenths / 10, -1, units) <= tenths / 10, `${tenths / 10} ml`)
+    assert.equal(stepVolume(0, 1, units), units === metric ? 10 : ounces(0.5))
+  }
+})
+
+test('two amounts in ounces add up as anyone would add them', () => {
+  for (const parts of [10, 4]) {
+    for (let a = 0; a <= 8 * parts; a++) {
+      for (let b = a; b <= 8 * parts; b++) {
+        const { text, exact } = showVolume(addVolumes(ounces(a / parts), ounces(b / parts), american), american)
+        assert.deepEqual([Number(text), exact], [(a + b) / parts, true], `${a / parts} + ${b / parts} oz`)
+      }
+    }
+  }
+  assert.equal(addVolumes(62.3, 10.1, metric), 72.4)
+  assert.equal(addVolumes(0.1, 0.2, metric), 0.3)
 })
 
 const entry = (kind: string, d: object, more: object = {}) =>

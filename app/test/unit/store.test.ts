@@ -96,6 +96,45 @@ check('undo takes back only what it did', async ({ clover, phone, open }) => {
   assert.equal(shown(page, id)?.save, 'saved')
 })
 
+check('what someone sets is no longer assumed, and undo makes it so again', async ({ clover, phone, open }) => {
+  const [page, other] = [await open(phone(1)), await open(phone(2))]
+  const { id } = await logged(page, { kind: 'bottle', assumed: ['ml', 'contents'], d: { ml: 60, contents: 'milk' } })
+  const isAssumed = async (names: string[] | undefined, why: string) => {
+    assert.deepEqual(shown(page, id)?.entry.assumed, names, `here, ${why}`)
+    await page.sync.poke()
+    assert.equal(shown(page, id)?.save, 'saved', why)
+    assert.deepEqual(clover.latest(id)?.assumed, names, `at Clover, ${why}`)
+  }
+  await isAssumed(['ml', 'contents'], 'as it was logged')
+  assert.ok((await page.edit(id, { note: 'warm', d: { ml: undefined } })).ok)
+  await isAssumed(['ml', 'contents'], 'after a note')
+  // The same amount again is someone saying that it's right.
+  assert.ok((await page.edit(id, { d: { ml: 60 } })).ok)
+  await isAssumed(['contents'], 'after its amount was confirmed')
+  const last = await page.edit(id, { d: { contents: 'formula' } })
+  await isAssumed(undefined, 'after what was in it was set')
+  assert.ok(last.ok && (await page.undo(last.receipt)).ok)
+  await isAssumed(['contents'], 'after an undo')
+  // Meanwhile the other phone wrote something else.
+  await other.sync.poke('changes')
+  assert.ok((await page.edit(id, { d: { contents: 'donor' } })).ok)
+  assert.ok((await other.edit(id, { note: 'by the window' })).ok)
+  await other.sync.poke()
+  await isAssumed(undefined, 'after a note from another phone')
+  assert.equal(clover.latest(id)?.note, 'by the window')
+})
+
+check('a side that Clover suggested stays assumed when the feed began earlier', async ({ phone, open }) => {
+  const page = await open(phone(1))
+  const at = page.now()
+  const { id } = await logged(page, { kind: 'breast', at, running: true, assumed: ['sides'], d: { sides: [{ side: 'left', at }] } })
+  assert.ok((await page.startedAt(id, at - 300)).ok)
+  const is = shown(page, id)!.entry
+  assert.deepEqual([is.at, is.kind === 'breast' && is.d.sides, is.assumed], [at - 300, [{ side: 'left', at: at - 300 }], ['sides']])
+  assert.ok((await page.edit(id, { d: { sides: [{ side: 'right', at: at - 300 }] } })).ok)
+  assert.equal(shown(page, id)!.entry.assumed, undefined)
+})
+
 check('an entry undone before it was sent never reaches Clover, even if it is told twice', async ({ clover, phone, open }) => {
   const page = await open(phone(1))
   clover.fault = () => 'before'
