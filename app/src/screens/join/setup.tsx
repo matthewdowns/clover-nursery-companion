@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
 import { ApiError, phoneZoneSetting } from '../../core/index.ts'
-import { child, clover, family, me, personAt, setUpTo, settingUp } from '../../state.ts'
+import { child, clover, me, personAt, setUpTo, settingUp, wall } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
 import { Moment, Way } from './ask.tsx'
@@ -56,7 +56,7 @@ function Questions() {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
     return [...(first || !mine.value?.name ? ['name'] : []), 'flower', 'look', ...(first ? about : [])]
   })
-  const asks = all.filter((one) => one !== 'glow' || family.value.flowers)
+  const asks = all.filter((one) => one !== 'glow' || wall.value)
   const [onIPhone] = useState(() => !!safari())
   const [start] = useState(() => settingUp.value ?? (onIPhone ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
   useWay(start)

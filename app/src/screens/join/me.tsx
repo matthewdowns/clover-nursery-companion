@@ -1,6 +1,6 @@
 // Who this phone belongs to: a name, a flower, and a look
 import { useEffect, useState } from 'preact/hooks'
-import { clover, family } from '../../state.ts'
+import { bare, clover, wall } from '../../state.ts'
 import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
@@ -69,7 +69,7 @@ export function PickFlower({ done }: Step) {
   // If somebody has it, or takes it while they look, it's the next one that's free.
   const { colour, shape } = [wish, had, ...picks].find((one) => one && !ownerOf(one)) ?? had
   petal.value = shape
-  const lights = family.value.flowers
+  const lights = wall.value
   useEffect(() => {
     if (lights) light(colour)
     return () => { lit.value = false }
@@ -92,7 +92,7 @@ export function PickFlower({ done }: Step) {
     >
       <div class="body mine" data-flower={colour}>
         <Lamp shape={shape} key={shape} />
-        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span><button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button></p>
+        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span>{!bare.value && <button onClick={() => void clover.share('family', { flowers: !lights })}>{lights ? noLights : withLights}</button>}</p>
       </div>
     </Ask>
   )
