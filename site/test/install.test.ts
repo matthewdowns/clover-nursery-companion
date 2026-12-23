@@ -278,6 +278,24 @@ describe('the install page', { concurrency: 4 }, () => {
     for (const { at, size } of xiao.loader.wrote) for (const own of [nvs!, littlefs!, settings!]) assert.ok(at + size <= own.at || at >= own.at + own.size)
   })
 
+  check('nothing is written to a newer Clover, or to one that keeps its things elsewhere', async (one) => {
+    const { desk } = one
+    const newer = await lived(image('9.9.0'))
+    await desk.plug(newer)
+    await one.connects()
+    await one.sees('This Clover is newer than this page.')
+    await one.press('Go on')
+    await one.sees('Which lights did you make?')
+    await desk.pull()
+    const other = await lived(image('9.9.0', { kind: 'broken' }))
+    other.flash.writeUInt32LE(0x620000, other.flash.indexOf('littlefs', 0x8000) - 8) // Where its table says they are
+    await desk.plug(other)
+    await one.sees('This Clover keeps its things in other places.')
+    await one.press('Leave it as it is')
+    await one.sees(/^Hello/)
+    for (const xiao of [newer, other]) assert.deepEqual(xiao.loader.wrote, [])
+  })
+
   check('another board gets a clear no', async (one) => {
     const { page, desk } = one
     const xiao = new Xiao({ chip: 9 })
