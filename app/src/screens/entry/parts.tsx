@@ -2,13 +2,14 @@
 import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
-import { entries, local, nameOf } from '../../state.ts'
+import { entries, family, local, nameOf } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { amount } from '../../words/entries.ts'
 import { diaper, milk, rest, sides, solids, told } from '../../words/entry.ts'
-import { ColourHealth, DiaperHealth, FoodHealth } from './health.tsx'
+import { coloursWorthACall, diaperCard, reaction } from '../../words/health.ts'
+import { HealthCard, HealthLine } from '../care/told.tsx'
 import { Hold } from './hold.tsx'
 import { Marks, paper } from './note.tsx'
 import { Meal } from './solids.tsx'
@@ -66,7 +67,7 @@ export function Details({ entry, edit, draft }: Its) {
       {entry.kind === 'solids' && shows('reaction', solids.reaction, entry.d.reaction) && (
         <>
           <Field name={solids.reaction} value={entry.d.reaction ?? ''} long first={wants('reaction')} onSave={(words) => edit({ d: { reaction: words || null } })} />
-          <FoodHealth />
+          <HealthCard told={reaction(family.value.country)} />
         </>
       )}
       {entry.kind === 'pump' && <Pump entry={entry} edit={edit} draft={draft} />}
@@ -81,7 +82,7 @@ export function Details({ entry, edit, draft }: Its) {
           })}
         </div>
       )}
-      {entry.kind === 'diaper' && <DiaperHealth />}
+      {entry.kind === 'diaper' && <HealthLine told={diaperCard(family.value.country)} />}
     </>
   )
 }
@@ -139,7 +140,7 @@ function Colours({ entry: { d }, edit }: Its<'diaper'>) {
           <button key={one} class={one} aria-pressed={one === d.colour} onClick={() => edit({ d: { colour: one === d.colour ? null : one } })}><i />{words}</button>
         ))}
       </div>
-      <ColourHealth />
+      <HealthLine told={coloursWorthACall(family.value.country)} />
     </>
   )
 }

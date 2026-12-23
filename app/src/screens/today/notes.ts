@@ -61,7 +61,7 @@ export interface Note extends NewsWords {
 export const note = computed((): Note | undefined => {
   const one = news.value
   if (!one) return undefined
-  return { id: one.id, ...newsWords(one, { nameOf, baby: child.value?.name || 'the baby', local: local.value, comfortable: comfortable.value }) }
+  return { id: one.id, ...newsWords(one, { nameOf, baby: child.value?.name || 'the baby', local: local.value, comfortable: comfortable.value, country: family.value.country }) }
 })
 export const opened = (one: Note) => leave(one.id)
 

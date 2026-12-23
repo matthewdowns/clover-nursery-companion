@@ -252,8 +252,8 @@ export const sleepCard = (country: Country): Told =>
 // Once a night, during a breast feed. The NHS doesn't rank the bed, so its line doesn't either.
 export const sleepyFeed = (country: Country, name: string): Told =>
   country === 'GB'
-    ? told(`Feeling sleepy? Never fall asleep with ${who(name)} on a sofa or armchair. Their own cot is safest.`, [uk.safeSleep])
-    : told('Feeling sleepy? Bed is less risky than the couch or armchair, and the crib is safest.', [us.sleepPolicy, us.safeSleep])
+    ? told(`Never fall asleep with ${who(name)} on a sofa or armchair. Their own cot is safest.`, [uk.safeSleep])
+    : told('Bed is less risky than the couch or armchair, and the crib is safest.', [us.sleepPolicy, us.safeSleep])
 
 // In the room, where a number on the wall could look like the baby's own
 export const feelForWarmth = (name: string): Told => told(`To check ${who(name)}, feel their chest or the back of their neck.`, [uk.safeSleep])

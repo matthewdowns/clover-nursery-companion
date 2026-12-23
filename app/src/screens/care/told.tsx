@@ -1,10 +1,10 @@
 // A health text, large, with whoever there is to call, and whose words they are
 import type { ComponentChildren } from 'preact'
 import { contactsOf } from '../../core/index.ts'
-import { clover, family, local, now } from '../../state.ts'
+import { clover, family, local, me, nameOf, now } from '../../state.ts'
 import { Call } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { addDoctor, callDoctor, callOutOfHours, inUk, inUs, whereAreYou } from '../../words/care.ts'
+import { addDoctor, callDoctor, callName, callOutOfHours, inUk, inUs, whereAreYou } from '../../words/care.ts'
 import { checkedOn, gettingOld, saidBy, type Line, type Source, type Told } from '../../words/health.ts'
 
 // `alone` leaves out the number for the night, where there's only room for one.
@@ -17,6 +17,13 @@ export function CallDoctor({ alone = false }: { alone?: boolean }) {
     </>
   )
 }
+
+// The other parents, if the family gave their numbers
+export function otherParents() {
+  const mine = nameOf(me.value)
+  return contactsOf(clover.single('contacts')).parents.filter((one) => one.phone && one.name !== mine)
+}
+export const CallOthers = () => <>{otherParents().map((one) => <Call key={one.phone} name={callName(one.name)} number={one.phone} />)}</>
 
 // A number of three digits is in the name already.
 export const CallLine = ({ name, number, url, note }: Line) =>
@@ -67,3 +74,13 @@ export function Country() {
     </>
   )
 }
+
+// One quiet sentence that's always there, whatever was logged. The rest is behind it.
+export const HealthLine = ({ told: { lead, lines, calls, from } }: { told: Told }) => (
+  <details class="worth">
+    <summary>{lead}</summary>
+    {lines.map((one) => <p key={one}>{one}</p>)}
+    <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}<CallDoctor /></div>
+    <From from={from} />
+  </details>
+)

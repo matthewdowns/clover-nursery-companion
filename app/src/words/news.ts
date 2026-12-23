@@ -9,6 +9,7 @@ export interface Told {
   baby: string
   local: Local
   comfortable?: boolean // The room was, all night.
+  country?: string | null
 }
 
 // "Ash changed Wren at 12:40."
@@ -73,10 +74,12 @@ export interface NewsWords {
   book?: boolean // It's in the Book.
 }
 
-export function newsWords(news: News, { nameOf, baby, local, comfortable }: Told): NewsWords {
+export function newsWords(news: News, { nameOf, baby, local, comfortable, country }: Told): NewsWords {
   const by = (one: Entry) => nameOf(one.by) || 'Someone'
   switch (news.is) {
     case 'turn': return { words: news.turn.d.text ? `${by(news.turn)}: “${news.turn.d.text}”` : `${by(news.turn)} says it’s your turn.`, open: `turn/${news.turn.id}` }
+    // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
+    case 'sleepy': return { words: `Feeling sleepy? Not on the ${country === 'GB' ? 'sofa' : 'couch'} or armchair.`, open: 'sleepy' }
     case 'latest': return { words: meanwhile(news.entry, by(news.entry), baby, local), open: `entry/${news.entry.id}` }
     case 'slept': {
       const name = nameOf(news.by)

@@ -1,11 +1,8 @@
 // Changing and removing what's on the log. New entries go through Today's own `other`, which leaves the receipt.
 import type { Entry, EntrySet } from '../../core/index.ts'
-import { child, clover, tick } from '../../state.ts'
+import { clover, tick } from '../../state.ts'
 import { refused } from '../../words/trouble.ts'
 import { receipt, refusal } from '../today/acts.ts'
-
-// Whose it is, when it isn't the first child's
-export const theChild = () => (child.value && child.value.number !== 1 ? { child: [child.value.number] } : {})
 
 export async function change(id: string, set: EntrySet) {
   const done = await clover.edit(id, set)

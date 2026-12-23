@@ -9,7 +9,7 @@ import * as words from '../../words/care.ts'
 import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway, theChild } from './acts.ts'
+import { change, takeAway } from './acts.ts'
 import { Graph, Signs } from './graph.tsx'
 import { pointsOf, type Measure } from './points.ts'
 import { nothing, OnDay, readSizes, Sizes, typedOf, type Typed } from './sizes.tsx'
@@ -88,7 +88,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
           ...(same('head') ? {} : { headMm: read.headMm ?? null }), where: where ?? null, percentile: said || null,
         },
       })
-    } else void other({ kind: 'growth', ...theChild(), ...(at === undefined ? {} : { at }), d: { ...read, ...(where ? { where } : {}), ...(said ? { percentile: said } : {}) } })
+    } else void other({ kind: 'growth', ...(at === undefined ? {} : { at }), d: { ...read, ...(where ? { where } : {}), ...(said ? { percentile: said } : {}) } })
     shut()
   }
 

@@ -167,3 +167,15 @@ test('the room was comfortable only if nearly all of the night was heard', () =>
   assert.ok(!stayedComfortable(night(calm, calm.map(() => 1500)), [18, 22]))
   assert.ok(!stayedComfortable(night([]), [18, 22]))
 })
+
+test('during a feed of yours at night, one line about where to fall asleep, once a night', () => {
+  const feed = (rest: Partial<Entry>) => ({ night: true, visit: { from: at('22T01:00'), at: at('22T03:00') }, entries: [entry('breast', at('22T02:50'), {}, { running: true, by: robin, ...rest })] })
+  assert.deepEqual(kinds(feed({})), ['sleepy'])
+  assert.deepEqual(kinds({ ...feed({}), night: false }), ['kind'])
+  assert.ok(!kinds(feed({ by: ash })).includes('sleepy')) // Ash's phone says it to Ash.
+  assert.ok(!kinds(feed({ running: false, end: at('22T02:58') })).includes('sleepy'))
+  const id = (time: string) => newsOf(facts({ ...feed({}), now: at(time) }))[0]!.id
+  assert.equal(id('21T23:30'), id('22T05:00')) // The same night
+  assert.notEqual(id('22T05:00'), id('22T23:30'))
+  assert.deepEqual(words(feed({}))[0], { words: 'Feeling sleepy? Not on the couch or armchair.', open: 'sleepy' })
+})

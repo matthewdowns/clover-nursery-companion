@@ -2,7 +2,7 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { stepVolume, type Details, type Entry, type Kind, type NewEntry, type Outcome, type Receipt as Undoing, type Side, type WayToFeed } from '../../core/index.ts'
 import { endOf, lastMilk, lastOf, nextSide, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, canChange, child, clover, family, feeding, local, log, now, off, tick } from '../../state.ts'
+import { asleep, back, canChange, clover, family, feeding, local, log, now, off, theChild, tick } from '../../state.ts'
 import { receiptSay, type Did, type FixAct } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 
@@ -85,9 +85,8 @@ async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): Promise<
   return done
 }
 
-const whose = () => (child.value && child.value.number !== 1 ? { child: child.value.number } : {})
 const add = <K extends Kind>(did: Did, kind: K, entry: Omit<Partial<Entry>, 'kind' | 'd'> & { d?: Details[K] }, taught?: Taught) =>
-  keep(did, clover.log({ ...whose(), ...entry, kind } as NewEntry), taught)
+  keep(did, clover.log({ ...theChild(), ...entry, kind } as NewEntry), taught)
 
 // ---- Feeds ----
 
@@ -151,7 +150,7 @@ export function wakeUp() {
 }
 
 export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }
-export const other = (entry: NewEntry) => keep('other', clover.log({ ...whose(), ...entry } as NewEntry))
+export const other = (entry: NewEntry) => keep('other', clover.log({ ...theChild(), ...entry } as NewEntry))
 
 // ---- The receipt's fixes ----
 
@@ -193,7 +192,7 @@ export async function fix(act: FixAct): Promise<void> {
     case 'stillAsleep': return again(
       canChange(entry)
         ? clover.keepGoing(one.id)
-        : clover.log({ ...whose(), kind: entry.kind, at: entry.end, running: true, d: entry.kind === 'sleep' ? entry.d : {} } as NewEntry), null)
+        : clover.log({ ...theChild(), kind: entry.kind, at: entry.end, running: true, d: entry.kind === 'sleep' ? entry.d : {} } as NewEntry), null)
     case 'dirtyToo':
     case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }))
     case 'earlier': return again(clover.startedAt(one.id, before(entry)))

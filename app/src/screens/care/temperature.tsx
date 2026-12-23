@@ -12,7 +12,7 @@ import { details } from '../../words/entries.ts'
 import { cardMonths, temperatureCard } from '../../words/health.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway, theChild } from './acts.ts'
+import { change, takeAway } from './acts.ts'
 import { fits, inRange, isWhole, pointed, range, type Scale } from './reading.ts'
 import { Country, HealthCard } from './told.tsx'
 import { At } from './when.tsx'
@@ -40,7 +40,7 @@ export function Temperature({ id }: { id: string }) {
     if (value === undefined) return
     const d = { value, unit, how: how ?? ('unknown' as const) }
     if (old) void change(old.id, { ...(at === undefined ? {} : { at }), d })
-    else void other({ kind: 'temperature', ...theChild(), ...(at === undefined ? {} : { at }), d })
+    else void other({ kind: 'temperature', ...(at === undefined ? {} : { at }), d })
     shut()
   }
   const number = <>{shown || <span class="none">0.0</span>}</> // Never an example: somebody could take it for a reading

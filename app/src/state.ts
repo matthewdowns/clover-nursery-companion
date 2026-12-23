@@ -55,6 +55,8 @@ export const entries = computed(() => [...clover.entries.value.values()].map((on
 export const people = said(() => entries.value.flatMap((one) => (one.kind === 'person' ? personOf(one) : [])))
 export const children = said(() => entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).sort((a, b) => a.number - b.number))
 export const child = computed(() => children.value[0])
+// In an entry about them. The first one is what Clover assumes.
+export const theChild = () => (child.value && child.value.number !== 1 ? { child: [child.value.number] } : {})
 // What a helper may do. A parent may do everything, so for them there's no list.
 const ticked = said(() => (clover.state.value.you?.role === 'helper' ? clover.state.value.you.may ?? [] : null))
 export const may = computed(() => (ticked.value ? new Set(ticked.value) : undefined))

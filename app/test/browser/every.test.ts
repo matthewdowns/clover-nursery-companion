@@ -20,7 +20,7 @@ const screens: Partial<Record<State, string[]>> = {
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
   ],
-  feeding: ['', 'feed', 'entry/{breast}'],
+  feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],
   helper: ['', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note'],
   nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: [''], twins: [''],

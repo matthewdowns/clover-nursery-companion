@@ -23,6 +23,7 @@ export const dayNumber = (day: number) => `Day ${day}`
 export const thatDay = 'Logged that day'
 export const noneLogged = 'None logged'
 export const hard = 'This is hard right now'
+export const sleepy = 'Feeling sleepy?'
 export const addNumbers = 'Add numbers to call'
 
 // ---- When ----

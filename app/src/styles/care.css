@@ -230,3 +230,14 @@
   .care .wet .dots i { background: none; box-shadow: inset 0 0 0 2.5px CanvasText; }
   .care .sizes [aria-pressed=true] b { border-color: Highlight; }
 }
+
+/* One sentence that's always there, with the rest behind it */
+.worth { margin-top: 14px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
+.worth > summary { min-height: 44px; padding: 12px 10px; cursor: pointer; list-style: none; text-wrap: balance; }
+.worth > summary::-webkit-details-marker { display: none; }
+.worth > summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; rotate: 45deg; opacity: .8; }
+.worth[open] > summary::after { rotate: 225deg; margin-bottom: 0; }
+.worth > p { padding: 0 10px 8px; }
+.worth .calls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--sheet-ink); }
+.worth .calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; }
+.worth > .from { padding: 0 10px; }

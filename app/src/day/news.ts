@@ -5,6 +5,7 @@ import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
   | { is: 'turn'; turn: Entry<'turn'> }
+  | { is: 'sleepy' } // In a feed of yours at night, and where to fall asleep matters
   | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
   | { is: 'away'; entries: Entry[]; from: number }
@@ -73,6 +74,10 @@ const turn: Rule = ({ entries, me, now }) => {
   const one = entries.find((each) => each.kind === 'turn')
   return one?.kind === 'turn' && one.by !== me && !one.d.takenAt && now - one.at < DAY ? { is: 'turn', id: `turn:${one.id}`, turn: one } : undefined
 }
+
+// Once a night. A night is counted by the noon before it.
+const sleepy: Rule = ({ entries, me, now, zone }) =>
+  entries.some((one) => one.kind === 'breast' && one.running && one.by === me) ? { is: 'sleepy', id: `sleepy:${dayNumber(now - DAY / 2, zone)}` } : undefined
 
 const latest: Rule = ({ entries, me, visit }) => {
   const entry = visit.from ? entries.find((one) => isCare(one) && one.by !== me && one.at > visit.from) : undefined
@@ -152,7 +157,7 @@ const kind: Rule = ({ now, zone }) => {
   return { is: 'kind', id: `kind:${day}`, day }
 }
 
-const byNight: readonly Rule[] = [turn, latest]
+const byNight: readonly Rule[] = [turn, sleepy, latest]
 const byDay: readonly Rule[] = [turn, (facts) => slept(facts) ?? away(facts), out, pinned, letter, heart, month, firstDay, settled, thisDay, kind]
 const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
 

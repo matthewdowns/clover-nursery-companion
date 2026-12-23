@@ -12,7 +12,7 @@ import * as words from '../../words/care.ts'
 import { medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway, theChild } from './acts.ts'
+import { change, takeAway } from './acts.ts'
 import { amountOf, givenBefore, givenLately, maybeSame, type Before as Previous, type Dose } from './given.ts'
 import { HealthCard } from './told.tsx'
 import { At } from './when.tsx'
@@ -110,7 +110,7 @@ export function Medicine({ id }: { id: string }) {
       void change(old.id, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, amount: form.amount.trim() || null, unit: null, reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
     } else {
       void other({
-        kind: 'medicine', ...theChild(), ...(form.at === undefined ? {} : { at: form.at }),
+        kind: 'medicine', ...(form.at === undefined ? {} : { at: form.at }),
         d: { name, ...(form.amount.trim() ? { amount: form.amount.trim() } : {}), ...(form.reason.trim() ? { reason: form.reason.trim() } : {}), ...(givenBy ? { givenBy } : {}), ...(answer === 'none' ? { unsent: true } : {}) },
       })
     }

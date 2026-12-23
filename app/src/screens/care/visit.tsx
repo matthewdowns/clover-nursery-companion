@@ -9,7 +9,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, theChild } from './acts.ts'
+import { change } from './acts.ts'
 import { After } from './after.tsx'
 import { columns, factsSince, questionsNow, visits, type Fact, type Facts } from './facts.ts'
 import { Paper } from './paper.tsx'
@@ -78,7 +78,7 @@ function ForDoctor() {
 }
 
 const NewQuestion = () => (
-  <Field name={words.newQuestion} value="" onSave={(note) => { if (note) void other({ kind: 'note', ...theChild(), note, d: { question: true } }) }} />
+  <Field name={words.newQuestion} value="" onSave={(note) => { if (note) void other({ kind: 'note', note, d: { question: true } }) }} />
 )
 
 export function Numbers({ counted, footnotes }: Pick<Facts, 'counted' | 'footnotes'>) {
