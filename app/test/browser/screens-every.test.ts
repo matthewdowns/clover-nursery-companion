@@ -15,6 +15,7 @@ const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'tempe
 const screens: Partial<Record<State, string[]>> = {
   usual: [
     '', 'more', 'feed',
+    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'key'].map((page) => `settings/${page}`),
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
     'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',

@@ -637,9 +637,9 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **People and phones** | Who is in, helper codes, what a helper may do and until when, remove, and [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
 | **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
 | **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
-| **Lights and quiet hours** | Hours, night light and how bright, feeding glow, how high Clover hangs above the sea, the room you like, and "This Clover has no lights" |
-| **Clover itself** | "Everything is working.", or the one most useful fix: "Clover's charger is weak. Try another one." [What's behind it](#clover-itself-and-its-wi-fi) |
-| **Your data** | How much there is, download everything, a spreadsheet, put entries back, start over. [What's behind it](#copies-restore-and-start-over) |
+| **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
+| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Details" |
+| **Your data** | Last copied to this phone, download everything, restore, start over |
 
 Everything a family sets is shared, except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
 
@@ -650,6 +650,8 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 **Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
 
 **A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button.
+
+**Lights and quiet hours** also has how high Clover hangs above the sea, because the CO₂ reading depends on it, the temperatures the family likes, and "This Clover has no lights". Whatever a Clover was built without stays out.
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. Feeds always have the large button.
 
