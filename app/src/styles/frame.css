@@ -44,7 +44,7 @@
   .fed .buttons.buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
   .fed .buttons :is(.main, .main + :last-child) { grid-column: 1 / -1; }
   [data-size=large] .fed .baby { display: none; }
-  [data-size=large] .fed .detail { font-size: min(calc(16 * var(--px)), 3cqw); }
+  [data-size=large] .fed .detail { font-size: min(calc(16 * var(--px)), 3cqw); line-height: 1.3; }
 }
 @media (max-height: 500px) and (min-width: 540px) { @container dock (max-width: 310px) { .feed .text small { display: none; } } }
 @media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }
