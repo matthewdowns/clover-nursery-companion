@@ -76,7 +76,7 @@ PARTS = {
 BUS = {4: ("3V3", "3V3"), 5: ("SDA", "SDA"), 6: ("SCL", "SCL"), 7: ("GND", "GND")}
 SENSORS = {"Q": "CO₂", "R": "Light", "S": "Air", "T": "Clock"}
 WORDS = {"CO₂": "CO₂, temperature and humidity", "Light": "Room light", "Air": "Air quality", "Clock": "Clock"}
-VALUES = {"100k": "100 kΩ", "47k": "47 kΩ", "10k": "10 kΩ", "330": "330 Ω", "100 uF": "100 µF"}
+VALUES = {"100k": "100 kΩ", "47k": "47 kΩ", "10k": "10 kΩ", "330": "330 Ω", "100 uF": "100 µF", "100 nF, small": "100 nF"}
 LEADS = {"Lights": {"A14": ("5 V", "5V_LIGHTS"), "A13": ("data", "LIGHT_DATA"), "A12": ("GND", "GND")}}
 LEADS |= {name: {f"{c}{r}": pin for r, pin in BUS.items()} for c, name in SENSORS.items()}
 
@@ -93,13 +93,18 @@ WIRES = [
     ("E3", "Q4", 2), ("K5", "Q5", 2), ("K6", "Q6", 2), ("L9", "A13", 2),
 ]
 STEPS = {1: "5 V and ground", 2: "signals and sensors"}
-# Neighbouring holes where a solder bridge does harm, and what it would join.
+# Parts that only the lights need. A builder who adds the lights later leaves them out.
+FOR_LIGHTS = ("Fuse", "10k", "330", "100 uF", "74AHCT14", "100 nF", "Lights")
+# Holes that must not beep together, and what happens if they're joined. Each pair stands for its two circuits,
+# wherever on the board they meet.
 BRIDGES = [
-    ("E1", "E2", "Shorts the charger"), ("E2", "E3", "Shorts 3.3 V"),
-    ("N9", "O9", "Shorts the lights' 5 V"),
-    ("A13", "A14", "Puts 5 V on the light data wire"),
-    ("Q4", "Q5", "Joins 3.3 V to SDA"), ("Q5", "Q6", "Joins SDA to SCL"), ("Q6", "Q7", "Joins SCL to ground"),
-    ("K5", "K6", "Joins SDA to SCL"),
+    ("E1-E2 E2-E3", "The charger or the 3.3 V is shorted"),
+    ("E1-E3", "5 V destroys the XIAO and the sensors"),
+    ("E10-F10", "5 V reaches XIAO pin D7 and can destroy it"),
+    ("N9-O9", "The lights' 5 V is shorted"),
+    ("F13-G13 G10-H10 H13-I13 I10-J10 J10-K10 J13-K13", "The chip overheats"),
+    ("A12-A13 A13-A14", "The lights stay dark"),
+    ("Q4-Q5 Q5-Q6 Q6-Q7", "No sensor answers"),
 ]
 
 
@@ -180,20 +185,26 @@ def check():
                 groups.setdefault(find(hole), []).append(hole)
         if len(groups) != 1:
             faults.append(f"{net} is in {len(groups)} pieces: " + "; ".join(", ".join(g) for g in groups.values()))
-    for a, b, _ in BRIDGES:
-        (ax, ay), (bx, by) = grid(a), grid(b)
-        if abs(ax - bx) + abs(ay - by) != 1:
-            faults.append(f"{a} and {b} aren't neighbours")
-        elif a not in used or b not in used or used[a][2] == used[b][2]:
-            faults.append(f"{a} and {b} don't need a bridge check")
-    listed = {frozenset(pair[:2]) for pair in BRIDGES}
-    for a in parent:
-        for b in parent:
+
+    def circuit(hole):
+        part, label, net = used[hole]
+        return net or f"{part} {label}"
+
+    tested = set()
+    for run, _ in BRIDGES:
+        for a, b in (pair.split("-") for pair in run.split()):
+            if a not in used or b not in used or circuit(a) == circuit(b) or frozenset((circuit(a), circuit(b))) in tested:
+                faults.append(f"{a} and {b} don't need a bridge check")
+            else:
+                tested.add(frozenset((circuit(a), circuit(b))))
+    # Nothing drives the XIAO's unused pins, and they aren't there yet when the others are tested.
+    wired = [h for h, (part, _, net) in used.items() if net or part != "XIAO"]
+    for a in wired:
+        for b in wired:
             (ax, ay), (bx, by) = grid(a), grid(b)
-            if a < b and abs(ax - bx) + abs(ay - by) == 1 and used[a][2] != used[b][2]:
-                kinds = {NETS[used[h][2]][3] for h in (a, b)}
-                if kinds in ({"5v", "gnd"}, {"5v", "3v3"}, {"3v3", "gnd"}) and frozenset((a, b)) not in listed:
-                    faults.append(f"{a} and {b} are neighbouring supplies and aren't in BRIDGES")
+            if a < b and abs(ax - bx) + abs(ay - by) == 1 and circuit(a) != circuit(b):
+                if frozenset((circuit(a), circuit(b))) not in tested:
+                    faults.append(f"{a} and {b} are neighbours on two circuits and aren't in BRIDGES")
     return used, faults
 
 
@@ -415,6 +426,8 @@ def front(used):
     name(0, 48.6, "USB-C jack", 16)
     name(-3.4, 63.6, "Boot", 15)
     name(3.0, 63.6, "Reset", 15, bold=False)
+    name(-4.24, 65.9, "B", 17)  # The letters printed beside the buttons
+    name(4.24, 65.9, "R", 17)
     name(-15.24, 58.0, "0.25 A fuse", turn=-90)
     name(0, 75.8, "74AHCT14")
     name(-5.6, 75.85, "notch", 15, bold=False)
@@ -505,6 +518,30 @@ def length(path):
     return int(-(-((len(path) - 1) / FINE * PITCH + 15) // 5) * 5)
 
 
+def for_lights(used):
+    """The links and wires that join nothing once the parts in FOR_LIGHTS are left out, as "a, b and d to h"."""
+    names = [letter(n) for n in range(len(LINKS))] + [str(n) for n in range(1, len(WIRES) + 1)]
+    joins = [pairs(run) for run, _ in LINKS] + [[(a, b)] for a, b, _ in WIRES]
+    edges = [(n, set(pair)) for n, run in enumerate(joins) for pair in run]
+    loose = True
+    while loose:  # Take away each one that ends at such a part and leads nowhere else
+        ends = [hole for _, pair in edges for hole in pair]
+        loose = {hole for hole in ends if ends.count(hole) == 1 and used[hole][0] in FOR_LIGHTS}
+        edges = [edge for edge in edges if not edge[1] & loose]
+    needed = {n for n, _ in edges}
+    said = []
+    for kind in (range(len(LINKS)), range(len(LINKS), len(names))):
+        runs = []
+        for n in (n for n in kind if n not in needed):
+            if runs and n == runs[-1][-1] + 1:
+                runs[-1].append(n)
+            else:
+                runs.append([n])
+        words = [w for run in runs for w in ([f"{names[run[0]]} to {names[run[-1]]}"] if len(run) > 2 else [names[n] for n in run])]
+        said.append(" and ".join(filter(None, [", ".join(words[:-1]), words[-1]])))
+    return said
+
+
 def tables(used, paths):
     out = {}
     lines = ["| Part | Hole and pin |", "| --- | --- |"]
@@ -525,9 +562,21 @@ def tables(used, paths):
                 name, colour = NETS[used[a][2]][:2]
                 lines.append(f"| {n} | {a} | {b} | {colour} | {length(path)} mm | {name} |")
         out[f"wires-{step}"] = lines
-    lines = ["| Holes | A bridge here |", "| --- | --- |"]
-    lines += [f"| {a} and {b} | {harm} |" for a, b, harm in BRIDGES]
+    lines = ["| Holes | If they're joined |", "| --- | --- |"]
+    lines += [f"| {run.replace(' ', ', ').replace('-', ' and ')} | {harm} |" for run, harm in BRIDGES]
     out["bridges"] = lines
+    lines = ["| From | To |", "| --- | --- |"]
+    for net in NETS:
+        first, *rest = [h for h, (_, _, n) in used.items() if n == net]
+        places = [h for h in rest if used[h][0] in WORDS]  # One in each sensor's column
+        ends = sorted((h for h in rest if h not in places), key=grid)
+        if places:
+            ends.append(f"{places[0]} to {places[-1]}")
+        lines.append(f"| {first} | {', '.join(ends)} |")
+    out["beeps"] = lines
+    links, wires = for_lights(used)
+    out["later"] = ["**Lights later?** Leave out the fuse, the 74AHCT14, the 10 kΩ and 330 Ω resistors, the 100 µF capacitor and the 100 nF one "
+                    f"at C11. Skip links {links}, wires {wires}, and their holes in the checks. They all fit later with the XIAO in place."]
     return out
 
 
