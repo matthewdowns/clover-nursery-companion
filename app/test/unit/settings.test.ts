@@ -35,6 +35,9 @@ test('the family is its children and their day, before and after they are here',
   const say = (children: Partial<Child>[], paused = false) => familySay(children.map(child), paused, now, us)
   assert.equal(say([{ name: 'Wren', born: '2026-10-05' }]), 'Wren, born October 5')
   assert.equal(say([{ name: 'Wren', born: '2026-10-05' }, { name: 'Robin', born: '2026-10-05' }]), 'Wren and Robin, born October 5')
+  assert.equal(say([{ name: 'Wren', born: '2026-10-05', number: 1 }, { born: '2026-10-05', number: 2 }]), 'Wren and Baby 2, born October 5')
+  const apart = [{ name: 'Wren', born: '2024-06-20', number: 1 }, { name: 'Lark', born: '2026-12-11', number: 2 }]
+  assert.deepEqual([say(apart), say(apart, true)], ['Wren and Lark', 'Wren and Lark, paused'])
   assert.equal(say([{ name: 'Wren', due: '2027-01-30' }]), 'Wren, due January 30')
   assert.equal(say([{ due: '2027-01-30' }]), 'A baby, due January 30')
   assert.equal(say([]), 'A baby, still on the way')

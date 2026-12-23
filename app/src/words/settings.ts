@@ -1,6 +1,7 @@
 // What Settings says. Its first page answers before anyone asks, so most of it is what the family chose, in their own words.
 import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList } from '../core/index.ts'
 import type { Choices } from '../ui/choices.ts'
+import { nameFor } from './children.ts'
 import { lookWords } from './looks.ts'
 import { ago, fullDate, monthAndDay, when, type Local } from './time.ts'
 
@@ -57,8 +58,10 @@ export const daySay = (day: string, now: number, local: Local) =>
   (Math.abs(now - dayOnly(day)) > 300 * 86400 ? fullDate(dayOnly(day), plain(local)) : monthAndDay(day, local))
 
 export function familySay(children: readonly Child[], paused: boolean, now: number, local: Local): string {
-  const names = together(children.map((one) => one.name).filter(Boolean))
+  const names = together(children.map((one) => (children.length > 1 ? nameFor(one) : one.name)).filter(Boolean))
   const { born = null, due = null } = children[0] ?? {}
+  // Of those born on different days, the names say enough.
+  if (children.some((one) => one.born !== born)) return paused ? `${names}, paused` : names
   const day = born ? `born ${daySay(born, now, local)}` : due ? `due ${daySay(due, now, local)}` : 'still on the way'
   return names ? `${names}, ${paused ? 'paused' : day}` : `A baby, ${day}`
 }
@@ -95,6 +98,7 @@ export function dataSay(entries: number | undefined, { language }: Pick<Local, '
 export const family = {
   name: 'Baby’s name', born: 'born', at: 'at', due: 'due', noTime: 'what time', noDay: 'which day', bornOn: 'Born on', bornAt: 'Born at', dueOn: 'Due on',
   counts: 'You count in', starts: 'A day starts at', startsWhy: 'Until then, it’s still the day before.', nothingYet: 'Nothing written yet',
+  mistake: 'Added by mistake? Undo it',
 } as const
 export const pause = { is: 'Clover is paused.', what: 'Stop the celebrations, ages and memories for now. Everything is kept.', on: 'Pause Clover', off: 'Go on as before' } as const
 

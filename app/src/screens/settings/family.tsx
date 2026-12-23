@@ -1,8 +1,11 @@
 // The family: the baby as on a birth card, where home is, and what someone who helps out needs to know
+import { canTakeBack, several } from '../../children.ts'
 import { contactsOf, howToOf, type Child, type Members } from '../../core/index.ts'
+import { alike } from '../../day/children.ts'
 import { children, clover, family, local, now } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { another, tellApart } from '../../words/children.ts'
 import { country as countryName, early, here } from '../../words/join.ts'
 import { cardsSay, contactsSay, daySay, family as words, hourSay, pages, pause } from '../../words/settings.ts'
 import { dayOf } from '../join/day.tsx'
@@ -12,7 +15,8 @@ import { edit, share } from './keep.ts'
 import { Blank, Fitted, Kept, Line, OneOf } from './line.tsx'
 import { clockOf, minutesOf } from './sums.ts'
 
-function OnTheCard({ id, name, born, bornAt, due, number }: Child) {
+function OnTheCard(child: Child) {
+  const { id, name, born, bornAt, due, number } = child
   const line = `child${number}`
   const put = (members: Members) => void edit(line, id, members)
   const say = (none: string) => (day: string) => (day ? daySay(day, now.value, local.value) : <i>{none}</i>)
@@ -34,7 +38,8 @@ function OnTheCard({ id, name, born, bornAt, due, number }: Child) {
       {(due || !born) && <p>{words.due} {dueOn}</p>}
       {born && !due && <Blank name={early} type="date" value="" least={born} say={() => <small>{early}</small>} onPick={(day) => put({ due: day })} />}
       <Kept of={line} />
-      {!born && number < 2 && <button class="wide" onClick={() => open('born')}>{here}</button>}
+      {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{here}</button>}
+      {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
     </section>
   )
 }
@@ -50,10 +55,15 @@ export function Family() {
     if (usual || !country) void clover.share('units', { ...unitsIn(to) })
   }
   const options = all.map((one) => ({ value: one.code, name: one.name }))
+  const marks = children.value.filter((one) => alike(one, children.value)) // Two who look alike
   if (!country) options.unshift({ value: '', name: '' })
   return (
     <Sheet title={pages.family} kind="settings">
       {children.value.map((one) => <OnTheCard key={one.id} {...one} />)}
+      <section>
+        {marks.length > 0 && <Line name={tellApart} onClick={() => open('marks')}>{cardsSay(marks.flatMap(({ mark }) => (mark ? [{ title: mark, text: '' }] : [])))}</Line>}
+        <button class="quiet" onClick={() => open('sibling')}>{another}</button>
+      </section>
       <section>
         <OneOf name={countryName} line of="country" value={country ?? ''} options={options} onPick={move}>{country ? nameOf(country) : '?'}</OneOf>
         <Line name={words.counts} of="units"><Counting units={units} onChange={(is) => void share('units', 'units', { ...is })} /></Line>
