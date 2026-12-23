@@ -8,7 +8,7 @@
 .health h3 + .lead { margin-top: 0; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
 .health .calls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .health .calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; background: var(--sheet); }
-.calls small { white-space: pre; }
+.calls small { white-space: pre-line; }
 .calls .call svg { flex: none; }
 .from { font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: color-mix(in srgb, var(--sheet-soft) 80%, var(--sheet-ink)); }
 .from summary { min-height: 44px; margin: 0 -8px -10px; padding: 12px 8px; cursor: pointer; list-style: none; }
@@ -225,7 +225,7 @@
 @media (prefers-reduced-motion: reduce) { .care .steps li { animation: none; } }
 [data-look=hills] .care { --step: 38; }
 [data-look=bloom] .care { --step: 27; }
-.sheet.hard .calls { display: grid; gap: 8px; margin-top: 28px; }
+.sheet.hard .calls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 28px; }
 .sheet.hard .calls .call { justify-content: flex-start; padding-left: 24px; gap: 14px; text-align: left; }
 .care.hard .danger { padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .care.hard .calm, .care.hard > .body > .from { padding: 0 10px; }

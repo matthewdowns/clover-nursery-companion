@@ -15,6 +15,12 @@ export async function visit({ width, height, ...wanted }: Visit, work: (page: Pa
   try {
     const choices = { look: 'hills', text: 'phone', hand: 'right', night: 'amber', clock: '12', ...wanted } satisfies Choices
     await context.addInitScript((kept) => localStorage.setItem('clover.choices', kept), JSON.stringify(choices))
+    // `LETTER=Verdana` stands for a phone whose own letters are wide: Android lets people choose.
+    if (process.env.LETTER) {
+      await context.addInitScript((name) => addEventListener('DOMContentLoaded', () => {
+        document.head.append(Object.assign(document.createElement('style'), { textContent: `:root { --font: ${name}, sans-serif !important; }` }))
+      }), process.env.LETTER)
+    }
     await work(await context.newPage())
   } finally {
     await context.close()
