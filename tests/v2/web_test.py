@@ -15,6 +15,8 @@ import time
 from pathlib import Path
 
 JSON = {"Content-Type": "application/json", "X-Clover": "1"}
+# Pages load only what Clover serves, and photos, which the app draws from the phone's own storage.
+POLICY = "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 
 class Clover:
@@ -274,7 +276,9 @@ def family(clover, token):
 def pages(clover):
     status, fields, page = clover.ask("GET", "/")
     assert status == 200 and fields["content-encoding"] == "gzip" and page[:2] == b"\x1f\x8b"
-    assert "default-src 'self'" in fields["content-security-policy"]
+    assert fields["content-security-policy"] == POLICY
+    # The server for working on the app has the same, so what works there works here.
+    assert POLICY in (Path(__file__).resolve().parents[2] / "app/tools/dev.ts").read_text(encoding="utf-8")
     assert clover.ask("GET", "/", {"If-None-Match": fields["etag"]})[::2] == (304, b"")
 
 
@@ -505,7 +509,7 @@ def hotspot(program, folder):
                 assert fields["cache-control"] == "no-store" and closed(phone)
         status, fields, setup = page.ask("GET", "/setup")
         assert status == 200 and fields["content-type"].startswith("text/html") and fields["content-encoding"] == "gzip"
-        assert "default-src 'self'" in fields["content-security-policy"]
+        assert fields["content-security-policy"] == POLICY
         assert page.ask("GET", "/", {"Host": "clover.local"})[0] == 200  # The app, by Clover's own name
         page.refused(421, "wrong_name", "POST", wifi, {"Host": "example.com", "Origin": "http://example.com"}, {})
         page.refused(403, "wrong_page", "POST", wifi, {"Origin": "http://example.com"}, {})

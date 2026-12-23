@@ -345,7 +345,8 @@ esp_err_t Web::file(httpd_req_t* request, const char* path) {
       head, sizeof head,
       "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Encoding: gzip\r\nETag: %s\r\nCache-Control: %s\r\n"
       "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n"
-      "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"
+      "Content-Security-Policy: default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; "
+      "form-action 'self'\r\n"
       "Content-Length: %u\r\n\r\n",
       statusText(same ? 304 : 200), found->type, found->etag, found->fixed ? "max-age=31536000" : "no-cache",
       unsigned(same ? 0 : found->size));
