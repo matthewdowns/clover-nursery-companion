@@ -42,6 +42,7 @@ BENCH_SHARED = ["partitions.csv", "src/Device.h", "src/board", "src/core/Health.
                 "src/net", "src/power"]
 BENCH_PORT = 2323  # WifiConsole::port in firmware/BenchTest
 WEB_TEST = CLOVER / "tests/v2/web_test.py"
+TOOL_TEST = CLOVER / "tests/v2/tool_test.py"
 SCENARIOS = CLOVER / "tests" / "v2" / "sim"
 EXE = ".exe" if sys.platform == "win32" else ""
 RESTART_EXIT = 75  # The simulator's "boot me again" exit code. See firmware/sim/main.cpp.
@@ -314,6 +315,15 @@ def build_folder():
     return (family_root() or CLOVER) / "build"
 
 
+def private_folder(path):
+    """Makes a folder that only this user can open, for what holds the hotspot's password. An older one is closed too."""
+    if path.is_symlink():
+        sys.exit("Unexpected build link.")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.chmod(0o700)
+    return path
+
+
 def hotspot_password(args):
     """The hotspot's password: the family's choice, or a random one that is kept between builds.
 
@@ -354,6 +364,7 @@ def write_card(args):
     path = build_folder() / "hotspot-card.html"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.touch(mode=0o600)
+    path.chmod(0o600)  # One from an older build may be open to others.
     path.write_text(CARD.format(
         name=html.escape(name), password=html.escape(password), hostname=network["hostname"],
         join=qr.svg(join, "QR code that joins Clover's Wi-Fi"),
@@ -406,9 +417,7 @@ def write_bundle(args):
 def prepare_sketch(args):
     """A copy of the sketch with the device's own Device.h, and the app if there is one. Also its build folder."""
     app = getattr(args, "app_dir", None)
-    out = build_folder() / "v2"
-    if out.is_symlink():
-        sys.exit("Unexpected build link.")
+    out = private_folder(build_folder() / "v2")
     sketch = out / "sketch" / "Clover"
     if sketch.exists():
         shutil.rmtree(sketch)
@@ -515,6 +524,7 @@ def test(args):
         sys.exit("tools/qr.py draws a different code than the one that was checked with a real reader.")
     if bundle_tags((SKETCH / BUNDLE).read_text(encoding="utf-8")) != bundle_tags(bundle_source(APP_STUB)):
         sys.exit(f"{BUNDLE} is out of date with {APP_STUB} or {SETUP_PAGE}. Run: python3 tools/v2.py bundle")
+    run(sys.executable, TOOL_TEST)
     with tempfile.TemporaryDirectory() as scratch:
         for name, sources in HOST_TESTS.items():
             program = Path(scratch) / (name + EXE)
@@ -541,6 +551,7 @@ def simulate(args):
     if args.hotspot and not args.web:
         sys.exit("--hotspot needs --web <port>.")
     if args.build:
+        os.umask(0o077)  # What's built is private. A folder that was there already keeps its own mode.
         args.build.mkdir(parents=True, exist_ok=True)
         print(build_sim(args.build, args.app_dir))
         return
@@ -665,9 +676,7 @@ def upload(args):
 
 def prepare_bench(args):
     """A copy of the bench test with Clover's own files beside it: a sketch can't include files outside its folder."""
-    out = build_folder() / "v2-bench"
-    if out.is_symlink():
-        sys.exit("Unexpected build link.")
+    out = private_folder(build_folder() / "v2-bench")
     sketch = out / "sketch" / "BenchTest"
     if sketch.exists():
         shutil.rmtree(sketch)

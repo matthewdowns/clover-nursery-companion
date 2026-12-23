@@ -1,0 +1,52 @@
+"""Checks what tools/v2.py leaves on a computer that others use too: only you can read a copy of the hotspot's password."""
+from argparse import Namespace
+from contextlib import redirect_stdout
+import io
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import v2  # noqa: E402
+
+
+def others_read(path, top):
+    """Whether another user could open this file: it and every folder down to it must let them."""
+    steps = [path, *(folder for folder in path.parents if folder == top or top in folder.parents)]
+    return all(step.stat().st_mode & (0o5 if step.is_dir() else 0o4) for step in steps)
+
+
+def main():
+    if os.name == "nt":
+        print("v2 tool tests skipped: Windows keeps a user's folders private itself")
+        return
+    os.umask(0o022)
+    with tempfile.TemporaryDirectory() as scratch, redirect_stdout(io.StringIO()):
+        family = Path(scratch)
+        family.chmod(0o755)
+        (family / "device.json").write_text('{"network": {"hotspotPassword": "acorn-fern-wren"}}', encoding="utf-8")
+        v2.family_root = lambda: family
+        # From an older build, open to everyone
+        for old in ("v2", "v2-bench"):
+            (family / "build" / old).mkdir(parents=True)
+        (family / "build" / "hotspot-card.html").touch()
+        args = Namespace(device=None, app_dir=None)
+        for sketch, compiled in (v2.prepare_sketch(args), v2.prepare_bench(args)):
+            compiled.mkdir()
+            (compiled / "image.bin").write_text("acorn-fern-wren", encoding="utf-8")
+        copies = [path for path in (family / "build").rglob("*") if path.is_file() and b"acorn-fern-wren" in path.read_bytes()]
+        assert len(copies) == 5, copies  # Two headers, two images and the card
+        assert not [path for path in copies if others_read(path, family)], copies
+
+        # The simulator's program, in a new folder or in one that's there already
+        v2.build_sim = lambda folder, app: (Path(folder) / "sim").write_text("acorn-fern-wren", encoding="utf-8")
+        (family / "there").mkdir()
+        for folder in (family / "new", family / "there"):
+            v2.simulate(Namespace(build=folder, app_dir=None, lan=False, hotspot=None, web=None))
+            assert not others_read(folder / "sim", family), folder
+    print("v2 tool tests passed")
+
+
+if __name__ == "__main__":
+    main()
