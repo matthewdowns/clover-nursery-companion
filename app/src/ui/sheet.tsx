@@ -92,7 +92,7 @@ function useKeyboard() {
 }
 
 interface Props {
-  title: string
+  title: ComponentChildren
   children?: ComponentChildren
   foot?: ComponentChildren // Stays in view while the rest scrolls
   tools?: ComponentChildren // Beside the Close button
