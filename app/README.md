@@ -1,6 +1,6 @@
 # Clover's app
 
-The app that Clover v2 serves to phones. So far it has its core, which keeps and sends the family's records, and a placeholder page. The screens come next.
+The app that Clover v2 serves to phones. Its core keeps and sends the family's records, and its screens show them in three looks: Hills, Bloom and Blocks.
 
 The design is in [docs/v2/app.md](../docs/v2/app.md), and [docs/v2/api.md](../docs/v2/api.md) says how it talks to Clover.
 
@@ -32,8 +32,14 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 
 | Where | What |
 | --- | --- |
-| `src/core` | Everything but the screens. It never touches the page. |
-| `src/main.tsx`, `src/index.html`, `src/styles` | The placeholder page |
+| `src/core` | The family's records: kept on the phone, sent to Clover. It never touches the page. |
+| `src/state.ts` | What screens read: the time, the family, the day, the look, night |
+| `src/screens` | A folder for each part of the app, with Today in the first file a phone loads, and the others in a second (`rest.ts`) |
+| `src/ui` | What every screen is made of: sheets, rows, switches, digits, icons, and where someone is (`route.ts`) |
+| `src/look` | The drawings of each look, on a canvas |
+| `src/day` | The day worked out: what's running, which side is next, when it's night |
+| `src/words` | Everything the app says |
+| `src/styles` | A set of colours for each look by day, in the evening and at night, and a file for each screen |
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
 | `tools` | Build, development server and size check |
 
@@ -65,6 +71,59 @@ if (done.ok) await clover.undo(done.receipt)
 - **`storage`** says when the phone can't keep anything. Show it, since waiting changes are then lost if the page closes.
 - **Time:** use `clover.now()`, not the phone's clock, which may be wrong.
 - Show names and notes as text, never as HTML.
+
+## Build a screen
+
+A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page or its sheets. Its words are in `src/words/<name>.ts`, its styles in `src/styles/<name>.css`, and its tests in `test/unit/<name>.test.ts`. Read [the design](../docs/v2/app.md) first: what it says about a screen, then Design, Words and Accessibility.
+
+**Read** from `src/state.ts`. These are signals, so read `.value` while drawing and the screen follows by itself.
+
+| Name | Holds |
+| --- | --- |
+| `now` | The time in UTC seconds, on Clover's clock, every 5 seconds |
+| `local` | The time zone, units, 12 or 24 hours and language, which the functions in `src/words` ask for |
+| `child`, `children`, `expecting` | The baby, all of them, and whether the family is still waiting |
+| `people`, `me`, `nameOf(n)`, `shapeOf(n)` | The parents and others, by their number |
+| `family`, `off`, `items` | How the baby is fed and so on, the kinds that are switched off, and the family's own things to log |
+| `log`, `feeding`, `asleep` | The last two weeks sorted into feeds, sleeps, diapers and others, and what's running |
+| `night`, `time`, `look` | Whether it's night, `day`, `evening` or `night`, and which look this phone has |
+| `clover` | The core itself, for everything else |
+
+`said(() => …)` makes a computed value that only counts as new when it says something new.
+
+**Write** with `clover.log`, `clover.edit` and the others above. `other(entry)` from `screens/today/acts.ts` logs an entry and leaves its receipt, with *Undo*, in Today. Say "Saved" only for `save === 'saved'`.
+
+**Go somewhere** with `open('entry/<id>')`, `swap('…')` in place of the sheet on top, `shut()`, or `go('days', '2026-12-20')`, from `ui/route.ts`. The phone's own Back button does the same. A sheet's component gets what follows the first `/` as `id`.
+
+**Use what's there:**
+
+| From | What |
+| --- | --- |
+| `ui/sheet.tsx` | `Sheet({title, children, foot, tools})`. `foot` stays in sight and holds the one main button, `class="wide chief"`. Another button is `wide`. |
+| `ui/kit.tsx` | `Group` and `Row` for lists, `Toggle`, `Choice` as chips or as a list, `Field` for words (it saves when it's left), `Card`, `Call` |
+| `ui/when.tsx`, `ui/pad.tsx` | A time, and digits without the phone's keyboard |
+| `ui/icons.tsx` | One set of line icons on a 24 px square, 2 px lines with round ends. Draw a new one to match. |
+| `ui/picture.ts` | `usePicture(make, {watch})`: a canvas that's drawn when something changed, and rests in between |
+| `look/canvas.ts` | `Moves`, `Crowd` and `Glide` for movement, `ease`, and `still()`, which is true when the phone asks for less motion |
+| `styles/place.css` | `.place` with a `header` and `h1`: the frame of a page that isn't a sheet |
+
+**Style** with the look's own variables, never with a fixed colour, so that every look, the evening, the night and a red night follow by themselves.
+
+| Variable | For |
+| --- | --- |
+| `--page`, `--ink`, `--soft` | A page, its words, and quieter words |
+| `--sheet`, `--sheet-ink`, `--sheet-soft`, `--line` | The same on a sheet. `--line` is also the ground of rows, chips and fields. |
+| `--chief`, `--chief-ink` | The one main button, and what's chosen |
+| `--fed`, `--slept`, `--changed` | A colour stands for a kind of thing, never for a person, and always with a word, an icon or a shape |
+| `--title`, `--title-space`, `--figure`, `--figure-space` | The look's letters for titles and for large numbers |
+| `--curve`, `--corner`, `--edge`, `--gap` | Corners of a sheet and of a card, and space |
+| `--tabs`, `--top`, `--bottom` | What the tabs and the phone itself cover |
+
+- **Sizes of text** are `calc(17 * var(--px))`, never plain `px` or `rem`, so they follow the phone's text size. Nothing is under 13.
+- **The page tells the styles** what they need: `<html>` has `data-look`, `data-time`, `data-size` (`usual`, `larger`, `large`) and `data-hand`. For width, ask the container: `@container pane (min-width: 500px)`.
+- **At night** a page is black, dim and quiet: nothing moves by itself, and nothing is said that can wait.
+
+**Look at it** before calling it done, as pictures side by side: each look by day, in the evening and at night; 320, 390 and 820 px wide; text at 200 %; an empty family and a busy one. `npm run demo` makes a page with the real app and a pretend Clover in it, in any state: see [demo/](demo/).
 
 ## Join, and set up Wi-Fi
 

@@ -1,11 +1,13 @@
-// Every sheet by its name, such as 'more' or 'amount/00000000000000a1'
-import type { ComponentType } from 'preact'
+// Every sheet by its name, such as 'more' or 'amount/00000000000000a1'. These come with Today, and `rest.ts` has the others.
 import { useEffect } from 'preact/hooks'
+import { rest } from '../ui/rest.ts'
 import { shut } from '../ui/route.ts'
 import { Amount, FirstFeed } from './feed.tsx'
 import { More } from './more.tsx'
+import { Fetching } from './opening.tsx'
+import type { Sheets } from './rest.ts'
 
-export const sheets: Record<string, ComponentType<{ id: string }>> = {
+export const sheets: Sheets = {
   more: More,
   feed: FirstFeed,
   amount: Amount,
@@ -18,7 +20,7 @@ function Gone() {
 }
 
 export function SheetNamed({ name }: { name: string }) {
-  const [first = '', ...rest] = name.split('/')
-  const One = sheets[first] ?? Gone
-  return <One id={rest.join('/')} />
+  const [first = '', ...id] = name.split('/')
+  const One = sheets[first] ?? (rest.value ? rest.value.sheets[first] ?? Gone : Fetching)
+  return <One id={id.join('/')} />
 }

@@ -1,9 +1,10 @@
 /* What Today has in every look */
 .today .picture { position: relative; flex: 1; min-height: 0; }
 .today .picture > header { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 16px; pointer-events: none; }
-.today header button { pointer-events: auto; position: relative; text-align: left; }
+.today header button { pointer-events: auto; text-align: left; }
+.today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
-.today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
+.today header button::before, .fed .baby::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
 .lookback { position: absolute; inset: 0; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }

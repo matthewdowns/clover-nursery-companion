@@ -19,10 +19,10 @@
 }
 [data-look=bloom][data-time=night] {
   --page: #000; --ink: #f09a4e; --soft: #b06a32;
-  --card: #2a170c; --card-ink: #f09a4e; --card-soft: #b87039; --disc: #f09a4e; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
-  --tile: #1b0f08; --tile-ink: #f09a4e; --tile-soft: #b87039; --key: #2e190d; --tab: #ab6831; --tab-on: #f09a4e;
-  --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #b87039; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #a8622c;
-  --receipt: #29160b; --receipt-ink: #f09a4e; --receipt-soft: #b87039; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
+  --card: #2a170c; --card-ink: #f09a4e; --card-soft: #be753d; --disc: #f09a4e; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
+  --tile: #1b0f08; --tile-ink: #f09a4e; --tile-soft: #be753d; --key: #2e190d; --tab: #ab6831; --tab-on: #f09a4e;
+  --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #be753d; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #a8622c;
+  --receipt: #29160b; --receipt-ink: #f09a4e; --receipt-soft: #be753d; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
   --chief: #f09a4e; --chief-ink: #160b05;
 }
 [data-look=bloom] .today header { position: absolute; inset: 0 0 auto; padding: calc(12px + var(--top)) 20px 0; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }

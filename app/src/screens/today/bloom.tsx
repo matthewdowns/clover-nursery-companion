@@ -4,9 +4,10 @@ import { drawBloom, reach } from '../../look/bloom.ts'
 import { Crowd, Glide, Moves } from '../../look/canvas.ts'
 import { asleep, atHours, drawing, expecting, feeding, hours as today, night, say, shapeOf, time as light } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
+import type { Paint } from '../../ui/picture.ts'
 import { Corners } from './corners.tsx'
 import { Dock } from './dock.tsx'
-import { breathAt, breathes, floorOf, LookBack, usePicture, type Paint } from './picture.tsx'
+import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingDock } from './waiting.tsx'
 
@@ -63,7 +64,7 @@ function bloom(canvas: HTMLCanvasElement): Paint {
 }
 
 export function BloomToday() {
-  const canvas = usePicture(bloom)
+  const canvas = useTodayPicture(bloom)
   const s = say.value
   const dial = () => dialIn(canvas.current!.parentElement!, canvas.current!.offsetWidth)
   const hours = (dx: number, dy: number, x: number, y: number) => {
@@ -84,7 +85,7 @@ export function BloomToday() {
     return feed && off(feed.t) < 0.6 ? feed.t : undefined
   }
   return (
-    <main class="page today">
+    <section aria-label="Today" class="page today">
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
         {!expecting.value && <LookBack hours={hours} near={near} />}
@@ -102,6 +103,6 @@ export function BloomToday() {
       </div>
       <Slot />
       {expecting.value ? <WaitingDock /> : <Dock />}
-    </main>
+    </section>
   )
 }

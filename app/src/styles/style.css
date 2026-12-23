@@ -3,6 +3,7 @@
 @import './today.css';
 @import './sheet.css';
 @import './kit.css';
+@import './place.css';
 @import './hills.css';
 @import './bloom.css';
 @import './blocks.css';
@@ -10,3 +11,12 @@
 @import './fit.css';
 @import './large.css';
 @import './frame.css';
+@import './days.css';
+@import './book.css';
+@import './entry.css';
+@import './care.css';
+@import './room.css';
+@import './us.css';
+@import './settings.css';
+@import './join.css';
+@import './helper.css';

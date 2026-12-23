@@ -56,14 +56,14 @@ const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: the
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
 const Waiting = () => (
-  <main class="page today waiting">
+  <section aria-label="Today" class="page today waiting">
     <section class="block fed">
       <h1 class="unseen">{say.value.big}</h1>
       <Words words={say.value.big} />
       <WaitingButtons />
     </section>
     <Slot><Room /></Slot>
-  </main>
+  </section>
 )
 
 export function BlocksToday() {
@@ -81,7 +81,7 @@ function Today() {
   const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
   const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
   return (
-    <main class={`page today ${changes && naps ? '' : 'fewer'}`}>
+    <section aria-label="Today" class={`page today ${changes && naps ? '' : 'fewer'}`}>
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
         {s.pieces.length > 0 && <p class="detail">{s.more}</p>}
@@ -112,6 +112,6 @@ function Today() {
         </section>
       )}
       <Slot><Room /></Slot>
-    </main>
+    </section>
   )
 }

@@ -47,6 +47,14 @@ const shown = computed((): Shown | undefined => {
 })
 export const empty = computed(() => !shown.value)
 
+// Away from Today, only what someone just did shows, above the tabs and for a while.
+const passing = computed(() => {
+  const what = shown.value
+  const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && younger(receipt.value!.made, 10))
+  return now ? what : undefined
+})
+export const Passing = () => passing.value ? <div class="slot passing"><Row what={passing.value} /></div> : null
+
 function remedy(act: Remedy, n = 0) {
   switch (act) {
     case 'tryAgain': return void clover.tryAgain(n)

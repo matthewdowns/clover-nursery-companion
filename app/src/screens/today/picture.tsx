@@ -1,37 +1,18 @@
-// A canvas that follows the app, and the ways to look back in time on it.
-import { computed, effect } from '@preact/signals'
-import { useLayoutEffect, useRef } from 'preact/hooks'
-import { ease, Painter, still, type Ctx } from '../../look/canvas.ts'
+// Today's canvas, and the ways to look back in time on it
+import { computed } from '@preact/signals'
+import { useRef } from 'preact/hooks'
+import { ease, still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
-import { asleep, back, drawing, expecting, furthest, hours as today, night, say, time as light } from '../../state.ts'
-import { choices } from '../../ui/choices.ts'
+import { asleep, back, drawing, expecting, furthest, hours as today, night, say } from '../../state.ts'
+import { usePicture, type Paint } from '../../ui/picture.ts'
 import { empty } from './slot.tsx'
-
-export type Paint = (ctx: Ctx, w: number, h: number, time: number) => boolean
 
 const minute = computed(() => Math.floor(today.value * 60))
 
-export function usePicture(make: (canvas: HTMLCanvasElement) => Paint) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => {
-    const painter = new Painter(canvas.current!, make(canvas.current!))
-    const stop = effect(() => {
-      void [drawing.value, minute.value, back.value, light.value, choices.value, empty.value, asleep.value, expecting.value]
-      painter.kick()
-    })
-    painter.draw()
-    const sized = new ResizeObserver(painter.kick)
-    for (const one of [canvas.current!, ...canvas.current!.parentElement!.querySelectorAll('.picture, .slot, .dock, .words')]) sized.observe(one)
-    document.fonts.addEventListener('loadingdone', painter.kick)
-    return () => {
-      stop()
-      sized.disconnect()
-      document.fonts.removeEventListener('loadingdone', painter.kick)
-      painter.stop()
-    }
-  }, [])
-  return canvas
-}
+export const useTodayPicture = (make: (canvas: HTMLCanvasElement) => Paint) => usePicture(make, {
+  watch: () => [drawing.value, minute.value, back.value, empty.value, asleep.value, expecting.value],
+  beside: '.picture, .slot, .dock, .words',
+})
 
 // Where the picture ends, and whether the buttons stand beside it, as on a phone that lies on its side
 export function floorOf(page: HTMLElement) {

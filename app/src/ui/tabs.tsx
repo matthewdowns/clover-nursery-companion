@@ -1,14 +1,22 @@
 // Three places, and a sheet with everything else
 import { Icon } from './icons.tsx'
+import { places } from '../words/frame.ts'
+import { columns } from './columns.ts'
 import { go, open, place } from './route.ts'
 
-const places = [['today', 'Today'], ['days', 'Days'], ['book', 'Book']] as const
+const names = ['today', 'days', 'book'] as const
 
-export const Tabs = () => (
-  <nav class="tabs" aria-label="Places">
-    {places.map(([name, words]) => (
-      <button key={name} aria-current={place.value.tab === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={name} />{words}</button>
-    ))}
-    <button aria-haspopup="dialog" onClick={() => open('more')}><Icon name="plus" />More</button>
-  </nav>
-)
+// Where Today is always in sight it needs no tab, and Days stands beside it unless someone picks the Book.
+export function Tabs() {
+  const { tab } = place.value
+  const alone = columns.value === 1
+  const chosen = alone || tab === 'book' ? tab : 'days'
+  return (
+    <nav class="tabs" aria-label="Places">
+      {names.map((name) => (alone || name !== 'today') && (
+        <button key={name} aria-current={chosen === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={name} />{places[name]}</button>
+      ))}
+      <button aria-haspopup="dialog" onClick={() => open('more')}><Icon name="plus" />{places.more}</button>
+    </nav>
+  )
+}

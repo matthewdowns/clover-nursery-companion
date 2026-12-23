@@ -1,30 +1,53 @@
-// The whole app: the look someone picked, the tabs, and the sheets on top
+// The whole app: which part of it this phone sees, the look someone picked, the tabs, and the sheets on top
 import '@preact/signals'
+import { effect } from '@preact/signals'
 import { render } from 'preact'
 import type { Clover } from './core/index.ts'
+import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
 import { announced, forgetReceipts } from './screens/today/acts.ts'
 import { BlocksToday } from './screens/today/blocks.tsx'
 import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
 import { keepSeen } from './screens/today/notes.ts'
-import { begin, line, look } from './state.ts'
+import { Passing } from './screens/today/slot.tsx'
+import { begin, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
+import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
+import { followRest, rest } from './ui/rest.ts'
 import { follow, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
 import { Tabs } from './ui/tabs.tsx'
+import { places } from './words/frame.ts'
 
 const todays = { hills: HillsToday, bloom: BloomToday, blocks: BlocksToday }
 
-function App() {
+function Home() {
+  const { tab } = place.value
   const Today = todays[look.value]
+  const Beside = rest.value?.[tab === 'book' ? 'Book' : 'Days']
+  const Third = rest.value?.RoomColumn
+  return (
+    <>
+      <main>
+        {/* A new day starts a new picture. */}
+        {(columns.value > 1 || tab === 'today') && <div class="pane first"><Today key={line.value.midnight} /></div>}
+        {(columns.value > 1 || tab !== 'today') && <div class="pane second">{Beside && <Beside />}{columns.value === 1 && <Passing />}</div>}
+        {columns.value > 2 && <div class="pane third">{Third && <Third />}</div>}
+      </main>
+      <Tabs />
+    </>
+  )
+}
+
+function App() {
+  const which = stage.value
+  const Page = which === 'home' ? Home : which === 'opening' ? Opening : rest.value?.[which] ?? Opening
   return (
     <div class="app" data-tab={place.value.tab}>
-      {/* A new day starts a new picture. */}
-      <div class="pane"><Today key={line.value.midnight} /></div>
-      <Tabs />
+      <Page />
       <Sheets Sheet={SheetNamed} />
       <p class="unseen" role="status">{announced}</p>
     </div>
@@ -35,10 +58,13 @@ export function start(clover: Clover, where: Element) {
   begin(clover)
   showChoices()
   followTextSize()
+  followColumns()
   follow()
   forgetReceipts()
   keepSeen()
   colourEdges()
+  effect(() => { document.title = place.value.tab === 'today' ? 'Clover' : `${places[place.value.tab]} \u00b7 Clover` })
   where.replaceChildren()
   render(<App />, where)
+  followRest()
 }

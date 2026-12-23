@@ -134,6 +134,28 @@ export function setNight(on: boolean) {
 
 export const look = computed((): LookName => choices.value.look ?? looks[0])
 
+// ---- Which part of the app this phone sees ----
+
+// Where setting up stopped. The setup screens keep it, and take it away at the end.
+export const settingUp = signal(recall<string>('clover.setup'))
+export function setUpTo(step: string | undefined) {
+  settingUp.value = step
+  keep('clover.setup', step ?? null)
+}
+
+export type Stage = 'opening' | 'Join' | 'Setup' | 'Helper' | 'OtherClover' | 'home'
+export const stage = computed((): Stage => {
+  const { access, you, records, caughtUp } = clover.state.value
+  if (!clover.opened.value) return 'opening'
+  if (records === 'other') return 'OtherClover'
+  if (access === 'unknown') return 'opening'
+  if (access !== 'joined' || clover.asksWho.value) return 'Join'
+  if (you?.role === 'helper') return 'Helper'
+  const known = !!child.value && !!personAt(me.value)
+  if (settingUp.value || !choices.value.look || (!known && caughtUp)) return 'Setup'
+  return known ? 'home' : 'opening'
+})
+
 // ---- Starting ----
 
 export function begin(one: Clover) {

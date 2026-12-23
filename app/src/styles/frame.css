@@ -29,12 +29,20 @@
 @media (max-height: 500px) and (min-width: 540px) and (max-width: 740px) { .feed .text small { display: none; } }
 @media (max-height: 310px) and (min-width: 540px) { .tile h2 { display: none; } }
 
-/* On large screens a sheet is a card in the middle. */
+/* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
 @media (min-width: 744px) and (min-height: 501px) {
+  :root { --first: clamp(320px, 46vw - 36px, 460px); --third: 0px; }
+  .first { right: auto; width: var(--first); }
+  .second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
   .over:is([open], .leaving) { align-items: center; }
   .sheet { border-radius: var(--curve); max-height: calc(100% - 48px); }
   .leaving .sheet { translate: 0 40px; opacity: 0; transition: translate .22s, opacity .2s; }
   @keyframes lift { from { translate: 0 40px; opacity: 0; } }
+}
+
+@media (min-width: 1100px) and (min-height: 501px) {
+  :root { --third: clamp(320px, 28vw, 400px); }
+  .third { left: auto; width: var(--third); }
 }
 
 @media (prefers-contrast: more) {

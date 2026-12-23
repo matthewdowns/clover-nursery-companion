@@ -1,0 +1,13 @@
+/* The frame of Days, the Book and the pages that take the whole screen */
+.place { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: var(--top) 0 calc(var(--tabs) + var(--bottom)); background: var(--page); color: var(--ink); animation: appear .4s; }
+.place > header { display: flex; align-items: center; min-height: 62px; padding: 10px 12px 0 24px; }
+.place h1 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
+[data-look=hills] .place h1 { font-size: calc(46 * var(--px)); line-height: calc(50 * var(--px)); }
+[data-look=blocks] .place h1 { font-size: calc(42 * var(--px)); line-height: calc(46 * var(--px)); }
+
+.passing { position: absolute; left: 0; right: 0; bottom: calc(var(--tabs) + var(--bottom) + 8px); z-index: 3; border-radius: calc(var(--slot) / 2); background: var(--page); box-shadow: 0 6px 26px rgb(0 0 0 / .22); animation: appear .25s; }
+
+.opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; background: var(--page); color: var(--ink); }
+.opening h1 { font: var(--title); letter-spacing: var(--title-space); }
+.opening p { max-width: 21em; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--soft); text-wrap: balance; }
+.opening button { width: auto; min-width: 180px; margin-top: 8px; }
