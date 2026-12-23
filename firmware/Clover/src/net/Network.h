@@ -1,9 +1,13 @@
 // Home Wi-Fi, the setup hotspot and the local name. Polled from the main loop: nothing here waits.
 // The home network is saved in its own small namespace in the default NVS, apart from the other
-// settings, so erasing those never cuts the board off. Its password is never printed.
+// settings, so erasing those never cuts the board off. A new network is saved only once it has joined,
+// so a wrong one never replaces one that works. Passwords are never printed or sent.
 #pragma once
 #include <Arduino.h>
+#include <atomic>
 #include "Connection.h"
+#include "HotspotNames.h"
+#include "WifiBox.h"
 
 namespace clover {
 
@@ -11,19 +15,20 @@ enum class Band : uint8_t { Auto, Only24, Only5 };
 
 class Network {
  public:
-  static constexpr size_t ssidMax = 32;
-  static constexpr size_t passwordMax = 63;
   static constexpr uint32_t rssiEveryMs = 1000;
 
   void begin(Print& log);
   void tick(uint32_t now);
 
-  // Saves a home network and joins it. False, with the reason in `why`, if it can't be a network.
-  bool save(const char* ssid, const char* password, const char*& why);
+  // Tries a new home network, and saves it once it has joined. False, with the reason in `why`, if it
+  // can't be a network.
+  bool join(const char* ssid, const char* password, const char*& why);
   void forget();
-  void startHotspot() { connection_.requestHotspot(); }
-  // Lists nearby networks when the scan finishes. False if it can't scan now.
+  void startHotspot(HotspotBy by) { connection_.requestHotspot(by); }
+  // Lists nearby networks when the scan finishes. False if it's scanning already.
   bool scan(Print& out);
+  // What the web task asks for and is told
+  WifiBox& box() { return box_; }
 
   bool saved() const { return saved_; }
   bool connected() const { return linkUp_; }
@@ -42,23 +47,42 @@ class Network {
   void printStatus(Print& out, uint32_t now) const;
 
  private:
+  static constexpr uint32_t scanAgainMs = 1000;  // After the radio refused a scan
+  static constexpr uint8_t scanTries = 5;
+
   void act(NetAction action);
+  void trialDone(Trial trial);
+  bool keep(const char* ssid, const char* password);
   void startName();
+  void scanTurn(uint32_t now);
+  void readScan(int16_t found, uint32_t now);
+  void publish(uint32_t now);
 
   Print* log_ = nullptr;
   Connection connection_;
-  char ssid_[ssidMax + 1] = "";
-  char password_[passwordMax + 1] = "";
-  char joinedSsid_[ssidMax + 1] = "";
-  bool leaving_ = false;  // We dropped the link ourselves, so it isn't news.
+  Ssid ssid_ = "";
+  WifiPassword password_ = "";
+  Ssid trialSsid_ = "";
+  WifiPassword trialPassword_ = "";
+  Ssid joinedSsid_ = "";
+  std::atomic<uint8_t> ended_ {0};  // Why the radio last gave up. It says so from its own task.
+  bool leaving_ = false;            // We dropped the link ourselves, so it isn't news.
   bool saved_ = false;
   bool linkUp_ = false;
   bool joined_ = false;
   bool nameStarted_ = false;
   int8_t rssi_ = 0;
   uint32_t lastRssi_ = 0;
-  Print* scanOut_ = nullptr;
   Band band_ = Band::Auto;
+
+  Print* scanOut_ = nullptr;
+  bool scanWanted_ = false;
+  bool scanning_ = false;
+  uint8_t scanFailed_ = 0;
+  uint32_t scanTriedAt_ = 0;
+
+  HotspotNames names_;
+  WifiBox box_;
 };
 
 }  // namespace clover

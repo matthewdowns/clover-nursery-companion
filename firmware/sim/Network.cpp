@@ -1,10 +1,12 @@
 // The simulated Wi-Fi radio, router, mDNS and NVS flash. Joining takes 2 s and succeeds only with
 // the right password for a network in range while the router is up. A dropped router or a
-// weaker signal shows on the next poll, as on the board.
+// weaker signal shows on the next poll, as on the board. Also the hotspot's side of name lookups.
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <lwip/sockets.h>
 #include <cstring>
+#include <deque>
 #include <sstream>
 #include "Sim.h"
 
@@ -14,11 +16,15 @@ namespace {
 
 constexpr uint32_t joinMs = 2000;
 constexpr uint32_t scanMs = 1500;
+constexpr uint32_t leaveMs = 5;  // A disconnect takes effect a little later.
 
 struct Radio {
   wifi_mode_t mode = WIFI_MODE_NULL;
   bool joining = false;
   bool joined = false;
+  bool leaving = false;
+  uint32_t leaveAt = 0;
+  bool idle = false;  // Linked, but the router gave no address
   wl_status_t failed = WL_DISCONNECTED;
   uint32_t joinAt = 0;
   std::string ssid;
@@ -26,7 +32,22 @@ struct Radio {
   bool apOn = false;
   uint32_t scanDoneAt = 0;
   bool scanning = false;
+  WiFiEventFuncCb ended;  // Hears why a link ended, or didn't start
 } radio;
+
+// Why the radio gave up, in the core's codes
+constexpr uint8_t weLeft = 8, wrongPassword = 15, beaconLost = 200, notFound = 201, notAllowed = 211;
+
+void end(uint8_t reason, wl_status_t status) {
+  radio.joining = radio.joined = radio.idle = radio.leaving = false;
+  radio.failed = status;
+  arduino_event_info_t info {};
+  info.wifi_sta_disconnected.reason = reason;
+  if (radio.ended) radio.ended(ARDUINO_EVENT_WIFI_STA_DISCONNECTED, info);
+}
+
+int dnsSocket = -1;
+std::deque<std::string> lookups, answers;
 
 const sim::AccessPoint* inRange(const std::string& ssid) {
   // The "nowifi" test image never finds a network.
@@ -35,6 +56,15 @@ const sim::AccessPoint* inRange(const std::string& ssid) {
     if (ap.ssid == ssid) return &ap;
   }
   return nullptr;
+}
+
+// What a scan finds
+std::vector<sim::AccessPoint> seen() {
+  std::vector<sim::AccessPoint> list;
+  for (const sim::AccessPoint& ap : world().networks) {
+    if (world().routerUp && ap.fault != "hidden") list.push_back(ap);
+  }
+  return list;
 }
 
 bool before(uint32_t at) { return int32_t(world().nowMs - at) < 0; }
@@ -53,6 +83,10 @@ std::string unhex(const std::string& text) {
   std::string out;
   for (size_t i = 0; i + 1 < text.size(); i += 2) out += char(strtoul(text.substr(i, 2).c_str(), nullptr, 16));
   return out;
+}
+
+void aboutToWrite() {
+  if (world().cutAtWrite && --world().cutAtWrite == 0) sim::restart("power");
 }
 
 std::vector<std::string> split(const std::string& text, char by) {
@@ -90,26 +124,39 @@ wl_status_t WiFiClass::begin(const char* ssid, const char* passphrase, int32_t, 
   if (radio.mode == WIFI_MODE_NULL) radio.mode = WIFI_MODE_STA;
   radio.ssid = ssid ? ssid : "";
   radio.password = passphrase ? passphrase : "";
+  if (radio.joined || radio.idle) {
+    printf("[sim] the radio was still joined: on the board the loop would wait for it\n");
+    fflush(stdout);
+    std::_Exit(1);
+  }
   radio.joining = true;
-  radio.joined = false;
   radio.joinAt = world().nowMs + joinMs;
   return WL_DISCONNECTED;
 }
 
 bool WiFiClass::disconnect(bool, bool, unsigned long) {
-  radio.joining = radio.joined = false;
+  radio.joining = false;
   radio.failed = WL_DISCONNECTED;
+  if ((radio.joined || radio.idle) && !radio.leaving) {
+    radio.leaving = true;
+    radio.leaveAt = world().nowMs + leaveMs;
+  }
   return true;
 }
 
 wl_status_t WiFiClass::status() {
+  if (radio.leaving && !before(radio.leaveAt)) end(weLeft, WL_DISCONNECTED);
   if (radio.joining && !before(radio.joinAt)) {
     radio.joining = false;
     const sim::AccessPoint* ap = inRange(radio.ssid);
     if (!ap) {
-      radio.failed = WL_NO_SSID_AVAIL;
+      end(notFound, WL_NO_SSID_AVAIL);
     } else if (ap->password != radio.password) {
-      radio.failed = WL_CONNECT_FAILED;
+      end(wrongPassword, WL_CONNECT_FAILED);
+    } else if (ap->fault == "refuses") {
+      end(notAllowed, WL_CONNECT_FAILED);
+    } else if (ap->fault == "noaddress") {
+      radio.idle = true;
     } else {
       radio.joined = true;
     }
@@ -117,11 +164,10 @@ wl_status_t WiFiClass::status() {
   if (radio.joined) {
     const sim::AccessPoint* ap = inRange(radio.ssid);
     if (!ap || ap->password != radio.password) {
-      radio.joined = false;
-      radio.failed = WL_CONNECTION_LOST;
+      end(beaconLost, WL_CONNECTION_LOST);
     }
   }
-  return radio.joined ? WL_CONNECTED : radio.failed;
+  return radio.joined ? WL_CONNECTED : radio.idle ? WL_IDLE_STATUS : radio.failed;
 }
 
 int8_t WiFiClass::RSSI() {
@@ -145,15 +191,10 @@ bool WiFiClass::softAP(const char* ssid, const char* passphrase, int, int, int, 
   return true;
 }
 
-bool WiFiClass::softAPdisconnect(bool) {
-  radio.apOn = false;
-  return true;
-}
-
 uint8_t WiFiClass::softAPgetStationNum() { return 0; }
 
 int16_t WiFiClass::scanNetworks(bool, bool, bool, uint32_t, uint8_t, const char*, const uint8_t*) {
-  if (radio.mode == WIFI_MODE_AP || radio.mode == WIFI_MODE_NULL) return WIFI_SCAN_FAILED;
+  if (radio.mode == WIFI_MODE_AP || radio.mode == WIFI_MODE_NULL || radio.joining) return WIFI_SCAN_FAILED;
   radio.scanning = true;
   radio.scanDoneAt = world().nowMs + scanMs;
   return WIFI_SCAN_RUNNING;
@@ -162,13 +203,54 @@ int16_t WiFiClass::scanNetworks(bool, bool, bool, uint32_t, uint8_t, const char*
 int16_t WiFiClass::scanComplete() {
   if (!radio.scanning) return WIFI_SCAN_FAILED;
   if (before(radio.scanDoneAt)) return WIFI_SCAN_RUNNING;
-  return world().routerUp ? int16_t(world().networks.size()) : 0;
+  return int16_t(seen().size());
 }
 
 void WiFiClass::scanDelete() { radio.scanning = false; }
-String WiFiClass::SSID(uint8_t i) { return i < world().networks.size() ? String(world().networks[i].ssid) : String(); }
-int32_t WiFiClass::RSSI(uint8_t i) { return i < world().networks.size() ? world().networks[i].rssi : 0; }
-int32_t WiFiClass::channel(uint8_t i) { return i < world().networks.size() ? world().networks[i].channel : 0; }
+String WiFiClass::SSID(uint8_t i) { return i < seen().size() ? String(seen()[i].ssid) : String(); }
+int32_t WiFiClass::RSSI(uint8_t i) { return i < seen().size() ? seen()[i].rssi : 0; }
+int32_t WiFiClass::channel(uint8_t i) { return i < seen().size() ? seen()[i].channel : 0; }
+wifi_auth_mode_t WiFiClass::encryptionType(uint8_t i) {
+  return i < seen().size() && seen()[i].password.empty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
+}
+
+size_t WiFiClass::onEvent(WiFiEventFuncCb run, arduino_event_id_t) {
+  radio.ended = std::move(run);
+  return 1;
+}
+
+int lwipHere(int fd, void* out, unsigned* size);  // In Http.cpp, which can't see lwIP's types
+int lwipThere(int fd, void* out, unsigned* size);
+int lwip_getsockname(int fd, sockaddr* out, socklen_t* size) { return lwipHere(fd, out, size); }
+int lwip_getpeername(int fd, sockaddr* out, socklen_t* size) { return lwipThere(fd, out, size); }
+
+// lwIP's UDP calls, for name lookups on the hotspot
+int lwip_socket(int, int, int) { return dnsSocket = 900; }
+
+int lwip_bind(int, const sockaddr* at, socklen_t) {
+  const sockaddr_in& to = *reinterpret_cast<const sockaddr_in*>(at);
+  const uint8_t hotspot[4] = {192, 168, 4, 1};
+  return radio.apOn && ntohs(to.sin_port) == 53 && memcmp(&to.sin_addr, hotspot, 4) == 0 ? 0 : -1;
+}
+
+int lwip_close(int) {
+  dnsSocket = -1;
+  return 0;
+}
+
+ssize_t lwip_recvfrom(int, void* out, size_t size, int, sockaddr*, socklen_t*) {
+  if (lookups.empty()) return -1;
+  const std::string packet = lookups.front();
+  lookups.pop_front();
+  size = std::min(size, packet.size());
+  memcpy(out, packet.data(), size);
+  return ssize_t(size);
+}
+
+ssize_t lwip_sendto(int, const void* data, size_t size, int, const sockaddr*, socklen_t) {
+  answers.emplace_back(static_cast<const char*>(data), size);
+  return ssize_t(size);
+}
 
 bool MDNSResponder::begin(const char* name) { return name && *name; }
 void MDNSResponder::end() {}
@@ -191,6 +273,7 @@ void Preferences::end() { open_ = false; }
 
 bool Preferences::clear() {
   if (!open_ || readOnly_) return false;
+  aboutToWrite();
   for (auto it = world().nvs.begin(); it != world().nvs.end();) {
     it = it->first.rfind(space_ + "/", 0) == 0 ? world().nvs.erase(it) : std::next(it);
   }
@@ -199,6 +282,7 @@ bool Preferences::clear() {
 }
 
 bool Preferences::remove(const char* key) {
+  aboutToWrite();
   if (!open_ || readOnly_ || !world().nvs.erase(space_ + "/" + key)) return false;
   sim::nvsChanged();
   return true;
@@ -208,6 +292,7 @@ bool Preferences::isKey(const char* key) { return open_ && world().nvs.count(spa
 
 size_t Preferences::putString(const char* key, const char* value) {
   if (!open_ || readOnly_ || strlen(key) > 15) return 0;
+  aboutToWrite();
   world().nvs[space_ + "/" + key] = value;
   sim::nvsChanged();
   return strlen(value);
@@ -226,11 +311,24 @@ namespace sim {
 bool hotspotOn() { return radio.apOn; }
 bool wifiJoined() { return radio.joined; }
 
+bool askName(const std::string& packet) {
+  if (dnsSocket < 0) return false;
+  lookups.push_back(packet);
+  return true;
+}
+
+std::string nameAnswer() {
+  if (answers.empty()) return "";
+  const std::string packet = answers.front();
+  answers.pop_front();
+  return packet;
+}
+
 std::string saveNetworks() {
   std::string text;
   for (const AccessPoint& ap : world().networks) {
-    text += ap.ssid + "\t" + ap.password + "\t" + std::to_string(ap.rssi) + "\t" + (ap.fiveGHz ? "5" : "2") + "\t" +
-            std::to_string(ap.channel) + "\n";
+    text += hex(ap.ssid) + "\t" + hex(ap.password) + "\t" + std::to_string(ap.rssi) + "\t" + (ap.fiveGHz ? "5" : "2") + "\t" +
+            std::to_string(ap.channel) + "\t" + ap.fault + "\n";
   }
   return hex(text);
 }
@@ -239,7 +337,8 @@ void loadNetworks(const std::string& saved) {
   world().networks.clear();
   for (const std::string& line : split(unhex(saved), '\n')) {
     const std::vector<std::string> f = split(line, '\t');
-    if (f.size() == 5) world().networks.push_back({f[0], f[1], atoi(f[2].c_str()), f[3] == "5", atoi(f[4].c_str())});
+    if (f.size() < 5) continue;
+    world().networks.push_back({unhex(f[0]), unhex(f[1]), atoi(f[2].c_str()), f[3] == "5", atoi(f[4].c_str()), f.size() > 5 ? f[5] : ""});
   }
 }
 

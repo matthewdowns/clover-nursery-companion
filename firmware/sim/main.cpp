@@ -40,6 +40,9 @@ constexpr uint32_t crashAtMs = 5000;  // A "crash" image crashes this long after
 std::string lastUpload;  // The status line of the last !upload
 std::string lastStatus;  // The status line of the last !http, and its body
 std::string lastBody;
+std::string lastHead;
+bool atHotspot = false;  // Where the phone that asks is
+std::string askedHost;
 
 long long realMs() {
   return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - started).count();
@@ -151,6 +154,8 @@ void help() {
        "  !down / !up                    hold or release the button\n"
        "  !wait <seconds>                jump ahead in simulated time\n"
        "  !reset power|brownout|crash|watchdog   reboot as if that happened\n"
+       "  !cut <n>                       cut the power at the nth change to the settings from now, before\n"
+       "                                 it takes effect\n"
        "  !unplug <part>, !plug <part>   pod (both pod boards), co2, voc, light or clock\n"
        "  !coincell dead|good            the clock's coin cell; a dead one loses the time at the next power cut\n"
        "  !jam [stuck]                   a part holds SDA low: freed by clocking, or for good with stuck\n"
@@ -158,8 +163,11 @@ void help() {
        "  !ntp [YYYY-MM-DDTHH:MM:SSZ]    deliver internet time, once SNTP has started; with a time,\n"
        "                                 the world's time jumps to it first\n"
        "  !clockdrift <seconds>          put the DS3231 that far ahead (or behind, if negative)\n"
-       "  !network <name> <password> [dBm] [2.4|5]   a Wi-Fi network in range; quote names with\n"
-       "                                 spaces, and use - for no password\n"
+       "  !network <name> <password> [dBm] [2.4|5|<channel>] [hidden|noaddress|refuses]   a Wi-Fi\n"
+       "                                 network in range; quote names with spaces, write odd bytes as\n"
+       "                                 \\xNN, and use - for no password\n"
+       "  !network <name> gone           it goes out of range\n"
+       "  !lookup <name>                 look up a name as a phone on the setup hotspot does\n"
        "  !router down|up                every network goes out of range, or comes back\n"
        "  !rssi <dBm>                    every network's signal strength\n"
        "  !wipe                          erase the flash, as on a new board\n"
@@ -171,6 +179,8 @@ void help() {
        "                                 request to join, and $TOKEN for the one that starts over\n"
        "  !http as <name>                be another phone from here on, with a token of its own\n"
        "  !http forget                   the phone loses its token\n"
+       "  !http at hotspot|home [host]   ask over the setup hotspot or home Wi-Fi from here on,\n"
+       "                                 perhaps for another host. A restart brings it back home\n"
        "  !room <what> <value>           co2 (ppm), temperature (C), humidity (%), voc and nox (raw\n"
        "                                 SGP41 signals: VOC about 30000 in clean air, lower is worse), lux\n"
        "  !expect light <colour>         stop unless both flowers show that status: green, red, blue, amber,\n"
@@ -184,6 +194,7 @@ void help() {
        "  !expect status <text>          the last !http's status line starts with that, such as 200\n"
        "  !expect body <text>            its body contains that\n"
        "  !expect nobody <text>          its body doesn't\n"
+       "  !expect head <text>            its headers contain that\n"
        "  !quit                          leave\n"
        "Anything else goes to the device console. Try help.");
 }
@@ -219,7 +230,14 @@ void askApi(std::istringstream& words) {
     sim::nvsChanged();
     return;
   }
-  if ((method != "GET" && method != "POST") || path.empty()) fail("use !http GET|POST <path> [body], !http as <name>, or !http forget");
+  if (method == "at") {
+    if (path != "hotspot" && path != "home") fail("use !http at hotspot|home [host]");
+    atHotspot = path == "hotspot";
+    askedHost.clear();
+    words >> askedHost;
+    return;
+  }
+  if ((method != "GET" && method != "POST") || path.empty()) fail("use !http GET|POST <path> [body], !http as <name>, !http at hotspot|home or !http forget");
   std::getline(words >> std::ws, body);
   // $CODE is the setup code, which a parent would read from the console.
   char code[clover::Access::codeDigits + 1] = "";
@@ -231,12 +249,14 @@ void askApi(std::istringstream& words) {
   std::map<std::string, std::string> headers;
   if (!world().nvs[phoneToken()].empty()) headers["Cookie"] = "clover=" + world().nvs[phoneToken()];
   if (method == "POST") {
-    headers["Origin"] = "http://clover.local";
+    headers["Origin"] = "http://" + (!askedHost.empty() ? askedHost : atHotspot ? "192.168.4.1" : "clover.local");
     headers["Content-Type"] = "application/json";
     headers["X-Clover"] = "1";
   }
+  if (!askedHost.empty()) headers["Host"] = askedHost;
   lastBody.clear();
-  lastStatus = sim::http(method, path, headers, body, lastBody, SIZE_MAX, &head);
+  lastStatus = sim::http(method, path, headers, body, lastBody, SIZE_MAX, &head, atHotspot);
+  lastHead = head;
   const size_t at = head.find("Set-Cookie: clover=");
   if (at != std::string::npos) {
     world().nvs[phoneToken()] = head.substr(at + 19, 32);
@@ -247,6 +267,41 @@ void askApi(std::istringstream& words) {
   keep("$REQUEST", "\"request\":([0-9]+)");
   keep("$SECRET", "\"secret\":\"([0-9a-f]{32})\"");
   note(method + " " + path + ": " + lastStatus + (lastBody.empty() ? "" : ", " + lastBody));
+}
+
+// \xNN is one byte, for names that aren't text.
+std::string unescaped(const std::string& text) {
+  std::string out;
+  for (size_t i = 0; i < text.size(); ++i) {
+    if (text.compare(i, 2, "\\x") == 0 && i + 3 < text.size()) {
+      out += char(strtoul(text.substr(i + 2, 2).c_str(), nullptr, 16));
+      i += 3;
+    } else {
+      out += text[i];
+    }
+  }
+  return out;
+}
+
+// Asks the hotspot's name server for an IPv4 address, and says what came back.
+void lookUp(const std::string& name) {
+  world().said.clear();
+  std::string packet("\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00", 12);
+  std::istringstream labels(name);
+  std::string label;
+  while (std::getline(labels, label, '.')) packet += char(label.size()) + label;
+  packet += std::string("\0\0\x01\0\x01", 5);
+  std::string answer = "no answer";
+  if (sim::askName(packet)) {
+    run(0.01);
+    const std::string reply = sim::nameAnswer();
+    if (reply.size() > 16) {
+      answer.clear();
+      for (size_t i = reply.size() - 4; i < reply.size(); ++i) answer += (answer.empty() ? "" : ".") + std::to_string(uint8_t(reply[i]));
+    }
+  }
+  world().said += name + " is " + answer + "\n";
+  note(name + " is " + answer);
 }
 
 // Returns false to leave.
@@ -357,15 +412,27 @@ bool handle(const std::string& raw) {
   } else if (command == "network") {
     sim::AccessPoint ap;
     std::string band;
-    if (!(words >> std::quoted(ap.ssid) >> std::quoted(ap.password))) fail("use !network <name> <password> [dBm] [2.4|5]");
-    if (ap.password == "-") ap.password.clear();
-    words >> ap.rssi >> band;
+    // A backslash is only ever \xNN here.
+    if (!(words >> std::quoted(ap.ssid, '"', '\0') >> std::quoted(ap.password, '"', '\0'))) {
+      fail("use !network <name> <password> [dBm] [2.4|5|<channel>] [hidden|noaddress|refuses]");
+    }
+    const std::string typed = ap.ssid;
+    ap.ssid = unescaped(ap.ssid);
+    ap.password = ap.password == "-" ? "" : unescaped(ap.password);
+    const bool gone = ap.password == "gone";
+    words >> ap.rssi >> band >> ap.fault;
     ap.fiveGHz = band != "2.4";
-    ap.channel = ap.fiveGHz ? 36 : 6;
+    ap.channel = !ap.fiveGHz ? 6 : atoi(band.c_str()) > 14 ? atoi(band.c_str()) : 36;
     auto& list = world().networks;
     for (auto it = list.begin(); it != list.end();) it = it->ssid == ap.ssid ? list.erase(it) : std::next(it);
-    list.push_back(ap);
-    note("network " + ap.ssid + " in range");
+    if (!gone) list.push_back(ap);
+    note("network " + typed + (gone ? " gone" : " in range"));
+  } else if (command == "cut") {
+    if (!(words >> world().cutAtWrite) || world().cutAtWrite < 1) fail("use !cut <n>");
+  } else if (command == "lookup") {
+    std::string name;
+    words >> name;
+    lookUp(name);
   } else if (command == "router") {
     std::string state;
     words >> state;
@@ -477,6 +544,8 @@ bool handle(const std::string& raw) {
     } else if (what == "body" || what == "nobody") {
       const bool found = lastBody.find(rest) != std::string::npos;
       if (found != (what == "body")) fail("expected " + rest + (found ? " not" : "") + " in the body " + lastBody);
+    } else if (what == "head") {
+      if (lastHead.find(rest) == std::string::npos) fail("expected " + rest + " in the headers " + lastHead);
     } else if (what == "step") {
       std::istringstream values(rest);
       std::string direction;
@@ -503,7 +572,7 @@ bool handle(const std::string& raw) {
              " mA, saw " + std::to_string(int(seen + 0.5)) + " mA");
       }
     } else {
-      fail("use !expect light, said, flower, flowers, current, peak, step, upload, status, body or nobody");
+      fail("use !expect light, said, flower, flowers, current, peak, step, upload, status, body, nobody or head");
     }
   } else {
     printf("Unknown simulator command !%s\n", command.c_str());
@@ -593,7 +662,7 @@ int main(int argc, char** argv) {
   std::string reason = "power";
   std::string hardware;
   std::string flash;
-  int web = 0, lan = 0;
+  int web = 0, lan = 0, hotspot = 0;
   for (int i = 1; i + 1 < argc; i += 2) {
     const std::string key = argv[i];
     const std::string value = argv[i + 1];
@@ -604,6 +673,7 @@ int main(int argc, char** argv) {
     else if (key == "--flash") flash = value;
     else if (key == "--web") web = atoi(value.c_str());
     else if (key == "--lan") lan = atoi(value.c_str());
+    else if (key == "--hotspot") hotspot = atoi(value.c_str());
   }
   sim::World& w = sim::world();
   w.reason = reason == "brownout"  ? ESP_RST_BROWNOUT
@@ -632,6 +702,13 @@ int main(int argc, char** argv) {
       return 2;
     }
     printf("[sim] serving on port %d\n", port);
+  }
+  if (hotspot) {
+    if (!sim::listenOn(hotspot, false, true)) {
+      fprintf(stderr, "[sim] port %d is in use\n", hotspot);
+      return 2;
+    }
+    printf("[sim] the setup hotspot is on port %d\n", hotspot);
   }
   runner::startWatchdog();
   if (script.empty()) return runner::runInteractive();

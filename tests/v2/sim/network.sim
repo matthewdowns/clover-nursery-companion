@@ -33,19 +33,82 @@ status
 !rssi -55
 !wait 2
 
-# A new network: a short password is refused; a good one is saved and joined, on 2.4 GHz.
+# A new network: a short password is refused; a good one is joined, on 2.4 GHz, and then saved.
 !network Cottage cottage-pass -60 2.4
 wifi set Cottage short
-!expect said Not saved: a Wi-Fi password is 8 to 63 characters
+!expect said Not tried: a Wi-Fi password is 8 to 63 characters
 wifi set Cottage cottage-pass
-!expect said Saved Cottage. Joining it.
+!expect said Trying Cottage. It's saved once it joins.
 !wait 3
 !expect said Wi-Fi: left Home.
 !expect said Wi-Fi: joined Cottage, -60 dBm, 2.4 GHz channel 6.
+!expect said Wi-Fi: saved Cottage.
 wifi scan
 !wait 2
 !expect said 2 networks:
 !expect said Cottage
+
+# One that can't be joined says why, and the board goes back to the one it had.
+wifi set Cottage cottage-pasS
+!wait 7
+!expect said Wi-Fi: couldn't join Cottage: wrong password. Keeping the old network.
+!expect said Wi-Fi: joined Cottage
+wifi set "Oak House" oak-password
+!wait 7
+!expect said Wi-Fi: couldn't join Oak House: it wasn't found. Keeping the old network.
+!expect said Wi-Fi: joined Cottage
+!network Lodge lodge-password -60 5 noaddress
+wifi set Lodge lodge-password
+!wait 19
+wifi
+!expect said Wi-Fi: trying a new network, network Cottage
+!wait 5
+!expect said Wi-Fi: couldn't join Lodge: the router gave no address. Keeping the old network.
+!expect said Wi-Fi: joined Cottage
+!network Barn barn-password -60 5 refuses
+wifi set Barn barn-password
+!wait 7
+!expect said Wi-Fi: couldn't join Barn: it refused. Keeping the old network.
+!expect said Wi-Fi: joined Cottage
+
+# The power goes in the middle of a try, just before the new network is saved, and just after.
+wifi set Home home-password
+!wait 1
+!reset power
+!wait 3
+!expect said Wi-Fi: joined Cottage
+!cut 1
+wifi set Home home-password
+!wait 5
+!wait 5
+!expect said Wi-Fi: joined Cottage
+wifi set Home home-password
+!wait 3
+!expect said Wi-Fi: saved Home.
+!reset power
+!wait 3
+!expect said Wi-Fi: joined Home
+
+# Names of any bytes, open networks, and hidden ones, which a scan doesn't show
+!network "Caf\xc3\xa9 \xf0\x9f\x90\x87" "p\xc3\xa4ssword" -50
+!network "Bad\xff\x1bname" - -45 2.4
+!network Attic attic-password -70 2.4 hidden
+wifi scan
+!wait 2
+!expect said Café 🐇
+!expect said Bad��name
+wifi set "Café 🐇" "p\xc3\xa4ssword"
+!wait 7
+!expect said wrong password
+wifi set "Café 🐇" "pässword"
+!wait 3
+!expect said Wi-Fi: saved Café 🐇.
+!reset power
+!wait 3
+!expect said Wi-Fi: joined Café 🐇
+wifi set Attic attic-password
+!wait 3
+!expect said Wi-Fi: joined Attic
 
 # A quoted password keeps its spaces, even at either end. The longest name and password fit.
 !network "Two words" " spaced pass "
@@ -64,7 +127,7 @@ reboot
 !wait 3
 !expect said Wi-Fi: joined Cottage
 
-# A 10-second hold starts the setup hotspot: blue, then it closes after 15 minutes and rejoins.
+# A 10-second hold starts the setup hotspot beside home Wi-Fi: blue, then it closes after 15 minutes.
 !down
 !wait 10.1
 !up
@@ -74,11 +137,35 @@ reboot
 !expect light blue
 !wait 5
 wifi
+!expect said Wi-Fi: connected to Cottage
 !expect said Hotspot: Clover setup
 !wait 900
 !expect said Setup hotspot off.
+wifi
+!expect said Wi-Fi: connected to Cottage
+
+# On a radar channel, the hotspot runs alone.
+!network Tower tower-password -50 100
+wifi set Tower tower-password
 !wait 3
-!expect said Wi-Fi: joined Cottage
+!expect said Wi-Fi: joined Tower, -50 dBm, 5 GHz channel 100.
+hotspot
+!wait 1
+!expect said Wi-Fi: left Tower.
+!expect said Setup hotspot on
+!wait 900
+!expect said Setup hotspot off.
+!wait 3
+!expect said Wi-Fi: joined Tower
+
+# On the hotspot every name is Clover, and nowhere else.
+!lookup captive.apple.com
+!expect said captive.apple.com is no answer
+hotspot
+!wait 1
+!lookup captive.apple.com
+!expect said captive.apple.com is 192.168.4.1
+!wait 900
 
 # Forgetting the network starts the hotspot, with no time limit.
 wifi forget
@@ -86,12 +173,21 @@ wifi forget
 !expect said Setup hotspot on: Clover setup. It stays on until a home network is saved.
 !wait 1800
 wifi
-!expect said Wi-Fi: setup hotspot, no home network saved
+!expect said Wi-Fi: idle, no home network saved
+!expect said Hotspot: Clover setup, 0 connected
 
-# A new board, with nothing in flash, starts in the hotspot.
+# A new board, with nothing in flash, starts in the hotspot. It stays for 2 minutes after joining.
 !wipe
 !reset power
 !wait 1
 !expect said Setup hotspot on: Clover setup. It stays on until a home network is saved.
 !press
 !expect light blue
+wifi set Home home-password
+!wait 3
+!expect said Wi-Fi: saved Home.
+!wait 115
+wifi
+!expect said Hotspot: Clover setup
+!wait 10
+!expect said Setup hotspot off.

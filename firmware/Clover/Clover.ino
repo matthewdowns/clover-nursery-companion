@@ -408,8 +408,8 @@ void cmdWifi(Print& out, const char* args) {
     network.printStatus(out, millis());
   } else if (strncmp(args, "set ", 4) == 0) {
     const char* p = args + 4;
-    char ssid[Network::ssidMax + 1];
-    char password[Network::passwordMax + 2] = "";
+    Ssid ssid;
+    char password[passwordMax + 2] = "";
     const char* why = "";
     bool ok = takeWord(p, ssid, sizeof ssid);
     if (ok && *p == '"') {
@@ -425,23 +425,26 @@ void cmdWifi(Print& out, const char* args) {
     }
     if (!ok) {
       out.println("Use: wifi set <network> <password>. Quote a name or password with spaces in it.");
-    } else if (network.save(ssid, password, why)) {
-      out.printf("Saved %s. Joining it.\n", ssid);
+    } else if (network.join(ssid, password, why)) {
+      ShownName name;
+      showName(ssid, name);
+      out.printf("Trying %s. It's saved once it joins.\n", name);
     } else {
-      out.printf("Not saved: %s.\n", why);
+      out.printf("Not tried: %s.\n", why);
     }
+    memset(password, 0, sizeof password);
   } else if (strcmp(args, "forget") == 0) {
     network.forget();
     out.println("Home network forgotten. The setup hotspot starts.");
   } else if (strcmp(args, "scan") == 0) {
-    out.println(network.scan(out) ? "Scanning." : "Can't scan now: wait for the last scan.");
+    out.println(network.scan(out) ? "Scanning." : "Already scanning.");
   } else {
     out.println("Use: wifi, wifi set <network> <password>, wifi forget or wifi scan");
   }
 }
 
 void cmdHotspot(Print& out, const char*) {
-  network.startHotspot();
+  network.startHotspot(HotspotBy::Console);
   out.println("Starting the setup hotspot.");
 }
 
@@ -565,7 +568,7 @@ void handleEvents(uint32_t now) {
   for (Event event = events.pop(); event != Event::None; event = events.pop()) {
     switch (event) {
       case Event::ShowStatus: statusLight.show(now); break;
-      case Event::HotspotRequested: network.startHotspot(); break;
+      case Event::HotspotRequested: network.startHotspot(HotspotBy::Button); break;
       case Event::None: break;
     }
   }

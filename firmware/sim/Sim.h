@@ -37,6 +37,7 @@ struct AccessPoint {
   int rssi = -55;
   bool fiveGHz = true;
   int channel = 36;
+  std::string fault;  // Or "hidden", "noaddress" or "refuses"
 };
 
 // Parts that can be unplugged. The pod is the CO2 board and the VOC board together.
@@ -67,7 +68,7 @@ struct World {
   double stripStepMilliamps = 0;  // The biggest rise from one frame to the next since the last !expect step
   std::string stripFault;         // A frame the firmware should never have sent
   // Wi-Fi: a set-up home network by default, saved in flash and in range.
-  std::vector<AccessPoint> networks {{"Home", "home-password", -55, true, 36}};
+  std::vector<AccessPoint> networks {{"Home", "home-password", -55, true, 36, ""}};
   bool routerUp = true;
   std::map<std::string, std::string> nvs {{"wifi/ssid", "Home"}, {"wifi/pass", "home-password"}};
   // Two app slots. Each holds an image of a kind: good, crash (crashes 5 s after boot) or nowifi
@@ -76,6 +77,7 @@ struct World {
   int otaNext = 0;
   std::string slotKind[2] = {"good", "empty"};
   int slotState[2] = {2, 0};  // esp_ota_img_states_t: 2 is valid
+  int cutAtWrite = 0;  // The power is cut just before that many more settings are written. 0 for never
   std::string said;   // Console output since the last check.
   std::string input;  // Typed text waiting for the firmware console.
 };
@@ -96,6 +98,10 @@ std::string saveFlash();
 void loadFlash(const std::string& hex);
 bool hotspotOn();
 bool wifiJoined();
+// A name lookup from a phone on the hotspot. False if nothing listens there. The answer comes a few
+// passes later, or stays empty.
+bool askName(const std::string& packet);
+std::string nameAnswer();
 
 // Updates, in Ota.cpp.
 void bootloader();  // Picks the slot to run, and rolls back a trial that rebooted.
@@ -106,12 +112,14 @@ void loadOta(const std::string& saved);
 // With stallAt, the sender goes quiet after that many bytes of the body.
 // The same server also answers this computer's browsers once listenOn() has opened a port. serveHttp()
 // takes one turn of the server's task and is called between passes of the loop. In Http.cpp.
-bool listenOn(int port, bool everyone);  // everyone: phones on this network too, not only this computer
+// everyone: phones on this network too, not only this computer. hotspot: this port is the setup
+// hotspot's side of the board, and only answers while the hotspot is on.
+bool listenOn(int port, bool everyone, bool hotspot = false);
 void serveHttp();
 bool httpBusy();  // A request is being handled, perhaps waiting on a slow sender
 std::string http(const std::string& method, const std::string& uri,
                  const std::map<std::string, std::string>& headers, const std::string& body, std::string& reply,
-                 size_t stallAt = SIZE_MAX, std::string* head = nullptr);
+                 size_t stallAt = SIZE_MAX, std::string* head = nullptr, bool hotspot = false);
 
 // The storage partition, in Flash.cpp, kept in a file if one is named.
 bool openFlash(const std::string& path);

@@ -62,6 +62,7 @@ struct Phone {
   std::string in;                // Arrived and not read yet
   std::string out;               // What an in-process request got back
   size_t stallAt = SIZE_MAX;     // Bytes of the body before an in-process sender goes quiet
+  bool hotspot = false;          // It came in over the setup hotspot.
   bool async = false;
   httpd_recv_func_t recv = nullptr;  // The firmware's own way to read from it
   uint64_t used = 0;
@@ -81,8 +82,13 @@ httpd_config_t config;
 std::vector<Route> routes;
 std::map<int, Phone> phones;
 std::deque<std::function<void()>> work;
-Socket listener = INVALID_SOCKET;
-int port = 0;
+// The board has one port on two networks. Here each network has a port of its own.
+struct Listener {
+  Socket socket = INVALID_SOCKET;
+  int port = 0;
+  bool hotspot = false;
+};
+Listener listeners[2];
 int nextFd = 54;  // The first the board gives out
 uint64_t uses = 0;
 int slotsHeld = 0;
@@ -261,11 +267,15 @@ bool handleOne(int fd) {
   return true;
 }
 
-void acceptOne() {
+void acceptOne(const Listener& at) {
   sockaddr_storage from {};
   SocketSize size = sizeof from;
-  const Socket socket = accept(listener, reinterpret_cast<sockaddr*>(&from), &size);
+  const Socket socket = accept(at.socket, reinterpret_cast<sockaddr*>(&from), &size);
   if (socket == INVALID_SOCKET) return;
+  if (at.hotspot && !sim::hotspotOn()) {
+    closesocket(socket);
+    return;
+  }
   size_t open = 0;
   for (const auto& entry : phones) open += entry.second.socket != INVALID_SOCKET;
   if (open >= config.max_open_sockets) {
@@ -286,6 +296,8 @@ void acceptOne() {
   phone.fd = nextFd++;
   phone.socket = socket;
   phone.used = ++uses;
+  phone.hotspot = at.hotspot;
+  const std::string board = at.hotspot ? "192.168.4.1" : "clover.local";
   // This computer's address and names stand for the board's, so the firmware's checks see its own.
   sockaddr_in here {};
   SocketSize hereSize = sizeof here;
@@ -294,9 +306,9 @@ void acceptOne() {
   inet_ntop(AF_INET, &here.sin_addr, address, sizeof address);
   gethostname(name, sizeof name - 1);
   for (const std::string& own : {std::string(address), std::string("localhost"), std::string("127.0.0.1"), std::string(name)}) {
-    const std::string at = lower(own) + ":" + std::to_string(port);
-    phone.names[at] = "clover.local";
-    phone.names["http://" + at] = "http://clover.local";
+    const std::string name = lower(own) + ":" + std::to_string(at.port);
+    phone.names[name] = board;
+    phone.names["http://" + name] = "http://" + board;
   }
   phones[phone.fd] = phone;
   phones[phone.fd].recv = [](httpd_handle_t, int fd, char* out, size_t size, int flags) {
@@ -313,11 +325,24 @@ void serveOnce() {
     next();
     --slotsHeld;  // Held until the call returns, as on the board
   }
-  if (listener == INVALID_SOCKET) return;
-  std::vector<pollfd> polled(1);
-  polled[0].fd = listener;
-  polled[0].events = POLLIN;
-  std::vector<int> fds(1, -1);
+  std::vector<int> cutOff;
+  for (const auto& entry : phones) {
+    if (entry.second.hotspot && entry.second.socket != INVALID_SOCKET && !sim::hotspotOn()) cutOff.push_back(entry.first);
+  }
+  for (int fd : cutOff) {
+    if (!phones.at(fd).async) drop(fd);
+  }
+  std::vector<pollfd> polled;
+  std::vector<int> fds;
+  for (const Listener& at : listeners) {
+    if (at.socket == INVALID_SOCKET) continue;
+    pollfd p {};
+    p.fd = at.socket;
+    p.events = POLLIN;
+    polled.push_back(p);
+    fds.push_back(-1 - int(&at - listeners));
+  }
+  if (polled.empty()) return;
   for (const auto& entry : phones) {
     if (entry.second.async || entry.second.socket == INVALID_SOCKET) continue;
     pollfd p {};
@@ -331,7 +356,7 @@ void serveOnce() {
 #else
   const int ready = poll(polled.data(), nfds_t(polled.size()), 0);
 #endif
-  for (size_t i = 1; i < fds.size(); ++i) {
+  for (size_t i = 0; i < fds.size(); ++i) {
     if (!phones.count(fds[i])) continue;
     Phone& phone = phones.at(fds[i]);
     const bool arrived = ready > 0 && polled[i].revents;
@@ -339,7 +364,9 @@ void serveOnce() {
     phone.used = ++uses;
     if ((arrived && !fill(phone, 0)) || !handleOne(fds[i])) drop(fds[i]);
   }
-  if (ready > 0 && (polled[0].revents & POLLIN)) acceptOne();
+  for (size_t i = 0; ready > 0 && i < fds.size() && fds[i] < 0; ++i) {
+    if (polled[i].revents & POLLIN) acceptOne(listeners[-1 - fds[i]]);
+  }
 }
 
 Aux& auxOf(httpd_req_t* r) { return *static_cast<Aux*>(r->aux); }
@@ -519,15 +546,34 @@ int lwip_setsockopt(int fd, int, int, const void*, unsigned) {
   return setsockopt(phone->second.socket, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&on), sizeof on);
 }
 
+// The two ends of a phone's connection, as the board sees them: IPv4 inside IPv6.
+static int oneEnd(int fd, void* out, unsigned* size, int last) {
+  const auto phone = phones.find(fd);
+  if (phone == phones.end() || *size < 28) return -1;
+  uint8_t end[28] = {28, 10};  // lwIP's sockaddr_in6
+  end[18] = end[19] = 0xFF;
+  const uint8_t address[4] = {192, 168, uint8_t(phone->second.hotspot ? 4 : 1), uint8_t(last)};
+  memcpy(end + 20, address, 4);
+  memcpy(out, end, sizeof end);
+  *size = sizeof end;
+  return 0;
+}
+
+int lwipHere(int fd, void* out, unsigned* size) {
+  const auto phone = phones.find(fd);
+  return oneEnd(fd, out, size, phone != phones.end() && phone->second.hotspot ? 1 : 50);
+}
+
+int lwipThere(int fd, void* out, unsigned* size) { return oneEnd(fd, out, size, 2); }
+
 namespace sim {
 
-bool listenOn(int wanted, bool everyone) {
+bool listenOn(int wanted, bool everyone, bool hotspot) {
 #ifdef _WIN32
   WSADATA data;
   WSAStartup(MAKEWORD(2, 2), &data);
 #endif
-  port = wanted;
-  listener = socket(AF_INET, SOCK_STREAM, 0);
+  Socket listener = socket(AF_INET, SOCK_STREAM, 0);
   const int on = 1;
 #ifndef _WIN32
   setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on);
@@ -539,6 +585,7 @@ bool listenOn(int wanted, bool everyone) {
   at.sin_port = htons(uint16_t(wanted));
   if (bind(listener, reinterpret_cast<sockaddr*>(&at), sizeof at) != 0 || listen(listener, 5) != 0) return false;
   setNonBlocking(listener);
+  listeners[hotspot ? 1 : 0] = {listener, wanted, hotspot};
   return true;
 }
 
@@ -547,7 +594,7 @@ bool listenOn(int wanted, bool everyone) {
 bool httpBusy() { return busy; }
 
 void serveHttp() {
-  if (!serving || (listener == INVALID_SOCKET && work.empty())) return;
+  if (!serving || (listeners[0].socket == INVALID_SOCKET && listeners[1].socket == INVALID_SOCKET && work.empty())) return;
   busy = true;
   serveOnce();
   busy = false;
@@ -555,14 +602,16 @@ void serveHttp() {
 
 // A request made inside the simulator, through the same parser and the same handlers.
 std::string http(const std::string& method, const std::string& uri, const std::map<std::string, std::string>& headers,
-                 const std::string& body, std::string& reply, size_t stallAt, std::string* head) {
+                 const std::string& body, std::string& reply, size_t stallAt, std::string* head, bool hotspot) {
   if (!serving) return "no server";
+  if (hotspot && !hotspotOn()) return "no hotspot";
   const int fd = nextFd++;
   Phone& phone = phones[fd];
   phone.fd = fd;
   phone.stallAt = stallAt;
+  phone.hotspot = hotspot;
   phone.in = method + " " + uri + " HTTP/1.1\r\nContent-Length: " + std::to_string(body.size()) + "\r\n";
-  if (!headers.count("Host")) phone.in += "Host: clover.local\r\n";
+  if (!headers.count("Host")) phone.in += hotspot ? "Host: 192.168.4.1\r\n" : "Host: clover.local\r\n";
   for (const auto& header : headers) phone.in += header.first + ": " + header.second + "\r\n";
   phone.in += "\r\n" + body;
   handleOne(fd);
