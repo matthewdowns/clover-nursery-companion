@@ -1299,6 +1299,30 @@ void droppedTests() {
   tend(timeless);
   assert(timeless.get("changes") == 200 && timeless.says("\"removedAt\":1798000"));
   assert(timeless.save(only("putBack", a)) == "saved" && timeless.says("mitten"));
+
+  // After a restart, the time may come in the middle of the work that began without it. The text still
+  // goes now, and not a day later.
+  board::blank();
+  {
+    Board first;
+    assert(first.save(create(a, note)) == "saved" && first.save(only("remove", a)) == "saved");
+  }
+  const std::vector<uint8_t> bytes = board::chip.bytes;
+  const std::map<string, string> nvs = board::nvs;
+  bool idle = false;  // The work was over before the time came.
+  for (uint32_t turns = 0; !idle; ++turns) {
+    board::chip.bytes = bytes;
+    board::nvs = nvs;
+    Board next(false);
+    for (uint32_t i = 0; i < turns; ++i) {
+      const uint32_t rest = next.task.turn(next.now);
+      idle = rest == StoreTask::idleMs;
+      next.now += rest;
+    }
+    next.setTime(start + 31 * 86400, TimeQuality::Synced);
+    tend(next);
+    assert(next.get("changes?versions=all") == 200 && next.says(a) && !next.says("owl"));
+  }
 }
 
 // Starting over. Text that mustn't be found on the chip afterwards:

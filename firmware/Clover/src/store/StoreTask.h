@@ -71,8 +71,9 @@ class StoreTask {
   bool erasing_ = false;
   bool refused_ = false;  // By flash, at triedAt_
   bool tending_ = false;
-  bool tended_ = false;        // Once since start-up
-  bool tendedInTime_ = false;  // And with a time that can be trusted
+  bool tendingInTime_ = false;  // And it began with a time that can be trusted
+  bool tended_ = false;         // Once since start-up
+  bool tendedInTime_ = false;   // And with such a time
   uint8_t tendRefusals_ = 0;
   uint32_t sampledAt_ = 0;
   uint32_t measuredAt_ = 0;

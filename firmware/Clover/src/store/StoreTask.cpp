@@ -95,14 +95,15 @@ bool StoreTask::tendDue(uint32_t now) {
   if (tending_) return !tendRefusals_ || now - tendAt_ >= retryMs;
   const bool trusted = state_.board().time.quality() >= TimeQuality::Clock;
   tending_ = !tended_ || (trusted && !tendedInTime_) || now - tendAt_ >= tendEveryMs;
+  tendingInTime_ = trusted;
   return tending_;
 }
 
 uint32_t StoreTask::tend(uint32_t now) {
-  const TimeKeeper time = state_.board().time;
-  const bool trusted = time.quality() >= TimeQuality::Clock;
+  // Files it passed without a time weren't looked at, so a time that comes meanwhile is for the next one.
+  const uint32_t utc = tendingInTime_ ? state_.board().time.utc(now) : 0;
   std::lock_guard<std::mutex> hold(care_.lock());
-  const CareLog::Tended done = care_.tendSome(trusted ? time.utc(now) : 0, CareLog::writesPacked && kept_);
+  const CareLog::Tended done = care_.tendSome(utc, CareLog::writesPacked && kept_);
   if (done == CareLog::Tended::Refused) {
     tendAt_ = now;
     if (++tendRefusals_ < tendTries) return idleMs;
@@ -111,7 +112,7 @@ uint32_t StoreTask::tend(uint32_t now) {
   }
   tending_ = false;
   tended_ = true;
-  tendedInTime_ = trusted;
+  tendedInTime_ = tendingInTime_;
   tendRefusals_ = 0;
   tendAt_ = now;
   measured_ = false;  // There may be more room now.
