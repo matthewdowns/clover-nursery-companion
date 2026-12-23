@@ -1145,13 +1145,12 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
         result.word = Result::Refused;
         return;
       }
+      const auto had = [&](const Record& record) {
+        return scratch_->then.copy(record) && holds(base, wanted, scratch_->then);
+      };
       if (!merge(base, wanted, now)) step = Step::Conflict;
       else if (base.copy(is) && sameContent(base, now)) step = Step::Same;
-      else if (base.copy(seen) && undone([&](const Record& record) {
-                 return scratch_->then.copy(record) && holds(base, wanted, scratch_->then);
-               })) {
-        step = Step::Conflict;
-      }
+      else if (base.copy(seen) && !had(is) && undone(had)) step = Step::Conflict;
     }
   }
   if (step != Step::Changed) {

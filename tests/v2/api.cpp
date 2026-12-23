@@ -620,6 +620,33 @@ void undoneTests() {
   assert(other.save(based("stop", 0, R"(,"end":1798000900)")) == "refused:base");
 }
 
+// Two parents each correct a guess in the same bottle, both from the version they had seen.
+void assumedTests() {
+  board::blank();
+  Board clover;
+  const string ml = edit(a, 1, R"({"assumed":["at","contents"],"d":{"ml":90}})");
+  const string contents = edit(a, 1, R"({"assumed":["at","ml"],"d":{"contents":"formula"}})");
+  assert(clover.save(create(a, R"("kind":"bottle","assumed":["at","ml","contents"],"d":{"ml":60,"contents":"milk"})")) == "saved");
+  assert(clover.save(ml) == "saved" && clover.save(contents, robin) == "saved");
+  assert(clover.says(R"("assumed":["at"])") && clover.says("\"ml\":90") && clover.says("\"contents\":\"formula\""));
+  assert(clover.save(ml) == "same" && clover.save(contents, robin) == "same");  // Their answers were lost.
+  // Someone puts the first amount back, as a guess again. The change that was undone doesn't come back by itself.
+  assert(clover.save(edit(a, 3, R"({"assumed":["ml","at"],"d":{"ml":60}})"), robin) == "saved");
+  assert(clover.says(R"("assumed":["at","ml"])") && clover.save(ml) == "conflict" && clover.says("\"ml\":60"));
+
+  // Both guesses were right, so only the names differ. Confirming one again is no conflict either.
+  const string first = edit(b, 1, R"({"assumed":["contents"]})"), second = edit(b, 1, R"({"assumed":["ml"]})");
+  assert(clover.save(create(b, R"("kind":"bottle","assumed":["ml","contents"],"d":{"ml":60,"contents":"milk"})")) == "saved");
+  assert(clover.save(first) == "saved" && clover.says(R"("assumed":["contents"])"));
+  assert(clover.save(second, robin) == "saved" && !clover.says("assumed"));
+  assert(clover.save(first) == "same" && clover.save(second, robin) == "same");
+  assert(clover.save(edit(b, 3, R"({"assumed":["ml"]})")) == "saved" && clover.says(R"("assumed":["ml"])"));
+  assert(clover.save(first, robin) == "saved" && !clover.says("assumed"));
+  // One adds a guess while another corrects one.
+  assert(clover.save(edit(b, 4, R"({"assumed":["ml","side"]})")) == "refused:assumed");
+  assert(clover.save(edit(b, 4, R"({"assumed":["ml","end"],"end":1798000900})")) == "saved" && clover.says(R"("assumed":["end"])"));
+}
+
 void conflictTests() {
   board::blank();
   Board clover;
@@ -2525,6 +2552,7 @@ int main() {
   keyTests();
   repeatTests();
   undoneTests();
+  assumedTests();
   conflictTests();
   clocklessTests();
   runningTests();

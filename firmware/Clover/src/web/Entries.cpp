@@ -652,6 +652,27 @@ void writeEntry(JsonOut& out, const Record& record, uint32_t seq, Detail detail)
   out.close('}');
 }
 
+// Guesses merge name by name: `now` loses the ones this change is sure of and gets the ones it made.
+static bool mergeAssumed(const Field* was, const Field* wanted, Draft& now) {
+  const auto in = [](const Field* names, uint8_t number) {
+    return names && names->bytes && names->value && memchr(names->data, number, names->value);
+  };
+  uint8_t numbers[maxFields];
+  uint8_t count = 0;
+  const auto add = [&](const Field* names, bool here) {
+    for (uint32_t i = 0; names && names->bytes && i < names->value; ++i) {
+      const uint8_t number = names->data[i];
+      const bool stays = !in(was, number) || (here && in(wanted, number));
+      if (stays && count < maxFields && !memchr(numbers, number, count)) numbers[count++] = number;
+    }
+  };
+  add(now.find(fieldAssumed), true);
+  add(wanted, false);
+  if (count) return now.set(fieldAssumed, numbers, count);
+  now.drop(fieldAssumed);
+  return true;
+}
+
 bool merge(const Draft& base, const Draft& wanted, Draft& now) {
   // The start, the end, whether it runs and the sides are one thing: when it happened.
   if (!sameWhen(base, wanted) && !sameWhen(wanted, now)) {
@@ -674,6 +695,10 @@ bool merge(const Draft& base, const Draft& wanted, Draft& now) {
     const Field* want = wanted.find(number);
     const Field* is = now.find(number);
     if (sameField(was, want) || sameField(want, is)) continue;
+    if (number == fieldAssumed) {
+      if (!mergeAssumed(was, want, now)) return false;
+      continue;
+    }
     if (!sameField(was, is)) return false;
     copyField(wanted, now, number);
   }
@@ -684,7 +709,7 @@ bool holds(const Draft& base, const Draft& wanted, const Draft& is) {
   if (!sameWhen(base, wanted) && !sameWhen(wanted, is)) return false;
   if (base.zone != wanted.zone && wanted.zone != is.zone) return false;
   for (uint8_t number = 1; number < 128; ++number) {
-    if (isStamp(number) || number == fieldLength || number == fieldLoggedOffset) continue;
+    if (isStamp(number) || number == fieldLength || number == fieldLoggedOffset || number == fieldAssumed) continue;
     if (number == fieldSides && wanted.kind == kinds::kindBreast) continue;
     const Field* want = wanted.find(number);
     if (!sameField(base.find(number), want) && !sameField(want, is.find(number))) return false;
