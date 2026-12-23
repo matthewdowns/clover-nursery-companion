@@ -431,7 +431,7 @@ Then plug into the computer. **The lights should stay dark**, because the firmwa
 
 Follow [Put it together](../../hardware/v2/README.md#put-it-together). The board, sensors and lights go in as one piece, with their wires attached.
 
-**Antenna:** use the small one that comes with the XIAO. It covers both 2.4 GHz and 5 GHz. It sticks to the pad at the top of the base, away from the wall screws and the light wires.
+**Antenna:** use the small one that comes with the XIAO. It's marked 2.4G, but [covers 5 GHz too](https://files.seeedstudio.com/Bazaar/product_pdf/318020748.pdf). It sticks to the pad at the top of the base, away from the wall screws and the light wires.
 
 ## The Boot button
 
@@ -539,5 +539,5 @@ Unplug first, every time.
 
 - XIAO: [pin map](https://wiki.seeedstudio.com/xiao_esp32c5_getting_started/), [power chip (TPS2116)](https://www.ti.com/lit/ds/symlink/tps2116.pdf) and [load switch (TPS22916)](https://www.ti.com/lit/ds/symlink/tps22916.pdf)
 - Sensors: [SEN0678](https://www.dfrobot.com/product-3098.html) and [DFR0641](https://www.dfrobot.com/product-1991.html). The GY-SGP41 has no data sheet of its own. Its pins and size were read from the seller's photos.
-- [74AHCT14](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf)
+- [74AHCT14](https://www.ti.com/lit/ds/symlink/sn74ahct14.pdf) and [the original of the fuse, RXEF025](https://assets.rs-online.com/v1698748464/Datasheets/47799923a3fa9c3dacd9b89a8b65e886.pdf)
 - [Crib and cord safety, from the CPSC](https://www.cpsc.gov/s3fs-public/5066.pdf)
