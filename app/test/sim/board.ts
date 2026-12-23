@@ -1,4 +1,5 @@
 // The real firmware in the simulator, and phones that reach it over real sockets.
+import assert from 'node:assert/strict'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { request, type IncomingMessage } from 'node:http'
@@ -42,17 +43,19 @@ async function freePort() {
 
 export class Board {
   readonly port: number
+  readonly #hotspotPort: number
   #flash: string
   #process: ChildProcess | null = null
   #said = ''
 
-  private constructor(port: number) {
+  private constructor(port: number, hotspotPort: number) {
     this.port = port
+    this.#hotspotPort = hotspotPort
     this.#flash = join(scratch, `${port}.flash`)
   }
 
   static async start() {
-    const board = new Board(await freePort())
+    const board = new Board(await freePort(), await freePort())
     boards.add(board)
     await board.boot()
     return board
@@ -63,9 +66,10 @@ export class Board {
   }
 
   // Starts it again after `kill`, with the flash as the power cut left it.
-  async boot() {
+  async boot(more: string[] = []) {
     this.#said = ''
-    const running = spawn(simulator(), ['--flash', this.#flash, '--web', String(this.port)], { stdio: ['pipe', 'pipe', 'pipe'] })
+    const parts = ['--flash', this.#flash, '--web', String(this.port), '--hotspot', String(this.#hotspotPort), ...more]
+    const running = spawn(simulator(), parts, { stdio: ['pipe', 'pipe', 'pipe'] })
     this.#process = running
     const hear = (words: Buffer) => {
       if (this.#process === running) this.#said += words
@@ -73,7 +77,7 @@ export class Board {
     running.stdout.on('data', hear)
     running.stderr.on('data', hear)
     running.stdin.on('error', () => {}) // It was killed with a line on its way.
-    await this.said(/serving on port \d+/)
+    await this.said(/setup hotspot is on port \d+/)
     this.type('!wait 1')
   }
 
@@ -81,10 +85,28 @@ export class Board {
   kill() {
     const running = this.#process
     this.#process = null
-    if (!running) return Promise.resolve()
+    if (!running || running.exitCode !== null) return Promise.resolve()
     const gone = new Promise((done) => running.once('exit', done))
     running.kill('SIGKILL')
     return gone
+  }
+
+  // After a `!reset`, or once a phone asked for a restart: the simulator ends, and says what its parts were like.
+  async restarted() {
+    const running = this.#process!
+    await until(() => running.exitCode !== null, 'it stops', 20_000)
+    assert.equal(running.exitCode, 75)
+    const [, why, hardware] = await this.said(/@restart (\S+) \d+ (\S+)/)
+    await this.boot(['--reset-reason', why!, '--hardware', hardware!])
+  }
+
+  // As a phone on the setup hotspot reaches it
+  hotspot: typeof fetch = (input, init) => {
+    const { pathname, search } = new URL(String(input))
+    const headers = new Headers(init?.headers)
+    headers.set('Host', '192.168.71.1')
+    headers.set('Origin', 'http://192.168.71.1')
+    return ask(new URL(pathname + search, `http://127.0.0.1:${this.#hotspotPort}`), { ...init, headers })
   }
 
   type(line: string) {
@@ -105,6 +127,25 @@ export class Board {
     return (await this.said(/Setup code: *(\d{4} ?\d{4})/))[1]!.replace(' ', '')
   }
 }
+
+// Node's own `fetch` can't give another name for the host, and keeps connections that a killed Clover has left.
+const ask = (url: URL, { method, headers, body, signal }: RequestInit) =>
+  new Promise<Response>((done, fail) => {
+    const lost = () => fail(new TypeError('no way there'))
+    const more = { method: method ?? 'GET', headers: Object.fromEntries(new Headers(headers)), agent: false, ...(signal ? { signal } : {}) }
+    const asked = request(url, more, (reply: IncomingMessage) => {
+      const parts: Buffer[] = []
+      reply.on('data', (part: Buffer) => parts.push(part))
+      reply.on('error', lost)
+      reply.on('end', () => {
+        const back = new Headers()
+        for (let i = 0; i < reply.rawHeaders.length; i += 2) back.append(reply.rawHeaders[i]!, reply.rawHeaders[i + 1]!)
+        done(new Response(Buffer.concat(parts), { status: reply.statusCode!, headers: back }))
+      })
+    })
+    asked.on('error', lost)
+    asked.end(body)
+  })
 
 export type Loss = 'none' | 'before' | 'after'
 
@@ -129,7 +170,7 @@ export class Phone {
     const headers = new Headers(init?.headers)
     if (this.cookie) headers.set('Cookie', this.cookie)
     if (post) headers.set('Origin', this.board.origin)
-    const reply = await fetch(url, { ...init, headers })
+    const reply = await ask(url, { ...init, headers })
     if (loss === 'after') {
       await reply.arrayBuffer()
       throw new TypeError('no way back')
