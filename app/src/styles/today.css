@@ -83,7 +83,7 @@
 .shows { flex: 1; position: relative; }
 .shows .opens { inset: -14px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
 .tile h2 { font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
-.tile:not(:has(button + button)) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
+.tile:not(:has(button + button)) h2 { font-size: clamp(calc(13 * var(--px)), 10.5cqw, calc(16 * var(--px))); } /* With "Asleep 1 h 30 min" in one line */
 @container tile (max-width: 178px) { .after { display: none; } }
 :is([data-size=larger], [data-size=large]) .after { display: none; }
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
