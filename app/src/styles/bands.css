@@ -1,7 +1,7 @@
 /* Blocks with more than one child: everything about each of them under their name, and their day beside it */
 
 [data-look=blocks] .page.shelved { display: flex; flex-direction: column; gap: 5px; }
-[data-look=blocks] .shelved .slot { --slot: 88px; flex: none; align-content: stretch; }
+[data-look=blocks] .shelved .slot { --slot: 98px; flex: none; align-content: stretch; }
 
 /* An older one, or one who isn't there yet, on a line of its own */
 [data-look=blocks] .today:has(> .olders) { grid-template: 'olders olders' auto 'fed fed' minmax(0, 1fr) 'left right' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
@@ -81,7 +81,7 @@
 }
 @container band (max-width: 17em) and (max-height: 15.3em) { .band :is(.nap, .diaper, .thing) .buttons button { padding-top: calc(43 * var(--px)); } }
 /* With even less height, as for three children on a small phone, the feed's number stands beside its name too. */
-@container band (max-height: 12.8em) {
+@container band (max-height: 12.5em) {
   .band .block.fed { display: grid; grid-template: 'lead look' calc(28 * var(--px)) 'detail detail' minmax(0, 1fr) 'buttons buttons' auto / auto minmax(0, 1fr); }
   .band .fed h2 { grid-area: lead; }
   .band .fed .digits { grid-area: look; margin: 2px 8px 3px 14px; }
@@ -99,7 +99,7 @@
   .band { min-height: 10em; }
   .band ~ .slot { position: sticky; bottom: 0; z-index: 2; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
 }
-@media (max-height: 640px) { [data-look=blocks] .shelved .slot { --slot: 82px; } }
+@media (max-height: 640px) { [data-look=blocks] .shelved .slot { --slot: 96px; } }
 
 /* Text so large that nothing fits beside anything: the page scrolls. */
 [data-size=large] .band { container-type: normal; flex: none; }

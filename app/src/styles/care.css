@@ -69,6 +69,19 @@
 .care .padfold > div { min-height: 0; overflow: hidden; }
 .sheet .body > .padfold.folded { grid-template-rows: 0fr; opacity: 0; margin: -10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .care .padfold { transition: none !important; } }
+/* With more than one child it says for whom, and there's a switch. All the keys still fit on a small phone. */
+@media (max-height: 700px) {
+  .care.temperature:has(.ofwhom) > header { padding-block: 10px 0; }
+  .care.temperature:has(.ofwhom) > header h2 { font-size: min(calc(36 * var(--px)), var(--narrow, 9.4vw)); line-height: 1.1; }
+  [data-look=bloom] .care.temperature { --narrow: 7.1vw; }
+  .care.temperature .ofwhom ~ .reading { margin-top: 0; }
+  .care.temperature .ofwhom ~ .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
+  .care.temperature .ofwhom ~ .fever { margin-top: 2px; }
+}
+@media (max-height: 600px) {
+  .care.temperature .ofwhom ~ .padfold .digits-pad { gap: 5px; }
+  .care.temperature .ofwhom ~ .padfold button { min-height: 44px; }
+}
 
 /* ---- Growth ---- */
 .care .size { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
