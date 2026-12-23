@@ -70,9 +70,10 @@ async function takePhoto(one: Handset, under: string) {
 const itsPhoto = (one: Handset, under: string) => one.page.locator('.photo img').and(one.page.getByAltText(under))
 
 async function hold(one: Handset, name: string) {
-  await one.page.getByRole('button', { name }).hover() // Once it stands still
+  const button = one.page.getByRole('button', { name })
+  await button.hover() // Once it stands still
   await one.page.mouse.down()
-  await one.page.waitForTimeout(2300)
+  await button.waitFor({ state: 'detached' })
   await one.page.mouse.up()
 }
 
@@ -123,7 +124,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await sees(robin, /This file adds 5 entries\./)
   assert.deepEqual(await book(api), ['person Robin, marigold, round']) // Nothing goes before somebody says so.
   await tap(robin, 'Add them')
-  await sees(robin, /5 entries are back\./)
+  await sees(robin, /(?<! of )5 entries are back\./)
   assert.deepEqual(await book(api), before)
 
   // Photos were never on Clover, so Robin's come from the other file.
@@ -141,7 +142,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await letIn(robin, 'Ash')
   await sees(ash, /This phone adds 1 entry\./)
   await tap(ash, 'Add them')
-  await sees(ash, /1 entry is back\./)
+  await sees(ash, /(?<! of )1 entry is back\./)
   await tap(ash, 'Done')
   await sees(ash, /Wren.*Fed 2 h 1\d min ago.*Diaper \d+ min ago|Diaper Just now/)
   assert.deepEqual(await book(ashApi), [...before, ...later].sort())
@@ -175,7 +176,7 @@ check('started over without a file: what the other phone still has brings it bac
   await sees(ash, /This phone adds 3 entries\./)
   assert.deepEqual((await book(api)).map((one) => one.split(',')[0]), ['person Ash', 'person Robin']) // Nothing goes before somebody says so.
   await tap(ash, 'Add them')
-  await sees(ash, /3 entries are back\./)
+  await sees(ash, /(?<! of )3 entries are back\./)
   await sees(robin, /Wren.*Fed 2 h 1\d min ago/) // By itself
   assert.deepEqual(await book(ashApi), before)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^(401|50\d) /.test(it)))
@@ -216,7 +217,7 @@ check('another Clover: the file on its first page, and then the other phone with
     await tap(jo, 'Ash')
     await sees(jo, /This file adds 4 entries\./)
     await tap(jo, 'Add them')
-    await sees(jo, /4 entries are back\./)
+    await sees(jo, /(?<! of )4 entries are back\./)
     await tap(jo, 'Done')
     // It asks for what's still missing: how the day looks on this phone. No name, and no birth date.
     await sees(jo, /2 of 2 .*How should your day look/)

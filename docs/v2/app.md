@@ -894,7 +894,7 @@ Clover is the record, and each phone holds a copy.
 1. Draw from the copy, then from `now` and today's `entries`. Load 14 days from IndexedDB at start, not everything.
 2. Send the queue.
 3. Ask for `changes?since=<next>` until `more` is false, 200 at a time. The first time, this fills in the rest in the background.
-4. Open `live?tab=<id>`. Each event is only a hint to fetch.
+4. Open `live?tab=<id>`. Each event is only a hint to fetch. After its first one, ask for `settings` too: nobody told this phone about those while it wasn't listening.
 
 **Rules:**
 
