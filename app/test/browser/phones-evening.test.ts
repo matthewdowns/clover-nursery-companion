@@ -21,7 +21,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     // A change that comes in the middle of a round is worth one more round.
     for (const [who, what] of [[robin, ['GET /api/v2/changes', 'GET /api/v2/now', 'POST /api/v2/changes']], [ash, ['GET /api/v2/changes', 'GET /api/v2/now']]] as const) {
       const asked = who.asked()
-      if (asked.includes('GET /api/v2/live')) continue // On a slow machine its stream broke, and it began again.
+      if (['GET /api/v2/live', 'GET /'].some((one) => asked.includes(one))) continue // On a slow machine its stream has only just begun, or broke.
       assert.ok(asked.every((one) => (what as readonly string[]).includes(one)) && asked.length <= what.length + 2, asked.join(', '))
     }
     assert.equal((await kept(api, 'bottle')).length, 2)

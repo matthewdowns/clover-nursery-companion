@@ -121,11 +121,11 @@ class Handset {
     // WebKit refuses a style of its own whenever a page has a drop-down list. If it were the app's, Chromium would say so too.
     // On Linux it also remarks on a setting that only other browsers know. A page that's left while it asks for something
     // is said to have failed "due to access control checks", which can't be: every address the app asks is its own.
-    // Firefox names the font that a page was still loading as it was left.
+    // Firefox names the font that a page was still loading as it was left, and the live stream if Clover isn't there.
     const known = {
       webkit: /Failed to load resource|^Refused to apply a stylesheet|"interactive-widget" not recognized/,
       chromium: /Failed to load resource/,
-      firefox: /downloadable font: download failed .* status=2152398850/,
+      firefox: /downloadable font: download failed .* status=2152398850|(can’t establish a connection|The connection) to .*\/api\/v2\/live/,
     }[this.#engine]
     page.on('console', (said) => said.type() === 'error' && !known.test(said.text()) && this.wrong.push(said.text()))
     page.on('response', (reply) => reply.status() >= 400 && this.wrong.push(`${reply.status()} ${new URL(reply.url()).pathname}`))

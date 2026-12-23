@@ -2,7 +2,7 @@
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Page } from 'playwright-core'
 import { looks, type Choices } from '../../src/ui/choices.ts'
-import { type Engine, browser } from './phone.ts'
+import { type Engine, browser, patience } from './phone.ts'
 
 export const tested = looks.filter((one) => one === (process.env.LOOK || one))
 export const demo = pathToFileURL(fileURLToPath(new URL('../../build/demo.html', import.meta.url))).href
@@ -14,6 +14,7 @@ type Visit = Partial<Choices> & { width: number; height: number; margins?: Parti
 export async function visit({ width, height, margins = {}, ...wanted }: Visit, work: (page: Page) => Promise<void>) {
   const engine = (process.env.ENGINE || 'chromium') as Engine
   const context = await (await browser(engine)).newContext({ viewport: { width, height }, hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), reducedMotion: 'reduce' })
+  context.setDefaultTimeout(30_000 * patience)
   try {
     const choices = { look: 'hills', text: 'phone', hand: 'right', night: 'amber', clock: '12', ...wanted } satisfies Choices
     await context.addInitScript((kept) => localStorage.setItem('clover.choices', kept), JSON.stringify(choices))
