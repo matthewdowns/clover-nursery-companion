@@ -3,6 +3,7 @@
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
+import { skyBehind } from '../../look/range.ts'
 import { child, clover, local, nameOf } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
@@ -19,8 +20,8 @@ import { useShown, type Shown } from './shown.ts'
 
 const onDay = (utc: number, at: Local = local.value) => monthDay(utc, at)
 
-const Title = ({ shown, near, comes = false, onClick }: { shown: Shown; near: boolean; comes?: boolean; onClick: () => void }) => (
-  <div class="plate">
+const Title = ({ shown, month, near, comes = false, onClick }: { shown: Shown; month: number; near: boolean; comes?: boolean; onClick: () => void }) => (
+  <div class="plate" style={{ '--behind': skyBehind(month) }}>
     {shown.plated?.days.length !== 0 && <Plate of={shown.plated} near={near} comes={comes} />}
     <header>
       <h2><button onClick={onClick}>{shown.title}</button></h2>
@@ -82,7 +83,7 @@ export function MonthSpread({ month, closing }: { month: Month; closing: boolean
   useLayoutEffect(() => { if (closing) box.current!.scrollIntoView() }, [])
   return (
     <section class="spread" ref={box}>
-      <Title shown={shown} near={near} comes={closing} onClick={() => open(`month/${month.n}`)} />
+      <Title shown={shown} month={month.n} near={near} comes={closing} onClick={() => open(`month/${month.n}`)} />
       {closing && <Asks month={month} />}
       <Keeps month={month} near={near} glad={gladOf(month, stretch)} away={!shown.all} ruled={month.over && !closing} />
     </section>
@@ -92,7 +93,7 @@ export function MonthSpread({ month, closing }: { month: Month; closing: boolean
 export function YearSpread() {
   const [box, near] = useNear<HTMLElement>()
   const shown = useShown('year', near)!
-  return <section class="spread" ref={box}><Title shown={shown} near={near} onClick={() => open('poster/year')} /></section>
+  return <section class="spread" ref={box}><Title shown={shown} month={0} near={near} onClick={() => open('poster/year')} /></section>
 }
 
 // What was kept from the time before they came

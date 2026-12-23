@@ -65,7 +65,8 @@
 [data-look=hills] .plate:has(canvas)::after { content: ''; height: min(92cqw, 100vh); }
 [data-look=hills] .plate canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
 [data-look=hills] .plate:has(canvas) header { padding-top: 22px; }
-[data-look=hills]:not([data-time=night]) .plate:has(canvas) header, [data-look=hills]:not([data-time=night]) .plate:has(canvas) header p { color: #fff; }
+[data-look=hills]:not([data-time=night]) .plate:has(canvas) { background: var(--behind); }
+[data-look=hills]:not([data-time=night]) .plate:has(canvas) header :is(h2, p) { color: #fff; }
 [data-look=hills] .spread h2 { font-size: calc(48 * var(--px)); line-height: calc(48 * var(--px)); }
 [data-look=hills] .specimens canvas { aspect-ratio: 5 / 4; border-radius: 3px; }
 [data-look=hills] .specimens:has(> :only-child) canvas { aspect-ratio: 16 / 9; }

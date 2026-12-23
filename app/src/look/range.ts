@@ -22,6 +22,12 @@ export interface RangeScene {
 const skies = [5.8, 6.8, 7.7, 8.7, 10, 12.5, 14.6, 16, 17.1, 17.9, 18.7, 19.8]
 export const skyOver = (month: number) => (month ? skies[(month - 1) % 12]! : 17.4) // 0 is the whole first year.
 
+// The same sky as a style. Words can stand on it before its hills are there.
+export function skyBehind(month: number): string {
+  const { sky, front } = paints(skyOver(month))
+  return `linear-gradient(${sky[0]}, ${sky[2]} 30%, ${sky[6]} 45%, ${front[1]})`
+}
+
 // By night: the ridges, the lights with their glow, and the moon
 const amber = { line: '#e08a42', dot: '#ffb469', glow: [[0, 'rgba(255,180,105,.6)'], [1, 'rgba(255,154,92,0)']], moon: '#c67631' } as const
 const red = { line: '#ff0000', dot: '#ff0000', glow: [[0, 'rgba(255,0,0,.6)'], [1, 'rgba(255,0,0,0)']], moon: '#b40000' } as const
