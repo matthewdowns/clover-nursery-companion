@@ -503,7 +503,8 @@ def boot(program, script=None, quiet=False, extra=()):
         command += ["--from-line", str(line)] if line else []
         command += ["--hardware", hardware] if hardware else []
         command += [str(part) for part in extra]
-        result = subprocess.run(command, stderr=subprocess.PIPE, stdout=subprocess.PIPE if quiet else None, text=True)
+        result = subprocess.run(command, stderr=subprocess.PIPE, stdout=subprocess.PIPE if quiet else None,
+                                encoding="utf-8", errors="replace")
         output.append(result.stdout or "")
         restart = None
         for text in result.stderr.splitlines():
@@ -544,7 +545,7 @@ def test(args):
             code, output = boot(sim, scenario, quiet=True, extra=["--flash", flash])
             if code:
                 failed += 1
-                print(f"Scenario {scenario.name} failed:\n" + "\n".join(output.splitlines()[-25:]))
+                print(f"Scenario {scenario.name} failed:\n" + "\n".join(output.splitlines()[-25:]), file=sys.stderr)
             else:
                 print(f"Scenario {scenario.name} passed")
         if failed:
@@ -611,7 +612,8 @@ def send_key(port, key):
     print("Storing the update key on the board.")
     time.sleep(3)  # The board restarts after flashing, and its USB port comes back.
     monitor = subprocess.Popen([arduino_cli(), "monitor", "--port", port, "--config", "baudrate=115200", "--quiet"],
-                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               encoding="utf-8", errors="replace")
     heard = []
 
     def listen():

@@ -41,7 +41,7 @@ USB_SERIAL = {("10C4", "EA60"), ("1A86", "7523"), ("1A86", "55D4"), ("0403", "60
 def run(*command, capture=False, check=True):
     """Run a program. Stop with its exit code if it fails and check is set."""
     sys.stdout.flush()
-    result = subprocess.run([str(part) for part in command], text=True,
+    result = subprocess.run([str(part) for part in command], encoding="utf-8",  # Not Windows' own
                             stdout=subprocess.PIPE if capture else None)
     if check and result.returncode:
         sys.exit(f"{Path(str(command[0])).name} failed with exit code {result.returncode}")
@@ -56,7 +56,7 @@ def family_root():
         return None
     try:
         found = subprocess.run(["git", "-C", str(CLOVER), "rev-parse", "--show-superproject-working-tree"],
-                               text=True, capture_output=True).stdout.strip()
+                               encoding="utf-8", capture_output=True).stdout.strip()
     except OSError:
         return None
     return Path(found) if found else None

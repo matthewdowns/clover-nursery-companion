@@ -27,8 +27,26 @@ def one_address():
         assert first in (v2.CLOVER / name).read_text(encoding="utf-8"), name
 
 
+def reads_utf8():
+    """What other programs say is UTF-8, also on Windows, which has an encoding of its own."""
+    assert v2.run(sys.executable, "-c", r"import sys; sys.stdout.buffer.write(b'Caf\xc3\xa9')", capture=True) == "Café"
+
+
+def hears_on(folder):
+    """A broken character, as in the middle of a board's first line, doesn't end the listening."""
+    program = folder / "says"
+    program.write_text("#!/bin/sh\nprintf 'Caf\\303\\251 \\377\\n'\n"
+                       "[ \"$1\" = monitor ] && read typed && echo 'Update key saved.'\nexit 0\n", encoding="utf-8")
+    program.chmod(0o700)
+    assert v2.boot(program, quiet=True) == (0, "Café �\n")
+    v2.arduino_cli = lambda: program
+    v2.time.sleep = lambda seconds: None
+    v2.send_key("port", "key")
+
+
 def main():
     one_address()
+    reads_utf8()
     if os.name == "nt":
         print("v2 tool tests skipped: Windows keeps a user's folders private itself")
         return
@@ -56,6 +74,8 @@ def main():
         for folder in (family / "new", family / "there"):
             v2.simulate(Namespace(build=folder, app_dir=None, lan=False, hotspot=None, web=None))
             assert not others_read(folder / "sim", family), folder
+
+        hears_on(family)
     print("v2 tool tests passed")
 
 
