@@ -27,7 +27,8 @@ const check = (name: string, options: BrowserContextOptions, work: (page: Page) 
       const page = await context.newPage()
       const wrong: string[] = []
       page.on('pageerror', (error) => wrong.push(error.message))
-      page.on('console', (said) => /error|warning/.test(said.type()) && wrong.push(said.text()))
+      // On Linux, WebKit remarks on a setting that only other browsers know.
+      page.on('console', (said) => /error|warning/.test(said.type()) && !/"interactive-widget" not recognized/.test(said.text()) && wrong.push(said.text()))
       page.on('request', (ask) => elsewhere(ask.url()) && wrong.push(`asked ${ask.url()}`))
       try {
         await page.goto(site.address)
@@ -158,7 +159,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
     if (page.context().browser()!.browserType().name() === 'chromium') {
       const devtools = await page.context().newCDPSession(page)
       await devtools.send('Input.synthesizeScrollGesture', { x: x + width / 2, y: y + height / 2, yDistance: 150, gestureSourceType: 'touch' })
-      assert.ok(await page.evaluate(() => scrollY) < before - 100)
+      await page.waitForFunction((most) => scrollY < most, before - 100)
     }
     await choose(page, 'Bloom')
     await choose(page, hours.night)
