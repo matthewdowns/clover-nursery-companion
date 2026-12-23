@@ -31,7 +31,7 @@ export function ridges(canvas: HTMLCanvasElement): Paint {
   return (ctx, w, h, time) => {
     const breathing = !!feeding.value && breathes()
     drawRidges(ctx, {
-      w, h, words: { right: greeting.offsetLeft + greeting.offsetWidth, bottom: title.offsetTop + title.offsetHeight }, ground: list.offsetTop + list.offsetHeight, hour: hourNow(),
+      w, h, words: { right: title.offsetLeft + greeting.offsetLeft + greeting.offsetWidth, bottom: title.offsetTop + title.offsetHeight }, ground: list.offsetTop + list.offsetHeight, hour: hourNow(),
       night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1),
       ridges: facts.value.map(({ is }, i): Ridge => {
         const ago = agoOf(is)
@@ -74,7 +74,7 @@ export function clover(canvas: HTMLCanvasElement): Paint {
       last.set(is, ago)
       const turn = turns[i]!
       const words = list.children[i] as HTMLElement | undefined
-      if (words) Object.assign(words.style, { left: `${x + Math.sin(turn) * middle(i)}px`, top: `${y - Math.cos(turn) * middle(i) - list.offsetTop}px`, width: `${long * 0.96}px` })
+      if (words) Object.assign(words.style, { left: `${x + Math.sin(turn) * middle(i) - list.offsetLeft}px`, top: `${y - Math.cos(turn) * middle(i) - list.offsetTop}px`, width: `${long * 0.96}px` })
       const fresh = ago === undefined ? 0 : is === 'slept' ? (asleep.value ? 1 : 0.2) : Math.exp(-ago / 2.4)
       return {
         is, x, y, long, turn, fresh: moves.follow(is, fresh, time, 700), open: moves.at(`open ${is}`, time, 1),

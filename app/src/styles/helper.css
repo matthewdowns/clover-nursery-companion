@@ -161,13 +161,14 @@
 @media (max-height: 500px) and (min-width: 540px) {
   .helper { left: 0; --bar: calc(56px + var(--bottom)); }
   [data-look] .helper { --peek: -16px; }
-  [data-look] .helper .hero { padding-bottom: calc(6px + var(--curve)); }
-  .helper .hero:has(canvas) { display: grid; grid-template: 'title .' auto 'glance .' minmax(0, 1fr) 'glance slot' auto 'glance dock' auto / minmax(0, 1fr) var(--beside); column-gap: 8px; padding-right: var(--right); padding-left: var(--left); }
-  .helper .hero:has(canvas) h1 { grid-area: title; --room: calc(100cqw - var(--beside) - 8px); }
-  .helper .hero canvas { width: calc(100% - var(--beside) - var(--right) - 8px); }
-  .helper .hero:has(canvas) .glance { grid-area: glance; }
-  .helper .hero:has(canvas) .slot { grid-area: slot; }
-  .helper .hero:has(canvas) .dock { grid-area: dock; }
+  [data-look] .helper .hero { padding-inline: var(--left) var(--right); padding-bottom: calc(6px + var(--curve)); }
+  [data-look=blocks] .helper .hero { padding-inline: calc(5px + var(--left)) calc(5px + var(--right)); }
+  .helper .hero:not(.several):has(canvas) { display: grid; grid-template: 'title .' auto 'glance .' minmax(0, 1fr) 'glance slot' auto 'glance dock' auto / minmax(0, 1fr) var(--beside); column-gap: 8px; }
+  .helper .hero:not(.several):has(canvas) h1 { grid-area: title; --room: calc(100cqw - var(--beside) - 8px); }
+  .helper .hero:not(.several) canvas { width: calc(100% - var(--beside) - var(--right) - 8px); }
+  .helper .hero:not(.several):has(canvas) .glance { grid-area: glance; }
+  .helper .hero:not(.several):has(canvas) .slot { grid-area: slot; }
+  .helper .hero:not(.several):has(canvas) .dock { grid-area: dock; }
   .helper .hero .lead { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .helper .callbar { padding: 5px calc(var(--edge) + var(--right)) calc(7px + var(--bottom)) calc(var(--edge) + var(--left)); }
   .helper .leaflet { padding-left: calc(24px + var(--left)); padding-right: calc(24px + var(--right)); }
@@ -228,6 +229,13 @@
 .further { padding: 18px var(--edge) 0; }
 .further h2 { padding: 0 14px 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
 @media (max-width: 350px) { .kid .howlong { padding: 4px 7px; } .kid .buttons { gap: 4px; } .kid .buttons button { font-size: calc(16 * var(--px)); } }
+@media (max-height: 500px) and (min-width: 540px) { /* On its side, a phone has them beside each other. */
+  .helper .hero.several { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-content: start; }
+  .several > :is(h1, .slot) { grid-area: 1 / 1 / 2 / -1; }
+  .helper .hero.several .slot .line { justify-content: flex-end; }
+  .kid + .kid { margin-top: 0; }
+  .several > .further { grid-column: 1 / -1; }
+}
 
 [data-look=hills] .several { --whose: var(--tile); --whose-ink: var(--tile-ink); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
 [data-look=bloom] .several { --whose: color-mix(in srgb, var(--ink) 8%, transparent); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }

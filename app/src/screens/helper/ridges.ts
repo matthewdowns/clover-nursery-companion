@@ -111,8 +111,8 @@ function byDay(ctx: Ctx, s: RidgesScene) {
   const clear = beside < s.w * edge
   const x = clear ? beside : s.w * 0.55
   const y = lerp(first + 24, Math.min(clear ? s.words.bottom - 14 : s.words.bottom + r, first - 8), Math.sin(Math.PI * clamp(up)) ** 0.7)
-  if (s.full && s.w < 360) {
-    // There's no room beside the words for a sun.
+  if (s.full ? s.w < 360 : !clear && first - s.words.bottom < r) {
+    // There's no room for a sun beside the words, or under them.
   } else if (up > -0.1 && up < 1.1) {
     glow(ctx, x, y, 150, fall(p.halo, 0.6))
     disc(ctx, x, y, r, p.disc)
