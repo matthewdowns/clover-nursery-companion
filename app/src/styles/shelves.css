@@ -130,6 +130,13 @@
 @media (max-height: 500px) and (min-width: 540px) {
   html:not([data-look=blocks], [data-size=large]) .page.shelved { grid-template: 'picture dock' minmax(0, 1fr) / minmax(0, 1fr) var(--beside); }
   html:not([data-look=blocks], [data-size=large]) .shelved .slot { grid-area: picture; align-self: end; margin: 0 14px calc(10px + var(--bottom)) 10px; }
-  .shelved .dock { align-self: end; }
+  html:not([data-look=blocks], [data-size=large]) .shelved .slot:has(> .line) { height: auto; min-height: var(--slot); } /* The land ends above it. */
+  .shelved .dock { align-self: end; max-height: 100%; padding-top: 8px; overflow: hidden auto; overscroll-behavior: contain; } /* Three of them scroll on a low phone. */
+  [data-look=hills] .shelved header { max-width: calc(var(--wide) * .4); }
+  .shelved header button { text-align: right; }
   [data-size=large] .shelved { --slot: calc(40 * var(--px) + 14px); } /* Two lines */
+}
+/* On the smallest phone, in larger text, there's room for one of them. */
+@media (max-height: 340px) and (min-width: 540px) {
+  [data-size=larger] .shelved:has(.slot > .line) :is(.more, [data-look=hills] .detail) { display: none; }
 }

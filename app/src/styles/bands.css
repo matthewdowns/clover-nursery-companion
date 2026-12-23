@@ -19,7 +19,7 @@
 .band .byname h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
 .band:not(.inview) .byname h1 { color: color-mix(in srgb, var(--ink) 62%, var(--page)); }
 .band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.band .lookback { position: relative; inset: auto; flex: 1; min-width: 90px; height: 44px; display: grid; align-content: center; }
+.band .lookback { position: relative; inset: auto; flex: 1; min-width: 60px; height: 44px; display: grid; align-content: center; }
 .band .byname .ago { margin: 0; }
 .band .byname .strip .track { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .band .byname .strip .slept { background: var(--naps); }
@@ -37,7 +37,7 @@
 .band .fed .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
 .band .fed .detail { margin: 0 10px; padding: 0 0 8px; }
 .band .block .buttons { grid-template-columns: none; margin-top: auto; }
-.band .block .buttons button { min-height: 56px; border-radius: 24px; font-size: min(calc(17 * var(--px)), 7.2cqi); }
+.band .block .buttons button { min-height: 56px; border-radius: 24px; font-size: calc(17 * var(--px)); }
 [data-time=night] .band .block .buttons button { min-height: 66px; }
 @container band (min-height: 18.5em) {
   .band .block .buttons button { min-height: 70px; }
@@ -127,4 +127,13 @@
   [data-look=blocks] .today:not(.shelved):has(> .olders) { grid-template: 'fed olders olders' auto 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
   [data-look=blocks] .waiting .olders { grid-column: 1 / -1; }
   [data-look=blocks] .waiting:has(> .olders) .block.fed { grid-area: 2 / 1 / 3 / -1; }
+  @media (max-width: 640px) { [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { grid-template: 205px 205px auto / minmax(0, 1fr) minmax(0, 1fr); } } /* The third one's name can be seen. */
+  .band .block h2 { font-size: min(calc(18 * var(--px)), 9.4cqi); }
+  .band .block .buttons button { font-size: clamp(13px, 6.8cqi, calc(17 * var(--px))); }
+  @container band (max-width: 15em) and (max-height: 12.5em) { /* The number needs a line of its own. */
+    .band .block.fed { display: flex; }
+    .band .fed .digits { margin: 5px 8px; }
+    .band .fed .digits p { left: 0; right: auto; }
+    .band .fed .detail { display: none; }
+  }
 }

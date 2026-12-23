@@ -22,6 +22,9 @@
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
   .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
+  :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big { font-size: min(calc(20 * var(--px)), var(--wide) * .1); }
+  :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big b { font-size: min(calc(56 * var(--px)), var(--wide) * .24); }
+  [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), var(--wide) * .17); }
   [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
   [data-size=large][data-look=blocks] .page.today { grid-template-rows: minmax(max-content, 1fr) max-content; }
   [data-size=large][data-look=blocks] .page.today:has(> .olders) { grid-template-rows: max-content minmax(max-content, 1fr) max-content; }
