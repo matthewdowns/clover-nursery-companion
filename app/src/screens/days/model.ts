@@ -24,13 +24,16 @@ export const picked = computed(() => {
   const n = numberOf(place.value.day ?? '')
   return n < today.value ? n : today.value
 })
-// The log starts with the baby, or with something older. A link can lead to a day before that too. For somebody who was
-// two when Clover came, it starts with the first thing that was written down.
+// The log starts with the baby, or with something older. A link can lead to a day before that too. Before the birth, and
+// for somebody who was two when Clover came, it starts with the first thing that was written down.
+const born = computed(() => {
+  const cameLater = several.value && now.value - Date.parse(child.value?.born ?? '') / 1000 > 366 * DAY
+  return (!cameLater && numberOf(child.value?.born ?? '')) || Infinity
+})
+const older = signal({ whose: 0, day: Infinity }) // The last day with anything on it before all that's here
 export const first = computed(() => {
   const oldest = mine.value.at(-1)
-  const born = numberOf(child.value?.born ?? '') || Infinity
-  const cameLater = several.value && now.value - Date.parse(child.value?.born ?? '') / 1000 > 366 * DAY
-  return Math.min(picked.value, oldest ? dayNumber(oldest.at) : Infinity, cameLater ? Infinity : born)
+  return Math.min(picked.value, oldest ? dayNumber(oldest.at) : Infinity, born.value, older.value.whose === child.value?.number ? older.value.day : Infinity)
 })
 export const lit = signal<{ id: string; day: number } | undefined>(undefined) // The entry that the search led to
 export function pick(n: number) {
@@ -115,13 +118,24 @@ export const isHere = (n: number) => n === today.value || dayOf(n).from >= known
 
 let asking = false
 async function load(from: number) {
-  if (asking || from >= known.value) return
+  const whose = child.value?.number ?? 1
+  if (asking || (from >= known.value && older.value.whose === whose)) return
   asking = true
   stuck.value = false
-  const all = await clover.loadFrom(from)
+  const since = Math.min(from, known.value)
+  let all = since === known.value || (await clover.loadFrom(since))
+  let day = Infinity
+  if (all && born.value === Infinity) {
+    const before = await clover.newestBefore(since, (one) => isDaily(one, whose))
+    all = before.all
+    if (before.entry) day = dayNumber(before.entry.at)
+  }
   asking = false
   batch(() => {
-    if (all) known.value = from
+    if (all) {
+      known.value = since
+      older.value = { whose, day }
+    }
     stuck.value = !all
   })
 }
@@ -129,7 +143,7 @@ async function load(from: number) {
 const live = computed(() => clover.state.value.link === 'live')
 // The page before this one comes too, so that it's there when someone turns to it.
 export const followDays = () => effect(() => {
-  void [clover.whole.value, live.value, known.value]
+  void [clover.whole.value, live.value, older.value, child.value?.number]
   const from = dayOf(daysOn(pageOf(picked.value) + 1)[0]!).from
   untracked(() => void load(from))
 })

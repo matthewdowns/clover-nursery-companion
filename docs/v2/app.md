@@ -500,7 +500,7 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 | Blocks | A strip for each day, the newest at the bottom, and the picked one is a block of its own | 8 days on most phones |
 
 - A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The hours stand where they were, also when the clocks change.
-- The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one.
+- The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one. The log starts at the birth, or with the first thing that was written down, however long nothing was after it.
 - Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. Once there are more than three pages, the month on top opens the phone's own calendar, to go straight to a day. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
 - **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list. Milk is added up only when every bottle has its amount.
 - **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a first stands in large letters. Names are there only for what someone else gave or wrote.

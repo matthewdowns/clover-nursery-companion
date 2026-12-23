@@ -441,6 +441,29 @@ check('a stretch long past is read without letting it into the entries', async (
   assert.deepEqual(await days(43, 39), { all: true, days: [41, 41.5, 42] })
 })
 
+check('the newest one before a time is found, however long before it was', async ({ clover, phone, open }) => {
+  const [who, db, day] = [phone(1), new MemoryDb(), 86400]
+  const kept = (kind: string, ago: number) =>
+    clover.apply({ op: 'create', entry: { id: ago.toString(16).padStart(16, '0'), kind, at: start - ago * day, zone: 0, source: 'app', d: {} } as never }, who)
+  kept('diaper', 900)
+  for (let ago = 800; ago > 500; ago--) kept('heart', ago)
+  const before = async (page: Page, ago: number) => {
+    const { entry, all } = await page.newestBefore(start - ago * day, (one) => one.kind === 'diaper')
+    return { all, ago: entry && (start - entry.at) / day }
+  }
+  let page = await open(who, { db })
+  for (const whole of [true, false]) {
+    assert.equal(page.whole.value, whole)
+    assert.deepEqual(await before(page, 20), { all: true, ago: 900 })
+    assert.deepEqual(await before(page, 900), { all: true, ago: undefined })
+    page.kill()
+    await db.run(true, async (tx) => tx.setMeta('store', { ...(await tx.meta('store'))!, whole: false, trimmed: true }))
+    page = await open(who, { db })
+  }
+  clover.fault = () => 'before'
+  assert.equal((await before(page, 20)).all, false)
+})
+
 check('without everything on the phone, a stretch long past comes from Clover', async ({ clover, phone, open }) => {
   const day = 86400
   const who = phone(1)
