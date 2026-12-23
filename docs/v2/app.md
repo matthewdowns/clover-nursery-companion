@@ -1032,7 +1032,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 ## Tests
 
 - **Unit tests** (`node --test`) for the queue, sync, time, units and sentences. They read the same example replies as the C++ tests, in `tests/v2/fixtures/`.
-- **Browser tests** in Chromium and WebKit, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
+- **Browser tests** in Chromium, WebKit and Firefox, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
 - **axe** on every screen in every look, by day and at night.
 - **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
 - **Cases that must pass:**

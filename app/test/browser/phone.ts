@@ -7,13 +7,13 @@ import type { AddressInfo, Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, test } from 'node:test'
-import { chromium, webkit, type Browser, type BrowserContext, type Page } from 'playwright-core'
+import { chromium, firefox, webkit, type Browser, type BrowserContext, type Page } from 'playwright-core'
 import { gunzipSync } from 'node:zlib'
 import { Board } from '../sim/board.ts'
 
-const engines = { chromium, webkit }
-type Engine = keyof typeof engines
-const wanted = (Object.keys(engines) as Engine[]).filter((one) => one === (process.env.ENGINE || one))
+const engines = { chromium, webkit, firefox }
+export type Engine = keyof typeof engines
+const wanted = (Object.keys(engines) as Engine[]).filter((one) => (process.env.ENGINE ? one === process.env.ENGINE : one !== 'firefox'))
 export const patience = process.env.CI ? 6 : 1 // GitHub's machines have few cores, and draw without a graphics chip.
 
 const started = new Map<Engine, Promise<Browser>>()
@@ -117,7 +117,12 @@ class Handset {
     // WebKit refuses a style of its own whenever a page has a drop-down list. If it were the app's, Chromium would say so too.
     // On Linux it also remarks on a setting that only other browsers know. A page that's left while it asks for something
     // is said to have failed "due to access control checks", which can't be: every address the app asks is its own.
-    const known = this.#engine === 'webkit' ? /Failed to load resource|^Refused to apply a stylesheet|"interactive-widget" not recognized/ : /Failed to load resource/
+    // Firefox names the font that a page was still loading as it was left.
+    const known = {
+      webkit: /Failed to load resource|^Refused to apply a stylesheet|"interactive-widget" not recognized/,
+      chromium: /Failed to load resource/,
+      firefox: /downloadable font: download failed .* status=2152398850/,
+    }[this.#engine]
     page.on('console', (said) => said.type() === 'error' && !known.test(said.text()) && this.wrong.push(said.text()))
     page.on('response', (reply) => reply.status() >= 400 && this.wrong.push(`${reply.status()} ${new URL(reply.url()).pathname}`))
   }
@@ -126,7 +131,7 @@ class Handset {
     const road = new Road(() => (hotspot ? board.hotspotPort : board.port))
     const folder = disk ? await mkdtemp(join(tmpdir(), 'clover-phone-')) : undefined
     const options = {
-      viewport: { width: wide, height: high }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'en-US',
+      viewport: { width: wide, height: high }, hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), deviceScaleFactor: 2, locale: 'en-US',
       colorScheme: dark ? 'dark' : 'light', reducedMotion: calm ? 'reduce' : 'no-preference', proxy: { server: await road.start() },
     } as const
     const context = folder ? await engines[engine].launchPersistentContext(folder, options) : await (await browser(engine)).newContext(options)

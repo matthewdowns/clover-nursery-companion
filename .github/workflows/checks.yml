@@ -217,6 +217,7 @@ jobs:
         include:
           - {part: phones in Chromium, files: phones, engine: chromium}
           - {part: phones in WebKit, files: phones, engine: webkit}
+          - {part: phones in Firefox, files: phones, engine: firefox}
           - {part: Hills, files: screens, engine: chromium, look: hills, letter: Roboto}
           - {part: Hills in wide letters, files: every, engine: chromium, look: hills}
           - {part: Bloom, files: screens, engine: chromium, look: bloom}
