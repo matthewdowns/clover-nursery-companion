@@ -18,15 +18,15 @@ export const Waves = ({ lit }: { lit: number }) => <>{[57, 65, 73].map((r, i) =>
 const leaf = 'M0 0C4.4-4.6 4.6-10.6 0-17.5-4.6-10.6-4.4-4.6 0 0Z'
 const heart = 'M0 0C1.5-2.4 4.2-4.6 4.2-6.6 4.2-9.4 1-9.4 0-7.3-1-9.4-4.2-9.4-4.2-6.6-4.2-4.6-1.5-2.4 0 0Z'
 
-// Some are built with the left one only.
-export const hasLamp = (side: FlowerName) => {
-  const lamps = clover.state.value.now?.lights?.flowers
-  return !lamps || !!lamps[side]
+// Some are built with the left one only. Until Clover has said so, it's both.
+export const lamps = (): readonly FlowerName[] => {
+  const fitted = clover.state.value.now?.lights?.flowers
+  return (['left', 'right'] as const).filter((side) => !fitted || fitted[side])
 }
 export const lampAt = { left: 'translate(-22.6 46.5)', right: 'translate(22.6 46.5)' } as const
 
 const Lamp = ({ side, light }: { side: FlowerName; light: string }) => (
-  <g class={`glow glow-${side} ${hasLamp(side) ? '' : 'dark'}`} transform={lampAt[side]}>
+  <g class={`glow glow-${side} ${lamps().includes(side) ? '' : 'dark'}`} transform={lampAt[side]}>
     <radialGradient id={light}><stop stop-color="currentColor" stop-opacity=".62" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
     <circle r="31" fill={`url(#${light})`} />
     <g transform="translate(-15 -15)"><Flower shape={side === 'left' ? 'round' : 'pointed'} size={30} /></g>

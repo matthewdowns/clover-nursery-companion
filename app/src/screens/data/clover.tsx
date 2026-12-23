@@ -5,7 +5,7 @@ import { Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { cloverWords, illSay, strength, updateWords } from '../../words/clover.ts'
 import { useAsked } from './asked.ts'
-import { Box, type Glow } from './box.tsx'
+import { Box, lamps, type Glow } from './box.tsx'
 import { ills, stopped, type Health, type Ill } from './health.ts'
 import { Drawn, Inside } from './inside.tsx'
 import { Command, Telling } from './telling.tsx'
@@ -44,7 +44,7 @@ function Doing() {
   }
   const state = clover.state.value
   const all = ills(state, health)
-  const about = { health, heardAt: state.heardAt, now: now.value, local: local.value }
+  const about = { health, heardAt: state.heardAt, now: now.value, local: local.value, lit: lamps().length > 0 }
   const [first, ...others] = all ?? []
   const { say, more, act } = restarting ? { say: cloverWords.restarting, more: cloverWords.restartMore }
     : first ? illSay(first, about)

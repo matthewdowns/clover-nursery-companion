@@ -4,7 +4,7 @@ import { clover, local, now } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { open } from '../../ui/route.ts'
 import { cloverWords, numbersInside, partsInside, type Fact } from '../../words/clover.ts'
-import { hasLamp, lampAt } from './box.tsx'
+import { lampAt, lamps } from './box.tsx'
 import type { Health, PartName } from './health.ts'
 
 // Rows of holes on the main board
@@ -28,7 +28,7 @@ export const Drawn = ({ bad }: { bad: PartName[] }) => (
     {(['left', 'right'] as const).map((side) => (
       <g key={side} transform={lampAt[side]}>
         <circle class="jewel" r="11.5" />
-        {hasLamp(side) && leds.map(([a, b]) => <rect key={`${a} ${b}`} x={a! - 2.2} y={b! - 2.2} width="4.4" height="4.4" rx=".6" />)}
+        {lamps().includes(side) && leds.map(([a, b]) => <rect key={`${a} ${b}`} x={a! - 2.2} y={b! - 2.2} width="4.4" height="4.4" rx=".6" />)}
       </g>
     ))}
     {places.map(([x, y], i) => <g key={i} class="tag" transform={`translate(${x} ${y})`}><circle r="6" /><text y="3.1">{i + 1}</text></g>)}
@@ -51,7 +51,7 @@ export function Inside({ health }: { health: Health }) {
   const all = JSON.stringify(health, null, 1)
   return (
     <>
-      <Facts all={partsInside(health, clover.state.value.now?.room, now.value, local.value)} numbered />
+      <Facts all={partsInside(health, clover.state.value.now?.room, now.value, local.value, lamps().length > 0)} numbered />
       <Facts all={numbersInside(health, now.value, local.value)} />
       <div class="halves">
         <button class="wide" onClick={() => open('clover/update')}>{cloverWords.update}</button>

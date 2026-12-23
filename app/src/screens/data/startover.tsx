@@ -6,7 +6,7 @@ import { clover, local, setEmptied } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { illSay } from '../../words/clover.ts'
 import { goesSay, notErased, photosToo, startWords, staysSay } from '../../words/data.ts'
-import { Unlit } from './box.tsx'
+import { lamps, Unlit } from './box.tsx'
 import { Filling, useEverything, usePhotos } from './download.tsx'
 import { Hold } from './hold.tsx'
 import { Days, useCopy } from './picture.tsx'
@@ -83,7 +83,7 @@ export function StartOver() {
     >
       <div class="scales">
         <List name={startWords.goes} all={goesSay(copy?.entries.length ?? 0, photos.n, local.value)} />
-        <List name={startWords.stays} all={staysSay(!!file.made)} />
+        <List name={startWords.stays} all={staysSay(!!file.made, lamps().length > 0)} />
       </div>
     </Telling>
   )

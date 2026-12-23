@@ -170,7 +170,7 @@ export const holdTo = (name: string) => `Hold to ${lower(name)}`
 export const goesSay = (n: number, photos: number, local: Local) => [
   `${n ? `All ${count(n, 'entry', local)}` : 'Every entry'}, letters and firsts too`, 'What the sensors measured', 'Every other phone’s way in', photos ? `This phone’s copy, and the ${many(photos, 'photo')} on it` : 'This phone’s copy',
 ]
-export const staysSay = (made: boolean) => [made ? 'The file you downloaded' : 'Files you’ve downloaded', 'Clover’s Wi-Fi, lights and quiet hours', 'This phone’s way in']
+export const staysSay = (made: boolean, lit: boolean) => [made ? 'The file you downloaded' : 'Files you’ve downloaded', `Clover’s Wi-Fi${lit ? ', lights' : ''} and quiet hours`, 'This phone’s way in']
 export const photosToo = (n: number) => `Download the ${many(n, 'photo')} too`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {

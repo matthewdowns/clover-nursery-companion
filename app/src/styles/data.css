@@ -113,8 +113,7 @@ ul.tells li + li { margin-top: 7px; }
 [data-time=night] .behind text { fill: var(--sketch); }
 .clover-box .press { fill: var(--stops); transform-origin: -12.4px 110.5px; animation: press 2.4s infinite; }
 .clover-box .driver { fill: var(--sketch); animation: drive 2.4s infinite; }
-.shown .garden { opacity: 0; }
-.shown li:last-child .garden { opacity: 1; }
+.shown .clover-box:not([data-glow=hotspot]) .garden { opacity: 0; }
 @keyframes press { 0%, 100% { scale: 1; opacity: .9; } 50% { scale: 1.5; opacity: .5; } }
 @keyframes drive { 0%, 100% { translate: 0 2px; } 50% { translate: 0; } }
 

@@ -34,12 +34,13 @@ interface About {
   heardAt: number | null
   now: number
   local: Local
+  lit?: boolean // Not if it was built without lights
 }
 export const startingOver = { say: 'Clover is starting over.', more: 'It takes a few minutes.' }
 export const cantRead = { say: 'Clover can’t save.', more: 'Some of its records are damaged. Download everything, and then start over. What you log waits on this phone.' }
 
 // `more` is what helps to know. `act` is what this phone can do about it.
-export function illSay(ill: Ill, { health, heardAt, now, local }: About): { say: string; more: string; act?: string } {
+export function illSay(ill: Ill, { health, heardAt, now, local, lit = true }: About): { say: string; more: string; act?: string } {
   switch (ill) {
     case 'away': return {
       say: 'Can’t reach Clover.', act: wifiWords.router,
@@ -54,7 +55,7 @@ export function illSay(ill: Ill, { health, heardAt, now, local }: About): { say:
     case 'notSaving': return { say: 'Clover can’t save right now. Restart it.', more: 'What you logged is on this phone, and goes to Clover when it can.', act: cloverWords.restart }
     case 'power': return {
       say: 'Clover’s charger is weak. Try another one.',
-      more: `Or another cable. ${health && health.power.millivolts >= weakBelow ? 'It still dips now and then. ' : ''}The flowers stay dimmer until then, and everything else works.`,
+      more: `Or another cable.${health && health.power.millivolts >= weakBelow ? ' It still dips now and then.' : ''}${lit ? ' The flowers stay dimmer until then, and everything else works.' : ''}`,
     }
     case 'parts': {
       const [one, ...others] = health ? stopped(health) : []
@@ -90,7 +91,7 @@ export interface Fact {
 const minus = (n: number) => String(n).replace('-', '−')
 
 // The parts from top to bottom, as they sit in the case, each with what it reads right now. The drawing has their numbers.
-export function partsInside({ version, parts, power, wifi, timeQuality }: Health, room: Room | undefined, now: number, local: Local): Fact[] {
+export function partsInside({ version, parts, power, wifi, timeQuality }: Health, room: Room | undefined, now: number, local: Local, lit = true): Fact[] {
   const sensor = (name: PartName, reading: string | false | undefined, note?: string) => {
     const { state, errors } = parts[name]
     return state === 'ok' && reading ? { value: reading, ...(note ? { note } : {}) } : { value: fitted[state], ...(errors ? { note: `${many(errors, 'error')} since it started` } : {}) }
@@ -106,8 +107,8 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
     { name: 'Clock', part: 'DS3231', ...sensor('clock', timeQuality !== 'unknown' && clockTime(now, local), `Set by ${timeFrom[timeQuality]}`) },
     { name: 'Air quality', part: 'SGP41', ...sensor('voc', voc !== undefined && `VOC ${Math.round(voc)}`, nox === undefined ? undefined : `NOx ${Math.round(nox)}`) },
     power.millivolts < 1000
-      ? { name: 'Charger', value: 'Not measured', note: 'So the lights stay at half.' }
-      : { name: 'Charger', value: `${(power.millivolts / 1000).toFixed(2)} V`, note: power.lightCapPercent < 100 ? `Below 4.6 is weak. The lights stay under ${power.lightCapPercent}%.` : 'Below 4.6 is weak.' },
+      ? { name: 'Charger', value: 'Not measured', ...(lit ? { note: 'So the lights stay at half.' } : {}) }
+      : { name: 'Charger', value: `${(power.millivolts / 1000).toFixed(2)} V`, note: `Below 4.6 is weak.${lit && power.lightCapPercent < 100 ? ` The lights stay under ${power.lightCapPercent}%.` : ''}` },
   ]
 }
 
@@ -164,7 +165,7 @@ export const buttonWords = {
   steps: [
     'Loosen the small screw underneath, left of the cable. The planter slides down.',
     'Hold the pad by the word BOOT for ten seconds.',
-    'Let go when both flowers are blue.',
+    'Let go when Clover shines blue.',
   ],
   then: 'Now join Clover’s own Wi-Fi with this phone. Its name and password are on Clover’s card. The page to set it up opens by itself. If it doesn’t:',
   page: '192.168.71.1', open: 'Open 192.168.71.1', pad: 'BOOT',

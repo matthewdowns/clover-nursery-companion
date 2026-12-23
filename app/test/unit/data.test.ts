@@ -101,6 +101,18 @@ test('every trouble has a short sentence, and says what helps', () => {
   assert.match(illSay('away', { health: undefined, heardAt: now - 3 * hour, now, local: us }).more, /12:00 pm\.$/)
 })
 
+test('on a Clover built without lights, nothing speaks of them', () => {
+  const lights = /flower|lights/i
+  const weak = { ...well, power: { millivolts: 4410, lightCapPercent: 50 } }
+  const said = (lit: boolean) => {
+    const { say, more } = illSay('power', { health: weak, heardAt: now, now, local: us, lit })
+    const charger = [weak, { ...weak, power: { millivolts: 0, lightCapPercent: 50 } }].map((health) => partsInside(health, undefined, now, us, lit).at(-1)!.note ?? '')
+    return [`${say} ${more}`, ...charger, ...words.staysSay(false, lit)].filter((one) => lights.test(one)).length
+  }
+  assert.equal(said(false), 0)
+  assert.equal(said(true), 4)
+})
+
 test('inside, every part says what it reads, in the family’s units', () => {
   const reading = (value: number) => ({ value, quality: 'good', age: 4 })
   const room = { co2Ppm: reading(678.4), temperatureC: reading(21.6), humidityPercent: reading(48.2), vocIndex: reading(104), noxIndex: reading(1), lux: reading(6.24), stuffy: false, airedAt: null } as unknown as Room
