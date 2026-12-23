@@ -484,6 +484,8 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 | Nothing of Clover's: the same partition table with the records' places never written, or another table without littlefs where the records go | Put Clover on it | Everything |
 | An older Clover | Update, or start fresh | The app into the slot that isn't running, then the word that it's next |
 | Something of Clover's, but no answer | The same | The bootloader and the partition table as well |
+| A newer Clover, or one with the page's own version | To go on from where it stands | Nothing |
+| Clover, but it can't read its records | Leave it, or start fresh | Nothing until then |
 | Clover with its records in other places | Start fresh, after a download in the app | Nothing until then |
 
 - **An update** never touches the records, the settings or the running version, and it starts [on trial](#updates), like one over Wi-Fi. A cable that comes out leaves the old version. The page ends the trial once the new one has read its records and answered. If it doesn't, the bootloader brings the old one back, and the page says so.
