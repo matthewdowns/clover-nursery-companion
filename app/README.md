@@ -74,7 +74,7 @@ if (done.ok) await clover.undo(done.receipt)
 
 ## Build a screen
 
-A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page or its sheets. Its words are in `src/words/<name>.ts`, its styles in `src/styles/<name>.css`, and its tests in `test/unit/<name>.test.ts`. Read [the design](../docs/v2/app.md) first: what it says about a screen, then Design, Words and Accessibility.
+A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page or its sheets. Its words are in `src/words/<name>.ts`, its styles in `src/styles/<name>.css`, and its tests in `test/unit/<name>.test.ts`. No word on screen is written in a screen itself: `test/unit/rules.test.ts` checks that, and the tone of every word. Read [the design](../docs/v2/app.md) first: what it says about a screen, then Design, Words and Accessibility.
 
 **Read** from `src/state.ts`. These are signals, so read `.value` while drawing and the screen follows by itself.
 
@@ -105,6 +105,8 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `ui/icons.tsx` | One set of line icons on a 24 px square, 2 px lines with round ends. Draw a new one to match. |
 | `ui/picture.ts` | `usePicture(make, {watch})`: a canvas that's drawn when something changed, and rests in between |
 | `look/canvas.ts` | `Moves`, `Crowd` and `Glide` for movement, `ease`, and `still()`, which is true when the phone asks for less motion |
+| `ui/photos.tsx` | `addPhoto(file, {on, text})` shrinks a photo, keeps it on this phone and logs it. `Photo` shows one, or says whose phone it's on. `packPhotos` and `takeIn` hand them over as one file. |
+| `ui/save.ts` | `saveFile(blob, name)` hands a file to the phone |
 | `styles/place.css` | `.place` with a `header` and `h1`: the frame of a page that isn't a sheet |
 
 **Style** with the look's own variables, never with a fixed colour, so that every look, the evening, the night and a red night follow by themselves.
