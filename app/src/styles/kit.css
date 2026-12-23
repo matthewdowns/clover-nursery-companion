@@ -52,3 +52,23 @@ legend { padding: 0; }
 .card > * + * { margin-top: 10px; }
 .call { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
 .call small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); opacity: .8; }
+
+/* Everyone's own flower: a colour for light grounds, and one for dark */
+[data-flower=marigold] { --light: #c2410c; --dark: #ff9e6b; }
+[data-flower=peony] { --light: #b4236b; --dark: #ff8fbf; }
+[data-flower=iris] { --light: #6d4bc2; --dark: #b9a2ff; }
+[data-flower=cornflower] { --light: #1d6fa5; --dark: #7cc4f2; }
+[data-flower=buttercup] { --light: #a16207; --dark: #f2c84b; }
+[data-flower=sage] { --light: #0f766e; --dark: #5fd1bf; }
+[data-flower=amber] { --light: #e07a28; --dark: #ffa95c; }
+[data-flower] { --petal: var(--light); }
+:is([data-time=evening], [data-time=night]) [data-flower] { --petal: var(--dark); }
+[data-flower] .flower { color: var(--petal); }
+.lamp { display: block; overflow: visible; }
+.lamp stop, .lamp circle { stop-color: color-mix(in srgb, var(--petal) 12%, #fff); fill: color-mix(in srgb, var(--petal) 12%, #fff); transition: stop-color .5s, fill .5s; }
+.lamp stop:nth-child(2) { stop-color: color-mix(in srgb, var(--petal) 60%, #fff); }
+.lamp stop:nth-child(3) { stop-color: var(--petal); }
+
+/* Clover has been asked, and hasn't answered yet. */
+button[aria-busy=true] { animation: busy .7s ease-in-out .15s infinite alternate; }
+@keyframes busy { to { opacity: .5; } }

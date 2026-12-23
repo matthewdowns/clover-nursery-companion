@@ -46,17 +46,14 @@ export const Icon = ({ name, size = 24, width = 1.9 }: { name: IconName; size?: 
   </svg>
 )
 
-// Everyone picks a shape: five round petals, or eight pointed ones.
+// Everyone picks a shape: five round petals, or eight pointed ones. They look like the ones in the housing.
 export const petals = {
-  round: { count: 5, d: 'M-1.7-4C-6.6-7.4-7.6-13.6 0-14.6 7.6-13.6 6.6-7.4 1.7-4Z' },
-  pointed: { count: 8, d: 'M-1.2-4C-4.4-8-3-11.8 0-15.4 3-11.8 4.4-8 1.2-4Z' },
+  round: { count: 5, d: 'M0-4.6C-1.6-4.7-2.5-5.1-3-6.1-4.6-8.3-6.7-10.4-7.4-11.6-7.7-13.3-5.9-14.6-3.9-14.9-2.2-15.2-.9-14.8 0-14 .9-14.8 2.2-15.2 3.9-14.9 5.9-14.6 7.7-13.3 7.4-11.6 6.7-10.4 4.6-8.3 3-6.1 2.5-5.1 1.6-4.7 0-4.6Z' },
+  pointed: { count: 8, d: 'M0-4.6C-1.1-4.6-1.6-5-1.9-5.8-2.7-7.8-3.9-9.6-4.3-11.2-3-12.7-1.2-14.2 0-15.7 1.2-14.2 3-12.7 4.3-11.2 3.9-9.6 2.7-7.8 1.9-5.8 1.6-5 1.1-4.6 0-4.6Z' },
 }
-export function Flower({ shape, size = 24 }: { shape: 'round' | 'pointed'; size?: number }) {
-  const { count, d } = petals[shape]
-  return (
-    <svg class="flower" width={size} height={size} viewBox="-16 -16 32 32" fill="currentColor" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => <path key={i} d={d} transform={`rotate(${(360 * i) / count})`} />)}
-      <circle r="3.3" />
-    </svg>
-  )
-}
+export const Petals = ({ shape }: { shape: keyof typeof petals }) => (
+  <>{Array.from({ length: petals[shape].count }, (_, i) => <path key={i} d={petals[shape].d} transform={`rotate(${(360 * i) / petals[shape].count})`} />)}</>
+)
+export const Flower = ({ shape, size = 24 }: { shape: 'round' | 'pointed'; size?: number }) => (
+  <svg class="flower" width={size} height={size} viewBox="-16 -16 32 32" fill="currentColor" aria-hidden="true"><Petals shape={shape} /><circle r="3.2" /></svg>
+)
