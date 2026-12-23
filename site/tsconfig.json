@@ -1,0 +1,8 @@
+{
+  "extends": "../app/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["../app/node_modules/@types"],
+    "paths": { "*": ["../app/node_modules/*"] }
+  },
+  "include": ["build.ts", "install", "test"]
+}

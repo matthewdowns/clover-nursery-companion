@@ -45,6 +45,7 @@ async function freePort() {
 export class Board {
   readonly port: number
   readonly hotspotPort: number
+  heard: ((words: Buffer) => void) | undefined // Whoever holds the other end of its cable
   #flash: string
   #process: ChildProcess | null = null
   #said = ''
@@ -73,7 +74,9 @@ export class Board {
     const running = spawn(simulator(), parts, { stdio: ['pipe', 'pipe', 'pipe'] })
     this.#process = running
     const hear = (words: Buffer) => {
-      if (this.#process === running) this.#said += words
+      if (this.#process !== running) return
+      this.#said += words
+      this.heard?.(words)
     }
     running.stdout.on('data', hear)
     running.stderr.on('data', hear)

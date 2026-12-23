@@ -6,9 +6,9 @@ import type { Page } from 'playwright-core'
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
 // What sticks out sideways, words that are cut off, and what's too small to read or to touch
-export const misfits = (page: Page) => page.evaluate(() => {
+export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
   const found = new Set<string>()
-  for (const el of document.querySelectorAll<HTMLElement>('.app *')) {
+  for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
@@ -27,7 +27,7 @@ export const misfits = (page: Page) => page.evaluate(() => {
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
   }
   return [...found]
-})
+}, within)
 
 // What axe finds. It judges contrast only on plain colours.
 export async function unfair(page: Page) {
