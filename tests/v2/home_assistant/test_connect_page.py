@@ -1,27 +1,24 @@
 """Every recipe in docs/v2/connect.md, just as it's written there."""
 
-from collections.abc import Awaitable, Callable
 import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
-from textwrap import dedent
 from time import strftime
 from typing import Any
 
-from conftest import ROOT, Family
+from conftest import ROOT, Family, Page, ticked
 import pytest
-from pytest_homeassistant_custom_component.common import async_mock_service
-import yaml
 
-from homeassistant.core import HomeAssistant
-from homeassistant.setup import async_setup_component
-
-PAGE = (ROOT / "docs/v2/connect.md").read_text(encoding="utf-8")
-BY_VOICE = ("breast", "bottle", "diaper", "sleep", "care")
+PAGE = Page("connect.md")
+WET, EATEN, NOTE, ROOM = PAGE.quotes()
+# What the app ticks for Siri, and whatever the page adds. The app's own test says the same: `screens-settings.test.ts`.
+FOR_SIRI = "**Breast feed** **Bottle** **Diaper** **Sleep** **Note** **Care**"
+FOR_SIRI += PAGE.find(r"^2\. Tap \*\*Siri\*\*\.( .+)$")[0]
 # Clover's app reading a copy. It gives the number of versions, or false if anything is wrong with the file.
 READ = """
 import { readFileSync } from 'node:fs'
@@ -30,347 +27,169 @@ const { ok, file } = await readBackup(new Blob([readFileSync(process.argv[2])]))
 console.log(ok && !file.trouble && !file.unreadable && file.versions.length)
 """
 
-needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
 
-
-def blocks(language: str) -> list[str]:
-    """The page's blocks of code."""
-    fenced = rf"^ *```{language}\n(.*?)^ *```$"
-    return [dedent(text) for text in re.findall(fenced, PAGE, re.MULTILINE | re.DOTALL)]
-
-
-def table(first: str) -> list[list[str]]:
-    """The rows of the table whose first column has this heading."""
-    rows = re.search(rf"^ *\| {first} \|.*\n.*\n((?: *\|.*\n)+)", PAGE, re.MULTILINE)
-    assert rows, first
-    return [
-        [cell.strip() for cell in row.strip().strip("|").split("|")]
-        for row in rows[1].splitlines()
-    ]
+def curl(family: Family, *words: str) -> str:
+    """Clover's answer, if it's a yes."""
+    here = [word.replace("clover.local", family.host) for word in words]
+    program = ["curl", "-sS", "-f", *here]
+    return subprocess.run(program, check=True, capture_output=True, text=True).stdout
 
 
 # ---- An iPhone, by the steps on the page ----
 
 
-def filled(fields: str, **variables: Any) -> dict[str, Any]:
-    """What Get Contents of URL makes of the fields on the page."""
-    body: dict[str, Any] = {}
-    inside: list[Any] = [body]
-    for line in fields.splitlines():
-        field = re.fullmatch(r"( *)(Item \d|\S+) +([A-Z][a-z]+)(?: +(\S.*))?", line)
-        assert field, line
-        indent, key, kind, text = field.groups()
-        value: Any = {"Array": [], "Dictionary": {}, "Text": text}.get(kind)
-        if kind != "Text" and text:
-            value = json.loads(
-                re.sub(r"\[(.+?)\]", lambda m: str(variables[m[1]]), text)
-            )
-        elif text:
-            value = re.sub(r"\[(.+?)\]", lambda m: str(variables[m[1]]), text)
-        del inside[len(indent) // 2 + 1 :]
-        if isinstance(inside[-1], list):
-            inside[-1].append(value)
-        else:
-            inside[-1][key] = value
-        inside.append(value)
-    return body
-
-
-def found(reply: dict[str, Any], path: str) -> Any:
-    """What Get Dictionary Value finds."""
-    value: Any = reply
-    for key in path.split("."):
-        value = value.get(key) if value else None
-    return "" if value is None else value
-
-
 class IPhone:
-    """An iPhone that sends what the page's shortcuts send, by curl."""
+    """An iPhone that sends what the page's shortcuts send."""
 
-    def __init__(self, family: Family, *may: str) -> None:
-        """Take a new key."""
-        self.key = family.key(*may)
-        self.host = family.host
+    URL = PAGE.find(r"As its URL, type `(\S+)`")[0]
+    METHOD = PAGE.find(r"\*\*Method:\*\* `(\w+)`")[0]
+    HEADER = PAGE.find(r"\*\*Headers:\*\* .* type `(\w+)`")[0]
+    FIELD = PAGE.find(r"\*\*Request Body:\*\* .* `(\w+)` on the left and `wet` on")[0]
+    ASK_URL = PAGE.find(r"the method to `GET` and the URL to `(\S+)feed`")[0]
 
-    def ask(self, path: str, *curl: str) -> str:
-        """Get Contents of URL."""
-        address = f"http://clover.local/api/v2/{path}"
-        assert f"`{address}`" in PAGE
-        address = address.replace("clover.local", self.host)
-        return subprocess.check_output(["curl", "-s", *curl, address], text=True)
+    def __init__(self, family: Family, ticks: str = FOR_SIRI) -> None:
+        """Copy the key."""
+        self.family = family
+        self.key = f"{self.HEADER}: {family.key(*ticked(ticks))}"
 
-    def get(self, path: str) -> dict[str, Any]:
-        """Ask with the key."""
-        return json.loads(self.ask(path, "-H", f"Authorization: Bearer {self.key}"))
+    def log(self, word: str, **more: Any) -> str:
+        """Run Get Contents of URL with this word, and other fields beside it."""
+        body = ["--json", json.dumps({self.FIELD: word, **more})]
+        return curl(self.family, "-X", self.METHOD, "-H", self.key, *body, self.URL)
 
-    def send(self, fields: str, **variables: Any) -> bool:
-        """Send the fields. Afterwards, If Text contains `saved`."""
-        said = self.ask(
-            "changes",
-            *("-X", "POST"),
-            *("-H", f"Authorization: Bearer {self.key}"),
-            *("-H", "X-Clover: 1"),
-            *("-H", "Content-Type: application/json"),
-            *("-d", json.dumps(filled(fields, **variables))),
-        )
-        return "saved" in said
+    def ask(self, word: str) -> str:
+        """Run it as a question."""
+        return curl(self.family, "-H", self.key, self.ASK_URL + word)
 
 
-WET, AWAKE, LEFT = (one for one in blocks("text") if one.startswith("changes "))
-
-
-def test_the_first_shortcut(family) -> None:
-    """Hey Siri, wet diaper."""
-    phone = IPhone(family, "diaper")
-    utc = json.loads(phone.ask("hello"))["utc"]
-    assert phone.send(WET, **{"Dictionary Value": utc})
-    (entry,) = family.log()
+def test_hey_siri(family) -> None:
+    """The first shortcut, and what comes of it."""
+    family.afternoon()
+    phone = IPhone(family)
+    assert phone.log("wet") == WET
+    assert phone.log("wet") == WET.replace("Got it.", "Already written down.")
+    entry, *_ = family.log()
     assert (entry["kind"], entry["d"]) == ("diaper", {"what": "wet"})
-    assert (entry["at"], entry["source"]) == (utc, "shortcut")
-    # The same tap once more
-    assert not phone.send(WET, **{"Dictionary Value": utc})
-    assert len(family.log()) == 1
 
 
-@pytest.mark.parametrize(
-    ("kind", "inside", "beside"),
-    [pytest.param(*row[1:], id=row[0]) for row in table("Shortcut")],
-)
-def test_its_copies(family, kind: str, inside: str, beside: str) -> None:
-    """The shortcuts that differ in a few words."""
-    field = r"`(\w+)` \((\w+)\): `(.+)`"
-    fields = WET.replace("diaper", kind.strip("`"))
-    if one := re.fullmatch(field, inside):
-        fields = re.sub(r"what +Text +wet", "{}  {}  {}".format(*one.groups()), fields)
-    else:
-        fields = re.sub(r"\n +d +Dictionary\n.+", "", fields)
-    if one := re.fullmatch(field, beside):
-        key, type_, value = one.groups()
-        fields = re.sub(
-            r"( +)(kind .+)", rf"\1\2\n\1{key}  {type_}  {value}", fields, count=1
-        )
+def test_more_to_say(family) -> None:
+    """Each word in the table, with no more ticked than the page says."""
+    family.afternoon()
+    siri = IPhone(family)
+    said = {}
+    for _, words, does in PAGE.table("Shortcut \\| Instead of `wet`"):
+        phone = IPhone(family, does) if "The key needs" in does else siri
+        for word in re.findall(r"`(\w+)`", words):
+            said[word] = phone.log(word)
+    assert said["both"].startswith("Got it. A wet and dirty diaper for Wren")
+    assert said["bottle"].startswith("Got it. A bottle for Wren, 3 ounces like last")
+    assert said["stop"].startswith("Wren ate for ")
+    assert said["sleep"].startswith("Wren's awake, after 20 minutes of sleep.")
 
-    phone = IPhone(family, "diaper", "bottle", "sleep")
-    utc = json.loads(phone.ask("hello"))["utc"]
-    assert phone.send(fields, **{"Dictionary Value": utc})
-    (entry,) = family.log()
-    assert entry["kind"] == kind.strip("`")
-    for cell in (inside, beside):
-        if one := re.fullmatch(field, cell):
-            key, _, value = one.groups()
-            assert str({**entry, **entry["d"]}[key]).lower() == value
+    # They're all the words there are, besides the one on the page's first shortcut and the one for a note.
+    with pytest.raises(subprocess.CalledProcessError):
+        siri.log("wett")
+    _, _, known = family.clover.ask("POST", "/api/v2/log", family.phone, {"what": "?"})
+    words = re.split(", | or ", known.decode().rstrip(".").split("Say ")[1])
+    assert {*words} == {"wet", "note", *said}
 
 
-def test_awake_and_feeds(family) -> None:
-    """The shortcuts that look first at what's running."""
-    phone = IPhone(family, *BY_VOICE)
-
-    def run(fields: str, path: str) -> bool:
-        family.happen("!wait 2")
-        now = phone.get("now")
-        return phone.send(fields, Time=now["utc"], Running=found(now, path))
-
-    right = re.sub(r"left$", "right", LEFT, flags=re.MULTILINE)
-    feed = "last.feed.id"
-    assert run(LEFT, feed)  # The very first feed
-    assert not run(LEFT, feed)
-    assert run(right, feed)
-    assert run(AWAKE, feed)
-    assert not run(AWAKE, feed)
-    (entry,) = family.log()
-    assert [one["side"] for one in entry["d"]["sides"]] == ["left", "right"]
-    assert entry["end"] == entry["d"]["sides"][1]["end"]
-    assert run(right, feed)  # Another one
-    assert [one["side"] for one in family.log()[0]["d"]["sides"]] == ["right"]
-    assert run(AWAKE, feed)
-
-    assert not run(AWAKE, "last.sleep.id")
-    family.write({"kind": "sleep", "running": True})
-    assert run(AWAKE, "last.sleep.id")
-    assert not run(AWAKE, "last.sleep.id")
-    assert "end" in family.log()[0]
-
-
-def test_when_did_she_last_eat(family) -> None:
-    """The shortcut that answers, and the times that it can say."""
-    phone = IPhone(family, "care")
-    assert found(phone.get("now"), "last.feed.at") == ""  # No feed is written down yet.
-    family.write(
-        {"kind": "bottle", "ago": 5400, "d": {"ml": 90}},
-        {"kind": "diaper", "ago": 600, "d": {"what": "wet"}},
-        {"kind": "sleep", "ago": 300, "running": True},
+def test_size_and_child(family) -> None:
+    """The fields that can stand beside the word."""
+    family.afternoon()
+    family.name("Robin")
+    phone = IPhone(family)
+    size, other = PAGE.find(
+        r"a \*\*Number\*\* field with `(\w+)` on the left, or `(\w+)`"
     )
-    now = phone.get("now")
-    assert 5400 <= found(now, "utc") - found(now, "last.feed.at") < 5410
-    named = set(re.findall(r"`(last\.\w+\.\w+)`", PAGE))
-    assert named >= {"last.feed.at", "last.diaper.at", "last.sleep.at"}
-    assert all(found(now, path) for path in named)
+    assert phone.log("bottle", **{size: 4}).endswith("Wren, 4 ounces, at 2:10.")
+    assert phone.log("bottle", **{other: 90}).endswith("Wren, 3 ounces, at 2:10.")
+    (child,) = PAGE.find(r"a \*\*Text\*\* field with `(\w+)` on the left and the name")
+    assert "diaper for Robin" in phone.log("wet", **{child: "robin"})
+
+
+def test_ask_clover(family) -> None:
+    """The questions and their answers."""
+    family.afternoon()
+    siri = IPhone(family)
+    assert siri.ask("feed") == EATEN
+    for shortcut, word in PAGE.table("Shortcut \\| Word"):
+        phone = IPhone(family, word) if "The key needs" in word else siri
+        answer = phone.ask(re.match(r"`(\w+)`", word)[1])
+        assert ("Wren" in shortcut) <= ("Wren" in answer), shortcut
+
+
+def test_tell_clover(family) -> None:
+    """A note in one's own words."""
+    family.afternoon()
+    (note, text) = PAGE.find(r"change `wet` to `(\w+)`, and add .* with `(\w+)` on the")
+    said = IPhone(family).log(note, **{text: "Smiled at the cat"})
+    assert said == NOTE
+    assert family.log()[0]["note"] == "Smiled at the cat"
 
 
 # ---- An Android phone ----
 
 
-@needs_node
 def test_android_stickers(family) -> None:
-    """The script, with each sticker's address."""
-    (script,) = blocks("js")
-    addresses = [
-        re.search(r"clover\?what=(\w+)", row[1])[1] for row in table("Sticker")
-    ]
-    key = family.key(*BY_VOICE)
+    """One shortcut from the pasted command, and the word from each sticker."""
+    family.afternoon()
+    (command,) = (one for one in PAGE.blocks("sh") if "{{what}}" in one)
+    command = command.replace("YOUR KEY", family.key(*ticked(FOR_SIRI)))
+    name = PAGE.find(r"Name it `(\w+)`")[0]
+    address = PAGE.find(r"Type `(\S+)wet`")[0]
+    assert address == f"http-shortcuts://{name}?what="
 
-    def tap(what: str, key: str = key) -> str:
-        here = script.replace("YOUR KEY", key).replace("clover.local", family.host)
-        app = ["node", Path(__file__).with_name("http_shortcuts.cjs"), what]
-        return subprocess.check_output(app, input=here, text=True).strip()
+    def tap(word: str) -> str:
+        program, *words = shlex.split(command)
+        assert program == "curl"
+        filled = [one.replace("{{what}}", word) for one in words]
+        # The app calls the body plain text.
+        return curl(family, *filled, "-H", "Content-Type: text/plain")
 
-    shown = []
-    for what in addresses:
-        shown.append(tap(what))
-        family.happen("!wait 2")
-    assert shown == [
-        *("Feed left, saved", "Feed right, saved", "Stop feed, saved", "Bottle, saved"),
-        *("Wet, saved", "Dirty, saved", "Asleep, saved", "Awake, saved"),
-    ]
-    log = family.log()
-    assert [entry["kind"] for entry in log] == [
-        *("sleep", "diaper", "diaper", "bottle", "breast")
-    ]
-    assert not any("running" in entry for entry in log)
-    assert {entry["source"] for entry in log} == {"nfc"}
+    assert tap("wet") == WET
+    assert family.log()[0]["source"] == "nfc"
+    others = PAGE.find(r"the word at the end is one from .*, such as (.+)\.$")[0]
+    for word in re.findall(r"`(\w+)`", others):
+        assert "Wren" in tap(word), word
 
-    assert tap("awake") == "Nothing new was saved"
-    assert tap("wet", family.key("care", "sleep")) == "Nothing new was saved"
-    assert tap("wet", "0" * 32) == "Not saved: This phone hasn't joined Clover."
-    family.unplug()
-    assert tap("wet").startswith("Not saved: Clover didn't answer.")
+    # A short message has room for a number, not for the reason.
+    wrong, unticked = PAGE.find(r"with (\d+), the key .+ with (\d+), this isn't ticked")
+    for key, status in (("0" * 32, wrong), (family.key("sleep"), unticked)):
+        command = re.sub("Authorization: .{32}", f"Authorization: {key}", command)
+        with pytest.raises(subprocess.CalledProcessError) as refused:
+            tap("wet")
+        assert f"error: {status}" in refused.value.stderr
 
 
-# ---- Home Assistant ----
+# ---- A computer ----
 
 
-@pytest.fixture
-def automate(hass: HomeAssistant) -> Callable[[str], Awaitable[None]]:
-    """Set up one of the page's automations by its name."""
+def test_commands(family) -> None:
+    """What's typed into a terminal."""
+    family.afternoon()
 
-    async def automate(alias: str) -> None:
-        (config,) = [
-            one
-            for one in map(yaml.safe_load, blocks("yaml"))
-            if one.get("alias") == alias
-        ]
-        assert await async_setup_component(hass, "automation", {"automation": config})
-        await hass.async_block_till_done()
-        assert [one.name for one in hass.states.async_all("automation")] == [alias]
+    def shell(text: str, *may: str) -> str:
+        text = text.replace("YOUR KEY", family.key(*may))
+        text = text.replace("clover.local", family.host)
+        return subprocess.check_output(["sh", "-c", text], text=True)
 
-    return automate
-
-
-async def test_humidifier(
-    hass: HomeAssistant, family, connect, automate, later
-) -> None:
-    """It runs while the air is dry, and rests when Clover can't tell."""
-    await connect("room")
-    on = async_mock_service(hass, "switch", "turn_on")
-    off = async_mock_service(hass, "switch", "turn_off")
-    await automate("Humidifier when the nursery is dry")
-
-    for humidity, calls in ((40, (0, 0)), (30, (1, 0)), (40, (1, 0)), (50, (1, 1))):
-        family.happen(f"!room humidity {humidity}", "!wait 30")
-        await later()
-        assert (len(on), len(off)) == calls, humidity
-    family.unplug()
-    await later()
-    assert (len(on), len(off)) == (1, 2)
-    assert on[0].data == off[0].data == {"entity_id": ["switch.humidifier"]}
-
-
-async def test_diaper_button(hass: HomeAssistant, family, connect, automate) -> None:
-    """One press is wet, two are dirty."""
-    await connect("diaper")
-    button = "event.changing_table_button"
-    hass.states.async_set(button, "unknown")
-    await automate("Diaper button by the changing table")
-
-    async def pressed(event_type: str, at: str) -> None:
-        hass.states.async_set(button, at, {"event_type": event_type})
-        await hass.async_block_till_done()
-
-    await pressed("press", "2026-12-23T03:05:00.000+00:00")
-    (entry,) = family.log()
-    assert entry["d"] == {"what": "wet"}
-    family.happen("!wait 60")
-    await pressed("long_press", "2026-12-23T03:06:00.000+00:00")
-    assert len(family.log()) == 1
-    await pressed("double_press", "2026-12-23T03:07:00.000+00:00")
-    assert family.log()[0]["d"] == {"what": "dirty"}
-
-
-async def test_hallway(hass: HomeAssistant, family, connect, automate, later) -> None:
-    """The lamp is dim while the baby sleeps, and left alone otherwise."""
-    await connect("care")
-    dimmed = async_mock_service(hass, "light", "turn_on")
-    hass.states.async_set("light.hallway", "off")
-    await automate("Dim hallway while the baby sleeps")
-
-    async def lamp(state: str) -> None:
-        hass.states.async_set("light.hallway", state)
-        await hass.async_block_till_done()
-
-    await lamp("on")
-    assert not dimmed
-    family.write({"kind": "sleep", "running": True})
-    await later()
-    assert len(dimmed) == 1
-    await lamp("off")
-    await lamp("on")
-    assert len(dimmed) == 2
-    assert dimmed[1].data == {"entity_id": ["light.hallway"], "brightness_pct": 10}
-
-
-async def test_log_example(hass: HomeAssistant, family, connect) -> None:
-    """The action as an automation would call it."""
-    (action,) = [one for one in map(yaml.safe_load, blocks("yaml")) if "action" in one]
-    await connect("bottle")
-    domain, name = action["action"].split(".")
-    await hass.services.async_call(domain, name, action["data"], blocking=True)
-    (entry,) = family.log()
-    assert (entry["kind"], entry["d"]["ml"], entry["note"]) == (
-        "bottle",
-        90,
-        "Took it all",
-    )
-    assert entry["end"] - entry["at"] == 900
-
-
-# ---- Scripts ----
-
-
-def shell(text: str, family: Family, key: str) -> str:
-    """Run a block in a shell, with the simulated Clover's address and a real key."""
-    text = text.replace("YOUR KEY", key).replace("clover.local", family.host)
-    return subprocess.check_output(["sh", "-c", text], text=True)
-
-
-def test_scripts(family) -> None:
-    """Reading the room, and logging."""
-    room, diaper, _ = blocks("sh")
-    family.happen("!wait 30")
-    now = json.loads(shell(room, family, family.key("room")))
-    (example,) = map(json.loads, blocks("json"))
+    _, room, log, now, _ = PAGE.blocks("sh")
+    assert shell(room, "room") == ROOM
+    assert shell(log, "diaper") == WET
+    numbers = json.loads(shell(now, "room"))["room"]
+    (example,) = map(json.loads, PAGE.blocks("json"))
     for name, reading in example["room"].items():
-        assert now["room"][name].keys() == reading.keys()
-    assert '"result":"saved"' in shell(diaper, family, family.key("diaper"))
-    (entry,) = family.log()
-    assert (entry["kind"], entry["d"]) == ("diaper", {"what": "wet"})
+        assert numbers[name].keys() == reading.keys()
+    assert numbers["temperatureC"]["value"] == example["room"]["temperatureC"]["value"]
 
 
-@needs_node
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
 def test_nightly_copy(family, tmp_path: Path) -> None:
     """A computer is let in once, and then makes a copy each time."""
     person = {"kind": "person", "d": {"json": '{"name":"Robin"}'}}
     family.write(person, {"kind": "note", "note": "Lächelt heute"})
-    copy = blocks("sh")[2].replace("python3", f"'{sys.executable}'")
+    copy = PAGE.blocks("sh")[-1].replace("python3", f"'{sys.executable}'")
     command = copy.replace("~/", f"'{tmp_path}'/").strip() + f" --address {family.host}"
     home = {**os.environ, "HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path)}
     how = {"shell": True, "cwd": ROOT, "env": home, "text": True}

@@ -1,7 +1,9 @@
-"""Clover's own API: JSON over plain HTTP on the home network."""
+"""Clover's own API, over plain HTTP on the home network."""
 
 import asyncio
+from json import loads
 import socket
+from time import monotonic
 from typing import Any
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
@@ -9,6 +11,9 @@ from yarl import URL
 
 API_VERSION = 2
 TIMEOUT = ClientTimeout(total=10)
+
+# How long to go on trying to write something down. A restart takes a few seconds.
+PATIENCE = 20
 
 
 class CloverError(Exception):
@@ -38,14 +43,14 @@ class CloverClient:
         self._session = session
         self._url = URL(f"http://{host}/api/v2/")
         # Clover has ten connections for the whole family, so none is kept open.
-        self._headers = {"X-Clover": "1", "Connection": "close"}
+        self._headers = {"Connection": "close"}
         if key:
             self._headers["Authorization"] = f"Bearer {key}"
 
     async def hello(self) -> dict[str, Any]:
         """Ask who is there. Without a key, Clover answers this one too."""
-        hello = await self._ask("GET", "hello")
-        if hello.get("api") != API_VERSION:
+        hello: Any = await self._ask("GET", "hello")
+        if not isinstance(hello, dict) or hello.get("api") != API_VERSION:
             raise CloverConnectionError("This isn't a Clover")
         if hello["storeId"] is None:
             raise CloverConnectionError(f"Clover is {hello['state']}", retry_after=2)
@@ -57,43 +62,68 @@ class CloverClient:
 
     async def now(self) -> dict[str, Any]:
         """Ask for the room, what's running, what was last and the lights."""
-        return await self._ask("GET", "now")
+        now: dict[str, Any] = await self._ask("GET", "now")
+        return now
 
     async def lights(self, **wish: Any) -> dict[str, Any]:
         """Change the flowers if there's a wish, and get what they do."""
-        if wish:
-            return await self._ask("POST", "lights", wish)
-        return await self._ask("GET", "lights")
+        lights: dict[str, Any] = await self._ask(
+            "POST" if wish else "GET", "lights", wish or None
+        )
+        return lights
 
-    async def change(self, changes: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Change the log. The answer has one result for each change.
+    async def say(self, about: str, child: str | None = None) -> str:
+        """Ask a question, and get the answer that someone in the next room would give."""
+        question = {"about": about, **({"child": child} if child else {})}
+        answer: str = await self._ask("GET", "say", **question)
+        return answer
 
-        Every entry brings its own ID, so it's safe to send it twice.
+    async def log(self, what: str, **more: str) -> str:
+        """Log what one word says, and get Clover's sentence about it."""
+        sentence: str = await self._write("log", {"what": what, **more})
+        return sentence
+
+    async def create(self, entry: dict[str, Any]) -> dict[str, Any]:
+        """Add a whole entry to the log, and get what has become of it."""
+        change = {"op": "create", "entry": entry}
+        answer = await self._write("changes", {"changes": [change]})
+        result: dict[str, Any] = answer["results"][0]
+        return result
+
+    async def _write(self, path: str, body: dict[str, Any]) -> Any:
+        """Send something for the log until Clover has it.
+
+        If only the answer got lost, sending it again does no harm. Clover keeps an entry
+        once by its ID, and the same word once within a minute.
         """
-        try:
-            answer = await self._ask("POST", "changes", {"changes": changes})
-        except CloverConnectionError as error:
-            await asyncio.sleep(error.retry_after or 2)
-            answer = await self._ask("POST", "changes", {"changes": changes})
-        results: list[dict[str, Any]] = answer["results"]
-        return results
+        until = monotonic() + PATIENCE
+        while True:
+            try:
+                return await self._ask("POST", path, body)
+            except CloverConnectionError as error:
+                if monotonic() > until:
+                    raise
+                await asyncio.sleep(error.retry_after or 2)
 
-    async def _ask(self, method: str, path: str, body: Any = None) -> dict[str, Any]:
+    async def _ask(self, method: str, path: str, body: Any = None, **query: str) -> Any:
         try:
             async with self._session.request(
                 method,
-                self._url / path,
+                self._url / path % query,
                 json=body,
                 headers=self._headers,
                 timeout=TIMEOUT,
                 allow_redirects=False,
             ) as response:
-                answer: Any = await response.json()
+                text = await response.text()
+            # Where Clover answers in words, it also refuses in words.
+            words = response.content_type == "text/plain"
+            answer: Any = text if words else loads(text)
             if response.status == 200:
-                return dict(answer)
+                return answer
             if response.status == 421 and await self._use_address():
-                return await self._ask(method, path, body)
-            say: str = answer["error"]["say"]
+                return await self._ask(method, path, body, **query)
+            say: str = text if words else answer["error"]["say"]
         except (ClientError, OSError, ValueError, LookupError, TypeError) as error:
             # Nobody answers, or something else than a Clover
             raise CloverConnectionError(str(error) or type(error).__name__) from error

@@ -47,16 +47,13 @@ class CloverEntity(CoordinatorEntity[CloverCoordinator]):
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
+            connections={(CONNECTION_NETWORK_MAC, format_mac(entry.data[CONF_ID]))},
             name=entry.title,
             manufacturer="Clover",
             model="Nursery companion",
             sw_version=coordinator.data.version,
             configuration_url=f"http://{entry.data[CONF_HOST]}/",
         )
-        if CONF_ID in entry.data:
-            self._attr_device_info["connections"] = {
-                (CONNECTION_NETWORK_MAC, format_mac(entry.data[CONF_ID]))
-            }
 
 
 @callback

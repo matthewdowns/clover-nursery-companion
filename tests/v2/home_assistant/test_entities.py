@@ -38,10 +38,15 @@ FLOWERS = {"light.clover_left_flower", "light.clover_right_flower"}
 FEEDS = {
     "button.clover_feed_left",
     "button.clover_feed_right",
+    "button.clover_start_or_stop_feed",
     "button.clover_stop_feed",
 }
 DIAPERS = {"button.clover_dirty_diaper", "button.clover_wet_diaper"}
-SLEEP = {"button.clover_asleep", "button.clover_awake"}
+SLEEP = {
+    "button.clover_asleep",
+    "button.clover_asleep_or_awake",
+    "button.clover_awake",
+}
 
 HOUR = 3600
 
@@ -191,9 +196,7 @@ async def test_sleep(
     [
         ("diaper", DIAPERS),
         ("sleep care", SLEEP | CARE),
-        ("breast bottle care", FEEDS | CARE),
-        # Without care, Home Assistant can't see what to stop.
-        ("breast sleep", set()),
+        ("breast bottle", FEEDS | {"button.clover_bottle"}),
         ("lights", FLOWERS),
         ("medicine note", set()),
     ],
@@ -266,7 +269,7 @@ async def test_flower_that_clover_refuses(hass: HomeAssistant, family, connect) 
     await connect("lights")
     phone = family.phones()["Home Assistant"]
     family.ask("POST", "access/change", {"phone": phone, "may": ["room"]})
-    with pytest.raises(HomeAssistantError, match="Clover said: "):
+    with pytest.raises(HomeAssistantError, match="Only a parent's phone can do that"):
         await light(hass, SERVICE_TURN_ON)
     family.unplug()
     with pytest.raises(HomeAssistantError, match="Can't reach Clover"):

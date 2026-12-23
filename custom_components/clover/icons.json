@@ -15,14 +15,23 @@
       "awake": {
         "default": "mdi:sleep-off"
       },
+      "bottle": {
+        "default": "mdi:baby-bottle-outline"
+      },
       "dirty": {
         "default": "mdi:emoticon-poop"
+      },
+      "feed": {
+        "default": "mdi:play-pause"
       },
       "feed_left": {
         "default": "mdi:arrow-left-circle-outline"
       },
       "feed_right": {
         "default": "mdi:arrow-right-circle-outline"
+      },
+      "sleep": {
+        "default": "mdi:power-sleep"
       },
       "stop_feed": {
         "default": "mdi:stop-circle-outline"
@@ -58,6 +67,9 @@
     }
   },
   "services": {
+    "ask": {
+      "service": "mdi:comment-question-outline"
+    },
     "log": {
       "service": "mdi:notebook-edit-outline"
     }

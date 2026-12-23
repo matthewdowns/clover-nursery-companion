@@ -1,3 +1,26 @@
+ask:
+  fields:
+    about:
+      required: true
+      example: feed
+      selector:
+        select:
+          translation_key: about
+          options:
+            - feed
+            - diaper
+            - sleep
+            - medicine
+            - day
+            - room
+    child:
+      example: Wren
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: clover
 log:
   fields:
     kind:

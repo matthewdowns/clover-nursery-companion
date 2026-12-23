@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Clover",
-        "description": "Make a key for Home Assistant in Clover's app, under Settings. Then put it here.",
+        "description": "Make a key for Home Assistant in Clover, under People and phones. Then put it here.",
         "data": {
           "host": "Address",
           "api_key": "Key"
@@ -15,7 +15,7 @@
       },
       "key": {
         "title": "Connect Clover",
-        "description": "Clover is at {host}. Make a key for Home Assistant in its app, under Settings. Then put it here.",
+        "description": "Clover is at {host}. Make a key for Home Assistant in its app, under People and phones. Then put it here.",
         "data": {
           "api_key": "Key"
         },
@@ -25,7 +25,7 @@
       },
       "reauth_confirm": {
         "title": "Clover needs a new key",
-        "description": "The key doesn't open Clover anymore. Someone removed it, or started Clover over. Make a new one in Clover's app, under Settings. Then put it here.",
+        "description": "The key doesn't open Clover anymore. Someone removed it, or started Clover over. Make a new one in Clover, under People and phones. Then put it here.",
         "data": {
           "api_key": "Key"
         },
@@ -70,14 +70,23 @@
       "awake": {
         "name": "Awake"
       },
+      "bottle": {
+        "name": "Bottle"
+      },
       "dirty": {
         "name": "Dirty diaper"
+      },
+      "feed": {
+        "name": "Start or stop feed"
       },
       "feed_left": {
         "name": "Feed left"
       },
       "feed_right": {
         "name": "Feed right"
+      },
+      "sleep": {
+        "name": "Asleep or awake"
       },
       "stop_feed": {
         "name": "Stop feed"
@@ -135,14 +144,11 @@
     }
   },
   "exceptions": {
-    "conflict": {
-      "message": "Someone else changed this at the same moment. What they wrote stays."
-    },
     "full": {
       "message": "Clover's storage is full."
     },
     "not_ticked": {
-      "message": "Home Assistant's key may not log this. A parent can tick it in Clover's app, under Settings."
+      "message": "Home Assistant's key can't log this. A parent can tick it in Clover, under People and phones."
     },
     "out_of_reach": {
       "message": "Can't reach Clover. Try again in a moment."
@@ -150,20 +156,24 @@
     "refused": {
       "message": "Clover can't use this value for {field}."
     },
-    "running": {
-      "message": "Another feed or sleep is running. End that one first."
-    },
     "said_no": {
-      "message": "Clover said: {say}"
+      "message": "{say}"
     },
     "signed_out": {
       "message": "Clover doesn't know Home Assistant's key anymore."
-    },
-    "unknown": {
-      "message": "This entry isn't Home Assistant's to change."
     }
   },
   "selector": {
+    "about": {
+      "options": {
+        "day": "The day so far",
+        "diaper": "Last diaper",
+        "feed": "Last feed",
+        "medicine": "Medicine in the past 24 hours",
+        "room": "The nursery's air",
+        "sleep": "Asleep or awake"
+      }
+    },
     "kind": {
       "options": {
         "bath": "Bath",
@@ -183,6 +193,24 @@
     }
   },
   "services": {
+    "ask": {
+      "name": "Ask",
+      "description": "Answers a question in plain words, to show or to speak.",
+      "fields": {
+        "about": {
+          "name": "About",
+          "description": "What you'd like to know. The key has to be ticked for it."
+        },
+        "child": {
+          "name": "Child",
+          "description": "Whom it's about, by name. Left out, it's everyone."
+        },
+        "config_entry_id": {
+          "name": "Clover",
+          "description": "Which Clover, if there's more than one."
+        }
+      }
+    },
     "log": {
       "name": "Log",
       "description": "Writes something that has happened in Clover's log.",

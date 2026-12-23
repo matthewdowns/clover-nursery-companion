@@ -14,7 +14,6 @@ async def async_get_config_entry_diagnostics(
     clover = entry.runtime_data
     return {
         "answers": clover.last_update_success,
-        "found_by_itself": "id" in entry.data,
         "version": clover.data.version,
         "may": sorted(clover.data.may),
         "room": clover.data.now.get("room"),

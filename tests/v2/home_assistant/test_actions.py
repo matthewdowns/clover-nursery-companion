@@ -1,4 +1,4 @@
-"""The action that logs everything a button can't."""
+"""The two actions: one asks, and one logs everything that a button can't."""
 
 from datetime import UTC, datetime
 from typing import Any
@@ -8,6 +8,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 
 
 async def log(hass: HomeAssistant, **what: Any) -> None:
@@ -31,17 +32,17 @@ async def test_times(hass: HomeAssistant, family, connect) -> None:
     """With a duration it ended now, or it began at the time that's given."""
     await hass.config.async_set_time_zone("America/Chicago")
     await connect()
+    now = dt_util.utcnow().timestamp()
     await log(hass, kind="tummy", duration={"minutes": 10})
-    now = family.ask("GET", "now")["utc"]
     (tummy,) = family.log()
     assert tummy["end"] - tummy["at"] == 600
-    assert now - 5 <= tummy["end"] <= now
+    assert int(now) <= tummy["end"] <= now + 10
 
     # Without a zone, a time is Home Assistant's own. Chicago is five hours behind in summer.
     await log(hass, kind="bath", at="2025-07-04 18:00:00", duration="00:15:00")
     bath = family.log()[-1]
     assert bath["at"] == datetime(2025, 7, 4, 23, tzinfo=UTC).timestamp()
-    assert (bath["end"] - bath["at"], bath["zone"]) == (900, -300)
+    assert bath["end"] - bath["at"] == 900
 
 
 async def test_second_child(hass: HomeAssistant, family, connect) -> None:
@@ -54,7 +55,7 @@ async def test_second_child(hass: HomeAssistant, family, connect) -> None:
 async def test_refused(hass: HomeAssistant, family, connect) -> None:
     """What Clover won't take, and why."""
     await connect("bottle")
-    with pytest.raises(ServiceValidationError, match="may not log this"):
+    with pytest.raises(ServiceValidationError, match="key can't log this"):
         await log(hass, kind="medicine", details={"name": "Vitamin D"})
     with pytest.raises(ServiceValidationError, match="this value for ml"):
         await log(hass, kind="bottle", details={"ml": -90})
@@ -65,8 +66,32 @@ async def test_refused(hass: HomeAssistant, family, connect) -> None:
     assert family.log() == []
 
 
+async def test_ask(hass: HomeAssistant, family, connect) -> None:
+    """An answer in plain words, for a message or a speaker."""
+    family.name("Wren", "Robin")
+    family.write({"kind": "diaper", "d": {"what": "wet"}})
+    await connect("care")
+
+    async def ask(**about: str) -> str:
+        answer = await hass.services.async_call(
+            "clover", "ask", about, blocking=True, return_response=True
+        )
+        return answer["answer"]
+
+    both = await ask(about="diaper")
+    assert both.startswith("Wren had a wet diaper just now, at ")
+    assert both.endswith("No diaper is written down for Robin yet.")
+    alone = "No diaper is written down for Robin yet."
+    assert await ask(about="diaper", child="Robin") == alone
+    assert await ask(about="diaper", child="2") == alone
+    with pytest.raises(ServiceValidationError, match="This key can't see the room"):
+        await ask(about="room")
+    with pytest.raises(ServiceValidationError, match="a child called Ash"):
+        await ask(about="diaper", child="Ash")
+
+
 async def test_which_clover(hass: HomeAssistant, connect) -> None:
-    """The action is there without a Clover, and says that there's none."""
+    """The actions are there without a Clover, and say that there's none."""
     entry = await connect("note")
     await log(hass, kind="note", note="Slept through", config_entry_id=entry.entry_id)
     await hass.config_entries.async_remove(entry.entry_id)
