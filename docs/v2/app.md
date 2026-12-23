@@ -472,7 +472,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 - A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.
 - At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls. On its side, the shelves scroll beside the picture.
 
-**Receipts:** one for each child, and each names whose it is: "Feeding Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
+**Receipts:** one for each child, and each names whose it is: "Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
 
 **In an entry,** the first row is *Wren · Lark · Both*. One tap gives the entry to the other one. If each has a feed or a sleep running, the two trade. *Both* isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
 
@@ -1032,7 +1032,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 ## Tests
 
 - **Unit tests** (`node --test`) for the queue, sync, time, units and sentences. They read the same example replies as the C++ tests, in `tests/v2/fixtures/`.
-- **Browser tests** in Chromium and WebKit, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
+- **Browser tests** in Chromium, WebKit and Firefox, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
 - **axe** on every screen in every look, by day and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
 - **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
 - **Cases that must pass:**

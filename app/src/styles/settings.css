@@ -98,6 +98,7 @@
 /* People. A flower is lit while they have Clover open. */
 .settings .someone { width: 100%; min-height: 84px; padding: 8px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 1fr; column-gap: 18px; align-items: center; text-align: left; border-radius: 0; }
 .settings .someone b { display: block; font: var(--title); font-size: calc(var(--written) * 1.1 * var(--px)); line-height: 1.12; letter-spacing: var(--title-space); overflow-wrap: anywhere; }
+.settings .someone .lamp { width: 100%; }
 .settings :is(.someone, .portrait):not(.here) .lamp { opacity: .45; }
 .sheet.settings .portrait { margin-top: 20px; }
 .settings .portrait { display: grid; justify-items: center; gap: 10px; }

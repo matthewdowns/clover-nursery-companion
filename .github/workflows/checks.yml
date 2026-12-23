@@ -217,9 +217,14 @@ jobs:
         include:
           - {part: phones in Chromium, files: phones, engine: chromium}
           - {part: phones in WebKit, files: phones, engine: webkit}
-          - {part: Hills, files: screens, engine: chromium, look: hills}
+          - {part: phones in Firefox, files: phones, engine: firefox}
+          - {part: Hills, files: screens, engine: chromium, look: hills, letter: Roboto}
+          - {part: Hills in wide letters, files: every, engine: chromium, look: hills}
           - {part: Bloom, files: screens, engine: chromium, look: bloom}
           - {part: Blocks, files: screens, engine: chromium, look: blocks}
+          - {part: Hills in WebKit, files: every, engine: webkit, look: hills}
+          - {part: Bloom in WebKit, files: every, engine: webkit, look: bloom}
+          - {part: Blocks in WebKit, files: every, engine: webkit, look: blocks}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -228,11 +233,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: The letters that an Android phone comes with
+        if: matrix.letter
+        run: sudo apt-get update && sudo apt-get install -y fonts-roboto
       - name: Phones on the real firmware code, and every screen
         working-directory: app
         env:
           ENGINE: ${{ matrix.engine }}
           LOOK: ${{ matrix.look }}
+          LETTER: ${{ matrix.letter }}
         run: |
           npm ci
           npx playwright-core install --with-deps ${{ matrix.engine }}

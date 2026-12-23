@@ -118,7 +118,7 @@ const say = (did: Did, one: Entry, more: object = {}) => receiptSay({ did, entry
 const fixes = (did: Did, one: Entry, more: object = {}) => say(did, one, more).fixes.map((fix) => fix.name)
 
 test('every receipt says whose it is', () => {
-  assert.equal(say('started', breast('left', 0)).title, 'Feeding Wren, left side')
+  assert.equal(say('started', breast('left', 0)).title, 'Wren, left side')
   assert.equal(say('diaper', entry('diaper', { d: { what: 'wet' } })).title, 'Wren, wet diaper')
   assert.equal(say('bottle', entry('bottle', { d: { ml: 88.72 } })).title, 'Wren, 3 oz bottle')
   assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren asleep')

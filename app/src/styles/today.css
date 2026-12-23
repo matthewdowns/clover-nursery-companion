@@ -55,6 +55,10 @@
   .receipt .full { display: none; }
   .receipt .tiny { display: inline; }
 }
+@container slot (max-width: 345px) { /* It says whose it is, too. */
+  .today:has(> .olders) .receipt .full { display: none; }
+  .today:has(> .olders) .receipt .tiny { display: inline; }
+}
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 
 .dock { flex: none; display: grid; gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; }

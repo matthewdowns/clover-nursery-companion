@@ -79,8 +79,6 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
 
 // With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
 function titleOf({ did, entry, itemName }: Done, name: string, plain: string, local: Local): string {
-  const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
-  if (entry.kind === 'breast' && did === 'started') return `Feeding ${name}${side ? `, ${lower(sideWords[side])}` : ''}`
   if (did === 'asleep' || did === 'woke' || (did === 'stopped' && isFeed(entry.kind))) return `${name} ${lower(plain)}`
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? titleInside(entry, itemName) : lower(plain)}`

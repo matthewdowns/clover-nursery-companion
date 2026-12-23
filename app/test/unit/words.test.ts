@@ -23,6 +23,7 @@ import {
   diaperTile, otherTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { comingBack, notSaved, refused, wrong } from '../../src/words/trouble.ts'
+import { whole } from '../../src/ui/whole.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour, day] = [60, 3600, 86400]
@@ -734,4 +735,10 @@ test('any amount reads the same on the button, in the sentence and in the list',
       assert.equal(details(one, now, local), words)
     }
   }
+})
+
+test('a time and its "pm" stay in one line, wherever they stand', () => {
+  assert.equal(whole('3 oz bottle at 11:40 pm, from Ash'), '3 oz bottle at 11:40\u00a0pm, from Ash')
+  assert.deepEqual(whole(['Text, 8 am to 11 pm Eastern', null, 7, ['6 am']]), ['Text, 8\u00a0am to 11\u00a0pm Eastern', null, 7, ['6\u00a0am']])
+  assert.equal(whole('2 amber lamps, 3 pmol'), '2 amber lamps, 3 pmol')
 })

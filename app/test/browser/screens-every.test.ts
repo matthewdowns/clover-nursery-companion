@@ -71,7 +71,8 @@ describe('every screen', { concurrency: 6 }, () => {
     test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
       await Promise.all(sizes.map(({ of, ...phone }) => visit({ look, ...phone }, async (page) => {
-        page.on('pageerror', (error) => wrong.push(error.message))
+        // Safari says it when a new size changes another one. That one comes with the next frame.
+        page.on('pageerror', ({ message }) => message.startsWith('ResizeObserver loop') || wrong.push(message))
         for (const [state, addresses] of Object.entries(of)) {
           await page.goto(`${demo}?state=${state}&at=${at}`)
           await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)

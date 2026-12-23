@@ -22,6 +22,7 @@ import { followRest, rest, whenIdle } from './ui/rest.ts'
 import { follow, go, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
+import { keepTimesWhole } from './ui/whole.ts'
 import { Tabs } from './ui/tabs.tsx'
 import { followVisits } from './visit.ts'
 import { followAsking } from './screens/join/asking.ts'
@@ -88,6 +89,7 @@ function giveZone(clover: Clover) {
 
 export function start(clover: Clover, where: Element) {
   begin(clover)
+  keepTimesWhole()
   showChoices()
   followTextSize()
   followColumns()

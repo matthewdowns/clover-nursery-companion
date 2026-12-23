@@ -38,7 +38,7 @@ check('a phone finds out by itself that Clover has a newer app, and nobody is in
   // Which pages open there, one after the other: the first one may be gone again before anyone can look.
   await robin.page.context().addInitScript(() => addEventListener('DOMContentLoaded', () => {
     const name = document.head.querySelector('script[src^="/a/"]')?.getAttribute('src')
-    sessionStorage.setItem('opened', [...(sessionStorage.getItem('opened')?.split(' ') ?? []), name].join(' '))
+    if (name) sessionStorage.setItem('opened', [...(sessionStorage.getItem('opened')?.split(' ') ?? []), name].join(' '))
   }))
   await robin.reopen()
   await turns('/a/app-NEWER001.js')
