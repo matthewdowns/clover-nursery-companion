@@ -3,7 +3,7 @@ import '@preact/signals'
 import { computed, effect, untracked } from '@preact/signals'
 import { render } from 'preact'
 import { comeBackToShelves } from './children.ts'
-import type { Clover } from './core/index.ts'
+import { phoneZoneSetting, type Clover } from './core/index.ts'
 import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
 import { announced, forgetReceipts } from './screens/today/acts.ts'
@@ -72,6 +72,18 @@ function tidyPhotos(clover: Clover) {
   })
 }
 
+// A new Clover runs on UTC until a phone tells it where it is.
+function giveZone(clover: Clover) {
+  const lost = computed(() => {
+    const { link, records, you, zone } = clover.state.value
+    return link === 'live' && records === 'fine' && you?.role === 'parent' && zone?.name === ''
+  })
+  effect(() => {
+    const zone = lost.value && phoneZoneSetting()
+    if (zone) void clover.api.setSettings({ zone }).catch(() => {}) // Then the next time that Clover answers
+  })
+}
+
 export function start(clover: Clover, where: Element) {
   begin(clover)
   showChoices()
@@ -93,4 +105,5 @@ export function start(clover: Clover, where: Element) {
   followPage()
   followFingers()
   tidyPhotos(clover)
+  giveZone(clover)
 }

@@ -1,10 +1,11 @@
 // Setting up: one question after the other, each saved as it's answered
+import { useSignalEffect } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
-import { ApiError, phoneZoneSetting } from '../../core/index.ts'
-import { child, children, clover, me, personAt, setUpTo, settingUp, wall } from '../../state.ts'
+import { child, children, clover, me, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
+import { left } from '../data/emptied.tsx'
 import { Moment, Way } from './ask.tsx'
 import { Born, Due } from './day.tsx'
 import { Baby, Feeding, Marks, Others } from './family.tsx'
@@ -32,25 +33,23 @@ function go(next: string) {
   goTo(next)
 }
 
-// A new Clover runs on UTC until somebody tells it where it is.
-async function giveZone() {
-  const zone = phoneZoneSetting()
-  if (!zone || clover.state.value.zone?.name || clover.state.value.link !== 'live') return
-  try {
-    await clover.api.setSettings({ zone })
-  } catch (error) {
-    if (!(error instanceof ApiError)) throw error
-  }
-}
-
-// Who's in the family already decides what to ask, so the first page waits for that.
+// Who's in the family already decides what to ask, so the first page waits for that. What's put back from an earlier Clover
+// brings answers along, and people first. Once they're here, it starts again with what's still missing.
 export function Setup() {
   const known = !!child.value && !!personAt(me.value)
-  if (settingUp.value || known || clover.state.value.caughtUp) return <Questions />
+  const job = clover.restorer.state
+  const [returned, setReturned] = useState(!!job.value)
+  useSignalEffect(() => {
+    if (returned || !job.value) return
+    setUpTo(undefined)
+    setReturned(true)
+  })
+  const comes = !known && job.value?.state === 'going'
+  if (!comes && (settingUp.value || known || clover.state.value.caughtUp)) return <Questions key={String(returned && known)} returned={returned} />
   return <main class="asking" data-step="going"><Picture /><Moment /></main>
 }
 
-function Questions() {
+function Questions({ returned }: { returned: boolean }) {
   // A phone that joins a family later says only who it is, and how its day looks.
   const [all] = useState(() => {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
@@ -58,12 +57,12 @@ function Questions() {
   })
   const asks = all.filter((one) => one !== 'glow' || wall.value)
   const [onIPhone] = useState(() => !!safari())
-  const [start] = useState(() => settingUp.value ?? (onIPhone ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
+  const [start] = useState(() => settingUp.value ?? (onIPhone && !returned ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
   useWay(start)
-  const { link, zone } = clover.state.value
-  useEffect(() => void giveZone(), [link, zone?.name])
+  const { link } = clover.state.value
 
-  const now = steps[step.value] ? step.value : start
+  // The phone's history may lead to a question that somebody else, or what was put back, has answered by now.
+  const now = ['home', 'there', 'truths', ...all].includes(partOf(step.value)) ? step.value : start
   const nth = asks.indexOf(partOf(now))
   const last = asks.includes('child') ? 'truths' : asks.at(-1)
   const before = now === 'there' || (!nth && onIPhone) ? 'home' : now !== partOf(now) ? partOf(now) : now === 'home' ? undefined : asks[(nth < 0 ? asks.length : nth) - 1]
@@ -84,12 +83,13 @@ function Questions() {
   answers.value = now === 'truths' ? asks.length : Math.max(0, nth)
   most.value = asks.length
   waits.value = false
+  const back = left.value && !child.value && now === start ? () => setEmptied(true) : before ? () => { setEnds(false); setUpTo(before); goBack(before) } : undefined
   const One = steps[now]!
   return (
     <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
-      <Way.Provider value={{ back: before === undefined ? undefined : () => { setEnds(false); setUpTo(before); goBack(before) }, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
-        <One key={now} done={next} />
+      <Way.Provider value={{ back, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
+        <One key={now} done={next} first={asks.includes('child')} />
       </Way.Provider>
     </main>
   )
