@@ -246,7 +246,7 @@ function Receipt() {
   }
   const text = <><b>{title}</b> <small>{small}</small></>
   return (
-    <div class={shelved.value && fixes.length > 2 ? 'receipt fixable' : 'receipt'}>
+    <div class={shelved.value && fixes.length > 1 ? 'receipt fixable' : 'receipt'}>
       <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : waits ? 'waits' : 'check'} size={26} width={2.4} />
       {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
