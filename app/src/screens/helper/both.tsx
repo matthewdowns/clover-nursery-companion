@@ -103,7 +103,7 @@ export function Both() {
       <Greeting />
       <Resting apart />
       {(shelves.value.length ? shelves.value : children.value).map(({ number }) => <Child key={number} number={number} />)}
-      {others.value.length > 0 && <div class="also"><h2>{helper.also}</h2><InView /><Keys keys={others.value} /></div>}
+      {others.value.length > 0 && <div class="further"><h2>{helper.also}</h2><InView /><Keys keys={others.value} /></div>}
     </section>
   )
 }

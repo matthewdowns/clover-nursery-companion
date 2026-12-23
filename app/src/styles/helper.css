@@ -225,8 +225,8 @@
 .kid .buttons button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 4px; border-radius: 26px; background: var(--tile); color: var(--tile-ink); font-weight: 650; font-size: min(calc(17 * var(--px)), 5.6vw); line-height: calc(19 * var(--px)); letter-spacing: -.2px; }
 .kid .buttons .main { background: var(--card); color: var(--card-ink); }
 .kid .buttons small { display: block; font-size: calc(15 * var(--px)); font-weight: 550; }
-.also { padding: 18px var(--edge) 0; }
-.also h2 { padding: 0 14px 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
+.further { padding: 18px var(--edge) 0; }
+.further h2 { padding: 0 14px 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
 @media (max-width: 350px) { .kid .howlong { padding: 4px 7px; } .kid .buttons { gap: 4px; } .kid .buttons button { font-size: calc(16 * var(--px)); } }
 
 [data-look=hills] .several { --whose: var(--tile); --whose-ink: var(--tile-ink); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
@@ -256,7 +256,7 @@
 
 /* A block for each fact */
 [data-look=blocks] .helper .hero.several .slot .line { padding: 0 13px; }
-[data-look=blocks] .also h2 { padding: 0 13px 8px; }
+[data-look=blocks] .further h2 { padding: 0 13px 8px; }
 [data-look=blocks] .kid { padding: 0; gap: 0 5px; }
 [data-look=blocks] .kid .col { --digit: min(calc(35 * var(--px)), 8.6cqi); border-radius: 30px; padding: 5px 7px 7px; background: var(--back); color: var(--front); }
 [data-look=blocks] .kid .about-fed { --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
