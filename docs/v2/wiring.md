@@ -395,7 +395,7 @@ Add them **one at a time**. After each one:
 
 ### 9. Add the lights
 
-Left and right are as seen from the front.
+Left and right are as seen from the front. Solder to the **backs** of the Jewels, so the wires leave behind the board.
 
 | From | To | Wire | Cut to about |
 | --- | --- | --- | --- |
@@ -406,19 +406,22 @@ Left and right are as seen from the front.
 | Left Jewel **OUT** | Right Jewel **IN** | Blue | 60 mm |
 | Left Jewel **GND** | Right Jewel **GND** | Black | 60 mm |
 
-Solder the wires to the **backs** of the Jewels, so they leave behind the board. A Jewel has two ground holes, and one is close to the OUT label. Check which is which first.
+- **A Jewel's back has longer names:** PWR is **5V DC Power**, IN is **Data Input** and OUT is **Data Out**.
+- **Both orange wires share the left Jewel's PWR hole.** Twist their ends together before you tin them.
+- **It has two GND holes,** one for each black wire. One of them is right beside Data Out.
 
 With no power, check that:
 
 - A14 beeps with PWR on both Jewels
 - A12 beeps with GND on both Jewels
 - A13 beeps with IN on the left Jewel only
+- OUT on the left Jewel beeps with IN on the right one, and not with GND
 - A14, A13 and A12 don't beep with each other
 
 Then plug into the computer. **The lights should stay dark**, because the firmware starts with them off.
 
 - **On the install page:** say which lights you made. It lights the left flower, then the right one.
-- **In the monitor:** type `lights test`: each flower shows red, green, blue and white in turn, then both light up together. If the colours are in the wrong order, change `byteOrder`. Type `lights off`.
+- **In the monitor:** type `lights test`. The left flower's middle light shows red, green, blue and white, then its ring, then the same on the right. At the end all of them light up. If the colours are in the wrong order, change `byteOrder`. Type `lights off`.
 
 ### 10. Fit it in the housing
 
