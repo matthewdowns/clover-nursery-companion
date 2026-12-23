@@ -12,7 +12,7 @@ interface Someone {
   number: number
   name: string
 }
-export interface Question {
+interface Question {
   who: 'you' | 'people' | 'children'
   name: string // Of the one in the file it's about
   options: Someone[]

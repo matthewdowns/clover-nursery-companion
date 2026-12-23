@@ -162,7 +162,7 @@ export const startWords = {
   download: 'Download everything first', goOn: 'Go on', without: 'Go on without a download',
   hold: 'Nothing is erased yet.', holdMore: 'Hold the button for two seconds. Let go before that, and nothing happens.', erase: 'Erase everything', cant: 'I can’t hold a button',
   erasing: 'Clover is erasing everything.', erasingMore: 'It takes a few minutes at most. You can close this.', wait: 'Asking Clover.',
-  done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy.', haveFile: 'Everything on it is erased. The file you downloaded still has it.',
+  done: 'Clover is empty.', doneMore: 'Everything on it is erased, and so is this phone’s copy. Files you’ve downloaded stay.', again: 'Set it up again',
   handOn: 'Giving Clover to someone else? It still knows your Wi-Fi. On the computer it was built on, this clears that too:', command: 'python3 tools/v2.py upload --erase',
   name: 'Your name', nameSay: 'What’s your name?', nameMore: 'It’s the first thing Clover writes down again.',
 } as const

@@ -2,7 +2,7 @@
 // come back when it's let go.
 import { useRef, useState } from 'preact/hooks'
 import { ApiError } from '../../core/index.ts'
-import { clover, local } from '../../state.ts'
+import { clover, local, setEmptied } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { illSay } from '../../words/clover.ts'
 import { goesSay, notErased, photosToo, startWords, staysSay } from '../../words/data.ts'
@@ -12,8 +12,6 @@ import { Hold } from './hold.tsx'
 import { Days, useCopy } from './picture.tsx'
 import { Telling } from './telling.tsx'
 
-const whyOf = (error: unknown) => (error instanceof ApiError && error.code === 'damaged' ? 'damaged' : 'no')
-
 const List = ({ name, all }: { name: string; all: string[] }) => <section><h3>{name}</h3><ul>{all.map((one) => <li key={one}>{one}</li>)}</ul></section>
 
 export function StartOver() {
@@ -22,35 +20,34 @@ export function StartOver() {
   const photos = usePhotos()
   const [step, setStep] = useState<'what' | 'hold' | 'name' | 'over'>('what')
   const [held, setHeld] = useState(false)
-  const [said, setSaid] = useState<{ say: string; more: string }>()
+  const [waits, setWaits] = useState(false)
+  const [why, setWhy] = useState<Parameters<typeof notErased>[0]>()
   const [name, setName] = useState('')
   const asked = useRef<Promise<unknown>>(Promise.resolve())
   const { link, records } = clover.state.value
 
   const erase = async () => {
     setHeld(false)
-    setSaid({ say: startWords.wait, more: '' })
+    setWaits(true)
     try {
       await asked.current
+      setEmptied(true) // Already now, for a page that's closed before there's an answer
       const it = await clover.startOver(name ? { name } : {})
-      setSaid(it.ok || it.why === 'name' ? undefined : notErased(it.why))
       if (it.ok || it.why === 'name') setStep(it.ok ? 'over' : 'name')
+      else setWhy(it.why)
+      if (!it.ok && it.why !== 'unsure') setEmptied(false)
     } catch (error) {
-      setSaid(notErased(whyOf(error)))
+      setEmptied(false)
+      const code = error instanceof ApiError && error.code
+      if (code === 'erasing') setStep('over') // Another parent was faster.
+      else setWhy(code === 'damaged' ? code : 'no')
     }
+    setWaits(false)
   }
 
-  if (step === 'over' || records === 'erasing') { // Another parent may have been faster.
-    const going = records === 'erasing'
-    return (
-      <Telling
-        say={going ? startWords.erasing : startWords.done}
-        more={going ? startWords.erasingMore : file.made ? startWords.haveFile : startWords.doneMore}
-      >
-        <div class="clover-wall"><Box glow="off" named={false} /></div>
-        {!going && <p class="commands">{startWords.handOn}<code class="copied">{startWords.command}</code></p>}
-      </Telling>
-    )
+  // Another parent may do it while this is open. The page behind this says when it's done, and this closes then.
+  if (step === 'over' || (records === 'erasing' && !waits && why !== 'unsure')) {
+    return <Telling say={startWords.erasing} more={startWords.erasingMore}><div class="clover-wall"><Box glow="off" named={false} /></div></Telling>
   }
   if (link === 'away') return <Telling say={illSay('away', { health: undefined, heardAt: null, now: 0, local: local.value }).say} more={startWords.away} />
   if (step === 'name') {
@@ -61,14 +58,13 @@ export function StartOver() {
     )
   }
   if (step === 'hold') {
-    const waits = said?.say === startWords.wait
     return (
       <Telling
-        {...(said ?? { say: startWords.hold, more: startWords.holdMore })}
+        {...(waits ? { say: startWords.wait } : why ? notErased(why) : { say: startWords.hold, more: startWords.holdMore })}
         foot={!waits && (
           <Hold
             name={startWords.erase} onDone={() => void erase()}
-            onHeld={(on) => { setHeld(on); if (on) setSaid(undefined) }}
+            onHeld={(on) => { setHeld(on); if (on) setWhy(undefined) }}
             onStart={() => { asked.current = clover.askToStartOver(); asked.current.catch(() => {}) }}
           />
         )}

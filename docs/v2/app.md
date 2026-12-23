@@ -841,6 +841,8 @@ A part that was never fitted isn't a fault.
 - **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks one question about a person or child, and only when it isn't plain who they are here. "412 of 1,400 entries are back" counts what Clover said it took. A bar shows how far it is through the file, which may hold much that was here already.
 - **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing."
 - **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one. No question whether they're sure, and no goodbye: some do this in grief.
+- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them.
+- **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
 - **At 80 % full,** the app says so, and for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app

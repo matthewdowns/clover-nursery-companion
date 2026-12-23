@@ -164,6 +164,7 @@ ul.tells li + li { margin-top: 7px; }
 .other-clover { display: flex; flex-direction: column; gap: 18px; padding: calc(36px + var(--top)) max(14px, 50% - 240px) calc(14px + var(--bottom)); }
 .other-clover h1 { flex: none; padding: 0 10px; }
 .other-clover .tells { color: var(--ink); }
+.other-clover code { background: color-mix(in srgb, currentColor 14%, transparent); }
 .other-clover .clover-wall { flex: 1 1 184px; min-height: 112px; max-height: 400px; }
 .ways-on { display: grid; gap: 8px; margin-top: auto; }
 .ways-on .wide:not(.chief) { background: color-mix(in srgb, var(--ink) 12%, var(--page)); color: var(--ink); }

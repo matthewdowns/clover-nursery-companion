@@ -13,7 +13,7 @@ interface File {
   name: string
   note?: string // What isn't in it
 }
-export interface Download {
+interface Download {
   part: number | undefined // While it's being made, from 0 to 1
   made: File | undefined
   say: string // What became of it, and when

@@ -3,7 +3,7 @@ import type { SyncState, TimeQuality } from '../../core/index.ts'
 
 export const partNames = ['pod', 'light', 'voc', 'clock'] as const
 export type PartName = (typeof partNames)[number]
-export type PartState = 'absent' | 'starting' | 'ok' | 'faulty' // Absent: it was never there.
+type PartState = 'absent' | 'starting' | 'ok' | 'faulty' // Absent: it was never there.
 
 // What `GET health` answers
 export interface Health {

@@ -6,7 +6,7 @@ import { dataWords } from '../../words/data.ts'
 import { shortDate } from '../../words/time.ts'
 import { logged, rowOf, shapes } from './days.ts'
 
-export interface Copy {
+interface Copy {
   backup: PhoneBackup
   entries: Entry[]
 }

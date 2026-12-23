@@ -2,16 +2,19 @@
 // the family's new one, or the one of a friend they're visiting. Nothing on this phone goes until somebody says so.
 import { useEffect, useState } from 'preact/hooks'
 import { clover, local } from '../../state.ts'
-import { open } from '../../ui/route.ts'
+import { open, swap } from '../../ui/route.ts'
 import { dataWords, otherWords, photosToo, stillHas, stillWaiting } from '../../words/data.ts'
 import { Join } from '../join/index.tsx'
 import { Box } from './box.tsx'
 import { Filling, useEverything, usePhotos } from './download.tsx'
+import { Emptied } from './emptied.tsx'
 import { Hold } from './hold.tsx'
 import { Days, useCopy } from './picture.tsx'
 import { Said } from './telling.tsx'
 
-export function OtherClover() {
+export const OtherClover = () => (clover.state.value.records === 'other' ? <Another /> : <Emptied />)
+
+function Another() {
   const copy = useCopy()
   const file = useEverything()
   const photos = usePhotos()
@@ -19,12 +22,22 @@ export function OtherClover() {
   const [leaving, setLeaving] = useState(false)
   const { other, access } = clover.state.value
   const joined = access === 'joined'
+  const joins = wanted && !joined
+  // Joining is a step in the phone's history, so Back leads here again. What Join adds to the history keeps the mark.
+  useEffect(() => {
+    if (!joins) return
+    history.pushState({ ...history.state, joins }, '')
+    const move = () => { if (!history.state?.joins) setWanted(false) }
+    window.addEventListener('popstate', move)
+    return () => window.removeEventListener('popstate', move)
+  }, [joins])
   useEffect(() => {
     if (!wanted || !joined) return
     setWanted(false)
-    open('restore/back')
+    const next = history.state?.joins ? swap : open
+    next('restore/back')
   }, [wanted, joined])
-  if (wanted && !joined) return <Join />
+  if (joins) return <Join />
 
   const different = other !== 'erased'
   const all = copy?.entries ?? []
