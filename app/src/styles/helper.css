@@ -21,7 +21,7 @@
 .helper .resting .saying { flex: 0 1 42%; }
 .helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
-@container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; } }
+@container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }
 .helper .helps.lots button { flex-basis: calc(33.3% - var(--gap)); min-height: 56px; }
 @media (min-height: 750px) { [data-time=night] .helper .helps button { min-height: 70px; } }
 

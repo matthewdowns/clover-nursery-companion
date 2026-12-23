@@ -880,7 +880,7 @@ WCAG 2.2 AA is the least the app must reach.
 - A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
 - Every drag has a button, a slider or a key that does the same.
-- It works at 200 % text and at 320 px wide with no sideways scrolling. Zoom is never blocked.
+- It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
 - It honours reduced motion, higher contrast, reduced transparency and forced colours.
 - Focus is always visible (3 px, 3:1) and never hidden by the dock.
 - There are no time limits.

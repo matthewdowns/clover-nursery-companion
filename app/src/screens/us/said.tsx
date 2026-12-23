@@ -7,10 +7,11 @@ import { sentWords, type Lines } from '../../words/us.ts'
 import type { Sent } from './acts.ts'
 
 const size = (words: string) => (words.length > 48 ? 'longest' : words.length > 28 ? 'long' : words.length > 16 ? '' : 'brief')
+const longest = (words: string) => Math.max(...words.split(/\s+/).map((word) => word.length))
 
 export function Said({ lines: { big, small, more }, sheet }: { lines: Partial<Lines>; sheet?: string | undefined }) {
   if (!big) return <div class="spoken" />
-  const words = <><b key={big} class={size(big)}>{big}</b>{small && <small>{small}</small>}{more && <u>{more}</u>}</>
+  const words = <><b key={big} class={size(big)} style={{ '--letters': longest(big) }}><span>{big}</span></b>{small && <small>{small}</small>}{more && <u>{more}</u>}</>
   return <div class="spoken" role="status">{sheet ? <button onClick={() => open(sheet)}>{words}</button> : <p>{words}</p>}</div>
 }
 

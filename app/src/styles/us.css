@@ -52,7 +52,9 @@
 .us .spoken textarea { padding: 8px 0; margin-block: -8px; text-align: inherit; }
 .us .spoken textarea::placeholder { color: inherit; opacity: .5; }
 @supports (font: -apple-system-body) { .us .spoken textarea::placeholder { padding-bottom: 16px; } } /* Safari leaves the field's padding out when a hint has two lines. */
-.us .spoken b { animation: settle .6s cubic-bezier(.2, .8, .2, 1); }
+.us .spoken button { width: 100%; }
+.us .spoken b { container-type: inline-size; animation: settle .6s cubic-bezier(.2, .8, .2, 1); }
+.us .spoken b > span { display: block; font-size: min(1em, 100cqw / (var(--letters) * var(--broad, .44))); letter-spacing: var(--closer, var(--title-space)); } /* Its longest word stays whole. */
 .us .spoken u { margin-top: 6px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 .us .family { flex: 1 1 150px; position: relative; display: flex; justify-content: center; margin: 14px 14px 66px; }
 .us .home:has(.names) .family { margin-bottom: 14px; }
@@ -70,20 +72,19 @@
 [data-look=hills] .us .spoken .long { font-size: calc(38 * var(--px)); line-height: 1.04; }
 [data-look=hills] .us .spoken .longest { font-size: calc(30 * var(--px)); line-height: 1.1; }
 [data-look=hills] .us .names { font: 400 calc(28 * var(--px))/1.25 var(--serif); }
-[data-look=hills] .us .names .parent { font-size: calc(28 * var(--px) * min(1, 10 / var(--n))); }
-[data-look=hills] .us .names .child { font-size: calc(22 * var(--px) * min(1, 8 / var(--n))); }
+[data-look=hills] .us .names .parent { font-size: calc(min(28 * var(--px), 11.5vmin) * min(1, 10 / var(--n))); }
+[data-look=hills] .us .names .child { font-size: calc(min(22 * var(--px), 8vmin) * min(1, 8 / var(--n))); }
 
 [data-look=bloom] .sheet.us:not(.open:has(textarea)) > header { justify-content: center; padding: 25px 12px 0; }
 [data-look=bloom] .sheet.us:not(.open:has(textarea)) > header :is(h2, .whom) { flex: none; max-width: calc(100% - 130px); text-align: center; }
 [data-look=bloom] .sheet.us:not(.open:has(textarea)) > header .shut { position: absolute; right: 12px; top: 12px; }
 [data-look=bloom] .us { --quiet: color-mix(in srgb, var(--ink) 80%, var(--soft)); } /* The paper darkens with the hours. */
-[data-look=bloom] .us .spoken { padding: 72px 56px 0; text-align: center; }
+[data-look=bloom] .us .spoken { --broad: .56; padding: 72px 56px 0; text-align: center; }
 [data-look=bloom] .us .spoken small { color: var(--quiet); }
-[data-look=bloom] .us .spoken :is(b, textarea) { font: 700 calc(28 * var(--px))/1.15 var(--font); }
-[data-look=bloom] .us .spoken button { width: 100%; }
+[data-look=bloom] .us .spoken :is(b, textarea) { font: 700 min(calc(28 * var(--px)), 12.5cqw)/1.15 var(--font); }
 [data-look=bloom] .us .names { font-weight: 700; font-size: calc(20 * var(--px)); line-height: calc(26 * var(--px)); }
-[data-look=bloom] .us .names .parent { font-size: calc(20 * var(--px) * min(1, 11 / var(--n))); }
-[data-look=bloom] .us .names .child { font-weight: 600; font-size: max(calc(13 * var(--px)), calc(16 * var(--px) * min(1, 8 / var(--n)))); color: var(--quiet); }
+[data-look=bloom] .us .names .parent { font-size: calc(min(20 * var(--px), 9vmin) * min(1, 11 / var(--n))); }
+[data-look=bloom] .us .names .child { font-weight: 600; font-size: max(13px, min(16 * var(--px), 5.8vmin) * min(1, 8 / var(--n))); color: var(--quiet); }
 [data-look=bloom] .us .family .blossom { left: -4%; width: 108%; }
 [data-look=bloom] .sheet.heart .family .blossom { left: 12%; width: 76%; height: 100%; }
 [data-look=bloom] .us .family i { position: absolute; left: calc(50% - 13px); bottom: 22px; width: 26px; height: 26px; border-radius: 50%; background: #fffdf9; box-shadow: 0 3px 8px rgb(91 58 34 / .45); }
@@ -121,8 +122,8 @@
 .us .dock > .pair button { text-wrap: balance; }
 [data-size^=large] .us .tile > .pair, [data-size=large] .us .kept h3 { flex-wrap: wrap; }
 [data-size^=large] .us .tile > .pair button { padding-inline: 10px; }
-.us .block .spoken { padding: 0 11px 20px; }
-.us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: -.025em; }
+.us .block .spoken { --closer: -.025em; padding: 0 11px 20px; }
+.us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: var(--closer); }
 .us .block .spoken .brief { font-size: min(calc(84 * var(--px)), 25cqw); line-height: .86; }
 .us .block .spoken .long { font-size: calc(44 * var(--px)); line-height: .96; }
 .us .block .spoken .longest { font-size: calc(33 * var(--px)); line-height: 1; }
@@ -140,6 +141,7 @@
 .post .them .family .blossom { right: auto; left: 60%; bottom: auto; top: 50%; width: auto; height: 210%; translate: -50% -50%; }
 .help .hotlines { padding: 0 14px; display: grid; grid-auto-rows: max-content; gap: 8px; }
 .us .hotlines .wide { min-height: 66px; justify-content: flex-start; gap: 16px; padding: 9px 22px; background: var(--card); color: var(--card-ink); text-align: left; }
+[data-size=large] .us .hotlines .wide { gap: 10px; padding-inline: 14px; }
 .hotlines .icon { flex: none; }
 .us .hotlines small { white-space: pre-line; text-wrap: pretty; opacity: 1; color: var(--card-soft); }
 [data-look=blocks] .sheet.help > .body { display: flex; }
@@ -156,8 +158,8 @@
 .earlier-hearts small { display: block; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--soft); }
 
 /* A letter: paper, and nothing else. It grows out of its writer's flower, and folds back into it. */
-.folio { position: absolute; inset: 0; z-index: 1; padding-top: 72px; display: flex; background: var(--sheet); color: var(--sheet-ink); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); visibility: hidden; transition: clip-path .6s cubic-bezier(.5, 0, .2, 1), visibility 0s .6s; }
-.open > .body > .folio { clip-path: circle(120% at var(--x, 50%) var(--y, 50%)); visibility: visible; transition: clip-path .8s .4s cubic-bezier(.4, 0, .3, 1); }
+.folio { position: absolute; inset: 0; z-index: 1; padding-top: 72px; display: flex; background: var(--sheet); color: var(--sheet-ink); --middle: var(--x, 50%) clamp(0%, var(--y, 50%), 100%); clip-path: circle(0 at var(--middle)); visibility: hidden; transition: clip-path .6s cubic-bezier(.5, 0, .2, 1), visibility 0s .6s; }
+.open > .body > .folio { clip-path: circle(142% at var(--middle)); visibility: visible; transition: clip-path .8s .4s cubic-bezier(.4, 0, .3, 1); } /* From a corner, 142% reaches the opposite one. */
 .folio > * { flex: 1; min-width: 0; padding: 0 26px calc(28px + var(--bottom)); overflow: hidden auto; overscroll-behavior: contain; }
 .hand { --ruled: calc(36 * var(--px)); font: 400 calc(26 * var(--px))/var(--ruled) var(--written, var(--font)); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: linear-gradient(transparent calc(100% - 1px), color-mix(in srgb, currentColor 13%, transparent) 0) 0 0 / 100% var(--ruled) local; }
 textarea.hand { resize: none; caret-color: var(--fed); }
@@ -217,9 +219,11 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 }
 @media (min-width: 540px) and (max-height: 480px) {
   .sheet.us { max-width: 860px; }
-  .sheet.us > .body { display: grid; grid-template: 1fr auto / 1.2fr 1fr; gap: var(--gap); }
+  .sheet.us > .body { display: grid; grid-template: 1fr auto / minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--gap); }
+  [data-size=large] .sheet.us > .body { grid-template-rows: auto minmax(max-content, 1fr); } /* The picture grows with its words, and the buttons begin beside them. */
   .sheet.us .home { grid-area: 1 / 1 / 3 / 2; min-height: 100%; }
   .sheet.us .home + .dock { align-self: end; padding-top: 62px; }
+  [data-size=large] .sheet.us .home + .dock ~ :not(.folio) { align-self: start; }
   .sheet.us .family { flex-basis: 60px; }
   [data-look=hills] .sheet.heart:not(.post) .family { margin-bottom: 14px; } /* The words end above the hills. */
   [data-look=bloom] .sheet.us.us:not(.open) > header { justify-content: center; padding: 22px calc(45.5% + 4px) 0 0; } /* In the middle of the arch */
@@ -227,18 +231,19 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   [data-look=blocks] .sheet.us > .body { grid-template: 'them kept' minmax(max-content, 1fr) 'them you' minmax(max-content, 1fr) / 1.2fr 1fr; }
   [data-look=blocks] .sheet.heart > .body { grid-template: 'them' minmax(max-content, 1fr) / 1fr; }
   .sheet.us.help > .body { display: flex; flex-direction: row; }
-  .us.help :is(.home, .them) { flex: 1; }
+  .us.help :is(.home, .them) { flex: 1; min-width: 0; }
+  [data-size=large] .us.help .spoken { padding-inline: 24px; }
   /* The numbers scroll beside the picture, from the Close button to the edge. */
   .us.help .hotlines { --end: calc(14px + var(--bottom)); flex: 1.25; align-content: start; margin: 66px 0 calc(-1 * var(--end)); padding-bottom: var(--end); overflow: hidden auto; overscroll-behavior: contain; }
   [data-look=blocks] .us.help .hotlines { --end: calc(5px + var(--bottom)); }
   [data-look=hills] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 290px); margin-top: auto; }
   [data-look=bloom] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 275px); margin-top: auto; }
-  .us .kept .mail { margin-right: 52px; }
+  .us .kept h3 { padding-right: 67px; } /* The Close button is there. */
   [data-look=blocks] .us { --keys: 48px; }
   .us :is(.kept, .you) { min-height: 0; }
   [data-look=blocks] .us .kept { padding-top: 23px; } /* Its buttons begin under the Close button. */
   [data-look=blocks][data-time=evening] .us:not(.heart) > header .shut { --on: #ffeee2; } /* It stands on another block here. */
-  [data-look=bloom] .us .spoken { padding: 58px 84px 0; }
+  [data-look=bloom] .us .spoken { padding: 58px min(84px, 10vw) 0; }
   .us .block .spoken :is(b, textarea) { font-size: min(calc(58 * var(--px)), 10.5cqw); } /* It has about half of the sheet. */
   .us .block .spoken .brief { font-size: min(calc(84 * var(--px)), 12.5cqw); }
   [data-look=blocks] .ways-to-open { grid-template-columns: auto minmax(180px, 1fr); gap: 24px; min-height: 56px; align-items: center; }

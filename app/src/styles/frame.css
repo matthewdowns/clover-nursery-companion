@@ -43,7 +43,7 @@
   .fed .detail { margin: 0 11px; padding: 0 0 10px; white-space: normal; text-wrap: balance; }
   .page:not(.waiting) .block.fed { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
   [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 6vw); }
-  [data-size=large] .fed .digits small { font-size: max(.115em, min(calc(13 * var(--px)), 3.6vw)); }
+  [data-size=large] .fed .digits small { font-size: max(.115em, min(calc(13 * var(--px)), 3.1vw)); }
   .block :is(h1, h2), .fed .baby { font-size: min(calc(21 * var(--px)), 25px, 3.7vw); }
   .fed .baby { justify-self: end; max-width: 100%; margin-left: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fed .baby span { display: none; }
