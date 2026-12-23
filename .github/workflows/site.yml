@@ -1,0 +1,54 @@
+# Makes the folder for GitHub Pages: the install page, with the firmware that it puts onto boards. It starts by hand and publishes
+# nothing. The folder waits in the run as `github-pages`, where a job with actions/deploy-pages would look for it.
+name: Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  install-page:
+    name: Install page
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the app
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+      - uses: arduino/setup-arduino-cli@v2
+      # As in checks.yml
+      - name: Find the pinned core's version
+        id: core
+        run: |
+          grep '^CORE = ' tools/v2.py | tr -d ' "' >> "$GITHUB_OUTPUT"
+          echo "ARDUINO_DIRECTORIES_DATA=$RUNNER_TEMP/arduino" >> "$GITHUB_ENV"
+      - name: Bring back the core from an earlier run
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/arduino/packages
+          key: ${{ steps.core.outputs.CORE }}-${{ runner.os }}-${{ runner.arch }}
+      - name: Install the pinned ESP32 core
+        run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
+      - name: Compile the image for every Clover, with the app inside
+        run: python tools/v2.py build --public --app-dir app/dist
+      - name: Make the page around it
+        run: node site/build.ts --guide "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/v2/wiring.md"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+          retention-days: 7

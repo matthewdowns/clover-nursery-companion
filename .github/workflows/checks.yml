@@ -167,6 +167,10 @@ jobs:
           npm test
           npm run build
           npm run size
+      - name: What the install page writes onto a board
+        run: |
+          app/node_modules/.bin/tsc -p site
+          node --test site/test/flash.test.ts
       - name: Against the simulator
         working-directory: app
         env:
@@ -180,6 +184,10 @@ jobs:
       - *v2-setup
       - name: Compile the firmware with the app inside
         run: python tools/v2.py build --app-dir app/dist
+      - name: Compile the image for every Clover, and make the install page around it
+        run: |
+          python tools/v2.py build --public --app-dir app/dist
+          node site/build.ts
 
   v2-home-assistant:
     name: v2 in Home Assistant
@@ -233,6 +241,24 @@ jobs:
           npm ci
           npx playwright-core install --with-deps ${{ matrix.engine }}
           npm run test:browser ${{ matrix.files }}
+
+  v2-install-page:
+    name: v2 install page, with a pretend board
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: From the cable to the app's first question
+        run: |
+          npm ci --prefix app
+          (cd app && npx playwright-core install --with-deps chromium)
+          node site/test/run.ts
 
   enclosure:
     name: Enclosure

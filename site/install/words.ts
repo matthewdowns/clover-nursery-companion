@@ -131,7 +131,10 @@ export const notYet = 'They aren’t soldered on yet'
 export const these = 'These are mine'
 
 export const didIt = (side: Side) => `Did the ${side} flower light up?`
-export const didItWhy = 'It glows amber, like this. In a dark room it’s faint.'
+export const didItWhy: Record<Side, string> = {
+  left: 'It glows amber, like this, and faintly in a dark room. It’s the one with wires to the main board.',
+  right: 'The same amber, in the other one.',
+}
 export const swapped = 'Clover now treats them as the other kind.'
 export const yes = 'Yes, like that'
 export const different = 'It looks different'

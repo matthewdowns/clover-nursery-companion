@@ -29,6 +29,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 - Once, before the browser tests: `npx playwright-core install chromium webkit`.
 - `CLOVER_SIM` names a simulator that's already compiled: `python3 ../tools/v2.py sim --build FOLDER`.
 - To put the app in the firmware: `python3 tools/v2.py build --app-dir app/dist`, from the folder above.
+- The [install page](../docs/v2/firmware.md#the-install-page) in `site/` uses these tools, the Hills look and the pretend phones. Its flasher, esptool-js, is a dev dependency here. The app has none of it.
 
 ## Folders
 

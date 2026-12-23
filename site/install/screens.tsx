@@ -169,7 +169,7 @@ function Flower({ side, swapped }: { side: Side; swapped: boolean }) {
   useEffect(() => lit(side), [side])
   return (
     <Screen
-      big={words.didIt(side)} why={swapped ? `${words.swapped} ${words.didItWhy}` : words.didItWhy} paper={<Wall side={side} />}
+      big={words.didIt(side)} why={`${swapped ? `${words.swapped} ` : ''}${words.didItWhy[side]}`} paper={<Wall side={side} />}
       doing={<><Main onClick={() => seen(side)}>{words.yes}</Main><Other onClick={go({ at: 'wires', side })}>{words.dark}</Other><Other onClick={() => otherLights(side)}>{words.different}</Other></>}
     />
   )

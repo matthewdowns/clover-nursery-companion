@@ -471,6 +471,27 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 - **Lights** start dark, and a Clover that was never told of any has none. The app then shows it as one built without. It can be told later.
 - **The hotspot's password:** a board whose image has none makes a random one at its first start and keeps it. The console shows it then, and `hotspot` shows it again. A password in `device.json` counts before it. `python3 tools/v2.py card --usb` asks the board and makes its card, and the install page prints the same.
 
+### The install page
+
+[site/install/](../../site/install/) puts Clover on a board from Chrome or Edge, with a USB cable and nothing to install. It finds the board, writes the image, asks which lights it has and tries them, joins the Wi-Fi, and shows the code for the first phone. It speaks to the chip's own loader through Espressif's esptool-js, and to Clover through [the console](#the-console-for-programs). It keeps nothing in the browser: someone who comes back later goes on where the board says things stand. It loads nothing from anywhere else, and tells nobody.
+
+**It looks before it writes.** It asks Clover first, and the loader only if nothing answers. Then it reads the chip, the flash size and the partition table:
+
+| On the board | It offers | What's written |
+| --- | --- | --- |
+| Another chip, or less than 8 MB | Nothing | Nothing |
+| Nothing of Clover's: the same partition table with the records' places never written, or another table without littlefs where the records go | Put Clover on it | Everything |
+| An older Clover | Update, or start fresh | The app into the slot that isn't running, then the word that it's next |
+| Something of Clover's, but no answer | The same | The bootloader and the partition table as well |
+| Clover with its records in other places | Start fresh, after a download in the app | Nothing until then |
+
+- **An update** never touches the records, the settings or the running version, and it starts [on trial](#updates), like one over Wi-Fi. A cable that comes out leaves the old version. The page ends the trial once the new one has read its records and answered. If it doesn't, the bootloader brings the old one back, and the page says so.
+- **Starting fresh** erases the records first, so a cable that comes out halfway leaves none behind.
+- **Before and after:** each part of the image is checked against its SHA-256 before anything is written, and each piece in the flash against its MD5.
+- **What a family's own build had built in,** such as its lights, is told to the new version, which is the one for everyone.
+
+`site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover.
+
 ## Code layout
 
 ```
@@ -488,6 +509,8 @@ firmware/app-stub/      the page served until the app is built
 firmware/setup-page/    the setup hotspot's page
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
+site/install/           the install page, and site/build.ts makes its folder
+site/test/              its tests, and the pretend board
 ```
 
 ## Build and test
@@ -507,6 +530,13 @@ python3 tools/v2.py upload    # build, flash over the XIAO's USB port, and store
 python3 tools/v2.py upload --erase   # the same, erasing the whole board first
 python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and send over Wi-Fi
 python3 tools/v2.py monitor   # open the console
+```
+
+The install page needs Node 24 and `npm ci` in `app/`, whose tools it shares:
+
+```
+node site/build.ts            # the folder for GitHub Pages, in build/site, around the image from build --public
+node site/test/run.ts         # its tests in Chromium; no board needed
 ```
 
 ## Simulator

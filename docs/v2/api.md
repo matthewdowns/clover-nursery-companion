@@ -4,7 +4,7 @@
 
 Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. [Clover and your other things](connect.md) has recipes that are ready to use. Firmware updates have [their own route](firmware.md#updates).
 
-This page covers what the firmware answers today.
+This page covers what the firmware answers today. A few of its routes answer [over the USB cable](firmware.md#the-console-for-programs) too.
 
 To try it without a board:
 

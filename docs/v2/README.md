@@ -29,7 +29,7 @@ v1 was the prototype: a NodeMCU on jumper wires inside a roomy case. v2 is the s
 - **No part is required.** Every sensor, the clock battery, the antenna and the lights are optional. A dead or missing part is reported in the app and never stops the device.
 - **No batteries except the clock's coin cell.** The device runs from an ordinary USB-C phone charger.
 - **Family builds choose their lights:** LED type, count, colours and brightness cap, set the same way as the family profile.
-- **Updates go over Wi-Fi.** The first install goes through the same USB-C port that powers Clover.
+- **Updates go over Wi-Fi.** The first install goes through the same USB-C port that powers Clover, from [a web page](firmware.md#the-install-page).
 
 Clover is a companion, not a safety device. It isn't a medical monitor, and it doesn't detect smoke, gas or carbon monoxide.
 
