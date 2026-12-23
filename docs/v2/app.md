@@ -297,6 +297,7 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
   | A sleep that ends | How long it was, and *Still asleep* |
 
 - The second line says where the entry is: "3:12 am, on this phone", then "3:12 am, saved".
+- What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
 - Tapping its text opens Entry.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
 - It never leaves while someone looks at it.

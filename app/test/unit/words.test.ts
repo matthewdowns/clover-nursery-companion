@@ -481,6 +481,16 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('custom', now), { itemName: 'Vitamin K' }), ['Vitamin K', '3:00 pm', 'Undo'])
 })
 
+test('what was logged later says how long and from when to when, as one tap would have', () => {
+  const past = (minutes: number) => ({ end: now + minutes * minute })
+  assert.deepEqual(receipt('other', breast(now, ['left', 12], ['right', 8])), ['Fed 20 min', '3:00 to 3:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('sleep', now, {}, past(80))), ['Slept 1 h 20 min', '3:00 to 4:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('bath', now, {}, past(15))), ['Bath', '3:00 to 3:15 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 })), ['Bottle, 4 oz', '3:00 pm', '− | + | Undo'])
+  assert.deepEqual(receipt('other', entry('sleep', now, {}, past(80)), { name: 'Lark' }), ['Lark slept 1 h 20 min', '3:00 to 4:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 }), { name: 'Lark' }), ['Lark, 4 oz bottle', '3:00 pm', '− | + | Undo'])
+})
+
 test('a receipt for a timer says when it began or how long it was', () => {
   const both = breast(now, ['left', 5], ['right', 9])
   assert.deepEqual(receipt('started', running('left', 0)), ['Left side', '3:00 pm', '5 min earlier | Undo'])

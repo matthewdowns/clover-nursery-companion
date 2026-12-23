@@ -2,7 +2,7 @@
 import { isFeed, stepVolume, type Entry, type SaveState } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, diaperWords, lower, minutesOf, sideWords, title, titleInside } from './entries.ts'
-import { clockTime, long, type Local } from './time.ts'
+import { clockTime, long, spanWords, type Local } from './time.ts'
 
 export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'other'
 export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'keepGoing' | 'stillAsleep' | 'endSleep' | 'otherSide' | 'aBottle' | 'too'
@@ -38,7 +38,8 @@ const ended = (minutes: number, most: number): Fix =>
   minutes < most ? { act: 'endedEarlier', name: '−5 min', label: 'It ended 5 min earlier' } : { act: 'change', name: 'Earlier', label: 'It ended earlier' }
 
 function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay {
-  const at = clockTime(entry.at, local)
+  const past = did === 'other' && entry.end !== undefined // Logged later, so it says from when to when.
+  const at = past ? spanWords(entry.at, entry.end!, local) : clockTime(entry.at, local)
   const minutes = minutesOf(entry, entry.end ?? entry.at)
   const length = long(minutes)
   if (did === 'diaper' && entry.kind === 'diaper') {
@@ -46,7 +47,7 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
     const fixes: Fix[] = what === 'wet' ? [{ act: 'dirtyToo', name: 'Dirty too' }] : what === 'dirty' ? [{ act: 'wetToo', name: 'Wet too' }] : []
     return { title: diaperWords(entry), small: at, fixes: [...fixes, undo] }
   }
-  if (did === 'bottle' && (entry.kind === 'bottle' || entry.kind === 'tube')) {
+  if ((did === 'bottle' || did === 'other') && (entry.kind === 'bottle' || entry.kind === 'tube')) {
     const name = entry.kind === 'tube' ? 'Tube' : 'Bottle'
     if (entry.d.ml === undefined) return { title: name, small: at, fixes: [{ act: 'amount', name: 'How much?' }, undo] }
     const step = (by: number) => (local.units.volume === 'oz' ? 'Half an ounce' : `${Math.abs(stepVolume(entry.d.ml!, by, local.units) - entry.d.ml!) || 5} ml`)
@@ -71,6 +72,7 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
     // Its two buttons are the longest, and in Blocks there's no more room than for three lines.
     return entry.kind === 'pump' ? { title: 'Pumped', small: length, fixes } : { title: `${what} ${length}`, small: where, fixes }
   }
+  if (past && (entry.kind === 'breast' || entry.kind === 'sleep')) return { title: `${entry.kind === 'sleep' ? 'Slept' : 'Fed'} ${length}`, small: at, fixes: [undo] }
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Still asleep', tiny: 'Undo' }] }
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small: at, fixes: [undo] }
@@ -79,7 +81,7 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
 
 // With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
 function titleOf({ did, entry, itemName }: Done, name: string, plain: string, local: Local): string {
-  if (did === 'asleep' || did === 'woke' || (did === 'stopped' && isFeed(entry.kind))) return `${name} ${lower(plain)}`
+  if (/^(Asleep|Slept|Fed)\b/.test(plain)) return `${name} ${lower(plain)}`
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? titleInside(entry, itemName) : lower(plain)}`
 }
