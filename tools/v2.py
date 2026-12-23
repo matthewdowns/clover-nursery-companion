@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import signal
 import socket
 import string
 import subprocess
@@ -50,6 +51,7 @@ CABLE_TEST = CLOVER / "tests/v2/cable_test.py"
 TOOL_TEST = CLOVER / "tests/v2/tool_test.py"
 SCENARIOS = CLOVER / "tests" / "v2" / "sim"
 EXE = ".exe" if sys.platform == "win32" else ""
+TEST_SECONDS = 600  # For one program or scenario. The slowest takes about a minute, and four on GitHub's oldest machine.
 RESTART_EXIT = 75  # The simulator's "boot me again" exit code. See firmware/sim/main.cpp.
 APP_SLOT = 0x300000  # Size of each app partition in firmware/Clover/partitions.csv.
 APP_LIMIT = APP_SLOT * 9 // 10  # The last tenth is kept for fixes: an app too big to update is stuck.
@@ -554,7 +556,8 @@ def build_sim(folder, app=None, public=False):
 
 
 def boot(program, script=None, quiet=False, extra=()):
-    """Run the simulator, booting it again whenever the firmware restarts. Returns the exit code and output."""
+    """Run the simulator, booting it again whenever the firmware restarts. Returns the exit code and output.
+    A quiet one is a test, and has no more time than the others."""
     reason, line, hardware, output = "power", 0, None, []
     while True:
         command = [str(program), "--reset-reason", reason]
@@ -563,7 +566,7 @@ def boot(program, script=None, quiet=False, extra=()):
         command += ["--hardware", hardware] if hardware else []
         command += [str(part) for part in extra]
         result = subprocess.run(command, stderr=subprocess.PIPE, stdout=subprocess.PIPE if quiet else None,
-                                encoding="utf-8", errors="replace")
+                                encoding="utf-8", errors="replace", timeout=TEST_SECONDS if quiet else None)
         output.append(result.stdout or "")
         restart = None
         for text in result.stderr.splitlines():
@@ -582,13 +585,29 @@ def boot(program, script=None, quiet=False, extra=()):
 
 def said_by(*command):
     """Runs a test program. Returns whether it passed, and what it said."""
-    result = subprocess.run([str(part) for part in command], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            encoding="utf-8", errors="replace")
-    said = result.stdout.rstrip()
-    if result.returncode:
-        name = Path(str(command[command[0] == sys.executable])).name  # The script, when Python runs one
-        said += f"\n{name} failed with exit code {result.returncode}"
-    return not result.returncode, said
+    name = Path(str(command[command[0] == sys.executable])).name  # The script, when Python runs one
+    # Into a file: a pipe stays open for as long as anything that the program started still runs.
+    with tempfile.TemporaryFile() as out:
+        program = subprocess.Popen([str(part) for part in command], stdout=out, stderr=subprocess.STDOUT)
+        late = False
+        try:
+            program.wait(TEST_SECONDS)
+        except subprocess.TimeoutExpired:
+            late = True
+            # Asked nicely, a script stops what it started and says where it was.
+            program.terminate() if os.name == "nt" else program.send_signal(signal.SIGINT)
+            try:
+                program.wait(10)
+            except subprocess.TimeoutExpired:
+                program.kill()
+                program.wait()
+        out.seek(0)
+        said = "\n".join(out.read().decode("utf-8", "replace").splitlines()).rstrip()
+    if late:
+        return False, f"{said}\n{name} was stopped after {TEST_SECONDS} seconds."
+    if program.returncode:
+        said += f"\n{name} failed with exit code {program.returncode}"
+    return not program.returncode, said
 
 
 def test(args):
@@ -614,7 +633,10 @@ def test(args):
 
         def play(scenario):
             flash = Path(scratch) / (scenario.stem + ".flash")  # A new board for each
-            code, output = boot(sim, scenario, quiet=True, extra=["--flash", flash])
+            try:
+                code, output = boot(sim, scenario, quiet=True, extra=["--flash", flash])
+            except subprocess.TimeoutExpired:
+                return False, f"Scenario {scenario.name} was stopped after {TEST_SECONDS} seconds."
             if code:
                 return False, f"Scenario {scenario.name} failed:\n" + "\n".join(output.splitlines()[-25:])
             return True, f"Scenario {scenario.name} passed"
