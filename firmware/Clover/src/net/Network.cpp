@@ -79,6 +79,7 @@ void Network::begin(Print& log, const Fittings::Values& own) {
   WiFi.persistent(false);
   WiFi.setHostname(own.hostname);
   WiFi.mode(WIFI_STA);
+  snprintf(id_, sizeof id_, "%s", WiFi.macAddress().c_str());
   WiFi.setAutoReconnect(false);
   WiFi.onEvent(
       [this](arduino_event_id_t, arduino_event_info_t info) {
@@ -242,7 +243,7 @@ void Network::startName() {
   log_->printf("Local name: %s.local\n", own_->hostname);
   // How Home Assistant finds Clover. The radio's own address never changes, and says nothing about the family.
   MDNS.addService("clover", "tcp", 80);
-  MDNS.addServiceTxt("clover", "tcp", "id", WiFi.macAddress().c_str());
+  MDNS.addServiceTxt("clover", "tcp", "id", id());
 }
 
 // Flash changes one value whole or not at all, so a power cut leaves the old network or the new one.

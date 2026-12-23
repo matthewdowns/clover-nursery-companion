@@ -188,7 +188,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **A new network** is tried before it's saved, so a wrong one never replaces one that works. Whatever goes wrong, a power cut included, the board goes back to the saved one. The name and password are saved in one write.
 - **How a try ends:** joined, wrong password, not found, no address from the router, refused, or not saved. It has 20 s. If the radio gives up sooner it gets a second go, since one lost packet can look like a wrong password.
 - **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
-- **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family.
+- **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family. [`hello`](api.md#get-hello) has it too.
 - **Internet time:** SNTP starts at the first join.
 - **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
 
@@ -625,6 +625,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
   - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that refuses; saves and starting over between any two pieces; a chip that's nearly full; a log that runs out of files or of its index before flash; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
   - two years at 40 entries a day with packing on, beside room history, with entries removed all along;
+  - every sentence that Clover says after a tap or a question, word for word, in both units and both clocks;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
   - what a board is told over USB: every limit, damaged values in flash, and the power cut at every write;
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;

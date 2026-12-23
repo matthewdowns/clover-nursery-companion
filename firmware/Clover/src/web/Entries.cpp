@@ -364,6 +364,8 @@ void setLogged(Draft& entry, uint32_t loggedAt) {
   else entry.drop(fieldLoggedOffset);
 }
 
+const char* kindName(uint8_t kind) { return kinds::byNumber(kind)->name; }
+
 bool readEntry(const Json& json, Draft& out, Entered how, FieldName& wrong) {
   const bool whole = how == Entered::Whole;
   int64_t number;

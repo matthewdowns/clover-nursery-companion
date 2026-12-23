@@ -640,6 +640,7 @@ void webTurn(uint32_t now) {
   report.capPercent = supply.capPercent();
   report.wifiSignal = network.signal();
   network.address(report.address);
+  report.id = network.id();
   report.resetReason = health.resetReason();
   report.slowestLoopMicros = health.slowestLoopMicros();
   store.setBoard(report);

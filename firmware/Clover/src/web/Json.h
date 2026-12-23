@@ -83,8 +83,10 @@ class JsonOut {
   void null() { raw("null"); }
   void raw(const char* json);  // Not `word`: Arduino.h has a macro of that name.
   size_t size() const { return out_.size(); }
+  void append(const char* text, size_t size) { out_.append(text, size); }  // Part of a plain reply
 
   uint32_t retryAfter = 0;  // Seconds, beside an error that passes by itself
+  bool plain = false;       // The reply is a sentence, and no JSON
 
  private:
   void comma();

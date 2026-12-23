@@ -199,7 +199,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: The integration, and every recipe in docs/v2/connect.md, beside the real firmware code
+      - name: The integration, and every recipe in docs/v2/connect.md and home-assistant.md, beside the real firmware code
         env:
           CLOVER_SIM: ${{ runner.temp }}/sim/clover-sim
         run: |

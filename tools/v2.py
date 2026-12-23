@@ -115,6 +115,7 @@ HOST_TESTS = {
                      "firmware/Clover/src/core/Calendar.cpp"],
     "v2-api-test": ["tests/v2/api.cpp", *FAKE_BOARD,
                     *("firmware/Clover/src/" + name for name in (
+                        "web/Say.cpp", "web/Speech.cpp",
                         "web/Api.cpp", "web/Access.cpp", "web/Entries.cpp", "web/Json.cpp", "store/Settings.cpp",
                         "store/Fittings.cpp",
                         "store/RoomHistory.cpp", "store/VocSave.cpp", "store/StoreTask.cpp", "core/Calendar.cpp",
@@ -125,6 +126,7 @@ HOST_TESTS = {
                          "store/Settings.cpp", "store/RoomHistory.cpp", "store/VocSave.cpp", "store/StoreTask.cpp",
                          "core/Calendar.cpp", "sensors/Parts.cpp", "time/TimeZone.cpp"))],
 }
+HOST_TESTS["v2-say-test"] = ["tests/v2/say.cpp", *HOST_TESTS["v2-api-test"][1:]]
 
 
 def device_header(path, password=None, public=False):

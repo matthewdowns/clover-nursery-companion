@@ -10,6 +10,7 @@
 typedef void* httpd_handle_t;
 typedef enum { HTTP_DELETE = 0, HTTP_GET = 1, HTTP_HEAD = 2, HTTP_POST = 3, HTTP_PUT = 4, HTTP_OPTIONS = 6 } httpd_method_t;
 #define HTTP_ANY INT_MAX
+#define ESP_ERR_HTTPD_RESULT_TRUNC 0xb004
 #define CONFIG_HTTPD_MAX_URI_LEN 512
 
 typedef struct httpd_req {

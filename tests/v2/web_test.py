@@ -165,7 +165,8 @@ def strangers(clover):
     clover.refused(421, "wrong_name", "GET", "/", {"Host": "example.com"})
     clover.refused(421, "wrong_name", "GET", hello, {"Host": None})
     clover.refused(421, "wrong_name", "GET", hello, {"Host": "clover.local.example.com"})
-    assert clover.ask("GET", hello, {"Host": "clover.local"})[0] == 200
+    status, _, reply = clover.ask("GET", hello, {"Host": "clover.local"})
+    assert status == 200 and reply["id"] == "02:00:00:C1:0E:05", reply  # As it's announced on the network
     assert clover.ask("GET", hello, {"Host": "CLOVER.local"})[0] == 200
     # The name mDNS gives it when another device has clover.local already.
     assert clover.ask("GET", hello, {"Host": "clover-2.local"})[0] == 200
@@ -237,11 +238,22 @@ def family(clover, token):
     assert status == 200 and reply["entries"] == 0
     assert fields["cache-control"] == "no-store" and fields["x-content-type-options"] == "nosniff"
 
-    # A Shortcut has no page, so its key stands in for the Origin. It still says X-Clover.
+    # A Shortcut has no page. The key it shows is enough, however it was typed.
     utc = {"utc": int(time.time())}
-    assert clover.ask("POST", "/api/v2/clock", {**bearer, "Origin": None}, utc)[0] == 200
-    clover.refused(403, "wrong_page", "POST", "/api/v2/clock", {**bearer, "Origin": None, "X-Clover": None}, utc)
-    clover.refused(403, "wrong_page", "POST", "/api/v2/clock", {**cookie, "Origin": None}, utc)
+    no_page = {"Origin": None, "X-Clover": None}
+    for shown in (f"Bearer {token}", token, f"bearer  {token.upper()} ", f"Bearer: {token}"):
+        assert clover.ask("POST", "/api/v2/clock", {"Authorization": shown, **no_page}, utc)[0] == 200, shown
+    # A wrong one isn't, not even beside a cookie that would do.
+    for shown in ("Bearer " + "0" * 32, "Bearer", token[1:], "x" * 200):
+        for headers in ({}, cookie):
+            clover.refused(401, "not_joined", "POST", "/api/v2/clock", {**headers, "Authorization": shown, **no_page}, utc)
+            clover.refused(401, "not_joined", "GET", "/api/v2/now", {**headers, "Authorization": shown})
+    # Without a key it has to be Clover's own page. What a browser adds by itself is no key.
+    for headers in (cookie, {**cookie, "Authorization": "Basic eDp5"}):
+        assert clover.ask("GET", "/api/v2/now", headers)[0] == 200
+        assert clover.ask("POST", "/api/v2/clock", headers, utc)[0] == 200
+        for missing in no_page:
+            clover.refused(403, "wrong_page", "POST", "/api/v2/clock", {**headers, missing: None}, utc)
 
     # Sizes, refused from the length alone.
     clover.refused(413, "too_large", "POST", "/api/v2/changes", cookie, b"{", length=65 * 1024)
@@ -423,6 +435,49 @@ def others(clover, token):
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
     clover.refused(403, "not_allowed", "GET", "/api/v2/now", bearer)
     clover.refused(403, "not_allowed", "POST", "/api/v2/restore", bearer, {"entries": []})
+
+
+def speaks(clover, token):
+    """What a Shortcut sends with nothing but a key, and the plain sentences that come back, refusals too."""
+    parent = {"Cookie": f"clover={token}"}
+    status, _, made = clover.ask("POST", "/api/v2/access/key", parent, {"name": "Siri", "may": ["diaper", "care"]})
+    assert status == 200, made
+    key = {"Authorization": f"Bearer {made['key']}", "Origin": None, "X-Clover": None}
+
+    def said(wanted, method, path, headers, body=None):
+        status, fields, reply = clover.ask(method, path, headers, body)
+        assert fields["content-type"] == "text/plain; charset=utf-8" and fields["cache-control"] == "no-store", fields
+        assert status == wanted, (status, reply)
+        return reply.decode()
+
+    log, ask = "/api/v2/log", "/api/v2/say?about="
+    before = clover.ask("GET", "/api/v2/now", parent)[2]["entries"]
+    first = said(200, "POST", log, key, {"what": "wet"})
+    assert re.fullmatch(r"Got it\. A wet diaper for the baby, at \d\d?:\d\d\.", first), first
+    assert said(200, "POST", log, key, {"what": "wet"}) == first.replace("Got it.", "Already written down.")
+    assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 1
+    assert re.fullmatch(r"The baby had a wet diaper just now, at \d\d?:\d\d\.", said(200, "GET", ask + "diaper", key))
+    assert said(403, "POST", log, key, {"what": "left"}) == \
+        "This key can't log breast feeds. Tick it in Clover, under People and phones."
+    assert "People and phones" in said(403, "GET", ask + "room", key)
+    assert said(400, "POST", log, key, {}).startswith("Say wet, dirty, both")
+    assert said(400, "GET", log, key) == "That's the right address. Now choose POST as its method."
+    # curl and other small tools send JSON without calling it that. A form isn't JSON, and the answer says what to choose.
+    for kind in (None, "text/plain", "application/x-www-form-urlencoded"):
+        assert said(200, "POST", log, {**key, "Content-Type": kind}, {"what": "wet"}).startswith("Already written down.")
+        assert "Choose JSON" in said(400, "POST", log, {**key, "Content-Type": kind}, b"what=wet")
+    assert said(413, "POST", log, key, {"what": "x" * 5000})
+    assert said(421, "GET", ask + "feed", {**key, "Host": "example.com"})
+    # A parent's own phone may use both. Another site's page can't use its cookie for them.
+    assert said(200, "POST", log, parent, {"what": "wet"}).startswith("Got it.")
+    for headers in ({"Origin": None, "X-Clover": None}, {**parent, "Origin": "http://example.com"}, {**parent, "X-Clover": None}):
+        assert said(401, "POST", log, headers, {"what": "wet"}).startswith("There's no key in this.")
+    assert said(401, "GET", ask + "feed", None).startswith("There's no key in this.")
+
+    assert clover.ask("POST", "/api/v2/access/remove", parent, {"phone": made["phone"]})[0] == 200
+    for reply in (said(401, "POST", log, key, {"what": "wet"}), said(401, "GET", ask + "feed", key)):
+        assert reply == "Clover doesn't know this key. Make a new one in Clover, under People and phones."
+    assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 2
 
 
 def starting_over(clover, token):
@@ -683,6 +738,7 @@ def main():
             pages(clover)
             streams(clover, token)
             others(clover, token)
+            speaks(clover, token)
             starting_over(clover, token)
         except BaseException:
             print("".join(clover.lines[-20:]))

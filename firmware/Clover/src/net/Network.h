@@ -39,6 +39,8 @@ class Network {
   bool saved() const { return saved_; }
   bool connected() const { return linkUp_; }
   bool hotspot() const { return connection_.hotspot(); }
+  // The radio's own address. It never changes, and says nothing about the family.
+  const char* id() const { return id_; }
   // Its address on home Wi-Fi, or empty.
   void address(char (&out)[16]) const;
   int8_t signal() const { return linkUp_ ? rssi_ : 0; }  // dBm
@@ -80,6 +82,7 @@ class Network {
   bool linkUp_ = false;
   bool joined_ = false;
   bool nameStarted_ = false;
+  char id_[18] = "";
   int8_t rssi_ = 0;
   uint32_t lastRssi_ = 0;
   Band band_ = Band::Auto;

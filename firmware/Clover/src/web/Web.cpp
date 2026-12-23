@@ -1,4 +1,5 @@
 #include "Web.h"
+#include <ctype.h>
 #include <errno.h>
 #include <esp_heap_caps.h>
 #include <lwip/sockets.h>
@@ -51,6 +52,18 @@ bool sendAll(httpd_req_t* request, const char* data, size_t size) {
 
 bool header(httpd_req_t* request, const char* name, char* out, size_t size) {
   return httpd_req_get_hdr_value_str(request, name, out, size) == ESP_OK;
+}
+
+// The key in a request's header, as a person may have typed it: with the word Bearer or without it, with capitals, or
+// with a space too many. False if a request shows none
+bool shownKey(httpd_req_t* request, char (&key)[80]) {
+  if (httpd_req_get_hdr_value_str(request, "Authorization", key, sizeof key) == ESP_ERR_NOT_FOUND) return false;
+  char* end = key;
+  for (const char* p = strncasecmp(key, "Bearer", 6) == 0 ? key + 6 : key; *p; ++p) {
+    if (*p != ' ' && *p != ':') *end++ = char(tolower(*p));
+  }
+  *end = '\0';
+  return strncmp(key, "basic", 5) != 0;  // A browser adds that kind on its own.
 }
 
 // One end of a connection. The server listens on IPv6 sockets, so an IPv4 address may come inside one.
@@ -161,25 +174,24 @@ esp_err_t Web::onAny(httpd_req_t* request) {
   return result;
 }
 
-// retryAfter: seconds, or 0 to leave it out
-esp_err_t Web::send(httpd_req_t* request, int status, const char* headers, uint32_t retryAfter) {
+esp_err_t Web::send(httpd_req_t* request, int status, const char* headers, JsonOut& out) {
   if (!reply_.ok()) {
     status = 500;
     headers = "";
-    retryAfter = 0;
     reply_.clear(headRoom);
-    JsonOut out(reply_);
     apiError(out, status, "no_memory", "Clover ran short of memory. Try again.");
+    out.retryAfter = 0;
     if (!reply_.ok()) return ESP_FAIL;
   }
   char retry[32] = "";
-  if (retryAfter) snprintf(retry, sizeof retry, "Retry-After: %u\r\n", unsigned(retryAfter));
+  if (out.retryAfter) snprintf(retry, sizeof retry, "Retry-After: %u\r\n", unsigned(out.retryAfter));
   char head[headRoom];
   const size_t size = reply_.size() - headRoom;
   const int n = snprintf(head, sizeof head,
-                         "HTTP/1.1 %s\r\nContent-Type: application/json\r\nContent-Length: %u\r\n"
+                         "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %u\r\n"
                          "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n%s%s\r\n",
-                         statusText(status), unsigned(size), retry, headers);
+                         statusText(status), out.plain ? "text/plain; charset=utf-8" : "application/json", unsigned(size),
+                         retry, headers);
   if (n < 0 || size_t(n) >= sizeof head) return ESP_FAIL;
   // Head and body go out in one packet when they fit in one.
   char* start = reply_.data() + headRoom - n;
@@ -191,8 +203,9 @@ esp_err_t Web::send(httpd_req_t* request, int status, const char* headers, uint3
 esp_err_t Web::refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close) {
   reply_.clear(headRoom);
   JsonOut out(reply_);
+  out.plain = strncmp(request->uri, "/api/v2/", 8) == 0 && Api::speaks(request->uri + 8);
   apiError(out, status, code, say);
-  const esp_err_t sent = send(request, status, close ? "Connection: close\r\n" : "", out.retryAfter);
+  const esp_err_t sent = send(request, status, close ? "Connection: close\r\n" : "", out);
   return close ? ESP_FAIL : sent;
 }
 
@@ -215,18 +228,14 @@ bool Web::ours(httpd_req_t* request, bool hotspot, char* host, size_t room) {
   return address_[0] && strcmp(host, address_) == 0;
 }
 
-// Whose request this is. `cookie` keeps the token only when the cookie is what let it in.
+// Whose request this is. With a key it's about that one alone, even if it's wrong, and never about the page that a
+// cookie belongs to. `cookie` keeps the token only when the cookie is what let it in.
 Who Web::caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool& bearer) {
   const TimeKeeper time = state_.board().time;
   const uint32_t utc = time.known() ? time.utc(now) : 0;
-  char given[sizeof "Bearer " + Access::tokenDigits];
-  if (header(request, "Authorization", given, sizeof given) && strncasecmp(given, "Bearer ", 7) == 0) {
-    const Who who = access_.who(given + 7, now, utc);
-    if (who.role != Role::None) {
-      bearer = true;
-      return who;
-    }
-  }
+  char key[80];
+  bearer = shownKey(request, key);
+  if (bearer) return access_.who(key, now, utc);
   size_t size = sizeof cookie;
   Who who;
   if (httpd_req_get_cookie_val(request, "clover", cookie, &size) == ESP_OK) who = access_.who(cookie, now, utc);
@@ -272,17 +281,16 @@ esp_err_t Web::answer(httpd_req_t* request) {
   call.who = caller(request, call.now, token, call.bearer);
 
   if (post) {
-    // Another site's page can't set these, or can't without asking first, and Clover never agrees.
-    // A key in the header is proof enough by itself: a browser doesn't add one on its own.
+    // Another site's page can't set these, or can't without asking first, and Clover never agrees. That goes for a key's
+    // header too, and a browser doesn't add one on its own. So a key needs none of them.
     char origin[96], wanted[96], sent[4] = "", type[48] = "";
     snprintf(wanted, sizeof wanted, "http://%s", host);
-    if (!call.bearer && (!header(request, "Origin", origin, sizeof origin) || strcasecmp(origin, wanted) != 0)) {
+    if (!call.bearer && (!header(request, "Origin", origin, sizeof origin) || strcasecmp(origin, wanted) != 0 ||
+                         !header(request, "X-Clover", sent, sizeof sent) || strcmp(sent, "1") != 0)) {
+      if (Api::speaks(call.path)) return refuse(request, 401, "not_joined", Api::noKeySay, true);
       return refuse(request, 403, "wrong_page", "Open Clover's own page to do that.", true);
     }
-    if (!header(request, "X-Clover", sent, sizeof sent) || strcmp(sent, "1") != 0) {
-      return refuse(request, 403, "wrong_page", "Open Clover's own page to do that.", true);
-    }
-    if (!header(request, "Content-Type", type, sizeof type) || !isJson(type)) {
+    if (!call.bearer && (!header(request, "Content-Type", type, sizeof type) || !isJson(type))) {
       return refuse(request, 400, "bad_request", "Send JSON.", true);
     }
   }
@@ -291,7 +299,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
   // Nothing is read from a phone that hasn't joined, except its try at joining.
   const int allowed = api_.allow(call, out);
   if (allowed != 200) {
-    const esp_err_t result = send(request, allowed, post ? "Connection: close\r\n" : "", out.retryAfter);
+    const esp_err_t result = send(request, allowed, post ? "Connection: close\r\n" : "", out);
     return post ? ESP_FAIL : result;
   }
   if (!post && strcmp(call.path, "live") == 0) return live(request, query, call.who);
@@ -308,7 +316,10 @@ esp_err_t Web::answer(httpd_req_t* request) {
       got += size_t(n);
     }
     call.body = Json::parse(body_, got);
-    if (!call.body.isObject()) return refuse(request, 400, "bad_request", "That wasn't sound JSON.", false);
+    if (!call.body.isObject()) {
+      const char* say = Api::speaks(call.path) ? Api::notJsonSay : "That wasn't sound JSON.";
+      return refuse(request, 400, "bad_request", say, false);
+    }
   }
 
   Access::Token joined = "";
@@ -320,7 +331,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
     snprintf(headers, sizeof headers, "Set-Cookie: clover=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict\r\n",
              cookie);
   }
-  return send(request, status, headers, out.retryAfter);
+  return send(request, status, headers, out);
 }
 
 // The connection closes, since a phone checks many addresses at once and Clover has few sockets.

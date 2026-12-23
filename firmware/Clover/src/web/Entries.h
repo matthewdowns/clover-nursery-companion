@@ -13,6 +13,8 @@ constexpr const char* timeQualityChoices = "unknown|phone|clock|synced";  // In 
 
 using FieldName = char[24];
 
+const char* kindName(uint8_t kind);  // Of one that this firmware knows
+
 enum class Entered : uint8_t {
   Whole,   // A new entry: `kind` and `at` must be there.
   Change,  // Only what an edit may set

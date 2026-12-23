@@ -417,11 +417,12 @@ esp_err_t httpd_req_get_hdr_value_str(httpd_req_t* r, const char* field, char* v
   const std::string wanted = lower(field);
   for (const auto& header : auxOf(r).headers) {
     if (header.first != wanted) continue;
-    if (header.second.size() + 1 > size) return ESP_FAIL;
-    memcpy(val, header.second.c_str(), header.second.size() + 1);
-    return ESP_OK;
+    const size_t length = std::min(header.second.size(), size - 1);
+    memcpy(val, header.second.c_str(), length);
+    val[length] = '\0';
+    return length == header.second.size() ? ESP_OK : ESP_ERR_HTTPD_RESULT_TRUNC;
   }
-  return ESP_FAIL;
+  return ESP_ERR_NOT_FOUND;
 }
 
 esp_err_t httpd_req_get_cookie_val(httpd_req_t* r, const char* name, char* val, size_t* size) {
