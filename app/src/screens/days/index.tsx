@@ -20,7 +20,8 @@ const pictures = { hills: HillsDays, bloom: BloomDays, blocks: BlocksDays }
 // As many days as there's room for, with enough left for the picked one if it's under them, not beside them
 function fit(box: HTMLElement) {
   const [leaves, sheet] = ['.pages', '.picked'].map((one) => box.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
-  const [w, h] = [leaves.clientWidth, box.clientHeight - parseFloat(getComputedStyle(box).paddingBottom)]
+  const { paddingTop, paddingBottom } = getComputedStyle(box)
+  const [w, h] = [leaves.clientWidth, box.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)]
   const free = h - (sheet.offsetLeft ? 0 : clamp(h * 0.38, 190, 430)) - leaves.offsetTop - (look.value === 'hills' ? 38 : 12) // The hills have their hours below them.
   const bloom = look.value === 'bloom'
   const cell = (w - 12) / 7
