@@ -2,7 +2,7 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { stepVolume, type Details, type Entry, type Kind, type NewEntry, type Outcome, type Receipt as Undoing, type Side, type WayToFeed } from '../../core/index.ts'
 import { endOf, lastMilk, lastOf, nextSide, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, child, clover, family, feeding, local, log, now, tick } from '../../state.ts'
+import { asleep, back, canChange, child, clover, family, feeding, local, log, now, off, tick } from '../../state.ts'
 import { receiptSay, type Did, type FixAct } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 
@@ -70,7 +70,7 @@ function twice(on: string) {
 }
 
 async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): Promise<Outcome> {
-  const slept = !!asleep.value
+  const slept = !!asleep.value && !off.value.has('sleep')
   const done = await work
   asking.value = undefined
   if (done.ok) {
@@ -188,8 +188,12 @@ export async function fix(act: FixAct): Promise<void> {
     case 'putBack':
       if (one.taught) void clover.share('family', { feeds: one.taught.is })
       return again(clover.putBack(one.id), { removed: false, made: made() })
+    // A helper may stop what a parent started, but never change it. So it goes on as a new one, right where it stopped.
     case 'keepGoing':
-    case 'stillAsleep': return again(clover.keepGoing(one.id), null)
+    case 'stillAsleep': return again(
+      canChange(entry)
+        ? clover.keepGoing(one.id)
+        : clover.log({ ...whose(), kind: entry.kind, at: entry.end, running: true, d: entry.kind === 'sleep' ? entry.d : {} } as NewEntry), null)
     case 'dirtyToo':
     case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }))
     case 'earlier': return again(clover.startedAt(one.id, before(entry)))

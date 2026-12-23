@@ -4,7 +4,7 @@ import { computed } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { isFeed, maybeForgotten, type Entry, type Kind } from '../../core/index.ts'
-import { clover, items, local, nameOf, now, say } from '../../state.ts'
+import { canChange, clover, items, local, may, nameOf, now, say } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
 import { asks, atTheDoor, goingOn, sameQuestion, stillQuestion } from '../../words/slot.ts'
@@ -47,7 +47,7 @@ const shown = computed((): Shown | undefined => {
 
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
   if (theirs) return { is: 'same', theirs }
-  const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && unanswered(one.id))
+  const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && canChange(one) && unanswered(one.id))
   if (long) return { is: 'still', one: long }
 
   // Feeds and sleeps have places of their own on Today. A pump or a walk has its Stop here.
@@ -67,6 +67,9 @@ const passing = computed(() => {
   return now ? what : undefined
 })
 export const Passing = () => passing.value ? <div class="slot passing"><Row what={passing.value} /></div> : null
+
+// These lead to where only a parent can go.
+const parents: readonly Remedy[] = ['data', 'settings', 'us']
 
 function remedy(act: Remedy, n = 0) {
   switch (act) {
@@ -146,7 +149,7 @@ function Row({ what }: { what: Shown }) {
       <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
         <Icon name={what.one.grave ? 'warning' : 'apart'} size={24} />
         <p>{what.one.words}</p>
-        {what.one.remedies.map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
+        {what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act)).map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
       </div>
     )
     case 'note': {
@@ -168,7 +171,7 @@ function Receipt() {
   return (
     <div class="receipt">
       <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : 'check'} size={26} width={2.4} />
-      {receipt.value?.removed ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button>}
+      {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
         <button key={one.name} class={one.label ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => (one.act === 'amount' ? open(entry.kind === 'pump' ? `pump/${entry.id}/left` : `amount/${entry.id}`) : fix(one.act))}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}

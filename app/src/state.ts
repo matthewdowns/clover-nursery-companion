@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, offOf, personOf, type Clover, type FlowerName, type Kind, type Person } from './core/index.ts'
+import { childOf, familyOf, kinds, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf } from './day/log.ts'
@@ -55,9 +55,20 @@ export const entries = computed(() => [...clover.entries.value.values()].map((on
 export const people = said(() => entries.value.flatMap((one) => (one.kind === 'person' ? personOf(one) : [])))
 export const children = said(() => entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).sort((a, b) => a.number - b.number))
 export const child = computed(() => children.value[0])
-export const family = said(() => familyOf(clover.single('family')))
-export const off = computed(() => offOf(clover.single('display')))
+// What a helper may do. A parent may do everything, so for them there's no list.
+const ticked = said(() => (clover.state.value.you?.role === 'helper' ? clover.state.value.you.may ?? [] : null))
+export const may = computed(() => (ticked.value ? new Set(ticked.value) : undefined))
+// Clover doesn't tell a helper how the family feeds, or what it leaves out. What they may log says as much as they need.
+const fedBy = (can: ReadonlySet<string>): WayToFeed =>
+  can.has('breast') ? (can.has('bottle') ? 'both' : 'breast') : can.has('tube') ? 'tube' : can.has('bottle') ? 'bottle' : 'see'
+export const family = said(() => ({ ...familyOf(clover.single('family')), ...(may.value ? { feeds: fedBy(may.value) } : {}) }))
+export const off = computed((): ReadonlySet<Kind> => {
+  const can = may.value
+  return can ? new Set((Object.keys(kinds) as Kind[]).filter((one) => !can.has(one))) : offOf(clover.single('display'))
+})
 export const me = computed(() => clover.state.value.you?.person)
+// A helper can only change what they wrote down themselves. What hasn't reached Clover yet is always from this phone.
+export const canChange = (one: Entry) => !may.value || !one.rev || one.by === me.value
 export const personAt = (number: number | undefined): Person | undefined => people.value.find((one) => one.number === number)
 export const nameOf = (number: number | undefined) => personAt(number)?.name ?? ''
 export const shapeOf = (number: number | undefined) => personAt(number)?.shape ?? 'round'

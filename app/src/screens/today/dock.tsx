@@ -1,12 +1,19 @@
 // The buttons. Hills and Bloom share all of them, and Blocks has its own.
 import { computed } from '@preact/signals'
-import { clover, family, here, noFeeds, off } from '../../state.ts'
+import { canChange, clover, family, feeding, here, may, noFeeds, off } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { diaperTile, type FeedAct, feedSay, keys, mainName, sleepTile } from '../../words/today.ts'
 import { asking, diaper, fallAsleep, feed, stopFeed, switchSide, wakeUp } from './acts.ts'
 
-export const feeds = computed(() => feedSay(here.value, family.value))
+export const feeds = computed(() => {
+  const can = may.value
+  if (!can) return feedSay(here.value, family.value)
+  // A helper can stop a feed that someone else started, if they may log its kind. Nothing else about it is theirs to change.
+  const { log } = here.value
+  const say = feedSay({ ...here.value, log: { ...log, feeds: log.feeds.filter((one) => !one.running || can.has(one.kind)) } }, family.value)
+  return { ...say, beside: say.beside.filter(({ act }) => (act === 'bottle' ? can.has('bottle') : act !== 'switch' || canChange(feeding.value!))) }
+})
 
 export function press(act: FeedAct, suggested = false) {
   switch (act) {
@@ -36,25 +43,29 @@ function Sign({ act }: { act: FeedAct }) {
 }
 const inRing: FeedAct[] = ['left', 'right', 'amount']
 
-export function Dock() {
+export function FeedButtons() {
   const { main, beside, running } = feeds.value
+  return (
+    <div class={`feed ${running ? 'running' : ''}`}>
+      <button class="main" onClick={() => press(main.act, true)}>
+        <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
+        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
+      </button>
+      {beside.map((one) => (
+        <button class="side" key={one.act} onClick={() => press(one.act)}>
+          {inRing.includes(one.act) ? <span class="letter" aria-hidden="true"><Sign act={one.act} /></span> : <Sign act={one.act} />}{one.name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Dock() {
   const change = diaperTile(here.value)
   const nap = sleepTile(here.value)
   return (
     <div class="dock">
-      {!noFeeds.value && (
-        <div class={`feed ${running ? 'running' : ''}`}>
-          <button class="main" onClick={() => press(main.act, true)}>
-            <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-            <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
-          </button>
-          {beside.map((one) => (
-            <button class="side" key={one.act} onClick={() => press(one.act)}>
-              {inRing.includes(one.act) ? <span class="letter" aria-hidden="true"><Sign act={one.act} /></span> : <Sign act={one.act} />}{one.name}
-            </button>
-          ))}
-        </div>
-      )}
+      {!noFeeds.value && <FeedButtons />}
       <div class="tiles">
         {!off.value.has('diaper') && (
           <section class="tile">
