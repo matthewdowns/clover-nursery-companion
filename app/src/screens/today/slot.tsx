@@ -78,8 +78,8 @@ function remedy(act: Remedy, n = 0) {
     case 'keepMine': return void clover.keepMine(n)
     case 'stopOther': return void clover.stopOther(n)
     case 'join': return open('join')
-    case 'data': return open('settings/data')
-    case 'settings': return open('settings/clover')
+    case 'data': return open('data')
+    case 'settings': return open('clover')
     case 'us': return open('us')
   }
 }

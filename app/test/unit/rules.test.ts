@@ -63,16 +63,21 @@ test('the styles of one area leave the others alone', () => {
     }
   }
   const wrong: string[] = []
-  for (const area of readdirSync(join(src, 'screens'), { withFileTypes: true }).filter((one) => one.isDirectory())) {
-    const styles = join(src, 'styles', `${area.name}.css`)
-    if (area.name === 'today' || !existsSync(styles)) continue
-    const own = (name: string) => [...(users.get(name) ?? ['nowhere'])].every((file) => file === 'nowhere' || file.includes(join('screens', area.name)))
-    const css = readFileSync(styles, 'utf8').replace(/\/\*[^]*?\*\//g, '')
+  const styles = new Map(readdirSync(join(src, 'screens'), { withFileTypes: true }).flatMap(({ name }) => {
+    const file = join(src, 'styles', `${name}.css`)
+    return name === 'today' || !existsSync(file) ? [] : [[name, readFileSync(file, 'utf8').replace(/\/\*[^]*?\*\//g, '')] as const]
+  }))
+  const names = new Map([...styles].map(([area, css]) => [area, new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map(([, name]) => name!))]))
+  for (const [area, css] of styles) {
+    // A name that no page gives as it stands is put together somewhere, so it mustn't be in another area's styles either.
+    const own = (name: string) => users.has(name)
+      ? [...users.get(name)!].every((file) => file.includes(join('screens', area)))
+      : [...names].every(([other, theirs]) => other === area || !theirs.has(name.replace('sheet.', '')))
     for (const [, selectors] of css.matchAll(/([^{}]+)\{/g)) {
       if (/^\s*(@|from|to|[\d.]+%)/.test(selectors!)) continue
       for (const one of selectors!.split(/,(?![^()]*\))/)) {
         const classes = [...one.matchAll(/\.(sheet\.)?([a-z][\w-]*)/g)].map(([, sheet = '', name]) => sheet + name)
-        if (!classes.some(own)) wrong.push(`${area.name}.css: ${one.trim()}`)
+        if (!classes.some(own)) wrong.push(`${area}.css: ${one.trim()}`)
       }
     }
   }

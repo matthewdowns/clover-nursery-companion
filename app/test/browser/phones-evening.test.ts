@@ -113,6 +113,16 @@ describe('An evening with two phones', { concurrency: true }, () => {
     assert.ok(bottle?.kind === 'bottle' && Math.round(bottle.d.ml! / 29.57) === 4, JSON.stringify(bottle))
   })
 
+  check('a note pinned for the other parent stands in their Today', async (kit) => {
+    const { robin, ash } = await family(kit)
+    await tap(robin, 'More')
+    await tap(robin, 'Note')
+    await robin.page.getByRole('dialog').getByRole('textbox').fill('Spare clothes are in the second drawer')
+    await tap(robin, 'Pin for Ash')
+    await tap(robin, 'Save')
+    await sees(ash, /Spare clothes are in the second drawer/)
+  })
+
   check('nothing is asked while nothing happens', async (kit) => {
     const { robin, ash } = await family(kit)
     await robin.page.waitForTimeout(3000)

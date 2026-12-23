@@ -18,7 +18,7 @@ export function Paper(props: Props) {
   const page = useRef<HTMLDivElement>(undefined)
   useEffect(() => {
     page.current = document.body.appendChild(document.createElement('div'))
-    page.current.className = 'paper care'
+    page.current.className = 'printed care'
     return () => {
       render(null, page.current!)
       page.current!.remove()

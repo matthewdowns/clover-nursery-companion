@@ -99,6 +99,14 @@ test('at night there is one line at most, and only about the other parent', () =
   assert.deepEqual(kinds({ ...night, entries: [...entries, entry('turn', at('22T02:50'), { text: 'Bottle’s in the fridge door.' })] }), ['turn', 'latest'])
 })
 
+test('what the other parent just wrote for you comes first', () => {
+  const pin = (by: number, time: string) => [entry('diaper', at('22T03:00')), entry('note', at(time), { pinned: true }, { by, note: 'Spare clothes are in the second drawer' })]
+  const visit = { from: at('21T22:00'), at: at('22T07:00') }
+  assert.deepEqual(kinds({ entries: pin(ash, '22T06:50'), visit }), ['pinned', 'slept', 'kind'])
+  assert.deepEqual(kinds({ entries: pin(ash, '20T12:00'), visit }), ['slept', 'pinned', 'kind'])
+  assert.deepEqual(kinds({ entries: pin(robin, '22T06:50'), visit }), ['slept', 'pinned', 'kind'])
+})
+
 test('they come in order: your turn, the night, pinned, a letter, a heart, a month, a memory, a kind word', () => {
   const entries = [
     entry('turn', at('22T06:50')), entry('diaper', at('22T03:00')), entry('note', at('20T12:00'), { pinned: true }, { note: 'Bottle in the door' }),

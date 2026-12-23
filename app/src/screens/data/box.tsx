@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact'
 import { useId } from 'preact/hooks'
 import type { FlowerName } from '../../core/index.ts'
-import { child, clover } from '../../state.ts'
+import { child, clover, family } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 
 export type Glow = 'fine' | 'off' | 'unplugged' | 'power' | 'part' | 'wifi' | 'clock' | 'hotspot'
@@ -20,6 +20,7 @@ const heart = 'M0 0C1.5-2.4 4.2-4.6 4.2-6.6 4.2-9.4 1-9.4 0-7.3-1-9.4-4.2-9.4-4.
 
 // Some are built with the left one only. Until Clover has said so, it's both.
 export const lamps = (): readonly FlowerName[] => {
+  if (!family.value.flowers) return []
   const fitted = clover.state.value.now?.lights?.flowers
   return (['left', 'right'] as const).filter((side) => !fitted || fitted[side])
 }
