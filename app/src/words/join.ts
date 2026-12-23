@@ -27,6 +27,7 @@ export const hello = 'Hello.'
 export const whoIsThis = 'Who’s this phone?'
 export const yourName = 'Your name'
 export const thatsMe = 'That’s me'
+export const hadOne = 'We had a Clover before'
 
 export const pickFlower = (name: string) => `Pick your flower, ${name}.`
 export const thisOne = 'This one'

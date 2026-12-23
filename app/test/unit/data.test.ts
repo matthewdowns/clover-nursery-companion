@@ -317,7 +317,7 @@ test('the units of a new Clover are nothing that’s older there', () => {
   const units = (volume: string) => ({ ...entry('units', now, { json: JSON.stringify({ volume }) }), id: singleIds.units }) as Entry
   const { sums, updates } = planned([units('ml'), entry('bottle', now)], [units('oz')], { storeId: 'b', untouched: { units: { volume: 'oz' } } })
   assert.deepEqual([updates, sums.newer, sums.names, sums.fresh], [1, 0, 1, 1])
-  assert.deepEqual(words.planSay({ ...sums, unknown: 0 }, null, 0, us), ['Names and settings that Clover doesn’t have come along.'])
+  assert.deepEqual(words.planSay({ ...sums, unknown: 0, waiting: 0 }, 0, us), ['Names and settings that Clover doesn’t have come along.'])
   assert.deepEqual(words.tallySay(cameOf(tally({ added: 1, updated: 1 }), sums), 0, us), [])
 })
 
@@ -351,19 +351,22 @@ test('something that never ended can only have ended when it could', () => {
 })
 
 test('a plan and what came of it are said right for none, for one and for many', () => {
-  assert.deepEqual(words.planSay({ ...nothing, unknown: 0 }, null, 0, us), [])
+  assert.deepEqual(words.planSay({ ...nothing, unknown: 0, waiting: 0 }, 0, us), [])
   for (const n of [1, 2, 1204]) {
     for (const local of [us, uk]) {
       const sums: Sums = { fresh: n, newer: n, same: n, gone: n, names: n, adds: n, updates: n, leftOut: n }
-      const plan = words.planSay({ ...sums, unknown: n }, 'cutShort', n, local)
+      const plan = words.planSay({ ...sums, unknown: n, waiting: n }, n, local)
       const end = words.tallySay({ back: n, newer: n, stayed: n, refused: n, leftOut: n }, n, local)
       assert.deepEqual([plan.length, end.length], [8, 5])
+      fine(words.lackingSay(n))
       for (const one of [...plan, ...end]) fine(one)
       for (const back of [true, false]) fine(words.addsSay(n, back, local))
       fine(words.addedSay(n, local))
       fine(words.addingSay(0, sums, local))
     }
   }
+  for (const trouble of ['cutShort', 'damaged'] as const) for (const n of [0, 1, 1204]) for (const one of Object.values(words.troubleSay(trouble, n, us))) fine(one)
+  for (const { say, more } of Object.values(words.notAFile)) for (const one of [say, more]) fine(one)
   fine(words.addsSay(0, true, us))
   fine(words.addedSay(0, us))
   assert.equal(words.addingSay(412, { ...nothing, fresh: 1204 }, us), '412 of 1,204 entries are back.')

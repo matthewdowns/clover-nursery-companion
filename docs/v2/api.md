@@ -398,13 +398,13 @@ Only parents' phones can do either. The app makes the backup, so Clover has no r
 The app pages through `GET changes?versions=all` from the start, and writes a file of JSON Lines (UTF-8, each line ending in `\n`). `tools/backup.py` writes the same one [every night](connect.md#a-copy-every-night).
 
 ```
-{"format":"clover-backup","version":1,"storeId":"…","date":1798000000}
+{"format":"clover-backup","version":1,"storeId":"…","date":1798000000,"settings":{…}}
 {"id":"00000000000a0001","kind":"bottle","at":1797990000, …}
 {"id":"00000000000a0001","kind":"bottle","at":1797990000, … "rev":2, …}
 {"count":2,"crc32":"0a1b2c3d"}
 ```
 
-- **First line:** what it is, the format's version (1), the `storeId` it came from, and the date in UTC seconds.
+- **First line:** what it is, the format's version (1), the `storeId` it came from, the date in UTC seconds, and Clover's own settings, as [`GET settings`](#get-settings-post-settings) gives them. A file without those is fine.
 - **Then one version a line,** in `seq` order and just as Clover sent it, with `raw` and removed entries too.
 - **Last line:** the number of versions, and the CRC-32 (as in zip) of every byte before this line, as 8 hex digits. A file without it is cut short.
 
@@ -466,7 +466,7 @@ The token works once. A new first call or a restart ends it. A token that is wro
 
 | It sees | It does |
 | --- | --- |
-| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, then clears its copy and its queue |
+| `erased`, and `previousStoreId` is the one it knows | Says so, offers a download, and keeps its copy and its queue until somebody there lets go of them, or a parent has let it in again and it puts them back. Never by itself |
 | `new`, or an ID it doesn't know | Offers "Put your entries back" |
 
 Clover remembers only the last erase. A phone that missed two sees an ID it doesn't know.

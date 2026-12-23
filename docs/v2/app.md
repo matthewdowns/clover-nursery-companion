@@ -116,7 +116,7 @@ One question on each screen, a Back button, and progress as words ("2 of 9"). Th
 | Step | Asks | Rules |
 | --- | --- | --- |
 | B1 | On iPhone in Safari only: "Put Clover on your Home Screen.", with pictures of what to tap in this version of Safari. Then "Now open Clover from there." | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
-| B2 | "Who's this phone?" Your name. Then "Pick your flower, Robin.": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so "Mine has no lights" is offered here, and nothing speaks of them again |
+| B2 | "Who's this phone?" Your name. Then "Pick your flower, Robin.": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so "Mine has no lights" is offered here, and nothing speaks of them again. On a new Clover, *We had a Clover before* opens [the page that puts entries back](#copies-restore-and-start-over) |
 | B3 | "How should your day look?" Hills, Bloom or Blocks, as three live pictures of an example day | They say it's an example. The rest of setup is in the look you pick. "Each phone picks its own." |
 | B4 | "Who is Clover for?" A name, then *They're here* (today, yesterday or another day) or *Still waiting* (due date, or "Not sure") | A born baby also gets "Born early? Add the due date". A baby without a name yet is "the baby". "Twins? Add the other one" asks for [both at once](#more-than-one-child) |
 | B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined". They get the other shape of petals |
@@ -134,8 +134,8 @@ Then Today, and its picture [draws itself once](#signature-moments).
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
 - Everything after B4 can be skipped, always with an answer of its own beside the others, never with a small "Skip". Clover asks later, in place, only where a feature needs the answer.
-- A phone that joins later answers only B1 to B3, and its name is known by then.
-- A new Clover runs on UTC, so the first phone sends its time zone as soon as it's in.
+- A phone that joins later answers only B1 to B3, and its name is known by then. After an earlier Clover's entries were put back, only what they don't answer is left, such as the look, and that goes for every phone in the middle of setup. Whoever did it picks who they were, or types a name.
+- A new Clover runs on UTC, so a parent's phone sends its time zone as soon as it's in.
 - If Clover can't be reached, the answers wait on the phone and the questions go on. Only *Yes, glow* and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
 
 ### Letting phones in
@@ -145,12 +145,13 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | Who | How |
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
-| **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash would like to join.", and *Look* opens the request. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
+| **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash would like to join.", and *Look* opens the request. Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
 | **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
+- Every page leads back to the one before, after a "no" or a wrong code too, and a name that was typed stays.
 - Removing a phone takes effect at once. Its entries keep its name.
 - Help says: "Clover uses your home Wi-Fi without encryption. Someone able to read your network's traffic could read this too."
 
@@ -893,7 +894,7 @@ Clover is the record, and each phone holds a copy.
 1. Draw from the copy, then from `now` and today's `entries`. Load 14 days from IndexedDB at start, not everything.
 2. Send the queue.
 3. Ask for `changes?since=<next>` until `more` is false, 200 at a time. The first time, this fills in the rest in the background.
-4. Open `live?tab=<id>`. Each event is only a hint to fetch.
+4. Open `live?tab=<id>`. Each event is only a hint to fetch. After its first one, ask for `settings` too: nobody told this phone about those while it wasn't listening.
 
 **Rules:**
 
@@ -949,12 +950,14 @@ A part that was never fitted isn't a fault.
 **The log as a picture:** each day is one shape, as high as what's in it, and each week is one once there are 120 days. Hills draws a ridge, Bloom petals, Blocks blocks. It shows how much there is, what a backup adds, what's back so far, and it fades while somebody holds *Erase everything*.
 
 - **A copy on each parent's phone,** refreshed on opening when it's more than a day old. "Your data" says how old it is, and what never got to Clover.
-- **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it. While Clover is out of reach, or can't read its records, it's the phone's own copy, and the button says so.
+- **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date, Clover's own settings), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it. While Clover is out of reach, or can't read its records, it's the phone's own copy, and the button says so.
 - **A spreadsheet** (CSV) has each entry on one line, in the family's units and time. Typed words that begin like a formula get an apostrophe. It can't be put back.
-- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks one question about a person or child, and only when it isn't plain who they are here. "412 of 1,400 entries are back" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
-- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing."
+- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks one question about a person or child, and only when it isn't plain who they are here. "412 of 1,400 entries are back" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. On a new Clover, somebody who was just typed in gets what the file knows about them, such as their flower or the time of birth, and the quiet hours, the lights' settings and the altitude become the old one's where nobody has changed them yet. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
+- **What's wrong with a file** is the headline, and nothing goes before somebody says so. One that's cut short or damaged can still give what can be read. Photos come from their own file, so at the end it says how many of yours this phone still lacks, and takes them.
+- **While a restore goes on** behind Today, the slot says "Entries are still coming back.", since what the sentence says may be old. It goes on after the app was closed, a power cut or a time without Wi-Fi.
+- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing." After a start over it's "If that was a mistake, join again and put back what's missing.", because this phone may be the only one that still has it all. *Join again* costs it nothing. Once a parent has let it in, it shows what it would add: everything, or what a file didn't have. *Start fresh here* takes them off the phone.
 - **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one, which two quick taps can't set off. No question whether they're sure, and no goodbye: some do this in grief.
-- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them.
+- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
 - **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
 - **At 80 % full,** the app says so, and for how long there's still room. Nothing a family logged is ever dropped to make space.
 

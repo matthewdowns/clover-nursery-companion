@@ -136,6 +136,7 @@ export function LetIn({ id }: { id: string }) {
   }
   const say = (usual: string) => <p class="aside" role="status">{note || usual}</p>
   const main = (name: string, onClick: () => void) => <button class="wide chief" aria-busy={busy} onClick={onClick}>{name}</button>
+  const goBack = <button class="quiet" onClick={() => { setHelper(false); setWho(undefined); setOther(false) }}>{words.back}</button>
 
   if (used) {
     const is = came?.is ?? people.value.find((one) => sameName(one.name, used))
@@ -148,7 +149,7 @@ export function LetIn({ id }: { id: string }) {
   if (helper) {
     const name = request && (who?.name ?? request.name)
     return show('helper', name ?? words.aHelper, <><Rights wish={wish} onChange={setWish} named={!!name} />{say(words.helperSees)}</>,
-      name ? main(words.letThemIn(name), () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode()))
+      <>{name ? main(words.letThemIn(name), () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
     return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone)}</>,
@@ -174,7 +175,7 @@ export function LetIn({ id }: { id: string }) {
         </Group>
       )}
     </>
-  ), yes ? <div class="ways">{main(words.letThemIn(name), yes)}{no}</div> : no)
+  ), yes ? <div class="ways">{main(words.letThemIn(name), yes)}{no}</div> : <>{no}{other && goBack}</>)
 }
 
 // Each page starts at its top. What was tapped is gone from it, so the title takes the focus, or the first thing to fill in.

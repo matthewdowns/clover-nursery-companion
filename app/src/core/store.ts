@@ -571,7 +571,6 @@ export class Clover {
     const { access, other, records, you } = this.state.value
     if (records === 'erasing' || (await this.#keep.run(false, (tx) => tx.meta('startOver')))) return { ok: false, why: 'erasing' }
     if (access !== 'joined' || you?.role !== 'parent') return { ok: false, why: 'notAllowed' }
-    if (back && other === 'erased') return { ok: false, why: 'erased' }
     if (back && !other) return { ok: false, why: 'nothing' }
     if (!back && other) return { ok: false, why: 'otherClover' }
     return (await this.#restoring()) ? { ok: false, why: 'restoring' } : null
@@ -615,7 +614,10 @@ export class Clover {
       throw outcome
     }
     this.#eraseWith = null
-    if (outcome) await this.photos.clear()
+    if (outcome) {
+      await this.restorer.drop() // A restore that was stopped was for what's gone.
+      await this.photos.clear()
+    }
     void this.sync.poke('hello')
     return outcome ? { ok: true } : { ok: false, why: 'unsure' }
   }

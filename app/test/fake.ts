@@ -1,8 +1,9 @@
 // A small Clover for tests that need thousands of runs or odd failures. It saves by the rules in
 // docs/v2/api.md. test/sim runs the same things against the real firmware.
+import { firstSettings } from '../demo/settings.ts'
 import { runningGroup, childrenOf } from '../src/core/kinds.ts'
 import { createdEntry, edited, joinAssumed, partValue, partsOf, sameContent, stopped, switched } from '../src/core/model.ts'
-import type { Change, ChangeResult, Entry, LiveEvent, RestoreResult, Role } from '../src/core/types.ts'
+import type { Change, ChangeResult, Entry, LiveEvent, RestoreResult, Role, Settings } from '../src/core/types.ts'
 
 export interface Phone {
   phone: number
@@ -36,6 +37,7 @@ export class FakeClover {
   code: string | null = null // One that lets a parent's phone in, as after a held button
   joins = 0
   zone = { name: 'Test', rule: 'CST6CDT,M3.2.0,M11.1.0' }
+  settings: Omit<Settings, 'zone'> = { ...firstSettings }
   fault: (path: string, post: boolean) => Fault = () => 'none'
   asked: string[] = []
   #streams = new Set<(event: LiveEvent) => void>()
@@ -171,7 +173,7 @@ export class FakeClover {
     if (path === 'now') return reply(200, { seq: this.versions.length, utc: this.utc, zone: this.zone, night: { on: false }, running: [], last: {} })
     if (path === 'settings') {
       if (who.role !== 'parent') return error(403, 'not_allowed')
-      return reply(200, { zone: this.zone })
+      return reply(200, { zone: this.zone, ...Object.assign(this.settings, body) })
     }
     if (path === 'shift') {
       const mine = this.all().filter((one) => one.phone === who.phone && !one.removed)

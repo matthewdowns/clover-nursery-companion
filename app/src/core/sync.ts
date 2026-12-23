@@ -540,7 +540,7 @@ export class Sync {
     this.#say({ link: 'live', heardAt: this.#at.clock.now() })
     this.#at.onEvent?.(event)
     if (event === 'store') void this.poke('hello', 'changes', 'now', 'settings')
-    else if (event === 'change') void this.poke('changes', ...(first ? [] : (['now'] as const)))
+    else if (event === 'change') void this.poke('changes', first ? 'settings' : 'now') // Nobody told this phone about those while it wasn't listening.
     else if (event === 'settings') void this.poke('settings', 'now')
     else if (event === 'room' || event === 'lights') void this.poke('now')
   }

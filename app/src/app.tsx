@@ -3,7 +3,7 @@ import '@preact/signals'
 import { computed, effect, untracked } from '@preact/signals'
 import { render } from 'preact'
 import { comeBackToShelves } from './children.ts'
-import type { Clover } from './core/index.ts'
+import { phoneZoneSetting, type Clover } from './core/index.ts'
 import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
 import { announced, forgetReceipts } from './screens/today/acts.ts'
@@ -12,7 +12,7 @@ import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
 import { rememberNotes } from './screens/today/notes.ts'
 import { Passing } from './screens/today/slot.tsx'
-import { begin, line, look, stage } from './state.ts'
+import { begin, clover, emptied, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
@@ -49,6 +49,8 @@ function Home() {
 
 // Not in, or not in any longer: what was open is for those who are.
 const outside = computed(() => stage.value === 'Join' || stage.value === 'OtherClover')
+// Whoever has emptied Clover is in, though, and another phone may ask them to let it in.
+const letsIn = computed(() => stage.value === 'OtherClover' && emptied.value && clover.state.value.records !== 'other' && place.value.over.at(-1) === 'join')
 
 function App() {
   const which = stage.value
@@ -56,7 +58,7 @@ function App() {
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
-      {!outside.value && <Sheets Sheet={SheetNamed} />}
+      {(!outside.value || letsIn.value) && <Sheets Sheet={SheetNamed} />}
       <p class="unseen" role="status">{announced}</p>
     </div>
   )
@@ -69,6 +71,18 @@ function tidyPhotos(clover: Clover) {
     if (tidied || !clover.state.value.caughtUp) return
     tidied = true
     whenIdle(() => void clover.tidyPhotos().catch(() => {}))
+  })
+}
+
+// A new Clover runs on UTC until a phone tells it where it is.
+function giveZone(clover: Clover) {
+  const lost = computed(() => {
+    const { link, records, you, zone } = clover.state.value
+    return link === 'live' && records === 'fine' && you?.role === 'parent' && zone?.name === ''
+  })
+  effect(() => {
+    const zone = lost.value && phoneZoneSetting()
+    if (zone) void clover.api.setSettings({ zone }).catch(() => {}) // Then the next time that Clover answers
   })
 }
 
@@ -93,4 +107,5 @@ export function start(clover: Clover, where: Element) {
   followPage()
   followFingers()
   tidyPhotos(clover)
+  giveZone(clover)
 }
