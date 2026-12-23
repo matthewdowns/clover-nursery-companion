@@ -152,6 +152,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
 - Removing a phone takes effect at once. Its entries keep its name.
+- When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. The new phone says that a parent can do that, and where.
 - Help says: "Clover uses your home Wi-Fi without encryption. Someone able to read your network's traffic could read this too."
 
 ## Today

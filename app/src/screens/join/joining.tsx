@@ -157,6 +157,7 @@ export function Join() {
   const again = () => {
     goOn()
     if (at === 'who' && name.trim() && link?.state !== 'failed') void askToJoin(name.trim())
+    else if (at === 'code' && code.length === 8) void sendCode(code)
     else if (link?.state === 'failed') goTo('code') // A code from a link isn't kept.
   }
   return (

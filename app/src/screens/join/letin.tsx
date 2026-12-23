@@ -8,9 +8,10 @@ import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
 import { drawn } from '../../ui/qr.ts'
-import { shut } from '../../ui/route.ts'
+import { open as openSheet, place, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
+import { pages } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
 import { access, asking, followAsking } from './asking.ts'
 import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
@@ -59,6 +60,7 @@ export function LetIn({ id }: { id: string }) {
   const [came, setCame] = useState<{ name: string; is?: Person | undefined }>()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [full, setFull] = useState(false)
   const [also, setAlso] = useState('') // Its address without a name, for phones that can't find names
   useEffect(followAsking, [])
   useEffect(() => void clover.api.hello().then(({ addresses }) => setAlso(addresses[0] ?? ''), () => undefined), [])
@@ -84,7 +86,8 @@ export function LetIn({ id }: { id: string }) {
       await work()
     } catch (error) {
       if (!(error instanceof ApiError)) throw error
-      setNote(error.code === 'not_found' ? words.gaveUp : error.code === 'full' ? words.noRoom : words.noAnswer)
+      if (error.code === 'full') setFull(true)
+      else setNote(error.code === 'not_found' ? words.gaveUp : words.noAnswer)
     }
     setBusy(false)
   }
@@ -144,6 +147,10 @@ export function LetIn({ id }: { id: string }) {
   if (made) {
     const link = `${address}/#join=${made.code}`
     return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name))}</>, main(words.done, shut))
+  }
+  if (full) {
+    const phonesOpen = place.value.over.at(-2) === 'settings/people'
+    return show('full', words.stops.full[0], <p>{words.noRoom}</p>, main(pages.people, phonesOpen ? shut : () => { setFull(false); openSheet('settings/people') }))
   }
   if (helper) {
     const name = request && (who?.name ?? request.name)

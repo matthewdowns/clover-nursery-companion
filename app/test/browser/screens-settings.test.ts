@@ -141,6 +141,33 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal(await sheet(page).getByRole('button', { name: 'Take it off' }).count(), 0)
   }))
 
+  for (const from of ['Today', 'People and phones']) {
+    test(`with all places taken, room can be made one tap from the question, asked in ${from}`, () => visit(phone, async (page) => {
+      const inList = from !== 'Today'
+      await open(page, inList ? 'settings/people' : '')
+      await page.evaluate(async () => {
+        const { phones } = (window.demo as Demo).home
+        for (let phone = 100; phones.places.length < 16; ++phone) phones.add({ phone, person: 2, role: 'parent', in: true, name: 'Old', seen: null })
+        await (window.demo as Demo).home.ask('Lark')
+      })
+      if (inList) await tap(page, 'Let someone in')
+      else await page.locator('.today').getByRole('button', { name: 'Look' }).tap()
+      await tap(page, /Another parent/)
+      await says(page, 'No room for one more.')
+      await tap(page, 'People and phones')
+      await tap(page, /^Ash/)
+      await tap(page, 'Take it off')
+      await tap(page, 'Take it off')
+      await page.waitForTimeout(400)
+      await tap(page, 'Close')
+      await says(page, 'People and phones')
+      await page.waitForTimeout(400)
+      await tap(page, inList ? 'Let someone in' : 'Close')
+      await tap(page, 'Let Lark in') // By now they're in the family.
+      await says(page, 'Lark is in')
+    }))
+  }
+
   // docs/v2/connect.md counts on these.
   test('one tap ticks what Siri needs, and what stickers need', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
