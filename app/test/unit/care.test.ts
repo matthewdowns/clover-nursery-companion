@@ -256,9 +256,8 @@ test('medicines are written out with their times, and never added up', () => {
 })
 
 test('averages are rounded to what a bottle shows', () => {
-  assert.equal(plain(care.milkADay(801, uk)), '800 ml')
-  assert.equal(plain(care.milkADay(800, us)), '27 oz')
-  assert.equal(plain(care.milkADay(100, us)), '3.5 oz')
+  assert.deepEqual([care.byBottle(uk), care.milkADay(801, uk)], ['By bottle, ml', '800'])
+  assert.deepEqual([care.byBottle(us), care.milkADay(800, us), care.milkADay(100, us)], ['By bottle, oz', '27', '3.5'])
   assert.equal(care.tenths(8), '8')
   assert.equal(care.tenths(26 / 3), '8.7')
 })

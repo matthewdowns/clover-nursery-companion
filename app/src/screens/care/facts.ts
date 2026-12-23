@@ -73,9 +73,9 @@ export function columns(counted: readonly Counted[]): { name: string; values: st
   }
   return [
     ...row(words.rows.feeds, (one) => (one.feeds === undefined ? undefined : words.tenths(one.feeds))),
-    ...row(words.rows.milk, (one) => (one.milk === undefined ? undefined : words.milkADay(one.milk, local.value))),
+    ...row(words.byBottle(local.value), (one) => (one.milk === undefined ? undefined : words.milkADay(one.milk, local.value))),
     ...row(words.rows.wet, (one) => (one.wet === undefined ? undefined : words.tenths(one.wet))),
     ...row(words.rows.dirty, (one) => (one.dirty === undefined ? undefined : words.tenths(one.dirty))),
-    ...row(words.rows.longest, (one) => (one.longest === undefined ? undefined : words.inHours(one.longest))),
+    ...row(words.rows.longest, (one) => (one.longest === undefined ? undefined : words.tenths(one.longest / 3600))),
   ]
 }

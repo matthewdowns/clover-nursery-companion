@@ -1,5 +1,5 @@
 // What the sheets about care say, apart from the health texts, which are in health.ts
-import { showVolume, type Entry } from '../core/index.ts'
+import type { Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
 import { lengthWords, weight } from './entries.ts'
@@ -123,15 +123,12 @@ export const average = 'A day, on average over the last' // And above each colum
 export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
 export const overDays = (days: number) => `${days} logged`
 export const noAverage = 'The averages start after the first whole day.'
-export const rows = { feeds: 'Feeds', milk: 'By bottle', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep' } as const
+export const rows = { feeds: 'Feeds', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep, h' } as const
+export const byBottle = ({ units }: Local) => `By bottle, ${units.volume}`
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
 // An average to the drop would only look exact.
-export function milkADay(ml: number, { units }: Local): string {
-  const { text, unit } = units.volume === 'oz' ? showVolume(Math.round((ml / 29.5735) * 2) * 14.78676, units) : showVolume(Math.round(ml / 10) * 10, units)
-  return `${text} ${unit}`
-}
+export const milkADay = (ml: number, { units }: Local) => String(units.volume === 'oz' ? Math.round((ml / 29.5735) * 2) / 2 : Math.round(ml / 10) * 10)
 export const sleptFor = (seconds: number) => long(Math.round(seconds / 60))
-export const inHours = (seconds: number) => `${tenths(seconds / 3600)} h` // Short enough for a column
 
 // What the numbers can't say by themselves
 export function footnotes({ carried, noAmount, noKind, joined, left }: Notes): string[] {
