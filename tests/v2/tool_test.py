@@ -47,6 +47,23 @@ def reads_utf8():
     assert v2.run(sys.executable, "-c", r"import sys; sys.stdout.buffer.write(b'Caf\xc3\xa9')", capture=True) == "Café"
 
 
+def names_the_slow_one(folder):
+    """A test program that never ends is stopped and named, with what it had said, also if something it started still runs."""
+    script = folder / "waits.py"
+    script.write_text("import subprocess, sys, time\nprint('here so far', flush=True)\n"
+                      "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(20)'])\ntime.sleep(60)\n", encoding="utf-8")
+    limit, v2.TEST_SECONDS = v2.TEST_SECONDS, 2
+    try:
+        began = time.monotonic()
+        passed, said = v2.said_by(sys.executable, script)
+        assert not passed and time.monotonic() - began < 15, said
+    finally:
+        v2.TEST_SECONDS = limit
+    assert said.startswith("here so far") and said.endswith("waits.py was stopped after 2 seconds."), said
+    if os.name == "posix":
+        assert "time.sleep(60)" in said, said  # Where it was
+
+
 def hears_on(folder):
     """A broken character, as in the middle of a board's first line, doesn't end the listening."""
     program = folder / "says"
@@ -123,6 +140,8 @@ def main():
     one_limit()
     one_image()
     reads_utf8()
+    with tempfile.TemporaryDirectory() as scratch:
+        names_the_slow_one(Path(scratch))
     if os.name == "nt":
         print("v2 tool tests skipped: Windows keeps a user's folders private itself")
         return
