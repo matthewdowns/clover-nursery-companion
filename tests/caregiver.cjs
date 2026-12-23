@@ -165,6 +165,9 @@ async function personal(browser, rows, base) {
     await page.locator('#entry-cancel').tap();
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
     const saved = await page.evaluate(() => [state.feedDetails, state.bottleDetails]);
+    const board = [status.feedDetails, status.bottleDetails];
+    // On the pretend board too, because the page may ask it again at any moment.
+    [status.feedDetails, status.bottleDetails] = [[1,14,1,2], [3,20,2]];
     await page.evaluate(() => { state.feedDetails = [1,14,1,2]; state.bottleDetails = [3,20,2]; });
     await page.locator('[data-event=feed]').first().tap();
     assert.equal(await page.locator('#entry-kind input:checked').getAttribute('value'), '3');
@@ -172,6 +175,7 @@ async function personal(browser, rows, base) {
     await page.locator('#entry-cancel').tap();
     await page.locator('#entry-dialog').waitFor({state:'hidden'});
     // Put the board's last feed back, rather than wait for the next status poll.
+    [status.feedDetails, status.bottleDetails] = board;
     await page.evaluate(([feed, bottle]) => { state.feedDetails = feed; state.bottleDetails = bottle; }, saved);
     await page.locator('#profile-open').tap();
     await picker.waitFor();
