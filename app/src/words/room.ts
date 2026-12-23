@@ -97,8 +97,9 @@ export function markSay(utc: number, range: Range, local: Local): string {
 }
 // Which hour, day or four weeks a line of the list is about
 export const stretchSay = (from: number, to: number, range: Range, local: Local) =>
-  markSay(from, range, local) + (range === 'day' ? '' : range === 'week' ? ` ${civil(from, local.zone).day}` : ` to ${shortDate(to - 1, local)}`)
-export const onAverage = 'On average'
+  (markSay(from, range, local) + (range === 'day' ? '' : range === 'week' ? ` ${civil(from, local.zone).day}` : ` to ${shortDate(to - 1, local)}`))
+    .replace(/ (?!to)/g, '\u00a0') // It breaks before "to", and nowhere else.
+export const onAverage = 'Average'
 export const lastHeard = (utc: number, now: number, local: Local) => `Last heard at ${when(utc, now, local)}`
 export const sinceSay = (utc: number, range: Range, local: Local) => `Since ${range === 'day' ? clockTime(utc, local) : weekday(utc, local)}`
 export const readingSay = (at: string, value: Piece | undefined) => `${value ? inWords([value]) : noReading}, ${at}`

@@ -101,8 +101,8 @@ test('the marks stay on the hour through the night the clocks change', () => {
 
 test('a line of the list says what it’s about', () => {
   assert.equal(stretchSay(now, now + hour, 'day', us), '3\u00a0pm')
-  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue 22')
-  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov 24 to Dec 22')
+  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue\u00a022')
+  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov\u00a024 to\u00a0Dec\u00a022')
 })
 
 test('every picture ends now, on a whole step', () => {
