@@ -50,6 +50,8 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 | 503 | `starting`, `damaged`, `erasing`, `live_full` |
 | 507 | `not_saved` |
 
+`Retry-After` says how many seconds to wait before asking again. It comes with `wait` (60), `starting` (2), `erasing` (5) and `live_full` (10). `damaged` has none, since it needs a person.
+
 Times are UTC in seconds since 1970. `zone` is minutes from UTC when the entry happened. `timeQuality` is `unknown`, `phone`, `clock` or `synced`: see [Time](firmware.md#time).
 
 ## Joining

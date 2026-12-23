@@ -94,9 +94,10 @@ class Clover:
             return answer(phone)
 
     def refused(self, status, code, *request, **more):
-        got, _, reply = self.ask(*request, **more)
+        got, fields, reply = self.ask(*request, **more)
         assert (got, reply["error"]["code"]) == (status, code), (request[:2], got, reply)
         assert reply["error"]["say"], reply
+        return fields
 
 
 def answer(phone):
@@ -282,7 +283,8 @@ def streams(clover, token):
     listening = [Stream(clover, cookie, f"tab{i}") for i in range(4)]
     for stream in listening:
         assert "text/event-stream" in stream.until("event: change")
-    clover.refused(503, "live_full", "GET", "/api/v2/live?tab=tab4", cookie)
+    fields = clover.refused(503, "live_full", "GET", "/api/v2/live?tab=tab4", cookie)
+    assert fields["retry-after"] == "10", fields
 
     # A saved entry reaches all four, and other requests are still answered.
     change = {"op": "create", "entry": {"id": "00000000abcdef01", "kind": "diaper", "at": int(time.time()), "zone": 0,

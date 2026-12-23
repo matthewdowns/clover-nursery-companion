@@ -64,7 +64,7 @@ class Web {
   esp_err_t answer(httpd_req_t* request);
   esp_err_t file(httpd_req_t* request, const char* path);
   esp_err_t live(httpd_req_t* request, const char* query, const Who& who);
-  esp_err_t send(httpd_req_t* request, int status, const char* headers);
+  esp_err_t send(httpd_req_t* request, int status, const char* headers, uint32_t retryAfter);
   esp_err_t refuse(httpd_req_t* request, int status, const char* code, const char* say, bool close);
   // Sends a phone on the setup hotspot to its page.
   esp_err_t toSetup(httpd_req_t* request);

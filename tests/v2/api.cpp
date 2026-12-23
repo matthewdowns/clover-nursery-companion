@@ -33,6 +33,7 @@ struct Board {
   Api api {care, room, task, files, state, access, settings, scenes, wifi};
   Buffer reply;
   string body;
+  uint32_t retryAfter = 0;  // In seconds, with the last reply
   Access::Token token = "";
   uint32_t now = 1000;
 
@@ -81,6 +82,8 @@ struct Board {
     token[0] = '\0';
     const int status = api.answer(request, out, token);
     assert(reply.ok() && Json::parse(reply.data(), reply.size()).isObject());
+    retryAfter = out.retryAfter;
+    assert(retryAfter || status != 429);
     body.assign(reply.data(), reply.size());
     return status;
   }
@@ -158,10 +161,10 @@ void joinTests() {
     wrong[3] = wrong[3] == '9' ? '0' : char(wrong[3] + 1);
     for (int i = 0; i < Access::maxGuesses; ++i) assert(clover.post("join", "{\"code\":\"" + wrong + "\"}", nobody) == 403);
     const string right = string("{\"code\":\"") + code + "\"}";
-    assert(clover.post("join", right, nobody) == 429);
+    assert(clover.post("join", right, nobody) == 429 && clover.retryAfter == 60);
     clover.now += Access::guessWaitMs;
     assert(clover.post("join", right, nobody) == 200 && clover.says("\"role\":\"parent\"") && clover.says("\"phone\":1"));
-    assert(strlen(clover.token) == 32 && !clover.says(clover.token));
+    assert(strlen(clover.token) == 32 && !clover.says(clover.token) && !clover.retryAfter);
     // Its answer was lost on the way. Nobody has used that token, so the same code lets the phone in again.
     memcpy(token, clover.token, sizeof token);
     assert(clover.get("hello", nobody) == 200 && clover.says("\"claimed\":false"));
@@ -930,7 +933,7 @@ void damagedTests() {
   board::blank();
   for (size_t i = 0; i < board::chip.bytes.size(); ++i) board::chip.bytes[i] = uint8_t(i * 7);
   Board clover;
-  assert(clover.get("hello", Who()) == 503 && clover.says("\"damaged\"") && !clover.says("storeId"));
+  assert(clover.get("hello", Who()) == 503 && clover.says("\"damaged\"") && !clover.retryAfter && !clover.says("storeId"));
   assert(clover.get("now") == 503 && clover.get("changes") == 503 && clover.save(only("remove", a)) == "503");
   assert(clover.post("join", "{}", Who()) == 503);
   assert(clover.get("health") == 200 && clover.says("\"state\":\"damaged\""));  // A parent can still ask why.
@@ -1353,7 +1356,7 @@ void startOverTests() {
     assert(now.person == 1 && now.phone == 2 && !clover.access.stillIn(1, 0) && !clover.access.stillIn(3, 0));
     family.isSafe(clover);
     for (int turns = 0; clover.care.state() == CareLog::State::Erasing; ++turns) {
-      assert(turns < 100000 && clover.save(create(b, R"("kind":"note")"), now) == "503" && clover.says("\"erasing\""));
+      assert(turns < 100000 && clover.save(create(b, R"("kind":"note")"), now) == "503" && clover.says("\"erasing\"") && clover.retryAfter == 5);
       for (const char* path : {"now", "changes", "entries", "room/history", "doses"}) assert(clover.get(path, now) == 503);
       assert(clover.post("join", "{}", Who()) == 503 && clover.post("erase", with(token), now) == 503);
       assert(clover.get("hello", now) == 200 && clover.says("\"state\":\"erasing\"") && clover.says("\"storeId\":null"));

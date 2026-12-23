@@ -177,6 +177,13 @@ bool says(const Record& record, const char* wanted, size_t size) {
 }  // namespace
 
 int apiError(JsonOut& out, int status, const char* code, const char* say) {
+  static constexpr struct {
+    const char* code;
+    uint8_t seconds;
+  } passing[] = {{"starting", 2}, {"erasing", 5}, {"live_full", 10}, {"wait", 60}};
+  for (const auto& one : passing) {
+    if (strcmp(code, one.code) == 0) out.retryAfter = one.seconds;
+  }
   out.open('{');
   out.key("error").open('{');
   out.key("code").text(code);

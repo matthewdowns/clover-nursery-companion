@@ -154,21 +154,25 @@ esp_err_t Web::onAny(httpd_req_t* request) {
   return result;
 }
 
-esp_err_t Web::send(httpd_req_t* request, int status, const char* headers) {
+// retryAfter: seconds, or 0 to leave it out
+esp_err_t Web::send(httpd_req_t* request, int status, const char* headers, uint32_t retryAfter) {
   if (!reply_.ok()) {
     status = 500;
     headers = "";
+    retryAfter = 0;
     reply_.clear(headRoom);
     JsonOut out(reply_);
     apiError(out, status, "no_memory", "Clover ran short of memory. Try again.");
     if (!reply_.ok()) return ESP_FAIL;
   }
+  char retry[32] = "";
+  if (retryAfter) snprintf(retry, sizeof retry, "Retry-After: %u\r\n", unsigned(retryAfter));
   char head[headRoom];
   const size_t size = reply_.size() - headRoom;
   const int n = snprintf(head, sizeof head,
                          "HTTP/1.1 %s\r\nContent-Type: application/json\r\nContent-Length: %u\r\n"
-                         "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n%s\r\n",
-                         statusText(status), unsigned(size), headers);
+                         "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n%s%s\r\n",
+                         statusText(status), unsigned(size), retry, headers);
   if (n < 0 || size_t(n) >= sizeof head) return ESP_FAIL;
   // Head and body go out in one packet when they fit in one.
   char* start = reply_.data() + headRoom - n;
@@ -181,7 +185,7 @@ esp_err_t Web::refuse(httpd_req_t* request, int status, const char* code, const 
   reply_.clear(headRoom);
   JsonOut out(reply_);
   apiError(out, status, code, say);
-  const esp_err_t sent = send(request, status, close ? "Connection: close\r\n" : "");
+  const esp_err_t sent = send(request, status, close ? "Connection: close\r\n" : "", out.retryAfter);
   return close ? ESP_FAIL : sent;
 }
 
@@ -279,7 +283,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
   // Nothing is read from a phone that hasn't joined, except its try at joining.
   const int allowed = api_.allow(call, out);
   if (allowed != 200) {
-    const esp_err_t result = send(request, allowed, post ? "Connection: close\r\n" : "");
+    const esp_err_t result = send(request, allowed, post ? "Connection: close\r\n" : "", out.retryAfter);
     return post ? ESP_FAIL : result;
   }
   if (!post && strcmp(call.path, "live") == 0) return live(request, query, call.who);
@@ -308,7 +312,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
     snprintf(headers, sizeof headers, "Set-Cookie: clover=%s; Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict\r\n",
              cookie);
   }
-  return send(request, status, headers);
+  return send(request, status, headers, out.retryAfter);
 }
 
 // The connection closes, since a phone checks many addresses at once and Clover has few sockets.

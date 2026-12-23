@@ -84,6 +84,8 @@ class JsonOut {
   void word(const char* raw);
   size_t size() const { return out_.size(); }
 
+  uint32_t retryAfter = 0;  // Seconds, beside an error that passes by itself
+
  private:
   void comma();
   Buffer& out_;
