@@ -81,7 +81,7 @@ describe('every screen', { concurrency: 6 }, () => {
               wrong.push(`${address} (${state}): the demo has none`)
               continue
             }
-            await page.waitForTimeout(200)
+            await page.waitForTimeout(address === 'settings/look' ? 4700 : 200) // In the small pictures of the looks, a day goes by first.
             for (const one of [...await misfits(page), ...await faint(page), ...await unfair(page)]) {
               wrong.push(`${address || 'today'} (${state}) at ${phone.width} by ${phone.height}, text ${phone.text}: ${one}`)
             }

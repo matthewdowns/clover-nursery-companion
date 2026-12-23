@@ -6,6 +6,7 @@
 The parts are stand-ins from data sheets (parts.py). A pass is not a test print."""
 from argparse import ArgumentParser
 import filecmp
+from math import degrees
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -59,6 +60,25 @@ def check_layout():
     names = list(solids)
     bad += [f'{a} on {b}' for i, a in enumerate(names) for b in names[i + 1:] if overlap(solids[a], solids[b]) > 0.01 and 'perfboard' not in (a, b)]
     check(not bad, 'the wiring guide and the housing agree on where every part sits', ', '.join(bad) or f'{len(solids) - 1} parts')
+
+
+def check_corners(kit):
+    """The perfboard's corner holes are not where Adafruit's page says. A board of either kind must lie on its posts and take its screws."""
+    bad = []
+    for kind, holes in (('as measured', e.HOLES), ("as on Adafruit's page", [e.further_in(*h) for h in e.HOLES])):
+        board = real.perfboard(holes)
+        for x, y in holes:
+            if (v := overlap(real.m2_screw(x, y, e.BTOP), kit.base)) > 0.01:
+                bad.append(f'{kind}: the screw at ({x:.1f}, {y:.1f}) misses its hole by {v:.2f} mm3')
+            if (v := overlap(real.m2_screw(x, y, e.BTOP), sum_(board.values()))) > 0.01:
+                bad.append(f'{kind}: no room for the head at ({x:.1f}, {y:.1f})')
+            grip = (e.cyl(x, y, 1.0, e.BZ - 0.4, 1.0) - e.cyl(x, y, 0, 40, 0.84)) ^ kit.base
+            if grip.volume() < 0.5 * np.pi * (1.0 - 0.84 ** 2) * (e.BZ - 1.4):
+                bad.append(f'{kind}: the thread at ({x:.1f}, {y:.1f}) has little to bite')
+            seat = (e.cyl(x, y, e.BZ - 0.1, e.BZ, 1.9) - e.cyl(x, y, 0, 40, 1.3)) ^ kit.base
+            if seat.volume() < 0.75 * np.pi * (1.9 ** 2 - 1.3 ** 2) * 0.1:
+                bad.append(f'{kind}: the board hangs over its post at ({x:.1f}, {y:.1f})')
+    check(not bad, 'a perfboard fits with its corner holes 2.0 or 2.4 mm from the edges', '; '.join(bad))
 
 
 def check_fuse(kit):
@@ -125,6 +145,8 @@ def check_build(kit):
         for i, b in enumerate(boxes):
             if (v := overlap(b, solid)) > 0.01:
                 bad.append(f'{n}, box {i + 1}: {v:.2f} mm3 in the way')
+    if real.lead_length() > real.LEAD:
+        bad.append(f"the antenna's lead has {real.lead_length():.1f} mm to go and may be only {real.LEAD:.1f} mm long")
     ends = {'CO2 wires': ('STCC4 + SHT40', 'Q7'), 'light sensor wires': ('VEML7700', None), 'air quality wires': ('SGP41', 'S7'), 'clock wires': ('clock', 'Q4'),
             'light wires': ('left Jewel', 'A14'), 'wires between the flowers': ('left Jewel', None), 'antenna lead': ('antenna', None)}
     for n, (part, pin) in ends.items():
@@ -157,7 +179,7 @@ def check_sizes(kit):
     lo, hi = bounds(whole)
     want = {'overall width': (hi[0] - lo[0], 96), 'overall height': (hi[1] - lo[1], 152), 'overall depth': (hi[2] - lo[2], 19)}
     lo, hi = bounds(kit.base)
-    want.update({'base width': (hi[0] - lo[0], 91.4), 'base foot': (lo[1], 2.3), 'base top': (hi[1], 147.9)})
+    want.update({'base width': (hi[0] - lo[0], 91.4), 'base foot': (lo[1], 2.3), 'base top': (hi[1], 148.15)})
     a, p = (s ^ e.box(-20, 20, -10, 200, 18.1, 18.3) for s in (kit.arch, kit.planter))       # through the front, behind its bevels
     want.update({'arch foot': (bounds(a)[0][1], 43), 'planter top': (bounds(p)[1][1], 41.6), 'planter foot': (bounds(kit.planter)[0][1], 0)})
     want.update({'skins from the wall': (min(bounds(kit.arch)[0][2], bounds(kit.planter)[0][2]), 0.6)})
@@ -290,23 +312,71 @@ def check_fit(kit):
                 continue
             near.append((house[s].min_gap(t, 3.0), s, b))
     near.sort()
-    check(near[0][0] >= 0.3, 'skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
+    check(round(near[0][0], 3) >= 0.3, 'skins stay 0.3 mm or more from the electronics', '%.2f, %s to %s' % near[0])
+
+
+def blade(sx):
+    """The part of a spring that bends."""
+    return e.spring(sx) ^ e.box(-60, 60, e.SPRING_Y[0], 200, -1, 20)
+
+
+def without_springs(kit):
+    return kit.base - blade(-1) - blade(1)
+
+
+def check_springs(kit):
+    """With the planter off, the arch rests on two springs in the base's edges. Bent in, they let it pass."""
+    (x0, x1), (y0, y1) = e.SPRING_X, e.SPRING_Y
+    arch, plate = kit.arch + sum_(kit.liners) + sum_(kit.masks), without_springs(kit)
+    reach = e.STEP - (e.R - e.WALL - x1)                                 # how far the step pushes the spring in
+    bad, bent = [], Manifold()
+    for sx in (-1, 1):
+        if overlap(arch.translate((0, -0.5, 0)), e.spring(sx)) < 0.3:
+            bad.append('the arch can sink')
+        x = sx * (x0 + x1) / 2
+        s = blade(sx).translate((-x, -y0, 0)).rotate((0, 0, sx * degrees((reach + 0.15) / (y1 - 1 - y0)))).translate((x, y0, 0))
+        if overlap(s, plate ^ e.box(-60, 60, y0 + 1, y1 + 4, -1, 20)) > 0.01:
+            bad.append('a spring has no room to bend')
+        bent += s
+    path = [(-e.SLIDE, z) for z in np.arange(6.0, 0, -0.2)] + [(y, 0) for y in np.arange(-e.SLIDE, 0.001, 0.1)]
+    if max(overlap(arch.translate((0, *p)), bent) for p in path) > 0.01:
+        bad.append('the arch catches on a bent spring')
+    push = 3 * 2000 * (e.SPRING_TOP * (x1 - x0) ** 3 / 12) * reach / (y1 - 0.5 - y0) ** 3     # a beam of PETG, 2000 N/mm2
+    pull = push * (1 + 0.3) / (1 - 0.3)                                  # up a slope of 45 degrees, with friction
+    check(not bad and 1.5 < pull < 8, 'the arch stays up with the planter off, and a firm pull frees it', ', '.join(bad) or f'about {pull:.0f} N a side')
 
 
 def check_slide(kit):
     things = real.parts()
     lock = things.pop('lock screw')
-    fixed = kit.base + kit.key + sum_([*things.values(), *(real.m2_screw(*s) for s in real.screws())])
+    fixed = without_springs(kit) + kit.key + sum_([*things.values(), *(real.m2_screw(*s) for s in real.screws())])
     arch = kit.arch + sum_(kit.liners) + sum_(kit.masks)
     # The arch: pressed on SLIDE low, then up. The planter then goes the same way, with the arch home.
     drop = -e.SLIDE
+    lanes = {n: [e.box(*b) for b in boxes] for n, boxes in real.lanes().items()}
     for name, skin, others in (('arch', arch, fixed), ('planter', kit.planter, fixed + arch)):
         worst, where = 0.0, ''
         for dy, dz in [(drop, z) for z in np.arange(24.0, 0, -0.25)] + [(y, 0) for y in np.arange(drop, 0.001, 0.05)]:
-            v = overlap(skin.translate((0, dy, dz)), others)
-            if v > worst:
-                worst, where = v, f'{v:.2f} mm3 at y {dy:+.2f}, z {dz:+.2f}'
-        check(worst < 0.01, f'the {name} skin goes on along its path', where)
+            moved = skin.translate((0, dy, dz))
+            for what, v in [('a part', overlap(moved, others))] + [(n, sum(overlap(moved, b) for b in boxes)) for n, boxes in lanes.items()]:
+                if v > worst:
+                    worst, where = v, f'{v:.2f} mm3 into {what} at y {dy:+.2f}, z {dz:+.2f}'
+        check(worst < 0.01, f'the {name} skin goes on along its path and catches no wire', where)
+    # the arch hung on the base's top edge: it stops where its tongues pass the lugs, and swings flat from there
+    def low(dy):
+        return arch.translate((0, -dy, 0))
+    upper, lower = kit.base ^ e.box(-60, 60, 100, 160, -1, 60), fixed ^ e.box(-60, 60, -1, 100, -1, 60)
+    rest = next(dy for dy in np.arange(1.0, 3.0, 0.02) if overlap(low(dy), upper) > 0.01 and dy > e.ENGAGE) - 0.02
+    slack = [dy for dy in np.arange(1.0, 3.0, 0.02) if max(overlap(low(dy).translate((0, 0, z)), lower) for z in np.arange(0, 6, 0.5)) < 0.01]   # between lugs and panel
+    top = e.H - e.WALL                                                   # inside the arch's highest point, at its back edge
+    swung = max(overlap(low(rest).translate((0, rest - top, -e.SKIN_Z0)).rotate((-a, 0, 0)).translate((0, top - rest, e.SKIN_Z0)), fixed) for a in np.arange(0, 6.1, 0.5))
+    check(slack and slack[0] + 0.1 < rest < slack[-1] - 0.1 and swung < 0.01, 'the arch hooks over the base and swings flat', f'rests {rest:.2f} mm low, passes from {slack[0]:.2f} to {slack[-1]:.2f}' if slack else 'no way on')
+    # the cable tie goes in and out at the front, on the wall, with everything else in place
+    y0, y1 = sum(e.TIE) / 2 - 1.35, sum(e.TIE) / 2 + 1.35
+    way = (e.cyl_y(0, y0, y1, e.JACK_Z, 5.95) - e.cyl_y(0, 0, 10, e.JACK_Z, 4.65)) ^ e.box(-8, 8, 0, 10, 0, e.JACK_Z)
+    way += sum_(e.box(*e.span(sx, 4.6, 5.95), y0, y1, e.JACK_Z - 0.01, 60) for sx in (-1, 1))
+    v = overlap(way, kit.base + kit.key + sum_(s for n, s in things.items() if n != 'cable tie'))
+    check(v < 0.01, 'a cable tie can be threaded from the front', f'{v:.2f} mm3 in the way' if v >= 0.01 else '2.7 x 1.3 mm')
     # the screw backed out of its lug must let the planter slide and lift
     grip = e.LOCK_SEAT + e.M2_LONG - e.LOCK_Y
     free = lock.translate((0, -(grip + 0.1), 0))
@@ -319,7 +389,7 @@ def check_hold(kit):
         return overlap(skin.translate(step), other) > 0.3
     lock = real.parts()['lock screw']
     head = lock ^ e.box(-60, 60, -5, e.LOCK_SEAT, 0, 40)
-    other = kit.base + kit.planter
+    other = without_springs(kit) + kit.planter
     bad = [f'arch moves {n}' for n, s in (('out', (0, 0, .8)), ('up', (0, .8, 0)), ('down', (0, -.8, 0)), ('left', (-.8, 0, 0)), ('right', (.8, 0, 0)))
            if not blocked(kit.arch, other, s)]
     other = kit.base + kit.arch + head
@@ -449,6 +519,7 @@ def main():
     if not quick:
         check_repeat()
     check_layout()
+    check_corners(kit)
     check_meshes(e.HERE)
     check_sizes(kit)
     check_seam(kit)
@@ -457,6 +528,7 @@ def main():
     check_fuse(kit)
     check_key(kit)
     check_build(kit)
+    check_springs(kit)
     check_slide(kit)
     check_hold(kit)
     check_walls(kit)

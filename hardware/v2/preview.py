@@ -110,6 +110,14 @@ def main():
             add('real ' + n, s)
     add('real screws', real.add(real.m2_screw(*s) for s in real.screws()[:-2]))
     add('real key screws', real.add(real.m2_screw(*s) for s in real.screws()[-2:]))
+    out['lead'] = np.array(real.antenna_lead(), 'f4')
+    test = e.fit_test()
+    add('fit-lug', test['fit-lug'])
+    corner = test['fit-tongue'].rotate((0, 180, 0))          # as it sits on the base's corner
+    x0, y0, z0, *_ = corner.bounding_box()
+    add('fit-tongue', corner.translate((-x0, -y0, e.SKIN_Z0 - z0)))
+    for n in range(1, 10):
+        add(f'number {n}', e.prism(e.text(str(n), 0, 0, cap=4.4, width=0.95), 0, 0.2))
     a.out.mkdir(exist_ok=True)
     np.savez(a.out / 'scene.npz', **out)
 

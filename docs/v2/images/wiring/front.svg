@@ -4,10 +4,10 @@
 <text x="78.0" y="34.0" font-size="28" text-anchor="start" fill="#1c1c1c" font-weight="bold">Front: the parts side</text>
 <text x="78.0" y="62.0" font-size="20" text-anchor="start" fill="#1c1c1c">Cable side down. Column A is on the left. Every pin shows its hole name.</text>
 <rect x="78.0" y="124.0" width="1228.3" height="818.9" rx="10" fill="#fbf9f3" stroke="#1c1c1c" stroke-width="3"/>
-<circle cx="127.1" cy="893.8" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
-<circle cx="127.1" cy="173.1" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
-<circle cx="1257.2" cy="893.8" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
-<circle cx="1257.2" cy="173.1" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
+<circle cx="118.9" cy="902.0" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
+<circle cx="118.9" cy="164.9" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
+<circle cx="1265.4" cy="902.0" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
+<circle cx="1265.4" cy="164.9" r="22.5" fill="#fff" stroke="#1c1c1c" stroke-width="2"/>
 <text x="198.2" y="114.0" font-size="21" text-anchor="middle" fill="#1c1c1c" font-weight="bold">A</text>
 <text x="198.2" y="978.9" font-size="21" text-anchor="middle" fill="#1c1c1c" font-weight="bold">A</text>
 <text x="250.2" y="114.0" font-size="21" text-anchor="middle" fill="#1c1c1c" font-weight="bold">B</text>

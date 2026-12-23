@@ -13,7 +13,7 @@ Axes: origin at the bottom centre, on the wall. x right, y up, z from the wall i
 """
 from argparse import ArgumentParser
 import importlib.util
-from math import cos, hypot, pi, sin, sqrt
+from math import copysign, cos, hypot, pi, sin, sqrt
 from pathlib import Path
 import struct
 import sys
@@ -71,13 +71,15 @@ RIB = 1.1                          # mask left between petals
 # ------------------------------------------------------------------ main board, a 40 x 60 mm perfboard
 # tools/v2_wiring.py says where each part sits on it. check.py makes sure the two agree.
 BX0, BY0, BW, BH = -23.65, 46.0, 60.0, 40.0
-UNDER = 1.5                        # the base is this thick behind it, which leaves 3 mm for the wires
+UNDER = 1.2                        # the base is this thick behind it, which leaves 3.3 mm, enough for two wires that cross
 BZ = BASE_T + 2.0                  # underside
 BOARD = 1.6                        # thickness of every board
 BTOP = BZ + BOARD
-HOLES = [(BX0 + a, BY0 + b) for a in (2.4, 57.6) for b in (2.4, 37.6)]
+HOLES = [(BX0 + a, BY0 + b) for a in (2.0, 58.0) for b in (2.0, 38.0)]   # measured in Adafruit's photos
+HOLE_PLAY = 0.4                    # Adafruit's page puts each hole this much further in, both ways. The posts take either.
 XIAO = BTOP + 2.5 + 1.2            # its component side: the header's spacer and the XIAO's own board
 JACK_Z = XIAO + 1.6                # plug axis
+PLUG_W, PLUG_T = 12.35, 6.65       # the largest plug that fits. The Raspberry Pi charger's is 6.65 thick.
 
 # ------------------------------------------------------------------ Boot key: a printed lever, flat underneath
 KEY_Z = XIAO + 2.5                 # rests this far above the XIAO, clear of a button up to 2 mm tall
@@ -85,7 +87,7 @@ KEY_T = 1.4                        # its springy part
 KEY_PAD = (-15.4, -9.3, 36.5, 47.0)   # the finger pad, x and y
 KEY_HOLES = [(-8.0, 88.3), (-3.0, 88.3)]
 KEY_STOP = 6.4                     # the pad lands here, before the button is pushed too hard
-BOOT = (-4.24, 66.1)               # the button itself
+BOOT, RESET = (-4.42, 66.12), (4.06, 66.12)   # the buttons themselves, from Seeed's board file
 
 # ------------------------------------------------------------------ planter, ranges in x
 POCKET_L = (-46.0, -21.2)
@@ -104,8 +106,12 @@ LOCK_Y = 4.4                       # underside of the lug it screws into
 TOP_SCREW = (0.0, 105.5)           # wall screws, #8
 LOW_SCREW = (0.0, 18.0)
 CABLE_R = 2.6                      # groove for the power cable
-TIE = (4.0, 7.0)                   # cable tie slots, y
+TIE, TIE_R = (4.0, 7.4), (4.3, 6.3)   # the cable tie's curved way behind the cable: y, and its radius about the cable
 ANT = (-20.0, 20.0, 123.1, 143.1)
+FORKS = [(2.4, 86.6, 90.4, 11.2), (3.8, 119.8, 122.8, 12.9)]   # they keep the antenna's lead between the rings: x, y range, slot's floor
+FORK_TOP = 15.6
+SPRING_X, SPRING_Y = (44.1, 45.7), (84.0, 100.0)   # a spring in each edge of the base, from its root up to its tip.
+SPRING_TOP, STEP = 5.0, 1.0        # A step inside the arch's wall rests on it, so the arch stays up without the planter.
 SEAM_X = 44.3                      # the base keeps inside this at the gap, so the collar can pass
 VEML_XY = (-45.5, 52.0)            # lower left corners of the four small boards
 CO2_XY, SGP_XY, CLOCK_XY = (-44.0, 3.0), (32.8, 8.0), (7.9, 4.0)
@@ -358,17 +364,37 @@ def art_shapes(art, name):
 
 
 # ================================================================== skins
+def spring(sx):
+    """Part of the base's edge, cut free. Its tip slopes at 45 degrees, so a firm pull on the arch bends it out of the way."""
+    (x0, x1), (y0, y1) = SPRING_X, SPRING_Y
+    def bar(x, z):
+        return prism(Polygon([(x0, y0 - 4), (x, y0 - 4), (x, y1 + x0 + 0.6 - x), (x0 + 0.6, y1), (x0, y1)]), 0, z)
+    s = Manifold.batch_hull([bar(x1, SPRING_TOP - 0.8), bar(x1 - 0.8, SPRING_TOP)])
+    return s if sx > 0 else s.mirror((1, 0, 0))
+
+
+def step(sx):
+    """Inside the arch's wall, just above the spring's tip. It slopes on every side: to print, to slide on and to come off."""
+    x0, x1 = R - WALL - STEP, R - WALL + 0.1
+    y0 = SPRING_Y[1] + SPRING_X[0] + 0.6 + 0.2 - x0                     # the slopes meet when the arch sinks 0.2
+    low, high = y0 + x0 - x1, y0 + 1.5 + x1 - x0
+    s = Manifold.batch_hull([prism(Polygon([(x1, low), (x0, y0), (x0, y0 + 1.5), (x1, high)]), 1.5, 4.2), box(x1 - 0.15, x1, low, high, SKIN_Z0, 5.2)])
+    return s if sx > 0 else s.mirror((1, 0, 0))
+
+
 def arch_skin():
     s = (shell() ^ box(-60, 60, GAP1, 200, -5, 40)) - gap_bevel(GAP1, True)
     for x in (-FX, FX):
         ring = cyl(x, FY, BASE_T + 0.4, D - 1.0, RING_OD / 2) - cyl(x, FY, 0, 40, RING_ID / 2)
-        ring -= box(x - 3, x + 3, FY - 20, FY - 14, 0, 5.2)            # wires in at the foot
-        ring -= box(min(0, x), max(0, x), FY - 4, FY + 4, 0, 5.2)      # and across to the other flower
-        s += ring
+        wires = box(min(0, x), max(0, x), FY - 4, FY + 4 + SLIDE, 0, 5.2)   # across to the other flower
+        if x < 0:
+            wires += box(x - 5, x + 5, FY - 20, FY - 14, 0, 8.0)       # and in from the perfboard, at the left flower's foot
+        s += ring - wires                                              # Both leave room while the arch is still low.
         s -= cyl(x, FY, D - FRONT - 0.5, D - WINDOW, RING_ID / 2)
     s += arch_tongues()
     s -= prism_x([(GAP1 - 1, D - FRONT - 1), (GAP1 + 1.7, D - FRONT - 1), (GAP1 - 1, D - FRONT + 1.7)], -R + WALL, R - WALL)   # room for the air
     for sx in (-1, 1):
+        s += step(sx)
         s += box(*span(sx, SEAM_X + 0.4, R - WALL + 0.5), COLLAR_TOP + 0.05, LOW_T[0] + 0.5, BASE_T + 0.3, D - FRONT + 0.1)   # rests on the collar
         s += box(*span(sx, 42.4, R - WALL + 0.5), 45.1, LOW_T[0] + 0.5, 11.8, D - FRONT + 0.1)
     return s - cyl_x(-R + WINDOW, -40, LIGHT_Y, LIGHT_Z, LIGHT_D / 2)
@@ -388,7 +414,7 @@ def floor_vents():
 
 def collar():
     y, top, face, back = GAP0 - 0.5, COLLAR_TOP, COLLAR_FACE, COLLAR_FACE - 1.8
-    low = JACK_Z + 3.25 + 0.3                                           # clear of the plug and the Boot key
+    low = JACK_Z + PLUG_T / 2 + 0.3                                     # clear of the plug and the Boot key
     s = prism_x([(y, face - GAP0), (GAP0, face - GAP0), (top, face - top), (top, low), (back - low, low), (GAP0, back - GAP0), (y, back - GAP0)], -COLLAR_X, COLLAR_X)
     for sx in (-1, 1):
         for x0, z0 in ((COLLAR_X - 0.9, SKIN_Z0), (COLLAR_X - 2.4, back - top)):       # the side, and a thicker corner
@@ -425,10 +451,11 @@ def planter_skin():
 
 
 # ================================================================== base
-def base_outline():
-    """Inside the skins' walls, and trimmed at the top so the arch can sit SLIDE low."""
+def base_outline(trim=SLIDE - 0.25):
+    """Inside the skins' walls, and trimmed at the top. The arch hooks over this edge, which stops it at the height where its
+    tongues pass the lugs, about SLIDE low. Then it swings flat and slides up."""
     o = outline(BASE_INSET)
-    return o.intersection(affinity.translate(o, 0, -SLIDE).union(rect(-60, 0, 60, YC - 10)))
+    return o.intersection(affinity.translate(o, 0, -trim).union(rect(-60, 0, 60, YC - 10)))
 
 
 def upright(corner, pts):
@@ -456,16 +483,23 @@ def jewel_holes():
     return [(x + dx, FY) for x in (-FX, FX) for dx in (-9.5, 9.5)]
 
 
+def further_in(x, y):
+    """Where the same corner hole sits on a perfboard drilled as Adafruit's page says."""
+    return x + copysign(HOLE_PLAY, BX0 + BW / 2 - x), y + copysign(HOLE_PLAY, BY0 + BH / 2 - y)
+
+
 def posts():
-    """(x, y, top) of the 15 posts that take a screw."""
-    out = [(x, y, BZ) for x, y in HOLES] + [(x, y, BASE_T + POST) for x, y in veml_holes() + clock_holes()]
+    """(x, y, top) of the 11 posts that take a screw in one place. The perfboard's four stand apart."""
+    out = [(x, y, BASE_T + POST) for x, y in veml_holes() + clock_holes()]
     return out + [(x, y, BASE_T + POST_S) for x, y in [*co2_holes(), sgp_hole()]] + [(x, y, BASE_T + POST_J) for x, y in jewel_holes()]
 
 
-def pilot(x, y, top, d=M2_HOLE):
-    """A hole for a self-tapping screw. It runs right through where little plastic would be left below it."""
+def pilot(x, y, top, d=M2_HOLE, to=None):
+    """A hole for a self-tapping screw, or a slot as far as `to`. It runs right through where little plastic would be left below it."""
     end = top - max(M2_DEEP, M2_LONG - 0.8 if top > BASE_T + 4 else 0)
-    return cyl(x, y, end if end >= 0.8 else -1, top + 1, d / 2) + cyl(x, y, top - 0.35, top + 0.05, d / 2, d / 2 + 0.4)
+    ends = [(x, y)] if to is None else [(x, y), to]
+    return (Manifold.batch_hull([cyl(*p, end if end >= 0.8 else -1, top + 1, d / 2) for p in ends])
+            + Manifold.batch_hull([cyl(*p, top - 0.35, top + 0.05, d / 2, d / 2 + 0.4) for p in ends]))
 
 
 def lock_lug(x, y, d):
@@ -479,7 +513,7 @@ def boot_key():
     x0, x1, y0, y1 = KEY_PAD
     z = KEY_Z
     s = box(-10.4, -0.6, 70.0, 90.4, z, z + KEY_T)                       # held at the top, springy below that
-    s += box(-11.1, -2.9, 65.7, 70.5, z, z + 3.0)                        # over the button
+    s += box(-11.1, -2.9, 65.7, 70.5, z, z + 3.0) + box(-6.0, -2.9, 65.0, 66.0, z, z + 3.0)   # over the button, clear of the XIAO's pins
     s += box(-11.1, x1, y1 - 2.0, 75.0, z, 16.2)                         # stiff arm between the fuse and the XIAO
     s += box(x0, x1, y0, y1, z, z + 2.0)
     for x, y in KEY_HOLES:
@@ -498,12 +532,16 @@ def base():
     for sx in (-1, 1):
         b -= box(*span(sx, 24.0, 39.4), 40.0, GAP1, -1, 5)             # heat breaks behind the shadow gap
         b -= box(*span(sx, SEAM_X, R), GAP0 - SLIDE - 1.5, COLLAR_TOP + 0.4, -1, 5)     # room for the collar
+        b -= box(*span(sx, SPRING_X[0] - 1.2, R), SPRING_Y[0], SPRING_Y[1] + 3.2, -1, 5) + cyl(sx * (SPRING_X[0] - 0.6), SPRING_Y[0], -1, 5, 0.6)
+        b += spring(sx)                                                 # and it has room to give way
     b -= cyl(*TOP_SCREW, -1, 5, 2.25)
     x, y = LOW_SCREW
     b -= cyl(x, y - 1, -1, 5, 2.25) + cyl(x, y + 1, -1, 5, 2.25) + box(x - 2.25, x + 2.25, y - 1, y + 1, -1, 5)
-    # strain relief: a saddle for the cable, two slots for the tie, and a groove behind so the tie lies flush
-    b += box(-4.1, 4.1, 2.4, 9.0, BASE_T - 0.1, JACK_Z - 1.2) - cyl_y(0, 0, 10, JACK_Z, CABLE_R)
-    b -= box(-6.0, -4.5, *TIE, -1, 5) + box(4.5, 6.0, *TIE, -1, 5) + box(-6.0, 6.0, *TIE, -1, 1.2)
+    # strain relief: a saddle for the cable, and a curved tunnel behind it. The tie goes in and comes out at the front.
+    b += box(-7.2, 7.2, 2.4, 9.0, BASE_T - 0.1, JACK_Z - 1.2) - cyl_y(0, 0, 10, JACK_Z, CABLE_R)
+    b -= cyl_y(0, *TIE, JACK_Z, TIE_R[1]) - cyl_y(0, *TIE, JACK_Z, TIE_R[0])
+    for sx in (-1, 1):
+        b -= box(*span(sx, 3.8, 6.3), *TIE, JACK_Z - 2.0, D)
 
     b -= box(BX0, BX0 + BW, BY0, BY0 + BH + 0.2, UNDER, 5)              # room for the wires behind the perfboard
 
@@ -521,12 +559,17 @@ def base():
     b += panel
 
     for x, y, top in posts():
-        b += cyl(x, y, 0.5, top, 2.5)
-    b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z)              # carries the Boot key
+        b += cyl(x, y, 0.5, top, 2.1 if (x, y) == sgp_hole() else 2.5)
+    for x, y in HOLES:
+        b += cyl(*np.add((x, y), further_in(x, y)) / 2, 0.5, BZ, 2.5)
+    b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z) + box(-1.0, 1.0, 86.6, 90.4, BASE_T - 0.1, FORKS[0][3])   # carries the Boot key
+    for x, y0, y1, floor in FORKS:                                      # the antenna's lead goes straight over the gap between the flowers
+        b += box(x - 2.2, x + 2.2, y0, y1, BASE_T - 0.1, FORK_TOP) - box(x - 0.7, x + 0.7, y0 - 1, y1 + 1, floor, 20)
     x, y = CO2_XY
     b += box(x + 8.0, x + 14.0, y + 26.0, y + 29.0, BASE_T - 0.1, BASE_T + POST_S)      # under the CO2 board's plug
     x, y = SGP_XY
-    b += box(x + 1.0, x + 4.0, y + 1.0, y + 9.0, BASE_T - 0.1, BASE_T + POST_S)         # the air quality board rests here
+    b += box(x + 0.6, x + 6.2, y + 0.3, y + 2.1, BASE_T - 0.1, BASE_T + POST_S)         # the air quality board rests on its lower edge
+    b += box(x + 6.0, x + 10.4, y + 0.4, y + 4.7, BASE_T - 0.1, BASE_T + POST_S)        # and round its hole. The rest of its back has parts on it.
     for x0 in (x - 1.25, x + 11.25):
         b += box(x0, x0 + 1.0, y + 1.0, y + 9.0, BASE_T - 0.1, BASE_T + POST_S + BOARD)  # and cannot turn
     x, y = CLOCK_XY
@@ -534,11 +577,13 @@ def base():
     b -= box(x + 1.0, x + 20.0, y + 4.0, y + 20.2, BASE_T, D) + box(x - 1, x + 22, y + 20.0, y + 22, BASE_T + 3.3, D)   # and leaves room for the joints
     for x, y, top in posts() + [(x, y, KEY_Z) for x, y in KEY_HOLES]:
         b -= pilot(x, y, top)
+    for x, y in HOLES:
+        b -= pilot(x, y, BZ, to=further_in(x, y))
     b += prism(text('BOOT', -12.4, 31.0, cap=3.0, width=0.8), BASE_T - 0.1, BASE_T + 0.6)
     b += box(*ANT, BASE_T - 0.1, 13.5)                                  # antenna pad
     for sx in (-1, 1):
         b += prism_x(lug_yz(LOW_T[1], LOW_T[1] + 4.0), *span(sx, 42.0, 45.6))
-        b += (prism_x(lug_yz(UP_T[1], UP_T[1] + 4.5), *span(sx, 1, 60)) ^ ring_part(sx, 39.0, 45.4, 0, 20)) ^ prism(o, 0, 20)
+        b += (prism_x(lug_yz(UP_T[1], UP_T[1] + 4.5), *span(sx, 1, 60)) ^ ring_part(sx, 39.0, 45.4, 0, 20)) ^ prism(base_outline(SLIDE), 0, 20)
         b += prism_x(lug_yz(PLANTER_T, 45.0), *span(sx, 41.2, SEAM_X))
     b += lock_lug(LOCK_X, LOCK_Y, M2_HOLE)
     return b
@@ -572,12 +617,12 @@ def fit_test():
     tongue = face_down(arch_skin() ^ area)
     x0, y0, z0, *_ = tongue.bounding_box()
     tongue = tongue.translate((-x0, -y0, -z0))
-    posts_ = box(0, 48, 0, 26, 0, BASE_T)
+    posts_ = box(0, 48, -1.5, 26, 0, BASE_T)
     for i, d in enumerate((M2_HOLE - 0.2, M2_HOLE, M2_HOLE + 0.2)):
         x = 8 + 16 * i
         posts_ += cyl(x, 7, BASE_T - 0.1, BASE_T + POST, 2.5)
         posts_ -= pilot(x, 7, BASE_T + POST, d)
-        posts_ += prism(text(str(round(d * 10)), x - 5.6 if i else x + 5.6, 7, cap=3.6, width=0.8, gap=2.2), BASE_T - 0.1, BASE_T + 0.6)
+        posts_ += prism(text(str(round(d * 10)), x, 1.8, cap=3.6, width=0.8, gap=2.2), BASE_T - 0.1, BASE_T + 0.6)
         posts_ += lock_lug(x, 16, d)                                    # the same hole lying down
     return {'fit-windows': window, 'fit-lug': lug, 'fit-tongue': tongue, 'fit-screws': posts_}
 

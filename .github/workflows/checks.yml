@@ -222,7 +222,7 @@ jobs:
           - {part: Hills in wide letters, files: every, engine: chromium, look: hills}
           - {part: Bloom, files: screens, engine: chromium, look: bloom}
           - {part: Blocks, files: screens, engine: chromium, look: blocks}
-          - {part: Hills in WebKit, files: every, engine: webkit, look: hills}
+          - {part: Hills in WebKit, files: every, engine: webkit, look: hills, letter: Roboto}
           - {part: Bloom in WebKit, files: every, engine: webkit, look: bloom}
           - {part: Blocks in WebKit, files: every, engine: webkit, look: blocks}
     steps:

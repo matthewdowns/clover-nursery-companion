@@ -66,7 +66,7 @@ The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to
 | Capacitor packs: 100 nF ceramic, and 100 µF 16 V | 1 each | 3.90 | Adafruit [100 nF](https://www.adafruit.com/product/753), [100 µF](https://www.adafruit.com/product/2193) |
 | 26 AWG silicone wire, 2 m each: orange, black, white, blue | 1 each | 3.80 | Adafruit [orange](https://www.adafruit.com/product/1883), [black](https://www.adafruit.com/product/1881), [white](https://www.adafruit.com/product/1882), [blue](https://www.adafruit.com/product/1878) |
 | M2 × 6 mm self-tapping screws, pack of 100. Clover uses 18. | 1 | 5.89 | [Amazon](https://www.amazon.com/dp/B0FJDKDFL6) |
-| PETG filament, 1 kg. Clover uses about 110 g. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
+| **White** PETG filament, 1 kg. Clover uses about 110 g. White alone can print every part. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
 | Cord cover | 1 | 8.99 | [Amazon](https://www.amazon.com/dp/B07D8WVJWF) |
 | Two #8 wall screws with anchors, one cable tie up to 2.5 mm wide, a little black foam or tape | - | 3.00 | Hardware shop. This is an allowance, not a price. |
 
@@ -76,7 +76,7 @@ Every sensor is optional, and Clover works without any of them. The board has a 
 
 | Part | Price | Buy |
 | --- | ---: | --- |
-| Air quality: a GY-SGP41 board, about 11 × 14 mm | 15.99 | [Amazon](https://www.amazon.com/dp/B0FR98V8YT) |
+| Air quality: a GY-SGP41 board, about 10 × 13 mm | 15.99 | [Amazon](https://www.amazon.com/dp/B0FR98V8YT) |
 | Clock: DFRobot DFR0641, with a DS3231M | 6.90 | [DFRobot](https://www.dfrobot.com/product-1991.html) |
 | CR1220 coin cell, for the clock | 0.95 | [Adafruit 380](https://www.adafruit.com/product/380) |
 | NFC sticker that opens the app. Not in the totals. | 2.95 | [Adafruit 4032](https://www.adafruit.com/product/4032) |
@@ -451,7 +451,7 @@ With the planter off, the printed key marked **BOOT** presses the XIAO's own Boo
 | Both amber | Wi-Fi is weak or gone |
 | Both purple | The clock's cell is dead, or it lost the time |
 
-**Rescue.** If an update leaves Clover unable to start, hold Boot while you plug it into the computer, then let go and open the install page, or run `python3 tools/v2.py upload`. Both keep your records. Unplug it and plug it in again to leave this mode.
+**Rescue.** If an update leaves Clover unable to start, hold Boot while you plug it into the computer, then let go and open the install page, or run `python3 tools/v2.py upload`. Both keep your records. Unplug it and plug it in again to leave this mode. The listed charger's cable doesn't fit a computer: cut its cable tie and use your data cable.
 
 ## Bench checks
 
