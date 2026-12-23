@@ -97,6 +97,7 @@
 }
 
 /* ---- Growth ---- */
+.care.growth .ofwhom ~ * { margin-top: 13px; } /* The way to the list stays in sight. */
 .care .size { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 .care .size .big { font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; color: var(--sheet-ink); margin-bottom: 6px; }
 .care .size .big b { font-weight: inherit; }
