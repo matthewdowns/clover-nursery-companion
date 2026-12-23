@@ -651,7 +651,7 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 | **Page** | The sky, which changes by the hour | `#dccab5`, lit by the hour | `#f5f0e7` | `#000000` |
 | **Fed** | `#ec7a4b` | `#ee8655` | `#ff7f50` | `#f09a4e` |
 | **Asleep** | `#7a6aa8` | `#7f8ac9` | `#3d3a9e` | `#7c4a26` |
-| **Changed** | `#4f8f86` | `#7f9f76` | `#58a96a` | `#a8622c` |
+| **Changed** | `#55968d` | `#7f9f76` | `#58a96a` | `#b56c31` |
 
 - **Contrast:** at least 4.5:1 for text and 3:1 for marks, edges and the large time. The sky behind the words changes all day, so a test reads the pixels under every word at each half hour.
 - **Night:** at most 5 % of the light a white page would give, averaged over the screen. Hills and Bloom are at 2 %.

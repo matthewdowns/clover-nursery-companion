@@ -3,7 +3,7 @@
   --page: #1e1639; --ink: #fff; --soft: #fff;
   --card: #fff3e4; --card-ink: #2b1d47; --card-soft: #6f6283; --disc: #de6c3e; --disc-ink: #fff; --side: #f3dfcf; --side-ink: #4d3a63;
   --tile: rgb(255 226 214 / .13); --tile-ink: #fff; --tile-soft: #dccde0; --key: rgb(255 226 214 / .15); --tab: #c0afcc; --tab-on: #fff;
-  --sheet: #fff5e9; --sheet-ink: #2b1d47; --sheet-soft: #6f6283; --line: #f4e3d6; --fed: #ec7a4b; --slept: #7a6aa8; --changed: #4f8f86;
+  --sheet: #fff5e9; --sheet-ink: #2b1d47; --sheet-soft: #6f6283; --line: #f4e3d6; --fed: #ec7a4b; --slept: #7a6aa8; --changed: #55968d;
   --receipt: rgb(255 240 230 / .2); --receipt-ink: #fff; --receipt-soft: #f0e2ea; --receipt-key: rgb(255 240 230 / .2); --veil: rgb(20 14 30 / .45);
   --chief: #f28a5c; --chief-ink: #2b1236; --curve: 34px; --corner: 24px;
   --title: 400 calc(36 * var(--px))/calc(40 * var(--px)) var(--serif); --title-space: -.01em; --figure: 400 calc(84 * var(--px))/1 var(--serif); --figure-space: -.02em;
@@ -17,7 +17,7 @@
   --page: #000; --ink: #ef9a50; --soft: #be753d;
   --card: #29160b; --card-ink: #ef9a50; --card-soft: #be753d; --disc: #ef9a50; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
   --tile: #190e07; --tile-ink: #ef9a50; --tile-soft: #be753d; --key: #2c180c; --tab: #ab6831; --tab-on: #ef9a50;
-  --sheet: #0f0804; --sheet-ink: #ef9a50; --sheet-soft: #be753d; --line: #28160b; --fed: #ef9a50; --slept: #7c4a26; --changed: #a8622c;
+  --sheet: #0f0804; --sheet-ink: #ef9a50; --sheet-soft: #be753d; --line: #28160b; --fed: #ef9a50; --slept: #7c4a26; --changed: #b56c31;
   --receipt: #29160b; --receipt-ink: #ef9a50; --receipt-soft: #be753d; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
   --chief: #ef9a50; --chief-ink: #160b05;
 }

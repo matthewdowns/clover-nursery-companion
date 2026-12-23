@@ -43,7 +43,7 @@
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
 .typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: tabular-nums; min-height: 1.1em; }
 .typed small { font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; color: var(--sheet-soft); }
-.typed .none { opacity: .3; }
+.typed .none { opacity: .55; }
 .sheet .body > .chips { margin-top: 12px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }

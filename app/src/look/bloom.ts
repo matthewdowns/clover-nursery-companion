@@ -56,7 +56,7 @@ const byDusk = {
 const byNight = {
   track: '#1c110a', high: '#25160c', low: '#000000', number: '#a3622f', dot: '#4a2b15',
   petal: ['#3a1d0a', '#8a4517'], last: ['#c76a24', '#f59a4c'], glow: '#e07a28', glowing: 0.6, thick: 0.95, blend: 'lighten',
-  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#a8622c', knob: '#ffb469', age: 0.68,
+  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#b56c31', knob: '#ffb469', age: 0.68,
 } as const
 
 // `open` is how far it has opened, and `last` how much it's the latest one: 0 to 1, as one takes over from another.

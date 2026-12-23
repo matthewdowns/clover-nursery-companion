@@ -6,7 +6,7 @@
   --sheet: #fffdfa; --sheet-ink: #2d2520; --sheet-soft: #6e6258; --line: #f1eae0; --fed: #ee8655; --slept: #7f8ac9; --changed: #7f9f76;
   --receipt: #fffdf9; --receipt-ink: #2d2520; --receipt-soft: #766a60; --receipt-key: #f3e9dd;
   --font: ui-rounded, Nunito, 'Nunito Before', system-ui, sans-serif; --veil: rgb(60 34 22 / .4);
-  --chief: #d9673a; --chief-ink: #fff; --curve: 32px; --corner: 22px;
+  --chief: #c0502a; --chief-ink: #fff; --curve: 32px; --corner: 22px;
   --title: 700 calc(27 * var(--px))/calc(33 * var(--px)) var(--font); --title-space: -.02em; --figure: 600 calc(72 * var(--px))/1 var(--font); --figure-space: -.03em;
 }
 [data-look=bloom][data-time=evening] {
@@ -21,7 +21,7 @@
   --page: #000; --ink: #f09a4e; --soft: #b06a32;
   --card: #2a170c; --card-ink: #f09a4e; --card-soft: #be753d; --disc: #f09a4e; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
   --tile: #1b0f08; --tile-ink: #f09a4e; --tile-soft: #be753d; --key: #2e190d; --tab: #ab6831; --tab-on: #f09a4e;
-  --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #be753d; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #a8622c;
+  --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #be753d; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #b56c31;
   --receipt: #29160b; --receipt-ink: #f09a4e; --receipt-soft: #be753d; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
   --chief: #f09a4e; --chief-ink: #160b05;
 }

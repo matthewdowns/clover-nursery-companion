@@ -16,6 +16,7 @@
 
 /* A dark room needs no large bright shapes. */
 [data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 34%, var(--sheet)); --on: var(--sheet-ink); --other: color-mix(in srgb, var(--fed) 19%, var(--sheet)); --on-other: var(--sheet-ink); }
+[data-look=blocks][data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 27%, var(--sheet)); --other: color-mix(in srgb, var(--fed) 14%, var(--sheet)); }
 [data-look=blocks][data-time=night] .entry.slept { --tone: var(--slept); --on: var(--sheet-ink); }
 [data-look=blocks][data-time=night] .entry.changed { --tone: var(--changed); }
 [data-time=night] .entry .put { background: var(--chief); }
