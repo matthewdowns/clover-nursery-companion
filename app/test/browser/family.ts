@@ -91,4 +91,9 @@ export async function sees(one: Handset, what: RegExp, within = 15_000) {
   }
 }
 
+// Until a phone has asked for everything it wants as it opens
+export async function settled(...phones: Handset[]) {
+  for (const one of phones) while (one.asked().length) await one.page.waitForTimeout(1000)
+}
+
 export const tap = ({ page }: Handset, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).first().tap()

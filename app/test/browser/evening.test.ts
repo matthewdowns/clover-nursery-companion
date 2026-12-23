@@ -2,7 +2,7 @@
 // whatever the Wi-Fi, the plug and the parents do.
 import assert from 'node:assert/strict'
 import { describe } from 'node:test'
-import { family, home, kept, minute, sees, tap, tellTime, words } from './family.ts'
+import { family, home, kept, minute, sees, settled, tap, tellTime, words } from './family.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { check } from './phone.ts'
 
@@ -12,8 +12,7 @@ const waiting = /on this phone/i
 describe('An evening with two phones', { concurrency: true }, () => {
   check('one tap logs, and the other phone knows', async (kit) => {
     const { robin, ash, api, ashApi } = await family(kit)
-    await robin.page.waitForTimeout(1500) // Everything a phone asks for as it opens
-    robin.asked(), ash.asked()
+    await settled(robin, ash)
     await tap(robin, 'Bottle')
     await sees(robin, saved)
     assert.ok(await sees(ash, /Fed Just now 3 oz bottle, from Robin/) < 2000)
@@ -32,6 +31,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
 
     await tap(robin, 'Wet')
     await sees(robin, /Wet diaper .* Undo/)
+    await sees(robin, saved)
     const [{ id, rev }] = await kept(api, 'diaper') as [Entry]
     await ashApi.save([{ op: 'remove', id, base: rev }])
     await sees(robin, /^(?!.*Undo)/)
