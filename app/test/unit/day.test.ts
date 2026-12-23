@@ -6,7 +6,7 @@ import type { Details, Entry, Kind, Now } from '../../src/core/types.ts'
 import { drawnOf, landsBefore } from '../../src/day/drawn.ts'
 import { dayOfHours, daysBetween, hourOfDay, lineAt, wallDate } from '../../src/day/line.ts'
 import {
-  awakeSince, bothSides, during, endOf, lastMilk, lastOf, logOf, nextSide, nothing, otherSide, sideOf, type Log,
+  awakeSince, bothSides, countFeeds, during, endOf, lastMilk, lastOf, logOf, nextSide, nothing, otherSide, sideOf, type Log,
 } from '../../src/day/log.ts'
 import { isEvening, isNight, isQuiet, nextTurn } from '../../src/day/night.ts'
 import { landUntil, random, stretches, type Land } from '../../src/look/day.ts'
@@ -117,11 +117,12 @@ test('they are awake since the last sleep ended, if anyone knows when it did', (
   assert.equal(awakeSince(log(sleep(200, 100), sleep(90)), now), undefined) // Nobody wrote when it ended.
 })
 
-test('the next side is the one that did not end the last feed, for 12 hours', () => {
+test('the next side is the one that did not begin the last feed, for 12 hours', () => {
   const next = (...entries: Entry[]) => nextSide(log(...entries), now)
   assert.equal(next(), undefined)
   assert.equal(next(feed(now - 3 * hour, 'left')), 'right')
-  assert.equal(next(feed(now - 3 * hour, 'left', 'right')), 'left')
+  assert.equal(next(feed(now - 3 * hour, 'left', 'right')), 'right')
+  assert.equal(next(feed(now - 3 * hour, 'right', 'left')), 'left')
   assert.equal(next(feed(now - 3 * hour, 'left', 'right', 'left')), 'right')
   assert.equal(next(feed(now - 12 * hour + 1, 'left')), 'right')
   assert.equal(next(feed(now - 12 * hour, 'left')), undefined)
@@ -129,6 +130,22 @@ test('the next side is the one that did not end the last feed, for 12 hours', ()
   assert.equal(next(feed(now - 3 * hour, 'left'), feed(now + 60, 'right')), 'right')
   assert.equal(next(feed(now - 5 * hour, 'left'), entry('breast', now - 3 * hour)), undefined) // No side was noted.
   assert.deepEqual([otherSide('left'), otherSide('right')], ['right', 'left'])
+  // The wrong button first, and changed at once
+  const from = now - 3 * hour
+  const wrong = entry('breast', from, { sides: [{ side: 'left', at: from, end: from + 20 }, { side: 'right', at: from + 20, end: from + 900 }] }, { end: from + 900 })
+  assert.equal(next(wrong), 'left')
+})
+
+test('what begins within half an hour of the end of a feed is still that feed', () => {
+  const breast = (from: number, minutes: number) => entry('breast', now - from * 60, {}, { end: now - from * 60 + minutes * 60 })
+  const count = (...entries: Entry[]) => countFeeds(log(...entries).feeds)
+  assert.equal(count(), 0)
+  assert.equal(count(breast(200, 15), entry('bottle', now - 183 * 60)), 1, 'a top-up')
+  assert.equal(count(breast(200, 15), breast(180, 10), entry('bottle', now - 150 * 60)), 1, 'the other side, and then a top-up')
+  assert.equal(count(entry('bottle', now - 60 * 60), entry('bottle', now - 40 * 60)), 1, 'a second bottle')
+  assert.equal(count(breast(200, 15), breast(155, 10)), 2, 'exactly half an hour later')
+  assert.equal(count(breast(200, 100), entry('bottle', now - 180 * 60), breast(60, 10)), 2, 'one inside another')
+  assert.equal(count(entry('breast', now - 60 * 60, {}, { running: true }), entry('bottle', now - 60)), 1)
 })
 
 test('a feed knows which side it was on at any moment of it', () => {

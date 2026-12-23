@@ -7,9 +7,9 @@ import { american, metric } from '../../src/core/units.ts'
 import type { Feed } from '../../src/day/log.ts'
 import { clockHour, dateOf, daysIn, hoursOn, numberOf, rowOf } from '../../src/screens/days/calendar.ts'
 import { marked, matches, textsOf, wordsIn } from '../../src/screens/days/find.ts'
-import { longestSleep, milkOf, usualCount, usualGap } from '../../src/screens/days/sums.ts'
+import { longestSleep, milkOf, usualGap } from '../../src/screens/days/sums.ts'
 import {
-  dateName, dayLabel, dayName, gardenName, inList, lately, monthName, ridgeName, roomRanges, tied, topName, totals, usual, weekStart,
+  dateName, dayLabel, dayName, gardenName, inList, lately, monthName, ridgeName, roomRanges, tied, topName, totals, weekStart,
 } from '../../src/words/days.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -35,20 +35,11 @@ test('the usual gap is the middle one of the last day, from start to start', () 
 })
 
 test('a second try counts with the feed before it, and a night without a word counts for nothing', () => {
-  assert.equal(usualGap(fedAt(12, 11.5, 9, 6, 5.6, 3), now), 180)
+  assert.equal(usualGap(fedAt(12, 11.6, 9, 6, 5.6, 3), now), 180)
   assert.equal(usualGap(fedAt(23, 21, 12, 10, 8), now), 120, 'nine hours were not a gap')
   assert.equal(usualGap(fedAt(23, 14, 12, 10), now), undefined)
   assert.equal(usualGap(fedAt(40, 37, 34, 9, 6, 3), now), undefined, 'only the last 24 hours')
   assert.equal(usualGap([...fedAt(9, 6, 3, 0), { at: now + hour }], now), 180, 'and nothing from later')
-})
-
-test('usually so many feeds by now, from the last seven logged days', () => {
-  assert.deepEqual(usualCount([4, 5, 4, 5, 4, 5, 4]), [4, 5])
-  assert.deepEqual(usualCount([4, 4, 4, 4, 9, 1, 4]), [4, 4], 'without the most unusual day at each end')
-  assert.deepEqual(usualCount([4, undefined, 5, undefined, 4, 5, 4, 5, 5, 0, 0, 0]), [4, 5], 'a day without a word is no day without feeds')
-  assert.equal(usualCount([4, 5, 4, 5]), undefined, 'four days are too few')
-  assert.equal(usualCount([0, 0, 0, 0, 0]), undefined, 'nothing is usual before the first feed of the day')
-  assert.equal(usualCount([1, 2, 5, 6, 1, 6, 5]), undefined, 'too wide to say anything')
 })
 
 test('the longest sleep of a day, also one that is still going', () => {
@@ -110,7 +101,6 @@ test('what a day is called', () => {
 })
 
 test('what is usual, without a word about how it should be', () => {
-  assert.deepEqual([usual([4, 5]), usual([1, 1]), usual([3, 3])], ['Usually 4 to 5 feeds by now.', 'Usually 1 feed by now.', 'Usually 3 feeds by now.'])
   assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Lately, about every 2 h 50 min.')
 })
 

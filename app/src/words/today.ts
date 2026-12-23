@@ -1,8 +1,8 @@
 // What Today says: the sentence, the tiles, the feed button and the corners
-import { civil, minutesBetween, type Child, type Family, type Now, type Side } from '../core/index.ts'
+import { civil, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Now, type Side } from '../core/index.ts'
 import { daysBetween } from '../day/line.ts'
-import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Log } from '../day/log.ts'
-import { amount, details, diaperWords, feedWords, sideWords, title } from './entries.ts'
+import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
+import { amount, details, diaperWords, feedTimes, feedWords, sideWords, title } from './entries.ts'
 import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
 export interface Here {
@@ -21,6 +21,7 @@ export interface Say {
   ago: boolean // "ago" comes after them.
   big: string // The same in one line
   more: string
+  brief?: string // The same where there's less room
   time: boolean // It's a time of day, and not how long.
 }
 const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces: [piece], ago: false, big: inWords([piece]), more, time: true })
@@ -34,20 +35,34 @@ export const keys = {
 export const ready = plain('Whenever you’re ready')
 export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'}`)
 
+// What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
+export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
+export const sleepToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => during(log.sleeps, now) ?? lastOf(log.sleeps, now)
+
+// The minutes on the side it's on now, and on the other one before it. Together they're as many as the whole feed has.
+function onSides(one: Feed, side: Side, now: number) {
+  const here = Math.floor(sideSeconds(one, now)[side] / 60)
+  return { here, there: Math.max(0, minutesBetween(one.at, now) - here) }
+}
+
 export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
-  // A bottle given during a breast feed doesn't end it.
-  const one = during(log.feeds, now) ?? lastOf(log.feeds, now)
+  const one = feedToTell({ log, now })
   if (!one) return ready
   const side = sideOf(one)
   if (endOf(one) > now) {
     const minutes = minutesBetween(one.at, now)
-    const more = !side ? '' : bothSides(one) ? `${sideWords[side]}, after the ${otherSide(side)}` : sideWords[side]
+    // How long it has been on this side is what tells a parent when to stop.
+    const more = !side ? '' : bothSides(one) ? `${sideWords[side]}, ${long(onSides(one, side, now).here)}` : sideWords[side]
     return { lead: 'Feeding', pieces: lengthPieces(minutes), ago: false, big: minutes ? long(minutes) : 'Just started', more, time: false }
   }
-  const more = feedWords(one, now, local, one.by !== me ? nameOf(one.by) : '')
+  const from = one.by !== me ? nameOf(one.by) : ''
+  const brief = feedWords(one, now, local, from)
   const minutes = since(one.at, now)
-  if (minutes === undefined) return timed('Fed', whenPiece(one.at, now, local), more)
-  return { lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, big: ago(minutes), more, time: false }
+  if (minutes === undefined) return timed('Fed', whenPiece(one.at, now, local), brief)
+  // It counts from the start, so the times say so.
+  return {
+    lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
+  }
 }
 
 // Nobody stays awake for so long. It only means that a sleep wasn't written down.
@@ -153,9 +168,10 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   if (one) {
     const side = sideOf(one)
     const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'
+    const { here, there } = side && bothSides(one) ? onSides(one, side, now) : { here: 0, there: 0 }
     return {
       running: true,
-      main: { act: 'stop', name: 'Stop', small: `${what}, ${long(minutesBetween(one.at, now))}` },
+      main: { act: 'stop', name: 'Stop', small: there && side ? `${side === 'left' ? 'Left' : 'Right'} ${long(here)}, ${otherSide(side)} ${long(there)}` : `${what}, ${long(minutesBetween(one.at, now))}` },
       beside: one.kind === 'breast' ? [{ act: 'switch', name: 'Switch', short: 'Switch side' }] : [],
     }
   }
@@ -172,9 +188,10 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const next = nextSide(log, now)
   if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
   const last = otherSide(next)
+  const both = bothSides(log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)!)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: both ? `Last began on the ${last}` : `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
     beside: [last === 'left' ? left : right, bottle],
   }
 }

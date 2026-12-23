@@ -77,7 +77,6 @@
 .sums span { position: relative; display: inline-block; padding-left: 14px; }
 .sums span::before { content: '·'; position: absolute; left: 5px; }
 .usual { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
-.usual span { display: inline-block; margin-right: .3em; }
 .late { animation: appear .2s .4s both; }
 :where(.days) .about > .strip { margin-top: 12px; }
 .room-lines { display: block; width: 100%; height: 34px; margin: 2px 0; overflow: visible; color: var(--sheet-soft); }

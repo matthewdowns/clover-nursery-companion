@@ -156,7 +156,7 @@ test('with everything noted, each kind says it in one line', () => {
   const latched = (one: Entry<'breast'>) => ({ ...one, d: { ...one.d, latch: 'Easy' } })
   const all = [
     [latched(breast(now, ['right', 14])), 'Breast feed', 'right side, for 14 min'],
-    [latched(breast(now, ['right', 14], ['left', 48])), 'Breast feed', 'both sides, for 1 h 2 min'],
+    [latched(breast(now, ['right', 14], ['left', 48])), 'Breast feed', 'right then left, for 1 h 2 min'],
     [entry('bottle', now, { ml: 118.3, contents: 'milk', from: id }), 'Bottle', '4 oz, breast milk', '118 ml, breast milk'],
     [entry('tube', now, { ml: 60, contents: 'formula', from: id }), 'Tube feed', '2 oz, formula', '60 ml, formula'],
     [entry('solids', now, { foods: 'Banana, oats', liked: 'liked', reaction: 'none' }), 'Solids', 'Banana, oats'],
@@ -243,7 +243,7 @@ test('while a feed runs, it says for how long and on which side', () => {
   assert.deepEqual(say, { lead: 'Feeding', pieces: [{ n: '12', unit: 'min' }], ago: false, big: '12 min', more: 'Left side', time: false })
   assert.deepEqual(said(feedSentence(here([running('left', 0)]))), ['Feeding', 'Just started', 'Left side'])
   const sides = [{ side: 'left', at: now - 1200, end: now - 600 }, { side: 'right', at: now - 600 }] as const
-  assert.deepEqual(said(feedSentence(here([entry('breast', now - 1200, { sides: [...sides] }, { running: true })]))), ['Feeding', '20 min', 'Right side, after the left'])
+  assert.deepEqual(said(feedSentence(here([entry('breast', now - 1200, { sides: [...sides] }, { running: true })]))), ['Feeding', '20 min', 'Right side, 10 min'])
   assert.deepEqual(said(feedSentence(here([entry('tube', now - 3900, { ml: 60 }, { running: true })]))), ['Feeding', '1 h 5 min', ''])
   // A bottle in between doesn't end it.
   assert.deepEqual(said(feedSentence(here([running('left', 12), entry('bottle', now - 120)]))), ['Feeding', '12 min', 'Left side'])
@@ -252,14 +252,19 @@ test('while a feed runs, it says for how long and on which side', () => {
 test('after a feed, it says how long ago it began and what it was', () => {
   const fed = (one: Entry) => said(feedSentence(here([one])))
   const say = feedSentence(here([breast(now - 49 * minute, ['right', 14])]))
-  assert.deepEqual(say, { lead: 'Fed', pieces: [{ n: '49', unit: 'min' }], ago: true, big: '49 min ago', more: 'Right side, for 14 min', time: false })
-  assert.deepEqual(fed(entry('bottle', now - 20, { ml: 118.3 }, { by: 1 })), ['Fed', 'Just now', '4 oz bottle'])
-  assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle, from Ash'])
-  assert.deepEqual(fed(entry('bottle', now - 60, {}, { by: 7 })), ['Fed', '1 min ago', 'A bottle'])
-  assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', '2 oz by tube'])
-  assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'By tube'])
-  assert.deepEqual(fed(entry('breast', now - 60)), ['Fed', '1 min ago', 'At the breast'])
-  assert.deepEqual(fed(breast(now - hour, ['left', 10], ['right', 12])), ['Fed', '1 h ago', 'Both sides, for 22 min'])
+  // It counts from the start, so the times come with it.
+  assert.deepEqual(say, {
+    lead: 'Fed', pieces: [{ n: '49', unit: 'min' }], ago: true, big: '49 min ago', more: '2:11 to 2:25 pm, right side', brief: 'Right side, for 14 min', time: false,
+  })
+  assert.deepEqual(fed(entry('bottle', now - 20, { ml: 118.3 }, { by: 1 })), ['Fed', 'Just now', '4 oz bottle at 2:59 pm'])
+  assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle at 1:30 pm, from Ash'])
+  assert.deepEqual(fed(entry('bottle', now - 60, {}, { by: 7 })), ['Fed', '1 min ago', 'A bottle at 2:59 pm'])
+  assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', '2 oz by tube at 2:59 pm'])
+  assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'By tube at 2:59 pm'])
+  assert.deepEqual(fed(entry('breast', now - 60)), ['Fed', '1 min ago', '2:59 pm, at the breast'])
+  assert.deepEqual(fed(breast(now - hour, ['left', 10], ['right', 12])), ['Fed', '1 h ago', '2:00 to 2:22 pm, left then right'])
+  assert.equal(feedWords(breast(now - hour, ['left', 10], ['right', 12]), now, us), 'Left then right, for 22 min')
+  assert.equal(feedWords(breast(now - hour, ['right', 10], ['left', 4], ['right', 2]), now, us), 'Both sides, for 16 min')
   assert.equal(feedWords(breast(now, ['left', 0]), now, us), 'Left side, for 1 min')
 })
 
@@ -367,7 +372,7 @@ test('the feed button says what one tap does, for each way of feeding', () => {
   const right = breast(now - 3 * hour, ['left', 10], ['right', 12])
   for (const feeds of ['breast', 'both'] as const) {
     assert.deepEqual(button(feeds), ['side', 'Feed', 'Left or right', 'Bottle', false])
-    assert.deepEqual(button(feeds, right), ['left', 'Feed, left side', 'Right was last', 'Right Bottle', false])
+    assert.deepEqual(button(feeds, right), ['right', 'Feed, right side', 'Last began on the left', 'Left Bottle', false])
     assert.deepEqual(button(feeds, breast(now - 3 * hour, ['left', 10])), ['right', 'Feed, right side', 'Left was last', 'Left Bottle', false])
     assert.deepEqual(button(feeds, breast(now - 13 * hour, ['left', 10])), ['side', 'Feed', 'Left or right', 'Bottle', false])
   }
@@ -383,7 +388,7 @@ test('the feed button says what one tap does, for each way of feeding', () => {
     const { main, beside } = feedSay(here([one]), { feeds: 'both' })
     return [main, ...beside].map((two) => two.short ?? two.name)
   }
-  assert.deepEqual([short(right), short(running('left', 12))], [['Start left', 'Right', 'Bottle'], ['Stop', 'Switch side']])
+  assert.deepEqual([short(right), short(running('left', 12))], [['Start right', 'Left', 'Bottle'], ['Stop', 'Switch side']])
 })
 
 test('while a feed runs, the button stops it, whatever the family is used to', () => {
@@ -711,7 +716,7 @@ test('any amount reads the same on the button, in the sentence and in the list',
       fine(words)
       assert.equal(words.split(' ')[1], showVolume(one.d.ml!, local.units).unit)
       assert.equal(mainName(feedSay(here([one], now, local), { feeds: 'bottle' }).main), `Bottle, ${words}`)
-      assert.equal(feedSentence(here([one], now, local)).more, `${words} bottle`)
+      assert.equal(feedSentence(here([one], now, local)).brief, `${words} bottle`)
       assert.equal(details(one, now, local), words)
     }
   }

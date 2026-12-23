@@ -1,6 +1,7 @@
 // The first two weeks, a day at a time: what was logged, without a target, and what the doctors say about that day
 import { useEffect, useState } from 'preact/hooks'
 import { dayAt } from '../../core/index.ts'
+import { countFeeds } from '../../day/log.ts'
 import { child, clover, family, local, log, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -54,7 +55,7 @@ function Marks({ born, day, isToday }: { born: string; day: number; isToday: boo
   const inside = (one: { at: number }) => one.at >= from && one.at < to
   const diapers = log.value.diapers.filter(inside)
   const all = [
-    ['feeds', words.rows.feeds, log.value.feeds.filter(inside).length],
+    ['feeds', words.rows.feeds, countFeeds(log.value.feeds.filter(inside))],
     ['wet', words.rows.wet, diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length],
     ['dirty', words.rows.dirty, diapers.filter(({ d }) => d.what === 'dirty' || d.what === 'both').length],
   ] as const

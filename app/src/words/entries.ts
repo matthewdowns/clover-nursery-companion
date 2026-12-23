@@ -1,7 +1,7 @@
 // What each entry is called and what it says, in the family's units
 import { addVolumes, elapsedMinutes, showTemperature, showVolume, showWeight, showLength, type Entry, type Kind, type Side } from '../core/index.ts'
 import { bothSides, sideOf, type Diaper, type Feed } from '../day/log.ts'
-import { long, type Local } from './time.ts'
+import { clockTime, long, spanWords, type Local } from './time.ts'
 
 export const sideWords: Record<Side, string> = { left: 'Left side', right: 'Right side' }
 
@@ -25,17 +25,28 @@ export const diaperWords = ({ d }: Diaper) =>
 export const minutesOf = (one: Entry, now: number) => Math.max(1, elapsedMinutes(one, one.running ? now : (one.end ?? one.at)))
 const lasted = (one: Entry, now: number) => (one.running || one.end !== undefined ? long(minutesOf(one, now)) : '')
 
+function whereWords(one: Entry<'breast'>): string {
+  const side = sideOf(one)
+  if (!side) return 'At the breast'
+  return !bothSides(one) ? sideWords[side] : one.d.sides!.length > 2 ? 'Both sides' : side === 'right' ? 'Left then right' : 'Right then left'
+}
+function milkWords(one: Entry<'bottle' | 'tube'>, local: Local): string {
+  const how = amount(one.d.ml, local)
+  return one.kind === 'tube' ? (how ? `${how} by tube` : 'By tube') : how ? `${how} bottle` : 'A bottle'
+}
+
 // "Right side, for 14 min", "4 oz bottle, from Ash"
 export function feedWords(one: Feed, now: number, local: Local, from = ''): string {
   if (one.kind === 'breast') {
-    const side = sideOf(one)
-    const where = bothSides(one) ? 'Both sides' : side ? sideWords[side] : 'At the breast'
     const time = lasted(one, now)
-    return time ? `${where}, for ${time}` : where
+    return time ? `${whereWords(one)}, for ${time}` : whereWords(one)
   }
-  const how = amount(one.d.ml, local)
-  const what = one.kind === 'tube' ? (how ? `${how} by tube` : 'By tube') : how ? `${how} bottle` : 'A bottle'
-  return from ? `${what}, from ${from}` : what
+  return from ? `${milkWords(one, local)}, from ${from}` : milkWords(one, local)
+}
+// "12:54 to 1:14 pm, right side", "4 oz bottle at 12:54 pm, from Ash"
+export function feedTimes(one: Feed, local: Local, from = ''): string {
+  if (one.kind === 'breast') return `${one.end && one.end - one.at >= 60 ? spanWords(one.at, one.end, local) : clockTime(one.at, local)}, ${lower(whereWords(one))}`
+  return `${milkWords(one, local)} at ${clockTime(one.at, local)}${from && `, from ${from}`}`
 }
 
 const names: Partial<Record<Kind, string>> = {

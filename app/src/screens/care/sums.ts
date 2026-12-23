@@ -1,7 +1,7 @@
 // What the page for the doctor counts. It only counts whole days on which feeds and diapers were logged, and always
 // says how many those were, because a day nobody wrote down isn't a day without feeds.
 import { dayAt, dayBeside, type Entry, type Zone } from '../../core/index.ts'
-import { endOf, type Log } from '../../day/log.ts'
+import { endOf, joined, type Log } from '../../day/log.ts'
 
 export interface Counted {
   of: number // The last so many days, without today
@@ -16,27 +16,16 @@ export interface Notes {
   carried: number // Amounts taken over from the bottle before
   noAmount: number
   noKind: number
-  topUps: number
+  joined: number // Feeds that are part of the one before
   left: { of: number; why: 'feeds' | 'diapers' | 'both' }[] // Days that don't count, and what they lack
 }
 
 const isMilk = (one: Entry): one is Entry<'bottle' | 'tube'> => one.kind === 'bottle' || one.kind === 'tube'
 const inside = <E extends Entry>(list: readonly E[], { from, to }: { from: number; to: number }) => list.filter((one) => one.at >= from && one.at < to)
 
-// A bottle within 45 minutes of a breast feed tops it up, so the two are one feed.
-function topUpsOf(feeds: readonly Entry[]): ReadonlySet<Entry> {
-  const out = new Set<Entry>()
-  let breast: Entry | undefined
-  for (const one of feeds) {
-    if (one.kind === 'breast') breast = one
-    else if (breast && one.at - endOf(breast) < 45 * 60) out.add(one)
-  }
-  return out
-}
-
 export function countDays(log: Log, now: number, zone: Zone, dayStart: number, of: readonly number[]): { counted: Counted[]; notes: Notes } {
   const today = dayAt(now, zone, dayStart)
-  const topUps = topUpsOf(log.feeds)
+  const parts = joined(log.feeds)
   const first = Math.min(...[...log.feeds, ...log.diapers, ...log.sleeps].map((one) => one.at))
   const most = Math.max(...of)
   // The day the log began was over in part already.
@@ -52,7 +41,7 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
     const out: Counted = { of: length, days: some.length }
     if (!some.length) return out
     const mean = (count: (day: (typeof all)[number]) => number) => some.reduce((sum, day) => sum + count(day), 0) / some.length
-    if (fed) out.feeds = mean((day) => day.feeds.filter((one) => !topUps.has(one)).length)
+    if (fed) out.feeds = mean((day) => day.feeds.filter((one) => !parts.has(one)).length)
     if (some.some((day) => day.feeds.some((one) => isMilk(one) && one.d.ml))) out.milk = mean((day) => day.feeds.reduce((sum, one) => sum + (isMilk(one) ? (one.d.ml ?? 0) : 0), 0))
     if (changed) {
       out.wet = mean((day) => day.diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length)
@@ -74,7 +63,7 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
       carried: milk.filter((one) => one.assumed?.includes('ml')).length,
       noAmount: milk.filter((one) => one.d.ml === undefined).length,
       noKind: logged.flatMap((day) => day.diapers).filter(({ d }) => !d.what || d.what === 'unknown').length,
-      topUps: logged.flatMap((day) => day.feeds).filter((one) => topUps.has(one)).length,
+      joined: logged.flatMap((day) => day.feeds).filter((one) => parts.has(one)).length,
       left: fed || changed ? [
         ...lack('both', (day) => !day.feeds.length && !day.diapers.length),
         ...lack('feeds', (day) => fed && !day.feeds.length && day.diapers.length > 0),

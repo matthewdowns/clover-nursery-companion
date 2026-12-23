@@ -35,7 +35,8 @@ export function logOf(entries: Iterable<Entry>, child: number): Log {
 }
 
 // A running entry has no end yet, and a moment ends as it starts.
-export const endOf = (one: Entry) => (one.running ? Infinity : (one.end ?? one.at))
+type Timed = Pick<Entry, 'at' | 'end' | 'running'>
+export const endOf = (one: Timed) => (one.running ? Infinity : (one.end ?? one.at))
 
 export const lastOf = <E extends Entry>(list: readonly E[], at: number) => list.findLast((one) => one.at <= at)
 export const during = <E extends Entry>(list: readonly E[], at: number) => list.findLast((one) => one.at <= at && endOf(one) > at)
@@ -56,12 +57,31 @@ export function sideOf(feed: Feed, at = Infinity): Side | undefined {
 export const bothSides = (feed: Feed) => new Set(spells(feed).map((one) => one.side)).size > 1
 export const otherSide = (side: Side): Side => (side === 'left' ? 'right' : 'left')
 
-// The side that didn't end the last breast feed. After 12 hours nobody can say, so it's for the parent to pick.
+// The side it began on. One that was left within a minute was only the wrong button.
+export function firstSide(feed: Feed): Side | undefined {
+  const all = spells(feed)
+  return (all.find((one) => (one.end ?? Infinity) - one.at >= 60) ?? all[0])?.side
+}
+
+// The side that didn't begin the last breast feed, so that each has its turn at being first. After 12 hours nobody can
+// say, so it's for the parent to pick.
 export function nextSide(log: Log, at: number): Side | undefined {
   const last = lastOf(log.feeds.filter((one) => one.kind === 'breast'), at)
-  const side = last && at - last.at < 12 * 3600 ? sideOf(last, at) : undefined
+  const side = last && at - last.at < 12 * 3600 ? firstSide(last) : undefined
   return side && otherSide(side)
 }
+
+// What begins within half an hour of the end of the one before is still the same feed: a top-up, or the other side.
+export function joined<One extends Timed>(feeds: readonly One[]): ReadonlySet<One> {
+  const out = new Set<One>()
+  let end = -Infinity
+  for (const one of feeds) {
+    if (one.at - end < 1800) out.add(one)
+    end = Math.max(end, endOf(one))
+  }
+  return out
+}
+export const countFeeds = (feeds: readonly Timed[]) => feeds.length - joined(feeds).size
 
 // What went into the last bottle or tube, for the next one to start from
 export function lastMilk(log: Log, kind: 'bottle' | 'tube', at: number): { ml?: number; contents?: string } {

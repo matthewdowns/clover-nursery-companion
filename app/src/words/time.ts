@@ -27,6 +27,11 @@ export function clockPiece(utc: number, { zone, twelve }: Local): Piece {
 }
 export const clock = (utc: number, local: Local) => clockPiece(utc, local).n
 export const clockTime = (utc: number, local: Local) => inWords([clockPiece(utc, local)])
+// "12:55 to 1:15 pm"
+export function spanWords(at: number, end: number, local: Local): string {
+  const [from, to] = [clockPiece(at, local), clockPiece(end, local)]
+  return `${from.unit === to.unit ? from.n : clockTime(at, local)} to ${clockTime(end, local)}`
+}
 
 export function lengthPieces(minutes: number): Piece[] {
   const [h, m] = [Math.floor(minutes / 60), minutes % 60]

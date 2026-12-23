@@ -127,14 +127,14 @@ export function milkADay(ml: number, { units }: Local): string {
 export const sleptFor = (seconds: number) => long(Math.round(seconds / 60))
 
 // What the numbers can't say by themselves
-export function footnotes({ carried, noAmount, noKind, topUps, left }: Notes): string[] {
+export function footnotes({ carried, noAmount, noKind, joined, left }: Notes): string[] {
   const was = (n: number, one: string, words: [string, string]) => (n ? [`${many(n, one)} ${words[n === 1 ? 0 : 1]}`] : [])
   const lacks = { feeds: 'no feeds', diapers: 'no diapers', both: 'no feeds or diapers' }
   return [
     ...was(carried, 'bottle amount', ['was carried over from the bottle before.', 'were carried over from the bottle before.']),
     ...was(noAmount, 'bottle', ['has no amount noted.', 'have no amount noted.']),
     ...was(noKind, 'diaper', ['has no kind noted.', 'have no kind noted.']),
-    ...was(topUps, 'bottle', ['came right after a breast feed and counts as part of it.', 'came right after a breast feed and count as part of it.']),
+    ...was(joined, 'feed', ['began within half an hour of the one before and counts as part of it.', 'began within half an hour of the one before and count as part of it.']),
     ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted.`, `have ${lacks[why]} logged, so they aren’t counted.`])),
   ]
 }

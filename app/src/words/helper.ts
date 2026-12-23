@@ -32,7 +32,7 @@ function fed(here: Here): Fact {
   if (!one) return { is: 'fed', lead: 'Fed', ...nothing }
   const say = feedSentence(here)
   const at = clockTime(one.at, local)
-  return { is: 'fed', ...say, at: say.time ? '' : endOf(one) > now ? `since ${at}` : at, more: lower(say.more) }
+  return { is: 'fed', ...say, at: say.time ? '' : endOf(one) > now ? `since ${at}` : at, more: lower(say.brief ?? say.more) }
 }
 
 const kinds = { wet: 'wet', dirty: 'dirty', both: 'wet and dirty', unknown: '' } as const
