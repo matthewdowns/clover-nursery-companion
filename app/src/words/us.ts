@@ -152,7 +152,6 @@ export const letter = {
   to: (name: string) => `To ${name || 'the baby'}`,
   from: (name: string) => (name ? `A letter from ${name}` : 'A letter'),
   forName: (name: string) => `A letter for ${name || 'the baby'}`,
-  waiting: (n: number) => `${many(n, 'letter')} waiting`,
   canRead: (name: string) => `${name} can read it now`,
   opened: (at: string) => `Opened ${lower(at)}`,
 } as const
