@@ -532,14 +532,15 @@ def base():
     b += panel
 
     for x, y, top in posts():
-        b += cyl(x, y, 0.5, top, 2.5)
+        b += cyl(x, y, 0.5, top, 2.1 if (x, y) == sgp_hole() else 2.5)
     for x, y in HOLES:
         b += cyl(*np.add((x, y), further_in(x, y)) / 2, 0.5, BZ, 2.5)
     b += box(-10.6, -0.4, 86.2, 90.4, BASE_T - 0.1, KEY_Z)              # carries the Boot key
     x, y = CO2_XY
     b += box(x + 8.0, x + 14.0, y + 26.0, y + 29.0, BASE_T - 0.1, BASE_T + POST_S)      # under the CO2 board's plug
     x, y = SGP_XY
-    b += box(x + 1.0, x + 4.0, y + 1.0, y + 9.0, BASE_T - 0.1, BASE_T + POST_S)         # the air quality board rests here
+    b += box(x + 0.6, x + 6.2, y + 0.3, y + 2.1, BASE_T - 0.1, BASE_T + POST_S)         # the air quality board rests on its lower edge
+    b += box(x + 6.0, x + 10.4, y + 0.4, y + 4.7, BASE_T - 0.1, BASE_T + POST_S)        # and round its hole. The rest of its back has parts on it.
     for x0 in (x - 1.25, x + 11.25):
         b += box(x0, x0 + 1.0, y + 1.0, y + 9.0, BASE_T - 0.1, BASE_T + POST_S + BOARD)  # and cannot turn
     x, y = CLOCK_XY
