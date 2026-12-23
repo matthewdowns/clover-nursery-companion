@@ -740,7 +740,7 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
 | **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
 | **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
-| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Details" |
+| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Look inside" |
 | **Your data** | Last copied to this phone, download everything, restore, start over |
 
 Everything a family sets is shared, except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
