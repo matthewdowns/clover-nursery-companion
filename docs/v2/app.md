@@ -314,7 +314,7 @@ It says exactly what one tap will do. The other ways to feed stand beside it, so
 | "We'll see" | **Feed.** The first tap asks how, and remembers | |
 | A feed is running | **Stop** · Left side, 12 min | *Switch* |
 
-A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't end the last feed, if that feed was within 12 hours. Otherwise the large button reads **Feed** and asks which side. A feed that already happened, a sleep that already happened, and solids are in More.
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, if that feed was within 12 hours, so each side has its turn at being first. Otherwise the large button reads **Feed** and asks which side. A feed that already happened, a sleep that already happened, and solids are in More.
 
 ### Tap counts
 
