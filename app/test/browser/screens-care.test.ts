@@ -43,6 +43,15 @@ describe('Health', { concurrency: 4 }, () => {
     assert.equal(await sheet(page).locator('.body').evaluate((el) => el.scrollHeight - el.clientHeight), 0)
   }))
 
+  for (const look of tested) test(`no phone number breaks in two in ${look}`, () => visit({ ...phone, look }, async (page) => {
+    for (const address of ['medicine', 'hard']) {
+      await open(page, address)
+      const broken = await sheet(page).locator('.call small').evaluateAll((all) => all.flatMap((one) =>
+        one.getBoundingClientRect().height > (parseFloat(getComputedStyle(one).lineHeight) + 0.5) * one.textContent!.split('\n').length ? one.textContent! : []))
+      assert.deepEqual(broken, [])
+    }
+  }))
+
   test('a length without its point says how far a length goes', () => visit(phone, async (page) => {
     await open(page, 'growth/new')
     await sheet(page).getByRole('button', { name: 'Length' }).tap()
