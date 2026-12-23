@@ -104,9 +104,17 @@ export function planSay({ fresh, newer, same, gone, names, leftOut, unknown }: S
     some(gone, 'was removed here, and stays removed.', 'were removed here, and stay removed.', local),
   )
 }
-// Who somebody in the file is here, when that isn't plain
-export const matchSay = ({ name, to, toName, why }: Match) =>
-  (!name || to === null ? '' : toName && toName !== name ? `${name} is ${toName} here.` : why === 'free' || why === 'moved' ? `${name} is new here.` : '')
+// Who somebody in the file is here, when that isn't plain, and then everybody who is new
+export function matchesSay(all: readonly Match[]): string[] {
+  const named = all.filter(({ name, to }) => name && to !== null)
+  const others = named.filter(({ name, toName }) => toName && toName !== name)
+  const fresh = named.filter(({ toName, why }) => !toName && (why === 'free' || why === 'moved')).map(({ name }) => name)
+  const last = fresh.pop()
+  return lines(
+    ...others.map(({ name, toName }) => `${name} is ${toName} here.`),
+    last !== undefined && (fresh.length ? `${fresh.join(', ')} and ${last} are new here.` : `${last} is new here.`),
+  )
+}
 export const whoIs = (name: string) => `Is ${name} one of these?`
 
 export const addingSay = (n: number, sums: Sums | undefined, local: Local) =>

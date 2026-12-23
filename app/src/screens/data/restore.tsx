@@ -7,7 +7,7 @@ import { clover, keep, local, now, recall } from '../../state.ts'
 import { takeIn } from '../../ui/photos.tsx'
 import { shut } from '../../ui/route.ts'
 import {
-  addedSay, addingSay, addsSay, cantAsk, matchSay, neverEnded, notAFile, pausedSay, photosSay, planSay, restoreWords, tallySay, unready, whoIs,
+  addedSay, addingSay, addsSay, cantAsk, matchesSay, neverEnded, notAFile, pausedSay, photosSay, planSay, restoreWords, tallySay, unready, whoIs,
 } from '../../words/data.ts'
 import { percent } from '../../words/clover.ts'
 import { title } from '../../words/entries.ts'
@@ -123,7 +123,7 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
       }
       setBusy('')
     }
-    const lines = [...planSay({ ...sums, unknown: summary.unknown }, file.trouble, file.unreadable, local.value), ...[...ready.children, ...ready.people].map(matchSay).filter(Boolean)]
+    const lines = [...planSay({ ...sums, unknown: summary.unknown }, file.trouble, file.unreadable, local.value), ...matchesSay([...ready.children, ...ready.people])]
     return {
       say: addsSay(fresh.length, phone, local.value),
       // A phone that was on another Clover goes on with this one, even if it has nothing to add.

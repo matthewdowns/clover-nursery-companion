@@ -333,6 +333,15 @@ test('how far it is says only what Clover took', () => {
   assert.equal(cameOf(tally({ kept: 1771 }), { ...nothing, same: 1760 }).stayed, 1760)
 })
 
+test('everybody who is new here is named in one sentence', () => {
+  const [wren, ash, jo] = [match(1, 'Wren', 1, '', 'free'), match(2, 'Ash', 3, '', 'moved'), match(3, 'Jo', 4, '', 'free')]
+  const rest = [match(1, 'Robin', 1, 'Robin', 'same'), match(5, '', 5, '', 'free'), match(6, 'Kim', null, '', 'full')]
+  assert.deepEqual(words.matchesSay(rest), [])
+  assert.deepEqual(words.matchesSay([wren, ...rest]), ['Wren is new here.'])
+  assert.deepEqual(words.matchesSay([wren, jo]), ['Wren and Jo are new here.'])
+  assert.deepEqual(words.matchesSay([wren, ash, ...rest, jo, match(7, 'Alex', 2, 'Alexandra', 'chosen')]), ['Alex is Alexandra here.', 'Wren, Ash and Jo are new here.'])
+})
+
 test('something that never ended can only have ended when it could', () => {
   const sleep = entry('sleep', now - 100 * minute, {}, { running: true })
   assert.deepEqual(endsOf(sleep, now).map((one) => one.minutes), [15, 30, 60])
