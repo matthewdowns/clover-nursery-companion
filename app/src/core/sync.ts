@@ -1,9 +1,9 @@
 // Keeps the phone's copy in step with Clover, and gets waiting changes there. One round runs at a
 // time. Anything that happens meanwhile only asks for another.
 import { ApiError, type Api } from './api.ts'
-import type { Db } from './db.ts'
+import type { Db, Meta, Tx } from './db.ts'
 import type { OpenStream } from './live.ts'
-import { claim, mostChanges, settle, takeEntry, type Sender } from './queue.ts'
+import { addChange, claim, mostChanges, settle, takeEntry, type Sender } from './queue.ts'
 import { dayAt, phoneZone, posixZone, type Clock } from './time.ts'
 import type { Change, Entry, Hello, LiveEvent, Now, Settings, TimeQuality, You } from './types.ts'
 
@@ -15,9 +15,11 @@ export type Link = 'connecting' | 'live' | 'polling' | 'waking' | 'away'
 export type Access = 'unknown' | 'joined' | 'notJoined' | 'removed' | 'ended'
 
 // Whether Clover can keep records.
-// other: this is a different Clover, or one that was erased. Nothing is sent until `startAgain`.
+// other: this is a different Clover, or one that was erased, and `other` says which. Nothing is sent until
+// the person has chosen: `startAgain`, `forget`, or putting the entries back.
+// erasing: a parent has started over. It takes up to a few minutes.
 // notSaving: it couldn't write. The changes are still on the phone, and are sent again.
-export type Records = 'fine' | 'full' | 'damaged' | 'notSaving' | 'other'
+export type Records = 'fine' | 'full' | 'damaged' | 'notSaving' | 'other' | 'erasing'
 
 export interface SyncState {
   link: Link
@@ -25,6 +27,7 @@ export interface SyncState {
   you: You | null
   claimed: boolean | null // False on a Clover nobody has joined yet
   records: Records
+  other: 'erased' | 'different' | null // Erased: by a parent, and it's the one this phone knew.
   caughtUp: boolean // False until everything since the last visit has come in
   heardAt: number | null // When Clover last answered
   timeQuality: TimeQuality | null
@@ -40,6 +43,7 @@ export interface SyncOptions {
   tab: () => string
   openStream: OpenStream
   onState(change: Partial<SyncState>): void
+  onStore(storeId: string): void // Which records Clover has now
   onKept(): Promise<void> // The copy or the queue changed. Resolves once that's on show.
   onEvent?(event: LiveEvent): void
 }
@@ -55,8 +59,8 @@ type Need = 'hello' | 'changes' | 'now' | 'settings'
 
 export class Sync {
   state: SyncState = {
-    link: 'connecting', access: 'unknown', you: null, claimed: null, records: 'fine', caughtUp: false,
-    heardAt: null, timeQuality: null, now: null, settings: null,
+    link: 'connecting', access: 'unknown', you: null, claimed: null, records: 'fine', other: null,
+    caughtUp: false, heardAt: null, timeQuality: null, now: null, settings: null,
   }
   #at: SyncOptions
   #needs = new Set<Need>(['hello', 'changes', 'now', 'settings'])
@@ -214,7 +218,10 @@ export class Sync {
       this.#needs.add('hello')
       return this.#later(this.state.access === 'joined' && error.status === 401 ? 0 : retryAfter)
     }
-    if (error.code === 'damaged') this.#say({ records: 'damaged' })
+    if (error.code === 'erasing') {
+      this.#needs.add('hello')
+      this.#say({ records: 'erasing' })
+    } else if (error.code === 'damaged') this.#say({ records: 'damaged' })
     else if (error.code === 'full') this.#say({ records: 'full' })
     else if (error.code === 'not_saved' || error.code === 'no_memory') this.#say({ records: 'notSaving' })
     else if (error.status === 503) this.#say({ link: 'waking' })
@@ -229,17 +236,23 @@ export class Sync {
     const hello = await this.#ask(api.hello())
     clock.heard(hello.utc, hello.timeQuality)
     if (!hello.storeId) {
-      this.#say({ link: 'waking' })
+      this.#say(hello.state === 'erasing' ? { records: 'erasing' } : { link: 'waking' })
       this.#later(reopenAfter)
       return false
     }
-    this.#storeId = hello.storeId
+    const storeId = (this.#storeId = hello.storeId)
+    this.#at.onStore(storeId)
     const before = await db.run(true, async (tx) => {
-      const [you, store] = [await tx.meta('you'), await tx.meta('store')]
+      const you = await tx.meta('you')
+      if (await this.#startedOver(tx, hello)) return { you, store: undefined, cleared: true }
+      const store = await tx.meta('store')
       if (hello.you) tx.setMeta('you', hello.you)
+      const known = store?.storeId === storeId
+      const was = known ? hello.you : (store?.you ?? you)
+      if (store && was) tx.setMeta('store', { ...store, you: was })
       // A helper's copy is a parent's to give. Another role sees other things, so it starts its copy again.
-      const over = !hello.you && you?.role === 'helper' && store?.storeId === hello.storeId
-      const changed = hello.you && you && hello.you.role !== you.role
+      const over = !hello.you && you?.role === 'helper' && known
+      const changed = hello.you && you && hello.you.role !== you.role && (known || !store)
       if (over || changed) {
         tx.clearEntries()
         tx.dropMeta('store')
@@ -253,7 +266,8 @@ export class Sync {
       await this.#at.onKept()
     }
     this.#needs.delete('hello')
-    const other = before.store !== undefined && before.store.storeId !== hello.storeId
+    const other =
+      !before.store || before.store.storeId === storeId ? null : before.store.storeId === hello.previousStoreId ? 'erased' : 'different'
     const access: Access = hello.you ? 'joined' : hello.ended ? 'ended' : before.you ? 'removed' : 'notJoined'
     const { records } = this.state
     this.#say({
@@ -262,6 +276,7 @@ export class Sync {
       claimed: hello.claimed,
       timeQuality: hello.timeQuality,
       records: other ? 'other' : hello.state === 'damaged' ? 'damaged' : records === 'full' || records === 'notSaving' ? records : 'fine',
+      other,
       ...(this.state.link === 'live' || this.state.link === 'polling' ? {} : { link: 'connecting' as const }),
     })
     if (access !== 'joined' || other) {
@@ -269,6 +284,25 @@ export class Sync {
       return false
     }
     if (hello.timeQuality === 'unknown') await this.#giveTime(hello)
+    return true
+  }
+
+  // Whether Clover did what this phone asked: erase everything. If so, the copy goes too, and the new records
+  // start with who this is.
+  async #startedOver(tx: Tx, hello: Hello): Promise<boolean> {
+    const asked = await tx.meta('startOver')
+    if (!asked) return false
+    const done = hello.storeId !== asked.storeId && hello.previousStoreId === asked.storeId && hello.you !== null
+    // The request may still be on its way.
+    const left = asked.until - this.#at.clock.now()
+    if (!done && hello.storeId === asked.storeId && left >= 0 && left <= 60) return false
+    tx.dropMeta('startOver')
+    if (!done) return false
+    for (const one of await tx.queue()) tx.removeWaiting(one.n)
+    tx.clearEntries()
+    for (const name of ['store', 'sender', 'settings'] as const) tx.dropMeta(name)
+    tx.setMeta('you', hello.you!)
+    await addChange(tx, { op: 'create', entry: asked.entry }, this.#at.clock.now())
     return true
   }
 
@@ -338,9 +372,11 @@ export class Sync {
   // The queue belongs to a set of records from the first time it's sent.
   #name() {
     return this.#at.db.run(true, async (tx) => {
-      if (!(await tx.meta('store'))) tx.setMeta('store', { storeId: this.#storeId!, next: 0, whole: false })
+      if (!(await tx.meta('store'))) tx.setMeta('store', this.#fresh(this.#storeId!))
     })
   }
+
+  #fresh = (storeId: string): Meta['store'] => ({ storeId, next: 0, whole: false, ...(this.state.you ? { you: this.state.you } : {}) })
 
   // The first time, today comes before the rest of the log.
   async #today() {
@@ -386,18 +422,19 @@ export class Sync {
       }
       const lost = page.next < since
       await db.run(true, async (tx) => {
-        const store = (await tx.meta('store')) ?? { storeId: page.storeId, next: 0, whole: false }
+        const store = (await tx.meta('store')) ?? this.#fresh(page.storeId)
         if (store.storeId !== page.storeId) return
         if (lost) {
           // Clover has less than it had. A copy of what it lost would only look saved, so start it again.
           tx.clearEntries()
-          tx.setMeta('store', { storeId: page.storeId, next: 0, whole: false })
+          tx.setMeta('store', this.#fresh(page.storeId))
           return
         }
         for (const one of page.entries) await takeEntry(tx, one)
         // Another tab may have gone further already.
         if (store.next === since) {
-          tx.setMeta('store', { ...store, next: page.next, whole: !page.more && !store.trimmed })
+          const at = page.more ? {} : { at: this.#at.clock.now() }
+          tx.setMeta('store', { ...store, ...at, next: page.next, whole: !page.more && !store.trimmed })
         }
       })
       if (page.entries.length || lost) await this.#at.onKept()
@@ -471,7 +508,8 @@ export class Sync {
     this.#watchStream()
     this.#say({ link: 'live', heardAt: this.#at.clock.now() })
     this.#at.onEvent?.(event)
-    if (event === 'change') void this.poke('changes', ...(first ? [] : (['now'] as const)))
+    if (event === 'store') void this.poke('hello', 'changes', 'now', 'settings')
+    else if (event === 'change') void this.poke('changes', ...(first ? [] : (['now'] as const)))
     else if (event === 'settings') void this.poke('settings', 'now')
     else if (event === 'room' || event === 'lights') void this.poke('now')
   }
@@ -492,6 +530,30 @@ export class Sync {
 
   // ---- Starting again ----
 
+  // Once the copy's entries have been put back on another Clover. All that waited goes there too, with the
+  // numbers `moved` gives it, and the copy starts again from what's there. An entry in `lost` isn't there
+  // as this phone had it, so a person decides about changes to it.
+  async moveOver(from: string, moved: (change: Change) => Change, lost: ReadonlyMap<string, 'conflict' | 'unknown'>) {
+    await this.#at.db.run(true, async (tx) => {
+      if ((await tx.meta('store'))?.storeId !== from) return // It was done before the page closed.
+      for (const one of await tx.queue()) {
+        const why = one.change.op === 'create' ? undefined : lost.get(one.id)
+        tx.putWaiting({ ...one, change: moved(one.change), sent: false, v: one.v + 1, ...(why ? { held: { why } } : {}) })
+      }
+      tx.clearEntries()
+      tx.dropMeta('store')
+      tx.dropMeta('sender')
+    })
+    await this.#over()
+  }
+
+  async #over() {
+    this.#seq = -1
+    this.#say({ records: 'fine', other: null, caughtUp: false, now: null })
+    await this.#at.onKept()
+    await this.poke('hello', 'changes', 'now', 'settings')
+  }
+
   // For a different or erased Clover. With `keepWaiting`, new entries that never got to the old one are
   // kept and go to this one. Changes to entries it doesn't have can't.
   async startAgain({ keepWaiting }: { keepWaiting: boolean }) {
@@ -511,10 +573,7 @@ export class Sync {
       tx.dropMeta('store')
       tx.dropMeta('sender')
     })
-    this.#seq = -1
-    this.#say({ records: 'fine', caughtUp: false, now: null })
-    await this.#at.onKept()
-    await this.poke('hello', 'changes', 'now', 'settings')
+    await this.#over()
   }
 
   // Takes everything about Clover off this phone, with what's still waiting.
@@ -523,10 +582,10 @@ export class Sync {
     await this.#at.db.run(true, async (tx) => {
       for (const one of await tx.queue()) tx.removeWaiting(one.n)
       tx.clearEntries()
-      for (const name of ['store', 'you', 'sender', 'settings'] as const) tx.dropMeta(name)
+      for (const name of ['store', 'you', 'sender', 'settings', 'startOver'] as const) tx.dropMeta(name)
     })
     this.#seq = -1
-    this.#say({ access: 'unknown', you: null, now: null, settings: null, caughtUp: false, records: 'fine' })
+    this.#say({ access: 'unknown', you: null, now: null, settings: null, caughtUp: false, records: 'fine', other: null })
     await this.#at.onKept()
     await this.poke('hello', 'changes', 'now', 'settings')
   }

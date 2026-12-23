@@ -1,6 +1,9 @@
 // What screens use. They read signals and call the actions, and never touch the rest of the core.
 import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals-core'
 import { ApiError, type Api } from './api.ts'
+import {
+  backupFrom, backupOfCopy, pause, phoneCopy, waitFor, type Backup, type BackupOptions, type Pause, type PhoneBackup,
+} from './backup.ts'
 import type { Db, Tx } from './db.ts'
 import { newId } from './id.ts'
 import { Keep, type StorageState } from './keep.ts'
@@ -10,7 +13,10 @@ import {
   byEntry, changed, creation, edited, makeCreated, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
+import { movedChange } from './plan.ts'
+import { Restorer, type Unready } from './restore.ts'
 import { dayStartOf, membersOf, unitsOf, type Members } from './shared.ts'
+import { Shelf } from './shelf.ts'
 import { Sync, type SyncState } from './sync.ts'
 import { sidesWithin } from './timers.ts'
 import { Clock, dayAt, phoneZone, posixZone, zoneMinutes, type Day, type Zone } from './time.ts'
@@ -26,6 +32,18 @@ export type Refusal =
   | { ok: false; why: 'changed' } // Someone changed it since, so undoing would undo theirs.
   | { ok: false; why: 'notJoined' }
   | { ok: false; why: 'otherClover' }
+  | { ok: false; why: 'erasing' } // A parent is starting over.
+
+// startOver: `name` if nobody knows what this person is called, so ask. `late` if the minute is up: ask
+// Clover again. `unsure` if it never answered: `state` shows what became of it.
+export type StartedOver = { ok: true } | { ok: false; why: 'name' | 'late' | 'restoring' | 'unsure' }
+
+// The copy on this phone, for "Your data"
+export interface CopyState {
+  storeId: string
+  whole: boolean // It has everything that Clover had `at` that time.
+  at: number | null
+}
 
 // What an action did, for `undo`
 export interface Receipt {
@@ -43,6 +61,8 @@ export interface CloverOptions {
   db: Db
   tabs: (on: { told(): void; renamed(): void }) => Tabs
   openStream: OpenStream
+  shelf?: Shelf // Holds a restore. In memory if it's left out.
+  pause?: Pause
   language?: string
   now?: () => number // Milliseconds
 }
@@ -53,6 +73,9 @@ const sameTap = 1_500
 export class Clover {
   readonly api: Api
   readonly sync: Sync
+  readonly restorer: Restorer // Restoring a backup, and "Put your entries back"
+  #rest: Pause
+  #eraseWith: { token: string; until: number } | null = null
   #keep: Keep
   #clock: Clock
   #tabs: Tabs
@@ -69,6 +92,7 @@ export class Clover {
   #stored = signal<ReadonlyMap<string, Entry>>(new Map())
   #queue = signal<readonly Waiting[]>([])
   #whole = signal(false)
+  #copy = signal<CopyState | null>(null)
   #opened = signal(false)
 
   // ---- What to read ----
@@ -88,6 +112,7 @@ export class Clover {
   readonly dayStart: ReadonlySignal<number>
   readonly units: ReadonlySignal<Units>
   readonly whole: ReadonlySignal<boolean> // The phone's copy has everything Clover has
+  readonly copy: ReadonlySignal<CopyState | null>
 
   constructor(options: CloverOptions) {
     this.api = options.api
@@ -96,7 +121,7 @@ export class Clover {
     this.#keep = new Keep(options.db, () => this.now())
     this.#keep.onState = () => (this.#storage.value = this.#keep.state)
     this.#storage = signal(this.#keep.state)
-    this.#tabs = options.tabs({ told: () => void this.#read(), renamed: () => this.sync.renamed() })
+    this.#tabs = options.tabs({ told: () => void this.#told(), renamed: () => this.sync.renamed() })
     this.sync = new Sync({
       api: options.api,
       db: this.#keep,
@@ -111,6 +136,7 @@ export class Clover {
         this.#lastOff = this.#clock.off
         void this.#read()
       },
+      onStore: (storeId) => (this.#keep.storeId = storeId),
       onKept: () => this.#kept(),
       onEvent: (event) => {
         for (const one of this.#events) one(event)
@@ -122,6 +148,7 @@ export class Clover {
     this.storage = this.#storage
     this.opened = this.#opened
     this.whole = this.#whole
+    this.copy = this.#copy
     this.entries = computed(() => {
       const queue = byEntry([...this.#queue.value])
       const out: Seen[] = []
@@ -140,16 +167,34 @@ export class Clover {
     this.dayStart = computed(() => dayStartOf(this.single('family')))
     const language = options.language ?? globalThis.navigator?.language ?? ''
     this.units = computed(() => unitsOf(this.single('units'), language))
+    this.#rest = options.pause ?? pause
+    this.restorer = new Restorer({
+      api: options.api,
+      shelf: options.shelf ?? new Shelf(),
+      rest: this.#rest,
+      now: this.now,
+      millis: this.#millis,
+      tab: () => this.#tabs.tab,
+      you: () => this.state.value.you,
+      language,
+      mayStart: (back) => this.#mayRestore(back),
+      copy: () => this.#keep.run(false, (tx) => phoneCopy(tx, false)),
+      movedBack: (from, numbers, lost) => this.sync.moveOver(from, (change) => movedChange(change, numbers), lost),
+      tell: () => this.#tabs.tell(),
+      over: () => void this.sync.poke('changes', 'now'),
+    })
   }
 
   async open() {
     await this.#read()
     this.#opened.value = true
     await this.sync.start()
+    void this.restorer.look()
   }
 
   close() {
     this.sync.stop()
+    this.restorer.close()
     this.#tabs.close()
     this.#keep.close()
   }
@@ -174,6 +219,11 @@ export class Clover {
 
   // ---- The copy ----
 
+  async #told() {
+    await this.#read()
+    await this.restorer.look()
+  }
+
   #kept() {
     this.#tabs.tell()
     return this.#read()
@@ -195,10 +245,11 @@ export class Clover {
               const one = stored.has(id) ? undefined : await tx.entry(id)
               if (one) stored.set(id, one)
             }
-            const whole = (await tx.meta('store'))?.whole ?? false
+            const store = await tx.meta('store')
             this.#stored.value = stored
             this.#queue.value = queue
-            this.#whole.value = whole
+            this.#whole.value = store?.whole ?? false
+            this.#copy.value = store ? { storeId: store.storeId, whole: store.whole, at: store.at ?? null } : null
           })
         }
       } finally {
@@ -214,6 +265,7 @@ export class Clover {
       this.#loadedFrom = from
       await this.#read()
     }
+    if (this.state.value.records === 'other') return this.#whole.value // Clover's entries aren't these.
     if (this.#whole.value || this.state.value.you?.role !== 'parent') return true
     try {
       let before: string | number | undefined
@@ -334,8 +386,10 @@ export class Clover {
   async #act(id: string, make: (now: Entry | null) => Wish | Refusal | null): Promise<Outcome> {
     const { access, records } = this.state.value
     if (records === 'other') return { ok: false, why: 'otherClover' }
+    if (records === 'erasing') return { ok: false, why: 'erasing' }
     if (access !== 'joined') return { ok: false, why: 'notJoined' }
     const outcome = await this.#keep.run(true, async (tx): Promise<Outcome> => {
+      if (await tx.meta('startOver')) return { ok: false, why: 'erasing' }
       const queue = await tx.queue()
       const before = seen(await tx.entry(id), queue.filter((one) => one.id === id))?.entry ?? null
       const wish = make(before)
@@ -394,6 +448,114 @@ export class Clover {
     await this.#read()
     void this.sync.poke()
     return result
+  }
+
+  // ---- Copies, restore and start over ----
+
+  // Everything Clover has, as a file to download. Throws ApiError.
+  backup = (options?: BackupOptions): Promise<Backup> => backupFrom(this.api, this.now(), this.#rest, options)
+
+  // The same from this phone's copy, for when Clover is gone or was erased. What it lacks is in the result.
+  // Null if there's no copy, or the phone isn't a parent's.
+  async copyBackup(): Promise<PhoneBackup | null> {
+    const copy = await this.#keep.run(false, (tx) => phoneCopy(tx, true))
+    if (!copy || (copy.you ?? this.state.value.you)?.role !== 'parent') return null
+    return backupOfCopy(copy, this.now())
+  }
+
+  async #mayRestore(back: boolean): Promise<Unready | null> {
+    const { access, other, records, you } = this.state.value
+    if (records === 'erasing' || (await this.#keep.run(false, (tx) => tx.meta('startOver')))) return { ok: false, why: 'erasing' }
+    if (access !== 'joined' || you?.role !== 'parent') return { ok: false, why: 'notAllowed' }
+    if (back && other === 'erased') return { ok: false, why: 'erased' }
+    if (back && !other) return { ok: false, why: 'nothing' }
+    if (!back && other) return { ok: false, why: 'otherClover' }
+    return (await this.#restoring()) ? { ok: false, why: 'restoring' } : null
+  }
+
+  async #restoring() {
+    const { state } = this.restorer.state.value ?? {}
+    return state === 'going' || state === 'asking'
+  }
+
+  // The first of two steps. Nothing is erased yet. Returns the seconds there are for the second one, and
+  // throws ApiError. Offer a download before this.
+  async askToStartOver(): Promise<number> {
+    const { token, seconds } = await this.api.askToErase()
+    this.#eraseWith = { token, until: this.now() + seconds }
+    return seconds
+  }
+
+  // Erases everything on Clover, and the copy and waiting changes on this phone. The first thing written after
+  // is this person, with the name given or the one they had. Throws ApiError if Clover says no.
+  async startOver({ name }: { name?: string } = {}): Promise<StartedOver> {
+    const storeId = this.#keep.storeId
+    const key = this.#eraseWith
+    if (!key || !storeId || this.now() >= key.until) return { ok: false, why: 'late' }
+    if (await this.#restoring()) return { ok: false, why: 'restoring' }
+    const mine = [...this.entries.value.values()].find(({ entry }) => entry.kind === 'person' && entry.d.number === this.state.value.you?.person)
+    const members = { ...membersOf(mine?.entry), ...(name?.trim() ? { name: name.trim() } : {}) }
+    if (!members.name) return { ok: false, why: 'name' }
+    const at = this.now()
+    const entry = creation(
+      makeCreated(newId(), { kind: 'person', d: { json: JSON.stringify(members) } }, at, zoneMinutes(this.zone.value, at), at),
+    )
+    await this.#keep.run(true, async (tx) => tx.setMeta('startOver', { storeId, entry, until: key.until }))
+    this.#tabs.tell()
+    const outcome = await this.#erase(key.token, key.until, storeId)
+    if (outcome instanceof ApiError) {
+      // Still there, so nobody is told that it's starting over.
+      await this.#keep.run(true, async (tx) => tx.dropMeta('startOver'))
+      this.#tabs.tell()
+      throw outcome
+    }
+    this.#eraseWith = null
+    void this.sync.poke('hello')
+    return outcome ? { ok: true } : { ok: false, why: 'unsure' }
+  }
+
+  // Asks until there's an answer or the time is up. The token works once, so asking twice is safe.
+  // True once it's erasing, false if nobody knows, and the error if Clover did nothing.
+  async #erase(token: string, until: number, storeId: string): Promise<boolean | ApiError> {
+    let unsure = false
+    for (let tries = 1; ; tries++) {
+      try {
+        await this.api.erase(token)
+        return true
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error
+        if (error.code === 'erasing') return true
+        unsure ||= error.unanswered
+        const passes = error.unanswered || ['starting', 'not_saved', 'no_memory', 'wait'].includes(error.code)
+        if (!passes) {
+          // Its token may have been used by a request whose answer was lost.
+          const began = unsure ? await this.#began(storeId) : false
+          if (began !== null) return began || error
+        }
+        const wait = waitFor(error, tries)
+        if (this.now() + wait / 1000 >= until) return unsure ? false : error
+        await this.#rest(wait)
+      }
+    }
+  }
+
+  // Whether these records are being erased, or were. Null if Clover doesn't say.
+  async #began(storeId: string): Promise<boolean | null> {
+    try {
+      const hello = await this.api.hello()
+      if (hello.state === 'erasing' || hello.previousStoreId === storeId) return true
+      return hello.storeId === storeId ? false : null
+    } catch (error) {
+      if (error instanceof ApiError) return null
+      throw error
+    }
+  }
+
+  // Takes the copy, what's waiting and any restore off this phone. For one whose records a parent erased, once
+  // its person has been told and offered `copyBackup`.
+  async forget() {
+    await this.restorer.drop()
+    await this.sync.forget()
   }
 
   // ---- Joining ----

@@ -17,6 +17,7 @@ const isStorageError = (error: unknown) =>
 export class Keep implements Db {
   state: StorageState
   onState: () => void = () => {}
+  storeId: string | undefined // Which records Clover has, once it has said so
   #db: Db
   #disk: Db | null = null // The full one, for clearing what has been sent since
   #left: number[] = []
@@ -91,6 +92,8 @@ export class Keep implements Db {
         const free = old.filter((one) => !one.running && !used.has(one.id))
         for (const one of free) tx.removeEntry(one.id)
         const store = await tx.meta('store')
+        // Unless Clover has other records now. Then this may be the only copy.
+        if (store && this.storeId && store.storeId !== this.storeId) return false
         if (store) tx.setMeta('store', { ...store, whole: false, trimmed: true })
         return free.length > 0
       })
@@ -106,7 +109,7 @@ export class Keep implements Db {
       // Marked as sent, so they stay as they are on the disk, in case that's what the next page sends.
       for (const one of await from.queue()) into.putWaiting(one.held ? one : { ...one, sent: true })
       for (const one of await from.entriesFrom(0)) into.putEntry(one)
-      for (const name of ['store', 'you', 'settings'] as const) {
+      for (const name of ['store', 'you', 'settings', 'startOver'] as const) {
         const value = await from.meta(name)
         if (value) into.setMeta(name, value)
       }

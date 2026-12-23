@@ -2,6 +2,7 @@
 import { Api } from './api.ts'
 import { openDb } from './db.ts'
 import { openStream, openTabs } from './live.ts'
+import { Shelf } from './shelf.ts'
 import { Clover } from './store.ts'
 
 export async function openClover(): Promise<Clover> {
@@ -11,7 +12,7 @@ export async function openClover(): Promise<Clover> {
   } catch {
     // Some browsers throw instead of leaving it out. `storage` says that nothing is kept.
   }
-  const clover = new Clover({ api: new Api(), db: await openDb(factory), tabs: openTabs, openStream })
+  const clover = new Clover({ api: new Api(), db: await openDb(factory), shelf: new Shelf(factory), tabs: openTabs, openStream })
   const look = () => clover.sync.setVisible(document.visibilityState === 'visible')
   document.addEventListener('visibilitychange', look)
   // Safari can bring back a whole page without a visibility event.
@@ -24,11 +25,17 @@ export async function openClover(): Promise<Clover> {
 }
 
 export { ApiError, type ErrorCode, type PersonAccess } from './api.ts'
+export {
+  mostFileBytes, readBackup, type Backup, type BackupFile, type BackupOptions, type PhoneBackup, type ReadResult,
+} from './backup.ts'
 export type { StorageState } from './keep.ts'
 export { canRun, childrenOf, isFeed, kinds, type SingleKind } from './kinds.ts'
 export type { Held, SaveState, Seen, Waiting } from './model.ts'
+export type { Choices, Match, Plan, Summary } from './plan.ts'
+export type { Ready, Restorer, Restoring, Unready } from './restore.ts'
 export { membersOf } from './shared.ts'
-export type { Clover, Outcome, Receipt, Refusal } from './store.ts'
+export type { End, Pausing, Row } from './shelf.ts'
+export type { Clover, CopyState, Outcome, Receipt, Refusal, StartedOver } from './store.ts'
 export type { Access, Link, Records, SyncState } from './sync.ts'
 export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTime, utcOf, type Day, type Zone } from './time.ts'
 export { elapsedMinutes, maybeForgotten, minutesBetween, sideSeconds } from './timers.ts'
