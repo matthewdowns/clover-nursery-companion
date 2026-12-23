@@ -1,5 +1,6 @@
 // Holds a restore while it's under way, so a reload or a flat battery doesn't end it. It's apart from the
 // phone's copy: filling this one up must never cost the other anything.
+import type { BackupFile } from './backup.ts'
 import { asked, Connection } from './db.ts'
 import type { Item, Numbers } from './plan.ts'
 import type { Entry } from './types.ts'
@@ -35,6 +36,7 @@ export interface Job {
   from: string // The records it came from
   back: boolean // From this phone's own copy
   numbers: Numbers
+  settings?: BackupFile['settings'] // The old Clover's own, for a new one
   count: number
   next: number // The first row that hasn't been sent
   tally: Record<End, number>

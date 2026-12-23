@@ -1,6 +1,7 @@
 // Backup files, what a restore would do, and doing it with a Clover that fails in every way it can.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { firstSettings } from '../../demo/settings.ts'
 import { Crc, mostFileBytes, readBackup, type BackupFile } from '../../src/core/backup.ts'
 import { makePlan, winning, type Here } from '../../src/core/plan.ts'
 import type { Ready, Unready } from '../../src/core/restore.ts'
@@ -45,7 +46,9 @@ check('a backup is the documented file, with every version in order', async ({ c
   const backup = await page.backup({ onProgress: (part) => parts.push(part) })
   const lines = (await backup.file.text()).split('\n')
   assert.equal(lines.pop(), '')
-  assert.deepEqual(JSON.parse(lines[0]!), { format: 'clover-backup', version: 1, storeId: clover.storeId, date: page.now() })
+  assert.deepEqual(JSON.parse(lines[0]!), {
+    format: 'clover-backup', version: 1, storeId: clover.storeId, date: page.now(), settings: { zone: clover.zone, ...firstSettings },
+  })
   assert.equal(JSON.parse(lines.at(-1)!).count, clover.versions.length)
   assert.deepEqual(lines.slice(1, -1).map((one) => JSON.parse(one).seq), clover.versions.map((_, i) => i + 1))
   assert.equal(backup.versions, clover.versions.length)
@@ -400,6 +403,36 @@ check("a file from the phone's copy says what it lacks, and goes back", async ({
   const other = await open(phone(1))
   await restored(other, read.file)
   assert.deepEqual([clover.latest(id)?.note, clover.latest(id)?.rev, clover.latest(waits.id)?.note], ['never sent', 3, 'nor this'])
+})
+
+check("Clover's own settings come along to another Clover, where nobody has touched its own", async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  await logged(page, diaper)
+  await page.sync.poke()
+  const night = { quietStartMinute: 1200, quietEndMinute: 360, nightLight: 'on', feedingGlow: 'on' } as const
+  Object.assign(clover.settings, night, { wifiBand: '5', temperatureOffsetC: -1 })
+  const read = await readBackup((await page.backup()).file)
+  assert.ok(read.ok)
+
+  // Started over: Clover still has its own, and may have been given others since.
+  clover.erased('a000000000000002')
+  clover.versions = []
+  clover.settings.nightLight = 'off'
+  await restored(await open(phone(1)), read.file)
+  assert.equal(clover.settings.nightLight, 'off')
+
+  clover.versions = []
+  clover.storeId = 'a000000000000003'
+  clover.previousStoreId = null
+  clover.settings = { ...firstSettings, quietEndMinute: 390 }
+  const other = await open(phone(1))
+  await restored(other, read.file)
+  assert.deepEqual(clover.settings, { ...firstSettings, ...night, quietEndMinute: 390 })
+
+  // A second file, or the same one again, changes nothing here any more.
+  Object.assign(clover.settings, { feedingGlow: 'off' })
+  await restored(other, read.file)
+  assert.equal(clover.settings.feedingGlow, 'off')
 })
 
 check('put your entries back: the copy goes, then what was waiting', async ({ clover, phone, open }) => {

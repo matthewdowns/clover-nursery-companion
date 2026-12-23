@@ -87,7 +87,7 @@ def store_of(path):
         return json.loads(file.readline())["storeId"]
 
 
-def save(folder, store, versions):
+def save(folder, store, versions, settings):
     """Write today's file, and let go of the oldest ones."""
     folder.mkdir(parents=True, exist_ok=True)
     today, number = f"clover-{date.today()}", 1
@@ -99,7 +99,7 @@ def save(folder, store, versions):
     def line(value):
         return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
 
-    head = {"format": "clover-backup", "version": 1, "storeId": store, "date": int(time.time())}
+    head = {"format": "clover-backup", "version": 1, "storeId": store, "date": int(time.time()), "settings": settings}
     text = b"".join(map(line, [head, *versions]))
     part = path.with_suffix(".part")
     part.write_bytes(text + line({"count": len(versions), "crc32": f"{zlib.crc32(text):08x}"}))
@@ -131,12 +131,14 @@ def main():
     try:
         if new:
             remember(join(clover), token_file)
-        store, versions = records(clover, token_file.read_text().strip())
+        token = token_file.read_text().strip()
+        store, versions = records(clover, token)
+        settings, _ = ask(clover, "settings", token)
     except HTTPError as error:
         if error.code == 401:
             sys.exit(f"Clover doesn't know this computer. To ask to be let in, delete {token_file} and run this again.")
         sys.exit(json.load(error)["error"]["say"])
-    path = save(folder, store, versions)
+    path = save(folder, store, versions, settings)
     print(f"Saved in {path}. Entries: {len({one['id'] for one in versions}):,}")
     if new:
         print(f"To do this every evening at eight, use this line:\n{every_evening(folder, args.address)}")

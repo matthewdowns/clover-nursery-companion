@@ -1,7 +1,7 @@
 // Backup, restore and start over against the real firmware.
 import assert from 'node:assert/strict'
 import { readBackup, type BackupFile } from '../../src/core/backup.ts'
-import type { Ready, Unready } from '../../src/core/restore.ts'
+import { atFirst, type Ready, type Unready } from '../../src/core/restore.ts'
 import { singleIds } from '../../src/core/kinds.ts'
 import type { Entry, NewEntry } from '../../src/core/types.ts'
 import { random, until, type PageOptions } from '../page.ts'
@@ -95,6 +95,8 @@ check('there and back: a new Clover has every version the old one had', async (h
     await other.edit(entry.id, { note: 'Ash was here' })
   }
   await saved(other)
+  const night = { quietStartMinute: 1200, darkLux: 2.5, nightLight: 'on', nightLightLevel: 30, feedingGlow: 'on' } as const
+  await page.api.setSettings({ ...night, temperatureOffsetC: -1.5 }) // The last is this board's own.
   const file = await fileOf(page)
   assert.ok(file.versions.length > 200)
   // On the Clover it came from, nothing happens.
@@ -104,6 +106,8 @@ check('there and back: a new Clover has every version the old one had', async (h
 
   const { board, page: mine } = await fresh(home, "Wren's phone")
   try {
+    const first = await mine.api.settings()
+    assert.deepEqual(first, { ...first, ...atFirst })
     // Somebody opened the settings before the restore, and changed nothing.
     await mine.share('family', { dayStart: 360 })
     await saved(mine)
@@ -121,6 +125,7 @@ check('there and back: a new Clover has every version the old one had', async (h
     assert.ok(after.versions.every((one) => one.phone === 0 || one.kind === 'family'))
     await mine.sync.poke('changes')
     assert.deepEqual([mine.dayStart.value, mine.units.value.volume, mine.units.value.weight], [300, 'oz', 'lb'])
+    assert.deepEqual(await mine.api.settings(), { ...first, ...night })
     // It stays the phone's own Clover: what's logged next is kept as usual.
     await logged(mine, diaper)
     await saved(mine)

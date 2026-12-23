@@ -184,6 +184,7 @@ check('started over without a file: what the other phone still has brings it bac
 check('another Clover: the file on its first page, and then the other phone with what it has', async (kit) => {
   const { robin, ash, api } = await family(kit)
   await log(api, { kind: 'letter', d: { text: 'For the day you can read this.' } } as NewEntry, { kind: 'photo', d: { file: '00000000000000aa-4x3', text: 'First bath' } } as NewEntry)
+  await api.setSettings({ nightLight: 'on', quietStartMinute: 1200 })
   await settled(robin, ash)
   const before = await book(api)
   await goTo(robin, 'data')
@@ -204,10 +205,10 @@ check('another Clover: the file on its first page, and then the other phone with
     // What isn't a whole file says so, in words that help, and adds nothing.
     await choose(jo, Buffer.from('%PDF-1.7 Leaflet'), 'Leaflet.pdf')
     await sees(jo, /That file can’t be put back\. The name of the right one begins with “clover-” and ends with “\.jsonl”\./)
-    await choose(jo, file.buffer.subarray(0, Math.floor(file.buffer.length * 0.7)), file.name)
+    await choose(jo, file.buffer.subarray(0, file.buffer.indexOf('First bath')), file.name)
     await sees(jo, /Which of these is you\?/)
     await tap(jo, 'Ash')
-    await sees(jo, /The end of this file is missing\. What can be read adds \d entr(y|ies)\. If you have a whole one, choose that\./)
+    await sees(jo, /The end of this file is missing\. What can be read adds 3 entries\. If you have a whole one, choose that\./)
     assert.deepEqual(await everything(newApi), [])
 
     await choose(jo, file.buffer, file.name)
@@ -225,7 +226,9 @@ check('another Clover: the file on its first page, and then the other phone with
     assert.deepEqual(await book(newApi), before)
     const { you } = await newApi.hello()
     assert.equal((await everything(newApi)).flatMap((one) => (one.kind === 'person' ? [personOf(one)] : [])).find(({ number }) => number === you!.person)?.name, 'Ash')
-    assert.ok((await newApi.settings()).zone.name) // Nobody was asked where this is, and yet its days don't begin in Greenwich.
+    const { zone, nightLight, quietStartMinute } = await newApi.settings()
+    assert.ok(zone.name) // Nobody was asked where this is, and yet its days don't begin in Greenwich.
+    assert.deepEqual([nightLight, quietStartMinute], ['on', 1200])
 
     // Robin's phone still has the old Clover's log.
     robin.moveTo(next)
@@ -303,6 +306,10 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
 
 check('another Clover, and the other phone alone has what was on the old one', async (kit) => {
   const { robin, ash, api } = await family(kit)
+  await api.setSettings({ nightLight: 'on', quietStartMinute: 1200 })
+  await goTo(ash, 'settings')
+  await sees(ash, /Quiet from 8 pm/)
+  await ash.page.goBack()
   await settled(robin, ash)
   const before = await book(api)
   await kit.board.kill()
@@ -335,6 +342,8 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await tap(fresh, /^Use /)
     await sees(fresh, /Wren/)
     assert.deepEqual(await book(apiOf(fresh.page)), before)
+    const { nightLight, quietStartMinute } = await apiOf(fresh.page).settings()
+    assert.deepEqual([nightLight, quietStartMinute], ['on', 1200])
     for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^(401|50\d) /.test(it)))
   } finally {
     await next.kill()

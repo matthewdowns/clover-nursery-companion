@@ -14,7 +14,7 @@ import { Flowers, wrongCue, wrongWish } from './lights.ts'
 import { Phones, type Place } from './phones.ts'
 import { Radio } from './radio.ts'
 import { airOf, measures, morningAiring, type Measure } from './room.ts'
-import { firstSettings, wrongSetting } from './settings.ts'
+import { wrongSetting } from './settings.ts'
 import { forCare, says, shortened } from './shown.ts'
 
 export type Readings = Partial<Record<Measure, number | Reading> & Pick<Room, 'stuffy' | 'airedAt'>>
@@ -46,7 +46,6 @@ export class DemoClover extends FakeClover {
   readonly phones = new Phones()
   readonly flowers = new Flowers()
   readonly radio: Radio
-  settings: Omit<Settings, 'zone'> = { ...firstSettings }
   sensors: 'all' | 'none' | 'old' = 'all' // Old: they stopped an hour ago.
   readings: Readings = {} // In place of the room's own
   warmth = 21.6 // How warm the room is kept, in °C

@@ -67,6 +67,12 @@ export interface RestorerOptions {
 // How long a page may send before it says again that it's still there. An app that was closed never says so, and whoever
 // opens it again waits this long at most. If two pages do send the same, it costs nothing but time.
 const lease = 6000
+// Clover's own settings that go along to another one, as they are at first (firmware/Clover/src/Device.h). The others
+// belong to the board and its Wi-Fi, or come from the phone.
+export const atFirst = {
+  quietStartMinute: 1140, quietEndMinute: 420, darkLux: 5, lightLux: 15, altitudeM: 0, nightLimitPercent: 7,
+  nightLight: 'off', nightLightLevel: 16, feedingGlow: 'off',
+} as const
 const bytesOf = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
 const good = (one: RestoreResult | undefined) => one?.result === 'saved' || one?.result === 'same'
 const isEnd = (state: Row['state']): state is End => (ends as readonly unknown[]).includes(state)
@@ -110,7 +116,7 @@ export class Restorer {
     if (!copy) return { ok: false, why: 'nothing' }
     if (copy.you && copy.you.role !== 'parent') return { ok: false, why: 'notAllowed' }
     const { storeId, whole, unsent } = copy
-    const about = { storeId, date: copy.at ?? 0, copy: { whole, unsent }, trouble: null, unreadable: 0 }
+    const about = { storeId, date: copy.at ?? 0, copy: { whole, unsent }, settings: copy.settings, trouble: null, unreadable: 0 }
     const versions = copy.entries.map(versionIn).filter((one) => one !== null)
     return this.#plan({ storeId, versions, you: copy.you?.person }, about, true, choices)
   }
@@ -164,7 +170,7 @@ export class Restorer {
     if (page.more || JSON.stringify(ready.numbers) !== JSON.stringify(shown.numbers)) return { ok: false, why: 'changed' }
     const job: Job = {
       key: newId(), storeId: ready.here.storeId, from: ready.source.storeId, back: ready.back, numbers: ready.numbers,
-      count: ready.items.length, next: 0, thinned: 0, state: 'going',
+      count: ready.items.length, next: 0, thinned: 0, state: 'going', ...(ready.isNew && ready.file.settings ? { settings: ready.file.settings } : {}),
       tally: { added: 0, updated: 0, here: ready.already, kept: ready.summary.gone, refused: 0, leftOut: ready.summary.leftOut },
     }
     await shelf.begin(ready.items.map((one, i) => ({ ...one, i, ...(one.change ? { state: 'settle' as const } : {}) })), job)
@@ -436,6 +442,7 @@ export class Restorer {
       await this.#finish(job)
       return null
     }
+    if (!job.next && job.settings) await this.#bring(job.settings)
 
     const batch: Row[] = []
     let bytes = 20
@@ -464,6 +471,19 @@ export class Restorer {
     }
     if (settled.length) await this.#settle(job, settled, job.next + settled.length)
     return settled.length < batch.length ? 'full' : null
+  }
+
+  // The old Clover's own settings, where nobody has touched this one's
+  async #bring(settings: NonNullable<Job['settings']>) {
+    const { api } = this.#at
+    try {
+      const here = await api.settings()
+      const names = Object.keys(atFirst) as (keyof typeof atFirst)[]
+      const theirs = names.filter((name) => here[name] === atFirst[name] && (settings[name] ?? atFirst[name]) !== atFirst[name])
+      if (theirs.length) await api.setSettings(Object.fromEntries(theirs.map((name) => [name, settings[name]])))
+    } catch (error) {
+      if (mayPass(error)) throw error // One that this Clover can't use keeps nothing the family wrote from coming back.
+    }
   }
 
   async #send(versions: Entry[]): Promise<RestoreResult[]> {

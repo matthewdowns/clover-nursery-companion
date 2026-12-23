@@ -239,6 +239,7 @@ export interface Plan {
   askYou: boolean
   numbers: Numbers
   already: number // People and children who are here under another entry, and stay as they are
+  isNew: boolean // Another Clover than it came from, where nobody has logged anything yet
   items: Item[]
 }
 
@@ -336,7 +337,7 @@ export function makePlan(source: Source, here: Here, choices: Choices = {}): Pla
 
   const knowsYou = (choices.you ?? source.you) !== undefined || people.some((one) => one.to === here.you && one.why !== 'free')
   const askYou = !knowsYou && source.storeId !== here.storeId && people.some((one) => one.name)
-  return { summary, people, children: young, askYou, numbers, already: stays, items }
+  return { summary, people, children: young, askYou, numbers, already: stays, isNew: isNew && !known, items }
 }
 
 // The members of the file's shared settings that win: those this Clover lacks, or only has as they were

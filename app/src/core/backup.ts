@@ -3,7 +3,7 @@
 import { ApiError, type Api, type ErrorCode } from './api.ts'
 import type { Tx } from './db.ts'
 import { activeChanges, byEntry, seen } from './model.ts'
-import type { Entry, You } from './types.ts'
+import type { Entry, Settings, You } from './types.ts'
 
 const format = 'clover-backup'
 const formatVersion = 1
@@ -49,6 +49,16 @@ export async function patiently<T>(ask: () => Promise<T>, rest: Pause, most = 6)
   }
 }
 
+// What a backup can do without
+async function ifItCan<T>(ask: () => Promise<T>, rest: Pause): Promise<T | undefined> {
+  try {
+    return await patiently(ask, rest)
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error
+    return undefined
+  }
+}
+
 // ---- Writing ----
 
 export interface Backup {
@@ -77,7 +87,7 @@ interface CopyNote {
   unsent: number
 }
 
-function writer(storeId: string, date: number, copy?: CopyNote) {
+function writer(storeId: string, date: number, settings: Settings | undefined, copy?: CopyNote) {
   const crc = new Crc()
   const parts: Uint8Array<ArrayBuffer>[] = []
   const encoder = new TextEncoder()
@@ -88,7 +98,7 @@ function writer(storeId: string, date: number, copy?: CopyNote) {
     parts.push(bytes)
     return bytes
   }
-  crc.add(line({ format, version: formatVersion, storeId, date, ...(copy ? { copy } : {}) }))
+  crc.add(line({ format, version: formatVersion, storeId, date, settings, copy })) // JSON leaves out what's undefined.
   return {
     add(entry: Entry) {
       crc.add(line(entry))
@@ -113,26 +123,22 @@ export async function backupFrom(
   api: Api, date: number, rest: Pause, { onProgress }: BackupOptions = {},
 ): Promise<Backup> {
   const total = Math.max((await patiently(api.now, rest)).seq, 1)
+  const settings = await ifItCan(api.settings, rest)
   let out: ReturnType<typeof writer> | undefined
   let storeId = ''
   for (let since = 0, more = true; more; ) {
     const page = await patiently(() => api.versions(since), rest)
     storeId ||= page.storeId
     if (page.storeId !== storeId) throw new ApiError('not_found', 0, 'Clover was erased meanwhile.')
-    out ??= writer(storeId, date)
+    out ??= writer(storeId, date, settings)
     for (const one of page.entries) out.add(one)
     more = page.more
     since = page.next
     onProgress?.(more ? Math.min(since / total, 0.99) : 1)
   }
-  let missing: number | null = null
-  try {
-    const { storage } = (await patiently(api.health, rest)) as { storage?: { missing?: unknown } }
-    if (typeof storage?.missing === 'number') missing = storage.missing
-  } catch (error) {
-    if (!(error instanceof ApiError)) throw error
-  }
-  return { ...out!.end(), missing }
+  const health = (await ifItCan(api.health, rest)) as { storage?: { missing?: unknown } } | undefined
+  const missing = health?.storage?.missing
+  return { ...out!.end(), missing: typeof missing === 'number' ? missing : null }
 }
 
 export interface PhoneCopy {
@@ -140,6 +146,7 @@ export interface PhoneCopy {
   you: You | undefined // Who this phone was there
   whole: boolean
   at: number | undefined
+  settings: Settings | undefined
   entries: Entry[]
   unsent: number
   leftOut: number
@@ -152,7 +159,7 @@ export async function phoneCopy(tx: Tx, unsent: boolean): Promise<PhoneCopy | nu
   if (!store) return null
   const stored = new Map((await tx.entriesFrom(0)).map((one) => [one.id, one]))
   const out: PhoneCopy = {
-    storeId: store.storeId, you: store.you, whole: store.whole, at: store.at, entries: [], unsent: 0, leftOut: 0,
+    storeId: store.storeId, you: store.you, whole: store.whole, at: store.at, settings: await tx.meta('settings'), entries: [], unsent: 0, leftOut: 0,
   }
   const mine = byEntry(unsent ? await tx.queue() : [])
   const you = store.you
@@ -178,7 +185,7 @@ export async function phoneCopy(tx: Tx, unsent: boolean): Promise<PhoneCopy | nu
 }
 
 export function backupOfCopy(copy: PhoneCopy, date: number): PhoneBackup {
-  const out = writer(copy.storeId, date, { whole: copy.whole, unsent: copy.unsent })
+  const out = writer(copy.storeId, date, copy.settings, { whole: copy.whole, unsent: copy.unsent })
   const times = copy.entries.filter((one) => !one.removed).map((one) => one.at)
   for (const one of copy.entries) out.add(one)
   return {
@@ -198,6 +205,7 @@ export interface BackupFile {
   storeId: string
   date: number
   copy: CopyNote | null // Set if it was made from a phone's copy
+  settings?: Partial<Record<keyof Settings, unknown>> | undefined // Clover's own, such as its quiet hours
   versions: Entry[]
   // cutShort: the end is missing, as after a broken download. What's there may still be right.
   // damaged: something in it has changed since it was written.
@@ -246,10 +254,11 @@ export async function readBackup(blob: Blob, { onProgress }: BackupOptions = {})
       if (!isObject(value) || value.format !== format || !Number.isInteger(value.version)) return { ok: false, why: 'notBackup' }
       if ((value.version as number) > formatVersion) return { ok: false, why: 'newer' }
       if (!isId(value.storeId)) return { ok: false, why: 'notBackup' }
-      const { copy } = value
+      const { copy, settings } = value
       file = {
         storeId: value.storeId, date: typeof value.date === 'number' ? value.date : 0, versions: [], trouble: null, unreadable: 0,
         copy: isObject(copy) ? { whole: copy.whole === true, unsent: Number(copy.unsent) || 0 } : null,
+        ...(isObject(settings) ? { settings } : {}),
       }
     } else if (footer) {
       after = true
