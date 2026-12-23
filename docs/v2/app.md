@@ -210,7 +210,7 @@ A note never comes within 10 seconds of a save. At night only 1 to 3 appear, and
 | **Still waiting** | The land before sunrise, a closed bud on the dial, or one block. "Waiting for Wren." The buttons are *Write a letter*, *The room* and *They're here*. No countdown |
 | **They're here** | Asks birthday, time, weight and length, all skippable |
 | **Empty** | The picture with nothing on it yet, and "Whenever you're ready." The first tap on *Feed* asks how, and remembers |
-| **Days 0 to 14** | A First days note: "Day 4", with marks for wet, dirty and feeds, by day of life. No targets. "What to expect on day 4" opens sourced text `[REVIEW]` and *Call our doctor* |
+| **Days 0 to 14** | A First days note, "Day 4. What to expect.", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
 | **Day 14** | Said once: "Feeding's settled? You can stop counting whenever you like. Clover will keep the memories." |
 | **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
 | **Back after a long time** | "Lovely to see you." Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
@@ -338,45 +338,48 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | --- | --- |
 | **Breast** | Switching sides stays in the same feed (`switch`). An optional latch note |
 | **Bottle, tube** | Units are for display only: always send ml. Contents carry over. A tube feed looks equal to every other feed |
-| **Solids** | Foods as a list, and how it went. The app works out a first time. The reaction field always shows "Trouble breathing, a swollen face or tongue, or suddenly floppy: call 911" (999 in the UK) and the doctor's button, whatever is typed. Never "safe" `[REVIEW]` |
+| **Solids** | Foods as a list, and how it went. The app works out a first time. The reaction field always shows `reaction(country)` and the doctor's button, whatever is typed. US: "Trouble breathing or swallowing, swollen lips or tongue, or unusual sleepiness: call 911." The UK has its own words, with 999. Never "safe" `[REVIEW]` |
 | **Pump** | Left and right amounts, and whether it was kept |
-| **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows a "worth a call" card for white, grey, red, and black after the first days `[REVIEW]` |
+| **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows a "worth a call" card for white, grey, red, and black after the first days (`coloursWorthACall`) `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
 | **Note** | Can be starred as a question for the doctor, or pinned for the other parent. Up to 240 characters, as on every kind |
 | **Custom** | A name and symbol the family makes, instant or timed, with an optional number and unit. Up to 6 |
 
 An entry can name both of two twins, but the app for v2.0 shows one child.
 
-**Diaper card,** one line in Entry for every diaper and in First days, never set off by what was logged `[REVIEW]`:
+**Diaper card** (`diaperCard`), one line in Entry for every diaper and in First days, never set off by what was logged `[REVIEW]`:
 
 - UK: no pee for 12 hours means 999 or A&E.
-- US: more than 8 hours without urine, with dark urine, a dry mouth and no tears, means call.
+- US: more than 8 hours without pee, with dark pee, a very dry mouth and no tears, means call the doctor now.
 
 ### Medicine
 
 It always opens on what has been given: every dose of anything in the past 24 hours (`GET doses`), large, with the name, amount, clock time, time since and who.
 
+- Until Clover has answered, or while it can't be reached, it never says that nothing was given.
 - *Given before* chips fill the form, then the parent taps Save. The amount is text the parent wrote and is never worked out.
-- **The same name within 6 hours, or another phone's dose in the last 15 minutes:** "Ash logged this at 2:10. Is this the same dose?" with *Same dose* and *Another dose*. That is a question about the log, never advice on timing.
-- **Clover out of reach,** above Save: "This may not show what others logged since 1:15." Save it with `unsent`.
+- **The same name within 6 hours, or another phone's dose in the last 15 minutes:** "Ash logged this at 2:10. Is this the same dose?" with *Same dose* and *Another dose* in place of Save. *Same dose* logs nothing. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
+- **Clover out of reach,** by the list and above Save: "This may not show what others logged since 1:15." Save it with `unsent`.
 - **Uncertain clock:** "Time not certain", no time since, and the parent is asked to type the time.
-- **At the foot:** "Too much, or the wrong one?" with Poison Help 1-800-222-1222 (US) or 111 (UK) `[REVIEW]`.
+- **At the foot:** "Too much, or the wrong one?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
 - The words "next dose", "safe", "due" and "too soon" never appear.
 
 ### Temperature
 
-An age card sits above Save, every time. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link, until both actual and corrected age pass 3 months. The number itself is never coloured or labelled.
+An age card sits above Save, every time. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. Save comes after the card, in the page itself, so nobody saves without passing it.
 
 US card, under 3 months `[REVIEW]`:
 
-> 38 °C (100.4 °F) or higher, or under 36 °C (96.8 °F), needs medical help right away, day or night. If it's low, check twice more within 10 minutes. Under the arm, 37.2 °C (99 °F) counts.
+> **100.4 °F (38 °C) or higher: call the doctor right away, day or night.**
+> Under the arm, 99 °F (37.2 °C) counts too.
+> So does a reading under 96.8 °F (36 °C) that doesn't go up with warming.
 > Don't give fever medicine before Wren has been seen.
-> A normal reading doesn't rule out illness. If Wren seems unwell, call.
+> If how Wren looks or acts isn't normal, call now, whatever the reading.
 > **[Call our doctor]**
 
-The UK card is written separately, with its own numbers and a line about the MenB vaccine. Any other country shows "We don't have a card for your country. Call your doctor for any temperature that worries you."
+The family's own scale comes first. The UK card is written separately, with its own numbers (38 °C under 3 months means 999 or A&E), what to do about a low reading, and a line about the MenB vaccine `[REVIEW]`. Any other country shows "We don't have a card for your country. Call your doctor for any temperature that worries you." A family that hasn't said where it lives gets that advice too, with "We're in the US" and "We're in the UK" below it.
 
-All health cards sit in one data file with their source, country and the date they were checked. A card older than 12 months shows "Checked on" and its date.
+All health texts sit in one file, `src/words/health.ts`, with their source, country, link and the date they were checked, and a tap on "From the NHS" shows the pages. Each was compared with its page on December 23, 2026, and what no source says was left out. That isn't an approval: no pediatrician has read them yet, so each one keeps its `[REVIEW]`. A card older than 12 months shows "Checked on" and its date.
 
 ### Time
 
@@ -447,11 +450,15 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 
 It opens from More, "For the doctor". It's one screen and one printed page (A4 or US Letter).
 
-1. **Questions,** with up to five starred on top. Anyone who can write notes can add one from More, Note, "Ask the doctor".
+1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. Anyone who can write notes can add one here, or from More, Note, "Ask the doctor".
 2. **Since a date** the parent chooses (the last visit, or 7 days). Daily averages over the last 3 and 7 days for feeds, bottle amount, wet and dirty, plus longest sleep. Always with the count: "over 6 logged days".
-3. Medicines and temperatures as written. Weights and lengths.
+   - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
+   - A bottle within 45 minutes of a breast feed is part of that feed, with a footnote.
+3. Medicines and temperatures as written. A medicine given more than six times shows how often and from when to when, and nothing is added up. Weights and lengths.
 4. Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
 5. **After the visit:** measurements, "What they said", and the next date. "What they said" is kept word for word.
+
+On paper, in the look's own letters but black on white, an ordinary visit takes one page with lines to write on. More than that goes on to further pages, because nothing is left out.
 
 There is no list of recommended visits, and never "overdue".
 
@@ -561,18 +568,19 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 **For you,** in Us, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
 
-- US: 988, Postpartum Support International 1-800-944-4773, National Maternal Mental Health Hotline 1-833-852-6262
-- UK: Samaritans 116 123
+- US: National Maternal Mental Health Hotline 1-833-852-6262, 988, Postpartum Support International 1-800-944-4773
+- UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
+- Anywhere else: [findahelpline.com](https://findahelpline.com), which lists them by country
 
-**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`: "Put Wren down on their back in the crib. Close the door. Take 10 or 15 minutes. Crying won't hurt them, and a break can help you both." Then call buttons: the other parent, the doctor, a helpline. Nothing is recorded.
+**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. "Crying won't hurt them" was in the first draft, but no official page says it.
 
 ## Growth
 
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields.
-- One plain graph for each: the family's own points joined by a line. No curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
+- One plain graph for each: the family's own points joined by a line, drawn in the look's own way. A small change never fills it. No curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
 - "Percentile your doctor gave you" is optional text beside the point.
-- Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose weight at first. Your midwife or doctor will tell you how it's going." `[REVIEW]`
+- Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
 
 ## The Book
