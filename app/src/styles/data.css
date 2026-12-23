@@ -119,7 +119,7 @@ ul.tells li + li { margin-top: 7px; }
 @keyframes drive { 0%, 100% { translate: 0 2px; } 50% { translate: 0; } }
 
 /* The log, day by day */
-.log-days { height: 184px; position: relative; padding: 24px 0 calc(15px + 19 * var(--px)); }
+.log-days { height: clamp(130px, 20vh, 184px); position: relative; padding: 24px 0 calc(15px + 19 * var(--px)); }
 .log-days svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .log-days .have { fill: var(--held); }
 .log-days .added { fill: var(--lamp); }
