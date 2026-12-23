@@ -488,6 +488,15 @@ check('live: hears changes, opens again, and asks in turn when all places are ta
   assert.ok(clover.asked.includes('GET now'))
 })
 
+check('live: a phone that was asleep hears of new quiet hours', async ({ clover, phone, open }) => {
+  const page = await open(phone(1), { openStream: clover.stream })
+  await until(() => page.state.value.link === 'live', 'live')
+  page.sync.setVisible(false)
+  clover.settings.quietStartMinute = 1200
+  page.sync.setVisible(true)
+  await until(() => page.state.value.settings?.quietStartMinute === 1200, 'the new quiet hours')
+})
+
 check("live: a stream that never says anything doesn't keep a phone waiting", async ({ clover, phone, open }) => {
   clover.liveSilent = true
   const [page, other] = [await open(phone(1), { openStream: clover.stream, firstWithin: 200 }), await open(phone(2))]
