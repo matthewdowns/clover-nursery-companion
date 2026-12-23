@@ -11,7 +11,7 @@ import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
-import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
+import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
 import { asking as waiting } from '../join/asking.ts'
 import { note, opened, type Note } from './notes.ts'
@@ -46,8 +46,9 @@ const shown = computed((): Shown | undefined => {
   if (mine && younger(mine.made, 10)) return { is: 'receipt' }
 
   const held = clover.held.value[0]
+  const job = clover.restorer.state.value
   const seen = held && clover.entries.value.get(held.id)
-  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value)
+  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
 
   // Someone stands there with a phone in their hand, and their request lasts ten minutes.
@@ -96,6 +97,7 @@ function remedy(act: Remedy, n = 0) {
     case 'data': return open('data')
     case 'settings': return open('clover')
     case 'us': return open('us')
+    case 'restore': return open('restore')
   }
 }
 
