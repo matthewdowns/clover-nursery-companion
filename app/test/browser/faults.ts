@@ -45,8 +45,15 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     const wide = Math.max(box.width, row.width) + room('left') + room('right'), high = Math.max(box.height, row.height) + room('top') + room('bottom')
     if (wide < 43.5 || high < 43.5) found.add(`small to touch, ${Math.round(wide)} by ${Math.round(high)}: ${el.ariaLabel || el.textContent || el.id}`)
   }
-  const beside = document.querySelector('[data-size=usual] .sheet > .body:not(:has(.sizes)):has(> .digits-pad)')
-  if (innerHeight < 500 && beside && beside.scrollHeight > beside.clientHeight + 1) found.add('scrolls beside the digits')
+  // On its side, a phone shows all the digits, and what they're for, without scrolling.
+  const sheet = [...document.querySelectorAll('[data-size=usual] .over:not(.leaving) > .sheet')].at(-1)
+  if (innerHeight < 500 && sheet) {
+    const end = (selector: string) => Math.max(0, ...[...sheet.querySelectorAll(selector)].map((el) => el.getBoundingClientRect().bottom))
+    const beside = sheet.querySelector(':scope > .body:not(:has(.sizes)):has(> .digits-pad)')
+    if (beside && beside.scrollHeight > beside.clientHeight + 1) found.add('scrolls beside the digits')
+    if (end('.digits-pad:not([inert] *) button') > innerHeight) found.add('digits out of sight')
+    if (end('.sizes button, .fever') > (sheet.querySelector(':scope > .foot')?.getBoundingClientRect().top ?? innerHeight) + 1) found.add('lies under Save')
+  }
   return [...found]
 }, within)
 
