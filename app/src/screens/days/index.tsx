@@ -22,10 +22,11 @@ function fit(box: HTMLElement) {
   const [leaves, sheet] = ['.pages', '.picked'].map((one) => box.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
   const { paddingTop, paddingBottom } = getComputedStyle(box)
   const [w, h] = [leaves.clientWidth, box.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)]
-  const free = h - (sheet.offsetLeft ? 0 : clamp(h * 0.38, 190, 430)) - leaves.offsetTop - (look.value === 'hills' ? 38 : 12) // The hills have their hours below them.
+  const beside = sheet.offsetLeft > 0
+  const free = h - (beside ? 0 : clamp(h * 0.38, 190, 430)) - leaves.offsetTop - (look.value === 'hills' ? 38 : 12) // The hills have their hours below them.
   const bloom = look.value === 'bloom'
   const cell = (w - 12) / 7
-  room.value = bloom ? clamp(Math.round(free / cell), 4, w > 480 ? 7 : 5) : clamp(Math.floor(free / 44), 5, 14)
+  room.value = bloom ? clamp(Math.round(free / cell), 4, w > 480 ? 7 : 5) : clamp(Math.floor(free / 44), beside ? 3 : 5, 14)
   box.style.setProperty('--row', `${Math.floor(clamp(free / room.value, 44, bloom ? cell * 1.08 : 50))}px`)
 }
 
