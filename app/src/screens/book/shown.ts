@@ -13,9 +13,9 @@ import type { Days, Stretch } from './stretch.ts'
 
 const noon = 43_200
 export const middle = (n: number) => dayOf(n).from + noon // A moment that's surely on this day
-export const datesOf = ({ from, to, over }: Pick<Month, 'from' | 'to' | 'over'>) => dates(middle(from), over ? middle(to - 1) : undefined, local.value)
+const datesOf = ({ from, to, over }: Pick<Month, 'from' | 'to' | 'over'>) => dates(middle(from), over ? middle(to - 1) : undefined, local.value)
 
-export interface Shows extends Omit<Plated, 'days'> {
+interface Shows extends Omit<Plated, 'days'> {
   title: string
   dates: string
   parts: readonly Days[] // Oldest first

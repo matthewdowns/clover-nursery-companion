@@ -31,7 +31,7 @@ const joys = /\b(walk|stroll|outing|story|book|song|swim|dance|cuddle|game|picni
 const joyful = /\b(walk|outside|outdoors|fresh air|swimming|singing|dancing|reading|music|play|playtime|park|playground|garden|beach|zoo|library|skin.to.skin)\b/i
 const owned = ({ name, n }: { name: string; n: number }) => (joys.test(name) ? [some(n, lower(name))] : joyful.test(name) ? [`${lower(name)} ${times(n)}`] : [])
 
-export interface Glad {
+interface Glad {
   baths: number
   own: readonly { name: string; n: number }[] // All that the family keeps track of itself
   foods: readonly string[] // Tasted for the first time
