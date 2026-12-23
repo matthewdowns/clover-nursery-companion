@@ -69,14 +69,19 @@
 .care .padfold > div { min-height: 0; overflow: hidden; }
 .sheet .body > .padfold.folded { grid-template-rows: 0fr; opacity: 0; margin: -10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .care .padfold { transition: none !important; } }
-/* With more than one child it says for whom, and there's a switch. All the keys still fit on a small phone. */
+/* With more than one child it says for whom, and there's a switch. All the keys still fit on a small phone, and so does large text. */
 @media (max-height: 700px) {
-  .care.temperature:has(.ofwhom) > header { padding-block: 10px 0; }
+  .care.temperature:has(.ofwhom) > header, [data-size=large] .care.temperature > header { padding-block: 10px 0; }
   .care.temperature:has(.ofwhom) > header h2 { font-size: min(calc(36 * var(--px)), var(--narrow, 9.4vw)); line-height: 1.1; }
   [data-look=bloom] .care.temperature { --narrow: 7.1vw; }
-  .care.temperature .ofwhom ~ .reading { margin-top: 0; }
-  .care.temperature .ofwhom ~ .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
-  .care.temperature .ofwhom ~ .reading .fever { margin-top: 2px; }
+  .care.temperature .ofwhom ~ .reading, [data-size=large] .care.temperature .reading { margin-top: 0; }
+  .care.temperature .ofwhom ~ .reading .typed, [data-size=large] .care.temperature .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
+  .care.temperature .ofwhom ~ .reading .fever, [data-size=large] .care.temperature .fever { margin-top: 2px; }
+}
+@media (max-height: 340px) {
+  .care.temperature > header { padding-block: 10px 0; }
+  .care.temperature .reading .typed { padding-top: 0; font-size: calc(54 * var(--px)); }
+  .care.temperature .fever { margin-top: 2px; }
 }
 @media (max-height: 600px) {
   .care.temperature .ofwhom ~ .padfold .digits-pad { gap: 5px; }
