@@ -189,22 +189,18 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 ### 1. Test the XIAO on its own
 
 1. Click the antenna onto the small round socket. Press straight down, once. The socket wears out quickly.
-2. Plug the XIAO into a computer, open Clover's install page there in Chrome or Edge, and follow it. When it asks for the lights, say that they aren't soldered on yet.
+2. Plug the XIAO into a computer, open Clover's [install page](firmware.md#the-install-page) there in Chrome or Edge, and follow it. **It isn't published yet,** so use the commands below until it is. When it asks for the lights, say that they aren't soldered on yet.
 3. "Clover is home" means that the XIAO works. Print its card, then unplug it.
 
-**With commands instead,** if you'd rather, or if your copy of this project has no install page yet:
+**The commands.** Steps 8 and 9 and the bench checks use them too, so set them up even if you used the page.
 
-1. Make a file called `device.local.json` in the main Clover folder, next to `device.example.json`. (If you keep a separate family folder, use its `device.json`.) Put this in it:
+1. Install [Python](https://www.python.org/downloads/) 3.10 or newer, [Node 24](https://nodejs.org), and the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or Arduino IDE 2. On Windows, type `py` instead of `python3`.
+2. [Download this project](https://github.com/matthewdowns/clover-nursery-companion/archive/refs/heads/main.zip), unpack it and open a terminal in its folder.
+3. Plug in the XIAO. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload --erase`. That clears the program a new XIAO comes with. **Leave `--erase` out from then on:** it erases Clover's records too.
+4. Print the card for Clover's setup hotspot, `build/hotspot-card.html`. It has the password.
+5. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works. Unplug it.
 
-   ```json
-   {
-     "lights": { "plates": [1, 6, 1, 6], "milliampsPerChannel": 18, "capMilliamps": 150 }
-   }
-   ```
-
-   The example file shows the other settings, such as your time zone. The build makes a password for Clover's setup hotspot, and a card to print with it: `build/hotspot-card.html`.
-2. Install [Node 24](https://nodejs.org), which builds the app that Clover serves. Plug the XIAO into the computer. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload`.
-3. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works. Unplug it.
+The settings fit the listed parts. To change one, copy `device.example.json` to `device.local.json`, edit that and upload again. `"plates": []` means no lights. (If you keep a separate family folder, use its `device.json`.)
 
 ### 2. Prepare the board
 
@@ -385,7 +381,7 @@ Add them **one at a time**. After each one:
 
 1. With no power, check the resistance from **Q4 to Q5** and from **Q4 to Q6**. Each must be **at least 1.1 kΩ**. With every board fitted it should be about 1.2 kΩ. Lower than 1.1 kΩ, the chips can't pull the wires down properly: leave one sensor out, or remove the pull-up resistors from one board.
 2. Check that Q4, Q5, Q6 and Q7 don't beep with each other.
-3. Plug into the computer, open the monitor and type `i2c scan`. The new address should appear.
+3. Plug into the computer, run `python3 tools/v2.py monitor` and type `i2c scan`. The new address should appear.
 4. Unplug before you solder again.
 
 | Address | Part |
