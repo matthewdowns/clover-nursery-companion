@@ -28,7 +28,7 @@ export const plugIn = 'Plug the board into this computer.'
 export const pluggedIn = 'It’s plugged in'
 
 export const list = 'Now show me which one it is.'
-export const listWhy = 'Your browser opens a list of what’s plugged in. Clover’s board has this long name. Pick it, then press Connect.'
+export const listWhy = 'Your browser opens a list of what’s plugged in. The name of Clover’s board begins like this. Pick it, then press Connect.'
 export const boardName = 'USB JTAG/serial debug unit'
 export const wantsTo = (host: string) => `${host} wants to connect to a serial port`
 export const [connect, cancel] = ['Connect', 'Cancel']
