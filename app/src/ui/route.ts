@@ -40,6 +40,9 @@ export function go(tab: Tab, day?: string) {
   else show({ tab, day, over: [] }, was.tab === 'today' && tab !== 'today')
 }
 
+// To a day that something led to, such as the search. Back leads to that again.
+export const goBeyond = (day: string) => show({ tab: 'days', day, over: [] }, true)
+
 export const open = (sheet: string) => show({ ...place.value, over: [...place.value.over, sheet] }, true)
 
 // Puts another sheet in place of the one on top.

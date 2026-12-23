@@ -10,7 +10,7 @@ export interface Drawn {
   diapers: { id: string; t: number }[]
 }
 
-export function drawnOf(log: Log, { hours }: Line): Drawn {
+export function drawnOf(log: Log, { hours }: Pick<Line, 'hours'>): Drawn {
   // When the clocks go back in between, the end reads earlier than the start.
   const end = (one: Entry) => (one.running ? Infinity : Math.max(hours(one.at), hours(endOf(one))))
   return {

@@ -19,10 +19,12 @@ const daily = new Set<Kind>([
   'breast', 'bottle', 'tube', 'solids', 'pump', 'diaper', 'sleep', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'custom', 'growth', 'first', 'visit',
 ])
 
+export const isDaily = (one: Entry, child: number) => !one.removed && daily.has(one.kind) && childrenOf(one).includes(child)
+
 export function logOf(entries: Iterable<Entry>, child: number): Log {
   const log: Log = { feeds: [], sleeps: [], diapers: [], others: [] }
   for (const one of entries) {
-    if (one.removed || !daily.has(one.kind) || !childrenOf(one).includes(child)) continue
+    if (!isDaily(one, child)) continue
     if (isFeed(one.kind)) log.feeds.push(one as Feed)
     else if (one.kind === 'sleep') log.sleeps.push(one)
     else if (one.kind === 'diaper') log.diapers.push(one)
