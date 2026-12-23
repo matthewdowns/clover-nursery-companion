@@ -8,6 +8,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { diaryDate, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search } from '../../words/days.ts'
+import { gone } from '../../words/entry.ts'
 import { dateOf } from './calendar.ts'
 import { itemOf, whoOf } from './day.ts'
 import { marked, matches, sentencesOf, wordsIn } from './find.ts'
@@ -175,6 +176,7 @@ export function Search() {
         {offline.value && <p class="aside">{findOffline}</p>}
         <i ref={end} />
       </div>
+      {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.title}</button>}
     </Sheet>
   )
 }

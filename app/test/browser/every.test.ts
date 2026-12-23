@@ -23,11 +23,11 @@ const screens: Partial<Record<State, string[]>> = {
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],
   helper: ['', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note'],
-  nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: [''], twins: [''],
+  nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: ['', 'more'], twins: [''],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T19:10', night: '2026-12-22T02:40' }
 // What stands beside each other once there's room for it. The sheets look the same there as on a phone.
-const wide: Partial<Record<State, string[]>> = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: [''] }
+const wide: Partial<Record<State, string[]>> = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: ['', 'more'] }
 const sizes = [
   { width: 320, height: 568, text: 'phone', of: screens }, { width: 390, height: 844, text: 'phone', of: screens }, { width: 390, height: 844, text: 'largest', of: screens },
   { width: 844, height: 390, text: 'phone', of: wide }, { width: 820, height: 1180, text: 'phone', of: wide }, { width: 1100, height: 820, text: 'phone', of: wide },

@@ -12,5 +12,5 @@ export const doorWords = {
   room: { name: 'Room', small: '' },
   us: { name: 'Us', small: '' },
   doctor: { name: 'For the doctor', small: 'The last two weeks on one page' },
-  settings: { name: 'Settings', small: 'Looks, family, lights' },
+  settings: { name: 'Settings', small: 'Looks, family, phones' },
 } as const

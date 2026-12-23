@@ -82,6 +82,12 @@ export const expecting = computed(() => !!child.value && !child.value.born)
 // The flowers on the wall: both, only the left one, or none if Clover was built without
 export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
 
+// This Clover was built without its air sensor and without its lights.
+export const bare = computed(() => {
+  const room = clover.state.value.now?.room
+  return !!room && !flowers.value.length && [room.temperatureC, room.humidityPercent, room.co2Ppm].every(({ quality, age }) => quality === 'missing' && age === null)
+})
+
 const units = said(() => clover.units.value)
 export const local = computed((): Local => ({ zone: clover.zone.value, units: units.value, twelve: twelveHours(choices.value), language: navigator.language }))
 
@@ -225,7 +231,9 @@ export function begin(one: Clover) {
   effect(() => {
     void again.value
     const next = wanted.value
-    if (waking.value || touching.value || place.value.over.length || next === time.peek()) return
+    // A page that opened on a sheet, as after a reload, had to guess. Until someone touches it, it may still learn better.
+    const reading = place.value.over.length > 0 && touched > -Infinity
+    if (waking.value || touching.value || reading || next === time.peek()) return
     const left = next === 'night' ? touched + calm - performance.now() : 0
     if (left <= 0) return untracked(() => turn(next, next === 'day' ? dawn : dusk))
     const later = setTimeout(() => { again.value++ }, left)

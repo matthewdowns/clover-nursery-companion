@@ -28,6 +28,7 @@
 .kinds button { min-height: 78px; padding: 10px 4px 9px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
 .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .doors button { min-height: 60px; padding: 8px 16px; border-radius: var(--corner); background: var(--line); text-align: left; }
+.doors button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .doors b, .doors small { display: block; }
 .doors b { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
 .doors small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }

@@ -1,6 +1,6 @@
 // Everything else there is to log, and the doors to the other places
 import type { NewEntry } from '../core/index.ts'
-import { baby, expecting, items, night, off, roomNow, setNight } from '../state.ts'
+import { baby, bare, expecting, items, night, off, roomNow, setNight } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
 import { shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
@@ -29,7 +29,7 @@ const words = (corner: { bold?: string; rest: string } | undefined) => corner &&
 
 export function More() {
   const doors = [
-    { sheet: 'room', ...doorWords.room, small: words(roomNow.value) },
+    ...(bare.value ? [] : [{ sheet: 'room', ...doorWords.room, small: words(roomNow.value) }]),
     { sheet: 'us', ...doorWords.us, small: words(baby.value) },
     { sheet: 'doctor', ...doorWords.doctor },
     { sheet: 'settings', ...doorWords.settings },
