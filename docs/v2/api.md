@@ -477,7 +477,7 @@ Clover remembers only the last erase. A phone that missed two sees an ID it does
 
 | Request | Query | Reply |
 | --- | --- | --- |
-| `GET now` | | The home screen in one reply: `seq`, `utc`, `zone` (Clover's timezone, as in [`settings`](#settings)), `room`, `running`, `last` (`feed`, `diaper`, `sleep`, `pump`), `also` (only with more than one child: the last feed, diaper and sleep of each that `last` doesn't have), `night`, `lights` (as [`GET lights`](#lights)), `entries`, `storage` |
+| `GET now` | | The home screen in one reply: `seq`, `utc`, `timeQuality`, `zone` (Clover's timezone, as in [`settings`](#settings)), `room`, `running`, `last` (`feed`, `diaper`, `sleep`, `pump`), `also` (only with more than one child: the last feed, diaper and sleep of each that `last` doesn't have), `night`, `lights` (as [`GET lights`](#lights)), `entries`, `storage` |
 | `GET changes` | `since` (a `seq`), `limit` (200, at most 500), `versions=all` | `{storeId, entries, next, more}`: the latest version of everything that changed after `since`, removed entries too. `versions=all` gives every version, as a backup needs. |
 | `GET entries` | `from`, `to`, `kind`, `child`, `text`, `limit` (50, at most 200), `before` | `{entries, next}`, newest first, without removed ones. Send `next` as `before` for the next page. |
 | `GET entries/<id>/history` | `since` | `{versions, next, more}`, oldest first. While `more` is true, send `next` as `since`. |
@@ -519,7 +519,7 @@ An event stream that says **that** something changed, never what. The page then 
 | --- | --- |
 | `change`, with `{"seq"}`. Always the first event. | `changes` |
 | `settings` | `settings`. Helpers aren't told, and see a new `zone` the next time they ask for `now`. |
-| `room`, every 15 seconds | `now` |
+| `room`, every 15 seconds, and at once when Clover's clock was put right | `now` |
 | `health` | `health` |
 | `access`: a phone asked to join, or the list changed | `access` |
 | `lights` | `lights` |

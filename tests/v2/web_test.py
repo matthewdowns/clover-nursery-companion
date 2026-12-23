@@ -151,7 +151,10 @@ class Stream:
         until = time.monotonic() + PATIENCE
         while wanted not in self.text:
             self.phone.settimeout(max(0.01, until - time.monotonic()))
-            part = self.phone.recv(4096)  # Times out if it never comes
+            try:
+                part = self.phone.recv(4096)
+            except socket.timeout:
+                raise AssertionError(f"{wanted!r} never came: {self.text!r}") from None
             assert part, f"the stream closed before {wanted!r}: {self.text!r}"
             self.text += part.decode()
         seen, self.text = self.text.split(wanted, 1)
@@ -302,6 +305,18 @@ def pages(clover):
     assert clover.ask("GET", "/", {"If-None-Match": fields["etag"]})[::2] == (304, b"")
 
 
+def crowd(clover):
+    """Two phones open the app at the same moment. That's more connections than Clover has, and each gets its answer."""
+    for _ in range(3):
+        phones = [clover.open() for _ in range(14)]
+        time.sleep(0.1)  # On Wi-Fi, each asks a moment after it was let in.
+        for phone in phones:
+            phone.sendall(f"GET /api/v2/hello HTTP/1.1\r\nHost: {clover.host}\r\n\r\n".encode())
+        for phone in phones:
+            assert answer(phone)[0] == 200
+            phone.close()
+
+
 def streams(clover, token):
     cookie = {"Cookie": f"clover={token}"}
     listening = [Stream(clover, cookie, f"tab{i}") for i in range(4)]
@@ -311,8 +326,8 @@ def streams(clover, token):
     assert fields["retry-after"] == "10", fields
 
     # A saved entry reaches all four, and other requests are still answered.
-    change = {"op": "create", "entry": {"id": "00000000abcdef01", "kind": "diaper", "at": int(time.time()), "zone": 0,
-                                         "d": {}}}
+    change = {"op": "create", "entry": {"id": "00000000abcdef01", "kind": "diaper", "at": int(time.time()) - 3600,
+                                         "zone": 0, "d": {}}}
     status, _, reply = clover.ask("POST", "/api/v2/changes", cookie, {"changes": [change]})
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
     for stream in listening:
@@ -328,12 +343,21 @@ def streams(clover, token):
         stream.until("event: lights")
 
     # A page that reloads takes its own place, however often, without a fifth being let in.
-    for _ in range(8):
+    for quickly in [False] * 8 + [True] * 12:
         again = Stream(clover, cookie, "tab0")
-        again.until("event: change")
-        assert closed(listening[0].phone)
+        assert "200 OK" in again.until("retry: 2000" if quickly else "event: change")
+        assert quickly or closed(listening[0].phone)
         listening[0].phone.close()
         listening[0] = again
+    again.until("event: change")
+    # When the clock is put right, pages hear at once, and not only when they ask for the room again.
+    clover.said("Wi-Fi: joined")
+    opened = time.monotonic()
+    again = listening[0] = Stream(clover, cookie, "tab0")
+    again.until("event: change")
+    clover.type(time.strftime("!ntp %Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    again.until("event: room")
+    assert time.monotonic() - opened < 14
     clover.refused(503, "live_full", "GET", "/api/v2/live?tab=tab4", cookie)
 
     # A phone that leaves makes room.
@@ -412,7 +436,7 @@ def others(clover, token):
     listening.text = ""
     assert clover.ask("POST", "/api/v2/lights", second, {"scene": "off"})[0] == 200
     listening.until("event: lights")
-    bottle = {"op": "create", "entry": {"id": "00000000abcde201", "kind": "bottle", "at": int(time.time()), "zone": 0,
+    bottle = {"op": "create", "entry": {"id": "00000000abcde201", "kind": "bottle", "at": int(time.time()) - 60, "zone": 0,
                                         "d": {"ml": 90}}}
     status, _, reply = clover.ask("POST", "/api/v2/changes", helper, {"changes": [bottle]})
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
@@ -429,7 +453,7 @@ def others(clover, token):
     status, fields, made = clover.ask("POST", "/api/v2/access/key", parent, {"name": "Button", "may": ["diaper"]})
     assert status == 200 and "set-cookie" not in fields, made
     bearer = {"Authorization": f"Bearer {made['key']}", "Origin": None}
-    diaper = {"op": "create", "entry": {"id": "00000000abcde202", "kind": "diaper", "at": int(time.time()), "zone": 0,
+    diaper = {"op": "create", "entry": {"id": "00000000abcde202", "kind": "diaper", "at": int(time.time()) - 60, "zone": 0,
                                         "d": {}}}
     status, _, reply = clover.ask("POST", "/api/v2/changes", bearer, {"changes": [diaper]})
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
@@ -736,6 +760,7 @@ def main():
             token = joins(clover)
             family(clover, token)
             pages(clover)
+            crowd(clover)
             streams(clover, token)
             others(clover, token)
             speaks(clover, token)

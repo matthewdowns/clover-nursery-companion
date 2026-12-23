@@ -221,6 +221,7 @@ export interface Cue {
 export interface Now {
   seq: number
   utc: number | null
+  timeQuality?: TimeQuality
   zone?: ZoneSetting
   room?: Room
   running?: Entry[]

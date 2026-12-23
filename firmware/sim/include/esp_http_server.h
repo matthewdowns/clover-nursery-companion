@@ -74,5 +74,6 @@ esp_err_t httpd_resp_set_type(httpd_req_t* r, const char* type);
 esp_err_t httpd_resp_send(httpd_req_t* r, const char* buf, ssize_t buf_len);
 esp_err_t httpd_queue_work(httpd_handle_t handle, httpd_work_fn_t work, void* arg);
 esp_err_t httpd_sess_trigger_close(httpd_handle_t handle, int sockfd);
+esp_err_t httpd_get_client_list(httpd_handle_t handle, size_t* fds, int* client_fds);
 esp_err_t httpd_sess_set_recv_override(httpd_handle_t handle, int sockfd, httpd_recv_func_t recv_func);
 void* httpd_get_global_user_ctx(httpd_handle_t handle);

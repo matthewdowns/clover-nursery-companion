@@ -391,10 +391,20 @@ def bundle_source(folder):
         # The app's page says that it looks for a newer one by itself. So a phone can open it where Clover isn't.
         fixed = "true" if FIXED_NAME.fullmatch(file.name) or b'<meta name="kept"' in plain else "false"
         shown = {"/index.html": "/", "/setup.html": "/setup"}.get(path, path)
-        table.append(f'    {{"{shown}", "{TYPES[file.suffix]}", "\\"{tag}\\"", {fixed}, {name}, sizeof {name}}},')
+        within = script_hash(plain) if file.suffix == ".html" else None
+        script = f'"{within}"' if within else "nullptr"
+        table.append(f'    {{"{shown}", "{TYPES[file.suffix]}", "\\"{tag}\\"", {fixed}, {name}, sizeof {name}, {script}}},')
     lines += ["const BundleFile bundle[] = {", *table, "};",
               "const uint32_t bundleCount = sizeof bundle / sizeof bundle[0];", "", "}  // namespace clover", ""]
     return "\n".join(lines)
+
+
+def script_hash(page):
+    """How a security policy names the one script that a page has inside it, or None."""
+    found = re.findall(rb"<script>(.*?)</script>", page, re.S)
+    if len(found) > 1:
+        sys.exit("Only one script may stand in a page. The others need files of their own.")
+    return f"'sha256-{base64.b64encode(hashlib.sha256(found[0]).digest()).decode()}'" if found else None
 
 
 def bundle_tags(source):

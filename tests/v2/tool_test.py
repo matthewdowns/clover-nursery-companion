@@ -78,8 +78,18 @@ def kept_pages():
         assert kept["/"] and kept["/a/app-ABCD1234.js"] and not kept["/icon.svg"] and not kept["/setup"], kept
 
 
+def named_scripts():
+    """The security policy names the script inside a page by its hash, as browsers count it."""
+    # The example in the W3C's Content Security Policy Level 3
+    assert v2.script_hash(b"<p>Hi<script>alert('Hello, world.');</script>") == \
+        "'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='"
+    assert v2.script_hash(b'<script src="/a.js"></script>') is None
+    assert " nullptr}," in v2.bundle_source(v2.APP_STUB)
+
+
 def main():
     one_address()
+    named_scripts()
     one_limit()
     one_image()
     reads_utf8()

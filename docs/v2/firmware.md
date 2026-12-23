@@ -351,7 +351,7 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 
 The [API](api.md) and the app's page. Until the real app is built, the page is a stub from [firmware/app-stub](../../firmware/app-stub/), compiled into the firmware. The [setup page](#setup-hotspot) is always beside it. After changing either, run `tools/v2.py bundle`. `--app-dir` puts in another folder of files for one build.
 
-- Up to 10 connections, 4 of them event streams. The one used longest ago makes way for a new one.
+- Up to 10 connections, 4 of them event streams. When all are taken, the next phone waits a moment, and Clover closes the one that has been idle for longest. It never closes one with a request waiting in it: ESP-IDF's own way does, and when two phones opened the app at once, one of them could go without a file. A phone leaves nothing to chance either: a page that lost a file loads again.
 - One request is handled at a time, and each has [a deadline](api.md#rules-for-every-request), so no phone can hold the server.
 - Buffers live in PSRAM. Replies are sent whole.
 - **Phones keep the app for a year:** each file with a hash in its name, and the page too, because it [looks for a newer one itself](app.md#sync-and-offline). So the app opens at once, and also where Clover isn't. A phone that kept an old page but lost its script gets a few words of script that fetch the page of now. The stub and the setup page are never kept.

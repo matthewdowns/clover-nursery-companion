@@ -11,6 +11,7 @@
 #include "store/Settings.h"
 #include "store/StoreTask.h"
 #include "store/VocSave.h"
+#include "web/Idle.h"
 #include "web/Patience.h"
 
 using namespace clover;
@@ -435,6 +436,26 @@ void patienceTests() {
   }
 }
 
+void idleTests() {
+  const uint32_t start = UINT32_MAX - 1000;  // Across millis() rolling over
+  Idle idle;
+  idle.opened(5, start);
+  idle.answered(6, start);
+  idle.answered(7, start + 100);
+  const int all[] = {5, 6, 7};
+  assert(idle.longest(all, 3, start + Idle::askedMs - 1) == -1);  // Each may still be in use.
+  assert(idle.longest(all, 3, start + Idle::askedMs) == 6);
+  assert(idle.longest(all, 3, start + Idle::askedMs + 200) == 6);  // Not 7, which was used since
+  assert(idle.longest(all + 2, 1, start + Idle::askedMs + 200) == 7 && idle.longest(all, 0, start + 9000) == -1);
+  assert(idle.longest(all, 1, start + Idle::silentMs - 1) == -1);  // A silent one gets more time for its first request.
+  assert(idle.longest(all, 1, start + Idle::silentMs) == 5);
+  idle.answered(6, start + 5000);
+  assert(idle.longest(all, 3, start + 5001) == 5);
+  // After many others, one that nothing is remembered of has been idle for longest.
+  for (int fd = 20; fd < 60; ++fd) idle.answered(fd, start + 6000);
+  assert(idle.longest(all, 3, start + 6001) == 5);
+}
+
 // The case is warmer than the room. Its humidity is corrected with its temperature.
 void humidityTests() {
   assert(fabsf(stcc4::humidityAt(50, 25, 25) - 50) < 0.01f);
@@ -458,6 +479,7 @@ int main() {
   spaceTests();
   stuffyTests();
   patienceTests();
+  idleTests();
   humidityTests();
   puts("v2 settings and history tests passed");
 }

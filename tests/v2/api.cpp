@@ -299,7 +299,7 @@ void helperTests() {
     assert(clover.post(path, "{}", jo) == 403);
   }
   assert(clover.get("hello", jo) == 200 && clover.says(R"("may":["bottle","sleep"],"ends":1798040000)"));
-  assert(clover.get("now", jo) == 200 && clover.says("\"ml\":90") && clover.says("\"kind\":\"sleep\"") && clover.says("\"room\""));
+  assert(clover.get("now", jo) == 200 && clover.says("\"timeQuality\":\"clock\"") && clover.says("\"ml\":90") && clover.says("\"kind\":\"sleep\"") && clover.says("\"room\""));
   assert(clover.says("\"zone\":{\"name\":") && !clover.says("altitudeM"));
   assert(!clover.says("Between us") && !clover.says("pump") && !clover.says("\"by\"") && !clover.says("storage"));
   assert(clover.get("doses", jo) == 200 && clover.says("Vitamin D") && clover.says("1 drop"));

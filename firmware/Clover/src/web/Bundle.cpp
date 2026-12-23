@@ -1798,11 +1798,11 @@ static const uint8_t file4[] = {
 };
 
 const BundleFile bundle[] = {
-    {"/", "text/html; charset=utf-8", "\"6a23a53effc7090d\"", false, file0, sizeof file0},
-    {"/setup-title.woff2", "font/woff2", "\"7b9d5908ee3bd0b9\"", false, file1, sizeof file1},
-    {"/setup.css", "text/css; charset=utf-8", "\"71bafdecfb37d163\"", false, file2, sizeof file2},
-    {"/setup", "text/html; charset=utf-8", "\"e946a103b16b4952\"", false, file3, sizeof file3},
-    {"/setup.js", "text/javascript; charset=utf-8", "\"aef917e5b0d869d0\"", false, file4, sizeof file4},
+    {"/", "text/html; charset=utf-8", "\"6a23a53effc7090d\"", false, file0, sizeof file0, nullptr},
+    {"/setup-title.woff2", "font/woff2", "\"7b9d5908ee3bd0b9\"", false, file1, sizeof file1, nullptr},
+    {"/setup.css", "text/css; charset=utf-8", "\"71bafdecfb37d163\"", false, file2, sizeof file2, nullptr},
+    {"/setup", "text/html; charset=utf-8", "\"e946a103b16b4952\"", false, file3, sizeof file3, nullptr},
+    {"/setup.js", "text/javascript; charset=utf-8", "\"aef917e5b0d869d0\"", false, file4, sizeof file4, nullptr},
 };
 const uint32_t bundleCount = sizeof bundle / sizeof bundle[0];
 

@@ -268,6 +268,9 @@ bool handleOne(int fd) {
 }
 
 void acceptOne(const Listener& at) {
+  size_t open = 0;
+  for (const auto& entry : phones) open += entry.second.socket != INVALID_SOCKET;
+  if (open >= config.max_open_sockets && !config.lru_purge_enable) return;  // It waits outside until there's a place.
   sockaddr_storage from {};
   SocketSize size = sizeof from;
   const Socket socket = accept(at.socket, reinterpret_cast<sockaddr*>(&from), &size);
@@ -276,8 +279,6 @@ void acceptOne(const Listener& at) {
     closesocket(socket);
     return;
   }
-  size_t open = 0;
-  for (const auto& entry : phones) open += entry.second.socket != INVALID_SOCKET;
   if (open >= config.max_open_sockets) {
     int oldest = -1;
     for (const auto& entry : phones) {
@@ -502,6 +503,17 @@ esp_err_t httpd_sess_trigger_close(httpd_handle_t, int fd) {
   return ESP_OK;
 }
 
+esp_err_t httpd_get_client_list(httpd_handle_t, size_t* count, int* fds) {
+  const size_t room = *count;
+  *count = 0;
+  for (const auto& entry : phones) {
+    if (entry.second.socket == INVALID_SOCKET) continue;
+    if (*count == room) return ESP_FAIL;
+    fds[(*count)++] = entry.first;
+  }
+  return ESP_OK;
+}
+
 esp_err_t httpd_sess_set_recv_override(httpd_handle_t, int fd, httpd_recv_func_t recv) {
   phones.at(fd).recv = recv;
   return ESP_OK;
@@ -581,7 +593,7 @@ bool listenOn(int wanted, bool everyone, bool hotspot) {
   at.sin_family = AF_INET;
   at.sin_addr.s_addr = htonl(everyone ? INADDR_ANY : INADDR_LOOPBACK);
   at.sin_port = htons(uint16_t(wanted));
-  if (bind(listener, reinterpret_cast<sockaddr*>(&at), sizeof at) != 0 || listen(listener, 5) != 0) return false;
+  if (bind(listener, reinterpret_cast<sockaddr*>(&at), sizeof at) != 0 || listen(listener, 64) != 0) return false;
   setNonBlocking(listener);
   listeners[hotspot ? 1 : 0] = {listener, wanted, hotspot};
   return true;

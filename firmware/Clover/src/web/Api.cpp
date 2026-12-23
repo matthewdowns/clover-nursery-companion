@@ -732,6 +732,8 @@ int Api::now(const ApiRequest& request, JsonOut& out) {
   out.key("utc");
   if (board.time.known()) out.number(board.time.utc(request.now));
   else out.null();
+  out.key("timeQuality");
+  writeChoice(out, uint32_t(board.time.quality()), timeQualityChoices);
   // A helper can't read the settings. A key has no use for it.
   if (who.role != Role::Key) writeZone(out, settings_.values());
   if (who.sees(mayRoom)) {

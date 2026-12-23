@@ -128,7 +128,7 @@ bool Web::begin() {
   config.stack_size = 8192;
   config.max_open_sockets = maxSockets;
   config.max_req_hdr_len = 2048;
-  config.lru_purge_enable = true;
+  config.lru_purge_enable = false;  // A new phone waits until onFull has made room.
   config.keep_alive_enable = true;
   config.keep_alive_idle = 30;
   config.uri_match_fn = httpd_uri_match_wildcard;
@@ -151,7 +151,9 @@ void Web::serve() {
 esp_err_t Web::onOpen(httpd_handle_t server, int fd) {
   const int on = 1;  // Replies are whole when they're sent, so waiting to fill a packet only adds delay.
   lwip_setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
-  static_cast<Web*>(httpd_get_global_user_ctx(server))->patience_.answered(fd);
+  Web& web = *static_cast<Web*>(httpd_get_global_user_ctx(server));
+  web.patience_.answered(fd);
+  web.idle_.opened(fd, millis());
   return httpd_sess_set_recv_override(server, fd, onRecv);
 }
 
@@ -171,6 +173,7 @@ esp_err_t Web::onAny(httpd_req_t* request) {
   const int fd = httpd_req_to_sockfd(request);
   const esp_err_t result = web.answer(request);
   web.patience_.answered(fd);
+  web.idle_.answered(fd, millis());
   return result;
 }
 
@@ -370,10 +373,10 @@ esp_err_t Web::file(httpd_req_t* request, const char* path) {
       "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Encoding: gzip\r\nETag: %s\r\nCache-Control: %s\r\n"
       "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n"
       "Content-Security-Policy: default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; "
-      "form-action 'self'\r\n"
+      "form-action 'self'%s%s\r\n"
       "Content-Length: %u\r\n\r\n",
       statusText(same ? 304 : 200), found->type, found->etag, found->fixed ? "max-age=31536000" : "no-cache",
-      unsigned(same ? 0 : found->size));
+      found->script ? "; script-src 'self' " : "", found->script ? found->script : "", unsigned(same ? 0 : found->size));
   if (n < 0 || size_t(n) >= sizeof head || !sendAll(request, head, size_t(n))) return ESP_FAIL;
   if (same) return ESP_OK;
   return sendAll(request, reinterpret_cast<const char*>(found->data), found->size) ? ESP_OK : ESP_FAIL;
@@ -387,18 +390,21 @@ esp_err_t Web::live(httpd_req_t* request, const char* query, const Who& who) {
   int oldFd = -1;
   {
     std::lock_guard<std::mutex> hold(streamsLock_);
+    uint8_t listening = 0;
     for (Stream& stream : streams_) {
-      if (!stream.request || !tab[0] || stream.phone != who.phone || strcmp(stream.tab, tab) != 0) continue;
-      // The page reloaded, so its old stream makes room at once, unless one is being closed already.
-      stream.finished = true;
-      if (old || closing_.exchange(true)) continue;
-      old = stream.request;
-      oldFd = stream.fd;
-      stream = Stream();
-    }
-    for (Stream& stream : streams_) {
+      if (stream.request && tab[0] && stream.phone == who.phone && strcmp(stream.tab, tab) == 0) {
+        // The page reloaded, so its old stream ends: right now, or after one that's being closed already.
+        stream.finished = true;
+        if (!closing_.exchange(true)) {
+          old = stream.request;
+          oldFd = stream.fd;
+          stream = Stream();
+        }
+      }
       if (!stream.request) free = &stream;
+      else if (!stream.finished) ++listening;
     }
+    if (listening >= maxStreams) free = nullptr;
   }
   if (old) {
     close(old, oldFd);
@@ -455,7 +461,9 @@ void Web::tell(Stream& stream, const Hints& is, uint32_t now) {
   if (!stream.finished && more && stream.told.access != is.access) {
     stream.finished = !say(stream, "event: access\ndata: {}\n\n", now);
   }
-  if (!stream.finished && now - stream.roomAt >= roomEveryMs) {
+  // At once if the clock was put right, so that a feed that's running shows its true length.
+  const bool jumped = !stream.fresh && abs(is.clock - stream.told.clock) > 2;
+  if (!stream.finished && (jumped || now - stream.roomAt >= roomEveryMs)) {
     stream.roomAt = now;
     stream.finished = !say(stream, "event: room\ndata: {}\n\n", now);
   }
@@ -472,9 +480,10 @@ void Web::tick(uint32_t now, const char* address) {
     partsAt_ = now;
     parts_ = partStates(state_.snapshot());
   }
-  const Hints is = {log_.seq(), log_.state(), settings_.version(), parts_, access_.version(), scenes_.version()};
   const TimeKeeper time = state_.board().time;
   const uint32_t utc = time.known() ? time.utc(now) : 0;
+  const Hints is = {log_.seq(), log_.state(), settings_.version(), parts_, access_.version(), scenes_.version(),
+                    utc ? int32_t(utc - now / 1000) : 0};
   bool wantClose = false;
   std::lock_guard<std::mutex> hold(streamsLock_);
   for (Stream& stream : streams_) {
@@ -490,11 +499,42 @@ void Web::tick(uint32_t now, const char* address) {
     }
     wantClose |= stream.finished;
   }
-  // One stream for each queued call. The server has six control slots, closing one takes up to
-  // three, and it would wait for a seventh for ever.
+  // One stream at a time. The server has six control slots, closing one takes up to three, and it would wait for a
+  // seventh for ever.
   if (wantClose && !closing_.exchange(true)) {
     if (httpd_queue_work(server_, onClose, this) != ESP_OK) closing_ = false;
   }
+  if (now - countedAt_ < countEveryMs) return;
+  countedAt_ = now;
+  int open[maxSockets];
+  size_t count = maxSockets;
+  if (httpd_get_client_list(server_, &count, open) != ESP_OK || count < maxSockets) return;
+  if (!closing_.exchange(true) && httpd_queue_work(server_, onFull, this) != ESP_OK) closing_ = false;
+}
+
+bool Web::isStream(int fd) const {
+  std::lock_guard<std::mutex> hold(streamsLock_);
+  for (const Stream& stream : streams_) {
+    if (stream.request && stream.fd == fd) return true;
+  }
+  return false;
+}
+
+// On the server's task only: every place is taken, and the next phone waits. Phones keep connections open for later.
+void Web::onFull(void* self) {
+  Web& web = *static_cast<Web*>(self);
+  int open[maxSockets];
+  size_t count = maxSockets, quiet = 0;
+  if (httpd_get_client_list(web.server_, &count, open) == ESP_OK) {
+    for (size_t i = 0; i < count; ++i) {
+      char byte;
+      const bool waits = lwip_recv(open[i], &byte, 1, MSG_PEEK | MSG_DONTWAIT) >= 0;  // A request, or its end
+      if (!waits && !web.isStream(open[i])) open[quiet++] = open[i];
+    }
+    const int fd = web.idle_.longest(open, quiet, millis());
+    if (fd >= 0) lwip_shutdown(fd, SHUT_RDWR);  // The server sees that and closes it.
+  }
+  web.closing_ = false;
 }
 
 // On the server's task only. Takes two control slots. The close is queued first: once the request is
@@ -509,23 +549,27 @@ void Web::onClose(void* self) {
   Web& web = *static_cast<Web*>(self);
   httpd_req_t* request = nullptr;
   int fd = -1;
+  bool more = false;
   {
     std::lock_guard<std::mutex> hold(web.streamsLock_);
     for (Stream& stream : web.streams_) {
-      if (request || !stream.request || !stream.finished) continue;
+      if (!stream.request || !stream.finished) continue;
+      more = request != nullptr;
+      if (more) break;
       request = stream.request;
       fd = stream.fd;
       stream = Stream();
     }
   }
   if (request) web.close(request, fd);
-  web.closing_ = false;
+  // The next one after that, with four control slots in use at most.
+  if (!more || httpd_queue_work(web.server_, onClose, self) != ESP_OK) web.closing_ = false;
 }
 
 uint8_t Web::streams() const {
   std::lock_guard<std::mutex> hold(streamsLock_);
   uint8_t n = 0;
-  for (const Stream& stream : streams_) n += stream.request != nullptr;
+  for (const Stream& stream : streams_) n += stream.request && !stream.finished;
   return n;
 }
 

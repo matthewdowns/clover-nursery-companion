@@ -7,6 +7,7 @@
 #include <atomic>
 #include <mutex>
 #include "Api.h"
+#include "Idle.h"
 #include "Patience.h"
 
 namespace clover {
@@ -18,6 +19,7 @@ class Web {
   static constexpr uint32_t pingEveryMs = 15000;
   static constexpr uint32_t roomEveryMs = 15000;
   static constexpr uint32_t peekEveryMs = 1000;
+  static constexpr uint32_t countEveryMs = 50;
   static constexpr size_t changesMax = 65536;     // Of a body with changes or a backup's entries in it
   static constexpr size_t bodyMax = 4096;         // Of any other
 
@@ -43,6 +45,7 @@ class Web {
     uint32_t parts = 0;
     uint32_t access = 0;
     uint32_t lights = 0;
+    int32_t clock = 0;  // Seconds between UTC and the time since the board started
   };
   struct Stream {
     httpd_req_t* request = nullptr;
@@ -63,6 +66,7 @@ class Web {
   static int onRecv(httpd_handle_t server, int fd, char* out, size_t size, int flags);
   static esp_err_t onAny(httpd_req_t* request);
   static void onClose(void* self);
+  static void onFull(void* self);
   esp_err_t answer(httpd_req_t* request);
   esp_err_t file(httpd_req_t* request, const char* path);
   esp_err_t newPage(httpd_req_t* request);
@@ -76,6 +80,7 @@ class Web {
   void close(httpd_req_t* request, int fd);
   void tell(Stream& stream, const Hints& now, uint32_t ms);
   bool say(Stream& stream, const char* text, uint32_t now);
+  bool isStream(int fd) const;
 
   Api& api_;
   Access& access_;
@@ -86,14 +91,17 @@ class Web {
   const Fittings& fittings_;
   httpd_handle_t server_ = nullptr;
   Patience patience_;
+  Idle idle_;
   Buffer reply_;
   char* body_ = nullptr;
   std::mutex addressLock_;
   char address_[16] = "";
+  uint32_t countedAt_ = 0;
   uint32_t partsAt_ = 0;
   uint32_t parts_ = 0;
   mutable std::mutex streamsLock_;
-  Stream streams_[maxStreams];
+  // A page that reloads begins a new one before its old one is closed, so each may need two for a moment.
+  Stream streams_[2 * maxStreams];
   std::atomic<bool> closing_ {false};
 };
 

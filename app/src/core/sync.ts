@@ -410,13 +410,14 @@ export class Sync {
   async #now() {
     const { api, clock } = this.#at
     const now = await this.#ask(api.now())
-    clock.heard(now.utc, this.state.timeQuality ?? 'unknown')
+    const timeQuality = now.timeQuality ?? this.state.timeQuality
+    clock.heard(now.utc, timeQuality ?? 'unknown')
     this.#needs.delete('now')
     if (now.seq !== this.#seq) {
       this.#seq = now.seq
       this.#needs.add('changes')
     }
-    this.#say({ now })
+    this.#say({ now, timeQuality })
     if (now.zone) await this.#zone(now.zone)
   }
 

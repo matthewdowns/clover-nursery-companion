@@ -114,7 +114,7 @@ test('`now` has every member the document names, and the same moment always answ
       assert.deepEqual(plain(await again.clover.api.now()), plain(now), name)
       const parent = state !== 'helper'
       const more = ['lights', ...(parent ? ['entries', 'storage'] : []), ...(state === 'twins' ? ['also'] : [])]
-      const members = ['seq', 'utc', 'zone', 'room', 'running', 'last', 'night', ...more]
+      const members = ['seq', 'utc', 'timeQuality', 'zone', 'room', 'running', 'last', 'night', ...more]
       assert.deepEqual(Object.keys(now).sort(), members.sort(), name)
       assert.deepEqual(Object.keys(now.last!), ['feed', 'diaper', 'sleep', ...(parent ? ['pump'] : [])])
       const { stuffy, airedAt, ...readings } = now.room!

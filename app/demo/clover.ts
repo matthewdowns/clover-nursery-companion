@@ -300,6 +300,7 @@ export class DemoClover extends FakeClover {
     return {
       seq: this.versions.length,
       utc: this.#time,
+      timeQuality: this.timeQuality as TimeQuality,
       zone: this.zone,
       room: this.#room(),
       running: all.filter((one) => one.running && (parent || isFeed(one.kind) || one.kind === 'sleep')).map(show),
