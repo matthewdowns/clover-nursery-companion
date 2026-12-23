@@ -57,4 +57,5 @@ export function pieceOf(measure: Measure) {
   const value = back ? past && valueAt(past[measure], past, reading.value ?? rest.value, near[range.value]) : last
   return typeof value === 'number' ? figure(measure, value, local.value) : undefined
 }
-export const timeOf = (at: number) => readingAt(at, range.value, now.value, local.value)
+// The week is kept by the quarter of an hour.
+export const timeOf = (at: number) => readingAt(range.value === 'week' ? at - (at % 900) : at, range.value, now.value, local.value)

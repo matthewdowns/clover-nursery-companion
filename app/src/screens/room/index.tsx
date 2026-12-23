@@ -36,8 +36,8 @@ export function RoomColumn() {
   return (
     <section class="place aired">
       <header><h1>{isLamp ? lampSentence : airSentence.value.big}</h1></header>
-      {isLamp && <div class="slab lights" {...dusk()}><Lamp /></div>}
-      {!airless.value && <div class="slab"><Air />{isHeard.value && <Strip />}</div>}
+      {isLamp && <div class="aircard lights" {...dusk()}><Lamp /></div>}
+      {!airless.value && <div class="aircard"><Air />{isHeard.value && <Strip />}</div>}
     </section>
   )
 }

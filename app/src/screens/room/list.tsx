@@ -21,10 +21,10 @@ export function AirList() {
   const rows = past ? measures.map((one) => partsOf(past[one], past, start, end, count)) : []
   const first = Math.max(0, rows[0]?.findIndex((one) => one) ?? 0) // There's nothing from before Clover was there.
   return (
-    <Sheet title={lastWords[which]} kind="list">
-      <table>
+    <Sheet title={lastWords[which]} kind="airlist">
+      <table tabIndex={0} aria-label={lastWords[which]}>
         <thead>
-          <tr><th>{which === 'day' ? '' : onAverage}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one]}</th>)}</tr>
+          <tr><th scope="col">{onAverage}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one]}</th>)}</tr>
         </thead>
         <tbody>
           {Array.from({ length: rows.length ? count - first : 0 }, (_, i) => count - 1 - i).map((i) => {
@@ -36,7 +36,7 @@ export function AirList() {
                 {known ? measures.map((one, j) => {
                   const { n, unit } = figure(one, rows[j]![i]?.mean ?? 0, local.value)
                   return <td key={one}>{n}<small> {unit}</small></td>
-                }) : <td colSpan={3} class="none">{noReading}</td>}
+                }) : <td colSpan={3} class="silent">{noReading}</td>}
               </tr>
             )
           })}

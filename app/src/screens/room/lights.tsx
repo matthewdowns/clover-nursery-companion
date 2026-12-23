@@ -79,7 +79,9 @@ function Bud({ name }: { name: FlowerName }) {
     from.current = under.value = undefined
     hold(false)
   }
-  useEffect(() => end, []) // The sheet can close under a finger.
+  // Clover can go out of reach under a finger, and the sheet can close.
+  useEffect(() => { if (away.value) end() }, [away.value])
+  useEffect(() => end, [])
   return (
     <button
       class={`bud ${name}`} disabled={away.value} aria-pressed={one.scene !== 'off'} aria-label={flowerName(name, flowers.value.length < 2)}
@@ -114,7 +116,7 @@ function Flowers() {
   const canvas = usePicture(paint, { watch: () => [lights.value, look.value, owners.value, under.value], beside: '.bud' })
   const stay = (e: TouchEvent) => e.stopPropagation() // Otherwise a drag down would pull the sheet along.
   return (
-    <div class="wall" onTouchStart={stay} onTouchMove={stay}>
+    <div class="hung" onTouchStart={stay} onTouchMove={stay}>
       <canvas ref={canvas} aria-hidden="true" />
       {flowers.value.map((name) => <Bud key={name} name={name} />)}
     </div>
@@ -135,7 +137,7 @@ export const dusk = () => (night.value ? {} : { 'data-look': look.value, 'data-t
 export const Strip = () => (
   <div class="sill" {...dusk()}>
     <Flowers />
-    <button class="door" onClick={() => open('lights')}>
+    <button class="tolights" onClick={() => open('lights')}>
       <span><b>{lightsTitle}</b><small>{away.value ? shortAway : trouble.value ? note : lampSentence}</small></span>
       <Icon name="later" size={22} />
     </button>
@@ -160,15 +162,15 @@ export function Lamp() {
   const left = minutesLeft(one)
   const chip = left === undefined ? undefined : asked.value !== undefined && left <= asked.value ? asked.value : offTimes.find((time) => left <= time) ?? 60
   return (
-    <fieldset class="lamp" disabled={away.value}>
+    <fieldset class="lamps" disabled={away.value}>
       <p class="note" role="status">{note}</p>
       <Flowers />
-      <div class="knobs">
+      <div class="lampwork">
         {flowers.value.length > 1 && (
           <div class="which"><Choice title={which} options={(['left', 'both', 'right'] as const).map((value) => ({ value, name: whichWords[value] }))} value={to} onChange={(value) => (chosen.value = value)} /></div>
         )}
         <input
-          class="level" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level} aria-label={brightness} aria-valuetext={levelSay(one)}
+          class="dimmer" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level} aria-label={brightness} aria-valuetext={levelSay(one)}
           style={{ '--far': one.scene === 'off' ? 0 : (one.level - 5) / 95, '--light': onScreen(one.colour) }}
           onInput={(e) => dim(to, e.currentTarget.valueAsNumber <= 5 ? 0 : e.currentTarget.valueAsNumber, one)}
         />
@@ -181,7 +183,7 @@ export function Lamp() {
             options={colours.map(({ id, light, name, picture }) => ({ value: id, name: <><span style={{ '--hue': onScreen(light as Flower['colour']) }}>{picture}</span>{name}</> }))}
           />
         </div>
-        <div class="timer">
+        <div class="offin">
           <span aria-hidden="true">{offIn}</span>
           <Choice
             title={offIn} value={chip === undefined ? chip : String(chip)} none={() => wishFor(to, { offInMinutes: null })} onChange={(value) => { asked.value = Number(value); set({ offInMinutes: asked.value }) }}

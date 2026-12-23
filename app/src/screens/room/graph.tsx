@@ -109,11 +109,11 @@ export function Graph() {
   const k = (utc: number) => ((utc - start) / (to - start)) * 100
   const marker = reading.value ?? rest.value
   const piece = pieceOf(picked.value)
-  const note = reading.value !== undefined ? (piece ? timeOf(marker) : readingSay(timeOf(marker), piece))
+  const note = reading.value !== undefined ? timeOf(marker)
   : air.value.is === 'silent' || air.value.is === 'old' ? lastHeard(marker, now.value, local.value) : undefined
   const noted = note ? marker : began.value ?? marker
   return (
-    <div class="graph">
+    <div class="aircurve">
       <canvas
         ref={canvas} role="slider" tabIndex={0} aria-label={measureWords[picked.value]} aria-valuemin={Math.round((start - to) / 60)} aria-valuemax={0}
         aria-valuenow={Math.round((marker - to) / 60)} aria-valuetext={readingSay(timeOf(marker), piece)}
@@ -123,8 +123,8 @@ export function Graph() {
         onPointerCancel={() => { from.current = undefined; home() }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') home() }}
         onKeyDown={key} onBlur={() => home()}
       />
-      {(note || began.value) && <p class="moment"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? sinceSay(noted, range.value, local.value)}</b></p>}
-      <p class="marks" aria-hidden="true">
+      {(note || began.value) && <p class="readat"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? sinceSay(noted, range.value, local.value)}</b></p>}
+      <p class="axis" aria-hidden="true">
         {marksIn(span.value, range.value, clover.zone.value).map((utc) => k(utc) > 5 && k(utc) < 93 && <span key={utc} style={{ left: `${k(utc)}%` }}>{markSay(utc, range.value, local.value)}</span>)}
       </p>
     </div>

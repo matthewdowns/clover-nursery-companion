@@ -24,32 +24,32 @@ export function Air() {
     if (reached.value) void ask('day').then(() => ask('week')).then(() => (range.value === 'year' ? ask('year') : undefined))
   }, [reached.value, minute, range.value])
   const check = toCheck(children.value.map((one) => one.name))
-  const pieces = measures.map((one) => [one, pieceOf(one)] as const)
   const gone = !pasts.value[range.value] && (failed.value || !reached.value)
   return (
     <div class={`air ${reading.value === undefined ? '' : 'reading'}`}>
       {more && <p class="more">{more}</p>}
       {outside && !expecting.value && <p class="more">{check}</p>}
-      <fieldset class="figures">
-        {pieces.map(([one, piece]) => (
-          <label key={one}>
-            <input type="radio" name="measure" checked={picked.value === one} onChange={() => (picked.value = one)} />
-            {piece ? <b>{piece.n}<small>{piece.unit}</small></b>
-            // With nothing to show at all, the sentence above has already said why.
-            : <b class="none">{pieces.some(([, other]) => other) ? (heard.value?.room?.[one].quality === 'warming' ? waking : noReading) : <i />}</b>}
-            <span>{measureWords[one]}</span>
-          </label>
-        ))}
+      <fieldset class="airnow">
+        {measures.map((one) => {
+          const piece = pieceOf(one)
+          return (
+            <label key={one}>
+              <input type="radio" name="measure" checked={picked.value === one} onChange={() => (picked.value = one)} />
+              {piece ? <b>{piece.n}<small>{piece.unit}</small></b> : <b class="silent">{reading.value === undefined && heard.value?.room?.[one].quality === 'warming' ? waking : noReading}</b>}
+              <span>{measureWords[one]}</span>
+            </label>
+          )
+        })}
       </fieldset>
-      {gone ? <p class="fixed">{noHistory(reached.value)}</p> : <Graph />}
-      <div class="under" ref={row}>
+      {gone ? <p class="always">{noHistory(reached.value)}</p> : <Graph />}
+      <div class="below" ref={row}>
         {!gone && <p>{bandSay(picked.value, bands(family.value.room)[picked.value], local.value)}</p>}
         {!gone && <button class="quiet" aria-label={asList} onClick={() => open('air')}><Icon name="days" size={22} /></button>}
         {isLong ? <Choice options={ranges.map((value) => ({ value, name: rangeWords[value] }))} value={range.value} onChange={(value) => { reading.value = undefined; range.value = value }} />
         : !gone && <button class="quiet" onClick={() => { range.value = 'week'; setLong(true) }}>{longer}</button>}
       </div>
-      {!outside && !expecting.value && <p class="fixed">{check}</p>}
-      <p class="fixed">{notDetected}</p>
+      {!outside && !expecting.value && <p class="always">{check}</p>}
+      <p class="always">{notDetected}</p>
     </div>
   )
 }
