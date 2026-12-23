@@ -1,0 +1,25 @@
+{
+  "name": "clover-app",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node tools/dev.ts",
+    "build": "node tools/build.ts",
+    "check": "tsc",
+    "test": "node --test --test-force-exit \"test/unit/*.test.ts\"",
+    "test:sim": "node --test --test-force-exit --test-concurrency=1 \"test/sim/*.test.ts\"",
+    "size": "node tools/size.ts"
+  },
+  "dependencies": {
+    "@preact/signals": "2.12.0",
+    "@preact/signals-core": "1.15.0",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "7.1.2"
+  }
+}

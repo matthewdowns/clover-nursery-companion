@@ -29,6 +29,7 @@ __pycache__/
 build/
 .pio/
 node_modules/
+app/dist/
 preview-meshes/
 flowers-test
 flowers-test.exe

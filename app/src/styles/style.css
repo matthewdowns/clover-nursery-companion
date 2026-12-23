@@ -1,0 +1,7 @@
+/* Only for the placeholder. The real look comes with the first screens. */
+body {
+  margin: 0 auto;
+  max-width: 34rem;
+  padding: 2rem 1rem;
+  font: 1.0625rem/1.5 system-ui, sans-serif;
+}
