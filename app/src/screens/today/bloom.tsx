@@ -21,7 +21,7 @@ let known = ''
 let begins = 0
 function archTop(page: HTMLElement, w: number) {
   const corners = page.querySelector<HTMLElement>('header')
-  const key = `${w} ${document.documentElement.dataset.size} ${corners?.textContent}`
+  const key = `${w} ${(corners?.firstElementChild as HTMLElement | null)?.offsetTop} ${document.documentElement.dataset.size} ${corners?.textContent}`
   if (key === known) return begins
   known = key
   const at = page.getBoundingClientRect()
@@ -38,7 +38,7 @@ function dialIn(page: HTMLElement, w: number) {
   const top = archTop(page, w)
   const { ends, beside, floor } = floorOf(page)
   const dock = beside ? ends + 40 : page.querySelector<HTMLElement>('.dock')!.offsetTop - 14
-  const room = floor - top - 6
+  const room = floor - top - 13 // A receipt stands 7 px higher than the slot, and the 6 stays clear of it.
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
   // The words in the dial can't grow. Where they'd be too small to read, they stand by themselves.
   const small = document.documentElement.dataset.size === 'large' && !(expecting.value && fits > 0.8)
@@ -46,7 +46,7 @@ function dialIn(page: HTMLElement, w: number) {
     // Then all of it is paper, with a smaller flower under the words if there's room.
     const words = page.querySelector<HTMLElement>('.words')!
     const under = words.offsetTop + words.offsetHeight
-    const own = Math.min(0.54, (floor - under - 10) / (reach * 2 + 8))
+    const own = Math.min(0.54, (floor - under - 28) / (reach * 2 + 8))
     return { plain: true, top: -w, dock, size: own > 0.36 ? own : 0, x: w / 2, y: (under + floor) / 2 }
   }
   const size = fits

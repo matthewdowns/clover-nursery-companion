@@ -35,7 +35,7 @@
 }
 
 [data-look=bloom] .plain .picture > header { position: relative; }
-@media (max-height: 700px) { [data-size=large][data-look=bloom] .plain header b { display: inline; font-size: inherit; line-height: inherit; letter-spacing: 0; } } /* One line, as in Hills. The buttons need the other. */
+@media (max-height: 700px) { [data-look=bloom] :is([data-size=larger] .today, [data-size=large] .plain) header b { display: inline; font-size: inherit; line-height: inherit; letter-spacing: 0; } } /* One line, as in Hills. The buttons need the other. */
 [data-look=bloom] .plain .words { position: relative; left: 0; top: 0 !important; translate: none; padding: 10px 20px 26px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .35em; white-space: normal; font-size: min(calc(18 * var(--px)), 9.6cqw); line-height: 1.35; }
 [data-look=bloom] .plain h1 { display: contents; }
 [data-look=bloom] .plain .words :is(.lead, .more) { display: block; flex: 0 0 100%; text-wrap: balance; }
