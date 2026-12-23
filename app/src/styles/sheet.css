@@ -16,7 +16,7 @@
 @keyframes lift { from { translate: 0 100%; } }
 
 .sheet > header { flex: none; display: flex; align-items: center; gap: 8px; padding: 16px 12px 6px 24px; }
-.sheet > header h2 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
+.sheet > header h2 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; overflow-wrap: anywhere; }
 :where([data-look=blocks]) .sheet > header h2 { font-stretch: 84%; font-size: min(calc(42 * var(--px)), 13vmin); line-height: 1; }
 .shut { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
 .sheet > .body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 14px calc(20px + var(--bottom)); }

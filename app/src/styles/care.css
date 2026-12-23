@@ -229,7 +229,7 @@
 .care .day .big { flex: 1; font: var(--figure); font-size: min(calc(var(--day, 72) * var(--px)), var(--day-most, 22vw)); line-height: .95; white-space: nowrap; letter-spacing: var(--figure-space); }
 [data-look=bloom] .care { --day: 54; --day-most: 17vw; }
 [data-look=blocks] .care { --day: 68; }
-.care .day .named { --day: 44; white-space: normal; }
+.care .day .named { --day: 44; white-space: normal; overflow-wrap: anywhere; }
 .care .turn { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
 .care .turn:disabled { opacity: .35; }
 .sheet.care .marks h3 { padding: 0 10px 8px; }
