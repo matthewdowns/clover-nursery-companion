@@ -1,0 +1,418 @@
+// What screens use. They read signals and call the actions, and never touch the rest of the core.
+import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals-core'
+import { ApiError, type Api } from './api.ts'
+import type { Db, Tx } from './db.ts'
+import { newId } from './id.ts'
+import { Keep, type StorageState } from './keep.ts'
+import { canRun, childrenOf, isSingle, lastingKinds, rounded, runningGroup, singleIds, wrongField, type SingleKind } from './kinds.ts'
+import type { OpenStream, Tabs } from './live.ts'
+import {
+  byEntry, changed, creation, edited, makeCreated, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
+} from './model.ts'
+import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
+import { dayStartOf, membersOf, unitsOf, type Members } from './shared.ts'
+import { Sync, type SyncState } from './sync.ts'
+import { sidesWithin } from './timers.ts'
+import { Clock, dayAt, phoneZone, posixZone, zoneMinutes, type Day, type Zone } from './time.ts'
+import type { Entry, EntrySet, JoinReply, LiveEvent, NewEntry, Side } from './types.ts'
+import type { Units } from './units.ts'
+
+// Why an action did nothing. Nothing was kept, so the screen should leave what was typed where it is.
+export type Refusal =
+  | { ok: false; why: 'future' } // The time is still to come.
+  | { ok: false; why: 'field'; field: string } // It doesn't fit, such as an end before the start.
+  | { ok: false; why: 'running'; other: Entry } // One is running already: offer to stop it.
+  | { ok: false; why: 'gone' } // The entry isn't here, was removed, or has already stopped.
+  | { ok: false; why: 'changed' } // Someone changed it since, so undoing would undo theirs.
+  | { ok: false; why: 'notJoined' }
+  | { ok: false; why: 'otherClover' }
+
+// What an action did, for `undo`
+export interface Receipt {
+  id: string
+  before: Entry | null
+  after: Entry
+}
+
+// `ok` means it's kept here and will be sent, not that Clover has it. `entries` says when it does, and
+// `storage` whether "here" survives a reload.
+export type Outcome = { ok: true; id: string; receipt: Receipt } | Refusal
+
+export interface CloverOptions {
+  api: Api
+  db: Db
+  tabs: (on: { told(): void; renamed(): void }) => Tabs
+  openStream: OpenStream
+  language?: string
+  now?: () => number // Milliseconds
+}
+
+const windowDays = 14
+const sameTap = 1_500
+
+export class Clover {
+  readonly api: Api
+  readonly sync: Sync
+  #keep: Keep
+  #clock: Clock
+  #tabs: Tabs
+  #millis: () => number
+  #state: Signal<SyncState>
+  #events = new Set<(event: LiveEvent) => void>()
+  #loadedFrom: number
+  #dirty = false
+  #reading: Promise<void> | null = null
+  #lastTap = { what: '', at: 0, outcome: null as Promise<Outcome> | null }
+
+  #storage: Signal<StorageState>
+  #stored = signal<ReadonlyMap<string, Entry>>(new Map())
+  #queue = signal<readonly Waiting[]>([])
+  #whole = signal(false)
+  #opened = signal(false)
+
+  // ---- What to read ----
+
+  // How things stand between this phone and Clover: see SyncState.
+  readonly state: ReadonlySignal<SyncState>
+  readonly storage: ReadonlySignal<StorageState>
+  readonly opened: ReadonlySignal<boolean> // False until the phone's own copy has been read
+  // Every loaded entry by ID, newest first, with how far it got. Removed ones are left out.
+  readonly entries: ReadonlySignal<ReadonlyMap<string, Seen>>
+  readonly running: ReadonlySignal<Seen[]>
+  // Changes on their way to Clover
+  readonly waiting: ReadonlySignal<number>
+  // Changes Clover turned down. Each needs a person: `keepMine`, `letGo`, `tryAgain`, `stopOther`, or an edit.
+  readonly held: ReadonlySignal<Waiting[]>
+  readonly zone: ReadonlySignal<Zone> // Clover's. The phone's own if it isn't known, as for helpers.
+  readonly dayStart: ReadonlySignal<number>
+  readonly units: ReadonlySignal<Units>
+  readonly whole: ReadonlySignal<boolean> // The phone's copy has everything Clover has
+
+  constructor(options: CloverOptions) {
+    this.api = options.api
+    this.#millis = options.now ?? Date.now
+    this.#clock = new Clock(this.#millis)
+    this.#keep = new Keep(options.db, () => this.now())
+    this.#keep.onState = () => (this.#storage.value = this.#keep.state)
+    this.#storage = signal(this.#keep.state)
+    this.#loadedFrom = this.now() - windowDays * 86400
+    this.#tabs = options.tabs({ told: () => void this.#read(), renamed: () => this.sync.renamed() })
+    this.sync = new Sync({
+      api: options.api,
+      db: this.#keep,
+      clock: this.#clock,
+      millis: this.#millis,
+      tab: () => this.#tabs.tab,
+      openStream: options.openStream,
+      onState: () => (this.#state.value = this.sync.state),
+      onKept: () => this.#kept(),
+      onEvent: (event) => {
+        for (const one of this.#events) one(event)
+      },
+    })
+    this.#state = signal(this.sync.state)
+
+    this.state = this.#state
+    this.storage = this.#storage
+    this.opened = this.#opened
+    this.whole = this.#whole
+    this.entries = computed(() => {
+      const queue = byEntry([...this.#queue.value])
+      const out: Seen[] = []
+      for (const id of new Set([...this.#stored.value.keys(), ...queue.keys()])) {
+        const one = seen(this.#stored.value.get(id), queue.get(id) ?? [])
+        // Newer firmware may keep kinds that this app can't show.
+        if (one?.entry.kind && !one.entry.removed) out.push(one)
+      }
+      out.sort((a, b) => b.entry.at - a.entry.at || (a.entry.id < b.entry.id ? 1 : -1))
+      return new Map(out.map((one) => [one.entry.id, one]))
+    })
+    this.running = computed(() => [...this.entries.value.values()].filter((one) => one.entry.running))
+    this.waiting = computed(() => this.#queue.value.filter((one) => !one.held).length)
+    this.held = computed(() => this.#queue.value.filter((one) => one.held))
+    this.zone = computed(() => posixZone(this.#state.value.settings?.zone.rule ?? '') ?? phoneZone)
+    this.dayStart = computed(() => dayStartOf(this.single('family')))
+    const language = options.language ?? globalThis.navigator?.language ?? ''
+    this.units = computed(() => unitsOf(this.single('units'), language))
+  }
+
+  async open() {
+    await this.#read()
+    this.#opened.value = true
+    await this.sync.start()
+  }
+
+  close() {
+    this.sync.stop()
+    this.#tabs.close()
+    this.#keep.close()
+  }
+
+  // Clover's time in UTC seconds, or the phone's if Clover isn't sure either
+  now = () => this.#clock.now()
+
+  // How wrong the phone's own clock is, in seconds
+  get phoneClockOff() {
+    return this.#clock.off
+  }
+
+  today = (): Day => dayAt(this.now(), this.zone.value, this.dayStart.value)
+
+  // One of the shared settings, as it looks now
+  single = (kind: SingleKind): Entry | undefined => this.entries.value.get(singleIds[kind])?.entry
+
+  onEvent(heard: (event: LiveEvent) => void): () => void {
+    this.#events.add(heard)
+    return () => void this.#events.delete(heard)
+  }
+
+  // ---- The copy ----
+
+  #kept() {
+    this.#tabs.tell()
+    void this.#read()
+  }
+
+  // Reads everything on show again. Always the whole of it, so two reads can't leave an old one on top.
+  #read(): Promise<void> {
+    this.#dirty = true
+    this.#reading ??= (async () => {
+      try {
+        while (this.#dirty) {
+          this.#dirty = false
+          await this.#keep.run(false, async (tx) => {
+            const queue = await tx.queue()
+            const lists = [await tx.entriesFrom(this.#loadedFrom), await tx.entriesOf(lastingKinds), await tx.runningEntries()]
+            const stored = new Map(lists.flat().map((one) => [one.id, one]))
+            for (const { id } of queue) {
+              const one = stored.has(id) ? undefined : await tx.entry(id)
+              if (one) stored.set(id, one)
+            }
+            const whole = (await tx.meta('store'))?.whole ?? false
+            this.#stored.value = stored
+            this.#queue.value = queue
+            this.#whole.value = whole
+          })
+        }
+      } finally {
+        this.#reading = null
+      }
+    })()
+    return this.#reading
+  }
+
+  // Makes sure entries from this time on are in `entries`. False if only what the phone had is.
+  async loadFrom(from: number): Promise<boolean> {
+    if (from < this.#loadedFrom) {
+      this.#loadedFrom = from
+      await this.#read()
+    }
+    if (this.#whole.value || this.state.value.you?.role !== 'parent') return true
+    try {
+      let before: string | number | undefined
+      do {
+        const page = await this.api.entries({ from, limit: 200, ...(before === undefined ? {} : { before }) })
+        await this.#take(page.entries)
+        before = page.next ?? undefined
+      } while (before !== undefined)
+      return true
+    } catch (error) {
+      if (error instanceof ApiError) return false
+      throw error
+    }
+  }
+
+  async #take(entries: Entry[]) {
+    await this.#keep.run(true, async (tx) => {
+      for (const one of entries) await takeEntry(tx, one)
+    })
+    this.#kept()
+    await this.#read()
+  }
+
+  // ---- Actions. Each is kept on the phone before it returns, then goes to Clover by itself. ----
+
+  // `at` is now unless it's given. The same tile tapped twice in a moment is one entry.
+  log(wish: NewEntry): Promise<Outcome> {
+    const what = JSON.stringify(wish)
+    const at = this.#millis()
+    const last = this.#lastTap
+    if (last.outcome && last.what === what && at - last.at < sameTap) return last.outcome
+    const outcome = this.#log(wish)
+    this.#lastTap = { what, at, outcome }
+    void outcome.then((one) => {
+      if (!one.ok && this.#lastTap.outcome === outcome) this.#lastTap.outcome = null
+    })
+    return outcome
+  }
+
+  #log(wish: NewEntry): Promise<Outcome> {
+    const id = isSingle(wish.kind) ? singleIds[wish.kind] : newId()
+    const at = wish.at ?? this.now()
+    const entry = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
+    entry.d = rounded(entry.kind, entry.d) as never
+    return this.#act(id, () => ({ op: 'create', entry: creation(entry) }))
+  }
+
+  edit = (id: string, set: EntrySet): Promise<Outcome> =>
+    this.#act(id, (now) => (now ? { op: 'edit', id, set: fullSet(now, set) } : null))
+
+  remove = (id: string): Promise<Outcome> => this.#act(id, (now) => (now ? { op: 'remove', id } : null))
+  putBack = (id: string): Promise<Outcome> => this.#act(id, (now) => (now?.removed ? { op: 'putBack', id } : null))
+
+  stop = (id: string, end = this.now()): Promise<Outcome> =>
+    this.#act(id, (now) => {
+      if (!now?.running) return null
+      const sides = sidesOf(now)
+      const last = sides[sides.length - 1]
+      // It ended before the last side began, so that side goes too.
+      if (last && end < (last.end ?? last.at)) return { op: 'edit', id, set: fullSet(now, { end }) }
+      return { op: 'stop', id, end }
+    })
+
+  switchSide = (id: string, side: Side, at = this.now()): Promise<Outcome> =>
+    this.#act(id, (now) => (now?.running ? { op: 'switch', id, side, at } : null))
+
+  // For one stopped by accident
+  keepGoing = (id: string): Promise<Outcome> =>
+    this.#act(id, (now) => {
+      if (!now || now.running) return null
+      const sides = sidesOf(now)
+      return { op: 'edit', id, set: { running: true, ...(sides.length ? { d: { sides: sidesOf(reopened(now)) } } : {}) } as EntrySet }
+    })
+
+  startedAt = (id: string, at: number): Promise<Outcome> => this.edit(id, { at })
+  stoppedAt = (id: string, end: number): Promise<Outcome> =>
+    this.entries.value.get(id)?.entry.running ? this.stop(id, end) : this.edit(id, { end })
+
+  // Takes back what one action did, and nothing anyone did since.
+  undo({ id, before, after }: Receipt): Promise<Outcome> {
+    if (!before) return this.remove(id)
+    if (!before.removed && after.removed) return this.putBack(id)
+    if (before.removed && !after.removed) return this.remove(id)
+    const mine = partsBetween(before, after)
+    return this.#act(id, (now) => {
+      if (!now) return null
+      const still = mine.filter((part) => partValue(now, part) === partValue(after, part))
+      if (!still.length) return { ok: false, why: 'changed' }
+      return { op: 'edit', id, set: setBack(before, still) }
+    })
+  }
+
+  // Changes members of a shared setting and leaves the rest as they are.
+  share(kind: SingleKind, members: Members): Promise<Outcome> {
+    const id = singleIds[kind]
+    return this.#act(id, (now) => {
+      const json = JSON.stringify({ ...membersOf(now ?? undefined), ...members })
+      if (now) return { op: 'edit', id, set: { d: { json } } as EntrySet }
+      const at = this.now()
+      return { op: 'create', entry: creation(makeCreated(id, { kind, d: { json } }, at, zoneMinutes(this.zone.value, at), at)) }
+    })
+  }
+
+  // Entries that may be the same event, logged on another phone within five minutes
+  alike(id: string): Entry[] {
+    const mine = this.entries.value.get(id)?.entry
+    if (!mine) return []
+    const me = this.state.value.you?.phone
+    return [...this.entries.value.values()]
+      .map((one) => one.entry)
+      .filter(
+        (one) =>
+          one.id !== id && one.kind === mine.kind && one.rev > 0 && one.phone !== undefined && one.phone !== (mine.phone ?? me) &&
+          Math.abs(one.at - mine.at) <= 300 && childrenOf(one).some((n) => childrenOf(mine).includes(n)),
+      )
+  }
+
+  // Works out a change from what's on the phone at this moment, not from what a screen last drew.
+  async #act(id: string, make: (now: Entry | null) => Wish | Refusal | null): Promise<Outcome> {
+    const { access, records } = this.state.value
+    if (records === 'other') return { ok: false, why: 'otherClover' }
+    if (access !== 'joined') return { ok: false, why: 'notJoined' }
+    const outcome = await this.#keep.run(true, async (tx): Promise<Outcome> => {
+      const queue = await tx.queue()
+      const before = seen(await tx.entry(id), queue.filter((one) => one.id === id))?.entry ?? null
+      const wish = make(before)
+      if (!wish) return { ok: false, why: 'gone' }
+      if ('ok' in wish) return wish
+      if (wish.op !== 'create' && wish.op !== 'putBack' && before?.removed) return { ok: false, why: 'gone' }
+      const wrong = await this.#wrong(tx, queue, before, wish)
+      if (wrong) return wrong
+      const after = changed(wish.op === 'create' ? undefined : before!, based(wish, 0))!
+      await addChange(tx, wish, this.now())
+      return { ok: true, id, receipt: { id, before, after } }
+    })
+    if (outcome.ok) {
+      this.#tabs.tell()
+      await this.#read()
+      void this.sync.poke()
+    }
+    return outcome
+  }
+
+  async #wrong(tx: Tx, queue: Waiting[], before: Entry | null, wish: Wish): Promise<Refusal | null> {
+    if (wish.op === 'create' && before && !before.removed) return { ok: false, why: 'changed' }
+    if (wish.op === 'remove') return null
+    const after = changed(wish.op === 'create' ? undefined : (before ?? undefined), based(wish, 0))
+    if (!after) return { ok: false, why: 'field', field: wish.op === 'stop' ? 'end' : 'at' }
+    const soon = this.now() + 60
+    if (after.at > soon || (after.end ?? 0) > soon || (wish.op === 'switch' && wish.at > soon)) return { ok: false, why: 'future' }
+    const field = wrongField(after)
+    if (field) return { ok: false, why: 'field', field }
+    if (!after.running || (before?.running && !before.removed)) return null
+    const group = canRun(after.kind) && runningGroup(after.kind)
+    if (!group) return null
+    const mine = byEntry(queue)
+    const ids = new Set([...(await tx.runningEntries()).map((one) => one.id), ...mine.keys()])
+    for (const id of ids) {
+      const other = id === after.id ? undefined : seen(await tx.entry(id), mine.get(id) ?? [])?.entry
+      if (!other?.running || other.removed || runningGroup(other.kind) !== group) continue
+      if (childrenOf(other).some((n) => childrenOf(after).includes(n))) return { ok: false, why: 'running', other }
+    }
+    return null
+  }
+
+  // ---- What a person can do about a change Clover turned down, by its `n` ----
+
+  tryAgain = (n: number) => this.#settle((tx) => tryAgain(tx, n))
+  // Drops this phone's change. For a new entry Clover never took, that's the end of it.
+  letGo = (n: number) => this.#settle((tx) => letGo(tx, n))
+  // False if it no longer makes sense, such as switching sides in a feed that's over.
+  keepMine = (n: number) => this.#settle((tx) => keepMine(tx, n))
+  // Stops what was in the way, then sends this one again. False if it began after `end`.
+  stopOther = (n: number, end = this.now()) => this.#settle((tx) => stopOther(tx, n, end, this.now()))
+
+  async #settle<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+    const result = await this.#keep.run(true, work)
+    this.#tabs.tell()
+    await this.#read()
+    void this.sync.poke()
+    return result
+  }
+
+  // ---- Joining ----
+
+  // With a code, or by asking the other parent. If it's `waiting`, show the phrase and call `checkJoin`
+  // every few seconds. Throws ApiError.
+  async join(how: { code: string; name?: string } | { name: string }): Promise<JoinReply> {
+    return this.#joined('code' in how ? await this.api.joinWithCode(how.code, how.name) : await this.api.askToJoin(how.name))
+  }
+  checkJoin = async (request: number, secret: string) => this.#joined(await this.api.checkJoin(request, secret))
+
+  // Clover only counts the phone as in once it has used its token, so it's used straight away.
+  async #joined(reply: JoinReply): Promise<JoinReply> {
+    if (!reply.waiting) await this.sync.poke('hello', 'changes', 'now', 'settings')
+    return reply
+  }
+}
+
+// Clover takes the start, end and sides as one, so they're sent together.
+function fullSet(now: Entry, set: EntrySet): EntrySet {
+  const d = set.d ? rounded(now.kind, set.d) : undefined
+  const out = { ...set, ...(d ? { d } : {}) } as EntrySet
+  const moved = set.at !== undefined || (set.end !== undefined && set.end !== null)
+  const sides = sidesOf(now)
+  if (!moved || !sides.length || (d && 'sides' in d)) return out
+  const after = edited(now, out)
+  return { ...out, d: { ...d, sides: sidesWithin(sides, after.at, after.end) } } as EntrySet
+}
