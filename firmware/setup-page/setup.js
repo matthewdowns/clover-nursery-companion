@@ -392,6 +392,7 @@ function drawn(grid, words) {
 $('start').onclick = $('again').onclick = $('other').onclick = $('move').onclick = pick
 $('unlisted').onclick = () => choose(null)
 $('form').onsubmit = join
+$('name').oninput = $('password').oninput = () => { $('problem').textContent = '' }
 $('hide').onchange = () => { $('password').type = $('hide').checked ? 'password' : 'text' }
 $('copy').onclick = copy
 $('held').onclick = begin
