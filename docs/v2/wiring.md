@@ -521,7 +521,7 @@ Unplug first, every time.
 | --- | --- |
 | Nothing at all | The flowers start dark. Press Boot once: they should light for 5 seconds. If they don't, try another charger and cable. E1 should read about 5 V. If it reads 0 V, look for a bridge at E1 and E2, and check that the XIAO isn't turned round. |
 | The computer doesn't see the XIAO | Use a data cable, not a charge-only one. Then try the rescue route above. |
-| 5 V at E1, but none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel, and for a chip or a 100 µF capacitor that is turned round. |
+| 5 V at E1, but little or none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel, and for a chip or a 100 µF capacitor that is turned round. |
 | A wrong reading at E3, K1 or A13 | E3: a bridge at E2 and E3. K1: the 100 kΩ and 47 kΩ resistors may be swapped. A13: links d, e and f. |
 | The lights never light | `lights` shows what they should be doing. Check A13 to the left Jewel's **IN**, not OUT. Check that the chip's notch points left and that it says AHCT. |
 | Only the left flower lights | Left **OUT** to right **IN** |
