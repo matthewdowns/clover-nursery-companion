@@ -16,7 +16,13 @@
   .page.today { --wide: calc(100cqw - var(--beside) - var(--right)); display: grid; grid-template: 'picture .' minmax(0, 1fr) 'picture slot' max-content 'picture dock' auto / minmax(0, 1fr) var(--beside); padding: 0 var(--right) 0 0; background: var(--ground); }
   [data-size=large] .page.today { padding-bottom: 0; }
   [data-size=large] .today .picture { align-self: start; min-height: 100cqh; }
-  [data-size=large] .today .slot { height: auto; } /* There's no picture over it that what was just written down could reach into. */
+  /* Over the buttons there's no room that what was just written down could reach up into. It stands at the foot of the picture
+     then, so that no button moves. */
+  [data-size=large]:not([data-look=blocks]) .page.today { grid-template-rows: minmax(0, 1fr) minmax(calc(40 * var(--px) + 12px + var(--gap)), max-content) auto; }
+  [data-size=large] .today .slot { height: auto; }
+  [data-size=large] .today .line { font-size: min(calc(15 * var(--px)), 7.6cqw); line-height: 1.28; }
+  [data-size=large]:not([data-look=blocks]) .today .slot:has(> .receipt) { grid-area: picture; align-self: end; position: sticky; bottom: calc(10px + var(--bottom)); height: 0; margin: 0 14px calc(10px + var(--bottom)) 10px; }
+  [data-size=large]:not([data-look=blocks]) .today .receipt { max-height: calc(100cqh - 20px - var(--bottom)); overflow: hidden auto; }
   [data-size=large] .feed .main { min-height: 56px; }
   .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
   .today .picture { grid-area: picture; }
@@ -33,6 +39,7 @@
   .waiting .buttons { align-self: end; }
   [data-look] .block .buttons button { font-size: min(calc(17 * var(--px)), 3.9vw); }
   [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
+  [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(45px + 52 * var(--px)); }
   .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }
   .fed .detail { margin: 0 11px; padding: 0 0 10px; white-space: normal; text-wrap: balance; }
   .page:not(.waiting) .block.fed { grid-template-columns: auto minmax(0, 1fr); }
@@ -48,6 +55,15 @@
 }
 @media (max-height: 500px) and (min-width: 540px) { @container dock (max-width: 310px) { .feed .text small { display: none; } } }
 @media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }
+/* In Blocks on a small phone, a note or what was just written down can need more lines. The room for them is there from the start. */
+@media (max-height: 500px) and (min-width: 540px) and (max-width: 700px) {
+  [data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(38px + 61 * var(--px)); }
+  [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(54px + 61 * var(--px)); }
+  :root:not([data-size=large]) .band ~ .slot .fixable .about { flex: 1 1 0; }
+  :root:not([data-size=large]) .band ~ .slot .fixable button:not(.about) { flex: none; }
+  .band ~ .slot .fixable > .icon { display: none; }
+  [data-size=large] .fed .detail { min-height: calc(2lh + 12px); }
+}
 
 /* A sheet has its buttons on the right too, so that they never cover what they're about. */
 @media (max-height: 500px) and (min-width: 540px) {
@@ -76,6 +92,8 @@
 @media (max-height: 340px) and (min-width: 540px) {
   [data-size=large] .sheet:not(:has(.digits-pad)) > .foot { max-height: 100%; overflow: hidden auto; } /* It never covers the title. */
   .sheet .palette button { font-size: min(calc(17 * var(--px)), 3.2vw); }
+  /* What stays for longer goes over the buttons here. The time since the last feed needs the picture. (Shelves say it themselves.) */
+  [data-size=large]:not([data-look=blocks]) .today:not(.shelved) .slot:has(> :is(.going, .apart, .trouble)) { grid-area: slot; position: static; height: auto; margin: 0 var(--edge) 10px; }
   [data-size=large] .there p { font-size: 6.4vw; }
 }
 

@@ -46,11 +46,11 @@
 [data-size=larger] :is(.receipt, .feed) .tiny { display: inline; }
 [data-size=larger] .receipt { gap: 4px; }
 [data-size=larger] .receipt:not(.fixable) :is(p, .about) { flex-basis: 25cqw; }
-[data-size=larger] .receipt:not(:has(b)) { font-size: min(calc(15 * var(--px)), 5cqw); line-height: 1.25; }
-[data-size=larger] .receipt b { font-size: min(calc(17 * var(--px)), 5.6cqw); }
-[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt b { font-size: min(calc(17 * var(--px)), 5cqw); line-height: 1.2; } /* It says whose it is, too. */
-[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt small { font-size: min(calc(14 * var(--px)), 4.3cqw); }
-[data-size=larger] .receipt button:not(.about) { font-size: min(calc(15 * var(--px)), 5.2cqw); }
+[data-size=larger] .receipt:not(:has(b)) { font-size: clamp(13px, 5cqw, calc(15 * var(--px))); line-height: 1.25; }
+[data-size=larger] .receipt b { font-size: clamp(13px, 5.6cqw, calc(17 * var(--px))); }
+[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt b { font-size: clamp(13px, 5cqw, calc(17 * var(--px))); line-height: 1.2; } /* It says whose it is, too. */
+[data-size=larger][data-look=blocks] .today:has(> .olders) .receipt small { font-size: clamp(13px, 4.3cqw, calc(14 * var(--px))); }
+[data-size=larger] .receipt button:not(.about) { font-size: clamp(13px, 5.2cqw, calc(15 * var(--px))); }
 @container slot (max-width: 312px) {
   .receipt .full { display: none; }
   .receipt .tiny { display: inline; }
