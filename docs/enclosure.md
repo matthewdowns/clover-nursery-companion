@@ -57,4 +57,4 @@ The **10.4 × 5.6 mm** opening is centered 9.8 mm above the wall-facing surface.
 5. Verify that no wire is pinched. Start all four screws by hand, then tighten gently in a diagonal pattern until snug. Route the USB cable and reconnect power.
 6. Optionally print the [QR label](../hardware/Label-29mm.svg) at actual size. Check that its gray outline measures 30.2 mm across, cut along the rounded line, and test the link on your phone before attaching it. The included code uses `nursery-companion.local`.
 
-[Detailed assembly measurements](../hardware/ASSEMBLY.txt) · [Remix the lid](../hardware/README.md#customize) · [Generate models and renders](../hardware/README.md#regenerate)
+[Detailed assembly measurements](../hardware/ASSEMBLY.txt) · [Remix the lid](../hardware/README.md#design-a-lid) · [Generate models and renders](../hardware/README.md#regenerate)
