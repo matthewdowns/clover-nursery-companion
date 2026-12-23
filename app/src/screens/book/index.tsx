@@ -20,7 +20,7 @@ import { CoverSheet } from './whole.tsx'
 export function Book() {
   const [closing] = useState(justClosed)
   const day = useFirstDay()
-  useEffect(() => void loadKept(), [])
+  useEffect(() => void loadKept(), [child.value?.id])
   return (
     <section class="place book" aria-label={book.of(child.value?.name ?? '')}>
       <Cover day={day} />

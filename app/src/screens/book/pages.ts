@@ -34,8 +34,16 @@ export const isDay = (date: string) => /^\d{4}-\d\d-\d\d$/.test(date) && !Number
 
 export const kept: readonly Kind[] = ['first', 'letter', 'pressed', 'month', 'photo']
 
-// All that's for this child, oldest first
-export const keptFor = (entries: readonly Entry[], child: number) => entries.filter((one) => kept.includes(one.kind) && childrenOf(one).includes(child)).reverse()
+export interface Whom {
+  number: number
+  names: readonly string[] // The one the child has, and those it had before
+  parents: readonly string[]
+}
+// All that's for this child, oldest first. A letter is for whoever it names. What the parents write to each other stays
+// between them, and so does a letter with a name that nobody can place.
+export const keptFor = (entries: readonly Entry[], { number, names, parents }: Whom) => entries.filter((one) => kept.includes(one.kind) && (
+  one.kind === 'letter' && one.d.to ? names.includes(one.d.to) && !parents.includes(one.d.to) : childrenOf(one).includes(number)
+)).reverse()
 const only = <K extends Kind>(all: readonly Entry[], kind: K) => all.filter((one) => one.kind === kind) as Entry[] as Entry<K>[]
 
 export interface Inside {
@@ -48,12 +56,11 @@ export interface Inside {
 export const isEmpty = (inside: Inside) => Object.values(inside).every((one) => !one.length)
 
 export interface Around {
-  parents: readonly string[] // What the parents write to each other stays between them.
   now: number
   dayNumber: (utc: number) => number
 }
 // A letter goes on the page of the month in which it opened.
-export function pageOf(month: Month, all: readonly Entry[], { parents, now, dayNumber }: Around): Inside {
+export function pageOf(month: Month, all: readonly Entry[], { now, dayNumber }: Around): Inside {
   // Whoever was born in the small hours came on the family's day before, and the month before ends there.
   const [from, to] = month.n ? [month.from - (month.n === 1 ? 1 : 0), month.to] : [-Infinity, month.to - 1]
   const its = (utc: number) => { const day = dayNumber(utc); return day >= from && day < to }
@@ -62,7 +69,7 @@ export function pageOf(month: Month, all: readonly Entry[], { parents, now, dayN
     lines: only(all, 'month').filter((one) => one.d.month === key && one.d.text),
     firsts: only(all, 'first').filter((one) => one.d.title && its(one.at)),
     days: only(all, 'pressed').filter((one) => its(one.at)),
-    letters: only(all, 'letter').filter(({ d }) => !d.to || !parents.includes(d.to))
+    letters: only(all, 'letter')
       .map((letter) => ({ letter, opened: letter.d.openedAt ?? Math.max(letter.at, letter.d.opens ?? 0) }))
       .filter(({ opened }) => opened <= now && its(opened)),
     photos: only(all, 'photo').filter((one) => one.d.file && its(one.at)),

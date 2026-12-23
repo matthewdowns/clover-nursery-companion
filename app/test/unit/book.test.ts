@@ -7,7 +7,7 @@ import { american, metric } from '../../src/core/units.ts'
 import { fedOn, inside } from '../../src/look/plate.ts'
 import { skyOver } from '../../src/look/range.ts'
 import { paperFor, papers } from '../../src/screens/book/paper.ts'
-import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month } from '../../src/screens/book/pages.ts'
+import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
 import { came, closingLine, dates, dedicationHint, fileName, gladly, key, lineFor, monthTitle, ordinal, photosElsewhere, posterOf, stamped } from '../../src/words/book.ts'
@@ -72,11 +72,12 @@ test('an address with a date leads to a day, and nothing else does', () => {
 
 // ---- What's on a page ----
 
-const family: Around = { parents: ['Robin', 'Ash'], now, dayNumber }
+const family: Around = { now, dayNumber }
+const wren: Whom = { number: 1, names: ['Wren', 'Baby A'], parents: ['Robin', 'Ash'] }
 const [third, second, first] = monthsBy('2026-10-05', numberOf('2026-12-22')) as [Month, Month, Month]
 const before: Month = { n: 0, from: -Infinity, to: first.from, over: true }
 const pagesOf = (...all: Entry[]) => {
-  const kept = keptFor(newestFirst(...all), 1)
+  const kept = keptFor(newestFirst(...all), wren)
   return { third: pageOf(third, kept, family), second: pageOf(second, kept, family), first: pageOf(first, kept, family), before: pageOf(before, kept, family) }
 }
 const titles = (all: readonly Entry<'first'>[]) => all.map((one) => one.d.title)
@@ -125,6 +126,20 @@ test('what the parents write to each other never gets into the Book', () => {
   )
   assert.deepEqual(pages.third.letters.map(({ letter }) => letter.d.text), ['Dear Wren'])
   assert.equal(Object.values(pages.third).flat().length, 1)
+})
+
+test('a letter is in the Book of whoever it names, also by the name they had before', () => {
+  const all = newestFirst(
+    entry('letter', '2026-10-01T12:00-04:00', { text: 'Dear you' }),
+    entry('letter', '2026-10-02T12:00-04:00', { text: 'Dear Baby A', to: 'Baby A' }),
+    entry('letter', '2026-10-03T12:00-04:00', { text: 'Dear Baby B', to: 'Baby B' }),
+    entry('letter', '2026-10-04T12:00-04:00', { text: 'Dear Jo', to: 'Jo' }), // Nobody here is called that anymore.
+    entry('letter', '2026-10-05T12:00-04:00', { text: 'Dear Wren', to: 'Wren' }, { child: [2] }),
+  )
+  const said = (whom: Whom) => keptFor(all, whom).map((one) => (one as Entry<'letter'>).d.text)
+  assert.deepEqual(said(wren), ['Dear you', 'Dear Baby A', 'Dear Wren'])
+  assert.deepEqual(said({ ...wren, number: 2, names: ['Baby B'] }), ['Dear Baby B'])
+  assert.deepEqual(said({ ...wren, names: ['Ash'] }), ['Dear you'], 'a name that a parent has too is the parent’s')
 })
 
 test('the line of a month belongs to it whenever it was written, and an empty one is none', () => {
