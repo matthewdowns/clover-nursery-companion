@@ -1,6 +1,6 @@
 // When it was, as a line of words with times to touch, and the line of whatever lasted
 import type { ComponentChildren } from 'preact'
-import { useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { logWith } from '../../children.ts'
 import { canRun, type Entry, type EntrySet } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
@@ -90,6 +90,14 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
   const { sides, running, at, end } = span
   const [chosen, choose] = useState<number>()
   const minutes = minutesOn(span)
+  const says = (i: number) => `${words.short[sides[i]!.side]} ${minutes[i]} ${words.unit}`
+  // Where one side has no room for its minutes, nor for a finger, all of them stand below the line as buttons.
+  const box = useRef<HTMLDivElement>(null)
+  const [wide, setWide] = useState(99) // In ems
+  useLayoutEffect(() => setWide(box.current!.firstElementChild!.clientWidth / parseFloat(getComputedStyle(box.current!.querySelector('.spell')!).fontSize)))
+  const [low, high] = around(base, time)
+  const tight = base.sides.length > 1 && base.sides.some((one) => ((one.end - one.at) / (high - low)) * wide < 3.1)
+  const Spell = tight ? 'span' : 'button'
   const marks = knobsOf(span)
   const scale = around(span, time)
   const knobs = marks.map((value, i): Knob => {
@@ -102,15 +110,12 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
   const whole: Knob | undefined = running ? undefined : { value: at, min: scale[0], max: time - end + at, name: '', text: '' }
   const { feeds, sleeps, diapers } = logWith(entry)
   const beside = [...feeds, ...sleeps, ...diapers].filter((one) => one.id !== entry.id && (one.end ?? one.at) > scale[0] && one.at < scale[1])
-  const tap = (value: number) => {
-    const i = sides.findIndex((one) => one.at <= value && one.end >= value)
-    choose(i < 0 || i === chosen ? undefined : i)
-  }
+  const pick = (i: number) => choose(i < 0 || i === chosen ? undefined : i)
 
   return (
-    <div class={`timeline ${sides.length ? '' : 'slim'}`}>
+    <div class={`timeline ${sides.length ? '' : 'slim'}`} ref={box}>
       <Hold
-        scale={scale} step={stepOf(span)} knobs={knobs} whole={whole} onTap={tap}
+        scale={scale} step={stepOf(span)} knobs={knobs} whole={whole} onTap={(value) => pick(sides.findIndex((one) => one.at <= value && one.end >= value))}
         onMove={(knob, value) => draft(knob === knobs.length ? shifted(base, value, time) : moved(base, knob, value, time))} onDone={(good) => keep(good ? span : undefined)}
       >
         {(place) => (
@@ -118,16 +123,18 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
             <i class="axis" />
             {beside.map((one) => <i key={one.id} class={`mark ${one.kind === 'sleep' ? 'slept' : one.kind === 'diaper' ? 'changed' : 'fed'}`} style={place(one.at, one.end ?? one.at)} />)}
             {sides.length ? sides.map((one, i) => (
-              <button
-                key={i} class={`spell ${one.side}`} style={place(one.at, one.end)} aria-pressed={chosen === i} aria-label={`${words.short[one.side]} ${minutes[i]} ${words.unit}`}
-                onClick={() => choose(chosen === i ? undefined : i)}
-              >
+              <Spell key={i} class={`spell ${one.side}`} style={place(one.at, one.end)} aria-hidden={tight} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>
                 <span>{words.short[one.side]} </span><b>{minutes[i]}<small> {words.unit}</small></b>
-              </button>
+              </Spell>
             )) : <i class="spell" style={place(at, end)} />}
           </>
         )}
       </Hold>
+      {tight && (
+        <div class="each">
+          {sides.map((one, i) => <button key={i} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>{words.short[one.side]} <b>{minutes[i]}</b></button>)}
+        </div>
+      )}
       {entry.kind === 'breast' && <Sides span={span} which={chosen !== undefined && chosen < sides.length ? chosen : undefined} choose={choose} keep={keep} />}
     </div>
   )
