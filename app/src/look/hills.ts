@@ -359,6 +359,17 @@ function byNight(ctx: Ctx, s: HillsScene) {
   dot(ctx, s, now, tall, '#ef9a50')
 }
 
+// The shape of today's own hill, for whatever stands behind it
+export function hillOf(s: HillsScene): Path2D {
+  const now = s.w * place
+  const tall = (s.night > 0.5 ? 66 : 82) * size(s)
+  const hill = new Path2D()
+  for (let x = -4; x <= s.w + 5; x += 1.5) hill.lineTo(x, s.base - 1.5 - s.land(s.at + ((x - now) * span) / now) * tall)
+  hill.lineTo(s.w + 6, s.h)
+  hill.lineTo(-6, s.h)
+  return hill
+}
+
 export function drawHills(ctx: Ctx, s: HillsScene) {
   if (s.night < 1) byDay(ctx, s)
   if (s.night >= 1) byNight(ctx, s)
