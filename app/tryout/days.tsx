@@ -93,10 +93,15 @@ function ridges(canvas: HTMLCanvasElement): Paint {
   const arrive = arrivals()
   return (ctx, w, h, time) => {
     const { rise, night, busy } = arrive(time, 1200)
-    const top = rows.offsetTop - (rows.offsetHeight / page.value.length) * 0.6
+    const all = page.value
+    const gap = rows.offsetHeight / all.length
     drawWeek(ctx, {
-      w, h, top, bottom: top + rows.offsetHeight, rise, night, hour: hourOf(now.value), picked: page.value.indexOf(picked.value),
-      rows: page.value.map((d) => ({ name: d === today.value ? 'Today' : `${weekday(d).slice(0, 3)} ${dateOf(d).getDate()}`, land: landOn(d), lights: dayLog(d).feeds.map((one) => one.t) })),
+      w, h, gap, words: rows.offsetTop - gap, ground: rows.offsetTop + gap * (all.length - 0.6), letters: 15, rise, night, red: false, sky: hourOf(now.value),
+      count: all.length, away: 0, hours: [[0, '12 am'], [6, '6 am'], [12, 'Noon'], [18, '6 pm']],
+      ridge: (ago) => {
+        const d = all[all.length - 1 - ago]
+        return d === undefined ? undefined : { name: d === today.value ? 'Today' : `${weekday(d).slice(0, 3)} ${dateOf(d).getDate()}`, land: landOn(d), lights: dayLog(d).feeds.map((one) => one.t), until: until(d), on: d === picked.value ? 1 : 0 }
+      },
     })
     return busy()
   }
@@ -121,9 +126,10 @@ function flowers(canvas: HTMLCanvasElement): Paint {
     const { from } = month.value
     buttons.forEach((button, i) => {
       const size = Math.min(button.offsetWidth * 0.98, button.offsetHeight - 17)
-      const day = dayLog(from + i).feeds.map((one) => ({ t: one.t, shape: one.who === 'robin' ? 'round' as const : 'pointed' as const }))
+      const petals = dayLog(from + i).feeds.map((one) => ({ t: one.t, shape: one.who === 'robin' ? 'round' as const : 'pointed' as const }))
+      const sleeps = dayLog(from + i).sleeps.map((one) => [one.from, Math.min(one.to, 24)] as const)
       const open = Math.min(1, Math.max(0, rise * 2.1 - (i / 31) * 1.1))
-      drawFlower(ctx, button.offsetLeft + button.offsetWidth / 2, button.offsetTop + size / 2, size, day, open, from + i === picked.value, night > 0.5)
+      drawFlower(ctx, { x: button.offsetLeft + button.offsetWidth / 2, y: button.offsetTop + size / 2, size, petals, sleeps, open, strong: from + i === picked.value ? 1 : 0 }, { dusk: 0, night, red: false })
     })
     return busy()
   }

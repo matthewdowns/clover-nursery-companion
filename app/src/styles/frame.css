@@ -2,6 +2,7 @@
 @media (min-width: 744px), (max-height: 500px) and (min-width: 540px) {
   :root { --rail: 78px; --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); --tabs: 0px; }
   .tabs { inset: 0 auto 0 0; width: calc(var(--rail) + var(--left)); height: auto; padding: var(--top) 0 var(--bottom) var(--left); flex-direction: column; justify-content: center; gap: 14px; background: var(--ground); }
+  .app[data-tab=days] .tabs { background: var(--ground); --tab: inherit; --tab-on: inherit; }
   .tabs button { flex: 0 1 58px; width: 68px; }
   .pane { left: calc(var(--rail) + var(--left)); }
 }

@@ -1,6 +1,6 @@
 // The phone's own bars take the colour at the top of the page, and `--ground` is the one at the bottom of it.
 import { effect } from '@preact/signals'
-import { edgesAt } from '../look/bloom.ts'
+import { edgesAt, paperEdge } from '../look/bloom.ts'
 import { paints } from '../look/hills.ts'
 import { still } from '../look/canvas.ts'
 import { fading, hours, look, night, time } from '../state.ts'
@@ -11,7 +11,11 @@ function edges(): readonly [top: string, ground: string] {
   if (look.value === 'blocks') return ['var(--page)', 'var(--page)']
   if (night.value) return ['#000', '#000']
   const at = Math.floor(hours.value * 12) / 12 // A new colour every five minutes is enough.
-  if (look.value === 'bloom') return edgesAt({ at, dusk: time.value === 'day' ? 0 : 1 })
+  if (look.value === 'bloom') {
+    const room = { at, dusk: time.value === 'day' ? 0 : 1 }
+    const [wall, clay] = edgesAt(room)
+    return [place.value.tab === 'days' ? paperEdge(room) : wall, clay] // Days is all paper.
+  }
   const { sky, ground } = paints(at)
   return [sky[0]!, ground]
 }

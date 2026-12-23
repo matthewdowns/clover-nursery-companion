@@ -332,30 +332,83 @@ export function drawBloom(ctx: Ctx, s: BloomScene) {
   if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }
 
-// A whole day as one small flower. It goes around once, with noon at the top.
-export function drawFlower(ctx: Ctx, x: number, y: number, size: number, day: readonly { t: number; shape: Shape }[], open: number, picked: boolean, night: boolean) {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(size / 336, size / 336)
-  const petal = ctx.createRadialGradient(0, 0, 40, 0, 0, 160)
-  const tones = night ? (picked ? ['#7a3b14', '#c06a2a', '#f09a4e'] : ['#2c1608', '#6a3413', '#9a5522']) : picked ? ['#ffd2b8', '#f29a70', '#e66f3a'] : ['#ffe3d4', '#f7ba9c', '#ee9770']
-  tones.forEach((tone, i) => petal.addColorStop(i / 2, tone))
-  ctx.fillStyle = petal
-  ctx.strokeStyle = night ? '#070504' : '#fdf7ee'
-  ctx.lineWidth = 5
-  day.forEach((one, i) => {
-    const k = ease.open(clamp(open * 1.6 - (i / day.length) * 0.6))
-    if (k <= 0) return
+// How light the room is
+interface Light { dusk: number; night: number; red: boolean }
+
+// The arch's paper on its own, over the whole picture
+export function drawPaper(ctx: Ctx, w: number, h: number, at: number, { dusk, night, red }: Light) {
+  const { paper } = roomAt({ at, dusk })
+  const lit = ctx.createRadialGradient(w * 0.32, 30, 0, w * 0.32, 30, Math.max(w, h) * 1.02)
+  ;[0, 0.46, 1].forEach((stop, i) => lit.addColorStop(stop, mix(paper[i]!, ['#120b06', '#080503', '#000000'][i]!, night)))
+  ctx.fillStyle = lit
+  ctx.fillRect(0, 0, w, h)
+  if (red && night > 0) redden(ctx, w, h, night)
+}
+export const paperEdge = (s: Room) => roomAt(s).paper[0]!
+
+// The night's colours as `redden` turns them, for a drawing that has nothing behind it
+const deep = (colour: string) => `#${Math.min(255, Math.round(parseInt(colour.slice(1, 3), 16) * 1.45)).toString(16).padStart(2, '0')}0000`
+const byRed = {
+  ...byNight, track: deep(byNight.track), sleep: deep(byNight.sleep), face: byNight.face.map(deep), petal: byNight.petal.map(deep), last: byNight.last.map(deep),
+}
+
+// A whole day as one small flower, drawn as the large one is. It goes around once, with noon at the top.
+export interface SmallFlower {
+  x: number
+  y: number
+  size: number
+  petals: readonly { t: number; shape: Shape }[]
+  sleeps: readonly Span[]
+  open: number // 0 to 1, as its petals come out one after another
+  strong: number // 0 to 1, for the one that's picked
+}
+
+export function drawFlower(ctx: Ctx, f: SmallFlower, { dusk, night, red }: Light) {
+  const px = ctx.getTransform().a
+  const around = (t: number) => ((t - 12) / 12) * Math.PI
+  const bare = !f.petals.length && !f.sleeps.length
+  for (const [c, there, ink] of [[byDay, (1 - night) * (1 - dusk), '#2d2520'], [byDusk, (1 - night) * dusk, '#fbeadd'], [red ? byRed : byNight, night, red ? '#ff0000' : '#f09a4e']] as const) {
+    if (there <= 0) continue
     ctx.save()
-    ctx.rotate(((one.t * 15 + 180) * Math.PI) / 180)
-    ctx.scale(k, k)
-    ctx.fill(leaf(one.shape))
-    ctx.stroke(leaf(one.shape))
+    ctx.translate(f.x, f.y)
+    ctx.scale(f.size / 324, f.size / 324)
+    const strength = lerp(0.42, 1, f.strong)
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 160)
+    shade.addColorStop(0.55, mix(c.petal[0]!, c.last[0]!, strength))
+    shade.addColorStop(1, mix(c.petal[1]!, c.last[1]!, strength))
+    f.petals.forEach(({ t, shape }, i) => {
+      const k = ease.open(clamp(f.open * 1.7 - (i / f.petals.length) * 0.7))
+      if (k <= 0) return
+      ctx.save()
+      ctx.rotate(around(t))
+      ctx.scale(lerp(0.4, 1, k), lerp(0.56, 1, k))
+      ctx.globalCompositeOperation = c.blend
+      ctx.globalAlpha = there * c.thick * clamp(k * 1.5)
+      ctx.fillStyle = shade
+      ctx.fill(leaf(shape))
+      ctx.restore()
+    })
+    const round = (r: number, colour: string, alpha: number) => {
+      ctx.globalAlpha = there * alpha
+      ctx.fillStyle = colour
+      ctx.beginPath()
+      ctx.arc(0, 0, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    if (!bare) {
+      ctx.shadowColor = c.cast
+      ctx.shadowBlur = 3 * px
+      round(97, c.track, 1)
+      ctx.shadowColor = 'transparent'
+      ctx.strokeStyle = c.sleep
+      ctx.lineWidth = 19
+      for (const [from, to] of f.sleeps) {
+        ctx.beginPath()
+        ctx.arc(0, 0, 87.5, around(from) - Math.PI / 2, around(to) - Math.PI / 2)
+        ctx.stroke()
+      }
+    }
+    round(78, mix(c.face[0]!, ink, f.strong), bare ? f.strong : 1)
     ctx.restore()
-  })
-  ctx.fillStyle = night ? '#0b0604' : '#fffdf9'
-  ctx.beginPath()
-  ctx.arc(0, 0, 60 * clamp(open * 2), 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
+  }
 }

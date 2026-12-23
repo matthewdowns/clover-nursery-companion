@@ -98,7 +98,8 @@ export interface HillsScene {
   clock: (t: number) => string
 }
 
-const size = (s: { base: number; words: number }) => clamp((s.base - s.words) / 250, 0.3, 1.2)
+type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky'>
+const size = (s: Pick<HillsScene, 'base' | 'words'>) => clamp((s.base - s.words) / 250, 0.3, 1.2)
 const hourOf = (t: number) => ((t % 24) + 24) % 24
 
 function crest(ctx: Ctx, s: HillsScene, land: Land, base: number, high: number) {
@@ -148,7 +149,7 @@ function crescent(ctx: Ctx, x: number, y: number, r: number, colour: string) {
 }
 
 // The moon goes up on the left after sunset and down on the right before the sun comes back.
-function moonAt(s: HillsScene, k: number) {
+function moonAt(s: Sky, k: number) {
   const m = ((hourOf(s.sky) - 17.7 + 24) % 24) / 13.6
   if (m > 1) return undefined
   const low = s.base - 128 * k
@@ -171,16 +172,10 @@ function skyOf(ctx: Ctx, s: HillsScene, sky: readonly string[]) {
   ctx.fillRect(0, 0, s.w, s.h)
 }
 
-function byDay(ctx: Ctx, s: HillsScene) {
+// Everything in the sky. Says where the sun is.
+function heaven(ctx: Ctx, s: Sky, k: number) {
   const p = paints(s.sky)
-  const k = size(s)
   const hour = hourOf(s.sky)
-  const now = s.w * place
-  const step = now / span
-  const x = (t: number) => now - (s.at - t) * step
-
-  skyOf(ctx, s, p.sky)
-
   const dark = Math.max(smooth((hour - 18) / 1.4), 1 - smooth((hour - 5) / 1.5)) * (hour > 12 || hour < 7 ? 1 : 0)
   if (dark > 0) {
     ctx.fillStyle = '#fff'
@@ -217,6 +212,19 @@ function byDay(ctx: Ctx, s: HillsScene) {
     crescent(ctx, moon.x, moon.y, r, '#fff0d6')
     ctx.globalAlpha = 1
   }
+  return sun
+}
+
+function byDay(ctx: Ctx, s: HillsScene) {
+  const p = paints(s.sky)
+  const k = size(s)
+  const now = s.w * place
+  const step = now / span
+  const x = (t: number) => now - (s.at - t) * step
+
+  skyOf(ctx, s, p.sky)
+
+  const sun = heaven(ctx, s, k)
 
   s.past.forEach((land, i) => {
     const base = s.base - (122 - 29 * i) * k
@@ -355,16 +363,30 @@ export function drawHills(ctx: Ctx, s: HillsScene) {
   if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }
 
+// One of many days. Its hours count from its own start.
+export interface Ridge {
+  name: string
+  land: Land
+  lights: readonly number[]
+  until: number // Nothing is known after this hour.
+  on: number // 0 to 1, for the one that's picked
+}
+
 export interface WeekScene {
   w: number
   h: number
-  top: number
-  bottom: number // where the last day meets the ground
-  hour: number
+  words: number // where the words above the land end
+  ground: number // where the newest day meets the ground
+  gap: number // from one day to the next
+  letters: number // the size of the names
+  sky: number // the hour of the sky
   night: number
+  red: boolean
   rise: number
-  picked: number
-  rows: readonly { name: string; land: Land; lights: readonly number[] }[]
+  count: number // how many days there's room for
+  away: number // how many days ago the one in front was. It's in between two of them while the page turns.
+  ridge: (ago: number) => Ridge | undefined
+  hours: readonly (readonly [at: number, name: string])[]
 }
 
 // White or the darkest colour, whichever is easier to read on this one
@@ -374,72 +396,122 @@ const readable = (on: string, dark: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? dark : '#fff'
 }
 
-// The last few days as ridges, the oldest far away and today in front. The ground is flat under their names.
-export function drawWeek(ctx: Ctx, s: WeekScene) {
-  const p = paints(s.hour)
-  const dark = s.night > 0.5
-  const gap = (s.bottom - s.top) / s.rows.length
-  const [left, wide] = [84, s.w - 94]
-  const across = (t: number) => left + (t / 24) * wide
+// The days as ridges, the oldest far away and the newest in front. The ground is flat under their names.
+function week(ctx: Ctx, s: WeekScene, dark: boolean) {
+  const p = paints(s.sky)
+  const horizon = s.ground - s.gap * (s.count - 0.55)
+  const sky = { ...s, base: horizon + 138 * 0.72, words: s.words - 20 } // Between the words and the farthest ridge
   if (dark) {
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, s.w, s.h)
+    const moon = moonAt(sky, 0.72)
+    if (moon) crescent(ctx, moon.x, moon.y, 13, '#c67631')
   } else {
-    const down = ctx.createLinearGradient(0, 0, 0, s.top + 40)
-    ;[0, 0.23, 0.47, 0.67, 0.83, 1].forEach((at, i) => down.addColorStop(at, p.sky[i]!))
+    const down = ctx.createLinearGradient(0, 0, 0, horizon + s.gap * 0.6)
+    ;[0, 0.2, 0.4, 0.6, 0.78, 0.9, 1].forEach((at, i) => down.addColorStop(at, p.sky[i]!))
     ctx.fillStyle = down
     ctx.fillRect(0, 0, s.w, s.h)
+    heaven(ctx, sky, 0.72)
   }
+
+  ctx.font = `700 ${s.letters}px ${text}`
+  const left = 44 + ctx.measureText('Wed 30').width
+  const wide = s.w - left - 14
+  const x = (t: number) => left + (t / 24) * wide
   const tones = [...p.ridge, p.front[0]!, mix(p.front[0]!, p.ground, 0.4)]
-  s.rows.forEach((row, i) => {
-    const base = s.top + gap * (i + 1)
-    const high = gap * 0.98 * smooth(s.rise * 1.6 - i * 0.075)
-    const k = i / (s.rows.length - 1)
+  const names: (() => void)[] = []
+  ctx.textAlign = 'left'
+  for (let ago = Math.ceil(s.away + s.count); ago > s.away - 1; ago--) {
+    const one = s.ridge(ago)
+    const back = ago - s.away // How far back it stands. In front it's 0, and below that it has gone by.
+    const there = clamp(1 + back) * clamp(s.count - back)
+    if (!one || there <= 0) continue
+    const k = 1 - clamp(back / Math.max(3, s.count - 1))
+    const { on } = one
+    const base = s.ground - s.gap * back
+    const high = s.gap * 1.12 * smooth(s.rise * 1.6 - (0.6 * k * s.count) / 8)
     const tone = ramp(tones, k)
-    const foot = i === s.rows.length - 1 ? p.ground : mix(tone, p.haze[0]!, 0.46 - i * 0.035)
-    const picked = i === s.picked
-    const y = (t: number) => base - row.land(t) * high * smooth(t + 1)
+    const foot = mix(mix(tone, p.haze[0]!, lerp(0.46, 0.2, k)), p.ground, smooth(1 - back))
+    const y = (t: number) => base - one.land(t) * high * smooth(t + 1)
+
+    ctx.globalAlpha = there
     ctx.beginPath()
-    for (let x = -4; x <= s.w + 5; x += 1.5) ctx.lineTo(x, y(((x - left) / wide) * 24))
-    if (dark || picked) {
-      ctx.strokeStyle = dark ? fade('#e08a42', picked ? 1 : 0.2 + 0.4 * k) : fade('#fff4e2', 0.95)
-      ctx.lineWidth = picked ? 3.4 : 1.4
-      ctx.stroke()
-    }
+    for (let at = -4; at <= s.w + 5; at += 1.5) ctx.lineTo(at, y(((at - left) / wide) * 24))
+    const rim = ctx.createLinearGradient(0, 0, s.w, 0)
+    const [bright, faint] = dark ? ['#e08a42', 0.2 + 0.3 * k] : ['#fff4e2', 0.1]
+    const end = clamp(x(one.until) / s.w)
+    rim.addColorStop(0, fade(bright, lerp(faint, 0.4, on)))
+    rim.addColorStop(left / s.w, fade(bright, lerp(faint, 0.95, on)))
+    rim.addColorStop(end, fade(bright, lerp(faint, 0.95, on)))
+    rim.addColorStop(Math.min(1, end + 0.08), fade(bright, one.until < 24 ? faint : lerp(faint, 0.95, on)))
+    ctx.strokeStyle = rim
+    ctx.lineWidth = lerp(1.4, 3.6, on)
+    ctx.stroke()
     ctx.lineTo(s.w + 6, s.h)
     ctx.lineTo(-6, s.h)
     ctx.closePath()
-    if (dark) ctx.fillStyle = '#000'
-    else {
-      const down = ctx.createLinearGradient(0, base - gap, 0, base + gap)
-      down.addColorStop(0, tone)
-      down.addColorStop(1, foot)
-      ctx.fillStyle = down
-    }
+    const body = ctx.createLinearGradient(0, base - s.gap, 0, base + s.gap)
+    body.addColorStop(0, tone)
+    body.addColorStop(1, foot)
+    ctx.fillStyle = dark ? '#000' : body
     ctx.fill()
-    ctx.globalAlpha = clamp(s.rise * 2 - 1)
-    for (const t of row.lights) {
-      const at = { x: across(t), y: y(t) + (dark ? 0 : high * 0.2) }
-      glow(ctx, at.x, at.y, 10, [[0, dark ? 'rgba(255,180,105,.7)' : 'rgba(255,224,176,.9)'], [1, 'rgba(255,164,104,0)']])
-      disc(ctx, at.x, at.y, 2.8, dark ? '#ffb469' : '#fff6e2')
+
+    const shine = there * clamp(s.rise * 2 - 1)
+    for (const t of one.lights) {
+      const [at, up] = [x(t), y(t) + (dark ? 0 : high * 0.2)]
+      ctx.globalAlpha = shine * lerp(0.4 + 0.4 * k, 1, on)
+      glow(ctx, at, up, lerp(8, 15, on), [[0, dark ? 'rgba(255,180,105,.75)' : 'rgba(255,222,172,.9)'], [1, 'rgba(255,164,104,0)']])
+      disc(ctx, at, up, lerp(2.1, 3.6, on), dark ? '#ffb469' : '#fff6e2')
     }
-    ctx.globalAlpha = 1
-    ctx.textAlign = 'left'
-    ctx.font = `${picked ? 700 : 600} 15px ${text}`
-    if (picked && !dark) {
-      ctx.fillStyle = '#fff4e2'
+    names.push(() => {
+      const middle = base + s.gap / 2
+      const write = (weight: number, colour: string, alpha: number) => {
+        ctx.globalAlpha = there * alpha
+        ctx.font = `${weight} ${s.letters}px ${text}`
+        ctx.fillStyle = colour
+        ctx.fillText(one.name, 24, middle + s.letters * 0.36)
+      }
+      write(600, dark ? '#b87039' : readable(mix(tone, foot, 0.75), p.ground), 1 - on)
+      if (!on) return
+      ctx.globalAlpha = there * on
+      ctx.fillStyle = dark ? '#ef9a50' : '#fff4e2'
       ctx.beginPath()
-      ctx.roundRect(14, base + gap / 2 - 13, ctx.measureText(row.name).width + 20, 26, 13)
+      ctx.roundRect(13, middle - s.letters * 0.9, ctx.measureText(one.name).width + 23, s.letters * 1.8, s.letters)
       ctx.fill()
-    }
-    ctx.fillStyle = dark ? (picked ? '#ef9a50' : '#b87039') : picked ? p.ground : readable(mix(tone, foot, 0.75), p.ground)
-    ctx.fillText(row.name, 24, base + gap / 2 + 5.5)
-  })
-  if (!dark) grain(ctx, s.w, s.h, 0.05)
-  ctx.font = `500 14px ${text}`
-  ctx.fillStyle = dark ? '#b87039' : mix(p.ground, '#fbeef0', 0.8)
-  for (const [t, name] of [[0, '12 am'], [6, '6 am'], [12, 'Noon'], [18, '6 pm']] as const) {
-    ctx.textAlign = t ? 'center' : 'left'
-    ctx.fillText(name, across(t), s.bottom + gap / 2 + 5.5)
+      write(700, dark ? '#160b05' : p.ground, on)
+    })
   }
+  ctx.globalAlpha = 1
+  if (!dark) {
+    const settle = ctx.createLinearGradient(0, s.ground - 2, 0, s.ground + s.gap * 0.5)
+    settle.addColorStop(0, fade(p.ground, 0))
+    settle.addColorStop(1, p.ground)
+    ctx.fillStyle = settle
+    ctx.fillRect(0, s.ground - 2, s.w, s.h)
+    grain(ctx, s.w, s.h, 0.05)
+  }
+
+  for (const write of names) write()
+  ctx.globalAlpha = 1
+  ctx.font = `500 ${s.letters - 1}px ${text}`
+  ctx.fillStyle = dark ? '#b87039' : mix(p.ground, '#fbeef0', 0.8)
+  let end = 0 // Where the last one ended. One that would touch it isn't written.
+  for (const [t, words] of s.hours) {
+    const long = ctx.measureText(words).width
+    const from = x(t) - (t && long / 2)
+    if (from < end) continue
+    ctx.fillText(words, from, s.ground + s.gap / 2 + s.letters * 0.36)
+    end = from + long + 8
+  }
+}
+
+export function drawWeek(ctx: Ctx, s: WeekScene) {
+  if (s.night < 1) week(ctx, s, false)
+  if (s.night >= 1) week(ctx, s, true)
+  else if (s.night > 0) {
+    const over = layer('night', 0, 0, s.w, s.h, ctx.getTransform().a)
+    week(over.ctx, s, true)
+    over.onto(ctx, s.night)
+  }
+  if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }
