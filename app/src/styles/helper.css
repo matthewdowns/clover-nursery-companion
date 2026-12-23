@@ -177,6 +177,7 @@
   [data-look=blocks] .helper .glance { grid-auto-flow: column; grid-auto-columns: 1fr; }
   .helper .glance .block, [data-hand=left] .helper .glance .block { grid-template: 'lead' auto 'look' minmax(60px, 1fr) 'buttons' auto / minmax(0, 1fr); }
   .helper .glance .block .buttons { grid-template-columns: 1fr 1fr; }
+  [data-size=large] .helper .glance .block .buttons button { font-size: min(calc(18 * var(--px)), 3.6vw); }
 }
 
 /* On large screens the facts and the buttons stay on the left, with the paper beside them. */
@@ -229,7 +230,7 @@
 .further h2 { padding: 0 14px 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
 @media (max-width: 350px) { .kid .howlong { padding: 4px 7px; } .kid .buttons { gap: 4px; } .kid .buttons button { font-size: calc(16 * var(--px)); } }
 @media (max-height: 500px) and (min-width: 540px) { /* On its side, a phone has them beside each other. */
-  .helper .hero.several { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-content: start; }
+  .helper .hero.several { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(300 * var(--px)), 1fr)); align-content: start; }
   .several > :is(h1, .slot) { grid-area: 1 / 1 / 2 / -1; }
   .helper .hero.several .slot .line { justify-content: flex-end; }
   .kid + .kid { margin-top: 0; }
