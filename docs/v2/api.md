@@ -9,10 +9,10 @@ This page covers what the firmware answers today. A few of its routes answer [ov
 To try it without a board:
 
 ```
-python3 tools/v2.py sim --web 8080
+python3 tools/v2.py sim --web 8080 --stub
 ```
 
-Then open `http://localhost:8080`. The simulator prints the setup code. Add `--hotspot 8081` for the [setup hotspot's side](firmware.md#simulator).
+Without `--stub` it has the app too, which takes Node 24. Then open `http://localhost:8080`. The simulator prints the setup code. Add `--hotspot 8081` for the [setup hotspot's side](firmware.md#simulator).
 
 ## Rules for every request
 

@@ -10,8 +10,8 @@ You need Node 24, Python 3 and a C++ compiler. In this folder:
 
 ```
 npm ci
-npm run dev                                  builds, watches, and serves http://localhost:8090
-python3 ../tools/v2.py sim --web 8080        in another terminal: a pretend Clover for it to talk to
+npm run dev                                   builds, watches, and serves http://localhost:8090
+python3 ../tools/v2.py sim --web 8080 --stub  in another terminal: a pretend Clover for it to talk to
 ```
 
 For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
@@ -28,7 +28,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 - `FUZZ_SEED=12 npm run test:sim` tries other random failures.
 - Once, before the browser tests: `npx playwright-core install chromium webkit`.
 - `CLOVER_SIM` names a simulator that's already compiled: `python3 ../tools/v2.py sim --build FOLDER`.
-- To put the app in the firmware: `python3 tools/v2.py build --app-dir app/dist`, from the folder above.
+- `python3 tools/v2.py build` and `upload`, from the folder above, put the app in the firmware. They build it first if it has changed.
 - The [install page](../docs/v2/firmware.md#the-install-page) in `site/` uses these tools, the Hills look and the pretend phones. Its flasher, esptool-js, is a dev dependency here. The app has none of it.
 
 ## Folders

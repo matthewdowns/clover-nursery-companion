@@ -53,6 +53,7 @@ EXE = ".exe" if sys.platform == "win32" else ""
 RESTART_EXIT = 75  # The simulator's "boot me again" exit code. See firmware/sim/main.cpp.
 APP_SLOT = 0x300000  # Size of each app partition in firmware/Clover/partitions.csv.
 APP_LIMIT = APP_SLOT * 9 // 10  # The last tenth is kept for fixes: an app too big to update is stuck.
+WEB_APP = CLOVER / "app"
 APP_STUB = CLOVER / "firmware" / "app-stub"  # The page served by firmware built without the app
 SETUP_PAGE = CLOVER / "firmware" / "setup-page"  # The hotspot's page, served beside either
 BUNDLE = Path("src") / "web" / "Bundle.cpp"  # Inside the sketch
@@ -417,9 +418,38 @@ def write_bundle(args):
     print(f"Wrote {SKETCH / BUNDLE} from {APP_STUB} and {SETUP_PAGE}.")
 
 
+def node_version():
+    """The version of Node on this computer, such as (24, 11), or (0, 0) if there's none."""
+    node = shutil.which("node")
+    found = re.match(r"v(\d+)\.(\d+)", run(node, "--version", capture=True, check=False)) if node else None
+    return (int(found[1]), int(found[2])) if found else (0, 0)
+
+
+def built_app():
+    """The folder with the built app. The app is built first if it never was, or has changed since."""
+    made = WEB_APP / "dist" / "index.html"
+    parts = [WEB_APP / "package-lock.json", *(path for name in ("src", "assets", "tools") for path in (WEB_APP / name).rglob("*"))]
+    if made.exists() and all(path.stat().st_mtime_ns <= made.stat().st_mtime_ns for path in parts if path.is_file()):
+        return made.parent
+    npm = shutil.which("npm")
+    if not npm or node_version() < (22, 18):
+        sys.exit("First the app has to be built, and that takes Node 24. Install it from https://nodejs.org and run this again.\n"
+                 "The install page has a Clover with the app in it and needs nothing on this computer. See docs/v2/wiring.md.\n"
+                 "With --stub, Clover has a page that only says it's running.")
+    if not (WEB_APP / "node_modules").is_dir():
+        run(npm, "--prefix", WEB_APP, "ci", "--no-audit", "--no-fund")
+    run(npm, "--prefix", WEB_APP, "run", "build")
+    return made.parent
+
+
+def chosen_app(args):
+    """The folder with the app to build in, or None for the stub page."""
+    return None if args.stub else args.app_dir or built_app()
+
+
 def prepare_sketch(args):
-    """A copy of the sketch with the device's own Device.h, and the app if there is one. Also its build folder."""
-    app = getattr(args, "app_dir", None)
+    """A copy of the sketch with the device's own Device.h, and the app. Also its build folder."""
+    app = chosen_app(args)
     public = getattr(args, "public", False)
     out = private_folder(build_folder() / ("v2-public" if public else "v2"))
     sketch = out / "sketch" / "Clover"
@@ -610,8 +640,9 @@ def simulate(args):
         args.build.mkdir(parents=True, exist_ok=True)
         print(build_sim(args.build, args.app_dir, args.public))
         return
+    app = chosen_app(args) if args.web else args.app_dir
     with tempfile.TemporaryDirectory() as scratch:
-        program = build_sim(scratch, args.app_dir, args.public)
+        program = build_sim(scratch, app, args.public)
         extra = ["--flash", args.flash or Path(scratch) / "flash"]
         if args.web:
             extra += ["--lan" if args.lan else "--web", args.web]
@@ -838,8 +869,12 @@ def main():
     command.add_argument("--lan", action="store_true", help="with --web: let other devices on your network in too")
     command.add_argument("--hotspot", type=int, metavar="PORT", help="with --web: serve the setup hotspot's side on this port")
     command.add_argument("--flash", type=Path, help="file that keeps the board's flash for next time (default: a new board)")
-    app_help = "folder with the built app (default: the stub page)"
-    command.add_argument("--app-dir", type=Path, help=app_help)
+    def takes_app(command):
+        which = command.add_mutually_exclusive_group()
+        which.add_argument("--app-dir", type=Path, help="folder with a built app (default: app/dist, built first if need be)")
+        which.add_argument("--stub", action="store_true", help="without the app: a page that only says Clover is running")
+
+    takes_app(command)
     public_help = "as the image that serves every Clover: no lights until it's told, and a password it makes itself"
     command.add_argument("--public", action="store_true", help=public_help)
     command.add_argument("--build", type=Path, metavar="FOLDER",
@@ -860,7 +895,7 @@ def main():
     which = command.add_mutually_exclusive_group()
     which.add_argument("--device", type=Path, help=device_help)
     which.add_argument("--public", action="store_true", help=public_help)
-    command.add_argument("--app-dir", type=Path, help=app_help)
+    takes_app(command)
     command.set_defaults(run=build)
     for name, action, text in (("upload", upload, "build, then flash over USB"),
                                ("monitor", monitor, "open the USB console")):
@@ -868,7 +903,7 @@ def main():
         command.add_argument("--port", help="serial port such as COM5 or /dev/ttyACM0 (detected when omitted)")
         if action is upload:
             command.add_argument("--device", type=Path, help=device_help)
-            command.add_argument("--app-dir", type=Path, help=app_help)
+            takes_app(command)
             command.add_argument("--erase", action="store_true",
                                  help="erase the whole board first, for a board that held anything else")
             command.add_argument("--wifi", action="store_true", help="send the update over Wi-Fi instead of USB")

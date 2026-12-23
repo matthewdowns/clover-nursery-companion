@@ -191,7 +191,7 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
    ```
 
    The example file shows the other settings, such as your time zone. The build makes a password for Clover's setup hotspot, and a card to print with it: `build/hotspot-card.html`.
-2. Plug the XIAO into the computer. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload`.
+2. Install [Node 24](https://nodejs.org), which builds the app that Clover serves. Plug the XIAO into the computer. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload`.
 3. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works. Unplug it.
 
 ### 2. Prepare the board

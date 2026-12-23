@@ -349,7 +349,7 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 
 ### Web server
 
-The [API](api.md) and the app's page. Until the real app is built, the page is a stub from [firmware/app-stub](../../firmware/app-stub/), compiled into the firmware. The [setup page](#setup-hotspot) is always beside it. After changing either, run `tools/v2.py bundle`. `--app-dir` puts in another folder of files for one build.
+The [API](api.md) and the app's page. `tools/v2.py` puts the [app](../../app/README.md) in, and builds it first if it has changed, which takes Node 24. The repo itself has a stub in its place, a page that only says Clover is running, from [firmware/app-stub](../../firmware/app-stub/). `--stub` builds with that one, and needs no Node. The [setup page](#setup-hotspot) is always beside either. After changing the stub or the setup page, run `tools/v2.py bundle`. `--app-dir` puts in another folder of files for one build.
 
 - Up to 10 connections, 4 of them event streams. When all are taken, the next phone waits a moment, and Clover closes the one that has been idle for longest. It never closes one with a request waiting in it: ESP-IDF's own way does, and when two phones opened the app at once, one of them could go without a file. A phone leaves nothing to chance either: a page that lost a file loads again.
 - One request is handled at a time, and each has [a deadline](api.md#rules-for-every-request), so no phone can hold the server.
@@ -508,7 +508,7 @@ firmware/Clover/
   src/store/            records and their daily work, packing, settings, the board's own values, room history, VOC state
   src/web/              server, API, phones, JSON, the bundled app
   src/console/  src/third_party/gas_index/  src/third_party/littlefs/
-firmware/app-stub/      the page served until the app is built
+firmware/app-stub/      the page served by firmware built without the app
 firmware/setup-page/    the setup hotspot's page
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
@@ -518,13 +518,13 @@ site/test/              its tests, and the pretend board
 
 ## Build and test
 
-`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. Only `upload` writes to a board.
+`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. The app inside the firmware needs Node 24, and `tools/v2.py` runs that itself. Only `upload` writes to a board.
 
 ```
 python3 tools/v2.py setup     # install the pinned ESP32 core (once)
 python3 tools/v2.py test      # host tests and simulator scenarios; no board needed
 python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
-python3 tools/v2.py build     # compile, and check the image fits its app slot (--device for a device.json)
+python3 tools/v2.py build     # compile with the app in it, and check that it fits (--device for a device.json, --stub without the app)
 python3 tools/v2.py build --public   # the one image for every Clover, in build/v2-public
 python3 tools/v2.py device    # regenerate src/Device.h from device.example.json
 python3 tools/v2.py bundle    # regenerate src/web/Bundle.cpp from firmware/app-stub and firmware/setup-page
@@ -561,7 +561,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `--hotspot PORT` | With `--web`: serves the setup hotspot's side on that port while it's on. Type `hotspot`, or `!press 10.5` to hold the button, then open `http://localhost:PORT/setup`. |
 | `--lan` | Lets the rest of your network in too, to try a real phone |
 | `--flash FILE` | Keeps the board's flash in a file for next time. Without it, each run is a new board. |
-| `--app-dir DIR` | Serves that folder instead of the stub page. It's compiled in at the start, so restart to see a change. |
+| `--app-dir DIR` | Serves that folder instead of `app/dist`. It's compiled in at the start, so restart to see a change. |
+| `--stub` | Serves a page that only says Clover is running, which needs no Node |
 | `--public` | Runs [the image for every Clover](#one-image-for-every-clover), which knows no lights until it's told |
 
 **Commands:** type console commands exactly as on the device. Commands starting with `!` change the simulated hardware:

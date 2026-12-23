@@ -142,7 +142,7 @@ jobs:
         run: python tools/v2.py setup || python tools/v2.py setup || python tools/v2.py setup
       - name: Compile for the XIAO ESP32-C5
         if: matrix.sketch == 'core firmware'
-        run: python tools/v2.py build
+        run: python tools/v2.py build --stub
       - name: Compile the bench test
         if: matrix.sketch == 'bench test'
         run: python tools/v2.py bench --build-only

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import v2  # noqa: E402
@@ -87,8 +88,37 @@ def named_scripts():
     assert " nullptr}," in v2.bundle_source(v2.APP_STUB)
 
 
+def with_the_app():
+    """What goes on a board has the app in it, built again if it has changed. Without Node it says what to do."""
+    was = v2.WEB_APP, v2.run, v2.node_version, v2.shutil.which
+    ran = []
+    with tempfile.TemporaryDirectory() as scratch:
+        v2.WEB_APP = app = Path(scratch)
+        v2.run = lambda *command, **_: ran.append(command[3:])
+        v2.node_version, v2.shutil.which = lambda: (24, 1), lambda name: name
+        for name, age in (("package-lock.json", 60), ("src/app.tsx", 50), ("dist/index.html", 40)):
+            (app / name).parent.mkdir(exist_ok=True)
+            (app / name).touch()
+            os.utime(app / name, (time.time() - age,) * 2)
+        asked = Namespace(app_dir=None, stub=False)
+        assert v2.chosen_app(asked) == app / "dist" and not ran
+        os.utime(app / "src" / "app.tsx")
+        assert v2.chosen_app(asked) == app / "dist"
+        assert ran == [("ci", "--no-audit", "--no-fund"), ("run", "build")], ran
+        assert v2.chosen_app(Namespace(app_dir=app, stub=False)) == app
+        v2.node_version = lambda: (20, 9)
+        assert v2.chosen_app(Namespace(app_dir=None, stub=True)) is None
+        try:
+            v2.chosen_app(asked)
+            raise AssertionError("It went on without an app.")
+        except SystemExit as stopped:
+            assert "Node 24" in str(stopped), stopped
+    v2.WEB_APP, v2.run, v2.node_version, v2.shutil.which = was
+
+
 def main():
     one_address()
+    with_the_app()
     named_scripts()
     one_limit()
     one_image()
@@ -106,7 +136,7 @@ def main():
         for old in ("v2", "v2-bench"):
             (family / "build" / old).mkdir(parents=True)
         (family / "build" / "hotspot-card.html").touch()
-        args = Namespace(device=None, app_dir=None)
+        args = Namespace(device=None, app_dir=None, stub=True)
         for sketch, compiled in (v2.prepare_sketch(args), v2.prepare_bench(args)):
             compiled.mkdir()
             (compiled / "image.bin").write_text("acorn-fern-wren", encoding="utf-8")
