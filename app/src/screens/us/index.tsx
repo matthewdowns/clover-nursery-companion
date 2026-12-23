@@ -3,8 +3,10 @@ import type { ComponentType } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import type { Sheets } from '../rest.ts'
 import { Soon } from '../soon.tsx'
+import { Away } from './away.tsx'
 import { Heart } from './heart.tsx'
 import { Us } from './place.tsx'
+import { Turn } from './turn.tsx'
 import { askWho, known } from './who.ts'
 
 const patience = 400 // Milliseconds
@@ -22,8 +24,8 @@ const named = (One: ComponentType<{ id: string }>) => ({ id }: { id: string }) =
 
 export const usSheets: Sheets = {
   us: named(Us),
-  turn: () => <Soon title="turn" />,
-  away: () => <Soon title="away" />,
+  turn: named(Turn),
+  away: Away,
   heart: named(Heart),
   letter: () => <Soon title="letter" />,
   first: () => <Soon title="first" />,
