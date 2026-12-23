@@ -2,7 +2,7 @@
 import type { Entry } from '../../core/index.ts'
 
 type Meal = Entry<'solids'>
-const same = (food: string) => food.toLowerCase()
+export const same = (food: string) => food.toLowerCase()
 
 export function foodsOf(words: string): string[] {
   const all = new Map<string, string>()

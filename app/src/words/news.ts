@@ -23,7 +23,7 @@ export function meanwhile(entry: Entry, by: string, baby: string, local: Local, 
   return `${by} logged ${oneOf(entry, itemName)} at ${at}.`
 }
 
-const numbers = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+export const numbers = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 const counted = (n: number, one: string) => `${numbers[n] ?? n} ${one}${n === 1 ? '' : 's'}`
 
 // "Two feeds, a diaper, a nap and Vitamin D". Whatever has a name is called by it, so that nobody has to wonder.
