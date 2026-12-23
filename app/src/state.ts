@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, kinds, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { childOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf } from './day/log.ts'
@@ -68,6 +68,8 @@ export const off = computed((): ReadonlySet<Kind> => {
   const can = may.value
   return can ? new Set((Object.keys(kinds) as Kind[]).filter((one) => !can.has(one))) : offOf(clover.single('display'))
 })
+// Crying is one of the family's own kinds, but More always has it, so it can be switched off like the others.
+export const cries = said(() => !off.value.has('custom') && membersOf(clover.single('display')).crying !== false)
 export const me = computed(() => clover.state.value.you?.person)
 // A helper can only change what they wrote down themselves. What hasn't reached Clover yet is always from this phone.
 export const canChange = (one: Entry) => !may.value || !one.rev || one.by === me.value

@@ -1,6 +1,6 @@
 // Everything else there is to log, and the doors to the other places
 import type { NewEntry } from '../core/index.ts'
-import { baby, bare, expecting, items, night, off, roomNow } from '../state.ts'
+import { baby, bare, cries, expecting, items, night, off, roomNow } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
 import { turnNight } from '../ui/looks.ts'
 import { shut, swap } from '../ui/route.ts'
@@ -52,7 +52,7 @@ export function More() {
         {shown.map(({ kind, icon, tone, sheet, entry }) => (
           <button key={kind} class={tone} onClick={() => (sheet ? swap(sheet) : (void other(entry!), shut()))}><Icon name={icon} size={26} />{thingNames[kind]}</button>
         ))}
-        {owns && <button class="slept" onClick={() => { void cry(); shut() }}><Icon name="cry" size={26} />{items.value.find((one) => one.symbol === 'crying')?.name ?? crying}</button>}
+        {!expecting.value && cries.value && <button class="slept" onClick={() => { void cry(); shut() }}><Icon name="cry" size={26} />{items.value.find((one) => one.symbol === 'crying')?.name ?? crying}</button>}
         {own.map(({ id, name, unit, timed }) => (
           <button key={id} class="slept" onClick={() => (unit ? swap(`custom/${id}`) : (void other({ kind: 'custom', d: { what: id }, ...(timed ? { running: true } : {}) }), shut()))}><Icon name="own" size={26} />{name}</button>
         ))}

@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import type { ErrorCode } from '../../src/core/api.ts'
 import type { Child, Contacts } from '../../src/core/shared.ts'
-import type { SyncState } from '../../src/core/sync.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Kind, PhoneInList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
@@ -13,7 +12,7 @@ import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, putBackAt, qu
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import {
-  cant, cardsSay, cloverSay, contactsSay, dataSay, daySay, familySay, hourSay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
+  cant, cardsSay, contactsSay, dataSay, daySay, familySay, hourSay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
 } from '../../src/words/settings.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -75,13 +74,7 @@ test('numbers to call, cards and keys say who and what they are, or that there a
   assert.equal(spelled('0123456789abcdef0123456789abcdef'), '0123 4567 89ab cdef 0123 4567 89ab cdef')
 })
 
-test('Clover says how it is, and the worst comes first', () => {
-  const say = (some: Partial<SyncState>) => cloverSay({ link: 'live', records: 'fine', timeQuality: 'synced', heardAt: now - 300, ...some } as SyncState, now, us)
-  assert.equal(say({}), 'In reach, and saving')
-  assert.match(say({ link: 'away', records: 'full' }), /^Out of reach since /)
-  assert.equal(say({ link: 'away', heardAt: null }), 'Out of reach')
-  assert.equal(say({ records: 'full', timeQuality: 'unknown' }), 'Full')
-  assert.equal(say({ timeQuality: 'unknown' }), 'It doesn’t know the time')
+test('Your data says about how many entries there are', () => {
   assert.deepEqual([undefined, 0, 19, 24, 1234].map((entries) => dataSay(entries, us)), ['Copies, and starting over', 'A few entries', 'A few entries', 'About 20 entries', 'About 1,230 entries'])
 })
 

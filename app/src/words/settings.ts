@@ -1,5 +1,5 @@
 // What Settings says. Its first page answers before anyone asks, so most of it is what the family chose, in their own words.
-import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList, SyncState } from '../core/index.ts'
+import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList } from '../core/index.ts'
 import type { Choices } from '../ui/choices.ts'
 import { lookWords } from './looks.ts'
 import { ago, fullDate, monthAndDay, when, type Local } from './time.ts'
@@ -85,12 +85,6 @@ export const lookSay = ({ look, night }: Choices) => `${lookWords[look ?? 'hills
 
 export const noneYet = 'None yet'
 
-export function cloverSay({ link, records, timeQuality, heardAt }: SyncState, now: number, local: Local): string {
-  if (link === 'away') return heardAt ? `Out of reach since ${when(heardAt, now, local)}` : 'Out of reach'
-  if (link === 'waking') return 'Waking up'
-  const troubles: Partial<Record<SyncState['records'], string>> = { full: 'Full', damaged: 'Some records are damaged', notSaving: 'It can’t save right now', erasing: 'Starting over' }
-  return troubles[records] ?? (timeQuality === 'unknown' ? 'It doesn’t know the time' : 'In reach, and saving')
-}
 export function dataSay(entries: number | undefined, { language }: Pick<Local, 'language'>): string {
   if (entries === undefined) return 'Copies, and starting over'
   return entries < 20 ? 'A few entries' : `About ${(Math.round(entries / 10) * 10).toLocaleString(language)} entries`

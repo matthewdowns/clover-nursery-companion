@@ -1,7 +1,7 @@
 // How we do things: the family's own words, which a helper reads
 import { useState } from 'preact/hooks'
 import { howToOf, type Card } from '../../core/index.ts'
-import { clover } from '../../state.ts'
+import { clover, family } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { cardsFor } from '../../words/helper.ts'
@@ -19,7 +19,7 @@ export function How() {
   const [blank, setBlank] = useState<Card>()
   const cards = blank ? [...has, blank] : has
   const left = Math.max(0, room - size(cards))
-  const usual = cardsFor(has)[0]!
+  const usual = cardsFor(has, family.value.country)[0]!
   const topics = words.topics.filter((one) => !cards.some((is) => is.title === one))
   return (
     <Sheet title={pages.how} kind="settings">

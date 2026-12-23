@@ -6,14 +6,20 @@ import { choices } from '../../ui/choices.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { cloverSay, dataSay, familySay, lookSay, nobody, onlyHere, pages, quietSay, title, together, trackSay } from '../../words/settings.ts'
+import { dataSay, familySay, lookSay, nobody, onlyHere, pages, quietSay, title, together, trackSay } from '../../words/settings.ts'
+import { cloverWords, illSay } from '../../words/clover.ts'
+import { useAsked } from '../data/asked.ts'
+import { ills, type Health } from '../data/health.ts'
 import { lookWhoAsks } from '../join/asking.ts'
 import { Line } from './line.tsx'
 import { inHere } from './who.ts'
 
 export function First() {
   useEffect(() => void lookWhoAsks(), [])
-  const { state } = clover
+  const state = clover.state.value
+  const health = useAsked(clover.api.health, 5000).said as Health | undefined
+  const all = ills(state, health)
+  const itself = all?.[0] ? illSay(all[0], { health, heardAt: state.heardAt, now: now.value, local: local.value }).say : all ? cloverWords.fine : ''
   const { quietStartMinute, quietEndMinute } = quiet.value
   const door = (page: keyof typeof pages) => ({ name: pages[page], onClick: () => open(`settings/${page}`) })
   const here = inHere.value
@@ -31,8 +37,8 @@ export function First() {
         <Line {...door('look')}>{lookSay(choices.value)}</Line>
       </section>
       <section class="beside">
-        <Line name={pages.clover} onClick={() => open('clover')}>{cloverSay(state.value, now.value, local.value)}</Line>
-        <Line name={pages.data} onClick={() => open('data')}>{dataSay(state.value.now?.entries, local.value)}</Line>
+        <Line name={pages.clover} onClick={() => open('clover')}>{itself}</Line>
+        <Line name={pages.data} onClick={() => open('data')}>{dataSay(state.now?.entries, local.value)}</Line>
       </section>
     </Sheet>
   )

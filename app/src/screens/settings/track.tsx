@@ -1,22 +1,23 @@
 // What we track: everything there is to log, as More shows it. A tap puts one out, and another brings it back.
 import { membersOf, type Kind, type WayToFeed, waysToFeed } from '../../core/index.ts'
-import { child, clover, family, items, off } from '../../state.ts'
+import { child, clover, cries, family, items, off } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { howFed, ways } from '../../words/join.ts'
-import { thingNames } from '../../words/more.ts'
+import { crying, thingNames } from '../../words/more.ts'
 import { pages, track as words } from '../../words/settings.ts'
 import { things } from '../more.tsx'
 import { share } from './keep.ts'
 import { Kept, OneOf } from './line.tsx'
 
 const feeds: Kind[] = ['breast', 'bottle', 'tube']
-const all: { kinds: Kind[]; icon: IconName; name: string }[] = [
-  { kinds: feeds, icon: 'bottle', name: words.feeds }, { kinds: ['diaper'], icon: 'diaper', name: words.diapers }, { kinds: ['sleep'], icon: 'moon', name: words.sleep },
-  ...things.map(({ kind, icon }) => ({ kinds: [kind] as Kind[], icon, name: thingNames[kind] })),
+const all: { kinds: Kind[]; icon: IconName; tone: string; name: string }[] = [
+  { kinds: feeds, icon: 'bottle', tone: 'fed', name: words.feeds }, { kinds: ['diaper'], icon: 'diaper', tone: 'changed', name: words.diapers },
+  { kinds: ['sleep'], icon: 'moon', tone: 'slept', name: words.sleep },
+  ...things.map(({ kind, icon, tone }) => ({ kinds: [kind] as Kind[], icon, tone, name: thingNames[kind] })),
 ]
 
 export function Track() {
@@ -33,6 +34,12 @@ export function Track() {
     void share('tiles', 'display', { tiles: nth ? [other, kind] : [kind, other] })
   }
   const options = all.filter(({ kinds }) => kinds !== feeds && isOn(kinds)).map(({ kinds, name }) => ({ value: kinds[0]!, name }))
+  const cry = items.value.find((one) => one.symbol === 'crying')
+  const own = items.value.filter((one) => one !== cry)
+  const switches = [
+    ...all.map(({ kinds, ...one }) => ({ ...one, on: isOn(kinds), turn: (on: boolean) => turn(kinds, on) })),
+    { icon: 'cry' as const, tone: 'slept', name: cry?.name ?? crying, on: cries.value, turn: (on: boolean) => void share('off', 'display', { crying: on }) },
+  ]
   const nameOf = (kind: string) => options.find((one) => one.value === kind)?.name ?? words.nothing
   return (
     <Sheet title={pages.track} kind="settings">
@@ -56,13 +63,13 @@ export function Track() {
       <section>
         <h3>{words.all}</h3>
         <div class="kinds">
-          {all.map(({ kinds, icon, name }) => (
-            <label key={name}>
-              <input type="checkbox" role="switch" checked={isOn(kinds)} onChange={(e) => turn(kinds, e.currentTarget.checked)} /><Icon name={icon} size={26} />{name}
+          {switches.map(({ icon, tone, name, on, turn }) => (
+            <label key={name} class={on ? tone : undefined}>
+              <input type="checkbox" role="switch" checked={on} onChange={(e) => turn(e.currentTarget.checked)} /><Icon name={icon} size={26} />{name}
             </label>
           ))}
-          {items.value.map(({ id, name }) => <button key={id} onClick={() => open(`settings/own/${id}`)}><Icon name="own" size={26} />{name}</button>)}
-          {items.value.length < 6 && <button class="add-own" onClick={() => open('settings/own')}><Icon name="plus" size={26} />{words.own}</button>}
+          {own.map(({ id, name }) => <button key={id} class="slept" onClick={() => open(`settings/own/${id}`)}><Icon name="own" size={26} />{name}</button>)}
+          {own.length < 6 && <button class="add-own" onClick={() => open('settings/own')}><Icon name="plus" size={26} />{words.own}</button>}
         </div>
         <Kept of="off" />
       </section>
