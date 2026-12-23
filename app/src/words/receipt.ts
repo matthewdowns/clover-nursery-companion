@@ -22,6 +22,7 @@ export interface Done {
   removed?: boolean | undefined
   save?: SaveState | undefined // Missing while nothing should be said about it yet
   waiting?: number // How many are on this phone only
+  kept?: boolean // False if this phone forgets them when the page closes
   asleep?: boolean // The baby was asleep when this feed started.
   itemName?: string
 }
@@ -68,6 +69,7 @@ export function receiptSay(one: Done, local: Local): ReceiptSay {
   if (one.removed) return { title: 'Removed', small: `${titleInside(one.entry, one.itemName)}, ${clockTime(one.entry.at, local)}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
   const { title: name, small, fixes } = said(one, local)
   const many = (one.waiting ?? 0) > 1
-  const where = one.save === 'saved' ? 'saved' : one.save === 'notSaved' ? 'not saved' : one.save === 'waiting' ? (many ? `${one.waiting} on this phone` : 'on this phone') : ''
+  const here = one.kept === false ? 'not sent yet' : many ? `${one.waiting} on this phone` : 'on this phone'
+  const where = one.save === 'saved' ? 'saved' : one.save === 'notSaved' ? 'not saved' : one.save === 'waiting' ? here : ''
   return { title: name, small: where ? `${small}, ${where}` : small, fixes }
 }

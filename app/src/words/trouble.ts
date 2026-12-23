@@ -36,22 +36,28 @@ export function notSaved(one: Waiting, seen: Seen | undefined, by: string): Trou
   const { why = 'refused', entry: theirs } = one.held ?? {}
   // One of the family's own kinds has its name in another entry.
   const inside = seen && seen.entry.kind !== 'custom' ? titleInside(seen.entry) : 'an entry'
-  const what = upper(inside)
+  const it = /^(an?|the|your) /i.test(inside) ? inside : `the ${inside}`
+  const what = {
+    create: `${upper(inside)} isn’t saved.`, edit: `The change to ${it} isn’t saved.`, stop: `${upper(it)} isn’t stopped.`,
+    switch: 'The change of side isn’t saved.', remove: `${upper(it)} isn’t removed.`, putBack: `${upper(it)} isn’t back.`,
+  }[one.change.op]
   const who = by || 'Someone'
   if (why === 'conflict') {
-    const it = /^(an?|the|your) /i.test(inside) ? inside : `the ${inside}`
     return { words: `${who} changed ${it} too.`, grave: true, n: one.n, remedies: [{ act: 'letGo', name: by ? `Keep ${by}’s` : 'Keep theirs' }, { act: 'keepMine', name: 'Use mine' }] }
   }
   if (why === 'running') {
     // What runs already is of the same kind as this one.
-    return { words: `${what} isn’t saved. ${running(theirs ?? seen?.entry)}`, grave: true, n: one.n, remedies: [{ act: 'stopOther', name: 'Stop that one' }, { act: 'letGo', name: 'Drop this' }] }
+    return { words: `${what} ${running(theirs ?? seen?.entry)}`, grave: true, n: one.n, remedies: [{ act: 'stopOther', name: 'Stop that one' }, { act: 'letGo', name: 'Drop this' }] }
   }
-  const words = why === 'unknown' ? `${what} isn’t saved. Clover no longer has it.` : `${what} isn’t saved. Clover couldn’t read it.`
+  const words = `${what} ${why === 'unknown' ? 'Clover no longer has it.' : 'Clover couldn’t read it.'}`
   return { words, grave: true, n: one.n, remedies: [{ act: 'tryAgain', name: 'Try again' }, { act: 'letGo', name: 'Drop it' }] }
 }
 
-// Whether this phone and Clover can do their work. The first that's true is the one to say.
-export function wrong({ access, records, other, link, timeQuality, heardAt }: State, storage: Clover['storage']['value'], now: number, local: Local): Trouble | undefined {
+// Whether this phone and Clover can do their work. The first that's true is the one to say. `waiting` is how many
+// entries haven't reached Clover yet.
+export function wrong(
+  { access, records, other, link, timeQuality, heardAt }: State, storage: Clover['storage']['value'], now: number, local: Local, waiting = 0,
+): Trouble | undefined {
   const say = (words: string, grave: boolean, ...remedies: Trouble['remedies']): Trouble => ({ words, grave, remedies })
   if (access === 'removed') return say('This phone was taken off Clover.', true, { act: 'join', name: 'Join again' })
   if (access === 'ended') return say('Your time with Clover is over. Thank you.', true)
@@ -62,6 +68,8 @@ export function wrong({ access, records, other, link, timeQuality, heardAt }: St
   if (records === 'damaged') return say('Some of Clover’s records are damaged.', true, { act: 'data', name: 'See what to do' })
   if (records === 'notSaving') return say('Clover can’t save right now. It’s all on this phone.', true)
   if (storage === 'full') return say('This phone’s storage is full, so nothing new can wait here.', true)
+  // Private windows and some settings keep nothing. That only matters while something waits.
+  if (storage !== 'kept' && waiting) return say(`This browser keeps nothing. Leave this page open until ${waiting === 1 ? 'it’s' : 'they’re'} sent.`, true)
   if (link === 'waking') return say('Clover is waking up.', false)
   if (link === 'away') return say(heardAt ? `Can’t reach Clover. This is from ${when(heardAt, now, local)}.` : 'Can’t reach Clover.', false)
   if (timeQuality === 'unknown') return say('Clover doesn’t know the time.', true, { act: 'settings', name: 'Set it' })

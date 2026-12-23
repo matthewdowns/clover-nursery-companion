@@ -55,6 +55,13 @@ export function title(one: Entry, itemName = ''): string {
 }
 // The same inside a sentence: "wet diaper", but "Tylenol"
 export const titleInside = (one: Entry, itemName = '') => typedName(one, itemName) || lower(title(one))
+// And with an article, where it takes one: "a wet diaper", but "tummy time"
+const bare: readonly Kind[] = ['solids', 'tummy', 'medicine', 'growth', 'milk']
+export function oneOf(one: Entry, itemName = ''): string {
+  const words = titleInside(one, itemName)
+  if (typedName(one, itemName) || bare.includes(one.kind) || /^(an?|the|your) /.test(words)) return words
+  return `${/^[aeiou]/.test(words) ? 'an' : 'a'} ${words}`
+}
 
 const heads = { underarm: 'under the arm', ear: 'in the ear', forehead: 'on the forehead', rectal: 'rectal', mouth: 'in the mouth', unknown: '' }
 const some = (...words: (string | undefined | false)[]) => words.map((one) => one && one.trim()).filter(Boolean).join(', ')
@@ -67,8 +74,9 @@ export function lengthWords(mm: number, { units }: Local) {
   return `${text} ${unit}`
 }
 
-// The one line under the title. Empty when there's nothing more to say.
-export function details(one: Entry, now: number, local: Local): string {
+// The one line under the title. Empty when there's nothing more to say. `unit` is what the family counts one of
+// their own kinds in.
+export function details(one: Entry, now: number, local: Local, unit = ''): string {
   switch (one.kind) {
     case 'breast':
       return lower(feedWords(one, now, local))
@@ -87,15 +95,15 @@ export function details(one: Entry, now: number, local: Local): string {
     case 'diaper':
       return some(one.d.size !== 'unknown' && one.d.size, one.d.colour !== 'unknown' && one.d.colour, one.d.rash && 'a rash')
     case 'medicine': {
-      const [much, unit, reason] = [one.d.amount, one.d.unit, one.d.reason].map((words) => words?.trim() ?? '')
-      return some(much && `${much} ${unit}`, reason && `for ${lower(reason)}`)
+      const [much, of, reason] = [one.d.amount, one.d.unit, one.d.reason].map((words) => words?.trim() ?? '')
+      return some(much && `${much} ${of}`, reason && `for ${lower(reason)}`)
     }
     case 'temperature': {
-      const { value, unit, how = 'unknown' } = one.d
+      const { value, unit: scale, how = 'unknown' } = one.d
       if (value === undefined) return ''
-      if (!unit) return some(`${value.toFixed(1)}°`, heads[how]) // Nobody noted which degrees.
-      const shown = showTemperature({ value, unit }, local.units)
-      const typed = `${value.toFixed(1)} °${unit}`
+      if (!scale) return some(`${value.toFixed(1)}°`, heads[how]) // Nobody noted which degrees.
+      const shown = showTemperature({ value, unit: scale }, local.units)
+      const typed = `${value.toFixed(1)} °${scale}`
       return some(shown.typed ? typed : `${typed} (about ${shown.text} ${shown.unit})`, heads[how])
     }
     case 'growth':
@@ -105,6 +113,8 @@ export function details(one: Entry, now: number, local: Local): string {
       )
     case 'visit':
       return some(one.d.with)
+    case 'custom':
+      return some(one.d.value !== undefined && `${one.d.value} ${unit}`, lasted(one, now))
     default:
       return lasted(one, now)
   }

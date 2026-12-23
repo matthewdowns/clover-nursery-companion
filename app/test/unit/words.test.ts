@@ -14,6 +14,7 @@ import { logOf } from '../../src/day/log.ts'
 import { random } from '../../src/look/day.ts'
 import { amount, details, feedWords, title } from '../../src/words/entries.ts'
 import { receiptSay, type Did, type Done } from '../../src/words/receipt.ts'
+import { meanwhile, sameQuestion, stillQuestion } from '../../src/words/slot.ts'
 import {
   age, ago, clock, clockTime, correctedAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
@@ -167,7 +168,7 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('bath', now, {}, lasted(12)), 'Bath', '12 min'],
     [entry('tummy', now, {}, lasted(5)), 'Tummy time', '5 min'],
     [entry('note', now, { question: true, pinned: true }), 'Question for the doctor', ''],
-    [entry('custom', now, { what: id, value: 3 }, lasted(20)), 'Something else', '20 min'],
+    [entry('custom', now, { what: id, value: 3 }, lasted(20)), 'Something else', '3, 20 min'],
     [entry('growth', now, { grams: 5400, lengthMm: 580, headMm: 390, where: 'visit', percentile: '50', visit: id }), 'Growth',
       '11 lb 14.5 oz, 22.8 in, head 15.4 in', '5.4 kg, 58 cm, head 39 cm'],
     [entry('first', now, { title: 'First smile', timeUnknown: true }), 'First smile', ''],
@@ -188,6 +189,7 @@ test('with everything noted, each kind says it in one line', () => {
   }
   assert.equal(new Set(all.map(([one]) => one.kind)).size, Object.keys(kinds).length)
   assert.equal(title(entry('custom', now), 'Vitamin K'), 'Vitamin K')
+  assert.equal(details(entry('custom', now, { value: 2 }), now, us, 'drops'), '2 drops')
   assert.deepEqual((['wet', 'dirty', 'both', 'unknown'] as const).map((what) => title(entry('diaper', now, { what }))),
     ['Wet diaper', 'Dirty diaper', 'Wet and dirty diaper', 'Diaper'])
   assert.equal(details(entry('sleep', now - 38 * minute, {}, { running: true }), now, us), '38 min')
@@ -518,7 +520,7 @@ const seen = (one: Entry): Seen => ({ entry: one, save: 'notSaved', held: null }
 test('a change that Clover turned down is a full sentence for every kind', () => {
   for (const kind of [...(Object.keys(kinds) as Kind[]), undefined]) {
     for (const why of ['conflict', 'running', 'unknown', 'refused', undefined] as const) {
-      for (const op of ['create', 'edit', 'remove'] as const) {
+      for (const op of ['create', 'edit', 'stop', 'switch', 'remove', 'putBack'] as const) {
         for (const by of ['Ash', '']) {
           const { words, remedies, n } = notSaved(held(why, undefined, op), kind && seen(entry(kind, now)), by)
           assert.match(words, sentence)
@@ -543,6 +545,10 @@ test('a change that Clover turned down says what it was about', () => {
   assert.equal(words(held('conflict')), 'Ash changed an entry too.')
   assert.equal(words(held('refused'), wet), 'Wet diaper isn’t saved. Clover couldn’t read it.')
   assert.equal(words(held('unknown'), dose('iron')), 'Iron isn’t saved. Clover no longer has it.')
+  assert.equal(words(held('refused', undefined, 'edit'), wet), 'The change to the wet diaper isn’t saved. Clover couldn’t read it.')
+  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper isn’t removed. Clover couldn’t read it.')
+  assert.equal(words(held('refused', undefined, 'edit')), 'The change to an entry isn’t saved. Clover couldn’t read it.')
+  assert.equal(words(held('unknown', undefined, 'stop'), entry('breast', now)), 'The breast feed isn’t stopped. Clover no longer has it.')
   assert.equal(words(held('refused')), 'An entry isn’t saved. Clover couldn’t read it.')
   assert.equal(words(held('refused'), entry('custom', now)), 'An entry isn’t saved. Clover couldn’t read it.')
   // What's in the way
@@ -558,17 +564,16 @@ const well: SyncState = {
   link: 'live', access: 'joined', you: null, claimed: true, records: 'fine', other: null, caughtUp: true, heardAt: now, timeQuality: 'synced',
   now: null, settings: null, zone: null,
 }
-const trouble = (change: Partial<SyncState>, storage: StorageState = 'kept') => wrong({ ...well, ...change }, storage, now, us)
+const trouble = (change: Partial<SyncState>, storage: StorageState = 'kept', waiting = 0) => wrong({ ...well, ...change }, storage, now, us, waiting)
 
 test('every state that keeps Clover or the phone from working has a full sentence, and no other does', () => {
   const access: Record<Access, boolean> = { unknown: false, joined: false, notJoined: true, removed: true, ended: true }
   const records: Record<Records, boolean> = { fine: false, full: true, damaged: true, notSaving: true, other: true, erasing: true }
   const link: Record<Link, boolean> = { connecting: false, live: false, polling: false, waking: true, away: true }
   const timeQuality: Record<TimeQuality, boolean> = { unknown: true, phone: false, clock: false, synced: false }
-  // Nobody has decided yet what to say when the phone keeps nothing.
-  const storage: Record<StorageState, boolean | undefined> = { kept: false, full: true, notAllowed: undefined, broken: undefined }
-  const check = (one: ReturnType<typeof wrong>, expected: boolean | undefined, about: string) => {
-    if (expected !== undefined) assert.equal(!!one, expected, about)
+  const storage: Record<StorageState, boolean> = { kept: false, full: true, notAllowed: false, broken: false }
+  const check = (one: ReturnType<typeof wrong>, expected: boolean, about: string) => {
+    assert.equal(!!one, expected, about)
     if (!one) return
     assert.match(one.words, sentence, about)
     fine(one.words, about)
@@ -580,6 +585,11 @@ test('every state that keeps Clover or the phone from working has a full sentenc
   for (const [value, expected] of Object.entries(storage)) check(trouble({}, value as StorageState), expected, `storage ${value}`)
   for (const other of ['erased', 'different', null] as const) check(trouble({ records: 'other', other }), true, `other ${other}`)
   check(trouble({ link: 'away', heardAt: null }), true, 'never heard from')
+  // A phone that keeps nothing is only in trouble while something waits.
+  for (const [value, expected] of Object.entries({ kept: false, notAllowed: true, broken: true })) {
+    for (const waiting of [1, 3]) check(trouble({ link: 'away', heardAt: null }, value as StorageState, waiting), true, `${value} with ${waiting} waiting`)
+    check(trouble({}, value as StorageState, 1), expected, `${value} with one waiting`)
+  }
 })
 
 test('the trouble that matters most is the one it says', () => {
@@ -587,6 +597,34 @@ test('the trouble that matters most is the one it says', () => {
   assert.equal(trouble({ records: 'full', link: 'away', timeQuality: 'unknown' })?.words, 'Not saved. Clover’s storage is full.')
   assert.equal(trouble({ link: 'away', heardAt: now - 46 * minute, timeQuality: 'unknown' })?.words, 'Can’t reach Clover. This is from 2:14 pm.')
   assert.equal(trouble({ link: 'away', heardAt: now - 26 * hour })?.words, 'Can’t reach Clover. This is from Mon 1:00 pm.')
+})
+
+// ---- The slot ----
+
+test('the questions in the slot, and what someone did meanwhile', () => {
+  const ask = (one: Entry, by = 'Ash', item = '') => sameQuestion(one, by, us, item)
+  assert.equal(ask(entry('diaper', now, { what: 'wet' })), 'Ash logged a wet diaper at 3:00 pm. Same one?')
+  assert.equal(ask(entry('medicine', now, { name: 'Tylenol' }), ''), 'Someone logged Tylenol at 3:00 pm. Same one?')
+  assert.equal(ask(entry('custom', now), 'Ash', 'Walk'), 'Ash logged Walk at 3:00 pm. Same one?')
+  assert.equal(ask(entry('first', now)), 'Ash logged a first at 3:00 pm. Same one?')
+  assert.equal(ask(entry('tummy', now)), 'Ash logged tummy time at 3:00 pm. Same one?')
+  for (const kind of Object.keys(kinds) as Kind[]) {
+    for (const words of [ask(entry(kind, now)), meanwhile(entry(kind, now), 'Ash', 'Wren', us)]) {
+      assert.match(words, sentence)
+      assert.doesNotMatch(words, twoArticles)
+      fine(words)
+    }
+  }
+  assert.equal(stillQuestion(running('left', 150), now), 'Still feeding? Started 2 h 30 min ago.')
+  assert.equal(stillQuestion(entry('sleep', now - 15 * hour, {}, { running: true }), now), 'Still asleep? Started 15 h ago.')
+  assert.equal(stillQuestion(entry('pump', now - 3 * day, {}, { running: true }), now), 'Still pumping?')
+  assert.equal(meanwhile(entry('sleep', now), 'Ash', 'Wren', us), 'Wren fell asleep at 3:00 pm.')
+  assert.equal(meanwhile(entry('bottle', now), 'Ash', 'Wren', us), 'Ash fed Wren at 3:00 pm.')
+})
+
+test('an entry that this phone would forget is never said to be on it', () => {
+  const small = (kept: boolean, waiting = 1) => receiptSay({ did: 'diaper', entry: entry('diaper', now, { what: 'wet' }), save: 'waiting', waiting, kept }, us).small
+  assert.deepEqual([small(true), small(true, 3), small(false), small(false, 3)], ['3:00 pm, on this phone', '3:00 pm, 3 on this phone', '3:00 pm, not sent yet', '3:00 pm, not sent yet'])
 })
 
 // ---- Any log ----
