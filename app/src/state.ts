@@ -179,6 +179,13 @@ export function setUpTo(step: string | undefined) {
   keep('clover.setup', step ?? null)
 }
 
+// This phone started Clover over. It rests on a page that asks for nothing, until somebody wants to go on.
+export const emptied = signal(!!recall<boolean>('clover.emptied'))
+export function setEmptied(on: boolean) {
+  emptied.value = on
+  keep('clover.emptied', on || null)
+}
+
 export type Stage = 'opening' | 'Join' | 'Setup' | 'Helper' | 'OtherClover' | 'home'
 export const stage = computed((): Stage => {
   const { access, you, records, caughtUp } = clover.state.value
@@ -188,6 +195,7 @@ export const stage = computed((): Stage => {
   if (access !== 'joined' || clover.asksWho.value) return 'Join'
   if (you?.role === 'helper') return 'Helper'
   const known = !!child.value && !!personAt(me.value)
+  if (emptied.value && !known) return 'OtherClover'
   if (settingUp.value || !choices.value.look || (!known && caughtUp)) return 'Setup'
   return known ? 'home' : 'opening'
 })
