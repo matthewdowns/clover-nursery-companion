@@ -1,7 +1,7 @@
 // What's worth telling someone who opens the app, the most important first. It's worked out from the log. What this
 // phone has told already is for whoever asks.
 import { civil, isFeed, utcOf, type Child, type Entry, type RoomHistory, type Zone } from '../core/index.ts'
-import type { Quiet } from './night.ts'
+import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
   | { is: 'turn'; turn: Entry<'turn'> }
@@ -9,6 +9,7 @@ export type News = { id: string } & (
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
   | { is: 'away'; entries: Entry[]; from: number }
   | { is: 'back' }
+  | { is: 'out' } // Nobody logged a thing for some hours of the day.
   | { is: 'pinned'; note: Entry<'note'> }
   | { is: 'letter'; letter: Entry<'letter'> }
   | { is: 'heart'; heart: Entry<'heart'> }
@@ -96,6 +97,16 @@ const away: Rule = ({ entries, me, visit }) => {
   return visit.at - visit.from >= 3 * DAY ? { is: 'back', id: `back:${visit.from}` } : undefined
 }
 
+// Back after some hours of the day in which nobody logged anything: they may all have been out.
+const out: Rule = ({ entries, visit, zone, quiet }) => {
+  if (!visit.from || visit.at - visit.from < 3 * HOUR || entries.some((one) => one.running)) return undefined
+  const last = entries.reduce((latest, one) => (isCare(one) ? Math.max(latest, one.end ?? one.at) : latest), 0)
+  if (visit.at - last > DAY) return undefined
+  let empty = 0
+  for (let utc = last; utc < visit.at; utc += HOUR / 4) if (!isQuiet(utc, zone, quiet)) empty += HOUR / 4
+  return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}` } : undefined
+}
+
 const pinned: Rule = ({ entries, now, zone }) => {
   const one = entries.find((each) => each.kind === 'note' && each.d.pinned && !!each.note)
   return one?.kind === 'note' ? { is: 'pinned', id: `pinned:${one.id}:${dayNumber(now, zone)}`, note: one } : undefined
@@ -142,7 +153,7 @@ const kind: Rule = ({ now, zone }) => {
 }
 
 const byNight: readonly Rule[] = [turn, latest]
-const byDay: readonly Rule[] = [turn, (facts) => slept(facts) ?? away(facts), pinned, letter, heart, month, firstDay, settled, thisDay, kind]
+const byDay: readonly Rule[] = [turn, (facts) => slept(facts) ?? away(facts), out, pinned, letter, heart, month, firstDay, settled, thisDay, kind]
 const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
 
 export function newsOf(facts: Facts): News[] {

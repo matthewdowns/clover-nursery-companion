@@ -197,8 +197,9 @@ One place between the picture and the buttons, for one thing at a time. The firs
 1. **Something is wrong:** "Can't reach Clover. This is from 2:14.", "Clover doesn't know the time.", or an entry that wasn't saved.
 2. **A question:** the same diaper twice, or a feed that still runs.
 3. **[The receipt](#the-receipt),** until the next entry, or until the app has been out of sight for 10 minutes.
-4. **A note,** opened with a tap. At most three in a day, in this order: your turn or while you were away, while you slept, a pinned note, a letter that has just opened, a heart, the month's page, First days (until day 14), On this day, a kind word.
-5. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
+4. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for a bath, tummy time or a walk. It waits for 20 seconds after anything is saved.
+5. **A note,** opened with a tap. At most three in a day, in this order: your turn or while you were away, while you slept, "Been out? Add the day in one go.", a pinned note, a letter that has just opened, a heart, the month's page, First days (until day 14), On this day, a kind word.
+6. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
 
 A note never comes within 10 seconds of a save. At night only 1 to 3 appear, and one line about what the other parent logged since this phone was last open: "Ash changed Wren at 12:40."
 

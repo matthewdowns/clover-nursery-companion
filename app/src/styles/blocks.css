@@ -22,11 +22,11 @@
 [data-look=blocks][data-time=night] {
   --page: #000; --ink: #f09a4e; --soft: #be753d; --tab: #ab6831; --tab-on: #f09a4e;
   --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #be753d; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #b56c31;
-  --receipt: #3a2010; --receipt-ink: #f09a4e; --receipt-soft: #c67a3c; --receipt-key: #54301a; --veil: rgb(0 0 0 / .7);
+  --receipt: #3a2010; --receipt-ink: #f09a4e; --receipt-soft: #ca7d3e; --receipt-key: #54301a; --veil: rgb(0 0 0 / .7);
   --feeds: #1b0f07; --feeds-ink: #f09a4e; --feeds-main: #d6863f; --feeds-main-ink: #180b04;
   --naps: #1b0f07; --naps-ink: #f09a4e; --naps-main: #2d190c; --naps-main-ink: #f09a4e;
   --diapers: #1b0f07; --diapers-ink: #f09a4e; --air: #1b0f07; --air-ink: #f09a4e; --hand: #ffcf9d;
-  --number: #cb7f3b; --faint: #c67a3c;
+  --number: #cb7f3b; --faint: #ca7d3e;
   --chief: #d6863f; --chief-ink: #180b04;
 }
 [data-look=blocks] .today { display: grid; gap: 5px; padding: calc(5px + var(--top)) 5px calc(var(--tabs) + var(--bottom)); grid-template: 'fed fed' minmax(0, 1fr) 'nap diaper' var(--half) 'slot slot' auto / minmax(0, 1fr) minmax(0, 1fr); --half: 226px; --slot: 86px; --keys: 58px; transition: --half var(--fade), --keys var(--fade); }

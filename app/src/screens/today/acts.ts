@@ -150,6 +150,7 @@ export function wakeUp() {
   if (one && !twice('sleep')) return keep('woke', clover.stop(one.id))
 }
 
+export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }
 export const other = (entry: NewEntry) => keep('other', clover.log({ ...whose(), ...entry } as NewEntry))
 
 // ---- The receipt's fixes ----

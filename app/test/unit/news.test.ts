@@ -72,6 +72,19 @@ test('after three hours away it says what the other parent did', () => {
   assert.deepEqual(kinds({ visit: { from: 0, at: at('22T14:00') }, entries: more }), ['kind']) // The first visit ever
 })
 
+test('after hours of the day with nothing logged, it offers to add them in one go', () => {
+  const fed = entry('bottle', at('22T10:20'), {}, { by: robin })
+  const visit = { from: at('22T10:25'), at: at('22T14:00') }
+  assert.deepEqual(kinds({ visit, entries: [fed] }), ['out', 'kind'])
+  assert.deepEqual(kinds({ visit: { ...visit, at: at('22T13:15') }, entries: [fed] }), ['kind']) // Under three hours
+  assert.deepEqual(kinds({ visit, entries: [fed, entry('sleep', at('22T12:00'), {}, { running: true })] }), ['away', 'kind']) // Asleep
+  assert.deepEqual(kinds({ visit, entries: [entry('sleep', at('22T10:20'), {}, { by: robin, end: at('22T12:10') })] }), ['kind'])
+  assert.deepEqual(kinds({ visit: { from: 0, at: visit.at }, entries: [fed] }), ['kind']) // The first visit ever
+  // Quiet hours last until seven, so a night in one piece is no gap.
+  assert.deepEqual(kinds({ visit: { from: at('21T19:05'), at: at('22T08:00') }, entries: [entry('bottle', at('21T18:50'), {}, { by: robin })] }), ['kind'])
+  assert.deepEqual(kinds({ visit: { from: at('20T09:00'), at: visit.at }, entries: [entry('bottle', at('20T08:50'), {}, { by: robin })] }), ['kind']) // Too long to fill in
+})
+
 test('coming back after days says nothing about the gap', () => {
   const visit = { from: at('10T09:00'), at: at('22T14:00') }
   assert.equal(words({ visit })[0]!.words, 'Lovely to see you.')

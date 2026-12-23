@@ -4,9 +4,9 @@ import { useEffect } from 'preact/hooks'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
 import { nextSide, otherSide } from '../../day/log.ts'
 import { child, family, local, log, now, off } from '../../state.ts'
-import { shut } from '../../ui/route.ts'
+import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { headline, late, spanWords, times } from '../../words/entry.ts'
+import { catchUp, headline, late, spanWords, times } from '../../words/entry.ts'
 import { clockTime, long } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { Hold } from './hold.tsx'
@@ -57,6 +57,7 @@ export function Past() {
   if (!one) return (
     <Sheet kind="entry" title={late.what(child.value?.name)}>
       <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${what === 'sleep' ? 'slept' : ''}`} onClick={() => (draft.value = make(what))}>{late.whats[what]}</button>)}</div>
+      <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
   )
   const edit = ({ d, ...set }: EntrySet) => {

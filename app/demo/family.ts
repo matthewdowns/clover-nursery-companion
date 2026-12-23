@@ -134,6 +134,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
       keep(kind, from, by, open as Details[typeof kind], { ...more, running: true, loggedAt: Math.min(until, from + 4) })
     }
   }
+  if (state === 'busy') keep('pump', at - 720, 1, {}, { running: true, loggedAt: at - 716 })
   function stash(pump: Entry) {
     const { leftMl = 0, rightMl = 0 } = pump.d as Details['pump']
     const time = pump.end! + 240

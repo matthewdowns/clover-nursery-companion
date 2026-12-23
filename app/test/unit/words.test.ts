@@ -15,7 +15,7 @@ import { random } from '../../src/look/day.ts'
 import { amount, details, feedWords, title } from '../../src/words/entries.ts'
 import { meanwhile } from '../../src/words/news.ts'
 import { receiptSay, type Did, type Done } from '../../src/words/receipt.ts'
-import { sameQuestion, stillQuestion } from '../../src/words/slot.ts'
+import { goingOn, sameQuestion, stillQuestion } from '../../src/words/slot.ts'
 import {
   age, ago, clock, clockTime, correctedAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
@@ -474,7 +474,8 @@ test('a receipt for a timer says when it began or how long it was', () => {
   assert.deepEqual(stopped(breast(now, ['right', 12])), ['Fed 12 min', 'right side', 'Keep going'])
   assert.deepEqual(stopped(entry('breast', now, {}, end)), ['Fed 12 min', '3:00 pm', 'Keep going']) // Nobody noted a side.
   assert.deepEqual(stopped(entry('tube', now, {}, end)), ['Fed 12 min', '3:00 pm', 'Keep going'])
-  assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped 12 min', '3:00 pm', 'Keep going'])
+  assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped 12 min', '3:00 pm', 'How much? | Keep going'])
+  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped 12 min', '3:00 pm', 'Keep going'])
   assert.deepEqual(stopped(entry('bath', now, {}, end)), ['Bath, 12 min', '3:00 pm', 'Keep going'])
   assert.deepEqual(stopped(entry('tummy', now, {}, end)), ['Tummy time, 12 min', '3:00 pm', 'Keep going'])
   assert.deepEqual(stopped(entry('custom', now, {}, end), { itemName: 'Walk' }), ['Walk, 12 min', '3:00 pm', 'Keep going'])
@@ -621,6 +622,11 @@ test('the questions in the slot, and what someone did meanwhile', () => {
   assert.equal(stillQuestion(entry('pump', now - 3 * day, {}, { running: true }), now), 'Still pumping?')
   assert.equal(meanwhile(entry('sleep', now), 'Ash', 'Wren', us), 'Wren fell asleep at 3:00 pm.')
   assert.equal(meanwhile(entry('bottle', now), 'Ash', 'Wren', us), 'Ash fed Wren at 3:00 pm.')
+
+  const going = { running: true } as const
+  assert.deepEqual(goingOn(entry('pump', now - 12 * minute, {}, going), now), { name: 'Pumping', long: '12 min' })
+  assert.deepEqual(goingOn(entry('custom', now - 65 * minute, {}, going), now, 'Walk'), { name: 'Walk', long: '1 h 5 min' })
+  assert.deepEqual(goingOn(entry('bath', now, {}, going), now), { name: 'Bath', long: '1 min' })
 })
 
 test('an entry that this phone would forget is never said to be on it', () => {

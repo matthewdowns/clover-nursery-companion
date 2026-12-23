@@ -3,13 +3,13 @@
 import { computed } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { maybeForgotten, type Entry } from '../../core/index.ts'
-import { clover, local, nameOf, now, say } from '../../state.ts'
-import { Icon } from '../../ui/icons.tsx'
+import { isFeed, maybeForgotten, type Entry, type Kind } from '../../core/index.ts'
+import { clover, items, local, nameOf, now, say } from '../../state.ts'
+import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open } from '../../ui/route.ts'
-import { asks, sameQuestion, stillQuestion } from '../../words/slot.ts'
+import { asks, goingOn, sameQuestion, stillQuestion } from '../../words/slot.ts'
 import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
-import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne } from './acts.ts'
+import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop } from './acts.ts'
 import { note, opened, type Note } from './notes.ts'
 
 type Shown =
@@ -19,7 +19,10 @@ type Shown =
   | { is: 'trouble'; one: Trouble }
   | { is: 'same'; theirs: Entry }
   | { is: 'still'; one: Entry }
+  | { is: 'going'; one: Entry }
   | { is: 'note'; one: Note }
+
+const icons: Partial<Record<Kind, IconName>> = { pump: 'pump', bath: 'bath', tummy: 'tummy' }
 
 const younger = (made: number, seconds: number) => performance.now() - made < seconds * 1000
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
@@ -40,6 +43,10 @@ const shown = computed((): Shown | undefined => {
   if (theirs) return { is: 'same', theirs }
   const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && unanswered(one.id))
   if (long) return { is: 'still', one: long }
+
+  // Feeds and sleeps have places of their own on Today. A pump or a walk has its Stop here.
+  const going = clover.running.value.map((one) => one.entry).find((one) => one.kind !== 'sleep' && !isFeed(one.kind))
+  if (going && !(mine && younger(mine.made, 20))) return { is: 'going', one: going }
 
   if (mine) return { is: 'receipt' }
   if (trouble) return { is: 'trouble', one: trouble }
@@ -113,6 +120,16 @@ function Row({ what }: { what: Shown }) {
         <button onClick={() => open(`entry/${what.one.id}`)}>{asks.ended}</button>
       </div>
     )
+    case 'going': {
+      const { name, long } = goingOn(what.one, now.value, items.value.find(({ id }) => what.one.kind === 'custom' && id === what.one.d.what)?.name)
+      return (
+        <div class="receipt going">
+          <Icon name={icons[what.one.kind] ?? 'own'} size={26} />
+          <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${what.one.id}`)}><b>{name}</b> <small>{long}</small></button>
+          <button onClick={() => stop(what.one)}>{asks.stop}</button>
+        </div>
+      )
+    }
     case 'trouble': return (
       <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
         <Icon name={what.one.grave ? 'warning' : 'apart'} size={24} />
@@ -141,7 +158,7 @@ function Receipt() {
       <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : 'check'} size={26} width={2.4} />
       {receipt.value?.removed ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
-        <button key={one.name} class={one.label ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => (one.act === 'amount' ? open(`amount/${entry.id}`) : fix(one.act))}>
+        <button key={one.name} class={one.label ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => (one.act === 'amount' ? open(entry.kind === 'pump' ? `pump/${entry.id}/left` : `amount/${entry.id}`) : fix(one.act))}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>
       ))}

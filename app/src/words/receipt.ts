@@ -60,11 +60,12 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
     const what = isFeed(entry.kind) ? 'Fed' : entry.kind === 'pump' ? 'Pumped' : `${title(entry, itemName)},`
     const side = entry.kind === 'breast' ? sideOf(entry) : undefined
     const where = entry.kind === 'breast' && bothSides(entry) ? 'both sides' : side ? lower(sideWords[side]) : at
-    return { title: `${what} ${length}`, small: where, fixes: [{ act: 'keepGoing', name: 'Keep going' }] }
+    const amount: Fix[] = entry.kind === 'pump' && entry.d.leftMl === undefined && entry.d.rightMl === undefined ? [{ act: 'amount', name: 'How much?' }] : []
+    return { title: `${what} ${length}`, small: where, fixes: [...amount, { act: 'keepGoing', name: 'Keep going' }] }
   }
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: `until ${clockTime(entry.end ?? entry.at, local)}`, fixes: [{ act: 'stillAsleep', name: 'Still asleep' }] }
-  return { title: title(entry, itemName), small: at, fixes: [undo] }
+  return { title: entry.running && entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), small: at, fixes: [undo] }
 }
 
 export function receiptSay(one: Done, local: Local): ReceiptSay {
