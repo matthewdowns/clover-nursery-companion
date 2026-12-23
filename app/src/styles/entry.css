@@ -198,7 +198,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .table .ofwhom::before { content: ''; position: absolute; z-index: -1; inset: 9px 14px 10px; border-radius: 26px; background: var(--line); }
 .table > .body:has(> .ofwhom) { scroll-padding-top: calc(80 * var(--px)); }
 .quarters { display: grid; gap: 4px; }
-.quarters > div { display: grid; grid-template-columns: calc(56 * var(--px)) repeat(4, 1fr); gap: 4px; align-items: center; }
+.quarters > div { display: grid; grid-template-columns: minmax(0, calc(56 * var(--px))) repeat(4, minmax(min-content, 1fr)); gap: 4px; align-items: center; }
 .quarters span { padding-left: 8px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(20 * var(--px)); white-space: nowrap; }
 .quarters .more { grid-column: 2 / -1; min-height: 44px; border-radius: 13px; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); }
 .quarters small { color: var(--sheet-soft); font-size: calc(13 * var(--px)); }
@@ -206,8 +206,9 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 @media (max-width: 350px), (max-height: 500px) and (max-width: 735px) {
   [data-size=large] .quarters > div { grid-template-columns: calc(56 * var(--px)) repeat(2, 1fr); }
   [data-size=large] .quarters span { grid-row: span 2; }
+  [data-size=large] .quarters .cell:nth-child(3) { margin-right: 0; }
 }
-.cell { position: relative; min-height: 50px; padding: 3px; display: grid; gap: 2px; border-radius: 13px; background: var(--line); }
+.cell { position: relative; min-width: 44px; min-height: 50px; padding: 3px; display: grid; gap: 2px; border-radius: 13px; background: var(--line); }
 .cell.slept { background: var(--slept); }
 .cell.slept:has(+ .slept) { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -4px; }
 .cell.slept + .slept { border-top-left-radius: 0; border-bottom-left-radius: 0; }
