@@ -125,6 +125,7 @@ check('restoring an older file says that Clover keeps those as they are', async 
   for (const plan of [late, early]) {
     assert.ok((await page.restorer.start(plan.ready)).ok)
     await until(() => page.restorer.state.value?.state === 'over', 'it ends')
+    await page.sync.poke() // The round in which the copy hears of it may still be running.
     assert.ok(!(await stored(browser)).includes(secret))
     assert.ok(await page.restorer.dismiss())
   }
