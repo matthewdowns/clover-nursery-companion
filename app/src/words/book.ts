@@ -91,7 +91,7 @@ export const book = {
   save: 'Save picture',
   printIt: 'Print',
   hold: 'Or press and hold the picture to put it in your photos.',
-  nothing: 'Nothing was written down that day.',
+  nothing: 'Nothing was written down then.',
 
   keepDay: 'Keep a day',
   keep: 'Keep this day in the Book',
