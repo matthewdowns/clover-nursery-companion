@@ -51,12 +51,14 @@ export function hills(canvas: HTMLCanvasElement): Paint {
     const stands = moves.follow('who', inPicture.value, time, turning)
     const [left, right] = [Math.floor(stands), Math.ceil(stands)]
     const is = left === right ? seen(left) : between(seen(left), seen(right), stands - left, at + hoursAcross(1 - place, 1))
-    const { floor, beside, within } = floorOf(page)
-    const base = floor - (within ? 0 : beside ? 40 : 9)
+    const { floor, beside, within, foot } = floorOf(page)
+    const under = words.offsetTop + words.offsetHeight
+    // On a small phone the words take the room of the land, so there it lies lower, behind the slot.
+    const base = within ? floor : beside ? floor - 40 : Math.max(floor - 9, Math.min(under + 48, foot - 32))
     // The sun comes up once the baby is there.
     const dawn = moves.follow('dawn', expecting.value ? 1 : 0, time, 3200)
     drawHills(ctx, {
-      w, h, words: words.offsetTop + words.offsetHeight, clear, base, under: base + 26, now: t, at, sky: lerp(((at % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
+      w, h, words: under, clear, base, under: base + 26, now: t, at, sky: lerp(((at % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
       night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1), land: is.land, past: is.past,
       lights: is.lights, labels: moves.follow('labels', empty.value ? 1 : 0, time, 220) * (left === right ? 1 : 0), clock: (one) => clock(line.value.utc(one), local.value),
     })
