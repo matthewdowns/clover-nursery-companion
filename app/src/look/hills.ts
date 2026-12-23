@@ -6,6 +6,7 @@ import { byHour, fade, mix, ramp, redden } from './ink.ts'
 
 const sunUp = 7.2
 const sunDown = 17.7
+export const beforeSunrise = 6.75 // The hour it always is for a family that still waits
 const span = 11.2 // hours from the left edge to now
 export const place = 318 / 390 // where now stands across the screen
 export const hoursAcross = (px: number, w: number) => (px * span) / (w * place)
