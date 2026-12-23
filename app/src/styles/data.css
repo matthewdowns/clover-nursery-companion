@@ -43,24 +43,24 @@ ul.tells li + li { margin-top: 7px; }
 @keyframes seek { 0%, 70%, 100% { opacity: .2; } 30% { opacity: 1; } }
 
 /* As the real flowers show it. The drawing moves to where the trouble is. */
-[data-glow=power] { --lamp: var(--stops); --cable: var(--stops); }
+.clover-box[data-glow=power] .scene { --lamp: var(--stops); --cable: var(--stops); }
 :is([data-glow=power], [data-glow=unplugged]) .scene { transform: translate(-27px, 5px) scale(.92); }
 [data-glow=part] .glow-left { --lamp: var(--stops); }
-[data-glow=part] .glow-right, .glow.dark, :is([data-glow=off], [data-glow=unplugged]) { --lamp: color-mix(in srgb, var(--arch) 84%, var(--stem)); }
-[data-glow=wifi] { --lamp: var(--warns); }
+[data-glow=part] .glow-right, .glow.dark, .clover-box:is([data-glow=off], [data-glow=unplugged]) .scene { --lamp: color-mix(in srgb, var(--arch) 84%, var(--stem)); }
+.clover-box[data-glow=wifi] .scene { --lamp: var(--warns); }
 [data-glow=wifi] .scene { transform: translate(0, 33.5px) scale(1.28); }
 [data-glow=wifi] .wave.heard { stroke: var(--lamp); }
-[data-glow=clock] { --lamp: var(--timeless); }
-[data-glow=hotspot] { --lamp: var(--invites); }
+.clover-box[data-glow=clock] .scene { --lamp: var(--timeless); }
+.clover-box[data-glow=hotspot] .scene { --lamp: var(--invites); }
 
-:root { --stops: #e5402e; --warns: #f0a01c; --timeless: #8d5cf0; --invites: #2f7df0; --board: #2b2a33; --held: #9a8bc4; --wall: #2b2150; --arch: #fff3e4; --pot: #f28a5c; --pot-ink: #2b1236; --stem: #9a8bc4; --lamp: #ff9d62; --sketch: #fff3e4; --cable: #fff3e4; }
-[data-look=bloom] { --held: #93a683; --wall: #e6d8c6; --arch: #fffdf9; --pot: #d99a80; --pot-ink: #fffaf5; --stem: #a3b594; --lamp: #ee8655; --sketch: #6d4b3a; --cable: #fffdf9; }
-[data-look=blocks] { --held: #1f1410; --wall: #ffd970; --arch: #fffaf1; --pot: #ff7f50; --pot-ink: #1f1410; --stem: #58a96a; --lamp: #3d3a9e; --sketch: #1f1410; --cable: #1f1410; }
-[data-look=hills][data-time=evening] { --held: #7d6cae; --wall: #150f2c; --arch: #f7d3b8; --pot: #d9774c; --stem: #8574b4; --cable: #f7d3b8; --sketch: #f7d3b8; }
-[data-look=bloom][data-time=evening] { --held: #86967a; --wall: #4a3c3b; --arch: #ead9ca; --pot: #a86a53; --pot-ink: #fdeee2; --stem: #86967a; --lamp: #f08a58; --cable: #ead9ca; --sketch: #ead9ca; }
-[data-look=blocks][data-time=evening] { --held: #8f8be6; --wall: #2a2769; --arch: #fdeadb; --pot: #a5412a; --pot-ink: #ffeadd; --stem: #3f8a57; --lamp: #ff8d61; --cable: #fdeadb; --sketch: #d9d4ff; }
-[data-time=night] { --stops: #ef9a50; --warns: #ef9a50; --timeless: #ef9a50; --invites: #ef9a50; --board: #3b210f; --held: #5a3318; --wall: #000; --arch: #1b0f08; --pot: #28160b; --pot-ink: #be753d; --stem: #5a3318; --lamp: #ef9a50; --cable: #28160b; --sketch: #be753d; }
-[data-amber=red][data-time=night] { --stops: var(--red); --warns: var(--red); --timeless: var(--red); --invites: var(--red); --board: #330000; --held: #5c0000; --arch: #1c0000; --pot: #2a0000; --pot-ink: #d00000; --stem: #5c0000; --lamp: var(--red); --cable: #2a0000; --sketch: #d00000; }
+.telling { --stops: #e5402e; --warns: #f0a01c; --timeless: #8d5cf0; --invites: #2f7df0; --board: #2b2a33; --held: #9a8bc4; --wall: #2b2150; --arch: #fff3e4; --pot: #f28a5c; --pot-ink: #2b1236; --stem: #9a8bc4; --lamp: #ff9d62; --sketch: #fff3e4; --cable: #fff3e4; }
+[data-look=bloom] .telling { --held: #93a683; --wall: #e6d8c6; --arch: #fffdf9; --pot: #d99a80; --pot-ink: #fffaf5; --stem: #a3b594; --lamp: #ee8655; --sketch: #6d4b3a; --cable: #fffdf9; }
+[data-look=blocks] .telling { --held: #1f1410; --wall: #ffd970; --arch: #fffaf1; --pot: #ff7f50; --pot-ink: #1f1410; --stem: #58a96a; --lamp: #3d3a9e; --sketch: #1f1410; --cable: #1f1410; }
+[data-look=hills][data-time=evening] .telling { --held: #7d6cae; --wall: #150f2c; --arch: #f7d3b8; --pot: #d9774c; --stem: #8574b4; --cable: #f7d3b8; --sketch: #f7d3b8; }
+[data-look=bloom][data-time=evening] .telling { --held: #86967a; --wall: #4a3c3b; --arch: #ead9ca; --pot: #a86a53; --pot-ink: #fdeee2; --stem: #86967a; --lamp: #f08a58; --cable: #ead9ca; --sketch: #ead9ca; }
+[data-look=blocks][data-time=evening] .telling { --held: #8f8be6; --wall: #2a2769; --arch: #fdeadb; --pot: #a5412a; --pot-ink: #ffeadd; --stem: #3f8a57; --lamp: #ff8d61; --cable: #fdeadb; --sketch: #d9d4ff; }
+[data-time=night] .telling { --stops: #ef9a50; --warns: #ef9a50; --timeless: #ef9a50; --invites: #ef9a50; --board: #3b210f; --held: #5a3318; --wall: #000; --arch: #1b0f08; --pot: #28160b; --pot-ink: #be753d; --stem: #5a3318; --lamp: #ef9a50; --cable: #28160b; --sketch: #be753d; }
+[data-amber=red][data-time=night] .telling { --stops: var(--red); --warns: var(--red); --timeless: var(--red); --invites: var(--red); --board: #330000; --held: #5c0000; --arch: #1c0000; --pot: #2a0000; --pot-ink: #d00000; --stem: #5c0000; --lamp: var(--red); --cable: #2a0000; --sketch: #d00000; }
 
 /* With the front off */
 .clover-box.opened .scene { transform: none; }
@@ -97,8 +97,8 @@ ul.tells li + li { margin-top: 7px; }
 .hides input { position: relative; }
 .hides input::before { content: ''; position: absolute; inset: -12px; }
 .hides input:checked { border: 7px solid var(--chief); }
-label.field { display: block; }
-label.field > span { display: block; padding: 0 10px 7px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.exact { display: block; }
+.exact > span { display: block; padding: 0 10px 7px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 
 /* The button, in three small pictures */
 .shown { display: grid; gap: 8px; }
@@ -137,7 +137,7 @@ label.field > span { display: block; padding: 0 10px 7px; font-weight: 600; font
 .filling, .hold-long { position: relative; overflow: hidden; }
 .filling::before, .hold-long::before { content: ''; position: absolute; inset: 0; transform-origin: left; background: rgb(255 255 255 / .3); scale: var(--part, 0) 1; transition: scale .3s; }
 [data-look=bloom][data-time=day] :is(.filling, .hold-long)::before { background: rgb(0 0 0 / .16); }
-:is([data-time=night] .chief, .wide:not(.chief)):is(.filling, .hold-long)::before { background: color-mix(in srgb, currentColor 18%, transparent); }
+[data-time=night] .chief:is(.filling, .hold-long)::before, .wide:not(.chief).filling::before { background: color-mix(in srgb, currentColor 18%, transparent); }
 .filling span, .hold-long span { position: relative; }
 .hold-long { touch-action: none; }
 .hold-long::before { transition: scale .25s; }
@@ -155,7 +155,7 @@ label.field > span { display: block; padding: 0 10px 7px; font-weight: 600; font
 .sheet .scales h3 { padding: 0 0 8px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
 .scales li + li { margin-top: 8px; }
 .candidates { display: grid; gap: 8px; }
-.sheet .body > progress { margin-top: 14px; }
+.telling .body > progress { margin-top: 14px; }
 .telling progress { appearance: none; display: block; width: 100%; height: 14px; border: 0; border-radius: 7px; background: var(--line); overflow: hidden; }
 .telling progress::-webkit-progress-bar { background: none; }
 .telling progress::-webkit-progress-value { background: var(--chief); }

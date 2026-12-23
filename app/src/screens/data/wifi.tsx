@@ -138,7 +138,7 @@ function Join() {
 
 // Exactly as it's typed, so the phone doesn't correct it, begin it with a capital, or offer to keep it.
 const Exact = ({ name, value, onType, hidden = false, first = false }: { name: string; value: string; onType: (words: string) => void; hidden?: boolean; first?: boolean }) => (
-  <label class="field">
+  <label class="field exact">
     <span>{name}</span>
     <input
       type={(hidden ? 'password' : 'text') as 'text'} value={value} onInput={(e) => onType(e.currentTarget.value)} autofocus={first}

@@ -32,7 +32,7 @@ export function OtherClover() {
   // A helper's phone, or one that was taken off, has nothing of its own to keep.
   if (copy === null || (copy && !all.length)) {
     return (
-      <main class="place other-clover">
+      <main class="place telling other-clover">
         <h1><Said say={different ? otherWords.different : otherWords.erased} /></h1>
         <p class="tells">{different ? otherWords.visiting : otherWords.helper}</p>
         <div class="clover-wall"><Box glow="off" named={false} /></div>
@@ -43,7 +43,7 @@ export function OtherClover() {
   const more = different ? `${stillHas(all.length, local.value)} ${otherWords.differentMore}` : `${otherWords.erasedMore} ${stillHas(all.length, local.value)}`
   const aside = file.say || photos.say || (unsent ? stillWaiting(unsent, local.value) : '')
   return (
-    <main class="place other-clover">
+    <main class="place telling other-clover">
       <h1><Said say={leaving ? otherWords.freshSay : different ? otherWords.different : otherWords.erased} /></h1>
       {copy && <p class="tells">{leaving ? otherWords.freshMore : more}</p>}
       {copy && <Days here={all} />}
