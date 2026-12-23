@@ -30,6 +30,12 @@ const moved = () => (window as unknown as { kept: Kept }).kept.flatMap(({ button
   return [by > 2 && `moves ${name} by ${Math.round(by)} px`, under && `lies over ${name}`].filter((one) => one !== false)
 })
 
+// Before the first feed, Blocks has words where the time will be. They're as large as their room allows, so they need some.
+function buried() {
+  const [words, buttons] = ['.words p', '.buttons'].map((one) => document.querySelector(`.today > .fed ${one}`)?.getBoundingClientRect())
+  return !!words && !!buttons && words.bottom > buttons.top
+}
+
 // A receipt goes once nobody has looked for ten minutes.
 function lookAgainLater() {
   const look = (visibilityState: DocumentVisibilityState) => {
@@ -47,13 +53,16 @@ describe('what a thumb is on its way to', { concurrency: 6 }, () => {
     test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
       await Promise.all(phones.flatMap((phone) => texts.map(({ text, ...more }) => visit({ look, text, ...phone }, async (page) => {
-        for (const state of ['usual', 'twins']) {
+        for (const state of ['usual', 'twins', 'empty']) {
           await page.goto(`${demo}?state=${state}&at=${at}`)
-          await page.waitForSelector('.page.today .slot > *')
+          await page.waitForSelector('.page.today .slot', { state: 'attached' })
           if ('twice' in more) await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+          // A feed for the first child, and a diaper for the last. The very first feed isn't tried: in large text its words are higher.
+          const [feed, wet] = [page.locator('.page.today :is(.dock, .buttons) button:not(.byname *)').first(), page.getByText('Wet', { exact: true }).last()]
           await page.waitForTimeout(400)
-          // A feed for the first child, and a diaper for the last
-          for (const button of [page.locator('.page.today :is(.dock, .buttons) button:not(.byname *)').first(), page.getByText('Wet', { exact: true }).last()]) {
+          const where = `${state} at ${phone.width} by ${phone.height}, text ${'twice' in more ? 'twice as large' : text}`
+          if (await page.evaluate(buried)) wrong.push(`${where}: the words lie over the buttons`)
+          for (const button of state === 'empty' ? [wet] : [feed, wet]) {
             await button.evaluate((one) => one.scrollIntoView({ block: 'center' }))
             await page.evaluate(keep)
             await button.click()
@@ -63,7 +72,6 @@ describe('what a thumb is on its way to', { concurrency: 6 }, () => {
             await page.evaluate(lookAgainLater)
             await page.waitForSelector('.slot [data-icon=check]', { state: 'detached' })
             await page.waitForTimeout(100)
-            const where = `${state} at ${phone.width} by ${phone.height}, text ${'twice' in more ? 'twice as large' : text}`
             wrong.push(...came.map((one) => `${where}: as it comes, it ${one}`), ...(await page.evaluate(moved)).map((one) => `${where}: as it goes, it ${one}`))
           }
         }

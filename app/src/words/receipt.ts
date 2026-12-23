@@ -63,11 +63,13 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
     return { title: side ? sideWords[side] : 'Feeding', small, fixes: [...first, undo] }
   }
   if (did === 'stopped') {
-    const what = isFeed(entry.kind) ? 'Fed' : entry.kind === 'pump' ? 'Pumped' : `${title(entry, itemName)},`
+    const what = isFeed(entry.kind) ? 'Fed' : `${title(entry, itemName)},`
     const side = entry.kind === 'breast' ? sideOf(entry) : undefined
     const where = entry.kind === 'breast' && bothSides(entry) ? 'both sides' : side ? lower(sideWords[side]) : at
     const first: Fix = entry.kind === 'pump' && entry.d.leftMl === undefined && entry.d.rightMl === undefined ? { act: 'amount', name: 'How much?' } : ended(minutes, 60)
-    return { title: `${what} ${length}`, small: where, fixes: [first, { act: 'keepGoing', name: 'Keep going', tiny: 'Undo' }] }
+    const fixes: Fix[] = [first, { act: 'keepGoing', name: 'Keep going', tiny: 'Undo' }]
+    // Its two buttons are the longest, and in Blocks there's no more room than for three lines.
+    return entry.kind === 'pump' ? { title: 'Pumped', small: length, fixes } : { title: `${what} ${length}`, small: where, fixes }
   }
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Still asleep', tiny: 'Undo' }] }
