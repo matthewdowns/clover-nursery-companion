@@ -32,17 +32,17 @@
 .helper .callbar .icon, .helper .numbers .icon { flex: none; }
 
 /* The paper */
-.helper .leaflet { position: relative; margin-top: calc(var(--curve) * -1); padding: 20px 24px 34px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); color: var(--sheet-ink); font-size: calc(20 * var(--px)); line-height: calc(30 * var(--px)); display: grid; gap: 52px; align-content: start; }
+.helper .leaflet { position: relative; margin-top: calc(var(--curve) * -1); padding: 20px 24px 34px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); color: var(--sheet-ink); font-size: calc(20 * var(--px)); line-height: calc(30 * var(--px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 52px; align-content: start; overflow-wrap: anywhere; }
 .helper .leaflet h2 { font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 .helper .leaflet h3 { font-weight: 650; font-size: calc(22 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
-.helper .leaflet p { white-space: pre-line; text-wrap: pretty; overflow-wrap: anywhere; }
+.helper .leaflet p { white-space: pre-line; text-wrap: pretty; }
 .helper .howto { margin-top: 26px; }
 .helper .howto p { margin-top: 4px; }
 .helper .howto.short p { font: var(--title); font-size: calc(32 * var(--px)); line-height: calc(37 * var(--px)); letter-spacing: var(--title-space); text-wrap: balance; }
 .helper .numbers > p { margin: 8px 0 18px; }
 .helper .numbers a { min-height: 84px; margin-top: 12px; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 32px; background: var(--line); text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .helper .numbers .chief { background: var(--chief); color: var(--chief-ink); }
-.helper .numbers :is(b, small) { display: block; overflow-wrap: anywhere; }
+.helper .numbers :is(b, small) { display: block; }
 .helper .numbers b { font-weight: 650; font-size: calc(23 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
 .helper .numbers small { font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); font-variant-numeric: tabular-nums; }
 .helper .wrote > p { color: var(--sheet-soft); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }

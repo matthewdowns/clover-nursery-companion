@@ -41,7 +41,7 @@ const crestOf = (s: RidgesScene, i: number) => {
   const k = Math.min(most, clamp((s.ridges[1]?.y ?? s.ground) - s.ridges[0]!.y, 60, 170) / 100) * smooth(s.rise * 1.5 - i * 0.2) * one.high
   return (x: number) => one.y - lands[i % 3]!.reduce((all, [middle, wide, high]) => all + high * Math.exp(-0.5 * ((x / s.w - middle) / wide) ** 2), 0) * k
 }
-const across = (s: RidgesScene, hours: number) => s.w * (here - 0.27 * (1 - Math.exp(-Math.max(0, hours) / 2)))
+const across = (s: RidgesScene, hours: number) => s.w * (here - 0.24 * (1 - Math.exp(-Math.max(0, hours) / 2)))
 
 const light = (hex: string) => {
   const n = parseInt(hex.slice(1), 16)

@@ -38,8 +38,8 @@ const byDay: Tones = {
   slept: [['#dde1f8', '#8f9ada'], ['#ebedf9', '#bfc6e8']],
 }
 const byDusk: Tones = {
-  fed: [['#b5603d', '#8a4329'], ['#7d4b3a', '#64392b']],
-  changed: [['#5a7a51', '#3f5a39'], ['#50614a', '#3f4d3a']],
+  fed: [['#a55535', '#8a4329'], ['#7d4b3a', '#64392b']],
+  changed: [['#54734b', '#3f5a39'], ['#50614a', '#3f4d3a']],
   slept: [['#5f69ab', '#444c85'], ['#535876', '#41455f']],
 }
 const byNight: Tones = {

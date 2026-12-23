@@ -8,7 +8,7 @@ import { Choice, dial, Toggle } from '../../ui/kit.tsx'
 import { pickLook } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
 import { details, title } from '../../words/entries.ts'
-import { about, callWords, cardsFor, doctorName, doseWords, helper, nightName, openUntil, otherName, parentName, saveWords } from '../../words/helper.ts'
+import { about, callWords, cardsFor, doctorName, doseWords, helper, nightName, openUntil, otherName, parentName, phoneWords, saveWords } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
 import { when } from '../../words/time.ts'
 import { callable, contacts } from './calls.tsx'
@@ -34,7 +34,7 @@ function Numbers() {
       <h2>{helper.numbers}</h2>
       {child.value && <p>{about(child.value, now.value, local.value)}</p>}
       {[...first, ...rest].map(({ name, phone }, i) => (
-        <a key={phone + name} class={i < first.length ? 'chief' : undefined} href={dial(phone)} aria-label={`${callWords(name)}, ${phone}`}><span><b>{name}</b><small>{phone}</small></span><Icon name="call" size={30} /></a>
+        <a key={phone + name} class={i < first.length ? 'chief' : undefined} href={dial(phone)} aria-label={`${callWords(name)}, ${phone}`}><span><b>{name}</b><small>{phoneWords(phone)}</small></span><Icon name="call" size={30} /></a>
       ))}
     </section>
   )

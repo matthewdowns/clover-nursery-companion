@@ -81,6 +81,8 @@ export const doctorName = 'The doctor'
 export const nightName = 'Out of hours'
 export const parentName = 'A parent'
 export const otherName = 'Another number'
+// The end of "ext. 3" doesn't stand alone on a line.
+export const phoneWords = (phone: string) => phone.replace(/ (?=\S+$)/, '\u00a0')
 
 // What a doctor asks first
 export function about({ name, born }: Child, now: number, local: Local): string {
