@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2 design](README.md) / [Your other things](connect.md) / Home Assistant
+[Clover](../../README.md) / [v2](README.md) / [Your other things](connect.md) / Home Assistant
 
 # Clover in Home Assistant
 

@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2 design](README.md) / Your other things
+[Clover](../../README.md) / [v2](README.md) / Your other things
 
 # Clover and your other things
 

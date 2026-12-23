@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2 design](README.md) / API
+[Clover](../../README.md) / [v2](README.md) / API
 
 # v2 API
 
