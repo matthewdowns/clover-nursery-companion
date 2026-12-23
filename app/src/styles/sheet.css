@@ -50,6 +50,8 @@
 .ways .wide { min-height: 84px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
 .sheet .body > .aside { margin-top: 14px; text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.foot .quiet { animation: rest .4s !important; } /* The second of two quick taps doesn't take what has just come there. */
+@keyframes rest { from, to { pointer-events: none; } }
 
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
 .typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; min-height: 1.1em; }
