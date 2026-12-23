@@ -314,6 +314,8 @@ check('another Clover, and the other phone alone has what was on the old one', a
   await settled(robin, ash)
   const before = await book(api)
   await kit.board.kill()
+  await sees(ash, /Can’t reach Clover/)
+  await tap(ash, 'Wet')
 
   const next = await Board.start()
   try {
@@ -336,13 +338,17 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await fresh.page.getByRole('textbox').fill('Robin')
     await tap(fresh, 'That’s me')
     await tap(fresh, /^Another parent/)
+    await sees(ash, /This phone adds 2 entries\..* 1 that never got to Clover goes along too\./)
     await tap(ash, 'Add them')
     // It was about to ask for a flower, a name for the baby and more. All of that is here by now.
     await sees(fresh, /2 of 2 .*How should your day look/)
     await moment(fresh)
     await tap(fresh, /^Use /)
     await sees(fresh, /Wren/)
-    assert.deepEqual(await book(apiOf(fresh.page)), before)
+    await settled(ash)
+    const after = await book(apiOf(fresh.page))
+    assert.deepEqual(after.filter((one) => !/^diaper/.test(one)), before)
+    assert.match(after.find((one) => /^diaper/.test(one)) ?? '', /by Ash/)
     const { nightLight, quietStartMinute } = await apiOf(fresh.page).settings()
     assert.deepEqual([nightLight, quietStartMinute], ['on', 1200])
     for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^(401|50\d) /.test(it)))

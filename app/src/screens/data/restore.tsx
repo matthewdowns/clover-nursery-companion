@@ -139,7 +139,7 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
       }
       setBusy('')
     }
-    const lines = [...planSay({ ...sums, unknown: summary.unknown }, file.unreadable, local.value), ...matchesSay([...ready.children, ...ready.people])]
+    const lines = [...planSay({ ...sums, unknown: summary.unknown, waiting: back ? clover.waiting.value : 0 }, file.unreadable, local.value), ...matchesSay([...ready.children, ...ready.people])]
     const adds = summary.adds + summary.updates > 0
     return {
       ...(file.trouble ? troubleSay(file.trouble, fresh.length, local.value) : { say: addsSay(fresh.length, phone, local.value) }),

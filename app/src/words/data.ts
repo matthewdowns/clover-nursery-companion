@@ -98,12 +98,13 @@ export const troubleSay = (trouble: 'cutShort' | 'damaged', n: number, local: Lo
 })
 
 // What else is good to know before it starts, the most important first
-export function planSay({ fresh, newer, same, gone, names, leftOut, unknown }: Sums & { unknown: number }, unreadable: number, local: Local): string[] {
+export function planSay({ fresh, newer, same, gone, names, leftOut, unknown, waiting }: Sums & { unknown: number; waiting: number }, unreadable: number, local: Local): string[] {
   return lines(
     unreadable > 0 && `${count(unreadable, 'line', local)} can’t be read.`,
     some(unknown, 'needs a newer Clover. Update it first, or it’s left out.', 'need a newer Clover. Update it first, or they’re left out.', local),
     some(leftOut, 'is about someone who can’t be added, so it’s left out.', 'are about someone who can’t be added, so they’re left out.', local),
     some(newer, 'is older on Clover. It gets the newer one.', 'are older on Clover. It gets the newer ones.', local),
+    some(waiting, 'that never got to Clover goes along too.', 'that never got to Clover go along too.', local),
     names > 0 && 'Names and settings that Clover doesn’t have come along.',
     fresh > 0 && some(same, 'is on Clover already, and stays as it is.', 'are on Clover already, and stay as they are.', local),
     some(gone, 'was removed here, and stays removed.', 'were removed here, and stay removed.', local),
