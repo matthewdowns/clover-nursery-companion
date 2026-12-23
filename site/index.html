@@ -1,7 +1,73 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-look="hills" data-time="day">
+<head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=install/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#21509a">
+<meta name="description" content="Clover remembers the feeds, the diapers and the sleep. Try the real app here, with an invented family.">
 <title>Clover</title>
-<p><a href="install/">Put Clover on a new board</a></p>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f1846'/%3E%3Cg fill='%23ffc48c'%3E%3Ccircle cx='16' cy='9' r='5'/%3E%3Ccircle cx='23' cy='16' r='5'/%3E%3Ccircle cx='16' cy='23' r='5'/%3E%3Ccircle cx='9' cy='16' r='5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff3df'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<!-- preload -->
+<script type="module" src="/main.js"></script>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<main>
+<section class="hero">
+<header>
+<svg class="clover" viewBox="-16 -16 32 32" aria-hidden="true">
+<defs>
+<radialGradient id="lit" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="15.5"><stop offset=".2" stop-color="#fff3df"/><stop offset=".6" stop-color="#ffc48c"/><stop offset="1" stop-color="#ff9a52"/></radialGradient>
+<clipPath id="left"><path d="M-20-20H-.45V20H-20Z"/></clipPath>
+<clipPath id="right"><path d="M.45-20H20V20H.45Z"/></clipPath>
+<path id="round" d="M0-4.6C-1.6-4.7-2.5-5.1-3-6.1-4.6-8.3-6.7-10.4-7.4-11.6-7.7-13.3-5.9-14.6-3.9-14.9-2.2-15.2-.9-14.8 0-14 .9-14.8 2.2-15.2 3.9-14.9 5.9-14.6 7.7-13.3 7.4-11.6 6.7-10.4 4.6-8.3 3-6.1 2.5-5.1 1.6-4.7 0-4.6Z"/>
+<path id="pointed" d="M0-4.6C-1.1-4.6-1.6-5-1.9-5.8-2.7-7.8-3.9-9.6-4.3-11.2-3-12.7-1.2-14.2 0-15.7 1.2-14.2 3-12.7 4.3-11.2 3.9-9.6 2.7-7.8 1.9-5.8 1.6-5 1.1-4.6 0-4.6Z"/>
+</defs>
+<g clip-path="url(#left)"><use href="#round"/><use href="#round" transform="rotate(-72)"/><use href="#round" transform="rotate(-144)"/></g>
+<g clip-path="url(#right)"><use href="#pointed"/><use href="#pointed" transform="rotate(45)"/><use href="#pointed" transform="rotate(90)"/><use href="#pointed" transform="rotate(135)"/><use href="#pointed" transform="rotate(180)"/></g>
+<circle r="3.2"/>
+</svg>
+Clover
+</header>
+<h1>Clover remembers the day, so you can look at your baby.</h1>
+<p class="lead">This is the real app with an invented family. Tap around. Nothing is kept.</p>
+<noscript><p>With JavaScript on, the app itself is here to try.</p></noscript>
+<a class="try" href="try/">Try it on this phone</a>
+</section>
+<form class="pick">
+<fieldset class="looks">
+<legend>Look</legend>
+<div>
+<label><input type="radio" name="look" value="hills" checked>Hills</label>
+<label><input type="radio" name="look" value="bloom">Bloom</label>
+<label><input type="radio" name="look" value="blocks">Blocks</label>
+</div>
+</fieldset>
+<fieldset class="hours">
+<legend>Time</legend>
+<div>
+<label><input type="radio" name="at" value="2026-12-22T14:10" checked>2:10 pm</label>
+<label><input type="radio" name="at" value="2026-12-22T03:10">3:10 am</label>
+</div>
+</fieldset>
+</form>
+<section class="more">
+<ul>
+<li>It starts with a $13 board and a phone charger.</li>
+<li>No account, no cloud, and it works without the internet.</li>
+<li>For two parents, helpers and twins.</li>
+</ul>
+<p class="ways"><a class="build" href="guides">Build one</a><a href="install/">Put Clover on a board</a></p>
+</section>
+<p class="small">Nobody has built one yet. Clover isn’t a medical device or a baby monitor.</p>
+<div class="phone">
+<div class="screen">
+<p class="status" aria-hidden="true"><b>2:10</b><svg viewBox="0 0 78 13" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3.4" height="5" rx="1"/><rect x="5" y="5.5" width="3.4" height="7.5" rx="1"/><rect x="10" y="3" width="3.4" height="10" rx="1"/><rect x="15" y="0" width="3.4" height="13" rx="1"/><path d="M25 4.2a12 12 0 0 1 16 0l-1.7 1.9a9.4 9.4 0 0 0-12.6 0zM28 7.5a7.4 7.4 0 0 1 10 0l-1.8 1.9a4.8 4.8 0 0 0-6.4 0zM30.9 10.7a3.2 3.2 0 0 1 4.2 0L33 13z"/><rect x="48.5" y=".5" width="24" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".45"/><rect x="50.5" y="2.5" width="17" height="8" rx="1.9"/><path d="M74.5 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" opacity=".5"/></svg></p>
+</div>
+<a class="over" href="try/" tabindex="-1" aria-hidden="true"></a>
+</div>
+</main>
+</body>
 </html>

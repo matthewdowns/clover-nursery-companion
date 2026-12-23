@@ -1,0 +1,144 @@
+/* The page around the phone. Its colours and letters are the app's own, in whatever look the phone has. See docs/v2/app.md. */
+@import '../../app/src/styles/fonts.css';
+@import '../../app/src/styles/hills.css';
+@import '../../app/src/styles/bloom.css';
+@import '../../app/src/styles/blocks.css';
+@import '../../app/src/styles/red.css';
+
+html {
+  --serif: 'Instrument Serif', 'Instrument Serif Before', serif;
+  --font: system-ui, -apple-system, sans-serif;
+  --floor: linear-gradient(#21509a, #2d6cb8 45%, #113240); /* Until the hills are drawn */
+  color-scheme: light dark;
+  font-size: clamp(1rem, min(1.11vw, 1.78vh), 1.2rem);
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+[data-time=day] { color-scheme: light; }
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+body { position: relative; min-height: 100vh; min-height: 100dvh; background: var(--floor); color: var(--ink); font: 500 1.0625rem/1.4 var(--font); }
+canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+ul { list-style: none; padding: 0; }
+p, li { text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+main { max-width: 36rem; margin: 0 auto; padding: 20px 20px 32px; display: grid; grid: 'hero' 'pick' 'phone' 'more' 'small' / minmax(0, 1fr); gap: 1.5rem; }
+.hero { grid-area: hero; container: hero / inline-size; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.75rem; font-weight: 600; font-size: 1.125rem; }
+.clover { width: 2rem; height: 2rem; }
+.clover g { fill: url(#lit); }
+.clover circle { fill: #fff3df; }
+[data-look=bloom]:not([data-time=night]) .clover g { fill: var(--fed); }
+/* The title is as wide as it can be. --em is how wide its longest line is. */
+h1 { --em: 6.15; --size: max(100cqi / var(--em), 1.6rem); max-width: calc(var(--em) * 1em); margin: 0 0 1rem; font: 400 var(--size)/.96 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+[data-look=bloom] h1 { --em: 8.6; font: 800 var(--size)/1.06 var(--font); letter-spacing: -.035em; }
+[data-look=blocks] h1 { --em: 6.45; font: 700 var(--size)/.94 var(--font); font-stretch: 84%; letter-spacing: -.03em; }
+@container hero (min-width: 30rem) { h1 { --em: 9.35; } [data-look=bloom] h1 { --em: 13; } [data-look=blocks] h1 { --em: 9.8; } }
+[data-time=night] h1 { color: var(--soft); } /* So much of it is bright enough. */
+.lead { font-size: 1.125rem; }
+
+.pick { grid-area: pick; display: flex; flex-wrap: wrap; gap: .625rem; }
+fieldset { min-width: 0; border: 0; padding: .6rem .45rem .45rem; border-radius: 28px; background: var(--tile); color: var(--tile-ink); }
+fieldset div { clear: both; display: flex; flex-wrap: wrap; gap: .375rem; }
+.looks { flex: 3 1 19rem; }
+.hours { flex: 2 1 13rem; }
+legend { float: left; padding: 0 .65rem .4rem; font-weight: 600; }
+fieldset label { flex: 1; min-height: 48px; padding: 0 .5rem; display: grid; place-items: center; border-radius: 24px; background: var(--key); font-weight: 600; white-space: nowrap; cursor: pointer; }
+fieldset label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
+fieldset label:has(:focus-visible) { outline: 3px solid var(--tile-ink); outline-offset: 2px; }
+fieldset input { position: absolute; opacity: 0; pointer-events: none; }
+
+.more { grid-area: more; container-type: inline-size; color: var(--tile-ink); }
+.more ul { display: grid; gap: .6rem 1.5rem; }
+@container (min-width: 35rem) { .more ul { grid-template-columns: repeat(3, 1fr); } }
+.ways { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.ways a { flex: 1 1 auto; }
+.ways a, .try { min-height: 56px; padding: .5rem 1.25rem; display: grid; place-items: center; border-radius: 32px; background: var(--tile); color: var(--tile-ink); font-weight: 600; text-align: center; text-decoration: none; }
+.ways .build, .try { background: var(--card); color: var(--card-ink); }
+:is([data-time=night], [data-look=bloom][data-time=evening]) :is(.try, .build) { background: var(--chief); color: var(--chief-ink); } /* The card is dark then. */
+.try { margin-top: 1.5rem; min-height: 64px; font-size: 1.1875rem; }
+.small { grid-area: small; color: var(--tile-ink); font-size: .9375rem; }
+
+@media not ((min-width: 47.5em) and (min-height: 37.5em)) { [data-look=hills]:not([data-time=night]) fieldset { --tile: rgb(15 35 74 / .4); --key: rgb(255 255 255 / .12); } } /* On the sky, and not on the ground */
+
+/* The phone. --u is one of its own pixels. */
+.phone { position: relative; grid-area: phone; justify-self: center; margin: .75rem 0; width: min(100%, 300px); aspect-ratio: 410 / 864; container-type: inline-size; }
+.screen { --u: calc(100cqw / 410); position: relative; height: 100%; overflow: hidden; border: calc(10 * var(--u)) solid #08080a; border-radius: calc(60 * var(--u)); background: var(--floor); box-shadow: 0 0 0 1.5px #55585f, 0 1.5rem 3rem -1rem rgb(0 0 0 / .45); }
+.status { position: absolute; inset: 0 0 auto; height: calc(54 * var(--u)); padding: calc(17 * var(--u)) calc(30 * var(--u)) 0 calc(46 * var(--u)); display: flex; justify-content: space-between; background: var(--top); color: #fff; font: 600 calc(17 * var(--u))/calc(22 * var(--u)) system-ui; }
+.status.bright { color: #120d0a; }
+[data-time=night] .status { color: rgb(255 255 255 / .62); }
+.status svg { height: calc(13 * var(--u)); margin-top: calc(4 * var(--u)); }
+.screen::before, .screen::after { content: ''; position: absolute; z-index: 1; left: 50%; translate: -50%; border-radius: 1rem; pointer-events: none; }
+.screen::before { top: calc(11 * var(--u)); width: calc(124 * var(--u)); height: calc(36 * var(--u)); background: #000; }
+.screen::after { bottom: calc(8 * var(--u)); width: calc(140 * var(--u)); height: calc(5 * var(--u)); background: #fff; }
+[data-time=day] .screen::after { background: #edffff; mix-blend-mode: difference; } /* Light on the ground, and dark on a sheet */
+[data-look=bloom][data-time=day] .screen::after { background: #120d0a; mix-blend-mode: normal; }
+[data-time=night] .screen::after { opacity: .6; }
+iframe { position: absolute; left: 0; top: calc(54 * var(--u)); width: 390px; height: 790px; border: 0; transform-origin: 0 0; scale: var(--scale); }
+.over { position: absolute; inset: 0; z-index: 2; border-radius: 4rem; }
+
+[data-look=bloom] .phone { margin-top: 2.25rem; }
+
+/* Blocks: everything stands in a block of its own. */
+[data-look=blocks] {
+  .hero { padding: 20px 24px 24px; border-radius: 34px; background: var(--feeds); color: var(--feeds-ink); }
+  .clover g { fill: currentColor; }
+  .clover circle { fill: var(--feeds); }
+  .try, .build { background: var(--feeds-main); color: var(--feeds-main-ink); }
+  fieldset { padding: .85rem .6rem .6rem; border-radius: 34px; }
+  legend { font-weight: 650; font-size: 1.3rem; letter-spacing: -.015em; }
+  fieldset label { font-weight: 650; }
+  .looks { --tile-ink: var(--naps-ink); background: var(--naps); }
+  .hours { --tile-ink: var(--diapers-ink); background: var(--diapers); }
+  fieldset { --key: color-mix(in srgb, var(--tile-ink) 13%, transparent); color: var(--tile-ink); }
+  &:not([data-time=night]) {
+    .looks { --chief: var(--naps-main); --chief-ink: var(--naps-main-ink); }
+    .hours { --chief: var(--diapers-ink); --chief-ink: var(--diapers); }
+  }
+  .more { padding: 22px 24px; border-radius: 34px; background: var(--receipt); color: var(--receipt-ink); font-weight: 650; letter-spacing: -.01em; }
+  .ways a:not(.build) { background: var(--receipt-key); color: inherit; }
+  .small { color: var(--ink); }
+}
+
+@media (min-width: 47.5em) and (min-height: 37.5em) {
+  body { display: grid; align-content: center; }
+  main { --high: min(100dvh, 62rem); --out: clamp(1.5rem, 5.5vw, 6rem); width: 100vw; max-width: 94rem; min-height: var(--high); padding: 0 var(--out); gap: 0 var(--out); grid: 'hero phone' 1fr 'pick phone' 'more phone' 'small phone' / minmax(0, 1fr) auto; }
+  .hero { padding-top: 2rem; }
+  .try, .over { display: none; }
+  .more { padding-top: 1.1rem; }
+  .ways { margin-top: 1.1rem; }
+  .ways a { flex: none; padding-inline: 1.75rem; }
+  .small { padding: .9rem 0 1.4rem; }
+  .phone { position: sticky; inset-block: 20px; align-self: center; margin: 0; width: auto; height: min(864px, 100dvh - 40px, 98vw); }
+  [data-look=hills] .hero { padding-bottom: max(8rem, 15dvh); } /* For the hills */
+  [data-look=bloom] { h1 { margin-top: auto; } .lead { margin-bottom: auto; } .phone { margin: 0; } }
+  [data-look=blocks] {
+    main { padding: .625rem; gap: .625rem 0; }
+    .hero { padding: 1.75rem 2rem; }
+    h1 { margin-top: auto; }
+    .more { padding: 1.4rem 2rem; }
+    .small { padding: 0 1.4rem .4rem; }
+    .phone { margin: 0 calc(var(--out) - .625rem) 0 clamp(1.25rem, 2.8vw, 3rem); }
+  }
+  [data-look=bloom] h1 { --em: 8.6; }
+  [data-look=blocks] h1 { --em: 6.45; }
+  /* Where the window is low, the title leaves room for the rest. */
+  @container hero (min-width: 35rem) {
+    h1 { --size: min(100cqi / var(--em), (var(--high) - 37rem) / 1.92); }
+    [data-look=bloom] h1 { --size: min(100cqi / var(--em), (var(--high) - 31rem) / 3.18); }
+    [data-look=blocks] h1 { --size: min(100cqi / var(--em), (var(--high) - 32rem) / 2.82); }
+  }
+}
+
+/* Another look or a night grows in a circle, as in the app. Another hour fades in. */
+@keyframes reveal { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--whole) at var(--x) var(--y)); } }
+::view-transition { pointer-events: none; }
+.circle::view-transition-old(root) { animation: none; }
+.circle::view-transition-new(root) { animation: reveal .75s cubic-bezier(.4, .1, .2, 1); mix-blend-mode: normal; }
+
+@media (scripting: none) { .lead, .try, .pick, .phone { display: none; } }
+@media (forced-colors: active) {
+  canvas { display: none; }
+  fieldset, fieldset label, .ways a, .try { border: 1px solid; }
+  fieldset label:has(:checked) { border: 3px solid Highlight; }
+}
