@@ -372,7 +372,7 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 
 ### Temperature
 
-An age card sits above Save, every time. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. Save comes after the card, in the page itself, so nobody saves without passing it.
+An age card goes with every reading. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. The card's first sentence stands right under the number, where whoever types it has it before them, and the rest follows below.
 
 US card, under 3 months `[REVIEW]`:
 
@@ -517,11 +517,12 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 It opens from More, "For the doctor". It's one screen and one printed page (A4 or US Letter).
 
 1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. Anyone who can write notes can add one here, or from More, Note, "Ask the doctor".
-2. **Since a date** the parent chooses (the last visit, or 7 days). Daily averages over the last 3 and 7 days for feeds, bottle amount, wet and dirty, plus longest sleep. Always with the count: "over 6 logged days".
+2. **The numbers:** a day on average over the last 3 and 7 days for feeds, bottle amount, wet and dirty, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
    - A bottle within 30 minutes of a breast feed is part of that feed, with a footnote.
-3. Medicines and temperatures as written. A medicine given more than six times shows how often and from when to when, and nothing is added up. Weights and lengths.
-4. Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
+   - Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
+3. **Since a date** the parent chooses (the last visit, or 7 days ago): crying, medicines and temperatures as written, weights and lengths. A medicine given more than six times shows how often and from when to when, and nothing is added up. Before a first visit with nothing logged there's nothing to choose.
+4. **The last visit:** what they said, and a tap opens it.
 5. **After the visit:** measurements, "What they said", and the next date. "What they said" is kept word for word.
 
 On paper, in the look's own letters but black on white, an ordinary visit takes one page with lines to write on. More than that goes on to further pages, because nothing is left out.
@@ -616,12 +617,12 @@ An insight is a fact from this family's own log, with how much it rests on.
 | Insight | Where | Rule |
 | --- | --- | --- |
 | Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, a feed about every 2 h 40 min." |
-| Today beside usual | Days, under today's totals | Compared at the same hour with the last 7 logged days, as a range without the most unusual day at each end: "5 feeds", and under it "Usually 4 to 6 feeds by now." Hidden under 5 logged days, or when the range is wider than its middle |
 | Longest sleep | Days, in the totals | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "nothing written", never "missed".
+- How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
 - Insights live where someone went looking. They never pop up, never follow a save and never appear at night.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
