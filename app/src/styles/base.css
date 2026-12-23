@@ -25,6 +25,7 @@
 @property --pill { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --round { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --keys { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --half { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --slot { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --chief { syntax: '<color>'; inherits: true; initial-value: #000; }
 @property --chief-ink { syntax: '<color>'; inherits: true; initial-value: #000; }

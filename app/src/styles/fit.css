@@ -25,6 +25,7 @@
   .slot .room { border-radius: 28px; font-size: calc(15 * var(--px)); }
   .slot .room b { font-size: calc(24 * var(--px)); line-height: calc(28 * var(--px)); }
 }
+@media (min-height: 750px) { [data-look=blocks][data-time=night] .today { --half: 240px; --keys: 70px; } }
 @media (max-width: 375px) {
   .feed .main { gap: 9px; }
   .text b { font-size: calc(17 * var(--px)); }
