@@ -230,6 +230,9 @@ export function setEmptied(on: boolean) {
   keep('clover.emptied', on || null)
 }
 
+// Clover answers this phone. When its four live places are taken, a phone asks every few seconds instead.
+export const answering = computed(() => ['live', 'polling'].includes(clover.state.value.link))
+
 export type Stage = 'opening' | 'Join' | 'Setup' | 'Helper' | 'OtherClover' | 'home'
 export const stage = computed((): Stage => {
   const { access, you, records, caughtUp } = clover.state.value

@@ -12,7 +12,7 @@ import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
 import { rememberNotes } from './screens/today/notes.ts'
 import { Passing } from './screens/today/slot.tsx'
-import { begin, clover, emptied, line, look, stage } from './state.ts'
+import { answering, begin, clover, emptied, line, look, stage } from './state.ts'
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
@@ -78,8 +78,8 @@ function tidyPhotos(clover: Clover) {
 // A new Clover runs on UTC until a phone tells it where it is.
 function giveZone(clover: Clover) {
   const lost = computed(() => {
-    const { link, records, you, zone } = clover.state.value
-    return link === 'live' && records === 'fine' && you?.role === 'parent' && zone?.name === ''
+    const { records, you, zone } = clover.state.value
+    return answering.value && records === 'fine' && you?.role === 'parent' && zone?.name === ''
   })
   effect(() => {
     const zone = lost.value && phoneZoneSetting()

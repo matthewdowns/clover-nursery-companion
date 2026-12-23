@@ -1,7 +1,7 @@
 // What the pictures are drawn from, read one stretch at a time and never kept as entries: two years of a log are a lot.
 import { signal, type Signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { child, clover, now, people, shapeOf } from '../../state.ts'
+import { answering, child, clover, now, people, shapeOf } from '../../state.ts'
 import { dayOf, today } from '../days/model.ts'
 import { around, stretchOf, type Days, type Stretch } from './stretch.ts'
 
@@ -45,13 +45,12 @@ function refresh(one: Kept, { from, to }: Days, wanted: () => boolean) {
 export function useStretches(stretches: readonly Days[], near = true): (Stretch | undefined)[] {
   const list = stretches.map((one) => look(one.from, one.to))
   const seen = clover.entries.value
-  const live = clover.state.value.link === 'live'
   // Today goes on while someone looks at it.
   const minute = stretches.some((one) => one.to > today.value) ? Math.floor(now.value / 300) : 0
   useEffect(() => {
     let wanted = near
     if (near) list.forEach((one, i) => refresh(one, stretches[i]!, () => wanted))
     return () => { wanted = false }
-  }, [...list, seen, near, live, minute])
+  }, [...list, seen, near, answering.value, minute])
   return list.map((one) => one.found.value)
 }

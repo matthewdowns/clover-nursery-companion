@@ -200,12 +200,11 @@ export class Sync {
         else this.#needs.delete('changes')
       }
       if (this.#visible && !this.#stream) this.#listen()
-      const left = (await db.run(false, (tx) => tx.queue())).some((one) => !one.held)
-      if (left) this.#later(retryAfter)
-      else if (this.#visible && this.state.link === 'polling') {
-        this.#needs.add('now').add('settings') // `now` tells about new entries, but not about settings.
-        this.#later(retryAfter)
-      }
+      // Without a stream nobody tells this phone anything, so it has to ask. It isn't always worth another try yet.
+      if (this.#visible && !this.#stream && !this.#stopped) this.#say({ link: 'polling' })
+      const asks = this.#visible && this.state.link === 'polling'
+      if (asks) this.#needs.add('now').add('settings') // `now` tells about new entries, but not about settings.
+      if (asks || (await db.run(false, (tx) => tx.queue())).some((one) => !one.held)) this.#later(retryAfter)
     } catch (error) {
       if (!(error instanceof ApiError)) {
         if (this.#stopped) return
@@ -281,7 +280,9 @@ export class Sync {
     const other =
       !before.store || before.store.storeId === storeId ? null : before.store.storeId === hello.previousStoreId ? 'erased' : 'different'
     const access: Access = hello.you ? 'joined' : hello.ended ? 'ended' : before.you ? 'removed' : 'notJoined'
-    const { records } = this.state
+    const { link, records } = this.state
+    const back = link !== 'live' && link !== 'polling'
+    if (back) this.#tryLiveAt = 0 // The stream may have failed because Clover was gone.
     this.#say({
       access,
       you: hello.you ?? before.you ?? null,
@@ -289,7 +290,7 @@ export class Sync {
       timeQuality: hello.timeQuality,
       records: other ? 'other' : this.#unsure ? 'erasing' : hello.state === 'damaged' ? 'damaged' : records === 'full' || records === 'notSaving' ? records : 'fine',
       other,
-      ...(this.state.link === 'live' || this.state.link === 'polling' ? {} : { link: 'connecting' as const }),
+      ...(back ? { link: 'connecting' as const } : {}),
     })
     if (access !== 'joined' || other) {
       this.#closeStream()

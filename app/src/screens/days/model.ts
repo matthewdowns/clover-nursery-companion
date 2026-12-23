@@ -5,7 +5,7 @@ import { dayAt, dayNamed, type Day } from '../../core/index.ts'
 import { drawnOf, type Drawn } from '../../day/drawn.ts'
 import { isDaily, logOf, type Log } from '../../day/log.ts'
 import { clamp, landUntil, stretches, writtenLand, type Land, type Span } from '../../look/day.ts'
-import { asleep, child, clover, entries, local, look, now } from '../../state.ts'
+import { answering, asleep, child, clover, entries, local, look, now } from '../../state.ts'
 import { go, place } from '../../ui/route.ts'
 import { weekStart } from '../../words/days.ts'
 import { dateOf, daysIn, hourOn, numberOf, rowOf, type Rows } from './calendar.ts'
@@ -142,10 +142,9 @@ async function load(from: number) {
   })
 }
 
-const live = computed(() => clover.state.value.link === 'live')
 // The page before this one comes too, so that it's there when someone turns to it.
 export const followDays = () => effect(() => {
-  void [clover.whole.value, live.value, hereFrom(), older.value, child.value?.number]
+  void [clover.whole.value, answering.value, hereFrom(), older.value, child.value?.number]
   const from = dayOf(daysOn(pageOf(picked.value) + 1)[0]!).from
   untracked(() => void load(from))
 })
