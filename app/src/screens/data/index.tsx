@@ -13,14 +13,15 @@ import { Network } from './wifi.tsx'
 
 export { OtherClover } from './other.tsx'
 
-// If a parent starts Clover over on another phone, these are about nothing any longer. They close, the one on top first,
-// and the page about it is behind them. A restore that has begun stays, and one from this phone's own copy.
+// If a parent starts Clover over on another phone, or takes this one off, these are about nothing any longer. They
+// close, the one on top first, and the page about it is behind them. A restore that has begun stays, and so does one
+// from this phone's own copy.
 const forParents = (all: Sheets): Sheets =>
   Object.fromEntries(Object.entries(all).map(([name, Named]) => [name, ({ id }) => {
-    const { you, records } = clover.state.value
+    const { you, records, access } = clover.state.value
     const stays = useRef(id === 'back')
     if (name === 'restore' && clover.restorer.state.value) stays.current = true
-    const ends = records === 'other' && !stays.current && place.value.over.at(-1) === (id ? `${name}/${id}` : name)
+    const ends = (records === 'other' || access === 'removed') && !stays.current && place.value.over.at(-1) === (id ? `${name}/${id}` : name)
     useEffect(() => { if (ends) shut() }, [ends])
     return you?.role === 'helper' ? <Telling {...unready('notAllowed')} /> : <Named id={id} />
   }]))
