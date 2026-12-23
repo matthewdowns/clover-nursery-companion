@@ -20,7 +20,7 @@ export const dateOf = (utc: number, now: number, local: Local) => {
 export const dataWords = {
   title: 'Your data', today: 'Today',
   download: 'Download everything', fromHere: 'Download this phone’s copy', again: 'Download it again', failed: 'Clover stopped answering, so there’s no file yet. Try again.',
-  open: 'The file isn’t locked. Anyone who has it can read it.',
+  open: 'Anyone who has the file can read it, and what you remove later stays in it.',
   onlyCopy: 'It has the entries that are on this phone.',
   photosNote: 'They’re on this phone only', noPhotos: 'This phone couldn’t read its photos.',
   sheet: 'A spreadsheet', sheetNote: 'Every entry on a line of its own', restore: 'Put entries back from a file', startOver: 'Start over',
