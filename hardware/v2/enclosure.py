@@ -366,9 +366,10 @@ def arch_skin():
     s = (shell() ^ box(-60, 60, GAP1, 200, -5, 40)) - gap_bevel(GAP1, True)
     for x in (-FX, FX):
         ring = cyl(x, FY, BASE_T + 0.4, D - 1.0, RING_OD / 2) - cyl(x, FY, 0, 40, RING_ID / 2)
-        ring -= box(x - 3, x + 3, FY - 20, FY - 14, 0, 5.2)            # wires in at the foot
-        ring -= box(min(0, x), max(0, x), FY - 4, FY + 4, 0, 5.2)      # and across to the other flower
-        s += ring
+        wires = box(min(0, x), max(0, x), FY - 4, FY + 4 + SLIDE, 0, 5.2)   # across to the other flower
+        if x < 0:
+            wires += box(x - 5, x + 5, FY - 20, FY - 14, 0, 8.0)       # and in from the perfboard, at the left flower's foot
+        s += ring - wires                                              # Both leave room while the arch is still low.
         s -= cyl(x, FY, D - FRONT - 0.5, D - WINDOW, RING_ID / 2)
     s += arch_tongues()
     s -= prism_x([(GAP1 - 1, D - FRONT - 1), (GAP1 + 1.7, D - FRONT - 1), (GAP1 - 1, D - FRONT + 1.7)], -R + WALL, R - WALL)   # room for the air
@@ -392,7 +393,7 @@ def floor_vents():
 
 def collar():
     y, top, face, back = GAP0 - 0.5, COLLAR_TOP, COLLAR_FACE, COLLAR_FACE - 1.8
-    low = JACK_Z + 3.25 + 0.3                                           # clear of the plug and the Boot key
+    low = JACK_Z + PLUG_T / 2 + 0.3                                     # clear of the plug and the Boot key
     s = prism_x([(y, face - GAP0), (GAP0, face - GAP0), (top, face - top), (top, low), (back - low, low), (GAP0, back - GAP0), (y, back - GAP0)], -COLLAR_X, COLLAR_X)
     for sx in (-1, 1):
         for x0, z0 in ((COLLAR_X - 0.9, SKIN_Z0), (COLLAR_X - 2.4, back - top)):       # the side, and a thicker corner
@@ -490,7 +491,7 @@ def boot_key():
     x0, x1, y0, y1 = KEY_PAD
     z = KEY_Z
     s = box(-10.4, -0.6, 70.0, 90.4, z, z + KEY_T)                       # held at the top, springy below that
-    s += box(-11.1, -2.9, 65.7, 70.5, z, z + 3.0)                        # over the button
+    s += box(-11.1, -2.9, 65.7, 70.5, z, z + 3.0) + box(-6.0, -2.9, 65.0, 66.0, z, z + 3.0)   # over the button, clear of the XIAO's pins
     s += box(-11.1, x1, y1 - 2.0, 75.0, z, 16.2)                         # stiff arm between the fuse and the XIAO
     s += box(x0, x1, y0, y1, z, z + 2.0)
     for x, y in KEY_HOLES:
