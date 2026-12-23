@@ -369,17 +369,17 @@ The order of the wires is **not the same on each board.** Read the name printed 
 | --- | --- | --- | --- | --- | --- | --- |
 | CO₂, SEN0678 | Leave both small switches **off**. Cut the four black sockets off its cable and keep the white plug. | red | green | blue | black | 180 mm, with the plug |
 | Light, 5378 | Cut the QT cable, and keep one plug | red | blue | yellow | black | 150 mm, with the plug |
-| Air, GY-SGP41 | Solder wires straight to the board. From the header side, with the chip facing you and the holes at the top, the order is SDA, SCL, GND, VIN. | white, to VIN | blue | blue | black | 90 mm |
+| Air, GY-SGP41 | Solder wires straight to the board. Its holes are marked on the chip's side: VIN, GND, SCL, SDA. | white, to VIN | blue | blue | black | 90 mm |
 | Clock, DFR0641 | Solder wires straight to the board. Don't fit its header. The first four holes are VCC, GND, SCL, SDA. | white, to VCC | blue | blue | black | 90 mm |
 
-- **SDA and SCL are both blue** on the last two. Mark both ends of each SCL wire with a pen.
+- **SDA and SCL are both blue** on the last two. Finish both ends of one before you start the other.
 - **Cable colours can change between batches.** Check each one against the name on its board with the meter.
 - Solder wires so their tails stick out no more than 1.5 mm behind the sensor boards.
 - Any light on a sensor board that stays on needs a dot of black tape.
 
 Add them **one at a time**. After each one:
 
-1. With no power, check the resistance from **Q4 to Q5** and from **Q4 to Q6**. Each must be **at least 1.1 kΩ**. With every board fitted it should be about 1.2 kΩ. Lower than 1.1 kΩ, the chips can't pull the wires down properly: leave one sensor out, or remove the pull-up resistors from one board.
+1. With no power, measure in ohms with the red probe on **Q4** and the black one on **Q5**, then on **Q6**. In the order above, both should read about **4.7 kΩ**, then **2.4 kΩ**, **1.9 kΩ** and **1.6 kΩ**, as each board adds its own resistors. If one doesn't change, its new wire isn't connected.
 2. Check that Q4, Q5, Q6 and Q7 don't beep with each other.
 3. Plug into the computer, run `python3 tools/v2.py monitor` and type `i2c scan`. The new address should appear.
 4. Unplug before you solder again.
