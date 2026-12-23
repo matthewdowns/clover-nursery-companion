@@ -7,6 +7,12 @@ import { PhotoBox } from './photos.ts'
 import { Shelf } from './shelf.ts'
 import { Clover } from './store.ts'
 
+const jotted = 'clover.jotted'
+const words = {
+  read: () => localStorage.getItem(jotted),
+  write: (text: string | null) => (text === null ? localStorage.removeItem(jotted) : localStorage.setItem(jotted, text)),
+}
+
 export async function openClover(): Promise<Clover> {
   const code = takeCode(window)
   let factory: IDBFactory | undefined
@@ -15,7 +21,7 @@ export async function openClover(): Promise<Clover> {
   } catch {
     // Some browsers throw instead of leaving it out. `storage` says that nothing is kept.
   }
-  const clover = new Clover({ api: new Api(), db: await openDb(factory), shelf: new Shelf(factory), photos: new PhotoBox(factory), tabs: openTabs, openStream })
+  const clover = new Clover({ api: new Api(), db: await openDb(factory), shelf: new Shelf(factory), photos: new PhotoBox(factory), tabs: openTabs, openStream, words })
   const look = () => clover.sync.setVisible(document.visibilityState === 'visible')
   document.addEventListener('visibilitychange', look)
   // Safari can bring back a whole page without a visibility event.

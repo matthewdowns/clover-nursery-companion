@@ -418,11 +418,22 @@ def compiler(names=("c++", "g++", "clang++")):
     sys.exit("Install a C and C++ compiler: Xcode command line tools, build-essential, or MinGW-w64 or LLVM on Windows.")
 
 
+def is_current(target, parts):
+    """Whether an object is newer than all that it was made from, which the compiler listed in `parts`."""
+    if not target.exists() or not parts.exists():
+        return False
+    made = target.stat().st_mtime_ns
+    names = re.split(r"(?<!\\)\s+", parts.read_text(encoding="utf-8").replace("\\\n", " ").removeprefix("made: ").strip())
+    return all(name.exists() and name.stat().st_mtime_ns < made
+               for name in (Path(__file__), *(Path(name.replace("\\ ", " ")) for name in names)))
+
+
 def compile_each(sources, folder):
-    """Compile files side by side, each only once for a folder. Returns their objects."""
+    """Compile files side by side, unless a folder has them already. Returns their objects."""
     def one(source):
         target = Path(folder) / ("-".join(source.with_suffix("").parts[-3:]) + ".o")
-        if not target.exists():
+        parts = target.with_suffix(".d")
+        if not is_current(target, parts):
             # The only C is vendored and kept exactly as published, so its style warnings are silenced.
             if source.suffix == ".c":
                 language = [compiler(("cc", "gcc", "clang")), "-std=c99", "-O2", "-w",
@@ -430,7 +441,7 @@ def compile_each(sources, folder):
             else:
                 language = [compiler(), "-std=c++17", "-O1", "-Wall", "-Wextra", "-Werror", "-pthread",
                             "-I", SKETCH / "src", "-I", SIM / "include"]
-            run(*language, "-c", source, "-o", target)
+            run(*language, "-MMD", "-MF", parts, "-MT", "made", "-c", source, "-o", target)
         return target
 
     with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
@@ -448,8 +459,10 @@ def build_sim(folder, app=None):
     if app:
         made = Path(folder) / "app" / "Bundle.cpp"
         made.parent.mkdir(exist_ok=True)
-        made.write_text(bundle_source(app), encoding="utf-8")
-        shutil.copy(SKETCH / "src" / "web" / "Bundle.h", made.parent)  # Beside it, as in the sketch
+        source = bundle_source(app)
+        if not made.exists() or made.read_text(encoding="utf-8") != source:
+            made.write_text(source, encoding="utf-8")
+        shutil.copy2(SKETCH / "src" / "web" / "Bundle.h", made.parent)  # Beside it, as in the sketch
         modules = [made if source == SKETCH / BUNDLE else source for source in modules]
     link(program, compile_each([*sorted(SIM.glob("*.cpp")), *modules,
                                 *sorted((SKETCH / "src" / "third_party").rglob("*.c"))], folder))

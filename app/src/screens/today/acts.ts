@@ -1,5 +1,5 @@
 // What the buttons do: each writes one entry at once, and the receipt can fix it.
-import { computed, signal } from '@preact/signals'
+import { batch, computed, effect, signal } from '@preact/signals'
 import { stepVolume, type Details, type Entry, type Kind, type NewEntry, type Outcome, type Receipt as Undoing, type Side, type WayToFeed } from '../../core/index.ts'
 import { endOf, lastMilk, lastOf, nextSide, otherSide, sideOf } from '../../day/log.ts'
 import { asleep, back, child, clover, family, feeding, local, log, now, tick } from '../../state.ts'
@@ -155,6 +155,8 @@ export const other = (entry: NewEntry) => keep('other', clover.log({ ...whose(),
 
 // ---- The receipt's fixes ----
 
+const fixing = signal(false)
+
 // Five minutes earlier, but never into the one before it
 const before = (one: Entry) => {
   const list: readonly Entry[] = one.kind === 'sleep' ? log.value.sleeps : log.value.feeds
@@ -168,11 +170,15 @@ export async function fix(act: FixAct): Promise<void> {
   if (!one || !entry) return
   last = { on: '', time: 0 }
   const again = async (work: Promise<Outcome>, change: Partial<Receipt> | null = {}) => {
+    fixing.value = true
     const done = await work
-    refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
-    if (!done.ok) return
-    tick()
-    if (receipt.value?.id === one.id) receipt.value = change ? { ...receipt.value, ...change } : undefined
+    batch(() => {
+      fixing.value = false
+      refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
+      if (!done.ok) return
+      tick()
+      if (receipt.value?.id === one.id) receipt.value = change ? { ...receipt.value, ...change } : undefined
+    })
   }
   switch (act) {
     // Taking back a new entry removes it. Taking back a stop or a switch only puts the timer back as it was.
@@ -190,7 +196,8 @@ export async function fix(act: FixAct): Promise<void> {
     case 'less':
     case 'more': {
       if (entry.kind !== 'bottle' && entry.kind !== 'tube') return
-      return again(clover.edit(one.id, { d: { ml: stepVolume(entry.d.ml ?? 0, act === 'more' ? 1 : -1, clover.units.value) } }))
+      const step = act === 'more' ? 1 : -1
+      return again(clover.edit(one.id, (is) => ({ d: { ml: stepVolume((is as typeof entry).d.ml ?? 0, step, clover.units.value) } })))
     }
     case 'endSleep': {
       const slept = asleep.value
@@ -220,8 +227,16 @@ export async function sameOne(theirs: Entry) {
   if (done.ok) receipt.value = undefined
 }
 
-// The receipt stays until the next entry, or until nobody has looked for ten minutes.
+// The receipt stays until the next entry, or until nobody has looked for ten minutes. It also goes when the other parent
+// stopped, went on with or removed what it's about, because then its buttons no longer fit.
 export function forgetReceipts() {
+  effect(() => {
+    const one = receipt.value
+    if (!one || one.removed || fixing.value) return
+    const entry = clover.entries.value.get(one.id)?.entry
+    const [began, ended] = [['started', 'switched', 'asleep'].includes(one.did), ['stopped', 'woke'].includes(one.did)]
+    if (!entry || (began && !entry.running) || (ended && entry.running)) receipt.value = undefined
+  })
   let left = 0
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') left = running()

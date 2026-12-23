@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MemoryDb, openDb, PhoneFull, type Db, type Tx } from '../../src/core/db.ts'
+import type { Entry } from '../../src/core/types.ts'
 import { check, diaper, logged, shown, start, type Page } from '../home.ts'
 import { Browser, until } from '../page.ts'
 
@@ -46,6 +47,27 @@ check('a page that was closed while it was sending goes on after a reload', asyn
   assert.equal(clover.versions.length, 1)
 })
 
+check('a page that was closed right after a tap loses nothing', async ({ clover, phone, open }) => {
+  let text: string | null = '{"nonsense":'
+  const words = { read: () => text, write: (next: string | null) => void (text = next) }
+  const [browser, who] = [new Browser(), phone(1)]
+  const disk = await openDb(browser.factory!)
+  let stuck = false
+  const db: Db = { lasting: true, close: () => disk.close(), run: (write, work) => (stuck && write ? new Promise(() => {}) : disk.run(write, work)) }
+  const page = await open(who, { browser, words, db })
+  await logged(page, diaper)
+  assert.equal(text, null)
+  stuck = true
+  void page.log({ kind: 'bottle', d: { ml: 60 } })
+  page.kill()
+  const again = await open(who, { browser, words })
+  await again.sync.poke()
+  assert.deepEqual(clover.all().map(({ kind }) => kind).sort(), ['bottle', 'diaper'])
+  assert.equal(text, null)
+  await open(who, { browser, words })
+  assert.equal(clover.versions.length, 2)
+})
+
 check('three tabs send each change once and show the same', async ({ clover, phone, open }) => {
   const browser = new Browser()
   const who = phone(1)
@@ -68,6 +90,15 @@ check('the same tile tapped twice is one entry', async ({ clover, clock, phone, 
   assert.notEqual((await logged(page, diaper)).id, one.id)
   await page.sync.poke()
   assert.equal(clover.all().length, 2)
+})
+
+check('quick taps on + are all counted', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const { id } = await logged(page, { kind: 'bottle', d: { ml: 60 } })
+  const more = (now: Entry) => ({ d: { ml: (now as Entry<'bottle'>).d.ml! + 10 } })
+  await Promise.all([page.edit(id, more), page.edit(id, more), page.edit(id, more)])
+  await page.sync.poke()
+  assert.deepEqual(clover.latest(id)?.d, { ml: 90 })
 })
 
 check('undo takes back only what it did', async ({ clover, phone, open }) => {

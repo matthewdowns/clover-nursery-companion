@@ -34,7 +34,7 @@ export interface Seen<E extends Entry = Entry> {
   held: Waiting | null
 }
 
-type Created = Extract<Change, { op: 'create' }>['entry']
+export type Created = Extract<Change, { op: 'create' }>['entry']
 
 const drop = <T extends object>(from: T, ...names: string[]): T => {
   const out = { ...from } as Record<string, unknown>

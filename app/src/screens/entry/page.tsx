@@ -1,6 +1,6 @@
 // One entry: what happened in large letters, and everything about it to touch and change. Each touch saves by itself.
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { isFeed, type ApiError, type Entry, type EntrySet, type Kind, type Outcome, type Receipt } from '../../core/index.ts'
+import { isFeed, type ApiError, type Entry, type Kind, type Outcome, type Receipt } from '../../core/index.ts'
 import { otherSide, sideOf } from '../../day/log.ts'
 import { clover, items, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
@@ -54,6 +54,7 @@ export const Headline = ({ parts, assumed = [], type }: Said) => (
 
 export function EntrySheet({ id }: { id: string }) {
   const { seen, entry: is, why } = useEntry(id)
+  const turn = useRef(0)
   const [draft, setDraft] = useState<Entry>()
   const [wrong, setWrong] = useState('')
   const [last, setLast] = useState<Receipt>() // The last change made here, to take back
@@ -65,8 +66,9 @@ export function EntrySheet({ id }: { id: string }) {
   const parts = headline(entry, time, local.value, is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined)
 
   const act = async (work: Promise<Outcome>) => {
+    const mine = (turn.current += 1)
     const done = await work
-    setDraft(undefined)
+    if (mine === turn.current) setDraft(undefined) // Or the next tap is on its way, and what it shows stays.
     setWrong(done.ok ? '' : refused(done))
     if (done.ok) setLast(done.receipt)
     return done
@@ -74,11 +76,12 @@ export function EntrySheet({ id }: { id: string }) {
   const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
     ? () => void act(clover.undo(last)).then(() => setLast(undefined))
     : undefined
-  const edit = (set: EntrySet) => void act(clover.edit(id, set))
+  const edit = (set: Parameters<typeof clover.edit>[1]) => void act(clover.edit(id, set))
   // A running one that was pulled back has stopped there.
   const keep = (next: Span | undefined) => {
     if (!next) return setDraft(undefined)
     const good = tidy(next)
+    setDraft(shown(is, good))
     void act(is.running && !good.running ? clover.stop(id, good.end) : clover.edit(id, setOf(good)))
   }
 

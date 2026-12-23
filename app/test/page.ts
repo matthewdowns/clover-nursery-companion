@@ -4,6 +4,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import { Api } from '../src/core/api.ts'
 import { MemoryDb, openDb, type Db } from '../src/core/db.ts'
 import { newId } from '../src/core/id.ts'
+import type { Words } from '../src/core/jotter.ts'
 import type { OpenStream, Tabs } from '../src/core/live.ts'
 import { Shelf } from '../src/core/shelf.ts'
 import { Clover } from '../src/core/store.ts'
@@ -37,6 +38,7 @@ export interface PageOptions {
   origin?: string
   language?: string
   pause?: (ms: number) => Promise<void>
+  words?: Words
 }
 
 // A page that's killed: its timers and requests come to nothing, but what it stored stays.
@@ -63,6 +65,7 @@ export async function openPage(options: PageOptions): Promise<Clover & { kill():
     language: options.language ?? 'en-GB',
     shelf: new Shelf(options.browser.factory),
     ...(options.pause ? { pause: options.pause } : {}),
+    ...(options.words ? { words: options.words } : {}),
     ...(options.now ? { now: options.now } : {}),
   })
   await clover.open()

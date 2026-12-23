@@ -15,7 +15,7 @@ import { Meal } from './solids.tsx'
 
 interface Its<K extends Kind = Kind> {
   entry: Entry<K>
-  edit: (set: EntrySet) => void
+  edit: (set: EntrySet | ((now: Entry) => EntrySet)) => void
   draft: (entry: Entry | undefined) => void // Shown while a finger holds it, and not kept yet
 }
 
@@ -96,10 +96,11 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
   const wants = Math.max(8, Math.ceil(ml * 1.25 / (2 * one)) * 2) * one
   const near = (value: number) => Math.round(Math.max(step, Math.round(value / step) * step) * 10) / 10
   const set = (value: number) => edit({ d: { ml: value } })
+  const stepped = (by: number) => edit((now) => ({ d: { ml: stepVolume((now as typeof entry).d.ml ?? 0, by, its) } }))
   return (
     <>
       <div class="measure">
-        <button class="round" aria-label={milk.less} onClick={() => set(stepVolume(ml, -1, its))}>−</button>
+        <button class="round" aria-label={milk.less} onClick={() => stepped(-1)}>−</button>
         <Hold
           scale={[0, Math.max(full, wants)]} step={step} knobs={[{ value: ml, min: step, max: Math.max(full, wants), name: milk.level, text: amount(ml, local.value) }]}
           onMove={(_, value) => { setFull(Math.max(full, wants)); draft({ ...entry, d: { ...entry.d, ml: near(value) } }) }}
@@ -112,7 +113,7 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
             </>
           )}
         </Hold>
-        <button class="round" aria-label={milk.more} onClick={() => set(stepVolume(ml, 1, its))}>+</button>
+        <button class="round" aria-label={milk.more} onClick={() => stepped(1)}>+</button>
       </div>
       <Chips two name={milk.what} all={milk.contents} value={contents} guess={entry.assumed?.includes('contents')} onChange={(value) => edit({ d: { contents: value } })} />
     </>

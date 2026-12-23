@@ -13,6 +13,7 @@ import {
   byEntry, changed, creation, edited, makeCreated, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
+import { Jotter, type Words } from './jotter.ts'
 import { PhotoBox } from './photos.ts'
 import { movedChange } from './plan.ts'
 import { Restorer, type Unready } from './restore.ts'
@@ -68,6 +69,7 @@ export interface CloverOptions {
   openStream: OpenStream
   shelf?: Shelf // Holds a restore. In memory if it's left out.
   photos?: PhotoBox // Keeps nothing if it's left out.
+  words?: Words // For new entries on their way into the database
   pause?: Pause
   language?: string
   now?: () => number // Milliseconds
@@ -87,6 +89,7 @@ export class Clover {
   #eraseWith: { token: string; until: number } | null = null
   #keep: Keep
   #clock: Clock
+  #jotter: Jotter
   #tabs: Tabs
   #millis: () => number
   #state: Signal<SyncState>
@@ -136,6 +139,7 @@ export class Clover {
     this.api = options.api
     this.#millis = options.now ?? Date.now
     this.#clock = new Clock(this.#millis)
+    this.#jotter = new Jotter(options.words)
     this.#keep = new Keep(options.db, () => this.now())
     this.#keep.onState = () => (this.#storage.value = this.#keep.state)
     this.#storage = signal(this.#keep.state)
@@ -215,6 +219,12 @@ export class Clover {
     await this.#read()
     this.#opened.value = true
     await this.sync.start()
+    if (this.state.value.access === 'joined') {
+      for (const entry of this.#jotter.all()) {
+        await this.#act(entry.id, (now) => (now ? null : { op: 'create', entry }))
+        this.#jotter.drop(entry.id)
+      }
+    }
     void this.#dropText().then(() => this.restorer.look())
   }
 
@@ -366,16 +376,17 @@ export class Clover {
 
   #log(wish: NewEntry): Promise<Outcome> {
     const id = isSingle(wish.kind) ? singleIds[wish.kind] : newId()
-    return this.#act(id, () => {
-      const at = wish.at ?? this.now()
-      const entry = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
-      entry.d = rounded(entry.kind, entry.d) as never
-      return { op: 'create', entry: creation(entry) }
-    })
+    const at = wish.at ?? this.now()
+    const made = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
+    made.d = rounded(made.kind, made.d) as never
+    const entry = creation(made)
+    if (!isSingle(wish.kind) && this.state.value.access === 'joined') this.#jotter.add(entry)
+    return this.#act(id, () => ({ op: 'create', entry })).finally(() => this.#jotter.drop(id))
   }
 
-  edit = (id: string, set: EntrySet): Promise<Outcome> =>
-    this.#act(id, (now) => (now ? { op: 'edit', id, set: fullSet(now, set) } : null))
+  // A step up or down is worked out from the entry as it is by then, so two quick taps are two steps.
+  edit = (id: string, set: EntrySet | ((now: Entry) => EntrySet)): Promise<Outcome> =>
+    this.#act(id, (now) => (now ? { op: 'edit', id, set: fullSet(now, typeof set === 'function' ? set(now) : set) } : null))
 
   remove = (id: string): Promise<Outcome> => this.#act(id, (now) => (now ? { op: 'remove', id } : null))
   putBack = (id: string): Promise<Outcome> => this.#act(id, (now) => (now?.removed ? { op: 'putBack', id } : null))

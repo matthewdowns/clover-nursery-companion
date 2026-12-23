@@ -1,0 +1,94 @@
+// Two parents, Robin and Ash, each with a phone that Clover has let in, and Wren, who is eleven weeks old. They come in
+// by the API here. The screens for it have a test of their own.
+import assert from 'node:assert/strict'
+import type { Page } from 'playwright-core'
+import { Api } from '../../src/core/api.ts'
+import { newId } from '../../src/core/id.ts'
+import { singleIds } from '../../src/core/kinds.ts'
+import { creation, makeCreated } from '../../src/core/model.ts'
+import type { Entry, NewEntry } from '../../src/core/types.ts'
+import type { LookName } from '../../src/ui/choices.ts'
+import type { Kit } from './phone.ts'
+
+type Handset = Awaited<ReturnType<Kit['phone']>>
+export const home = 'http://clover.local/'
+
+// Clover's API as this phone may use it: the browser asks, with the cookie it was given.
+export const apiOf = (page: Page) => new Api({
+  fetch: async (url, { method = 'GET', headers = {}, body = null } = {}) => {
+    const { status, words, more } = await page.evaluate(async ([path, wish]) => {
+      const reply = await fetch(path, wish)
+      return { status: reply.status, words: await reply.text(), more: [...reply.headers] }
+    }, [String(url), { method, headers: headers as Record<string, string>, body: body as string | null }] as const)
+    return new Response(words, { status, headers: more })
+  },
+})
+
+export const minute = 60
+const zone = { name: 'America/Chicago', rule: 'CST6CDT,M3.2.0,M11.1.0' }
+const start = Date.parse('2026-12-22T20:10:00Z') // 2:10 pm there. The phones' own clocks are days off, as they may be.
+
+// The simulator's own clock begins in January each time. This is what the internet tells it, `after` seconds into the test.
+export async function tellTime(board: Kit['board'], after = 0) {
+  await board.said(/Wi-Fi: joined/)
+  board.type(`!ntp ${new Date(start + after * 1000).toISOString().slice(0, 19)}Z`)
+  await board.said(/internet time delivered/)
+}
+
+export async function log(api: Api, ...entries: (NewEntry & { id?: string })[]) {
+  const time = (await api.hello()).utc!
+  const changes = entries.map((one) => ({ op: 'create' as const, entry: creation(makeCreated(one.id ?? newId(), one, one.at ?? time, 0, time)) }))
+  const { results } = await api.save(changes)
+  assert.deepEqual(results.map(({ result }) => result), entries.map(() => 'saved'))
+}
+
+// Everything on Clover of some kinds that hasn't been removed, the newest first
+export async function kept(api: Api, ...kinds: Entry['kind'][]) {
+  const { entries } = await api.entries({ limit: 200 })
+  return entries.filter((one) => kinds.includes(one.kind) && !one.removed).sort((a, b) => b.at - a.at)
+}
+
+export async function family({ board, phone }: Kit, look: LookName = 'hills', shape?: Parameters<Kit['phone']>[0]) {
+  const robin = await phone(shape)
+  const ash = await phone(shape)
+  await tellTime(board)
+  await Promise.all([robin, ash].map((one) => one.page.goto(home)))
+  const [first, second] = [apiOf(robin.page), apiOf(ash.page)]
+  await first.joinWithCode(await board.code(), 'Robin’s phone')
+  await first.clock(undefined, zone)
+  const { utc: now, timeQuality } = await first.hello()
+  assert.ok(now && timeQuality === 'synced')
+  const setting = (kind: 'person' | 'child' | 'family' | 'units', members: object) =>
+    ({ id: kind === 'person' || kind === 'child' ? newId() : singleIds[kind], kind, at: now, d: { json: JSON.stringify(members) } }) as NewEntry & { id: string }
+  await log(
+    first,
+    setting('person', { name: 'Robin', colour: 'marigold', shape: 'round' }), setting('person', { name: 'Ash', colour: 'peony', shape: 'pointed' }),
+    setting('child', { name: 'Wren', born: '2026-10-05' }), setting('family', { feeds: 'both' }), setting('units', { volume: 'oz', temperature: 'F', weight: 'lb', length: 'in' }),
+    { kind: 'breast', at: now - 5 * 60 * minute, end: now - 280 * minute, d: { sides: [{ side: 'left', at: now - 300 * minute, end: now - 280 * minute }] } },
+    { kind: 'bottle', at: now - 130 * minute, d: { ml: 89, contents: 'formula' } },
+  )
+  const asked = await second.askToJoin('Ash’s phone') as { request: number; secret: string }
+  await first.allow(asked.request, 2)
+  await second.checkJoin(asked.request, asked.secret)
+  await Promise.all([robin, ash].map(async (one) => {
+    await one.page.evaluate((look) => localStorage.setItem('clover.choices', JSON.stringify({ look })), look)
+    await one.page.goto(home)
+    await sees(one, /2 h 1\d min ago/)
+  }))
+  return { robin, ash, api: first, ashApi: second }
+}
+
+export const words = ({ page }: Handset) => page.evaluate(() => (document.querySelector('.app') as HTMLElement | null)?.innerText.replace(/\s+/g, ' ') ?? '')
+
+// Waits until Today reads like this, and says how long that took.
+export async function sees(one: Handset, what: RegExp, within = 15_000) {
+  const began = Date.now()
+  for (;;) {
+    const text = await words(one)
+    if (what.test(text)) return Date.now() - began
+    if (Date.now() - began > within) throw new Error(`No ${what} in: ${text.slice(0, 600)}`)
+    await one.page.waitForTimeout(40)
+  }
+}
+
+export const tap = ({ page }: Handset, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).first().tap()

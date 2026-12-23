@@ -107,7 +107,7 @@ class Handset {
   }
 }
 
-interface Kit {
+export interface Kit {
   engine: Engine
   board: Board
   phone(shape?: Shape): Promise<Handset>

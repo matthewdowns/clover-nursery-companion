@@ -60,7 +60,8 @@ export function Past() {
       <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
   )
-  const edit = ({ d, ...set }: EntrySet) => {
+  const edit = (change: EntrySet | ((now: Entry) => EntrySet)) => {
+    const { d, ...set } = typeof change === 'function' ? change(one) : change
     const assumed = one.assumed?.filter((name) => !(name in (d ?? {})))
     draft.value = { ...one, ...set, assumed, d: { ...one.d, ...d } } as Entry
   }
