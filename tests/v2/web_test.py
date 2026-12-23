@@ -554,6 +554,52 @@ def hotspot(program, folder):
         clover.close()
 
 
+def one_hold_one_phone(program, folder, asked_before):
+    """On a new Clover, a code from the hotspot's page is a hold's code too if it's used in one."""
+    clover = Clover(program, folder)
+    try:
+        page = clover.over_hotspot()
+        handover = "/api/v2/handover"
+        clover.type("wifi forget")
+        clover.said("Setup hotspot on")
+        before = asked_before and page.ask("POST", handover, body={})[2]["code"]
+        clover.type("!press 10.5")
+        until(lambda: page.ask("GET", "/api/v2/wifi")[2]["hotspot"]["held"])
+        code = before or page.ask("POST", handover, body={})[2]["code"]
+        status, fields, _ = clover.ask("POST", "/api/v2/join", body={"code": code, "name": "Wren's phone"})
+        assert status == 200
+        assert clover.ask("GET", "/api/v2/now", {"Cookie": fields["set-cookie"].split(";")[0]})[0] == 200
+        page.refused(403, "hold_button", "POST", handover, body={})
+        clover.refused(403, "wrong_code", "POST", "/api/v2/join", body={"code": code, "name": "Another phone"})
+    except BaseException:
+        print("".join(clover.lines[-20:]))
+        raise
+    finally:
+        clover.close()
+
+
+def guesser(program, folder):
+    """A helper's own code doesn't let it go on guessing a parent's."""
+    clover = Clover(program, folder)
+    try:
+        status, fields, _ = clover.ask("POST", "/api/v2/join", body={"code": clover.code(), "name": "Wren's phone"})
+        assert status == 200
+        parent = {"Cookie": fields["set-cookie"].split(";")[0]}
+        person = {"id": "00000000abcde101", "kind": "person", "at": int(time.time()), "zone": 0, "d": {"json": "{}"}}
+        changes = {"changes": [{"op": "create", "entry": person}]}
+        assert clover.ask("POST", "/api/v2/changes", parent, changes)[0] == 200
+        invite = {"name": "Jo", "person": 1, "may": ["room"]}
+        helper = clover.ask("POST", "/api/v2/access/invite", parent, invite)[2]["code"]
+        got = [clover.ask("POST", "/api/v2/join", body={"code": code})[0]
+               for n in range(4) for code in ("%08d" % (2 * n), "%08d" % (2 * n + 1), helper)]
+        assert got[:7] == [403, 403, 200, 403, 403, 200, 403] and set(got[7:]) == {429}, got
+    except BaseException:
+        print("".join(clover.lines[-20:]))
+        raise
+    finally:
+        clover.close()
+
+
 def dawdler(program, folder, failures):
     """A sender that gives a byte now and then doesn't hold the server for longer than 10 seconds."""
     clover = None
@@ -605,6 +651,9 @@ def main():
             clover.close()
             slow.join()
         hotspot(program, folder)
+        one_hold_one_phone(program, folder, True)
+        one_hold_one_phone(program, folder, False)
+        guesser(program, folder)
         if failures:
             raise failures[0]
     print("v2 web server tests passed")

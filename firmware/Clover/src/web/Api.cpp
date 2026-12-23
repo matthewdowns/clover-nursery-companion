@@ -397,7 +397,7 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (code.present()) {
     char text[16] = "";
     code.text(text, sizeof text);
-    outcome = access_.join(text, name, hasEntries(), request.now, utc, token, who);
+    outcome = access_.join(text, name, hasEntries(), request.now, utc, token, who, wifi_.report().hold);
   } else if (asked.present()) {
     int64_t id = 0;
     Access::Token secret = "";
@@ -577,6 +577,8 @@ int Api::letIn(const ApiRequest& request, JsonOut& out) {
     case Access::Outcome::LastParent:
       return apiError(out, 409, "last_parent", "This is the only parent's phone. Let another parent in first.");
     case Access::Outcome::NotSaved: return notSaved(out);
+    case Access::Outcome::NoTime:
+      return apiError(out, 409, "no_time", "Clover doesn't know the time yet, so a code would never run out. Set its clock first.");
     default: return apiError(out, 404, "not_found", is("allow") || is("refuse") ? "That phone isn't waiting any more." : "There's no such phone.");
   }
   if (!who.phone) return phones(request, out);

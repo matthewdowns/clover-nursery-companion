@@ -210,7 +210,8 @@ A better source always replaces a worse one, and a worse one never replaces a be
 **Who may do what:** with only the hotspot's password, someone at a Clover with a family gets nothing. The password may be on a card on the wall. They need the button too, and so to be in the room.
 
 - **The code** for `clover.local` is random, lasts 10 minutes, works for one phone, and is gone after a restart. It is only ever in the reply to a POST from the hotspot, and after the `#` of a link, which browsers don't send.
-- **Guessing:** five wrong codes, then a minute's wait. Wrong guesses never spoil the real code, but someone on the home network can make it wait.
+- **One phone for each hold,** whichever came first, the code or the hold.
+- **Guessing:** five wrong codes, then a minute's wait. Only a minute without wrong guesses clears the count, so nobody can use a helper's code to go on guessing. Wrong guesses never spoil the real code, but someone on the home network can make it wait.
 - **Another web page** can't reach any of this: Clover checks the name it was asked for, the page's `Origin` and its own header.
 - **When the list of phones is full,** recovery uses a place kept for it.
 

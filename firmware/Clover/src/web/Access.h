@@ -47,7 +47,7 @@ class Access {
   static constexpr size_t tokenDigits = 32;
   static constexpr size_t codeDigits = 8;
   static constexpr size_t nameBytes = 60;
-  static constexpr uint8_t maxGuesses = 5;  // Wrong codes in a row before a wait
+  static constexpr uint8_t maxGuesses = 5;  // Wrong codes before a wait. A wait without any clears them.
   static constexpr uint32_t guessWaitMs = 60000;
   static constexpr uint32_t requestMs = 600000;
   static constexpr uint32_t codeSeconds = 7 * 86400;  // A helper's code nobody has used by then is over.
@@ -72,6 +72,7 @@ class Access {
     NotFound,
     LastParent,  // With nobody left, nobody could let anyone in.
     NotSaved,
+    NoTime,      // A code couldn't be made to run out.
   };
   struct Grant {
     Role role = Role::None;
@@ -113,11 +114,12 @@ class Access {
   bool setupCode(bool hasEntries, Code& out) const;
   // The setup hotspot's code for one new parent's phone, and how long it has left. hold: which hold of
   // the button started the hotspot, or 0. Without one, only while Clover is open, and the code stops
-  // working once it isn't. A hold's code works on any Clover, for one phone. Until it's used up, asking
-  // again gives the same one.
+  // working once it isn't. A hold's code works on any Clover, and each hold lets in one phone. Until it's
+  // used up, asking again gives the same one.
   Outcome handover(uint32_t hold, bool hasEntries, uint32_t now, Code& out, uint32_t& leftMs);
-  // With the setup code while Clover is open, the setup hotspot's, or a helper's.
-  Outcome join(const char* code, const char* name, bool hasEntries, uint32_t now, uint32_t utc, Token& token, Who& who);
+  // With the setup code while Clover is open, the setup hotspot's, or a helper's. hold: as above.
+  Outcome join(const char* code, const char* name, bool hasEntries, uint32_t now, uint32_t utc, Token& token, Who& who,
+               uint32_t hold = 0);
 
   // A phone asks to be let in, then asks for the answer until it comes.
   Outcome ask(const char* name, bool hasEntries, uint32_t now, Request& out);
@@ -128,7 +130,8 @@ class Access {
   Outcome refuse(uint32_t id, uint32_t now);
   // Makes a phone's place with a token, which is never stored or shown again.
   Outcome add(const Grant& grant, uint32_t utc, Token& token, Who& who);
-  // Makes one with a code instead, for the phone that uses it.
+  // Makes one with a code instead, for the phone that uses it. Only once the time is known, since the code
+  // runs out.
   Outcome invite(const Grant& grant, uint32_t utc, Code& code, Who& who);
   Outcome change(uint32_t phone, const Grant& grant);  // All but its role
   Outcome remove(uint32_t phone);

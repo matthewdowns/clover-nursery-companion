@@ -42,7 +42,7 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 | 403 | `wrong_page` (no `X-Clover`, or another page's `Origin`), `not_allowed`, `wrong_code`, `wrong_token` (see [Start over](#start-over)), `refused`, `hold_button` (see [Over the setup hotspot](#over-the-setup-hotspot)) |
 | 404 | `not_found` |
 | 408 | `too_slow` |
-| 409 | `full`, `joined`, `last_parent` |
+| 409 | `full`, `joined`, `last_parent`, `no_time` |
 | 413 | `too_large`, `too_many` |
 | 421 | `wrong_name` |
 | 429 | `wait` |
@@ -147,6 +147,7 @@ Parents only, as is everything under `access/`.
 
 A code or a key is shown only this once. The other routes answer as `GET access` does.
 
+- **`access/invite` needs the time,** since the code runs out after a week. Until Clover knows it, the answer is 409 `no_time`. Send [`POST clock`](#post-clock) first.
 - **`person`** must be the `number` of a `person` entry. Only a key can be nobody's.
 - **The last parent's phone can't be removed:** 409 `last_parent`. Nobody would be left to let anyone in.
 

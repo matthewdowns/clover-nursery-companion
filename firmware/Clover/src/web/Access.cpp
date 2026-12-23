@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 #include "../core/FlashGate.h"
 #include "../store/Record.h"
 #include "../store/Settings.h"
@@ -252,30 +253,30 @@ Access::Outcome Access::handover(uint32_t hold, bool hasEntries, uint32_t now, C
   std::lock_guard<std::mutex> lock(lock_);
   const bool open = stateLocked(hasEntries) == State::Open;
   if (!open && !hold) return Outcome::Closed;
+  const bool fresh = hold > usedHold_;  // It hasn't let in a phone yet.
   const bool live = handover_.code[0] && now - handover_.at < handoverMs;
   if (!live || (!open && handover_.hold != hold)) {
-    if (!open && hold == usedHold_) return Outcome::Closed;
+    if (!open && !fresh) return Outcome::Closed;
     handover_ = Handover();
     makeCode(handover_.code);
-    handover_.hold = hold;
     handover_.at = now;
   }
+  // A code from before the hold takes it on, so it can't let in one phone and leave the hold for another.
+  if (fresh) handover_.hold = hold;
   memcpy(out, handover_.code, sizeof out);
   leftMs = handoverMs - (now - handover_.at);
   return Outcome::Done;
 }
 
 Access::Outcome Access::join(const char* code, const char* name, bool hasEntries, uint32_t now, uint32_t utc, Token& token,
-                             Who& who) {
+                             Who& who, uint32_t hold) {
   std::lock_guard<std::mutex> burst(flashGate());
-  std::lock_guard<std::mutex> hold(lock_);
+  std::lock_guard<std::mutex> lock(lock_);
   const State state = stateLocked(hasEntries);
   const bool handed = handover_.code[0] && now - handover_.at < handoverMs && (state == State::Open || handover_.hold);
   if (state == State::Recovery && !handed) return Outcome::Closed;
-  if (guesses_ >= maxGuesses) {
-    if (now - guessedAt_ < guessWaitMs) return Outcome::TooMany;
-    guesses_ = 0;
-  }
+  if (now - guessedAt_ >= guessWaitMs) guesses_ = 0;
+  if (guesses_ >= maxGuesses) return Outcome::TooMany;
   Hash given, setup;
   hashOf(code, given);
   hashOf(code_, setup);
@@ -283,7 +284,6 @@ Access::Outcome Access::join(const char* code, const char* name, bool hasEntries
   hashOf(handover_.code, wanted);
   const bool byHandover = handed && same(given, wanted);
   if (byHandover || (state == State::Open && same(given, setup))) {
-    guesses_ = 0;
     if (state == State::Open) {
       places_[0] = Place();  // One whose token was never used
     } else if (handover_.phone) {  // The last answer was lost.
@@ -299,14 +299,15 @@ Access::Outcome Access::join(const char* code, const char* name, bool hasEntries
     if (added != Outcome::Done) token[0] = '\0';
     if (added == Outcome::Done && byHandover) {
       handover_.phone = who.phone;
-      if (handover_.hold) usedHold_ = handover_.hold;
+      // The hold in progress is used up even if the code was made before it.
+      usedHold_ = std::max(usedHold_, handover_.hold ? handover_.hold : hold);
     }
     return added;
   }
   for (uint8_t i = 0; i < maxPlaces; ++i) {
     const Place& place = places_[i];
     if (place.grant.role == Role::None || !isSet(place.code) || !same(place.code, given) || over(place, utc)) continue;
-    guesses_ = 0;
+    // The wrong guesses still count. With its own code, a helper could otherwise go on guessing a parent's.
     if (*name) copyText(places_[i].grant.name, name);
     return renewLocked(i, token, who);
   }
@@ -343,7 +344,7 @@ Access::Outcome Access::addLocked(const Grant& grant, uint32_t utc, const char* 
   if (token) hashOf(token, place.token);
   if (code) {
     hashOf(code, place.code);
-    if (utc) place.codeEnds = utc + codeSeconds;
+    place.codeEnds = utc + codeSeconds;
   }
   // The number is used up first, so a power cut between the two can't give it to another phone.
   if (!saveNext(next_ + 1)) return Outcome::NotSaved;
@@ -480,6 +481,7 @@ Access::Outcome Access::add(const Grant& grant, uint32_t utc, Token& token, Who&
 }
 
 Access::Outcome Access::invite(const Grant& grant, uint32_t utc, Code& code, Who& who) {
+  if (!utc) return Outcome::NoTime;
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
   makeCode(code);

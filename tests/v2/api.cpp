@@ -477,6 +477,28 @@ void helperTests() {
   assert(clover.get("doses", same) == 200 && clover.says("\"doses\":[]"));
 }
 
+// A helper's own code doesn't let it go on guessing a parent's.
+void guessTests() {
+  board::blank();
+  Home clover;
+  const Who nobody;
+  const auto join = [&](const string& code) { return clover.post("join", "{\"code\":\"" + code + "\"}", nobody); };
+  assert(clover.post("access/invite", R"({"name":"Jo","person":2,"may":[]})") == 200);
+  const string code = clover.member("code"), wrong = code == "12345678" ? "12345679" : "12345678";
+  for (int i = 0; i < Access::maxGuesses; ++i) assert(join(wrong) == 403 && (i == Access::maxGuesses - 1 || join(code) == 200));
+  assert(join(wrong) == 429 && join(code) == 429);
+  // The family waits a minute, no more, however often it's tried meanwhile.
+  clover.now += Access::guessWaitMs - 1;
+  assert(join(code) == 429);
+  clover.now += 1;
+  assert(join(code) == 200);
+  // Slips far apart never add up.
+  for (int i = 0; i < 2 * Access::maxGuesses; ++i) {
+    clover.now += Access::guessWaitMs;
+    assert(join(wrong) == 403 && join(code) == 200);
+  }
+}
+
 // How a helper's time ends
 void endingTests() {
   board::blank();
@@ -642,6 +664,16 @@ void clocklessTests() {
   Board again;
   assert(again.care.latest(0xA0001).removed() && again.save(only("putBack", a)) == "saved");
   assert(!again.care.latest(0xA0001).removed());
+
+  // A code that could never run out isn't made. A parent's phone sets the clock first.
+  board::blank();
+  Board timeless(false);
+  assert(timeless.save(create("00000000000c0001", R"("kind":"person","d":{"json":"{}"})")) == "saved");
+  const char* jo = R"({"name":"Jo","person":1,"may":[]})";
+  assert(timeless.post("access/invite", jo) == 409 && timeless.says("\"no_time\"") && !timeless.says("\"code\":\"0"));
+  assert(timeless.get("access") == 200 && !timeless.says("Jo"));
+  timeless.setTime(start, TimeQuality::Phone);
+  assert(timeless.post("access/invite", jo) == 200);
 }
 
 void runningTests() {
@@ -2072,6 +2104,92 @@ void wifiTests() {
   assert(clover.api.takeRestart(clover.now + Api::replyMs) && !clover.api.takeRestart(clover.now + 5000));
 }
 
+// A hold of the button lets in one phone, whatever order it all happens in.
+template <class Ask, class Body>
+void handoverHoldTests(Ask ask, Body body) {
+  const Who nobody;
+  Access::Code setup;
+  const auto join = [&](Board& clover, const string& code) { return clover.post("join", body(code), nobody); };
+  const auto uses = [&](Board& clover) { return clover.known(string(clover.token).c_str()).parent(); };
+  const auto code = [&](Board& clover) {
+    assert(ask(clover) == 200);
+    return clover.member("code");
+  };
+  {
+    // On a new Clover, a code from before the hold is that hold's once it's asked for again.
+    board::blank();
+    Board clover;
+    const string first = code(clover);
+    clover.hold(1);
+    assert(code(clover) == first && join(clover, first) == 200 && uses(clover));
+    assert(ask(clover) == 403 && join(clover, first) == 403);
+    clover.hold(2);
+    const string second = code(clover);
+    assert(second != first && join(clover, second) == 200 && uses(clover) && ask(clover) == 403);
+  }
+  {
+    // The same without asking again
+    board::blank();
+    Board clover;
+    const string first = code(clover);
+    clover.hold(1);
+    assert(join(clover, first) == 200 && uses(clover) && ask(clover) == 403);
+  }
+  {
+    // It was made in the hold and used once the hotspot had closed, or after the next hold.
+    for (const uint32_t then : {0u, 2u}) {
+      board::blank();
+      Board clover;
+      const string first = code(clover);
+      clover.hold(1);
+      assert(code(clover) == first);
+      clover.hold(then);
+      assert(join(clover, first) == 200 && uses(clover));
+      clover.hold(1);
+      assert(ask(clover) == 403);
+    }
+  }
+  {
+    // The answer was lost, and a new code was made before the phone used its token. That code belongs to no hold,
+    // so it stops with the first parent.
+    board::blank();
+    Board clover;
+    clover.hold(1);
+    assert(join(clover, code(clover)) == 200);
+    const string token = clover.token;
+    clover.now += Access::handoverMs;
+    const string next = code(clover);
+    assert(clover.known(token.c_str()).parent());
+    assert(join(clover, next) == 403 && ask(clover) == 403);
+  }
+  {
+    // The first phone came in by the USB console's code, so the hold still has its one.
+    board::blank();
+    Board clover;
+    clover.hold(1);
+    const string held = code(clover);
+    assert(clover.access.setupCode(false, setup) && join(clover, setup) == 200 && uses(clover));
+    assert(join(clover, held) == 200 && uses(clover));
+    assert(join(clover, held) == 403 && ask(clover) == 403);
+  }
+  {
+    // Starting over, or forgetting every phone, doesn't give a used hold back.
+    board::blank();
+    Board clover;
+    clover.hold(1);
+    assert(join(clover, code(clover)) == 200);
+    const Who first = clover.known(string(clover.token).c_str());
+    assert(first.parent() && clover.access.keepOnly(first.phone) && ask(clover) == 403);
+    clover.hold(2);
+    const string held = code(clover);
+    assert(clover.access.keepOnly(first.phone) && join(clover, held) == 403);
+    const string next = code(clover);
+    assert(join(clover, next) == 200 && uses(clover) && ask(clover) == 403);
+    assert(clover.access.forget());
+    assert(join(clover, code(clover)) == 200 && uses(clover) && ask(clover) == 403);
+  }
+}
+
 // A new parent's way in when no phone is left, or for the first one
 void handoverTests() {
   board::blank();
@@ -2130,6 +2248,7 @@ void handoverTests() {
     clover.hold(3);
     assert(ask(clover) == 200 && clover.member("code") != old && clover.post("join", body(old), nobody) == 403);
   }
+  handoverHoldTests(ask, body);
   {
     // A code made with no hold stops when Clover has a family.
     board::blank();
@@ -2216,6 +2335,7 @@ int main() {
   approvalTests();
   helperTests();
   endingTests();
+  guessTests();
   keyTests();
   repeatTests();
   undoneTests();
