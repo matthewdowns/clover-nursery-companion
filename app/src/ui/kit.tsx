@@ -128,7 +128,7 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
       {long
         ? <textarea rows={3} {...shared} />
         : <input type={type as 'text'} enterKeyHint="done" autoComplete="off" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} {...shared} />}
-      {type !== 'date' && left <= 20 && <p class="note" role="status">{left} left</p>}
+      {type !== 'date' && left <= 20 && <p class="note" role="status">{left === 1 ? '1 letter' : `${left} letters`} left</p>}
       {note && <p class="note">{note}</p>}
     </div>
   )

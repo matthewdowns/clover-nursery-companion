@@ -19,6 +19,7 @@ legend { padding: 0; }
 .toggle input:checked::before { translate: 20px 0; }
 .toggle input:disabled { opacity: .45; }
 
+.choice { position: relative; } /* Or the hidden inputs below would make the whole dialog scroll. */
 .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .choice label { cursor: pointer; }
 .choice:has(input:focus-visible) label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
