@@ -20,6 +20,7 @@ const screens: Partial<Record<State, string[]>> = {
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
     'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
+    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'key'].map((page) => `settings/${page}`),
   ],
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],

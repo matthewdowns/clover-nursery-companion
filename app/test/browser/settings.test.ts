@@ -1,0 +1,142 @@
+// What Settings promises, tried by hand on the demo page: a change is kept or says why not, what's removed can come back,
+// and two phones leave each other's changes alone.
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import type { Page } from 'playwright-core'
+import { codes } from '../../demo/family.ts'
+import type { Demo } from '../../demo/open.ts'
+import type { SingleKind } from '../../src/core/index.ts'
+import { looks } from '../../src/ui/choices.ts'
+import { lookWords } from '../../src/words/looks.ts'
+import { demo, visit } from './demo.ts'
+
+const phone = { width: 390, height: 844 }
+async function open(page: Page, address: string) {
+  page.setDefaultTimeout(5000)
+  await page.goto(`${demo}?at=2026-12-22T14:20`)
+  await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+  await page.evaluate(() => (window.demo as Demo).ready)
+  await go(page, address)
+}
+async function go(page: Page, address: string) {
+  await page.evaluate((to) => { location.hash = `#/${to}` }, address)
+  await page.waitForTimeout(300)
+}
+const sheet = (page: Page) => page.locator('dialog[open]').last()
+const tap = (page: Page, name: string | RegExp) => sheet(page).getByRole('button', { name, exact: typeof name === 'string' }).first().tap()
+const says = (page: Page, words: string | RegExp) => sheet(page).getByText(words).first().waitFor()
+// What Clover itself has by now
+const kept = (page: Page, kind: SingleKind | 'child') => page.evaluate((kind) => {
+  const newest = (window.demo as Demo).home.versions.filter((one) => one.kind === kind).at(-1)!
+  return JSON.parse((newest.d as { json: string }).json) as Record<string, any>
+}, kind)
+// Another parent's phone changes a list there.
+const fromAsh = (page: Page, kind: SingleKind, name: string, how: 'first' | 'another') => page.evaluate(async ([kind, name, how]) => {
+  const { home, ash } = window.demo as Demo
+  const newest = home.versions.filter((one) => one.kind === kind).at(-1)!
+  const members = JSON.parse((newest.d as { json: string }).json)
+  members[name!] = how === 'first' ? members[name!].slice(1) : [...members[name!], { title: 'Walks', text: 'By the river.' }]
+  await ash.change({ op: 'edit', id: newest.id, base: newest.rev, set: { d: { json: JSON.stringify(members) } } })
+}, [kind, name, how])
+
+describe('Settings', { concurrency: 4 }, () => {
+  const setUpTo = async (page: Page) => {
+    await page.goto(`${demo}?state=new#join=${codes.setup}`)
+    await page.getByRole('textbox').first().fill('Robin')
+    for (const answer of ['That’s me', 'This one']) {
+      await page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
+      await page.getByRole('button', { name: answer }).first().tap()
+    }
+  }
+  for (const [place, there] of Object.entries({ Settings: (page: Page) => open(page, 'settings/look'), setup: setUpTo })) {
+    test(`every look can be picked in ${place}`, () => visit(phone, async (page) => {
+      await there(page)
+      const offered = page.locator('.looks').getByRole('radio')
+      await offered.first().waitFor()
+      assert.equal(await offered.count(), looks.length)
+      for (const look of looks) {
+        await page.getByRole('radio', { name: lookWords[look].name }).locator('xpath=..').tap()
+        await page.waitForFunction((look) => document.documentElement.dataset.look === look, look)
+      }
+    }))
+  }
+
+  test('a name is kept at once, and one that Clover refused goes back and can be tried again', () => visit(phone, async (page) => {
+    await open(page, 'settings/family')
+    const name = sheet(page).getByRole('textbox', { name: 'Baby’s name' })
+    await name.fill('Wren Rose')
+    await name.press('Enter')
+    await says(page, 'Saved')
+    assert.equal((await kept(page, 'child')).name, 'Wren Rose')
+    await page.evaluate(() => (window.demo as Demo).fault('refused'))
+    await name.fill('Rose')
+    await name.press('Enter')
+    await says(page, /so this is how it was/)
+    assert.equal(await name.inputValue(), 'Wren Rose')
+    await tap(page, 'Try again')
+    await says(page, 'Saved')
+    assert.deepEqual([await name.inputValue(), (await kept(page, 'child')).name], ['Rose', 'Rose'])
+  }))
+
+  test('what was removed comes back where it was, with all its words', () => visit(phone, async (page) => {
+    await open(page, 'settings/how')
+    const before = await kept(page, 'howTo')
+    await tap(page, 'Remove Bottles')
+    await says(page, 'Removed Bottles.')
+    await page.waitForTimeout(300)
+    assert.equal((await kept(page, 'howTo')).cards.length, before.cards.length - 1)
+    await tap(page, 'Put back')
+    await page.waitForTimeout(300)
+    assert.deepEqual(await kept(page, 'howTo'), before)
+  }))
+
+  test('two phones that write in the same list while apart keep what both wrote', () => visit(phone, async (page) => {
+    await open(page, 'settings/how')
+    await page.evaluate(() => (window.demo as Demo).away(true))
+    const second = sheet(page).locator('textarea').nth(1)
+    await second.fill('Warm them in the sink.')
+    await second.press('Tab')
+    await says(page, 'On this phone until Clover can take it.')
+    await fromAsh(page, 'howTo', 'cards', 'another')
+    await fromAsh(page, 'howTo', 'cards', 'first')
+    await page.evaluate(() => (window.demo as Demo).away(false))
+    await page.waitForTimeout(1500)
+    const { cards } = await kept(page, 'howTo')
+    assert.deepEqual([cards[0].text, cards.at(-1).title, cards.length], ['Warm them in the sink.', 'Walks', 4])
+    assert.equal(await page.evaluate(() => (window.demo as Demo).clover.held.value.length), 0) // Nobody is asked which one to keep.
+  }))
+
+  test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {
+    await open(page, 'settings/person/2')
+    const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.map((one) => one.phone))
+    const before = await phones()
+    await tap(page, 'Take it off')
+    await says(page, /What Ash wrote stays/)
+    assert.deepEqual(await phones(), before)
+    await tap(page, 'Take it off')
+    await page.waitForTimeout(400)
+    assert.deepEqual(await phones(), before.filter((one) => one !== 2))
+    await go(page, 'settings/person/1')
+    await says(page, 'The last parent’s phone always stays.')
+    assert.equal(await sheet(page).getByRole('button', { name: 'Take it off' }).count(), 0)
+  }))
+
+  test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
+    await open(page, 'settings/people')
+    await tap(page, /Let something else log/)
+    await page.waitForTimeout(300)
+    for (const name of ['Diaper', 'Sleep']) await sheet(page).getByRole('checkbox', { name }).locator('xpath=..').tap()
+    await sheet(page).getByRole('textbox').fill('Changing table')
+    await tap(page, 'Make a key')
+    await says(page, /only this once/)
+    assert.match(await sheet(page).locator('.secret').innerText(), /^([0-9a-z]{4} ?){8}$/i)
+    const key = () => page.evaluate(() => (window.demo as Demo).home.phones.places.find((one) => one.role === 'key'))
+    assert.deepEqual([(await key())?.name, (await key())?.may?.toSorted()], ['Changing table', ['care', 'diaper', 'sleep']])
+    await go(page, `settings/key/${(await key())!.phone}`)
+    assert.equal(await sheet(page).locator('.secret').count(), 0)
+    await tap(page, 'Take it back')
+    await tap(page, 'Take it back')
+    await page.waitForTimeout(400)
+    assert.equal(await key(), undefined)
+  }))
+})
