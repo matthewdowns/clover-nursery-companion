@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Clover: half the round flower on the wall, half the pointed one</title>
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#17123a"/><stop offset="1" stop-color="#2c1f55"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ff9a52" stop-opacity=".62"/><stop offset=".5" stop-color="#ff9a52" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a52" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lit" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="15.5"><stop offset=".2" stop-color="#fff3df"/><stop offset=".6" stop-color="#ffc48c"/><stop offset="1" stop-color="#ff9a52"/></radialGradient>
+    <clipPath id="left"><path d="M-20-20H-.45V20H-20Z"/></clipPath>
+    <clipPath id="right"><path d="M.45-20H20V20H.45Z"/></clipPath>
+    <path id="round" d="M0-4.6C-1.6-4.7-2.5-5.1-3-6.1-4.6-8.3-6.7-10.4-7.4-11.6-7.7-13.3-5.9-14.6-3.9-14.9-2.2-15.2-.9-14.8 0-14 .9-14.8 2.2-15.2 3.9-14.9 5.9-14.6 7.7-13.3 7.4-11.6 6.7-10.4 4.6-8.3 3-6.1 2.5-5.1 1.6-4.7 0-4.6Z"/>
+    <path id="pointed" d="M0-4.6C-1.1-4.6-1.6-5-1.9-5.8-2.7-7.8-3.9-9.6-4.3-11.2-3-12.7-1.2-14.2 0-15.7 1.2-14.2 3-12.7 4.3-11.2 3.9-9.6 2.7-7.8 1.9-5.8 1.6-5 1.1-4.6 0-4.6Z"/>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h100v100H0z"/>
+  <circle cx="50" cy="50" r="62" fill="url(#glow)"/>
+  <g transform="translate(50 50) scale(2.35)" fill="url(#lit)">
+    <g clip-path="url(#left)"><use href="#round"/><use href="#round" transform="rotate(-72)"/><use href="#round" transform="rotate(-144)"/></g>
+    <g clip-path="url(#right)"><use href="#pointed"/><use href="#pointed" transform="rotate(45)"/><use href="#pointed" transform="rotate(90)"/><use href="#pointed" transform="rotate(135)"/><use href="#pointed" transform="rotate(180)"/></g>
+    <circle r="3.2" fill="#fff3df"/>
+  </g>
+</svg>
