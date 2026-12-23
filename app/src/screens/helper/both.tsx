@@ -33,10 +33,10 @@ interface Button {
   small?: string | undefined
   act: () => unknown
 }
-function buttonsFor(is: Fact['is'], here: Here): Button[] {
+function buttonsFor(is: Fact['is'], number: number, here: Here): Button[] {
   const { log, now } = here
   if (is === 'fed' && !noFeeds.value) {
-    const { main } = feedsOf(here)
+    const { main } = feedsOf(here, number)
     const last = lastOf(log.feeds.filter((one) => one.kind === 'bottle'), now)
     const ml = main.act === 'bottle' && last?.kind === 'bottle' ? last.d.ml : undefined
     return [{ id: 'main', name: main.act === 'stop' ? helper.stop : main.act === 'bottle' ? helper.bottle : main.brief ?? mainName(main), small: ml === undefined ? undefined : amount(ml, here.local), act: () => press(main.act, true) }]
@@ -68,7 +68,7 @@ function Child({ number }: { number: number }) {
         <div key={one.is} class={`col about-${one.is}`}>
           <Said {...one} />
           <div class="buttons">
-            {buttonsFor(one.is, here).map(({ id, name: words, small, act }) => (
+            {buttonsFor(one.is, number, here).map(({ id, name: words, small, act }) => (
               <button key={id} class={id === 'main' ? 'main' : undefined} aria-label={`${name}: ${[words, small].filter(Boolean).join(', ')}`} onClick={forThem(number, act)}>{words}{small && <small> {small}</small>}</button>
             ))}
           </div>

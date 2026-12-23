@@ -1,6 +1,6 @@
 // More than one child: whom a phone looks at first, and whose buttons stand on Today
-import { isFeed, type Child, type Entry } from '../core/index.ts'
-import { during, endOf, type Log } from './log.ts'
+import { isFeed, type Child, type Entry, type Side } from '../core/index.ts'
+import { bothSides, during, endOf, otherSide, sideOf, type Log } from './log.ts'
 
 const DAY = 86400
 const midnight = (day: string) => Date.parse(day) / 1000
@@ -16,6 +16,17 @@ export const isOpen = ({ born }: Child, { feeds, sleeps, diapers }: Log, now: nu
 // Born so close together that somebody could take one for the other
 export const closeTo = (one: string | null, other: string | null) => !!one && !!other && Math.abs(midnight(one) - midnight(other)) <= 31 * DAY
 export const alike = ({ born, id }: Child, all: readonly Child[]) => all.some((one) => one.id !== id && closeTo(one.born, born))
+
+// The breasts are one person's. While one child has the left, and for an hour after, the next one gets the right.
+export function sideBeside(others: readonly Log[], now: number): Side | undefined {
+  const lately = others.flatMap(({ feeds }) => feeds.filter((one) => one.kind === 'breast' && one.at <= now && endOf(one) > now - 3600))
+  const running = lately.filter((one) => one.running)
+  // With one on each side, a third has to wait anyway.
+  if (new Set(running.map(sideOf)).size > 1) return undefined
+  const had = running[0] ?? lately.filter((one) => !bothSides(one)).sort((a, b) => endOf(b) - endOf(a))[0]
+  const side = had && sideOf(had)
+  return side && otherSide(side)
+}
 
 // Whether somebody can say "the other one too" about what was just written down: it has to be possible, and not on their
 // log already.

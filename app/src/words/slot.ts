@@ -1,17 +1,21 @@
 // The questions in the slot
-import type { Entry } from '../core/index.ts'
-import { minutesOf, oneOf, title } from './entries.ts'
+import type { Entry, Side } from '../core/index.ts'
+import { lower, minutesOf, oneOf, sideWords, title } from './entries.ts'
 import { ago, clockTime, long, since, type Local } from './time.ts'
 
 export const asks = {
-  side: 'Which side?', left: 'Left', right: 'Right', neither: 'Neither', same: 'Same', both: 'Both', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
+  side: 'Which side?', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Neither', same: 'Same', both: 'Both', still: 'Yes', ended: 'It ended', stop: 'Stop', look: 'Look',
 } as const
 
-export const sameQuestion = (theirs: Entry, by: string, local: Local, itemName = '') =>
-  `${by || 'Someone'} logged ${oneOf(theirs, itemName)} at ${clockTime(theirs.at, local)}. Same one?`
+// `whose` is only said where it could be somebody else’s.
+export const sideQuestion = (whose: string) => (whose ? `Which side for ${whose}?` : asks.side)
 
-export function stillQuestion(entry: Entry, now: number): string {
-  const what = entry.kind === 'sleep' ? 'Still asleep?' : entry.kind === 'pump' ? 'Still pumping?' : 'Still feeding?'
+export const sameQuestion = (theirs: Entry, by: string, local: Local, itemName = '', whose = '') =>
+  `${by || 'Someone'} logged ${oneOf(theirs, itemName)}${whose && ` for ${whose}`} at ${clockTime(theirs.at, local)}. Same one?`
+
+export function stillQuestion(entry: Entry, now: number, whose = ''): string {
+  const still = `till ${entry.kind === 'sleep' ? 'asleep' : entry.kind === 'pump' ? 'pumping' : 'feeding'}?`
+  const what = whose ? `Is ${whose} s${still}` : `S${still}`
   const minutes = since(entry.at, now)
   return minutes === undefined ? what : `${what} Started ${ago(minutes)}.`
 }
@@ -19,5 +23,11 @@ export function stillQuestion(entry: Entry, now: number): string {
 export const atTheDoor = (name: string) => `${name || 'Someone'} would like to join.`
 
 // Something that runs beside feeds and sleep: "Pumping", "12 min"
-export const goingOn = (entry: Entry, now: number, itemName = '') =>
-  ({ name: entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), long: long(minutesOf(entry, now)) })
+export const goingOn = (entry: Entry, now: number, itemName = '', whose = '') => {
+  const name = entry.kind === 'pump' ? 'Pumping' : title(entry, itemName)
+  return { name: whose ? `${whose}, ${lower(name)}` : name, long: long(minutesOf(entry, now)) }
+}
+
+// A feed on a shelf, whose key there has only room to stop it
+export const onSide = (entry: Entry, side: Side, now: number, whose: string) => ({ name: `${whose}, ${lower(sideWords[side])}`, long: long(minutesOf(entry, now)) })
+export const switchTo = (side: Side) => `Switch to the ${side}`

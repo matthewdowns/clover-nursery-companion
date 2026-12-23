@@ -87,7 +87,7 @@ function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix
   const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
     ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'It’s the right', tiny: 'Right' } : { name: 'It’s the left', tiny: 'Left' }) }] : []), { act: 'aBottle', name: 'A bottle', tiny: 'Bottle' }]
     : plain.filter((one) => one !== undo)
-  return [...first, ...(too ? [{ act: 'too' as const, name: `${too} too` }] : []), ...(plain.includes(undo) ? [undo] : [])]
+  return [...first, ...(too ? [{ act: 'too' as const, name: `${too} too`, ...(too.length > 6 ? { tiny: 'Both' } : {}) }] : []), ...(plain.includes(undo) ? [undo] : [])]
 }
 
 export function receiptSay(one: Done, local: Local): ReceiptSay {

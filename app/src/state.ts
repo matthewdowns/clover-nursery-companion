@@ -109,20 +109,24 @@ export const local = computed((): Local => ({ zone: clover.zone.value, units: un
 
 // ---- The day ----
 
-const logs = computed(() => new Map(children.value.map(({ number }) => [number, logOf(entries.value, number)])))
+// Until Clover has numbered the first one, what's written down counts as theirs too.
+const logs = computed(() => new Map(children.value.map(({ number }) => [number || 1, logOf(entries.value, number || 1)])))
 export const logFor = (number: number) => logs.value.get(number) ?? nothing
-export const log = computed(() => (child.value ? logFor(child.value.number) : logOf(entries.value, 1)))
+export const log = computed(() => (child.value ? logFor(child.value.number || 1) : logOf(entries.value, 1)))
 export const drawing: ReadonlySignal<Drawn> = said(() => drawnOf(log.value, line.value))
+const drawings = computed(() => new Map(children.value.map(({ number }) => [number, drawnOf(logFor(number), line.value)])))
+export const drawingOf = (number: number) => (number === child.value?.number ? drawing.value : drawings.value.get(number)) ?? drawing.value
 export const feeding = computed(() => during(log.value.feeds, now.value))
 export const asleep = computed(() => during(log.value.sleeps, now.value))
 
 export const here = computed((): Here => ({ log: log.value, now: now.value, local: local.value, me: me.value, nameOf }))
 export const hereOf = (number: number): Here => ({ ...here.value, log: logFor(number) })
 export const noFeeds = computed(() => ['breast', 'bottle', 'tube'].every((kind) => off.value.has(kind as Kind)))
+export const sentence = (here: Here) => (noFeeds.value ? sleepSentence(here) : feedSentence(here))
 export const say = said((): Say =>
   expecting.value ? waitingFor(child.value?.name)
   : back.value > 0.01 ? lookingBack(at.value, here.value)
-  : noFeeds.value ? sleepSentence(here.value) : feedSentence(here.value))
+  : sentence(here.value))
 // The entry that it's about, to put it right
 export const told = computed((): Entry | undefined =>
   expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))

@@ -2,6 +2,7 @@ import type { Kind } from '../core/index.ts'
 
 export const more = {
   title: 'Something else', earlier: 'Add an earlier feed or sleep', places: 'More places', hard: 'This is hard right now', night: 'Night colors', leaveNight: 'Leave night colors',
+  feed: 'Feed', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Asleep now',
 } as const
 
 export const thingNames = {

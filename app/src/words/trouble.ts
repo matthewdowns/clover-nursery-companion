@@ -1,6 +1,7 @@
 // What went wrong, and what someone can do about it. Only ever about Clover, this phone or an entry, never about
 // the baby or a parent.
 import { isFeed, type Clover, type Entry, type Refusal, type Seen, type Waiting } from '../core/index.ts'
+import { of } from './children.ts'
 import { titleInside, upper } from './entries.ts'
 import { when, type Local } from './time.ts'
 
@@ -32,11 +33,12 @@ export interface Trouble {
 }
 
 // A change that Clover turned down. Nothing about it is lost: it stays on this phone until someone decides.
-export function notSaved(one: Waiting, seen: Seen | undefined, by: string): Trouble {
+export function notSaved(one: Waiting, seen: Seen | undefined, by: string, whose = ''): Trouble {
   const { why = 'refused', entry: theirs } = one.held ?? {}
   // One of the family's own kinds has its name in another entry.
-  const inside = seen && seen.entry.kind !== 'custom' ? titleInside(seen.entry) : 'an entry'
-  const it = /^(an?|the|your) /i.test(inside) ? inside : `the ${inside}`
+  const plain = seen && seen.entry.kind !== 'custom' ? titleInside(seen.entry) : 'an entry'
+  const inside = whose ? `${of(whose)} ${plain.replace(/^(an?|the) /i, '')}` : plain
+  const it = whose || /^(an?|the|your) /i.test(inside) ? inside : `the ${inside}`
   const what = {
     create: `${upper(inside)} isn’t saved.`, edit: `The change to ${it} isn’t saved.`, stop: `${upper(it)} isn’t stopped.`,
     switch: 'The change of side isn’t saved.', remove: `${upper(it)} isn’t removed.`, putBack: `${upper(it)} isn’t back.`,

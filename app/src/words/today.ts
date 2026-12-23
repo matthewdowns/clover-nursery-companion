@@ -169,7 +169,8 @@ const right: FeedButton = { act: 'right', name: 'Right' }
 const left: FeedButton = { act: 'left', name: 'Left' }
 const bottle: FeedButton = { act: 'bottle', name: 'Bottle' }
 
-export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>): FeedSay {
+// `next` where it depends on more than their own log
+export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>, next = nextSide(log, now)): FeedSay {
   const one = during(log.feeds, now)
   if (one) {
     const side = sideOf(one)
@@ -191,10 +192,10 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
       beside: [...(much ? [{ act: 'amount', name: 'Amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
     }
   }
-  const next = nextSide(log, now)
   if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
   const last = otherSide(next)
-  const both = bothSides(log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)!)
+  const had = log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)
+  const both = had && bothSides(had)
   return {
     running: false,
     main: { act: next, name: 'Feed', rest: `${next} side`, ...(both ? { small: `Last began on the ${last}`, smaller: `${last === 'left' ? 'Left' : 'Right'} went first` } : { small: `${last === 'left' ? 'Left' : 'Right'} was last` }), short: `Start ${next}`, brief: `Feed ${next}` },

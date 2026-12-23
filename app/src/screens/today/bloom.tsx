@@ -1,22 +1,19 @@
 // Bloom: a clock whose petals are the feeds. Each parent has a shape, round or pointed.
-import type { Drawn } from '../../day/drawn.ts'
+import { shelved } from '../../children.ts'
 import { drawBloom, reach } from '../../look/bloom.ts'
-import { Crowd, Glide, Moves } from '../../look/canvas.ts'
-import { asleep, atHours, drawing, expecting, fading, feeding, hours as today, night, say, shapeOf, time as light, told } from '../../state.ts'
+import { Moves } from '../../look/canvas.ts'
+import { atHours, drawing, expecting, fading, hours as today, night, say, time as light, told } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { places } from '../../words/frame.ts'
-import { Corners, Over } from './corners.tsx'
+import { Corners, Lead, Over, Room, useTurned } from './corners.tsx'
 import { Dock } from './dock.tsx'
-import { breathAt, breathes, floorOf, LookBack, useTodayPicture } from './picture.tsx'
+import { around, Flower } from './flower.ts'
+import { floorOf, inPicture, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
+import { Shelves } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingDock } from './waiting.tsx'
-
-const around = 11.8 // hours a petal stays
-
-// SKETCH: a second flower beside the dial
-export const beside: { place?: (dial: { x: number; y: number; size: number; top: number; dock: number }, w: number, floor: number) => { x: number; y: number; size: number }; draw?: (ctx: CanvasRenderingContext2D, page: HTMLElement, time: number) => void } = {}
 
 // Where the dial goes. It takes the room between the top of the arch and the slot.
 export function dialIn(page: HTMLElement, w: number) {
@@ -27,53 +24,45 @@ export function dialIn(page: HTMLElement, w: number) {
   const fits = Math.min(w / 390, room / (reach * 2 + 8))
   // The words in the dial can't grow. Where they'd be too small to read, they stand by themselves.
   const small = document.documentElement.dataset.size === 'large' && !(expecting.value && fits > 0.8)
-  const size = small || fits < 0.55 ? 0 : fits
-  const dial = { top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
-  return beside.place ? { ...dial, ...beside.place(dial, w, floor) } : dial
+  const size = small || fits < (shelved.value ? 0.48 : 0.55) ? 0 : fits
+  return { top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
 }
 
 export function bloom(canvas: HTMLCanvasElement): Paint {
   const page = canvas.parentElement!
   const words = page.querySelector<HTMLElement>('.words')!
   const moves = new Moves()
-  const petals = new Crowd<Drawn['feeds'][number]>(680)
-  const dots = new Crowd<Drawn['diapers'][number]>(480)
-  const times = new Glide()
-  const lasts = new Glide()
-  const starts = new Glide()
+  const flowers = new Map<number, Flower>()
   return (ctx, w, h, time) => {
     const [t, view] = [today.value - behind.value, atHours.value - behind.value]
     const dial = dialIn(page, w)
     page.classList.toggle('plain', !dial.size)
     words.style.setProperty('--dial', dial.size.toFixed(4))
     words.style.top = `${dial.y}px`
-    words.style.left = `${dial.x}px`
-    const live = <T extends { t: number }>(list: readonly T[]) => list.filter((one) => one.t <= Math.min(t, view + 0.02) && view - one.t < around)
-    const feeds = live(drawing.value.feeds)
-    const last = feeds.at(-1)
-    petals.see(feeds, time)
-    dots.see(live(drawing.value.diapers), time)
-    for (const one of [times, lasts, starts]) one.begin(time)
-    const breathing = !!feeding.value && breathes()
-    const breath = breathing ? breathAt(time) : 0
-    const all = [...petals].map(({ item, k }) => ({
-      t: times.to(item.id, item.t, 0.002), shape: shapeOf(item.by), open: k(time),
-      last: lasts.to(item.id, item.id === last?.id ? 1 : 0, 0.01), breath: item.id === feeding.value?.id ? breath : 0,
-    }))
-    drawBloom(ctx, {
+    const seen = (nth: number) => {
+      const { number, day, asleep, feeding } = pictureOf(nth)
+      const flower = flowers.get(number) ?? new Flower()
+      flowers.set(number, flower)
+      return flower.at(day, { t, view, asleep, feeding }, time)
+    }
+    const room = {
       ...dial, w, h, at: view, dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, fading.value), night: moves.follow('night', night.value ? 1 : 0, time, fading.value),
-      red: choices.value.night === 'red', bud: moves.follow('bud', expecting.value ? 1 : 0, time, 2600), knob: moves.follow('knob', expecting.value ? 0 : 1, time, 900), asleep: moves.follow('asleep', asleep.value ? 1 : 0, time, 400),
-      petals: all.sort((a, b) => a.t - b.t), diapers: [...dots].map(({ item, k }) => ({ t: item.t, open: k(time) })),
-      sleeps: drawing.value.sleeps.filter((one) => one.from <= t && one.to > view - 12).map((one) => [starts.to(one.id, one.from, 0.002), Math.min(one.to, t)] as const),
-    })
-    beside.draw?.(ctx, page, time)
-    return moves.busy(time) || petals.busy(time) || dots.busy(time) || times.busy || lasts.busy || starts.busy || breathing
+      red: choices.value.night === 'red', bud: moves.follow('bud', expecting.value ? 1 : 0, time, 2600), knob: moves.follow('knob', expecting.value ? 0 : 1, time, 900),
+    }
+    // Turning to another child brings their flower in from the side.
+    const stands = moves.follow('who', inPicture.value, time, turning)
+    const [left, right] = [Math.floor(stands), Math.ceil(stands)]
+    const flower = (nth: number) => ({ ...room, ...seen(nth), x: dial.x + (nth - stands) * w })
+    const [one, other] = [flower(left), left === right ? undefined : flower(right)]
+    drawBloom(ctx, one, other)
+    return moves.busy(time) || one.busy || !!other
   }
 }
 
 export function BloomToday() {
   const canvas = useTodayPicture(bloom)
   const s = say.value
+  const { key, ...turned } = useTurned()
   const dial = () => dialIn(canvas.current!.parentElement!, canvas.current!.offsetWidth)
   const hours = (dx: number, dy: number, x: number, y: number) => {
     const one = dial()
@@ -93,14 +82,14 @@ export function BloomToday() {
     return feed && off(feed.t) < 0.6 ? feed.t : undefined
   }
   return (
-    <section aria-label={places.today} class="page today">
+    <section aria-label={places.today} class={shelved.value ? 'page today shelved' : 'page today'}>
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
         {!expecting.value && <LookBack hours={hours} near={near} />}
-        <Corners />
+        {shelved.value ? <header><span /><Room /></header> : <Corners />}
         <div class={`words ${s.pieces.length ? '' : 'ready'}`}>
-          <h1>
-            {s.lead && <span class="lead">{s.lead}</span>}{' '}
+          <h1 key={key} {...turned}>
+            <Lead />{' '}
             {s.pieces.length
               ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
@@ -111,7 +100,7 @@ export function BloomToday() {
         </div>
       </div>
       <Slot />
-      {expecting.value ? <WaitingDock /> : <Dock />}
+      {expecting.value ? <WaitingDock /> : shelved.value ? <Shelves /> : <Dock />}
     </section>
   )
 }

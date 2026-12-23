@@ -1,9 +1,11 @@
 // More than one child: whose something is, and who stands where. With one child, none of this shows anywhere.
-import { computed } from '@preact/signals'
+import { computed, effect, untracked } from '@preact/signals'
 import { childrenOf, membersOf, type Child, type Entry } from './core/index.ts'
-import { alike, isOpen } from './day/children.ts'
-import { isFamilys } from './day/log.ts'
-import { child, children, clover, logFor, lookAt, now, said } from './state.ts'
+import { alike, isOpen, sideBeside, youngest } from './day/children.ts'
+import { isFamilys, nextSide } from './day/log.ts'
+import { child, children, clover, logFor, lookAt, now, recall, said } from './state.ts'
+import { columns } from './ui/columns.ts'
+import { place } from './ui/route.ts'
 import { nameFor, together } from './words/children.ts'
 
 export const several = computed(() => children.value.length > 1)
@@ -30,18 +32,36 @@ export const babies = computed(() => {
   return small.length ? small : children.value.slice(0, 1)
 })
 
-// Who has buttons of their own on Today, in the order they were born. The others stand on a line.
-export const shelves = said(() => children.value.filter((one) => isOpen(one, logFor(one.number), now.value)))
+// Who has buttons of their own on Today, in the order they were born. Clover has to know them first.
+export const shelves = said(() => children.value.filter((one) => one.number && isOpen(one, logFor(one.number), now.value)))
+// One shelf whose child is in the picture is simply Today, with all its buttons.
+export const shelved = computed(() => several.value && (shelves.value.length > 1 || (shelves.value.length === 1 && shelves.value[0]!.number !== numberInView.value)))
+// The others stand on a line.
+export const onLines = computed(() => children.value.filter((one) => one.number !== child.value?.number && !shelves.value.some((two) => two.number === one.number)))
 
 // Somebody who looked at the older one's day must not log tonight's feed for them. So that only lasts until the phone is
 // put away.
 export const turnTo = (number: number) => lookAt(number, !shelves.value.length || shelves.value.some((one) => one.number === number))
+
+export const nextSideFor = (number: number) =>
+  sideBeside(children.value.filter((one) => one.number && one.number !== number).map((one) => logFor(one.number)), now.value) ?? nextSide(logFor(number), now.value)
 
 // For a button that says whose it is: the phone turns to them first, so whatever it does is theirs.
 export const forThem = (number: number, act: () => unknown) => () => {
   turnTo(number)
   void act()
 }
+
+// Today is about somebody who has a shelf. So whoever looked at an older one is back as soon as they close that. On a
+// large screen, Today says whose picture it is, with the shelves under it.
+export const comeBackToShelves = () => effect(() => {
+  const { tab, over } = place.value
+  if (tab !== 'today' || over.length || columns.value > 1 || !shelves.value.length || shelves.value.some((one) => one.number === numberInView.value)) return
+  untracked(() => {
+    const kept = recall<number>('clover.child')
+    lookAt((shelves.value.find((one) => one.number === kept) ?? youngest(shelves.value)!).number, false)
+  })
+})
 
 // ---- Writing about them ----
 

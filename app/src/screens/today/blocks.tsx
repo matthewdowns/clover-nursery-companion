@@ -1,5 +1,6 @@
 // Blocks: a colour for each thing, and numbers as large as they'll go. It's all plain HTML.
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import { onLines, shelved, shelves } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say, told } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
@@ -8,9 +9,11 @@ import type { Piece } from '../../words/time.ts'
 import { diaperTile, diaperToTell, keys, mainName, sleepTile, sleepToTell, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { diaper, fallAsleep, wakeUp } from './acts.ts'
+import { Bands } from './bands.tsx'
 import { Baby, Over, Room } from './corners.tsx'
 import { feeds, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
+import { Lines } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingButtons } from './waiting.tsx'
 
@@ -69,9 +72,20 @@ const Waiting = () => (
   </section>
 )
 
+// An older one, or somebody who isn't there yet, stands on a line above everything.
+const Others = () => onLines.value.length > 0 && <div class="olders"><Lines /></div>
+
+const Several = () => (
+  <section aria-label={places.today} class="page today shelved" style={{ '--bands': shelves.value.length }}>
+    <Others />
+    <Bands />
+    <Slot><Room /></Slot>
+  </section>
+)
+
 export function BlocksToday() {
   if (expecting.value) return <Waiting />
-  return <Today />
+  return shelved.value ? <Several /> : <Today />
 }
 
 function Today() {
@@ -86,6 +100,7 @@ function Today() {
   const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
   return (
     <section aria-label={places.today} class={`page today ${changes && naps ? '' : 'fewer'}`}>
+      <Others />
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
         {s.pieces.length > 0 && <p class="detail">{s.brief ?? s.more}</p>}

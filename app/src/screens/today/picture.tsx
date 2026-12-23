@@ -1,18 +1,33 @@
 // Today's canvas, and the ways to look back in time on it
 import { computed } from '@preact/signals'
 import { useRef } from 'preact/hooks'
+import { nameOfChild, numberInView, turnTo } from '../../children.ts'
+import { during } from '../../day/log.ts'
 import { ease, still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
-import { asleep, back, drawing, expecting, furthest, hours as today, night, say } from '../../state.ts'
+import { asleep, back, children, drawing, drawingOf, expecting, feeding, furthest, hereOf, hours as today, logFor, night, now, say, sentence } from '../../state.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { controls } from '../../words/controls.ts'
+import { lookBackOf } from '../../words/shelf.ts'
 import { empty } from './slot.tsx'
+
+// The children stand side by side, in the order they were born, and one of them is in the picture. With one child there's
+// one place.
+const places = computed(() => (children.value.length ? children.value.map(({ number }) => number || 1) : [1]))
+export const inPicture = computed(() => Math.max(0, places.value.indexOf(numberInView.value)))
+export const turning = 320 // how long it takes to turn from one to the next, in milliseconds
+export function pictureOf(nth: number) {
+  const number = places.value[nth] ?? numberInView.value
+  if (number === numberInView.value) return { number, day: drawing.value, asleep: asleep.value, feeding: feeding.value }
+  const { feeds, sleeps } = logFor(number)
+  return { number, day: drawingOf(number), asleep: during(sleeps, now.value), feeding: during(feeds, now.value) }
+}
 
 const minute = computed(() => Math.floor(today.value * 60))
 
 export const useTodayPicture = (make: (canvas: HTMLCanvasElement) => Paint) => usePicture(make, {
-  watch: () => [drawing.value, minute.value, back.value, behind.value, empty.value, asleep.value, expecting.value],
+  watch: () => [inPicture.value, drawing.value, minute.value, back.value, behind.value, empty.value, asleep.value, expecting.value],
   beside: '.picture, .slot, .dock, .words',
 })
 
@@ -56,14 +71,16 @@ interface Ways {
   hours: (dx: number, dy: number, x: number, y: number) => number
   // The time of whatever was tapped
   near: (x: number, y: number) => number | undefined
+  number?: number // Whose day it is, where that isn't always whoever is in view
   children?: preact.ComponentChildren
 }
 
-export function LookBack({ hours, near, children }: Ways) {
+export function LookBack({ hours, near, number, children }: Ways) {
   const held = useRef<{ id: number; x: number; y: number; far: number; moved: number } | undefined>(undefined)
 
   const down = (e: PointerEvent) => {
     if (held.current || e.button) return
+    if (number) turnTo(number)
     cancelAnimationFrame(moving)
     held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: back.value, moved: 0 }
     ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
@@ -99,15 +116,17 @@ export function LookBack({ hours, near, children }: Ways) {
     const step = { ArrowLeft: 0.25, ArrowDown: 0.25, ArrowRight: -0.25, ArrowUp: -0.25, PageDown: 1, PageUp: -1, Home: Infinity, End: -Infinity, Escape: -Infinity }[e.key]
     if (step === undefined) return
     e.preventDefault()
+    if (number) turnTo(number)
     cancelAnimationFrame(moving)
     back.value = clamp(back.value + step, 0, furthest)
   }
 
-  const { lead, big, more } = say.value
+  const elsewhere = number && number !== numberInView.value
+  const { lead, big, more } = elsewhere ? sentence(hereOf(number)) : say.value
   return (
     <div
-      class="lookback" role="slider" tabIndex={0} aria-label={controls.lookBack} aria-valuemin={-furthest * 60} aria-valuemax={0}
-      aria-valuenow={-Math.round(back.value * 60) || 0} aria-valuetext={[[lead, big].filter(Boolean).join(' '), more].filter(Boolean).join('. ')}
+      class="lookback" role="slider" tabIndex={0} aria-label={number ? lookBackOf(nameOfChild(number)) : controls.lookBack} aria-valuemin={-furthest * 60} aria-valuemax={0}
+      aria-valuenow={(!elsewhere && -Math.round(back.value * 60)) || 0} aria-valuetext={[[lead, big].filter(Boolean).join(' '), more].filter(Boolean).join('. ')}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => back.value && home()}
     >
       {children}

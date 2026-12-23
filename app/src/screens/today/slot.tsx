@@ -3,14 +3,16 @@
 import { computed } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { isFeed, maybeForgotten, type Entry, type Kind } from '../../core/index.ts'
-import { canChange, clover, items, local, may, nameOf, now, say } from '../../state.ts'
+import { nameInView, numberInView, several, shelved, shelves, whose } from '../../children.ts'
+import { isFeed, maybeForgotten, type Entry, type Kind, type Side } from '../../core/index.ts'
+import { otherSide, sideOf } from '../../day/log.ts'
+import { canChange, clover, feeding, items, local, may, nameOf, now, say } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
-import { asks, atTheDoor, goingOn, sameQuestion, stillQuestion } from '../../words/slot.ts'
+import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
 import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
-import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop } from './acts.ts'
+import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
 import { asking as waiting } from '../join/asking.ts'
 import { note, opened, type Note } from './notes.ts'
 
@@ -23,17 +25,20 @@ type Shown =
   | { is: 'same'; theirs: Entry }
   | { is: 'still'; one: Entry }
   | { is: 'going'; one: Entry }
+  | { is: 'feeding'; one: Entry; side: Side }
   | { is: 'note'; one: Note }
 
 const icons: Partial<Record<Kind, IconName>> = { pump: 'pump', bath: 'bath', tummy: 'tummy' }
 
 const younger = (made: number, seconds: number) => performance.now() - made < seconds * 1000
+// Whose it is, as long as that isn't clear by itself
+const itsName = () => (several.value ? nameInView.value : '')
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
 
 const shown = computed((): Shown | undefined => {
   void now.value
   if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
-  if (asking.value) return { is: 'side' }
+  if (asking.value?.of === numberInView.value) return { is: 'side' }
   const mine = receipt.value
   // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
@@ -42,7 +47,7 @@ const shown = computed((): Shown | undefined => {
 
   const held = clover.held.value[0]
   const seen = held && clover.entries.value.get(held.id)
-  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value)
+  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
 
   // Someone stands there with a phone in their hand, and their request lasts ten minutes.
@@ -54,7 +59,12 @@ const shown = computed((): Shown | undefined => {
 
   // Feeds and sleeps have places of their own on Today. A pump or a walk has its Stop here.
   const going = clover.running.value.map((one) => one.entry).find((one) => one.kind !== 'sleep' && !isFeed(one.kind))
-  if (going && !(mine && younger(mine.made, 20))) return { is: 'going', one: going }
+  const settled = !(mine && younger(mine.made, 20))
+  if (going && settled) return { is: 'going', one: going }
+  // The key on a shelf only stops the feed, so changing sides comes here.
+  const fed = shelves.value.length > 1 ? feeding.value : undefined
+  const side = fed && sideOf(fed)
+  if (fed && side && settled && canChange(fed)) return { is: 'feeding', one: fed, side }
 
   if (mine) return { is: 'receipt' }
   if (trouble) return { is: 'trouble', one: trouble }
@@ -111,10 +121,11 @@ function Row({ what }: { what: Shown }) {
     case 'receipt': return <Receipt />
     case 'refusal': return <div class="receipt"><Icon name="close" size={26} width={2.4} /><p>{what.words}</p></div>
     case 'side': return (
-      <div class="receipt asks" role="group" aria-label={asks.side}>
-        <p><b>{asks.side}</b></p>
+      <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
+        <p><b>{sideQuestion(itsName())}</b></p>
         <button onClick={() => feed('left')}>{asks.left}</button>
         <button onClick={() => feed('right')}>{asks.right}</button>
+        {shelved.value && <button onClick={() => feed('bottle')}>{asks.bottle}</button>}
         <button class="round" aria-label={asks.neither} onClick={() => (asking.value = undefined)}><Icon name="close" /></button>
       </div>
     )
@@ -126,25 +137,35 @@ function Row({ what }: { what: Shown }) {
     )
     case 'same': return (
       <div class="receipt asks">
-        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value, items.value.find(({ id }) => what.theirs.kind === 'custom' && id === what.theirs.d.what)?.name)}</p>
+        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value, items.value.find(({ id }) => what.theirs.kind === 'custom' && id === what.theirs.d.what)?.name, whose(what.theirs))}</p>
         <button onClick={() => sameOne(what.theirs)}>{asks.same}</button>
         <button onClick={() => answer(receipt.value!.id)}>{asks.both}</button>
       </div>
     )
     case 'still': return (
       <div class="receipt asks">
-        <p>{stillQuestion(what.one, now.value)}</p>
+        <p>{stillQuestion(what.one, now.value, whose(what.one))}</p>
         <button onClick={() => answer(what.one.id, now.value + 7200)}>{asks.still}</button>
         <button onClick={() => open(`entry/${what.one.id}`)}>{asks.ended}</button>
       </div>
     )
     case 'going': {
-      const { name, long } = goingOn(what.one, now.value, items.value.find(({ id }) => what.one.kind === 'custom' && id === what.one.d.what)?.name)
+      const { name, long } = goingOn(what.one, now.value, items.value.find(({ id }) => what.one.kind === 'custom' && id === what.one.d.what)?.name, whose(what.one))
       return (
         <div class="receipt going">
           <Icon name={icons[what.one.kind] ?? 'own'} size={26} />
           <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${what.one.id}`)}><b>{name}</b> <small>{long}</small></button>
           <button onClick={() => stop(what.one)}>{asks.stop}</button>
+        </div>
+      )
+    }
+    case 'feeding': {
+      const { name, long } = onSide(what.one, what.side, now.value, itsName())
+      return (
+        <div class="receipt going">
+          <Icon name="switch" size={26} />
+          <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${what.one.id}`)}><b>{name}</b> <small>{long}</small></button>
+          <button onClick={() => switchSide()}>{switchTo(otherSide(what.side))}</button>
         </div>
       )
     }
@@ -179,7 +200,7 @@ function Receipt() {
   }
   const text = <><b>{title}</b> <small>{small}</small></>
   return (
-    <div class="receipt">
+    <div class={shelved.value && fixes.length > 2 ? 'receipt fixable' : 'receipt'}>
       <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : waits ? 'waits' : 'check'} size={26} width={2.4} />
       {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
