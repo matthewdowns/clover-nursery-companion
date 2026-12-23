@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import hmac
+import html
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,7 @@ from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from clover import CLOVER, arduino_cli, family_root, key_folder, run  # noqa: E402
+import qr  # noqa: E402
 
 CORE = "esp32:esp32@3.3.13"
 CORE_INDEX = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
@@ -41,7 +43,6 @@ BENCH_SHARED = ["partitions.csv", "src/Device.h", "src/board", "src/core/Health.
 BENCH_PORT = 2323  # WifiConsole::port in firmware/BenchTest
 WEB_TEST = CLOVER / "tests/v2/web_test.py"
 SCENARIOS = CLOVER / "tests" / "v2" / "sim"
-BUILD = CLOVER / "build" / "v2"
 EXE = ".exe" if sys.platform == "win32" else ""
 RESTART_EXIT = 75  # The simulator's "boot me again" exit code. See firmware/sim/main.cpp.
 APP_SLOT = 0x300000  # Size of each app partition in firmware/Clover/partitions.csv.
@@ -57,6 +58,49 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 TEXT = {".html", ".js", ".css", ".svg"}  # Windows may check these out with other line ends.
 DEVICE_EXAMPLE = CLOVER / "device.example.json"
 DEVICE_HEADER = Path("src") / "Device.h"  # Inside the sketch
+CARD = """<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Clover's Wi-Fi card</title>
+<style>
+  :root {{ color-scheme: light; }}
+  body {{ margin: 0; padding: 8mm; background: #fff; color: #16301f; font: 11pt/1.4 system-ui, sans-serif; }}
+  main {{ box-sizing: border-box; max-width: 148mm; border: 1px solid #6f8673; border-radius: 6mm; padding: 7mm;
+         break-inside: avoid; }}
+  h1 {{ margin: 0 0 5mm; font: 600 17pt/1.2 ui-serif, Georgia, serif; }}
+  h2 {{ margin: 0; font-size: 12pt; }}
+  .steps {{ display: flex; flex-wrap: wrap; gap: 8mm; }}
+  .steps > div {{ flex: 1 1 50mm; min-width: 0; }}
+  svg {{ display: block; width: 44mm; max-width: 100%; margin: 1mm 0 2mm -4.3mm; }}
+  dl, p {{ margin: 0; overflow-wrap: anywhere; }}
+  dt {{ color: #4a6152; }}
+  dd {{ margin: 0 0 1mm; font: 600 12pt/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }}
+  .after {{ margin-top: 5mm; border-top: 1px solid #6f8673; padding-top: 4mm; }}
+  p + p {{ margin-top: 2mm; }}
+</style>
+<main>
+  <h1>Set up Clover</h1>
+  <div class="steps">
+    <div>
+      <h2>1. Join Clover's Wi-Fi</h2>
+      {join}
+      <dl><dt>Network</dt><dd>{name}</dd><dt>Password</dt><dd>{password}</dd></dl>
+    </div>
+    <div>
+      <h2>2. Open Clover</h2>
+      {open}
+      <p>The page may open by itself. If neither works, type <b>192.168.4.1</b> in your browser.</p>
+    </div>
+  </div>
+  <div class="after">
+    <p>Once Clover is on your own Wi-Fi, it's at <b>http://{hostname}.local</b>.</p>
+    <p>New router, or no phone that knows Clover? Hold Clover's button for 10 seconds, until both flowers turn blue,
+      then start again from 1. Nothing is deleted. Keep this card at home.</p>
+  </div>
+</main>
+</html>
+"""
 MAX_LEDS = 14  # The firmware's frame buffers are this size.
 MAX_CAP_MA = 150  # The fuse holds 0.25 A in a cool room and less in a warm case, and ordinary chargers must cope.
 # Light readings stop counting once the flowers draw this share of the cap (Veml7700::flowersMaxPercent).
@@ -77,6 +121,8 @@ QUIET = re.compile(r"([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)")
 # The update proof, also checked by tests/v2/updates.cpp so the board and this tool agree.
 PROOF_VECTOR = (bytes(range(32)), bytes(range(0xA0, 0xB0)), hashlib.sha256(b"abc").digest(), 1234,
                 "90f360351d6f8126667f6b204a4717c4024b1b693fccf10e2867892e9f842222")
+# The code for "Clover" 30 times (version 9), read back by a phone maker's own reader
+QR_VECTOR = "2b4420abf7f5dfabe2978c31d83e44abdc1f5ca42041d7bd72977898c1d343f2"
 # The ESP32-C5's own USB serial and JTAG port.
 USB_IDS = {("303A", "1001")}
 FAKE_BOARD = ["tests/v2/board.cpp", "firmware/Clover/src/store/Record.cpp", "firmware/Clover/src/store/Flash.cpp",
@@ -111,8 +157,11 @@ HOST_TESTS = {
 }
 
 
-def device_header(path):
-    """Device.h for a device.json, after checking every value. Missing values come from the example."""
+def device_header(path, password=None):
+    """Device.h for a device.json, after checking every value. Missing values come from the example.
+
+    password: the hotspot's, when the file doesn't choose one.
+    """
     path = Path(path)
 
     def fail(message):
@@ -135,6 +184,8 @@ def device_header(path):
     room = {**defaults["room"], **data.get("room", {})}
     clock = {**defaults["time"], **data.get("time", {})}
     network = {**defaults["network"], **data.get("network", {})}
+    if password:
+        network["hotspotPassword"] = password
 
     def whole(name, value, low, high):
         if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
@@ -183,8 +234,6 @@ def device_header(path):
         fail("network.hostname must be 1 to 31 lowercase letters, digits and inner hyphens, such as clover")
     hotspot_name = text("network.hotspotName", network["hotspotName"], 1, 32)
     hotspot_password = text("network.hotspotPassword", network["hotspotPassword"], 8, 63)
-    if path.resolve() != DEVICE_EXAMPLE.resolve() and network["hotspotPassword"] == defaults["network"]["hotspotPassword"]:
-        print(f"Warning: {path.name} uses the example's hotspot password, which is public. Set your own.")
 
     return f"""// Generated by tools/v2.py from {path.name}. Change the JSON, not this file.
 #pragma once
@@ -260,6 +309,58 @@ def device_file(args):
     return found if found.is_file() else None
 
 
+def build_folder():
+    """Where builds go: the family's own folder, or this checkout's. Git ignores it."""
+    return (family_root() or CLOVER) / "build"
+
+
+def hotspot_password(args):
+    """The hotspot's password: the family's choice, or a random one that is kept between builds.
+
+    The example's is public, so a file that still has it hasn't chosen one.
+    """
+    chosen = device_settings(args)["network"]["hotspotPassword"]
+    if chosen != json.loads(DEVICE_EXAMPLE.read_text(encoding="utf-8"))["network"]["hotspotPassword"]:
+        return chosen
+    path = build_folder() / "hotspot-password"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        letters = "abcdefghjkmnpqrstuvwxyz23456789"  # None that look alike
+        made = "-".join("".join(secrets.choice(letters) for _ in range(4)) for _ in range(3))
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
+            file.write(made + "\n")
+        print(f"Made a password for the setup hotspot, kept in {path}. Without that file, the next build has a new one.")
+    password = path.read_text(encoding="utf-8").strip()
+    if not 8 <= len(password) <= 63 or not password.isascii() or not password.isprintable():
+        sys.exit(f"{path} is not a hotspot password. Delete it, and the next build makes a new one.")
+    return password
+
+
+def write_device(args, sketch):
+    """Gives a copied sketch its own Device.h, and makes the card that goes with it."""
+    device = device_file(args)
+    (sketch / DEVICE_HEADER).write_text(device_header(device or DEVICE_EXAMPLE, hotspot_password(args)), encoding="utf-8")
+    if device:
+        print(f"Building with {device}")
+    write_card(args)
+
+
+def write_card(args):
+    """A card to print: the hotspot's name and password, with a QR code to join it and one to open Clover."""
+    network = {**device_settings(args)["network"], "hotspotPassword": hotspot_password(args)}
+    device_header(device_file(args) or DEVICE_EXAMPLE)  # Checks the settings.
+    name, password = network["hotspotName"], network["hotspotPassword"]
+    join = "WIFI:T:WPA;S:{};P:{};;".format(*(re.sub(r'([\\;,:"])', r"\\\1", text) for text in (name, password)))
+    path = build_folder() / "hotspot-card.html"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch(mode=0o600)
+    path.write_text(CARD.format(
+        name=html.escape(name), password=html.escape(password), hostname=network["hostname"],
+        join=qr.svg(join, "QR code that joins Clover's Wi-Fi"),
+        open=qr.svg("http://192.168.4.1/setup", "QR code that opens Clover")), encoding="utf-8", newline="\n")
+    print(f"The hotspot's card, to print: {path}")
+
+
 def bundle_source(folder):
     """Bundle.cpp for a folder of web files and the setup page: each compressed, with a tag that changes when it does."""
     folder = Path(folder)
@@ -299,25 +400,20 @@ def bundle_tags(source):
 
 def write_bundle(args):
     (SKETCH / BUNDLE).write_text(bundle_source(APP_STUB), encoding="utf-8", newline="\n")
-    print(f"Wrote {SKETCH / BUNDLE} from {APP_STUB}.")
+    print(f"Wrote {SKETCH / BUNDLE} from {APP_STUB} and {SETUP_PAGE}.")
 
 
 def prepare_sketch(args):
-    """The sketch and build folder: this sketch, or a copy with the device's own Device.h or the app."""
-    device = device_file(args)
+    """A copy of the sketch with the device's own Device.h, and the app if there is one. Also its build folder."""
     app = getattr(args, "app_dir", None)
-    if not device and not app:
-        return SKETCH, BUILD
-    out = (family_root() or CLOVER) / "build" / "v2-custom"
+    out = build_folder() / "v2"
     if out.is_symlink():
         sys.exit("Unexpected build link.")
     sketch = out / "sketch" / "Clover"
     if sketch.exists():
         shutil.rmtree(sketch)
     shutil.copytree(SKETCH, sketch)
-    if device:
-        (sketch / DEVICE_HEADER).write_text(device_header(device), encoding="utf-8")
-        print(f"Building with {device}")
+    write_device(args, sketch)
     if app:
         (sketch / BUNDLE).write_text(bundle_source(app), encoding="utf-8", newline="\n")
         print(f"Building with the app in {app}")
@@ -415,8 +511,10 @@ def test(args):
         sys.exit("tools/v2.py and the firmware disagree on the update proof.")
     if (SKETCH / DEVICE_HEADER).read_text(encoding="utf-8") != device_header(DEVICE_EXAMPLE):
         sys.exit(f"{DEVICE_HEADER} is out of date with {DEVICE_EXAMPLE.name}. Run: python3 tools/v2.py device")
+    if hashlib.sha256(repr(qr.matrix(b"Clover" * 30)).encode()).hexdigest() != QR_VECTOR:
+        sys.exit("tools/qr.py draws a different code than the one that was checked with a real reader.")
     if bundle_tags((SKETCH / BUNDLE).read_text(encoding="utf-8")) != bundle_tags(bundle_source(APP_STUB)):
-        sys.exit(f"{BUNDLE} is out of date with {APP_STUB}. Run: python3 tools/v2.py bundle")
+        sys.exit(f"{BUNDLE} is out of date with {APP_STUB} or {SETUP_PAGE}. Run: python3 tools/v2.py bundle")
     with tempfile.TemporaryDirectory() as scratch:
         for name, sources in HOST_TESTS.items():
             program = Path(scratch) / (name + EXE)
@@ -440,6 +538,8 @@ def test(args):
 def simulate(args):
     if args.lan and not args.web:
         sys.exit("--lan needs --web <port>.")
+    if args.hotspot and not args.web:
+        sys.exit("--hotspot needs --web <port>.")
     if args.build:
         args.build.mkdir(parents=True, exist_ok=True)
         print(build_sim(args.build, args.app_dir))
@@ -451,6 +551,9 @@ def simulate(args):
             extra += ["--lan" if args.lan else "--web", args.web]
             print(f"Clover's web server will be at http://localhost:{args.web}"
                   + (", and open to your whole network." if args.lan else "."))
+        if args.hotspot:
+            extra += ["--hotspot", args.hotspot]
+            print(f"Its setup hotspot will be at http://localhost:{args.hotspot}/setup while it's on. Type `hotspot` to start it.")
         try:
             code, _ = boot(program, args.script, extra=extra)
         except KeyboardInterrupt:
@@ -562,7 +665,7 @@ def upload(args):
 
 def prepare_bench(args):
     """A copy of the bench test with Clover's own files beside it: a sketch can't include files outside its folder."""
-    out = (family_root() or CLOVER) / "build" / "v2-bench"
+    out = build_folder() / "v2-bench"
     if out.is_symlink():
         sys.exit("Unexpected build link.")
     sketch = out / "sketch" / "BenchTest"
@@ -575,10 +678,7 @@ def prepare_bench(args):
         else:
             (sketch / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(SKETCH / name, sketch / name)
-    device = device_file(args)
-    if device:
-        (sketch / DEVICE_HEADER).write_text(device_header(device), encoding="utf-8")
-        print(f"Building with {device}")
+    write_device(args, sketch)
     return sketch, out / "compiled"
 
 
@@ -657,6 +757,7 @@ def main():
     command.add_argument("script", nargs="?", type=Path, help="scenario to run instead of typing commands")
     command.add_argument("--web", type=int, metavar="PORT", help="serve the app and API on this port, to this computer only")
     command.add_argument("--lan", action="store_true", help="with --web: let other devices on your network in too")
+    command.add_argument("--hotspot", type=int, metavar="PORT", help="with --web: serve the setup hotspot's side on this port")
     command.add_argument("--flash", type=Path, help="file that keeps the board's flash for next time (default: a new board)")
     app_help = "folder with the built app (default: the stub page)"
     command.add_argument("--app-dir", type=Path, help=app_help)
@@ -665,8 +766,12 @@ def main():
     command.set_defaults(run=simulate)
     commands.add_parser("device", help=f"regenerate {DEVICE_HEADER} from {DEVICE_EXAMPLE.name}").set_defaults(
         run=device)
-    commands.add_parser("bundle", help=f"regenerate {BUNDLE.as_posix()} from the stub page").set_defaults(run=write_bundle)
+    commands.add_parser("bundle", help=f"regenerate {BUNDLE.as_posix()} from the stub page and the setup page").set_defaults(
+        run=write_bundle)
     device_help = "device settings (default: device.json in a family repo, or device.local.json here)"
+    command = commands.add_parser("card", help="make the setup hotspot's card to print, as each build does")
+    command.add_argument("--device", type=Path, help=device_help)
+    command.set_defaults(run=write_card)
     command = commands.add_parser("build", help="compile the firmware; never flashes")
     command.add_argument("--device", type=Path, help=device_help)
     command.add_argument("--app-dir", type=Path, help=app_help)
