@@ -42,7 +42,7 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **More** | The last tab | The other things to log, then Room, Us, For the doctor, Settings, and "This is hard right now" |
 | **Room** | The temperature, top right, or More | The air, its history, the lights |
-| **Us** | The child's name, top left, or More | Heart, note, "Your turn", letters, people, For you |
+| **Us** | The child's name, top left, or More | Heart, "Your turn", letters, firsts, photos, a note, who's helping, For you |
 | **For the doctor** | More | [The visit sheet](#the-visit-sheet) |
 | **Entry** | Any entry, anywhere | Every field of one entry, its history, and Remove |
 | **Settings** | More | Family, tracking, look, lights, device, data, help |
@@ -427,11 +427,28 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 **"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
 
 1. Robin taps *Your turn* and can add one line: "Bottle's in the fridge door."
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says so: "Ash will see this when they open Clover."
-3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. It ends with *Got it*.
-4. Ash's flower brightens on the wall for 4 seconds, and Robin's screen says "Ash has got it."
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, and until then Robin can take it back.
+3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day. It ends with *Got it*.
+4. Ash's flower brightens on the wall for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
 
-**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. At most 6 entries, then "and 4 more".
+**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. Opened, it says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. "While you slept" opens the same page about the night.
+
+## Us
+
+A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing, it says "11 weeks of Wren".
+
+- **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
+- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and the flower glows for 4 seconds. "Ash's flower is glowing." is only said if the one on the wall does too. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
+- **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does everyone who still waits for the baby.
+- Below are *Letter*, *First*, *Photo* and *Note*, the letters so far, *For you*, and "Jo is helping until 6:00 pm".
+- While Clover is paused, the ages, the firsts and the letters that open stay away here too.
+
+**A letter** is written on paper with nothing else on the screen. *Next* folds the paper into the writer's flower, petal by petal, and there it asks when it opens. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
+
+- A draft stays on the phone until the letter is kept, so a closed app loses nothing.
+- A letter for a birthday opens at 8 am. Until the birth, ages count from the due date.
+- One for the next night feed is told in Today at night. All others wait for the morning.
+- A letter to Ash stays a surprise. Ash's phone doesn't list it before it opens.
 
 ## Days
 
@@ -628,9 +645,9 @@ A day without entries is left out. At the end of the Book a line says how to rea
 
 | Keepsake | What it is |
 | --- | --- |
-| **Firsts** | A title (chips or your own words), a date, a time if known, a note, one photo. Never a checklist |
-| **Letters** | To Wren or to each other, up to 2,000 characters. Opens on a date, at an age, or at the next night feed. Says "It isn't locked. It's only waiting." |
-| **Hearts** | One tap in Us, with an optional 80 characters. The other parent's flower warms. Old ones are never dropped |
+| **Firsts** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
+| **Letters** | [To Wren or to each other](#us), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. Says "It isn't locked. It's only waiting." |
+| **Hearts** | One tap in Us, with an optional 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
 | **Kept days** | Any day's picture, kept in the Book with one line |
 | **On this day** | At most one note a day, from firsts, kept days and letters. Never from care entries |
 | **The first year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
@@ -668,7 +685,7 @@ A day without entries is left out. At the end of the Book a line says how to rea
 
 **Speed.** Two years are about 23,000 entries. A month is read from the phone when its page comes near, counted, and let go. Its picture is drawn out of sight a few days at a time, and only the pictures near the screen are kept.
 
-**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. The other parent's phone shows "A photo on Robin's phone". "Send photos to Ash" makes a file to share by hand.
+**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. The other parent's phone shows "A photo on Robin's phone". "Send photos to Ash" makes a file to share by hand, with all of them or only those added since the last file. The same page on Ash's phone takes it in. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
 
 ## Settings
 
