@@ -163,7 +163,7 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 [data-look=bloom] .hand { font-weight: 600; font-size: calc(20 * var(--px)); }
 [data-look=blocks] .hand { font-weight: 550; font-size: calc(21 * var(--px)); }
 .post.open > header { color: var(--sheet-ink); }
-.post > header, .post > header .shut { transition: color .15s, background .15s; }
+.post > header, .post > header .shut { transition: color .15s, background .15s, padding .15s; }
 .post.open > header, .post.open > header .shut { transition-delay: .65s; } /* When the paper gets there */
 .sheet.post.open > header .shut { background: var(--line); color: inherit; }
 .post > header:has(.whom) h2 { flex: none; }
@@ -218,7 +218,8 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   .sheet.us .home { grid-area: 1 / 1 / 3 / 2; min-height: 100%; }
   .sheet.us .home + .dock { align-self: end; padding-top: 62px; }
   .sheet.us .family { flex-basis: 60px; }
-  [data-look=bloom] .sheet.us:not(.open:has(textarea)) > header { justify-content: flex-start; padding: 16px 24px 0; }
+  [data-look=bloom] .sheet.us.us:not(.open) > header { justify-content: center; padding: 22px calc(45.5% + 4px) 0 0; } /* In the middle of the arch */
+  [data-look=bloom] .sheet.us.help:not(.open) > header { padding-right: calc(55.5% + 4px); }
   [data-look=blocks] .sheet.us > .body { grid-template: 'them kept' minmax(max-content, 1fr) 'them you' minmax(max-content, 1fr) / 1.2fr 1fr; }
   [data-look=blocks] .sheet.heart > .body { grid-template: 'them' minmax(max-content, 1fr) / 1fr; }
   .sheet.us.help > .body { display: flex; flex-direction: row; }
