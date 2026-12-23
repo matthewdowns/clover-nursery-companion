@@ -81,6 +81,28 @@ const sameTap = 1_500
 const codeLasts = 600_000
 const timeTaken = 500 // Milliseconds. Clover answers before it uses the time it's given.
 
+// Stored entries by ID, and the older ones that a waiting change is about
+async function withQueued(tx: Tx, entries: readonly Entry[], queue: readonly Waiting[]) {
+  const stored = new Map(entries.map((one) => [one.id, one]))
+  for (const { id } of queue) {
+    const one = stored.has(id) ? undefined : await tx.entry(id)
+    if (one) stored.set(id, one)
+  }
+  return stored
+}
+
+// The same with the waiting changes made, newest first. Removed ones are left out.
+function onShow(stored: ReadonlyMap<string, Entry>, queue: readonly Waiting[]): Seen[] {
+  const mine = byEntry([...queue])
+  const out: Seen[] = []
+  for (const id of new Set([...stored.keys(), ...mine.keys()])) {
+    const one = seen(stored.get(id), mine.get(id) ?? [])
+    // Newer firmware may keep kinds that this app can't show.
+    if (one?.entry.kind && !one.entry.removed) out.push(one)
+  }
+  return out.sort((a, b) => b.entry.at - a.entry.at || (a.entry.id < b.entry.id ? 1 : -1))
+}
+
 export class Clover {
   readonly api: Api
   readonly sync: Sync
@@ -178,17 +200,7 @@ export class Clover {
       const { access, you } = this.#state.value
       return this.#asksWho.value && access === 'joined' && you?.role === 'parent'
     })
-    this.entries = computed(() => {
-      const queue = byEntry([...this.#queue.value])
-      const out: Seen[] = []
-      for (const id of new Set([...this.#stored.value.keys(), ...queue.keys()])) {
-        const one = seen(this.#stored.value.get(id), queue.get(id) ?? [])
-        // Newer firmware may keep kinds that this app can't show.
-        if (one?.entry.kind && !one.entry.removed) out.push(one)
-      }
-      out.sort((a, b) => b.entry.at - a.entry.at || (a.entry.id < b.entry.id ? 1 : -1))
-      return new Map(out.map((one) => [one.entry.id, one]))
-    })
+    this.entries = computed(() => new Map(onShow(this.#stored.value, this.#queue.value).map((one) => [one.entry.id, one])))
     this.running = computed(() => [...this.entries.value.values()].filter((one) => one.entry.running))
     this.waiting = computed(() => this.#queue.value.filter((one) => !one.held).length)
     this.held = computed(() => this.#queue.value.filter((one) => one.held))
@@ -304,11 +316,7 @@ export class Clover {
             const queue = await tx.queue()
             const from = Math.min(this.#loadedFrom, this.now() - windowDays * 86400)
             const lists = [await tx.entriesFrom(from), await tx.entriesOf([...this.#always]), await tx.runningEntries()]
-            const stored = new Map(lists.flat().map((one) => [one.id, one]))
-            for (const { id } of queue) {
-              const one = stored.has(id) ? undefined : await tx.entry(id)
-              if (one) stored.set(id, one)
-            }
+            const stored = await withQueued(tx, lists.flat(), queue)
             const store = await tx.meta('store')
             this.#asksWho.value = (await tx.meta('asksWho')) ?? false
             this.#stored.value = stored
@@ -336,13 +344,31 @@ export class Clover {
       this.#loadedFrom = from
       await this.#read()
     }
+    return this.#ask({ from }, (entries) => this.#take(entries))
+  }
+
+  // The entries from one time until another, newest first, without keeping them in `entries`: years of them are read
+  // bit by bit this way. `all` is false if only what the phone had is there.
+  async between(from: number, to: number): Promise<{ entries: Entry[]; all: boolean }> {
+    const asked: Entry[] = []
+    const all = await this.#ask({ from, to }, (entries) => void asked.push(...entries))
+    const entries = await this.#keep.run(false, async (tx) => {
+      const queue = await tx.queue()
+      const stored = await withQueued(tx, [...asked, ...(await tx.entriesFrom(from, to))], queue)
+      return onShow(stored, queue).map((one) => one.entry).filter((one) => one.at >= from && one.at < to)
+    })
+    return { entries, all }
+  }
+
+  // Asks Clover for entries that the phone's copy may not have. False if it should have been asked, but can't be.
+  async #ask(which: { from: number; to?: number }, take: (entries: Entry[]) => void | Promise<void>): Promise<boolean> {
     if (this.state.value.records === 'other') return this.#whole.value // Clover's entries aren't these.
     if (this.#whole.value || this.state.value.you?.role !== 'parent') return true
     try {
       let before: string | number | undefined
       do {
-        const page = await this.api.entries({ from, limit: 200, ...(before === undefined ? {} : { before }) })
-        await this.#take(page.entries)
+        const page = await this.api.entries({ ...which, limit: 200, ...(before === undefined ? {} : { before }) })
+        await take(page.entries)
         before = page.next ?? undefined
       } while (before !== undefined)
       return true
