@@ -49,6 +49,11 @@ export const reason = 'What for?'
 export const whoGave = 'Who gave it?'
 export const moreAboutIt = 'What for, or who gave it'
 export const changeDose = 'Change this'
+export const nothingFor = (name: string) => (name ? `Nothing logged for ${name} in the past 24 hours.` : nothingGiven)
+export const nothingHereFor = (name: string) => (name ? `Nothing for ${name} on this phone from the past 24 hours.` : nothingHere)
+// Twins may well share a bottle, so what the other one just had is said in full.
+export const hadToo = (what: string, minutes: number | undefined) =>
+  ` had ${what}, ${minutes === undefined ? 'at a time Clover isn’t certain of' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}.`
 export const typeTheTime = 'Not certain. Please type it'
 
 const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')

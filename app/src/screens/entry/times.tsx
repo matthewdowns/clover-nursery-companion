@@ -1,9 +1,10 @@
 // When it was, as a line of words with times to touch, and the line of whatever lasted
 import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
+import { logWith } from '../../children.ts'
 import { canRun, type Entry, type EntrySet } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
-import { local, log, now } from '../../state.ts'
+import { local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { agoWords, dayWords, sides as words, times } from '../../words/entry.ts'
@@ -99,7 +100,8 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
     }
   })
   const whole: Knob | undefined = running ? undefined : { value: at, min: scale[0], max: time - end + at, name: '', text: '' }
-  const beside = [...log.value.feeds, ...log.value.sleeps, ...log.value.diapers].filter((one) => one.id !== entry.id && (one.end ?? one.at) > scale[0] && one.at < scale[1])
+  const { feeds, sleeps, diapers } = logWith(entry)
+  const beside = [...feeds, ...sleeps, ...diapers].filter((one) => one.id !== entry.id && (one.end ?? one.at) > scale[0] && one.at < scale[1])
   const tap = (value: number) => {
     const i = sides.findIndex((one) => one.at <= value && one.end >= value)
     choose(i < 0 || i === chosen ? undefined : i)

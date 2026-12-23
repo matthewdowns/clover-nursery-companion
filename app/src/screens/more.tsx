@@ -1,5 +1,5 @@
 // Everything else there is to log, and the doors to the other places
-import { numberInView, several, shelves } from '../children.ts'
+import { unshelved } from '../children.ts'
 import type { Kind, NewEntry } from '../core/index.ts'
 import { baby, bare, expecting, items, night, off, roomNow, setNight } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
@@ -27,7 +27,7 @@ export const things: readonly Thing[] = [
   { kind: 'heart', icon: 'heart', sheet: 'heart' },
 ]
 
-const ofBabies: ReadonlySet<Kind> = new Set<Kind>(['pump', 'tummy'])
+export const ofBabies: ReadonlySet<Kind> = new Set<Kind>(['pump', 'tummy'])
 const daily: readonly { kind: Kind; icon: IconName; name: string; act: () => void }[] = [
   { kind: 'bottle', icon: 'bottle', name: more.feed, act: () => swap('feed') },
   { kind: 'diaper', icon: 'drop', name: more.wet, act: () => { void diaper('wet'); shut() } },
@@ -44,8 +44,7 @@ export function More() {
     { sheet: 'doctor', ...doorWords.doctor },
     { sheet: 'settings', ...doorWords.settings },
   ]
-  // Somebody without a shelf on Today has everything here. It opens with the first of these.
-  const older = several.value && !shelves.value.some((one) => one.number === numberInView.value)
+  const older = unshelved.value // They have everything here. The first thing that's logged gives them a shelf.
   const shown = things.filter((one) => !off.value.has(one.kind) && !(expecting.value && one.kind !== 'note' && one.kind !== 'photo') && !(older && ofBabies.has(one.kind)))
   const own = expecting.value || off.value.has('custom') ? [] : items.value
   return (

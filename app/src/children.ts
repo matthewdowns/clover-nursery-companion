@@ -1,9 +1,9 @@
 // More than one child: whose something is, and who stands where. With one child, none of this shows anywhere.
 import { computed, effect, untracked } from '@preact/signals'
-import { childrenOf, membersOf, type Child, type Entry } from './core/index.ts'
+import { childrenOf, isFeed, membersOf, type Child, type Entry, type Kind, type NewEntry, type Outcome } from './core/index.ts'
 import { alike, isOpen, sideBeside, youngest } from './day/children.ts'
-import { isFamilys, nextSide } from './day/log.ts'
-import { child, children, clover, logFor, lookAt, now, recall, said } from './state.ts'
+import { during, isFamilys, nextSide } from './day/log.ts'
+import { canChange, child, children, clover, expecting, log, logFor, lookAt, may, now, recall, said } from './state.ts'
 import { columns } from './ui/columns.ts'
 import { place } from './ui/route.ts'
 import { nameFor, together } from './words/children.ts'
@@ -26,6 +26,11 @@ export const markOf = (number: number) => {
   return one && alike(one, children.value) ? one.mark : ''
 }
 
+// Whom a page is about: whose entry it is, or whoever is in view
+export const childOf = (one?: Entry) => (one && several.value ? children.value.find(({ number }) => childrenOf(one).includes(number)) : undefined) ?? child.value
+export const nameWith = (one?: Entry) => (one && several.value && !isFamilys(one) ? nameOfChild(childrenOf(one)[0]!) : nameInView.value)
+export const logWith = (one?: Entry) => (one && several.value && !isFamilys(one) ? logFor(childrenOf(one)[0]!) : log.value)
+
 // Everyone in their first year. A family that has only an older child, or is waiting, gets that one.
 export const babies = computed(() => {
   const small = children.value.filter(({ born }) => born && now.value - Date.parse(born) / 1000 < 366 * 86400)
@@ -36,8 +41,11 @@ export const babies = computed(() => {
 export const shelves = said(() => children.value.filter((one) => one.number && isOpen(one, logFor(one.number), now.value)))
 // One shelf whose child is in the picture is simply Today, with all its buttons.
 export const shelved = computed(() => several.value && (shelves.value.length > 1 || (shelves.value.length === 1 && shelves.value[0]!.number !== numberInView.value)))
+// Whoever is in view without one has their buttons somewhere else.
+export const unshelved = computed(() => several.value && !shelves.value.some((one) => one.number === numberInView.value))
 // The others stand on a line.
-export const onLines = computed(() => children.value.filter((one) => one.number !== child.value?.number && !shelves.value.some((two) => two.number === one.number)))
+export const onLines = computed(() =>
+  children.value.filter((one) => one.number !== child.value?.number && !(expecting.value && !one.born) && !shelves.value.some((two) => two.number === one.number)))
 
 // Somebody who looked at the older one's day must not log tonight's feed for them. So that only lasts until the phone is
 // put away.
@@ -52,16 +60,62 @@ export const forThem = (number: number, act: () => unknown) => () => {
   void act()
 }
 
-// Today is about somebody who has a shelf. So whoever looked at an older one is back as soon as they close that. On a
-// large screen, Today says whose picture it is, with the shelves under it.
+// Today is about somebody who has a shelf, or about the one they're waiting for. So whoever looked at an older one is back
+// as soon as they close that. On a large screen, Today says whose picture it is, with the shelves under it. Helpers have no
+// Today, and their page has a switch of its own.
 export const comeBackToShelves = () => effect(() => {
   const { tab, over } = place.value
-  if (tab !== 'today' || over.length || columns.value > 1 || !shelves.value.length || shelves.value.some((one) => one.number === numberInView.value)) return
+  if (!several.value || may.value || tab !== 'today' || over.length || columns.value > 1) return
+  const those = shelves.value.length ? shelves.value : children.value.filter((one) => one.number && !one.born)
+  if (!those.length || those.some((one) => one.number === numberInView.value)) return
   untracked(() => {
     const kept = recall<number>('clover.child')
-    lookAt((shelves.value.find((one) => one.number === kept) ?? youngest(shelves.value)!).number, false)
+    lookAt((those.find((one) => one.number === kept) ?? youngest(those) ?? those[0]!).number, false)
   })
 })
+
+// ---- What was written down for the wrong one, or for both ----
+
+// A new entry that's like this one is about the same child.
+export const sameChild = (one: Entry) => (several.value && !isFamilys(one) ? { child: childrenOf(one) } : {})
+
+// Both of them had it at once. At the breast each has a side, and what's still going ends for each of them on its own.
+const shared = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'sleep', 'bath', 'tummy', 'note', 'custom', 'photo'])
+export const canBeBoth = (one: Entry) => childrenOf(one).length > 1 || isFamilys(one) || (shared.has(one.kind) && !one.running)
+
+// It was somebody else's all along. Only one feed and one sleep can run for each child, so if theirs is running as well,
+// the two trade places.
+export async function giveTo(one: Entry, child: number[]): Promise<{ done: Outcome; traded?: boolean }> {
+  const { feeds, sleeps } = logFor(child[0]!)
+  const theirs = one.running ? during<Entry>(isFeed(one.kind) ? feeds : one.kind === 'sleep' ? sleeps : [], now.value) : undefined
+  const trade = !!theirs && theirs.id !== one.id
+  if (trade && !canChange(theirs)) return { done: { ok: false, why: 'running', other: theirs } }
+  if (trade) await clover.stop(theirs.id)
+  const done = await clover.edit(one.id, { child })
+  if (trade) {
+    await clover.edit(theirs.id, { child: childrenOf(one) })
+    await clover.keepGoing(theirs.id)
+  }
+  if (done.ok && child.length === 1) turnTo(child[0]!)
+  return { done, traded: trade }
+}
+
+// What was written down for both, by voice or by another app, can end for one of them. The other one's goes on.
+export async function endFor(one: Entry, number: number): Promise<Outcome> {
+  const others = childrenOf(one).filter((each) => each !== number)
+  if (!others.length || others.length === childrenOf(one).length) return clover.stop(one.id)
+  const { kind, d, note, assumed } = one
+  const goesOn = (at: number) => clover.log({ kind, at, running: true, child: others, d, ...(note ? { note } : {}), ...(assumed ? { assumed } : {}) } as NewEntry)
+  if (canChange(one)) {
+    await clover.edit(one.id, { child: [number] })
+    await goesOn(one.at)
+    return clover.stop(one.id)
+  }
+  // Helpers can't change what a parent started. So it ends, and goes on for the other one from there.
+  const done = await clover.stop(one.id)
+  if (done.ok) await goesOn(done.receipt.after.end ?? now.value)
+  return done
+}
 
 // ---- Writing about them ----
 

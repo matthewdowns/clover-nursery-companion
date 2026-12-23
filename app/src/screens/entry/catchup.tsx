@@ -1,12 +1,14 @@
 // Back from an afternoon out: the hours since then as a page to fill in. Tap a time, then what happened.
 // With a date it's that whole day, for what nobody wrote down back then.
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { numberInView } from '../../children.ts'
 import { dayNamed, type Entry, type NewEntry } from '../../core/index.ts'
 import { bothSides, sideOf } from '../../day/log.ts'
 import { clover, entries, family, local, log, now, off } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
 import { amount, kindWords } from '../../words/entries.ts'
 import { catchUp as say, diaper, headline, late, plain, sides } from '../../words/entry.ts'
 import { clockPiece, clockTime, monthDay } from '../../words/time.ts'
@@ -52,7 +54,7 @@ export function CatchUp({ id }: { id: string }) {
   ]
 
   const put = async (what: Put, at: number, until?: number) => {
-    const key = `${what} ${at}`
+    const key = `${numberInView.value} ${what} ${at}`
     const had = added.current.get(key)
     if (had) {
       // The same tap again takes it back, unless a finger bounced.
@@ -107,6 +109,7 @@ export function CatchUp({ id }: { id: string }) {
         </>
       )}
     >
+      <InView />
       <div class="quarters" ref={end}>
         {!day && hours.current.length < most && <div><button class="more" onClick={() => setMore(3)}>{say.earlier}</button></div>}
         {hours.current.map((hour) => {

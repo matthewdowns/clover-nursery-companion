@@ -84,6 +84,8 @@ button[aria-busy=true] { opacity: .55; transition: opacity .25s .1s; }
 .ofwhom input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ofwhom label:has(:checked) { background: var(--whose-on, var(--chief)); color: var(--whose-on-ink, var(--chief-ink)); }
 .ofwhom label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ofwhom + .gave { margin: -4px 10px 14px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.ofwhom + .gave:empty { position: absolute; margin: 0; }
 
 /* A name beside something that has to stay where it is */
 .fits { display: block; container-type: inline-size; min-width: 0; }

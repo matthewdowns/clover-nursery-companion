@@ -1,12 +1,12 @@
 // What the buttons do: each writes one entry at once, and the receipt can fix it.
 import type { Details, Entry, Kind, NewEntry, Outcome, Side } from '../../core/index.ts'
-import { nextSideFor, numberInView } from '../../children.ts'
+import { endFor, nextSideFor, numberInView } from '../../children.ts'
 import { lastMilk, otherSide, sideOf } from '../../day/log.ts'
 import { asleep, back, clover, family, feeding, log, off, theChild, tick } from '../../state.ts'
 import type { Did } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 import { fix } from './fixes.ts'
-import { asking, entryOf, leaveReceipt, made, receipts, refusal, running, type Taught } from './receipts.ts'
+import { asking, entryOf, leaveReceipt, made, placeFor, receipts, refusal, running, type Taught } from './receipts.ts'
 
 export * from './fixes.ts'
 export * from './receipts.ts'
@@ -31,7 +31,7 @@ export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): P
     tick()
     back.value = 0
     refusal.value = undefined
-    leaveReceipt(number, { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught })
+    leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught })
     navigator.vibrate?.(8)
   } else {
     refusal.value = { words: refused(done), made: running() }
@@ -77,7 +77,7 @@ export async function setAmount(id: string, ml: number) {
 
 export function stopFeed() {
   const one = feeding.value
-  if (one && !twice('feed')) return keep('stopped', clover.stop(one.id))
+  if (one && !twice('feed')) return keep('stopped', endFor(one, numberInView.value))
 }
 
 export function switchSide() {
@@ -103,7 +103,7 @@ export function fallAsleep() {
 
 export function wakeUp() {
   const one = asleep.value
-  if (one && !twice('sleep')) return keep('woke', clover.stop(one.id))
+  if (one && !twice('sleep')) return keep('woke', endFor(one, numberInView.value))
 }
 
 export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }

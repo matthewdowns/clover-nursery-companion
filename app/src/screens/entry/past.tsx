@@ -1,11 +1,13 @@
 // A feed or a sleep that nobody logged while it happened. It's an entry that's made here, and kept when it's right.
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
+import { nameInView, nextSideFor, numberInView } from '../../children.ts'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
-import { nextSide, otherSide } from '../../day/log.ts'
-import { child, family, local, log, now, off } from '../../state.ts'
+import { otherSide } from '../../day/log.ts'
+import { family, local, log, now, off } from '../../state.ts'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
 import { catchUp, headline, late, times } from '../../words/entry.ts'
 import { clockTime, long, spanWords } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
@@ -42,7 +44,7 @@ function make(what: What): Entry {
   if (what === 'bottle' || what === 'tube') return { id: 'new', kind: what, at: end, ...likeLast(log.value, what, end) } as unknown as Entry
   const sleep = what === 'sleep'
   const at = was?.end && (was.kind === 'sleep') === sleep ? was.at : end - (sleep ? hour : 20 * minute)
-  const first = what === 'both' ? nextSide(log.value, now.value) ?? 'left' : what
+  const first = what === 'both' ? nextSideFor(numberInView.value) ?? 'left' : what
   const sides = [first, ...(what === 'both' ? [otherSide(first as Side)] : [])].map((side) => ({ side }))
   return timed({ id: 'new', kind: sleep ? 'sleep' : 'breast', d: sleep ? {} : { sides } } as unknown as Entry, at, end)
 }
@@ -55,7 +57,8 @@ export function Past() {
     ...(feeds === 'bottle' || feeds === 'tube' ? [] : ['left', 'right', 'both'] as const), ...(feeds === 'tube' ? ['tube'] as const : []), 'bottle', ...(off.value.has('sleep') ? [] : ['sleep'] as const),
   ]
   if (!one) return (
-    <Sheet kind="entry" title={late.what(child.value?.name)}>
+    <Sheet kind="entry" title={late.what(nameInView.value)}>
+      <InView />
       <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${what === 'sleep' ? 'slept' : ''}`} onClick={() => (draft.value = make(what))}>{late.whats[what]}</button>)}</div>
       <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
@@ -77,6 +80,7 @@ export function Past() {
       foot={<button class="wide chief" onClick={() => void save()}>{times.save(end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
     >
       <div class="its">
+        <InView />
         <div class="chips tight" role="group">{whats.map((what) => <button key={what} aria-pressed={whatIs(one) === what} onClick={() => (draft.value = make(what))}>{late.short[what]}</button>)}</div>
         <When entry={one} edit={edit} />
         <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />

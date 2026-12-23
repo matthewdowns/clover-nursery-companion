@@ -10,9 +10,14 @@ export const together = (names: readonly string[]) => (names.length > 1 ? `${nam
 export const of = (name: string) => `${name}’s`
 
 export const forAll = (count: number) => (count > 2 ? 'All of them' : 'Both')
+export const forOne = (what: string, name: string) => (name ? `${what} for ${name}` : what)
 export const aBaby = 'a baby' // Where it could be either of them
 export const whoseIsIt = 'Whose it is'
 export const whomToSee = 'Which child'
+
+// Each had a feed or a sleep going, and they had been mixed up.
+export const theyTraded = (one: string, other: string, asleep: boolean) => `${one} and ${other} traded ${asleep ? 'sleeps' : 'feeds'}.`
+export const eachHad = (amount: string) => `${amount} each`
 
 // ---- Another child ----
 

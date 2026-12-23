@@ -1,9 +1,12 @@
 // Whose it is: a button for each child, and one for both where something can be both's. With one child there's nothing to ask.
-import { useId } from 'preact/hooks'
-import { markOf, nameOfChild, numberInView, several, turnTo } from '../children.ts'
+import { useId, useState } from 'preact/hooks'
+import { canBeBoth, giveTo, markOf, nameOfChild, numberInView, several, turnTo } from '../children.ts'
 import { childrenOf, type Child, type Entry } from '../core/index.ts'
-import { children, clover } from '../state.ts'
-import { forAll, whomToSee, whoseIsIt } from '../words/children.ts'
+import { isFamilys } from '../day/log.ts'
+import { children, local } from '../state.ts'
+import { eachHad, forAll, theyTraded, whomToSee, whoseIsIt } from '../words/children.ts'
+import { amount } from '../words/entries.ts'
+import { refused } from '../words/trouble.ts'
 
 interface WhoseProps {
   value: readonly number[]
@@ -37,5 +40,19 @@ export const InView = ({ among }: { among?: readonly Child[] }) =>
   <Whose value={[numberInView.value]} onChange={([one]) => turnTo(one!)} title={whomToSee} {...(among ? { among } : {})} />
 
 // In an entry that's there: a tap puts it right, wherever it had gone wrong.
-export const ItsChild = ({ entry, both = false }: { entry: Entry; both?: boolean }) =>
-  <Whose value={childrenOf(entry)} onChange={(child) => void clover.edit(entry.id, { child })} both={both} />
+export function ItsChild({ entry }: { entry: Entry }) {
+  const [words, say] = useState('')
+  if (!several.value || entry.kind === 'pump') return null
+  const has = isFamilys(entry) ? children.value.map((one) => one.number) : childrenOf(entry)
+  const give = async (child: number[]) => {
+    const { done, traded } = await giveTo(entry, child)
+    say(!done.ok ? refused(done) : traded ? theyTraded(nameOfChild(child[0]!), nameOfChild(has[0]!), entry.kind === 'sleep') : '')
+  }
+  const each = has.length > 1 && (entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined ? eachHad(amount(entry.d.ml, local.value)) : ''
+  return (
+    <>
+      <Whose value={has} onChange={(child) => void give(child)} both={canBeBoth(entry)} />
+      <p class="gave" role="status">{words || each}</p>
+    </>
+  )
+}

@@ -1,14 +1,18 @@
 // Medicine. It opens on what has been given, because knowing that is what keeps anybody from giving it twice.
 import { Fragment } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { childOf, nameOfChild, nameWith, several } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { still } from '../../look/canvas.ts'
-import { child, clover, entries, family, local, me, nameOf, now, people } from '../../state.ts'
+import { children, clover, entries, family, local, me, nameOf, now, people } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, Field } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView, ItsChild } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
+import { forOne } from '../../words/children.ts'
+import { lower } from '../../words/entries.ts'
 import { medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
@@ -39,8 +43,8 @@ const sureOf = (one: Dose) => one.timeQuality !== 'unknown'
 const whoGave = (one: Dose) => nameOf(one.d.givenBy ?? one.by)
 
 // It never says that nothing was given before Clover has answered, or when it can't.
-function Given({ doses, sure, answer }: { doses: readonly Dose[]; sure: boolean; answer: Answer | undefined }) {
-  if (!doses.length) return <p class="nothing">{!answer ? words.asking : answer === 'none' ? words.nothingHere : words.nothingGiven}</p>
+function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: boolean; answer: Answer | undefined; name: string }) {
+  if (!doses.length) return <p class="nothing">{!answer ? words.asking : answer === 'none' ? words.nothingHereFor(name) : words.nothingFor(name)}</p>
   return (
     <ol class="given" aria-labelledby="past-day">
       {doses.map((one) => {
@@ -73,9 +77,15 @@ interface Form {
 const formOf = ({ at, d }: Dose, amount: string): Form => ({ name: d.name ?? '', amount, reason: d.reason ?? '', givenBy: d.givenBy ? String(d.givenBy) : '', at })
 const blank: Form = { name: '', amount: '', reason: '', givenBy: '', at: undefined }
 
+// Turning to another child starts it over, so that no amount is left standing there from the first one's.
 export function Medicine({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
   const old = entry?.kind === 'medicine' ? entry : undefined
+  const number = childOf(old)?.number || 1
+  return <Doses key={number} number={number} old={old} />
+}
+
+function Doses({ number, old }: { number: number; old: Dose | undefined }) {
   const [filled, setForm] = useState<Form | undefined>(() => old && formOf(old, amountOf(old)))
   const [more, setMore] = useState(!!old?.d.reason || !!old?.d.givenBy)
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
@@ -87,10 +97,12 @@ export function Medicine({ id }: { id: string }) {
   const seen = useRef(new Set<string>())
   for (const one of entries.value) if (one.kind === 'medicine') seen.current.add(one.id)
   const gone = new Set([...seen.current].filter((one) => !clover.entries.value.has(one)))
-  const number = child.value?.number ?? 1
   const heard = typeof answer === 'object' ? answer.doses : []
   const doses = givenLately(entries.value, heard, gone, number, now.value)
   const before = givenBefore([...entries.value, ...heard], number)
+  const name = several.value ? nameWith(old) : ''
+  const besides = children.value.flatMap((one) => (one.number === number ? [] : givenLately(entries.value, heard, gone, one.number, now.value)
+    .filter((dose) => now.value - dose.at < 3600 && !doses.includes(dose)).slice(0, 1).map((dose) => ({ ...one, dose }))))
   const form = filled ?? (before.length ? undefined : blank)
 
   const state = clover.state.value
@@ -117,24 +129,31 @@ export function Medicine({ id }: { id: string }) {
     shut()
   }
 
+  // The one mistake that can't be put right afterwards
+  const had = !old && besides.map(({ number, dose }) => (
+    <p key={number} class="besides"><Icon name="warning" size={22} /><span><b>{nameOfChild(number)}</b>{words.hadToo([dose.d.name?.trim() || lower(words.unnamed), amountOf(dose)].filter(Boolean).join(', '), sure && sureOf(dose) ? since(dose.at, now.value) : undefined)}</span></p>
+  ))
   const miss = answer === 'none' && <p class="aside miss"><Icon name="apart" size={20} />{words.mayMiss(state.heardAt, now.value, local.value)}</p>
   const foot = form && (
     <>
       {miss}
+      {had}
       {twin ? (
         <div class="same" role="group" aria-label={words.same}>
           <p role="alert">{words.sameDose({ name: twin.d.name?.trim() !== form.name.trim() ? twin.d.name?.trim() : undefined, at: twin.at, sure: sure && sureOf(twin) }, twin.by === me.value ? 'you' : nameOf(twin.by), local.value)}</p>
           <button class="wide" onClick={() => { if (old) shut(); else setForm(undefined) }}>{words.same}</button>
           <button class="wide" onClick={() => setAnswered(new Set([...answered, ...doses.map((one) => one.id)]))}>{words.different}</button>
         </div>
-      ) : <button class="wide chief" disabled={!form.name.trim() || (!sure && form.at === undefined)} onClick={save}>{words.save}</button>}
+      ) : <button class="wide chief" disabled={!form.name.trim() || (!sure && form.at === undefined)} onClick={save}>{forOne(words.save, name)}</button>}
     </>
   )
 
   return (
-    <Sheet title={old ? words.changeDose : words.medicine} kind="care medicine" foot={foot}>
+    <Sheet title={old && !name ? words.changeDose : forOne(words.medicine, name)} kind="care medicine" foot={foot}>
+      {old ? <ItsChild entry={old} /> : <InView />}
+      {!form && had}
       {!old && doses.length > 0 && <h3 id="past-day">{words.pastDay}</h3>}
-      {!old && <Given doses={doses} sure={sure} answer={answer} />}
+      {!old && <Given doses={doses} sure={sure} answer={answer} name={name} />}
       {!old && !form && miss}
       {!old && before.length > 0 && <Before all={before} form={form} start={start} />}
       {form && (
@@ -155,7 +174,7 @@ export function Medicine({ id }: { id: string }) {
           {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
         </div>
       )}
-      <HealthCard title={medicineTrouble} told={medicineFoot(family.value.country, child.value?.name ?? '')} doctor={!family.value.country} />
+      <HealthCard title={medicineTrouble} told={medicineFoot(family.value.country, nameWith(old))} doctor={!family.value.country} />
     </Sheet>
   )
 }

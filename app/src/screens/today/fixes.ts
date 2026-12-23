@@ -88,12 +88,15 @@ async function joinIn({ did }: Receipt, entry: Entry, number: number | undefined
   if (did === 'woke' || did === 'stopped') {
     const theirs = during<Entry>(did === 'woke' ? sleeps : feeds, now.value)
     if (theirs) await keep(did, clover.stop(theirs.id, Math.max(theirs.at, entry.end ?? now.value)))
-  } else if (did === 'asleep') await add('asleep', 'sleep', { at, running: true })
+    return
+  }
+  const as = { at, ...(entry.end === undefined ? {} : { end: entry.end }), ...(entry.running ? { running: true as const } : {}) }
+  if (entry.kind === 'sleep') await add(did, 'sleep', as)
   else if (entry.kind === 'breast') {
-    const side = sideOf(entry)
-    await add('started', 'breast', { at, running: true, d: side ? { sides: [{ side: otherSide(side), at }] } : {}, ...(side ? { assumed: ['sides'] } : {}) })
-  } else if (entry.kind === 'diaper') await add('diaper', 'diaper', { at, d: entry.d.what ? { what: entry.d.what } : {} })
-  else await add('bottle', entry.kind as 'bottle', { at, d: (entry as Entry<'bottle'>).d, assumed: Object.keys(entry.d) })
+    const sides = entry.d.sides?.map((one) => ({ ...one, side: otherSide(one.side) }))
+    await add(did, 'breast', { ...as, d: sides ? { sides } : {}, ...(sides ? { assumed: ['sides'] } : {}) })
+  } else if (entry.kind === 'diaper') await add(did, 'diaper', { ...as, d: entry.d.what ? { what: entry.d.what } : {} })
+  else await add(did, entry.kind as 'bottle', { ...as, d: (entry as Entry<'bottle'>).d, assumed: Object.keys(entry.d) })
 }
 
 // ---- Questions ----

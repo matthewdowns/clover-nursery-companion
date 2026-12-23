@@ -1,7 +1,7 @@
 // Photos: taking one in, showing one, and handing them to the other parent's phone
 import { useEffect, useState } from 'preact/hooks'
 import { civil, photoName, photoSize, takenAt, unzip, utcOf, zip, type NewPhoto } from '../core/index.ts'
-import { clover, nameOf } from '../state.ts'
+import { clover, nameOf, theChild } from '../state.ts'
 import { photoWords } from '../words/photos.ts'
 
 const [most, mostSmall] = [1600, 480] // Pixels on the longer side
@@ -61,7 +61,7 @@ export async function addPhoto(file: File, d: { on?: string; text?: string } = {
   }
   const [year, month, day, hour, minute] = takenAt(await file.slice(0, start).arrayBuffer()) ?? []
   const taken = year ? utcOf(clover.zone.value, year, month!, day!, hour! * 3600 + minute! * 60) : now
-  const outcome = await clover.log({ kind: 'photo', at: Math.min(taken, now), d: { ...d, file: name } })
+  const outcome = await clover.log({ kind: 'photo', ...theChild(), at: Math.min(taken, now), d: { ...d, file: name } })
   if (outcome.ok) await clover.photos.belongs(name, outcome.id)
   else await clover.photos.remove(name)
   return outcome.ok ? { ok: true, id: outcome.id, name } : { ok: false, why: 'notSaved' }

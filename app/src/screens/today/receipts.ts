@@ -104,7 +104,10 @@ export function forgetReceipts() {
       if (one.removed) continue
       const entry = clover.entries.value.get(one.id)?.entry
       const [began, ended] = [['started', 'switched', 'asleep'].includes(one.did), ['stopped', 'woke'].includes(one.did)]
-      if (!entry || (began && !entry.running) || (ended && entry.running)) leaveReceipt(number, undefined)
+      const over = !entry || (began && !entry.running) || (ended && entry.running)
+      const theirs = over || isFamilys(entry) || childrenOf(entry).includes(number) ? undefined : childrenOf(entry)[0]!
+      if (over || theirs) leaveReceipt(number, undefined)
+      if (theirs) leaveReceipt(theirs, one) // It was the other one's all along.
     }
   })
   let left = 0
