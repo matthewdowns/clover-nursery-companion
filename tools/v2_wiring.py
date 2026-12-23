@@ -424,6 +424,8 @@ def front(used):
     name(0, 48.6, "USB-C jack", 16)
     name(-3.4, 63.6, "Boot", 15)
     name(3.0, 63.6, "Reset", 15, bold=False)
+    name(-4.24, 65.9, "B", 17)  # The letters printed beside the buttons
+    name(4.24, 65.9, "R", 17)
     name(-15.24, 58.0, "0.25 A fuse", turn=-90)
     name(0, 75.8, "74AHCT14")
     name(-5.6, 75.85, "notch", 15, bold=False)

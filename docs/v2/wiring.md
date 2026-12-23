@@ -333,9 +333,10 @@ If anything is wrong, fix it and start this list again.
 
 ### 6. Fit the XIAO
 
-1. Put it on its headers, **with the components facing you and the USB-C jack pointing down**, off the bottom edge. The pin marked **5V** must be on **E1**, at the bottom left.
-2. Check the direction again. **Turned round, 5 V goes to the wrong pins.** Unsoldering 14 pins is hard.
+1. Put it on its headers, **with its parts facing you and the USB-C jack pointing down**, off the bottom edge. The button marked **B** is then at the top left, and **R** at the top right.
+2. Check the direction again: unsoldering 14 pins is hard. The pin names are on the XIAO's underside, where 5V is called **VBUS**. That pin goes on **E1**, at the bottom left.
 3. Solder the 14 short ends from the front. Keep solder off the buttons and the antenna socket.
+4. No two neighbouring pins of the XIAO may beep, and neither may E1 and E3.
 
 ### 7. First power
 
