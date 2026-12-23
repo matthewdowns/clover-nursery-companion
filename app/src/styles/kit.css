@@ -78,11 +78,13 @@ legend { padding: 0; }
 [data-flower=amber] { --light: #e07a28; --dark: #ffa95c; }
 [data-flower] { --petal: var(--light); }
 :is([data-time=evening], [data-time=night]) [data-flower] { --petal: var(--dark); }
+[data-time=night] [data-flower]:not(.asking *, .bed *, .mine) { --petal: var(--chief); } /* Whoever picks a flower still sees its colour. */
 [data-flower] .flower { color: var(--petal); }
 .lamp { display: block; overflow: visible; }
-.lamp stop, .lamp circle { stop-color: color-mix(in srgb, var(--petal) 12%, #fff); fill: color-mix(in srgb, var(--petal) 12%, #fff); transition: stop-color .5s, fill .5s; }
-.lamp stop:nth-child(2) { stop-color: color-mix(in srgb, var(--petal) 60%, #fff); }
+.lamp stop, .lamp circle { stop-color: color-mix(in srgb, var(--petal) 12%, var(--hot, #fff)); fill: color-mix(in srgb, var(--petal) 12%, var(--hot, #fff)); transition: stop-color .5s, fill .5s; }
+.lamp stop:nth-child(2) { stop-color: color-mix(in srgb, var(--petal) 60%, var(--hot, #fff)); }
 .lamp stop:nth-child(3) { stop-color: var(--petal); }
+[data-time=night] [data-flower]:not(.asking *, .mine) > .lamp { --hot: var(--chief); --petal: color-mix(in srgb, var(--chief) 50%, #000); }
 [data-look=bloom] .lamp { filter: drop-shadow(0 6px 10px rgb(84 44 24 / .22)); }
 [data-look=bloom]:is([data-time=evening], [data-time=night]) .lamp { filter: drop-shadow(0 0 3px var(--petal)) drop-shadow(0 0 14px var(--petal)); }
 .clover { width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(#17123a, #2c1f55); }
