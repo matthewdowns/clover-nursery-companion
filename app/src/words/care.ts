@@ -67,8 +67,6 @@ export const different = 'Another dose'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
   `This may not show what others logged${heardAt === null ? '' : ` since ${when(heardAt, now, local)}`}.`
-export const onThisPhone = 'On this phone only'
-export const notSavedYet = 'Not saved'
 
 // ---- Temperature ----
 
