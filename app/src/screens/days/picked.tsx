@@ -4,7 +4,7 @@ import { still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { child, family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { open } from '../../ui/route.ts'
+import { open, place } from '../../ui/route.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { addTo, dateName, dayName, fetching, notHere, nothing } from '../../words/days.ts'
 import { age } from '../../words/time.ts'
@@ -51,7 +51,7 @@ export function Picked() {
     was.current = n
     if (lit.value?.day === n) return
     const page = swipe.ref.current!.parentElement!
-    page.scrollTop = Math.min(page.scrollTop, swipe.ref.current!.offsetTop)
+    page.scrollTop = place.value.over.length ? 0 : Math.min(page.scrollTop, swipe.ref.current!.offsetTop) // Under a sheet, nobody sees it move.
   }, [n])
   const old = born && !family.value.paused ? age(born, day.from + 43200, local.value) : ''
   return (

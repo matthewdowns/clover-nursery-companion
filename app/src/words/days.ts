@@ -4,7 +4,7 @@ import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesO
 import { long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
 
 export const pageName = 'Days'
-export const [earlier, later, search] = ['Earlier days', 'Later days', 'Search']
+export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
 export const nothing = 'Nothing written'
 export const notHere = 'This day isn\u2019t on this phone yet. It comes as soon as Clover is back.'
 export const fetching = 'Asking Clover for this day.'
@@ -17,15 +17,15 @@ export function weekStart(language: string): number {
   return ((about.getWeekInfo?.() ?? about.weekInfo)?.firstDay ?? (about.region === 'US' ? 7 : 1)) % 7
 }
 
-// "December", or "December 2025" once that isn't this year
-export function monthName(utc: number, now: number, local: Local): [name: string, year: string] {
-  const [then, year] = [utc, now].map((one) => civil(one, local.zone).year)
-  return [month(utc, local), then === year ? '' : String(then)]
-}
+const yearIn = (utc: number, { zone }: Local) => civil(utc, zone).year
+const otherYear = (utc: number, now: number, local: Local) => yearIn(utc, local) !== yearIn(now, local)
+// "December", or "December 2025" once that isn't this year. On top of the page it's "Dec 2025".
+export const monthName = (utc: number, now: number, local: Local, name = month) => (otherYear(utc, now, local) ? `${name(utc, local)} ${yearIn(utc, local)}` : month(utc, local))
+export const topName = (utc: number, now: number, local: Local) => monthName(utc, now, local, shortMonth)
 
 // `ago` counts days.
 export const dayName = (utc: number, ago: number, local: Local) => (ago ? ago === 1 ? 'Yesterday' : longWeekday(utc, local) : 'Today')
-export const dateName = (utc: number, now: number, local: Local) => shortDate(utc, local, !!monthName(utc, now, local)[1])
+export const dateName = (utc: number, now: number, local: Local) => shortDate(utc, local, otherYear(utc, now, local))
 
 const dateIn = (utc: number, { zone }: Local) => civil(utc, zone).day
 export const ridgeName = (utc: number, ago: number, local: Local) => (ago ? `${weekday(utc, local)} ${dateIn(utc, local)}` : 'Today')

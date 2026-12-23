@@ -9,7 +9,7 @@ import { clockHour, dateOf, daysIn, hoursOn, numberOf, rowOf } from '../../src/s
 import { marked, matches, textsOf, wordsIn } from '../../src/screens/days/find.ts'
 import { longestSleep, milkOf, usualCount, usualGap } from '../../src/screens/days/sums.ts'
 import {
-  dateName, dayLabel, dayName, gardenName, inList, lately, monthName, ridgeName, roomRanges, tied, totals, usual, weekStart,
+  dateName, dayLabel, dayName, gardenName, inList, lately, monthName, ridgeName, roomRanges, tied, topName, totals, usual, weekStart,
 } from '../../src/words/days.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -104,7 +104,7 @@ test('a day in one line', () => {
 test('what a day is called', () => {
   assert.deepEqual([0, 1, 2].map((ago) => dayName(now - ago * day, ago, us)), ['Today', 'Yesterday', 'Sunday'])
   assert.deepEqual([dateName(now, now, us), dateName(now - 365 * day, now, us)], ['Dec 22', 'Dec 22, 2025'])
-  assert.deepEqual([monthName(now, now, us), monthName(now - 365 * day, now, us)], [['December', ''], ['December', '2025']])
+  assert.deepEqual([monthName, topName].flatMap((name) => [name(now, now, us), name(now - 365 * day, now, us)]), ['December', 'December 2025', 'December', 'Dec 2025'])
   assert.deepEqual([ridgeName(now, 0, us), ridgeName(now - day, 1, us)], ['Today', 'Mon 21'])
   assert.deepEqual([gardenName(now, us), gardenName(now - 21 * day, us)], [['22', ''], ['', 'Dec']])
 })

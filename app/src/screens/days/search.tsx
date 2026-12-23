@@ -56,7 +56,7 @@ const results = computed(() => known.value.filter((one) =>
 const lines = computed(() => {
   const times = new Map<string, number>()
   const all = results.value.map((one) => {
-    const month = monthName(one.at, now.peek(), local.value).join(' ').trim()
+    const month = monthName(one.at, now.peek(), local.value)
     const said = inList(one, now.peek(), local.value, itemOf(one))
     const key = one.note ? one.id : [month, ...said].join('\n')
     times.set(key, (times.get(key) ?? 0) + 1)

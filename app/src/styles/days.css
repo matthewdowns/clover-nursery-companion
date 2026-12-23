@@ -3,12 +3,16 @@
 .days .picture { container-type: inline-size; position: sticky; top: 0; color: var(--ink); }
 .days .picture > canvas { position: absolute; inset: calc(-1 * var(--top)) 0 auto; width: 100%; height: calc(100% + var(--top) + 60px); pointer-events: none; }
 .days .picture > header { position: relative; z-index: 1; display: flex; align-items: center; min-height: 62px; padding: 10px 8px 0 var(--in); }
-/* The longest month fits beside the buttons, and its year only where there's room. */
-.days h1 { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; column-gap: 9px; align-items: baseline; height: 1lh; overflow: hidden; white-space: nowrap; font-size: min(calc(27 * var(--px)), (100cqi - 172px) / 5); line-height: 1.16; }
-.days h1 small { font: 500 calc(17 * var(--px))/1 var(--font); letter-spacing: 0; }
-[data-look=hills] .days h1 { font-size: min(calc(46 * var(--px)), (100cqi - 172px) / 3.6); line-height: 1.16; }
-[data-look=blocks] .days h1 { font-size: min(calc(42 * var(--px)), (100cqi - 172px) / 5.2); line-height: 1.16; }
-.days .picture > header button { flex: none; width: 46px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+/* The longest month and its arrow fit beside the buttons. */
+.days h1 { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: baseline; overflow: hidden; white-space: nowrap; font-size: min(calc(27 * var(--px)), (100cqi - 188px) / 5); line-height: 1.16; }
+[data-look=hills] .days h1 { font-size: min(calc(46 * var(--px)), (100cqi - 188px) / 3.6); line-height: 1.16; }
+[data-look=blocks] .days h1 { font-size: min(calc(42 * var(--px)), (100cqi - 188px) / 5.2); line-height: 1.16; }
+/* A calendar lies over the month, and the phone opens it. */
+.days h1 .icon { align-self: center; rotate: -90deg; opacity: .7; }
+.days header input { position: absolute; left: 0; bottom: 0; width: calc(100% - 140px); height: calc(100% - 6px); opacity: 0; cursor: pointer; }
+.days header input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
+.days h1.ringed { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; } /* When a key led there */
+.days .picture > header button { flex: none; width: 44px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
 
 .pages { position: relative; display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; font-size: calc(15 * var(--px)); }
 .leaf { position: relative; flex: 0 0 100%; direction: ltr; scroll-snap-align: start; height: calc(var(--rows) * var(--row)); display: grid; grid-auto-rows: minmax(0, 1fr); }
@@ -83,7 +87,7 @@
 .room-words span::before { content: ''; display: inline-block; width: 18px; margin-right: 6px; border-top: 1.5px solid; vertical-align: .28em; }
 .room-words .air::before { border-top: 2px dotted; }
 
-.log { margin: 16px 0 0; }
+.log { container-type: inline-size; margin: 16px 0 0; font-size: calc(17 * var(--px)); }
 .log button { width: 100%; min-height: 44px; padding: 7px 14px 7px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 26px minmax(0, 1fr); align-content: center; align-items: baseline; text-align: left; }
 .log button:active { scale: .985; }
 .log time { text-align: right; font-size: calc(15 * var(--px)); font-variant-numeric: tabular-nums; letter-spacing: -.1px; color: var(--sheet-soft); }
@@ -91,7 +95,10 @@
 .log i { --dot: 0px; place-self: start center; width: var(--dot); height: var(--dot); margin-top: calc((22 * var(--px) - var(--dot)) / 2); border-radius: 50%; } /* In the middle of the first line */
 .log b { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
 .log small { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
-.log b + small::before, .log small + small::before { content: ', '; }
+:is(.log, .diary) :is(b, small):has(+ small)::after { content: ','; } /* It never starts a line. */
+:is(.log, .diary) :is(b, small) + small::before { content: ' '; }
+:is(.log, .diary) .first b:not(time b) { display: block; font: var(--loud); letter-spacing: var(--title-space); }
+:is(.log, .diary) .first b::after { content: none; }
 :is(.log, .diary) q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; } /* All of it is one tap away. */
 .log q { quotes: none; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); text-wrap: pretty; overflow-wrap: anywhere; }
 .log .fed i { --dot: 9px; background: var(--fed); }
@@ -100,14 +107,19 @@
 .log .slept { padding: 4px 0; }
 .log .slept button { min-height: calc(44px + 9px * var(--long)); border-radius: 18px; background: var(--band); }
 .log .noted { padding: 8px 0; }
-.log .noted q, .log .first b { font: var(--loud); letter-spacing: var(--title-space); }
+.log .noted q { margin-bottom: 2px; font: var(--loud); letter-spacing: var(--title-space); }
 .log .first q { margin-top: 3px; font: 500 calc(16 * var(--px))/calc(21 * var(--px)) var(--font); letter-spacing: 0; }
 .log .first i { --dot: 18px; margin-top: calc(6 * var(--px)); color: var(--fed); }
 .log .noted .long { font: 500 calc(17 * var(--px))/calc(23 * var(--px)) var(--font); letter-spacing: 0; }
-.log .noted small { display: block; margin-top: 2px; }
-.log .noted small::before { content: none !important; }
 .log .lit { border-radius: 18px; animation: lit 1.6s; }
 @keyframes lit { 0%, 45% { background: color-mix(in oklab, var(--fed) 26%, transparent); } }
+/* Large text needs the whole width. */
+@container (max-width: 14em) {
+  .log button { grid-template-columns: 24px minmax(0, 1fr); padding-left: 10px; }
+  .log i { grid-area: 1 / 1; }
+  .log time { grid-area: 1 / 2; text-align: left; }
+  .log button > span { grid-column: 2; }
+}
 .add { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; }
 
 [data-look=hills] :is(.days, .search) { --loud: 400 calc(26 * var(--px))/calc(30 * var(--px)) var(--serif); --band: #ece2f1; }
@@ -148,12 +160,13 @@
 .search > header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .find { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 24px; background: var(--line); }
 .find .icon { flex: none; color: var(--sheet-soft); }
-.find input { flex: 1; min-width: 0; align-self: stretch; font-size: max(16px, calc(17 * var(--px))); appearance: none; outline: none; }
+.find input { flex: 1; min-width: 0; text-overflow: ellipsis; align-self: stretch; font-size: max(16px, calc(17 * var(--px))); appearance: none; outline: none; }
 .find:focus-within { outline: 2.5px solid var(--chief); }
 .find ::-webkit-search-cancel-button { display: none; }
 .find ::placeholder { color: var(--sheet-soft); opacity: 1; }
 .search .chips { order: 1; flex: 0 0 calc(100% + 26px); margin: 4px -12px 0 -14px; padding: 0 14px 10px; flex-wrap: nowrap; justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .search .chips button { flex: none; }
+.diary { container-type: inline-size; font-size: calc(17 * var(--px)); }
 .diary h3 { padding: 14px 10px 6px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
 .diary > button { width: 100%; min-height: 48px; padding: 8px 10px; display: grid; grid-template-columns: calc(52 * var(--px)) minmax(0, 1fr); align-items: baseline; border-radius: 18px; text-align: left; }
 .diary > button:active { scale: .985; }
@@ -163,11 +176,12 @@
 .diary span { font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; overflow-wrap: anywhere; }
 .diary span b { font-weight: 600; }
 .diary small { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
-.diary small::before { content: ', '; }
 .diary q { quotes: none; }
-.diary q + small { display: block; }
-.diary q + small::before { content: none; }
 .diary h3:not(:first-child) { padding-top: 30px; }
-.diary .first b:not(time b) { font: var(--loud); letter-spacing: var(--title-space); }
 .diary mark { border-radius: 4px; background: color-mix(in oklab, var(--fed) 38%, transparent); color: inherit; }
+@container (max-width: 13em) {
+  .diary > button { grid-template-columns: minmax(0, 1fr); }
+  .diary time { display: flex; align-items: baseline; gap: 8px; }
+  .diary > .same { padding-left: 10px; }
+}
 .diary .aside { padding: 28px 10px; text-align: center; color: var(--sheet-soft); }

@@ -1,13 +1,14 @@
 // Days: many of them at once, and the picked one under them
-import { useLayoutEffect, useRef } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clamp } from '../../look/day.ts'
 import { local, look, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { earlier, later, monthName, pageName, search } from '../../words/days.ts'
+import { earlier, goToDay, later, pageName, search, topName } from '../../words/days.ts'
 import { BlocksDays } from './blocks.tsx'
 import { BloomDays } from './bloom.tsx'
+import { dateOf, numberOf } from './calendar.ts'
 import { HillsDays } from './hills.tsx'
-import { dayOf, followDays, pages, room, turn } from './model.ts'
+import { dayOf, first, followDays, pages, pick, picked, room, today, turn } from './model.ts'
 import { page, passing } from './pages.tsx'
 import { Picked } from './picked.tsx'
 import { Search, startSearch } from './search.tsx'
@@ -26,6 +27,27 @@ function fit(box: HTMLElement) {
   box.style.setProperty('--row', `${Math.floor(clamp(free / room.value, 44, bloom ? cell * 1.08 : 50))}px`)
 }
 
+// The month of the day in view. Once there are many pages, the phone's own calendar lies over it.
+function Month() {
+  const touched = useRef(false)
+  const [ringed, ring] = useState(false)
+  const far = pages.value > 3
+  return (
+    <>
+      <h1 class={ringed ? 'ringed' : ''}>
+        {topName(dayOf(passing.value).from, now.value, local.value)}{far && <Icon name="earlier" size={18} width={2.4} />}
+      </h1>
+      {far && (
+        <input
+          type="date" aria-label={goToDay} min={dateOf(first.value)} max={dateOf(today.value)} value={dateOf(picked.value)}
+          onChange={(e) => { if (e.currentTarget.value) pick(numberOf(e.currentTarget.value)) }}
+          onPointerDown={() => { touched.current = true }} onFocus={() => ring(!touched.current)} onBlur={() => { touched.current = false; ring(false) }}
+        />
+      )}
+    </>
+  )
+}
+
 export function Days() {
   const box = useRef<HTMLElement>(null)
   useLayoutEffect(followDays, [])
@@ -38,12 +60,11 @@ export function Days() {
     return () => sized.disconnect()
   }, [look.value])
   const Picture = pictures[look.value]
-  const [month, year] = monthName(dayOf(passing.value).from, now.value, local.value)
   return (
     <section class="place days" aria-label={pageName} ref={box}>
       <div class="picture" key={look.value}>
         <header>
-          <h1>{month}{year && <small>{year}</small>}</h1>
+          <Month />
           <button aria-label={earlier} disabled={page.value >= pages.value - 1} onClick={() => turn(1)}><Icon name="earlier" /></button>
           <button aria-label={later} disabled={!page.value} onClick={() => turn(-1)}><Icon name="later" /></button>
           <button aria-label={search} aria-haspopup="dialog" onClick={startSearch}><Icon name="search" /></button>
