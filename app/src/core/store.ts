@@ -118,7 +118,7 @@ export class Clover {
   #state: Signal<SyncState>
   #events = new Set<(event: LiveEvent) => void>()
   #always = new Set<Kind>(lastingKinds)
-  #loadedFrom = Infinity // What a screen asked for, if that's more than the last two weeks
+  #loadedFrom = signal(Infinity) // What a screen asked for, if that's more than the last two weeks
   #lastOff = 0
   #dirty = false
   #reading: Promise<void> | null = null
@@ -142,6 +142,7 @@ export class Clover {
   readonly state: ReadonlySignal<SyncState>
   readonly storage: ReadonlySignal<StorageState>
   readonly opened: ReadonlySignal<boolean> // False until the phone's own copy has been read
+  readonly loadedFrom: ReadonlySignal<number> // Infinity while it's the last two weeks
   // Every loaded entry by ID, newest first, with how far it got. Removed ones are left out.
   readonly entries: ReadonlySignal<ReadonlyMap<string, Seen>>
   readonly running: ReadonlySignal<Seen[]>
@@ -193,6 +194,7 @@ export class Clover {
     this.state = this.#state
     this.storage = this.#storage
     this.opened = this.#opened
+    this.loadedFrom = this.#loadedFrom
     this.whole = this.#whole
     this.copy = this.#copy
     this.linkJoin = this.#linkJoin
@@ -314,7 +316,7 @@ export class Clover {
           this.#dirty = false
           await this.#keep.run(false, async (tx) => {
             const queue = await tx.queue()
-            const from = Math.min(this.#loadedFrom, this.now() - windowDays * 86400)
+            const from = Math.min(this.#loadedFrom.peek(), this.now() - windowDays * 86400)
             const lists = [await tx.entriesFrom(from), await tx.entriesOf([...this.#always]), await tx.runningEntries()]
             const stored = await withQueued(tx, lists.flat(), queue)
             const store = await tx.meta('store')
@@ -340,11 +342,18 @@ export class Clover {
 
   // Makes sure entries from this time on are in `entries`. False if only what the phone had is.
   async loadFrom(from: number): Promise<boolean> {
-    if (from < this.#loadedFrom) {
-      this.#loadedFrom = from
+    if (from < this.#loadedFrom.peek()) {
+      this.#loadedFrom.value = from
       await this.#read()
     }
     return this.#ask({ from }, (entries) => this.#take(entries))
+  }
+
+  // Lets go of what a screen asked for that nobody looks at anymore. With a year of entries, every tap would take longer.
+  async unload(): Promise<void> {
+    if (this.#loadedFrom.peek() === Infinity) return
+    this.#loadedFrom.value = Infinity
+    await this.#read()
   }
 
   // The entries from one time until another, newest first, without keeping them in `entries`: years of them are read

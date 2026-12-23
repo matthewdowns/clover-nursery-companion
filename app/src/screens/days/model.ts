@@ -109,13 +109,14 @@ export function landOn(n: number): Land {
 
 // ---- What this phone has ----
 
-const known = signal(Infinity) // Everything since then is here.
+const known = signal(Infinity) // Everything since then has been asked for,
+const hereFrom = () => Math.max(known.value, clover.loadedFrom.value) // and is still here.
 export const stuck = signal(false) // Clover can't be asked for the rest right now.
-export const isHere = (n: number) => n === today.value || dayOf(n).from >= known.value
+export const isHere = (n: number) => n === today.value || dayOf(n).from >= hereFrom()
 
 let asking = false
 async function load(from: number) {
-  if (asking || from >= known.value) return
+  if (asking || from >= hereFrom()) return
   asking = true
   stuck.value = false
   const all = await clover.loadFrom(from)
@@ -129,7 +130,7 @@ async function load(from: number) {
 const live = computed(() => clover.state.value.link === 'live')
 // The page before this one comes too, so that it's there when someone turns to it.
 export const followDays = () => effect(() => {
-  void [clover.whole.value, live.value, known.value]
+  void [clover.whole.value, live.value, hereFrom()]
   const from = dayOf(daysOn(pageOf(picked.value) + 1)[0]!).from
   untracked(() => void load(from))
 })

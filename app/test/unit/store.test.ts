@@ -517,6 +517,20 @@ check("live: a stream that never says anything doesn't keep a phone waiting", as
   await until(() => shown(page, id)?.save === 'saved', 'it hears of an entry')
 })
 
+check('old days that a screen asked for are let go again, and come back when somebody asks', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  const old = await logged(page, { ...diaper, at: page.now() - 60 * 86400 })
+  const late = await logged(page, diaper)
+  await page.sync.poke()
+  assert.equal(await page.loadFrom(page.now() - 61 * 86400), true)
+  assert.ok(shown(page, old.id) && shown(page, late.id))
+  await page.unload()
+  assert.deepEqual([shown(page, old.id), shown(page, late.id)?.save, page.loadedFrom.value], [undefined, 'saved', Infinity])
+  clover.fault = () => 'before'
+  assert.equal(await page.loadFrom(page.now() - 61 * 86400), true, 'this phone has them')
+  assert.ok(shown(page, old.id))
+})
+
 check('a Clover without the time is given it by a parent', async ({ clover, phone, open }) => {
   clover.timeQuality = 'unknown'
   await open(phone(2, { role: 'helper' }))
