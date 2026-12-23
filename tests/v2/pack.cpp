@@ -418,6 +418,40 @@ void manyFilesTests() {
   assert(!save(again, {next, 1, text}));
 }
 
+// So can the index, if nearly all entries are bare taps. Were it to double once more, there'd be no memory for it beside
+// the files, and at the next start nothing could be read.
+void manyEntriesTests() {
+  newBoard(464);
+  heap_caps_most = 65536 * 24;  // The larger half of the index, on a computer
+  Store s;
+  uint64_t next = 1000;
+  const auto fifty = [&](CareLog::Use use) {
+    const uint64_t first = next;
+    while (next < first + 50 && s.care.stage(entry({next, 1, "", kindBottle}), start, use)) ++next;
+    assert(s.care.commit() == CareLog::Saved::Yes);
+    return next == first + 50;
+  };
+  while (fifty(CareLog::Use::New)) {
+    if (next % 1000 == 0) assert(pack(s.care));  // A file holds more.
+  }
+  const int files = count(s.files, ".z") + count(s.files, ".log");
+  printf("Out of index: %lu entries in %d files\n", (unsigned long)s.care.entries(), files);
+  assert(s.care.entries() > 60000 && files < 50 && !s.care.shortOfFlash());
+  assert(s.care.usedBytes() == s.care.roomBytes());
+  // Edits and removals take none of it.
+  for (uint64_t id = 1000; id < 3000; id += 2) {
+    assert(save(s, {id, 2, "", kindBottle}, CareLog::Use::Edit));
+    assert(save(s, {id + 1, 2, "", kindBottle, flagRemoved, start}, CareLog::Use::Removal));
+  }
+  while (fifty(CareLog::Use::Removal)) {  // As a backup may
+  }
+  assert(s.care.entries() > 65000);
+  Store again;
+  assert(again.ready() && again.care.missing() == 0 && again.care.usedBytes() == s.care.usedBytes());
+  assert(again.care.entries() == s.care.entries() && again.care.seq() == s.care.seq());
+  heap_caps_most = SIZE_MAX;
+}
+
 // What can't be made smaller stays as it is.
 void tightTests() {
   newBoard(200);
@@ -639,6 +673,7 @@ int main() {
   startOverTests();
   fullTests();
   manyFilesTests();
+  manyEntriesTests();
   tightTests();
   damageTests();
   yearsTests();

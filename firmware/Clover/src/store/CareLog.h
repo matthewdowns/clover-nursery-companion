@@ -90,8 +90,8 @@ class CareLog {
   uint32_t badBytes() const { return bad_; }  // Skipped while loading: torn or damaged records
   uint32_t lostFiles() const { return lost_; }  // Files that couldn't be read
   uint32_t missing() const { return missing_; }  // Confirmed versions that are in no file, as far as can be told
-  // How much of its flash the log uses, and how much it may before new entries are refused. Files that pack very small
-  // can run out before flash does: then used is the log's share of those.
+  // How much of its flash the log uses, and how much it may before new entries are refused. Its files or its index can
+  // run out before flash does: then used is the log's share of those.
   uint32_t usedBytes() const { return used_; }
   uint32_t roomBytes() const { return (mostBlocks() - uint32_t(Use::New)) * blockBytes; }
   // Whether it's nearly out of flash, and so more of it would help. Needs lock().
@@ -143,6 +143,7 @@ class CareLog {
   static constexpr uint32_t wholeShare = 464;
   static constexpr uint32_t leastRecord = 24;
   static constexpr uint32_t maxSegments = 64;
+  static constexpr uint32_t maxEntries = 65536;  // The index can only double, and that wouldn't fit beside 64 files.
   // The mirror holds sound records only, one after another.
   struct Segment {
     uint8_t* bytes = nullptr;
@@ -249,7 +250,7 @@ class CareLog {
   bool rehash(uint32_t want);
   static uint32_t blocksOf(uint32_t size) { return (size + (fileMax - segmentBytes) + blockBytes - 1) / blockBytes; }
   uint32_t flashBlocks() const;
-  uint32_t blocks() const;
+  uint32_t blocks(uint32_t staged = 0) const;  // staged: versions, as if each were a new entry
   uint32_t mostBlocks() const;
 
   Flash& flash_;

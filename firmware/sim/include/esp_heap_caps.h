@@ -12,7 +12,7 @@ inline void* heap_caps_malloc(size_t size, uint32_t) {
   return block;
 }
 inline void* heap_caps_realloc(void* ptr, size_t size, uint32_t) {
-  void* block = realloc(ptr, size);
+  void* block = size > heap_caps_most ? nullptr : realloc(ptr, size);
   if (block && !ptr) ++heap_caps_held;
   return block;
 }

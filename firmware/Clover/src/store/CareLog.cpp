@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
 #include <new>
 #include "../core/FlashGate.h"
 #include "Settings.h"
@@ -487,15 +488,16 @@ uint32_t CareLog::flashBlocks() const {
   return blocks;
 }
 
-// How full the log is, for every limit: of its flash or of its files, whichever is further along. A file takes 64 KB of
-// memory however small it's packed, so there can't be more of them.
-uint32_t CareLog::blocks() const {
-  const uint32_t flash = flashBlocks();
-  if (!segmentCount_) return flash;
-  constexpr uint32_t each = fileMax / blockBytes, all = maxSegments * each;
+// How full the log is, for every limit: of its flash, its files or its index, whichever is furthest along. Memory
+// limits the last two. A file takes 64 KB of it however small it's packed.
+uint32_t CareLog::blocks(uint32_t staged) const {
+  if (!segmentCount_) return 0;
+  const auto share = [this](uint32_t used, uint32_t all) {
+    return (used * (mostBlocks() - uint32_t(Use::Notice)) + all - 1) / all;
+  };
+  constexpr uint32_t each = fileMax / blockBytes;
   const uint32_t filled = (segmentCount_ - 1) * each + blocksOf(segments_[segmentCount_ - 1].staged);
-  const uint32_t files = (filled * (mostBlocks() - uint32_t(Use::Notice)) + all - 1) / all;
-  return files > flash ? files : flash;
+  return std::max({flashBlocks(), share(filled, maxSegments * each), share(entries_ + staged, maxEntries)});
 }
 
 bool CareLog::startSegment(uint32_t utc, uint32_t most) {
@@ -531,7 +533,7 @@ uint32_t CareLog::stage(const Draft& draft, uint32_t utc, Use use) {
                                        segmentBytes - segment->staged);
       if (size) {
         segment->staged += uint32_t(size);
-        if (blocks() > most) {
+        if (blocks(nextSeq_ - seq_) > most) {
           segment->staged -= uint32_t(size);
           return 0;
         }
