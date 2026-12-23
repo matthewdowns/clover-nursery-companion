@@ -129,7 +129,7 @@
 .looks { position: relative; display: flex; gap: 14px; height: 290px; margin-inline: -14px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .looks::before, .looks::after { content: ''; flex: 0 0 40%; }
 .asking .looks { flex: 1; height: auto; min-height: 0; margin: 9px -24px 3px; padding-block: 5px; } /* The ring around the chosen one needs those 5 px. */
-.look { flex: none; position: relative; border-radius: 30px; height: 100%; max-height: min(430px, 112cqw); margin: auto 0; aspect-ratio: 9 / 15.4; scroll-snap-align: center; cursor: pointer; scale: .92; transition: scale .3s; }
+.look { flex: none; position: relative; border-radius: min(30px, 17.5%) / min(30px, 10.2%); height: 100%; max-height: min(430px, 112cqw); margin: auto 0; aspect-ratio: 9 / 15.4; scroll-snap-align: center; cursor: pointer; scale: .92; transition: scale .3s; }
 .look:has(:checked) { scale: .985; box-shadow: 0 0 0 3px currentColor; }
 .look:has(:focus-visible) { scale: .94; outline: 3px solid var(--focus); outline-offset: 4px; }
 .look input { position: absolute; opacity: 0; }
@@ -140,6 +140,7 @@
 .look[data-look=hills] .since { left: 6cqw; top: 6cqw; font: 400 22cqw/1 var(--serif); letter-spacing: -.02em; }
 .look[data-look=bloom] .since { left: 0; right: 0; top: calc(50% - 16cqw); align-items: baseline; justify-content: center; font: 600 15cqw/1 var(--font); letter-spacing: -.03em; }
 .look[data-look=bloom] small { font-size: max(13px, 6cqw); letter-spacing: 0; }
+@container (max-width: 165px) { .look[data-look=bloom] span + span small { display: none; } } /* All of it stays inside the ring. */
 .look[data-look=blocks] .picture { display: grid; gap: 1.8%; padding: 1.8%; grid-template: 'a a' 1.75fr 'b c' 1fr / 1fr 1fr; }
 .look[data-look=blocks] .picture > * { position: relative; font: 700 58cqw/.74 var(--font); font-stretch: 84%; letter-spacing: -.03em; border-radius: 10cqw; display: flex; flex-direction: column; justify-content: flex-end; padding: 6cqw 5cqw; }
 .look .one { grid-area: a; background: var(--feeds); color: var(--feeds-ink); --front: var(--feeds-ink); }
@@ -292,6 +293,7 @@
   .asking[data-step=look] > canvas { width: calc(var(--left) + var(--beside) + 24px); } /* As far as the first of the looks */
   .asking[data-step=look] .question { flex-direction: row; gap: 24px; width: calc(100% + var(--right)); }
   .asking[data-step=look] .head { width: var(--beside); }
+  :is([data-look=hills], [data-look=bloom]) .asking[data-step=look] .head { padding-right: 24px; }
   .asking[data-step=look] .aside { display: none; }
   .asking[data-step=look] .answers { position: absolute; left: var(--left); bottom: 0; width: calc(var(--beside) + 24px); }
   [data-look=blocks] .asking[data-step=look] .question { gap: 5px; }
