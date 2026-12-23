@@ -1,0 +1,23 @@
+// A sheet about Clover or its records: what's true now in large letters, under it what helps to know, and then a picture
+import type { ComponentChildren } from 'preact'
+import { Sheet } from '../../ui/sheet.tsx'
+import { unbroken } from '../../words/clover.ts'
+
+export interface Told {
+  say: string // Each sentence gets lines of its own.
+  more?: string | undefined
+  quiet?: boolean // It changes all the time, so nobody has it read out each time.
+  foot?: ComponentChildren
+  children?: ComponentChildren
+}
+
+export const Said = ({ say, quiet = false }: Pick<Told, 'say' | 'quiet'>) => (
+  <span class="in-lines" aria-live={quiet ? 'off' : 'polite'}>{unbroken(say).split(/(?<=[.?]) (?=\p{Lu})/u).map((one, i) => <span key={i}>{one} </span>)}</span>
+)
+
+export const Telling = ({ say, more, quiet = false, foot, children }: Told) => (
+  <Sheet title={<Said say={say} quiet={quiet} />} kind="telling" foot={foot}>
+    {more && <p class="tells" role="status">{unbroken(more)}</p>}
+    {children}
+  </Sheet>
+)
