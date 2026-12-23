@@ -482,8 +482,8 @@ test('a receipt for a timer says when it began or how long it was', () => {
 test('a receipt says where the entry is, once that is known', () => {
   const small = (save: SaveState | undefined, waiting = 1) => receipt('diaper', entry('diaper', now), { save, waiting })[1]
   assert.equal(small(undefined), '3:00 pm')
-  assert.equal(small('waiting'), '3:00 pm, on this phone')
-  assert.equal(small('waiting', 3), '3:00 pm, 3 on this phone')
+  assert.equal(small('waiting'), 'On this phone')
+  assert.equal(small('waiting', 3), '3 on this phone')
   assert.equal(small('saved', 3), '3:00 pm, saved')
   assert.equal(small('notSaved'), '3:00 pm, not saved')
 })
@@ -543,14 +543,14 @@ test('a change that Clover turned down says what it was about', () => {
   assert.equal(words(held('conflict'), dose('Tylenol')), 'Ash changed the Tylenol too.')
   assert.equal(words(held('conflict'), entry('turn', now)), 'Ash changed your turn too.')
   assert.equal(words(held('conflict')), 'Ash changed an entry too.')
-  assert.equal(words(held('refused'), wet), 'Wet diaper isn’t saved. Clover couldn’t read it.')
+  assert.equal(words(held('refused'), wet), 'Wet diaper isn’t saved.')
   assert.equal(words(held('unknown'), dose('iron')), 'Iron isn’t saved. Clover no longer has it.')
-  assert.equal(words(held('refused', undefined, 'edit'), wet), 'The change to the wet diaper isn’t saved. Clover couldn’t read it.')
-  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper isn’t removed. Clover couldn’t read it.')
-  assert.equal(words(held('refused', undefined, 'edit')), 'The change to an entry isn’t saved. Clover couldn’t read it.')
+  assert.equal(words(held('refused', undefined, 'edit'), wet), 'The change to the wet diaper isn’t saved.')
+  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper isn’t removed.')
+  assert.equal(words(held('refused', undefined, 'edit')), 'The change to an entry isn’t saved.')
   assert.equal(words(held('unknown', undefined, 'stop'), entry('breast', now)), 'The breast feed isn’t stopped. Clover no longer has it.')
-  assert.equal(words(held('refused')), 'An entry isn’t saved. Clover couldn’t read it.')
-  assert.equal(words(held('refused'), entry('custom', now)), 'An entry isn’t saved. Clover couldn’t read it.')
+  assert.equal(words(held('refused')), 'An entry isn’t saved.')
+  assert.equal(words(held('refused'), entry('custom', now)), 'An entry isn’t saved.')
   // What's in the way
   const nap = entry('sleep', now)
   assert.equal(words(held('running', nap), nap), 'Sleep isn’t saved. A sleep is already running.')
@@ -624,7 +624,7 @@ test('the questions in the slot, and what someone did meanwhile', () => {
 
 test('an entry that this phone would forget is never said to be on it', () => {
   const small = (kept: boolean, waiting = 1) => receiptSay({ did: 'diaper', entry: entry('diaper', now, { what: 'wet' }), save: 'waiting', waiting, kept }, us).small
-  assert.deepEqual([small(true), small(true, 3), small(false), small(false, 3)], ['3:00 pm, on this phone', '3:00 pm, 3 on this phone', '3:00 pm, not sent yet', '3:00 pm, not sent yet'])
+  assert.deepEqual([small(true), small(true, 3), small(false), small(false, 3)], ['On this phone', '3 on this phone', 'Not sent yet', 'Not sent yet'])
 })
 
 // ---- Any log ----

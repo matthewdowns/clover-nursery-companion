@@ -26,7 +26,10 @@
 .asks, .receipt:not(:has(b)) { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); }
 .asks { padding-left: 14px; }
 .receipt p { text-wrap: balance; }
-.receipt .tiny { display: none; }
+.tiny { display: none; }
+[data-time=night] .feed .full { display: none; }
+[data-time=night] .feed .tiny { display: inline; }
+@container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
 [data-size=larger] .receipt .full { display: none; }
@@ -56,6 +59,7 @@
 .tile h2 { flex: 1; font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
 .tile:nth-child(2) h2 { font-size: clamp(calc(13 * var(--px)), 11cqw, calc(16 * var(--px))); }
 @container tile (max-width: 178px) { .after { display: none; } }
+[data-size=larger] .after { display: none; }
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
 .tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; }
 .pair { display: flex; gap: 6px; }

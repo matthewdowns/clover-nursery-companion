@@ -130,11 +130,11 @@ function Receipt() {
   const words = receiptWords.value
   const entry = receiptEntry.value
   if (!words || !entry) return null
-  const { title, small, fixes } = words
+  const { title, small, wrong: failed, fixes } = words
   const text = <><b>{title}</b> <small>{small}</small></>
   return (
     <div class="receipt">
-      <Icon name={receipt.value?.removed ? 'close' : 'check'} size={26} width={2.4} />
+      <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : 'check'} size={26} width={2.4} />
       {receipt.value?.removed ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
         <button key={one.name} class={one.label ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => (one.act === 'amount' ? open(`amount/${entry.id}`) : fix(one.act))}>

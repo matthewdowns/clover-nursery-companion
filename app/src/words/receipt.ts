@@ -15,6 +15,7 @@ export interface Fix {
 export interface ReceiptSay {
   title: string
   small: string
+  wrong?: boolean // It wasn't saved.
   fixes: Fix[]
 }
 export interface Done {
@@ -69,8 +70,10 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
 export function receiptSay(one: Done, local: Local): ReceiptSay {
   if (one.removed) return { title: 'Removed', small: `${titleInside(one.entry, one.itemName)}, ${clockTime(one.entry.at, local)}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
   const { title: name, small, fixes } = said(one, local)
+  if (one.save === 'saved') return { title: name, small: `${small}, saved`, fixes }
+  if (one.save === 'notSaved') return { title: name, small: `${small}, not saved`, wrong: true, fixes }
+  // Then where it is matters more than the time, and there's no room for both.
   const many = (one.waiting ?? 0) > 1
-  const here = one.kept === false ? 'not sent yet' : many ? `${one.waiting} on this phone` : 'on this phone'
-  const where = one.save === 'saved' ? 'saved' : one.save === 'notSaved' ? 'not saved' : one.save === 'waiting' ? here : ''
-  return { title: name, small: where ? `${small}, ${where}` : small, fixes }
+  const here = one.kept === false ? 'Not sent yet' : many ? `${one.waiting} on this phone` : 'On this phone'
+  return { title: name, small: one.save === 'waiting' ? here : small, fixes }
 }

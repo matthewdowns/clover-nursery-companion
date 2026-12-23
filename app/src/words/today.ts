@@ -131,6 +131,7 @@ export interface FeedButton {
   rest?: string // After the name, on the large button
   small?: string
   short?: string // For Blocks
+  brief?: string // Where there's hardly any room
 }
 export interface FeedSay {
   main: FeedButton
@@ -168,7 +169,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const last = otherSide(next)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
     beside: [last === 'left' ? left : right, bottle],
   }
 }

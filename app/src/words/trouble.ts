@@ -49,7 +49,7 @@ export function notSaved(one: Waiting, seen: Seen | undefined, by: string): Trou
     // What runs already is of the same kind as this one.
     return { words: `${what} ${running(theirs ?? seen?.entry)}`, grave: true, n: one.n, remedies: [{ act: 'stopOther', name: 'Stop that one' }, { act: 'letGo', name: 'Drop this' }] }
   }
-  const words = `${what} ${why === 'unknown' ? 'Clover no longer has it.' : 'Clover couldn’t read it.'}`
+  const words = why === 'unknown' ? `${what} Clover no longer has it.` : what
   return { words, grave: true, n: one.n, remedies: [{ act: 'tryAgain', name: 'Try again' }, { act: 'letGo', name: 'Drop it' }] }
 }
 
