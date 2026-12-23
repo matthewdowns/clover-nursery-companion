@@ -531,6 +531,7 @@ Unplug first, every time.
 | CO₂ at the wrong address | Both small switches on its board must be off |
 | Air quality answers, but is faulty | It may be an SGP40, which looks the same |
 | No sensor answers | 3.3 V at Q4, and no bridge from Q5 to Q6. Disconnect the last one you added. |
+| Each sensor worked when you added it, but all four together fail or drop out now and then | Together their resistors ask the chips for 3.3 mA, and the chips only promise 3. This is calculated, and nobody has seen it yet. To test it, pull the light sensor's plug: the other three should be steady. The simplest cure is to leave the clock off. To keep it, take out the coin cell and remove two resistors. On the chip's side of the clock board, four tiny black ones stand in a line beside the holes ([photo](https://dfimg.dfrobot.com/enshop/DFR0641/DFR0641_Main_01.jpg)). Remove the two marked **103**, at the VCC end: melt solder over both ends of one and push it off. The two marked **104** stay. Q4 to Q5 and Q4 to Q6 then read 1.9 kΩ again. If yours are marked differently, leave the clock off. |
 | Clover restarts when the lights or Wi-Fi work hard | `power`. Then the charger, the cable, and the joints at E1 and E2. |
 | Weak Wi-Fi | The antenna's plug, and whether its lead lies along the light wires |
 
