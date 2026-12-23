@@ -131,6 +131,10 @@
 .looks { position: relative; display: flex; gap: 14px; height: 290px; margin-inline: -14px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .looks::before, .looks::after { content: ''; flex: 0 0 40%; }
 .asking .looks { flex: 1; height: auto; min-height: 0; margin: 9px -24px 3px; padding-block: 5px; } /* The ring around the chosen one needs those 5 px. */
+@media (min-height: 501px) { /* Large text scrolls, and the pictures stay large enough. */
+  [data-size=large] .asking[data-step=look] .body { flex: 1 0 auto; }
+  [data-size=large] .asking .looks { min-height: 190px; }
+}
 .look { flex: none; position: relative; border-radius: min(30px, 17.5%) / min(30px, 10.2%); height: 100%; max-height: min(430px, 112cqw); margin: auto 0; aspect-ratio: 9 / 15.4; scroll-snap-align: center; cursor: pointer; scale: .92; transition: scale .3s; }
 .look:has(:checked) { scale: .985; box-shadow: 0 0 0 3px currentColor; }
 .look:has(:focus-visible) { scale: .94; outline: 3px solid var(--focus); outline-offset: 4px; }

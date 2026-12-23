@@ -54,7 +54,7 @@
 /* Nothing to fill in while Clover is out of reach, so no dots either */
 .settings .needs:disabled :is(.fillin b, .digits-in) { border-color: transparent; }
 .settings .needs:disabled .fillin { pointer-events: none; }
-.settings :is(.birth-card, .say) { font: var(--title); font-size: calc(var(--written) * 1.12 * var(--px)); line-height: 1.5; letter-spacing: var(--title-space); text-wrap: balance; }
+.settings :is(.birth-card, .say) { font: var(--title); font-size: min(calc(var(--written) * 1.12 * var(--px)), 14vw); line-height: 1.5; letter-spacing: var(--title-space); text-wrap: balance; }
 .settings :is(.birth-card, .say) .fillin b { font-weight: inherit; white-space: nowrap; border-bottom: 2px dotted var(--dots); }
 .settings .say > span { white-space: nowrap; }
 .settings .digits-in { width: calc(var(--letters) * .6em); min-width: 44px; padding: 0; text-align: center; border-bottom: 2px dotted var(--dots); border-radius: 0; font: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; }

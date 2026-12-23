@@ -7,7 +7,7 @@
   --receipt: #fffdf9; --receipt-ink: #2d2520; --receipt-soft: #766a60; --receipt-key: #f3e9dd;
   --font: ui-rounded, Nunito, 'Nunito Before', system-ui, sans-serif; --veil: rgb(60 34 22 / .4);
   --chief: #c0502a; --chief-ink: #fff; --curve: 32px; --corner: 22px;
-  --title: 700 calc(27 * var(--px))/calc(33 * var(--px)) var(--font); --title-space: -.02em; --figure: 600 calc(72 * var(--px))/1 var(--font); --figure-space: -.03em;
+  --title: 700 min(calc(27 * var(--px)), 10vmin)/min(calc(33 * var(--px)), 12.2vmin) var(--font); --title-space: -.02em; --figure: 600 calc(72 * var(--px))/1 var(--font); --figure-space: -.03em;
 }
 [data-look=bloom][data-time=evening] {
   --page: #4a3c3b; --ink: #fbeadd; --soft: #decdc0;

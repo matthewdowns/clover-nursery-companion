@@ -119,7 +119,7 @@
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
-[data-size^=large] .us .tile > .pair { flex-wrap: wrap; }
+[data-size^=large] .us .tile > .pair, [data-size=large] .us .kept h3 { flex-wrap: wrap; }
 [data-size^=large] .us .tile > .pair button { padding-inline: 10px; }
 .us .block .spoken { padding: 0 11px 20px; }
 .us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: -.025em; }
