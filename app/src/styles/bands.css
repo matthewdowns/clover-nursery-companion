@@ -63,7 +63,7 @@
 .fewer .factual b { font-size: calc(46 * var(--px)); }
 
 /* Without much height, the facts stand on the buttons they belong to, which so have all of the room. */
-@container band (max-height: 15.3em) {
+@container band (max-height: 15.5em) {
   .band .byname { height: 34px; min-height: 0; }
   .band .byname h1 { font-size: calc(24 * var(--px)); line-height: calc(28 * var(--px)); }
   .quilt { height: calc(100% - 34px); gap: 4px 5px; }
@@ -80,12 +80,12 @@
   .factual .opens { display: none; }
 }
 /* A block that's too narrow for a number beside its name has it below. */
-@container band (max-width: 17em) {
+@container band (max-width: 18.5em) {
   .factual { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .band .factual h2 { line-height: calc(20 * var(--px)); }
   .factual b { font-size: calc(24 * var(--px)); line-height: .92; }
 }
-@container band (max-width: 17em) and (max-height: 15.3em) { .band :is(.nap, .diaper, .thing) .buttons button { padding-top: calc(43 * var(--px)); } }
+@container band (max-width: 18.5em) and (max-height: 15.5em) { .band :is(.nap, .diaper, .thing) .buttons button { padding-top: calc(43 * var(--px)); } }
 /* With even less height, as for three children on a small phone, the feed's number stands beside its name too. */
 @container band (max-height: 12.5em) {
   .band .block.fed { display: grid; grid-template: 'lead look' calc(28 * var(--px)) 'detail detail' minmax(0, 1fr) 'buttons buttons' auto / auto minmax(0, 1fr); }

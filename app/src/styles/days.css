@@ -163,7 +163,7 @@
   .days .picture { height: calc(100cqh - var(--top) - var(--bottom)); }
   .days .picture > canvas { height: 100cqh; }
   [data-look=bloom] .days .picture:has(.ofwhom) > header { min-height: 52px; padding-top: 4px; } /* Five weeks still end above the edge. */
-  [data-look=bloom] .days .ofwhom { margin-block: 2px 8px; }
+  [data-look=bloom] .days .ofwhom { margin-block: 0 8px; }
   :where(.days) .picked { margin-right: calc(-1 * var(--right, 0px)); padding-right: var(--right, 0px); } /* Its paper reaches the edge, and nothing else does. */
   :where(.days) .picked, :where(.days) .picked > header { border-radius: 0; }
   :where(.days) .picked .old { display: none; }

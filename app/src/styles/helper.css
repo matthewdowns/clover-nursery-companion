@@ -99,7 +99,7 @@
 [data-look=blocks] .helper .glance { gap: 5px; }
 .helper .glance .block { grid-area: auto; display: grid; grid-template: 'lead buttons' auto 'look buttons' minmax(66px, 1fr) / minmax(0, 1fr) var(--two); gap: 0 8px; padding: 8px; --two: min(38cqw, 190px); }
 .helper .glance .block:not(:has(.buttons)) { grid-template-columns: 1fr 0; }
-.helper .glance .block .lead { grid-area: lead; margin: 5px 0 0 11px; line-height: calc(26 * var(--px)); letter-spacing: -.2px; }
+.helper .glance .block .lead { grid-area: lead; margin: 5px 0 0 11px; line-height: calc(26 * var(--px)); letter-spacing: -.2px; text-wrap: balance; }
 .helper .glance .block .lead b { font-size: calc(21 * var(--px)); letter-spacing: -.3px; }
 .helper .glance .block .digits { grid-area: look; margin: 8px 4px 7px 9px; }
 .helper .glance .block .buttons { grid-area: buttons; margin: 0; grid-template-columns: 1fr; grid-auto-flow: row; grid-auto-rows: 1fr; }
@@ -169,7 +169,6 @@
   .helper .hero:not(.several):has(canvas) .glance { grid-area: glance; }
   .helper .hero:not(.several):has(canvas) .slot { grid-area: slot; }
   .helper .hero:not(.several):has(canvas) .dock { grid-area: dock; }
-  :root:not([data-size=large]) .helper .hero .lead { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .helper .callbar { padding: 5px calc(var(--edge) + var(--right)) calc(7px + var(--bottom)) calc(var(--edge) + var(--left)); }
   .helper .leaflet { padding-left: calc(24px + var(--left)); padding-right: calc(24px + var(--right)); }
   [data-look=hills] .helper .glance { margin-top: 14px; --figures: 6.9cqh; }
