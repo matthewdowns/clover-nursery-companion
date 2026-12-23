@@ -89,7 +89,7 @@ One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`
 
 - **State store:** holds the latest value of everything. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
-- **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over.
+- **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over, or when it can't be read and someone types `storage format`.
 - **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others. No task rests while it holds one, because a request may be waiting for it. The one exception is making the new file system when a parent starts over: no request needs a lock then.
 - **Event queue:** carries one-off happenings between modules, such as "button held 10 s", "time synced" or "power weak".
 

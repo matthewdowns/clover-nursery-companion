@@ -1,0 +1,39 @@
+# Storage that can't be read. Clover erases nothing by itself, and goes on without the records.
+!wait 1
+!http POST /api/v2/join {"code":"$CODE"}
+!expect status 200
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000a0001","kind":"note","at":1798000000,"zone":0,"note":"The heron","d":{}}}]}
+!expect status 200
+storage format
+!expect said Not needed: the storage can be read.
+!garble
+!reset power
+!wait 1
+storage
+!expect said Records: the storage can't be read. Nothing was erased.
+!http GET /api/v2/entries
+!expect status 503
+!expect body "damaged"
+
+# A person types it. The loop goes on meanwhile, so what follows is a planned restart and no watchdog's.
+storage format
+!expect said Trying to read it once more first.
+!wait 1
+!expect said started after restart
+!wait 1
+storage
+!expect said Records: 0
+!expect said room history
+
+# The phone is still in, and what it saves from here on stays.
+!http GET /api/v2/entries
+!expect status 200
+!expect nobody The heron
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000a0002","kind":"note","at":1798000000,"zone":0,"note":"The otter","d":{}}}]}
+!expect status 200
+!reset power
+!wait 1
+storage
+!expect said Records: 1
+!http GET /api/v2/entries
+!expect body The otter

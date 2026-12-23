@@ -1,7 +1,7 @@
 // The task that looks after storage, so the main loop never does: loads the family's log, saves room
 // history and the VOC index's state, saves what's waiting before a planned restart, follows which side a
 // running feed is on, erases the text of entries removed long ago, packs full files, and erases everything when a parent
-// starts over.
+// starts over, or when it can't be read and someone types `storage format`.
 #pragma once
 #include <stdint.h>
 #include <atomic>
@@ -40,11 +40,17 @@ class StoreTask {
   void saveAll() { saveAll_ = true; }
   bool saved() const { return saved_; }
 
+  // The console's `storage format`: CareLog::erase() takes locks that the main loop may not. So the loop asks
+  // here, and looks for the result in each pass. It's there once.
+  void format();
+  bool takeFormatted(CareLog::Erased& result);
+
   uint32_t usedBytes() const { return used_; }  // Of the whole partition, measured each hour
   // The side of any feed that's running: 1 left, 2 right, 3 both, as for a bottle. 0 for none.
   uint8_t feeding() const { return feeding_; }
 
  private:
+  enum class Format : uint8_t { None, Asked, Done };
   static void run(void* self);
   void makeSpace();
   uint32_t erase(uint32_t now);
@@ -61,6 +67,8 @@ class StoreTask {
   std::atomic<bool> kept_ {false};
   std::atomic<bool> saveAll_ {false};
   std::atomic<bool> saved_ {false};
+  std::atomic<Format> format_ {Format::None};
+  CareLog::Erased formatted_ = CareLog::Erased::No;  // Once format_ is Done
   std::atomic<uint32_t> used_ {0};
   std::atomic<uint8_t> feeding_ {0};
   bool began_ = false;

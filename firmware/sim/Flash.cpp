@@ -113,6 +113,11 @@ void eraseFlash() {
   keep(0, image.size());
 }
 
+void garbleFlash() {
+  for (size_t i = 0; i < 2 * sector; ++i) flash()[i] = uint8_t(i * 7);
+  keep(0, 2 * sector);
+}
+
 uint32_t flashErases() { return erases; }
 
 }  // namespace sim

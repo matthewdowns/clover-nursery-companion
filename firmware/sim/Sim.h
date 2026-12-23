@@ -132,6 +132,7 @@ std::string http(const std::string& method, const std::string& uri,
 bool openFlash(const std::string& path);
 void nvsChanged();  // Keeps the settings beside it, as <path>.nvs
 void eraseFlash();
+void garbleFlash();  // Its first two blocks hold nonsense, so nothing can mount it.
 uint32_t flashErases();
 
 // The firmware's own tasks, in Tasks.cpp. One turn each, for those whose delay is over.

@@ -249,6 +249,7 @@ CareLog::Erased CareLog::erase() {
     if (found == 0 && high) return Erased::Readable;
   }
   if (!flash_.format()) return Erased::No;
+  state_ = State::Failed;  // What memory still holds is gone too, until the restart.
   Preferences flash;
   const bool forgotten = flash.begin(markSpace, false, Settings::partition) && flash.clear();
   flash.end();

@@ -172,6 +172,7 @@ void help() {
        "  !router down|up                every network goes out of range, or comes back\n"
        "  !rssi <dBm>                    every network's signal strength\n"
        "  !wipe                          erase the flash, as on a new board\n"
+       "  !garble                        damage the storage, so that it can't be read after the next !reset\n"
        "  !upload good|crash|nowifi|corrupt [wrongkey|badsha|stall]   send an image over Wi-Fi, as\n"
        "                                 tools/v2.py upload --wifi does, signed with the stored key\n"
        "  !http GET|POST <path> [body]   ask the board's API as a phone does. It keeps the token a join\n"
@@ -462,6 +463,9 @@ bool handle(const std::string& raw) {
     sim::nvsChanged();
     sim::eraseFlash();
     note("flash erased");
+  } else if (command == "garble") {
+    sim::garbleFlash();
+    note("storage damaged");
   } else if (command == "http") {
     askApi(words);
   } else if (command == "upload") {

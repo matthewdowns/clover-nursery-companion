@@ -17,7 +17,24 @@ void StoreTask::run(void* self) {
   while (true) vTaskDelay(pdMS_TO_TICKS(static_cast<StoreTask*>(self)->turn(millis())));
 }
 
+void StoreTask::format() {
+  if (format_ == Format::None) format_ = Format::Asked;
+}
+
+bool StoreTask::takeFormatted(CareLog::Erased& result) {
+  if (format_ != Format::Done) return false;
+  result = formatted_;
+  format_ = Format::None;
+  return true;
+}
+
 uint32_t StoreTask::turn(uint32_t now) {
+  if (format_ == Format::Asked) {
+    std::lock_guard<std::mutex> hold(care_.lock());
+    formatted_ = care_.erase();
+    format_ = Format::Done;
+    return 1;
+  }
   if (saveAll_ && !saved_) {
     const BoardReport board = state_.board();
     if (care_.state() != CareLog::State::Erasing) room_.flush(board.time, now, true);

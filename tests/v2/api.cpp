@@ -1578,6 +1578,66 @@ void strangeStartOverTests() {
   assert(clover.access.add(grantOf(Role::Parent, 1), start, token, who) == Outcome::Done && who.phone == 2);
 }
 
+// The console's `storage format`. The main loop asks while it holds the gate, and the store task does it.
+CareLog::Erased format(Board& clover) {
+  CareLog::Erased erased, again;
+  {
+    std::lock_guard<std::mutex> pass(flashGate());
+    clover.task.format();
+    clover.task.format();  // Typed twice
+    assert(!clover.task.takeFormatted(erased));
+  }
+  clover.task.turn(clover.now);
+  assert(clover.task.takeFormatted(erased) && !clover.task.takeFormatted(again));
+  const long operations = board::chip.operations;
+  clover.task.turn(clover.now);
+  assert(!clover.task.takeFormatted(again) && board::chip.operations == operations);
+  return erased;
+}
+
+void formatTests() {
+  board::blank();
+  {
+    Board clover;
+    assert(clover.save(create(a, R"("kind":"note")")) == "saved");
+    assert(format(clover) == CareLog::Erased::Readable && clover.get("entries") == 200 && clover.says(a));
+  }
+  // A fault that passed since the start: the records are there again after the restart.
+  board::chip.failReads = {0, 4096};
+  {
+    Board clover;
+    assert(clover.get("entries") == 503);
+    board::power();
+    assert(format(clover) == CareLog::Erased::Readable);
+  }
+  // Storage that fails while Clover runs. Phones still get what memory holds, also if flash won't be erased.
+  {
+    Board clover;
+    assert(clover.get("entries") == 200 && clover.says(a));
+    for (size_t i = 0; i < 2 * 4096; ++i) board::chip.bytes[i] = uint8_t(i * 7);
+    assert(clover.save(create(b, R"("kind":"note")")) == "507" && clover.files.state() == Flash::State::Damaged);
+    board::chip.failFrom = 0;
+    board::chip.failCount = 1000000;
+    assert(format(clover) == CareLog::Erased::No && clover.get("entries") == 200 && clover.says(a));
+    board::power();
+    // The restart that follows waits for what's to be saved, and until then nothing goes to the new storage.
+    assert(format(clover) == CareLog::Erased::Yes && clover.get("entries") == 503);
+    const auto bytes = board::chip.bytes;
+    const auto nvs = board::nvs;
+    assert(clover.save(create(b, R"("kind":"note")")) == "503");
+    for (int i = 0; i < 100; ++i) clover.task.turn(clover.now += 60 * 60 * 1000);
+    clover.task.saveAll();
+    clover.task.turn(clover.now);
+    assert(clover.task.saved() && board::chip.bytes == bytes && board::nvs == nvs);
+  }
+  // Started afresh, and nothing of the old log is missed. A restart asked for in the same moment waits its turn.
+  Board clover;
+  assert(clover.get("hello") == 200 && clover.says("\"state\":\"ready\"") && clover.care.missing() == 0);
+  assert(clover.get("entries") == 200 && !clover.says(a) && clover.save(create(b, R"("kind":"note")")) == "saved");
+  clover.task.saveAll();
+  assert(format(clover) == CareLog::Erased::Readable && clover.task.saved());
+}
+
 // The power goes at every flash operation of starting over, NVS writes too, and again at every one of
 // finishing it afterwards.
 void startOverCutTests() {
@@ -2464,6 +2524,7 @@ int main() {
   droppedTests();
   startOverTests();
   strangeStartOverTests();
+  formatTests();
   startOverCutTests();
   startOverFailTests();
   keptTests();

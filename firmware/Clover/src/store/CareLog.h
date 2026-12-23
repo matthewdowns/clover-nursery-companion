@@ -57,7 +57,7 @@ class CareLog {
   void begin(uint32_t (*random)());
   void loadSome();
   // Erases storage that can't be read, once a person has asked, before a restart. It's tried once more
-  // first, because a passing fault mustn't cost a family its records.
+  // first, because a passing fault mustn't cost a family its records. On the store task. Needs lock().
   enum class Erased : uint8_t { Yes, No, Readable };
   Erased erase();
 

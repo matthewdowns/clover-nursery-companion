@@ -475,14 +475,8 @@ void cmdStorage(Print& out, const char* args) {
       out.println("Not needed: the storage can be read.");
       return;
     }
-    switch (care.erase()) {
-      case CareLog::Erased::Yes: out.println("Storage erased. Restarting."); break;
-      case CareLog::Erased::Readable: out.println("It can be read again, so nothing was erased. Restarting."); break;
-      case CareLog::Erased::No:
-        out.println("The storage couldn't be erased. The flash chip may be faulty.");
-        return;
-    }
-    restartSoon();
+    out.println("Trying to read it once more first.");
+    storeTask.format();  // formatDone() has the rest.
     return;
   }
   if (*args) {
@@ -640,6 +634,20 @@ void webTurn(uint32_t now) {
   }
 }
 
+// The store task has done what `storage format` asked for.
+void formatDone() {
+  CareLog::Erased erased;
+  if (!storeTask.takeFormatted(erased)) return;
+  switch (erased) {
+    case CareLog::Erased::Yes: Serial.println("Storage erased. Restarting."); break;
+    case CareLog::Erased::Readable: Serial.println("It can be read again, so nothing was erased. Restarting."); break;
+    case CareLog::Erased::No:
+      Serial.println("The storage couldn't be erased. The flash chip may be faulty.");
+      return;
+  }
+  restartSoon();
+}
+
 void restartWhenSaved(uint32_t now) {
   if (updates.restartDue(now) && !restarting) {
     Serial.println("Restarting into the new firmware.");
@@ -719,6 +727,7 @@ void loop() {
 
   console.tick();
   webTurn(now);
+  formatDone();
   restartWhenSaved(now);
   health.loopTook(micros() - started);
 }
