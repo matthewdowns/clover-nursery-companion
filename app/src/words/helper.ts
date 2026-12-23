@@ -15,6 +15,7 @@ export const helper = {
   howTo: 'How we do things', numbers: 'Numbers',
   medicine: 'Medicine', noDose: 'Nothing logged in the past 24 hours.', mayMiss: 'This may not show what others logged.', dose: 'Write down a dose',
   own: 'What you wrote down', change: 'Tap one to change it or take it back.', rest: 'Show all',
+  also: 'Something else', isWet: 'Wet', isDirty: 'Dirty', stop: 'Stop', bottle: 'Bottle', undo: 'Undo', putBack: 'Put back',
   looks: 'Look', text: 'Text', usual: 'Usual', larger: 'Larger', largest: 'Largest', dark: 'Dark colors', lights: 'The lights',
 } as const
 

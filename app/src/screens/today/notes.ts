@@ -1,11 +1,13 @@
 // The one line that may stand in the slot when nothing else does. It leaves once it has been opened, and at most
 // three come in a day.
 import { batch, computed, effect, signal } from '@preact/signals'
+import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
 import { newsOf, stayedComfortable, type News } from '../../day/news.ts'
-import { child, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
+import { child, children, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
+import { nameFor, together } from '../../words/children.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
 import { receipt } from './acts.ts'
 
@@ -55,6 +57,12 @@ async function askRoom({ id, from, to }: News & { is: 'slept' }) {
   }
 }
 
+// Those who were born on the same day as whoever is in the picture have their months together.
+const sameDay = computed(() => {
+  const all = children.value.filter(({ born }) => born && born === child.value?.born)
+  return all.length > 1 ? together(all.map(nameFor)) : ''
+})
+
 export interface Note extends NewsWords {
   id: string
 }
@@ -62,7 +70,7 @@ const itemOf = (one: Entry) => (one.kind === 'custom' && items.value.find(({ id 
 export const note = computed((): Note | undefined => {
   const one = news.value
   if (!one) return undefined
-  return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: child.value?.name || 'the baby', local: local.value, comfortable: comfortable.value, country: family.value.country }) }
+  return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), local: local.value, comfortable: comfortable.value, country: family.value.country }) }
 })
 // A turn stays until somebody has it.
 export const opened = (one: Note) => { if (!one.id.startsWith('turn:')) leave(one.id) }

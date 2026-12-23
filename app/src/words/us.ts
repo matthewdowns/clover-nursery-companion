@@ -4,6 +4,7 @@ import { yearsAt, type Way } from '../day/letters.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
 import { isQuiet, type Quiet } from '../day/night.ts'
 import type { Between, Ready } from '../day/us.ts'
+import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, title } from './entries.ts'
 import { age, ageAt, clockTime, fullDate, many, when, type Local, type Piece } from './time.ts'
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
@@ -14,7 +15,7 @@ export const us = {
 } as const
 
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
-export const together = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? '')
+export { together }
 
 // A long name would push the button beside it away.
 export const heartFor = ([name, ...more]: readonly string[]) => (name && name.length <= 10 && !more.length ? `Send ${name} a heart` : 'Send a heart')
@@ -62,12 +63,12 @@ export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | und
 export const sentWords = (sent: Sending, save: SaveState | undefined, to: string): Lines =>
   ({ big: heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong ? {} : { more: us.words }) })
 
-// "11 weeks of Wren"
+// "11 weeks of Wren". Of more than one, it's how long they've all been here.
 export function livedWith(children: readonly Child[], now: number, local: Local): string {
-  const names = together(children.map((one) => one.name).filter(Boolean))
-  const born = children[0]?.born
-  if (!born) return `Waiting for ${names || 'the baby'}`
-  const old = age(born, now, local)
+  const [here, waited] = [children.filter((one) => one.born), children.filter((one) => !one.born)]
+  const names = together((waited.length ? waited : here).map((one) => one.name).filter(Boolean))
+  if (waited.length || !here.length) return `Waiting for ${names || 'the baby'}`
+  const old = age(here.map((one) => one.born!).sort().at(-1)!, now, local)
   return !names ? old : old.startsWith('Born') ? `${names} ${children.length > 1 ? 'are' : 'is'} here` : `${old} of ${names}`
 }
 
@@ -121,14 +122,15 @@ export function factsOf(here: Here, night: boolean, beside = false): Fact[] {
   return facts
 }
 
-// What else is there for whoever takes over
-export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Ready, now: number, local: Local, night: boolean): Fact[] {
+// What else is there for whoever takes over. With more than one child, it says whose medicine that was.
+export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Ready, now: number, local: Local, night: boolean, whose: (one: Entry) => string = () => ''): Fact[] {
+  const whole = (words: string) => words.replace(/(\d) /g, '$1\u00a0') // A number stays with its unit.
   const more = (name: string, words: string, small?: string): Fact => ({ about: 'more', name, big: [{ n: words, unit: '' }], ...(small ? { small } : {}) })
   const [inFridge, inFreezer] = [fridge && `${amount(fridge, local)} in the fridge`, freezer && `${amount(freezer, local)} in the freezer`]
   return [
-    ...medicines.map((one) => more('Medicine', title(one), [when(one.at, now, local), !night && lower(details(one, now, local))].filter(Boolean).join(', '))),
+    ...medicines.map((one) => more('Medicine', forOne(title(one), whose(one)), whole([when(one.at, now, local), !night && lower(details(one, now, local))].filter(Boolean).join(', ')))),
     ...(inFridge || inFreezer ? [more('Milk', inFridge || String(inFreezer), inFridge && inFreezer ? `and ${inFreezer}` : '')] : []),
-    ...pinned.map((one) => more('Note', one.note ?? '')),
+    ...pinned.map((one) => more('Note', one.note ?? '', whose(one) && `for ${whose(one)}`)),
   ]
 }
 
@@ -185,10 +187,10 @@ export function letterRow({ at, d: { text = '', to, opens = 0 } }: Entry<'letter
   return { big: begins.length > 72 ? `${begins.slice(0, 70).trim()}…` : begins, small: [whose, fullDate(at, local)].filter(Boolean).join(', ') }
 }
 
-// "December 14, 2026, at 10 weeks"
-export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, local: Local, timed = false): string {
+// "December 14, 2026, at 10 weeks". `whose` where there's more than one child.
+export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, local: Local, timed = false, whose = ''): string {
   const old = child?.born ? age(child.born, at, local) : ''
-  return [fullDate(at, local), timed && clockTime(at, local), /^\d/.test(old) && `at ${old}`].filter(Boolean).join(', ')
+  return [whose, fullDate(at, local), timed && clockTime(at, local), /^\d/.test(old) && `at ${old}`].filter(Boolean).join(', ')
 }
 
 // ---- Firsts and photos ----

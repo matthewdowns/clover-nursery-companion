@@ -28,7 +28,15 @@ const screens: Partial<Record<State, string[]>> = {
   asleep: ['', 'entry/{sleep}'],
   helper: ['', 'lights', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note'],
   nosleep: [''], busy: [''], empty: ['', 'book'], waiting: ['', 'born', 'book', 'cover', 'printed'], day4: ['', 'book', 'month/1'], new: [''], join: [''],
-  away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'], twins: ['', 'book'],
+  away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'],
+  // More than one child
+  twins: [
+    '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
+    'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book', 'settings/family', 'data', 'clover',
+    'us', 'turn', 'away/1797904800', 'letter', 'first', 'first/{first}', 'photo',
+  ],
+  twinshelper: ['', 'entry/{bottle}', 'medicine'],
+  siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11', 'settings/family', 'us'],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
 // What stands beside each other once there's room for it. The sheets look the same there as on a phone.
@@ -51,7 +59,7 @@ async function open(address: string) {
 
 describe('every screen', { concurrency: 6 }, () => {
   for (const look of tested) for (const [time, at] of Object.entries(times)) {
-    test(`${look} by ${time}`, { timeout: 180_000 * patience }, async () => {
+    test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
       await Promise.all(sizes.map(({ of, ...phone }) => visit({ look, ...phone }, async (page) => {
         page.on('pageerror', (error) => wrong.push(error.message))

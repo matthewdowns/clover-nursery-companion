@@ -1,4 +1,5 @@
 // What we track: everything there is to log, as More shows it. A tap puts one out, and another brings it back.
+import { several } from '../../children.ts'
 import { type Kind, type WayToFeed, waysToFeed } from '../../core/index.ts'
 import { child, cries, family, items, off, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
@@ -41,7 +42,7 @@ export function Track() {
   return (
     <Sheet title={pages.track} kind="settings">
       <Choice
-        title={howFed(child.value?.name ?? '', !child.value?.born)} options={waysToFeed.map((value) => ({ value, name: ways[value] }))}
+        title={howFed(child.value?.name ?? '', !child.value?.born, several.value)} options={waysToFeed.map((value) => ({ value, name: ways[value] }))}
         value={family.value.feeds} onChange={(is: WayToFeed) => void share('feeds', 'family', { feeds: is })}
       />
       <Kept of="feeds" />

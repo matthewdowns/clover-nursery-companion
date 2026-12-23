@@ -18,10 +18,13 @@ export function textsOf(one: Entry, itemName = ''): string[] {
   return there([name, one.kind === 'solids' ? one.d.foods : one.kind === 'medicine' ? one.d.reason : one.kind === 'visit' ? one.d.with : one.kind === 'sleep' ? one.d.place : '', ...sentencesOf(one)])
 }
 
-export function matches(one: Entry, words: readonly string[], itemName = '', who = ''): boolean {
+// A child's name finds what was written about them, not each of their feeds.
+export function matches(one: Entry, words: readonly string[], itemName = '', who = '', whose = ''): boolean {
   if (!words.length) return true
   const all = [...textsOf(one, itemName), everyday.has(one.kind) ? '' : who].map(plain)
-  return words.every((word) => all.some((text) => text.includes(word)))
+  const says = (word: string) => all.some((text) => text.includes(word))
+  const isTheirs = (word: string) => plain(whose).split(' ').some((name) => name.startsWith(word))
+  return words.every((word) => says(word) || isTheirs(word)) && (!everyday.has(one.kind) || !!one.note || words.some(says))
 }
 
 export interface Part { text: string; hit: boolean }

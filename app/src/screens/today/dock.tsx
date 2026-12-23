@@ -1,24 +1,30 @@
 // The buttons. Hills and Bloom share all of them, and Blocks has its own.
 import { computed } from '@preact/signals'
+import { nextSideFor, numberInView, several } from '../../children.ts'
 import type { Entry, Kind } from '../../core/index.ts'
-import { canChange, clover, family, feeding, here, may, noFeeds, off, tiles } from '../../state.ts'
+import { during } from '../../day/log.ts'
+import { canChange, clover, family, here, may, noFeeds, off, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
+import { lower } from '../../words/entries.ts'
 import {
-  diaperTile, diaperToTell, type FeedAct, feedSay, keys, mainName, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
+  type BelowAct, diaperTile, diaperToTell, type FeedAct, feedSay, type Here, keys, mainName, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
 } from '../../words/today.ts'
 import { things } from '../things.ts'
 import { asking, diaper, fallAsleep, feed, other, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
 import { Over } from './corners.tsx'
+import { Lines } from './shelves.tsx'
 
-export const feeds = computed(() => {
+export function feedsOf(here: Here, number: number) {
   const can = may.value
-  if (!can) return feedSay(here.value, family.value)
+  const next = several.value ? nextSideFor(number) : undefined
+  if (!can) return feedSay(here, family.value, next)
   // A helper can stop a feed that someone else started, if they may log its kind. Nothing else about it is theirs to change.
-  const { log } = here.value
-  const say = feedSay({ ...here.value, log: { ...log, feeds: log.feeds.filter((one) => !one.running || can.has(one.kind)) } }, family.value)
-  return { ...say, beside: say.beside.filter(({ act }) => (act === 'bottle' ? can.has('bottle') : act !== 'switch' || canChange(feeding.value!))) }
-})
+  const { log, now } = here
+  const say = feedSay({ ...here, log: { ...log, feeds: log.feeds.filter((one) => !one.running || can.has(one.kind)) } }, family.value, next)
+  return { ...say, beside: say.beside.filter(({ act }) => (act === 'bottle' ? can.has('bottle') : act !== 'switch' || canChange(during(log.feeds, now)!))) }
+}
+export const feeds = computed(() => feedsOf(here.value, numberInView.value))
 
 export function press(act: FeedAct, suggested = false) {
   switch (act) {
@@ -28,13 +34,13 @@ export function press(act: FeedAct, suggested = false) {
     case 'tube': return void feed(act)
     case 'stop': return void stopFeed()
     case 'switch': return void switchSide()
-    case 'side': asking.value = { at: clover.now() }; return
+    case 'side': asking.value = { at: clover.now(), of: numberInView.value }; return
     case 'ask': return open('feed')
     case 'amount': return open('amount')
   }
 }
 
-function Sign({ act }: { act: FeedAct }) {
+export function Sign({ act }: { act: FeedAct }) {
   switch (act) {
     case 'left': return <>L</>
     case 'right': return <>R</>
@@ -66,34 +72,34 @@ export function FeedButtons() {
 }
 
 // The two below it, as the family chose: what each says, the entry it's about, and its buttons
-interface Below {
+export interface Below {
   kind: string
   tile: Tile
   of: Entry | undefined
-  buttons: { name: string; label?: string; icon?: IconName; press: () => void }[]
+  buttons: { act: BelowAct; label?: string; icon?: IconName; press: () => void }[]
 }
-export const below = computed((): Below[] => tiles.value.flatMap((kind): Below[] => {
+export const belowOf = (here: Here): Below[] => tiles.value.flatMap((kind): Below[] => {
   if (off.value.has(kind as Kind)) return []
   if (kind === 'diaper') {
-    const buttons = [{ name: keys.wet, press: () => void diaper('wet') }, { name: keys.dirty, press: () => void diaper('dirty') }]
-    return [{ kind, tile: diaperTile(here.value), of: diaperToTell(here.value), buttons }]
+    return [{ kind, tile: diaperTile(here), of: diaperToTell(here), buttons: [{ act: 'wet', press: () => void diaper('wet') }, { act: 'dirty', press: () => void diaper('dirty') }] }]
   }
   if (kind === 'sleep') {
-    const tile = sleepTile(here.value)
-    const button = tile.asleep ? { name: keys.awake, icon: 'sun' as const, press: () => void wakeUp() } : { name: keys.asleep, icon: 'moon' as const, press: () => void fallAsleep() }
-    return [{ kind, tile, of: sleepToTell(here.value), buttons: [button] }]
+    const tile = sleepTile(here)
+    return [{ kind, tile, of: sleepToTell(here), buttons: [tile.asleep ? { act: 'awake', icon: 'sun', press: () => void wakeUp() } : { act: 'asleep', icon: 'moon', press: () => void fallAsleep() }] }]
   }
   const thing = things.find((one) => one.kind === kind)
   if (!thing) return []
   const { icon, sheet, entry } = thing
-  const [tile, of] = [otherTile(thing.kind, here.value), otherToTell(thing.kind, here.value)]
-  const name = of?.running ? keys.stop : entry?.running ? keys.start : keys.add
+  const [tile, of] = [otherTile(thing.kind, here), otherToTell(thing.kind, here)]
+  const act = of?.running ? 'stop' : entry?.running ? 'start' : 'add'
   const press = () => void (of?.running ? stop(of) : sheet ? open(sheet) : other(entry!))
-  return [{ kind, tile, of, buttons: [{ name, label: `${name} ${tile.name.toLowerCase()}`, icon, press }] }]
-}))
+  return [{ kind, tile, of, buttons: [{ act, label: `${keys[act]} ${lower(tile.name)}`, icon, press }] }]
+})
+export const below = computed(() => belowOf(here.value))
 
 export const Dock = () => (
   <div class="dock">
+    <Lines />
     {!noFeeds.value && <FeedButtons />}
     <div class="tiles">
       {below.value.map(({ kind, tile, of, buttons }) => (
@@ -103,7 +109,7 @@ export const Dock = () => (
             <Over of={of} />
           </div>
           <div class="pair">
-            {buttons.map(({ name, label, icon, press }) => <button key={name} aria-label={label} onClick={press}>{icon && <Icon name={icon} size={20} />}{name}</button>)}
+            {buttons.map(({ act, label, icon, press }) => <button key={act} aria-label={label} onClick={press}>{icon && <Icon name={icon} size={20} />}{keys[act]}</button>)}
           </div>
         </section>
       ))}

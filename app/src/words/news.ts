@@ -1,7 +1,8 @@
 // The one line that may stand in the slot when nothing else does
-import { isFeed, type Entry, type Kind } from '../core/index.ts'
+import { childrenOf, isFeed, type Entry, type Kind } from '../core/index.ts'
 import { countFeeds } from '../day/log.ts'
 import type { News } from '../day/news.ts'
+import { forOne } from './children.ts'
 import { lower, oneOf, upper } from './entries.ts'
 import { clockTime, many, type Local } from './time.ts'
 
@@ -9,18 +10,20 @@ export interface Told {
   nameOf: (person: number | undefined) => string
   itemOf?: (one: Entry) => string // What the family calls one of its own kinds
   baby: string
+  whose?: (one: Entry) => string // With more than one child
+  both?: string // Two who have their day together
   local: Local
   comfortable?: boolean // The room was, all night.
   country?: string | null
 }
 
 // "Ash changed Wren at 12:40."
-export function meanwhile(entry: Entry, by: string, baby: string, local: Local, itemName = ''): string {
+export function meanwhile(entry: Entry, by: string, baby: string, local: Local, itemName = '', whose = ''): string {
   const at = clockTime(entry.at, local)
   if (entry.kind === 'diaper') return `${by} changed ${baby} at ${at}.`
   if (isFeed(entry.kind)) return `${by} fed ${baby} at ${at}.`
   if (entry.kind === 'sleep') return `${baby} fell asleep at ${at}.`
-  return `${by} logged ${oneOf(entry, itemName)} at ${at}.`
+  return `${by} logged ${forOne(oneOf(entry, itemName), whose)} at ${at}.`
 }
 
 export const numbers = ['no', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
@@ -28,8 +31,11 @@ const counted = (n: number, one: string) => `${numbers[n] ?? n} ${one}${n === 1 
 
 // "Two feeds, a diaper, a nap and Vitamin D". Whatever has a name is called by it, so that nobody has to wonder.
 export function counts(entries: readonly Entry[], itemOf: Told['itemOf'] = () => ''): string {
-  const of = (kind: Kind) => entries.filter((one) => one.kind === kind).length
-  const feeds = countFeeds(entries.filter((one) => isFeed(one.kind)).sort((a, b) => a.at - b.at))
+  // What two of them had at once, each of them had.
+  const each = [...new Set(entries.flatMap(childrenOf))].map((child) => entries.filter((one) => childrenOf(one).includes(child)))
+  const sum = (count: (its: readonly Entry[]) => number) => each.reduce((all, its) => all + count(its), 0)
+  const of = (kind: Kind) => sum((its) => its.filter((one) => one.kind === kind).length)
+  const feeds = sum((its) => countFeeds(its.filter((one) => isFeed(one.kind)).sort((a, b) => a.at - b.at)))
   const named = new Map<string, number>()
   for (const one of entries) {
     if (isFeed(one.kind) || one.kind === 'diaper' || one.kind === 'sleep') continue
@@ -81,13 +87,14 @@ export interface NewsWords {
   book?: boolean // It's in the Book.
 }
 
-export function newsWords(news: News, { nameOf, itemOf = () => '', baby, local, comfortable, country }: Told): NewsWords {
+export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose = () => '', both, local, comfortable, country }: Told): NewsWords {
+  const theirs = (one: Entry) => whose(one) || baby
   const by = (one: Entry) => nameOf(one.by) || 'Someone'
   switch (news.is) {
     case 'turn': return { words: news.turn.d.text ? `${by(news.turn)}: “${news.turn.d.text}”` : `${by(news.turn)} says it’s your turn.`, open: `turn/${news.turn.id}` }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
     case 'sleepy': return { words: `Feeling sleepy? Not on the ${country === 'GB' ? 'sofa' : 'couch'} or armchair.`, open: 'sleepy' }
-    case 'latest': return { words: meanwhile(news.entry, by(news.entry), baby, local, itemOf(news.entry)), open: `entry/${news.entry.id}` }
+    case 'latest': return { words: meanwhile(news.entry, by(news.entry), theirs(news.entry), local, itemOf(news.entry), whose(news.entry)), open: `entry/${news.entry.id}` }
     case 'slept': {
       const name = nameOf(news.by)
       const first = name ? `${name} had this one. ${counts(news.entries, itemOf)}.` : `${counts(news.entries, itemOf)} in the night.`
@@ -96,7 +103,7 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, local, 
     case 'away': {
       const [one] = news.entries
       return one && news.entries.length === 1
-        ? { words: meanwhile(one, by(one), baby, local, itemOf(one)), open: `entry/${one.id}` }
+        ? { words: meanwhile(one, by(one), theirs(one), local, itemOf(one), whose(one)), open: `entry/${one.id}` }
         : { words: `${news.entries.every(({ by }) => by === one?.by) && one ? `${by(one)} logged` : 'While you were away:'} ${lower(counts(news.entries, itemOf))}.`, open: `away/${news.from}` }
     }
     case 'back': return { words: 'Lovely to see you.' }
@@ -105,7 +112,7 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, local, 
     case 'letter': return { words: news.toYou ? `A letter from ${by(news.letter)}.` : `A letter to ${news.letter.d.to || baby} has opened.`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: news.heart.d.text ? `${by(news.heart)}: “${news.heart.d.text}”` : `A heart from ${by(news.heart)}.`, open: `heart/${news.heart.id}` }
     case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} has got it.`, open: `turn/${news.turn.id}` }
-    case 'month': return { words: `${baby} is ${many(news.months, 'month')} old today. It’s all in the Book.`, book: true }
+    case 'month': return { words: `${both ? `${both} are` : `${baby} is`} ${many(news.months, 'month')} old today. It’s all in the Book.`, book: true }
     case 'firstDay': return { words: news.day ? `Day ${news.day}. What to expect.` : 'The very first day. What to expect.', open: 'expect' }
     case 'settled': return { words: 'Is feeding settled? You can stop counting whenever you like.' }
     case 'thisDay': return { words: `${spanWords(news.months)}: ${lower(news.first.d.title ?? '')}.`, open: `first/${news.first.id}` }

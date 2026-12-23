@@ -1,9 +1,10 @@
 // Flicking through the diary: what was written down by hand, newest first, and one tap from any line to its day.
 import { batch, computed, signal } from '@preact/signals'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
-import { ApiError, type Entry, type Kind } from '../../core/index.ts'
-import { isDaily } from '../../day/log.ts'
-import { child, clover, items, local, now } from '../../state.ts'
+import { numberInView, several, turnTo, whose } from '../../children.ts'
+import { ApiError, childrenOf, type Entry, type Kind } from '../../core/index.ts'
+import { isDaily, isFamilys, isOfDays } from '../../day/log.ts'
+import { clover, items, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -43,7 +44,7 @@ const chipOf = (one: Entry) => (one.kind === 'custom' ? one.d.what : one.kind)
 const known = computed(() => {
   const all = new Map(found.value)
   for (const { entry } of clover.entries.value.values()) all.set(entry.id, entry)
-  return [...all.values()].filter((one) => isDaily(one, child.value?.number ?? 1)).sort((a, b) => b.at - a.at)
+  return [...all.values()].filter((one) => (several.value ? isOfDays(one) : isDaily(one, numberInView.value))).sort((a, b) => b.at - a.at)
 })
 const chips = computed(() => {
   const used = new Set(known.value.map(chipOf))
@@ -51,7 +52,7 @@ const chips = computed(() => {
 })
 // With nothing typed and nothing picked, these are the pages that someone wrote in.
 const results = computed(() => known.value.filter((one) =>
-  (chip.value ? chipOf(one) === chip.value : words.value.length || one.note || one.kind === 'first' || one.kind === 'visit') && matches(one, words.value, itemOf(one)?.name, whoOf(one))))
+  (chip.value ? chipOf(one) === chip.value : words.value.length || one.note || one.kind === 'first' || one.kind === 'visit') && matches(one, words.value, itemOf(one)?.name, whoOf(one), whose(one))))
 
 // A daily vitamin would fill pages. What's written in the same words more than three times stands only once in each month.
 const lines = computed(() => {
@@ -59,7 +60,7 @@ const lines = computed(() => {
   const all = results.value.map((one) => {
     const month = monthName(one.at, now.peek(), local.value)
     const said = inList(one, now.peek(), local.value, itemOf(one))
-    const key = one.note ? one.id : [month, ...said].join('\n')
+    const key = one.note ? one.id : [month, whose(one), ...said].join('\n')
     times.set(key, (times.get(key) ?? 0) + 1)
     return { one, month, said, key }
   })
@@ -99,6 +100,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
   const n = dayNumber(one.at)
   const [date, weekday] = diaryDate(one.at, local.value)
   const go = () => {
+    if (several.value && !isFamilys(one) && !childrenOf(one).includes(numberInView.value)) turnTo(childrenOf(one)[0]!)
     lit.value = { id: one.id, day: n }
     goBeyond(dateOf(n))
   }
@@ -115,7 +117,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
         <span>
           {name && <><b><Marked text={name} /></b><Small all={[more]} /></>}
           {sentencesOf(one).map((text) => <q key={text}><Marked text={text} /></q>)}
-          <Small all={[name ? '' : more, whoOf(one)]} />
+          <Small all={[whose(one), name ? '' : more, whoOf(one)]} />
         </span>
       </button>
       {!!same && <button class="same" onClick={unfold}>{moreLike(same)}</button>}

@@ -28,6 +28,13 @@ test('a child has a birthday only if it is a real day', () => {
   assert.equal(childOf(entry('child', { bornAt: 1440 }, 1)).bornAt, null)
 })
 
+test('how a child is told apart is a few letters, and never more', () => {
+  const mark = (value: unknown) => childOf(entry('child', { mark: value }, 1)).mark
+  assert.deepEqual(['Green hat', '  Green hat ', undefined, 7].map(mark), ['Green hat', 'Green hat', '', ''])
+  assert.equal(mark('The one with the smaller ears').length, 24)
+  assert.equal([...mark('🟢'.repeat(30))].length, 24) // Whole signs, and never half of one
+})
+
 test('a family that has chosen nothing still has everything a screen needs', () => {
   assert.deepEqual(familyOf(undefined), { feeds: 'see', country: null, room: usualRoom, paused: false, flowers: true, dedication: '' })
   assert.deepEqual(familyOf(entry('family', { feeds: 'spoon', country: 'usa', room: [30, 10], paused: 'yes', flowers: 0 })), familyOf(undefined))

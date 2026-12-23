@@ -1,15 +1,18 @@
 // Blocks: a colour for each thing, and numbers as large as they'll go. It's all plain HTML.
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import { onLines, shelved, shelves } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, told } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { mainName, type Tile } from '../../words/today.ts'
+import { keys, mainName, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
+import { Bands } from './bands.tsx'
 import { Baby, Over, Room } from './corners.tsx'
 import { below, feeds, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
+import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingButtons } from './waiting.tsx'
 
@@ -42,7 +45,7 @@ const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one)
 
 // The headings say the same in full, so nobody hears these. `of` is the entry they're about. Digits that stand beside
 // others are given all of them as `like`, and then they're all as large as the widest can be.
-const aTime: Piece[][] = [[{ n: '00:00', unit: 'pm' }]] // While looking back, 9:54 and 10:45 are as large.
+export const aTime: Piece[][] = [[{ n: '00:00', unit: 'pm' }]] // While looking back, 9:54 and 10:45 are as large.
 export function Digits({ pieces, ago = false, of, like }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined; like?: readonly Piece[][] }) {
   const zeros = (like ? widest(like) : pieces).map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
@@ -62,10 +65,15 @@ export function Words({ words }: { words: string }) {
 // "1 h 02", without the last unit
 export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
 
+export const kindOf = (kind: string) => (kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing')
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
+
+// An older one, or somebody who isn't there yet, stands on a line above everything.
+const Others = () => (onLines.value.length > 0 || ours.value.length > 0) && <div class="olders"><Lines /></div>
 
 const Waiting = () => (
   <section aria-label={places.today} class="page today waiting">
+    <Others />
     <section class="block fed">
       <h1 class="unseen">{say.value.big}</h1>
       <Words words={say.value.big} />
@@ -75,9 +83,17 @@ const Waiting = () => (
   </section>
 )
 
+const Several = () => (
+  <section aria-label={places.today} class="page today shelved" style={{ '--bands': shelves.value.length }}>
+    <Others />
+    <Bands />
+    <Slot><Room /></Slot>
+  </section>
+)
+
 export function BlocksToday() {
-  if (expecting.value) return <Waiting />
-  return <Today />
+  if (shelved.value) return <Several />
+  return expecting.value ? <Waiting /> : <Today />
 }
 
 function Today() {
@@ -90,6 +106,7 @@ function Today() {
   const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
   return (
     <section aria-label={places.today} class={`page today ${['none', 'fewer'][below.value.length] ?? ''}`}>
+      <Others />
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
         {s.pieces.length > 0 && <p class="detail">{s.brief ?? s.more}</p>}
@@ -107,10 +124,10 @@ function Today() {
         )}
       </section>
       {below.value.map(({ kind, tile, of, buttons }, i) => (
-        <section class={`block ${kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing'}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
+        <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
           <Name {...tile} />
           {tile.pieces.length > 0 && <Digits pieces={short(tile.pieces)} like={pair} of={of} />}
-          <div class="buttons">{buttons.map(({ name, label, press }) => <button key={name} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{name}</button>)}</div>
+          <div class="buttons">{buttons.map(({ act, label, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{keys[act]}</button>)}</div>
         </section>
       ))}
       <Slot><Room /></Slot>

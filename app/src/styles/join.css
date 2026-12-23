@@ -96,6 +96,20 @@
 .letin .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
 [data-time=night] .letin .qr { background: var(--chief); fill: #000; }
 
+/* Two names, one under the other, each on a line of its own */
+.asking .naming.twain { display: grid; }
+.asking .naming.twain .aside { margin-top: 10px; }
+[data-look=hills] .asking .naming.twain { border-bottom: 0; }
+[data-look=hills] .asking .naming.twain input { border-bottom: 1.5px solid rgb(255 255 255 / .5); }
+[data-look=hills] .asking .naming.twain input + input { margin-top: 6px; }
+[data-look=blocks] .asking .naming.twain { display: flex; flex-direction: column; }
+[data-look=blocks] .asking .naming.twain .aside { margin: 12px 0 0; }
+[data-look=blocks] .asking .naming.twain input { font-size: min(calc(84 * var(--px)), var(--wide) * 1.96 / var(--letters, 11)); }
+.asking .body .aside { margin-top: 8px; }
+.asking .calendar.aside { display: block; width: fit-content; margin-top: 0; padding: 11px 0; }
+.asking .calendar.aside span { text-decoration: underline 1px; text-underline-offset: .2em; }
+[data-look=bloom] .asking .calendar.aside { margin-inline: auto; }
+
 /* The words of a birth card */
 .announced { padding: 4px 10px 0; font: 400 min(calc(46 * var(--px)), 12.4vw)/1.34 var(--serif); letter-spacing: -.012em; }
 .announced p { white-space: nowrap; }

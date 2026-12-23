@@ -1,8 +1,8 @@
 // The sheet `born`, "They're here": the words of a birth card, with blanks to fill in
 import { useState } from 'preact/hooks'
-import { readLength, readWeight, utcOf, type Read } from '../../core/index.ts'
-import { child, clover, local, now, wall } from '../../state.ts'
-import { shut } from '../../ui/route.ts'
+import { readLength, readWeight, utcOf, type Child, type Read } from '../../core/index.ts'
+import { child, childIn, children, clover, local, now, wall } from '../../state.ts'
+import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
 import { clockTime, monthAndDay } from '../../words/time.ts'
@@ -13,11 +13,17 @@ const Blank = ({ name, value, onType, unit, letters }: { name: string; value: st
   <label class="blank"><input value={value} aria-label={name} placeholder="0" inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={6} style={{ '--letters': String(Math.max(value.length, letters)) }} onInput={(e) => onType(e.currentTarget.value)} /> {unit}</label>
 )
 
-export function TheyreHere() {
-  const is = child.value
+// Of two who were expected together, one comes after the other, and most of them on the same day.
+export function TheyreHere({ id }: { id: string }) {
+  const is = children.value.find((one) => String(one.number) === id) ?? children.value.find((one) => !one.born) ?? child.value
+  return <BirthCard key={is?.id} is={is} />
+}
+
+function BirthCard({ is }: { is: Child | undefined }) {
+  const withThem = children.value.filter((one) => is && one.id !== is.id && one.due === is.due)
   const units = clover.units.value
   const [name, setName] = useState(is?.name ?? '')
-  const [day, setDay] = useState(is?.born ?? dayOf(now.value))
+  const [day, setDay] = useState(() => is?.born ?? withThem.find((one) => one.born)?.born ?? dayOf(now.value))
   const [time, setTime] = useState('')
   const [pounds, setPounds] = useState('')
   const [ounces, setOunces] = useState('')
@@ -34,12 +40,14 @@ export function TheyreHere() {
     const wrong = (read: Read) => 'why' in read && read.why !== 'empty'
     if (minutes !== undefined && at(minutes) > now.value) return setNote(words.toCome)
     if (wrong(grams) || wrong(long)) return setNote(words.cantRead)
-    void saveChild({ name: name.trim(), born: day, bornAt: minutes ?? null })
+    void saveChild({ name: name.trim(), born: day, bornAt: minutes ?? null }, is?.id)
     const size = { ...('value' in grams ? { grams: grams.value } : {}), ...('value' in long ? { lengthMm: long.value } : {}) }
-    if (Object.keys(size).length) void clover.log({ kind: 'growth', at: Math.min(now.value, at(minutes ?? 720)), d: size })
+    if (Object.keys(size).length) void clover.log({ kind: 'growth', ...childIn(is?.number), at: Math.min(now.value, at(minutes ?? 720)), d: size })
     // Both flowers on the wall come up with the sun, unless it's quiet there.
     if (wall.value) light('amber', { flower: 'both', level: 25, seconds: 8, after: 0, atNight: false })
-    shut()
+    const next = withThem.find((one) => !one.born)
+    if (next) swap(`born/${next.number}`)
+    else shut()
   }
   return (
     <Sheet title={words.here} kind="birth" foot={<button class="wide chief" onClick={save}>{words.helloName(name.trim())}</button>}>

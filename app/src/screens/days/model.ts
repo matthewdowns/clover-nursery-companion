@@ -1,5 +1,6 @@
 // The days on the page, and what was logged on each. A day starts when the family's day does.
 import { batch, computed, effect, signal, untracked } from '@preact/signals'
+import { several } from '../../children.ts'
 import { dayAt, dayNamed, type Day } from '../../core/index.ts'
 import { drawnOf, type Drawn } from '../../day/drawn.ts'
 import { isDaily, logOf, type Log } from '../../day/log.ts'
@@ -23,10 +24,13 @@ export const picked = computed(() => {
   const n = numberOf(place.value.day ?? '')
   return n < today.value ? n : today.value
 })
-// The log starts with the baby, or with something older. A link can lead to a day before that too.
+// The log starts with the baby, or with something older. A link can lead to a day before that too. For somebody who was
+// two when Clover came, it starts with the first thing that was written down.
 export const first = computed(() => {
   const oldest = mine.value.at(-1)
-  return Math.min(picked.value, oldest ? dayNumber(oldest.at) : Infinity, numberOf(child.value?.born ?? '') || Infinity)
+  const born = numberOf(child.value?.born ?? '') || Infinity
+  const cameLater = several.value && now.value - Date.parse(child.value?.born ?? '') / 1000 > 366 * DAY
+  return Math.min(picked.value, oldest ? dayNumber(oldest.at) : Infinity, cameLater ? Infinity : born)
 })
 export const lit = signal<{ id: string; day: number } | undefined>(undefined) // The entry that the search led to
 export function pick(n: number) {

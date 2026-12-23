@@ -2,6 +2,7 @@
 import '@preact/signals'
 import { computed, effect, untracked } from '@preact/signals'
 import { render } from 'preact'
+import { comeBackToShelves } from './children.ts'
 import type { Clover } from './core/index.ts'
 import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
@@ -78,6 +79,7 @@ export function start(clover: Clover, where: Element) {
   followColumns()
   follow()
   forgetReceipts()
+  comeBackToShelves()
   followVisits()
   followAsking()
   rememberNotes()

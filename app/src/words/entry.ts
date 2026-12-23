@@ -231,6 +231,7 @@ export const changeWords = (is: string, was: string) => upper(was && is ? `${is}
 
 export const versions = {
   logged: 'Logged it', removed: 'Removed it', putBack: 'Put it back', stopped: 'Stopped it',
+  for: (name: string) => (name ? `For ${name}` : 'For everybody'),
 }
 
 // ---- Two parents changed it ----

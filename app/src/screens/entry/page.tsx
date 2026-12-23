@@ -7,6 +7,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { rest as everything } from '../../ui/rest.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { ItsChild } from '../../ui/whose.tsx'
 import { guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
 import { refused } from '../../words/trouble.ts'
 import { Apart } from './apart.tsx'
@@ -118,6 +119,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
         <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
       )}
       <div class="its" inert={removed}>
+        <ItsChild entry={is} />
         <When entry={entry} edit={edit} />
         {span && !flows && <Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} />}
         {is.running && <Late entry={is} edit={edit} stop={(end) => void act(clover.stop(id, end))} />}

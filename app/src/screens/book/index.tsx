@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { child, family, look, stage } from '../../state.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
 import { book, key } from '../../words/book.ts'
 import type { Sheets } from '../rest.ts'
 import { justClosed } from './closing.tsx'
@@ -23,6 +24,7 @@ export function Book() {
   useEffect(() => void loadKept(), [child.value?.id])
   return (
     <section class="place book" aria-label={book.of(child.value?.name ?? '')}>
+      <InView />
       <Cover day={day} />
       {family.value.paused ? <p class="verse">{book.resting}</p> : (
         <>

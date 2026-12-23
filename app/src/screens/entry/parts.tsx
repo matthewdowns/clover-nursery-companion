@@ -110,7 +110,8 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
           {(place) => (
             <>
               <i class="spell" style={place(0, ml)} />
-              {Array.from({ length: Math.round(Math.max(full, wants) / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
+              {/* A number that the handle would cover is left out. */}
+              {Array.from({ length: Math.round(Math.max(full, wants) / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 || Math.abs(i * one - ml) < one / 3 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
             </>
           )}
         </Hold>

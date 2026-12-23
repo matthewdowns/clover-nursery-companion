@@ -316,18 +316,16 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byDusk | typ
   ctx.restore()
 }
 
-export function drawBloom(ctx: Ctx, s: BloomScene) {
+// `other` is a second flower in the same room, while one makes way for the next.
+export function drawBloom(ctx: Ctx, s: BloomScene, other?: BloomScene) {
   drawRoom(ctx, s)
   const px = ctx.getTransform().a
   if (s.size) for (const [name, colours, alpha] of [['day', byDay, (1 - s.night) * (1 - s.dusk)], ['dusk', byDusk, (1 - s.night) * s.dusk], ['ember', byNight, s.night]] as const) {
     if (alpha <= 0) continue
-    if (alpha >= 1) {
-      drawDial(ctx, s, colours)
-      continue
-    }
-    const one = layer(name, 0, 0, s.w, s.dock, px)
-    drawDial(one.ctx, s, colours)
-    one.onto(ctx, alpha)
+    const one = alpha < 1 ? layer(name, 0, 0, s.w, s.dock, px) : undefined
+    drawDial(one?.ctx ?? ctx, s, colours)
+    if (other) drawDial(one?.ctx ?? ctx, other, colours)
+    one?.onto(ctx, alpha)
   }
   if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }

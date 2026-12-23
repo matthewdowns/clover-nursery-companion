@@ -19,7 +19,13 @@ const daily = new Set<Kind>([
   'breast', 'bottle', 'tube', 'solids', 'pump', 'diaper', 'sleep', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'custom', 'growth', 'first', 'visit',
 ])
 
-export const isDaily = (one: Entry, child: number) => !one.removed && daily.has(one.kind) && childrenOf(one).includes(child)
+// Milk for later is everybody's, and so is what the parents send each other, and a note or an item that names no child.
+// With more than one child, the app always names whose it is.
+export const ofUsAll: ReadonlySet<string> = new Set<Kind>(['pump', 'heart', 'turn'])
+export const isFamilys = (one: Entry) => ofUsAll.has(one.kind) || (!one.child && (one.kind === 'note' || one.kind === 'custom'))
+
+export const isOfDays = (one: Entry) => !one.removed && daily.has(one.kind)
+export const isDaily = (one: Entry, child: number) => isOfDays(one) && (isFamilys(one) || childrenOf(one).includes(child))
 
 export function logOf(entries: Iterable<Entry>, child: number): Log {
   const log: Log = { feeds: [], sleeps: [], diapers: [], others: [] }

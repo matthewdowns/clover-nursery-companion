@@ -6,7 +6,7 @@ import type { Local } from '../../words/time.ts'
 
 export interface Names {
   person: (number: number | undefined) => string
-  child: (number: number) => string
+  child: (one: Entry) => string
   item: (id: string | undefined) => { name?: string | undefined; unit?: string | undefined } | undefined
 }
 
@@ -44,7 +44,7 @@ export function tableOf(entries: readonly Entry[], names: Names, now: number, lo
     return [
       date, start, one.end === undefined ? '' : clock(one.end)[1], one.end === undefined ? '' : minutesOf(one, now),
       title(one, item?.name), details(one, now, local, item?.unit), amount, unit, one.note ?? ('text' in one.d ? one.d.text : ''),
-      names.person(one.by), (one.child ?? [1]).map(names.child).join(', '),
+      names.person(one.by), names.child(one),
     ]
   })
   // The mark at the start tells Excel that these are not just English letters.

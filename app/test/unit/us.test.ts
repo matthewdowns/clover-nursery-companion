@@ -23,7 +23,7 @@ const now = at('2026-12-22T14:00')
 const quiet = { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }
 const [robin, ash, jo] = [1, 2, 3]
 const nameOf = (person: number | undefined) => ['', 'Robin', 'Ash', 'Jo'][person ?? 0] ?? ''
-const wren: Child = { id: 'c', number: 1, name: 'Wren', born: '2026-10-05', bornAt: null, due: null }
+const wren: Child = { id: 'c', number: 1, name: 'Wren', born: '2026-10-05', bornAt: null, due: null, mark: '' }
 
 let made = 0
 const entry = <K extends Kind>(kind: K, when: number, d: Details[K] = {}, more: Partial<Entry> = {}) =>
@@ -84,6 +84,10 @@ test('how long it has been, with or without a name, and before the birth', () =>
   assert.equal(livedWith([wren, { ...wren, name: 'Kit', born: '2026-12-22' }].map((one) => ({ ...one, born: '2026-12-22' })), now, us), 'Wren and Kit are here')
   assert.equal(livedWith([{ ...wren, born: null }], now, us), 'Waiting for Wren')
   assert.equal(livedWith([], now, us), 'Waiting for the baby')
+  // More than one: since they've all been here
+  const older = { ...wren, name: 'Ash', born: '2024-06-20' }
+  assert.equal(livedWith([older, wren], now, us), '11 weeks of Ash and Wren')
+  assert.equal(livedWith([older, { ...wren, born: null }], now, us), 'Waiting for Wren')
 })
 
 test('who else is in', () => {
@@ -121,6 +125,17 @@ test('and what’s ready: today’s medicines, milk that’s still good, and pin
   assert.deepEqual(spoken(factsReady(ready, now, uk, false)), ['Medicine | Vitamin D | 13:00', 'Milk | 180 ml in the fridge | and 90 ml in the freezer', 'Note | Spare clothes are in the second drawer.'])
   assert.deepEqual(factsReady({ medicines: [], milk: { fridge: 0, freezer: 0 }, pinned: [] }, now, us, false), [])
   assert.deepEqual(spoken(factsReady({ medicines: [], milk: { fridge: 0, freezer: 90 }, pinned: [] }, now, uk, true)), ['Milk | 90 ml in the freezer'])
+})
+
+test('with more than one child it says whose medicine that was, in the order they were born', () => {
+  const whose = ({ child: [number = 1] = [] }: Entry) => ['Wren', 'Lark'][number - 1]!
+  const vitamin = { name: 'Vitamin D', amount: '400', unit: 'IU' }
+  const all = newest(
+    entry('medicine', now - hour, vitamin, { child: [2] }), entry('medicine', now - 2 * hour, vitamin, { child: [1] }), entry('note', now, { pinned: true }, { note: 'The left ear', child: [2] }),
+  )
+  assert.deepEqual(spoken(factsReady(readyOf(all, now), now, us, false, whose)).map((one) => one.replaceAll('\u00a0', ' ')), [
+    'Medicine | Vitamin D for Wren | 12:00 pm, 400 IU', 'Medicine | Vitamin D for Lark | 1:00 pm, 400 IU', 'Note | The left ear | for Lark',
+  ])
 })
 
 test('while you were away it’s what the others did, and of a night what anyone did', () => {
@@ -232,6 +247,7 @@ test('a day is written with the age on it, unless there’s none to tell', () =>
   assert.equal(writtenAt(at('2026-12-19T11:12'), wren, us, true), 'December 19, 2026, 11:12 am, at 10 weeks')
   assert.equal(writtenAt(at('2026-12-19T11:12'), undefined, us), 'December 19, 2026')
   assert.equal(writtenAt(at('2026-09-01T11:12'), wren, us), 'September 1, 2026')
+  assert.equal(writtenAt(at('2026-12-19T11:12'), wren, us, false, 'Wren and Lark'), 'Wren and Lark, December 19, 2026, at 10 weeks')
 })
 
 test('a file with photos says what came of it', () => {

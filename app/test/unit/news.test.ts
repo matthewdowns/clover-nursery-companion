@@ -11,7 +11,7 @@ import { counts, kindWords, newsWords } from '../../src/words/news.ts'
 const at = (text: string) => Date.parse(`2026-12-${text}:00-05:00`) / 1000
 const zone = posixZone('EST5EDT,M3.2.0,M11.1.0')!
 const [robin, ash] = [1, 2]
-const wren: Child = { id: 'c', number: 1, name: 'Wren', born: '2026-10-05', bornAt: null, due: null }
+const wren: Child = { id: 'c', number: 1, name: 'Wren', born: '2026-10-05', bornAt: null, due: null, mark: '' }
 
 let made = 0
 function entry<K extends Kind>(kind: K, time: number, d: Details[K] = {}, rest: Partial<Entry> = {}): Entry {

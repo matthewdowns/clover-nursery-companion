@@ -22,15 +22,15 @@ const Side = ({ bold, rest }: Corner) => <span>{bold && <b>{bold}</b>} {rest}</s
 
 // While there's nothing else to say: at first what to do, and then who the baby is, and the room. In the last half
 // hour, when this page closes
-export function Resting() {
+export function Resting({ apart = false }: { apart?: boolean }) {
   const ends = closing(clover.state.value.you?.ends, now.value, clover.waiting.value, local.value)
   const first = !mine.value.length && (!noFeeds.value || changes.value.length || naps.value.length || others.value.length)
   const say = ends.length ? ends : first ? hint : []
   return (
-    <Slot>
+    <Slot apart={apart}>
       <p class="line resting">
         {say.map((one) => <span key={one} class="saying">{one} </span>)}
-        {!say.length && <><Side {...baby.value} />{roomNow.value && <Side {...roomNow.value} />}</>}
+        {!say.length && <>{!apart && <Side {...baby.value} />}{roomNow.value && <Side {...roomNow.value} />}</>}
       </p>
     </Slot>
   )

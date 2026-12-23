@@ -1,6 +1,7 @@
 // Who logged it and what was changed since, and what to do with the whole of it
 import { useEffect, useState } from 'preact/hooks'
-import type { Entry, Outcome, Seen } from '../../core/index.ts'
+import { sameChild, whose } from '../../children.ts'
+import { childrenOf, type Entry, type Outcome, type Seen } from '../../core/index.ts'
 import { clover, local, may, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { swap } from '../../ui/route.ts'
@@ -29,7 +30,7 @@ export function Foot({ entry, seen, act, undo }: Props) {
   const time = (utc: number) => when(utc, now.value, local.value)
   const { id, by, loggedAt, editedBy, editedAt, rev } = entry
   const more = async () => {
-    const done = await other(again(entry, clover.now()))
+    const done = await other({ ...again(entry, clover.now()), ...sameChild(entry) })
     if (done.ok) swap(`entry/${done.id}`)
   }
   return (
@@ -73,7 +74,8 @@ function History({ id, rev }: { id: string; rev: number }) {
     if (one.removed !== before.removed) return one.removed ? says.removed : says.putBack
     if (before.running && !one.running) return says.stopped
     const [time, here] = [now.value, local.value]
-    return differs(before, one).map((of) => changeWords(factWords(of, one, time, here), factWords(of, before, time, here))).join('. ')
+    const given = childrenOf(before).join() === childrenOf(one).join() ? [] : [says.for(whose(one))]
+    return [...given, ...differs(before, one).map((of) => changeWords(factWords(of, one, time, here), factWords(of, before, time, here)))].join('. ')
   }
   return (
     <ol class="versions" aria-label={foot.history}>

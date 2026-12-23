@@ -79,7 +79,9 @@ test('each state has what its name says', () => {
   assert.ok(count('tube', 'tube') > 80)
   assert.deepEqual([json('see', 'family')[0].feeds, of('see').filter((one) => isFeed(one.kind)).length], ['see', 0])
   assert.deepEqual([json('metric', 'units')[0].volume, homeOf('metric').name], ['ml', 'Europe/London'])
-  assert.equal(json('twins', 'child').length, 2)
+  assert.deepEqual(json('twins', 'child').map((one) => one.mark), ['Green hat', 'Yellow hat'])
+  assert.deepEqual(json('siblings', 'child').map((one) => [one.name, one.born]), [['Wren', '2024-06-20'], ['Lark', '2026-12-11']])
+  assert.ok(of('siblings').every((one) => !['breast', 'bottle', 'sleep', 'diaper'].includes(one.kind) || one.child?.join() === '2'))
   const busy = of('busy').filter((one) => isFeed(one.kind) && one.at > at - 10 * 86400).length / 10
   assert.ok(busy > 13 && busy < 16, `${busy} feeds a day`)
   const whats = new Set(of('day4').flatMap((one) => (one.kind === 'diaper' ? [one.d.what] : [])))
@@ -112,8 +114,8 @@ test('`now` has every member the document names, and the same moment always answ
       if (state === 'away') await Promise.all([demo.away(false), again.away(false)])
       const now = await demo.clover.api.now()
       assert.deepEqual(plain(await again.clover.api.now()), plain(now), name)
-      const parent = state !== 'helper'
-      const more = ['lights', ...(parent ? ['entries', 'storage'] : []), ...(state === 'twins' ? ['also'] : [])]
+      const parent = state !== 'helper' && state !== 'twinshelper'
+      const more = ['lights', ...(parent ? ['entries', 'storage'] : []), ...(state === 'twins' || state === 'twinshelper' ? ['also'] : [])]
       const members = ['seq', 'utc', 'timeQuality', 'zone', 'room', 'running', 'last', 'night', ...more]
       assert.deepEqual(Object.keys(now).sort(), members.sort(), name)
       assert.deepEqual(Object.keys(now.last!), ['feed', 'diaper', 'sleep', ...(parent ? ['pump'] : [])])

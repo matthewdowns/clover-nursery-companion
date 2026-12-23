@@ -8,9 +8,9 @@ The app talks to Clover only through the [API](api.md). If this page and the API
 
 - **`[REVIEW]`** marks health text that a pediatrician must approve before release.
 - **`[UNTESTED]`** marks something nobody has tried on a real phone.
-- **Example family:** the child is Wren, the parents are Robin and Ash, and the helper is Jo. All are invented.
+- **Example family:** the child is Wren, the parents are Robin and Ash, and the helper is Jo. Where there are two children, the other is Lark. All are invented.
 
-**Contents:** [Promise](#promise-and-principles) · [Layout](#places-and-sheets) · [Three looks](#three-looks) · [Setup and joining](#setup-and-joining) · [Today](#today) · [Night](#night) · [Logging](#logging) · [Timers and handover](#timers-and-handover) · [Days](#days) · [Helper](#the-helpers-page) · [Room and lights](#room-and-lights) · [Insights](#insights) · [Growth](#growth) · [Book](#the-book) · [Settings](#settings) · [Moments](#signature-moments) · [Design](#design) · [Words](#words) · [Accessibility](#accessibility) · [Sync](#sync-and-offline) · [Copies](#copies-restore-and-start-over) · [Build](#building-the-app) · [Order](#order-of-work) · [Tests](#tests)
+**Contents:** [Promise](#promise-and-principles) · [Layout](#places-and-sheets) · [Three looks](#three-looks) · [Setup and joining](#setup-and-joining) · [Today](#today) · [Night](#night) · [Logging](#logging) · [Timers and handover](#timers-and-handover) · [More than one child](#more-than-one-child) · [Days](#days) · [Helper](#the-helpers-page) · [Room and lights](#room-and-lights) · [Insights](#insights) · [Growth](#growth) · [Book](#the-book) · [Settings](#settings) · [Moments](#signature-moments) · [Design](#design) · [Words](#words) · [Accessibility](#accessibility) · [Sync](#sync-and-offline) · [Copies](#copies-restore-and-start-over) · [Build](#building-the-app) · [Order](#order-of-work) · [Tests](#tests)
 
 ## Promise and principles
 
@@ -118,7 +118,7 @@ One question on each screen, a Back button, and progress as words ("2 of 9"). Th
 | B1 | On iPhone in Safari only: "Put Clover on your Home Screen.", with pictures of what to tap in this version of Safari. Then "Now open Clover from there." | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
 | B2 | "Who's this phone?" Your name. Then "Pick your flower, Robin.": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so "Mine has no lights" is offered here, and nothing speaks of them again |
 | B3 | "How should your day look?" Hills, Bloom or Blocks, as three live pictures of an example day | They say it's an example. The rest of setup is in the look you pick. "Each phone picks its own." |
-| B4 | "Who is Clover for?" A name, then *They're here* (today, yesterday or another day) or *Still waiting* (due date, or "Not sure") | A born baby also gets "Born early? Add the due date". A baby without a name yet is "the baby" |
+| B4 | "Who is Clover for?" A name, then *They're here* (today, yesterday or another day) or *Still waiting* (due date, or "Not sure") | A born baby also gets "Born early? Add the due date". A baby without a name yet is "the baby". "Twins? Add the other one" asks for [both at once](#more-than-one-child) |
 | B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined". They get the other shape of petals |
 | B6 | "How is Wren fed?" Breast, bottle, both, tube, or "We'll see" | Sets what the feed button does |
 | B7 | "Is this home?" The country, and "You count in ounces, pounds, inches and °F." Then "Who do you call about Wren?": the doctor or midwife, and when they're closed | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
@@ -348,7 +348,7 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | **Note** | Can be starred as a question for the doctor, or pinned for the other parent. Up to 240 characters, as on every kind |
 | **Custom** | A name and symbol the family makes, instant or timed, with an optional number and unit. Up to 6 |
 
-An entry can name both of two twins, but the app for v2.0 shows one child.
+An entry can name [more than one child](#more-than-one-child).
 
 **Diaper card** (`diaperCard`), one line in Entry for every diaper and in First days, never set off by what was logged `[REVIEW]`:
 
@@ -449,6 +449,45 @@ A place, not a menu. It begins with the last thing one of you said to the other,
 - A letter for a birthday opens at 8 am. Until the birth, ages count from the due date.
 - One for the next night feed is told in Today at night. All others wait for the morning.
 - A letter to Ash stays a surprise. Ash's phone doesn't list it before it opens.
+
+## More than one child
+
+For twins, and for a newborn with an older one. Nothing may be logged for the wrong child, and if it was, one tap puts it right. A family with one child sees none of this: no switch, no name in a button, no new row.
+
+**Today has a shelf for each child,** with all their buttons under their name. There is no child to choose first, so there's nothing to forget at 3 am.
+
+| Look | How it holds two |
+| --- | --- |
+| **Hills, Bloom** | The picture and the sentence are about one of them. A tap on the head of a shelf, its name and facts, turns the picture to them in a third of a second, and so does anything logged there |
+| **Blocks** | Everything about each of them stands under their name, with their day beside it as a strip that also looks back. Nothing turns |
+
+- **The shelves never trade places.** Child 1 is always on top, whoever is in the picture, because hands learn places.
+- The feed button says what a tap does and why now: "Left, fed 1 h 15". Its accessible name says it all: "Feed Wren, left side, fed 1 h 15 ago".
+- *The other side* and *A bottle* are one tap further: the receipt offers them first.
+- Under the feed button are the two kinds that the family chose in Settings, for everyone the same. Pumping and hearts are nobody's in particular, so they stand on a line above the shelves.
+- While one of them feeds on the left, the other's button offers the right, and it does so for an hour afterwards.
+- A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.
+- At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls.
+
+**Receipts:** one for each child, and each names whose it is: "Feeding Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. A receipt grows over the picture, so the shelves stay where the finger expects them, and where the page scrolls, as with large text, it stays in sight.
+
+**In an entry,** the first row is *Wren · Lark · Both*. One tap gives the entry to the other one. If each has a feed or a sleep running, the two trade. *Both* isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
+
+**Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago."
+
+**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth, the visit sheet, First days, the page for a hard time. Each has the same switch on top, and the name wherever somebody might print or show it. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
+
+**The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
+
+**Us** is about all of them: "11 weeks of Wren and Lark", counted since everyone was here. *Your turn* has the three facts of each side by side under their names, and says whose medicine that was. A letter is to one of them. A first or a photo can belong to both.
+
+**The helper's page** holds everyone at once, each with their three facts and their buttons right under them. A button says whose it is to anyone who hears it. There's no switch, except for the few things that a helper logs less often.
+
+**Two who look alike,** born within a month of each other, can have a line under their names: "How do you tell them apart?" "Green hat". At most 24 letters. It shows on the helper's page and wherever a child is chosen.
+
+**Adding one:** in setup, with "Twins? Add the other one" under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, "Another child" in Settings, Family asks for a name, and whether they're here. If that was a mistake, it can be undone there for a day, as long as nothing was written down for them. While a family waits for two, Today names both.
+
+They're never charted together, and no sentence sets one beside the other.
 
 ## Days
 
@@ -977,8 +1016,9 @@ python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your ne
 6. The milk shelf, week and year room history
 7. Large-screen layouts
 8. A demo that runs in any browser, with an invented family and no Clover
+9. [More than one child](#more-than-one-child)
 
-**Later:** an app for two children (a *Both* button, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
+**Later:** translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
 
 **Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 
@@ -993,6 +1033,7 @@ python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your ne
   - two phones edit different fields and both are kept, or the same field and one is asked;
   - a power cut with entries waiting loses and doubles nothing;
   - four phones stay live and a fifth polls;
+  - two babies fed at once from two phones each get their own feed, and *Undo* takes back only the one it names;
   - a helper never sees letters, notes between parents, past days, growth or people;
   - a backup restored onto an erased Clover returns every entry and version, even if it was stopped halfway and repeated;
   - no health card changes with the number typed;

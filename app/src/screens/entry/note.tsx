@@ -1,11 +1,14 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
+import { nameWith, several } from '../../children.ts'
 import { clover, items, may, me, people } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
+import { forOne } from '../../words/children.ts'
 import { lost, note, times } from '../../words/entry.ts'
 import { other } from '../today/acts.ts'
 
@@ -43,6 +46,7 @@ export function NoteSheet() {
   }
   return (
     <Sheet kind="entry written" title={note.title} foot={<button class="wide chief" disabled={!words.trim()} onClick={() => void save()}>{note.save}</button>}>
+      <InView />
       <div class={paper(words)}><Field name={note.title} value={words} hint={note.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
     </Sheet>
@@ -70,7 +74,7 @@ export function CustomSheet({ id }: { id: string }) {
   const value = typed ? Number(typed) : undefined
   const before = lately(what)
   return (
-    <Sheet kind="clock" title={item.name} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : times.save(`${value} ${item.unit ?? ''}`.trim())}</button>}>
+    <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : times.save(`${value} ${item.unit ?? ''}`.trim())}</button>}>
       <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? before[0] ?? 0}</span>} <small>{item.unit}</small></p>
       {!typed && before.length > 0 && <div class="chips">{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</div>}
       <Pad press={press} point />

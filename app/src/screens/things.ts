@@ -1,5 +1,5 @@
 // What there is to log besides feeds, diapers and sleep. More shows all of it, and Today what the family chose.
-import type { NewEntry } from '../core/index.ts'
+import type { Kind, NewEntry } from '../core/index.ts'
 import type { IconName } from '../ui/icons.tsx'
 import type { thingNames } from '../words/more.ts'
 
@@ -21,3 +21,5 @@ export const things: readonly Thing[] = [
   { kind: 'photo', icon: 'photo', tone: 'written', sheet: 'photo' },
   { kind: 'heart', icon: 'heart', tone: 'written', sheet: 'heart' },
 ]
+// With more than one child, an older one no longer has these.
+export const ofBabies: ReadonlySet<Kind> = new Set<Kind>(['pump', 'tummy'])

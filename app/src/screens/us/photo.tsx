@@ -1,10 +1,12 @@
 // A photo with a line of words under it
 import { useState } from 'preact/hooks'
+import { childOf, numberInView, several, whose } from '../../children.ts'
 import { isTheirs } from '../../day/log.ts'
-import { children, clover, family, local, me } from '../../state.ts'
+import { clover, family, local, me } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
+import { ItsChild, Whose } from '../../ui/whose.tsx'
 import { photo as say, together, writtenAt } from '../../words/us.ts'
 import { useOnce } from './acts.ts'
 import { HandOver } from './handover.tsx'
@@ -22,19 +24,21 @@ function Page({ id: known }: { id: string }) {
   const { one, gone, looking } = useEntry(id, 'photo')
   const [file, choose] = useState<File>()
   const [words, type] = useState<string>()
+  const [on, put] = useState([numberInView.value]) // Whoever is on it. Often that's both.
   const [wrong, setWrong] = useState('')
   const { once, busy } = useOnce()
   if (looking) return null
   const text = words ?? one?.d.text ?? ''
   const caption = (small?: string, onDone?: () => void) => <div class="caption"><Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={onDone} /></div>
   if (one) {
-    const day = writtenAt(one.at, family.value.paused ? undefined : children.value[0], local.value)
+    const day = writtenAt(one.at, family.value.paused ? undefined : childOf(one), local.value, false, whose(one))
     const mine = !isTheirs(one, me.value) && !gone
     const change = () => { if (text.trim() !== (one.d.text ?? '')) void clover.edit(id, { d: { text: text.trim() || null } }) }
     return (
       <Sheet title={say.name} kind="keepsake">
         {one.d.file && <Photo name={one.d.file} by={one.by} text={one.d.text} large />}
         {mine ? caption(day, change) : <p class="gist caption">{one.d.text}<small>{day}</small></p>}
+        {!gone && <ItsChild entry={one} />}
         <Ending of={one} gone={gone} only={!mine && !gone} />
       </Sheet>
     )
@@ -42,7 +46,7 @@ function Page({ id: known }: { id: string }) {
   if (known) return <Missing title={say.name} />
   const save = async (button: Element) => {
     const dialog = button.closest('dialog')!
-    const done = await keepPhoto(file!, text.trim() ? { text: text.trim() } : {})
+    const done = await keepPhoto(file!, text.trim() ? { text: text.trim() } : {}, several.value ? on : undefined)
     setWrong(done.wrong)
     setId(done.id)
     if (done.id) atTop(dialog)
@@ -52,6 +56,7 @@ function Page({ id: known }: { id: string }) {
     <Sheet title={say.name} kind="keepsake" foot={file && <Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
       <Chosen file={file} choose={(next) => { setWrong(''); choose(next) }} />
       {file && caption()}
+      {file && <Whose value={on} onChange={put} both />}
       {!file && to && <button class="wide" onClick={() => open('photo/send')}>{say.send(to)}</button>}
     </Sheet>
   )

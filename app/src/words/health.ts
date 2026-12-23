@@ -266,21 +266,22 @@ export interface Hard {
   danger: string
   from: readonly Source[]
 }
-export function hardNow(country: Country, name: string): Hard {
-  const baby = who(name)
+// With two babies, whoever is alone with them can't leave the room before both are down.
+export function hardNow(country: Country, name: string, two = false): Hard {
+  const [baby, one, them] = two ? ['each baby', 'a baby', 'them'] : [who(name), who(name), who(name)]
   const emergencies = country === 'US' ? '988 or 911' : 'your emergency number'
   if (country === 'GB') {
     return {
       steps: [`Put ${baby} down in their cot, on their back.`, 'Close the door, and go into another room.', 'Take 10 minutes. Then go back.'],
       after: ['This happens to a lot of parents. Ask for help.', 'However hard it gets, never shake a baby.'],
-      danger: tie(`If you can’t keep yourself or ${baby} safe, call 999 or go to A&E.`),
+      danger: tie(`If you can’t keep yourself or ${one} safe, call 999 or go to A&E.`),
       from: [uk.crying, uk.safeSleep, uk.urgentMind],
     }
   }
   return {
-    steps: [`Put ${baby} down on their back in the crib, with nothing else in it.`, 'Leave the room.', 'Take 10 or 15 minutes.'],
-    after: ['It’s normal to feel upset, frustrated or even angry.', `Not calm yet? Look in on ${baby}, and take a little longer.`, 'However hard it gets, never shake a baby.'],
-    danger: tie(`If you might hurt yourself or ${baby}, call ${emergencies} now.`),
+    steps: [`Put ${baby} down on their back in ${two ? 'their own' : 'the'} crib, with nothing else in it.`, 'Leave the room.', 'Take 10 or 15 minutes.'],
+    after: ['It’s normal to feel upset, frustrated or even angry.', `Not calm yet? Look in on ${them}, and take a little longer.`, 'However hard it gets, never shake a baby.'],
+    danger: tie(`If you might hurt yourself or ${one}, call ${emergencies} now.`),
     from: country === 'US' ? [us.calming, us.mood, us.lifeline] : [us.calming, us.mood],
   }
 }

@@ -1,7 +1,8 @@
 // The files somebody can keep: every entry, the same as a spreadsheet, and the photos on this phone
 import { useEffect, useState } from 'preact/hooks'
-import { ApiError, readBackup } from '../../core/index.ts'
-import { children, clover, items, local, nameOf, now } from '../../state.ts'
+import { several, whose } from '../../children.ts'
+import { ApiError, readBackup, type Entry } from '../../core/index.ts'
+import { child, clover, items, local, nameOf, now } from '../../state.ts'
 import { packPhotos } from '../../ui/photos.tsx'
 import { saveFile } from '../../ui/save.ts'
 import { dataWords, downloading, handed, lostBefore } from '../../words/data.ts'
@@ -73,7 +74,7 @@ export function useTable() {
     const read = it && (await readBackup(it.file))
     if (!read?.ok) return null
     const all = logged(read.file.versions).sort((a, b) => a.at - b.at)
-    const names = { person: nameOf, child: (n: number) => children.value.find((one) => one.number === n)?.name ?? '', item: (id: string | undefined) => items.value.find((one) => one.id === id) }
+    const names = { person: nameOf, child: (one: Entry) => (several.value ? whose(one) : child.value?.name ?? ''), item: (id: string | undefined) => items.value.find((one) => one.id === id) }
     return { ...it!, file: new Blob([tableOf(all, names, now.value, local.value)], { type: 'text/csv' }), name: `clover-${today()}.csv` }
   }, dataWords.failed)
 }

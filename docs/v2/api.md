@@ -303,7 +303,7 @@ A field that isn't known is left out.
 | `turn` | `text`, `takenAt`, `takenBy` (a person) |
 | `visit` | `said`, `next`, `with` |
 | `photo` | `on` (an entry), `text`, `file`. The picture itself stays on the phone. |
-| `person`, `child` | `json`, and `number`, which Clover assigns and never uses again |
+| `person`, `child` | `json`, and `number`, which Clover assigns and never uses again. A child's `json` can hold `name`, `born` (a date), `bornAt` (minutes after midnight), `due` (a date) and `mark`, how a family tells two children apart (24 letters) |
 | `family`, `units`, `howTo`, `contacts`, `display` | `json`. There's one of each, so its ID is fixed: its kind number, `0000000000000022`, `24`, `25`, `26` and `27` in hex. |
 
 The limits are in [Kinds.h](../../firmware/Clover/src/store/Kinds.h), the one table behind storing, checking and sending.

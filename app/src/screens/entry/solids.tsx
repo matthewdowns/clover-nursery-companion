@@ -1,20 +1,22 @@
 // What they ate. The first tap on a food logs it, and everything else about it can wait.
 import { useEffect, useState } from 'preact/hooks'
-import type { Entry, EntrySet } from '../../core/index.ts'
-import { child, clover } from '../../state.ts'
+import { nameInView, numberInView } from '../../children.ts'
+import { childrenOf, type Entry, type EntrySet } from '../../core/index.ts'
+import { clover } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { InView } from '../../ui/whose.tsx'
 import { upper } from '../../words/entries.ts'
 import { solids } from '../../words/entry.ts'
 import { other } from '../today/acts.ts'
 import { firsts, foodsOf, joined, known } from './foods.ts'
 
 // Every meal there was, for what they know and what's new
-function useMeals() {
+function useMeals(number: number) {
   const [all, loaded] = useState(false)
   useEffect(() => { void clover.loadKinds('solids').then(() => loaded(true), () => {}) }, [])
-  const meals = [...clover.entries.value.values()].flatMap(({ entry }) => (entry.kind === 'solids' ? [entry] : []))
+  const meals = [...clover.entries.value.values()].flatMap(({ entry }) => (entry.kind === 'solids' && childrenOf(entry).includes(number) ? [entry] : []))
   return { meals, all }
 }
 
@@ -39,16 +41,16 @@ function Foods({ on, all, change }: { on: readonly string[]; all: readonly strin
 }
 
 export function SolidsSheet() {
-  const { meals } = useMeals()
+  const { meals } = useMeals(numberInView.value)
   const log = async (foods: string[]) => {
     const done = await other({ kind: 'solids', d: { foods: joined(foods) } })
     if (done.ok) swap(`entry/${done.id}`)
   }
-  return <Sheet kind="entry fed" title={solids.title(child.value?.name)}><Foods on={[]} all={known(meals, 12)} change={(foods) => void log(foods)} /></Sheet>
+  return <Sheet kind="entry fed" title={solids.title(nameInView.value)}><InView /><Foods on={[]} all={known(meals, 12)} change={(foods) => void log(foods)} /></Sheet>
 }
 
 export function Meal({ entry, edit, more }: { entry: Entry<'solids'>; edit: (set: EntrySet) => void; more: boolean }) {
-  const { meals, all } = useMeals()
+  const { meals, all } = useMeals(childrenOf(entry)[0]!)
   const foods = foodsOf(entry.d.foods ?? '')
   const fresh = all ? firsts(entry, meals) : []
   return (

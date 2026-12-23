@@ -417,7 +417,7 @@ test('while a feed runs, the button stops it, whatever the family is used to', (
 // ---- The corners ----
 
 test('the corner has the name and the age, as far as they are known', () => {
-  const child = { id: '1', number: 1, name: 'Wren', born: '2026-10-06', bornAt: null, due: null }
+  const child = { id: '1', number: 1, name: 'Wren', born: '2026-10-06', bornAt: null, due: null, mark: '' }
   assert.deepEqual(who(child, now, us), { bold: 'Wren', rest: '11 weeks' })
   assert.deepEqual(who({ ...child, name: '', born: null, due: '2027-01-10' }, now, us), { bold: 'Baby', rest: '' })
   assert.deepEqual(who(undefined, now, us), { bold: 'Baby', rest: '' })

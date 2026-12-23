@@ -221,7 +221,7 @@ test('every look draws any row of days without a hole', () => {
 
 const lines = (table: string) => table.replace(/^\ufeff/, '').split('\r\n')
 const names = {
-  person: (number: number | undefined) => ({ 1: 'Robin', 2: 'Ash' })[number ?? 0] ?? '', child: (number: number) => ({ 1: 'Wren', 2: 'Jo' })[number] ?? '',
+  person: (number: number | undefined) => ({ 1: 'Robin', 2: 'Ash' })[number ?? 0] ?? '', child: (one: Entry) => (one.child ?? [1]).map((number) => ({ 1: 'Wren', 2: 'Jo' })[number]).join(', '),
   item: () => ({ name: 'Physio, left leg', unit: 'times' }),
 }
 

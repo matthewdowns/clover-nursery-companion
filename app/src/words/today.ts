@@ -2,6 +2,7 @@
 import { civil, isFeed, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Kind, type Now, type Side } from '../core/index.ts'
 import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
+import { together } from './children.ts'
 import { amount, details, diaperWords, feedTimes, feedWords, kindWords, sideWords, title } from './entries.ts'
 import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
@@ -31,9 +32,13 @@ const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, mo
 export const keys = {
   wet: 'Wet', dirty: 'Dirty', asleep: 'Asleep now', awake: 'Woke up', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'The room', born: 'They’re here',
 } as const
+export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
 export const ready = plain('Whenever you’re ready')
-export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'}`)
+const count: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four' }
+// More than one, by their names once they have them
+export const waitingFor = (names: readonly string[]) =>
+  plain(`Waiting for ${names.length < 2 ? names[0] || 'the baby' : names.every(Boolean) ? together(names) : count[names.length] ?? 'them'}`)
 
 // What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
@@ -175,7 +180,8 @@ const right: FeedButton = { act: 'right', name: 'Right' }
 const left: FeedButton = { act: 'left', name: 'Left' }
 const bottle: FeedButton = { act: 'bottle', name: 'Bottle' }
 
-export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>): FeedSay {
+// `next` where it depends on more than their own log
+export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>, next = nextSide(log, now)): FeedSay {
   const one = during(log.feeds, now)
   if (one) {
     const side = sideOf(one)
@@ -197,10 +203,10 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
       beside: [...(much ? [{ act: 'amount', name: 'Amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
     }
   }
-  const next = nextSide(log, now)
   if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
   const last = otherSide(next)
-  const both = bothSides(log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)!)
+  const had = log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)
+  const both = had && bothSides(had)
   return {
     running: false,
     main: { act: next, name: 'Feed', rest: `${next} side`, small: both ? `Last began ${last}` : `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
@@ -215,6 +221,7 @@ export interface Corner {
   bold: string
   rest: string
 }
+export const whoTheyAre = (names: readonly string[]): Corner => ({ bold: '', rest: names.every(Boolean) ? together(names) : 'Babies' })
 export const who = (child: Child | undefined, now: number, local: Local): Corner => ({ bold: child?.name || 'Baby', rest: child?.born ? age(child.born, now, local) : '' })
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`

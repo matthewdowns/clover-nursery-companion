@@ -1,5 +1,6 @@
 // What happened while somebody was away, or in the night
 import { useState } from 'preact/hooks'
+import { several, whose } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { sinceThen } from '../../day/us.ts'
 import { drawing, entries, items, line, local, me, nameOf, now, quiet } from '../../state.ts'
@@ -28,11 +29,11 @@ export function Away({ id }: { id: string }) {
         {counts(since.entries, (one) => itemOf(one)?.name ?? '') || say.nothing}
         <small>{say.since(when(from, now.value, local.value), names)}</small>
       </p>
-      <Strip day={drawing.value} from={a} to={b} until={b} />
+      {!several.value && <Strip day={drawing.value} from={a} to={b} until={b} />}
       <ol class="story">
         {shown.map((one) => {
           const item = itemOf(one)
-          const more = [details(one, now.value, local.value, item?.unit), names.length > 1 && nameOf(one.by)].filter(Boolean).join(', ')
+          const more = [whose(one), details(one, now.value, local.value, item?.unit), names.length > 1 && nameOf(one.by)].filter(Boolean).join(', ')
           return <li key={one.id}><button onClick={() => open(`entry/${one.id}`)}><time>{clockTime(one.at, local.value)}</time><b>{title(one, item?.name)}{more && <small>{more}</small>}</b></button></li>
         })}
       </ol>

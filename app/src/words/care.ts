@@ -20,6 +20,7 @@ export const callName = (name: string) => `Call ${name || 'the other parent'}`
 
 export const whatToExpect = 'What to expect'
 export const dayNumber = (day: number) => `Day ${day}`
+export const dayNumberOf = (name: string, day: number) => `${name}, day\u00a0${day}`
 export const thatDay = 'Logged that day'
 export const noneLogged = 'None logged'
 export const hard = 'This is hard right now'
@@ -48,6 +49,11 @@ export const reason = 'What for?'
 export const whoGave = 'Who gave it?'
 export const moreAboutIt = 'What for, or who gave it'
 export const changeDose = 'Change this'
+export const nothingFor = (name: string) => (name ? `Nothing logged for ${name} in the past 24 hours.` : nothingGiven)
+export const nothingHereFor = (name: string) => (name ? `Nothing for ${name} on this phone from the past 24 hours.` : nothingHere)
+// Twins may well share a bottle, so what the other one just had is said in full.
+export const hadToo = (what: string, minutes: number | undefined) =>
+  ` had ${what}, ${minutes === undefined ? 'at a time Clover isn’t certain of' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}.`
 export const typeTheTime = 'Not certain. Please type it'
 
 const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')

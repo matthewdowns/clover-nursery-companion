@@ -1,4 +1,5 @@
 // The two small questions about a feed: how it went, the first time, and how much it was
+import { nameInView, several, whose } from '../children.ts'
 import { isFeed, readVolume, showVolume, type Units } from '../core/index.ts'
 import { lastMilk } from '../day/log.ts'
 import { child, clover, family, log, now } from '../state.ts'
@@ -11,7 +12,7 @@ import { feed, setAmount } from './today/acts.ts'
 const ways = ['left', 'right', 'bottle', 'tube'] as const
 
 export const FirstFeed = () => (
-  <Sheet title={feedAsk.how(child.value?.name)}>
+  <Sheet title={feedAsk.how(nameInView.value)}>
     <div class="ways">
       {ways.map((how) => <button class="wide" key={how} onClick={() => { void feed(how); shut() }}>{feedAsk[how]}</button>)}
     </div>
@@ -50,7 +51,7 @@ export function Amount({ id }: { id: string }) {
 
   return (
     <Sheet
-      title={amountAsk[kind](child.value?.name)}
+      title={amountAsk[kind]((entry ? whose(entry) : nameInView.value) || child.value?.name, several.value)}
       foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? amountAsk.done : amountAsk.save(`${showVolume(ml, units).text} ${units.volume}`)}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{hint}</span>} <small>{units.volume}</small></p>

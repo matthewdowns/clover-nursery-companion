@@ -156,7 +156,9 @@ function extras(begins: number, part: Part, date: number, r: () => number, { met
   const from = begins + 44 * minute
   if (part === 'morning') {
     const vitamin = { name: 'Vitamin D', ...(metric ? { amount: '10', unit: 'µg' } : { amount: '400', unit: 'IU' }), givenBy: parent }
-    return [{ kind: 'medicine', from: from + 200 * r(), by: parent, ...child, d: vitamin }]
+    const at = from + 200 * r()
+    // Medicine is never for both.
+    return twins ? [1, 2].map((one) => ({ kind: 'medicine' as const, from: at + one, by: parent, child: [one], d: vitamin })) : [{ kind: 'medicine', from: at, by: parent, d: vitamin }]
   }
   if (part === 'evening' && date % 3 === 0) {
     return [{ kind: 'bath', from: begins + 118 * minute, to: begins + (130 + 4 * r()) * minute, by: 2, ...child, d: {} }]

@@ -43,7 +43,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await settled(robin, ash)
     await tap(robin, 'Bottle')
     await sees(ash, /Fed Now/)
-    await tellTime(kit.board, 5) // Of two in the same second, either one may be asked.
+    await ash.page.waitForTimeout(1100) // Of two in the same second, either one may be asked.
     await tap(ash, 'Bottle')
     await sees(ash, /Robin logged a bottle at \d+:\d\d [ap]m\. Same one\?/)
     await until(async () => (await kept(api, 'bottle')).length === 3, 'both bottles are on Clover', 15_000)

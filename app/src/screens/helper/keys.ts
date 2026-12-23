@@ -1,11 +1,12 @@
 // The buttons besides the feed. Each says what it means by itself, because nobody has explained it.
 import { computed } from '@preact/signals'
+import { unshelved } from '../../children.ts'
 import type { Kind } from '../../core/index.ts'
 import { asleep, items, off } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { helper } from '../../words/helper.ts'
 import { thingNames } from '../../words/more.ts'
-import { things } from '../things.ts'
+import { ofBabies, things } from '../things.ts'
 import { diaper, fallAsleep, other, wakeUp } from '../today/acts.ts'
 
 export interface Key {
@@ -24,7 +25,8 @@ export const naps = computed((): Key[] => !may('sleep') ? [] : [
 ])
 
 export const others = computed((): Key[] => [
-  ...things.filter(({ kind }) => may(kind)).map(({ kind, sheet, entry }) => ({ id: kind, name: thingNames[kind], press: () => (sheet ? open(sheet) : void other(entry!)) })),
+  ...(unshelved.value ? [...changes.value, ...naps.value] : []),
+  ...things.filter(({ kind }) => may(kind) && !(unshelved.value && ofBabies.has(kind))).map(({ kind, sheet, entry }) => ({ id: kind, name: thingNames[kind], press: () => (sheet ? open(sheet) : void other(entry!)) })),
   ...(may('custom') ? items.value : []).map(({ id, name, unit, timed }) => ({
     id, name, press: () => (unit ? open(`custom/${id}`) : void other({ kind: 'custom', d: { what: id }, ...(timed ? { running: true } : {}) })),
   })),

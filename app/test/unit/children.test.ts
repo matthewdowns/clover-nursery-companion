@@ -1,0 +1,210 @@
+// More than one child: whom a phone looks at, whose an entry is, and whose buttons stand on Today
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import type { Child, Entry } from '../../src/core/index.ts'
+import { alike, canJoin, firstInView, isOpen, sideBeside, youngest } from '../../src/day/children.ts'
+import { isDaily, isFamilys, logOf, type Log } from '../../src/day/log.ts'
+import { american } from '../../src/core/units.ts'
+import { posixZone } from '../../src/core/time.ts'
+import { forAll, forOne, nameFor, of, together } from '../../src/words/children.ts'
+import { newsWords } from '../../src/words/news.ts'
+import { receiptSay, type Did } from '../../src/words/receipt.ts'
+import { afterName, feedKey, keyInFull, keyName, lately, onLine } from '../../src/words/shelf.ts'
+import { goingOn, sameQuestion, sideQuestion, stillQuestion } from '../../src/words/slot.ts'
+import { type BelowAct, diaperTile, feedSay, type Here, type Say, sleepTile, waitingFor } from '../../src/words/today.ts'
+import type { Local } from '../../src/words/time.ts'
+
+const now = Date.parse('2026-12-22T14:10-05:00') / 1000
+const child = (number: number, born: string | null, more: Partial<Child> = {}): Child => ({ id: `${number}`, number, name: '', born, bornAt: null, due: null, mark: '', ...more })
+const entry = (kind: string, more: Partial<Entry> = {}) => ({ id: `${kind}${JSON.stringify(more)}`, kind, at: now - 3600, zone: 0, rev: 1, d: {}, ...more }) as Entry
+
+test('a phone starts with the youngest who is there', () => {
+  const [wren, lark, ash] = [child(1, '2024-06-20'), child(2, '2026-12-11'), child(3, null, { due: '2027-02-01' })]
+  assert.equal(youngest([wren, lark, ash]), lark)
+  assert.equal(youngest([ash]), undefined) // Nobody has been born yet.
+  assert.equal(youngest([child(1, '2026-12-01', { bornAt: 252 }), child(2, '2026-12-01', { bornAt: 266 })])!.number, 2)
+  assert.equal(youngest([child(1, '2026-12-01'), child(2, '2026-12-01')])!.number, 2)
+})
+
+test('a shelf is open in the first year, and later for as long as somebody writes things down', () => {
+  const open = (born: string | null, ...entries: Entry[]) => isOpen(child(1, born), logOf(entries, 1), now)
+  assert.equal(open('2026-12-11'), true)
+  assert.equal(open('2025-12-23'), true)
+  assert.equal(open('2024-06-20'), false)
+  assert.equal(open(null), false)
+  assert.equal(open('2024-06-20', entry('sleep', { at: now - 80 * 3600, end: now - 70 * 3600 })), true) // It ended less than three days ago.
+  assert.equal(open('2024-06-20', entry('sleep', { at: now - 5 * 86400, running: true })), true)
+  assert.equal(open('2024-06-20', entry('diaper', { at: now - 73 * 3600 })), false)
+  assert.equal(open('2024-06-20', entry('bath')), false) // A bath needs no button on Today.
+})
+
+test('two can be taken for each other when they were born within a month', () => {
+  const [wren, lark, jay] = [child(1, '2026-12-01'), child(2, '2027-01-01'), child(3, '2027-02-03')]
+  assert.deepEqual([wren, lark, jay].map((one) => alike(one, [wren, lark, jay])), [true, true, false])
+  assert.equal(alike(wren, [wren]), false)
+  assert.equal(alike(wren, [wren, child(2, null)]), false)
+})
+
+test('milk for later is everybody’s, and so is what names no child', () => {
+  const [pump, note, hers, feed] = [entry('pump'), entry('note'), entry('note', { child: [2] }), entry('breast')]
+  assert.deepEqual([pump, note, hers, feed].map(isFamilys), [true, true, false, false])
+  assert.deepEqual([1, 2].map((number) => [pump, note, hers, feed].map((one) => isDaily(one, number))), [[true, true, false, true], [true, true, true, false]])
+  assert.equal(isDaily(entry('bath', { child: [1, 2] }), 2), true)
+  assert.equal(isDaily(entry('pump', { removed: true }), 1), false)
+})
+
+test('names stand together as somebody would say them', () => {
+  assert.equal(together([]), '')
+  assert.equal(together(['Wren']), 'Wren')
+  assert.equal(together(['Wren', 'Lark']), 'Wren and Lark')
+  assert.equal(together(['Wren', 'Lark', 'Jay']), 'Wren, Lark and Jay')
+  assert.deepEqual([nameFor(child(2, null)), nameFor(child(2, null, { name: 'Lark' })), of('Wren')], ['Baby 2', 'Lark', 'Wren’s'])
+  assert.deepEqual([forAll(2), forAll(3)], ['Both', 'All of them'])
+})
+
+test('while a family waits, a phone is about the one they wait for, unless there is a baby', () => {
+  const [wren, lark, next] = [child(1, '2024-06-20'), child(2, '2026-12-11'), child(3, null, { due: '2027-02-01' })]
+  assert.equal(firstInView([wren, next], now), next)
+  assert.equal(firstInView([wren, lark, next], now), lark)
+  assert.equal(firstInView([wren], now), wren)
+  assert.equal(firstInView([next], now), next)
+  assert.equal(firstInView([], now), undefined)
+  // Until Clover has numbered somebody new, nothing can be written down for them.
+  assert.equal(firstInView([wren, child(0, '2026-12-22')], now), wren)
+  assert.equal(firstInView([child(0, '2026-12-22')], now)!.number, 0)
+})
+
+const minutes = (many: number) => now - many * 60
+const breast = (side: 'left' | 'right', from: number, to?: number, child = 1) =>
+  entry('breast', { child: [child], at: minutes(from), ...(to === undefined ? { running: true } : { end: minutes(to) }), d: { sides: [{ side, at: minutes(from), ...(to === undefined ? {} : { end: minutes(to) }) }] } })
+const logs = (...entries: Entry[]): Log => logOf(entries, 1)
+
+test('while one of them feeds, the other one is offered the free side', () => {
+  assert.equal(sideBeside([logs(breast('left', 10))], now), 'right')
+  assert.equal(sideBeside([logs(breast('right', 40, 20))], now), 'left') // And for an hour after
+  assert.equal(sideBeside([logs(breast('right', 100, 61))], now), undefined)
+  assert.equal(sideBeside([logs(entry('bottle', { at: minutes(5) }))], now), undefined)
+  assert.equal(sideBeside([logs()], now), undefined)
+  // With one on each side, a third has to wait anyway.
+  assert.equal(sideBeside([logs(breast('left', 10)), logs(breast('right', 5))], now), undefined)
+  const both = entry('breast', { at: minutes(40), end: minutes(10), d: { sides: [{ side: 'left', at: minutes(40), end: minutes(20) }, { side: 'right', at: minutes(20), end: minutes(10) }] } })
+  assert.equal(sideBeside([logs(both)], now), undefined) // Both sides are empty then.
+})
+
+test('“Lark too” is only offered for what Lark could have had, and hasn’t', () => {
+  const can = (did: Did, one: Entry, ...had: Entry[]) => canJoin(did, one, logs(...had), now)
+  assert.equal(can('started', breast('left', 0)), true)
+  assert.equal(can('started', breast('left', 0), breast('right', 3)), false)
+  assert.equal(can('bottle', entry('bottle', { at: now }), entry('bottle', { at: minutes(20) })), false)
+  assert.equal(can('diaper', entry('diaper', { at: now })), true)
+  assert.equal(can('diaper', entry('diaper', { at: now }), entry('diaper', { at: minutes(5) })), false)
+  assert.equal(can('asleep', entry('sleep', { at: now, running: true }), entry('sleep', { at: minutes(30), running: true })), false)
+  assert.equal(can('woke', entry('sleep', { at: minutes(60), end: now })), false)
+  assert.equal(can('woke', entry('sleep', { at: minutes(60), end: now }), entry('sleep', { at: minutes(50), running: true })), true)
+  assert.equal(can('stopped', breast('left', 20, 0), breast('right', 20)), true)
+  assert.equal(can('stopped', entry('pump', { at: minutes(20), end: now }), breast('right', 20)), false)
+  // Written down later
+  assert.equal(can('other', entry('sleep', { at: minutes(200), end: minutes(100) })), true)
+  assert.equal(can('other', entry('sleep', { at: minutes(200), end: minutes(100) }), entry('sleep', { at: minutes(120), end: minutes(20) })), false)
+  assert.equal(can('other', breast('left', 60, 40)), true)
+  for (const kind of ['medicine', 'temperature', 'growth', 'note']) assert.equal(can('other', entry(kind, { at: now })), false)
+})
+
+// ---- What stands there ----
+
+const us: Local = { zone: posixZone('EST5EDT,M3.2.0,M11.1.0')!, units: american, twelve: true, language: 'en-US' }
+const here = (...entries: Entry[]): Here => ({ log: logs(...entries), now, local: us, me: 1, nameOf: () => 'Robin' })
+const say = (did: Did, one: Entry, more: object = {}) => receiptSay({ did, entry: one, name: 'Wren', ...more }, us)
+const fixes = (did: Did, one: Entry, more: object = {}) => say(did, one, more).fixes.map((fix) => fix.name)
+
+test('every receipt says whose it is', () => {
+  assert.equal(say('started', breast('left', 0)).title, 'Feeding Wren, left side')
+  assert.equal(say('diaper', entry('diaper', { d: { what: 'wet' } })).title, 'Wren, wet diaper')
+  assert.equal(say('bottle', entry('bottle', { d: { ml: 88.72 } })).title, 'Wren, 3 oz bottle')
+  assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren asleep')
+  assert.equal(say('woke', entry('sleep', { at: minutes(45), end: now })).title, 'Wren slept 45 min')
+  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren fed 20 min')
+  assert.equal(say('other', entry('bath')).title, 'Wren, bath')
+  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).small, /^Wren, wet diaper/)
+  // With one child there's no name anywhere.
+  assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Left side')
+})
+
+test('on a shelf, the receipt first offers what the shelf has no button for', () => {
+  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['It’s the right', 'A bottle', 'Lark too', 'Undo'])
+  assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['It’s the left', 'A bottle', 'Undo'])
+  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Dirty too', 'Lark too', 'Undo'])
+  // A name that's too long for a small phone has a short form, a longer one has nothing else, and whoever hears it gets both.
+  const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!
+  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Maxwell too', 'Both', 'Both, Maxwell too'])
+  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Both', undefined, 'Both, Nightingale too'])
+})
+
+test('a key says what it does, whose it is, and why now', () => {
+  const key = (...entries: Entry[]) => {
+    const { before, name, after, small, fed } = feedKey('Wren', feedSay(here(...entries), { feeds: 'breast' }, 'right'), here(...entries))
+    return `${before}[${name}]${after} (${fed ? 'fed ' : ''}${small})`
+  }
+  assert.equal(key(breast('left', 95, 75)), 'Feed Wren, [Right] side (fed 1 h 35)')
+  assert.equal(key(breast('left', 0.4, 0)), 'Feed Wren, [Right] side (just fed)')
+  assert.equal(key(breast('left', 12)), '[Stop] Wren’s feed (12 min)')
+  assert.equal(key(), 'Feed Wren, [Right] side ()')
+})
+
+test('a shelf says the diaper and the sleep in one breath', () => {
+  const words = (...entries: Entry[]) => [diaperTile(here(...entries)), sleepTile(here(...entries))].map(lately).join(', ')
+  assert.equal(words(entry('diaper', { at: minutes(55) }), entry('sleep', { at: minutes(200), end: minutes(86) })), 'diaper 55 min, awake 1 h 26')
+  assert.equal(words(entry('diaper', { at: now }), entry('sleep', { at: minutes(27), running: true })), 'diaper just now, asleep 27 min')
+})
+
+test('a button on a shelf names what it logs, and says for whom to somebody who can’t see it', () => {
+  const said = (act: BelowAct, thing: string) => `${keyName(act, thing)}: ${keyInFull('Wren', act, thing)}`
+  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Asleep')], ['Wet: Wren, wet diaper', 'Asleep: Wren is asleep now', 'Woke up: Wren woke up'])
+  assert.deepEqual([said('add', 'Medicine'), said('stop', 'Tummy time')], ['Medicine: Wren, add medicine', 'Stop: Wren, stop tummy time'])
+})
+
+test('an older one’s line says how old they are, and that they’re ill as long as it matters', () => {
+  const line = (one: Child, ...entries: Entry[]) => onLine(one, logs(...entries), now, us)
+  const wren = child(1, '2024-06-20', { name: 'Wren' })
+  assert.equal(line(wren), '2 years')
+  assert.equal(line(wren, entry('bath', { at: minutes(30) })), '2 years')
+  assert.match(line(wren, entry('temperature', { at: minutes(30), d: { value: 101.2, unit: 'F' } })), /101\.2.*30 min ago/)
+  assert.equal(line(wren, entry('temperature', { at: minutes(25 * 60), d: { value: 101.2, unit: 'F' } })), '2 years')
+  assert.equal(line(child(2, null, { due: '2027-01-03' })), 'due January 3')
+  assert.equal(line(child(2, null)), 'on the way')
+})
+
+test('over the picture, the name begins the sentence', () => {
+  const after = (lead: string, looking = false) => `Wren${afterName({ lead } as Say, looking)}`
+  assert.deepEqual([after('Fed'), after('Feeding'), after('Asleep'), after('Last night', true), after('')], ['Wren fed', 'Wren is feeding', 'Wren asleep', 'Wren, last night', 'Wren'])
+})
+
+test('every question says whom it means', () => {
+  assert.equal(sideQuestion('Wren'), 'Which side for Wren?')
+  assert.equal(sideQuestion(''), 'Which side?')
+  const asleep = entry('sleep', { at: minutes(200), running: true })
+  assert.match(stillQuestion(asleep, now, 'Wren'), /^Is Wren still asleep\?/)
+  assert.match(stillQuestion(asleep, now, 'Wren and Lark'), /^Are Wren and Lark still asleep\?/)
+  assert.match(stillQuestion(asleep, now), /^Still asleep\?/)
+  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Ash logged a diaper for Lark at /)
+  assert.equal(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark').name, 'Lark, tummy time')
+})
+
+test('what happened meanwhile says whom it happened to', () => {
+  const words = (is: string, more: object, whose = '') => newsWords({ id: '', is, ...more } as never, { nameOf: () => 'Ash', baby: 'Wren', whose: () => whose, local: us, both: 'Wren and Lark' }).words
+  assert.match(words('latest', { entry: entry('diaper') }, 'Lark'), /^Ash changed Lark at /)
+  assert.match(words('latest', { entry: entry('sleep') }, 'Wren and Lark'), /^Wren and Lark fell asleep at /)
+  assert.match(words('latest', { entry: entry('bath') }, 'Lark'), /^Ash logged a bath for Lark at /)
+  assert.match(words('latest', { entry: entry('bath') }), /^Ash logged a bath at /)
+  assert.match(words('month', { months: 2 }), /^Wren and Lark are 2 months old today\./)
+})
+
+test('waiting for two says both of their names', () => {
+  assert.equal(waitingFor(['Wren', 'Lark']).big, 'Waiting for Wren and Lark')
+  assert.equal(waitingFor(['', '']).big, 'Waiting for two')
+  assert.equal(waitingFor(['Wren', '']).big, 'Waiting for two')
+  assert.equal(waitingFor(['Wren']).big, 'Waiting for Wren')
+  assert.equal(waitingFor(['']).big, 'Waiting for the baby')
+  assert.equal(forOne('Medicine', 'Wren'), 'Medicine for Wren')
+  assert.equal(forOne('Medicine', ''), 'Medicine')
+})

@@ -1,7 +1,8 @@
 // Everything to read, on one sheet of paper: the family's own words, the numbers, and what someone wrote down here
 import { useEffect, useState } from 'preact/hooks'
+import { whose } from '../../children.ts'
 import { howToOf, type Entry } from '../../core/index.ts'
-import { child, clover, entries, family, flowers, items, local, look, may, me, nameOf, night, now, off } from '../../state.ts'
+import { children, clover, entries, family, flowers, items, local, look, may, me, nameOf, night, now, off } from '../../state.ts'
 import { choices, choose, looks, type Choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
@@ -32,7 +33,7 @@ function Numbers() {
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>
-      {child.value && <p>{about(child.value, now.value, local.value)}</p>}
+      {children.value.map((one) => <p key={one.id}>{about(one, now.value, local.value)}</p>)}
       {[...first, ...rest].map(({ name, phone }, i) => (
         <a key={phone + name} class={i < first.length ? 'chief' : undefined} href={dial(phone)} aria-label={`${callWords(name)}, ${phone}`}>
           <span><b>{name}</b><small>{phoneWords(phone)}</small></span><Icon name="call" size={30} />
@@ -61,7 +62,7 @@ function Medicine() {
       <h2>{helper.medicine}</h2>
       {doses.map((one) => {
         const { what, when: at } = doseWords(one, now.value, local.value)
-        return <div key={one.id} class="howto"><h3>{what}</h3><p>{at}</p></div>
+        return <div key={one.id} class="howto"><h3>{[whose(one), what].filter(Boolean).join(': ')}</h3><p>{at}</p></div>
       })}
       {(!sure || !doses.length) && <p>{sure ? helper.noDose : helper.mayMiss}</p>}
       <button class="wide" onClick={() => open('medicine')}>{helper.dose}</button>
@@ -85,7 +86,7 @@ function Own() {
             <li key={one.id}>
               <button onClick={() => open(`entry/${one.id}`)}>
                 <time>{when(one.at, now.value, local.value)}</time>
-                <span><b>{title(one, nameFor(one))}</b>{more && ` ${more}`}{saveWords[clover.entries.value.get(one.id)?.save ?? 'saved']}</span>
+                <span><b>{title(one, nameFor(one))}</b>{more && ` ${more}`}{whose(one) && `, ${whose(one)}`}{saveWords[clover.entries.value.get(one.id)?.save ?? 'saved']}</span>
               </button>
             </li>
           )
