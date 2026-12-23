@@ -26,7 +26,12 @@ const screens: Partial<Record<State, string[]>> = {
   nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: [''], twins: [''],
 }
 const times = { day: '2026-12-22T14:20', evening: '2026-12-22T19:10', night: '2026-12-22T02:40' }
-const phones = [{ width: 320, height: 568, text: 'phone' }, { width: 390, height: 844, text: 'phone' }, { width: 390, height: 844, text: 'largest' }] as const
+// What stands beside each other once there's room for it. The sheets look the same there as on a phone.
+const wide: Partial<Record<State, string[]>> = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: [''] }
+const sizes = [
+  { width: 320, height: 568, text: 'phone', of: screens }, { width: 390, height: 844, text: 'phone', of: screens }, { width: 390, height: 844, text: 'largest', of: screens },
+  { width: 844, height: 390, text: 'phone', of: wide }, { width: 820, height: 1180, text: 'phone', of: wide }, { width: 1100, height: 820, text: 'phone', of: wide },
+] as const
 
 // Goes there as a link does. False if the demo family has no such entry.
 async function open(address: string) {
@@ -43,9 +48,9 @@ describe('every screen', { concurrency: 6 }, () => {
   for (const look of looks) for (const [time, at] of Object.entries(times)) {
     test(`${look} by ${time}`, { timeout: 180_000 }, async () => {
       const wrong: string[] = []
-      await Promise.all(phones.map((phone) => visit({ look, ...phone }, async (page) => {
+      await Promise.all(sizes.map(({ of, ...phone }) => visit({ look, ...phone }, async (page) => {
         page.on('pageerror', (error) => wrong.push(error.message))
-        for (const [state, addresses] of Object.entries(screens)) {
+        for (const [state, addresses] of Object.entries(of)) {
           await page.goto(`${demo}?state=${state}&at=${at}`)
           await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
           for (const address of addresses) {
@@ -55,7 +60,7 @@ describe('every screen', { concurrency: 6 }, () => {
             }
             await page.waitForTimeout(200)
             for (const one of [...await misfits(page), ...await faint(page), ...await unfair(page)]) {
-              wrong.push(`${address || 'today'} (${state}) at ${phone.width}, text ${phone.text}: ${one}`)
+              wrong.push(`${address || 'today'} (${state}) at ${phone.width} by ${phone.height}, text ${phone.text}: ${one}`)
             }
           }
         }

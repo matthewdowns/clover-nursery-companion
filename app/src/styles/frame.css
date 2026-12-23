@@ -41,7 +41,7 @@
 }
 
 @media (min-width: 1100px) and (min-height: 501px) {
-  :root { --third: clamp(320px, 28vw, 400px); }
+  :root { --first: clamp(380px, 35vw, 460px); --third: clamp(310px, 27vw, 400px); }
   .third { left: auto; width: var(--third); }
 }
 
