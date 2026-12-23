@@ -1,0 +1,302 @@
+// Bloom: a clock that remembers. Each feed is a petal where the hour hand was, and sleep is a band around the dial.
+// The petals' shapes say who fed: round for one parent, pointed for the other.
+import { ease, grain, layer, type Ctx } from './canvas.ts'
+import { clamp, lerp, type Span } from './day.ts'
+import { byHour, fade, mix } from './ink.ts'
+
+export type Shape = 'round' | 'pointed'
+
+const text = 'ui-rounded, "Nunito Variable", Nunito, system-ui, sans-serif'
+const ring = 99
+const wide = 15
+export const reach = 183 // from the middle of the dial to the outside of its numbers
+
+// Pointing up, with the middle of the dial at 0, 0. Everything inside the ring is hidden behind the face.
+const leaves: Record<Shape, string> = {
+  round: 'M0-52C24-70 41-104 36-131C33-148 17-156 0-156C-17-156-33-148-36-131C-41-104-24-70 0-52Z',
+  pointed: 'M0-52C20-68 38-96 35-119C33-136 15-146 0-159C-15-146-33-136-35-119C-38-96-20-68 0-52Z',
+}
+let paths: Record<Shape, Path2D> | undefined
+const leaf = (shape: Shape) => (paths ??= { round: new Path2D(leaves.round), pointed: new Path2D(leaves.pointed) })[shape]
+
+// The wall behind, the arch's paper from its lit side to its edge, and the clay the buttons sit on
+export const room = byHour([
+  [6.4, { wall: ['#a9a9b8', '#a29daa'], paper: ['#efe6e1', '#e4d9d4', '#d4c7c3'], clay: ['#c39a8b', '#b48877', '#a87c6a'] }],
+  [7.6, { wall: ['#dbd0cc', '#d2c2ba'], paper: ['#fff8f0', '#f9ede2', '#efdfd1'], clay: ['#e0b39d', '#d7a38b', '#d0977d'] }],
+  [9.6, { wall: ['#cdd3c7', '#c3cabd'], paper: ['#fefbf6', '#f6f1e9', '#ece5da'], clay: ['#dcb19b', '#d3a088', '#cd977d'] }],
+  [15, { wall: ['#d0d2c3', '#c8c8b7'], paper: ['#fefbf4', '#f7f0e5', '#eee3d4'], clay: ['#dcb098', '#d39e84', '#cc9478'] }],
+  [17.33, { wall: ['#dccab5', '#d2b59d'], paper: ['#fff8ec', '#faeddc', '#f1dcc6'], clay: ['#dba384', '#d0906f', '#c68361'] }],
+  [18.4, { wall: ['#b9b0b6', '#afa2a6'], paper: ['#f5ece4', '#eaded6', '#dacbc4'], clay: ['#c4937f', '#b5816c', '#a9745f'] }],
+  [19.6, { wall: ['#9a9dae', '#9092a3'], paper: ['#e2dcdb', '#d5cecf', '#c4bcbf'], clay: ['#b0867a', '#a27669', '#956b5d'] }],
+])
+
+const byDay = {
+  track: '#e2dace', high: '#ffffff', low: 'rgba(105,80,58,.26)', number: '#7d7064', dot: '#c3b7a9',
+  petal: ['#ffe6d6', '#f4a988'], last: ['#ffcfae', '#ec7f4e'], glow: '#ee8250', glowing: 0.75, thick: 0.92, blend: 'multiply',
+  face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', diaper: '#86a47d', knob: '#fffdf9', age: 0.55,
+} as const
+const byNight = {
+  track: '#1c110a', high: '#25160c', low: '#000000', number: '#a3622f', dot: '#4a2b15',
+  petal: ['#3a1d0a', '#8a4517'], last: ['#c76a24', '#f59a4c'], glow: '#e07a28', glowing: 0.6, thick: 0.95, blend: 'lighten',
+  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#a8622c', knob: '#ffb469', age: 0.68,
+} as const
+
+export interface Petal { t: number; shape: Shape; open: number; last: boolean; breath: number }
+
+export interface BloomScene {
+  w: number
+  h: number
+  top: number // the top of the arch
+  dock: number // where the clay starts
+  x: number
+  y: number // the middle of the dial
+  size: number // 1 is the size it was drawn at
+  at: number // the moment in view
+  night: number
+  petals: readonly Petal[]
+  sleeps: readonly Span[]
+  diapers: readonly { t: number; open: number }[]
+}
+
+const turn = (t: number) => ((((t % 12) + 12) % 12) / 6 - 0.5) * Math.PI
+
+export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock' | 'at' | 'night'>) {
+  if (s.night < 1) {
+    const p = room(s.at)
+    const wall = ctx.createLinearGradient(0, 0, 0, s.dock)
+    wall.addColorStop(0, p.wall[0]!)
+    wall.addColorStop(1, p.wall[1]!)
+    ctx.fillStyle = wall
+    ctx.fillRect(0, 0, s.w, s.h)
+
+    const r = s.w / 2
+    const arch = new Path2D()
+    arch.moveTo(0, s.dock + 40)
+    arch.lineTo(0, s.top + r)
+    arch.arc(r, s.top + r, r, Math.PI, 0)
+    arch.lineTo(s.w, s.dock + 40)
+    arch.closePath()
+    const lit = ctx.createRadialGradient(s.w * 0.32, s.top + 30, 0, s.w * 0.32, s.top + 30, Math.max(s.w, s.dock - s.top) * 1.02)
+    lit.addColorStop(0, p.paper[0]!)
+    lit.addColorStop(0.46, p.paper[1]!)
+    lit.addColorStop(1, p.paper[2]!)
+    ctx.save()
+    ctx.shadowColor = fade(mix(p.wall[1]!, '#2a2018', 0.62), 0.42)
+    ctx.shadowBlur = 34 * ctx.getTransform().a
+    ctx.shadowOffsetY = -5 * ctx.getTransform().a
+    ctx.fillStyle = lit
+    ctx.fill(arch)
+    ctx.restore()
+    const rim = ctx.createLinearGradient(0, s.top, 0, s.top + r * 0.8)
+    rim.addColorStop(0, 'rgba(255,255,255,.95)')
+    rim.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.save()
+    ctx.clip(arch)
+    ctx.strokeStyle = rim
+    ctx.lineWidth = 3
+    ctx.stroke(arch)
+    const shade = ctx.createLinearGradient(0, s.dock - 22, 0, s.dock)
+    shade.addColorStop(0, fade(p.clay[2]!, 0))
+    shade.addColorStop(1, fade(p.clay[2]!, 0.26))
+    ctx.fillStyle = shade
+    ctx.fillRect(0, s.dock - 22, s.w, 22)
+    ctx.restore()
+
+    const clay = ctx.createLinearGradient(0, s.dock, 0, s.h)
+    clay.addColorStop(0, p.clay[0]!)
+    clay.addColorStop(0.6, p.clay[1]!)
+    clay.addColorStop(1, p.clay[2]!)
+    ctx.fillStyle = clay
+    ctx.fillRect(0, s.dock, s.w, s.h - s.dock)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, s.dock, s.w, s.h - s.dock)
+    ctx.clip()
+    grain(ctx, s.w, s.h, 0.085)
+    ctx.restore()
+    ctx.fillStyle = fade(mix(p.clay[2]!, '#3a1c10', 0.5), 0.5)
+    ctx.fillRect(0, s.dock - 1.5, s.w, 1.5)
+    ctx.fillStyle = 'rgba(255,238,224,.6)'
+    ctx.fillRect(0, s.dock, s.w, 1.5)
+  }
+  if (s.night > 0) {
+    ctx.save()
+    ctx.globalAlpha = s.night
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, s.w, s.h)
+    const r = s.w / 2
+    ctx.beginPath()
+    ctx.moveTo(0, s.dock)
+    ctx.lineTo(0, s.top + r)
+    ctx.arc(r, s.top + r, r, Math.PI, 0)
+    ctx.lineTo(s.w, s.dock)
+    ctx.closePath()
+    const warm = ctx.createRadialGradient(r, s.top + r, 0, r, s.top + r, s.w * 0.72)
+    warm.addColorStop(0, '#1a1009')
+    warm.addColorStop(0.62, '#0b0705')
+    warm.addColorStop(1, '#050302')
+    ctx.fillStyle = warm
+    ctx.fill()
+    ctx.fillStyle = '#0d0704'
+    ctx.fillRect(0, s.dock, s.w, s.h - s.dock)
+    ctx.fillStyle = '#21130b'
+    ctx.fillRect(0, s.dock, s.w, 1)
+    ctx.restore()
+  }
+}
+
+function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
+  const px = ctx.getTransform().a
+  const age = (t: number) => (s.at - t) / 12
+  const faded = (t: number) => 1 - c.age * clamp(age(t))
+  ctx.save()
+  ctx.translate(s.x, s.y)
+  ctx.scale(s.size, s.size)
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = `600 ${14 / Math.min(1, s.size * 1.04)}px ${text}`
+  for (let i = 0; i < 12; i++) {
+    const a = turn(i)
+    const [x, y] = [175 * Math.cos(a), 175 * Math.sin(a)]
+    if (i % 3) {
+      ctx.fillStyle = c.dot
+      ctx.beginPath()
+      ctx.arc(x, y, 1.6, 0, Math.PI * 2)
+      ctx.fill()
+    } else {
+      ctx.fillStyle = c.number
+      ctx.fillText(String(i || 12), x, y + 0.5)
+    }
+  }
+
+  const shade = (colours: readonly [string, string]) => {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 160)
+    g.addColorStop(0.62, colours[0])
+    g.addColorStop(1, colours[1])
+    return g
+  }
+  const [older, newest] = [shade(c.petal), shade(c.last)]
+  for (const one of s.petals) {
+    if (one.open <= 0) continue
+    // It slides out from behind the face, and widens as it comes.
+    const k = ease.open(clamp(one.open))
+    ctx.save()
+    ctx.rotate(turn(one.t) + Math.PI / 2)
+    ctx.scale(lerp(0.4, 1, k), lerp(0.62, 1, k))
+    if (one.last) {
+      ctx.save()
+      ctx.shadowColor = fade(c.glow, c.glowing * clamp(one.open) * (1 + one.breath * 0.3))
+      ctx.shadowBlur = (30 + one.breath * 12) * px * s.size
+      ctx.globalAlpha = clamp(one.open * 1.5)
+      ctx.fillStyle = newest
+      ctx.fill(leaf(one.shape))
+      ctx.restore()
+    }
+    ctx.globalCompositeOperation = one.last ? 'source-over' : c.blend
+    ctx.globalAlpha = one.last ? clamp(one.open * 1.5) : faded(one.t) * c.thick * clamp(one.open * 1.5)
+    ctx.fillStyle = one.last ? newest : older
+    ctx.fill(leaf(one.shape))
+    ctx.restore()
+  }
+
+  ctx.save()
+  ctx.shadowColor = c.cast
+  ctx.shadowBlur = 18 * px * s.size
+  ctx.shadowOffsetY = 5 * px * s.size
+  const face = ctx.createRadialGradient(-26, -54, 0, -26, -54, 195)
+  face.addColorStop(0, c.face[0])
+  face.addColorStop(1, c.face[1])
+  ctx.fillStyle = face
+  ctx.beginPath()
+  ctx.arc(0, 0, ring + wide / 2 + 1, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  const loop = (r: number, width: number, style: string | CanvasGradient) => {
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0, Math.PI * 2)
+    ctx.lineWidth = width
+    ctx.strokeStyle = style
+    ctx.stroke()
+  }
+  const lines = (a: string, b: string) => {
+    const g = ctx.createLinearGradient(0, -ring, 0, ring)
+    g.addColorStop(0, a)
+    g.addColorStop(1, b)
+    return g
+  }
+  loop(ring, wide, c.track)
+  loop(ring + wide / 2, 1.1, lines(c.low, c.high))
+  loop(ring - wide / 2, 1.1, lines(c.high, c.low))
+
+  const pad = 0.075 // the round end of a band
+  ctx.lineCap = 'round'
+  ctx.lineWidth = wide
+  ctx.strokeStyle = c.sleep
+  for (const [from, to] of s.sleeps) {
+    const [a, b] = [Math.max(from, s.at - 11.74), Math.min(to, s.at)]
+    if (b - a <= 0) continue
+    const long = ((b - a) / 6) * Math.PI
+    const start = turn(a) + Math.min(pad, long / 2)
+    const end = turn(a) + long - (to >= s.at ? 0 : pad)
+    ctx.globalAlpha = faded(b)
+    ctx.beginPath()
+    ctx.arc(0, 0, ring, start, Math.max(start + 0.001, end))
+    ctx.stroke()
+  }
+  ctx.fillStyle = c.diaper
+  for (const one of s.diapers) {
+    if (one.open <= 0) continue
+    ctx.globalAlpha = faded(one.t) * clamp(one.open)
+    ctx.beginPath()
+    ctx.arc(ring * Math.cos(turn(one.t)), ring * Math.sin(turn(one.t)), 4.4 * ease.open(clamp(one.open)), 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.globalAlpha = 1
+  ctx.shadowColor = 'rgba(91,58,34,.45)'
+  ctx.shadowBlur = 6 * px * s.size
+  ctx.shadowOffsetY = 2 * px * s.size
+  ctx.fillStyle = c.knob
+  ctx.beginPath()
+  ctx.arc(ring * Math.cos(turn(s.at)), ring * Math.sin(turn(s.at)), 11, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+export function drawBloom(ctx: Ctx, s: BloomScene) {
+  drawRoom(ctx, s)
+  if (s.night <= 0) return drawDial(ctx, s, byDay)
+  if (s.night >= 1) return drawDial(ctx, s, byNight)
+  const px = ctx.getTransform().a
+  for (const [name, colours, alpha] of [['day', byDay, 1 - s.night], ['ember', byNight, s.night]] as const) {
+    const one = layer(name, 0, 0, s.w, s.dock, px)
+    drawDial(one.ctx, s, colours)
+    one.onto(ctx, alpha)
+  }
+}
+
+// A whole day as one small flower. It goes around once, with noon at the top.
+export function drawFlower(ctx: Ctx, x: number, y: number, size: number, day: readonly { t: number; shape: Shape }[], open: number, picked: boolean, night: boolean) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(size / 336, size / 336)
+  const c = night ? byNight : byDay
+  ctx.fillStyle = night ? (picked ? '#ef9a50' : '#a5541f') : picked ? '#ea7a46' : '#f09a72'
+  day.forEach((one, i) => {
+    const k = ease.open(clamp(open * 1.6 - (i / day.length) * 0.6))
+    if (k <= 0) return
+    ctx.save()
+    ctx.globalCompositeOperation = c.blend
+    ctx.globalAlpha = night ? 0.8 : 0.68
+    ctx.rotate(((one.t * 15 + 180) * Math.PI) / 180)
+    ctx.scale(k, k)
+    ctx.fill(leaf(one.shape))
+    ctx.restore()
+  })
+  ctx.fillStyle = night ? '#0b0604' : '#fffdf9'
+  ctx.beginPath()
+  ctx.arc(0, 0, 60 * clamp(open * 2), 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
