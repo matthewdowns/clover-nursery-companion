@@ -4,7 +4,7 @@ import { contactsOf } from '../../core/index.ts'
 import { clover, family, local, now } from '../../state.ts'
 import { Call } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { addDoctor, callDoctor, callOutOfHours, inUk, inUs } from '../../words/care.ts'
+import { addDoctor, callDoctor, callOutOfHours, inUk, inUs, whereAreYou } from '../../words/care.ts'
 import { checkedOn, gettingOld, saidBy, type Line, type Source, type Told } from '../../words/health.ts'
 
 // `alone` leaves out the number for the night, where there's only room for one.
@@ -60,5 +60,10 @@ export function HealthCard({ told: { lead, lines, calls, from }, title, doctor =
 export function Country() {
   if (family.value.country || clover.state.value.you?.role !== 'parent') return null
   const live = (country: string) => void clover.share('family', { country })
-  return <div class="chips"><button onClick={() => live('US')}>{inUs}</button><button onClick={() => live('GB')}>{inUk}</button></div>
+  return (
+    <>
+      <p>{whereAreYou}</p>
+      <div class="chips"><button onClick={() => live('US')}>{inUs}</button><button onClick={() => live('GB')}>{inUk}</button></div>
+    </>
+  )
 }

@@ -72,7 +72,7 @@ test('the temperature card goes by country and age, and there is no way to give 
   assert.match(lead('GB', 2, 'C'), /^38 °C or higher: call 999 or go to A&E\.$/)
   assert.match(lead('GB', 4, 'C'), /^39 °C or higher/)
   assert.match(lead('FR', 0), /We don’t have a card for your country/)
-  assert.match(lead(null, 0), /We don’t have a card for your country/)
+  assert.equal(lead(null, 0), 'Call your doctor for any temperature that worries you.') // Nobody has said yet, which isn't the same
   // The youngest get the strictest one, whichever way their age is counted.
   const early = { born: '2026-09-15', due: '2026-11-10' }
   assert.equal(health.cardMonths(early, now, us), 1)
@@ -101,6 +101,13 @@ test('each of the first 15 days has something to read, for every way of feeding'
   }
   const words = (feeds: string) => Array.from({ length: 15 }, (_, n) => health.whatToExpect('US', n, { name: 'Wren', feeds, early: false } as never).parts.map((part) => part.words).join(' ')).join(' ')
   assert.doesNotMatch(words('bottle'), /\bbreast\b/i)
+})
+
+test('a baby born in the evening is still in their first 24 hours on day 1', () => {
+  const skin = (country: string, day: number) => plain(health.whatToExpect(country, day, { name: 'Wren', feeds: 'breast', early: false }).parts.find((part) => part.title === 'Skin')!.words)
+  for (const day of [0, 1]) assert.match(skin('GB', day), /^Yellow skin or eyes in the first 24 hours: call 999 or go to A&E\./)
+  for (let day = 1; day <= health.lastFirstDay; day++) assert.match(skin('GB', day), /not feeding, call 999 or go to A&E\.$/)
+  for (const day of [0, 1, 2]) assert.match(skin('US', day), /call the doctor right away/i)
 })
 
 test('a page that was checked long ago says so', () => {

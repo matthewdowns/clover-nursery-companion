@@ -190,7 +190,8 @@ export function temperatureCard(country: Country, months: number, name: string, 
       instinct,
     ], calls)
   }
-  return told('We don’t have a card for your country.', [], ['Call your doctor for any temperature that worries you.'])
+  const anyone = 'Call your doctor for any temperature that worries you.'
+  return country ? told('We don’t have a card for your country.', [], [anyone]) : told(anyone, [])
 }
 
 // ---- Medicine ----
@@ -277,7 +278,7 @@ export function hardNow(country: Country, name: string): Hard {
     }
   }
   return {
-    steps: [`Put ${baby} down on their back in the crib, with nothing else in it.`, 'Leave the room, and close the door.', 'Take 10 or 15 minutes.'],
+    steps: [`Put ${baby} down on their back in the crib, with nothing else in it.`, 'Leave the room.', 'Take 10 or 15 minutes.'],
     after: ['It’s normal to feel upset, frustrated or even angry.', `Not calm yet? Look in on ${baby}, and take a little longer.`, 'However hard it gets, never shake a baby.'],
     danger: tie(`If you might hurt yourself or ${baby}, call ${emergencies} now.`),
     from: country === 'US' ? [us.calming, us.mood, us.lifeline] : [us.calming, us.mood],
@@ -307,20 +308,21 @@ const factsUs = (baby: string): readonly Fact[] => [
   { days: [7, 14], about: 'milk', way: 'breast', words: 'At the breast, 8 to 12 feeds in 24 hours.', from: [us.enoughMilk] },
   { days: [0, 1], about: 'milk', way: 'bottle', words: 'From a bottle, about half an ounce (15 ml) at each feed, every 2 to 3 hours.', from: [us.howMuch] },
   { days: [2, 14], about: 'milk', way: 'bottle', words: 'From a bottle, usually 1 to 2 ounces (30 to 60 ml) at each feed, every 2 to 3 hours.', from: [us.howMuch] },
+  { days: [7, 14], about: 'milk', way: 'bottle', words: 'By the end of the first month, most babies take at least 3 or 4 ounces (90 to 120 ml) at a feed.', from: [us.howMuch] },
   { days: [0, 14], about: 'milk', way: 'breast', words: `If ${baby} sleeps longer than 4 hours at night, wake them for a feed.`, from: [us.milkWarnings] },
   { days: [0, 1], about: 'diapers', words: 'Two or three wet diapers a day, and one or two black, sticky poops.', from: [us.howMuch, us.enoughMilk] },
   { days: [2, 3], about: 'diapers', words: 'Two or three wet diapers a day. The poop turns from black to green and yellow, at least twice a day.', from: [us.howMuch, us.enoughMilk] },
   { days: [4, 4], about: 'diapers', words: 'The poop is turning yellow and loose. From now on there are more wet diapers: at least 5 or 6 a day.', from: [us.howMuch, us.enoughMilk] },
   { days: [5, 14], about: 'diapers', way: 'breast', words: 'With breast milk, 6 or more wet diapers a day by 5 to 7 days, and at least 3 or 4 yellow, loose poops.', from: [us.enoughMilk] },
   { days: [5, 14], about: 'diapers', way: 'bottle', words: 'With formula, at least 5 or 6 wet diapers a day.', from: [us.howMuch] },
-  { days: [0, 6], about: 'diapers', words: 'A pink or brick-red stain is usually very concentrated pee. If it goes on, call the doctor.', from: [us.firstDiapers] },
+  { days: [0, 6], about: 'diapers', words: 'A pink or brick-red stain is usually very concentrated pee. If you see one, call the doctor within 24 hours.', from: [us.firstDiapers, us.newborn] },
   { days: [0, 6], about: 'weight', words: earlyWeight('US').lead, from: [us.enoughMilk] },
   { days: [12, 14], about: 'weight', words: `If ${baby} is still under their birth weight at 2 weeks, talk to the doctor.`, from: [us.milkWarnings] },
   { days: [0, 0], about: 'skin', words: 'Yellow skin or eyes in the first 24 hours: call the doctor right away.', from: [us.jaundiced, us.jaundice] },
   { days: [1, 7], about: 'skin', words: 'Yellow skin or eyes are common now, most of all on days 4 and 5. Call the doctor right away if you see it.', from: [us.firstWeek, us.jaundiced] },
   { days: [8, 14], about: 'skin', words: 'If yellow skin gets deeper, comes back, or isn’t gone after 14 days, call the doctor.', from: [us.jaundiced] },
   { days: [3, 14], about: 'cord', words: 'The stump dries and falls off by 3 weeks. Keep it clean and dry. If it bleeds more than a few drops, call the doctor right away.', from: [us.cord] },
-  { days: [0, 4], about: 'test', words: 'The first checkup is within 48 hours of leaving the hospital.', from: [us.enoughMilk] },
+  { days: [0, 4], about: 'test', words: 'Within 48 hours of leaving the hospital.', from: [us.enoughMilk] },
   { days: [2, 14], about: 'you', words: 'Mood swings are very common in the first 2 weeks. If they don’t pass, or feel like too much, call your own doctor.', from: [us.mood] },
 ]
 
@@ -337,8 +339,11 @@ const factsUk = (baby: string): readonly Fact[] => [
   { days: [4, 14], about: 'diapers', way: 'bottle', words: 'With formula, plenty of wet and dirty nappies. If there’s no poo for 2 to 3 days, talk to your midwife, health visitor or GP.', from: [uk.bottles] },
   { days: [0, 6], about: 'weight', words: earlyWeight('GB').lead, from: [uk.weight] },
   { days: [7, 14], about: 'weight', words: 'Most babies are back at their birthweight by 3 weeks.', from: [uk.weight] },
-  { days: [0, 0], about: 'skin', words: 'Yellow skin or eyes in the first 24 hours: call 999 or go to A&E.', from: [uk.jaundice] },
-  { days: [1, 14], about: 'skin', words: 'Yellow skin or eyes are most noticeable around day 3, and usually gone in about 2 weeks. If you see it, ask for an urgent GP or midwife appointment, or call 111.', from: [uk.jaundice] },
+  // On day 1, a baby born in the evening is still in their first 24 hours.
+  { days: [0, 1], about: 'skin', words: 'Yellow skin or eyes in the first 24 hours: call 999 or go to A&E.', from: [uk.jaundice] },
+  { days: [1, 1], about: 'skin', words: 'After that, ask for an urgent GP or midwife appointment, or call 111.', from: [uk.jaundice] },
+  { days: [2, 14], about: 'skin', words: 'Yellow skin or eyes are most noticeable around day 3, and usually gone in about 2 weeks. If you see it, ask for an urgent GP or midwife appointment, or call 111.', from: [uk.jaundice] },
+  { days: [1, 14], about: 'skin', words: 'If they’re also sleepier than normal or not feeding, call 999 or go to A&E.', from: [uk.jaundice] },
   { days: [3, 14], about: 'cord', words: 'The stump dries and drops off after about a week. Keep it clean and dry. If it bleeds or oozes, tell your midwife, health visitor or GP.', from: [uk.newborn] },
   { days: [3, 6], about: 'test', words: 'It’s normally done when a baby is 5 days old, and sometimes earlier or later.', from: [uk.bloodSpot] },
   { days: [2, 14], about: 'you', words: 'Feeling down, anxious or irritable is very common now, and usually goes within 2 weeks. If it goes on or gets worse, talk to your midwife, GP or health visitor.', from: [uk.mood] },

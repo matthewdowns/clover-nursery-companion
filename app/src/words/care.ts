@@ -10,6 +10,7 @@ import { age, ageAt, clockTime, fullDate, long, longDate, many, shortDate, when,
 export const callDoctor = 'Call our doctor'
 export const callOutOfHours = 'Call out of hours'
 export const addDoctor = 'Add your doctor’s number'
+export const whereAreYou = 'For a card with numbers, say where you are.'
 export const inUs = 'We’re in the US'
 export const inUk = 'We’re in the UK'
 
