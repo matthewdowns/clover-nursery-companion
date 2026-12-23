@@ -362,6 +362,19 @@ struct Keeper {
   }
 };
 
+// The daily work packs full files, but not before the firmware has passed its trial. Until then the one before may come
+// back, and it has to find a log it can read.
+void packingTests() {
+  board::blank();
+  Keeper clover;
+  clover.letters(3 * 8 + 1);
+  clover.run(StoreTask::tendEveryMs + 10 * minuteMs);
+  assert(filesNamed(clover.files, "care", ".z") == 0 && filesNamed(clover.files, "care", ".log") == 4);
+  clover.task.firmwareKept();
+  clover.run(StoreTask::tendEveryMs + 10 * minuteMs);
+  assert(filesNamed(clover.files, "care", ".z") == 3 && filesNamed(clover.files, "care", ".log") == 1);
+}
+
 // A log that's nearly out of flash gets most of what room history has. More flash is no use to one that's out of files.
 void spaceTests() {
   for (const bool packs : {false, true}) {
@@ -441,6 +454,7 @@ int main() {
   trimTests();
   vocTests();
   taskTests();
+  packingTests();
   spaceTests();
   stuffyTests();
   patienceTests();

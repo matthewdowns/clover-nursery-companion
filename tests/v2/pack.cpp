@@ -116,9 +116,8 @@ void basicTests() {
   const int files = count(s.files, ".log");
   assert(files >= 4);
 
-  // Not unless it's allowed. The release that only reads them says no.
+  // Not unless it's allowed: while new firmware is on trial, it isn't.
   const Kept plain;
-  assert(!CareLog::writesPacked);
   assert(tend(s.care, 0) && chip.bytes == plain.bytes);
 
   // Phones have nothing to hear of it, and see a whole log at every moment.

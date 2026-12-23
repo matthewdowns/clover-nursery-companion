@@ -45,9 +45,9 @@ class CareLog {
   static constexpr uint32_t loadBytes = 4096;  // Read in one turn while loading
   static constexpr uint8_t kindSegment = 0;    // Two of these start each file, in case one is damaged.
   static constexpr uint32_t formatVersion = 1;
-  // Whether full files are packed. Turn it on only in a release after the first that reads packed files:
-  // Clover may go back to the firmware before, and that must be able to read the log.
-  static constexpr bool writesPacked = false;
+  // Whether full files are packed, once this firmware has passed its trial. Until then Clover may go back to the one
+  // before, which must be able to read the log.
+  static constexpr bool writesPacked = true;
   static constexpr uint32_t textKeptSeconds = 30 * 24 * 60 * 60;  // After an entry is removed
 
   explicit CareLog(Flash& flash) : flash_(flash) {}

@@ -29,8 +29,23 @@ update
 !expect said Running: app0
 !expect said Last update: the sender stopped partway through
 
+# Nine letters fill a file of records and begin another.
+!http POST /api/v2/join {"code":"$CODE"}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0001","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0002","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0003","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0004","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0005","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0006","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0007","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0008","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!http POST /api/v2/changes {"changes":[{"op":"create","entry":{"id":"00000000000b0009","kind":"letter","at":1798000000,"d":{"text":"$LONG"}}}]}
+!expect status 200
+storage
+!expect said Records: 9, using 76 of 1248 KB
+
 # A good image: the board restarts into it on trial, refuses another update meanwhile, and keeps
-# it after 2 minutes on home Wi-Fi.
+# it after 2 minutes on home Wi-Fi. Until then the full file isn't packed, in case the firmware before comes back.
 !upload good
 !expect upload 200
 !wait 1
@@ -38,7 +53,10 @@ update
 !expect said Running: app1, on trial
 !upload good
 !expect upload 409
-!wait 125
+!wait 60
+storage
+!expect said Records: 9, using 76 of 1248 KB
+!wait 65
 !expect said The new firmware passed its trial and is kept.
 update
 !expect said Running: app1
@@ -57,6 +75,9 @@ update
 !expect said Running: app1
 status
 !expect said last reset: crash
+!wait 30
+storage
+!expect said Records: 9, using 28 of 1248 KB
 
 # An image that never joins Wi-Fi gives up after 10 minutes and goes back by itself.
 !upload nowifi

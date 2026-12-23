@@ -179,7 +179,8 @@ void help() {
        "  !http GET|POST <path> [body]   ask the board's API as a phone does. It keeps the token a join\n"
        "                                 gives it, even over a restart. $CODE stands for the setup code, or\n"
        "                                 the last code a parent made; $REQUEST and $SECRET for the last\n"
-       "                                 request to join, and $TOKEN for the one that starts over\n"
+       "                                 request to join, $TOKEN for the one that starts over, and\n"
+       "                                 $LONG for the longest text a letter may have\n"
        "  !http as <name>                be another phone from here on, with a token of its own\n"
        "  !http forget                   the phone loses its token\n"
        "  !http at hotspot|home [host]   ask over the setup hotspot or home Wi-Fi from here on,\n"
@@ -246,6 +247,7 @@ void askApi(std::istringstream& words) {
   // $CODE is the setup code, which a parent would read from the console.
   char code[clover::Access::codeDigits + 1] = "";
   if (phones.setupCode(api.hasEntries(), code)) kept["$CODE"] = code;
+  kept["$LONG"] = std::string(8000, 'x');
   for (const auto& [word, value] : kept) {
     const size_t marked = body.find(word);
     if (marked != std::string::npos) body.replace(marked, word.size(), value);

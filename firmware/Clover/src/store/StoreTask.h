@@ -14,7 +14,7 @@ namespace clover {
 
 class StoreTask {
  public:
-  static constexpr uint32_t stackBytes = 8192;
+  static constexpr uint32_t stackBytes = 10240;  // The packing code in the chip's ROM takes 6.4 KB of it.
   static constexpr uint32_t idleMs = 250;
   static constexpr uint32_t measureEveryMs = 60UL * 60 * 1000;
   static constexpr uint32_t retryMs = 60000;  // After flash refused room history, or an erase

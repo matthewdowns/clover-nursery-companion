@@ -319,12 +319,12 @@ What phones see is in the [API](api.md#removed-text). The store task does this o
 
 #### Packing
 
-At 40 entries a day, records fill their space in about 1.3 years. Packed, they take a little over half, and two years fit beside 13 months of room history.
+Unpacked, 40 entries a day would fill the records' space in about 1.3 years. Packed, they take a little under half: two years fit beside 13 months of room history, and about three once room history gives up its older months.
 
 - **Files:** `<number>.z` holds a header of 16 bytes (`CLVZ`, format, unpacked size, and a CRC-32 of those) and one raw deflate stream. The records inside have their own CRCs. The chip's ROM has the code, miniz. Tests and the simulator have [their own](../../firmware/sim/Miniz.cpp), which reads and writes the same format.
 - **How:** after removed text is dealt with, each full file that would save at least one block is packed in memory, unpacked again and compared. Then it's written as `.new`, read back and renamed, and only then is the `.log` removed. If both are there after a power cut, the `.log` counts and the `.z` goes.
-- **Off for now.** `CareLog::writesPacked` is `false`, so Clover can always go back to the release before. This release reads packed files, and still erases removed text in them. **Turn it on only in a later release.** Even then, nothing is packed until the running firmware has passed its trial.
-- **Speed and memory:** about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB.
+- **Not during a trial.** Nothing is packed until the running firmware has passed its trial, because the firmware before may come back and must be able to read the log. Packed files are read, and removed text in them is erased, all the same.
+- **Speed and memory:** about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB. The packing code in the chip's ROM takes 6.4 KB of stack, so the store task has 10 KB.
 - **Damage costs more.** One bad byte in a packed file can take every record after it, up to 64 KB of them. Clover then goes on as with any damage, and never uses their numbers again.
 - **Files with bad bytes** are never packed.
 - **64 files at most.** Each takes 64 KB of PSRAM, however small it's packed. Together that's 4 MB of the board's 8, and their index takes 1.5 to 3 MB more. As a rule flash is full first. Files that pack to under 40 % run out before it, and that's the same kind of full: `used` is whichever is further along, flash or files. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
@@ -508,7 +508,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!wipe` | Erases the flash, as on a new board |
 | `!upload good`, `!upload crash`, `!upload nowifi`, `!upload corrupt` | Sends an image over Wi-Fi as `tools/v2.py upload --wifi` does, signed with the stored key. Add `wrongkey` or `badsha` to break the proof or the promise, or `stall` for a sender that goes quiet partway through. A *crash* image crashes 5 s after boot; a *nowifi* one never joins Wi-Fi; a *corrupt* one fails ESP-IDF's image check. |
 | `!expect upload 200` | Stops unless the last upload got that reply |
-| `!http GET /api/v2/now`, `!http POST /api/v2/join {"code":"$CODE"}` | Asks the API as a phone would, and keeps its cookie. `$CODE` becomes the setup code, or the last code a parent made. `$REQUEST` and `$SECRET` come from the last request to join. `!http forget` drops the cookie. |
+| `!http GET /api/v2/now`, `!http POST /api/v2/join {"code":"$CODE"}` | Asks the API as a phone would, and keeps its cookie. `$CODE` becomes the setup code, or the last code a parent made. `$REQUEST` and `$SECRET` come from the last request to join. `$LONG` is the longest text a letter may have. `!http forget` drops the cookie. |
 | `!http as ash` | Is another phone from here on, with a cookie of its own |
 | `!expect status 200`, `!expect body <text>`, `!expect nobody <text>` | Stops unless the last `!http` got that status, or its reply holds the text, or doesn't |
 | `!room co2 1200` | Sets what the sensors sense: `co2` (ppm), `temperature` (°C), `humidity` (%), `lux`, and `voc` and `nox` as the SGP41's raw signals (VOC is about 30 000 in clean air, and lower means more VOC) |
@@ -617,4 +617,4 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Removed text and packing:* how long each takes, how long a request waits meanwhile, whether the flowers move smoothly, and whether 1 KB packed in one piece takes about 3 ms, as assumed. Check too that a file packed on the board is read by the tests' own code, and the other way round.
   - *Slow phones:* the deadline while headers arrive. The simulator only covers bodies.
   - *Streams:* that four phones stay live through sleep, weak signal and a router restart.
-  - *Memory:* free heap with ten connections open, and the web server's and store task's spare stack.
+  - *Memory:* free heap with ten connections open, and the web server's and store task's spare stack, once a file has been packed.

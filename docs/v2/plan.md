@@ -15,7 +15,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 - **[Backup and restore](api.md#backup-and-restore):** tested with power cuts in the simulator.
 - **[Start over](api.md#start-over):** [erases everything for good](firmware.md#starting-over), and finishes by itself after a power cut.
 - **[Erasing removed text](firmware.md#erasing-removed-text):** 30 days after an entry is removed, its words leave the chip too.
-- **[Packing](firmware.md#packing):** this release reads packed files. Writing them is built and tested, but off: turn on `CareLog::writesPacked` in the release after this one.
+- **[Packing](firmware.md#packing):** full files of records are packed, so two years of them fit beside 13 months of room history.
 - **[Wi-Fi setup and recovery](api.md#wi-fi):** the [setup hotspot](firmware.md#setup-hotspot) with its page, a way back in when every phone is lost, and a card to print with the hotspot's own password.
 - **[Wiring guide](wiring.md)** and **[housing](../../hardware/v2/README.md).**
 - **Tools:** `tools/v2.py` builds, simulates, tests and updates. CI runs the tests and the C5 build.
@@ -64,7 +64,6 @@ Build the screens in the order of the [Must list](app.md#order-of-work), against
 - **Home Screen storage on an iPhone is untested** over plain HTTP.
 - **A failed save can still appear after a power cut.** The phone was told `not_saved`, but the entry had reached flash. Sending it again is safe: it answers `same`.
 - **Slow senders can hold the server** for up to 10 s each, because it answers one request at a time.
-- **Packing isn't on yet.** Until it is, records fill their space in about 1.3 years at 40 entries a day.
 - **Real C5 flash is untested.** Power cuts and damage have only been tried on the simulator's flash.
 
 ## Needs a person or real hardware
