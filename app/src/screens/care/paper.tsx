@@ -1,6 +1,6 @@
 // The page for the doctor on A4 or US Letter. It's in the page while the screen is open, so the browser's own Print
-// prints it too. An ordinary visit fits one page, with lines to write on. More than that takes a second page, because
-// nothing is left out.
+// prints it too. An ordinary visit fits one page, with lines to write on. More than that goes on to further pages,
+// because nothing is left out.
 import { render } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
 import { child, local, now } from '../../state.ts'
@@ -35,17 +35,16 @@ const List = ({ title, all }: { title: string; all: readonly Fact[] }) => (
   </section>
 )
 
-
 function Page({ facts, questions, since }: Props) {
   const { born } = child.value ?? {}
   const each = Math.max(9, Math.min(17, 64 / questions.length)) // Millimetres, with room to write while there are few
   return (
-    <article style={{ '--each': `${each}mm`, '--ask': each > 12 ? 17 : 13 }}>
+    <article style={{ '--each': each }}>
       <header>
         <h1>{facts.name}</h1>
         <p>{facts.born !== undefined && <>{words.bornOn(facts.born, local.value)}<br />{born && age(born, now.value, local.value)}</>}</p>
       </header>
-      {questions.length > 0 && <section class="ask"><h2>{words.questions}</h2><ol>{questions.map((one) => <li key={one}>{one}</li>)}</ol></section>}
+      {questions.length > 0 && <section class="ask"><h2>{words.questions}</h2><ol>{questions.map((one, i) => <li key={i}>{one}</li>)}</ol></section>}
       <Numbers {...facts} />
       <p class="since">{`${words.since} ${since}`}</p>
       <div class="lists">
@@ -53,7 +52,7 @@ function Page({ facts, questions, since }: Props) {
         <List title={words.temperatures} all={facts.temperatures} />
         <List title={words.sizes} all={facts.sizes} />
       </div>
-      <section class="said"><h2>{words.whatTheySaid}</h2><div>{Array.from({ length: 20 }, (_, i) => <i key={i} />)}</div></section>
+      <div class="room"><div>{Array.from({ length: 24 }, (_, i) => <i key={i} />)}</div></div>
       <footer>{words.paperFoot(now.value, local.value)}</footer>
     </article>
   )

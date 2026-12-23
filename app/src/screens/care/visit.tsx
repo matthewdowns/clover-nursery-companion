@@ -23,6 +23,7 @@ export function Doctor({ id }: { id: string }) {
 
 function ForDoctor() {
   const last = visits()[0]
+  const next = last?.d.next && last.d.next > now.value - 43200 ? last.d.next : undefined
   const [picked, setPicked] = useState<'visit' | 'week'>()
   const span = picked ?? (last ? 'visit' : 'week')
   const from = span === 'visit' && last ? last.at : now.value - week
@@ -44,7 +45,10 @@ function ForDoctor() {
       title={words.forDoctor} kind="care visit"
       foot={<div class="two"><button class="wide" onClick={() => window.print()}>{words.print}</button><button class="wide chief" onClick={() => open('doctor/after')}>{words.afterVisit}</button></div>}
     >
-      <p class="whose"><b>{facts.name}</b>{facts.born !== undefined && ` ${words.bornOn(facts.born, local.value)}`}</p>
+      <p class="whose">
+        <b>{facts.name}</b>{facts.born !== undefined && ` ${words.bornOn(facts.born, local.value)}`}
+        {next && <><br />{words.nextOn(next, local.value)}</>}
+      </p>
       <section class="ask">
         {questions.length > 0 && (
           <ol>

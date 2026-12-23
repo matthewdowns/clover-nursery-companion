@@ -89,7 +89,7 @@ export const percentile = 'Percentile your doctor gave you'
 export const percentileSaid = (words: string) => `Percentile your doctor gave you: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
-export function oldAt(born: string | null | undefined, at: number, local: Local): string {
+function oldAt(born: string | null | undefined, at: number, local: Local): string {
   if (!born) return ''
   const { days } = ageAt(born, at, local)
   return days < 0 ? '' : days ? `At ${age(born, at, local)}` : 'At birth'
@@ -108,6 +108,7 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 // ---- For the doctor ----
 
 export const forDoctor = 'For the doctor'
+export const nextOn = (at: number, local: Local) => `Next visit ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${fullDate(at, local)}`
 export const questions = 'Questions'
 export const newQuestion = 'Add a question'
@@ -162,7 +163,6 @@ export const paperFoot = (at: number, local: Local) => `From our own log, kept w
 
 export const afterVisit = 'After the visit'
 export const whatTheySaid = 'What they said'
-export const wordForWord = 'As you remember it'
 export const nextVisit = 'Next visit'
 export const whoYouSaw = 'Who you saw'
 
@@ -179,4 +179,3 @@ export const whereWas = 'Where'
 
 export const save = 'Save'
 export const remove = 'Remove it'
-export const day = (at: number, local: Local) => longDate(at, local)
