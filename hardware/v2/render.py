@@ -312,6 +312,25 @@ def boot_key(up=0):
     part('real key screws', plain('key screws', '#C9C9C6', .3, .9), (0, 0, up))
 
 
+def wires():
+    """One line for each run of wire, and the black foam."""
+    runs = {'#4F7CAC': [[(-33.6, 38, 9), (-33.6, 47, 8.4), (-26, 55, 8.6), (-25.8, 74, 9.4), (-21, 82, 10), (2, 83, 10), (18, 82, 10), (25, 75, 9.5), (23.4, 66, 7.5)],
+                        [(38, 21.5, 7.6), (38, 40, 8.6), (37.6, 50, 8.6), (32, 56, 9), (28, 63, 7.5)],
+                        [(15.5, 26, 9), (15.5, 38, 10), (15.8, 46.5, 10), (21.8, 50, 9.8), (26, 56, 9), (30.2, 63, 7.5)]],
+            '#D8A23A': [[(-36.6, 80, 10.6), (-33, 84.4, 10.6), (-24, 84.6, 10.4), (2, 84.6, 10.4), (22, 84, 10), (28, 75, 9.5), (25.8, 66, 7.5)]],
+            '#C4552D': [[(-17.8, 79.5, 7), (-17.8, 84, 7.6), (-19, 87, 5.4), (-22.6, 90, 4.2), (-22.6, 96, 4.2)],
+                        [(-11, 107.8, 4.6), (-5, 109.6, 4.6), (0, 110.8, 4.6), (5, 109.6, 4.6), (11, 107.8, 4.6)]],
+            '#33343A': [data['lead'].tolist()]}
+    for color, lines in runs.items():
+        for points in lines:
+            tube(points, .7 if color == '#33343A' else 1.2, plain('wire ' + color, color, .5))
+    foam = plain('foam', '#26272B', 1)
+    for x0, x1, y0, y1, z0, z1 in ((-36.5, -30.7, 43.2, 45.7, 2.6, 15.5), (34.6, 39.4, 43.2, 45.7, 2.6, 15.5),    # in the panel's two slots
+                                   (-45.2, -38.6, 57.4, 72.0, 9.2, 16.4),                                         # over the light sensor
+                                   (-27.2, -18.0, 87.4, 90.4, 2.6, 7.8), (-7.6, -4.9, 101.7, 111.0, 2.6, 5.6), (4.9, 7.6, 101.7, 111.0, 2.6, 5.6)):   # where the rings cross the wires
+        block(x0, x1, y0, y1, z0, z1, foam, .6)
+
+
 def start(world=(1, 1, 1), level=.3, exposure=0.0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -499,27 +518,13 @@ def view_explodeddark():
 
 
 def view_inside():
-    """The base with everything on it, one line for each run of wire, black foam, and the numbers of the README's steps."""
+    """The base with everything on it, and the numbers of the README's steps."""
     start((.98, .98, 1), .5, 1.3)
     wall()
     housing(skins=())
     electronics()
     boot_key()
-    runs = {'#4F7CAC': [[(-33.6, 38, 9), (-33.6, 47, 8.4), (-26, 55, 8.6), (-25.8, 74, 9.4), (-21, 82, 10), (2, 83, 10), (18, 82, 10), (25, 75, 9.5), (23.4, 66, 7.5)],
-                        [(38, 21.5, 7.6), (38, 40, 8.6), (37.6, 50, 8.6), (32, 56, 9), (28, 63, 7.5)],
-                        [(15.5, 26, 9), (15.5, 38, 10), (15.8, 46.5, 10), (21.8, 50, 9.8), (26, 56, 9), (30.2, 63, 7.5)]],
-            '#D8A23A': [[(-36.6, 80, 10.6), (-33, 84.4, 10.6), (-24, 84.6, 10.4), (2, 84.6, 10.4), (22, 84, 10), (28, 75, 9.5), (25.8, 66, 7.5)]],
-            '#C4552D': [[(-17.8, 79.5, 7), (-17.8, 84, 7.6), (-19, 87, 5.4), (-22.6, 90, 4.2), (-22.6, 96, 4.2)],
-                        [(-11, 107.8, 4.6), (-5, 109.6, 4.6), (0, 110.8, 4.6), (5, 109.6, 4.6), (11, 107.8, 4.6)]],
-            '#33343A': [data['lead'].tolist()]}
-    for color, lines in runs.items():
-        for points in lines:
-            tube(points, .7 if color == '#33343A' else 1.2, plain('wire ' + color, color, .5))
-    foam = plain('foam', '#26272B', 1)
-    for x0, x1, y0, y1, z0, z1 in ((-36.5, -30.7, 43.2, 45.7, 2.6, 15.5), (34.6, 39.4, 43.2, 45.7, 2.6, 15.5),    # in the panel's two slots
-                                   (-45.2, -38.6, 57.4, 72.0, 9.2, 16.4),                                         # over the light sensor
-                                   (-27.2, -18.0, 87.4, 90.4, 2.6, 7.8), (-7.6, -4.9, 101.7, 111.0, 2.6, 5.6), (4.9, 7.6, 101.7, 111.0, 2.6, 5.6)):   # where the rings cross the wires
-        block(x0, x1, y0, y1, z0, z1, foam, .6)
+    wires()
     for number, x, y in ((1, 18.4, 15.2), (2, -33, 15), (2, 50.5, 13.5), (3, -33.6, 64.7), (4, 32.2, 71.5), (5, -FX, FY), (5, FX, FY), (6, -9, 136), (7, 14, 91.5),
                          (8, -41.6, 46), (8, 44.6, 46), (8, -50.6, 64.7), (8, -31.4, 88.9), (9, -5.5, 77.5)):
         badge(number, x, y)
@@ -536,6 +541,7 @@ def view_service():
     housing(skins=('arch',))
     electronics()
     boot_key()
+    wires()
     area('key', (-420, 260, 460), (0, 40, 0), 260, 60, (1, .95, .88))
     area('fill', (420, -160, 500), (0, 40, 0), 420, 22, (.90, .95, 1))
     camera((-110, -60, 420), (0, 34, 6), 105, (2000, 1500))
@@ -544,13 +550,13 @@ def view_service():
 
 def view_fittest():
     """The fit test's two corners: apart, with the way the arch's one goes, and together."""
-    start((1, 1, 1), .4, .3)
+    start((1, 1, 1), .3, .7)
     n = Nodes('paper')
     n.b.inputs['Base Color'].default_value = rgb('#BFC6B4')
     n.b.inputs['Roughness'].default_value = .9
     block(-4000, 4000, -4000, 4000, -20, 0, n.m, 0)
     white, clay, green = plastic('white', WHITE), plastic('clay', PLANTER), plain('arrow', '#3E5A45', .6)
-    for x, y, low, up in ((-42, 0, 5, 16), (12, 14, 0, 0)):
+    for x, y, low, up in ((-42, 0, 5, 16), (14, 26, 0, 0)):
         part('fit-lug', white, (x, y, 0))
         part('fit-tongue', clay, (x, y - low, up))
     tube([(-49, -5, 34), (-49, -5, 20), (-49, -5, 11), (-49, -3.4, 7.6), (-49, 0, 6), (-49, 7, 6), (-49, 13, 6)], .8, green, 'arrow')
@@ -558,7 +564,7 @@ def view_fittest():
     bpy.context.object.data.materials.append(green)
     area('key', (-460, 260, 420), (0, 0, 0), 200, 95, (1, .96, .9))
     area('fill', (300, -300, 300), (0, 0, 0), 400, 10, (.92, .96, 1))
-    camera((-190, -500, 390), (-10, 14, 12), 205, (2000, 1000))
+    camera((-190, -500, 390), (-9, 20, 12), 215, (2000, 1000))
     save('fit-test')
 
 
