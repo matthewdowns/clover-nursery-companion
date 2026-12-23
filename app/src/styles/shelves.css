@@ -110,6 +110,11 @@
 [data-look=bloom] .shelf .pair button { border-radius: 22px; }
 [data-look=bloom] .shelf .eat { box-shadow: 0 6px 12px -8px rgb(84 44 24 / var(--cast, .55)); }
 
+/* Waiting for two: both their names in the corner, and in the middle one below the other */
+[data-look=hills] .baby span:only-child { opacity: 1; font-weight: 600; }
+[data-look=bloom] .baby span:only-child { display: block; max-width: 8em; text-wrap: balance; font-weight: 600; font-size: calc(15 * var(--px)); }
+[data-look=bloom] .today:not(.plain):has(.baby span:only-child) .big { width: calc(150px * var(--dial, 1)); }
+
 /* On its side, a phone has all of the shelves on the right, and what was just written down stands on the picture. */
 @media (max-height: 500px) and (min-width: 540px) {
   html:not([data-look=blocks]) .page.shelved { grid-template: 'picture dock' minmax(0, 1fr) / minmax(0, 1fr) var(--beside); }

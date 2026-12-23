@@ -1,5 +1,5 @@
 // Everything else there is to log, and the doors to the other places
-import { unshelved } from '../children.ts'
+import { names, several, unshelved } from '../children.ts'
 import type { Kind } from '../core/index.ts'
 import { baby, bare, cries, expecting, items, night, off, roomNow } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
@@ -23,7 +23,7 @@ const words = (corner: { bold?: string; rest: string } | undefined) => corner &&
 export function More() {
   const doors = [
     ...(bare.value ? [] : [{ sheet: 'room', ...doorWords.room, small: words(roomNow.value) }]),
-    { sheet: 'us', ...doorWords.us, small: words(baby.value) },
+    { sheet: 'us', ...doorWords.us, small: several.value ? names.value : words(baby.value) },
     { sheet: 'doctor', ...doorWords.doctor },
     { sheet: 'settings', ...doorWords.settings },
   ]
