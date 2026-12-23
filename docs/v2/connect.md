@@ -61,7 +61,7 @@ Touch and hold **Wet diaper**, tap **Duplicate**, and give the copy a name. Then
 | Bath, Tummy time | `bath`, `tummy` | The key needs **Bath** and **Tummy time** |
 
 - **A bottle of another size:** under `what`, add a **Number** field with `oz` on the left, or `ml`, and the amount on the right.
-- **A second child:** add a **Text** field with `child` on the left and the name on the right. Without it, Clover takes the first. It always says the name, so you'll know.
+- **A second child:** add a **Text** field with `child` on the left and the name on the right. Without it, Clover takes the first. With twins, make one shortcut for each, such as `Wet diaper for Lark`. Clover always says the name, so you'll know.
 - **Without a word,** when your voice would wake someone: a shortcut can also be a button on the Home Screen. Open it, tap the **i**, then **Add to Home Screen**. The Action button on the side of an iPhone 15 Pro or later can run one too. You choose it in the iPhone's **Settings**.
 - **The other parent's iPhone:** open a shortcut, tap the share button and send it to them. There, put a key of their own in it, so that what they log is from them. Yours is inside, so send it to nobody else.
 - **Medicine** isn't on the list. A dose needs eyes, so log it in Clover.
