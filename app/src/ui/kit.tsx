@@ -91,7 +91,7 @@ interface FieldProps {
   hint?: string
   note?: ComponentChildren
   long?: boolean // Several lines
-  first?: boolean // It has the focus when the sheet opens.
+  first?: boolean // It has the focus when the sheet opens, or when it comes into one that's open.
 }
 export function Field({ name, value, onSave, onType, type = 'text', most = 240, hint, note, long = false, first = false }: FieldProps) {
   const [words, setWords] = useState(value)
@@ -105,7 +105,10 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
     const { words: is, value: was, onSave: keep } = latest.current
     if (is.trim() !== was.trim()) keep(is.trim())
   }
-  useLayoutEffect(() => save, [])
+  useLayoutEffect(() => {
+    if (first) box.current!.focus()
+    return save
+  }, [])
   const grow = () => {
     const el = box.current!
     if (!long || CSS.supports('field-sizing: content')) return
