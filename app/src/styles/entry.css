@@ -26,8 +26,8 @@
 /* The headline. A fact with a ground can be typed over, and one with a dashed edge was only assumed. */
 .sheet.entry > header { align-items: flex-start; padding: 20px 14px 0 24px; }
 .sheet.entry > header h2 { font-size: min(calc(42 * var(--px)), 15vmin); line-height: 1.1; }
-[data-look=hills] .sheet.entry > header h2 { font-size: min(calc(54 * var(--px)), 17vmin); line-height: 1; }
-[data-look=bloom] .sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin); line-height: 1.18; }
+[data-look=hills] .sheet.entry > header h2 { font-size: min(calc(54 * var(--px)), 17vmin, (100vw - 92px) / 4.6); line-height: 1; } /* "Tummy time," ends before the close button. */
+[data-look=bloom] .sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin, (100vw - 92px) / 6); line-height: 1.18; }
 .sheet.entry.long > header h2 { font-size: min(calc(30 * var(--px)), 11vmin); line-height: 1.16; }
 .told { padding: 0 .24em; margin-left: -.24em; border-radius: .34em; background: var(--line); }
 .guess { outline: 2px dashed color-mix(in srgb, var(--sheet-ink) 42%, transparent); outline-offset: -2px; }

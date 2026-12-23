@@ -23,7 +23,6 @@
   [data-size=large] .today .line { font-size: min(calc(15 * var(--px)), 7.6cqw); line-height: 1.28; }
   [data-size=large]:not([data-look=blocks]) .today .slot:has(> .receipt) { grid-area: picture; align-self: end; position: sticky; bottom: calc(10px + var(--bottom)); height: 0; margin: 0 14px calc(10px + var(--bottom)) 10px; }
   [data-size=large]:not([data-look=blocks]) .today .receipt { max-height: calc(100cqh - 20px - var(--bottom)); overflow: hidden auto; }
-  [data-size=large] .feed .main { min-height: 56px; }
   .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
