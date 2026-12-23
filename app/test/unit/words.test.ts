@@ -516,6 +516,13 @@ test('a removed entry can be put back, and keeps the name the family gave it', (
   assert.deepEqual(removed(entry('medicine', now)), ['Removed', 'medicine, 3:00 pm', 'Put back'])
   assert.deepEqual(removed(entry('first', now, { title: 'First smile' })), ['Removed', 'First smile, 3:00 pm', 'Put back'])
   assert.deepEqual(removed(entry('custom', now), 'Vitamin K'), ['Removed', 'Vitamin K, 3:00 pm', 'Put back'])
+  assert.deepEqual(removed(entry('pressed', now)), ['Removed', 'kept day', 'Put back'])
+})
+
+test('what was kept for a day has a receipt without an hour, for nobody gave one', () => {
+  assert.deepEqual(receipt('other', entry('pressed', now)), ['Kept day', 'in the Book', 'Undo'])
+  assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile', timeUnknown: true })), ['First smile', 'in the Book', 'Undo'])
+  assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile' })), ['First smile', '3:00 pm', 'Undo'])
 })
 
 // ---- Trouble ----
