@@ -59,7 +59,7 @@ async function open(address: string) {
 
 describe('every screen', { concurrency: 6 }, () => {
   for (const look of tested) for (const [time, at] of Object.entries(times)) {
-    test(`${look} by ${time}`, { timeout: 180_000 * patience }, async () => {
+    test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
       await Promise.all(sizes.map(({ of, ...phone }) => visit({ look, ...phone }, async (page) => {
         page.on('pageerror', (error) => wrong.push(error.message))

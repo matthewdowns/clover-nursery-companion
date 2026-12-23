@@ -250,6 +250,12 @@
 [data-look=bloom] .kid .about-slept .howlong { background: linear-gradient(#a3abe6, #d3d6f3); }
 [data-look=bloom] .kid .buttons button { border-radius: 22px; background: var(--key); }
 [data-look=bloom] .kid .buttons .main { background: var(--card); }
+[data-look=bloom][data-time=evening] .several { --niche: linear-gradient(#4a3c3b, #3a2e2d); }
+[data-look=bloom][data-time=evening] .kid { --wall: #69554d; --wall2: #5b4841; --shelf: #74432f; --shelf2: #653a2b; }
+[data-look=bloom][data-time=evening] .kid .col .howlong { color: #fff0e6; }
+[data-look=bloom][data-time=evening] .kid .about-fed .howlong { background: linear-gradient(#a2563b, #7c412b); }
+[data-look=bloom][data-time=evening] .kid .about-changed .howlong { background: linear-gradient(#5a7651, #415a3b); }
+[data-look=bloom][data-time=evening] .kid .about-slept .howlong { background: linear-gradient(#5d67a6, #444c82); }
 [data-look=bloom][data-time=night] .several { --niche: #000; }
 [data-look=bloom][data-time=night] .kid { --wall: #0a0502; --wall2: #0a0502; --shelf: #150a04; --shelf2: #150a04; }
 [data-look=bloom][data-time=night] .kid .col .howlong { color: var(--ink); background: linear-gradient(#4a2511, #1d0e06); }
