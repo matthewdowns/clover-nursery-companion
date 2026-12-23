@@ -152,7 +152,7 @@ The back is the front turned over like a page, so column A is on the right.
 
 These pictures and the tables below come from one list, in [`tools/v2_wiring.py`](../../tools/v2_wiring.py). The script stops if two circuits share a hole or a circuit isn't fully joined.
 
-**Hole names are for the front.** Ignore the letters printed on the back: front column A is printed T there. Row 6 may be printed "08".
+**Hole names are for the front.** Ignore the letters printed on the back: front column A is printed T there. The printed row numbers sit between two rows, and row 6 may say "08". So count up from the bottom row, which is 1.
 
 <!-- holes: from tools/v2_wiring.py -->
 | Part | Hole and pin |
@@ -204,7 +204,7 @@ The settings fit the listed parts. To change one, copy `device.example.json` to 
 
 ### 2. Prepare the board
 
-1. Mark **A, T, 1 and 14** on the back with a pen. From the back, A is on the right.
+1. Turn the board so its printed A is at the top left. That face is the front. Mark **A, T, 1 and 14** on the back with the pen. From the back, A is on the right.
 2. **Dry fit.** Place every part without solder and compare it with the front picture.
 
 ### 3. Solder the parts, but not the XIAO
@@ -213,8 +213,8 @@ Push each part in from the front and solder it on the back.
 
 1. **The XIAO's two headers.** Put the long ends down through **E1 to E7** and **K1 to K7**, with the black plastic on the front. Rest the XIAO on the short ends to hold them straight, and solder the pins **on the back only**. Then lift the XIAO off. It goes back on in step 6.
 2. **Resistors.** Check each value with the meter first: 100 kΩ in L1 and P1, 47 kΩ in L2 and Q2, 10 kΩ in A9 and E9, 330 Ω in H9 and L9. Save the cut-off legs.
-3. **74AHCT14.** The notch points **left**, to column A. Pin 1 is in **E10**.
-4. **Two 100 nF capacitors,** in L3 and N3, and in C11 and C13.
+3. **74AHCT14.** The notch points **left**, to column A. Pin 1 is in **E10**. If its legs stand too wide, press each row against the table until it's straight.
+4. **Two 100 nF capacitors,** in L3 and N3, and in C11 and C13. Spread their legs to reach.
 5. **100 µF capacitor.** The long leg (+) goes in **N9** and the striped side (−) in **O9**. Lay it down, towards the bottom of the board. The wrong way round, it can burst.
 6. **Fuse,** in A1 and C1. Bend its legs so it lies flat, pointing up the board, with a gap of about half a millimetre under it. Nothing may touch it.
 
