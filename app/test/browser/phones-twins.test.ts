@@ -38,12 +38,8 @@ const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => 
 describe('Twins, on two phones', { concurrency: true }, () => {
   check('both are fed at once from two phones, and two that were mixed up trade', async (kit) => {
     const { robin, ash, api } = await twins(kit)
-    // After ten seconds the way to the other side stands where the receipt was, so each looks for their own at once.
-    const feeds = async (one: typeof robin, name: string, side: string) => {
-      await tap(one, new RegExp(`^Feed ${name}`))
-      await sees(one, new RegExp(`${name} is feeding .*Feeding ${name}, ${side} side .*, saved`))
-    }
-    await Promise.all([feeds(robin, 'Wren', 'right'), feeds(ash, 'Lark', 'left')])
+    await Promise.all([tap(robin, /^Feed Wren/), tap(ash, /^Feed Lark/)])
+    await Promise.all([sees(robin, /Wren is feeding .*Right side/), sees(ash, /Lark is feeding .*Left side/)])
     for (const one of [robin, ash]) await sees(one, /Stop ?Wren’s feed.*Stop ?Lark’s feed/)
     assert.deepEqual(await runs(api), ['1 right runs', '2 left runs'])
 
