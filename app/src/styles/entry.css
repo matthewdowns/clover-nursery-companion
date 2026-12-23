@@ -273,3 +273,16 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   .clock .digits-pad button { min-height: 44px; }
   .clock .trio button { min-height: 48px; padding: 2px 4px; }
 }
+/* On a phone on its side, nothing scrolls beside the digits. */
+@media (max-height: 500px) and (min-width: 540px) {
+  .clock .chips { gap: 5px; }
+  .clock .chips button { min-width: 44px; padding-inline: 12px; }
+}
+@media (max-height: 340px) and (min-width: 540px) {
+  .sheet.clock > .body { padding-top: 4px; }
+  .sheet.clock > .body > * + * { margin-top: 2px; }
+  .clock .trio { gap: 2px; }
+  .clock .trio b { font-size: calc(15 * var(--px)); }
+  .clock .typed { padding-top: 0; font-size: calc(46 * var(--px)); line-height: 1; }
+  .clock .chips button { padding-inline: 8px; font-size: calc(15 * var(--px)); }
+}
