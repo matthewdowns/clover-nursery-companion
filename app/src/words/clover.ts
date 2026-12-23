@@ -132,7 +132,7 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
 export const wifiWords = {
   title: 'Clover’s Wi-Fi', nowhere: 'Clover isn’t on any Wi-Fi.', router: 'There’s a new router', change: 'Change the Wi-Fi', here: 'Clover is on this one', open: 'No password',
   looking: 'Looking for networks', nothing: 'Clover can’t see any network from here.', again: 'Look again', other: 'My network isn’t here',
-  name: 'The network’s name, exactly as your router has it', password: 'Its password', hide: 'Hide it while I type', length: 'A Wi-Fi password is 8 to 63 characters.',
+  name: 'Its name, exactly as the router has it', password: 'Its password', hide: 'Hide it while I type', length: 'A Wi-Fi password is 8 to 63 characters.',
   join: 'Join', retry: 'Try again', done: 'Done', bands: 'It may use', band: { auto: 'Both bands', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'It can take half a minute. This phone may lose Clover until then.',
 } as const

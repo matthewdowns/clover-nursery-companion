@@ -208,7 +208,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     to: 'Wren', opens: on(age - 365, 8),
   })
   const letter = keep('letter', on(7, 14.5), 2, {
-    text: 'You got up so quietly this morning that I only noticed when the kettle clicked. Thank you. I’ve got the next one. Ash', to: 'Robin', opens: on(7, 22),
+    text: 'You got up so quietly this morning that I only noticed when the kettle clicked. Thank you. I’ve got the next one.', to: 'Robin', opens: on(7, 22),
   })
   change(letter, 1, on(6, 2.9), { d: { ...letter.d, openedAt: on(6, 2.9) } } as Partial<Entry>)
   keep('heart', on(3, 14.2), 1, {})

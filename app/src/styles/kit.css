@@ -33,7 +33,7 @@ legend { padding: 0; }
 .choice .chips { justify-content: flex-start; }
 .chips :is(button[aria-pressed=true], label:has(:checked)) { background: var(--chief); color: var(--chief-ink); }
 
-.field label { display: block; padding: 0 10px 7px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.field label { display: block; padding: 0 10px 7px; text-wrap: balance; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .field :is(input, textarea) { display: block; width: 100%; min-height: 54px; padding: 15px 16px; border-radius: 19px; background: var(--line); font-weight: 500; font-size: max(16px, calc(17 * var(--px))); line-height: calc(24 * var(--px)); letter-spacing: -.1px; appearance: none; }
 .field textarea { min-height: 104px; resize: none; field-sizing: content; }
 .field ::placeholder { color: var(--sheet-soft); opacity: .8; }

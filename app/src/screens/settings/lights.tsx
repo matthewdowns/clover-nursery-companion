@@ -72,8 +72,8 @@ export function Lights() {
         <button class="quiet" onClick={() => void set('quiet', from === to ? usual : { quietEndMinute: from })}>{from === to ? words.some : words.none}</button>
         {flowers.value.length > 0 && (
           <section>
-            <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />
-            {nightLight === 'on' && <Level value={nightLightLevel} />}
+            {from !== to && <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />}
+            {from !== to && nightLight === 'on' && <Level value={nightLightLevel} />}
             <Kept of="night" />
             <Toggle name={words.glow} note={words.glowWhy} on={feedingGlow === 'on'} onChange={(on) => void set('glow', { feedingGlow: on ? 'on' : 'off' })} />
             <Kept of="glow" />

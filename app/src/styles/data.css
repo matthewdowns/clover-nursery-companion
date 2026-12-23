@@ -154,6 +154,7 @@ ul.tells li + li { margin-top: 7px; }
 
 .scales { gap: 20px; padding: 0 10px; font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 .sheet .scales h3 { padding: 0 0 8px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
+.scales li { text-wrap: pretty; }
 .scales li + li { margin-top: 8px; }
 .candidates { display: grid; gap: 8px; }
 .of-file { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 12px 10px 0; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); font-variant-numeric: tabular-nums; }
