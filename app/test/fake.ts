@@ -15,8 +15,10 @@ export interface Phone {
 type Fetch = typeof fetch
 export type Fault = 'none' | 'before' | 'after' | 'partly' | 'afterSaving' | 'starting' | 'full' | 'not_saved'
 
-const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
-const error = (status: number, code: string) => reply(status, { error: { code, say: `${code}, in words.` } })
+export const reply = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers })
+export const error = (status: number, code: string, say = `${code}, in words.`, headers?: Record<string, string>) =>
+  reply(status, { error: { code, say } }, headers)
 
 export class FakeClover {
   storeId = 'a000000000000001'
