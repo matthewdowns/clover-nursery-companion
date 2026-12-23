@@ -483,6 +483,17 @@ def boot(program, script=None, quiet=False, extra=()):
             print(f"[sim] the board restarts ({reason})")
 
 
+def said_by(*command):
+    """Runs a test program. Returns whether it passed, and what it said."""
+    result = subprocess.run([str(part) for part in command], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding="utf-8", errors="replace")
+    said = result.stdout.rstrip()
+    if result.returncode:
+        name = Path(str(command[command[0] == sys.executable])).name  # The script, when Python runs one
+        said += f"\n{name} failed with exit code {result.returncode}"
+    return not result.returncode, said
+
+
 def test(args):
     key, nonce, sha, size, expected = PROOF_VECTOR
     if update_proof(key, nonce, sha, size) != expected:
@@ -493,25 +504,31 @@ def test(args):
         sys.exit("tools/qr.py draws a different code than the one that was checked with a real reader.")
     if bundle_tags((SKETCH / BUNDLE).read_text(encoding="utf-8")) != bundle_tags(bundle_source(APP_STUB)):
         sys.exit(f"{BUNDLE} is out of date with {APP_STUB} or {SETUP_PAGE}. Run: python3 tools/v2.py bundle")
-    run(sys.executable, TOOL_TEST)
     with tempfile.TemporaryDirectory() as scratch:
+        jobs = [lambda: said_by(sys.executable, TOOL_TEST)]
         for name, sources in HOST_TESTS.items():
             program = Path(scratch) / (name + EXE)
             link(program, compile_each([CLOVER / source for source in sources], scratch))
-            run(program)
+            jobs.append(lambda program=program: said_by(program))
         sim = build_sim(scratch)
-        run(sys.executable, WEB_TEST, sim)
-        failed = 0
-        for scenario in sorted(SCENARIOS.glob("*.sim")):
+        jobs.append(lambda: said_by(sys.executable, WEB_TEST, sim))
+
+        def play(scenario):
             flash = Path(scratch) / (scenario.stem + ".flash")  # A new board for each
             code, output = boot(sim, scenario, quiet=True, extra=["--flash", flash])
             if code:
-                failed += 1
-                print(f"Scenario {scenario.name} failed:\n" + "\n".join(output.splitlines()[-25:]), file=sys.stderr)
-            else:
-                print(f"Scenario {scenario.name} passed")
+                return False, f"Scenario {scenario.name} failed:\n" + "\n".join(output.splitlines()[-25:])
+            return True, f"Scenario {scenario.name} passed"
+
+        jobs += [lambda scenario=scenario: play(scenario) for scenario in sorted(SCENARIOS.glob("*.sim"))]
+        failed = 0
+        # None needs another, so they run side by side. What they say comes in the same order each time.
+        with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+            for passed, said in pool.map(lambda job: job(), jobs):
+                print(said, file=sys.stdout if passed else sys.stderr, flush=True)
+                failed += not passed
         if failed:
-            sys.exit(f"{failed} scenario(s) failed.")
+            sys.exit(f"{failed} test program(s) or scenario(s) failed.")
 
 
 def simulate(args):
