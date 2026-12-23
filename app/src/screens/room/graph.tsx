@@ -123,9 +123,13 @@ export function Graph() {
         onPointerCancel={() => { from.current = undefined; home() }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') home() }}
         onKeyDown={key} onBlur={() => home()}
       />
-      {(note || began.value) && <p class="readat"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? sinceSay(noted, range.value, local.value)}</b></p>}
+      {(note || began.value) && (
+        <p class="readat"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? sinceSay(noted, range.value, local.value)}</b></p>
+      )}
       <p class="axis" aria-hidden="true">
-        {marksIn(span.value, range.value, clover.zone.value).map((utc) => k(utc) > 5 && k(utc) < 93 && <span key={utc} style={{ left: `${k(utc)}%` }}>{markSay(utc, range.value, local.value)}</span>)}
+        {marksIn(span.value, range.value, clover.zone.value).filter((utc) => k(utc) > 5 && k(utc) < 93).map((utc) => (
+          <span key={utc} style={{ left: `${k(utc)}%` }}>{markSay(utc, range.value, local.value)}</span>
+        ))}
       </p>
     </div>
   )

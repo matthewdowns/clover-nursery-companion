@@ -35,7 +35,8 @@ export function Air() {
           return (
             <label key={one}>
               <input type="radio" name="measure" checked={picked.value === one} onChange={() => (picked.value = one)} />
-              {piece ? <b>{piece.n}<small>{piece.unit}</small></b> : <b class="silent">{reading.value === undefined && heard.value?.room?.[one].quality === 'warming' ? waking : noReading}</b>}
+              {piece ? <b>{piece.n}<small>{piece.unit}</small></b>
+              : <b class="silent">{reading.value === undefined && heard.value?.room?.[one].quality === 'warming' ? waking : noReading}</b>}
               <span>{measureWords[one]}</span>
             </label>
           )
@@ -45,8 +46,12 @@ export function Air() {
       <div class="below" ref={row}>
         {!gone && <p>{bandSay(picked.value, bands(family.value.room)[picked.value], local.value)}</p>}
         {!gone && <button class="quiet" aria-label={asList} onClick={() => open('air')}><Icon name="days" size={22} /></button>}
-        {isLong ? <Choice options={ranges.map((value) => ({ value, name: rangeWords[value] }))} value={range.value} onChange={(value) => { reading.value = undefined; range.value = value }} />
-        : !gone && <button class="quiet" onClick={() => { range.value = 'week'; setLong(true) }}>{longer}</button>}
+        {isLong ? (
+          <Choice
+            options={ranges.map((value) => ({ value, name: rangeWords[value] }))} value={range.value}
+            onChange={(value) => { reading.value = undefined; range.value = value }}
+          />
+        ) : !gone && <button class="quiet" onClick={() => { range.value = 'week'; setLong(true) }}>{longer}</button>}
       </div>
       {!outside && !expecting.value && <p class="always">{check}</p>}
       <p class="always">{notDetected}</p>

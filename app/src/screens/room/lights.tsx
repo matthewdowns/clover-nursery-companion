@@ -1,5 +1,6 @@
 // The lights: the flowers as they hang on the wall. A tap switches one, and a drag up or down makes it brighter or dimmer.
 import { computed, signal } from '@preact/signals'
+import type { ComponentChildren } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
 import type { Flower, FlowerName } from '../../core/index.ts'
 import { ease, Moves } from '../../look/canvas.ts'
@@ -11,8 +12,8 @@ import { Choice } from '../../ui/kit.tsx'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import {
-  brightness, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, noLights, offIn, offTimes, scene, sceneWords, shortAway, timeSay, waitingFor, warmWords,
-  which, whichWords, type Which,
+  brightness, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, noLights, offIn, offTimes,
+  scene, sceneWords, shortAway, timeSay, waitingFor, warmWords, which, whichWords, type Which,
 } from '../../words/room.ts'
 import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
@@ -39,8 +40,10 @@ const breath = (time: number) => 0.2 + 0.8 * (0.5 - 0.5 * Math.cos((time / 6000)
 function paint(canvas: HTMLCanvasElement): Paint {
   const moves = new Moves()
   const wall = canvas.parentElement!
-  const blend = (name: string, colour: string, time: number) =>
-    `#${[1, 3, 5].map((i) => Math.round(moves.follow(name + i, parseInt(colour.slice(i, i + 2), 16), time, 400, ease.out)).toString(16).padStart(2, '0')).join('')}`
+  const blend = (name: string, colour: string, time: number) => {
+    const parts = [1, 3, 5].map((i) => moves.follow(name + i, parseInt(colour.slice(i, i + 2), 16), time, 400, ease.out))
+    return `#${parts.map((one) => Math.round(one).toString(16).padStart(2, '0')).join('')}`
+  }
   return (ctx, w, h, time) => {
     const now = lights.value
     if (!now) return false
@@ -57,9 +60,12 @@ function paint(canvas: HTMLCanvasElement): Paint {
       const breathesNow = one.scene === 'breathing' && breathes()
       breathing ||= breathesNow
       return [{
-        box: [place.left - from.left, place.top - from.top, place.width, place.height], shape: owner?.shape ?? 'round',
-        own: flowerLight[owner?.colour ?? 'marigold'].paint, colour: blend(name, onScreen(one.why === 'feeding' ? amber : one.colour), time),
-        open: moves.follow(`${name}open`, isOn ? 1 : 0, time, 480, ease.out), level: moves.follow(`${name}level`, (finger ?? (isOn ? one.level : 0)) / 100, time, long, ease.out),
+        box: [place.left - from.left, place.top - from.top, place.width, place.height],
+        shape: owner?.shape ?? 'round',
+        own: flowerLight[owner?.colour ?? 'marigold'].paint,
+        colour: blend(name, onScreen(one.why === 'feeding' ? amber : one.colour), time),
+        open: moves.follow(`${name}open`, isOn ? 1 : 0, time, 480, ease.out),
+        level: moves.follow(`${name}level`, (finger ?? (isOn ? one.level : 0)) / 100, time, long, ease.out),
         shine: moves.follow(`${name}shine`, one.showing / 100, time, finger === undefined ? 480 : 160, ease.out) * (breathesNow ? breath(time) : 1),
       }]
     })
@@ -155,9 +161,9 @@ export function Lamp() {
   const one = shown()
   const to = target()
   const set = (wish: Wish) => wishFor(to, { ...lit(one), ...wish })
-  const colours = [
+  const colours: { id: string; light: Flower['colour']; name: string; picture: ComponentChildren }[] = [
     ...Object.entries(warm).map(([id, light]) => ({ id, light, name: warmWords[id as keyof typeof warm], picture: <i /> })),
-    ...owners.value.map((owner) => ({ id: owner.id, light: flowerLight[owner.colour].light, name: owner.name, picture: <Shape shape={owner.shape} size={40} /> })),
+    ...owners.value.map(({ id, name, shape, colour }) => ({ id, light: flowerLight[colour].light, name, picture: <Shape shape={shape} size={40} /> })),
   ]
   const left = minutesLeft(one)
   const chip = left === undefined ? undefined : asked.value !== undefined && left <= asked.value ? asked.value : offTimes.find((time) => left <= time) ?? 60
@@ -167,26 +173,39 @@ export function Lamp() {
       <Flowers />
       <div class="lampwork">
         {flowers.value.length > 1 && (
-          <div class="which"><Choice title={which} options={(['left', 'both', 'right'] as const).map((value) => ({ value, name: whichWords[value] }))} value={to} onChange={(value) => (chosen.value = value)} /></div>
+          <div class="which">
+            <Choice
+              title={which} value={to} onChange={(value) => (chosen.value = value)}
+              options={(['left', 'both', 'right'] as const).map((value) => ({ value, name: whichWords[value] }))}
+            />
+          </div>
         )}
         <input
-          class="dimmer" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level} aria-label={brightness} aria-valuetext={levelSay(one)}
+          class="dimmer" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level}
+          aria-label={brightness} aria-valuetext={levelSay(one)}
           style={{ '--far': one.scene === 'off' ? 0 : (one.level - 5) / 95, '--light': onScreen(one.colour) }}
           onInput={(e) => dim(to, e.currentTarget.valueAsNumber <= 5 ? 0 : e.currentTarget.valueAsNumber, one)}
         />
         <div class="scenes">
-          <Choice title={scene} options={(['off', 'night', 'steady', 'breathing'] as const).map((value) => ({ value, name: sceneWords[value] }))} value={one.scene} onChange={(value) => wishFor(to, { scene: value })} />
+          <Choice
+            title={scene} value={one.scene} onChange={(value) => wishFor(to, { scene: value })}
+            options={(['off', 'night', 'steady', 'breathing'] as const).map((value) => ({ value, name: sceneWords[value] }))}
+          />
         </div>
         <div class="hues">
           <Choice
-            title={lightColor} value={colours.find(({ light }) => sameLight(light as Flower['colour'], one.colour))?.id} onChange={(id) => set({ colour: colours.find((other) => other.id === id)!.light as Flower['colour'] })}
-            options={colours.map(({ id, light, name, picture }) => ({ value: id, name: <><span style={{ '--hue': onScreen(light as Flower['colour']) }}>{picture}</span>{name}</> }))}
+            title={lightColor} value={colours.find(({ light }) => sameLight(light, one.colour))?.id}
+            onChange={(id) => set({ colour: colours.find((other) => other.id === id)!.light })}
+            options={colours.map(({ id, light, name, picture }) => (
+              { value: id, name: <><span style={{ '--hue': onScreen(light) }}>{picture}</span>{name}</> }
+            ))}
           />
         </div>
         <div class="offin">
           <span aria-hidden="true">{offIn}</span>
           <Choice
-            title={offIn} value={chip === undefined ? chip : String(chip)} none={() => wishFor(to, { offInMinutes: null })} onChange={(value) => { asked.value = Number(value); set({ offInMinutes: asked.value }) }}
+            title={offIn} value={chip === undefined ? chip : String(chip)} none={() => wishFor(to, { offInMinutes: null })}
+            onChange={(value) => { asked.value = Number(value); set({ offInMinutes: asked.value }) }}
             options={offTimes.map((time) => ({ value: String(time), name: timeSay(time === chip ? left! : time) }))}
           />
         </div>
