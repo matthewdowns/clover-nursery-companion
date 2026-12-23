@@ -48,7 +48,9 @@ function comeBack() {
     back.value = 0
     newDay()
     const { tab, over } = place.value
-    if (tab === 'today' && !over.length) chosen.value = recall('clover.child')
+    if (tab !== 'today' || over.length) return
+    chosen.value = recall('clover.child')
+    void clover.unload()
   })
 }
 

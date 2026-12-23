@@ -1,8 +1,9 @@
 // Holds a restore while it's under way, so a reload or a flat battery doesn't end it. It's apart from the
 // phone's copy: filling this one up must never cost the other anything.
+import type { BackupFile } from './backup.ts'
 import { asked, Connection } from './db.ts'
 import type { Item, Numbers } from './plan.ts'
-import type { Change, Entry } from './types.ts'
+import type { Entry } from './types.ts'
 
 // added, updated: it's on Clover now. here: it was already. kept: Clover has something else and keeps it.
 // refused: Clover can't take it. leftOut: the person said so.
@@ -13,12 +14,11 @@ export type End = (typeof ends)[number]
 export interface Row extends Item {
   i: number
   // None: it hasn't been sent. again: send it once more. asks: it can't run beside `other`, so a person
-  // decides. settle: `change` lets the backup's shared settings win.
+  // decides. settle: `change` lets what's in the backup win.
   state?: End | 'again' | 'asks' | 'settle'
   field?: string // Of a `refused` one: what was wrong with it
   thinned?: number // Versions that couldn't be kept, though the latest was
   other?: Entry
-  change?: Change
 }
 
 export type Pausing =
@@ -36,6 +36,7 @@ export interface Job {
   from: string // The records it came from
   back: boolean // From this phone's own copy
   numbers: Numbers
+  settings?: BackupFile['settings'] // The old Clover's own, for a new one
   count: number
   next: number // The first row that hasn't been sent
   tally: Record<End, number>

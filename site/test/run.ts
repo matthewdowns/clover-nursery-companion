@@ -1,4 +1,4 @@
-// Builds the app, a simulated Clover that serves it, and the page with made-up firmware. Then it runs the tests beside this file.
+// Builds the app, a simulated Clover that serves it, and the pages with made-up firmware. Then it runs the tests beside this file.
 //   node site/test/run.ts
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -22,7 +22,7 @@ for (const [path, data] of Object.entries({
   writeFileSync(join(scratch, 'firmware', path), data)
 }
 
-if (node('app', 'tools/build.ts') || node('', 'site/build.ts', '--firmware', join(scratch, 'firmware'), join(scratch, 'site'))) process.exit(1)
+if (node('app', 'tools/build.ts') || node('', 'site/build.ts', '--guide', 'https://example.com/docs/v2/wiring.md', '--firmware', join(scratch, 'firmware'), join(scratch, 'site'))) process.exit(1)
 const python = process.platform === 'win32' ? 'python' : 'python3'
 const simulator = (...more: string[]) =>
   execFileSync(python, ['tools/v2.py', 'sim', '--build', join(scratch, 'sim'), '--app-dir', 'app/dist', ...more], { cwd: root, encoding: 'utf8' }).trim().split('\n').at(-1)!.trim()

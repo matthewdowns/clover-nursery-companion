@@ -22,7 +22,7 @@ import {
 import {
   diaperTile, otherTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
-import { notSaved, refused, wrong } from '../../src/words/trouble.ts'
+import { comingBack, notSaved, refused, wrong } from '../../src/words/trouble.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour, day] = [60, 3600, 86400]
@@ -604,6 +604,7 @@ test('every state that keeps Clover or the phone from working has a full sentenc
   }
   for (const [value, expected] of Object.entries(storage)) check(trouble({}, value as StorageState), expected, `storage ${value}`)
   for (const other of ['erased', 'different', null] as const) check(trouble({ records: 'other', other }), true, `other ${other}`)
+  for (const state of ['going', 'asking', 'paused'] as const) check(comingBack(state), true, `a restore that is ${state}`)
   check(trouble({ link: 'away', heardAt: null }), true, 'never heard from')
   const away = (waiting: number) => trouble({ link: 'away' }, 'kept', waiting)!.words
   assert.deepEqual([away(0), away(1), away(2)], [
@@ -649,6 +650,7 @@ test('the questions in the slot, and what someone did meanwhile', () => {
   assert.deepEqual(goingOn(entry('pump', now - 12 * minute, {}, going), now), { name: 'Pumping', long: '12 min' })
   assert.deepEqual(goingOn(entry('custom', now - 65 * minute, {}, going), now, 'Walk'), { name: 'Walk', long: '1 h 5 min' })
   assert.deepEqual(goingOn(entry('bath', now, {}, going), now), { name: 'Bath', long: '1 min' })
+  assert.equal(goingOn(entry('pump', now - 12 * minute, {}, going), now, '', '', true).long, '12 min, not sent yet')
 })
 
 // ---- Any log ----

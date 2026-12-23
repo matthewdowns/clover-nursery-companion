@@ -10,7 +10,7 @@ import { Keep, type StorageState } from './keep.ts'
 import { canRun, childrenOf, isSingle, lastingKinds, rounded, runningGroup, singleIds, wrongField, type SingleKind } from './kinds.ts'
 import type { OpenStream, Tabs } from './live.ts'
 import {
-  byEntry, changed, creation, edited, makeCreated, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
+  byEntry, changed, creation, edited, makeCreated, noLater, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
 import { Jotter, type Words } from './jotter.ts'
@@ -21,7 +21,7 @@ import { dayStartOf, membersOf, unitsOf, type Members } from './shared.ts'
 import { Shelf } from './shelf.ts'
 import { Sync, type SyncState } from './sync.ts'
 import { sidesWithin } from './timers.ts'
-import { Clock, dayAt, phoneZone, posixZone, zoneMinutes, type Day, type Zone } from './time.ts'
+import { Clock, dayAt, phoneZone, posixZone, ruleOf, zoneMinutes, type Day, type Zone } from './time.ts'
 import type { Entry, EntrySet, JoinReply, Kind, LiveEvent, NewEntry, Side } from './types.ts'
 import type { Units } from './units.ts'
 
@@ -118,7 +118,7 @@ export class Clover {
   #state: Signal<SyncState>
   #events = new Set<(event: LiveEvent) => void>()
   #always = new Set<Kind>(lastingKinds)
-  #loadedFrom = Infinity // What a screen asked for, if that's more than the last two weeks
+  #loadedFrom = signal(Infinity) // What a screen asked for, if that's more than the last two weeks
   #lastOff = 0
   #dirty = false
   #reading: Promise<void> | null = null
@@ -142,6 +142,7 @@ export class Clover {
   readonly state: ReadonlySignal<SyncState>
   readonly storage: ReadonlySignal<StorageState>
   readonly opened: ReadonlySignal<boolean> // False until the phone's own copy has been read
+  readonly loadedFrom: ReadonlySignal<number> // Infinity while it's the last two weeks
   // Every loaded entry by ID, newest first, with how far it got. Removed ones are left out.
   readonly entries: ReadonlySignal<ReadonlyMap<string, Seen>>
   readonly running: ReadonlySignal<Seen[]>
@@ -193,6 +194,7 @@ export class Clover {
     this.state = this.#state
     this.storage = this.#storage
     this.opened = this.#opened
+    this.loadedFrom = this.#loadedFrom
     this.whole = this.#whole
     this.copy = this.#copy
     this.linkJoin = this.#linkJoin
@@ -205,7 +207,7 @@ export class Clover {
     this.waiting = computed(() => this.#queue.value.filter((one) => !one.held).length)
     this.held = computed(() => this.#queue.value.filter((one) => one.held))
     // The rule on its own first, so a new reading from the room doesn't look like a new zone.
-    const rule = computed(() => this.#state.value.zone?.rule ?? '')
+    const rule = computed(() => ruleOf(this.#state.value.zone))
     this.zone = computed(() => posixZone(rule.value) ?? phoneZone)
     this.dayStart = computed(() => dayStartOf(this.single('family')))
     const language = options.language ?? globalThis.navigator?.language ?? ''
@@ -314,7 +316,7 @@ export class Clover {
           this.#dirty = false
           await this.#keep.run(false, async (tx) => {
             const queue = await tx.queue()
-            const from = Math.min(this.#loadedFrom, this.now() - windowDays * 86400)
+            const from = Math.min(this.#loadedFrom.peek(), this.now() - windowDays * 86400)
             const lists = [await tx.entriesFrom(from), await tx.entriesOf([...this.#always]), await tx.runningEntries()]
             const stored = await withQueued(tx, lists.flat(), queue)
             const store = await tx.meta('store')
@@ -340,11 +342,18 @@ export class Clover {
 
   // Makes sure entries from this time on are in `entries`. False if only what the phone had is.
   async loadFrom(from: number): Promise<boolean> {
-    if (from < this.#loadedFrom) {
-      this.#loadedFrom = from
+    if (from < this.#loadedFrom.peek()) {
+      this.#loadedFrom.value = from
       await this.#read()
     }
     return this.#ask({ from }, (entries) => this.#take(entries))
+  }
+
+  // Lets go of what a screen asked for that nobody looks at anymore. With a year of entries, every tap would take longer.
+  async unload(): Promise<void> {
+    if (this.#loadedFrom.peek() === Infinity) return
+    this.#loadedFrom.value = Infinity
+    await this.#read()
   }
 
   // The entries from one time until another, newest first, without keeping them in `entries`: years of them are read
@@ -414,12 +423,13 @@ export class Clover {
 
   #log(wish: NewEntry): Promise<Outcome> {
     const id = isSingle(wish.kind) ? singleIds[wish.kind] : newId()
-    const at = wish.at ?? this.now()
-    const made = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), this.now())
+    const tapped = this.now()
+    const at = wish.at ?? tapped
+    const made = makeCreated(id, wish, at, zoneMinutes(this.zone.value, at), tapped)
     made.d = rounded(made.kind, made.d) as never
     const entry = creation(made)
     if (!isSingle(wish.kind) && this.state.value.access === 'joined') this.#jotter.add(entry)
-    return this.#act(id, () => ({ op: 'create', entry })).finally(() => this.#jotter.drop(id))
+    return this.#act(id, () => ({ op: 'create', entry: creation(noLater(made, tapped, this.now())) })).finally(() => this.#jotter.drop(id))
   }
 
   // A step up or down is worked out from the entry as it is by then, so two quick taps are two steps.
@@ -553,7 +563,7 @@ export class Clover {
   letGo = (n: number) => this.#settle((tx) => letGo(tx, n))
   // False if it no longer makes sense, such as switching sides in a feed that's over.
   keepMine = (n: number) => this.#settle((tx) => keepMine(tx, n))
-  // Stops what was in the way, then sends this one again. False if it began after `end`.
+  // Stops what was in the way, then sends this one again. False if there's nothing in the way anymore.
   stopOther = (n: number, end = this.now()) => this.#settle((tx) => stopOther(tx, n, end, this.now()))
 
   async #settle<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -581,7 +591,6 @@ export class Clover {
     const { access, other, records, you } = this.state.value
     if (records === 'erasing' || (await this.#keep.run(false, (tx) => tx.meta('startOver')))) return { ok: false, why: 'erasing' }
     if (access !== 'joined' || you?.role !== 'parent') return { ok: false, why: 'notAllowed' }
-    if (back && other === 'erased') return { ok: false, why: 'erased' }
     if (back && !other) return { ok: false, why: 'nothing' }
     if (!back && other) return { ok: false, why: 'otherClover' }
     return (await this.#restoring()) ? { ok: false, why: 'restoring' } : null
@@ -625,7 +634,10 @@ export class Clover {
       throw outcome
     }
     this.#eraseWith = null
-    if (outcome) await this.photos.clear()
+    if (outcome) {
+      await this.restorer.drop() // A restore that was stopped was for what's gone.
+      await this.photos.clear()
+    }
     void this.sync.poke('hello')
     return outcome ? { ok: true } : { ok: false, why: 'unsure' }
   }

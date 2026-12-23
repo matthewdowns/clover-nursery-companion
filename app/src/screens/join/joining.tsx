@@ -100,9 +100,9 @@ function Gone({ ended }: { ended: boolean }) {
   )
 }
 
-// Someone held the button on Clover, so it doesn't know who came in.
-function Which() {
-  const [name, setName] = useState<string>()
+// Someone held the button on Clover, so it doesn't know who came in. Or they put a backup back, and said they're nobody in it.
+export function Which() {
+  const [name, setName] = useState('')
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
   const iAm = async (person: number | Promise<number>) => {
@@ -116,9 +116,9 @@ function Which() {
     }
     setSending(false)
   }
-  const add = () => (name?.trim() ? void iAm(newPerson(name)) : startTyping())
+  const add = () => (name.trim() ? void iAm(newPerson(name)) : startTyping())
   const note = failed && <p class="aside" role="status">{words.notKept}</p>
-  if (name !== undefined) {
+  if (step.value === 'else') {
     return (
       <Ask title={words.whoIsThis} answers={<button class="main" aria-busy={sending} onClick={add}>{words.thatsMe}</button>}>
         <TypedName name={words.yourName} value={name} onType={setName} onDone={add} own />{note}
@@ -133,27 +133,31 @@ function Which() {
           <div class="pick many people">
             {people.value.filter((one) => one.number).sort((a, b) => a.number - b.number).map((one) => <button key={one.id} class="main" data-flower={one.colour} onClick={() => void iAm(one.number)}><Flower shape={one.shape} size={30} />{one.name}</button>)}
           </div>
-          <button class="other" onClick={() => setName('')}>{words.someoneElse}</button>
+          <button class="other" onClick={() => goTo('else')}>{words.someoneElse}</button>
         </>
       }
     >{note}</Ask>
   )
 }
 
-export function Join() {
-  const { access, claimed, you } = clover.state.value
+// `onLeave` leads back to what this phone still has of another Clover.
+export function Join({ onLeave }: { onLeave?: () => void }) {
+  const { access, claimed, records, you } = clover.state.value
   const link = clover.linkJoin.value
   const [name, setName] = useState(() => nameOf(you?.person))
   const [code, setCode] = useState('')
-  const first = access === 'removed' || access === 'ended' ? 'gone' : claimed === false ? 'code' : 'who'
+  const first = records !== 'other' && (access === 'removed' || access === 'ended') ? 'gone' : claimed === false ? 'code' : 'who'
   useWay(first)
-  useEffect(() => { if (link?.state === 'failed') void stop(link.error) }, [link])
+  useEffect(() => {
+    if (link?.state === 'failed') void stop(link.error).then(() => { if (wrong.value && step.value !== 'code') goTo('code') })
+  }, [link])
 
   const at = step.value === 'code' || step.value === 'who' ? step.value : first
-  const page = clover.asksWho.value ? 'which' : link?.state === 'going' ? 'going' : asked.value ? 'asked' : stopped.value ? 'stopped' : wrong.value ? 'code' : at
+  const page = clover.asksWho.value ? 'which' : link?.state === 'going' ? 'going' : asked.value ? 'asked' : stopped.value ? 'stopped' : at
   answers.value = page === 'asked' || page === 'going' ? 1 : 0
   waits.value = answers.value > 0
   most.value = 9
+  const back = page === 'stopped' ? goOn : (page === 'which' ? step.value === 'else' : page === at && at !== first) ? () => goBack(first) : page === at ? onLeave : undefined
   const again = () => {
     goOn()
     if (at === 'who' && name.trim() && link?.state !== 'failed') void askToJoin(name.trim())
@@ -163,7 +167,7 @@ export function Join() {
   return (
     <main class="asking" data-step={page}>
       <Picture />
-      <Way.Provider value={{ back: page === at && at !== first ? () => goBack(first) : undefined }}>
+      <Way.Provider value={{ back }}>
         {page === 'which' ? <Which /> : page === 'going' ? <Moment />
           : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} />
             : page === 'gone' ? <Gone ended={access === 'ended'} /> : <Who name={name} onType={setName} />}

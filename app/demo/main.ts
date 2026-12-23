@@ -2,11 +2,15 @@
 import { wishes, type Wishes } from './visit.ts'
 import { start } from '../src/app.tsx'
 import { takeCode } from '../src/core/link.ts'
+import { pickLook } from '../src/ui/looks.ts'
 import { openDemo, type Demo } from './open.ts'
 
+export interface Phone extends Demo {
+  look: typeof pickLook // As in Settings, with the circle from the finger
+}
 declare global {
   interface Window {
-    demo?: Wishes | Demo
+    demo?: Wishes | Phone
   }
 }
 
@@ -14,7 +18,7 @@ declare global {
 async function open() {
   const code = takeCode(window)
   const demo = openDemo(wishes)
-  window.demo = demo
+  window.demo = { ...demo, look: pickLook }
   const { sync } = demo.clover
   const look = () => sync.setVisible(document.visibilityState === 'visible')
   look()

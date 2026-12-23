@@ -22,12 +22,14 @@ export function stillQuestion(entry: Entry, now: number, whose = ''): string {
 
 export const atTheDoor = (name: string) => `${name || 'Someone'} would like to join.`
 
-// Something that runs beside feeds and sleep: "Pumping", "12 min"
-export const goingOn = (entry: Entry, now: number, itemName = '', whose = '') => {
+const soFar = (entry: Entry, now: number, waits: boolean) => long(minutesOf(entry, now)) + (waits ? ', not sent yet' : '')
+
+// Something that runs beside feeds and sleep: "Pumping", "12 min". `waits` if Clover doesn't have it yet.
+export const goingOn = (entry: Entry, now: number, itemName = '', whose = '', waits = false) => {
   const name = entry.kind === 'pump' ? 'Pumping' : title(entry, itemName)
-  return { name: whose ? `${whose}, ${lower(name)}` : name, long: long(minutesOf(entry, now)) }
+  return { name: whose ? `${whose}, ${lower(name)}` : name, long: soFar(entry, now, waits) }
 }
 
 // A feed on a shelf, whose key there has only room to stop it
-export const onSide = (entry: Entry, side: Side, now: number, whose: string) => ({ name: `${whose}, ${lower(sideWords[side])}`, long: long(minutesOf(entry, now)) })
+export const onSide = (entry: Entry, side: Side, now: number, whose: string, waits = false) => ({ name: `${whose}, ${lower(sideWords[side])}`, long: soFar(entry, now, waits) })
 export const switchTo = (side: Side) => `Switch to the ${side}`

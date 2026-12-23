@@ -11,7 +11,7 @@ import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
-import { notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
+import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
 import { asking as waiting } from '../join/asking.ts'
 import { note, opened, type Note } from './notes.ts'
@@ -46,8 +46,9 @@ const shown = computed((): Shown | undefined => {
   if (mine && younger(mine.made, 10)) return { is: 'receipt' }
 
   const held = clover.held.value[0]
+  const job = clover.restorer.state.value
   const seen = held && clover.entries.value.get(held.id)
-  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value)
+  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
 
   // Someone stands there with a phone in their hand, and their request lasts ten minutes.
@@ -96,6 +97,7 @@ function remedy(act: Remedy, n = 0) {
     case 'data': return open('data')
     case 'settings': return open('clover')
     case 'us': return open('us')
+    case 'restore': return open('restore')
   }
 }
 
@@ -153,6 +155,19 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
   )
 }
 
+const isAway = () => clover.state.value.link === 'away'
+const waits = (one: Entry) => isAway() && clover.entries.value.get(one.id)?.save === 'waiting'
+
+// This stays for as long as it runs, before the line about Clover. So it has that line's sign when Clover is out of
+// reach, and says it when Clover doesn't have this entry yet.
+const Going = ({ one, sign, name, long, children }: { one: Entry; sign: IconName; name: string; long: string; children: ComponentChildren }) => (
+  <div class="receipt going">
+    <Icon name={isAway() ? 'apart' : sign} size={26} />
+    <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${one.id}`)}><b>{name}</b> <small>{long}</small></button>
+    {children}
+  </div>
+)
+
 function Row({ what }: { what: Shown }) {
   switch (what.is) {
     case 'receipt': return <Receipt />
@@ -187,28 +202,16 @@ function Row({ what }: { what: Shown }) {
       </div>
     )
     case 'going': {
-      const { name, long } = goingOn(what.one, now.value, items.value.find(({ id }) => what.one.kind === 'custom' && id === what.one.d.what)?.name, whose(what.one))
-      return (
-        <div class="receipt going">
-          <Icon name={icons[what.one.kind] ?? 'own'} size={26} />
-          <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${what.one.id}`)}><b>{name}</b> <small>{long}</small></button>
-          <button onClick={() => stop(what.one)}>{asks.stop}</button>
-        </div>
-      )
+      const words = goingOn(what.one, now.value, items.value.find(({ id }) => what.one.kind === 'custom' && id === what.one.d.what)?.name, whose(what.one), waits(what.one))
+      return <Going one={what.one} sign={icons[what.one.kind] ?? 'own'} {...words}><button onClick={() => stop(what.one)}>{asks.stop}</button></Going>
     }
     case 'feeding': {
-      const { name, long } = onSide(what.one, what.side, now.value, itsName())
-      return (
-        <div class="receipt going">
-          <Icon name="switch" size={26} />
-          <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${what.one.id}`)}><b>{name}</b> <small>{long}</small></button>
-          <button onClick={() => switchSide()}>{switchTo(otherSide(what.side))}</button>
-        </div>
-      )
+      const words = onSide(what.one, what.side, now.value, itsName(), waits(what.one))
+      return <Going one={what.one} sign="switch" {...words}><button onClick={() => switchSide()}>{switchTo(otherSide(what.side))}</button></Going>
     }
     case 'trouble': return (
       <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
-        <Icon name={what.one.grave ? 'warning' : 'apart'} size={24} />
+        <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
         <p>{what.one.words}</p>
         {what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act)).map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
       </div>

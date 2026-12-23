@@ -1,11 +1,8 @@
 // The page in a real browser, from the first cable to the app. The board is a pretend one: see desk.ts.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
-import { extname, join } from 'node:path'
+import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
 import type { BrowserContextOptions, Page } from 'playwright-core'
 import { misfits, unfair } from '../../app/test/browser/faults.ts'
 import { browser, Road } from '../../app/test/browser/phone.ts'
@@ -13,20 +10,11 @@ import { Phone } from '../../app/test/sim/board.ts'
 import { everything, logged, saved } from '../../app/test/sim/home.ts'
 import { freshStart, tableOf } from '../install/flash.ts'
 import { Desk, image, Xiao } from './desk.ts'
+import { elsewhere, scratch, serve } from './serve.ts'
 
-const scratch = fileURLToPath(new URL('../../build/site-test/', import.meta.url))
-const kinds: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }
-const server = createServer(async (ask, answer) => {
-  const path = new URL(ask.url!, 'http://localhost').pathname.replace(/\/$/, '/index.html')
-  const data = await readFile(join(scratch, 'site', path)).catch(() => undefined)
-  answer.writeHead(data ? 200 : 404, { 'Content-Type': kinds[extname(path)] ?? 'application/octet-stream' }).end(data)
-})
-let address: string
-before(async () => {
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
-  address = `http://127.0.0.1:${(server.address() as AddressInfo).port}/install/`
-})
-after(() => { server.close() })
+let site: Awaited<ReturnType<typeof serve>>
+before(async () => { site = await serve() })
+after(() => site.stop())
 const slow = !!process.env.CI // GitHub's machines have few cores, and draw without a graphics chip.
 
 // ---- Someone at a desk ----
@@ -42,8 +30,7 @@ class Someone {
     page.setDefaultTimeout(slow ? 90_000 : 20_000)
     page.on('pageerror', (error) => this.wrong.push(error.message))
     page.on('console', (said) => said.type() === 'error' && this.wrong.push(said.text()))
-    // Nobody else hears that this page is open.
-    page.on('request', (ask) => /^(http:\/\/127\.0\.0\.1|data:)/.test(ask.url()) || this.wrong.push(`asked ${ask.url()}`))
+    page.on('request', (ask) => elsewhere(ask.url()) && this.wrong.push(`asked ${ask.url()}`))
   }
 
   press(name: string | RegExp) {
@@ -80,7 +67,7 @@ const check = (name: string, work: (one: Someone) => Promise<void>, { proxy = fa
     const { page, desk } = await Desk.start(context)
     const one = new Someone(page, desk)
     try {
-      await page.goto(address)
+      await page.goto(`${site.address}install/`)
       await work(one)
       assert.deepEqual(one.wrong, [])
     } finally {

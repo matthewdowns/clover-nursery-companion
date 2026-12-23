@@ -6,6 +6,8 @@ import { setNight } from '../state.ts'
 import { choices, choose, type LookName } from './choices.ts'
 import { lastFinger } from './press.ts'
 
+let latest: ViewTransition | undefined
+
 function reveal(turn: () => void, { x, y } = lastFinger()) {
   const page = document.documentElement
   // Everything is drawn before this returns, so the picture of what's new is whole.
@@ -24,9 +26,10 @@ function reveal(turn: () => void, { x, y } = lastFinger()) {
   }
   const circle = { '--x': `${x}px`, '--y': `${y}px`, '--whole': `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px` }
   for (const [name, value] of Object.entries(circle)) page.style.setProperty(name, value)
-  const shown = document.startViewTransition(change)
+  const shown = (latest = document.startViewTransition(change))
   shown.ready.catch(() => undefined) // Another one began before this one had.
   void shown.finished.finally(() => {
+    if (shown !== latest) return // The next one has begun, with a circle of its own.
     done()
     for (const name of Object.keys(circle)) page.style.removeProperty(name)
   })

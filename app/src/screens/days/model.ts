@@ -112,18 +112,19 @@ export function landOn(n: number): Land {
 
 // ---- What this phone has ----
 
-const known = signal(Infinity) // Everything since then is here.
+const known = signal(Infinity) // Everything since then has been asked for,
+const hereFrom = () => Math.max(known.value, clover.loadedFrom.value) // and is still here.
 export const stuck = signal(false) // Clover can't be asked for the rest right now.
-export const isHere = (n: number) => n === today.value || dayOf(n).from >= known.value
+export const isHere = (n: number) => n === today.value || dayOf(n).from >= hereFrom()
 
 let asking = false
 async function load(from: number) {
-  const whose = child.value?.number ?? 1
-  if (asking || (from >= known.value && older.value.whose === whose)) return
+  const [whose, here] = [child.value?.number ?? 1, hereFrom()]
+  if (asking || (from >= here && older.value.whose === whose)) return
   asking = true
   stuck.value = false
-  const since = Math.min(from, known.value)
-  let all = since === known.value || (await clover.loadFrom(since))
+  const since = Math.min(from, here)
+  let all = since === here || (await clover.loadFrom(since))
   let day = Infinity
   if (all && born.value === Infinity) {
     const before = await clover.newestBefore(since, (one) => isDaily(one, whose))
@@ -143,7 +144,7 @@ async function load(from: number) {
 const live = computed(() => clover.state.value.link === 'live')
 // The page before this one comes too, so that it's there when someone turns to it.
 export const followDays = () => effect(() => {
-  void [clover.whole.value, live.value, older.value, child.value?.number]
+  void [clover.whole.value, live.value, hereFrom(), older.value, child.value?.number]
   const from = dayOf(daysOn(pageOf(picked.value) + 1)[0]!).from
   untracked(() => void load(from))
 })

@@ -3,17 +3,18 @@
 import { signal } from '@preact/signals'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { readBackup, type Choices, type Ready, type Restoring, type Row, type Unready } from '../../core/index.ts'
-import { clover, keep, local, now, recall } from '../../state.ts'
+import { child, clover, keep, local, me, now, recall } from '../../state.ts'
 import { takeIn } from '../../ui/photos.tsx'
 import { shut } from '../../ui/route.ts'
 import {
-  addedSay, addingSay, addsSay, cantAsk, matchesSay, neverEnded, notAFile, pausedSay, photosSay, planSay, restoreWords, tallySay, unready, whoIs,
+  addedSay, addingSay, addsSay, cantAsk, lackingSay, matchesSay, neverEnded, notAFile, pausedSay, photosSay, planSay, restoreWords, tallySay, troubleSay, unready, whoIs,
 } from '../../words/data.ts'
 import { percent } from '../../words/clover.ts'
 import { title } from '../../words/entries.ts'
 import { long, when } from '../../words/time.ts'
 import { Unlit } from './box.tsx'
 import { logged } from './days.ts'
+import { LetIn } from './emptied.tsx'
 import { Days } from './picture.tsx'
 import { endsOf, nextQuestion } from './questions.ts'
 import { cameOf, sumUp, type Sums } from './sums.ts'
@@ -36,8 +37,24 @@ export function useRestore(from: string, onLeave?: () => void): Told {
   return last.current ?? choosing
 }
 
-const isPhotos = async (files: readonly File[]) =>
-  files.every((one) => one.type.startsWith('image/')) || (await files[0]!.slice(0, 2).text()) === 'PK'
+const isPhotos = async (file: File) => file.type.startsWith('image/') || (await file.slice(0, 2).text()) === 'PK'
+
+function Choose({ name, chief = true, onTake }: { name: string; chief?: boolean; onTake: (files: readonly File[]) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <button class={`wide ${chief ? 'chief' : ''}`} onClick={() => input.current!.click()}>{name}</button>
+      <input
+        ref={input} type="file" multiple hidden
+        onChange={(e) => {
+          const files = [...(e.currentTarget.files ?? [])]
+          e.currentTarget.value = '' // So the same one can be chosen again
+          if (files.length) onTake(files)
+        }}
+      />
+    </>
+  )
+}
 
 // What's on Clover, and what's added to it
 const useSorted = (ready: Ready | undefined) => useMemo(() => ready && { here: logged(ready.here.entries.values()), ...sumUp(ready) }, [ready])
@@ -45,7 +62,6 @@ const useSorted = (ready: Ready | undefined) => useMemo(() => ready && { here: l
 type Planned = { ok: true; ready: Ready } | Unready | undefined
 
 function useChoosing(from: string, free: boolean, onPage: boolean): Told {
-  const input = useRef<HTMLInputElement>(null)
   const last = useRef<() => Promise<Planned>>(async () => undefined)
   const [busy, setBusy] = useState(from && free ? restoreWords.comparing : '')
   const [said, setSaid] = useState<{ say: string; more: string }>()
@@ -69,13 +85,13 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
     setBusy('')
   }
   const plan = async (file: Blob): Promise<Planned> => {
-    const read = await readBackup(file)
-    if (!read.ok) return void setSaid(notAFile[read.why])
+    const read = await readBackup(file).catch(() => null) // One that's still in the cloud, for example
+    if (!read?.ok) return void setSaid(notAFile[read?.why ?? 'unreadable'])
     setBusy(restoreWords.comparing)
     return clover.restorer.plan(read.file)
   }
   const take = (files: readonly File[]) => attempt(restoreWords.reading, async () => {
-    if (!(await isPhotos(files))) return plan(files[0]!)
+    for (const one of files) if (!(await isPhotos(one).catch(() => false))) return plan(one)
     return void setSaid(photosSay(await takeIn(files)))
   })
   useEffect(() => {
@@ -123,13 +139,19 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
       }
       setBusy('')
     }
-    const lines = [...planSay({ ...sums, unknown: summary.unknown }, file.trouble, file.unreadable, local.value), ...matchesSay([...ready.children, ...ready.people])]
+    const lines = [...planSay({ ...sums, unknown: summary.unknown, waiting: back ? clover.waiting.value : 0 }, file.unreadable, local.value), ...matchesSay([...ready.children, ...ready.people])]
+    const adds = summary.adds + summary.updates > 0
     return {
-      say: addsSay(fresh.length, phone, local.value),
+      ...(file.trouble ? troubleSay(file.trouble, fresh.length, local.value) : { say: addsSay(fresh.length, phone, local.value) }),
       // A phone that was on another Clover goes on with this one, even if it has nothing to add.
-      foot: summary.adds || summary.updates || back
-        ? <button class="wide chief" disabled={!!busy} onClick={() => void start()}>{!summary.adds && !summary.updates ? restoreWords.goOn : file.trouble ? restoreWords.addAnyway : restoreWords.add}</button>
-        : !onPage && <button class="wide chief" onClick={shut}>{restoreWords.done}</button>,
+      foot: (
+        <>
+          {adds || back
+            ? <button class="wide chief" disabled={!!busy} onClick={() => void start()}>{!adds ? restoreWords.goOn : file.trouble ? restoreWords.addAnyway : restoreWords.add}</button>
+            : !file.trouble && !onPage && <button class="wide chief" onClick={shut}>{restoreWords.done}</button>}
+          {file.trouble && <Choose name={restoreWords.other} chief={!adds} onTake={(files) => void take(files)} />}
+        </>
+      ),
       children: (
         <>
           <Days here={here} added={fresh} />
@@ -144,18 +166,11 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
     say, more,
     foot: busy ? undefined
       : said === cantAsk ? <button class="wide chief" onClick={() => void attempt(restoreWords.comparing, last.current)}>{restoreWords.retry}</button>
-      : !from && <button class="wide chief" onClick={() => input.current!.click()}>{said ? restoreWords.other : restoreWords.choose}</button>,
+      : !from && <><Choose name={said ? restoreWords.other : restoreWords.choose} onTake={(files) => void take(files)} />{!child.value && <LetIn />}</>,
     children: (
       <>
+        {!busy && !from && !child.value && <p class="tells">{restoreWords.noFile}</p>}
         {onPage && <Unlit />}
-        <input
-          ref={input} type="file" multiple hidden
-          onChange={(e) => {
-            const files = [...(e.currentTarget.files ?? [])]
-            e.currentTarget.value = '' // So the same one can be chosen again
-            if (files.length) void take(files)
-          }}
-        />
       </>
     ),
   }
@@ -163,11 +178,21 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
 
 // ---- Once it has begun ----
 
+// Photos aren't on Clover, so those that this person took come from a file of their own.
+function useLacking(over: boolean): number {
+  useEffect(() => { if (over) void Promise.all([clover.photos.open(), clover.loadKinds('photo')]) }, [over])
+  const here = clover.photos.names.value
+  if (!over || !here) return 0
+  return [...clover.entries.value.values()].filter(({ entry }) => entry.kind === 'photo' && entry.by === me.value && entry.d.file && !here.has(entry.d.file)).length
+}
+
 function useProgress(job: Restoring | null, onLeave?: () => void): Told | undefined {
   const [refused, setRefused] = useState<Row[]>([])
+  const [took, setTook] = useState('')
   const ready = going.value
   const sorted = useSorted(ready)
   const over = job?.state === 'over'
+  const lacking = useLacking(over)
   useEffect(() => { if (over && job.tally.refused) void clover.restorer.rows('refused').then(setRefused) }, [over])
   if (!job) return undefined
   const { state, why, part, tally, thinned, asks, waiting, lasting } = job
@@ -199,10 +224,16 @@ function useProgress(job: Restoring | null, onLeave?: () => void): Told | undefi
     const lines = tallySay(came, thinned, local.value)
     return {
       say: addedSay(came.back, local.value),
-      foot: <button class="wide chief" onClick={() => void leave()}>{restoreWords.done}</button>,
+      foot: (
+        <>
+          <button class="wide chief" onClick={() => void leave()}>{restoreWords.done}</button>
+          {lacking > 0 && <Choose name={restoreWords.photos} chief={false} onTake={(files) => void takeIn(files).then((it) => setTook(photosSay(it).say))} />}
+        </>
+      ),
       children: (
         <>
           {picture}
+          {(took || lacking > 0) && <p class="tells" role="status">{took || lackingSay(lacking)}</p>}
           {lines.length > 0 && <ul class="tells">{lines.map((one) => <li key={one}>{one}</li>)}</ul>}
           {refused.length > 0 && <ul class="others">{refused.map(({ id, versions }) => { const one = versions[versions.length - 1]!; return <li key={id}>{title(one)}, {when(one.at, now.value, local.value)}</li> })}</ul>}
         </>

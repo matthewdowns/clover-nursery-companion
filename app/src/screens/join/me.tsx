@@ -5,7 +5,8 @@ import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { pickLook } from '../../ui/looks.ts'
-import { eachPhone, flowerName, hello, howLook, lookUp, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, withLights, yourName } from '../../words/join.ts'
+import { open } from '../../ui/route.ts'
+import { eachPhone, flowerName, hadOne, hello, howLook, lookUp, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, withLights, yourName } from '../../words/join.ts'
 import { lookWords } from '../../words/looks.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
 import { LookChooser } from './looks.tsx'
@@ -15,9 +16,10 @@ import { light, lit, mine, ownerOf, saveMe } from './save.ts'
 
 export interface Step {
   done: () => void
+  first?: boolean // Nobody has set this Clover up yet.
 }
 
-export function Name({ done }: Step) {
+export function Name({ done, first }: Step) {
   const [typed, setName] = useState<string>()
   const name = typed ?? mine.value?.name ?? ''
   const save = () => {
@@ -25,7 +27,10 @@ export function Name({ done }: Step) {
     done()
   }
   return (
-    <Ask lead={hello} title={whoIsThis} answers={<button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{thatsMe}</button>}>
+    <Ask
+      lead={hello} title={whoIsThis}
+      answers={<><button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{thatsMe}</button>{first && <button class="other" onClick={() => open('restore')}>{hadOne}</button>}</>}
+    >
       <TypedName name={yourName} value={name} onType={setName} onDone={save} own />
     </Ask>
   )

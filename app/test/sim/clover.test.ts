@@ -320,7 +320,8 @@ check('two phones and random losses and power cuts', async ({ board, wren, page,
 })
 
 async function until2(pages: Page[], settle: (page: Page) => Promise<boolean>) {
-  for (let round = 0; round < 100; round++) {
+  // After a power cut this Clover is in another year, until it has heard from the internet.
+  for (let round = 0; round < 400; round++) {
     let done = true
     for (const one of pages) if (!(await settle(one))) done = false
     if (done) return

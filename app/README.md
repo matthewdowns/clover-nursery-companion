@@ -29,7 +29,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 - Once, before the browser tests: `npx playwright-core install chromium webkit`.
 - `CLOVER_SIM` names a simulator that's already compiled: `python3 ../tools/v2.py sim --build FOLDER`.
 - `python3 tools/v2.py build` and `upload`, from the folder above, put the app in the firmware. They build it first if it has changed.
-- The [install page](../docs/v2/firmware.md#the-install-page) in `site/` uses these tools, the Hills look and the pretend phones. Its flasher, esptool-js, is a dev dependency here. The app has none of it.
+- The [install page](../docs/v2/firmware.md#the-install-page) in `site/` uses these tools, the Hills look and the pretend phones. Its flasher, esptool-js, is a dev dependency here. The app has none of it. The front page beside it has the demo in a phone, and speaks to it through `window.demo`.
 
 ## Folders
 
@@ -132,6 +132,8 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 
 **Look at it** before calling it done, as pictures side by side: each look by day, in the evening and at night; 320, 390 and 820 px wide; text at 200 %; an empty family and a busy one. `npm run demo` makes a page with the real app and a pretend Clover in it, in any state: see [demo/](demo/).
 
+**The pictures in the guides** come from the same page. After a change that shows in them: `npm run demo`, then `node demo/pictures.ts`, with names after it to make only those, such as `days`. The moving one needs `img2webp`, from the `webp` package. `home` puts the screens into a render of the [housing](../hardware/v2/README.md#check-and-render).
+
 ## Join, and set up Wi-Fi
 
 - **A link with a code** (`#join=`) works by itself. The code leaves the address at once, and `linkJoin` says how it went. For a typed code, call `join`.
@@ -163,4 +165,4 @@ if (read.ok) {
 - **`restorer.state`** is a signal with how far it is. A restore goes on by itself after a reload or a power cut. If it's `asking`, something was still going in the backup and something else is now: call `answer`. When it's `over`, `tally` counts what was added, updated, already here, kept and refused, and `rows` lists them.
 - **Removed text:** 30 days after an entry is removed, Clover erases its note and details, and the phone does the same. It can't be put back then. A backup made earlier still has the text, so say so.
 - **`askToStartOver`** then **`startOver`**, after a second tap. The token lasts a minute.
-- When `state.other` is `'erased'`, a parent erased the records. The phone keeps its copy until you call **`forget`**, so say what happened and offer `copyBackup` first.
+- When `state.other` is `'erased'`, a parent erased the records. The phone keeps its copy until you call **`forget`**, which takes its photos too, so say what happened and offer `copyBackup` first. A parent whose phone was let in again may put them back with `planBack`.

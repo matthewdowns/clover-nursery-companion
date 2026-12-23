@@ -18,17 +18,17 @@ export interface Ready extends Plan {
   file: Omit<BackupFile, 'versions'>
   source: Source
   here: Here
+  choices: Choices
   next: number // How far this Clover's records had come
 }
 
 export type Unready =
   | { ok: false; why: 'notAllowed' } // This phone isn't a parent's, here or where the copy came from.
   | { ok: false; why: 'otherClover' } // The phone's copy is of another Clover, or this isn't the one it was planned for.
-  | { ok: false; why: 'erased' } // A parent erased these records, so they don't go back from a phone's copy.
   | { ok: false; why: 'nothing' } // There's no copy to put back.
   | { ok: false; why: 'erasing' }
   | { ok: false; why: 'restoring' } // One is on its way already.
-  | { ok: false; why: 'changed' } // Someone joined or was added meanwhile. Plan it again.
+  | { ok: false; why: 'changed' } // Someone joined or was added meanwhile, and that changes who is who. Plan it again.
   | { ok: false; why: 'trouble' } // The file is cut short or damaged, and nobody has said to use it anyway.
 
 export interface Restoring {
@@ -64,7 +64,15 @@ export interface RestorerOptions {
   over(): void
 }
 
-const lease = 25_000 // Longer than one request may take
+// How long a page may send before it says again that it's still there. An app that was closed never says so, and whoever
+// opens it again waits this long at most. If two pages do send the same, it costs nothing but time.
+const lease = 6000
+// Clover's own settings that go along to another one, as they are at first (firmware/Clover/src/Device.h). The others
+// belong to the board and its Wi-Fi, or come from the phone.
+export const atFirst = {
+  quietStartMinute: 1140, quietEndMinute: 420, darkLux: 5, lightLux: 15, altitudeM: 0, nightLimitPercent: 7,
+  nightLight: 'off', nightLightLevel: 16, feedingGlow: 'off',
+} as const
 const bytesOf = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
 const good = (one: RestoreResult | undefined) => one?.result === 'saved' || one?.result === 'same'
 const isEnd = (state: Row['state']): state is End => (ends as readonly unknown[]).includes(state)
@@ -100,7 +108,7 @@ export class Restorer {
     return this.#plan({ storeId: file.storeId, versions }, about, false, choices)
   }
 
-  // The same for "Put your entries back", when this phone's copy is of another Clover
+  // The same for "Put your entries back", when this phone's copy is of another Clover, or of what a parent erased
   async planBack(choices: Choices = {}): Promise<{ ok: true; ready: Ready } | Unready> {
     const no = await this.#at.mayStart(true)
     if (no) return no
@@ -108,14 +116,14 @@ export class Restorer {
     if (!copy) return { ok: false, why: 'nothing' }
     if (copy.you && copy.you.role !== 'parent') return { ok: false, why: 'notAllowed' }
     const { storeId, whole, unsent } = copy
-    const about = { storeId, date: copy.at ?? 0, copy: { whole, unsent }, trouble: null, unreadable: 0 }
+    const about = { storeId, date: copy.at ?? 0, copy: { whole, unsent }, settings: copy.settings, trouble: null, unreadable: 0 }
     const versions = copy.entries.map(versionIn).filter((one) => one !== null)
     return this.#plan({ storeId, versions, you: copy.you?.person }, about, true, choices)
   }
 
   // The plan with other people or children chosen. Asks Clover nothing.
   choose(ready: Ready, choices: Choices): Ready {
-    return { ...ready, ...makePlan(ready.source, ready.here, choices) }
+    return { ...ready, ...makePlan(ready.source, ready.here, choices), choices }
   }
 
   async #plan(source: Source, file: Ready['file'], back: boolean, choices: Choices): Promise<{ ok: true; ready: Ready } | Unready> {
@@ -128,18 +136,24 @@ export class Restorer {
     if (!hello.storeId) throw new ApiError('starting', 503, 'Clover is starting.')
     const used = await this.#people()
     const entries = new Map<string, Entry>()
-    let next = 0
-    for (let more = true; more; ) {
-      const page = await patiently(() => api.changes(next), rest)
-      if (page.storeId !== hello.storeId) return { ok: false, why: 'otherClover' }
-      for (const one of page.entries) entries.set(one.id, one)
-      more = page.more
-      next = page.next
-    }
+    const next = await this.#take(entries, hello.storeId, 0)
+    if (next === null) return { ok: false, why: 'otherClover' }
     const untouched = { family: { dayStart: defaultDayStart }, units: { ...unitsOf(undefined, language) } }
     const { storeId, previousStoreId } = hello
     const here: Here = { storeId, previousStoreId, entries, you: hello.you.person, used, untouched }
-    return { ok: true, ready: { ...makePlan(source, here, choices), back, file, source, here, next } }
+    return { ok: true, ready: { ...makePlan(source, here, choices), choices, back, file, source, here, next } }
+  }
+
+  // Adds what Clover has from there on, and says how far that is. Null if it's another one by now.
+  async #take(entries: Map<string, Entry>, storeId: string, next: number): Promise<number | null> {
+    const { api, rest } = this.#at
+    for (let more = true; more; ) {
+      const page = await patiently(() => api.changes(next), rest)
+      if (page.storeId !== storeId) return null
+      for (const one of page.entries) entries.set(one.id, one)
+      ;({ more, next } = page)
+    }
+    return next
   }
 
   // The people that phones here belong to
@@ -149,22 +163,22 @@ export class Restorer {
   }
 
   // Keeps the plan and starts. It's safe to close the page once this returns. Throws ApiError.
-  async start(ready: Ready, { anyway = false } = {}): Promise<{ ok: true } | Unready> {
-    if (ready.file.trouble && !anyway) return { ok: false, why: 'trouble' }
-    const { api, rest, shelf } = this.#at
-    const no = await this.#at.mayStart(ready.back)
+  async start(shown: Ready, { anyway = false } = {}): Promise<{ ok: true } | Unready> {
+    if (shown.file.trouble && !anyway) return { ok: false, why: 'trouble' }
+    const { shelf } = this.#at
+    const no = await this.#at.mayStart(shown.back)
     if (no) return no
-    const page = await patiently(() => api.changes(ready.next), rest)
-    if (page.storeId !== ready.here.storeId) return { ok: false, why: 'otherClover' }
-    const used = await this.#people()
-    const joined = used.some((n) => !ready.here.used.includes(n))
-    if (joined || page.more || page.entries.some((one) => one.kind === 'person' || one.kind === 'child')) return { ok: false, why: 'changed' }
+    // Someone may have picked a flower meanwhile, or logged a feed. It's still what was agreed to if everyone is who they were.
+    const entries = new Map(shown.here.entries)
+    if ((await this.#take(entries, shown.here.storeId, shown.next)) === null) return { ok: false, why: 'otherClover' }
+    const ready = this.choose({ ...shown, here: { ...shown.here, entries, used: await this.#people() } }, shown.choices)
+    if (JSON.stringify(ready.numbers) !== JSON.stringify(shown.numbers)) return { ok: false, why: 'changed' }
     const job: Job = {
       key: newId(), storeId: ready.here.storeId, from: ready.source.storeId, back: ready.back, numbers: ready.numbers,
-      count: ready.items.length, next: 0, thinned: 0, state: 'going',
+      count: ready.items.length, next: 0, thinned: 0, state: 'going', ...(ready.isNew && ready.file.settings ? { settings: ready.file.settings } : {}),
       tally: { added: 0, updated: 0, here: ready.already, kept: ready.summary.gone, refused: 0, leftOut: ready.summary.leftOut },
     }
-    await shelf.begin(ready.items.map((one, i) => ({ ...one, i })), job)
+    await shelf.begin(ready.items.map((one, i) => ({ ...one, i, ...(one.change ? { state: 'settle' as const } : {}) })), job)
     this.#fresh()
     await this.#show(job)
     this.#at.tell()
@@ -329,8 +343,8 @@ export class Restorer {
     for (let tries = 0; !this.#closed; ) {
       try {
         const turn = await this.#turn()
-        if (turn === 'theirs') {
-          this.#timer = setTimeout(() => void this.look(), lease)
+        if (typeof turn === 'number') {
+          this.#timer = setTimeout(() => void this.look(), turn)
           return
         }
         if (!turn) return
@@ -370,8 +384,8 @@ export class Restorer {
     return mayPass(error) ? null : 'failed'
   }
 
-  // The job, if this tab may send
-  #turn(): Promise<Job | 'theirs' | null> {
+  // The job, if this tab may send. Or for how many milliseconds that's still another one's to do.
+  #turn(): Promise<Job | number | null> {
     const { millis, shelf, tab } = this.#at
     return shelf.run(true, async (space) => {
       const job = await space.job()
@@ -379,7 +393,7 @@ export class Restorer {
       const { holder } = job
       const now = millis()
       // A time far ahead comes from a clock that was put back.
-      if (holder && holder.tab !== tab() && holder.until > now && holder.until < now + 4 * lease) return 'theirs'
+      if (holder && holder.tab !== tab() && holder.until > now && holder.until < now + 4 * lease) return holder.until - now
       job.holder = { tab: tab(), until: now + lease }
       space.putJob(job)
       return job
@@ -433,6 +447,7 @@ export class Restorer {
       await this.#finish(job)
       return null
     }
+    if (!job.next && job.settings) await this.#bring(job.settings)
 
     const batch: Row[] = []
     let bytes = 20
@@ -463,6 +478,19 @@ export class Restorer {
     return settled.length < batch.length ? 'full' : null
   }
 
+  // The old Clover's own settings, where nobody has touched this one's
+  async #bring(settings: NonNullable<Job['settings']>) {
+    const { api } = this.#at
+    try {
+      const here = await api.settings()
+      const names = Object.keys(atFirst) as (keyof typeof atFirst)[]
+      const theirs = names.filter((name) => here[name] === atFirst[name] && (settings[name] ?? atFirst[name]) !== atFirst[name])
+      if (theirs.length) await api.setSettings(Object.fromEntries(theirs.map((name) => [name, settings[name]])))
+    } catch (error) {
+      if (mayPass(error)) throw error // One that this Clover can't use keeps nothing the family wrote from coming back.
+    }
+  }
+
   async #send(versions: Entry[]): Promise<RestoreResult[]> {
     const { results } = await this.#at.api.restore(versions)
     if (results.length !== versions.length) throw new ApiError('strange', 200, '')
@@ -488,7 +516,7 @@ export class Restorer {
       const more = sent.length - first < left.length
       if (more) {
         const turn = await this.#turn()
-        if (turn === 'theirs' || turn?.key !== job.key) return null // It was stopped meanwhile.
+        if (typeof turn === 'number' || turn?.key !== job.key) return null // It was stopped meanwhile.
       }
       let results
       try {

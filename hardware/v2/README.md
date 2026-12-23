@@ -163,7 +163,7 @@ blender --background --factory-startup --python render.py
 - places that need supports
 - outside dimensions that differ from the design
 
-The electronics in [parts.py](parts.py) are simple stand-ins drawn from data sheets, board files and shop photos. The renders were made with Blender 5.2.
+The electronics in [parts.py](parts.py) are simple stand-ins drawn from data sheets, board files and shop photos. The renders were made with Blender 5.2. The views `home` and `homenight` also write `images/home.json`, which says where the three phones' screens are. [The app](../../app/README.md#build-a-screen) puts its own pictures in those places.
 
 ![Night glow, computer render with calculated light](images/night.jpg)
 

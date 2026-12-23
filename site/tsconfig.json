@@ -4,5 +4,5 @@
     "typeRoots": ["../app/node_modules/@types"],
     "paths": { "*": ["../app/node_modules/*"] }
   },
-  "include": ["build.ts", "install", "test"]
+  "include": ["build.ts", "door", "install", "test"]
 }

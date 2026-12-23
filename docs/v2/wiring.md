@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2 design](README.md) / Wiring
+[Clover](../../README.md) / [v2](README.md) / Wiring
 
 # v2 wiring
 
@@ -13,7 +13,7 @@ This guide builds Clover v2's main board on a ready-made perfboard, then adds th
 >
 > **Keep Clover and its whole cable at least 1 m (3 ft) from the crib,** with the cable in a cord cover.
 
-**Contents:** [Rules](#four-rules) · [Parts](#parts) · [Circuit](#circuit) · [Pin map](#pin-map) · [The board](#the-board) · [Build](#build) · [Bench checks](#bench-checks) · [If something is wrong](#if-something-is-wrong)
+**Contents:** [Rules](#four-rules) · [Parts](#parts) · [Start small](#start-small) · [Circuit](#circuit) · [Pin map](#pin-map) · [The board](#the-board) · [Build](#build) · [Bench checks](#bench-checks) · [If something is wrong](#if-something-is-wrong)
 
 ## Four rules
 
@@ -35,6 +35,19 @@ Prices are in US dollars, read from the shops' pages on 22 December 2026. Packs 
 - **The base build uses two shops:** Adafruit ($43.19) and Amazon ($72.04, with $3 for the hardware shop).
 - **The full build uses three.** The clock comes from DFRobot, so the CO₂ board does too, where it costs $5 less.
 - **Packs leave spares:** 9 fuses, over 80 screws and about 0.9 kg of filament. A second Clover, or a friend's, costs much less.
+
+### Start small
+
+The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to solder anything for that: do [step 1](#1-test-the-xiao-on-its-own), then stand it out of a child's reach, on something that doesn't conduct. Clover has no lights and no room readings then, and the app leaves them out. The records stay when you add the rest later.
+
+| Step | Adds | Total |
+| --- | ---: | ---: |
+| 1. The XIAO | 12.99 | **12.99** |
+| 2. CO₂, temperature and humidity: the sensor, the perfboard, wire, resistors and capacitors | 33.30 | **46.29** |
+| 3. The room light sensor and its cable | 6.20 | **52.49** |
+| 4. The flowers: two Jewels, their chip and the fuses | 23.78 | **76.27** |
+| 5. The housing: filament, screws and the cord cover | 30.22 | **106.49** |
+| 6. A charger, if you don't have one | 8.74 | **115.23** |
 
 ### Base build
 
