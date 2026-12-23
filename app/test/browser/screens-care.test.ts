@@ -1,0 +1,40 @@
+// What the health sheets promise, tried by hand on the demo page
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import type { Page } from 'playwright-core'
+import type { Demo } from '../../demo/open.ts'
+import type { Kind } from '../../src/core/types.ts'
+import { demo, visit } from './demo.ts'
+
+const phone = { look: 'hills', width: 390, height: 844 } as const
+async function open(page: Page, address: string) {
+  page.setDefaultTimeout(5000)
+  await page.goto(`${demo}?at=2026-12-22T14:20`)
+  await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+  await page.evaluate(() => (window.demo as Demo).ready)
+  await go(page, address)
+}
+async function go(page: Page, address: string) {
+  await page.evaluate((to) => { location.hash = `#/${to}` }, address)
+  await page.waitForTimeout(300)
+}
+const sheet = (page: Page) => page.locator('dialog[open]').last()
+// The newest entry of a kind, and the day it's from at home
+const newest = (page: Page, kind: Kind) => page.evaluate((kind) => {
+  const all = [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
+  const { id, at } = all.filter((one) => one.kind === kind && !one.removed).sort((a, b) => b.at - a.at)[0]!
+  return { id, day: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(at * 1000) }
+}, kind)
+
+describe('Health', { concurrency: 4 }, () => {
+  test('an older visit can move to today, and what was measured there goes along', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const { id, day } = await newest(page, 'visit')
+    assert.equal(day, '2026-12-04')
+    await go(page, `doctor/${id}`)
+    await sheet(page).getByText('Today', { exact: true }).tap()
+    await sheet(page).getByRole('button', { name: 'Save' }).tap()
+    await page.waitForTimeout(500)
+    assert.deepEqual([(await newest(page, 'visit')).day, (await newest(page, 'growth')).day], ['2026-12-22', '2026-12-22'])
+  }))
+})

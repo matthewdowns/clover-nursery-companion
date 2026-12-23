@@ -28,7 +28,11 @@ export function After({ old }: { old?: Entry<'visit'> }) {
     shut()
     const time = at === undefined ? {} : { at }
     const d = { said: said.trim() || null, with: who.trim() || null, next: next ? (old?.d.next && dateOf(old.d.next) === next ? old.d.next : noon(next)) : null }
-    if (old) return void change(old.id, { ...time, d })
+    if (old) {
+      // What they measured goes along to another day.
+      if (theirs && at !== old.at && dateOf(theirs.at) === dateOf(old.at)) void change(theirs.id, time)
+      return void change(old.id, { ...time, d })
+    }
     // The numbers go in an entry of their own, so they're on the graph too.
     const visit = await other({ kind: 'visit', ...time, d: Object.fromEntries(Object.entries(d).filter(([, value]) => value !== null)) })
     if (visit.ok && measured) await clover.log({ kind: 'growth', ...theChild(), ...time, d: { ...sizes, where: 'visit', visit: visit.id, ...(percentile.trim() ? { percentile: percentile.trim() } : {}) } })

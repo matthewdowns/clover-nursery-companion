@@ -99,14 +99,17 @@ export const noon = (date: string) => {
   return utcOf(local.value.zone, year, month, day, DAY / 2)
 }
 
-// Without `at` it's today, and the entry gets the time it's saved. `birth` is there until birth has its own.
+// Without `at` it's today, and a new entry gets the time it's saved. `birth` is there until birth has its own.
 export function OnDay({ at, onChange, birth = false }: { at: number | undefined; onChange: (at: number | undefined) => void; birth?: boolean }) {
   const { born, bornAt } = child.value ?? {}
-  const [which, setWhich] = useState<Which>(at === undefined ? 'today' : 'other')
+  const yesterday = now.value - DAY
+  const on = (one: number) => dateOf(at ?? now.value) === dateOf(one)
+  const [first] = useState(at)
+  const [which, setWhich] = useState<Which>(on(now.value) ? 'today' : on(yesterday) ? 'yesterday' : 'other')
   const pick = (next: Which) => {
     setWhich(next)
-    if (next === 'today') onChange(undefined)
-    if (next === 'yesterday') onChange(noon(dateOf(now.value - DAY)))
+    if (next === 'today') onChange(first && now.value) // Without a time, an entry would stay on the day it had.
+    if (next === 'yesterday') onChange(noon(dateOf(yesterday)))
     if (next === 'birth' && born) onChange(bornAt === null || bornAt === undefined ? noon(born) : noon(born) - DAY / 2 + bornAt * 60)
   }
   // A day that's still to come is today.
@@ -114,7 +117,6 @@ export function OnDay({ at, onChange, birth = false }: { at: number | undefined;
     if (!date || date >= dateOf(now.value)) pick('today')
     else onChange(noon(date))
   }
-  const yesterday = now.value - DAY
   const options = [
     { value: 'today' as const, name: words.today }, { value: 'yesterday' as const, name: words.yesterday },
     ...(birth && born && born < dateOf(yesterday) ? [{ value: 'birth' as const, name: words.whenBorn }] : []),
