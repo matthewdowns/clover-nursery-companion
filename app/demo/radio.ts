@@ -6,7 +6,7 @@ const around: WifiNetworks['networks'] = [
   { ssid: 'Oak House guests', signal: -58, open: true },
   { ssid: 'Caf\ufffd', bytes: 'Q2Fm6Q==', signal: -71, open: false }, // Its name isn't plain text.
   { ssid: 'Blackbird', signal: -78, open: false },
-  { ssid: 'Upstairs neighbours', signal: -84, open: false },
+  { ssid: 'Upstairs neighbors', signal: -84, open: false },
 ]
 const scanTakes = 2000
 const tryTakes = 4000

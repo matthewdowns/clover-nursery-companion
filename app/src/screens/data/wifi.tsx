@@ -66,7 +66,7 @@ function Networks() {
   return (
     <Telling
       say={all.length ? canSee(all.length) : looking ? wifiWords.looking : wifiWords.nothing}
-      foot={<button class="wide" disabled={looking} onClick={() => setLooking(true)}>{looking ? wifiWords.looking : wifiWords.again}</button>}
+      foot={<button class="wide" disabled={looking} onClick={() => setLooking(true)}>{looking && all.length ? wifiWords.looking : wifiWords.again}</button>}
     >
       {looking && !all.length && <Wall lit={0} seeking />}
       <div class="rows" aria-busy={looking}>
