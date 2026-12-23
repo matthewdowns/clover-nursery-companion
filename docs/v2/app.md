@@ -905,7 +905,7 @@ Clover is the record, and each phone holds a copy.
 - Always send `base`. Combine a waiting `create` and `stop`, and waiting edits to one entry. Send `sides` whenever `at` changes.
 - Act on each [result](api.md#saving). Set aside a `refused` or `unknown` change with a plain reason; the rest carry on.
 - After 409 `full`, 500 or 507, keep every change and send the same batch again.
-- Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` every 5 s.
+- Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` and the settings every 5 s.
 - If a script file is missing because Clover was updated, reload once.
 - **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page as soon as Clover answers, and every ten minutes while it's in use. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. It never happens over an open sheet.
 

@@ -527,7 +527,7 @@ An event stream that says **that** something changed, never what. The page then 
 
 `settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
 
-Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
+Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead, and `settings` if it shows them, since `now` doesn't tell when they change. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
 
 A browser's `EventSource` doesn't tell the page which status it got. If a stream fails before its first event, ask for `now`: a 401 there means the phone was removed, and a good answer means that all four streams are taken.
 
