@@ -1,0 +1,59 @@
+// Pages of what's kept: finding what they show, and what stands at their end
+import { useEffect, useRef, useState } from 'preact/hooks'
+import type { Entry, Kind } from '../../core/index.ts'
+import { clover } from '../../state.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import { kept as say } from '../../words/us.ts'
+import { Blossom } from './flowers.tsx'
+import { others, writerOf } from './who.ts'
+
+// It may be older than what's loaded, so `looking` is true until the phone and Clover have been asked. A sheet draws
+// nothing until then. One that was removed stays on its page until that closes.
+export function useEntry<K extends Kind>(id: string, kind: K): { one: Entry<K> | undefined; gone: boolean; looking: boolean } {
+  const [looked, setLooked] = useState(false)
+  useEffect(() => void clover.loadKinds(kind).finally(() => setLooked(true)), [])
+  const last = useRef<Entry<K> | undefined>(undefined)
+  const seen = clover.entries.value.get(id)?.entry
+  if (seen?.kind === kind) last.current = seen as Entry<K>
+  const one = last.current?.id === id ? last.current : undefined
+  return { one, gone: !!one && !seen, looking: !!id && !one && !looked }
+}
+
+export const Missing = ({ title }: { title: string }) => <Sheet title={title}><p class="aside">{say.missing}</p></Sheet>
+
+// A form that turned into a page, or a page into a form, begins at its top.
+export function atTop(dialog: Element) {
+  dialog.querySelector('.body')!.scrollTop = 0
+  dialog.querySelector('h2')!.focus()
+}
+
+interface KeepProps {
+  wrong: string // Why it isn't kept yet
+  busy: boolean
+  go: (button: Element) => void
+}
+export const Keep = ({ wrong, busy, go }: KeepProps) => (
+  <>
+    {wrong && <p class="unkept" role="alert">{wrong}</p>}
+    <button class="wide chief" onClick={(e) => go(e.currentTarget)}>{busy ? say.keeping : say.keep}</button>
+  </>
+)
+
+interface EndingProps {
+  of: Entry
+  gone: boolean
+  only?: boolean // It isn't yours to change, so there's only the name.
+  change?: () => void
+}
+// Removing it asks nothing, because it can be put back right there.
+export const Ending = ({ of, gone, only = false, change }: EndingProps) => {
+  const who = writerOf(of)
+  return (
+    <div class="ending">
+      <p>{who && others.value.length > 0 && <><Blossom of={who} />{who.name}</>}</p>
+      {only ? null : gone
+        ? <><span role="status">{say.removed}</span><button onClick={() => void clover.putBack(of.id)}>{say.putBack}</button></>
+        : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={() => void clover.remove(of.id)}>{say.remove}</button></>}
+    </div>
+  )
+}

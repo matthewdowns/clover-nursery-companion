@@ -1,12 +1,30 @@
-// What the parents say to each other, and what they keep: hearts, letters, firsts, photos
+// Us: the two of you, and what you keep
+import type { ComponentType } from 'preact'
+import { useEffect, useState } from 'preact/hooks'
 import type { Sheets } from '../rest.ts'
 import { Soon } from '../soon.tsx'
+import { Heart } from './heart.tsx'
+import { Us } from './place.tsx'
+import { askWho, known } from './who.ts'
+
+const patience = 400 // Milliseconds
+
+// Each of them names the parents. The first one that's ever opened waits a moment, to hear who's a helper.
+const named = (One: ComponentType<{ id: string }>) => ({ id }: { id: string }) => {
+  const [asked, setAsked] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setAsked(true), patience)
+    void askWho().then(() => setAsked(true))
+    return () => clearTimeout(timer)
+  }, [])
+  return asked || known.value ? <One id={id} /> : null
+}
 
 export const usSheets: Sheets = {
-  us: () => <Soon title="us" />,
+  us: named(Us),
   turn: () => <Soon title="turn" />,
   away: () => <Soon title="away" />,
-  heart: () => <Soon title="heart" />,
+  heart: named(Heart),
   letter: () => <Soon title="letter" />,
   first: () => <Soon title="first" />,
   photo: () => <Soon title="photo" />,
