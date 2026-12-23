@@ -1,0 +1,96 @@
+// For the doctor: one screen, and one page to print. Questions come first, because a visit is over so soon.
+import { useEffect, useState } from 'preact/hooks'
+import type { Entry } from '../../core/index.ts'
+import { clover, local, now } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
+import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
+import { open } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
+import * as words from '../../words/care.ts'
+import { shortDate } from '../../words/time.ts'
+import { other } from '../today/acts.ts'
+import { change, theChild } from './acts.ts'
+import { After } from './after.tsx'
+import { columns, factsSince, questionsNow, visits, type Fact, type Facts } from './facts.ts'
+import { Paper } from './paper.tsx'
+
+const week = 7 * 86400
+
+export function Doctor({ id }: { id: string }) {
+  const entry = clover.entries.value.get(id)?.entry
+  return id === 'after' ? <After /> : entry?.kind === 'visit' ? <After key={id} old={entry} /> : <ForDoctor />
+}
+
+function ForDoctor() {
+  const last = visits()[0]
+  const [picked, setPicked] = useState<'visit' | 'week'>()
+  const span = picked ?? (last ? 'visit' : 'week')
+  const from = span === 'visit' && last ? last.at : now.value - week
+  useEffect(() => void clover.loadKinds('note', 'visit', 'growth', 'medicine', 'temperature'), [])
+  useEffect(() => void clover.loadFrom(Math.min(from, now.value - week - 2 * 86400)), [from])
+
+  const facts = factsSince(from)
+  const unasked = questionsNow()
+  const [asked, setAsked] = useState<readonly Entry<'note'>[]>([])
+  const tickOff = (one: Entry<'note'>, was: boolean) => {
+    void change(one.id, { d: { question: was || null } })
+    setAsked(was ? asked.filter((each) => each.id !== one.id) : [...asked, one])
+  }
+  const questions = [...unasked, ...asked.filter((one) => !unasked.some((each) => each.id === one.id))].sort((a, b) => a.at - b.at)
+  const isAsked = (one: Entry) => asked.some((each) => each.id === one.id)
+
+  return (
+    <Sheet
+      title={words.forDoctor} kind="care visit"
+      foot={<div class="two"><button class="wide" onClick={() => window.print()}>{words.print}</button><button class="wide chief" onClick={() => open('doctor/after')}>{words.afterVisit}</button></div>}
+    >
+      <p class="whose"><b>{facts.name}</b>{facts.born !== undefined && ` ${words.bornOn(facts.born, local.value)}`}</p>
+      <section class="ask">
+        {questions.length > 0 && (
+          <ol>
+            {questions.map((one) => (
+              <li key={one.id}>
+                <button role="checkbox" aria-checked={isAsked(one)} onClick={() => tickOff(one, isAsked(one))}>
+                  <span class="tick"><Icon name="check" size={18} width={3} /></span><span class="question">{one.note}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        <NewQuestion key={questions.length} />
+      </section>
+      <Numbers {...facts} />
+      <Choice
+        title={words.since} value={span} onChange={setPicked}
+        options={[...(last ? [{ value: 'visit' as const, name: words.lastVisit(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
+      />
+      <List title={words.medicines} all={facts.medicines} sheet="medicine" />
+      <List title={words.temperatures} all={facts.temperatures} sheet="temperature" />
+      <List title={words.sizes} all={facts.sizes} sheet="growth" />
+      {last && <Row name={words.lastVisit(last.at, local.value)} note={last.d.said} onClick={() => open(`doctor/${last.id}`)} />}
+      <Paper facts={facts} questions={questions.filter((one) => !isAsked(one)).map((one) => one.note!)} since={shortDate(from, local.value)} />
+    </Sheet>
+  )
+}
+
+const NewQuestion = () => (
+  <Field name={words.newQuestion} value="" onSave={(note) => { if (note) void other({ kind: 'note', ...theChild(), note, d: { question: true } }) }} />
+)
+
+export function Numbers({ counted, footnotes }: Pick<Facts, 'counted' | 'footnotes'>) {
+  if (!counted.length) return <p class="note">{words.noAverage}</p>
+  return (
+    <section class="numbers">
+      <table>
+        <caption>{words.average}</caption>
+        <thead><tr><td />{counted.map((one) => <th key={one.of} scope="col">{words.lastDays(one.of)}<small>{words.overDays(one.days)}</small></th>)}</tr></thead>
+        <tbody>{columns(counted).map(({ name, values }) => <tr key={name}><th scope="row">{name}</th>{values.map((value, i) => <td key={i}>{value}</td>)}</tr>)}</tbody>
+      </table>
+      {footnotes.length > 0 && <ul class="footnotes">{footnotes.map((one) => <li key={one}>{one}</li>)}</ul>}
+    </section>
+  )
+}
+
+const List = ({ title, all, sheet }: { title: string; all: readonly Fact[]; sheet: string }) => all.length ? (
+  <Group title={title}>{all.map((one) => <Row key={one.id} name={one.what} note={one.when} onClick={() => open(`${sheet}/${one.id}`)} />)}</Group>
+) : null

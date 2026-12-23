@@ -1,0 +1,129 @@
+// Weight, length and head on one pad, and the day they're from
+import { useCallback, useRef, useState } from 'preact/hooks'
+import { civil, readLength, readWeight, showLength, showWeight, utcOf, type Entry, type Read, type Units } from '../../core/index.ts'
+import { child, clover, local, now } from '../../state.ts'
+import { Choice, Field } from '../../ui/kit.tsx'
+import { Pad } from '../../ui/pad.tsx'
+import * as words from '../../words/care.ts'
+import { shortDate } from '../../words/time.ts'
+
+type Details = Entry<'growth'>['d']
+type Part = 'first' | 'ounces' | 'length' | 'head'
+export type Typed = Record<Part, string>
+export const nothing: Typed = { first: '', ounces: '', length: '', head: '' }
+
+const inPounds = /^\d{0,2}$/
+const inOunces = /^(1[0-5]?|\d?)(\.\d?)?$/
+const inKilos = /^\d{0,2}(\.\d{0,3})?$/
+const across = /^\d{0,3}(\.\d?)?$/
+const fits = (part: Part, units: Units) => (part === 'first' ? (units.weight === 'lb' ? inPounds : inKilos) : part === 'ounces' ? inOunces : across)
+
+export function typedOf(d: Details, units: Units): Typed {
+  const [first, ounces] = d.grams === undefined ? [] : showWeight(d.grams, units)
+  const long = (mm: number | undefined) => (mm === undefined ? '' : showLength(mm, units).text)
+  return { first: first?.text ?? '', ounces: ounces?.text ?? '', length: long(d.lengthMm), head: long(d.headMm) }
+}
+
+// What was typed, in grams and millimetres. Undefined if one of them can't be read.
+export function readSizes(typed: Typed, units: Units): Pick<Details, 'grams' | 'lengthMm' | 'headMm'> | undefined {
+  const all: [keyof Details, Read][] = [
+    ['grams', readWeight(units, typed.first, typed.ounces)], ['lengthMm', readLength(typed.length, units)], ['headMm', readLength(typed.head, units, 999)],
+  ]
+  const out: Record<string, number> = {}
+  for (const [name, read] of all) {
+    if ('value' in read) { if (read.value) out[name] = read.value } else if (read.why !== 'empty') return undefined
+  }
+  return out
+}
+
+// `folded` until a number is tapped, where there's more to fill in than numbers
+export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType: (typed: Typed) => void; folded?: boolean }) {
+  const { units } = clover
+  const [on, setOn] = useState<Part | undefined>(folded ? undefined : 'first')
+  // Digits may come faster than the page is drawn.
+  const latest = useRef({ typed, on })
+  latest.current = { typed, on }
+  const buttons = useRef<Partial<Record<Part, HTMLButtonElement | null>>>({})
+  const move = (part: Part) => {
+    const { on: was } = latest.current
+    if (was === part) return
+    latest.current.on = part
+    setOn(part)
+    if (was && document.activeElement === buttons.current[was]) buttons.current[part]?.focus()
+  }
+  const pounds = units.value.weight === 'lb'
+  const press = useCallback((key: string) => {
+    const { typed: was, on: part } = latest.current
+    if (!part) return
+    const put = (into: Part): boolean => {
+      const had = was[into]
+      const next = key === 'erase' ? had.slice(0, -1) : key === '.' && !had ? '0.' : had === '0' && key !== '.' ? key : had + key
+      if (!fits(into, units.value).test(next)) return false
+      latest.current.typed = { ...was, [into]: next }
+      onType(latest.current.typed)
+      return true
+    }
+    // Two digits are all the pounds there are, so the next one is ounces.
+    if (!put(part) && part === 'first' && units.value.weight === 'lb' && key !== '.' && !was.ounces && put('ounces')) move('ounces')
+  }, [])
+
+  const part = (which: Part, unit: string, name: string) => (
+    <button ref={(el) => { buttons.current[which] = el }} aria-pressed={on === which} aria-label={`${name}, ${typed[which] || '0'} ${unit}`} onClick={() => move(which)} onFocus={() => move(which)}>
+      <b>{typed[which] || <i>0</i>}</b> <small>{unit}</small>
+    </button>
+  )
+  const { weight, length } = units.value
+  return (
+    <>
+      <div class="sizes">
+        <div><span>{words.sizeWords.weight}</span>{part('first', weight, words.sizeWords.weight)}{pounds && part('ounces', 'oz', words.sizeWords.weight)}</div>
+        <div><span>{words.sizeWords.length}</span>{part('length', length, words.sizeWords.length)}</div>
+        <div><span>{words.sizeWords.head}</span>{part('head', length, words.sizeWords.head)}</div>
+      </div>
+      {on && <Pad press={press} point={on !== 'first' || !pounds} />}
+    </>
+  )
+}
+
+// ---- The day ----
+
+const DAY = 86400
+type Which = 'today' | 'yesterday' | 'birth' | 'other'
+
+export const dateOf = (at: number) => {
+  const { year, month, day } = civil(at, local.value.zone)
+  return [String(year).padStart(4, '0'), String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-')
+}
+export const noon = (date: string) => {
+  const [year = 0, month = 0, day = 0] = date.split('-').map(Number)
+  return utcOf(local.value.zone, year, month, day, DAY / 2)
+}
+
+// Without `at` it's today, and the entry gets the time it's saved. `birth` is there until birth has its own.
+export function OnDay({ at, onChange, birth = false }: { at: number | undefined; onChange: (at: number | undefined) => void; birth?: boolean }) {
+  const { born, bornAt } = child.value ?? {}
+  const [which, setWhich] = useState<Which>(at === undefined ? 'today' : 'other')
+  const pick = (next: Which) => {
+    setWhich(next)
+    if (next === 'today') onChange(undefined)
+    if (next === 'yesterday') onChange(noon(dateOf(now.value - DAY)))
+    if (next === 'birth' && born) onChange(bornAt === null || bornAt === undefined ? noon(born) : noon(born) - DAY / 2 + bornAt * 60)
+  }
+  // A day that's still to come is today.
+  const choose = (date: string) => {
+    if (!date || date >= dateOf(now.value)) pick('today')
+    else onChange(noon(date))
+  }
+  const yesterday = now.value - DAY
+  const options = [
+    { value: 'today' as const, name: words.today }, { value: 'yesterday' as const, name: words.yesterday },
+    ...(birth && born && born < dateOf(yesterday) ? [{ value: 'birth' as const, name: words.whenBorn }] : []),
+    { value: 'other' as const, name: which === 'other' && at !== undefined ? shortDate(at, local.value) : words.anotherDay },
+  ]
+  return (
+    <>
+      <Choice<Which> title={words.whenTitle} value={which} options={options} onChange={pick} />
+      {which === 'other' && <Field name={words.whichDay} type="date" value={dateOf(at ?? now.value)} onSave={choose} />}
+    </>
+  )
+}
