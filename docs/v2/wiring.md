@@ -161,7 +161,7 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 | Fuse | **C1** either leg, **A1** either leg |
 | 100 kΩ | **L1** either leg, **P1** either leg |
 | 47 kΩ | **L2** either leg, **Q2** either leg |
-| 100 nF, small | **L3** either leg, **N3** either leg |
+| 100 nF | **L3** either leg, **N3** either leg |
 | 10 kΩ | **E9** either leg, **A9** either leg |
 | 330 Ω | **H9** either leg, **L9** either leg |
 | 100 µF | **N9** long leg, +, **O9** striped side, - |
@@ -177,7 +177,7 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 
 - The perfboard has no tracks. Its holes only connect where you add a wire.
 - Solder the part's pin first. Then lay the stripped end of the wire against the pin on the back and solder it there.
-- **Some holes stay empty for now:** A12 to A14, and Q4 to T7. Lay the link or wire flat across them and fill the hole with solder. Later, melt the solder from the back and push the lead's tinned end in from the front.
+- **Some holes stay empty for now:** A12 to A14, and Q4 to T7. Lay the link or wire flat across them and fill the hole with solder. Later, coat the new wire's bare end with solder, melt the hole's solder from the back and push the end in from the front.
 - Strip only about 2 mm. Bare wire that sticks out can touch the next joint.
 - A **link** is bare wire. Use the legs you cut off the resistors.
 - The lengths in the tables follow the drawn route, with a little spare. The route can differ. The two ends must match.
@@ -216,7 +216,7 @@ The settings fit the listed parts. To change one, copy `device.example.json` to 
 Push each part in from the front and solder it on the back.
 
 1. **The XIAO's two headers.** Put the long ends down through **E1 to E7** and **K1 to K7**, with the black plastic on the front. Rest the XIAO on the short ends to hold them straight, and solder the pins **on the back only**. Then lift the XIAO off. It goes back on in step 6.
-2. **Resistors.** Check each value with the meter first: 100 kΩ in L1 and P1, 47 kΩ in L2 and Q2, 10 kΩ in A9 and E9, 330 Ω in H9 and L9. Save the cut-off legs.
+2. **Resistors.** Check each value with the meter first: 100 kΩ in L1 and P1, 47 kΩ in L2 and Q2, 10 kΩ in A9 and E9, 330 or 470 Ω in H9 and L9. Save the cut-off legs.
 3. **74AHCT14.** The notch points **left**, to column A. Pin 1 is in **E10**. If its legs stand too wide, press each row against the table until it's straight.
 4. **Two 100 nF capacitors,** in L3 and N3, and in C11 and C13. Spread their legs to reach.
 5. **100 µF capacitor.** The long leg (+) goes in **N9** and the striped side (−) in **O9**. Lay it down, towards the bottom of the board. The wrong way round, it can burst.
@@ -323,10 +323,10 @@ The XIAO is still off, and nothing is plugged in. Set the meter to beep, and pro
    | A1 and C1, the fuse | about 1 to 3 Ω |
    | E7 and E2 | about 10 kΩ |
    | H9 and L9 | the resistor you used, 220 to 470 Ω |
-   | E1 and K1 | about 100 kΩ after a minute. It climbs while the big capacitor fills. |
+   | E1 and K1 | about 100 kΩ after a minute. It climbs while the 100 µF capacitor fills. |
    | K1 and E2 | about 47 kΩ after a minute, the same way |
 
-4. **Look** at every joint under a bright light. Reheat any that look dull or cracked. Then look once more at the two parts that can be the wrong way round: the chip's notch is on the left, and the capacitor's stripe is at O9.
+4. **Look** at every joint under a bright light. Reheat any that look dull or cracked. Then look once more at the two parts that can be the wrong way round: the chip's notch is on the left, and the 100 µF capacitor's stripe is at O9.
 
 If anything is wrong, fix it and start this list again.
 
@@ -399,7 +399,7 @@ Add them **one at a time**. After each one:
 
 ### 9. Add the lights
 
-Left and right are as seen from the front. Solder to the **backs** of the Jewels, so the wires leave behind the board.
+Left and right are as seen from the front. Push each bare end in from the **back** of the Jewel and solder it there. Trim what comes out at the front.
 
 | From | To | Wire | Cut to about |
 | --- | --- | --- | --- |
@@ -411,7 +411,7 @@ Left and right are as seen from the front. Solder to the **backs** of the Jewels
 | Left Jewel **GND** | Right Jewel **GND** | Black | 60 mm |
 
 - **A Jewel's back has longer names:** PWR is **5V DC Power**, IN is **Data Input** and OUT is **Data Out**.
-- **Both orange wires share the left Jewel's PWR hole.** Twist their ends together before you tin them.
+- **Both orange wires share the left Jewel's PWR hole.** Twist their ends together before you push them in.
 - **It has two GND holes,** one for each black wire. One of them is right beside Data Out.
 
 With no power, check that:
@@ -425,7 +425,7 @@ With no power, check that:
 Then plug into the computer. **The lights should stay dark**, because the firmware starts with them off.
 
 - **On the install page:** say which lights you made. It lights the left flower, then the right one.
-- **In the monitor:** type `lights test`. The left flower's middle light shows red, green, blue and white, then its ring, then the same on the right. At the end all of them light up. If the colours are in the wrong order, change `byteOrder`. Type `lights off`.
+- **In the monitor:** type `lights test`. The left flower's middle light shows red, green, blue and white, then its ring, then the same on the right. At the end all of them light up. If the colours are in the wrong order, change `byteOrder` in the settings from step 1. Type `lights off`.
 
 ### 10. Fit it in the housing
 
@@ -522,7 +522,7 @@ Unplug first, every time.
 | --- | --- |
 | Nothing at all | The flowers start dark. Press Boot once: they should light for 5 seconds. If they don't, try another charger and cable. E1 should read about 5 V. If it reads 0 V, look for a bridge at E1 and E2, and check that the XIAO isn't turned round. |
 | The computer doesn't see the XIAO | Use a data cable, not a charge-only one. Then try the rescue route above. |
-| 5 V at E1, but none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel, and for a chip or a big capacitor that is turned round. |
+| 5 V at E1, but none at A14 | The fuse has tripped or a joint is open. Leave it unplugged for a few minutes. If it trips again, look for a short at A12 to A14, N9 and O9, or on a Jewel, and for a chip or a 100 µF capacitor that is turned round. |
 | A wrong reading at E3, K1 or A13 | E3: a bridge at E2 and E3. K1: the 100 kΩ and 47 kΩ resistors may be swapped. A13: links d, e and f. |
 | The lights never light | `lights` shows what they should be doing. Check A13 to the left Jewel's **IN**, not OUT. Check that the chip's notch points left and that it says AHCT. |
 | Only the left flower lights | Left **OUT** to right **IN** |

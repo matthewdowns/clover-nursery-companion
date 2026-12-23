@@ -76,7 +76,7 @@ PARTS = {
 BUS = {4: ("3V3", "3V3"), 5: ("SDA", "SDA"), 6: ("SCL", "SCL"), 7: ("GND", "GND")}
 SENSORS = {"Q": "CO₂", "R": "Light", "S": "Air", "T": "Clock"}
 WORDS = {"CO₂": "CO₂, temperature and humidity", "Light": "Room light", "Air": "Air quality", "Clock": "Clock"}
-VALUES = {"100k": "100 kΩ", "47k": "47 kΩ", "10k": "10 kΩ", "330": "330 Ω", "100 uF": "100 µF"}
+VALUES = {"100k": "100 kΩ", "47k": "47 kΩ", "10k": "10 kΩ", "330": "330 Ω", "100 uF": "100 µF", "100 nF, small": "100 nF"}
 LEADS = {"Lights": {"A14": ("5 V", "5V_LIGHTS"), "A13": ("data", "LIGHT_DATA"), "A12": ("GND", "GND")}}
 LEADS |= {name: {f"{c}{r}": pin for r, pin in BUS.items()} for c, name in SENSORS.items()}
 
