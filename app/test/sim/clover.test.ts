@@ -236,6 +236,27 @@ check('the power is cut in the middle of saving, again and again', async ({ boar
   assert.ok(there.every((one) => one.rev === 1))
 })
 
+check('phones that nobody touches hear again after every power cut', async ({ board, wren, page, open, second }) => {
+  const { other } = await second()
+  page.kill()
+  // One more than Clover has live places
+  const lying = await Promise.all(['a', 'b', 'c', 'd', 'e'].map((tab) => open(wren, { openStream: wren.stream, tab })))
+  const dice = random(3)
+  const wait = (ms: number) => new Promise((go) => setTimeout(go, ms))
+  for (let round = 0; round < 8; round++) {
+    await board.kill()
+    await wait(dice.below(3000))
+    await board.boot()
+    await wait(dice.below(3000)) // Sometimes it's gone again before they've found it.
+    if (round % 2 === 0) continue
+    const { id } = await logged(other, { ...diaper, note: `round ${round}` })
+    await saved(other)
+    for (const [i, one] of lying.entries()) {
+      await until(() => shown(one, id)?.save === 'saved', `phone ${i} hears in round ${round}, ${one.state.value.link}`, 30_000)
+    }
+  }
+})
+
 check('another Clover at the same address', async ({ wren, page, open }) => {
   const { id } = await logged(page, diaper)
   await saved(page)
