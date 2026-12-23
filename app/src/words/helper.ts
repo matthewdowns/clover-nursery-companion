@@ -79,7 +79,7 @@ export function cardsFor(cards: readonly Card[], country: string | null): Card[]
 
 export const callWords = (name: string) => `Call ${name}`
 export const doctorName = 'The doctor'
-export const nightName = 'Out of hours'
+export const nightName = 'The after-hours line'
 export const parentName = 'A parent'
 export const otherName = 'Another number'
 // The end of "ext. 3" doesn't stand alone on a line.

@@ -8,7 +8,7 @@ import { age, ageAt, clockTime, fullDate, long, longDate, many, shortDate, spanW
 // ---- Calling somebody ----
 
 export const callDoctor = 'Call our doctor'
-export const callOutOfHours = 'Call out of hours'
+export const callOutOfHours = 'Call the after-\u2060hours line' // It never breaks at the hyphen.
 export const addDoctor = 'Add your doctor’s number'
 export const whereAreYou = 'For a card with numbers, say where you are.'
 export const inUs = 'We’re in the US'
