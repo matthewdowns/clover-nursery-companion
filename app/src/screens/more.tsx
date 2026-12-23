@@ -13,7 +13,7 @@ interface Thing {
   sheet?: string // Without one, a tap logs it at once.
   entry?: NewEntry
 }
-const things: readonly Thing[] = [
+export const things: readonly Thing[] = [
   { kind: 'pump', icon: 'pump', entry: { kind: 'pump', running: true, d: {} } },
   { kind: 'solids', icon: 'solids', sheet: 'solids' },
   { kind: 'medicine', icon: 'medicine', sheet: 'medicine' },

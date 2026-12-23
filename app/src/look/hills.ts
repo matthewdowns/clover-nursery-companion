@@ -115,7 +115,7 @@ function closed(ctx: Ctx, s: HillsScene, bottom: number) {
   ctx.closePath()
 }
 
-function glow(ctx: Ctx, x: number, y: number, r: number, stops: readonly (readonly [at: number, colour: string])[]) {
+export function glow(ctx: Ctx, x: number, y: number, r: number, stops: readonly (readonly [at: number, colour: string])[]) {
   const light = ctx.createRadialGradient(x, y, 0, x, y, r)
   for (const [at, colour] of stops) light.addColorStop(at, colour)
   ctx.fillStyle = light
@@ -123,10 +123,10 @@ function glow(ctx: Ctx, x: number, y: number, r: number, stops: readonly (readon
 }
 
 // Light that thins out with no edge to it
-const fall = (colour: string, alpha: number) =>
+export const fall = (colour: string, alpha: number) =>
   [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.85, 1].map((at) => [at, fade(colour, alpha * (1 - at) ** 2.4)] as const)
 
-function disc(ctx: Ctx, x: number, y: number, r: number, colour: string) {
+export function disc(ctx: Ctx, x: number, y: number, r: number, colour: string) {
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
   ctx.fillStyle = colour
@@ -134,7 +134,7 @@ function disc(ctx: Ctx, x: number, y: number, r: number, colour: string) {
 }
 
 // A disc of radius `r` with another one of nearly the same size taken out of it
-function crescent(ctx: Ctx, x: number, y: number, r: number, colour: string) {
+export function crescent(ctx: Ctx, x: number, y: number, r: number, colour: string) {
   const [dx, dy, cut] = [-r * 0.47, -r * 0.31, r * 0.94]
   const away = Math.hypot(dx, dy)
   const turn = Math.atan2(dy, dx)
@@ -162,7 +162,7 @@ const stars = (() => {
   return Array.from({ length: 34 }, () => ({ x: next(), y: next() ** 1.3, r: 0.5 + next() * 0.7, a: 0.25 + next() * 0.6 }))
 })()
 
-function skyOf(ctx: Ctx, s: HillsScene, sky: readonly string[]) {
+export function skyOf(ctx: Ctx, s: Pick<HillsScene, 'w' | 'h' | 'words' | 'base'>, sky: readonly string[]) {
   // It stays deep as far down as the words go, so they're easy to read at noon too.
   const w = clamp(s.words / s.base, 0.3, 0.74)
   const down = ctx.createLinearGradient(0, 0, 0, s.base)
@@ -288,7 +288,7 @@ function dot(ctx: Ctx, s: HillsScene, x: number, tall: number, colour: string) {
   ctx.globalAlpha = 1
 }
 
-function lamp(ctx: Ctx, one: Light, x: number, y: number, alpha: number, bright: string, core: string) {
+export function lamp(ctx: Ctx, one: Light, x: number, y: number, alpha: number, bright: string, core: string) {
   if (one.open <= 0) return
   ctx.globalAlpha = alpha * one.open
   const r = lerp(15, 27, one.last) * lerp(1.7, 1, one.open) * (1 + 0.5 * one.breath)

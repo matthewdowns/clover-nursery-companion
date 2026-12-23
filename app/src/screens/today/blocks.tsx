@@ -36,7 +36,7 @@ function useFit(shape: string) {
 }
 
 // The headings say the same in full, so nobody hears these.
-function Digits({ pieces, ago = false }: { pieces: Piece[]; ago?: boolean }) {
+export function Digits({ pieces, ago = false }: { pieces: Piece[]; ago?: boolean }) {
   const zeros = pieces.map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
   const line = (all: Piece[]) => all.map((one, i) => (
@@ -46,14 +46,14 @@ function Digits({ pieces, ago = false }: { pieces: Piece[]; ago?: boolean }) {
 }
 
 // A word on each line
-function Words({ words }: { words: string }) {
+export function Words({ words }: { words: string }) {
   const box = useFit(words)
   const lines = () => words.split(' ').map((one, i) => <span key={i}>{one}</span>)
   return <div class="digits words" ref={box} aria-hidden="true"><p>{lines()}</p><p class="model">{lines()}</p></div>
 }
 
 // "1 h 02", without the last unit
-const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
+export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
 
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
