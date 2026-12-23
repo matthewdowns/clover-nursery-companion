@@ -16,9 +16,8 @@
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
   .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
-  [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed nap diaper' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
-  [data-look=blocks] .page.fewer { grid-template: 'fed nap' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
-  .fewer .block.diaper { grid-area: nap; }
+  [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
+  [data-look=blocks] .page.fewer { grid-template: 'fed left' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
   .waiting .block.fed { grid-area: 1 / 1 / 2 / -1; }
   .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / 1fr auto; }
   .fed .detail { margin: 0 11px; padding: 0 0 10px; }

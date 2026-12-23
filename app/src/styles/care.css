@@ -34,7 +34,7 @@
 [data-look=blocks] .care { --since: 38; --since-first: 54; }
 /* In Blocks these two are mint sheets, as a diaper's page is, with what the doctors say on cream. */
 [data-look=blocks]:not([data-time=night]) .care:is(.medicine, .temperature) {
-  --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); --sheet-soft: color-mix(in srgb, var(--diapers-ink) 80%, var(--diapers)); --line: color-mix(in srgb, var(--diapers-ink) 13%, var(--diapers));
+  --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); --sheet-soft: color-mix(in srgb, var(--diapers-ink) 88%, var(--diapers)); --line: color-mix(in srgb, var(--diapers-ink) 13%, var(--diapers));
   --chief: var(--diapers-ink); --chief-ink: var(--diapers); --focus: var(--diapers-ink);
 }
 [data-look=blocks]:not([data-time=night]) .care:is(.medicine, .temperature) .health {
@@ -46,7 +46,7 @@
 
 .care .before .chips { justify-content: flex-start; }
 .care .before .chips button { min-height: 52px; max-width: 100%; border-radius: 26px; flex-direction: column; padding: 6px 18px; text-align: center; }
-.care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .8; }
+.care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .92; }
 .care .pair-fields { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
 .care .form > * + * { margin-top: 14px; }
 .care .row.at { border-radius: 19px; background: var(--line); }

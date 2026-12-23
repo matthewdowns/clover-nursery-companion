@@ -5,7 +5,7 @@ import { asleep, items, off } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { helper } from '../../words/helper.ts'
 import { thingNames } from '../../words/more.ts'
-import { things } from '../more.tsx'
+import { things } from '../things.ts'
 import { diaper, fallAsleep, other, wakeUp } from '../today/acts.ts'
 
 export interface Key {

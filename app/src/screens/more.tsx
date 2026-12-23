@@ -1,31 +1,12 @@
 // Everything else there is to log, and the doors to the other places
-import type { NewEntry } from '../core/index.ts'
 import { baby, bare, cries, expecting, items, night, off, roomNow } from '../state.ts'
-import { Icon, type IconName } from '../ui/icons.tsx'
+import { Icon } from '../ui/icons.tsx'
 import { turnNight } from '../ui/looks.ts'
 import { shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { crying, doorWords, more, thingNames } from '../words/more.ts'
+import { things } from './things.ts'
 import { cry, other } from './today/acts.ts'
-
-interface Thing {
-  kind: keyof typeof thingNames // As Settings can switch it off
-  icon: IconName
-  tone: 'fed' | 'slept' | 'changed' | 'written' // Whose color it has, where a look gives it one
-  sheet?: string // Without one, a tap logs it at once.
-  entry?: NewEntry
-}
-export const things: readonly Thing[] = [
-  { kind: 'pump', icon: 'pump', tone: 'fed', entry: { kind: 'pump', running: true, d: {} } },
-  { kind: 'solids', icon: 'solids', tone: 'fed', sheet: 'solids' },
-  { kind: 'medicine', icon: 'medicine', tone: 'changed', sheet: 'medicine' },
-  { kind: 'temperature', icon: 'temperature', tone: 'changed', sheet: 'temperature' },
-  { kind: 'bath', icon: 'bath', tone: 'changed', entry: { kind: 'bath', d: {} } },
-  { kind: 'tummy', icon: 'tummy', tone: 'slept', entry: { kind: 'tummy', d: {} } },
-  { kind: 'note', icon: 'note', tone: 'written', sheet: 'note' },
-  { kind: 'photo', icon: 'photo', tone: 'written', sheet: 'photo' },
-  { kind: 'heart', icon: 'heart', tone: 'written', sheet: 'heart' },
-]
 
 const words = (corner: { bold?: string; rest: string } | undefined) => corner && [corner.bold, corner.rest].filter(Boolean).join(' ')
 

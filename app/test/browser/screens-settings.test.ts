@@ -61,6 +61,26 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
 
+  for (const look of looks) {
+    test(`Today has the two buttons that were chosen, in that order, in ${look}`, () => visit({ ...phone, look }, async (page) => {
+      await open(page, 'settings/track')
+      await sheet(page).getByRole('combobox', { name: 'First button' }).selectOption('medicine')
+      await sheet(page).getByRole('combobox', { name: 'Second button' }).selectOption('pump')
+      await page.waitForTimeout(300)
+      await page.evaluate(() => { location.hash = '#/' })
+      const today = page.locator('.today')
+      await today.getByRole('button', { name: 'Start pump' }).tap()
+      await today.getByRole('button', { name: 'Stop pump' }).waitFor()
+      const names = await today.locator(':is(.tile, .block:not(.fed)) h2').allInnerTexts()
+      assert.deepEqual(names.map((one) => one.split(/\s/)[0]), ['Medicine', 'Pump'])
+      assert.ok((await page.evaluate(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'pump').at(-1)))?.running)
+      await today.getByRole('button', { name: 'Stop pump' }).tap()
+      await today.getByRole('button', { name: 'Start pump' }).waitFor()
+      await today.getByRole('button', { name: 'Add medicine' }).tap()
+      await page.locator('dialog[open]').getByText('Medicine').first().waitFor()
+    }))
+  }
+
   test('a name is kept at once, and one that Clover refused goes back and can be tried again', () => visit(phone, async (page) => {
     await open(page, 'settings/family')
     const name = sheet(page).getByRole('textbox', { name: 'Baby’s name' })

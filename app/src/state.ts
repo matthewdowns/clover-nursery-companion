@@ -70,6 +70,11 @@ export const off = computed((): ReadonlySet<Kind> => {
 })
 // Crying is one of the family's own kinds, but More always has it, so it can be switched off like the others.
 export const cries = said(() => !off.value.has('custom') && membersOf(clover.single('display')).crying !== false)
+// The two kinds below the feed button on Today, first the one on the left. Blocks has sleep there unless the family chose.
+export const tiles = said((): readonly string[] => {
+  const { tiles } = membersOf(clover.single('display'))
+  return Array.isArray(tiles) ? (tiles as string[]) : look.value === 'blocks' ? ['sleep', 'diaper'] : ['diaper', 'sleep']
+})
 export const me = computed(() => clover.state.value.you?.person)
 // A helper can only change what they wrote down themselves. What hasn't reached Clover yet is always from this phone.
 export const canChange = (one: Entry) => !may.value || !one.rev || one.by === me.value

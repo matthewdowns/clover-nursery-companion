@@ -20,7 +20,7 @@ import {
   age, ago, clock, clockTime, correctedAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
-  diaperTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
+  diaperTile, otherTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { notSaved, refused, wrong } from '../../src/words/trouble.ts'
 
@@ -350,6 +350,15 @@ test('the diaper tile says when the last one was', () => {
   assert.deepEqual(tile(entry('diaper', now - 28 * minute)), { name: 'Diaper', pieces: [{ n: '28', unit: 'min' }], ago: true, words: '28 min ago' })
   assert.deepEqual(tile(entry('diaper', now - 5)), { name: 'Diaper', pieces: [{ n: 'Now', unit: '' }], ago: false, words: 'Just now' })
   assert.deepEqual(tile(entry('diaper', now - 26 * hour)), { name: 'Diaper', pieces: [{ n: 'Mon 1:00', unit: 'pm' }], ago: false, words: 'Mon 1:00 pm' })
+})
+
+test('a tile for anything else says when that was last, and counts while it goes on', () => {
+  const entries = [entry('medicine', now - 6 * hour), entry('bath', now - 3 * hour), entry('bath', now - 30 * hour), entry('pump', now - 12 * minute, {}, { running: true })]
+  const tile = (kind: Kind) => {
+    const { name, words, ago } = otherTile(kind, here(entries))
+    return [name, words, ago]
+  }
+  assert.deepEqual((['bath', 'medicine', 'pump', 'tummy'] as const).map(tile), [['Bath', '3 h ago', true], ['Medicine', '6 h ago', true], ['Pump', '12 min', false], ['Tummy time', '', false]])
 })
 
 test('the sleep tile counts while they sleep and while they are awake, unless nobody can say', () => {

@@ -10,11 +10,11 @@
   --title: 700 calc(27 * var(--px))/calc(33 * var(--px)) var(--font); --title-space: -.02em; --figure: 600 calc(72 * var(--px))/1 var(--font); --figure-space: -.03em;
 }
 [data-look=bloom][data-time=evening] {
-  --page: #4a3c3b; --ink: #fbeadd; --soft: #d3bdaf;
+  --page: #4a3c3b; --ink: #fbeadd; --soft: #decdc0;
   --card: #63493f; --card-ink: #fdeee2; --card-soft: #dcc4b5; --disc: #f0986c; --disc-ink: #2c140b; --side: #785a4e; --side-ink: #fae6d8;
   --tile: rgb(255 226 206 / .09); --tile-ink: #fdeadd; --tile-soft: #ead3c5; --key: rgb(255 226 206 / .1); --tab: #e9ccba; --tab-on: #fff3ea;
   --sheet: #2f2523; --sheet-ink: #fbeadd; --sheet-soft: #c3ac9d; --line: #433632; --fed: #f29a70; --slept: #98a1dc; --changed: #96b98b;
-  --receipt: #70544a; --receipt-ink: #fdeee2; --receipt-soft: #e4cdbf; --receipt-key: #87675b; --veil: rgb(20 10 6 / .55);
+  --receipt: #70544a; --receipt-ink: #fdeee2; --receipt-soft: #e4cdbf; --receipt-key: #805f52; --veil: rgb(20 10 6 / .55);
   --chief: #f0986c; --chief-ink: #2c140b; --shine: .1; --cast: .4;
 }
 [data-look=bloom][data-time=night] {

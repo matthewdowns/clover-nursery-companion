@@ -28,7 +28,7 @@ const screens: Partial<Record<State, string[]>> = {
   helper: ['', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note'],
   nosleep: [''], busy: [''], empty: [''], waiting: ['', 'born'], day4: [''], new: [''], join: [''], away: [''], old: [''], noroom: ['', 'more'], twins: [''],
 }
-const times = { day: '2026-12-22T14:20', evening: '2026-12-22T19:10', night: '2026-12-22T02:40' }
+const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
 // What stands beside each other once there's room for it. The sheets look the same there as on a phone.
 const wide: Partial<Record<State, string[]>> = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'entry/{breast}'], feeding: [''], empty: [''], waiting: [''], new: [''], join: [''], helper: [''], noroom: ['', 'more'] }
 const sizes = [

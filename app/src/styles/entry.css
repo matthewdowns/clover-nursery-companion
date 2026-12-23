@@ -12,11 +12,13 @@
 [data-look=blocks] .entry.slept { --sheet: var(--naps); --sheet-ink: var(--naps-ink); }
 [data-look=blocks] .entry.changed { --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); }
 [data-look=blocks] .entry.written { --sheet: var(--receipt); --sheet-ink: var(--receipt-ink); }
-[data-look=blocks]:not([data-time=day]) .entry.fed { --other: color-mix(in srgb, var(--sheet-ink) 45%, var(--sheet)); --on-other: var(--sheet-ink); }
+[data-look=blocks][data-time=evening] .entry.fed { --other: color-mix(in srgb, var(--sheet-ink) 45%, var(--sheet)); --on-other: #1f1410; }
+[data-look=blocks][data-time=evening] .entry { --sheet-soft: color-mix(in srgb, var(--sheet-ink) 90%, var(--sheet)); }
+[data-look=bloom][data-time=evening] .entry.fed { --other: color-mix(in srgb, var(--tone) 48%, var(--sheet)); }
 
 /* A dark room needs no large bright shapes. */
 [data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 34%, var(--sheet)); --on: var(--sheet-ink); --other: color-mix(in srgb, var(--fed) 19%, var(--sheet)); --on-other: var(--sheet-ink); }
-[data-look=blocks][data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 27%, var(--sheet)); --other: color-mix(in srgb, var(--fed) 14%, var(--sheet)); }
+[data-look=blocks][data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 27%, var(--sheet)); --other: color-mix(in srgb, var(--fed) 14%, var(--sheet)); --on-other: var(--sheet-ink); }
 [data-look=blocks][data-time=night] .entry.slept { --tone: var(--slept); --on: var(--sheet-ink); }
 [data-look=blocks][data-time=night] .entry.changed { --tone: var(--changed); }
 [data-time=night] .entry .put { background: var(--chief); }

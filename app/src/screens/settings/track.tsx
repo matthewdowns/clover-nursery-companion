@@ -1,7 +1,6 @@
 // What we track: everything there is to log, as More shows it. A tap puts one out, and another brings it back.
-import { membersOf, type Kind, type WayToFeed, waysToFeed } from '../../core/index.ts'
-import { child, clover, cries, family, items, off } from '../../state.ts'
-import { choices } from '../../ui/choices.ts'
+import { type Kind, type WayToFeed, waysToFeed } from '../../core/index.ts'
+import { child, cries, family, items, off, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
@@ -9,7 +8,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { howFed, ways } from '../../words/join.ts'
 import { crying, thingNames } from '../../words/more.ts'
 import { pages, track as words } from '../../words/settings.ts'
-import { things } from '../more.tsx'
+import { things } from '../things.ts'
 import { share } from './keep.ts'
 import { Kept, OneOf } from './line.tsx'
 
@@ -26,9 +25,7 @@ export function Track() {
     const rest = [...off.value].filter((one) => !kinds.includes(one))
     return { off: on ? rest : [...rest, ...kinds] }
   })
-  const { tiles } = membersOf(clover.single('display'))
-  // Blocks has sleep on the left.
-  const places = Array.isArray(tiles) ? (tiles as string[]) : choices.value.look === 'blocks' ? ['sleep', 'diaper'] : ['diaper', 'sleep']
+  const places = tiles.value
   const place = (nth: number, kind: string) => {
     const other = places[1 - nth] === kind ? places[nth]! : places[1 - nth]!
     void share('tiles', 'display', { tiles: nth ? [other, kind] : [kind, other] })

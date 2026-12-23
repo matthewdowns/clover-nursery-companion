@@ -1,15 +1,14 @@
 // Blocks: a colour for each thing, and numbers as large as they'll go. It's all plain HTML.
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
-import { atHours, drawing, expecting, furthest, here, hours as today, noFeeds, off, say, told } from '../../state.ts'
+import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, told } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { diaperTile, diaperToTell, keys, mainName, sleepTile, sleepToTell, type Tile } from '../../words/today.ts'
+import { mainName, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
-import { diaper, fallAsleep, wakeUp } from './acts.ts'
 import { Baby, Over, Room } from './corners.tsx'
-import { feeds, press } from './dock.tsx'
+import { below, feeds, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingButtons } from './waiting.tsx'
@@ -84,16 +83,13 @@ export function BlocksToday() {
 function Today() {
   const s = say.value
   const { main, beside } = feeds.value
-  const nap = sleepTile(here.value)
-  const change = diaperTile(here.value)
-  const pair = [short(nap.pieces), short(change.pieces)]
+  const pair = below.value.map(({ tile }) => short(tile.pieces))
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
   const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
-  const [changes, naps] = [!off.value.has('diaper'), !off.value.has('sleep')]
   return (
-    <section aria-label={places.today} class={`page today ${changes && naps ? '' : 'fewer'}`}>
+    <section aria-label={places.today} class={`page today ${['none', 'fewer'][below.value.length] ?? ''}`}>
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
         <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
         {s.pieces.length > 0 && <p class="detail">{s.brief ?? s.more}</p>}
@@ -110,20 +106,13 @@ function Today() {
           </div>
         )}
       </section>
-      {naps && (
-        <section class="block nap">
-          <Name {...nap} />
-          {nap.pieces.length > 0 && <Digits pieces={short(nap.pieces)} like={pair} of={sleepToTell(here.value)} />}
-          <div class="buttons">{nap.asleep ? <button class="main" onClick={wakeUp}>{keys.awake}</button> : <button class="main" onClick={fallAsleep}>{keys.asleep}</button>}</div>
+      {below.value.map(({ kind, tile, of, buttons }, i) => (
+        <section class={`block ${kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing'}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
+          <Name {...tile} />
+          {tile.pieces.length > 0 && <Digits pieces={short(tile.pieces)} like={pair} of={of} />}
+          <div class="buttons">{buttons.map(({ name, label, press }) => <button key={name} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{name}</button>)}</div>
         </section>
-      )}
-      {changes && (
-        <section class="block diaper">
-          <Name {...change} />
-          {change.pieces.length > 0 && <Digits pieces={short(change.pieces)} like={pair} of={diaperToTell(here.value)} />}
-          <div class="buttons"><button onClick={() => diaper('wet')}>{keys.wet}</button><button onClick={() => diaper('dirty')}>{keys.dirty}</button></div>
-        </section>
-      )}
+      ))}
       <Slot><Room /></Slot>
     </section>
   )

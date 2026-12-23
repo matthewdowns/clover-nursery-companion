@@ -18,8 +18,8 @@
   .fed .baby span { display: none; }
   .fed .digits { margin: 9px 4px 11px; }
   .ago { margin-bottom: 14px; }
-  .nap, .diaper { padding-top: 10px; }
-  .nap .digits, .diaper .digits { margin: 6px 7px 10px; }
+  :is(.nap, .diaper, .thing) { padding-top: 10px; }
+  :is(.nap, .diaper, .thing) .digits { margin: 6px 7px 10px; }
   [data-look=blocks] .receipt { border-radius: 28px; }
   [data-look=blocks] .line:not(.long) { font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); border-radius: 28px; }
   .slot .room { border-radius: 28px; font-size: calc(15 * var(--px)); }

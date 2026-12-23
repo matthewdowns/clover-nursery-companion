@@ -1,10 +1,14 @@
 // The buttons. Hills and Bloom share all of them, and Blocks has its own.
 import { computed } from '@preact/signals'
-import { canChange, clover, family, feeding, here, may, noFeeds, off } from '../../state.ts'
-import { Icon } from '../../ui/icons.tsx'
+import type { Entry, Kind } from '../../core/index.ts'
+import { canChange, clover, family, feeding, here, may, noFeeds, off, tiles } from '../../state.ts'
+import { Icon, type IconName } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { diaperTile, diaperToTell, type FeedAct, feedSay, keys, mainName, sleepTile, sleepToTell } from '../../words/today.ts'
-import { asking, diaper, fallAsleep, feed, stopFeed, switchSide, wakeUp } from './acts.ts'
+import {
+  diaperTile, diaperToTell, type FeedAct, feedSay, keys, mainName, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
+} from '../../words/today.ts'
+import { things } from '../things.ts'
+import { asking, diaper, fallAsleep, feed, other, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
 import { Over } from './corners.tsx'
 
 export const feeds = computed(() => {
@@ -61,39 +65,48 @@ export function FeedButtons() {
   )
 }
 
-export function Dock() {
-  const change = diaperTile(here.value)
-  const nap = sleepTile(here.value)
-  return (
-    <div class="dock">
-      {!noFeeds.value && <FeedButtons />}
-      <div class="tiles">
-        {!off.value.has('diaper') && (
-          <section class="tile">
-            <div class="shows">
-              <h2>{change.name} <small>{change.words.replace(/ ago$/, '')}{change.ago && <span class="after"> ago</span>}</small></h2>
-              <Over of={diaperToTell(here.value)} />
-            </div>
-            <div class="pair">
-              <button onClick={() => diaper('wet')}>{keys.wet}</button>
-              <button onClick={() => diaper('dirty')}>{keys.dirty}</button>
-            </div>
-          </section>
-        )}
-        {!off.value.has('sleep') && (
-          <section class="tile">
-            <div class="shows">
-              <h2>{nap.name} <small>{nap.words}</small></h2>
-              <Over of={sleepToTell(here.value)} />
-            </div>
-            <div class="pair">
-              {nap.asleep
-                ? <button onClick={wakeUp}><Icon name="sun" size={20} />{keys.awake}</button>
-                : <button onClick={fallAsleep}><Icon name="moon" size={20} />{keys.asleep}</button>}
-            </div>
-          </section>
-        )}
-      </div>
-    </div>
-  )
+// The two below it, as the family chose: what each says, the entry it's about, and its buttons
+interface Below {
+  kind: string
+  tile: Tile
+  of: Entry | undefined
+  buttons: { name: string; label?: string; icon?: IconName; press: () => void }[]
 }
+export const below = computed((): Below[] => tiles.value.flatMap((kind): Below[] => {
+  if (off.value.has(kind as Kind)) return []
+  if (kind === 'diaper') {
+    const buttons = [{ name: keys.wet, press: () => void diaper('wet') }, { name: keys.dirty, press: () => void diaper('dirty') }]
+    return [{ kind, tile: diaperTile(here.value), of: diaperToTell(here.value), buttons }]
+  }
+  if (kind === 'sleep') {
+    const tile = sleepTile(here.value)
+    const button = tile.asleep ? { name: keys.awake, icon: 'sun' as const, press: () => void wakeUp() } : { name: keys.asleep, icon: 'moon' as const, press: () => void fallAsleep() }
+    return [{ kind, tile, of: sleepToTell(here.value), buttons: [button] }]
+  }
+  const thing = things.find((one) => one.kind === kind)
+  if (!thing) return []
+  const { icon, sheet, entry } = thing
+  const [tile, of] = [otherTile(thing.kind, here.value), otherToTell(thing.kind, here.value)]
+  const name = of?.running ? keys.stop : entry?.running ? keys.start : keys.add
+  const press = () => void (of?.running ? stop(of) : sheet ? open(sheet) : other(entry!))
+  return [{ kind, tile, of, buttons: [{ name, label: `${name} ${tile.name.toLowerCase()}`, icon, press }] }]
+}))
+
+export const Dock = () => (
+  <div class="dock">
+    {!noFeeds.value && <FeedButtons />}
+    <div class="tiles">
+      {below.value.map(({ kind, tile, of, buttons }) => (
+        <section class="tile" key={kind}>
+          <div class="shows">
+            <h2>{tile.name} <small>{tile.words.replace(/ ago$/, '')}{tile.ago && <span class="after"> ago</span>}</small></h2>
+            <Over of={of} />
+          </div>
+          <div class="pair">
+            {buttons.map(({ name, label, icon, press }) => <button key={name} aria-label={label} onClick={press}>{icon && <Icon name={icon} size={20} />}{name}</button>)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+)

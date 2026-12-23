@@ -1,8 +1,8 @@
 // What Today says: the sentence, the tiles, the feed button and the corners
-import { civil, isFeed, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Now, type Side } from '../core/index.ts'
+import { civil, isFeed, minutesBetween, sideSeconds, type Child, type Entry, type Family, type Kind, type Now, type Side } from '../core/index.ts'
 import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
-import { amount, details, diaperWords, feedTimes, feedWords, sideWords, title } from './entries.ts'
+import { amount, details, diaperWords, feedTimes, feedWords, kindWords, sideWords, title } from './entries.ts'
 import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
 export interface Here {
@@ -29,7 +29,7 @@ const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  wet: 'Wet', dirty: 'Dirty', asleep: 'Asleep now', awake: 'Woke up', letter: 'Write a letter', room: 'The room', born: 'They’re here',
+  wet: 'Wet', dirty: 'Dirty', asleep: 'Asleep now', awake: 'Woke up', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'The room', born: 'They’re here',
 } as const
 
 export const ready = plain('Whenever you’re ready')
@@ -39,6 +39,7 @@ export const waitingFor = (name = '') => plain(`Waiting for ${name || 'the baby'
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
 export const diaperToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => lastOf(log.diapers, now)
 export const sleepToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => during(log.sleeps, now) ?? lastOf(log.sleeps, now)
+export const otherToTell = (kind: Kind, { log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => lastOf(log.others.filter((one) => one.kind === kind), now)
 
 // The minutes on the side it's on now, and on the other one before it. Together they're as many as the whole feed has.
 function onSides(one: Feed, side: Side, now: number) {
@@ -127,23 +128,29 @@ export interface Tile {
 }
 const bare = (name: string): Tile => ({ name, pieces: [], ago: false, words: '' })
 
-export function diaperTile({ log, now, local }: Here): Tile {
-  const one = lastOf(log.diapers, now)
-  if (!one) return bare('Diaper')
+function lastTile(name: string, one: Entry | undefined, { now, local }: Here): Tile {
+  if (!one) return bare(name)
   const minutes = since(one.at, now)
   if (minutes === undefined) {
     const piece = whenPiece(one.at, now, local)
-    return { name: 'Diaper', pieces: [piece], ago: false, words: inWords([piece]) }
+    return { name, pieces: [piece], ago: false, words: inWords([piece]) }
   }
-  return { name: 'Diaper', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, words: ago(minutes) }
+  return { name, pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, words: ago(minutes) }
+}
+const goingOn = (name: string, minutes: number): Tile => ({ name, pieces: lengthPieces(minutes), ago: false, words: long(minutes) })
+
+export const diaperTile = (here: Here) => lastTile('Diaper', diaperToTell(here), here)
+
+export function otherTile(kind: Kind, here: Here): Tile {
+  const one = otherToTell(kind, here)
+  return one?.running ? goingOn(kindWords(kind), minutesBetween(one.at, here.now)) : lastTile(kindWords(kind), one, here)
 }
 
 export function sleepTile({ log, now }: Here): Tile & { asleep: boolean } {
   const one = during(log.sleeps, now)
   const from = one?.at ?? upSince(log, now)
   if (from === undefined) return { ...bare('Sleep'), asleep: false }
-  const minutes = minutesBetween(from, now)
-  return { name: one ? 'Asleep' : 'Awake', pieces: lengthPieces(minutes), ago: false, words: long(minutes), asleep: !!one }
+  return { ...goingOn(one ? 'Asleep' : 'Awake', minutesBetween(from, now)), asleep: !!one }
 }
 
 // ---- The feed button ----
