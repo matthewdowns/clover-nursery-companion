@@ -6,6 +6,7 @@ replaces v1. Only `upload` and `bench` write to a board. `sim` runs the real fir
 against a simulated board.
 """
 from argparse import ArgumentParser
+import base64
 from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
@@ -18,6 +19,7 @@ import re
 import secrets
 import shutil
 import socket
+import string
 import subprocess
 import sys
 import tempfile
@@ -60,49 +62,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 TEXT = {".html", ".js", ".css", ".svg"}  # Windows may check these out with other line ends.
 DEVICE_EXAMPLE = CLOVER / "device.example.json"
 DEVICE_HEADER = Path("src") / "Device.h"  # Inside the sketch
-CARD = """<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Clover's Wi-Fi card</title>
-<style>
-  :root {{ color-scheme: light; }}
-  body {{ margin: 0; padding: 8mm; background: #fff; color: #16301f; font: 11pt/1.4 system-ui, sans-serif; }}
-  main {{ box-sizing: border-box; max-width: 148mm; border: 1px solid #6f8673; border-radius: 6mm; padding: 7mm;
-         break-inside: avoid; }}
-  h1 {{ margin: 0 0 5mm; font: 600 17pt/1.2 ui-serif, Georgia, serif; }}
-  h2 {{ margin: 0; font-size: 12pt; }}
-  .steps {{ display: flex; flex-wrap: wrap; gap: 8mm; }}
-  .steps > div {{ flex: 1 1 50mm; min-width: 0; }}
-  svg {{ display: block; width: 44mm; max-width: 100%; margin: 1mm 0 2mm -4.3mm; }}
-  dl, p {{ margin: 0; overflow-wrap: anywhere; }}
-  dt {{ color: #4a6152; }}
-  dd {{ margin: 0 0 1mm; font: 600 12pt/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }}
-  .after {{ margin-top: 5mm; border-top: 1px solid #6f8673; padding-top: 4mm; }}
-  p + p {{ margin-top: 2mm; }}
-</style>
-<main>
-  <h1>Set up Clover</h1>
-  <div class="steps">
-    <div>
-      <h2>1. Join Clover's Wi-Fi</h2>
-      {join}
-      <dl><dt>Network</dt><dd>{name}</dd><dt>Password</dt><dd>{password}</dd></dl>
-    </div>
-    <div>
-      <h2>2. Open Clover</h2>
-      {open}
-      <p>The page may open by itself. If neither works, type <b>{address}</b> in your browser.</p>
-    </div>
-  </div>
-  <div class="after">
-    <p>Once Clover is on your own Wi-Fi, it's at <b>http://{hostname}.local</b>.</p>
-    <p>New router, or no phone that knows Clover? Hold Clover's button for 10 seconds, until both flowers turn blue,
-      then start again from 1. Nothing is deleted. Keep this card at home.</p>
-  </div>
-</main>
-</html>
-"""
+CARD = CLOVER / "tools" / "card.html"  # The setup hotspot's card, with $names to fill in
 MAX_LEDS = 14  # The firmware's frame buffers are this size.
 MAX_CAP_MA = 150  # The fuse holds 0.25 A in a cool room and less in a warm case, and ordinary chargers must cope.
 # Light readings stop counting once the flowers draw this share of the cap (Veml7700::flowersMaxPercent).
@@ -371,10 +331,12 @@ def write_card(args):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.touch(mode=0o600)
     path.chmod(0o600)  # One from an older build may be open to others.
-    path.write_text(CARD.format(
+    card = string.Template(CARD.read_text(encoding="utf-8")).substitute(
         name=html.escape(name), password=html.escape(password), hostname=network["hostname"], address=HOTSPOT,
+        lettering=base64.b64encode((SETUP_PAGE / "setup-title.woff2").read_bytes()).decode(),
         join=qr.svg(join, "QR code that joins Clover's Wi-Fi"),
-        open=qr.svg(f"http://{HOTSPOT}/setup", "QR code that opens Clover")), encoding="utf-8", newline="\n")
+        open=qr.svg(f"http://{HOTSPOT}/setup", "QR code that opens Clover"))
+    path.write_text(card, encoding="utf-8", newline="\n")
     print(f"The hotspot's card, to print: {path}")
 
 
