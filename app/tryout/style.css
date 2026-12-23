@@ -173,7 +173,7 @@ button:active { scale: .96; transition-duration: .06s; }
 [data-look=hills][data-night] {
   --page: #000; --ink: #ef9a50; --soft: #b87039;
   --card: #29160b; --card-ink: #ef9a50; --card-soft: #b87039; --disc: #ef9a50; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
-  --tile: #190e07; --tile-ink: #ef9a50; --tile-soft: #b87039; --key: #2c180c; --tab: #a3622f; --tab-on: #ef9a50;
+  --tile: #190e07; --tile-ink: #ef9a50; --tile-soft: #b87039; --key: #2c180c; --tab: #ab6831; --tab-on: #ef9a50;
   --sheet: #0f0804; --sheet-ink: #ef9a50; --sheet-soft: #b87039; --line: #28160b; --fed: #ef9a50; --slept: #7c4a26; --changed: #a8622c;
   --receipt: #29160b; --receipt-ink: #ef9a50; --receipt-soft: #b87039; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
 }
@@ -212,7 +212,7 @@ button:active { scale: .96; transition-duration: .06s; }
 [data-look=bloom][data-night] {
   --page: #070504; --ink: #f09a4e; --soft: #b06a32;
   --card: #2a170c; --card-ink: #f09a4e; --card-soft: #b87039; --disc: #f09a4e; --disc-ink: #160b05; --side: #3a2010; --side-ink: #dd8f4b;
-  --tile: #1b0f08; --tile-ink: #f09a4e; --tile-soft: #b87039; --key: #2e190d; --tab: #a3622f; --tab-on: #f09a4e;
+  --tile: #1b0f08; --tile-ink: #f09a4e; --tile-soft: #b87039; --key: #2e190d; --tab: #ab6831; --tab-on: #f09a4e;
   --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #b87039; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #a8622c;
   --receipt: #29160b; --receipt-ink: #f09a4e; --receipt-soft: #b87039; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
 }
@@ -226,7 +226,8 @@ button:active { scale: .96; transition-duration: .06s; }
 [data-look=bloom] .words .big:is(.time, :has(span + span)) b { font-size: calc(46px * var(--dial, 1)); }
 [data-look=bloom] .detail:empty::before { content: '\00a0'; }
 [data-look=bloom] .slot { margin-bottom: 16px; }
-[data-look=bloom] .line { height: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 16px; color: var(--soft); }
+[data-look=bloom] .line { height: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 16px; color: #4d4239; }
+[data-look=bloom][data-night] .line { color: var(--soft); }
 [data-look=bloom] .line .flower { color: #e0743f; }
 [data-look=bloom] .receipt { box-shadow: 0 1px 2px rgb(84 44 24 / .2), 0 8px 20px -10px rgb(84 44 24 / .5); }
 [data-look=bloom] .feed { border-radius: 30px; box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
@@ -263,7 +264,7 @@ button:active { scale: .96; transition-duration: .06s; }
   font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-optical-sizing: auto;
 }
 [data-look=blocks][data-night] {
-  --page: #000; --ink: #f09a4e; --soft: #b87039; --tab: #a3622f; --tab-on: #f09a4e;
+  --page: #000; --ink: #f09a4e; --soft: #b87039; --tab: #ab6831; --tab-on: #f09a4e;
   --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #b87039; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #a8622c;
   --receipt: #3a2010; --receipt-ink: #f09a4e; --receipt-soft: #c67a3c; --receipt-key: #54301a; --veil: rgb(0 0 0 / .7);
 }
@@ -308,7 +309,9 @@ button:active { scale: .96; transition-duration: .06s; }
 .note small { font-weight: 500; font-size: 16px; line-height: 21px; letter-spacing: 0; }
 .block.room { --back: #fffaf1; --front: #1f1410; display: flex; flex-direction: column; justify-content: center; padding-left: 18px; font-size: 16px; line-height: 21px; }
 .room b { font-weight: 650; font-size: 24px; line-height: 27px; letter-spacing: -.3px; }
-[data-look=blocks][data-night] .block { --back: #1b0f07; --front: #f09a4e; --press: #2d190c; --main: #f09a4e; --main-ink: #180b04; }
+[data-look=blocks][data-night] .block { --back: #1b0f07; --front: #f09a4e; --press: #2d190c; --main: #d6863f; --main-ink: #180b04; }
+[data-look=blocks][data-night] .digits { color: #cb7f3b; }
+[data-look=blocks][data-night] .block.room { grid-column: 1 / -1; flex-flow: row wrap; align-items: baseline; align-content: center; justify-content: flex-start; gap: 7px; padding: 0 18px; }
 [data-look=blocks][data-night] .nap .main { --main: #2d190c; --main-ink: #f09a4e; }
 [data-look=blocks][data-night] :is(.digits small, .detail, .name, .note small, .room) { color: #c67a3c; }
 [data-look=blocks][data-night] .ago .strip .track { background: #2d190c; }

@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { Slot } from './dock.tsx'
 import { LookBack } from './picture.tsx'
-import { at, diaper, fallAsleep, feed, furthest, log, now, stopFeed, switchSide, wakeUp } from './state.ts'
+import { at, diaper, fallAsleep, feed, furthest, log, night, now, stopFeed, switchSide, wakeUp } from './state.ts'
 import { Strip } from './strip.tsx'
 import { diaperSays, feedSays, inPieces, note, numbers, roomSays, say, sleepSays, type Piece } from './words.ts'
 
@@ -73,7 +73,7 @@ export function BlocksToday() {
         <div class="buttons"><button onClick={() => diaper('wet')}>Wet</button><button onClick={() => diaper('dirty')}>Dirty</button></div>
       </section>
       <Slot>
-        <p class="block note">{note.says}<small>{note.who}</small></p>
+        {!night.value && <p class="block note">{note.says}<small>{note.who}</small></p>}
         <p class="block room"><b>{room.degrees}°</b>{room.air}</p>
       </Slot>
     </main>

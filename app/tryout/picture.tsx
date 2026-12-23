@@ -18,7 +18,7 @@ export function usePicture(make: (canvas: HTMLCanvasElement) => Paint, also?: ()
     })
     painter.draw()
     const sized = new ResizeObserver(painter.kick)
-    sized.observe(canvas.current!)
+    for (const one of [canvas.current!, ...canvas.current!.parentElement!.querySelectorAll('.slot, .dock')]) sized.observe(one)
     document.fonts.addEventListener('loadingdone', painter.kick)
     return () => {
       stop()

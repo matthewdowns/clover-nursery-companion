@@ -32,13 +32,13 @@ export const paints = byHour([
     front: ['#2f2d61', '#191a3c'], ground: '#1b1c40', halo: '#ffe3a8', disc: '#fffbea', rim: '#ffe0b4',
   }],
   [9.4, {
-    sky: ['#21509a', '#2d62aa', '#4377ba', '#76a3d0', '#aecbdf', '#dbe3dc', '#f8ead0'],
+    sky: ['#21509a', '#2b5fa7', '#3d70b2', '#76a3d0', '#aecbdf', '#dbe3dc', '#f8ead0'],
     ridge: ['#b3cdd4', '#86adbd', '#5f8aa1', '#426a80'],
     haze: ['#e6e3d2', '#bdd1cf', '#90b3bb', '#6691a0'],
     front: ['#1f4a5c', '#10303c'], ground: '#113240', halo: '#fff4cf', disc: '#ffffff', rim: '#fff3d4',
   }],
   [12.5, {
-    sky: ['#17509b', '#205fae', '#3275c0', '#5e9bd6', '#93bfe4', '#c4dcea', '#e7ede4'],
+    sky: ['#17509b', '#1f5caa', '#2d6cb8', '#5795d2', '#93bfe4', '#c4dcea', '#e7ede4'],
     ridge: ['#a9cbd6', '#7bacbd', '#5389a0', '#35697e'],
     haze: ['#d3e4e3', '#abced3', '#81b0bb', '#588f9d'],
     front: ['#1b4b58', '#0d2f39'], ground: '#0e313c', halo: '#fffbe6', disc: '#ffffff', rim: '#f2fbf4',
@@ -159,7 +159,8 @@ const stars = (() => {
 })()
 
 function skyOf(ctx: Ctx, s: HillsScene, sky: readonly string[]) {
-  const w = clamp((0.87 * s.words) / s.base, 0.3, 0.68)
+  // It stays deep as far down as the words go, so they're easy to read at noon too.
+  const w = clamp(s.words / s.base, 0.3, 0.74)
   const down = ctx.createLinearGradient(0, 0, 0, s.base)
   const stops = [0, 0.48 * w, w, lerp(w, 1, 0.352), lerp(w, 1, 0.587), lerp(w, 1, 0.794), 1]
   stops.forEach((at, i) => down.addColorStop(at, sky[i]!))
@@ -201,7 +202,7 @@ function byDay(ctx: Ctx, s: HillsScene) {
   if (lit > 0) {
     // It looks larger when it's low, and spreads its light further.
     const near = 1 - clamp(Math.sin(Math.PI * clamp(up)) * 1.6)
-    const [r, wide] = [lerp(21, 29, near) * clamp(k, 0.72, 1), lerp(120, 190, near) * clamp(k, 0.8, 1.1)]
+    const [r, wide] = [lerp(21, 29, near) * clamp(k, 0.72, 1), lerp(88, 190, near) * clamp(k, 0.8, 1.1)]
     glow(ctx, sun.x, sun.y, wide, fall(p.halo, lerp(0.42, 0.8, near) * lit))
     if (up > -0.08 && up < 1.08) disc(ctx, sun.x, sun.y, r, p.disc)
   }
