@@ -10,7 +10,7 @@ import { morningAiring } from './room.ts'
 
 export const states = [
   'usual', 'feeding', 'asleep', 'empty', 'waiting', 'day4', 'busy', 'nosleep', 'bottle', 'tube', 'see', 'metric', 'away', 'old',
-  'noroom', 'new', 'join', 'helper', 'twins', 'full',
+  'noroom', 'new', 'join', 'helper', 'twins', 'twinshelper', 'full',
 ] as const
 export type State = (typeof states)[number]
 
@@ -59,7 +59,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
   const dateOf = (daysAgo: number) => new Date(Date.UTC(year, month - 1, day - daysAgo)).toISOString().slice(0, 10)
 
   const metric = state === 'metric'
-  const twins = state === 'twins'
+  const twins = state === 'twins' || state === 'twinshelper'
   const age = state === 'waiting' ? -21 : state === 'day4' ? 4 : 78
   const born = state === 'day4' ? on(4, 14.6) : on(age, 4.2)
   const isLong = !['empty', 'waiting', 'day4', 'see', 'new'].includes(state)
@@ -95,7 +95,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     const due = state === 'waiting' ? dateOf(-21) : state === 'tube' ? dateOf(age - 35) : undefined
     const birth = state === 'waiting' ? { born: null } : { born: dateOf(age), bornAt: state === 'day4' ? 876 : 252 }
     settle('child', { name: 'Wren', ...birth, ...(due ? { due } : {}) }, idFrom(23, 1), 1)
-    if (twins) settle('child', { name: 'Baby B', ...birth, bornAt: 266 }, idFrom(23, 2), 2)
+    if (twins) settle('child', { name: 'Lark', ...birth, bornAt: 266 }, idFrom(23, 2), 2)
     const feeds = state === 'bottle' || state === 'tube' || state === 'see' ? state : 'both'
     const care = { feeds, country: metric ? 'GB' : 'US', room: metric ? [16, 20] : [20, 22.2], ...(state === 'noroom' ? { flowers: false } : {}) }
     share('family', { dayStart: 360, ...care, ...(isLong ? { dedication: 'For Wren, from the two at the window.' } : {}) })
@@ -115,7 +115,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     twins, metric, born,
     isJoHere: (utc) => {
       const { weekday, hour } = civil(utc, zone)
-      return isLong && (state === 'helper' ? utc > at - 5 * 3600 : weekday === 6 && hour >= 9 && hour < 13)
+      return isLong && (state === 'helper' || state === 'twinshelper' ? utc > at - 5 * 3600 : weekday === 6 && hour >= 9 && hour < 13)
     },
   }
   const walk = isLong ? firstDay('item', began + 200, { name: 'Walk', timed: true }) : null
@@ -241,7 +241,8 @@ function whoIsIn(state: State, at: number): Pick<Family, 'places' | 'you'> {
   switch (state) {
     case 'new': return { places: [], you: stranger }
     case 'join': return { places: [theirs, { ...jo, in: false, code: { digits: codes.helper, until: at + 5 * 86400 } }], you: stranger }
-    case 'helper': {
+    case 'helper':
+    case 'twinshelper': {
       const you: Place = { ...jo, ends: (Math.floor(at / 3600) + 4) * 3600 }
       return { places: [{ ...robin, seen: at - 1500 }, theirs, you], you }
     }

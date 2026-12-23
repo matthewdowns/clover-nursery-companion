@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, kinds, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { childOf, familyOf, kinds, offOf, personOf, type Child, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf } from './day/log.ts'
@@ -54,7 +54,14 @@ function comeBack() {
 export const entries = computed(() => [...clover.entries.value.values()].map((one) => one.entry)) // Newest first
 export const people = said(() => entries.value.flatMap((one) => (one.kind === 'person' ? personOf(one) : [])))
 export const children = said(() => entries.value.flatMap((one) => (one.kind === 'child' ? childOf(one) : [])).sort((a, b) => a.number - b.number))
-export const child = computed(() => children.value[0])
+// The one this phone looks at. Until somebody turns to another one, it's the youngest who is there.
+const chosen = signal(recall<number>('clover.child'))
+const youngest = (all: readonly Child[]) => all.filter((one) => one.born).sort((a, b) => (a.born! < b.born! ? 1 : a.born! > b.born! ? -1 : (b.bornAt ?? b.number) - (a.bornAt ?? a.number)))[0]
+export const child = computed(() => children.value.find((one) => one.number === chosen.value) ?? youngest(children.value) ?? children.value[0])
+export function lookAt(number: number) {
+  chosen.value = number
+  keep('clover.child', number)
+}
 // In an entry about them. The first one is what Clover assumes.
 export const theChild = () => (child.value && child.value.number !== 1 ? { child: [child.value.number] } : {})
 // What a helper may do. A parent may do everything, so for them there's no list.
@@ -93,12 +100,14 @@ export const local = computed((): Local => ({ zone: clover.zone.value, units: un
 
 // ---- The day ----
 
-export const log = computed(() => logOf(entries.value, child.value?.number ?? 1))
+const logs = computed(() => new Map([1, ...children.value.map((one) => one.number)].map((number) => [number, logOf(entries.value, number)])))
+export const log = computed(() => logs.value.get(child.value?.number ?? 1)!)
 export const drawing: ReadonlySignal<Drawn> = said(() => drawnOf(log.value, line.value))
 export const feeding = computed(() => during(log.value.feeds, now.value))
 export const asleep = computed(() => during(log.value.sleeps, now.value))
 
 export const here = computed((): Here => ({ log: log.value, now: now.value, local: local.value, me: me.value, nameOf }))
+export const hereOf = (number: number): Here => ({ ...here.value, log: logs.value.get(number)! })
 export const noFeeds = computed(() => ['breast', 'bottle', 'tube'].every((kind) => off.value.has(kind as Kind)))
 export const say = said((): Say =>
   expecting.value ? waitingFor(child.value?.name)

@@ -112,8 +112,8 @@ test('`now` has every member the document names, and the same moment always answ
       if (state === 'away') await Promise.all([demo.away(false), again.away(false)])
       const now = await demo.clover.api.now()
       assert.deepEqual(plain(await again.clover.api.now()), plain(now), name)
-      const parent = state !== 'helper'
-      const more = ['lights', ...(parent ? ['entries', 'storage'] : []), ...(state === 'twins' ? ['also'] : [])]
+      const parent = state !== 'helper' && state !== 'twinshelper'
+      const more = ['lights', ...(parent ? ['entries', 'storage'] : []), ...(state === 'twins' || state === 'twinshelper' ? ['also'] : [])]
       const members = ['seq', 'utc', 'zone', 'room', 'running', 'last', 'night', ...more]
       assert.deepEqual(Object.keys(now).sort(), members.sort(), name)
       assert.deepEqual(Object.keys(now.last!), ['feed', 'diaper', 'sleep', ...(parent ? ['pump'] : [])])
