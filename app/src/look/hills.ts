@@ -1,13 +1,14 @@
 // Hills: the day as a landscape. Each stretch awake is a hill, sleep is the valley floor, and feeds are lights on it.
 // The four days before stand behind in the haze, at the same hours. The sky is the time of day.
-import { grain, layer, type Ctx } from './canvas.ts'
+import { ease, grain, layer, type Ctx } from './canvas.ts'
 import { clamp, lerp, random, smooth, type Land } from './day.ts'
 import { byHour, fade, mix, ramp } from './ink.ts'
 
 const sunUp = 7.2
 const sunDown = 17.7
 const span = 11.2 // hours from the left edge to now
-const place = 318 / 390 // where now stands across the screen
+export const place = 318 / 390 // where now stands across the screen
+export const hoursAcross = (px: number, w: number) => (px * span) / (w * place)
 const text = 'system-ui, -apple-system, sans-serif'
 
 // `sky` runs from the top to the horizon, `ridge` from far to near. Each ridge sinks into its `haze`.
@@ -74,7 +75,8 @@ export const paints = byHour([
   }],
 ])
 
-export interface Light { t: number; glow: number; last: boolean }
+// `open` is how far it has arrived, and `last` how much it's the latest one: 0 to 1, as one takes over from another.
+export interface Light { t: number; open: number; last: number; breath: number }
 
 export interface HillsScene {
   w: number
@@ -89,6 +91,7 @@ export interface HillsScene {
   past: readonly Land[]
   lights: readonly Light[]
   labels: number
+  under: number // where the feeds' times are written
   clock: (t: number) => string
 }
 
@@ -261,16 +264,18 @@ function byDay(ctx: Ctx, s: HillsScene) {
   grain(ctx, s.w, s.base + 60, 0.055)
 
   const there = clamp(s.rise * 2.2 - 1.2)
-  s.lights.forEach((one) => {
-    const at = { x: x(one.t), y: s.base - s.land(one.t) * tall + (one.last ? 17 : 14) * k }
-    ctx.globalAlpha = there * Math.min(1, one.glow)
-    const r = (one.last ? 27 : 15) * lerp(1.7, 1, clamp(one.glow))
-    glow(ctx, at.x, at.y, r, [[0, 'rgba(255,217,166,.95)'], [0.3, 'rgba(255,176,112,.4)'], [1, 'rgba(255,154,92,0)']])
-    disc(ctx, at.x, at.y, one.last ? 6 : 3.8, '#fff0d6')
-  })
+  for (const one of s.lights) lamp(ctx, one, x(one.t), s.base - s.land(one.t) * tall + lerp(14, 17, one.last) * k, there, '255,217,166', '#fff0d6')
   ctx.globalAlpha = 1
   label(ctx, s, x, '#ffffff', mix(p.ground, '#fbeef0', 0.82))
   disc(ctx, now, s.base - s.land(s.at) * tall, 5.5, '#fff')
+}
+
+function lamp(ctx: Ctx, one: Light, x: number, y: number, alpha: number, bright: string, core: string) {
+  if (one.open <= 0) return
+  ctx.globalAlpha = alpha * one.open
+  const r = lerp(15, 27, one.last) * lerp(1.7, 1, one.open) * (1 + 0.5 * one.breath)
+  glow(ctx, x, y, r, [[0, `rgba(${bright},.95)`], [0.3, 'rgba(255,176,112,.4)'], [1, 'rgba(255,154,92,0)']])
+  disc(ctx, x, y, lerp(3.8, 6, one.last) * lerp(0.4, 1, ease.open(one.open)), core)
 }
 
 // The time of each feed under it. The newest wins where two would touch.
@@ -280,12 +285,12 @@ function label(ctx: Ctx, s: HillsScene, x: (t: number) => number, last: string, 
   ctx.textAlign = 'center'
   for (const one of s.lights.toReversed()) {
     const at = x(one.t)
-    if (at > edge || at < 14 || at > s.w - 14) continue
+    if (at > edge || at < 24 || at > s.w - 24) continue
     edge = at - 40
-    ctx.font = `${one.last ? 650 : 500} 14px ${text}`
-    ctx.fillStyle = one.last ? last : rest
-    ctx.globalAlpha = s.labels * clamp(one.glow) * clamp((at - 14) / 12)
-    ctx.fillText(s.clock(one.t), at, s.base + 35)
+    ctx.font = `${one.last > 0.5 ? 650 : 500} 14px ${text}`
+    ctx.fillStyle = mix(rest, last, one.last)
+    ctx.globalAlpha = s.labels * one.open * clamp((at - 24) / 20) * clamp((s.w - 24 - at) / 20)
+    ctx.fillText(s.clock(one.t), at, s.under)
   }
   ctx.globalAlpha = 1
 }
@@ -323,12 +328,7 @@ function byNight(ctx: Ctx, s: HillsScene) {
   closed(ctx, s, s.h)
   ctx.fillStyle = '#000'
   ctx.fill()
-  s.lights.forEach((one) => {
-    const at = { x: x(one.t), y: s.base - s.land(one.t) * tall }
-    ctx.globalAlpha = Math.min(1, one.glow)
-    glow(ctx, at.x, at.y, one.last ? 27 : 15, [[0, 'rgba(255,180,105,.95)'], [0.3, 'rgba(255,176,112,.4)'], [1, 'rgba(255,154,92,0)']])
-    disc(ctx, at.x, at.y, one.last ? 6 : 3.8, '#ffb469')
-  })
+  for (const one of s.lights) lamp(ctx, one, x(one.t), s.base - s.land(one.t) * tall, 1, '255,180,105', '#ffb469')
   ctx.globalAlpha = 1
   label(ctx, s, x, '#dd8a45', '#b87039')
   disc(ctx, now, s.base - s.land(s.at) * tall, 5.5, '#ef9a50')
@@ -356,51 +356,40 @@ export interface WeekScene {
   rows: readonly { name: string; land: Land; lights: readonly number[] }[]
 }
 
-// The last few days as ridges, the oldest far away and today in front
-const weekAt = (s: WeekScene, i: number) => {
-  const gap = (s.bottom - s.top) / s.rows.length
-  return { base: s.top + gap * (i + 1), high: gap * 0.98 * smooth(s.rise * 1.6 - i * 0.075) }
-}
-const weekX = (s: WeekScene, t: number) => 84 + (t / 24) * (s.w - 84 - 10)
-
-// Which day's ridge is under a finger
-export function dayUnder(s: WeekScene, x: number, y: number): number {
-  const t = ((x - 84) / (s.w - 94)) * 24
-  for (let i = s.rows.length - 1; i >= 0; i--) {
-    const { base, high } = weekAt(s, i)
-    if (y >= base - Math.max(0.35, s.rows[i]!.land(t)) * high - 4) return i
-  }
-  return 0
+// White or the darkest colour, whichever is easier to read on this one
+const readable = (on: string, dark: string) => {
+  const n = parseInt(on.slice(1), 16)
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => (v / 255) ** 2.2) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? dark : '#fff'
 }
 
-const bright = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16)
-  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
-}
-
+// The last few days as ridges, the oldest far away and today in front. The ground is flat under their names.
 export function drawWeek(ctx: Ctx, s: WeekScene) {
   const p = paints(s.hour)
   const dark = s.night > 0.5
+  const gap = (s.bottom - s.top) / s.rows.length
+  const [left, wide] = [84, s.w - 94]
+  const across = (t: number) => left + (t / 24) * wide
   if (dark) {
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, s.w, s.h)
   } else {
-    const first = weekAt(s, 0).base - (s.bottom - s.top) / s.rows.length
-    const down = ctx.createLinearGradient(0, 0, 0, first + 40)
+    const down = ctx.createLinearGradient(0, 0, 0, s.top + 40)
     ;[0, 0.23, 0.47, 0.67, 0.83, 1].forEach((at, i) => down.addColorStop(at, p.sky[i]!))
     ctx.fillStyle = down
     ctx.fillRect(0, 0, s.w, s.h)
   }
   const tones = [...p.ridge, p.front[0]!, mix(p.front[0]!, p.ground, 0.4)]
   s.rows.forEach((row, i) => {
-    const { base, high } = weekAt(s, i)
-    const last = i === s.rows.length - 1
+    const base = s.top + gap * (i + 1)
+    const high = gap * 0.98 * smooth(s.rise * 1.6 - i * 0.075)
     const k = i / (s.rows.length - 1)
     const tone = ramp(tones, k)
+    const foot = i === s.rows.length - 1 ? p.ground : mix(tone, p.haze[0]!, 0.46 - i * 0.035)
     const picked = i === s.picked
-    const y = (t: number) => base - row.land(t) * high
+    const y = (t: number) => base - row.land(t) * high * smooth(t + 1)
     ctx.beginPath()
-    for (let x = -4; x <= s.w + 5; x += 1.5) ctx.lineTo(x, y(((x - 84) / (s.w - 94)) * 24))
+    for (let x = -4; x <= s.w + 5; x += 1.5) ctx.lineTo(x, y(((x - left) / wide) * 24))
     if (dark || picked) {
       ctx.strokeStyle = dark ? fade('#e08a42', picked ? 1 : 0.2 + 0.4 * k) : fade('#fff4e2', 0.95)
       ctx.lineWidth = picked ? 3.4 : 1.4
@@ -411,29 +400,35 @@ export function drawWeek(ctx: Ctx, s: WeekScene) {
     ctx.closePath()
     if (dark) ctx.fillStyle = '#000'
     else {
-      const down = ctx.createLinearGradient(0, base - high, 0, base + high)
+      const down = ctx.createLinearGradient(0, base - gap, 0, base + gap)
       down.addColorStop(0, tone)
-      down.addColorStop(1, last ? p.ground : mix(tone, p.haze[0]!, 0.46 - i * 0.035))
+      down.addColorStop(1, foot)
       ctx.fillStyle = down
     }
     ctx.fill()
     ctx.globalAlpha = clamp(s.rise * 2 - 1)
     for (const t of row.lights) {
-      const at = { x: weekX(s, t), y: y(t) + (dark ? 0 : high * 0.2) }
+      const at = { x: across(t), y: y(t) + (dark ? 0 : high * 0.2) }
       glow(ctx, at.x, at.y, 10, [[0, dark ? 'rgba(255,180,105,.7)' : 'rgba(255,224,176,.9)'], [1, 'rgba(255,164,104,0)']])
       disc(ctx, at.x, at.y, 2.8, dark ? '#ffb469' : '#fff6e2')
     }
     ctx.globalAlpha = 1
     ctx.textAlign = 'left'
     ctx.font = `${picked ? 700 : 600} 15px ${text}`
-    ctx.fillStyle = dark ? (picked ? '#ef9a50' : '#b87039') : bright(tone) > 0.56 ? mix(p.front[1]!, p.ridge[3]!, 0.25) : '#fff'
-    ctx.fillText(row.name, 22, base + 5 - high * 0.04)
+    if (picked && !dark) {
+      ctx.fillStyle = '#fff4e2'
+      ctx.beginPath()
+      ctx.roundRect(14, base + gap / 2 - 13, ctx.measureText(row.name).width + 20, 26, 13)
+      ctx.fill()
+    }
+    ctx.fillStyle = dark ? (picked ? '#ef9a50' : '#b87039') : picked ? p.ground : readable(mix(tone, foot, 0.75), p.ground)
+    ctx.fillText(row.name, 24, base + gap / 2 + 5.5)
   })
   if (!dark) grain(ctx, s.w, s.h, 0.05)
   ctx.font = `500 14px ${text}`
   ctx.fillStyle = dark ? '#b87039' : mix(p.ground, '#fbeef0', 0.8)
   for (const [t, name] of [[0, '12 am'], [6, '6 am'], [12, 'Noon'], [18, '6 pm']] as const) {
     ctx.textAlign = t ? 'center' : 'left'
-    ctx.fillText(name, weekX(s, t), s.bottom + 27)
+    ctx.fillText(name, across(t), s.bottom + gap / 2 + 5.5)
   }
 }

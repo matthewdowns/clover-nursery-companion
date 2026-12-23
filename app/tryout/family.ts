@@ -1,13 +1,15 @@
 // A made-up family for the try-out: one whole day and night, and the weeks before it.
-import { random, type Span } from '../src/look/day.ts'
+import { random } from '../src/look/day.ts'
 
 export type Who = 'robin' | 'ash'
 export type How = 'left' | 'right' | 'bottle'
 
-export interface Feed { id: number; t: number; who: Who; how: How; mins?: number; oz?: number }
+// `both`: they fed on both sides, and `how` is the side they're on or ended with.
+export interface Feed { id: number; t: number; who: Who; how: How; mins?: number; oz?: number; both?: boolean }
 export interface Sleep { id: number; from: number; to: number }
 export interface Diaper { id: number; t: number; wet: boolean; dirty: boolean }
-export interface Day { sleeps: Span[]; feeds: { t: number; who: Who }[]; diapers: number[] }
+export interface Other { id: number; t: number; name: string }
+export interface Log { feeds: readonly Feed[]; sleeps: readonly Sleep[]; diapers: readonly Diaper[]; others: readonly Other[] }
 
 let ids = 0
 export const nextId = () => ++ids
@@ -35,43 +37,56 @@ export const diapers: Diaper[] = [
   diaper(16.87), diaper(18.37), diaper(19.6, 'dirty'), diaper(22.43), diaper(25.2), diaper(28.75), diaper(31, 'both'),
 ]
 
-const known = new Map<number, Day>()
+// Today's age in days, and the date
+export const age = 78
+export const born = '5 October'
+const known = new Map<number, Log>()
 
-// Any earlier day, by a seeded guess at how days go at that age
-export function pastDay(age: number): Day {
-  const had = known.get(age)
+// Any earlier day, by a seeded guess at how days go at that age. Its hours count from its own midnight.
+export function pastDay(old: number): Log {
+  const had = known.get(old)
   if (had) return had
-  const next = random(age * 7919 + 13)
-  const settled = Math.min(1, age / 80)
+  const next = random(old * 7919 + 13)
+  const settled = Math.min(1, old / 80)
   const near = (a: number, b: number) => a + (b - a) * next()
-  const who = (robin: number): Who => (next() < robin ? 'robin' : 'ash')
-  const day: Day = { sleeps: [], feeds: [], diapers: [] }
+  const feeds: Feed[] = []
+  const sleeps: Sleep[] = []
+  const diapers: Diaper[] = []
+  let side: How = 'left'
+  const feed = (t: number, robin: number) => {
+    if (next() >= robin) return feeds.push(bottle(t, 3 + Math.round(settled * 3 + near(-1, 1)) / 2))
+    side = side === 'left' ? 'right' : 'left'
+    return feeds.push(nursed(t, side, Math.round(near(9, 19))))
+  }
+  const change = (t: number) => diapers.push(diaper(t, next() < 0.3 ? 'both' : next() < 0.12 ? 'dirty' : 'wet'))
+  const sleep = (from: number, to: number) => sleeps.push({ id: nextId(), from, to })
   let t = near(0.2, 0.9)
-  day.sleeps.push([0, t])
+  sleep(-1, t)
   while (t < 5.4) {
-    day.feeds.push({ t: t + 0.08, who: who(0.5) })
-    if (next() < 0.7) day.diapers.push(t + 0.35)
+    feed(t + 0.08, 0.5)
+    if (next() < 0.7) change(t + 0.35)
     const down = t + near(0.4, 0.8)
     t = Math.min(6.7, down + near(1.4, 2.3) + settled * near(0.5, 1.7))
-    day.sleeps.push([down, t])
+    sleep(down, t)
   }
   while (t < 18.6) {
-    day.feeds.push({ t: t + near(0.1, 0.35), who: who(0.55) })
-    if (next() < 0.85) day.diapers.push(t + near(0.4, 0.7))
+    feed(t + near(0.1, 0.35), 0.55)
+    if (next() < 0.85) change(t + near(0.4, 0.7))
     const down = t + near(0.95, 1.2) + settled * 0.35
     const up = down + (next() < 0.4 ? near(0.5, 0.8) : near(1, 1.9))
     if (up > 19) { t = down + 0.4; break }
-    day.sleeps.push([down, up])
+    sleep(down, up)
     t = up
   }
-  day.feeds.push({ t: Math.max(t, 18.6) + 0.2, who: 'ash' })
+  feed(Math.max(t, 18.6) + 0.2, 0)
   const bed = near(19.5, 20.6)
-  day.feeds.push({ t: bed - 0.45, who: 'robin' })
-  day.diapers.push(bed - 0.9)
+  feed(bed - 0.45, 1)
+  change(bed - 0.9)
   const wake = near(22.2, 23.3)
-  day.sleeps.push([bed, wake])
-  day.feeds.push({ t: wake + 0.1, who: 'ash' })
-  day.sleeps.push([Math.min(23.7, wake + 0.55), 24])
-  known.set(age, day)
+  sleep(bed, wake)
+  feed(wake + 0.1, 0)
+  sleep(Math.min(23.7, wake + 0.55), 25)
+  const day = { feeds, sleeps, diapers, others: [] }
+  known.set(old, day)
   return day
 }

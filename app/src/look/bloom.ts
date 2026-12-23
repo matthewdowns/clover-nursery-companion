@@ -41,7 +41,8 @@ const byNight = {
   face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#a8622c', knob: '#ffb469', age: 0.68,
 } as const
 
-export interface Petal { t: number; shape: Shape; open: number; last: boolean; breath: number }
+// `open` is how far it has opened, and `last` how much it's the latest one: 0 to 1, as one takes over from another.
+export interface Petal { t: number; shape: Shape; open: number; last: number; breath: number }
 
 export interface BloomScene {
   w: number
@@ -55,6 +56,7 @@ export interface BloomScene {
   night: number
   petals: readonly Petal[]
   sleeps: readonly Span[]
+  asleep: number // 0 to 1
   diapers: readonly { t: number; open: number }[]
 }
 
@@ -184,19 +186,24 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
     ctx.save()
     ctx.rotate(turn(one.t) + Math.PI / 2)
     ctx.scale(lerp(0.4, 1, k), lerp(0.62, 1, k))
-    if (one.last) {
+    const there = clamp(one.open * 1.5)
+    if (one.last < 1) {
       ctx.save()
-      ctx.shadowColor = fade(c.glow, c.glowing * clamp(one.open) * (1 + one.breath * 0.3))
-      ctx.shadowBlur = (30 + one.breath * 12) * px * s.size
-      ctx.globalAlpha = clamp(one.open * 1.5)
-      ctx.fillStyle = newest
+      ctx.globalCompositeOperation = c.blend
+      ctx.globalAlpha = faded(one.t) * c.thick * there * (1 - one.last)
+      ctx.fillStyle = older
       ctx.fill(leaf(one.shape))
       ctx.restore()
     }
-    ctx.globalCompositeOperation = one.last ? 'source-over' : c.blend
-    ctx.globalAlpha = one.last ? clamp(one.open * 1.5) : faded(one.t) * c.thick * clamp(one.open * 1.5)
-    ctx.fillStyle = one.last ? newest : older
-    ctx.fill(leaf(one.shape))
+    if (one.last > 0) {
+      ctx.globalAlpha = there * one.last
+      ctx.fillStyle = newest
+      ctx.shadowColor = fade(c.glow, Math.min(1, c.glowing * clamp(one.open) * (1 + one.breath * 0.3)))
+      ctx.shadowBlur = (30 + one.breath * 16) * px * s.size
+      ctx.fill(leaf(one.shape))
+      ctx.shadowColor = 'transparent'
+      ctx.fill(leaf(one.shape))
+    }
     ctx.restore()
   }
 
@@ -261,6 +268,13 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byNight) {
   ctx.beginPath()
   ctx.arc(ring * Math.cos(turn(s.at)), ring * Math.sin(turn(s.at)), 11, 0, Math.PI * 2)
   ctx.fill()
+  if (s.asleep > 0) {
+    ctx.shadowColor = 'transparent'
+    ctx.fillStyle = c.sleep
+    ctx.beginPath()
+    ctx.arc(ring * Math.cos(turn(s.at)), ring * Math.sin(turn(s.at)), 6 * s.asleep, 0, Math.PI * 2)
+    ctx.fill()
+  }
   ctx.restore()
 }
 
@@ -281,17 +295,20 @@ export function drawFlower(ctx: Ctx, x: number, y: number, size: number, day: re
   ctx.save()
   ctx.translate(x, y)
   ctx.scale(size / 336, size / 336)
-  const c = night ? byNight : byDay
-  ctx.fillStyle = night ? (picked ? '#ef9a50' : '#a5541f') : picked ? '#ea7a46' : '#f09a72'
+  const petal = ctx.createRadialGradient(0, 0, 40, 0, 0, 160)
+  const tones = night ? (picked ? ['#7a3b14', '#c06a2a', '#f09a4e'] : ['#2c1608', '#6a3413', '#9a5522']) : picked ? ['#ffd2b8', '#f29a70', '#e66f3a'] : ['#ffe3d4', '#f7ba9c', '#ee9770']
+  tones.forEach((tone, i) => petal.addColorStop(i / 2, tone))
+  ctx.fillStyle = petal
+  ctx.strokeStyle = night ? '#070504' : '#fdf7ee'
+  ctx.lineWidth = 5
   day.forEach((one, i) => {
     const k = ease.open(clamp(open * 1.6 - (i / day.length) * 0.6))
     if (k <= 0) return
     ctx.save()
-    ctx.globalCompositeOperation = c.blend
-    ctx.globalAlpha = night ? 0.8 : 0.68
     ctx.rotate(((one.t * 15 + 180) * Math.PI) / 180)
     ctx.scale(k, k)
     ctx.fill(leaf(one.shape))
+    ctx.stroke(leaf(one.shape))
     ctx.restore()
   })
   ctx.fillStyle = night ? '#0b0604' : '#fffdf9'

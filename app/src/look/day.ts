@@ -51,23 +51,27 @@ export function writtenLand(stretches: readonly Span[], from: number, to: number
       all[i]! += one.high * shape(Math.abs((t - one.top) / (t < one.top ? one.up : one.down)))
     }
   }
-  return (t) => {
-    const n = (t - from) * 60
-    const i = Math.floor(n)
-    return i < 0 || i >= all.length - 1 ? 0 : Math.min(1.15, lerp(all[i]!, all[i + 1]!, n - i))
-  }
+  return written(all, from)
 }
 
-// The land up to `now`. The stretch that's still going carries on a little past it, into the mist.
-// Once they're asleep, that part sinks away.
-export function landUntil(sleeps: readonly Span[], from: number, now: number, asleepFor?: number): Land {
+const written = (all: Float32Array, from: number): Land => (t) => {
+  const n = (t - from) * 60
+  const i = Math.floor(n)
+  return i < 0 || i >= all.length - 1 ? 0 : Math.min(1.15, lerp(all[i]!, all[i + 1]!, n - i))
+}
+
+// Any land, written down as it stands now
+export const keepLand = (land: Land, from: number, to: number) =>
+  written(Float32Array.from({ length: Math.ceil((to - from) * 60) + 2 }, (_, i) => land(from + i / 60)), from)
+
+// The land up to `now`. While they're awake, that stretch carries on a little past it, into the mist.
+export function landUntil(sleeps: readonly Span[], from: number, now: number, asleep: boolean): Land {
   const past = sleeps.filter(([a]) => a < now).map(([a, b]): Span => [a, Math.min(b, now)])
   const all = awake(past, from, now)
+  if (asleep) return landOf(all)
   const last = all[all.length - 1]
-  if (asleepFor === undefined && (!last || last[1] < now)) all.push([Math.max(from, ...past.map(([, b]) => b)), now])
-  const [a, b] = all.pop() ?? [now, now]
-  const ahead = asleepFor === undefined ? 1 : 1 - smooth(asleepFor / 0.35)
-  return landOf([...all, [a, b + ((b - a) * 0.7 + 0.05) * ahead]])
+  const [a, b] = last && last[1] >= now ? all.pop()! : [Math.max(from, ...past.map(([, up]) => up)), now]
+  return landOf([...all, [a, b + Math.max(0.3, (b - a) * 0.7 + 0.05)]])
 }
 
 // The same numbers for the same seed, so a drawing never changes by itself

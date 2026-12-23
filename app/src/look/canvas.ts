@@ -18,6 +18,12 @@ export class Painter {
     this.#asked ||= requestAnimationFrame(this.#run)
   }
 
+  // Right away, so there's never an empty frame
+  draw() {
+    cancelAnimationFrame(this.#asked)
+    this.#run(performance.now())
+  }
+
   stop() {
     cancelAnimationFrame(this.#asked)
     this.#asked = 0
@@ -63,9 +69,45 @@ export class Moves {
     return one.from + (one.to - one.from) * one.ease(clamp((time - one.start) / one.long))
   }
 
+  // The value itself. Whenever its target changes, it sets off from where it is.
+  follow(name: string, target: number, time: number, long: number, easing = ease.both) {
+    const one = this.#all.get(name)
+    if (!one) this.#all.set(name, { from: target, to: target, start: -Infinity, long: 1, ease: easing })
+    else if (one.to !== target) this.go(name, this.at(name, time, target), target, long, easing)
+    return this.at(name, time, target)
+  }
+
   busy(time: number) {
     for (const one of this.#all.values()) if (time < one.start + one.long) return true
     return false
+  }
+}
+
+// Numbers that glide to wherever they're told to be
+export class Glide {
+  #all = new Map<number, number>()
+  #now = 0
+  #last = 0 // how long the last frame took
+  #far = false
+
+  // Once for each frame, before any `to`
+  begin(time: number) {
+    this.#last = Math.min(50, time - this.#now)
+    this.#now = time
+    this.#far = false
+  }
+
+  to(id: number, target: number, near: number) {
+    const had = this.#all.get(id)
+    let v = had === undefined || still() ? target : target + (had - target) * Math.exp(-this.#last / 90)
+    if (Math.abs(v - target) < near) v = target
+    else this.#far = true
+    this.#all.set(id, v)
+    return v
+  }
+
+  get busy() {
+    return this.#far
   }
 }
 
