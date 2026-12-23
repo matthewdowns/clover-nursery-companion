@@ -51,9 +51,13 @@ export const Ending = ({ of, gone, only = false, change }: EndingProps) => {
   return (
     <div class="ending">
       <p>{who && others.value.length > 0 && <><Blossom of={who} />{who.name}</>}</p>
-      {only ? null : gone
-        ? <><span role="status">{say.removed}</span><button onClick={() => void clover.putBack(of.id)}>{say.putBack}</button></>
-        : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={() => void clover.remove(of.id)}>{say.remove}</button></>}
+      {!only && (
+        <div>
+          {gone
+            ? <><span role="status">{say.removed}</span><button onClick={() => void clover.putBack(of.id)}>{say.putBack}</button></>
+            : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={() => void clover.remove(of.id)}>{say.remove}</button></>}
+        </div>
+      )}
     </div>
   )
 }

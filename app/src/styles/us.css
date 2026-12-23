@@ -75,9 +75,9 @@
 [data-look=hills] .us .names .parent { font-size: calc(min(28 * var(--px), 11.5vmin) * min(1, 10 / var(--n))); }
 [data-look=hills] .us .names .child { font-size: calc(min(22 * var(--px), 8vmin) * min(1, 8 / var(--n))); }
 
-[data-look=bloom] .sheet.us:not(.open:has(textarea)) > header { justify-content: center; padding: 25px 12px 0; }
-[data-look=bloom] .sheet.us:not(.open:has(textarea)) > header :is(h2, .whom) { flex: none; max-width: calc(100% - 130px); text-align: center; }
-[data-look=bloom] .sheet.us:not(.open:has(textarea)) > header .shut { position: absolute; right: 12px; top: 12px; }
+[data-look=bloom] .sheet.us:not(.open) > header { justify-content: center; padding: 25px 12px 0; }
+[data-look=bloom] .sheet.us:not(.open) > header :is(h2, .whom) { flex: none; max-width: calc(100% - 130px); text-align: center; }
+[data-look=bloom] .sheet.us:not(.open) > header .shut { position: absolute; right: 12px; top: 12px; }
 [data-look=bloom] .us { --quiet: color-mix(in srgb, var(--ink) 80%, var(--soft)); } /* The paper darkens with the hours. */
 [data-look=bloom] .us .spoken { --broad: .56; padding: 72px 56px 0; text-align: center; }
 [data-look=bloom] .us .spoken small { color: var(--quiet); }
