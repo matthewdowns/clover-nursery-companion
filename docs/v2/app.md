@@ -2,7 +2,7 @@
 
 # v2 web app
 
-What the app on the phones does, looks like and says. It isn't built yet: a [stub page](../../firmware/app-stub/) stands in for it. [The plan](plan.md) says what comes first.
+What the app on the phones does, looks like and says. Its data layer is built, in [app/](../../app/README.md), and [a version to tap through](../../app/tryout/) shows the three looks with an invented family. The screens aren't built yet: a [stub page](../../firmware/app-stub/) stands in for them. [The plan](plan.md) says what comes first.
 
 The app talks to Clover only through the [API](api.md). If this page and the API page disagree, the API page wins.
 
@@ -10,7 +10,7 @@ The app talks to Clover only through the [API](api.md). If this page and the API
 - **`[UNTESTED]`** marks something nobody has tried on a real phone.
 - **Example family:** the child is Wren, the parents are Robin and Ash, and the helper is Jo. All are invented.
 
-**Contents:** [Promise](#promise-and-principles) · [Layout](#places-and-sheets) · [Meadow](#the-meadow) · [Setup and joining](#setup-and-joining) · [Today](#today) · [Night](#night) · [Logging](#logging) · [Timers and handover](#timers-and-handover) · [Days](#days) · [Helper](#the-helpers-page) · [Room and lights](#room-and-lights) · [Insights](#insights) · [Growth](#growth) · [Book](#the-book) · [Settings](#settings) · [Moments](#signature-moments) · [Look](#look) · [Words](#words) · [Accessibility](#accessibility) · [Sync](#sync-and-offline) · [Copies](#copies-restore-and-start-over) · [Build](#building-the-app) · [Order](#order-of-work) · [Tests](#tests)
+**Contents:** [Promise](#promise-and-principles) · [Layout](#places-and-sheets) · [Three looks](#three-looks) · [Setup and joining](#setup-and-joining) · [Today](#today) · [Night](#night) · [Logging](#logging) · [Timers and handover](#timers-and-handover) · [Days](#days) · [Helper](#the-helpers-page) · [Room and lights](#room-and-lights) · [Insights](#insights) · [Growth](#growth) · [Book](#the-book) · [Settings](#settings) · [Moments](#signature-moments) · [Design](#design) · [Words](#words) · [Accessibility](#accessibility) · [Sync](#sync-and-offline) · [Copies](#copies-restore-and-start-over) · [Build](#building-the-app) · [Order](#order-of-work) · [Tests](#tests)
 
 ## Promise and principles
 
@@ -24,8 +24,9 @@ When two principles disagree, the earlier one wins.
 4. **Record, never judge.** No scores, targets, streaks, comparisons or verdicts about a baby or a parent.
 5. **Two people, one memory.** Everything a parent needs to take over is there without asking. Nothing counts who did more.
 6. **Light use looks complete.** Two taps in a day still make a lovely page.
-7. **The room is part of the app.** The two flowers on the wall and the two on the screen are the same flowers.
-8. **One finished thing beats three good ones.** Anything not on the [Must list](#order-of-work) waits.
+7. **The flowers on the wall are part of the app.** What you do on the phone shows on them, and the app always says what they're doing.
+8. **Nothing is decoration.** Every shape in a picture stands for something that happened.
+9. **One finished thing beats three good ones.** Anything not on the [Must list](#order-of-work) waits.
 
 ## Places and sheets
 
@@ -33,55 +34,63 @@ There are three places. Everything else is a sheet over one of them.
 
 | Place | Its question | Holds |
 | --- | --- | --- |
-| **Today** | What just happened, and what do I do now? | The meadow, one sentence, one card, the log dock |
-| **Days** | What happened then? | Every past day, drawn and listed. Search, filters, the visit sheet |
-| **Book** | What do we want to keep? | Month chapters with firsts, letters, growth and photos |
+| **Today** | What just happened, and what do I do now? | The picture of the day, one sentence, the dock |
+| **Days** | What happened then? | Every past day, drawn and listed, with search |
+| **Book** | What do we want to keep? | A page for each month, with firsts, letters, growth and photos |
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
-| **More** | The More tile in the dock | The other things to log, and "This is hard right now" |
-| **Room** | The room line, or a lamp in the meadow | The air, its history, the lights |
-| **Us** | The two flower emblems, top right | Heart, note, "Your turn", letters, people, For you. Settings is its last row |
+| **More** | The last tab | The other things to log, then Room, Us, For the doctor, Settings, and "This is hard right now" |
+| **Room** | The temperature, top right, or More | The air, its history, the lights |
+| **Us** | The child's name, top left, or More | Heart, note, "Your turn", letters, people, For you |
+| **For the doctor** | More | [The visit sheet](#the-visit-sheet) |
 | **Entry** | Any entry, anywhere | Every field of one entry, its history, and Remove |
-| **Settings** | Us | Family, tracking, look, lights, device, data, help |
+| **Settings** | More | Family, tracking, look, lights, device, data, help |
 
-- The tab bar has three labelled tabs: Today, Days, Book. It never grows and never shows a badge or a number.
+- There are four tabs, each with a name: Today, Days, Book, More. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number.
 - Each place has one name, used everywhere.
-- Sheets have a visible Close button at the bottom, within thumb reach. Swiping down also works.
+- A sheet rises no higher than it needs. It closes with the Close button in its header, a swipe down, or a tap outside it.
 - The phone's Back gesture closes the top sheet. Places and open days have addresses (`#/days/2026-12-22`), so Back and reload work.
 - After a save, people stay where they were. Adding to last Tuesday leaves them on last Tuesday.
-- Positions never change by themselves. Dock slots change only when a parent changes them in Settings.
+- Positions never change by themselves. Buttons change places only when a parent changes them in Settings.
 
-## The meadow
+## Three looks
 
-**The meadow is the day, drawn as a landscape.** Its left edge is the start of the family's day and its right edge is 24 hours later. Time always runs left to right, and everything logged grows where it happened.
+Each phone picks one of three looks, and can change it at any time. They do the same things with the same words. Only the picture, the letters, the colours and the corners differ.
 
-| Size | Where | Drawn at |
-| --- | --- | --- |
-| Full | Today | Full width, at least 200 px tall |
-| Strip | Each day in Days | Full width, 72 px tall |
-| Thread | Weeks, month chapter | Full width, 16 px tall, marks only |
-| Print | Month page | Vector, 180 mm wide |
+![Hills, Bloom and Blocks at 5:20 in the afternoon](images/app-day.webp)
 
-| Logged | Grows as | Notes |
-| --- | --- | --- |
-| Feed, every kind | A flower | Shape from the entry's ID, colour from whoever logged it. All the same size, whatever the amount |
-| Diaper | A clover leaf at ground level | One shape for every kind |
-| Sleep | A soft hollow in the ground, as long as the sleep | One that's still running has a soft right edge at "now" |
-| Pump | A milkweed pod | |
-| Foods tried | A berry | |
-| Bath, tummy time, custom | A puddle, a ladybird, a pebble with the family's symbol | |
-| Note | A small paper tag | |
-| A first | A star in the sky above its hour | |
-| Medicine, temperature | A plain grey stone | Never decorated or celebrated |
+| | Hills | Bloom | Blocks |
+| --- | --- | --- | --- |
+| **The day is** | A landscape that runs from left to right | A clock that remembers the last 12 hours | A colour for each thing, and numbers as large as they'll go |
+| **Time awake** | A hill, as wide and as high as it was long | The open part of the ring | The light part of the strip |
+| **Sleep** | The valley between two hills | A blue band on the ring | The dark part of the strip |
+| **Feeds** | Lights on the land, the last one largest | Petals where the hour hand was, the last one deepest | Marks across the strip |
+| **Diapers** | Not drawn yet. Small trees on the front ridge are worth a try | Green dots on the ring | A block of their own |
+| **Now** | A white dot, where the land runs into the mist | The white knob | The white mark at the end |
+| **Also** | The sky is the time of day, and the four days before stand behind, at the same hours | The shape of a petal says who fed | |
 
-- **Unlogged time is ordinary meadow.** Grass, hills and Clover the rabbit are always there, seeded by the date and not by how much was logged.
-- Marks closer than 12 px spread to three stem heights. At strip size, the later one stands behind.
-- Helpers share one soft white flower. A family can choose one colour for everyone.
-- The sun or moon sits at the current hour. The sky follows the theme, not the weather.
-- Two lamps stand at the right of the hill and show what the real flowers are doing. Tapping them opens Room at Lights.
-- For assistive technology, the meadow is one sentence and a button, "See today as a list".
-- The day starts at 06:00 unless the family picks another hour. Days with a clock change are 23 or 25 hours wide.
+- The same entries always make the same picture. Nothing in it is random, and nothing is there only to look nice.
+- **A day with no sleep logged** still looks whole: each feed raises a low hill of its own, the ring stays open, and the strip stays light.
+- **A day with nothing logged** is flat land under the right sky, an empty dial, or blocks with only their names.
+- Everything a picture shows is also in a list. For assistive technology the picture is a slider called "Look back", and its value is the sentence.
+- Sheets have one layout. They take their letters, colours and corners from the look.
+
+### Looking back
+
+Dragging across the picture goes back in time, and the whole screen goes with it: the light, the picture and the sentence. "Last night, 1:05 am. Right side, for 12 min."
+
+- It reaches 24 hours back. Anything earlier is in Days.
+- Letting go comes back to now in half a second.
+- Tapping a light, a petal or a mark goes to it for 3 seconds.
+- With a keyboard: the arrow keys move 15 minutes, Page Up and Page Down an hour, and Escape comes back to now.
+- A button in the dock always logs at the real time, never at the time in view.
+
+### Where else the day is drawn
+
+- **Days** draws 8 days of ridges in Hills, a month of small flowers in Bloom, and 8 rows in Blocks.
+- **The strip** of a picked day is the same in every look: 24 hours in a line.
+- **The month's poster** in [the Book](#the-book) puts every day of a month on one page.
 
 ## Setup and joining
 
@@ -102,16 +111,17 @@ When it fails, say which, and keep the chosen network:
 
 ### Part B: on the home network
 
-One question on each screen, a Back button, and progress as words ("2 of 6").
+One question on each screen, a Back button, and progress as words ("2 of 7").
 
 | Step | Asks | Rules |
 | --- | --- | --- |
 | B1 | On iPhone in Safari only: "Put Clover on your Home Screen first", with pictures | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. `[UNTESTED]` over HTTP |
 | B2 | "Who's this phone?" Your name, and your flower's colour and shape | The real left flower takes the colour as you choose |
-| B3 | "Who is Clover for?" A name, then *They're here* (birthday) or *Still waiting* (due date, optional) | A born baby also gets "Born early? Add the due date." |
-| B4 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined" |
-| B5 | "How is Wren fed?" Breast, bottle, both, tube, or "We'll see" | Sets what the Feed tile does |
-| B6 | Country, units, the doctor's number, the out-of-hours number | Country and units are guessed from the phone and shown to confirm. Phone numbers are never guessed and can be skipped |
+| B3 | "How should your day look?" Hills, Bloom or Blocks, as three live pictures of an example day | They say it's an example. The rest of setup is in the look you pick. "Each phone picks its own." |
+| B4 | "Who is Clover for?" A name, then *They're here* (birthday) or *Still waiting* (due date, optional) | A born baby also gets "Born early? Add the due date." |
+| B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined" |
+| B6 | "How is Wren fed?" Breast, bottle, both, tube, or "We'll see" | Sets what the feed button does |
+| B7 | Country, units, the doctor's number, the out-of-hours number | Country and units are guessed from the phone and shown to confirm. Phone numbers are never guessed and can be skipped |
 
 Then "Should the flowers glow while you feed?", with a demonstration (off at first), and one screen of plain truths:
 
@@ -119,10 +129,11 @@ Then "Should the flowers glow while you feed?", with a demonstration (off at fir
 > Clover is a notebook and a lamp. It doesn't watch Wren, and it can't tell you if Wren is safe or well.
 > Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms.
 
-Then [the envelope](#signature-moments), and Today.
+Then Today, and its picture [draws itself once](#signature-moments).
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
-- Everything after B3 can be skipped. Clover asks later, in place, only where a feature needs the answer.
+- Everything after B4 can be skipped. Clover asks later, in place, only where a feature needs the answer.
+- A phone that joins later answers only B1 to B3.
 
 ### Letting phones in
 
@@ -142,63 +153,66 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 
 ## Today
 
-From top to bottom, at 390 px wide:
+In Hills and Bloom, from top to bottom:
 
-1. **Header, 52 px.** Left: "Wren" and "11 weeks". Right: the two flower emblems, which open Us.
-2. **The meadow,** in the space that's left.
-3. **The sentence,** over the meadow's sky: "Fed 1 h 20 min ago."
-4. **The room line** under it: "71 °F · fresh enough", or "71 °F" without a CO₂ reading. Opens Room.
-5. **One card or none,** below the meadow, with its top edge visible.
-6. **The dock,** pinned: the receipt, the Feed tile, then Diaper, Sleep and More, then the tabs.
+1. **The header.** Left: "Wren", "11 weeks". It opens Us. Right: "71°", "Fresh". It opens Room. While the real flowers are on, a small lit flower stands beside it.
+2. **The picture,** in all the space that's left.
+3. **The sentence,** over the sky in Hills and in the middle of the dial in Bloom.
+4. **The dock,** pinned to the bottom: the slot, the feed button, Diaper and Sleep, the tabs.
 
-Scrolling shows the card and "So far today", a plain list, newest first.
+Blocks has the same things in its own places: the sentence, the strip and the feed buttons share the orange block, sleep and diapers have a block each, and the slot shares its row with the room.
 
-**The sentence.** The first match wins:
+Today doesn't scroll. The day's list is one tap away in Days, which opens on today.
 
-1. Something can't be trusted: "Clover doesn't know the time." / "Can't reach Clover. This is from 2:14."
-2. A timer is running: "Wren is asleep. Since 1:05." / "Feeding, left side, 12 min."
-3. The last feed: "Fed 1 h 20 min ago." Counted from its start. Entry shows both ends.
-4. Nothing yet: "Good morning, Robin."
+**The sentence** is a few words, a time as large as it'll go, and one detail. The first match wins:
 
-It never mentions a gap, an average or what comes next.
+| When | Words | Time | Detail |
+| --- | --- | --- | --- |
+| A feed is running | Feeding | **12 min** | Left side |
+| There has been a feed | Fed | **49 min ago** | Right side, for 14 min |
+| Nothing yet | | **Whenever you're ready** | |
 
-**The dock** (16 px margins, 12 px gaps):
+- A feed counts from its start. Entry shows both ends.
+- With feeds switched off, the sentence is about sleep: "Asleep", **38 min**, "Since 1:05 am".
+- It never mentions a gap, an average or what comes next.
 
-| Row | Height | Holds |
-| --- | --- | --- |
-| Receipt | 56 px | The last entry made on this phone, its fixes, and Undo. Takes no space until there is one |
-| Feed | 76 px, full width | Icon, what one tap does, time since. The right 88 px is *Other* |
-| Diaper, Sleep, More | 76 px. Two equal tiles, and More at 76 px square | Icon, name, time since |
-| Tabs | 52 px plus the safe area | |
+**Heights of the dock:**
 
-That is 296 px plus the safe area. At 200 % text, the meadow gives up its height before any tile leaves the screen. "Mirror for left hand" swaps the sides of Other and More.
+| Row | By day | At night | On phones under 700 px high |
+| --- | --- | --- | --- |
+| The slot | 56 px | 64 px | 56 px |
+| Feed | 80 px | 98 px | 66 px |
+| *Wet*, *Dirty*, *Asleep now* | 56 px | 70 px | 56 px |
+| The tabs, plus the safe area | 60 px | 60 px | 50 px |
 
-### The one card
+- The diaper and sleep tiles also say how long it has been: "Diaper 28 min ago", "Awake 1 h 2 min".
+- The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller.
+- At 200 % text, the picture gives up its height before any button leaves the screen.
+- "Mirror for left hand" swaps the sides of each row.
 
-One at a time, at most three in a day. "Done" shows the next. In this order:
+### The slot
 
-1. Your turn, or while you were away
-2. While you slept (first open of the morning)
-3. A letter that has just opened
-4. A heart or a note
-5. A month chapter
-6. First days (until day 14)
-7. On this day
-8. A surprise
+One place between the picture and the buttons, for one thing at a time. The first match wins:
 
-Cards never cover the dock and never appear within 10 seconds of a save. At night only the first appears, as a single line.
+1. **Something is wrong:** "Can't reach Clover. This is from 2:14.", "Clover doesn't know the time.", or an entry that wasn't saved.
+2. **A question:** the same diaper twice, or a feed that still runs.
+3. **[The receipt](#the-receipt),** until the next entry, or until the app has been out of sight for 10 minutes.
+4. **A note,** opened with a tap. At most three in a day, in this order: your turn or while you were away, while you slept, a pinned note, a letter that has just opened, a heart, the month's page, First days (until day 14), On this day, a kind word.
+5. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
+
+A note never comes within 10 seconds of a save. At night only 1 to 3 appear, and one line about what the other parent logged since this phone was last open: "Ash changed Wren at 12:40."
 
 ### States
 
 | State | What it looks like |
 | --- | --- |
-| **Still waiting** | The meadow at dawn with two buds. "Waiting for Wren." The dock holds *Write a letter*, *The room* and *They're here*. No countdown |
+| **Still waiting** | The land before sunrise, a closed bud on the dial, or one block. "Waiting for Wren." The buttons are *Write a letter*, *The room* and *They're here*. No countdown |
 | **They're here** | Asks birthday, time, weight and length, all skippable |
-| **Empty** | Each tile shows only its name. "Whenever you're ready." The first Feed tap asks how, and remembers |
-| **Days 0 to 14** | A First days card: "Day 4", with marks for wet, dirty and feeds, by day of life. No targets. "What to expect on day 4" opens sourced text `[REVIEW]` and *Call our doctor* |
+| **Empty** | The picture with nothing on it yet, and "Whenever you're ready." The first tap on *Feed* asks how, and remembers |
+| **Days 0 to 14** | A First days note: "Day 4", with marks for wet, dirty and feeds, by day of life. No targets. "What to expect on day 4" opens sourced text `[REVIEW]` and *Call our doctor* |
 | **Day 14** | Said once: "Feeding's settled? You can stop counting whenever you like. Clover will keep the memories." |
-| **Day 200** | The same layout. Foods or tummy time may have replaced dock slots, by the family's choice |
-| **Back after a long time** | "Lovely to see you." Nothing about the gap. Tiles older than 24 hours show a date ("Tue 3:10 pm") and no elapsed time |
+| **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
+| **Back after a long time** | "Lovely to see you." Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
 
 ### Missing and old readings
 
@@ -209,11 +223,11 @@ Never show a zero, a dash or a blank in place of a reading.
 | `good` | "71 °F" |
 | `reduced` | "About 71 °F", with the reason in Room |
 | `warming` | "Air sensor is waking up" |
-| Older than 2 minutes | "71 °F at 2:14", with no comment on comfort |
+| Older than 2 minutes | "71 °F at 2:14", without "Fresh" |
 | Older than 30 minutes, or `missing` | "No room reading". Room says "Clover can't hear from its air sensor. Everything else works." |
 | Part never fitted | Mentioned only in Settings, Clover itself |
 | No light sensor | Night follows quiet hours alone |
-| No flowers | The lamps leave the meadow and light settings hide. Every light moment also happens on screen |
+| No flowers | The light settings hide. Every light moment also happens on screen |
 | Time unknown | The phone gives Clover the time at once, with `POST clock`. Entries until then are marked |
 
 Temperature, humidity and CO₂ come from one part and fail together, so they share one message.
@@ -222,78 +236,95 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 
 - **744 px and up:** Today on the left (at most 460 px, with its dock), Days or Book on the right, tabs down the left edge.
 - **1100 px and up:** the open entry or Room is a third column instead of a sheet.
-- **Phones in landscape:** the sentence and meadow on the left, the dock on the right.
+- **Phones in landscape:** the picture and the sentence on the left, the dock on the right.
 
 ## Night
 
-Night home is a different screen, not a dark copy of the day.
+Night is the same screen with the lights off: black, amber and dim. Every button stays where it is by day, so hands find it in the dark, and each one grows.
 
-**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand holds on this phone until quiet hours end. The screen never changes while a finger is down or a sheet is open.
+![Hills, Bloom and Blocks at 3:10 in the morning](images/app-night.webp)
 
-**On pure black:**
+**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with the moon or sun button in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open.
 
-- Two 44 px controls at the top: *Brighter* (switches Ember and Candle) and *Day view* (the usual app in dusk colours, until idle for 5 minutes).
-- One sentence at 28 px: "Fed 2 h 10 min ago." Under it at 20 px: "Left, 14 min. 1:05 am." If the other parent logged something since this phone was last open, one more line: "Ash changed Wren at 12:40."
-- The dock with 96 px tiles: Feed, then Diaper, Sleep, More. The receipt sits above it. No tabs.
-- During a breast feed, once a night, at the foot: "Feeling sleepy? Bed is safer than the sofa or armchair." `[REVIEW]`
+- **The page is pure black** and everything on it is amber, or deep red if this phone prefers that.
+- **The picture is a faint outline of itself:** one thin warm line in Hills, petals like embers in Bloom, almost black blocks in Blocks.
+- **The name and the room** dim or leave. The sentence and the buttons stay.
+- **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
+- **At most 25 words** outside the buttons.
+- During a breast feed, once a night, in the slot: "Feeling sleepy? Bed is safer than the sofa or armchair." `[REVIEW]`
 
-At most 4 log actions, 2 small controls and 25 words outside the dock. No meadow, motion or sound. After a save the receipt confirms and nothing else changes. The phone's own sleep turns the screen off.
+The phone's own sleep turns the screen off.
+
+### In the evening
+
+From two hours before quiet hours, or whenever the phone itself is set to dark, Bloom and Blocks use deep, warm colours. Hills already has an evening sky, so there only the sheets and the buttons change.
 
 ## Logging
 
 ### Rules
 
-1. **A tap on a dock tile saves at once.** Only medicine and temperature open a form first.
+1. **A tap on a button in Today saves at once.** Only medicine and temperature open a form first.
 2. **The receipt fixes it.** It shows what was saved, up to three quick fixes, the time, and Undo.
 3. **What was assumed is stored as assumed.** A carried-over amount, a suggested side and an unnoted diaper kind go in `assumed`. Tapping the value confirms it. The visit sheet counts them.
 4. **Unknown is its own value,** never a zero. Leave the field out.
 5. **Undo stays until the next entry.** "Removed. Put back" then takes its place. There is no countdown. Afterwards, Remove lives in Entry, and "Recently removed" lists entries for 30 days.
-6. **Saved means stored.** The receipt reads "On this phone" until Clover answers, then "Saved". "Not saved" gives the reason and *Try again*.
-7. **Two taps on one tile within 1.5 seconds** make one entry.
+6. **Saved means stored.** The receipt reads "on this phone" until Clover answers, then "saved". "Not saved" gives the reason and *Try again*.
+7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, start over, and removing a person.
 
 Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and the phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too.
 
 ### The receipt
 
-`[icon] Bottle, 4 oz · 3:12 am   [−] [+]  [Time]  [Undo]`
+> **Bottle, 4 oz**   [−] [+]   [Undo]
+> 3:12 am, saved
 
-- 56 px tall, every target at least 44 px, no sideways scrolling. Large text wraps to two rows.
-- After a diaper: *Wet*, *Dirty*, *Both*. After a breast feed starts: *Other side*, *Started earlier*. After a sleep ends: its length, and *Still asleep*.
+- It sits in [the slot](#the-slot): two short lines, up to two fixes, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows.
+- The fixes, after:
+
+  | Entry | Fixes |
+  | --- | --- |
+  | A diaper | *Dirty too*, or *Wet too* |
+  | A feed that starts | *5 min earlier* |
+  | A feed that stops | *Keep going* |
+  | A bottle | *−* and *+*, or a number pad if no amount is known |
+  | A sleep that ends | How long it was, and *Still asleep* |
+
+- The second line says where the entry is: "3:12 am, on this phone", then "3:12 am, saved".
 - Tapping its text opens Entry.
-- It never slides over content and never leaves by itself.
+- It never slides over content, and never leaves while someone looks at it.
 
-### The Feed tile
+### The feed button
 
-The tile says exactly what one tap will do.
+It says exactly what one tap will do. The other ways to feed stand beside it, so none of them hides behind a menu.
 
-| How this baby is fed now | Tile reads | One tap |
+| How this baby is fed now | The large button | Beside it |
 | --- | --- | --- |
-| Breast | **Start left** · right was last, 2 h 10 min ago | Starts that side's timer |
-| Bottle | **Bottle, 4 oz** · 2 h 10 min ago | Saves a bottle with the last amount, marked as assumed |
-| Tube | **Tube, 60 ml** · 2 h 10 min ago | The same |
-| Both | The kind used last | *Other* offers the rest |
-| No amount known yet | **Bottle** · 2 h 10 min ago | Saves without an amount, and the receipt offers a number pad |
-| A timer is running | **Stop** · Left, 12 min | Stops it |
+| Breast, or breast and bottle | **Feed, left side** · Right was last | *Right*, *Bottle* |
+| Bottle | **Bottle, 4 oz** | *Amount* |
+| Tube | **Tube, 60 ml** | *Amount*, *Bottle* |
+| Bottle, no amount known yet | **Bottle.** It saves without one, and the receipt offers a number pad | |
+| "We'll see" | **Feed.** The first tap asks how, and remembers | |
+| A feed is running | **Stop** · Left side, 12 min | *Switch* |
 
-*Other* offers Left, Right, Bottle, Solids, Tube, and "Already finished". The next side is the one that didn't end the last feed, if that feed was within 12 hours. Otherwise the tile reads "Start a feed" and opens the panel.
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't end the last feed, if that feed was within 12 hours. Otherwise the large button reads **Feed** and asks which side. A feed that already happened, a sleep that already happened, and solids are in More.
 
 ### Tap counts
 
 Requirements, counted from an open Today, one-handed.
 
-| Entry | From the dock | From More | With details |
+| Entry | In Today | In More | With details |
 | --- | --- | --- | --- |
-| Breast feed | 1 to start, 1 to stop | | 2 for the other side |
+| Breast feed | 1 to start, 1 to stop | | 1 for the other side |
 | Bottle, last amount | 1 | | 2 for one step up or down |
 | Bottle, any amount | 2, digits, Done | | |
-| Diaper | 1 | | 2 with wet, dirty or both |
+| Diaper, wet or dirty | 1 | | 2 for both |
 | Sleep | 1 to start, 1 to stop | | |
-| Sleep that already happened | | 2, two times | |
-| Pump | 1 to start, 1 to stop | 2 and 1 | Digits for each side |
+| A feed or sleep that already happened | | 2, two times | |
+| Pump | 1 to start, 1 to stop, if it has a tile | 2 and 1 | Digits for each side |
 | Solids | | 3 for a recent food | The name of a new one |
-| Bath, tummy time, custom | 1 | 2 | |
-| Note | 1, typing | 2, typing | |
+| Bath, tummy time, custom | 1, if it has a tile | 2 | |
+| Note | | 2, typing | |
 | Medicine | | 4 for one given before: More, Medicine, the chip, Save | Never fewer |
 | Temperature | | 2, digits, Save | |
 | Any of these, 10 or 30 min or 1 h ago | +2 | +2 | |
@@ -361,7 +392,7 @@ Every field on one sheet, saved as each one changes, with no Save button. Medici
 ### Two parents at once
 
 - A change shows on the other open phone within 2 seconds. Nothing pops over what the person is doing.
-- The receipt belongs to this phone. The other parent's entries appear in the tiles, meadow and list only.
+- The receipt belongs to this phone. The other parent's entries appear in the picture, the tiles and the list only.
 - **The same kind within 5 minutes from two phones:** keep both, and ask the second person once, in the receipt: "Ash logged a diaper at 3:42. Same one?" *Same* keeps the first and merges the details. *Both*, or no answer, keeps both.
 - **`conflict`:** "Ash changed this just now" shows both versions, with *Keep Ash's* and *Use mine*.
 - Any parent can edit any entry. It then shows "Changed by Ash, 3:50".
@@ -372,7 +403,7 @@ Every field on one sheet, saved as each one changes, with no Save button. Medici
 
 - Either parent can start, stop, switch or fix it, from any phone.
 - One feed and one sleep can run at once for each child, and one pump. Starting a feed during a sleep asks nothing; the receipt offers "End the sleep too".
-- **While running:** *Started earlier* (5, 10, 15 min, type it), *Other side*, *Stop*, *Stopped earlier*.
+- **While running:** *Stop* and *Switch* are in Today. Entry adds *Started earlier* and *Stopped earlier* (5, 10, 15 min, type it).
 - **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
 - **Forgotten:** after 2 hours for a feed or pump and 14 hours for a sleep, on the next open: "Still feeding? Started 2 h ago." with *Yes*, *Ended about…* and *Remove*. Clover never ends a timer by itself.
 - Elapsed time shows minutes, not seconds, worked out from the start.
@@ -380,22 +411,31 @@ Every field on one sheet, saved as each one changes, with no Save button. Medici
 **"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
 
 1. Robin taps *Your turn* and can add one line: "Bottle's in the fridge door."
-2. If Ash's app is open, a card appears. If not, it waits. The sheet says so: "Ash will see this when they open Clover."
-3. The card reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. It ends with *Got it*.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says so: "Ash will see this when they open Clover."
+3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. It ends with *Got it*.
 4. Ash's flower brightens on the wall for 4 seconds, and Robin's screen says "Ash has got it."
 
-**While you were away** is the same card without a tap: on the first open after 3 hours, when someone else has logged. At most 6 entries, then "and 4 more".
+**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. At most 6 entries, then "and 4 more".
 
 ## Days
 
-- **The list,** newest first. Each day is a heading, its strip, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min") and its entries, collapsed except for today and yesterday.
-- **An open day** adds a room lane under the strip: temperature and CO₂ as two thin lines on the same hours. The caption is always "What was logged, and how the room was." Nothing links the two.
-- **Weeks:** 14 threads, one for each day. Tap one to open it. No average line and no best day.
-- **Filter chips** for the kinds in use. **Search** covers notes, names, foods, medicines and firsts.
-- **Add** (bottom right) adds to the day on screen.
-- Empty days in a run collapse to "Nothing written, 3 to 9 March".
+The picture on top shows many days, and the sheet under it shows the one that's picked. It opens on today.
 
-**The visit sheet** opens from the top of Days. It's one screen and one printed page (A4 or US Letter).
+| Look | The picture | At once |
+| --- | --- | --- |
+| Hills | A ridge for each day, the newest in front | 8 days |
+| Bloom | A small flower for each day, in a calendar | A month |
+| Blocks | A strip for each day, one under the other | 8 days |
+
+- Tap a day to pick it. The arrows, or a swipe, turn to earlier days.
+- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list.
+- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours. The caption is always "What was logged, and how the room was." Nothing links the two.
+- **Search,** top right, covers notes, names, foods, medicines and firsts, with a chip for each kind in use.
+- **An empty day** is flat land, a dot in the calendar or an empty strip, and the sheet says "Nothing written". There's no average line and no best day.
+
+### The visit sheet
+
+It opens from More, "For the doctor". It's one screen and one printed page (A4 or US Letter).
 
 1. **Questions,** with up to five starred on top. Anyone who can write notes can add one from More, Note, "Ask the doctor".
 2. **Since a date** the parent chooses (the last visit, or 7 days). Daily averages over the last 3 and 7 days for feeds, bottle amount, wet and dirty, plus longest sleep. Always with the count: "over 6 logged days".
@@ -407,10 +447,10 @@ There is no list of recommended visits, and never "overdue".
 
 ## The helper's page
 
-One page, 20 px body text, day or dusk theme, no tabs. It works from `now`, `doses`, `shift` and `live`.
+One page in the phone's look, 20 px body text, no tabs. It works from `now`, `doses`, `shift` and `live`.
 
 1. "Hello, Jo." Then last feed, last diaper, and asleep or awake, as three facts.
-2. The same dock, with only what the family allows.
+2. The same buttons, with only what the family allows.
 3. **How we do things:** the family's own text, starting with a "How we do sleep" card: "On the back, on their own firm flat surface, with nothing else in it." `[REVIEW]`
 4. **Numbers:** the parents, the doctor and out of hours, as call buttons.
 
@@ -433,7 +473,7 @@ A helper can undo and edit their own entries for 24 hours. They can't see the Bo
 4. **Lights.**
 5. Always at the foot: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms."
 
-- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. It changes nothing on night home.
+- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. It changes nothing on Today at night.
 - No red, score, exclamation mark or notification.
 - Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`. Outside it: "Warmer than you like it." and "To check Wren, feel their chest or the back of their neck." `[REVIEW]`
 - Humidity has a suggested band of 30–50 %.
@@ -465,11 +505,11 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Usual gap between feeds | Entry list, Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 45 min and ignores gaps over 8 h. "Lately, about every 2 h 40 min" |
+| Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 45 min and ignores gaps over 8 h. "Lately, about every 2 h 40 min" |
 | Today beside usual | Open day | Compared at the same hour with the last 7 logged days, as a range: "5 feeds by now. Usually 4 to 6." Hidden under 5 logged days, or when the range is wider than its middle |
 | Longest sleep | Days | "Longest logged sleep, 3 h 20 min" |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |
-| What's new | Month chapter | Counts and first foods, no rise or fall |
+| What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "nothing written", never "missed".
 - Insights live where someone went looking. They never pop up, never follow a save and never appear at night.
@@ -510,11 +550,11 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 ## The Book
 
-It reads like a book: chapters newest first, wide margins, the display face, and no controls until you touch a page. **The cover** has Wren's name, a wreath grown from both parents' flowers, and the dedication the parents wrote.
+A page for each month, newest first, in the large letters of the phone's look, with no controls until you touch a page. **The cover** has Wren's name, the date they came, and the dedication the parents wrote.
 
-**One chapter a month,** starting on the day of the month Wren was born:
+**A month's page,** starting on the day of the month Wren was born:
 
-1. The month's meadow: 28 to 31 threads woven into one drawing
+1. The poster: the whole month in this phone's look, every ridge, flower or strip of it
 2. One line the family writes, or a blank ruled line
 3. Firsts, newest first
 4. Letters opened that month
@@ -526,13 +566,12 @@ It reads like a book: chapters newest first, wide margins, the display face, and
 | **Firsts** | A title (chips or your own words), a date, a time if known, a note, one photo. Never a checklist |
 | **Letters** | To Wren or to each other, up to 2,000 characters. Opens on a date, at an age, or at the next night feed. Says "It isn't locked. It's only waiting." |
 | **Hearts** | One tap in Us, with an optional 80 characters. The other parent's flower warms. Old ones are never dropped |
-| **Pressed flower** | Any day, kept in the Book with one line |
-| **On this day** | One card, at most once a day, from firsts, pressed flowers and letters. Never from care entries |
-| **Age medals** | One on each month birthday, then yearly, drawn as pressed-flower seals |
-| **Surprises** | "That was the hundredth page. Clover brought a very small cake." At most one a week, with no progress shown. Never for night waking, nursing, volume or keeping a run |
-| **Scenes** | Storybook pictures of Clover, on a card. Day only. Tap to end |
-| **Firefly** | A spark crosses the meadow and lands off its left edge. 3 s later the real left flower answers. A 14 % chance, once a day, never in quiet hours |
-| **Printed book** | Cover, birth page, chapters, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
+| **Kept days** | Any day's picture, kept in the Book with one line |
+| **On this day** | At most one note a day, from firsts, kept days and letters. Never from care entries |
+| **The first year** | Every day of it on one sheet, to print and hang up |
+| **Printed book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
+
+A poster can also be saved as a picture, or printed by itself.
 
 **Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. The other parent's phone shows "A photo on Robin's phone". "Send photos to Ash" makes a file to share by hand.
 
@@ -542,112 +581,95 @@ It reads like a book: chapters newest first, wide margins, the display face, and
 | --- | --- |
 | **Family** | Names, birthdays, due date, country, units, day start, phone numbers, how we do things. Last: Pause Clover |
 | **People and phones** | Who is in, helper codes, remove |
-| **What we track** | A switch for each kind, and the dock slots. Turning one off hides its totals and keeps its entries |
-| **Look** | Day, dusk, night, flower colours, scenes, hand, text |
+| **What we track** | A switch for each kind, and the tiles in Today. Turning one off hides its totals and keeps its entries |
+| **Look** | Hills, Bloom or Blocks, flower colours, night colour, hand, text |
 | **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
 | **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Details" |
 | **Your data** | Last copied to this phone, download everything, restore, start over |
 
-Everything a family sets is shared, except hand, text size, night colour and scenes on or off. Those belong to the phone.
+Everything a family sets is shared, except the look, night colour, hand and text size. Those belong to the phone.
 
-**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, chapters, scenes, letter arrivals and surprises on every phone. Logging still works.
+**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every phone. Logging still works.
 
 Ages read "10 weeks (6 weeks corrected)" until 2 years, when there's a due date.
 
 ## Signature moments
 
-Any tap ends one. None delays logging, and none is the only way to learn something. If some must be cut, keep 4, 6 and 1.
+Any tap ends one. None delays logging, and none is the only way to learn something. If some must be cut, keep 4, 5 and 6.
 
-Springs, as CSS `linear()` curves: **press** 211 ms, **settle** 366 ms, **gentle** 654 ms, **bloom** 1,037 ms (day only, 12.6 % overshoot). Only `transform` and `opacity` move. "Reduced" is the version for `prefers-reduced-motion`: always a fade of 200 ms or less.
+With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms or less.
 
-1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen (settle), and 300 ms later the real left flower fades to it at 15 %. On *That's me*, both rise to 25 % and rest over 2 s. Reduced: the screen's flower changes without moving.
-2. **The envelope.** *Once on each parent's phone, after setup. Never for a helper.* A cream envelope fills 80 % of the width, sealed with a pressed clover. A tap lifts the flap (gentle), and the dedication rises 120 px and settles. It stays until *Come in*, which grows the paper into Today's sky (654 ms). Reduced: envelope, letter and Today fade into each other.
-3. **They're here.** *Once for each child.* The two buds open together (bloom, 120 ms apart), the sun rises 40 px over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours. Reduced: buds fade to flowers.
-4. **A feed becomes a flower.** *Every feed.* On saving, a bud appears at its hour in the logger's colour, scaling from 0.6 to 1 (settle), within 100 ms of the tap. Nothing else happens at a save. Night buds open the next morning. A daytime bud opens the next time Today is seen, at least 10 minutes later (bloom). Undo folds it back in 211 ms. Reduced: bud and flower swap by fade.
-5. **The room breathes.** *Room, behind the sentence.* Forty soft seeds drift in one 12 s loop. They sit apart when the air is fresh and gather as CO₂ rises from 600 to 1,600 ppm. They change over 4 s, only on a new reading, and stop when the page is hidden. Never at night. Reduced: still seeds, spaced by the same rule.
-6. **While you slept.** *First open after quiet hours, if anyone logged in them.* A card draws the night as one line from moonrise to sunrise in 1.6 s. Each feed is a flower along it, each diaper a leaf, in the colour of whoever was there. One sentence: "Two feeds and a change. The room stayed comfortable." The second part needs readings for 90 % of the night. If only one parent was up: "Ash had this one.", said only to the other parent, at most once a week. Then *Send a heart* and *Done*. Reduced: the finished drawing, faded in.
-7. **The Hush and First light.** *The day's two edges.* The Hush: when night begins with the app open and idle for 10 s, the sky sinks, flowers close, and the meadow fades to black over 4 s. Once an evening, and a touch finishes it. An app opened at night opens already dark. First light: on the first open after quiet hours, the night's buds bloom from left to right over 1.2 s, once a day on each phone. Reduced: one 200 ms fade each.
-8. **The month's page.** *The day a chapter closes.* The threads slide in 40 ms apart and weave into one meadow (1.6 s in all). Then a blank line: "One line to remember March by?" *Not now* is equal in size, and it's never asked again. Reduced: the finished page.
+1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it at 15 %. On *That's me*, both rise to 25 % and rest over 2 s.
+2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
+3. **They're here.** *Once for each child.* The sun comes up over the land, the first petal opens, or the first block unfolds, over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours.
+4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
+5. **Looking back.** *A drag across the picture.* The day follows the finger, light and all. On letting go it lands on now in half a second.
+6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in at most 1.2 s. The buttons work from the first moment.
+7. **While you slept.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Two feeds and a change. The room stayed comfortable." The second part needs readings for 90 % of the night. If only one parent was up: "Ash had this one.", said only to the other parent, at most once a week. Then *Send a heart*.
+8. **Dusk and first light.** *The day's two edges.* When night begins with the app open and idle for 10 s, the colours sink to black over 4 s and the buttons grow. A touch finishes it, and an app opened at night opens already dark. On the first open after quiet hours, the colours come back over 1.2 s.
+9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a blank line: "One line to remember March by?" *Not now* is equal in size, and it's never asked again.
 
-## Look
+## Design
 
-**A pressed-flower book on a nursery shelf:** calm paper, real botanical shapes, one expressive serif, and a rabbit with a dry sense of humour.
+The look of everything is a set of CSS variables: one set for each look by day, and one for each at night. The style sheet is the source of the exact values. This page says why they are what they are.
 
 ### Type
 
-**Literata** (400 to 700, subset with accents, 39.4 KB, with its OFL licence) for the sentence, headings, Book and letters. `system-ui` for everything else. Use `font-display: swap` with a metric-matched Georgia fallback.
+| | Hills | Bloom | Blocks |
+| --- | --- | --- | --- |
+| **The time** | Instrument Serif, 58 to 84 px | Rounded, semibold, 46 to 62 px | Bricolage Grotesque, bold, as large as fits |
+| **Titles** | Instrument Serif, 48 px | Rounded, 30 px | Bricolage Grotesque, 44 px |
+| **Everything else** | The phone's own font | Rounded | Bricolage Grotesque |
 
-| Role | Size / line | Weight |
-| --- | --- | --- |
-| Sentence | 28 / 34 | Literata 500 |
-| Place title | 24 / 30 | Literata 600 |
-| Tile name | 18 / 22 | System 600 |
-| Body, controls | 17 / 24 | System 400 |
-| Time since, labels | 15 / 20 | System 500 |
-| Smallest allowed | 13 / 18 | System 500, never for facts |
+| Role | Size / line |
+| --- | --- |
+| Names of buttons | 19 / 24 |
+| Body | 17 / 24 |
+| Labels, time since | 15 / 20 |
+| Smallest allowed | 13 / 18, never for facts |
 
-Sizes are in rem, from the phone's own text setting. Times and amounts use `font-variant-numeric: tabular-nums`.
+- "Rounded" is `ui-rounded` on Apple phones and Nunito on others.
+- The fonts come from Clover, never from a font service. Each is cut down to Latin letters with accents and ships with its OFL licence. A phone loads only the font its look needs.
+- Sizes are in rem, from the phone's own text setting. On iPhones that takes `font: -apple-system-body` on `html`.
+- The size of a time is worked out from the same words with every digit as a zero, so nothing shifts from one minute to the next.
 
 ### Colour
 
-Numbers in brackets are contrast ratios. Body text is at least 4.5:1, and control edges at least 3:1.
+**A colour stands for a kind of thing, never for a person:** fed is orange, asleep is blue, changed is green. A word, an icon or a shape always says the same.
 
-| Token | Day | Dusk | Ember night | Candle night |
+| | Hills | Bloom | Blocks | Night |
 | --- | --- | --- | --- | --- |
-| `page` | `#EEF5F1` | `#1B2333` | `#000000` | `#000000` |
-| `surface` | `#FFFFFF` | `#263145` | `#1C0E07` | `#2A170C` |
-| `ink` | `#16301F` (12.8) | `#F4EBDD` (13.3) | `#D9772F` (6.6) | `#FFB066` (11.7) |
-| `ink-2` | `#4A6152` (6.1) | `#B7BFCB` (8.5) | `#B85C1E` (4.6, on `page` only) | `#D98A4A` (7.7) |
-| `action` | `#1F6B3F` | `#EDBE7B` | `#D9772F` | `#FFB066` |
-| `on-action` | `#FFFFFF` (6.5) | `#1B2333` (9.2) | `#000000` (6.6) | `#000000` (11.7) |
-| `edge` | `#6F8673` (3.6) | `#8490A6` (4.1) | `#9C4F1B` (3.6) | `#D98A4A` |
-| `problem` | `#9A2B1E` (6.9) | `#FFB4A6` (7.7) | as `ink`, with an icon | as `ink`, with an icon |
+| **Page** | The sky, which changes by the hour | `#dccab5`, lit by the hour | `#f5f0e7` | `#000000` |
+| **Fed** | `#ec7a4b` | `#ee8655` | `#ff7f50` | `#f09a4e` |
+| **Asleep** | `#7a6aa8` | `#7f8ac9` | `#3d3a9e` | `#7c4a26` |
+| **Changed** | `#4f8f86` | `#7f9f76` | `#58a96a` | `#a8622c` |
 
-On Ember tiles, all text uses `ink`. `problem` is only for Clover's own faults and entries not saved, never for the baby, the room or a parent.
+- **Contrast:** at least 4.5:1 for text and 3:1 for marks, edges and the large time. The sky behind the words changes all day, so a test reads the pixels under every word at each half hour.
+- **Night:** at most 5 % of the light a white page would give, averaged over the screen. Hills and Bloom are at 2 %.
+- `problem` is only for Clover's own faults and entries not saved, never for the baby, the room or a parent. It always has an icon too.
+- A deep red night uses `color(display-p3 1 0 0)`, with `#FF0000` as the fallback.
+- **The colours are set before the first paint,** so there's never a white flash.
 
-**Tiles** (background / text). Each kind also has its own icon outline, so colour is never alone.
-
-| Kind | Day | Dusk | Ember icon |
-| --- | --- | --- | --- |
-| Feed | `#FBE0AE` / `#4A2C00` (9.9) | `#4A3418` / `#FFD79A` (8.6) | `#D9772F` |
-| Diaper | `#CBE7DA` / `#0E3B2E` (9.5) | `#1E4038` / `#B5E5D1` (8.2) | `#A98A2C` |
-| Sleep | `#D3DCF5` / `#1E2C5E` (9.7) | `#2E3A66` / `#CBD6FF` (7.6) | `#C46A3A` |
-| More | `#EADBED` / `#45204C` (10.1) | `#45304A` / `#EDD0F0` (8.4) | `#E0644A` |
-
-**Flower colours** (day / dusk), each at least 4:1 on its meadow. Two parents can't pick the same shape and colour. Each needs a matching LED colour, tuned by eye on the real flowers.
+**Flower colours** (day / evening) are for each parent's own small flower and the real one on the wall. Two parents can't pick the same shape and colour. Each needs a matching LED colour, tuned by eye on the real flowers.
 
 | Marigold | Peony | Iris | Cornflower | Buttercup | Sage |
 | --- | --- | --- | --- | --- | --- |
 | `#C2410C` / `#FF9E6B` | `#B4236B` / `#FF8FBF` | `#6D4BC2` / `#B9A2FF` | `#1D6FA5` / `#7CC4F2` | `#A16207` / `#F2C84B` | `#0F766E` / `#5FD1BF` |
 
-**Which theme when:** day in the daytime; dusk from 2 hours before quiet hours, or when the phone is set to dark; night as [above](#night).
-
-- A deep red night option uses `color(display-p3 1 0 0)`, with `#FF0000` as the fallback (4.7:1 on tiles).
-- A protan-safe Ember option uses `#C96A28` for `ink-2`.
-- **The theme is set before the first paint,** so there's never a white flash.
-- Night home's average luminance stays at or under 0.012.
-
 ### Shape and space
 
-- Steps of 4, 8, 12, 16, 24, 32 and 48 px. Page margin 16 px.
-- Corners: tiles 22 px, sheets 28 px, chips fully round.
-- No drop shadows. Depth comes from surface colour, and night uses 1.5 px outlines.
-- Targets are at least 56 px in logging, 96 px on night home and 44 px elsewhere, 12 px apart. The quick fixes in the receipt are 44 px.
+- Steps of 4, 8, 12, 16, 24, 32 and 48 px. Words keep 24 px from the edge of the screen, and buttons 5 to 14 px.
+- Corners are 25 to 34 px, and fully round on the feed button. Only Bloom has soft shadows, and none at night.
+- Targets are at least 56 px in logging, 70 px at night and 44 px elsewhere. The quick fixes in the receipt are 44 px.
 - The whole dock is visible at 390×664 with 200 % text. The narrowest width supported is 320 px.
 - One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it.
 
-### Illustration
-
-- Flat shapes with one soft inner tone and a paper grain, at most 5 colours in a scene. SVG only.
-- **Flowers follow a grammar:** 6 petal shapes, 4 to 9 petals, a bend of up to 12°, 4 centres and 3 leaf forms, reused through `<symbol>` and seeded by the entry's ID. Both phones draw the same flower.
-- **Clover the rabbit** is cream, with closed or half-closed eyes, always busy with a small absurd job. Clover never cries, points, waits for you or looks disappointed.
-
 ### Motion
 
-- Feedback starts within 100 ms, and logging motion ends within 250 ms, apart from the bud settling in.
-- Sheets rise with settle and follow the finger. Places change with a 200 ms cross-fade.
-- Nothing loops except the breathing room, and the lamps while they really breathe. Nothing moves by itself at night.
-- View Transitions only for opening a day and the envelope, with `:root { view-transition-name: none }` and `::view-transition { pointer-events: none }`. Never name a log tile or anything around one.
+- Feedback starts within 100 ms, and logging motion ends within 250 ms, apart from the picture settling.
+- **A picture moves only when something has changed, and then rests.** The one exception is the light or petal of a running feed, which breathes slowly by day. Nothing moves by itself at night.
+- Sheets follow the finger. Places change with a short cross-fade.
+- View Transitions only for changing the look, with `::view-transition { pointer-events: none }`.
 - No sound. Android phones may give a 10 ms buzz on a save by day.
 
 ## Words
@@ -675,7 +697,7 @@ Clover is warm, wry and brief: a kind friend who has washed up without mentionin
 | Stuffy | "Getting stuffy. A window or an open door would freshen it, if the air outside is good." | "Poor air quality!" |
 | Unlogged sleep | "Nothing written" | "Missed nap" |
 
-**Lines to use:** "The bin gets the diaper. You get the glory." / "That parcel came with no return address." / "The journal can remember the minutes. You get to remember that little face." / "Some days belong entirely to the people who lived them." / "You've held them through another feed. Let your shoulders drop a little."
+**Kind words:** at most one a day, by day, in [the slot](#the-slot) when nothing else is there. "The bin gets the diaper. You get the glory." / "That parcel came with no return address." / "The journal can remember the minutes. You get to remember that little face." / "Some days belong entirely to the people who lived them." / "You've held them through another feed. Let your shoulders drop a little."
 
 **After a medicine, a temperature or blood in a diaper,** nothing cheerful appears anywhere for 12 hours.
 
@@ -685,11 +707,11 @@ All text sits in one file, ready for translation. v2.0 is in English.
 
 WCAG 2.2 AA is the least the app must reach.
 
-- The whole app works by keyboard and by screen reader, in source order: sentence, tiles, card, tabs.
-- Tiles are buttons with full names: "Start feeding on the left. Last fed 2 hours 10 minutes ago."
+- The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs.
+- Buttons have full names: "Start feeding on the left. Last fed 2 hours 10 minutes ago."
 - A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
-- Every graph and meadow has a list or table behind one button.
-- Every drag has a button or slider that does the same.
+- Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
+- Every drag has a button, a slider or a key that does the same.
 - It works at 200 % text and at 320 px wide with no sideways scrolling. Zoom is never blocked.
 - It honours reduced motion, higher contrast, reduced transparency and forced colours.
 - Focus is always visible (3 px, 3:1) and never hidden by the dock.
@@ -724,7 +746,7 @@ Clover is the record, and each phone holds a copy.
 
 | Situation | What happens |
 | --- | --- |
-| App open, Clover out of reach | Logging works as usual. The receipt says "On this phone". The sentence is "Can't reach Clover. This is from 2:14." Elapsed times go on, marked "as far as this phone knows" |
+| App open, Clover out of reach | Logging works as usual. The receipt says "On this phone". The slot says "Can't reach Clover. This is from 2:14." Elapsed times go on, marked "as far as this phone knows" |
 | Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is waking up." |
@@ -739,7 +761,7 @@ Clover is the record, and each phone holds a copy.
 
 - **A copy on each parent's phone,** refreshed on opening when it's more than a day old. "Your data" shows its age.
 - **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it.
-- **Restore** checks the file, lists what it will add, and only then does anything. It never overwrites. The firmware's side is being built, and the [API page](api.md) will describe it. Batches are split by bytes as well as by count.
+- **Restore** checks the file, lists what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count.
 - **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases.
 - **Start over** takes two steps, and offers a download first.
 - **At 80 % full,** the app says so. Nothing a family logged is ever dropped to make space.
@@ -753,7 +775,7 @@ Clover is the record, and each phone holds a copy.
 | Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
 | Styles | Plain CSS with layers and custom properties |
 
-No router, chart, date or CSS library. Node 22 or newer is needed only to build the app. Source goes in `app/`: `src/core` (API, sync, queue, time, units), `src/ui`, `src/styles`, `src/screens`, `assets` and `setup`.
+No router, chart, date or CSS library. Node 22 or newer is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/tryout` is the version to tap through, and never goes into the firmware.
 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 
@@ -766,9 +788,9 @@ python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your ne
 
 **Size,** compressed:
 
-| HTML | CSS | JavaScript for Today, night and logging | Other JavaScript | Font | Icons and flowers | Scenes | First load | Everything |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 14 KB | 20 KB | 70 KB | 55 KB | 40 KB | 12 KB | 60 KB, 8 KB each | **160 KB** | **300 KB** |
+| HTML | CSS | JavaScript for Today, night and logging | Other JavaScript | Fonts | Icons | First load | Everything |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 14 KB | 20 KB | 80 KB | 60 KB | About 40 KB for each look | 6 KB | **160 KB** | **300 KB** |
 
 - CI fails above 250 KB for the first load, or 400 KB in all.
 - The whole firmware, app included, must stay under 2,831,155 bytes: 90 % of its slot. `tools/v2.py` checks it.
@@ -780,37 +802,39 @@ python3 tools/v2.py sim --web 8080 --lan --app-dir app/dist    phones on your ne
 **Must.** v2.0 isn't released without these.
 
 1. Phone-only setup, joining, and helper codes
-2. Today with the meadow, the sentence, the dock and the receipt
+2. Today in three looks, with the sentence, the slot, the buttons and looking back
 3. Feeds, diapers, sleep, notes, medicine and temperature, with the cards reviewed
 4. Shared timers, undo, editing, back-dating, duplicate questions, While you were away
 5. The offline queue, live updates, honest save states, Catch up
-6. Night home in Ember and Candle, and the Hush
+6. Night in amber and deep red
 7. The room sentence, last-day graph and lights
-8. Days with strips, search, and the visit sheet
-9. The Book with firsts, letters, hearts, the dedication and the envelope
+8. Days in three looks, with search and the visit sheet
+9. The Book with the months' posters, firsts, letters, hearts and the dedication
 10. Copies on phones, download, and a tested restore
 11. "This is hard right now", For you, Pause Clover, Start over
-12. Moments 1, 2, 4, 6 and 7, and WCAG 2.2 AA
+12. Moments 1, 2, 4, 5, 6 and 8, and WCAG 2.2 AA
 
 **Should.** v2.0 if ready, otherwise 2.1.
 
 1. Pump, solids, bath, tummy time, custom
 2. Growth graphs
-3. Month chapters, the printed book, photos, On this day
-4. Moments 3, 5 and 8, scenes, firefly, surprises, age medals
-5. First days card, Your turn, the helper's "How we do things"
-6. Weeks, the milk shelf, week and year room history
+3. The printed book, the first year, photos, On this day
+4. Moments 3, 7 and 9, and the evening colours
+5. First days, Your turn, the helper's "How we do things"
+6. The milk shelf, week and year room history
 7. Large-screen layouts
+8. A demo that runs in any browser, with an invented family and no Clover
 
-**Later:** an app for two children (a *Both* tile, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, NFC stickers, webhooks and MQTT.
+**Later:** an app for two children (a *Both* button, a colour and letter for each, never charted together), translation, southern-hemisphere seasons, other apps' files, NFC stickers, webhooks and MQTT.
 
-**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, theme packs, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
+**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 
 ## Tests
 
 - **Unit tests** (`node --test`) for the queue, sync, time, units and sentences. They read the same example replies as the C++ tests, in `tests/v2/fixtures/`.
 - **Browser tests** in Chromium and WebKit, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
-- **axe** on every screen in every theme.
+- **axe** on every screen in every look, by day and at night.
+- **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;
   - two phones edit different fields and both are kept, or the same field and one is asked;

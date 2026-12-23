@@ -12,6 +12,7 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 
 - **Core firmware:** [milestones 1 to 7](firmware.md#milestones): sensors, lights, clock, Wi-Fi, signed updates, records and web server.
 - **[API](api.md):** joining, parents, helpers, keys, entries, room history, lights, settings and live events.
+- **[Backup and restore](api.md#backup-and-restore):** tested with power cuts in the simulator.
 - **[Start over](api.md#start-over):** [erases everything for good](firmware.md#starting-over), and finishes by itself after a power cut.
 - **[Erasing removed text](firmware.md#erasing-removed-text):** 30 days after an entry is removed, its words leave the chip too.
 - **[Packing](firmware.md#packing):** this release reads packed files. Writing them is built and tested, but off: turn on `CareLog::writesPacked` in the release after this one.
@@ -23,12 +24,9 @@ Everything here is simulated and compiles for the C5. **None of it has run on a 
 
 | Step | State |
 | --- | --- |
-| Backup and restore | **In progress** |
 | 5. Bench tests | The test program is written. Running it waits for hardware |
-| 6. The app | [Specified](app.md) |
+| 6. The app | **In progress.** Its [data layer](../../app/README.md) is built, and [the three looks](app.md#three-looks) are drawn. The screens are next |
 | 7. A 14-day trial with two parents | |
-
-App work can start now against the simulator.
 
 ## 5. Bench tests
 
@@ -53,12 +51,11 @@ Also the [wiring guide's checks](wiring.md#bench-checks) and the firmware page's
 
 ## 6. The app
 
-Build it in the order of the [Must list](app.md#order-of-work). First:
+Build the screens in the order of the [Must list](app.md#order-of-work), against the simulator.
 
-1. `app/` with its build, size check and unit tests.
-2. Example requests and replies in `tests/v2/fixtures/`, read by both the C++ and the app tests. They also settle what goes inside the shared `json` kinds: `family`, `units`, `howTo`, `contacts`, `display`, `person` and `child`.
-3. CI: Node 24, type check, unit tests, bundle and size check, and the C5 build with the real app inside. On Linux and macOS, browser tests with axe.
-4. Sync, the queue and the phone's copy, before any screen.
+- **Built, in [app/](../../app/README.md):** the build with its size check, sync, the queue, the phone's own copy, joining, backup and restore, with unit tests and tests against the simulator. The example requests and replies in `tests/v2/fixtures/` are read by both the C++ and the app tests.
+- **To tap through, in [app/tryout/](../../app/tryout/):** the three looks with an invented family. `node tryout/build.ts <file>` writes it as one page that opens in any browser.
+- **Still to come in CI:** browser tests with axe, and the C5 build with the real app inside.
 
 ## Known gaps
 
@@ -82,6 +79,7 @@ Build it in the order of the [Must list](app.md#order-of-work). First:
 
 ## Decisions
 
+- **Three looks:** the app has Hills, Bloom and Blocks, and each phone picks its own. Every other screen has one layout, and takes its letters, colours and corners from the look.
 - **Edited text stays.** Only a removed entry's text is erased, in all its versions. An edited entry keeps its history, which is what undo and "who changed this" read. To erase words for good, remove the entry and write it again.
 - **Names stay.** A removed person, child or item of a family's own keeps its name, because other entries still show it. The family's shared settings, such as contacts, aren't erased either.
 - **First paint and photos:** the pages' security policy will let in `blob:` images, and the app's own inline style and theme script by their hashes, which the build works out. Nothing else inline, and nothing from another site.
