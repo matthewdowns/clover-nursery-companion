@@ -58,8 +58,9 @@ export const Ending = ({ of, gone, only = false, change }: EndingProps) => {
       {save && save !== 'saved' && <small role="status">{upper(saveWords(save))}</small>}
       {!only && (
         <div>
+          <span role="status">{gone && say.removed}</span>
           {gone
-            ? <><span role="status">{say.removed}</span><button onClick={(e) => { rest(e.currentTarget); void clover.putBack(of.id) }}>{say.putBack}</button></>
+            ? <button onClick={(e) => { rest(e.currentTarget); void clover.putBack(of.id) }}>{say.putBack}</button>
             : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={(e) => { rest(e.currentTarget); void clover.remove(of.id) }}>{say.remove}</button></>}
         </div>
       )}

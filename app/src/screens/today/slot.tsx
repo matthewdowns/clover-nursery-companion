@@ -80,11 +80,18 @@ export const shown = computed((): Shown | undefined => {
   if (trouble) return { is: 'trouble', one: trouble }
   return note.value && { is: 'note', one: note.value }
 })
-// What comes up without a tap, or in place of what was tapped, is said once by a screen reader. How many entries wait isn't
-// part of it, or it would be said again with each of them.
+// What comes up without a tap, or in place of what was tapped, is said once by a screen reader. How many entries wait and how
+// long something has been on aren't part of it, or it would be said again and again.
 export const asked = computed(() => {
   const what = shown.value
-  return what?.is === 'side' ? sideQuestion(itsName()) : what?.is === 'door' ? atTheDoor(what.name) : what?.is === 'same' ? twice(what.theirs) : ''
+  switch (what?.is) {
+    case 'side': return sideQuestion(itsName())
+    case 'door': return atTheDoor(what.name)
+    case 'same': return twice(what.theirs)
+    case 'still': return stillQuestion(what.one, Infinity, whose(what.one))
+    case 'note': return /^(turn|taken):/.test(what.one.id) ? what.one.words : '' // The other parent waits for it.
+    default: return ''
+  }
 })
 export const troubled = computed(() => troubleWith(clover.storage.value === 'kept' ? 0 : clover.waiting.value)?.words)
 
