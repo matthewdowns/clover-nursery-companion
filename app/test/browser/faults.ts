@@ -106,7 +106,7 @@ export async function unfair(page: Page) {
 
 // What's still being made can move a page between two pictures of it. Then it's measured again.
 export async function faint(page: Page, within = '.app') {
-  const places = () => page.evaluate((within) => [...document.querySelectorAll(`${within} :is(.page, .sheet, .body)`)].map((one) => `${one.getBoundingClientRect().top} ${one.scrollHeight}`).join(), within)
+  const places = () => page.evaluate((within) => [...document.querySelectorAll(`${within} :is(.page, .sheet, .body, button)`)].map((one) => `${one.getBoundingClientRect().top} ${one.scrollHeight}`).join(), within)
   for (let tries = 0; ; tries++) {
     const before = await places(), found = await measured(page, within)
     if (tries > 3 || await places() === before) return found
