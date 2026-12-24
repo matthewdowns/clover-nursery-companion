@@ -7,6 +7,7 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/care.ts'
 import { hardNow, helplines } from '../../words/health.ts'
+import { us } from '../../words/us.ts'
 import { CallLine, CallOthers, From, otherParents } from './told.tsx'
 
 export function Hard() {
@@ -28,3 +29,10 @@ export function Hard() {
     </Sheet>
   )
 }
+
+// Somebody to call, from the Family page. It never comes up by itself, and nothing that was logged leads here.
+export const Helplines = () => (
+  <Sheet title={us.help} kind="care helplines">
+    <div class="calls">{helplines(family.value.country).map((one) => <CallLine key={one.name} {...one} />)}</div>
+  </Sheet>
+)
