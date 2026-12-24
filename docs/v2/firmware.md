@@ -73,25 +73,25 @@ These hold for every module.
 
 ## Architecture
 
-One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`, and every tick returns quickly. Wi-Fi, the LED timing hardware (RMT) and the USB driver run on their own ESP-IDF tasks. The console reads whatever has arrived on each pass of the loop.
+One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`, and every tick returns quickly. Wi-Fi runs on ESP-IDF's own tasks. The LED timing hardware (RMT) and USB work by interrupts. The console reads whatever has arrived on each pass of the loop.
 
 ```
- ┌───────────── main loop (cooperative, ~1 kHz) ─────────────┐
- │ Power  Bus→Sensors  Lights  Time  Network  Status         │
- └──────────┬───────────────────────────────────▲────────────┘
+ ┌────────────────── main loop (cooperative) ───────────────────┐
+ │ Power  Bus→Sensors  Lights  Time  Network  Status  Console   │
+ └──────────┬───────────────────────────────────▲───────────────┘
             ▼                                   │
-     State store: latest readings, health,   Event queue: button,
-     settings (snapshot copies for readers)  time synced, power weak…
-            ▲                                   ▲
-            │                                   │
-      Console (USB)              Web server task, store task
+     State store: latest readings, health,   Event queue: the button
+     the time (snapshot copies for readers)
+            ▲
+            │
+      Web server task, store task
 ```
 
-- **State store:** holds the latest value of everything. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
+- **State store:** holds the latest readings, and how the board is doing. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
 - **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over, or when it can't be read and someone types `storage format`.
 - **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others. No task rests while it holds one, because a request may be waiting for it. The one exception is making the new file system when a parent starts over: no request needs a lock then.
-- **Event queue:** carries one-off happenings between modules, such as "button held 10 s", "time synced" or "power weak".
+- **Event queue:** carries what the button asks for: the status, or the setup hotspot.
 
 ## Modules
 
