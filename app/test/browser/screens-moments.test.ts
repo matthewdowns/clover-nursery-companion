@@ -42,7 +42,8 @@ describe('Moments', { concurrency: 4 }, () => {
     await page.getByRole('button', { name: 'Enter birth date' }).tap()
     await page.getByRole('button', { name: 'Save' }).tap()
     await page.getByText('Choose the birth date first').waitFor()
-    await page.locator('.announced input[type=date]').fill('2026-12-22')
+    await page.locator('.announced input[type=date]').fill('2026-12-23') // Not every phone's calendar refuses tomorrow.
+    await page.locator('.announced').getByText('today').waitFor()
     await page.getByLabel('Weight in pounds').fill('7')
     await page.getByRole('button', { name: 'Save' }).tap()
     await page.locator('.slot').getByText(/born December 22$/).waitFor()

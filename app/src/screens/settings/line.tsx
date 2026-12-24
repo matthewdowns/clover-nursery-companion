@@ -6,6 +6,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { shut } from '../../ui/route.ts'
 import { again, goesLater, notThis, saved, turnedDownSay } from '../../words/settings.ts'
+import { upTo } from '../join/day.tsx'
 import { last } from './keep.ts'
 
 // What a page is about. Once it's gone, for instance because another phone took it off, the page closes.
@@ -132,7 +133,7 @@ export function Blank({ type, value, say, onPick, least, most, ...frame }: Blank
   return (
     <Frame {...frame} words={say(typed ?? value)}>
       <input
-        type={type} value={typed ?? value} min={least} max={most} aria-label={frame.name} onChange={(e) => turn(e.currentTarget.value)} onBlur={done}
+        type={type} value={typed ?? value} min={least} max={most} aria-label={frame.name} onChange={(e) => turn(upTo(most, e.currentTarget.value))} onBlur={done}
         onClick={(e) => { try { e.currentTarget.showPicker() } catch { /* It opens by itself, or has to be typed. */ } }}
       />
     </Frame>

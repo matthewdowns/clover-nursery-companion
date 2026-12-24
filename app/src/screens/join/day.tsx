@@ -29,11 +29,14 @@ interface CalendarProps {
   kind: string
   type?: 'date' | 'time'
 }
+// Not every phone's calendar stops at the last day there is, so a later one becomes that one.
+export const upTo = (most: string | undefined, day: string) => (most && day > most ? most : day)
+
 export const Calendar = ({ children, value, onPick, least, most, kind, type = 'date' }: CalendarProps) => (
   <label class={`calendar ${kind}`}>
     <span>{children}</span>
     <input
-      type={type} value={value} min={least} max={most} onChange={(e) => { if (e.currentTarget.value) onPick(e.currentTarget.value) }}
+      type={type} value={value} min={least} max={most} onChange={(e) => { if (e.currentTarget.value) onPick(upTo(most, e.currentTarget.value)) }}
       onClick={(e) => { try { e.currentTarget.showPicker() } catch { /* It opens by itself, or has to be typed. */ } }}
     />
   </label>
