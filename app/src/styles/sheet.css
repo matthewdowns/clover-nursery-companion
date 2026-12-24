@@ -46,12 +46,16 @@
 .wide { width: 100%; min-height: 58px; padding: 8px 20px; border-radius: 29px; background: var(--line); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; text-wrap: balance; }
 .foot p.wide { display: grid; place-content: center; padding: 0 10px; background: none; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-align: center; text-wrap: balance; } /* Why there's no button. It's as high as one. */
 .wide.chief { background: var(--chief); color: var(--chief-ink); font-size: min(calc(19 * var(--px)), 10.5vw); line-height: calc(24 * var(--px)); }
-.also { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(136 * var(--px)), 1fr)); gap: 8px; }
+.also { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(calc(136 * var(--px)), 40%), 1fr)); gap: 8px; } /* Two in a row at most */
 .also button { min-height: 64px; padding: 8px 14px; border-radius: var(--corner); display: flex; align-items: center; gap: 10px; background: var(--line); text-align: left; text-wrap: balance; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.1px; }
 .also .icon { flex: none; }
 .also.kinds button { gap: 8px; padding-inline: 12px 8px; font-size: min(calc(15 * var(--px)), 27px); letter-spacing: -.1px; }
 @media (max-width: 340px) { .also.kinds button { font-size: calc(13 * var(--px)); letter-spacing: -.2px; } }
-@media (max-width: 539px) { .also.kinds button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.also button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-height: 500px) and (min-width: 540px) {
+  .also { grid-template-columns: repeat(auto-fit, minmax(calc(136 * var(--px)), 1fr)); }
+  .also button:last-child:nth-child(odd) { grid-column: auto; }
+}
 @media (min-height: 750px) { [data-time=night] .also button { min-height: 70px; } }
 .ways .wide { min-height: 84px; padding-inline: 10px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
 .sheet .body > .aside { margin-top: 14px; text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
