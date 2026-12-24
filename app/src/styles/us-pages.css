@@ -90,7 +90,7 @@
 .sheet.keepsake .spoken textarea::placeholder { color: var(--sheet-soft); opacity: .8; }
 .sheet.keepsake .gist small { white-space: pre-line; }
 .keepsake .spoken small { display: block; margin-top: 8px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
-.sheet.keepsake .photo { border-radius: var(--corner); }
+.sheet.keepsake .photo { width: min(100%, var(--ratio) * (100dvh - var(--top) - 300px)); margin-inline: auto; border-radius: var(--corner); } /* All of it, with the words under it in view */
 .sheet.keepsake .chips { justify-content: flex-start; padding: 0 10px; }
 .dated { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 0 10px; }
 .sheet.keepsake .chips + .dated { margin-top: 12px; }
@@ -99,7 +99,8 @@
 .picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .picker:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; }
 .choose { position: relative; display: block; min-height: 58px; border-radius: var(--corner); background: var(--line); overflow: hidden; }
-.choose img { display: block; width: 100%; }
+.choose img { display: block; width: 100%; max-height: calc(100dvh - var(--top) - 300px); object-fit: contain; }
+.sheet.keepsake:not(:has(> .foot)) .choose { background: var(--chief); color: var(--chief-ink); } /* It's what there is to do. */
 .choose > span:last-child { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; font-weight: 600; font-size: calc(17 * var(--px)); }
 .choose.has > span:last-child { position: absolute; z-index: 1; right: 10px; bottom: 10px; min-height: 48px; padding: 0 18px; border-radius: 24px; background: var(--sheet); color: var(--sheet-ink); }
 .choose:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -111,7 +112,8 @@ textarea.tale::placeholder { color: var(--sheet-soft); opacity: .9; }
 .ending div { animation: rest .4s !important; } /* The second of two quick taps on Keep it doesn't remove it. */
 .ending p { flex: 1; display: flex; align-items: center; gap: 10px; }
 .ending .blossom { flex: none; width: 34px; }
-.ending button { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
+.ending small { order: 1; width: 100%; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); animation: appear .2s .4s both; } /* Most have arrived by then. */
+.ending button { min-height: 48px; padding: 0 min(20px, 4.4vw); border-radius: 24px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .handover section + section { padding-top: 26px; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 12%, transparent); }
 .handover section > * + * { margin-top: 14px; }
 .sheet.handover .aside { padding: 0 10px; text-align: left; }

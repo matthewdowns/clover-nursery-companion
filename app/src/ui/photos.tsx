@@ -104,7 +104,7 @@ export function Photo({ name, by, text, large = false }: Props) {
   const { width, height } = photoSize(name) ?? { width: 4, height: 3 }
   const missing = clover.photos.names.value?.has(name) === false
   return (
-    <span class={`photo ${missing ? 'elsewhere' : ''}`} style={{ aspectRatio: `${width} / ${height}` }}>
+    <span class={`photo ${missing ? 'elsewhere' : ''}`} style={{ '--ratio': width / height }}>
       {url && <img src={url} alt={text || photoWords.alt} />}
       {missing && <span>{photoWords.elsewhere(holder(by))}</span>}
     </span>

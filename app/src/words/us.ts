@@ -208,10 +208,10 @@ export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, lo
 
 // ---- Firsts and photos ----
 
-export const kept = { keep: 'Save', keeping: 'Saving…', change: 'Edit', remove: 'Delete', removed: 'Deleted', putBack: 'Restore', missing: 'No longer available' } as const
+export const kept = { keep: 'Save', keeping: 'Saving…', change: 'Edit', remove: 'Delete', removed: 'Deleted', putBack: 'Restore', missing: 'No longer available', by: (name: string) => `Added by ${name}` } as const
 
 export const first = {
-  name: 'Milestone', title: 'Title', what: 'Title', day: 'Date', time: 'Add time', note: 'Note', hint: 'Add a note',
+  name: 'Milestone', title: 'Title', what: 'Add a title', day: 'Date', time: 'Add time', note: 'Note', hint: 'Add a note',
 } as const
 
 // Where a title can start, by the months from which it isn't strange to read. Nothing here is ever counted or ticked off.
@@ -233,13 +233,13 @@ export const photo = {
   // Handing them over
   send: (to: string) => `Send photos to ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} on this phone` : 'No photos on this phone'),
-  how: (to: string) => `Export a file and send it to ${to}. On their phone, open this page and tap Import.`,
-  all: (n: number) => `All ${n}`,
-  fresh: (n: number) => `${n} new`,
-  make: 'Export', making: 'Exporting…', made: 'Saved to this phone’s downloads',
-  from: (by: string) => `From ${by}`,
+  how: (to: string) => `Export a file and send it to ${to}. On their phone, open this page and tap Import photos.`,
+  all: (n: number) => `All ${many(n, 'photo')}`,
+  fresh: (n: number) => `${n} not exported yet`,
+  make: 'Export photos', making: 'Exporting…', made: 'File saved to this phone’s downloads',
+  from: (by: string) => `Photos from ${by}`,
   elsewhere: (n: number, some: boolean, by: string) => (n ? `${many(n, 'photo')} from ${by} not on this phone` : some ? `All photos from ${by} are on this phone` : 'No photos'),
-  take: 'Import', taking: 'Importing…',
+  take: 'Import photos', taking: 'Importing…',
 } as const
 // What came of a file that was chosen
 export function tookIn({ added, known, strange }: { added: number; known: number; strange: number }) {

@@ -7,7 +7,7 @@ import { open } from '../../ui/route.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { ItsChild, Whose } from '../../ui/whose.tsx'
-import { photo as say, together, writtenAt } from '../../words/us.ts'
+import { photo as say, together, us, writtenAt } from '../../words/us.ts'
 import { useOnce } from './acts.ts'
 import { HandOver } from './handover.tsx'
 import { atTop, Ending, Keep, Missing, useEntry } from './kept.tsx'
@@ -53,7 +53,7 @@ function Page({ id: known }: { id: string }) {
   }
   const to = together(others.value.map((each) => each.name))
   return (
-    <Sheet title={say.name} kind="keepsake" foot={file && <Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
+    <Sheet title={us.photo[0]} kind="keepsake" foot={file && <Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
       <Chosen file={file} choose={(next) => { setWrong(''); choose(next) }} />
       {file && caption()}
       {file && <Whose value={on} onChange={put} both />}

@@ -6,7 +6,7 @@ import { clover, entries, family, keep, local, now, recall } from '../../state.t
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView, ItsChild } from '../../ui/whose.tsx'
 import { refused } from '../../words/trouble.ts'
-import { first as say, firstsFor, writtenAt } from '../../words/us.ts'
+import { first as say, firstsFor, us, writtenAt } from '../../words/us.ts'
 import { clockTime, fullDate } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { useOnce } from './acts.ts'
@@ -93,7 +93,7 @@ export function First({ id: known }: { id: string }) {
   const used = entries.value.flatMap((each) => (each.kind === 'first' && childrenOf(each).includes(its?.number ?? 1) ? each.d.title ?? [] : []))
   const at = when(draft)
   return (
-    <Sheet title={say.name} kind="keepsake" foot={<Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
+    <Sheet title={one ? say.name : us.first[0]} kind="keepsake" foot={<Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
       {one ? <ItsChild entry={one} /> : <InView />}
       <Write name={say.title} hint={say.what} value={draft.title} most={most} onType={(title) => put({ title })} />
       {!draft.title && (

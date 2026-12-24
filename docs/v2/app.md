@@ -477,7 +477,8 @@ It begins with the last thing one parent said to the other, in the look's large 
 - **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. The flowers light up." is only said if they do. A message can come after, and so can *Unsend*. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
 - Under *Hand off to Ash* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
-- While Clover is paused, the ages and *Milestone* stay away here too.
+- While Clover is paused, the ages and *Add milestone* stay away here too.
+- **The page of a milestone or a photo** says who added it, beside *Edit* and *Delete*, and "Not synced" until Clover has it.
 
 **A letter** is written on paper with nothing else on the screen. *Continue* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. *Save letter* says "Letter saved" once Clover has it, and when it opens. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
 
@@ -676,7 +677,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 13. Comparison with other babies, or between twins
 14. Which parent did more
 
-**Support,** in Family, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
+**Helplines,** in Family, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
 
 - US: National Maternal Mental Health Hotline 1-833-852-6262, 988, Postpartum Support International 1-800-944-4773
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
