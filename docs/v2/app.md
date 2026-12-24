@@ -697,17 +697,17 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 A page for each month, newest first, in the large letters of the phone's look, with no controls until you touch a page. It's made like a printed book: one strong picture on each page, and quiet paper under it. Only parents see it.
 
-**The cover** is cloth in the look's colour, with Wren's name, the date they came, and the dedication the parents wrote, or a quiet "Write a dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
+**The cover** is cloth in the look's colour, with Wren's name, the date they came, and the dedication the parents wrote (up to 400 characters), or a quiet "Add a dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
 
-**A month's page,** starting on the day of the month Wren was born. It's called "The third month", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest.
+**A month's page,** starting on the day of the month Wren was born. It's called "Month 3", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest. After a birth in the small hours, before the family's day begins, the first page also has what was saved on the day before.
 
 1. The picture: every day of the month in this phone's look, with the month's name and its dates
-2. One line the family writes. Once the month is over, a blank ruled line stands there until they do, and opens it. If both parents write one at the same time, both stay
-3. Firsts, newest first
+2. The family's note for the month, up to 2,000 characters. Once the month is over, a blank ruled line stands there until they write one, and opens it. If both parents write one at the same time, both stay
+3. Milestones, newest first
 4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
-5. Kept days, each as its own small picture
-6. Up to 6 photos on this phone, first of all those with words, and "One more photo is on Robin's phone."
-7. "Nine baths, 23 walks and two new foods: pear and oats." Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
+5. Saved days, each as its own small picture
+6. Up to 6 photos on this phone, first of all those with a caption, and "1 more photo on Robin's phone"
+7. "9 baths, 23 walks and 2 new foods: pear and oats". Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
 
 **The pictures** are drawn from what was really logged, as in Today and Days. Each has to be good enough to hang on a wall:
 
@@ -721,47 +721,47 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 
 | Keepsake | What it is |
 | --- | --- |
-| **Firsts** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
-| **Letters** | [To Wren or to each other](#us), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. Says "It isn't locked. It's only waiting." |
-| **Hearts** | One tap in Us, with an optional 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
-| **Kept days** | Any day's picture, kept in the Book with one line |
-| **On this day** | At most one note a day, one, two, three or six months later and every year: a first, a kept day or a letter to a child. Never a care entry |
-| **The first year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
-| **Printed book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
+| **Milestones** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
+| **Letters** | [To Wren or to each other](#family), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. "Anyone here can open it early." |
+| **Hearts** | One tap in Family, with an optional message of 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
+| **Saved days** | Any day's picture, saved in the Book with a caption of up to 100 characters, or without one |
+| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, a saved day or a letter to a child. Never a care entry |
+| **First year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
+| **Printed Book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
-**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). The question names the month as its page does: "One line to remember the third month by?" It doesn't happen at night or while Clover is paused. After *Not now* it isn't asked again, and the next time the page has its ruled line like any other.
+**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). The question is "Add a note for month 3?" It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. After *Not now* it isn't asked again, and the next time the page has its ruled line like any other.
 
 | When | What the Book shows |
 | --- | --- |
-| Still waiting, or no birth date | The cover, and "The first page starts the day they come." |
+| Still expecting, or no birth date | The cover, and "The Book starts on the birth date." |
 | The first days, or a month that isn't over | One page with the days there are, and "Since December 5, 2026" |
 | A month from before Clover | Its name, and whatever was kept in it |
 | Something kept from before the birth | A last page, "Before Wren" |
-| Paused | The cover, and "The Book is resting. Everything in it is kept." |
-| Clover is out of reach | What the phone has, and "Some of this isn't on this phone yet. It comes as soon as Clover is back." |
+| Paused | The cover, and "The Book is hidden while Clover is paused." |
+| Clover is offline | What the phone has, and "Clover is offline. Some of this isn't on this phone." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 
 **Its sheets,** each of which can be linked to:
 
 | Address | What it is |
 | --- | --- |
-| `cover` | The dedication, the way to the first year and the printed book, and how to read the picture |
-| `month/3`, `month/3/line` | A page to work on, or straight to its line. `month/0` is the time before the birth |
+| `cover` | The dedication, the way to the first year and the printed Book, and how to read the picture |
+| `month/3`, `month/3/line` | A page to work on, or straight to its note. `month/0` is the time before the birth |
 | `poster/3`, `poster/year`, `poster/2026-12-18` | A month, the first year or a single day as a picture to save or print |
-| `keep/2026-12-18` | Keeping that day with one line, or changing the line. From the end of the day's page in Days, or from a month's page |
-| `printed` | The printed book |
+| `keep/2026-12-18` | *Add this day to the Book*, or change its caption. From the end of the day's page in Days, or from a month's page |
+| `printed` | The printed Book |
 
 **Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day.
 
-- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To put it in your photos, press and hold the picture."
-- *Print* opens the phone's own print dialog. For the printed book, the iPhone's Home Screen app adds "If no printer appears, open Clover in Safari and print it there."
+- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To save it to your photos, press and hold the picture."
+- *Print* opens the phone's own print dialog. For the printed Book, the iPhone's Home Screen app adds "No printer listed? Open Clover in Safari and print from there."
 - A printed page is 182 mm wide, and at most 264 mm high on A4 and 240 mm on Letter. Safari enlarges every page to the width of the paper, so less fits on Letter than its size suggests.
 - No picture, letter or graph is cut in half. This is checked in Chrome and in the Mac's own WebKit.
 - Saving and printing from a real phone are `[UNTESTED]`.
 
 **Speed.** Two years are about 23,000 entries. A month is read from the phone when its page comes near, counted, and let go. Its picture is drawn out of sight a few days at a time, and only the pictures near the screen are kept.
 
-**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. The other parent's phone shows "A photo on Robin's phone". "Send photos to Ash" makes a file to share by hand, with all of them or only those added since the last file. The same page on Ash's phone takes it in. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
+**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. A photo is dated by the time inside its file, so it lands on the month it was taken in. A deleted one leaves the phone after 30 days. The other parent's phone shows "Photo on Robin's phone". *Send photos to Ash* makes a file to share by hand, with all of them or only those added since the last file. The same page on Ash's phone takes it in. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
 
 ## Settings
 
