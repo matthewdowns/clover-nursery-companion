@@ -765,35 +765,35 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 
 ## Settings
 
-The last page of a notebook: small printed words, and what the family chose in large letters on dotted lines. The first page already answers: "Robin, Ash and Jo", "Everything but solids", "Quiet from 10 pm to 6:30 am". Most people never open a line. A dotted line is a blank, and it's filled in where it stands.
+The last page of a notebook: small printed words, and what the family chose in large letters on dotted lines. The first page already answers: "Robin, Ash and Jo", "All except solids", "Quiet hours 10 pm to 6:30 am". Most people never open a line. A dotted line is a blank, and it's filled in where it stands.
 
 | Row | Holds |
 | --- | --- |
-| **Family** | Names, birthdays, due date, country, units, day start, phone numbers, how we do things. Last: Pause Clover |
-| **People and phones** | Who is in, helper codes, what a helper may do and until when, remove, and [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
+| **Family** | Names, birthdays, due date, country, units, day start, contacts, care notes. Last: *Pause Clover* |
+| **People and phones** | Who is in, helper codes, what a helper may do and until when, *Remove*, and *Integrations*: [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
 | **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
-| **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
+| **Lights and quiet hours** | Quiet hours, *Night light* and its brightness, *Light during feeds* |
 | **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
-| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Look inside" |
-| **Your data** | Last copied to this phone, download everything, restore, start over |
+| **Device** | "No problems found", or the most important problem and its fix, such as "Low power" and "Try another charger or cable." Numbers sit behind *Diagnostics* |
+| **Your data** | What's stored where, *Download backup*, *Download spreadsheet*, *Restore from a backup*, *Reset Clover* |
 
 Everything a family sets is shared, except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
 
-**A change is kept at once,** without a button, and "Saved" appears next to it once Clover has it. If Clover turns it down, the old value comes back and says why. Out of reach, what the family shares waits on the phone. What only Clover can change (who's in, keys, quiet hours, lights) has no dots then, and one sentence says so.
+**A change is kept at once,** without a button, and "Saved" appears next to it once Clover has it. If Clover turns it down, the old value comes back with "Not saved. Try again." While Clover is offline, what the family shares waits on the phone as "Not synced yet". What only Clover can change (who's in, keys, quiet hours, lights) has no dots then, and one line says "Clover is offline. Connect to change this."
 
-**Two phones at once** keep both changes. Only if they changed the same thing does the later one count. What's taken out of a list leaves "Removed Bottles. Put back" in its place.
+**Two phones at once** keep both changes. Only if they changed the same thing does the later one count. What's taken out of a list leaves "Removed Bottles" and *Undo* in its place.
 
-**Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then, but it keeps the copy it has. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
+**Removing a phone** is a step of its own that says what stays and what goes: "The phone loses access, but keeps the copy it already has. Entries by Ash are kept." The last parent's phone says "The last parent's phone can't be removed." instead of having a button. A flower is lit while that person has Clover open.
 
-**A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. Once the key is made, the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
+**Integrations** is where a key is made. *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. *Create key* shows it: "The key is shown once." Then the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. *Revoke key* ends it. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
-**Lights and quiet hours** also has how high Clover hangs above the sea, because the CO₂ reading depends on it, the temperatures the family likes, and "This Clover has no lights". If the temperature seems off, put another thermometer beside Clover and write down what it says there. Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
+**Lights and quiet hours** also has "Altitude", because the CO₂ reading depends on it, "Temperature range", which is the family's own band for the room, and *No lights connected*. If the temperature seems off, put another thermometer beside Clover and enter what it shows under "Reading on another thermometer". Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
-**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every parent's phone. Growth, the page for the doctor and the helper's page still say how old, in case a doctor asks. Logging still works.
+**Pause Clover:** "Hides ages, milestones and memories on all phones. Your data is kept." One tap, no question, and *Resume* ends it. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the Doctor report and the helper's page still say how old, in case a doctor asks. Logging still works.
 
-For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: on the page for the doctor, in Growth, and with the numbers a helper may need.
+For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: in the Doctor report, in Growth, and with the contacts a helper may need.
 
 ## Signature moments
 
@@ -801,15 +801,15 @@ Any tap ends one. None delays logging, and none is the only way to learn somethi
 
 With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms or less.
 
-1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it. On *This one*, both do for 3 s. They're as bright as for a heart: much dimmer, and peony and marigold are the same red there.
+1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it. On *Continue*, both do for 3 s. They're as bright as for a heart: much dimmer, and peony and marigold are the same red there.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
-3. **They're here.** *Once for each child.* The birth card ends with *Hello, Wren*. Then the sun comes up over the land in 3.2 s, or the bud on the dial opens in 2.6 s and makes room for the day. Blocks shows the day's blocks at once. The real flowers rise to 25 % for 8 s, unless it's quiet hours.
-4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
+3. **The birth.** *Once for each child.* The birth card ends with *Hello, Wren*. Then the sun comes up over the land in 3.2 s, or the bud on the dial opens in 2.6 s and makes room for the day. Blocks shows the day's blocks at once. The real flowers rise to 25 % for 8 s, unless it's quiet hours.
+4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* removes it the way it came.
 5. **Looking back.** *A drag across the picture.* The day follows the finger, light and all. On letting go it lands on now in half a second.
-6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. The buttons work from the first moment.
-7. **While you slept.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Two feeds and a diaper in the night. The room stayed comfortable." The second part needs readings for 90 % of the night. If only the other parent was up, it's "Ash had this one. Two feeds and a diaper.", at most once a week. The page behind it then ends with *Send a heart*.
+6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. It plays at most the last 12 hours. The buttons work from the first moment.
+7. **Last night.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Last night: 2 feeds and 1 diaper". If only the other parent was up, it's "Last night, logged by Ash: 2 feeds and 1 diaper", at most once a week. The page behind it then ends with *Send a heart*.
 8. **Dusk and first light.** *The day's two edges.* When night begins with the app open and idle for 10 s, the colours sink to black over 4 s and the buttons grow. A touch finishes it, and an app opened at night opens already dark. On the first open after quiet hours, the colours come back over 1.2 s.
-9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "One line to remember the third month by?" *Not now* is equal in size, and it's never asked again.
+9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "Add a note for month 3?" *Not now* is equal in size, and it's never asked again.
 
 ## Design
 
