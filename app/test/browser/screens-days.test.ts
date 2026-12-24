@@ -5,6 +5,8 @@ import type { Page } from 'playwright-core'
 import type { Entry, Kind } from '../../src/core/index.ts'
 import type { Demo } from '../../demo/open.ts'
 import { demo, visit } from './demo.ts'
+import { faint } from './faults.ts'
+import { patience } from './phone.ts'
 
 const phone = { width: 390, height: 844 }
 async function open(page: Page, address: string, state = 'usual') {
@@ -283,6 +285,26 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('heading', { name: 'Growth' }).waitFor()
     await sheet(page).locator('.graph').waitFor()
   }))
+
+  // An address opens its page over Today, so this goes by the tab: the ground below the Book has a colour of its own.
+  for (const look of ['hills', 'bloom', 'blocks'] as const) {
+    for (const time of ['2026-12-22T14:10', '2026-12-22T20:40', '2026-12-23T02:40']) {
+      test(`what was just saved can be read above the baby book, in ${look} at ${time.slice(11)}`, { timeout: 60_000 * patience }, () => visit({ ...phone, look }, async (page) => {
+        page.setDefaultTimeout(5000 * patience)
+        await page.goto(`${demo}?at=${time}&state=usual#/book`)
+        await page.getByRole('button', { name: 'Add to month 3' }).first().tap()
+        await tap(page, 'Milestone')
+        await tap(page, 'First laugh')
+        await tap(page, /^Save/)
+        await page.locator('.passing').getByText('First laugh').waitFor()
+        await page.evaluate(() => { const now = performance.now(); performance.now = () => now }) // So that it stays until it's measured
+        await sheet(page).getByText('Added by Robin').waitFor()
+        await tap(page, 'Close')
+        await sheet(page).locator('.passing').getByRole('button', { name: 'Undo' }).tap({ trial: true }) // Nothing lies over it.
+        assert.deepEqual(await faint(page, 'dialog[open] .passing'), [])
+      }))
+    }
+  }
 
   test('a page that changed something says so when it has closed, and Undo takes back only that', () => visit(phone, async (page) => {
     await open(page, 'doctor')
