@@ -161,6 +161,7 @@
 [data-size=large] .helper .helps button { flex-basis: calc(50% - var(--gap)); min-height: 56px; padding: 8px; font-size: min(calc(16 * var(--px)), 28px); line-height: 1.15; }
 [data-size=large] .helper .callbar a { padding: 0 10px; font-size: min(calc(18 * var(--px)), 28px, 6.9vw); line-height: 1.1; }
 @media (max-width: 374px) { :root:not([data-size=usual]) .helper .callbar .icon { display: none; } }
+@media (max-width: 429px) { [data-size=large] .helper .callbar .icon { display: none; } } /* The whole name, also in a phone's wide letters */
 [data-size=large] .helper .leaflet { font-size: min(calc(20 * var(--px)), 36px); line-height: 1.4; }
 [data-size=large] .helper .leaflet :is(h2, .howto.short p) { font-size: min(calc(38 * var(--px)), 13cqw); line-height: 1.1; }
 [data-size=large] .helper .leaflet h3 { font-size: min(calc(22 * var(--px)), 38px); line-height: 1.2; }

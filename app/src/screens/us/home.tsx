@@ -36,7 +36,7 @@ export function Hills({ lights, children }: Props) {
   const scene = (canvas: HTMLCanvasElement, w: number, h: number) => {
     const part = (name: string) => canvas.parentElement!.querySelector<HTMLElement>(name)!
     const feet = part('.family')
-    return sceneOf(w, h, part('.spoken').offsetHeight, h - feet.offsetTop - feet.offsetHeight, lights)
+    return sceneOf(w, h, part('.spoken').offsetHeight + 12, h - feet.offsetTop - feet.offsetHeight, lights)
   }
   const land = usePicture((canvas) => (ctx, w, h) => {
     const one = scene(canvas, w, h)
