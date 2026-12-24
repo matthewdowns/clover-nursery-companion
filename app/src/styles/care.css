@@ -249,6 +249,7 @@
 .sheet .parts h3 { padding: 0 0 2px; color: inherit; font-weight: 700; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
 .care .parts > * + * { margin-top: 16px; }
 .care .parts > .from { margin-top: 6px; }
+.care .parts > .early { padding: 0; }
 .care .parts:is(.on, .back) { animation: turn-day .26s cubic-bezier(.2, .8, .2, 1); }
 .care .parts.back { --from: -18px; }
 @keyframes turn-day { from { opacity: 0; transform: translateX(var(--from, 18px)); } }
