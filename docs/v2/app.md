@@ -453,40 +453,40 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 - Either parent can start, stop, switch or fix it, from any phone.
 - One feed and one sleep can run at once for each child, and one pump. A bath, tummy time and the family's own things run beside them. Starting a feed during a sleep asks nothing; the receipt offers *End sleep*.
-- **While running:** *Stop* and *Switch* are in Today. Entry adds "It started" and "It ended", 5, 10 or 15 minutes ago, and a tap on a time types it.
-- **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
-- **Forgotten:** after 1 hour for a feed or pump and 14 hours for a sleep, Today asks "Still feeding? Started 1 h ago." *Yes* keeps it quiet for 2 hours. *It ended* opens the entry, where its end can be set and *Remove* is. Clover never ends a timer by itself.
+- **While running:** *Stop* and *Switch* are in Today. Entry adds that it started, or ended, 5, 10 or 15 minutes earlier, and a tap on a time types it.
+- **Stopped by accident:** the receipt offers *Resume*, which reopens the same entry.
+- **Forgotten:** after 1 hour for a feed or pump and 14 hours for a sleep, Today asks "Still feeding? Started 1 h ago". *Yes* keeps it quiet for 2 hours. *No* opens the entry, where its end can be set and *Delete* is. Clover never ends a timer by itself.
 - Elapsed time shows minutes, not seconds, counted by the clock from the start: at 12:43, a nap that began at 11:23 is 1 h 20 min, whatever the seconds say. The first minute lasts its 60 seconds.
 
-**"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
+**Handoff,** in Family, tells the other parent what they need to take over. There's no rota and no total.
 
-1. Robin taps *Your turn* and can add one line: "Bottle's in the fridge door."
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, for a day at most, and until then Robin can take it back.
-3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Got it*.
-4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
+1. Robin opens *Handoff*, can add a note, "Bottle's in the fridge door.", and taps *Hand off to Ash*.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash is online" or "Ash sees this in the app". The note, "Robin: “Bottle's in the fridge door.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
+3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept*.
+4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
 
-**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash changed Wren at 12:51 pm.", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
+**While you were away** is a note without a tap from anyone: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash logged a wet diaper at 12:51 pm", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "+4 more", then *Add entry*. The note about the night opens the same page, called "Last night".
 
 ## Family
 
-A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "11 weeks of Wren".
+It begins with the last thing one parent said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "Wren, 11 weeks".
 
-- **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
-- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Ash's flower is glowing." is only said if they do. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
-- **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does everyone who still waits for the baby.
-- Below are *Letter*, *First*, *Photo* and *Note*, the letters so far, *For you*, and "Jo is helping until 6:00 pm".
-- While Clover is paused, the ages, the firsts and the letters that open stay away here too.
+- **The parents' flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "online" is under Ash's while Ash has Clover open.
+- **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Ash's light is on" is only said if they do. A message can come after, and so can *Unsend*. With two other parents, each of the two real flowers takes the colour of one.
+- **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
+- Below are *Letter*, *Milestone*, *Photo* and *Note*, *All letters* once there is one, *Support*, and "Jo has access until 6:00 pm".
+- While Clover is paused, the ages and *Milestone* stay away here too.
 
-**A letter** is written on paper with nothing else on the screen. *Next* folds the paper into the writer's flower, petal by petal, and there it asks when it opens. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
+**A letter** is written on paper with nothing else on the screen. *Next* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
 
-- A draft stays on the phone until the letter is kept, so a closed app loses nothing.
+- A draft stays on the phone until the letter is saved, so a closed app loses nothing.
 - A letter for a birthday opens at 8 am. Until the birth, ages count from the due date.
 - One for the next night feed is told in Today at night. All others wait for the morning.
 - A letter to Ash stays a surprise. Ash's phone doesn't list it before it opens.
 
 ## More than one child
 
-For twins, and for a newborn with an older one. Nothing may be logged for the wrong child, and if it was, one tap puts it right. A family with one child sees none of this: no switch, no name in a button, no new row.
+For twins, and for a newborn with an older one. Nothing may be logged for the wrong child, and if it was, one tap corrects it. A family with one child sees none of this: no switch, no name in a button, no new row.
 
 **Today has a shelf for each child,** with all their buttons under their name. There is no child to choose first, so there's nothing to forget at 3 am.
 
@@ -497,29 +497,29 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 - **The shelves never trade places.** Child 1 is always on top, whoever is in the picture, because hands learn places.
 - The feed button says what a tap does and why now: "Left, fed 1 h 15". Its accessible name says it all: "Feed Wren, left side, fed 1 h 15 ago".
-- *The other side* and *A bottle* are one tap further: the receipt offers them first.
+- The other side and a bottle are one tap further: the receipt has *Change to right* and *Change to bottle* first.
 - Under the feed button are the two kinds that the family chose in Settings, for everyone the same. Pumping and hearts are nobody's in particular, so they stand on a line above the shelves.
 - While one of them feeds on the left, the other's button offers the right, and it does so for an hour afterwards.
 - A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.
 - At night the picture gives up its height until every button is at least 66 px high. With three children on a phone under 640 px high, the page scrolls. On its side, the shelves scroll beside the picture.
 
-**Receipts:** one for each child, and each names whose it is: "Wren, left side". *Undo* takes back only that one. *Lark too* writes the same down for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
+**Receipts:** one for each child, and each names whose it is: "Wren, left side". *Undo* removes only that one. *+ Lark* logs the same for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
 
 **In an entry,** the first row is *Wren · Lark · Both*. One tap gives the entry to the other one. If each has a feed or a sleep running, the two trade. *Both* isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
 
 **Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago."
 
-**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the visit sheet. Each has the same switch on top, and the name wherever somebody might print or show it. First days is about whoever is new, and the page for a hard time about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
+**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the Doctor report. Each has the same switch on top, and the name wherever somebody might print or show it. *What to expect* is about whoever is new, and *Help and support* about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and a helper's own entries, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 
 **The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
 
-**Us** is about all of them: "11 weeks of Wren and Lark", counted since everyone was here. *Your turn* has the three facts of each side by side under their names, and says whose medicine that was. A letter is to one of them. A first or a photo can belong to both.
+**Family** is about all of them: "Wren and Lark, 11 weeks", counted since everyone was here. *Handoff* has the three facts of each side by side under their names, and says whose medicine that was. A letter is to one of them. A milestone or a photo can belong to both.
 
 **The helper's page** holds everyone at once, each with their three facts and their buttons right under them. A button says whose it is to anyone who hears it. There's no switch, except for the few things that a helper logs less often.
 
-**Two who look alike,** born within a month of each other, can have a line under their names: "How do you tell them apart?" "Green hat". At most 24 letters. It shows on the helper's page and wherever a child is chosen.
+**Two who look alike,** born within a month of each other, can have a line under their names. "How to tell them apart" asks for it, with "Green hat" as an example. At most 24 letters. It shows on the helper's page and wherever a child is chosen.
 
-**Adding one:** in setup, with "Twins? Add the other one" under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, "Another child" in Settings, Family asks for a name, and whether they're here. If that was a mistake, it can be undone there for a day, as long as nothing was written down for them. While a family waits for two, Today names both.
+**Adding one:** in setup, with *Add a twin* under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, *Add a child* in Settings, Family asks for a name, and whether they're born. "Added by mistake? Remove" is there for a day, as long as nothing was logged for them. While a family expects two, Today names both.
 
 They're never charted together, and no sentence sets one beside the other.
 
