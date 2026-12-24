@@ -283,7 +283,7 @@ Night is the same screen with the lights off: black, amber and dim. Every button
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
 - **About 25 words at most** outside the buttons, unless something is wrong.
-- During one's own breastfeed, in one feed a night, in the slot: "Avoid feeding on a couch or armchair when tired" `[REVIEW]` It opens *Safe sleep*, a sheet that says why, with a button to call the other parent. While they have Clover open, *Hand off to Ash* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
+- During one's own breastfeed, in one feed a night, in the slot: "Avoid feeding on a couch or armchair when tired" `[REVIEW]` It opens *Safe sleep*, a sheet that says where not to fall asleep and what to do in bed, with a button to call the other parent. While they have Clover open, *Hand off to Ash* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
 
 The phone's own sleep turns the screen off.
 
@@ -379,7 +379,7 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | --- | --- |
 | **Breast** | Switching sides stays in the same feed (`switch`). An optional latch note |
 | **Bottle, tube** | Units are for display only: always send ml. Contents carry over. A tube feed looks equal to every other feed |
-| **Solids** | Foods as a list, and how it went. The app works out a first time. The reaction field always shows `reaction(country)` and the doctor's button, whatever is typed. US: "Trouble breathing or swallowing, swollen lips or tongue, or unusual sleepiness: call 911." The UK has its own words, with 999. Never "safe" `[REVIEW]` |
+| **Solids** | Foods as a list, and how it went. The app works out a first time. The reaction field always shows `reaction(country)` and the doctor's button, whatever is typed. US: "Call 911 if your baby has trouble breathing or swallowing, has swollen lips or a swollen tongue, or is unusually sleepy." The UK has its own words, with 999. Never "safe" `[REVIEW]` |
 | **Pump** | Left and right amounts, or the total on one side if both went into one bottle, and whether the milk was stored for later |
 | **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows which colours are worth a call to the doctor, a line for each: white or light gray, and red or black like tar (`coloursWorthACall`). Picking one of them opens the phone numbers below `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
@@ -390,8 +390,9 @@ An entry can name [more than one child](#more-than-one-child).
 
 **Diaper card** (`diaperCard`), in Entry for every wet diaper and in *What to expect*, never set off by what was logged `[REVIEW]`:
 
-- UK: no pee for 12 hours means 999 or A&E.
-- US: "When to call the doctor now: one of these signs of dehydration is enough", then a line for each: no pee for more than 8 hours, dark pee, a very dry mouth, no tears when crying.
+- UK: "Call 999 or go to A&E if Wren hasn't peed in the past 12 hours." Up to day 2 it also says that only 2 or 3 wet nappies are likely in the first 48 hours, and to call the midwife or 111 if someone is worried.
+- US: "Signs of too little water in the body (dehydration)", then "Call the doctor right away if you see even one of these:" and a line for each: no pee for more than 8 hours, dark pee, a very dry mouth, fewer tears than usual.
+- US, up to day 4: more than 8 hours without pee means a call within 24 hours. The other three stay "right away".
 
 ### Medicine
 
@@ -402,7 +403,7 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 - **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged Tylenol at 2:10 pm. Did you give it a second time?" with *No, it's already logged* and *Yes, log it* in place of *Save dose*. With another name the question is "Did you give Vitamin D as well?" "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
 - **Clover offline,** by the list, or above Save once the form is open: "The Clover box is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
 - **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
-- **At the foot:** "Gave too much, or the wrong medicine?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
+- **At the foot:** "Gave too much, or the wrong medicine?" with Poison Control 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken up (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure or it was more paracetamol or ibuprofen than the packet says. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
 - Below what was given it says "Clover doesn't know when the next dose is allowed. Read the label or ask the doctor." Nothing else speaks of a next dose, and the words "safe", "due" and "too soon" never appear.
 
 ### Temperature
@@ -412,15 +413,23 @@ An age card goes with every reading. It depends on the baby's age and **never on
 US card, under 3 months `[REVIEW]`:
 
 > **100.4 °F (38 °C) or higher: call the doctor right away, day or night.**
-> Also call the doctor right away at 99 °F (37.2 °C) or higher under the arm.
-> Also call the doctor right away for a reading under 96.8 °F (36 °C) that doesn't go up with warming.
-> Don't give fever medicine before a doctor has seen Wren.
-> If how Wren looks or acts isn't normal, call now, whatever the reading.
+> Also call the doctor right away if a temperature taken under the arm is 99 °F (37.2 °C) or higher.
+> Also call the doctor right away if the temperature is under 96.8 °F (36 °C) and doesn't go up after you warm Wren. A temperature taken in the bottom (rectal) is the most accurate.
+> Don't give Wren any fever medicine before a doctor has seen Wren.
+> If Wren starts to look or act in a way that isn't normal, call the doctor right away, even if the temperature is normal.
 > **[Call Wren’s doctor]**
 
 The family's own scale comes first. The UK card is written separately, with its own numbers (38 °C under 3 months means 999 or A&E), what to do about a low reading, and a line about the MenB vaccine `[REVIEW]`. Any other country shows "Call the doctor for any temperature that worries you." and "Health information isn't available for your country." A family that hasn't said where it lives gets the first of the two, then "Choose your country to see phone numbers" with *United States* and *United Kingdom*.
 
-All health texts sit in one file, `src/words/health.ts`, with their source, country, link and the date they were checked, and a tap on "From the NHS" shows the pages. Each was compared with its page on December 23, 2026, and what no source says was left out. That isn't an approval: no pediatrician has read them yet, so each one keeps its `[REVIEW]`. A card older than 12 months shows "Checked on" and its date.
+All health texts sit in one file, `src/words/health.ts`, with their source, country, link and the date they were checked, and a tap on "From the NHS" shows the pages. Each was compared with its page on December 24, 2026, and what no source says was left out. Where two pages differ, the more careful one counts. That isn't an approval: no pediatrician has read them yet, so each one keeps its `[REVIEW]`. A card older than 12 months shows "Checked on" and its date.
+
+A sign has the same words and the same thing to do on *When to call the doctor* and *What to expect*. Waking is the one that's easy to mix up `[REVIEW]`:
+
+- In the first month, a sleepy newborn may have to be woken for feeds. The page says after how many hours.
+- One who used to wake up to eat, and now has to be woken: call the doctor right away.
+- One who's hard to wake up: go to the emergency room.
+- One who can't be woken up: call 911.
+- In the UK, one who used to wake up for feeds, or starts to refuse them, needs an urgent GP or midwife appointment or 111. Hard to wake up is 999 or A&E.
 
 ### Time
 
@@ -694,9 +703,10 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 - US: National Maternal Mental Health Hotline 1-833-852-6262, 988, Postpartum Support International 1-800-944-4773
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
+- Each says who answers, when, and what it costs, where its page says so.
 - Anywhere else: [findahelpline.com](https://findahelpline.com), which lists them by country
 
-**Parent support,** in More, opens a plain page with no logging `[REVIEW]`. US: "If you need a break:" and then three numbered steps, "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add phone numbers* is at the end.
+**Parent support,** in More, opens a plain page with no logging `[REVIEW]`. US: "If you need a break:" and then three numbered steps, "Lay Wren face up in an empty crib. Leave the room. Take a break for 10 to 15 minutes, even if Wren cries." The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "Never shake a baby, even when you're very upset or angry." Nothing is recorded. Without a number for the other parent or the doctor, *Add phone numbers* is at the end.
 
 ## Growth
 
@@ -706,7 +716,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 - Home and visit weights have different marks and separate lines, because scales differ. The key under the graph says what it shows: "Weight by age", "At the doctor", "At home". It's on paper too, in the printed Book.
 - A tap on a point, or the arrow keys, puts its number above the graph, with "At 10 weeks, Dec 18, at home". *Show list* opens any of them, to edit or delete it.
 - "Weight percentile from your doctor" is optional text beside the point. With several measures it's of the first one, and it stands only with that one.
-- Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
+- Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight in the first days after birth. At the first checkup, the doctor weighs Wren to see if Wren is getting enough milk." In the UK it's a midwife or health visitor who helps. `[REVIEW]`
 - Clover never asks for a weight.
 
 ## The Book

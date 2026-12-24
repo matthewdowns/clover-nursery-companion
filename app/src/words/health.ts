@@ -58,7 +58,6 @@ const us = {
   dehydration: aap('Signs of Dehydration in Infants & Children', 'health-issues/injuries-emergencies/Pages/dehydration.aspx', '2026-12-24'),
   allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-24'),
   safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-24'),
-  sleepPolicy: site('US', 'the American Academy of Pediatrics', 'https://doi.org/')('Sleep-Related Infant Deaths: Updated 2022 Recommendations', '10.1542/peds.2022-057990', '2026-12-23'),
   calming: aap('How to Calm a Fussy Baby', 'ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx', '2026-12-24'),
   mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-24'),
   enoughMilk: aap('How to Tell if Your Breastfed Baby is Getting Enough Milk', 'ages-stages/baby/breastfeeding/Pages/How-to-Tell-if-Baby-is-Getting-Enough-Milk.aspx', '2026-12-24'),
@@ -87,6 +86,7 @@ const uk = {
   fever: nhs('High temperature (fever) in children', 'symptoms/fever-in-children/', '2026-12-24'),
   menB: nhs('MenB vaccine for children', 'vaccinations/menb-vaccine-for-children/', '2026-12-24'),
   paracetamol: nhs('Paracetamol for children', 'medicines/paracetamol-for-children/', '2026-12-24'),
+  ibuprofen: nhs('Ibuprofen for children', 'medicines/ibuprofen-for-children/', '2026-12-24'),
   poisoning: nhs('Poisoning', 'conditions/poisoning/', '2026-12-24'),
   nappies: nhs('How to change your baby’s nappy', 'baby/caring-for-a-newborn/how-to-change-your-babys-nappy/', '2026-12-24'),
   blood: nhs('Bleeding from the bottom', 'symptoms/bleeding-from-the-bottom-rectal-bleeding/', '2026-12-24'),
@@ -112,13 +112,13 @@ const uk = {
 }
 
 const everywhere = {
-  helplines: site('', 'the International Association for Suicide Prevention', 'https://www.iasp.info/')('Crisis Centres & Helplines', 'crisis-centres-helplines/', '2026-12-23'),
+  helplines: site('', 'the International Association for Suicide Prevention', 'https://www.iasp.info/')('Crisis Centres & Helplines', 'crisis-centres-helplines/', '2026-12-24'),
 }
 
 // ---- Numbers ----
 
 const emergencyUs: Line = { name: 'Call 911', number: '911', from: us.fever }
-const poisonHelp: Line = { name: 'Poison Help', number: '1-800-222-1222', note: 'Free, 24/7', from: us.poison }
+const poisonControl: Line = { name: 'Poison Control', number: '1-800-222-1222', note: 'Free, day and night', from: us.poison }
 const emergencyUk: Line = { name: 'Call 999', number: '999', from: uk.urgent }
 // The same country code, but NHS 111 doesn't answer in Northern Ireland.
 const nhs111: Line = { name: 'Call 111', number: '111', note: 'In Northern Ireland, your GP out of hours', from: uk.outOfHours }
@@ -127,16 +127,16 @@ const nhs111: Line = { name: 'Call 111', number: '111', note: 'In Northern Irela
 export function helplines(country: Country): readonly Line[] {
   if (country === 'US') {
     return [
-      { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Call or text, free, 24/7', from: us.depression },
-      { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Call or text, free, 24/7', from: us.lifeline },
-      { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Call, or text “Help”, 8 am to 11\u00a0pm\u00a0Eastern', from: us.psi },
+      { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Free, day and night. Call or text to reach a professional counselor.', from: us.depression },
+      { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Free, day and night, for everyone. Call or text to reach a counselor.', from: us.lifeline },
+      { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Leave a message, or text “Help”. A volunteer gets back to you between 8\u00a0am and 11\u00a0pm Eastern time. Not for emergencies.', from: us.psi },
     ]
   }
   if (country === 'GB') {
     return [
-      { name: 'Samaritans', number: '116 123', note: 'Free, 24/7', from: uk.samaritans },
-      { name: 'Cry-sis', number: '0800 448 0737', note: 'For crying babies, free, 9 am to 10 pm', from: uk.crying },
-      { name: 'NHS 111', number: '111', note: 'Free, 24/7. Choose the mental health option.', from: uk.urgentMind },
+      { name: 'Samaritans', number: '116 123', note: 'Free, day and night. A volunteer answers.', from: uk.samaritans },
+      { name: 'Cry-sis', number: '0800 448 0737', note: 'Free, for parents of crying babies, 9\u00a0am to 10\u00a0pm every day', from: uk.crying },
+      { name: 'NHS 111', number: '111', note: 'Choose the mental health option.', from: uk.urgentMind },
     ]
   }
   return [{ name: 'Find a helpline in your country', url: 'https://findahelpline.com', note: 'findahelpline.com', from: everywhere.helplines }]
@@ -193,7 +193,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
       return told(`${reading('100.4', '38')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
         `In the 2 days after the MenB vaccine, a high temperature is common. For ${reading('100.4', '38')} or higher on those days, ask for an urgent GP appointment or call 111 instead.`,
         `Also call 999 or go to A&E ${low}`,
-        'Don’t give paracetamol to a baby under 2 months old, or ibuprofen to a baby under 3 months old, unless a doctor or nurse has told you to.',
+        'Don’t give ibuprofen to a baby under 3 months old. Don’t give paracetamol to a baby under 2 months old, unless a doctor or nurse has told you to.',
         instinct,
       ], calls)
     }
@@ -241,20 +241,20 @@ const signsUk = (name: string) => {
     breath: `${its} is breathing very fast, has difficulty breathing, or makes grunting noises`,
     skin: `${its}’s skin, lips or tongue are blue, grey, pale or blotchy`,
     cry: `${its}’s cry is weak, high-pitched or doesn’t stop`,
+    limp: `${its} is limp, floppy, or doesn’t respond like normal`,
   }
 }
-const sinceBirth = (baby: string) => `It’s different if ${baby} has been sleepy since birth`
 const whenToWake = 'when the last feed was more than 3 hours ago during the day, or more than 4 hours ago at night'
-const worried = (baby: string) => `If you’re worried about how much ${baby} sleeps or eats, ask the doctor.`
+const worried = (baby: string) => `If ${baby} usually doesn’t wake up for feeds without help, or you’re worried about how much ${baby} sleeps or eats, call the doctor.`
 
 export const emergencySigns = (country: Country, name = ''): readonly Told[] => {
   const baby = who(name)
   const its = upper(baby)
   if (country === 'GB') {
-    const { asleep, breath, skin, cry } = signsUk(name)
+    const { asleep, breath, skin, cry, limp } = signsUk(name)
     return [
-      told('Call 999 or go to A&E for any of these:', [uk.urgent], [
-        asleep, breath, skin,
+      told('Call 999 or go to A&E for any of these:', [uk.urgent, uk.crying], [
+        asleep, limp, breath, skin,
         `${its}’s skin feels cold or damp`,
         `${its} has a rash that doesn’t fade when you press it`,
         `${its} has swollen lips, tongue or throat, with difficulty swallowing or talking`,
@@ -283,11 +283,11 @@ export function newbornSigns(country: Country, months: number, name = '', byTube
   if (country === 'GB') {
     return months >= 1 ? [] : [
       listed(told('Ask for an urgent GP or midwife appointment, or call 111, for any of these:', [uk.rotherham, uk.cambridge, uk.jaundice], [
-        ...(byTube ? [] : [`${sinceBirth(baby)} but feeds well. In the first few days, some babies need to be woken for feeds.`]),
+        ...(byTube ? [] : ['In the first few days, some babies may need to be woken for feeds.']),
         `Call 999 or go to A&E if ${baby}’s skin or eyes turned yellow in the first 24 hours after the birth, or if ${baby} is yellow and also sleepier than normal or not feeding.`,
       ]), [
-        `${its} used to wake up for feeds, and now has to be woken`,
-        `${its} is sleepy and isn’t feeding well`,
+        `${its} is sleepier than usual, or used to wake up for feeds and now has to be woken`,
+        `${its} starts to refuse feeds, or is sleepy and isn’t feeding well`,
         `${its}’s skin or eyes look yellow (jaundice)`,
       ]),
     ]
@@ -303,7 +303,7 @@ export function newbornSigns(country: Country, months: number, name = '', byTube
       `${its}’s skin or eyes are yellow, and ${baby} doesn’t finish feeds`,
     ]),
     listed(told('Call the doctor right away for any of these:', [us.newborn, us.firstWeek, us.conditions, us.firstDiapers, us.milkQuestions, us.breastOften, us.cord], [
-      ...(months || byTube ? [] : [`${sinceBirth(baby)} but drinks enough milk. In the first month, you may need to wake a newborn for feeds: ${whenToWake}. ${worried(baby)}`]),
+      ...(months || byTube ? [] : [`It’s different if ${baby} has never fed well but drinks enough milk, and nothing has changed. In the first month, you may need to wake a newborn for feeds: ${whenToWake}. ${worried(baby)}`]),
     ]), [
       wakes,
       `${its} used to finish feeds, and now can’t`,
@@ -327,12 +327,12 @@ export const medicineTrouble = 'Gave too much, or the wrong medicine?'
 export function medicineFoot(country: Country, name: string): Told {
   const baby = who(name)
   if (country === 'US') {
-    return told('Call Poison Help right away.', [us.poison], [`If ${baby} collapses, has a seizure, has trouble breathing or can’t be woken up, call 911.`], [poisonHelp, emergencyUs])
+    return told('Call Poison Control right away.', [us.poison], [`Call 911 right away if ${baby} collapses, has a seizure, has trouble breathing or can’t be woken up.`], [poisonControl, emergencyUs])
   }
   if (country === 'GB') {
-    return told(`If ${baby} may have swallowed something harmful, call 999 or go to A&E.`, [uk.poisoning, uk.paracetamol], [
-      'If you’re not sure it’s harmful, or it was more than the packet says, call 111.',
-      'Don’t try to make them sick.',
+    return told(`If ${baby} may have swallowed something harmful, call 999 or go to A&E.`, [uk.poisoning, uk.paracetamol, uk.ibuprofen], [
+      `If you’re not sure it’s harmful, or you gave ${baby} more paracetamol or ibuprofen than the packet says, call 111.`,
+      `Don’t try to make ${baby} sick.`,
     ], [emergencyUk, nhs111])
   }
   return told('Call the doctor, your poison center or your emergency number right away.', [])
@@ -341,18 +341,16 @@ export function medicineFoot(country: Country, name: string): Told {
 // ---- Diapers and food ----
 
 // Beside every diaper, whatever was logged. In the first days there are only a few wet ones, so a long time without one says
-// less then: the AAP wants a call within 24 hours up to day 4, and the NHS counts from the birth for the first 48 hours.
+// less then: the AAP wants a call within 24 hours up to day 4. The NHS has 12 hours for every age, and says beside it how
+// few to expect in the first 48.
 export function diaperCard(country: Country, name = '', days = Infinity): Told {
   const baby = who(name)
   const its = upper(baby)
   if (country === 'GB') {
-    if (days > 2) return told(`Call 999 or go to A&E if ${baby} hasn’t peed in the past 12 hours.`, [uk.urgent], [], [emergencyUk])
-    return {
-      ...told(`Call 999 or go to A&E if ${baby} hasn’t peed at all in the first 24 hours after the birth.`, [uk.cambridge, uk.enoughMilk, uk.urgent, uk.notts], [
-        `If you’re worried that ${baby} isn’t peeing enough, call your midwife or 111.`,
-      ], [emergencyUk, nhs111]),
-      then: tie(`In the first 48 hours, only 2 or 3 wet nappies are likely. After that, call 999 or go to A&E if ${baby} hasn’t peed in the past 12 hours.`),
-    }
+    const first = days <= 2
+    return told(`Call 999 or go to A&E if ${baby} hasn’t peed in the past 12 hours.`, [uk.urgent, ...(first ? [uk.enoughMilk, uk.notts] : [])], first ? [
+      `In the first 48 hours after the birth, only 2 or 3 wet nappies are likely. If you’re worried that ${baby} isn’t peeing enough, call your midwife or 111.`,
+    ] : [], first ? [emergencyUk, nhs111] : [emergencyUk])
   }
   const [first, dry] = [days <= 4, `${its} hasn’t peed for more than 8 hours`]
   return listed(told('Signs of too little water in the body (dehydration)', [us.dehydration, us.fever, ...(first ? [us.milkQuestions] : [])]), [
@@ -371,12 +369,12 @@ export const coloursWorthACall = (country: Country): Told =>
   country === 'GB'
     ? listed(told('Poo colour: when to get medical help', [uk.jaundice, uk.blood, uk.nappies], ['The first poos after birth are sticky and greenish-black. That’s normal.'], [nhs111, emergencyUk]), [
       'Pale or creamy poo: ask for an urgent GP or midwife appointment, or call 111. Keep a sample to show them.',
-      'Dark red or black poo: ask for an urgent GP appointment, or call 111.',
+      'Dark red or black poo, or diarrhoea with blood: ask for an urgent GP appointment, or call 111.',
       'Any other blood in the poo: see a GP.',
-      'A lot of blood: call 999 or go to A&E.',
+      'A lot of blood, or bleeding that doesn’t stop: call 999 or go to A&E.',
     ])
     : listed(told('Poop color: when to call the doctor', [us.poop, us.poopColour, us.poopBlood], ['The first poops after birth are black and sticky. That’s normal.']), [
-      'White or light gray poop: call the doctor as soon as possible, within 24 hours at the latest.',
+      'White or light gray poop: call the doctor as soon as possible.',
       'Red poop, or black and sticky poop, like tar: call the doctor right away.',
       `A lot of blood in the poop, or blood without any poop: ${country === 'US' ? emergencyRoom(country) : emergency(country)}.`,
     ])
@@ -395,11 +393,13 @@ export const sleepCard = (country: Country): Told =>
     ? told('On their back, in their own cot or Moses basket, on a firm, flat mattress, with nothing that could cover their face.', [uk.safeSleep])
     : told('On their back, in their own crib or bassinet, on a firm, flat mattress.', [us.safeSleep], ['Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads.'])
 
-// Once a night, during a breastfeed. The NHS doesn't rank the bed, so its line doesn't either.
+// Once a night, during a breastfeed. Neither says that a bed is safe.
 export const sleepyFeed = (country: Country, name: string): Told =>
   country === 'GB'
     ? told(`Never fall asleep with ${who(name)} on a sofa or armchair. Their own cot is safest.`, [uk.safeSleep])
-    : told('Bed is less risky than the couch or armchair, and the crib is safest.', [us.sleepPolicy, us.safeSleep])
+    : told(`Avoid falling asleep with ${who(name)} on a couch or armchair. If you feed ${who(name)} in your bed, put ${who(name)} back in the crib before you go to sleep.`, [us.safeSleep], [
+      `If there’s any chance that you’ll fall asleep first, take away pillows, blankets, sheets and anything else that could cover ${who(name)}’s face, head or neck.`,
+    ])
 
 // In the room, where a number on the wall could look like the baby's own
 export const feelForWarmth = (names: readonly string[]): Told =>
@@ -416,20 +416,21 @@ export interface Hard {
 // With two babies, whoever is alone with them can't leave the room before both are down.
 export function hardNow(country: Country, name: string, two = false): Hard {
   const [baby, one, them] = two ? ['each baby', 'a baby', 'them'] : [who(name), who(name), who(name)]
+  const cry = two ? 'they cry' : `${who(name)} cries`
   const emergencies = country === 'US' ? '988 or 911' : 'your emergency number'
   if (country === 'GB') {
     return {
-      steps: [`Put ${baby} down in their cot, on their back.`, 'Close the door, and go into another room.', 'Take 10 minutes. Then go back.'],
-      after: ['This happens to a lot of parents. Ask for help.', 'However hard it gets, never shake a baby.'],
+      steps: [`Lay ${baby} face up in ${two ? 'their own' : 'the'} cot.`, 'Close the door and go into another room.', 'Take a break for 10 minutes. Then go back.'],
+      after: ['This happens to a lot of parents. Ask for help.', 'Never shake a baby, no matter how frustrated you feel.'],
       danger: tie(`If you can’t keep yourself or ${one} safe, call 999 or go to A&E.`),
       from: [uk.crying, uk.safeSleep, uk.urgentMind],
     }
   }
   return {
-    steps: [`Put ${baby} down on their back in ${two ? 'their own' : 'the'} crib, with nothing else in it.`, 'Leave the room.', 'Take 10 or 15 minutes.'],
-    after: ['It’s normal to feel upset, frustrated or even angry.', `If you’re still upset, check on ${them}, then take another break.`, 'However hard it gets, never shake a baby.'],
+    steps: [`Lay ${baby} face up in ${two ? 'their own' : 'an'} empty crib.`, 'Leave the room.', `Take a break for 10 to 15 minutes, even if ${cry}.`],
+    after: ['It’s normal to feel upset, frustrated or even angry.', `If you’re still upset after that, check on ${them}, but don’t pick ${them} up until you feel calm.`, 'Never shake a baby, even when you’re very upset or angry.'],
     danger: tie(`If you might hurt yourself or ${one}, call ${emergencies} now.`),
-    from: country === 'US' ? [us.calming, us.mood, us.lifeline] : [us.calming, us.mood],
+    from: country === 'US' ? [us.calming, us.safeSleep, us.mood, us.lifeline] : [us.calming, us.safeSleep, us.mood],
   }
 }
 
@@ -452,7 +453,7 @@ interface Fact {
 const wakingUs = (baby: string) =>
   `Some newborns are sleepy, and you may need to wake ${baby} for feeds: ${whenToWake}. If ${baby} used to wake up to eat and now has to be woken, call the doctor right away. ${worried(baby)}`
 const wakingUk = (baby: string) =>
-  `In the first few days, some babies need to be woken for feeds. If ${baby} used to wake up for feeds and now has to be woken, ask for an urgent GP or midwife appointment, or call 111.`
+  `In the first few days, some babies may need to be woken for feeds. If ${baby} used to wake up for feeds and now has to be woken, or starts to refuse feeds, ask for an urgent GP or midwife appointment, or call 111.`
 
 const factsUs = (baby: string, country: Country): readonly Fact[] => [
   { days: [0, 1], about: 'milk', way: 'breast', words: 'At the breast, a newborn drinks only about a teaspoon of milk at each feed on the first day. That’s normal. Breastfeed 8 to 12 times in 24 hours.', from: [us.jaundice, us.enoughMilk] },
@@ -461,8 +462,8 @@ const factsUs = (baby: string, country: Country): readonly Fact[] => [
   { days: [0, 1], about: 'milk', way: 'bottle', words: 'From a bottle, a newborn may drink only half an ounce (15 ml) at each feed in the first day or two. Most eat every 2 to 3 hours.', from: [us.howMuch] },
   { days: [2, 14], about: 'milk', way: 'bottle', words: 'From a bottle, babies this age usually drink 1 to 2 ounces (30 to 60 ml) at each feed. Most eat every 2 to 3 hours.', from: [us.howMuch] },
   { days: [7, 14], about: 'milk', way: 'bottle', words: 'By the end of the first month, most drink 3 to 4 ounces (90 to 120 ml) or more at each feed.', from: [us.howMuch] },
-  { days: [0, 14], about: 'waking', way: 'breast', words: wakingUs(baby), from: [us.breastOften, us.milkQuestions, us.newborn] },
-  { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUs(baby), from: [us.formulaOften, us.bottleQuestions, us.formulaAmount, us.newborn] },
+  { days: [0, 14], about: 'waking', way: 'breast', words: wakingUs(baby), from: [us.breastOften, us.milkQuestions, us.newborn, us.conditions] },
+  { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUs(baby), from: [us.formulaOften, us.bottleQuestions, us.formulaAmount, us.newborn, us.conditions] },
   { days: [0, 1], about: 'diapers', words: 'Expect 2 or 3 wet diapers and 1 or 2 black, sticky poops in 24 hours.', from: [us.howMuch, us.enoughMilk] },
   { days: [2, 3], about: 'diapers', words: 'Expect 2 or 3 wet diapers and at least 2 poops in 24 hours. The poop turns from black to green, then yellow.', from: [us.howMuch, us.enoughMilk] },
   { days: [4, 4], about: 'diapers', words: 'The poop turns yellow and soft. Expect more wet diapers now, and at least 6 in 24 hours from day 5.', from: [us.howMuch, us.enoughMilk, us.milkQuestions] },
@@ -472,7 +473,7 @@ const factsUs = (baby: string, country: Country): readonly Fact[] => [
   { days: [0, 6], about: 'weight', words: earlyWeight('US', baby).lead, from: [us.enoughMilk] },
   { days: [12, 14], about: 'weight', words: `If ${baby} weighs less 2 weeks after birth than on the day of birth, call the doctor.`, from: [us.milkWarnings] },
   { days: [0, 0], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow in the first 24 hours after birth, call the doctor right away.`, from: [us.jaundiced, us.jaundice] },
-  { days: [1, 7], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow, call the doctor right away. Yellow skin is common in newborns and usually strongest on days 4 and 5, but some cases are serious.`, from: [us.firstWeek, us.jaundiced] },
+  { days: [1, 7], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow, call the doctor right away. Yellow skin is common in newborns and usually strongest on days 4 and 5, but some cases can be serious.`, from: [us.firstWeek, us.jaundiced] },
   { days: [8, 14], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow or get more yellow, call the doctor right away. If they’re still yellow 14 days after birth, call the doctor during office hours.`, from: [us.firstWeek, us.jaundiced] },
   { days: [0, 14], about: 'skin', words: `If ${baby} is yellow and also doesn’t finish feeds or is hard to wake up, ${emergencyRoom(country)}.`, from: [us.jaundiced] },
   { days: [3, 14], about: 'cord', words: `The small, dry piece of umbilical cord on ${baby}’s belly button falls off within 3 weeks of birth. Keep it clean and dry until then. If it bleeds more than a few drops, call the doctor right away.`, from: [us.cord] },
@@ -489,8 +490,8 @@ const factsUk = (baby: string): readonly Fact[] => [
   { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUk(baby), from: [uk.rotherham] },
   { days: [0, 1], about: 'diapers', words: 'Expect only 2 or 3 wet nappies in the first 48 hours. The first poo is sticky and greenish-black.', from: [uk.enoughMilk, uk.nappies] },
   { days: [0, 1], about: 'diapers', words: `If ${baby} hasn’t done a poo within 24 hours of the birth, call your midwife or 111.`, from: [uk.postnatal] },
-  { days: [2, 3], about: 'diapers', words: 'Expect more wet nappies from now on. The poo turns yellow after a few days.', from: [uk.enoughMilk, uk.nappies] },
-  { days: [4, 4], about: 'diapers', way: 'breast', words: 'With breast milk, expect at least 2 soft, yellow poos in 24 hours from now on, and more wet nappies.', from: [uk.enoughMilk] },
+  { days: [2, 3], about: 'diapers', words: 'The poo turns yellow after a few days. Expect more wet nappies from day 5.', from: [uk.enoughMilk, uk.nappies] },
+  { days: [4, 4], about: 'diapers', way: 'breast', words: 'With breast milk, expect at least 2 soft, yellow poos in 24 hours from now on, and more wet nappies from day 5.', from: [uk.enoughMilk] },
   { days: [5, 14], about: 'diapers', way: 'breast', words: 'With breast milk, expect at least 6 heavy, wet nappies and at least 2 soft, yellow poos in 24 hours.', from: [uk.enoughMilk] },
   { days: [4, 14], about: 'diapers', way: 'bottle', words: `With formula, expect plenty of wet and dirty nappies. If ${baby} hasn’t done a poo for 2 to 3 days, talk to your midwife, health visitor or GP.`, from: [uk.bottles] },
   { days: [0, 6], about: 'weight', words: earlyWeight('GB', baby).lead, from: [uk.weight] },
@@ -533,11 +534,11 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
     day >= from && day <= to && (!way || feeds === way || feeds === 'both' || feeds === 'see') && (about !== 'test' || inUk || country === 'US')
   const facts = (inUk ? factsUk(baby) : factsUs(baby, country)).filter(fits)
   const its = upper(baby)
-  const { asleep, breath, skin, cry } = signsUk(name)
+  const { asleep, breath, skin, cry, limp } = signsUk(name)
   const { wakes, eats, fast } = signsUs(name)
   const call = inUk
-    ? listed(told('If you’re worried or not sure, call your midwife or 111, day or night.', [uk.newborn, uk.urgent], [], [nhs111, emergencyUk]), [
-      `${its}’s temperature is 38 °C or higher, or under 36 °C`, breath, skin, cry, asleep,
+    ? listed(told('If you’re worried or not sure, call your midwife or 111.', [uk.newborn, uk.urgent, uk.crying], [], [nhs111, emergencyUk]), [
+      `${its}’s temperature is 38 °C or higher, or under 36 °C`, breath, skin, cry, asleep, limp,
     ], 'Call 999 or go to A&E for any of these:')
     : listed(told(`If ${baby} starts to look or act in a way that isn’t normal, call the doctor right away, day or night.`, [us.newborn, us.firstWeek, us.conditions, us.milkQuestions], [
       `${upper(emergencyRoom(country))} if ${baby} is hard to wake up.`,

@@ -41,7 +41,7 @@ const days = (country: string | null) => Array.from({ length: health.lastFirstDa
   ways.flatMap((feeds) => [false, true].map((early) => health.whatToExpect(country, n, { name: 'Wren', feeds, early } as never))))
 
 test('every health text says whose words they are, with a page to read and the day it was checked', () => {
-  const official = /^https:\/\/([a-z0-9-]+\.)*(nhs\.uk|nice\.org\.uk|healthychildren\.org|aap\.org|poison\.org|poisonhelp\.org|988lifeline\.org|womenshealth\.gov|doi\.org|postpartum\.net|samaritans\.org|cry-sis\.org\.uk|findahelpline\.com|iasp\.info|gov\.uk|hrsa\.gov|cdc\.gov|fda\.gov|lullabytrust\.org\.uk)\//
+  const official = /^https:\/\/([a-z0-9-]+\.)*(nhs\.uk|nice\.org\.uk|healthychildren\.org|aap\.org|poison\.org|poisonhelp\.org|988lifeline\.org|womenshealth\.gov|postpartum\.net|samaritans\.org|cry-sis\.org\.uk|findahelpline\.com|iasp\.info|gov\.uk|hrsa\.gov|cdc\.gov|fda\.gov|lullabytrust\.org\.uk)\//
   for (const country of countries) {
     const hard = health.hardNow(country, 'Wren')
     const from = [...cards(country).flatMap((one) => [...one.from, ...one.calls.map((call) => call.from)]), ...days(country).flatMap((one) => one.from), ...hard.from, ...health.helplines(country).map((one) => one.from)]
@@ -77,7 +77,7 @@ const sameEverywhere: Record<string, [sign: RegExp, todo: RegExp][]> = {
     [/yellow.* doesn’t finish feeds/, /go to the emergency room/i],
   ],
   GB: [
-    [/can’t be woken up|hard to wake up/, /^Call 999 or go to A&E /],
+    [/can’t be woken up|hard to wake up|limp, floppy/, /^Call 999 or go to A&E /],
     [/used to wake up for feeds|eyes look yellow|turn yellow later/, /ask for an urgent GP or midwife appointment, or call 111/i],
     [/first 24 hours after|sleepier than normal/, /call 999 or go to A&E/i],
   ],
@@ -95,7 +95,7 @@ test('a sign has the same thing to do on both pages, and both say when waking a 
           assert.ok(those.length, `${country}, day ${day}: ${sign}`)
           for (const words of those) assert.match(words, todo)
         }
-        assert.ok(page.some((words) => /you may need to wake|some babies need to be woken/.test(words)))
+        assert.ok(page.some((words) => /you may need to wake|some babies may need to be woken/.test(words)))
       }
     }
   }
@@ -123,7 +123,8 @@ test('the lines beside a diaper name each sign, say that one is enough, and open
   assert.deepEqual(all('GB'), ['Call 999 or go to A&E if Wren hasn’t peed in the past 12 hours.'])
   // In the first days there are only two or three wet ones, so a long time without one says less.
   for (const days of [0, 4]) assert.deepEqual(all('US', days), [lead, 'In the first 4 days after birth, call the doctor within 24 hours if Wren hasn’t peed for more than 8 hours. Call right away if you see even one of these:', ...rest])
-  for (const days of [0, 2]) assert.match(all('GB', days).join(' '), /^Call 999 or go to A&E if .* first 24 hours after the birth\. In the first 48 hours, only 2 or 3 .* After that, call 999 or go to A&E if .* 12 hours\./)
+  // The NHS has the same 12 hours for them, and says beside it how few to expect.
+  for (const days of [0, 2]) assert.deepEqual(all('GB', days), [...all('GB'), 'In the first 48 hours after the birth, only 2 or 3 wet nappies are likely. If you’re worried that Wren isn’t peeing enough, call your midwife or 111.'])
   assert.deepEqual([all('US', 5), all('GB', 3)], [all('US'), all('GB')])
   for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
   assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])
