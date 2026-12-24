@@ -169,7 +169,9 @@
 .care .ask [aria-checked=true] .tick { background: var(--chief); box-shadow: none; }
 .care .ask [aria-checked=true] .tick svg { opacity: 1; transform: none; }
 .care .ask [aria-checked=true] .question { opacity: .5; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.care .quiet small { display: block; font-weight: 500; }
 .care .ask .field { margin-top: 10px; }
+.care .ask .field + .wide { margin-top: 8px; }
 [data-look=hills] .care { --ask: 30; }
 [data-look=bloom] .care { --ask: 21; }
 [data-look=blocks] .care { --ask: 24; }

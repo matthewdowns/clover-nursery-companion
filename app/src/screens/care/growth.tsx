@@ -10,9 +10,9 @@ import * as words from '../../words/care.ts'
 import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway } from './acts.ts'
+import { rewrite, takeAway } from './acts.ts'
 import { Graph, Signs } from './graph.tsx'
-import { pointsOf, type Measure } from './points.ts'
+import { percentileOf, pointsOf, type Measure } from './points.ts'
 import { nothing, OnDay, readSizes, Sizes, typedOf, type Typed } from './sizes.tsx'
 import { From } from './told.tsx'
 
@@ -83,7 +83,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
     if (old) {
       // What wasn't touched stays as it was, to the gram.
       const same = (...parts: (keyof Typed)[]) => parts.every((part) => typed[part] === first[part])
-      void change(old.id, {
+      void rewrite(old, {
         ...(at === undefined || at === old.at ? {} : { at }),
         d: {
           ...(same('first', 'ounces') ? {} : { grams: read.grams ?? null }), ...(same('length') ? {} : { lengthMm: read.lengthMm ?? null }),
@@ -95,12 +95,12 @@ function Form({ old }: { old?: Entry<'growth'> }) {
   }
 
   return (
-    <Sheet title={words.measurements} kind="care growth" foot={<button class="wide chief" disabled={!some} onClick={save}>{words.save}</button>}>
+    <Sheet title={old ? words.sizesOn(old.at, local.value) : words.sizes} kind="care growth" foot={<button class="wide chief" disabled={!some} onClick={save}>{words.save}</button>}>
       {old ? <ItsChild entry={old} /> : <InView />}
       <Sizes typed={typed} onType={setTyped} />
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={setWhere} none={() => setWhere(undefined)} />
       <OnDay at={at} onChange={setAt} birth={!hasBirth} />
-      {(where === 'visit' || percentile) && <Field name={words.percentile} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
+      {(where === 'visit' || percentile) && <Field name={words.percentile(percentileOf(read ?? {}))} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
     </Sheet>
   )

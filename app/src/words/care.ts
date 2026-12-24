@@ -87,11 +87,12 @@ export const atVisit = 'At a visit'
 export const atHome = 'At home'
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
-export const measurements = 'Measurements'
-export const newSizes = 'Add measurements'
+export const newSizes = 'Add weight and length'
+export const sizesOn = (at: number, local: Local) => `Weight and length on ${shortDate(at, local)}`
 export const showList = 'Show list'
 export const hideList = 'Hide list'
-export const percentile = 'Percentile from your doctor'
+// A percentile is always of one of them.
+export const percentile = (of: Measure) => `${sizeWords[of]} percentile from your doctor`
 export const percentileSaid = (words: string) => `Percentile from your doctor: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
@@ -117,21 +118,21 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 
 // ---- For the doctor ----
 
-export const forDoctor = 'Doctor report'
+export const forDoctor = 'For the doctor'
 export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions'
-export const newQuestion = 'Add question'
-export const average = 'Daily average' // And above each column, how many
-export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
+export const newQuestion = 'New question'
+export const addQuestion = 'Add question'
+export const average = 'Daily average' // And above each column, of which days
+export const lastDays = (days: number) => (days > 1 ? `Last ${days}\u00a0days` : 'Last 24\u00a0h')
 export const overDays = (days: number) => `${days}\u00a0logged`
 export const noAverage = 'Averages appear after the first full day'
-export const rows = { feeds: 'Feeds', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep, h' } as const
+export const rows = { feeds: 'Feeds', wet: 'Wet diapers', dirty: 'Dirty diapers', longest: 'Longest sleep, h' } as const
 export const milkBy = (way: 'bottle' | 'tube', { units }: Local) => `By ${way}, ${units.volume}`
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
 // An average to the drop would only look exact.
 export const milkADay = (ml: number, { units }: Local) => String(units.volume === 'oz' ? Math.round((ml / 29.5735) * 2) / 2 : Math.round(ml / 10) * 10)
-export const sleptFor = (seconds: number) => long(Math.round(seconds / 60))
 
 // What the numbers can't say by themselves
 export function footnotes({ milk, noKind, joined, left }: Notes): string[] {
@@ -140,16 +141,19 @@ export function footnotes({ milk, noKind, joined, left }: Notes): string[] {
   return [
     ...milk.flatMap(({ way, carried, noAmount }) => {
       const one = way === 'tube' ? 'tube feed' : way
-      const from = `copied from the previous ${one}`
-      return [...was(carried, `${one} amount`, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, ['has no amount', 'have no amount'])]
+      const no = 'logged without an amount'
+      const from = `${no}, so the amount of the previous ${one} is used`
+      return [...was(carried, one, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, [`was ${no} and isn’t in the total`, `were ${no} and aren’t in the total`])]
     }),
-    ...was(noKind, 'diaper', ['has no type', 'have no type']),
+    ...was(noKind, 'diaper', ['wasn’t marked wet or dirty', 'weren’t marked wet or dirty']),
     ...was(joined, 'feed', ['started within 30 minutes of the previous feed and counts as part of it', 'started within 30 minutes of the previous feed and count as part of it']),
     ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted`, `have ${lacks[why]} logged, so they aren’t counted`])),
   ]
 }
 
-export const since = 'Since'
+export const since = 'Since' // On paper
+export const showSince = 'Show entries since'
+export const nothingSince = 'No medicine or temperature logged since then'
 export const lastVisit = (at: number, local: Local) => `Last visit: ${shortDate(at, local)}`
 export const oneWeek = '7 days ago'
 export const crying = 'Crying'
@@ -166,15 +170,21 @@ export function givenTimes(times: readonly number[], local: Local): string {
   return [...days].map(([day, clocks]) => `${day}, ${clocks.join(', ')}`).join('. ')
 }
 export const dayAndTime = (at: number, local: Local) => `${shortDate(at, local)}, ${clockTime(at, local)}`
+// "10 lb 13 oz (percentile 38th), length 22.5 in, head 15.1 in"
 export function sizesLine({ grams, lengthMm, headMm, percentile: said }: Entry<'growth'>['d'], local: Local): string {
-  return [grams && whole(weight(grams, local)), lengthMm && whole(lengthWords(lengthMm, local)), headMm && whole(`head ${lengthWords(headMm, local)}`), said && `percentile\u00a0${said}`].filter(Boolean).join(', ')
+  const [first, ...rest] = [grams && whole(weight(grams, local)), lengthMm && whole(`length ${lengthWords(lengthMm, local)}`), headMm && whole(`head ${lengthWords(headMm, local)}`)].filter(Boolean)
+  return [first && said ? `${first} (percentile\u00a0${said})` : first, ...rest].filter(Boolean).join(', ')
 }
-export const print = 'Print'
+export const print = 'Print report'
 export const paperFoot = (at: number, local: Local) => `Logged by the family in Clover. ${fullDate(at, local)}, ${clockTime(at, local)}.`
 
 // ---- After the visit ----
 
-export const afterVisit = 'Add visit notes'
+export const addVisit = 'Add a doctor’s visit'
+export const visitOn = (at: number, local: Local) => `Visit on ${shortDate(at, local)}`
+export const saveVisit = 'Save visit'
+export const removeVisit = 'Delete visit'
+export const itsSizes = 'The weight and length stay in Growth'
 export const whatTheySaid = 'Notes'
 export const nextVisit = 'Next visit'
 export const whoYouSaw = 'Doctor'
@@ -185,6 +195,7 @@ export const today = 'Today'
 export const yesterday = 'Yesterday'
 export const whenBorn = 'At birth'
 export const anotherDay = 'Another day'
+export const pickDay = 'Pick a date'
 export const whichDay = 'Date'
 export const whereWas = 'Where'
 

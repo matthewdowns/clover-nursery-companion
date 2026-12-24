@@ -2,9 +2,9 @@
 import { isFeed, stepVolume, type Entry, type SaveState } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, amountOf, diaperWords, lower, minutesOf, sideWords, title, titleInside } from './entries.ts'
-import { ago, clockTime, long, spanWords, tied, type Local } from './time.ts'
+import { ago, clockTime, long, shortDate, spanWords, tied, type Local } from './time.ts'
 
-export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'other'
+export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'other' | 'changed'
 export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'keepGoing' | 'stillAsleep' | 'endSleep' | 'otherSide' | 'aBottle' | 'too'
 export interface Fix {
   act: FixAct
@@ -22,6 +22,7 @@ export interface Done {
   did: Did
   entry: Entry
   removed?: boolean | undefined
+  about?: string | undefined // What was done, where that's more than its name says
   save?: SaveState | undefined // Missing while nothing should be said about it yet
   asleep?: boolean // The baby was asleep when this feed started.
   itemName?: string
@@ -38,7 +39,12 @@ const setEnd: Fix = { act: 'change', name: 'Set\u00a0end time' }
 // Nobody gave these an hour, only a day.
 const isOfDay = (entry: Entry) => entry.kind === 'pressed' || (entry.kind === 'first' && !!entry.d.timeUnknown)
 
-function said({ did, entry, asleep, itemName }: Done, local: Local, now: number): ReceiptSay {
+function said({ did, entry, about, asleep, itemName }: Done, local: Local, now: number): ReceiptSay {
+  const day = shortDate(entry.at, local)
+  // It was there already.
+  if (did === 'changed') return { title: about ?? title(entry, itemName), small: about ? `${title(entry, itemName)}, ${day}` : `${day}, changed`, fixes: [undo] }
+  // The page for the doctor begins at the last one.
+  if (entry.kind === 'visit') return { title: title(entry), small: now - entry.at < 86_400 ? `The report now starts on ${day}` : day, fixes: [undo] }
   const past = did === 'other' && entry.end !== undefined // Logged later, so it says from when to when.
   const at = past ? spanWords(entry.at, entry.end!, local) : clockTime(entry.at, local)
   const minutes = minutesOf(entry, entry.end ?? entry.at)

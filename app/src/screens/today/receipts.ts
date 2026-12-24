@@ -16,6 +16,7 @@ export interface Receipt {
   made: number // By the phone's own running clock, in milliseconds
   asleep: boolean
   removed?: boolean
+  about?: string | undefined // What was done, where that's more than its name says
   taught?: Taught | undefined
 }
 export interface Taught {
@@ -74,7 +75,7 @@ export function wordsFor(number: number, beside = false) {
   const save = clover.entries.value.get(one.id)?.save
   const item = entry.kind === 'custom' ? clover.entries.value.get(entry.d.what ?? '')?.entry : undefined
   return receiptSay({
-    did: one.did, entry, removed: one.removed, asleep: one.asleep,
+    did: one.did, entry, removed: one.removed, about: one.about, asleep: one.asleep,
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 } : {}),
     ...(too ? { too: nameOfChild(too) } : {}),

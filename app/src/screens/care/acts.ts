@@ -2,10 +2,20 @@
 import type { Entry, EntrySet } from '../../core/index.ts'
 import { clover, tick } from '../../state.ts'
 import { refused } from '../../words/trouble.ts'
-import { leaveReceipt, placeFor, refusal } from '../today/acts.ts'
+import { leaveReceipt, made, placeFor, refusal } from '../today/acts.ts'
 
 export async function change(id: string, set: EntrySet) {
   const done = await clover.edit(id, set)
+  refusal.value = done.ok ? undefined : { words: refused(done), made: performance.now() }
+  if (done.ok) tick()
+  return done.ok
+}
+
+// Something that was there already, from a page that closes on Save. The receipt takes back only that. `about` says what
+// was done, if it isn't clear from what it is.
+export async function rewrite(entry: Entry, set: EntrySet, about?: string) {
+  const done = await clover.edit(entry.id, set)
+  if (done.ok) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', about, id: entry.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: false })
   refusal.value = done.ok ? undefined : { words: refused(done), made: performance.now() }
   if (done.ok) tick()
   return done.ok

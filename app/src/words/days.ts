@@ -111,7 +111,7 @@ export const findEmpty = 'No notes, milestones or visits yet'
 export const findNothing = 'No results'
 export const findOffline = 'Clover is offline. Some entries may be missing.'
 export const kindChips: Partial<Record<Kind, string>> = {
-  note: 'Notes', first: 'Milestones', medicine: 'Medicine', visit: 'Visits', solids: 'Foods', temperature: 'Temperature', growth: 'Growth', bath: 'Baths', tummy: 'Tummy time',
+  note: 'Notes', first: 'Milestones', medicine: 'Medicine', visit: 'Doctor’s visits', solids: 'Foods', temperature: 'Temperature', growth: 'Weight and length', bath: 'Baths', tummy: 'Tummy time',
 }
 export const diaryDate = stripName
 export const moreLike = (count: number) => `Show ${count} more like this`
