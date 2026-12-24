@@ -422,7 +422,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 **A timer is an entry with a start and no end,** stored on Clover. Phones only draw it, so closing the app, a flat battery or a restart loses nothing.
 
 - Either parent can start, stop, switch or fix it, from any phone.
-- One feed and one sleep can run at once for each child, and one pump. Starting a feed during a sleep asks nothing; the receipt offers *End sleep*.
+- One feed and one sleep can run at once for each child, and one pump. A bath, tummy time and the family's own things run beside them. Starting a feed during a sleep asks nothing; the receipt offers *End sleep*.
 - **While running:** *Stop* and *Switch* are in Today. Entry adds "It started" and "It ended", 5, 10 or 15 minutes ago, and a tap on a time types it.
 - **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
 - **Forgotten:** after 1 hour for a feed or pump and 14 hours for a sleep, Today asks "Still feeding? Started 1 h ago." *Yes* keeps it quiet for 2 hours. *It ended* opens the entry, where its end can be set and *Remove* is. Clover never ends a timer by itself.
@@ -435,7 +435,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Got it*.
 4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
 
-**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. Opened, it says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
+**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash changed Wren at 12:51 pm.", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
 
 ## Us
 
@@ -578,7 +578,7 @@ In the last half hour the slot says "This page closes at 6:00 pm. All you wrote 
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
 5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
-- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. It changes nothing on Today at night.
+- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Getting stuffy" too. At night it doesn't.
 - No red, score, exclamation mark or notification.
 - Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
@@ -650,7 +650,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
 - Anywhere else: [findahelpline.com](https://findahelpline.com), which lists them by country
 
-**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. "Crying won't hurt them" was in the first draft, but no official page says it.
+**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add numbers to call* is at the end. "Crying won't hurt them" was in the first draft, but no official page says it.
 
 ## Growth
 
@@ -658,6 +658,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 - Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
+- A tap on a point, or the arrow keys, puts its number above the graph. *Show the list* opens any of them, to change or remove it.
 - "Percentile your doctor gave you" is optional text beside the point.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
