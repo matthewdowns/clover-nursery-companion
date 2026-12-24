@@ -772,7 +772,7 @@ A day without a feed or a sleep is left out. The key is on each month and at the
 
 **Speed.** Two years are about 23,000 entries. A month is read from the phone when its page comes near, counted, and let go. Its picture is drawn out of sight a few days at a time, and only the pictures near the screen are kept.
 
-**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. A photo is dated by the time inside its file, so it lands on the month it was taken in. A deleted one leaves the phone after 30 days. The other parent's phone shows "Photo on Robin's phone". *Send photos to Ash* makes a file to share by hand, with all of them or only those added since the last file. The same page on Ash's phone takes it in. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
+**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added: "Ash can't see them until you share them". A photo is dated by the time inside its file, so it lands on the month it was taken in. A deleted one leaves the phone after 30 days. The other parent's phone shows "Photo on Robin's phone". *Share photos with Ash* saves them as a file to send by hand, all of them or only those "not shared yet", and says what comes next: "Send it to Ash now". On Ash's phone the same page has *Add photos from a file*. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
 
 ## Settings
 

@@ -244,23 +244,24 @@ export function firstsFor(child: Pick<Child, 'born' | 'due'> | undefined, used: 
   return firsts.filter(([month, title]) => month <= Math.max(0, months) && !known.includes(title.toLowerCase())).map(([, title]) => title).slice(-6).reverse()
 }
 
+const take = 'Add photos from a file'
 export const photo = {
   name: 'Photo', choose: 'Choose photo', another: 'Choose another', words: 'Caption', hint: 'Add a caption',
-  // Handing them over
-  send: (to: string) => `Send photos to ${to}`,
-  onThis: (n: number) => (n ? `${many(n, 'photo')} on this phone` : 'No photos on this phone'),
-  how: (to: string) => `Export a file and send it to ${to}. On their phone, open this page and tap Import photos.`,
+  // A file takes them to the other parent's phone. `take` is the button that they tap there.
+  send: (to: string) => `Share photos with ${to}`,
+  onThis: (n: number) => (n ? `${many(n, 'photo')} to share` : 'No photos to share yet'),
+  how: (to: string) => `Save the photos as a file and send ${to} the file. ${to} opens this same page and taps “${take}”.`,
   all: (n: number) => `All ${many(n, 'photo')}`,
-  fresh: (n: number) => `${n} not exported yet`,
-  make: 'Export photos', making: 'Exporting…', made: 'File saved to this phone’s downloads',
+  fresh: (n: number) => `${n} not shared yet`,
+  make: 'Save photos as a file', making: 'Saving photos as a file…', made: (to: string) => `File saved to this phone’s downloads. Send it to ${to} now.`,
   from: (by: string) => `Photos from ${by}`,
-  elsewhere: (n: number, some: boolean, by: string) => (n ? `${many(n, 'photo')} from ${by} not on this phone` : some ? `All photos from ${by} are on this phone` : 'No photos'),
-  take: 'Import photos', taking: 'Importing…',
+  elsewhere: (n: number, some: boolean, by: string) => (n ? `${many(n, 'photo')} not on this phone. ${by} can send you a file with ${n > 1 ? 'them' : 'it'}.` : some ? `All photos from ${by} are on this phone` : `${by} hasn’t added photos yet`),
+  take, taking: 'Adding photos…',
 } as const
 // What came of a file that was chosen
 export function tookIn({ added, known, strange }: { added: number; known: number; strange: number }) {
   const rest = strange ? `${strange} couldn’t be added.` : ''
   if (added) return sentences(`${many(added, 'photo')} added.`, rest)
-  if (known) return sentences('Already on this phone.', rest)
+  if (known) return sentences('These photos are already on this phone.', rest)
   return strange ? 'Couldn’t add the photos. They may be from a different Clover, or this phone may be full.' : 'This file has no photos'
 }

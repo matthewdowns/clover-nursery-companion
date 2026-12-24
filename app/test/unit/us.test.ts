@@ -286,7 +286,7 @@ test('a day is written with the age on it, unless there’s none to tell', () =>
 test('a file with photos says what came of it', () => {
   assert.equal(tookIn({ added: 1, known: 0, strange: 0 }), '1 photo added')
   assert.equal(tookIn({ added: 3, known: 2, strange: 1 }), '3 photos added. 1 couldn’t be added.')
-  assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'Already on this phone')
+  assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'These photos are already on this phone')
   assert.equal(tookIn({ added: 0, known: 0, strange: 2 }), 'Couldn’t add the photos. They may be from a different Clover, or this phone may be full.')
   assert.equal(tookIn({ added: 0, known: 0, strange: 0 }), 'This file has no photos')
 })
