@@ -329,7 +329,7 @@ describe('An entry’s page', { concurrency: 4 }, () => {
 
   test('the history of a feed counts the minutes of its sides as the page does', () => visit(phone, async (page) => {
     await open(page, 'entry/{breast}')
-    const [left, right] = (await sheet(page).locator('.spell').allInnerTexts()).map((one) => one.replace(/\s+/g, ' ').toLowerCase())
+    const [left, right] = await sheet(page).locator('.spell').evaluateAll((all) => all.map((one) => one.ariaLabel!.toLowerCase()))
     await button(page, /^Swap left and right/).tap()
     await sheet(page).getByText(/^Logged by /).tap()
     await sheet(page).getByText(new RegExp(`\\(was ${left}, ${right}\\)`)).waitFor()
