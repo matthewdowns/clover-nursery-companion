@@ -66,7 +66,7 @@
 .us .names { position: relative; display: flex; justify-content: center; align-items: baseline; padding: 0 14px 14px; text-align: center; }
 .us .names span { min-width: 0; overflow-wrap: anywhere; }
 .us .names button { position: relative; width: 100%; font: inherit; letter-spacing: inherit; overflow-wrap: inherit; }
-.us .names button::after { content: ''; position: absolute; inset: -110px 0 -10px; } /* The flower above it belongs to it. */
+.us .names button::before { content: ''; position: absolute; inset: -110px 0 -10px; } /* The flower above it belongs to it. */
 .us .names .child { min-width: min-content; overflow-wrap: normal; } /* Their light is small, and their name may be long. */
 .us .names small { display: block; font: 600 calc(14 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: 0; }
 .us .side { min-width: 84px; }
@@ -81,7 +81,7 @@
 [data-size=large] .us :is(.second, .them .buttons) .icon { display: none; }
 .us .doors button { min-height: max(48px, var(--keys) - 4px); padding: 5px min(13px, 3vw); border-radius: 22px; background: var(--key); }
 .us .doors b { line-height: calc(20 * var(--px)); }
-.us .doors small { color: var(--tile-soft); }
+.us .doors small { color: color-mix(in srgb, var(--tile-ink), var(--tile-soft)); } /* The soft one alone is too faint on a key in Bloom's evening. */
 .us .tile h2, .us .kept h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .mail { flex: none; min-height: 44px; margin: -11px -6px -11px -12px; padding: 0 12px; display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(17 * var(--px)); }
 
@@ -128,6 +128,11 @@
 .us .you { grid-area: you; }
 .us :is(.kept, .you) { padding: 13px 9px 9px; display: flex; flex-direction: column; }
 .us .block h3 { position: relative; padding: 0 9px 8px; font-weight: 650; font-size: calc(21 * var(--px) * min(1, 9 / var(--n, 9))); line-height: calc(26 * var(--px)); letter-spacing: -.3px; color: inherit; }
+.us .kept h3 { gap: 18px 0; } /* With long names the letters go below, and a finger still finds each. */
+.us .block h3 > :first-child { min-width: 0; min-height: 44px; margin: -9px 0 -9px -9px; padding: 0 9px; overflow-wrap: anywhere; font: inherit; letter-spacing: inherit; text-align: left; }
+.us .block h3 .icon { display: inline-block; margin-left: 2px; vertical-align: -.14em; opacity: .7; }
+.us .block h3 .mail .icon { margin: 0; opacity: 1; }
+@media (max-width: 340px) { .us .block .mail .icon { display: none; } }
 .us .block .buttons { position: relative; margin-top: auto; }
 .us .them .buttons { grid-template-columns: 1.7fr 1fr; }
 .us .them .buttons:has(small) { grid-auto-flow: row; grid-template-columns: 1fr; }

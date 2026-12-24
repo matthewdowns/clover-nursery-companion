@@ -57,6 +57,8 @@ function Home() {
     ...(you ? [{ who: you, go: page(you.number) }] : []),
   ]
 
+  const door = (name: string, go: () => void) => <button onClick={go}>{name}<Icon name="later" size={22} /></button>
+
   // A letter comes first for whoever waits for the baby, and for a parent alone.
   const writes = expecting.value || !to
   const [name, small] = place.value && begun() ? letter.goOn : us.letter // Looks again once the letter closes
@@ -77,8 +79,8 @@ function Home() {
       <Scene cells={cells} lit={lit} names words={<Latest sent={sent} to={to} letter={unread} />} acts={acts} />
       {look.value === 'blocks' ? (
         <>
-          <section class="block kept"><h3 style={{ '--n': longest(names) }}>{names}{letters}</h3>{doors}</section>
-          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{calls}{helping}</div></section>
+          <section class="block kept"><h3 style={{ '--n': longest(names) }}>{door(names, details)}{letters}</h3>{doors}</section>
+          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you && door(you.name, page(you.number))}</h3><div class="buttons">{calls}{helping}</div></section>
         </>
       ) : (
         <div class="dock">

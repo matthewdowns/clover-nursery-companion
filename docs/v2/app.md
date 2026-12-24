@@ -478,7 +478,7 @@ It begins with the last thing one parent said to the other, in the look's large 
 - **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. The nursery lights glow in Ash's color for a moment." is only said if they do. A message can come after, and so can *Unsend*. Only *Send message* sends one: until then the page says "Heart sent. Your message is a draft until you send it", and a page that's closed keeps the words on this phone for the next time. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
 - Under *Hand off to Ash* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and, as long as a helper can use the app, *People and phones* with "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
-- A tap on a flower or a name opens that person's page, and a tap on the child the family details.
+- A tap on a flower or a name opens that person's page, and a tap on the child the family details. In Blocks the headings of the blocks do, "Wren" and "Robin", each with a small arrow.
 - While Clover is paused, the ages and *Add milestone* stay away here too.
 - **The page of a milestone or a photo** says who added it, beside *Edit* and *Delete*, and "Not synced" until Clover has it.
 
