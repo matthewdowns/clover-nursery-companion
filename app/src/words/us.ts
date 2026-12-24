@@ -74,7 +74,7 @@ interface Sending {
 export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | undefined, to: string, what = ''): string {
   if (wrong) return wrong
   if (save === 'notSaved') return 'Not saved. Try again.'
-  if (save === 'waiting') return late ? sentences('Not synced yet.', to && `${to} will get it when Clover is back online.`) : heart.leaving
+  if (save === 'waiting') return late ? sentences('Not synced yet.', to && `${to} will get it when the Clover box is back online.`) : heart.leaving
   const sent = `${what ? `${what} sent` : 'Sent'} to ${to}`
   return !to ? '' : glows ? `${sent}. The nursery lights glow in ${to.includes(' ') ? 'their colors' : `${to}’s color`} for a moment.` : save === 'saved' ? sent : ''
 }
@@ -172,7 +172,7 @@ export const letter = {
   title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Choose when it opens', toWhom: 'To',
   goOn: ['Continue letter', 'Draft saved on this phone'],
   opens: 'When it opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
-  past: 'Choose a date in the future', save: 'Save letter', unfold: 'Edit letter', read: 'Read now', open: 'Open',
+  past: 'Choose a date in the future', save: 'Save letter', unfold: 'Edit letter', read: 'Read now', open: 'Open letter',
   dear: (name: string) => `Dear ${name || 'baby'},`,
   to: (name: string) => `To ${name || 'baby'}`,
   from: (name: string) => (name ? `Letter from ${name}` : 'Letter'),

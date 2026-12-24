@@ -64,7 +64,8 @@
 .signed li + li { border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 10%, transparent); }
 .signed .blossom { flex: none; width: 48px; }
 .signed .blossom.closed { width: 64px; margin: -8px; }
-.signed span { min-width: 0; overflow-wrap: anywhere; }
+.signed span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.signed .icon { flex: none; margin-right: -4px; color: var(--sheet-soft); }
 .signed b { font-weight: inherit; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* All of a letter is one tap away. */
 .signed small { display: block; text-wrap: balance; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
 
