@@ -5,7 +5,7 @@ import { ApiError } from '../../core/index.ts'
 import { address, clover, local, setEmptied } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { illSay } from '../../words/clover.ts'
-import { dataWords, goesSay, inSafari, notErased, photosToo, startWords, staysSay, without } from '../../words/data.ts'
+import { dataWords, goesSay, inSafari, notErased, photosApart, photosToo, startWords, staysSay, without } from '../../words/data.ts'
 import { sentences } from '../../words/entries.ts'
 import { lamps, Unlit } from './box.tsx'
 import { cantSave, Filling, leftOut, useEverything, usePhotos } from './download.tsx'
@@ -81,8 +81,8 @@ export function StartOver() {
     : undefined
   return (
     <Telling
-      say={startWords.say} more={sentences(startWords.more, photos.say || file.say || (left > 0 && without(left, local.value)), cantSave && inSafari(address), cantSave && photos.n > 0 && dataWords.holdPhoto)}
-      foot={<>{next}<button class={next ? 'quiet' : 'wide chief'} onClick={() => setStep('hold')}>{file.made || cantSave ? startWords.goOn : startWords.without}</button></>}
+      say={startWords.say} more={sentences(startWords.more, photos.say || file.say || (left > 0 && without(left, local.value)), photos.n > 0 && !photos.made && photosApart(photos.n), cantSave && inSafari(address), cantSave && photos.n > 0 && dataWords.holdPhoto)}
+      foot={<>{next}<button class={next ? 'quiet' : 'wide chief'} onClick={() => setStep('hold')}>{!file.made && !cantSave ? startWords.without : next ? startWords.noPhotos(photos.n) : startWords.goOn}</button></>}
     >
       <div class="scales">
         <List name={startWords.goes} all={goesSay((copy?.entries.length ?? 0) - left, photos.n, left, local.value)} />

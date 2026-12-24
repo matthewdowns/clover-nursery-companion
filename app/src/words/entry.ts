@@ -1,5 +1,5 @@
 // What the sheet of one entry says, and the forms for what takes more than a tap
-import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
+import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Kind, type Side } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, upper, weight } from './entries.ts'
 import { endNames, ownTap } from './more.ts'
@@ -175,7 +175,9 @@ export const catchUp = {
 
 export const gone = {
   title: 'Recently deleted', show: 'Show deleted entries', none: 'No deleted entries', away: 'Deleted entries can’t be shown while the Clover box is offline',
-  removed: (by: string, when: string) => `Deleted${by && ` by ${by}`}${when && `, ${when}`}`,
+  removed: (by: string, when: string, of?: string) => `${of ? 'Removed' : 'Deleted'}${by && ` by ${by}`}${when && `, ${when}`}`,
+  // What isn't an entry of a day
+  of: { child: 'child', person: 'person', item: 'in What to track' } as Partial<Record<Kind, string>>, noName: 'No name',
   from: (when: string) => `From ${when}`, started: (when: string) => `Started ${when}`,
   after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
 }

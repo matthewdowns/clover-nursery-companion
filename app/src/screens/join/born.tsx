@@ -1,4 +1,4 @@
-// The sheet `born`, "They're here": the words of a birth card, with blanks to fill in
+// The sheet `born`, "Has Wren been born?": the words of a birth card, with blanks to fill in
 import { useState } from 'preact/hooks'
 import { readLength, readWeight, utcOf, type Child, type Read } from '../../core/index.ts'
 import { child, childIn, children, clover, local, now, wall } from '../../state.ts'
@@ -15,7 +15,7 @@ const Blank = ({ name, value, onType, unit, letters }: { name: string; value: st
   <label class="blank"><input value={value} aria-label={name} placeholder="0" inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={6} style={{ '--letters': String(Math.max(value.length, letters)) }} onInput={(e) => onType(e.currentTarget.value)} /> {unit}</label>
 )
 
-// Of two who were expected together, one comes after the other, and most of them on the same day.
+// Of two who were expected together, one comes after the other.
 export function TheyreHere({ id }: { id: string }) {
   const is = children.value.find((one) => String(one.number) === id) ?? children.value.find((one) => !one.born) ?? child.value
   return <BirthCard key={is?.id} is={is} />
@@ -25,7 +25,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
   const withThem = children.value.filter((one) => is && one.id !== is.id && one.due === is.due)
   const units = clover.units.value
   const [name, setName] = useState(is?.name ?? '')
-  const [day, setDay] = useState(() => is?.born ?? withThem.find((one) => one.born)?.born ?? '')
+  const [day, setDay] = useState(is?.born ?? '') // Never filled in: somebody may only be looking, and *Save* is a birth.
   const [time, setTime] = useState('')
   const [pounds, setPounds] = useState('')
   const [ounces, setOunces] = useState('')
@@ -45,7 +45,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
     if (!day) return setNote(noDayYet)
     const [grams, long] = [readWeight(units, pounds, ounces), readLength(length, units)]
     const wrong = (read: Read) => 'why' in read && read.why !== 'empty'
-    if (minutes !== undefined && at(minutes) > now.value) return setNote(words.toCome)
+    if (at(minutes ?? 0) > now.value) return setNote(words.toCome(day > today ? 'date' : 'time'))
     if (wrong(grams) || wrong(long)) return setNote(words.cantRead)
     const size = { ...('value' in grams ? { grams: grams.value } : {}), ...('value' in long ? { lengthMm: long.value } : {}) }
     const born = saveChild({ name: name.trim(), born: day, bornAt: minutes ?? null }, is?.id)
@@ -58,7 +58,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
     else shut()
   }
   return (
-    <Sheet title={words.birth} kind="birth" foot={<button class="wide chief" onClick={save}>{words.keep}</button>}>
+    <Sheet title={is?.born ? words.birth : words.hasCome(is?.name ?? '')} kind="birth" foot={<button class="wide chief" onClick={save}>{words.keep}</button>}>
       <div class="announced">
         <input class="blank" value={name} aria-label={words.babysName} placeholder={words.babysName} maxLength={40} autoComplete="off" autoCorrect="off" autoCapitalize="words" enterKeyHint="done" spellcheck={false} style={{ '--letters': String((name || words.babysName).length) }} onInput={(e) => setName(e.currentTarget.value)} />
         <p>{words.born} <Calendar kind={`blank ${day ? '' : 'none'}`} value={day} onPick={pick} most={today}>{!day ? words.whatDay : day === today ? words.theirDay.today : day === before ? words.theirDay.yesterday : dayInWords(day)}</Calendar></p>

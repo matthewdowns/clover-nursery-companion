@@ -59,6 +59,7 @@ export const babysName = 'Baby’s name'
 export const here = 'Already born'
 export const addBirth = 'Add birth date'
 export const birth = 'Birth details'
+export const hasCome = (name: string) => `Has ${name || 'your baby'} been born?`
 export const waiting = 'Not born yet'
 export const twins = 'Add twin'
 export const justOne = 'Remove twin'
@@ -222,7 +223,10 @@ export const afterAll = 'The phone that asked has no access. If you want to let 
 
 export const canLog = (name: string) => `${name || 'The helper'} can log and change`
 export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }
-export const helperSees = (name: string) => `${name || 'The helper'} always sees the room, contacts, the last feed, diaper, sleep and medicine, and your care notes, but not letters, photos or notes you log.`
+export const helperSees = (name = 'The helper', notes: boolean) => [
+  `${name} always sees: the temperature and air in the room, the phone numbers for helpers, the care notes, and the last feed, diaper, sleep and medicine.`,
+  `${name} never sees: letters, photos and ${notes ? 'notes that somebody else wrote' : 'your notes'}.`,
+] as const
 export const careNotes = 'Write care notes'
 export const howLong = (name: string) => `${name ? `${name}’s access` : 'Access'} ends`
 export const howLongNow = (name: string) => `Change when ${name}’s access ends`
@@ -253,5 +257,5 @@ export const whatTime = 'time'
 export const weightIn = { lb: 'Weight in pounds', oz: 'and ounces', kg: 'Weight in kilograms' }
 export const lengthIn = { in: 'Length in inches', cm: 'Length in centimeters' }
 export const dayIsEnough = 'Time, weight and length are optional'
-export const toCome = 'This date is in the future'
+export const toCome = (what: 'date' | 'time') => `This ${what} is in the future`
 export const cantRead = 'Enter a valid weight or length'

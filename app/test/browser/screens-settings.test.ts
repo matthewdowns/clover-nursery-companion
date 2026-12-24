@@ -362,6 +362,59 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await may(), ['diaper', 'diaper sleep', 'diaper sleep'])
   }))
 
+  test('a child goes only after a question, comes back with Undo, and is called a child among what was deleted', () => visit(phone, async (page) => {
+    await open(page, 'family')
+    await page.evaluate(() => (window.demo as Demo).clover.log({ kind: 'child', d: { json: JSON.stringify({ name: 'Max' }) } }))
+    await page.waitForTimeout(600)
+    await go(page, 'settings/family')
+    const isThere = () => page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].some(({ entry }) => entry.kind === 'child' && !!entry.d.json?.includes('Max') && !entry.removed))
+    await tap(page, 'Remove Max')
+    await says(page, 'Remove Max from Clover? Nothing has been logged for Max yet, so no entries are deleted.')
+    await page.waitForTimeout(900) // Two quick taps don't remove anything.
+    await tap(page, 'Keep Max')
+    assert.equal(await isThere(), true)
+    await tap(page, 'Remove Max')
+    await page.waitForTimeout(900)
+    await tap(page, 'Remove Max')
+    await says(page, 'Removed Max')
+    assert.equal(await isThere(), false)
+    await page.waitForTimeout(600)
+    await go(page, 'removed')
+    await says(page, 'Max (child)')
+    await says(page, /^Removed by Robin/)
+    await go(page, 'settings/family')
+    assert.equal(await isThere(), false)
+    await go(page, 'removed')
+    await sheet(page).locator('li', { hasText: 'Max (child)' }).getByRole('button', { name: 'Restore' }).tap()
+    await says(page, 'Restored')
+    await go(page, 'settings/family')
+    await tap(page, 'Remove Max')
+    await page.waitForTimeout(900)
+    await tap(page, 'Remove Max')
+    await tap(page, 'Undo')
+    await sheet(page).getByRole('button', { name: 'Remove Max' }).waitFor()
+    assert.equal(await isThere(), true)
+  }))
+
+  test('nobody is born by looking at the page that asks for it', () => visit(phone, async (page) => {
+    await open(page, 'family')
+    await page.evaluate(() => (window.demo as Demo).clover.log({ kind: 'child', d: { json: JSON.stringify({ name: 'Max' }) } }))
+    await page.waitForTimeout(600)
+    await go(page, 'born/2')
+    await says(page, 'Has Max been born?')
+    await tap(page, 'Save')
+    await says(page, 'Choose the birth date first')
+    assert.equal((await kept(page, 'child')).born, undefined)
+    await sheet(page).locator('input[type=date]').fill('2026-12-22')
+    await sheet(page).locator('input[type=time]').fill('23:10')
+    await tap(page, 'Save')
+    await says(page, 'This time is in the future')
+    await sheet(page).locator('input[type=time]').fill('04:10')
+    await tap(page, 'Save')
+    await page.locator('dialog[open]').waitFor({ state: 'detached' })
+    assert.deepEqual(await kept(page, 'child'), { name: 'Max', born: '2026-12-22', bornAt: 250 })
+  }))
+
   test('two quick changes to what somebody can log both stay', () => visit(phone, async (page) => {
     await open(page, 'settings/person/3')
     await page.evaluate(() => {
@@ -519,10 +572,14 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('up to the last tap, erasing everything says that it does, and claims no backup', () => visit(phone, async (page) => {
     await open(page, 'startover')
-    for (const [name, what] of [['Download backup first', 'backup'], [/^Also download \d photos/, 'photo file']] as const) {
+    const apart = sheet(page).getByText(/The \d photos on this phone aren’t in the backup\./)
+    await apart.waitFor()
+    for (const [name, what] of [['Download backup first', 'backup'], [/^Download the \d photos/, 'photo file']] as const) {
       await tap(page, name)
       await says(page, new RegExp(`Check that the ${what} clover.*is in this phone’s downloads`)) // Whether it is, only somebody who looks can know.
+      assert.equal(await sheet(page).getByRole('button', { name: /^Continue to erase without the photos$/ }).count(), what === 'backup' ? 1 : 0)
     }
+    assert.equal(await apart.count(), 0)
     assert.deepEqual(await sheet(page).locator('.scales').getByText(/backup/i).allInnerTexts(), ['Downloaded backups'])
     await sheet(page).getByRole('button', { name: 'Continue to erase', exact: true }).waitFor()
     assert.ok(await sheet(page).getByText('This erases all data on it for everyone. It can’t be undone.').isVisible())

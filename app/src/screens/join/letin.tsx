@@ -30,25 +30,29 @@ const lengthNames = Object.keys(words.lengths) as Length[]
 export const endsAt = (length: Length) => endOf(length, lineAt(now.value, clover.zone.value).utc, clover.dayStart.value)
 
 // `name` is whose they are, if that's known. Otherwise it's asked for first. `isIn` when this changes what they have.
-export const Rights = ({ wish, onChange, name, isIn }: { wish: Wish; onChange: (wish: Wish) => void; name?: string | undefined; isIn?: boolean }) => (
-  <>
-    {!name && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
-    <fieldset class="choice">
-      <legend>{words.canLog(name ?? wish.name.trim())}</legend>
-      <div class="chips">
-        {(Object.keys(mays) as May[]).filter((one) => one !== 'lights' || flowers.value.length).map((one) => (
-          <label key={one}>
-            <input type="checkbox" checked={wish.may.includes(one)} onChange={(e) => onChange({ ...wish, may: e.currentTarget.checked ? [...wish.may, one] : wish.may.filter((is) => is !== one) })} />
-            {words.mayWords[one]}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-    <p class="aside">{words.helperSees(name ?? wish.name.trim())} <button class="word" onClick={() => openSheet('settings/how')}>{words.careNotes}</button></p>
-    <Choice title={isIn ? words.howLongNow(name!) : words.howLong(name ?? wish.name.trim())} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
-    <p class="aside">{words.everyDay(wish.length !== 'open')}</p>
-  </>
-)
+export function Rights({ wish, onChange, name, isIn }: { wish: Wish; onChange: (wish: Wish) => void; name?: string | undefined; isIn?: boolean }) {
+  const [sees, never] = words.helperSees(name ?? (wish.name.trim() || undefined), wish.may.includes('notes'))
+  return (
+    <>
+      {!name && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
+      <fieldset class="choice">
+        <legend>{words.canLog(name ?? wish.name.trim())}</legend>
+        <div class="chips">
+          {(Object.keys(mays) as May[]).filter((one) => one !== 'lights' || flowers.value.length).map((one) => (
+            <label key={one}>
+              <input type="checkbox" checked={wish.may.includes(one)} onChange={(e) => onChange({ ...wish, may: e.currentTarget.checked ? [...wish.may, one] : wish.may.filter((is) => is !== one) })} />
+              {words.mayWords[one]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p class="aside">{sees} <button class="word" onClick={() => openSheet('settings/how')}>{words.careNotes}</button></p>
+      <p class="aside">{never}</p>
+      <Choice title={isIn ? words.howLongNow(name!) : words.howLong(name ?? wish.name.trim())} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
+      <p class="aside">{words.everyDay(wish.length !== 'open')}</p>
+    </>
+  )
+}
 
 // Always dark on light, or phones can't read it. `name` says where it leads.
 function QR({ text, name }: { text: string; name: string }) {

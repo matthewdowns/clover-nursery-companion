@@ -16,12 +16,12 @@ export const percent = (part: number) => `${Math.min(100, Math.floor(part * 100)
 export const cloverWords = {
   title: 'Clover box', working: 'The Clover box is working', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Technical details', front: 'Hide details',
   restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds. Your entries stay.', restartKeeps: 'A restart takes about 10 seconds. Your entries stay.',
-  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'How to update',
+  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'How to update the box',
 } as const
 export const restartedAt = (utc: number, more: string, local: Local) => sentences(`Restarted at ${clockTime(utc, local)}.`, more)
 
 export const updateWords = {
-  title: 'Update the Clover box', who: 'Only the person who set up the box can update it, on the computer they used.', cantTell: 'The app can’t check for a newer version.',
+  title: 'Update the Clover box', who: 'The person who set up the box can do this on a computer.', cantTell: 'The app can’t check for a newer version.',
   steps: [
     'On the computer that was used to set up the box, open the Terminal app (PowerShell on Windows) in Clover’s folder. Type this to get the newest version:',
     'Then type this to send it to the box. It takes 1 to 2 minutes, and the box restarts.',

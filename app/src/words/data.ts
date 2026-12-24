@@ -73,7 +73,7 @@ export const restoreWords = {
   noFile: 'No backup file? Another phone in your family may still have all entries. Open the Clover app on it and follow the steps there.',
   reading: 'Reading file…', comparing: 'Comparing with the Clover box…', inFile: 'In the file', onPhone: 'On this phone', onClover: 'On the Clover box',
   add: 'Restore entries', addAnyway: 'Restore anyway', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Pause restore', goOn: 'Continue', leave: 'End restore', notNow: 'Cancel',
-  goes: 'You can close this page. The restore continues.', waits: 'The Clover box is offline. The restore continues when it reconnects.', compares: 'Comparing…', file: 'Backup file', copy: 'This phone’s copy', stay: 'Keep this page open until the restore is finished',
+  goes: 'Keep the app open. If you close it, the restore continues the next time you open it.', waits: 'The Clover box is offline. The restore continues when it reconnects.', compares: 'Comparing…', file: 'Backup file', copy: 'This phone’s copy', stay: 'Keep this page open until the restore is finished',
   nobody: 'Add as a new person', notMe: 'My name isn’t on the list', whoAreYou: 'Choose your name', whoMore: 'Names from the backup', inIt: 'This person is in the backup. Choose who it is on the Clover box.', onIt: 'This person is on this phone. Choose who it is on the Clover box.', leaveOut: 'Skip these entries',
   photos: 'Choose photo backup',
 } as const
@@ -174,7 +174,7 @@ export function photosSay({ added, known, strange }: { added: number; known: num
 export const startWords = {
   say: 'Reset the Clover box?', more: 'This erases all data on it for everyone. It can’t be undone.', away: 'It has to be online to be reset. Check that it’s plugged in and this phone is on your home Wi-Fi.',
   goes: 'Erased', stays: 'Kept',
-  download: 'Download backup first', goOn: 'Continue to erase', without: 'Continue to erase without a backup',
+  download: 'Download backup first', goOn: 'Continue to erase', without: 'Continue to erase without a backup', noPhotos: (n: number) => `Continue to erase without the ${n > 1 ? 'photos' : 'photo'}`,
   hold: 'Erase all data', holdMore: 'Hold the button for 2 seconds to erase', tapMore: 'Tapping the button erases all data for everyone', erase: 'Erase all data', cant: 'Tap instead of holding',
   erasing: 'Erasing…', erasingMore: 'This takes a few minutes. You can close this page.', wait: 'Connecting…',
   done: 'The Clover box was reset', doneMore: 'All data on the box and on this phone was erased. Downloaded files and copies on other phones aren’t affected.', again: 'Set up Clover again',
@@ -186,7 +186,8 @@ export const goesSay = (n: number, photos: number, left: number, local: Local) =
   `${n > 1 ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, ...(left ? [`${unsynced(left, local)}, which a backup doesn’t have`] : []), 'Names, birth dates, contacts, care notes and what you track', 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
 ]
 export const staysSay = (lit: boolean) => ['Downloaded backups', `Wi-Fi${lit ? ', light' : ''} and quiet hours settings`, 'Access for this phone', 'Copies and photos on other phones']
-export const photosToo = (n: number) => `Also download ${many(n, 'photo')}`
+export const photosApart = (n: number) => `The ${n > 1 ? `${n} photos on this phone aren’t` : 'photo on this phone isn’t'} in the backup.`
+export const photosToo = (n: number) => `Download ${n > 1 ? `the ${n} photos` : 'the photo'}`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
     case 'late': return { say: 'The Clover box wasn’t reset', more: 'It has to be confirmed within a minute. Nothing was erased. Try again.' }

@@ -1,4 +1,5 @@
 // The family: the baby as on a birth card, where home is, and what someone who helps out needs to know
+import { useState } from 'preact/hooks'
 import { canTakeBack, several } from '../../children.ts'
 import { contactsOf, howToOf, type Child, type Members } from '../../core/index.ts'
 import { alike } from '../../day/children.ts'
@@ -15,9 +16,10 @@ import { countries } from '../join/place.tsx'
 import { unitsIn } from '../join/rules.ts'
 import { edit, share } from './keep.ts'
 import { Blank, Fitted, Kept, Line, OneOf, Sure } from './line.tsx'
+import { Removed } from './list.tsx'
 import { clockOf, minutesOf } from './sums.ts'
 
-function OnTheCard(child: Child) {
+function OnTheCard({ child, onRemove }: { child: Child; onRemove: () => void }) {
   const { id, name, born, bornAt, due, number } = child
   const line = `child${number}`
   const put = (members: Members) => void edit(line, id, members)
@@ -50,14 +52,15 @@ function OnTheCard(child: Child) {
         {!due && dueOn}
         <Kept of={line} />
         {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
-        {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
       </section>
+      {canTakeBack(child) && <Sure class="quiet" name={words.mistake(name)} says={words.mistakeWhy(name)} not={words.notRemoved(name)} onDo={onRemove} />}
       {born && born > dayOf(now.value - 28 * 86400) && <Sure class="quiet" name={words.notBorn(name)} says={words.notBornWhy} does={words.deleteBirth} onDo={() => put({ born: null, bornAt: null })} />}
     </>
   )
 }
 
 export function Family() {
+  const [gone, setGone] = useState<Child>()
   const { country, paused } = family.value
   const { nameOf, all } = countries()
   const units = clover.units.value
@@ -74,7 +77,8 @@ export function Family() {
   return (
     <Sheet title={pages.family} kind="settings">
       <p class="aside">{words.tap}</p>
-      {children.value.map((one) => <OnTheCard key={one.id} {...one} />)}
+      {children.value.map((one) => <OnTheCard key={one.id} child={one} onRemove={() => { setGone(one); void clover.remove(one.id) }} />)}
+      {gone && !children.value.some((one) => one.id === gone.id) && <Removed name={gone.name} onBack={() => void clover.putBack(gone.id)} />}
       <section>
         {marks.length > 0 && <Line name={tellApart} onClick={() => open('marks')}>{cardsSay(marks.flatMap(({ mark }) => (mark ? [{ title: mark, text: '' }] : [])))}</Line>}
         <button class="quiet" onClick={() => open('sibling')}>{another}</button>

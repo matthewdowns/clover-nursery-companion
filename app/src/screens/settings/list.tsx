@@ -36,7 +36,7 @@ function Row<T extends object>({ line, one, name, children, onChange, onRemove }
 }
 
 // The button that removed it is gone, so this one takes the focus.
-function Removed({ name, note, onBack }: { name: string; note?: string | undefined; onBack: () => void }) {
+export function Removed({ name, note, onBack }: { name: string; note?: string | undefined; onBack: () => void }) {
   const back = useRef<HTMLButtonElement>(null)
   const id = useId()
   useLayoutEffect(() => back.current!.focus(), [])

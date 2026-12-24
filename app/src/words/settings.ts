@@ -94,8 +94,10 @@ export const unitsWhy = 'Tap a unit to change it'
 export const family = {
   name: 'Baby’s name', born: 'born', at: 'at', due: 'due', addTime: 'Add time of birth', addDue: 'Add due date', bornOn: 'Born on', bornAt: 'Born at', dueOn: 'Due on',
   countryWhy: 'Sets the helplines and health information you see', starts: 'Day starts at', startsWhy: 'Entries before this time count toward the previous day',
-  tap: `Tap a detail to change it. ${itself}.`, contactsWhy: 'Phone numbers for you and your helpers', howWhy: 'Instructions that helpers see on their phones', mistake: 'Remove this child', noCountry: 'Not set',
+  tap: `Tap a detail to change it. ${itself}.`, contactsWhy: 'Phone numbers for you and your helpers', howWhy: 'Instructions that helpers see on their phones', noCountry: 'Not set',
   notBorn: (name: string) => `${name || 'Your baby'} isn’t born yet`, notBornWhy: 'This deletes the birth date and time. Entries stay.', deleteBirth: 'Delete date',
+  mistake: (name: string) => `Remove ${name || 'this child'}`, mistakeWhy: (name: string) => `Remove ${name || 'this child'} from Clover? Nothing has been logged for ${name || 'them'} yet, so no entries are deleted.`,
+  notRemoved: (name: string) => `Keep ${name || 'this child'}`,
 } as const
 // What it hides holds while it's on and before.
 export const pause = {
