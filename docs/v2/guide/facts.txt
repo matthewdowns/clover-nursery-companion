@@ -1,6 +1,6 @@
 # Made by docs/v2/guide/guide.py. What the building guide was made from.
-pdf 2126d7568d663b2438e2b8744929d7b7674f6ab820a3ba8f89a48a886424b32e
-words e4275fd2c2658b14ffb6d57db039b5cbcc6d4140c626cfd683beac2207f8a56a
+pdf 75f1bfbdaff74e9d4755c6bf5ee076927e88faa862e60a6c796d400c307f4330
+words 230de813a688c1c365b401e2c27122a72ae40ec2ac7791f4d8212716d6a1bf75
 Parts
 21 | XIAO ESP32-C5 | 1 | 12.99 | https://www.amazon.com/dp/B0GWQ8K461, https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html
 22 | Perfboard | 1 | 2.50 | https://www.adafruit.com/product/4785

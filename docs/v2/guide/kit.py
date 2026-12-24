@@ -80,7 +80,7 @@ def typed(*lines, sees=False):
 def window(title, *lines, dark=False):
     """A drawing of a terminal's window. What the reader types stands between { and }."""
     text = '\n'.join(escape(one, quote=False) for one in lines).replace('{', '<span class="you">').replace('}', '</span>')
-    bar = f'<span>{title}</span><b>–□×</b>' if dark else f'<i></i><i></i><i></i><span>{title}</span>'
+    bar = f'<span>{title}</span><b>–<u></u>×</b>' if dark else f'<i></i><i></i><i></i><span>{title}</span>'
     return f'<div class="window{" dark" if dark else ""}"><div class="bar">{bar}</div><div class="in">{text}</div></div>'
 
 
