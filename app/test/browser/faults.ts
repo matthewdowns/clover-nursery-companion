@@ -22,16 +22,16 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
+    const says = [...el.childNodes].map((one) => (one instanceof Text ? one.data : '')).join('').trim()
     let strip = el.parentElement // A row that scrolls sideways goes on past the edge, and shows it.
     while (strip && !(/auto|scroll/.test(getComputedStyle(strip).overflowX) && strip.scrollWidth > strip.clientWidth + 1)) strip = strip.parentElement
     if (!strip && (box.right > innerWidth + 1 || box.left < -1)) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
     if (words && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'visible' && el.clientWidth) found.add(`cut off: ${words}`)
-    if (words && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${words}`)
+    if (says && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${says.slice(0, 40)}`)
     const taps = el.matches('button:enabled, a, input, select, textarea, [role=button]')
     // Pictures and colours may go into the margins, and the paper of a letter too. What scrolls passes through them.
     const range = document.createRange()
     range.selectNodeContents(el)
-    const says = [...el.childNodes].some((one) => one instanceof Text && one.data.trim())
     for (const [side, left, top, right, bottom] of el.matches('textarea') ? [] : margins) for (const one of taps ? [box] : says ? range.getClientRects() : []) {
       const [x, y, to, end] = [Math.max(one.left, left), Math.max(one.top, top), Math.min(one.right, right), Math.min(one.bottom, bottom)]
       if (to - x < 1 || end - y < 1 || (side === 'left' || side === 'right' ? strip : goesOn(el, side === 'top'))) continue
