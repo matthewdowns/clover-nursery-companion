@@ -52,9 +52,9 @@ const us = {
   feverCall: aap('Fever: When to Call the Pediatrician', 'health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx', '2026-12-23'),
   newborn: checker('Newborn Illness', 'Newborn+Illness+-+How+to+Recognize', '2026-12-24'),
   poison: site('US', 'Poison Control', 'https://www.poison.org/')('Need immediate assistance?', 'need-immediate-assistance', '2026-12-23'),
-  poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-23'),
-  poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-23'),
-  poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-23'),
+  poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-24'),
+  poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-24'),
+  poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-24'),
   dehydration: aap('Signs of Dehydration in Infants & Children', 'health-issues/injuries-emergencies/Pages/dehydration.aspx', '2026-12-24'),
   allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-23'),
   safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-24'),
@@ -69,7 +69,7 @@ const us = {
   breastOften: cdc('How Much and How Often to Breastfeed', 'breastfeeding/how-much-and-how-often.html', '2026-12-24'),
   formulaOften: cdc('How Much and How Often to Feed Infant Formula', 'formula-feeding/how-much-and-how-often.html', '2026-12-24'),
   howMuch: aap('How Often and How Much Should Your Baby Eat?', 'ages-stages/baby/feeding-nutrition/Pages/how-often-and-how-much-should-your-baby-eat.aspx', '2026-12-23'),
-  firstDiapers: aap('Baby’s First Days: Bowel Movements & Urination', 'ages-stages/baby/Pages/babys-first-days-bowel-movements-and-urination.aspx', '2026-12-23'),
+  firstDiapers: aap('Baby’s First Days: Bowel Movements & Urination', 'ages-stages/baby/Pages/babys-first-days-bowel-movements-and-urination.aspx', '2026-12-24'),
   firstWeek: aap('Your Newborn’s First Week', 'ages-stages/prenatal/delivery-beyond/Pages/Bringing-Baby-Home.aspx', '2026-12-24'),
   conditions: aap('11 Common Conditions in Newborns', 'ages-stages/baby/Pages/Common-Conditions-in-Newborns.aspx', '2026-12-24'),
   movement: aap('Movement Milestones: Birth to 3 Months', 'ages-stages/baby/Pages/Movement-Birth-to-Three-Months.aspx', '2026-12-24'),
@@ -87,20 +87,21 @@ const uk = {
   menB: nhs('MenB vaccine for children', 'vaccinations/menb-vaccine-for-children/', '2026-12-23'),
   paracetamol: nhs('Paracetamol for children', 'medicines/paracetamol-for-children/', '2026-12-23'),
   poisoning: nhs('Poisoning', 'conditions/poisoning/', '2026-12-23'),
-  nappies: nhs('How to change your baby’s nappy', 'baby/caring-for-a-newborn/how-to-change-your-babys-nappy/', '2026-12-23'),
-  blood: nhs('Bleeding from the bottom', 'symptoms/bleeding-from-the-bottom-rectal-bleeding/', '2026-12-23'),
+  nappies: nhs('How to change your baby’s nappy', 'baby/caring-for-a-newborn/how-to-change-your-babys-nappy/', '2026-12-24'),
+  blood: nhs('Bleeding from the bottom', 'symptoms/bleeding-from-the-bottom-rectal-bleeding/', '2026-12-24'),
   jaundice: nhs('Jaundice in babies', 'conditions/jaundice-in-babies/', '2026-12-24'),
   allergy: nhs('Anaphylaxis', 'conditions/anaphylaxis/', '2026-12-23'),
   safeSleep: nhs('Sudden infant death syndrome (SIDS)', 'baby/caring-for-a-newborn/sudden-infant-death-syndrome-sids/', '2026-12-23'),
   crying: nhs('Soothing a crying baby', 'baby/caring-for-a-newborn/soothing-a-crying-baby/', '2026-12-23'),
   weight: nhs('Your baby’s weight and height', 'baby/babys-development/height-weight-and-reviews/baby-height-and-weight/', '2026-12-23'),
-  enoughMilk: nhs('Is my baby getting enough milk?', 'baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/', '2026-12-23'),
+  enoughMilk: nhs('Is my baby getting enough milk?', 'baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/', '2026-12-24'),
   firstFeeds: nhs('Breastfeeding: the first few days', 'baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/', '2026-12-23'),
   bottles: nhs('Bottle feeding advice', 'baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/', '2026-12-23'),
   newborn: nhs('Getting to know your newborn', 'pregnancy/labour-and-birth/getting-to-know-your-newborn/', '2026-12-24'),
-  // Two maternity units, for what the pages for everyone don't say about the first days
+  // Local pages of the NHS, for what the pages for everyone don't say about the first days
   rotherham: site('GB', 'the NHS', 'https://www.therotherhamft.nhs.uk/')('After you have had your baby (Rotherham)', 'patients-and-visitors/patient-information/after-you-have-had-your-baby', '2026-12-24'),
   cambridge: site('GB', 'the NHS', 'https://www.cuh.nhs.uk/')('Going home (Cambridge)', 'rosie-hospital/maternity/going-home/', '2026-12-24'),
+  notts: site('GB', 'the NHS', 'https://notts.icb.nhs.uk/')('New baby: what’s normal and what’s not (Nottinghamshire)', 'your-services/childrens-health-and-wellbeing/concerned-your-newborn-baby-is-unwell-less-than-3-months/new-baby-whats-normal-and-whats-not/', '2026-12-24'),
   bloodSpot: nhs('Newborn blood spot test', 'baby/newborn-screening/blood-spot-test/', '2026-12-23'),
   mood: nhs('Postnatal depression', 'mental-health/conditions/postnatal-depression/', '2026-12-23'),
   urgentMind: nhs('Where to get urgent help for mental health', 'nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', '2026-12-23'),
@@ -292,7 +293,7 @@ export function newbornSigns(country: Country, months: number, name = '', byTube
   }
   const { wakes, eats, fast } = signsUs(name)
   return months >= 3 ? [] : [
-    told(`${upper(emergencyRoom(country))} for any of these:`, [us.newborn, us.milkQuestions, us.jaundiced, us.movement], [
+    listed(told(`${upper(emergencyRoom(country))} for any of these:`, [us.newborn, us.milkQuestions, us.jaundiced, us.movement]), [
       `${its} is hard to wake up`,
       `${its}’s vomit is green`,
       `${its} feels more limp (floppy) or moves less than usual`,
@@ -338,34 +339,46 @@ export function medicineFoot(country: Country, name: string): Told {
 
 // ---- Diapers and food ----
 
-// Beside every diaper, whatever was logged
-export const diaperCard = (country: Country): Told =>
-  country === 'GB'
-    ? told('When to call 999 or go to A&E: no pee in the past 12 hours', [uk.urgent], [], [emergencyUk])
-    : {
-        ...told('When to call the doctor now: one of these signs of dehydration is enough', [us.dehydration, us.fever]),
-        signs: ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'],
-      }
+// Beside every diaper, whatever was logged. In the first days there are only a few wet ones, so a long time without one says
+// less then: the AAP wants a call within 24 hours up to day 4, and the NHS counts from the birth for the first 48 hours.
+export function diaperCard(country: Country, name = '', days = Infinity): Told {
+  const baby = who(name)
+  const its = upper(baby)
+  if (country === 'GB') {
+    if (days > 2) return told(`Call 999 or go to A&E if ${baby} hasn’t peed in the past 12 hours.`, [uk.urgent], [], [emergencyUk])
+    return {
+      ...told(`Call 999 or go to A&E if ${baby} hasn’t peed at all in the first 24 hours after the birth.`, [uk.cambridge, uk.enoughMilk, uk.urgent, uk.notts], [
+        `If you’re worried that ${baby} isn’t peeing enough, call your midwife or 111.`,
+      ], [emergencyUk, nhs111]),
+      then: tie(`In the first 48 hours, only 2 or 3 wet nappies are likely. After that, call 999 or go to A&E if ${baby} hasn’t peed in the past 12 hours.`),
+    }
+  }
+  const [first, dry] = [days <= 4, `${its} hasn’t peed for more than 8 hours`]
+  return listed(told('Signs of too little water in the body (dehydration)', [us.dehydration, us.fever, ...(first ? [us.milkQuestions] : [])]), [
+    ...(first ? [] : [dry]),
+    `${its}’s pee is dark`,
+    `${its}’s mouth is very dry`,
+    `${its} cries with fewer tears than usual`,
+  ], first
+    ? `In the first 4 days after birth, call the doctor within 24 hours if ${baby} hasn’t peed for more than 8 hours. Call right away if you see even one of these:`
+    : 'Call the doctor right away if you see even one of these:')
+}
 
 // Beside the colours, whichever one was picked. `worthACall` opens the rest of it.
 export const worthACall: ReadonlySet<string> = new Set(['white', 'grey', 'red', 'black'])
 export const coloursWorthACall = (country: Country): Told =>
   country === 'GB'
-    ? {
-        ...told('When to get medical advice', [uk.jaundice, uk.blood, uk.nappies], ['The first poos after birth are sticky and greenish-black. Those are expected.'], [nhs111, emergencyUk]),
-        signs: [
-          'Pale or creamy poo: ask for an urgent GP or midwife appointment, or call 111. Keep a sample.',
-          'Dark red or black poo: ask for an urgent GP appointment, or call 111. Any other blood: see a GP.',
-          'A lot of blood: call 999 or go to A&E.',
-        ],
-      }
-    : {
-        ...told('When to call the doctor', [us.poop, us.poopColour, us.poopBlood], ['The first poops after birth are black and sticky. Those are expected.']),
-        signs: [
-          'White or light gray poop: as soon as you can',
-          `Red poop, or black like tar: now. With a lot of blood, ${country === 'US' ? 'go to the ER' : emergency(country)}.`,
-        ],
-      }
+    ? listed(told('Poo colour: when to get medical help', [uk.jaundice, uk.blood, uk.nappies], ['The first poos after birth are sticky and greenish-black. That’s normal.'], [nhs111, emergencyUk]), [
+      'Pale or creamy poo: ask for an urgent GP or midwife appointment, or call 111. Keep a sample to show them.',
+      'Dark red or black poo: ask for an urgent GP appointment, or call 111.',
+      'Any other blood in the poo: see a GP.',
+      'A lot of blood: call 999 or go to A&E.',
+    ])
+    : listed(told('Poop color: when to call the doctor', [us.poop, us.poopColour, us.poopBlood], ['The first poops after birth are black and sticky. That’s normal.']), [
+      'White or light gray poop: call the doctor as soon as possible, within 24 hours at the latest.',
+      'Red poop, or black and sticky poop, like tar: call the doctor right away.',
+      `A lot of blood in the poop, or blood without any poop: ${country === 'US' ? emergencyRoom(country) : emergency(country)}.`,
+    ])
 
 // Beside a reaction to food, whatever is typed
 export const reaction = (country: Country): Told =>
@@ -523,7 +536,7 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
   const { wakes, eats, fast } = signsUs(name)
   const call = inUk
     ? listed(told('If you’re worried or not sure, call your midwife or 111, day or night.', [uk.newborn, uk.urgent], [], [nhs111, emergencyUk]), [
-      `${its}’s temperature is 38 °C or higher, or under 36 °C`, breath, skin, cry, asleep, `${its} hasn’t peed in the past 12 hours`,
+      `${its}’s temperature is 38 °C or higher, or under 36 °C`, breath, skin, cry, asleep,
     ], 'Call 999 or go to A&E for any of these:')
     : listed(told(`If ${baby} starts to look or act in a way that isn’t normal, call the doctor right away, day or night.`, [us.newborn, us.firstWeek, us.conditions, us.milkQuestions], [
       `${upper(emergencyRoom(country))} if ${baby} is hard to wake up.`,

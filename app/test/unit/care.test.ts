@@ -115,8 +115,14 @@ test('no health text has a hole in it, shouts, or promises that a baby is well',
 })
 
 test('the lines beside a diaper name each sign, say that one is enough, and open for each colour they name', () => {
-  assert.equal(plain(health.diaperCard('US').lead), 'When to call the doctor now: one of these signs of dehydration is enough')
-  assert.deepEqual(health.diaperCard('US').signs, ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'])
+  const all = (country: string, days?: number) => lines(health.diaperCard(country, 'Wren', days)).map(plain)
+  const [lead, right, ...rest] = ['Signs of too little water in the body (dehydration)', 'Call the doctor right away if you see even one of these:', 'Wren’s pee is dark', 'Wren’s mouth is very dry', 'Wren cries with fewer tears than usual']
+  assert.deepEqual(all('US'), [lead, right, 'Wren hasn’t peed for more than 8 hours', ...rest])
+  assert.deepEqual(all('GB'), ['Call 999 or go to A&E if Wren hasn’t peed in the past 12 hours.'])
+  // In the first days there are only two or three wet ones, so a long time without one says less.
+  for (const days of [0, 4]) assert.deepEqual(all('US', days), [lead, 'In the first 4 days after birth, call the doctor within 24 hours if Wren hasn’t peed for more than 8 hours. Call right away if you see even one of these:', ...rest])
+  for (const days of [0, 2]) assert.match(all('GB', days).join(' '), /^Call 999 or go to A&E if .* first 24 hours after the birth\. In the first 48 hours, only 2 or 3 .* After that, call 999 or go to A&E if .* 12 hours\./)
+  assert.deepEqual([all('US', 5), all('GB', 3)], [all('US'), all('GB')])
   for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
   assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])
   assert.deepEqual([care.callDoctor('Wren'), care.callDoctor(''), care.callOutOfHours('Nurse line')], ['Call Wren’s doctor', 'Call the doctor', 'Call Nurse line'])
