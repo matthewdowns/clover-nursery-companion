@@ -264,6 +264,7 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   const { utc } = await apiOf(robin.page).hello()
   const { versions } = familyAt('twins', utc! - 5 * minute, homeOf('twins'), 21)
   const file = fileOf(versions)
+  await moment(robin)
   await tap(robin, 'Restore from a backup')
   await choose(robin, file)
   await sees(robin, /Choose your name/)
