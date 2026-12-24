@@ -24,6 +24,7 @@ export function How() {
   const topics = words.topics.filter((one) => !cards.some((is) => is.title === one))
   return (
     <Sheet title={pages.how} kind="settings">
+      <p class="aside">{words.why}</p>
       <List line="how" list={has} blank={blank} name={(one) => one.title} onBlank={setBlank} put={(line, change) => share(line, 'howTo', () => ({ cards: change(now()) }))}>
         {(one, change) => (
           <>

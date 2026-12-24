@@ -7,27 +7,31 @@ import { clockTime, fullDate, long, many, when, type Local } from './time.ts'
 
 export const number = (n: number, { language }: Pick<Local, 'language'>) => n.toLocaleString(/^en\b/.test(language) ? language : 'en-GB')
 export const size = (bytes: number) => (bytes < 999_500 ? `${Math.max(1, Math.round(bytes / 1000))} kB` : `${(bytes / 1e6).toFixed(1)} MB`)
-// "Wi-Fi" stays on one line.
-export const unbroken = (words: string) => words.replace(/Wi-Fi/g, 'Wi\u2060-\u2060Fi')
+// "Wi-Fi", "Clover box" and the name of a file stay on one line.
+export const unbroken = (words: string) => words.replace(/Clover box/g, 'Clover\u00a0box').replace(/Wi-Fi|clover-[\w-]+/g, (one) => one.replace(/-/g, '\u2060-\u2060'))
 export const percent = (part: number) => `${Math.min(100, Math.floor(part * 100))}%`
 
 // ---- How it's doing ----
 
 export const cloverWords = {
-  title: 'Device', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Diagnostics', front: 'Hide diagnostics',
-  restart: 'Restart Clover', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds',
-  deaf: 'Clover didn’t respond. Try again.', copy: 'Copy', copied: 'Copied', update: 'Update Clover',
+  title: 'Clover box', working: 'The Clover box is working', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Technical details', front: 'Hide details',
+  restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds',
+  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'Update the box',
 } as const
 
 export const updateWords = {
-  title: 'Update Clover',
-  steps: ['On the computer you used to set up Clover, open its folder and get the latest version:', 'Install it. This takes 1 to 2 minutes, then Clover restarts:'],
+  title: 'Update the Clover box', cantTell: 'The app can’t check for a newer version.',
+  steps: [
+    'On the computer that was used to set up the box, open the Terminal app (PowerShell on Windows) in Clover’s folder. Type this to get the newest version:',
+    'Then type this to send it to the box. It takes 1 to 2 minutes, and the box restarts.',
+  ],
   commands: ['git pull', 'python3 tools/v2.py upload --wifi'],
-  back: 'Your entries are kept. If the update fails, Clover returns to the current version.',
+  back: 'Your entries are kept. If the update fails, the box goes back to the version it has now.',
 } as const
+export const versionSay = (version: string | undefined) => `${version ? `The box has version ${version}. ` : ''}${updateWords.cantTell}`
 
 const partCalled: Record<PartName, string> = {
-  pod: 'CO₂ sensor', light: 'Light sensor', voc: 'Air quality sensor', clock: 'Clock',
+  pod: 'Air sensor', light: 'Light sensor', voc: 'Air quality sensor', clock: 'Clock',
 }
 
 interface About {
@@ -37,38 +41,38 @@ interface About {
   local: Local
   lit?: boolean // Not if it was built without lights
 }
-export const startingOver = { say: 'Clover is being reset', more: 'This takes a few minutes' }
-export const cantRead = { say: 'Clover can’t save', more: 'Some records are damaged. Download your data, then reset Clover. Until then, new entries stay on this phone.' }
+export const startingOver = { say: 'The Clover box is being reset', more: 'This takes a few minutes. Entries can’t be saved until then.' }
+export const cantRead = { say: 'The Clover box can’t save', more: 'Some records are damaged. New entries stay on this phone. Download your data, then reset the box.' }
 
 // `more` is what helps to know. `act` is what this phone can do about it.
 export function illSay(ill: Ill, { health, heardAt, now, local, lit = true }: About): { say: string; more: string; act?: string } {
   switch (ill) {
     case 'away': return {
-      say: 'Can’t connect to Clover', act: wifiWords.router,
-      more: `Check that Clover is plugged in and this phone is on your home Wi-Fi.${heardAt ? ` Last connected ${when(heardAt, now, local)}.` : ''}`,
+      say: 'The Clover box is offline', act: wifiWords.router,
+      more: sentences(heardAt !== null && `Last connected ${when(heardAt, now, local)}.`, 'New entries stay on this phone and sync later. Check that the box is plugged in and this phone is on your home Wi-Fi.'),
     }
-    case 'waking': return { say: 'Clover is starting up', more: 'This takes a few seconds' }
+    case 'waking': return { say: 'The Clover box is starting up', more: 'This takes a few seconds. New entries sync after that.' }
     case 'erasing': return startingOver
-    case 'older': return { say: 'Update Clover', more: 'This version can’t save entries because the data on Clover is from a newer one', act: 'How to update' }
+    case 'older': return { say: 'Update the Clover box', more: 'New entries stay on this phone until then. The data on the box is from a newer version, so this one can’t add to it.', act: 'How to update' }
     case 'unreadable': return { ...cantRead, act: 'Your data' }
-    case 'damaged': return { say: 'Clover can’t read its storage', more: 'Download the copy on this phone, then restart Clover', act: 'Your data' }
-    case 'full': return { say: 'Clover’s storage is full', more: 'New entries stay on this phone', act: 'Manage storage' }
-    case 'notSaving': return { say: 'Clover can’t save right now', more: 'Restart Clover. Entries on this phone will sync after that.', act: cloverWords.restart }
+    case 'damaged': return { say: 'The Clover box can’t read its storage', more: 'New entries stay on this phone. Download this phone’s copy of your data, then restart the box.', act: 'Your data' }
+    case 'full': return { say: 'Clover box storage is full', more: 'New entries stay on this phone, so other phones don’t show them. To free space, download a backup, then reset the box.', act: 'Your data' }
+    case 'notSaving': return { say: 'The Clover box can’t save right now', more: 'New entries stay on this phone. Restart the box to sync them.', act: cloverWords.restart }
     case 'power': return {
-      say: 'Low power',
-      more: sentences('Try another charger or cable.', health && health.power.millivolts >= weakBelow && 'The power is dropping at times.', lit && 'Until then, the lights are dimmed.'),
+      say: 'The Clover box has low power',
+      more: sentences(health && health.power.millivolts >= weakBelow && 'The power drops at times.', `Entries are still saved${lit ? ', but the lights are dimmed' : ''}. Try another charger or cable.`),
     }
     case 'parts': {
       const [one, ...others] = health ? stopped(health) : []
       return {
         say: one && !others.length ? `${partCalled[one]} not responding` : 'Some sensors aren’t responding',
-        more: 'Restart Clover. If this happens again, check the sensor’s plug and wires inside Clover.', act: cloverWords.restart,
+        more: 'Entries are still saved. Restart the box. If that doesn’t help, check the sensor’s plug and wires inside it.', act: cloverWords.restart,
       }
     }
-    case 'wifi': return { say: 'Weak Wi-Fi signal', more: 'Syncing may be slow. Move the router closer to Clover.', act: 'Wi-Fi' }
-    case 'time': return { say: 'Clover’s clock isn’t set', more: 'Siri and stickers can’t log entries until it’s set', act: 'Set from this phone' }
-    case 'nearlyFull': return { say: `Clover’s storage is ${percent(health!.storage.used / health!.storage.total)} full`, more: 'New entries are still saved', act: 'Manage storage' }
-    case 'lost': return { say: 'Some records were lost', more: 'Clover’s storage had a fault. This phone may still have copies.', act: 'Restore' }
+    case 'wifi': return { say: 'Weak Wi-Fi at the Clover box', more: 'Entries may sync slowly. Move the router closer to the box.', act: 'Wi-Fi settings' }
+    case 'time': return { say: 'The clock in the Clover box isn’t set', more: 'Entries from phones are still saved. Siri and stickers can’t log until the clock is set.', act: 'Set the clock from this phone' }
+    case 'nearlyFull': return { say: `Clover box storage is ${percent(health!.storage.used / health!.storage.total)} full`, more: 'New entries are still saved until it’s full. To free space, download a backup, then reset the box.', act: 'Your data' }
+    case 'lost': return { say: 'Some entries were lost', more: 'The storage in the Clover box had a fault. This phone may still have them.', act: 'Restore from this phone' }
   }
 }
 
@@ -101,10 +105,10 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   const [warm, damp, co2, voc, nox, lux] = [read('temperatureC'), read('humidityPercent'), read('co2Ppm'), read('vocIndex'), read('noxIndex'), read('lux')]
   const degrees = warm === undefined ? undefined : showTemperature({ value: warm, unit: 'C' }, local.units)
   return [
-    { name: 'Antenna', value: wifi.signalDbm === null ? 'Not connected' : `${minus(wifi.signalDbm)} dBm`, note: `${strength(wifi.signalDbm)}. Below −75 is weak.` },
+    { name: 'Antenna', value: wifi.signalDbm === null ? 'Not connected' : `${minus(wifi.signalDbm)} dBm`, note: `${strength(wifi.signalDbm)}. Below\u00a0−75\u00a0is\u00a0weak.` },
     { name: 'Light', part: 'VEML7700', ...sensor('light', lux !== undefined && `${lux < 10 ? lux.toFixed(1) : Math.round(lux)} lux`) },
     { name: 'Board', part: 'XIAO ESP32-C5', value: version, note: 'Software version' },
-    { name: 'CO₂ and climate', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
+    { name: 'Air sensor', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
     { name: 'Clock', part: 'DS3231', ...sensor('clock', timeQuality !== 'unknown' && clockTime(now, local), timeFrom[timeQuality]) },
     { name: 'Air quality', part: 'SGP41', ...sensor('voc', !!voc && `VOC ${Math.round(voc)}`, nox ? `NOx ${Math.round(nox)}` : undefined) }, // Both begin at 1.
     power.millivolts < 1000
@@ -120,7 +124,7 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
   return [
     { name: 'Address', value: address, ...(wifi.address ? { note: wifi.address } : {}) },
     { name: 'Uptime', value: on < 2880 ? long(on) : many(Math.floor(on / 1440), 'day'), note: `Since ${on < 1440 ? when(now - upSeconds, now, local) : fullDate(now - upSeconds, local)}${started && `, ${started}`}` },
-    { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries` },
+    { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries, with names and\u00a0settings` },
     ...(missing || badBytes || lostFiles ? [{ name: 'Damaged', value: missing ? `About ${number(missing, local)}` : size(badBytes), note: `${number(badBytes, local)} bytes, ${many(lostFiles, 'file')}` }] : []),
     { name: 'Flash', value: `${size(storage.flashUsed)} of ${size(storage.flashTotal)}` },
     { name: 'Memory free', value: size(memory.free), note: `Plus ${size(memory.freePsram)} of PSRAM` },
@@ -131,44 +135,45 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
 // ---- Its Wi-Fi ----
 
 export const wifiWords = {
-  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect to new Wi-Fi', change: 'Change network', here: 'Connected', open: 'No password',
+  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Change network', moving: 'Moving, or new router or password', here: 'Connected', open: 'No password',
   looking: 'Searching for networks…', nothing: 'No networks found', again: 'Search again', other: 'Other network',
   name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
-  join: 'Join', retry: 'Try again', done: 'Done', bands: 'Band', band: { auto: 'Both bands', '2.4': '2.4 GHz', '5': '5 GHz' },
+  join: 'Connect', retry: 'Try again', done: 'Done', bands: 'Wi-Fi band', bandsWhy: 'Keep both if the connection works. 2.4 GHz reaches farther.', band: { auto: 'Both', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'This can take 30 seconds. The app may disconnect during that time.',
-  heard: 'Data between Clover and your phones isn’t encrypted. Others on this Wi-Fi could read it.',
+  heard: 'Data on this Wi-Fi isn’t encrypted, so everyone on it could read your entries. Give the password only to people you trust.',
 } as const
 export const isOn = (ssid: string) => `Connected to ${ssid}`
 export const isTrying = (ssid: string) => `Connecting to ${ssid}…`
 export const putOn = (ssid: string) => `Connect to ${ssid}`
 export const canSee = (n: number) => `${many(n, 'network')} found`
-export const signalSay = (signal: number | null) => ['', 'Weak signal. Move the router closer to Clover.', 'Fair signal', 'Strong signal'][waves(signal)]!
+export const signalSay = (signal: number | null) => ['', 'Weak signal. Move the router closer to the box.', 'Fair signal', 'Strong signal'][waves(signal)]!
 
 // It doesn't answer, so it may be on the new network, where this phone isn't.
 export const maybeThere = (ssid: string, was = '') => ({
   say: `Connect this phone to ${ssid}`,
-  more: `Clover is switching to this network. If it can’t connect, it goes back to ${was || 'the old network'}.`,
+  more: `The Clover box is switching to this network. If it can’t connect, it goes back to ${was || 'the old network'}.`,
 })
 
 // Why it couldn't join. It has gone back to the network it was on by then.
 export function notJoined(result: Exclude<WifiResult, 'joining' | 'joined'>, ssid: string, was = '', band = 'auto'): { say: string; more: string } {
-  const still = was && `Clover is still on ${was}.`
+  const still = was && `The box is still on ${was}.`
   switch (result) {
     case 'wrong_password': return { say: 'Wrong password', more: sentences('Passwords are case-sensitive.', still) }
-    case 'not_found': return { say: `Clover can’t find ${ssid}`, more: sentences(band === 'auto' ? 'It may be out of range.' : `Clover is set to ${band} GHz.`, still) }
+    case 'not_found': return { say: `The box can’t find ${ssid}`, more: sentences(band === 'auto' ? 'It may be out of range.' : `The box is set to ${band} GHz.`, still) }
     case 'no_address': return { say: `No IP address from ${ssid}`, more: sentences('Restart the router, then try again.', still) }
-    case 'refused': return { say: `${ssid} refused the connection`, more: sentences('If your router uses a list of allowed devices, add Clover to it.', still) }
+    case 'refused': return { say: `${ssid} refused the connection`, more: sentences('If your router uses a list of allowed devices, add the Clover box to it.', still) }
     case 'not_saved': return { say: 'Connected, but the network couldn’t be saved', more: sentences(still) }
   }
 }
 
 export const buttonWords = {
-  title: 'Connect to new Wi-Fi',
+  title: 'Connect the box to new Wi-Fi', why: 'After a move, or when the name or password of your Wi-Fi has changed, the box can’t connect by itself. Plug it in, then:',
   steps: [
     'Loosen the small screw underneath, left of the cable. The base slides down.',
-    'Hold the BOOT pad for 10 seconds.',
+    'Hold the BOOT pad for 10\u00a0seconds.',
     'Release it when the light turns blue.',
   ],
-  then: 'On this phone, connect to Clover’s own Wi-Fi network. The name and password are on Clover’s card. The setup page opens automatically. If it doesn’t:',
+  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. The setup page then opens by itself. If\u00a0it\u00a0doesn’t:',
+  same: 'Then connect your phones to the same Wi-Fi as the box',
   page: '192.168.71.1', open: 'Open 192.168.71.1', pad: 'BOOT',
 } as const

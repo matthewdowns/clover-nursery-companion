@@ -29,7 +29,7 @@
 
 /* What sheets are made of */
 .sheet p { text-wrap: pretty; }
-.sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 .sheet .body > * + * { margin-top: 20px; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(30%, calc(88 * var(--px))), 1fr)); gap: 8px; }
 /* Blocks gives each kind the tile it has in the log. */
@@ -72,6 +72,9 @@
 .typed .none { color: var(--sheet-soft); }
 .sheet .body > .chips { margin-top: 12px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* In rows of about the same length, so that no answer is left alone in the last one */
+.sheet:is(.settings, .letin) .chips { display: block; margin: -4px; text-wrap: balance; }
+.sheet:is(.settings, .letin) .chips > * { margin: 4px; vertical-align: top; }
 .chips.gone { visibility: hidden; } /* Its place stays, so that the number keys below don't move under the thumb. */
 .body > .typed + .chips { gap: 6px; }
 .body > .typed + .chips button { padding-inline: min(12px, 2.2vw); } /* Three amounts stand in one row. */

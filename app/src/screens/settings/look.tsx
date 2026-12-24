@@ -39,14 +39,16 @@ export function Look() {
           ))}
         </div>
       </fieldset>
+      <p class="aside">{words.nightWhy}</p>
       <Choice title={words.hand} options={hands.map((value) => ({ value, name: words.hands[value] }))} value={hand} onChange={(is) => choose({ hand: is })} />
+      <p class="aside">{words.handWhy}</p>
       <Choice title={words.text} options={texts.map((value) => ({ value, name: words.texts[value] }))} value={text} onChange={(is) => choose({ text: is })} />
       <Choice title={words.clock} options={clocks.map((value) => ({ value, name: value === 'phone' ? words.asPhone : at(value === '12') }))} value={hours} onChange={(is) => choose({ clock: is })} />
       {person && (
         <section>
           <h3>{words.flower}</h3>
           <Bed title={words.flower} value={person} onPick={({ colour, shape }) => { void edit('flower', person.id, { colour, shape }); if (family.value.flowers) light(colour) }} />
-          <p class="aside">{words.everywhere}</p>
+          <p class="aside">{words.flowerWhy}</p>
           <Kept of="flower" />
         </section>
       )}

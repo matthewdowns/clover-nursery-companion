@@ -17,11 +17,11 @@ Clover connects to all of them on your home network, without a cloud or an accou
 
 **First, create a key** in the Clover app, on the iPhone that will use it:
 
-1. Open **Settings**, then **People and phones**, then **Integrations**.
-2. Tap **Siri**. This selects what it needs.
-3. Tap **Create key**. The next page has the steps below, with a button to copy each text you paste. Keep it open until the shortcut works, because the key is shown only once.
+1. Open **Settings**, then **People and phones**, then **Connect other apps and devices**.
+2. Tap **Siri**. What it needs is selected already.
+3. Tap **Set up Siri**. The next page has the steps below, with a button to copy each text you paste. You can go to the other app and come back. The key in these steps is shown until you close Clover on this phone.
 
-**Then create the shortcut** in the Shortcuts app, which comes with the iPhone:
+**Then create the shortcut** in the **Shortcuts** app, which comes with the iPhone:
 
 1. Tap **+**. Tap **New Shortcut** at the top, then **Rename**, and type `Wet diaper`. This is what you say to Siri.
 2. Tap **Add Action**, search for **Get Contents of URL** and tap it. As its URL, type `http://clover.local/api/v2/log`.
@@ -81,7 +81,7 @@ The last word of the URL is the topic:
 | Is Wren asleep | `sleep` |
 | What medicine did Wren have | `medicine` |
 | How was the day | `day` |
-| How is the nursery | `room`. The key needs **Room** |
+| How is the nursery | `room`. The key needs **Room data** |
 
 ### Tell Clover
 
@@ -194,7 +194,7 @@ The first time, a parent approves the computer like another phone. A key can't d
    python3 tools/backup.py ~/"Clover backups"
    ```
 
-3. It shows two words. On your phone, Clover shows **Nightly backup wants to join**. If the two words are the same, choose **Your other phone**, then **Approve**.
+3. It shows two words. On your phone, Clover shows **Nightly backup asks for access**. If the two words are the same, choose **Your other phone**, then **Approve**.
 4. It saves the first backup. Then it shows a command that makes this computer save one every evening at 8 pm. Choose another time if the computer is off then.
    - **Mac or Linux:** run `crontab -e`, add the command at the end, and save. On a Mac, keep both folders out of Desktop, Documents and Downloads, because macOS blocks scheduled programs there.
    - **Windows:** run the command as it is.
@@ -207,9 +207,9 @@ Each file has the date in its name, such as `clover-2026-12-23.jsonl`, and conta
 
 Phones join Clover. Everything else uses a key, which can only do what you select.
 
-- **It can** log the types you select, and end one that's running. **Latest entries** includes the last feed, diaper and sleep, the medicine of the last 24 hours and the totals for today. **Room** includes the air and the light, and **Lights** the flowers.
+- **It can** log the types you select, and end one that's running. **Latest entries** includes the last feed, diaper and sleep, the medicine of the last 24 hours and the totals for today. **Room data** includes the air and the light, and **Lights** the flowers.
 - **It can't** read the rest of the log, change entries from others, add phones, change settings, or update or reset Clover.
-- **To end its access,** open it under **People and phones** and tap **Revoke key**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can revoke one without the others.
+- **To end its access,** open it under **Connect other apps and devices** and tap **Remove access**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can remove one without the others.
 - **Use Clover only at home.** It uses plain HTTP, without encryption. Someone on your Wi-Fi could read the traffic, including keys, or pretend to be Clover. Use a home network you trust, give visitors the guest Wi-Fi, and don't let your router open Clover to the internet.
 - **If `clover.local` can't be found,** use Clover's IP address, such as `192.168.1.40`. Your router shows it in its list of devices, and can keep it from changing.
 

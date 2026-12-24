@@ -6,6 +6,7 @@ import { Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { cantRead, illSay, percent, startingOver } from '../../words/clover.ts'
 import { copySay, count, dataWords, fullSay, isFull, noCopy } from '../../words/data.ts'
+import { gone } from '../../words/entry.ts'
 import { many } from '../../words/time.ts'
 import { useAsked } from './asked.ts'
 import { Filling, useEverything, usePhotos, useTable } from './download.tsx'
@@ -45,15 +46,16 @@ export function Data() {
       say={say} more={more}
       foot={<Filling part={file.part} name={file.made ? dataWords.again : file.own || none ? dataWords.fromHere : dataWords.download} onClick={() => void file.start()} />}
     >
-      <Days here={all} />
+      {all.length > 0 && <Days here={all} />}
       <p class="tells" role="status">{last.say || dataWords.open}</p>
       <div class="rows files">
         <Row name={dataWords.sheet} note={dataWords.sheetNote} value={sign(table.part)} onClick={() => void table.start()} />
         {photos.n > 0 && <Row name={`Download ${many(photos.n, 'photo')}`} note={dataWords.photosNote} value={sign(photos.part)} onClick={() => void photos.start()} />}
       </div>
       <div class="rows">
+        <Row name={gone.title} note={dataWords.goneNote} onClick={() => open('removed')} />
         <Row name={dataWords.restore} value={job && job.state !== 'over' ? percent(job.part) : ''} onClick={() => open('restore')} />
-        <Row name={dataWords.startOver} onClick={() => open('startover')} />
+        <Row name={dataWords.startOver} note={dataWords.startOverNote} onClick={() => open('startover')} />
       </div>
     </Telling>
   )

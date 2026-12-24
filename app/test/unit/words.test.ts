@@ -32,10 +32,10 @@ const uk: Local = { zone: posixZone('GMT0BST,M3.5.0/1,M10.5.0')!, units: metric,
 const now = at('2026-12-22T15:00-05:00') // A Tuesday
 
 // What nobody should ever read: something missing, a length below zero, or a judgement
-const odd = /undefined|NaN|null|Infinity|\[object|\s\s|^[\s,]|[\s,]$|,\s*,|\s,|-\d|!|\b(only|should|missed|overdue|too (long|much|little)|fewer|still hasn|at risk|great job|don.t forget)\b/i
+const odd = /undefined|NaN|null|Infinity|\[object|\s\s|^[\s,]|[\s,]$|,\s*,|\s,|-\d|!|\b(only(?! on this phone)|should|missed|overdue|too (long|much|little)|fewer|still hasn|at risk|great job|don.t forget)\b/i
 const fine = (words: string, about?: string) => assert.doesNotMatch(words, odd, about)
 // One line without a period, or sentences
-const sentence = /^[A-Z][^.?]*([.?]( [A-Z][^.?]*[.?])*)?$/
+const sentence = /^[A-Z][^.?]*([.?]( [A-Z\d][^.?]*[.?])*)?$/
 const twoArticles = /\b(the|an?) (the|an?|your)\b/i
 
 let made = 0
@@ -513,6 +513,9 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('heart', now), { to: 'Ash' }), ['Heart sent to Ash', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('turn', now), { to: 'Ash', name: 'Wren' }), ['Handed off to Ash', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to Today', '3:00 pm', 'Undo'])
+  const born = entry('child', now, { json: JSON.stringify({ name: 'Wren', born: '2026-12-22' }) })
+  assert.deepEqual(receipt('born', born, { name: 'Lark' }), ['Wren, born December 22', 'Birth date', 'Undo'])
+  assert.equal(receipt('born', born, { undoes: 'all' })[2], 'Undo') // An older date comes back, and nobody is deleted.
 })
 
 test('Undo takes back the last tap, and where it would take more it says Delete', () => {
@@ -614,7 +617,7 @@ test('whatever keeps an entry from being logged is said in a full sentence', () 
     assert.match(refused(one), sentence)
     fine(refused(one))
   }
-  assert.deepEqual(all.running.map(refused), [...Array(3).fill('A feed is already in progress'), 'Sleep is already in progress', 'Pumping is already in progress'])
+  assert.deepEqual(all.running.map(refused), [...Array(3).fill('A feed'), 'Sleep', 'Pumping'].map((one) => `Not saved. ${one} is already in progress. End it first.`))
 })
 
 const held = (why: 'conflict' | 'running' | 'unknown' | 'refused' | undefined, theirs?: Entry, op: Change['op'] = 'create') =>
@@ -640,7 +643,7 @@ test('a change that Clover turned down is a full sentence for every kind', () =>
 })
 
 test('a change that Clover turned down says what it was about', () => {
-  const words = (one: Waiting, about?: Entry, by = 'Ash') => notSaved(one, about && seen(about), by).words
+  const words = (one: Waiting, about?: Entry, by = 'Ash') => notSaved(one, about && seen(about), by).words.replace(/\. (It’s only on this phone\.|Which version do you want to keep\?)$/, '')
   const [wet, dose] = [entry('diaper', now, { what: 'wet' }), (name: string) => entry('medicine', now, { name })]
   assert.equal(words(held('conflict'), wet), 'Ash also edited the wet diaper')
   assert.equal(words(held('conflict'), wet, ''), 'Someone also edited the wet diaper')
@@ -650,9 +653,10 @@ test('a change that Clover turned down says what it was about', () => {
   assert.equal(words(held('refused'), wet), 'Wet diaper wasn’t saved')
   assert.equal(words(held('unknown'), dose('iron')), 'Iron wasn’t saved. The entry no longer exists.')
   assert.equal(words(held('refused', undefined, 'edit'), wet), 'The change to the wet diaper wasn’t saved')
-  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper wasn’t deleted')
+  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper wasn’t deleted. Other phones still show it.')
+  assert.equal(words(held('refused', undefined, 'stop'), wet), 'The wet diaper wasn’t ended. It’s still running on other phones.')
   assert.equal(words(held('refused', undefined, 'edit')), 'The change to an entry wasn’t saved')
-  assert.equal(words(held('unknown', undefined, 'stop'), entry('breast', now)), 'The breast feed wasn’t stopped. The entry no longer exists.')
+  assert.equal(words(held('unknown', undefined, 'stop'), entry('breast', now)), 'The breast feed wasn’t ended. The entry no longer exists.')
   assert.equal(words(held('refused')), 'An entry wasn’t saved')
   assert.equal(words(held('refused'), entry('custom', now)), 'An entry wasn’t saved')
   // What's in the way
@@ -660,8 +664,15 @@ test('a change that Clover turned down says what it was about', () => {
   assert.equal(words(held('running', nap), nap), 'Sleep wasn’t saved. Sleep is already in progress.')
   assert.equal(words(held('running'), nap), 'Sleep wasn’t saved. Sleep is already in progress.')
   assert.equal(words(held('running')), 'An entry wasn’t saved. Another entry is already in progress.')
-  assert.deepEqual(notSaved(held('conflict'), seen(wet), 'Ash').remedies.map((one) => one.name), ['Keep Ash’s', 'Keep mine'])
-  assert.deepEqual(notSaved(held('conflict'), seen(wet), '').remedies.map((one) => one.name), ['Keep theirs', 'Keep mine'])
+  const ways = (why: 'conflict' | 'running' | 'refused', about?: Entry, op?: Change['op'], by = 'Ash') => notSaved(held(why, undefined, op), about && seen(about), by).remedies.map((one) => one.name)
+  assert.deepEqual(ways('conflict', wet), ['Keep Ash’s', 'Keep mine'])
+  assert.deepEqual(ways('conflict', wet, 'edit', ''), ['Keep theirs', 'Keep mine'])
+  assert.deepEqual(ways('running', nap), ['End the other sleep', 'Discard entry'])
+  assert.deepEqual(ways('running', entry('bottle', now)), ['End the other feed', 'Discard entry'])
+  assert.deepEqual(ways('refused', wet, 'edit'), ['Try again', 'Discard change'])
+  // On Today nothing else says which one it is.
+  assert.equal(notSaved(held('refused'), seen(wet), '', 'Lark', '2:20 pm').words, 'Lark’s wet diaper from 2:20 pm wasn’t saved. It’s only on this phone.')
+  assert.equal(notSaved(held('conflict'), seen(wet), 'Ash', '', '2:20 pm').words, 'Ash also edited the wet diaper from 2:20 pm. Which version do you want to keep?')
 })
 
 const well: SyncState = {
@@ -692,7 +703,8 @@ test('every state that keeps Clover or the phone from working has a full sentenc
   check(trouble({ link: 'away', heardAt: null }), true, 'never heard from')
   const away = (waiting: number) => trouble({ link: 'away' }, 'kept', waiting)!.words
   assert.deepEqual([away(0), away(1), away(2)], [
-    'Clover is offline. Last updated 3:00 pm.', 'Clover is offline. Last updated 3:00 pm. 1 entry not synced.', 'Clover is offline. Last updated 3:00 pm. 2 entries not synced.',
+    'The Clover box is offline. Last updated 3:00 pm.', 'The Clover box is offline. Last updated 3:00 pm. 1\u00a0entry is only on this phone.',
+    'The Clover box is offline. Last updated 3:00 pm. 2\u00a0entries are only on this phone.',
   ])
   // A phone that keeps nothing is only in trouble while something waits.
   for (const [value, expected] of Object.entries({ kept: false, notAllowed: true, broken: true })) {
@@ -702,10 +714,10 @@ test('every state that keeps Clover or the phone from working has a full sentenc
 })
 
 test('the trouble that matters most is the one it says', () => {
-  assert.equal(trouble({ access: 'removed', records: 'full', link: 'away' }, 'full')?.words, 'This phone was removed from Clover')
-  assert.equal(trouble({ records: 'full', link: 'away', timeQuality: 'unknown' })?.words, 'Not saved. Clover’s storage is full.')
-  assert.equal(trouble({ link: 'away', heardAt: now - 46 * minute, timeQuality: 'unknown' })?.words, 'Clover is offline. Last updated 2:14 pm.')
-  assert.equal(trouble({ link: 'away', heardAt: now - 26 * hour })?.words, 'Clover is offline. Last updated Mon 1:00 pm.')
+  assert.equal(trouble({ access: 'removed', records: 'full', link: 'away' }, 'full')?.words, 'This phone was removed from Clover. New entries can’t be saved.')
+  assert.equal(trouble({ records: 'full', link: 'away', timeQuality: 'unknown' })?.words, 'Clover box storage is full. New entries stay on this phone.')
+  assert.equal(trouble({ link: 'away', heardAt: now - 46 * minute, timeQuality: 'unknown' })?.words, 'The Clover box is offline. Last updated 2:14 pm.')
+  assert.equal(trouble({ link: 'away', heardAt: now - 26 * hour })?.words, 'The Clover box is offline. Last updated Mon 1:00 pm.')
 })
 
 // ---- The slot ----

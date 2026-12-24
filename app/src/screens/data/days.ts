@@ -16,6 +16,7 @@ export function logged(versions: Iterable<Entry>): Entry[] {
 }
 
 export interface Row {
+  weekly: boolean // Each shape is a week.
   first: number // UTC seconds, for its date
   here: number[] // How high each shape is, from 0 to 1
   all: number[] // With what's added
@@ -37,7 +38,7 @@ export function rowOf(here: readonly Entry[], added: readonly Entry[], zone: Zon
   const top = Math.max(...count(added, [...few]), 1)
   // Even one entry can be seen.
   const high = (all: number[]) => all.map((n) => (n ? 0.1 + (0.9 * n) / top : 0))
-  return { first: from, here: high(few), all: high(count(added.slice(0, back), [...few])) }
+  return { weekly: step > 1, first: from, here: high(few), all: high(count(added.slice(0, back), [...few])) }
 }
 
 // One path for all of them, on a field that's one wide for each and 100 high, drawn as the look draws a day

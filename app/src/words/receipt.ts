@@ -1,10 +1,10 @@
 // What the receipt says about the entry that was just saved, and how to fix it with one more tap
-import { addVolumes, isFeed, stepVolume, type Entry, type SaveState } from '../core/index.ts'
+import { addVolumes, childOf, isFeed, stepVolume, type Entry, type SaveState } from '../core/index.ts'
 import { sideOf } from '../day/log.ts'
 import { amount, amountOf, diaperWords, lower, minutesOf, title, titleInside } from './entries.ts'
-import { ago, clockTime, long, spanWords, tied, type Local } from './time.ts'
+import { ago, clockTime, long, monthAndDay, spanWords, tied, type Local } from './time.ts'
 
-export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'other'
+export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'born' | 'other'
 export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'keepGoing' | 'stillAsleep' | 'endSleep' | 'otherSide' | 'aBottle' | 'too' | 'signs'
 export interface Fix {
   act: FixAct
@@ -89,6 +89,10 @@ function said({ did, entry, asleep, itemName, another, to = '' }: Done, local: L
   if (past && (entry.kind === 'breast' || entry.kind === 'sleep')) return { title: `${entry.kind === 'sleep' ? 'Slept' : 'Fed for'} ${length}`, small: at, fixes: [undo] }
   if (did === 'asleep') return { title: 'Sleep started', small: at, fixes: [started, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: entry.end === undefined ? at : spanWords(entry.at, entry.end, local), fixes: [ended(720), { act: 'stillAsleep', name: 'Resume' }] }
+  if (entry.kind === 'child') {
+    const { name, born } = childOf(entry)
+    return { title: `${name ? `${name}, born` : 'Born'}${born ? ` ${monthAndDay(born, local)}` : ''}`, small: 'Birth date', fixes: [undo] }
+  }
   // These are for the other parent, so it says that they went there.
   if (entry.kind === 'heart') return { title: `Heart sent${to && ` to ${to}`}`, small: at, fixes: [undo] }
   if (entry.kind === 'turn') return { title: `Handed off${to && ` to ${to}`}`, small: at, fixes: [undo] }
@@ -105,7 +109,7 @@ function said({ did, entry, asleep, itemName, another, to = '' }: Done, local: L
 // With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
 function titleOf({ did, entry, itemName, another }: Done, name: string, plain: string, local: Local): string {
   if (/^(Slept|Fed)\b/.test(plain)) return `${name} ${lower(plain)}`
-  if (entry.kind === 'heart' || entry.kind === 'turn') return plain
+  if (entry.kind === 'heart' || entry.kind === 'turn' || entry.kind === 'child') return plain
   if (entry.kind === 'temperature') return `${name}, ${lower(plain)}`
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${another ? 'another ' : ''}${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? `${titleInside(entry, itemName)}${entry.running ? ' started' : ''}` : lower(plain)}`
@@ -135,7 +139,7 @@ export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.e
   const plain = said(one, local, now)
   const { small } = plain
   const [name, all] = one.name ? [titleOf(one, one.name, plain.title, local), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
-  const last = one.undoes === 'step' ? undo : one.undoes === 'all' && all.at(-1) === undo && !['switched', 'stopped', 'woke'].includes(one.did) ? remove : all.at(-1)!
+  const last = one.undoes === 'step' ? undo : one.undoes === 'all' && all.at(-1) === undo && !['switched', 'stopped', 'woke', 'born'].includes(one.did) ? remove : all.at(-1)!
   const fixes = [...all.slice(0, -1), last]
   if (one.save === 'saved') return { title: name, small: `${small} · Saved`, is: one.save, fixes }
   if (one.save === 'notSaved') return { title: name, small: `${small} · Not saved`, is: one.save, fixes }

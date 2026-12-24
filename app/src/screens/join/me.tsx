@@ -6,7 +6,7 @@ import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { pickLook } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
-import { eachPhone, flowerName, hadOne, hello, howLook, lookUp, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, withLights, yourName } from '../../words/join.ts'
+import { flowerName, flowerWhy, hadOne, hello, howLook, lookUp, lookWhy, nameFirst, nameWhy, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, withLights, yourName } from '../../words/join.ts'
 import { lookWords } from '../../words/looks.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
 import { LookChooser } from './looks.tsx'
@@ -28,8 +28,8 @@ export function Name({ done, first }: Step) {
   }
   return (
     <Ask
-      lead={hello} title={whoIsThis}
-      answers={<><button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{thatsMe}</button>{first && <button class="other" onClick={() => open('restore')}>{hadOne}</button>}</>}
+      lead={hello} title={whoIsThis} why={nameWhy}
+      answers={<><button class="main" onClick={() => (name.trim() ? save() : startTyping(nameFirst))}>{thatsMe}</button>{first && <button class="other" onClick={() => open('restore')}>{hadOne}</button>}</>}
     >
       <TypedName name={yourName} value={name} onType={setName} onDone={save} own />
     </Ask>
@@ -87,7 +87,7 @@ export function PickFlower({ done }: Step) {
   const title = pickFlower
   return (
     <Ask
-      title={title}
+      title={title} why={flowerWhy}
       answers={
         <>
           <Bed title={title} value={{ colour, shape }} onPick={setWish} />
@@ -107,7 +107,7 @@ export function PickLook({ done }: Step) {
   const [near, setNear] = useState<LookName>(choices.value.look ?? looks[0])
   return (
     <Ask
-      lead={eachPhone} title={howLook}
+      title={howLook} why={lookWhy}
       answers={<button class="main" onClick={(e) => { pickLook(near, { x: e.clientX, y: e.clientY }); done() }}>{use(lookWords[near].name)}</button>}
     >
       <div class="body"><LookChooser near={setNear} /><p class="aside">{lookWords[near].note}</p></div>

@@ -17,6 +17,8 @@ import { Telling } from './telling.tsx'
 
 type Near = WifiNetworks['networks'][number]
 const picked = signal<Near | undefined>(undefined) // Without one, its name is typed.
+// One that isn't plain text is most likely from a router that writes its accents the old way.
+const nameOf = ({ ssid, bytes }: { ssid: string; bytes?: string | undefined }) => (bytes ? atob(bytes) : ssid)
 const patience = 40_000 // Milliseconds without an answer, before Clover may be on a network where this phone isn't
 
 export const Network = ({ id }: { id: string }) => (id === 'networks' ? <Networks /> : id === 'join' ? <Join /> : id === 'button' ? <HoldButton /> : <Now />)
@@ -34,12 +36,12 @@ function Now() {
   const { say, more } = link === 'away' ? illSay('away', { health: undefined, heardAt, now: now.value, local: local.value })
     : !said ? { say: wifiWords.title, more: '' }
     : going ? { say: isTrying(last.ssid), more: wifiWords.trying }
-    : network ? { say: isOn(network.ssid), more: signalSay(network.signal) } : { say: wifiWords.nowhere, more: '' }
+    : network ? { say: isOn(nameOf(network)), more: signalSay(network.signal) } : { say: wifiWords.nowhere, more: '' }
   const [name, to] = link === 'away' ? [wifiWords.router, 'wifi/button'] : [wifiWords.change, 'wifi/networks']
   return (
     <Telling say={say} more={more} foot={<button class="wide chief" disabled={going} onClick={() => open(to)}>{name}</button>}>
       <Wall lit={link === 'away' || going ? 0 : waves(network?.signal ?? null)} seeking={going} />
-      {settings && (
+      {settings && link !== 'away' && (
         <Choice
           title={wifiWords.bands} value={band ?? settings.wifiBand}
           options={(['auto', '2.4', '5'] as const).map((value) => ({ value, name: wifiWords.band[value] }))}
@@ -49,7 +51,9 @@ function Now() {
           }}
         />
       )}
+      {settings && link !== 'away' && <p class="tells">{wifiWords.bandsWhy}</p>}
       {link !== 'away' && network && !going && <p class="tells">{unbroken(wifiWords.heard)}</p>}
+      {link !== 'away' && <div class="rows"><Row name={wifiWords.moving} onClick={() => open('wifi/button')} /></div>}
     </Telling>
   )
 }
@@ -76,7 +80,7 @@ function Networks() {
           const note = here ? wifiWords.here : one.open ? wifiWords.open : ''
           return (
             <Row
-              key={one.bytes ?? one.ssid} name={one.ssid} note={note} onClick={here ? undefined : () => pick(one)}
+              key={one.bytes ?? one.ssid} name={nameOf(one)} note={note} onClick={here ? undefined : () => pick(one)}
               value={<><svg class="waves" viewBox="-34 -27 68 29" aria-hidden="true"><Waves lit={waves(one.signal)} /></svg><span class="unseen">{strength(one.signal)}</span></>}
             />
           )
@@ -96,8 +100,8 @@ function Join() {
   const [wrong, setWrong] = useState('')
   const { said: before } = useAsked(clover.api.wifi, 60_000)
   const { said, at = 0 } = useAsked(clover.api.wifi, asked ? 1000 : undefined)
-  const ssid = one?.ssid ?? typed
-  const was = before?.network?.ssid
+  const ssid = one ? nameOf(one) : typed
+  const was = before?.network ? nameOf(before.network) : undefined
   const result = asked && at > asked ? said?.try?.result : undefined
   const going = !!asked && (!result || result === 'joining')
   void now.value // It passes, also while nothing is heard.
@@ -115,7 +119,7 @@ function Join() {
       setWrong(cloverWords.deaf)
     }
   }
-  const { say, more } = !asked ? { say: one ? putOn(one.ssid) : wifiWords.other, more: wrong }
+  const { say, more } = !asked ? { say: one ? putOn(ssid) : wifiWords.other, more: wrong }
     : result === 'joined' ? { say: isOn(ssid), more: signalSay(said?.network?.signal ?? null) }
     : going ? (performance.now() - Math.max(asked, at) > patience ? maybeThere(ssid, was) : { say: isTrying(ssid), more: wifiWords.trying })
     : notJoined(result as Exclude<typeof result, 'joining' | 'joined' | undefined>, ssid, was, clover.state.value.settings?.wifiBand)

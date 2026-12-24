@@ -39,7 +39,7 @@ export function Expect({ id }: { id: string }) {
     <Sheet title={words.whatToExpect} kind="care expect" foot={<CallDoctor alone />}>
       <InView among={fresh} />
       <div class="day">
-        <p class={`big ${named ? 'named' : ''}`} aria-live="polite">{named ? words.dayNumberOf(nameOfChild(number), day) : words.dayNumber(day)}</p>
+        <p class={`big ${named || !day ? 'named' : ''}`} aria-live="polite">{named ? words.dayNumberOf(nameOfChild(number), day) : words.dayNumber(day)}</p>
         <button class="turn" disabled={!day} aria-label={words.dayNumber(day - 1)} onClick={() => turn(-1)}><Icon name="earlier" /></button>
         <button class="turn" disabled={day === lastFirstDay} aria-label={words.dayNumber(day + 1)} onClick={() => turn(1)}><Icon name="later" /></button>
       </div>

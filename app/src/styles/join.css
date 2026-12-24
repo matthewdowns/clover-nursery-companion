@@ -13,7 +13,8 @@
 .asking .head .big { display: block; text-wrap: balance; overflow-wrap: anywhere; animation: settle .32s cubic-bezier(.2, .9, .3, 1); }
 .asking .marks { display: none; }
 .asking .aside { font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; }
-.asking .question > .aside { margin-top: 12px; }
+.asking :is(.question, .head) > .aside { margin-top: 12px; }
+.asking .answers > .aside { padding-inline: calc(24px - var(--edge)); }
 .asking .aside button { display: block; min-height: 44px; margin: 0 auto; text-decoration: underline 1px; text-underline-offset: .2em; }
 
 .asking :is(.naming, .phone) input { display: block; width: 100%; min-height: 56px; caret-color: var(--fed); text-overflow: ellipsis; }
@@ -32,7 +33,7 @@
 .asking .other { min-height: 56px; background: var(--other); color: var(--other-ink); font-size: calc(17 * var(--px)); text-decoration: none; }
 .asking .pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .asking .pick .main { font-size: min(calc(19 * var(--px)), var(--wide) * .077); }
-.asking .many > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.asking :is(.many:not(.people) > :nth-child(3), .people > :last-child:nth-child(odd)) { grid-column: 1 / -1; } /* Of five answers, the third is the longest. */
 
 /* The phone's own calendar and list lie over the words, unseen, and open at a tap. */
 .calendar, :where(.asking, .birth, .letin) .picked { position: relative; cursor: pointer; }
@@ -42,6 +43,7 @@
 :where(.asking, .birth, .letin) .picked span, .asking .word { text-decoration: underline 1.5px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .14em; }
 .asking .counting { font-size: calc(21 * var(--px)); line-height: calc(34 * var(--px)); text-wrap: balance; }
 .asking .counting > span { white-space: nowrap; }
+.asking .counting small { display: block; margin-top: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .asking .word { margin: -5px -12px; padding: 5px 12px; font-weight: 600; }
 
 .asking .bed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 7px; border-radius: var(--large); background: var(--main); }
@@ -93,6 +95,9 @@
 .letin .code small { display: block; font: 500 calc(16 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .letin .qr { display: block; width: min(232px, 60vw, 34vh); margin-inline: auto; border-radius: 22px; background: #fff; fill: #1a1430; }
 .letin p:only-child { padding: 0 10px; }
+.letin .steps { list-style: decimal; margin: 14px 0; padding: 0 10px 0 32px; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
+.letin .steps li { text-wrap: balance; }
+.letin .steps li + li { margin-top: 6px; }
 .letin .came { display: grid; place-items: center; padding: 26px 0 34px; }
 .letin .came .lamp { width: 180px; animation: settle .5s cubic-bezier(.2, .9, .3, 1); }
 .letin .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
@@ -117,7 +122,7 @@
 .announced p { white-space: nowrap; }
 .announced .calendar { display: inline-block; }
 .announced :is(input.blank, .blank input, .calendar span) { border-bottom: 2px dotted color-mix(in srgb, currentColor 45%, transparent); }
-.announced .none span, .announced ::placeholder { opacity: .4; color: inherit; }
+.announced .none span, .announced ::placeholder { opacity: .55; color: inherit; }
 .announced input:not([type]) { height: max(1.22em, 44px); padding: 0; line-height: 1.22; }
 .announced .blank input:not([type]) { width: calc(var(--letters) * .56em + .1em); min-width: 44px; text-align: center; }
 .announced .calendar span { display: inline-block; line-height: 1.18; }
@@ -182,12 +187,14 @@
 [data-look=bloom] .asking { --large: 30px; }
 [data-look=bloom] .asking :is(.main, .bed, .body .other) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
 [data-look=bloom] .asking .answers { padding-top: 6px; }
+[data-look=bloom] .asking .answers > .aside { text-align: center; }
 [data-look=bloom] .asking .truths strong { max-width: 10.5em; margin-inline: auto; font: 700 calc(27 * var(--px))/1.16 var(--font); letter-spacing: -.02em; }
 
 /* Blocks: every part is a block of its own colour. */
 [data-look=blocks] .asking { --main: var(--chief); --main-ink: var(--chief-ink); --head: var(--feeds); --head-ink: var(--feeds-ink); --body: var(--air); --body-ink: var(--air-ink); --other: var(--receipt); --other-ink: var(--receipt-ink); --large: 34px; --gap: 5px; padding: calc(5px + var(--top)) 5px calc(5px + var(--bottom) + var(--keyboard, 0px)); gap: 5px; background: var(--page); }
 [data-look=blocks] .asking .question { padding: 0; gap: 5px; }
 [data-look=blocks] .asking .answers { padding: 0; }
+[data-look=blocks] .asking .answers > .aside { padding: 4px 20px; }
 [data-look=blocks] .asking :is(.head, .naming, .body) { border-radius: 34px; padding: 6px 20px 18px; background: var(--body); color: var(--body-ink); }
 [data-look=blocks] .asking .head { background: var(--head); color: var(--head-ink); }
 [data-look=blocks] .asking .head:only-child { flex: 1; display: flex; flex-direction: column; }
@@ -217,7 +224,6 @@
 [data-look=blocks] .phrase { display: block; font-weight: 700; font-stretch: 84%; letter-spacing: -.028em; font-size: min(calc(120 * var(--px)), var(--wide) * 1.86 / var(--letters)); line-height: .84; margin: 10px 0 4px -3px; }
 [data-look=blocks] .asking .question > .aside { flex: 1 0 auto; margin: 0; padding: 18px 20px; border-radius: 34px; background: var(--body); color: var(--body-ink); font-weight: 650; font-stretch: 92%; font-size: calc(27 * var(--px)); line-height: 1.12; letter-spacing: -.02em; }
 [data-look=blocks] .asking .naming { flex-direction: column; align-items: stretch; }
-[data-look=blocks] .asking .naming .aside { margin: 12px 0 auto; }
 [data-look=blocks] .asking .people .main:nth-child(n) { background: var(--petal); color: var(--on-petal, #fff); }
 [data-look=blocks] .asking .people .flower { color: currentColor; }
 [data-look=blocks]:is([data-time=evening], [data-time=night]) .asking .people { --on-petal: #1a110b; }
@@ -225,7 +231,7 @@
 [data-look=blocks][data-time=night] .asking .people .flower { color: var(--petal); }
 [data-look=blocks] .asking .phone input { font-size: min(calc(56 * var(--px)), var(--wide) * .15); }
 [data-look=blocks] .asking .bed { background: var(--body); }
-[data-look=blocks] .asking[data-step=glow] { --body: #1a110b; --body-ink: #fdeadb; }
+[data-look=blocks]:not([data-time=night]) .asking[data-step=glow] { --body: #1a110b; --body-ink: #fdeadb; }
 [data-look=blocks] .asking[data-step=glow] [data-flower] { --petal: var(--dark); }
 [data-look=blocks] .asking .bed [aria-checked=true] .flower { color: var(--body); }
 [data-look=blocks] .asking .mine { background: var(--petal); color: var(--on-petal, #fff); transition: background-color .4s; }
@@ -255,7 +261,7 @@
   [data-look=blocks] .asking .truths p { padding: 14px 20px; }
 }
 @container pane (max-height: 600px) {
-  [data-look=blocks] :is(.marks, .asking[data-step=look] .aside) { display: none; }
+  [data-look=blocks] :is(.marks, .asking[data-step=look] .body .aside) { display: none; }
   [data-look=blocks] .asking .truths strong { font-size: min(calc(32 * var(--px)), var(--wide) * .1); margin-bottom: 3px; }
   [data-look=blocks] .asking .truths p { padding: 10px 20px; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 }
@@ -305,7 +311,7 @@
   .asking[data-step=look] .question { flex-direction: row; gap: 24px; width: calc(100% + var(--right)); }
   .asking[data-step=look] .head { width: var(--beside); }
   :is([data-look=hills], [data-look=bloom]) .asking[data-step=look] .head { padding-right: 24px; }
-  .asking[data-step=look] .aside { display: none; }
+  .asking[data-step=look] .body .aside { display: none; }
   .asking[data-step=look] .lead { font-size: min(calc(17 * var(--px)), 4.1vw); line-height: 1.3; }
   .asking[data-step=look] .answers { position: absolute; left: var(--left); bottom: 0; width: calc(var(--beside) + 24px); }
   [data-look=blocks] .asking[data-step=look] .question { gap: 5px; }

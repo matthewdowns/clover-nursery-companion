@@ -53,6 +53,7 @@ export function Inside({ health }: { health: Health }) {
     <>
       <Facts all={partsInside(health, clover.state.value.now?.room, now.value, local.value, lamps().length > 0)} numbered />
       <Facts all={numbersInside(health, now.value, local.value, address)} />
+      <p class="tells">{cloverWords.forHelp}</p>
       <div class="halves">
         <button class="wide" onClick={() => open('clover/update')}>{cloverWords.update}</button>
         <button class="wide" onClick={() => setCopied(copyWords(all))}>{copied ? cloverWords.copied : cloverWords.copy}</button>

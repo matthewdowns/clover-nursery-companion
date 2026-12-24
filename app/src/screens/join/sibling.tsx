@@ -1,16 +1,15 @@
 // The sheet `sibling`, for another child, and the sheet `marks`, for telling two of them apart
 import { useState } from 'preact/hooks'
 import { addChild, changeChild, nameOfChild } from '../../children.ts'
-import { civil, longestMark } from '../../core/index.ts'
+import { longestMark } from '../../core/index.ts'
 import { alike, closeTo } from '../../day/children.ts'
-import { children, local, now } from '../../state.ts'
+import { children, now } from '../../state.ts'
 import { Choice, Field } from '../../ui/kit.tsx'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/children.ts'
 import { due as dueWord, born as bornWord, whatDay } from '../../words/join.ts'
-import { monthAndDay } from '../../words/time.ts'
-import { Calendar, dayOf } from './day.tsx'
+import { Calendar, dayInWords, dayOf } from './day.tsx'
 
 export function Sibling() {
   const today = dayOf(now.value)
@@ -38,12 +37,6 @@ export function Sibling() {
       <p class="aside" role="status">{asks && is === 'here' && !born ? words.noDayYet : ''}</p>
     </Sheet>
   )
-}
-
-// With the year, if it was another one
-const dayInWords = (day: string) => {
-  const year = Number(day.slice(0, 4))
-  return `${monthAndDay(day, local.value)}${year === civil(now.value, local.value.zone).year ? '' : `, ${year}`}`
 }
 
 export function Marks() {

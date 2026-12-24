@@ -1,4 +1,5 @@
 // One question on the look's picture, and its answers where Today has its buttons
+import { signal } from '@preact/signals'
 import { createContext, type ComponentChildren } from 'preact'
 import { useContext, useLayoutEffect, useRef } from 'preact/hooks'
 import { still } from '../../look/canvas.ts'
@@ -13,20 +14,25 @@ interface Path {
   note?: string | undefined // What stands in the way, above the answers
 }
 export const Way = createContext<Path>({})
+const lacks = signal('') // What the button that was tapped needs first
 
 interface AskProps {
   title?: ComponentChildren
   lead?: ComponentChildren // Small, above the question
+  why?: ComponentChildren // What it's asked for, below it
   children?: ComponentChildren
   answers: ComponentChildren
 }
 
-export function Ask({ title, lead, children, answers }: AskProps) {
+export function Ask({ title, lead, why, children, answers }: AskProps) {
   const { back, count, note } = useContext(Way)
   const question = useRef<HTMLElement>(null)
   const below = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  useLayoutEffect(() => heading.current!.focus({ preventScroll: true }), [])
+  useLayoutEffect(() => {
+    lacks.value = ''
+    heading.current!.focus({ preventScroll: true })
+  }, [])
   // After each change: an answer can bring new words, like the day that was picked and how old that makes the baby.
   useLayoutEffect(() => {
     const [top, foot] = [question.current!, below.current!]
@@ -42,19 +48,20 @@ export function Ask({ title, lead, children, answers }: AskProps) {
   })
   return (
     <>
-      <section class="question" ref={question}>
+      <section class="question" ref={question} onInput={() => { lacks.value = '' }}>
         <div class="head">
           <header>
             {back && <button onClick={back}><Icon name="earlier" size={20} width={2.4} />{goingBack}</button>}
             {count && <span>{counted(...count)}</span>}
           </header>
           <h1 tabIndex={-1} ref={heading}>{lead && <span class="lead">{lead}</span>} {title && <span class="big">{title}</span>}</h1>
+          {why && <p class="aside">{why}</p>}
           {/* What the lights and the petals are to the other looks */}
           {count && <p class="marks" aria-hidden="true">{Array.from({ length: most.value }, (_, i) => <i key={i} class={i < given.value ? 'given' : ''} />)}</p>}
         </div>
         {children}
       </section>
-      <div class="answers" ref={below}>{note && <p class="aside" role="status">{note}</p>}{answers}</div>
+      <div class="answers" ref={below}>{(lacks.value || note) && <p class="aside" role="status">{lacks.value || note}</p>}{answers}</div>
     </>
   )
 }
@@ -96,9 +103,9 @@ export function TypedName({ onDone, own = false, also, note, ...first }: TypedPr
     </form>
   )
 }
-// For a button that needs a name first
-// A button that needs the name first leads to it.
-export function startTyping() {
+// A button that needs something typed first says so, and leads there.
+export function startTyping(what: string) {
+  lacks.value = what
   const field = document.querySelector<HTMLElement>('.naming input')!
   field.focus()
   if (!still()) field.animate({ translate: ['0', '7px', '-5px', '3px', '0'] }, { duration: 320, easing: 'ease-out' })

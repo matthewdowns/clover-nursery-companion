@@ -62,6 +62,7 @@ html, body, #app { height: 100%; }
 body { background: var(--sky, var(--page)); color: var(--ink); font: 500 calc(16 * var(--px))/calc(20 * var(--px)) var(--font); font-synthesis: none; overflow: hidden; overscroll-behavior: none; }
 #app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, .copied { -webkit-user-select: text; user-select: text; }
+[data-time=night] ::selection { background: var(--chief); color: var(--chief-ink); } /* The phone's own is blue. */
 h1, h2, h3, small, b, legend { font: inherit; }
 ul, ol { list-style: none; padding: 0; }
 button, input, textarea, select { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; }

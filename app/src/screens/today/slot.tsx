@@ -13,6 +13,7 @@ import { forOne } from '../../words/children.ts'
 import { lower } from '../../words/entries.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
+import { when } from '../../words/time.ts'
 import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { answer, answered, asking, feed, fix, isNew, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
 import { asking as waiting } from '../join/asking.ts'
@@ -49,7 +50,7 @@ export const shown = computed((): Shown | undefined => {
   const held = clover.held.value[0]
   const job = clover.restorer.state.value
   const seen = held && clover.entries.value.get(held.id)
-  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
+  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry), seen && when(seen.entry.at, now.value, local.value)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
 
   // Someone stands there with a phone in their hand, and their request lasts ten minutes.

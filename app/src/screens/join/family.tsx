@@ -5,7 +5,7 @@ import { longestMark, membersOf, waysToFeed } from '../../core/index.ts'
 import { child, children, clover, expecting, now, people } from '../../state.ts'
 import { markHints, markNote, markOf, tellApart } from '../../words/children.ts'
 import {
-  add, babysName, firstBorn, goOn, here, howFed, justMe, justOne, justUs, theirName, theOne, twins, twinsNames, waiting, ways, weJustKnow, whoElse, whoFor,
+  add, babysName, babyWhy, elseWhy, feedsWhy, firstBorn, goOn, here, howFed, justMe, justOne, justUs, theirName, theOne, twins, twinsNames, waiting, ways, weJustKnow, whoElse, whoFor, theirsFirst, wasAdded,
 } from '../../words/join.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
 import type { Step } from './me.tsx'
@@ -30,7 +30,7 @@ export function Baby({ go }: { go: (step: 'born' | 'due') => void }) {
   const leave = () => (document.activeElement as HTMLElement).blur()
   return (
     <Ask
-      title={whoFor(two)}
+      title={whoFor(two)} why={babyWhy(two)}
       answers={(
         <>
           <button class="other" onClick={() => setTwo(!two)}>{two ? justOne : twins}</button>
@@ -51,7 +51,7 @@ export function Marks({ done }: Step) {
     done()
   }
   return (
-    <Ask title={tellApart} answers={<button class="main" onClick={save}>{marks.some((one) => one.trim()) ? goOn : weJustKnow}</button>}>
+    <Ask title={tellApart} why={markNote} answers={<button class="main" onClick={save}>{marks.some((one) => one.trim()) ? goOn : weJustKnow}</button>}>
       <div class="body">
         {children.value.map(({ id, name }, i) => (
           <label class="phone" key={id}>
@@ -59,7 +59,6 @@ export function Marks({ done }: Step) {
             <input value={marks[i]} placeholder={markHints[i]} maxLength={longestMark} enterKeyHint="done" autoComplete="off" onInput={(e) => setMarks(marks.map((mark, n) => (n === i ? e.currentTarget.value : mark)))} />
           </label>
         ))}
-        <p class="aside">{markNote}</p>
       </div>
     </Ask>
   )
@@ -67,18 +66,18 @@ export function Marks({ done }: Step) {
 
 export function Others({ done }: Step) {
   const [name, setName] = useState('')
-  const others = people.value.filter((one) => one.id !== mine.value?.id && one.name)
+  const others = people.value.filter((one) => one.id !== mine.value?.id && one.name).map((one) => one.name)
   const save = () => {
     void clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), shape: otherShape(mine.value?.shape ?? 'round') }) } })
-    done()
+    setName('')
   }
   return (
     <Ask
-      title={whoElse}
-      answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{add(name.trim())}</button><button class="main" onClick={done}>{others.length ? justUs : justMe}</button></div>}
+      title={whoElse(child.value?.name ?? '', several.value)} why={others.length ? undefined : elseWhy}
+      answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping(theirsFirst))}>{add(name.trim())}</button><button class="main" onClick={done}>{others.length ? justUs : justMe}</button></div>}
     >
       <TypedName name={theirName} value={name} onType={setName} onDone={save} />
-      {others.length > 0 && <p class="aside">{others.map((one) => one.name).join(', ')}</p>}
+      {others.length > 0 && <p class="aside" role="status">{wasAdded(others)}</p>}
     </Ask>
   )
 }
@@ -87,7 +86,7 @@ export function Feeding({ done }: Step) {
   const chosen = membersOf(clover.single('family')).feeds
   return (
     <Ask
-      title={howFed(child.value?.name ?? '', expecting.value, several.value)}
+      title={howFed(child.value?.name ?? '', expecting.value, several.value)} why={feedsWhy}
       answers={
         <div class="pick many">
           {waysToFeed.map((one) => (

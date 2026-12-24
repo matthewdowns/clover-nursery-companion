@@ -9,7 +9,7 @@ import { Air } from './air.tsx'
 import { followLights, isHeard } from './lamp.ts'
 import { dusk, Lamp, lampTitle, Strip } from './lights.tsx'
 import { AirList } from './list.tsx'
-import { airless, airSentence } from './reading.ts'
+import { airless, airSentence, airTitle } from './reading.ts'
 
 function Lights() {
   useEffect(followLights, [])
@@ -27,7 +27,7 @@ function Room() {
   useEffect(followLights, [])
   if (beside) return null
   if (airless.value && flowers.value.length) return <Lights />
-  return <Sheet title={airSentence.value.big} kind="room" foot={isHeard.value && <Strip />}>{!airless.value && <Air />}</Sheet>
+  return <Sheet title={airTitle.value} kind="room" foot={isHeard.value && <Strip />}>{airless.value ? <p class="always">{airSentence.value.more}</p> : <Air />}</Sheet>
 }
 
 export function RoomColumn() {
@@ -35,9 +35,9 @@ export function RoomColumn() {
   const isLamp = airless.value && isHeard.value
   return (
     <section class="place aired">
-      <header><h1>{isLamp ? lampTitle : airSentence.value.big}</h1></header>
+      <header><h1>{isLamp ? lampTitle : airTitle.value}</h1></header>
       {isLamp && <div class="aircard lights" {...dusk()}><Lamp /></div>}
-      {!airless.value && <div class="aircard"><Air />{isHeard.value && <Strip />}</div>}
+      {airless.value ? !isLamp && <p class="always">{airSentence.value.more}</p> : <div class="aircard"><Air />{isHeard.value && <Strip />}</div>}
     </section>
   )
 }
