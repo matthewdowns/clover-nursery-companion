@@ -12,7 +12,7 @@ import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { pickLook } from '../../ui/looks.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { Strip } from '../../ui/strip.tsx'
-import { lookWords } from '../../words/looks.ts'
+import { exampleWords, lookWords } from '../../words/looks.ts'
 
 const [morning, evening] = [6.4, 17.35]
 const feeds = [-6.4, -3.6, -0.9, 1.9, 4.8, 7.4, 9.9, 12.6, 14.7, 16]
@@ -77,7 +77,7 @@ const pictures: Record<LookName, ComponentType<{ at: Signal<number> }>> = {
   blocks: ({ at }) => (
     <>
       <div class="one"><Since at={at} /><div class="ago"><Strip day={day} from={at.value - 24} to={at.value} until={at.value} mark={at.value} /></div></div>
-      <div class="two"><b>{Math.max(5, Math.floor((at.value % 2.3) * 12) * 5)}</b></div><div class="three"><b>{Math.max(5, Math.floor((at.value % 1.9) * 12) * 5)}</b></div>
+      <div class="two"><small>{exampleWords.awake}</small><b>{Math.max(5, Math.floor((at.value % 2.3) * 12) * 5)}<small>min</small></b></div><div class="three"><small>{exampleWords.diaper}</small><b>{Math.max(5, Math.floor((at.value % 1.9) * 12) * 5)}<small>min</small></b></div>
     </>
   ),
 }

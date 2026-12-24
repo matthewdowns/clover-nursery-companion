@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ApiError, type AccessList, type Person } from '../../core/index.ts'
 import { lineAt } from '../../day/line.ts'
-import { address, clover, flowers, local, me, now, people } from '../../state.ts'
+import { address, clover, flowers, items, local, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
@@ -38,7 +38,7 @@ export function Rights({ wish, onChange, name, isIn }: { wish: Wish; onChange: (
       <fieldset class="choice">
         <legend>{words.canLog(name ?? wish.name.trim())}</legend>
         <div class="chips">
-          {(Object.keys(mays) as May[]).filter((one) => one !== 'lights' || flowers.value.length).map((one) => (
+          {(Object.keys(mays) as May[]).filter((one) => one === 'lights' ? flowers.value.length : one === 'custom' ? items.value.length : true).map((one) => (
             <label key={one}>
               <input type="checkbox" checked={wish.may.includes(one)} onChange={(e) => onChange({ ...wish, may: e.currentTarget.checked ? [...wish.may, one] : wish.may.filter((is) => is !== one) })} />
               {words.mayWords[one]}
@@ -69,7 +69,7 @@ const restFoot = () => {
 // Opened for someone who has no phone (`for2`), for the code of a phone (`7`), or for `helper`
 export function LetIn({ id }: { id: string }) {
   const whose = people.value.find((one) => `for${one.number}` === id)
-  const [wish, setWish] = useState<Wish>({ name: whose?.name ?? '', may: ['feeds', 'diapers', 'sleep'], length: 'day' })
+  const [wish, setWish] = useState<Wish>({ name: whose?.name ?? '', may: ['feeds', 'diapers', 'sleep', 'notes'], length: 'day' })
   const [helper, setHelper] = useState<'invited' | 'asked' | undefined>(id === 'helper' ? 'invited' : undefined)
   const [who, setWho] = useState<Person>() // The helper, if it's someone that Clover knows
   const [other, setOther] = useState(false) // The name isn't who it seems to be.

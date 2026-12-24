@@ -4,7 +4,7 @@ import { clover, local, now } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { figure, listTitle, measures, measureWords, noReading, onAverage, stretchSay, type Range } from '../../words/room.ts'
 import { ask, pasts } from './history.ts'
-import { range } from './reading.ts'
+import { firstDay, range } from './reading.ts'
 import { DAY, partsOf } from './sums.ts'
 
 const stretches: Record<Range, readonly [long: number, count: number]> = { day: [3600, 24], week: [DAY, 7], year: [28 * DAY, 13] }
@@ -20,9 +20,10 @@ export function AirList() {
   const start = end - count * long
   const rows = past ? measures.map((one) => partsOf(past[one], past, start, end, count)) : []
   const first = Math.max(0, rows[0]?.findIndex((one) => one) ?? 0) // There's nothing from before Clover was there.
+  const title = listTitle(which, local.value, firstDay.value)
   return (
-    <Sheet title={listTitle(which)} kind="airlist">
-      <table tabIndex={0} aria-label={listTitle(which)}>
+    <Sheet title={title} kind="airlist">
+      <table tabIndex={0} aria-label={title}>
         <thead>
           <tr><th scope="col">{onAverage[which]}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one]}</th>)}</tr>
         </thead>

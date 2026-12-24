@@ -8,12 +8,14 @@ import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { light, lit } from './save.ts'
 
+let chosen: 'on' | 'off' | undefined // What was answered, once somebody comes back to it
 export function Glow({ done }: Step) {
   const [shown, setShown] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const save = async (feedingGlow: 'on' | 'off') => {
     if (busy) return
+    chosen = feedingGlow
     setBusy(true)
     setFailed(false)
     try {
@@ -33,7 +35,7 @@ export function Glow({ done }: Step) {
   return (
     <Ask
       title={shouldGlow} why={glowWhy}
-      answers={<div class="pick"><button class="main" aria-busy={busy} onClick={() => void save('on')}>{yesGlow}</button><button class="main" onClick={() => (clover.state.value.settings?.feedingGlow === 'on' ? void save('off') : done())}>{stayDark}</button></div>}
+      answers={<div class="pick"><button class="main" aria-busy={busy} aria-pressed={chosen === 'on'} onClick={() => void save('on')}>{yesGlow}</button><button class="main" aria-pressed={chosen === 'off'} onClick={() => { chosen = 'off'; clover.state.value.settings?.feedingGlow === 'on' ? void save('off') : done() }}>{stayDark}</button></div>}
     >
       <div class="body">
         <button class="wall" onClick={show} data-flower="amber" key={shown} data-shown={shown > 0}><Lamp shape="round" /><Lamp shape="pointed" /><span class="other">{showMe}</span></button>

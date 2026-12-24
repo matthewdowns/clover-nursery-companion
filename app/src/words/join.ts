@@ -38,9 +38,8 @@ export const hadOne = 'Restore from a backup'
 export const pickFlower = 'Choose your flower'
 export const flowerWhy = 'It’s shown next to what you log'
 export const thisOne = 'Continue'
-export const lookUp = 'The box shows this color now'
+export const lookUp = 'The box shows this color for 10 seconds'
 export const noLights = 'My box has no lights'
-export const withLights = 'My box has lights'
 export const colourNames: Record<FlowerColour, string> = {
   marigold: 'Marigold', peony: 'Peony', iris: 'Iris', cornflower: 'Cornflower', buttercup: 'Buttercup', sage: 'Sage',
 }
@@ -70,7 +69,7 @@ export const firstBorn = 'Enter the older twin first'
 const them = (name: string, two = false) => (two ? 'them' : name || 'the baby')
 export const whenBorn = (name: string, two = false) => (two || !name ? 'Birth date' : `${name}’s birth date`)
 export const bornWhy = 'Used to show their age and what to expect'
-export const dueWhy = 'You can add the birth date later on Today'
+export const dueWhy = 'The app counts down to it. After the birth, you can add the birth date on the app’s first page.'
 export const whenDue = (name: string, two = false) => (two || !name ? 'Due date' : `${name}’s due date`)
 export const bothOld = (age: string) => (/^\d/.test(age) ? `Both ${age} old` : `Both ${age.toLowerCase()}`)
 export const theOne = (nth: number) => (nth ? 'Baby 2' : 'Baby 1')
@@ -94,6 +93,9 @@ export const add = (name: string) => `Add ${name || 'person'}`
 export const theirName = 'Their name'
 export const justMe = 'Skip'
 export const justUs = 'Continue'
+export const changeName = (name: string) => `Change ${of(name)} name`
+export const saveName = 'Save name'
+export const cancel = 'Cancel'
 export const wasAdded = (names: readonly string[]) => `${together(names)} ${names.length > 1 ? 'were' : 'was'} added. After setup, add their ${names.length > 1 ? 'phones' : 'phone'} in Settings.`
 
 export const howFed = (name: string, waits: boolean, two = false) =>
@@ -222,7 +224,7 @@ export const isOut = (name: string) => `${of(name)} request was declined`
 export const afterAll = 'The phone that asked has no access. If you want to let it in after all, tap “Ask again” on it.'
 
 export const canLog = (name: string) => `${name || 'The helper'} can log and change`
-export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }
+export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', custom: 'Your own types', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }
 export const helperSees = (name = 'The helper', notes: boolean) => [
   `${name} always sees: the temperature and air in the room, the phone numbers for helpers, the care notes, and the last feed, diaper, sleep and medicine.`,
   `${name} never sees: letters, photos and ${notes ? 'notes that somebody else wrote' : 'your notes'}.`,

@@ -52,6 +52,26 @@ describe('Room', { concurrency: 4 }, () => {
     }
   }))
 
+  test('the graph says its lowest and highest, what’s behind it, and since when', () => visit(phone, async (page) => {
+    await open(page, '2026-12-22T14:20')
+    await page.evaluate(() => { location.hash = '#/room' })
+    const name = page.locator('dialog[open]').last().locator('.graphname')
+    await name.getByText(/^Lowest \d+ °F, highest \d+ °F$/).waitFor()
+    await name.getByText('Behind it: the 3 days before').waitFor()
+    await page.evaluate(() => {
+      const { home } = window.demo as Demo
+      home.since = home.utc - 20 * 86400
+    })
+    await page.getByRole('button', { name: 'Show week' }).tap()
+    await name.getByText('Temperature, last 7 days').waitFor()
+    assert.equal(await name.getByText('Behind it').count(), 0)
+    await page.getByText('Year', { exact: true }).tap()
+    await name.getByText('Temperature since Dec 2').waitFor()
+    await name.getByText(/^Daily averages: lowest/).waitFor()
+    await page.getByRole('button', { name: 'Show list' }).tap()
+    await page.getByRole('heading', { name: 'Room since Dec 2' }).waitFor()
+  }))
+
   test('while a finger reads the graph, the title says what time its numbers are from', () => visit(phone, async (page) => {
     await open(page, '2026-12-22T14:20')
     await page.evaluate(() => { location.hash = '#/room' })

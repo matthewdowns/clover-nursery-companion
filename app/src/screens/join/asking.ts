@@ -38,7 +38,7 @@ export async function lookWhoAsks() {
 // Call this once. It looks when Clover says that something changed, and whenever this phone has been away.
 export function followAsking() {
   const parent = computed(() => answering.value && clover.state.value.access === 'joined' && clover.state.value.you?.role === 'parent')
-  const forget = clover.onEvent((event) => { if (event === 'access') void lookWhoAsks() })
+  const forget = clover.onEvent((event) => { if (event === 'access' && parent.value) void lookWhoAsks() })
   const stop = effect(() => { if (parent.value) void lookWhoAsks() })
   return () => {
     forget()

@@ -5,12 +5,12 @@ import { longestMark, membersOf, waysToFeed } from '../../core/index.ts'
 import { child, children, clover, expecting, now, people } from '../../state.ts'
 import { markHints, markNote, markOf, tellApart } from '../../words/children.ts'
 import {
-  add, babysName, babyWhy, elseWhy, feedsWhy, firstBorn, goOn, here, howFed, justMe, justOne, justUs, theirName, theOne, twins, twinsNames, waiting, ways, weJustKnow, whoElse, whoFor, theirsFirst, wasAdded,
+  add, babysName, babyWhy, cancel, changeName, elseWhy, feedsWhy, firstBorn, goOn, here, howFed, justMe, justOne, justUs, saveName, theirName, theOne, twins, twinsNames, waiting, ways, weJustKnow, whoElse, whoFor, theirsFirst, wasAdded,
 } from '../../words/join.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { otherShape } from './rules.ts'
-import { mine, saveChild } from './save.ts'
+import { known, mine, saveChild, savePerson } from './save.ts'
 
 // The answer is also what the names are saved with, so a name is all that's typed. While a family sets up, the first two
 // children are these two: whoever was born first is the first one, also for Clover.
@@ -27,6 +27,8 @@ export function Baby({ go }: { go: (step: 'born' | 'due') => void }) {
     else if (other) void clover.remove(other.id)
     go(step)
   }
+  // What was answered, once somebody comes back to it
+  const born = known(one?.id).born
   const leave = () => (document.activeElement as HTMLElement).blur()
   return (
     <Ask
@@ -34,7 +36,7 @@ export function Baby({ go }: { go: (step: 'born' | 'due') => void }) {
       answers={(
         <>
           <button class="other" onClick={() => setTwo(!two)}>{two ? justOne : twins}</button>
-          <div class="pick"><button class="main" onClick={() => save('born')}>{here}</button><button class="main" onClick={() => save('due')}>{waiting}</button></div>
+          <div class="pick"><button class="main" aria-pressed={!!born} onClick={() => save('born')}>{here}</button><button class="main" aria-pressed={born === null} onClick={() => save('due')}>{waiting}</button></div>
         </>
       )}
     >
@@ -66,18 +68,29 @@ export function Marks({ done }: Step) {
 
 export function Others({ done }: Step) {
   const [name, setName] = useState('')
-  const others = people.value.filter((one) => one.id !== mine.value?.id && one.name).map((one) => one.name)
+  const [changes, setChanges] = useState<string>() // Whose name it is, if it's one that was added already
+  const others = people.value.filter((one) => one.id !== mine.value?.id && one.name)
   const save = () => {
-    void clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), shape: otherShape(mine.value?.shape ?? 'round') }) } })
-    setName('')
+    void (changes ? savePerson({ name: name.trim() }, changes) : savePerson({ name: name.trim(), shape: otherShape(mine.value?.shape ?? 'round') }))
+    turnTo()
+  }
+  const turnTo = (one?: (typeof others)[number]) => {
+    setChanges(one?.id)
+    setName(one?.name ?? '')
+    if (one) document.querySelector<HTMLElement>('.naming input')!.focus()
   }
   return (
     <Ask
       title={whoElse(child.value?.name ?? '', several.value)} why={others.length ? undefined : elseWhy}
-      answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping(theirsFirst))}>{add(name.trim())}</button><button class="main" onClick={done}>{others.length ? justUs : justMe}</button></div>}
+      answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping(theirsFirst))}>{changes ? saveName : add(name.trim())}</button><button class="main" onClick={changes ? () => turnTo() : done}>{changes ? cancel : others.length ? justUs : justMe}</button></div>}
     >
       <TypedName name={theirName} value={name} onType={setName} onDone={save} />
-      {others.length > 0 && <p class="aside" role="status">{wasAdded(others)}</p>}
+      {others.length > 0 && !changes && (
+        <div class="aside">
+          <p role="status">{wasAdded(others.map((one) => one.name))}</p>
+          {others.map((one) => <button key={one.id} onClick={() => turnTo(one)}>{changeName(one.name)}</button>)}
+        </div>
+      )}
     </Ask>
   )
 }

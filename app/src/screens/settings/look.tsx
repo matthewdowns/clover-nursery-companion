@@ -5,7 +5,7 @@ import { choices, choose, type Choices, type LookName } from '../../ui/choices.t
 import { Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { sentences } from '../../words/entries.ts'
-import { lookWords } from '../../words/looks.ts'
+import { exampleWords, lookWords } from '../../words/looks.ts'
 import { itself, lookWord as words, nightWhy, nightWords, onlyHere, pages } from '../../words/settings.ts'
 import { clock, clockTime } from '../../words/time.ts'
 import { LookChooser } from '../join/looks.tsx'
@@ -29,6 +29,7 @@ export function Look() {
     <Sheet title={pages.look} kind="settings">
       <p class="aside">{itself}</p>
       <h3>{onlyHere}</h3>
+      <p class="aside">{exampleWords.note}</p>
       <LookChooser near={setNear} />
       <p class="look-note"><b>{lookWords[near].name}</b> {lookWords[near].note}</p>
       <fieldset class="nights">

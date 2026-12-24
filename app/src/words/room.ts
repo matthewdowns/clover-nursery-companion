@@ -90,8 +90,16 @@ export type Range = (typeof ranges)[number]
 export const rangeWords: Record<Range, string> = { day: 'Day', week: 'Week', year: 'Year' }
 export const lastWords: Record<Range, string> = { day: 'Last 24 hours', week: 'Last 7 days', year: 'Last 12 months' }
 // What the graph shows, above it
-export const graphSay = (measure: Measure, range: Range) => `${measureWords[measure]}, ${lastWords[range].toLowerCase()}`
-export const listTitle = (range: Range) => `Room, ${lastWords[range].toLowerCase()}`
+// `first` is the day of the first reading, in a year that Clover wasn't there for from its start.
+const lasts = (range: Range, local: Local, first?: number) => (first ? ` since ${shortDate(first, local)}` : `, ${lastWords[range].toLowerCase()}`)
+export const graphSay = (measure: Measure, range: Range, local: Local, first?: number) => measureWords[measure] + lasts(range, local, first)
+export const listTitle = (range: Range, local: Local, first?: number) => `Room${lasts(range, local, first)}`
+// The year only has the average of each day.
+export function endsSay(measure: Measure, [low, high]: Band, range: Range, local: Local) {
+  const [least, most] = [low, high].map((one) => inWords([figure(measure, one, local)]))
+  return `${range === 'year' ? 'Daily averages: lowest' : 'Lowest'} ${least === most ? `and highest ${least}` : `${least}, highest ${most}`}`
+}
+export const behindSay = (days: number) => `Behind it: the ${days === 1 ? 'day' : `${days} days`} before`
 export const longer = 'Show week'
 export const asList = 'Show list'
 export const waking = 'Warming up'

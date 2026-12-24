@@ -16,6 +16,8 @@
 .asking :is(.question, .head) > .aside { margin-top: 12px; }
 .asking .answers > .aside { padding-inline: calc(24px - var(--edge)); }
 .asking .aside button { display: block; min-height: 44px; margin: 0 auto; text-decoration: underline 1px; text-underline-offset: .2em; }
+.asking .aside .icon { margin-right: 5px; vertical-align: -.16em; }
+[data-look]:not([data-look=bloom]) .asking[data-step=others] .aside button { margin-inline: 0; }
 
 .asking :is(.naming, .phone) input { display: block; width: 100%; min-height: 56px; caret-color: var(--fed); text-overflow: ellipsis; }
 .asking :is(.naming, .phone) input:focus { outline: none; }
@@ -34,6 +36,7 @@
 .asking .tocall a { gap: 8px; text-decoration: none; text-wrap: balance; }
 .asking .tocall .icon { flex: none; }
 .asking .other { min-height: 56px; background: var(--other); color: var(--other-ink); font-size: calc(17 * var(--px)); text-decoration: none; }
+.asking .main[aria-pressed=true] { outline: 2.5px solid currentColor; outline-offset: -8px; } /* The answer that was given before */
 .asking .pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .asking .pick .main { font-size: min(calc(19 * var(--px)), var(--wide) * .077); }
 .asking :is(.many:not(.people) > :nth-child(3), .people > :last-child:nth-child(odd)) { grid-column: 1 / -1; } /* Of five answers, the third is the longest. */
@@ -56,6 +59,7 @@
 [data-look=hills][data-time=evening] .asking :is(.bed, .people) button { --petal: var(--light); }
 .asking .mine { align-items: center; text-align: center; }
 .asking .mine .lamp { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(250 * var(--px)); margin: auto 0; padding: 8px 0; }
+@media (max-height: 600px) { [data-size=large] .asking .mine .lamp { display: none; } } /* There's no room, and the chosen one is marked below. */
 .asking .mine [role=status] { display: block; min-height: 1.35em; }
 .asking .wall { margin: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 24px; }
 .asking .wall .lamp { width: min(calc(128 * var(--px)), var(--wide) * .34, 18cqh); opacity: .35; transition: opacity 1s; }
@@ -161,9 +165,11 @@
 .look .one { grid-area: a; background: var(--feeds); color: var(--feeds-ink); --front: var(--feeds-ink); }
 .look .two { background: var(--naps); color: var(--naps-ink); }
 .look .three { background: var(--diapers); color: var(--diapers-ink); }
-.look b { font: inherit; font-size: 27cqw; letter-spacing: -.03em; }
+.look b { font: inherit; font-size: 27cqw; letter-spacing: -.03em; white-space: nowrap; }
+.look b small { margin-left: .2em; }
 .look[data-look=blocks] .since { position: static; align-items: baseline; margin-bottom: 7cqw; }
 .look[data-look=blocks] small { font: 700 max(13px, 6.4cqw)/1 var(--font); letter-spacing: 0; }
+.look[data-look=blocks] :is(.two, .three) small { font-size: max(10px, 6.4cqw); } /* Beside the number, in a picture of a phone */
 .look .ago { margin: 0; }
 
 /* Hills */

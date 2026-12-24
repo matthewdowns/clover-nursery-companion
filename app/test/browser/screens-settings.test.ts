@@ -63,6 +63,45 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
 
+  test('an answer in setup is marked when somebody comes back to it, and what was added can be changed', () => visit({ ...phone, look: 'blocks' }, async (page) => {
+    page.setDefaultTimeout(5000)
+    await setUpTo(page)
+    const pressed = () => page.locator('.asking [aria-pressed=true]').allInnerTexts()
+    const answer = async (name: string | RegExp) => {
+      await page.waitForTimeout(450)
+      await page.getByRole('button', { name }).first().tap()
+    }
+    // The bar has a piece for each page that's counted.
+    const [, nth, of] = /(\d+) of (\d+)/.exec(await page.locator('.asking header').innerText())!
+    assert.deepEqual([await page.locator('.marks .given').count(), await page.locator('.marks i').count()], [Number(nth), Number(of)])
+    await answer('Back')
+    await answer('My box has no lights')
+    assert.deepEqual((await pressed()).map((one) => one.trim()), ['My box has no lights'])
+    await answer('My box has no lights')
+    assert.deepEqual(await pressed(), [])
+    await answer('Continue')
+    await answer(/^Use /)
+    await answer('Not born yet')
+    await answer('Not sure')
+    await answer('Back')
+    await answer('Back')
+    assert.deepEqual(await pressed(), ['Not born yet'])
+    await answer('Not born yet')
+    await answer('Not sure')
+    await page.getByLabel('Their name').fill('Asch')
+    await answer('Add Asch')
+    await answer('Change Asch’s name')
+    assert.equal(await page.getByLabel('Their name').inputValue(), 'Asch')
+    await page.getByLabel('Their name').fill('Ash')
+    await answer('Save name')
+    await page.getByText(/^Ash was added/).waitFor()
+    assert.equal(await page.getByText('Asch').count(), 0)
+    await answer('Continue')
+    await answer('Bottle')
+    await answer('Back')
+    assert.deepEqual(await pressed(), ['Bottle'])
+  }))
+
   for (const look of looks) {
     test(`a doctor’s number is seen whole in setup, in ${look}`, () => visit({ width: 320, height: 568, look }, async (page) => {
       page.setDefaultTimeout(5000)
@@ -413,6 +452,42 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Save')
     await page.locator('dialog[open]').waitFor({ state: 'detached' })
     assert.deepEqual(await kept(page, 'child'), { name: 'Max', born: '2026-12-22', bornAt: 250 })
+  }))
+
+  test('what a helper could log before notes and own types were two things stays as it was', () => visit(phone, async (page) => {
+    await open(page, 'settings')
+    const may = () => page.evaluate(() => (window.demo as Demo).home.phones.places.find((one) => one.phone === 3)!.may!.toSorted())
+    const label = (name: string) => sheet(page).locator('.chips label', { hasText: new RegExp(`^${name}$`) })
+    const change = async (name: string) => {
+      const was = String(await may())
+      await label(name).tap()
+      for (let i = 0; i < 40 && String(await may()) === was; i++) await page.waitForTimeout(50)
+    }
+    await page.evaluate(() => {
+      const { home } = window.demo as Demo
+      home.phones.places.find((one) => one.phone === 3)!.may = ['diaper', 'note', 'custom']
+      home.tell('access')
+    })
+    await go(page, 'settings/person/3')
+    for (const one of ['Notes', 'Your own types', 'Diapers']) await label(one).locator(':checked').waitFor({ state: 'attached' })
+    await change('Notes')
+    assert.deepEqual(await may(), ['custom', 'diaper'])
+    await change('Notes')
+    assert.deepEqual(await may(), ['custom', 'diaper', 'note'])
+    // A family that has none isn't asked about them, and another change leaves the right alone.
+    await page.evaluate(async () => {
+      const { clover } = window.demo as Demo
+      for (const { entry } of clover.entries.value.values()) if (entry.kind === 'item') await clover.remove(entry.id)
+    })
+    await label('Your own types').waitFor({ state: 'detached' })
+    await change('Sleep')
+    assert.deepEqual(await may(), ['custom', 'diaper', 'note', 'sleep'])
+  }))
+
+  test('an invited helper can log notes, unless a parent takes them out', () => visit(phone, async (page) => {
+    await open(page, 'join/helper')
+    assert.deepEqual(await sheet(page).locator('.chips label:has([type=checkbox]:checked)').allInnerTexts(), ['Feeds and bottles', 'Diapers', 'Sleep', 'Notes'])
+    await says(page, /never sees: letters, photos and notes that somebody else wrote/)
   }))
 
   test('two quick changes to what somebody can log both stay', () => visit(phone, async (page) => {
