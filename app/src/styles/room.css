@@ -61,20 +61,21 @@
 /* The same as a list */
 .sheet.airlist > .body { container-type: inline-size; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .sheet.airlist table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.sheet.airlist :is(th, td) { padding: 10px 4px; text-align: right; font-weight: 400; hyphens: auto; }
-.sheet.airlist td small { white-space: nowrap; }
-.sheet.airlist th:first-child { padding-left: 10px; text-align: left; }
+.sheet.airlist :is(th, td) { padding: 10px 3px; text-align: right; font-weight: 400; }
+.sheet.airlist td { white-space: nowrap; }
+.sheet.airlist th + th { hyphens: auto; } /* For letters that are wider than usual */
+.sheet.airlist th:first-child { width: 0; padding-left: 10px; text-align: left; }
 .sheet.airlist :is(th, td):last-child { padding-right: 10px; }
 .sheet.airlist thead th { position: sticky; top: -8px; padding-top: 12px; background: var(--sheet); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .sheet.airlist tbody tr { border-top: 1px solid var(--line); }
-.sheet.airlist tbody th { font-weight: 600; white-space: normal; text-wrap: balance; }
+.sheet.airlist tbody th { font-weight: 600; }
 .sheet.airlist small { font-size: calc(13 * var(--px)); color: var(--sheet-soft); }
 .sheet.airlist .silent { color: var(--sheet-soft); }
 .sheet.airlist table:focus-visible { outline-offset: -3px; }
-@container (width < 20em) {
+@container (width < 20.3em) {
   .airlist thead { position: absolute; opacity: 0; pointer-events: none; }
   .airlist tr { display: flex; flex-wrap: wrap; column-gap: 14px; padding: 10px; }
-  .sheet.airlist :is(th, td) { padding: 0; }
+  .sheet.airlist :is(th, td):nth-child(n) { padding: 0; }
   .airlist tbody th { flex: 0 0 100%; }
 }
 

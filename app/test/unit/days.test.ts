@@ -71,22 +71,23 @@ test('a day has a number, and a week starts where the family is used to', () => 
 })
 
 test('hours stand where they were, also when the clocks change', () => {
-  const on = (date: string, start = 360) => hoursOn(dayNamed(date, us.zone, start), us.zone, true).map(([hour, name]) => [+hour.toFixed(2), name])
-  assert.deepEqual(on('2026-12-22'), [[0, '6 am'], [6, 'Noon'], [12, '6 pm'], [18, '12 am']])
-  assert.deepEqual(on('2026-03-07'), [[0, '6 am'], [6.26, 'Noon'], [12.52, '6 pm'], [18.78, '12 am']], '23 hours')
-  assert.deepEqual(on('2026-10-31'), [[0, '6 am'], [5.76, 'Noon'], [11.52, '6 pm'], [17.28, '12 am']], '25 hours')
-  assert.deepEqual(on('2026-03-08', 0), [[0, '12 am'], [5.22, '6 am'], [11.48, 'Noon'], [17.74, '6 pm']], 'an hour that was skipped')
-  assert.deepEqual(on('2026-12-22', 390)[0], [5.5, 'Noon'], 'a day from half past six')
+  const on = (date: string, start = 360) => hoursOn(dayNamed(date, us.zone, start), us.zone, true).map(([hour, name]) => [+hour.toFixed(2), name.replace('\u00a0', ' ')])
+  assert.deepEqual(on('2026-12-22'), [[0, '6 am'], [6, 'noon'], [12, '6 pm'], [18, 'midnight']])
+  assert.deepEqual(on('2026-03-07'), [[0, '6 am'], [6.26, 'noon'], [12.52, '6 pm'], [18.78, 'midnight']], '23 hours')
+  assert.deepEqual(on('2026-10-31'), [[0, '6 am'], [5.76, 'noon'], [11.52, '6 pm'], [17.28, 'midnight']], '25 hours')
+  assert.deepEqual(on('2026-03-08', 0), [[0, 'midnight'], [5.22, '6 am'], [11.48, 'noon'], [17.74, '6 pm']], 'an hour that was skipped')
+  assert.deepEqual(on('2026-12-22', 390)[0], [5.5, 'noon'], 'a day from half past six')
   assert.equal(clockHour(at('2026-12-22T15:30-05:00'), us.zone), 15.5)
 })
 
 // ---- Words ----
 
 test('a day in one line', () => {
-  const sums = { feeds: 9, milk: 103.5, mixed: true, diapers: 8, longest: 215 }
+  const sums = { feeds: 9, milk: 103.5, by: ['bottle'] as const, diapers: 8, longest: 215 }
   assert.deepEqual(totals(sums, us).map((one) => one.replaceAll('\u00a0', ' ')), ['9 feeds', '3½ oz by bottle', '8 diapers', 'longest sleep 3 h 35 min'])
-  assert.deepEqual(totals({ feeds: 1, milk: 105, mixed: false, diapers: 1, longest: 0 }, uk), ['1 feed', '105 ml', '1 diaper'])
-  assert.deepEqual(totals({ feeds: 0, milk: undefined, mixed: false, diapers: 0, longest: 0 }, us), [])
+  assert.equal(totals({ ...sums, by: ['bottle', 'tube'] }, us)[1]!.replaceAll('\u00a0', ' '), '3½ oz by bottle and tube')
+  assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, longest: 0 }, uk), ['1 feed', '105 ml', '1 diaper'])
+  assert.deepEqual(totals({ feeds: 0, milk: undefined, by: [], diapers: 0, longest: 0 }, us), [])
   assert.equal(dayLabel(now, 0, ['9 feeds'], 9, us), 'Today, December 22, 9 feeds')
   assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, nothing written')
   assert.equal(dayLabel(now - 3 * day, 3, [], 1, us), 'Saturday, December 19, 1 entry')
@@ -101,7 +102,7 @@ test('what a day is called', () => {
 })
 
 test('what is usual, without a word about how it should be', () => {
-  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Lately, about every 2 h 50 min.')
+  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Lately, a feed about every 2 h 50 min.')
 })
 
 test('every kind of entry is a line of its own', () => {

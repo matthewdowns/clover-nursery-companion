@@ -201,9 +201,9 @@ const count = (entries: Entry[], then = now) => countDays(logOf(entries, 1), the
 
 test('averages are over whole days, and always say how many', () => {
   const { counted: [three, seven], notes } = count(household(10))
-  assert.deepEqual(three, { of: 3, days: 3, feeds: 8, milk: 800, wet: 5, dirty: 2, longest: 2 * hour })
-  assert.deepEqual(seven, { of: 7, days: 7, feeds: 8, milk: 800, wet: 5, dirty: 2, longest: 4 * hour })
-  assert.deepEqual(notes, { carried: 0, noAmount: 0, noKind: 0, joined: 0, left: [] })
+  assert.deepEqual(three, { of: 3, days: 3, feeds: 8, bottle: 800, wet: 5, dirty: 2, longest: 2 * hour })
+  assert.deepEqual(seven, { of: 7, days: 7, feeds: 8, bottle: 800, wet: 5, dirty: 2, longest: 4 * hour })
+  assert.deepEqual(notes, { milk: [{ way: 'bottle', carried: 0, noAmount: 0 }, { way: 'tube', carried: 0, noAmount: 0 }], noKind: 0, joined: 0, left: [] })
 })
 
 test('a day nobody wrote down is left out and said, never counted as zero', () => {
@@ -218,7 +218,7 @@ test('a day nobody wrote down is left out and said, never counted as zero', () =
 
 test('the last 24 hours stand by themselves, once the log is that old', () => {
   const { lately } = count(household(10))
-  assert.deepEqual(lately, { of: 1, days: 1, feeds: 8, milk: 800, wet: 5, dirty: 2, longest: 2 * hour })
+  assert.deepEqual(lately, { of: 1, days: 1, feeds: 8, bottle: 800, wet: 5, dirty: 2, longest: 2 * hour })
   const now0 = at('2026-12-22T06:00-05:00') + 20 * hour
   assert.equal(count(household(0), now0).lately, undefined)
   assert.equal(count(household(10).filter((one) => one.at < now - 2 * day)).lately, undefined) // Nobody wrote anything down
@@ -239,12 +239,20 @@ test('what the numbers can’t say by themselves is said below them', () => {
     entry('bottle', back + 40 * minute, { ml: 30 }, { assumed: ['ml'] } as never), entry('bottle', back + 4 * hour, {}), entry('diaper', back, {}), entry('diaper', back + hour, { what: 'unknown' }),
   ]
   const { counted, notes } = count([...household(10), ...more].sort((a, b) => a.at - b.at))
-  assert.deepEqual(notes, { carried: 1, noAmount: 1, noKind: 2, joined: 1, left: [] })
+  assert.deepEqual(notes, { milk: [{ way: 'bottle', carried: 1, noAmount: 1 }, { way: 'tube', carried: 0, noAmount: 0 }], noKind: 2, joined: 1, left: [] })
   assert.equal(counted[0]!.feeds, (24 + 2) / 3)
   assert.deepEqual(care.footnotes(notes), [
     '1 bottle amount was carried over from the bottle before.', '1 bottle has no amount noted.', '2 diapers have no kind noted.',
     '1 feed began within half an hour of the one before and counts as part of it.',
   ])
+})
+
+test('milk by tube is never called a bottle', () => {
+  const back = at('2026-12-21T10:00-05:00')
+  const more = [entry('tube', back, { ml: 60 }, { assumed: ['ml'] } as never), entry('tube', back + 4 * hour, {})]
+  const { counted: [three], notes } = count([...household(10), ...more].sort((a, b) => a.at - b.at))
+  assert.deepEqual([three!.bottle, three!.tube], [800, 20])
+  assert.deepEqual(care.footnotes(notes), ['1 tube feed amount was carried over from the tube feed before.', '1 tube feed has no amount noted.'])
 })
 
 test('medicines are written out with their times, and never added up', () => {
@@ -256,9 +264,8 @@ test('medicines are written out with their times, and never added up', () => {
 })
 
 test('averages are rounded to what a bottle shows', () => {
-  assert.equal(plain(care.milkADay(801, uk)), '800 ml')
-  assert.equal(plain(care.milkADay(800, us)), '27 oz')
-  assert.equal(plain(care.milkADay(100, us)), '3.5 oz')
+  assert.deepEqual([care.milkBy('tube', uk), care.milkADay(801, uk)], ['By tube, ml', '800'])
+  assert.deepEqual([care.milkBy('bottle', us), care.milkADay(800, us), care.milkADay(100, us)], ['By bottle, oz', '27', '3.5'])
   assert.equal(care.tenths(8), '8')
   assert.equal(care.tenths(26 / 3), '8.7')
 })

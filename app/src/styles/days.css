@@ -69,8 +69,7 @@
 :where(.days) .at { container-type: inline-size; position: relative; height: calc(18 * var(--px)); font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }
 :where(.days) .at span { position: absolute; translate: -50%; }
 :where(.days) .at .start { translate: 0; }
-@container (max-width: 17.5em) { :where(.days) .at span:nth-child(2) { display: none; } }
-@container (max-width: 12.5em) { :where(.days) .at span:nth-child(4) { display: none; } }
+@container (max-width: 17.5em) { :where(.days) .at span:nth-child(even) { display: none; } }
 
 :where(.days) .picked { position: relative; z-index: 2; min-height: calc(100cqh - var(--tabs) - var(--bottom)); padding: 0 0 24px; border-radius: var(--curve) var(--curve) 0 0; overflow: clip; background: var(--sheet); color: var(--sheet-ink); touch-action: pan-y; }
 :where(.days) .picked > header { position: sticky; top: 0; z-index: 1; padding: 14px var(--in) 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; border-radius: var(--curve) var(--curve) 0 0; background: var(--sheet); }

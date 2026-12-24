@@ -125,14 +125,12 @@ const blocksIn = (time?: 'night'): Draw => (ctx, s) => {
   const { panel, band, ink } = flat[time ?? (s.dusk ? 'dusk' : 'day')]
   ctx.beginPath()
   ctx.roundRect(5, 0, s.w - 10, s.h, 24)
+  ctx.clip() // A red night would fill the corners too.
   ctx.fillStyle = panel
-  ctx.fill()
-  ctx.save()
-  ctx.clip()
+  ctx.fillRect(0, 0, s.w, s.h)
   const [top, tall] = bandOf(s)
   ctx.fillStyle = band
   ctx.fillRect(0, top, s.w, tall)
-  ctx.restore()
   const left = 12
   const pitch = (s.wide - left) / s.parts.length
   const near = Math.min(s.parts.length - 1, Math.floor(s.at * s.parts.length))
@@ -197,6 +195,7 @@ const looks: Record<LookName, readonly [day: readonly [Draw, Draw?], night: read
 let behind: { of: readonly unknown[]; onto: (to: Ctx) => void } | undefined
 export function drawAir(ctx: Ctx, look: LookName, s: AirScene, night: 'no' | 'amber' | 'red') {
   const [draw, marker] = looks[look][night === 'no' ? 0 : 1]
+  ctx.save()
   if (!marker) draw(ctx, s)
   else {
     const px = ctx.getTransform().a
@@ -210,4 +209,5 @@ export function drawAir(ctx: Ctx, look: LookName, s: AirScene, night: 'no' | 'am
     marker(ctx, s)
   }
   if (night === 'red') redden(ctx, s.w, s.h, 1)
+  ctx.restore()
 }

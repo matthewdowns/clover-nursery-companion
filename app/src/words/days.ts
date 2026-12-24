@@ -1,7 +1,7 @@
 // What the page with many days says
 import { civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
 import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title } from './entries.ts'
-import { long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
+import { hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
 
 export const pageName = 'Days'
 export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
@@ -9,7 +9,7 @@ export const nothing = 'Nothing written'
 export const notHere = 'This day isn\u2019t on this phone yet. It comes as soon as Clover is back.'
 export const fetching = 'Asking Clover for this day.'
 export const addTo = 'Add to this day'
-export const caption = 'What was logged, and how the room was.'
+export const caption = 'What was logged, and how the room\u00a0was.'
 export const noRoom = 'No readings of the room that day.'
 
 // The day of the week that a calendar starts with: 0 is Sunday.
@@ -31,7 +31,7 @@ export const dateName = (utc: number, now: number, local: Local) => shortDate(ut
 const dateIn = (utc: number, { zone }: Local) => civil(utc, zone).day
 // A day ends in the morning. After midnight, today still has yesterday's date, so it says until when.
 export const todayName = ({ from, to }: { from: number; to: number }, now: number, local: Local) =>
-  dateName(from, now, local) + (dateIn(from, local) === dateIn(now, local) ? '' : `, until ${hourName(civil(to, local.zone).hour, local.twelve)}`)
+  dateName(from, now, local) + (dateIn(from, local) === dateIn(now, local) ? '' : `, until ${hourSay(civil(to, local.zone).hour * 60, local)}`)
 export const ridgeName = (utc: number, ago: number, local: Local) => (ago ? `${weekday(utc, local)} ${dateIn(utc, local)}` : 'Today')
 export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
 // Where a month begins, its name says more than a 1.
@@ -41,10 +41,11 @@ export const weekdayLetters = (week: number[], local: Local) => week.map((utc) =
 // A length of time stays on one line.
 export const tied = (words: string) => words.replace(/(\d) (h|min)\b/g, '$1\u00a0$2').replace(/(\u00a0h) (?=\d)/g, '$1\u00a0')
 
-export interface Sums { feeds: number; milk: number | undefined; mixed: boolean; diapers: number; longest: number }
-export function totals({ feeds, milk, mixed, diapers, longest }: Sums, local: Local): string[] {
+// `by` is how the milk was given beside the breast.
+export interface Sums { feeds: number; milk: number | undefined; by: readonly ('bottle' | 'tube')[]; diapers: number; longest: number }
+export function totals({ feeds, milk, by, diapers, longest }: Sums, local: Local): string[] {
   return [
-    feeds && many(feeds, 'feed'), milk && amount(milk, local) + (mixed ? ' by bottle' : ''), diapers && many(diapers, 'diaper'),
+    feeds && many(feeds, 'feed'), milk && amount(milk, local) + (by.length ? ` by ${by.join(' and ')}` : ''), diapers && many(diapers, 'diaper'),
     longest && `longest sleep ${tied(long(longest))}`,
   ].filter((one) => typeof one === 'string')
 }
@@ -52,12 +53,7 @@ export function totals({ feeds, milk, mixed, diapers, longest }: Sums, local: Lo
 export const dayLabel = (utc: number, ago: number, all: string[], count: number, local: Local) =>
   [ago < 2 ? `${dayName(utc, ago, local)}, ${monthDay(utc, local)}` : longDate(utc, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
 
-export function hourName(hour: number, twelve: boolean): string {
-  if (!twelve) return `${String(hour).padStart(2, '0')}:00`
-  return hour === 12 ? 'Noon' : `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`
-}
-
-export const lately = (minutes: number) => `Lately, about every ${tied(long(minutes))}.`
+export const lately = (minutes: number) => `Lately, a feed about every ${tied(long(minutes))}.`
 
 export const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' ? lower(contentsWords[one.d.contents ?? ''] ?? '') : '')
 
@@ -102,7 +98,7 @@ export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Loc
 
 // ---- Search ----
 
-export const findHint = 'Notes, firsts, foods, medicine'
+export const findHint = 'Notes, firsts, foods'
 export const findEmpty = 'Notes, firsts and visits gather here.'
 export const findNothing = 'Nothing written down like that.'
 export const findOffline = 'Clover is out of reach, so this may not be everything.'

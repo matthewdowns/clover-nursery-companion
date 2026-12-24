@@ -86,7 +86,7 @@ test('words around the picture', () => {
 })
 
 test('the marks under a day are the hours that people know', () => {
-  const said = (local: Local) => marksIn(spanAt('day', now, local.zone), 'day', local.zone).map((utc) => markSay(utc, 'day', local))
+  const said = (local: Local) => marksIn(spanAt('day', now, local.zone), 'day', local.zone).map((utc) => markSay(utc, 'day', local).replace('\u00a0', ' '))
   assert.deepEqual(said(us), ['6 pm', 'midnight', '6 am', 'noon'])
   assert.deepEqual(said(uk), ['00:00', '06:00', '12:00', '18:00'])
   assert.deepEqual(marksIn(spanAt('week', now, us.zone), 'week', us.zone).map((utc) => markSay(utc, 'week', us)), ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue'])
@@ -96,13 +96,13 @@ test('the marks under a day are the hours that people know', () => {
 
 test('the marks stay on the hour through the night the clocks change', () => {
   const [spring, fall] = [at('2026-03-08T15:00-04:00'), at('2026-11-01T15:00-05:00')]
-  for (const one of [spring, fall]) assert.deepEqual(marksIn(spanAt('day', one, us.zone), 'day', us.zone).map((utc) => markSay(utc, 'day', us)), ['6 pm', 'midnight', '6 am', 'noon'])
+  for (const one of [spring, fall]) assert.deepEqual(marksIn(spanAt('day', one, us.zone), 'day', us.zone).map((utc) => markSay(utc, 'day', us).replace('\u00a0', ' ')), ['6 pm', 'midnight', '6 am', 'noon'])
 })
 
 test('a line of the list says what it’s about', () => {
-  assert.equal(stretchSay(now, now + hour, 'day', us), '3 pm')
-  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue, Dec 22')
-  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov 24 to Dec 22')
+  assert.equal(stretchSay(now, now + hour, 'day', us), '3\u00a0pm')
+  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue\u00a022')
+  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov\u00a024 to\u00a0Dec\u00a022')
 })
 
 test('every picture ends now, on a whole step', () => {

@@ -34,7 +34,9 @@ export function AirList() {
               <tr key={from}>
                 <th scope="row">{stretchSay(from, from + long, which, local.value)}</th>
                 {known ? measures.map((one, j) => {
-                  const { n, unit } = figure(one, rows[j]![i]?.mean ?? 0, local.value)
+                  const part = rows[j]![i]
+                  if (!part) return <td key={one}>–</td>
+                  const { n, unit } = figure(one, part.mean, local.value)
                   return <td key={one}>{n}<small> {unit}</small></td>
                 }) : <td colSpan={3} class="silent">{noReading}</td>}
               </tr>

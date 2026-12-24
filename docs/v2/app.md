@@ -373,7 +373,7 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 
 ### Temperature
 
-An age card sits above Save, every time. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. Save comes after the card, in the page itself, so nobody saves without passing it.
+An age card goes with every reading. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. The card's first sentence stands right under the number, where whoever types it has it before them, and the rest follows below.
 
 US card, under 3 months `[REVIEW]`:
 
@@ -506,7 +506,7 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 - A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The hours stand where they were, also when the clocks change.
 - The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one. The log starts at the birth, or with the first thing that was written down, however long nothing was after it.
 - Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. Once there are more than three pages, the month on top opens the phone's own calendar, to go straight to a day. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
-- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list. Milk is added up only when every bottle has its amount.
+- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
 - **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a first stands in large letters. Names are there only for what someone else gave or wrote.
 - **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. The caption is always "What was logged, and how the room was." Nothing links the two.
 - **Search,** top right, is the diary: it opens with everything that was written down, month by month, before anyone types. It covers notes, names, foods, medicines and firsts, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more like this". Tapping a line goes to its day and shows it there, and Back returns to the search.
@@ -518,11 +518,12 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 It opens from More, "For the doctor". It's one screen and one printed page (A4 or US Letter).
 
 1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. Anyone who can write notes can add one here, or from More, Note, "Ask the doctor".
-2. **Since a date** the parent chooses (the last visit, or 7 days). Daily averages over the last 3 and 7 days for feeds, bottle amount, wet and dirty, plus longest sleep. Always with the count: "over 6 logged days".
+2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
    - A bottle within 30 minutes of a breast feed is part of that feed, with a footnote.
-3. Medicines and temperatures as written. A medicine given more than six times shows how often and from when to when, and nothing is added up. Weights and lengths.
-4. Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
+   - Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
+3. **Since a date** the parent chooses (the last visit, or 7 days ago): crying, medicines and temperatures as written, weights and lengths. A medicine given more than six times shows how often and from when to when, and nothing is added up. Before a first visit with nothing logged there's nothing to choose.
+4. **The last visit:** what they said, and a tap opens it.
 5. **After the visit:** measurements, "What they said", and the next date. "What they said" is kept word for word.
 
 On paper, in the look's own letters but black on white, an ordinary visit takes one page with lines to write on. More than that goes on to further pages, because nothing is left out.
@@ -543,7 +544,7 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
 
 2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Wet diaper". A helper can also stop a feed or a sleep that a parent started. The slot above says "Tap it when it happens. You can always take it back." until their first entry, and then the baby's name and age, and the room.
 3. **How we do things,** on a sheet whose title shows at the end of the first screen: the family's own text, starting with a "How we do sleep" card. Until they write one: "On the back, on their own firm, flat surface, with nothing else in it." `[REVIEW]`
-4. **Numbers:** the parents, the doctor and out of hours, as call buttons, under the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
+4. **Numbers:** the parents, the doctor and the after-hours line, as call buttons, under the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
 5. **Medicine,** if they may log it: the last doses first, exactly as for parents.
 6. **What you wrote down:** their own entries, to edit or take back for 24 hours.
 7. **At the end:** the look, larger text, dark colors, and until when this page is open.
@@ -616,13 +617,13 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, about every 2 h 40 min" |
-| Today beside usual | Days, under today's totals | Compared at the same hour with the last 7 logged days, as a range without the most unusual day at each end: "5 feeds", and under it "Usually 4 to 6 feeds by now." Hidden under 5 logged days, or when the range is wider than its middle |
+| Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, a feed about every 2 h 40 min." |
 | Longest sleep | Days, in the totals | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "nothing written", never "missed".
+- How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
 - Insights live where someone went looking. They never pop up, never follow a save and never appear at night.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
@@ -653,7 +654,8 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 ## Growth
 
-- Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields.
+- Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
+- Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. A small change never fills it. No curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
 - "Percentile your doctor gave you" is optional text beside the point.

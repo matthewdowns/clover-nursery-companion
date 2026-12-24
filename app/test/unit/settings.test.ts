@@ -12,9 +12,9 @@ import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, putBackAt, qu
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import {
-  cant, cardsSay, contactsSay, dataSay, daySay, familySay, hourSay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
+  cant, cardsSay, contactsSay, dataSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
 } from '../../src/words/settings.ts'
-import type { Local } from '../../src/words/time.ts'
+import { hourSay, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const us: Local = { zone: posixZone('CST6CDT,M3.2.0,M11.1.0')!, units: american, twelve: true, language: 'en-US' }

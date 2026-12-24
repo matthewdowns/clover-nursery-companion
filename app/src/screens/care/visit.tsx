@@ -9,11 +9,12 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
+import { lower } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { change } from './acts.ts'
 import { After } from './after.tsx'
-import { columns, factsSince, questionsNow, visits, type Fact, type Facts } from './facts.ts'
+import { columns, factsSince, questionsNow, visits, type Facts } from './facts.ts'
 import { Paper } from './paper.tsx'
 
 const week = 7 * 86400
@@ -33,6 +34,12 @@ function ForDoctor() {
   useEffect(() => void clover.loadFrom(Math.min(from, now.value - week - 2 * 86400)), [from])
 
   const facts = factsSince(from)
+  const name = !several.value && facts.name
+  const born = facts.born !== undefined && words.bornOn(facts.born, local.value)
+  const lists = ([
+    [words.crying, facts.crying, 'entry'], [words.medicines, facts.medicines, 'medicine'],
+    [words.temperatures, facts.temperatures, 'temperature'], [words.sizes, facts.sizes, 'growth'],
+  ] as const).filter(([, all]) => all.length)
   const unasked = questionsNow()
   const [asked, setAsked] = useState<readonly Entry<'note'>[]>([])
   const tickOff = (one: Entry<'note'>, was: boolean) => {
@@ -49,7 +56,7 @@ function ForDoctor() {
     >
       <InView />
       <p class="whose">
-        {!several.value && <b>{facts.name}</b>}{facts.born !== undefined && ` ${words.bornOn(facts.born, local.value)}`}
+        {name && <b>{name}</b>}{born && (name ? `, ${lower(born)}` : born)}
         {next && <><br />{words.nextOn(next, local.value)}</>}
       </p>
       <section class="ask">
@@ -67,15 +74,16 @@ function ForDoctor() {
         <NewQuestion key={questions.length} />
       </section>
       <Numbers {...facts} />
-      <Choice
-        title={words.since} value={span} onChange={setPicked}
-        options={[...(last ? [{ value: 'visit' as const, name: words.lastVisit(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
-      />
-      <List title={words.crying} all={facts.crying} sheet="entry" />
-      <List title={words.medicines} all={facts.medicines} sheet="medicine" />
-      <List title={words.temperatures} all={facts.temperatures} sheet="temperature" />
-      <List title={words.sizes} all={facts.sizes} sheet="growth" />
-      {last && <Row name={words.lastVisit(last.at, local.value)} note={last.d.said} onClick={() => open(`doctor/${last.id}`)} />}
+      {(last || lists.length > 0) && (
+        <Choice
+          title={words.since} value={span} onChange={setPicked}
+          options={[...(last ? [{ value: 'visit' as const, name: words.lastVisit(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
+        />
+      )}
+      {lists.map(([title, all, sheet]) => (
+        <Group key={sheet} title={title}>{all.map((one) => <Row key={one.id} name={one.what} note={one.when} onClick={() => open(`${sheet}/${one.id}`)} />)}</Group>
+      ))}
+      {last && <Group><Row name={words.lastVisit(last.at, local.value)} note={last.d.said} onClick={() => open(`doctor/${last.id}`)} /></Group>}
       <Paper facts={facts} questions={questions.filter((one) => !isAsked(one)).map((one) => one.note!)} since={shortDate(from, local.value)} />
     </Sheet>
   )
@@ -99,6 +107,3 @@ export function Numbers({ counted, footnotes }: Pick<Facts, 'counted' | 'footnot
   )
 }
 
-const List = ({ title, all, sheet }: { title: string; all: readonly Fact[]; sheet: string }) => all.length ? (
-  <Group title={title}>{all.map((one) => <Row key={one.id} name={one.what} note={one.when} onClick={() => open(`${sheet}/${one.id}`)} />)}</Group>
-) : null

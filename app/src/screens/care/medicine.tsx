@@ -12,6 +12,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { InView, ItsChild } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
+import { saveWords } from '../../words/days.ts'
 import { lower } from '../../words/entries.ts'
 import { medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
@@ -50,7 +51,7 @@ function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: bo
       {doses.map((one) => {
         const minutes = sure && sureOf(one) ? since(one.at, now.value) : undefined
         const save = clover.entries.value.get(one.id)?.save
-        const small = [clockTime(one.at, local.value), whoGave(one), save === 'waiting' && words.onThisPhone, save === 'notSaved' && words.notSavedYet]
+        const small = [clockTime(one.at, local.value), whoGave(one), saveWords(save)]
         return (
           <li key={one.id}>
             <button onClick={() => open(`medicine/${one.id}`)}>

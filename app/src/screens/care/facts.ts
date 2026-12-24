@@ -4,10 +4,10 @@ import { dayAt, utcOf, type Entry, type Kind } from '../../core/index.ts'
 import { isDaily } from '../../day/log.ts'
 import { child, clover, entries, items, local, log, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
-import { titleInside, upper } from '../../words/entries.ts'
+import { details, titleInside, upper } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
 import { amountOf } from './given.ts'
-import { countDays, dosesOf, type Counted } from './sums.ts'
+import { countDays, dosesOf, ways, type Counted } from './sums.ts'
 
 export interface Fact {
   id: string // The entry it opens
@@ -61,7 +61,7 @@ export function factsSince(from: number): Facts {
     crying: cryingSince(from),
     medicines: dosesOf(mine('medicine', from), from, (one) => [upper(titleInside(one)), amountOf(one), one.d.reason?.trim()].filter(Boolean).join(', '))
       .map(({ what, ids, times }) => ({ id: ids[0]!, what, when: words.givenTimes(times, local.value) })),
-    temperatures: mine('temperature', from).filter((one) => one.d.value !== undefined).map((one) => ({ id: one.id, what: words.reading(one.d), when: words.dayAndTime(one.at, local.value) })),
+    temperatures: mine('temperature', from).filter((one) => one.d.value !== undefined).map((one) => ({ id: one.id, what: details(one, now.value, local.value), when: words.dayAndTime(one.at, local.value) })),
     sizes: mine('growth', from).map((one) => ({ id: one.id, what: words.sizesLine(one.d, local.value), when: shortDate(one.at, local.value) })).filter((one) => one.what),
   }
 }
@@ -73,9 +73,9 @@ export function columns(counted: readonly Counted[]): { name: string; values: st
   }
   return [
     ...row(words.rows.feeds, (one) => (one.feeds === undefined ? undefined : words.tenths(one.feeds))),
-    ...row(words.rows.milk, (one) => (one.milk === undefined ? undefined : words.milkADay(one.milk, local.value))),
+    ...ways.flatMap((way) => row(words.milkBy(way, local.value), (one) => (one[way] === undefined ? undefined : words.milkADay(one[way], local.value)))),
     ...row(words.rows.wet, (one) => (one.wet === undefined ? undefined : words.tenths(one.wet))),
     ...row(words.rows.dirty, (one) => (one.dirty === undefined ? undefined : words.tenths(one.dirty))),
-    ...row(words.rows.longest, (one) => (one.longest === undefined ? undefined : words.inHours(one.longest))),
+    ...row(words.rows.longest, (one) => (one.longest === undefined ? undefined : words.tenths(one.longest / 3600))),
   ]
 }

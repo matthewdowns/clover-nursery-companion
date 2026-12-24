@@ -1,5 +1,5 @@
 // What the sheets about care say, apart from the health texts, which are in health.ts
-import { showVolume, type Entry } from '../core/index.ts'
+import type { Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
 import { lengthWords, weight } from './entries.ts'
@@ -8,7 +8,7 @@ import { age, ageAt, clockTime, fullDate, long, longDate, many, shortDate, spanW
 // ---- Calling somebody ----
 
 export const callDoctor = 'Call our doctor'
-export const callOutOfHours = 'Call out of hours'
+export const callOutOfHours = 'Call the after-\u2060hours line' // It never breaks at the hyphen.
 export const addDoctor = 'Add your doctor’s number'
 export const whereAreYou = 'For a card with numbers, say where you are.'
 export const inUs = 'We’re in the US'
@@ -67,8 +67,6 @@ export const different = 'Another dose'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
   `This may not show what others logged${heardAt === null ? '' : ` since ${when(heardAt, now, local)}`}.`
-export const onThisPhone = 'On this phone only'
-export const notSavedYet = 'Not saved'
 
 // ---- Temperature ----
 
@@ -96,15 +94,17 @@ export const percentile = 'Percentile your doctor gave you'
 export const percentileSaid = (words: string) => `Percentile your doctor gave you: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
+export const upTo = (mm: number, local: Local) => `Up to ${lengthWords(mm, local)}`
 function oldAt(born: string | null | undefined, at: number, local: Local): string {
   if (!born) return ''
   const { days } = ageAt(born, at, local)
   return days < 0 ? '' : days ? `At ${age(born, at, local)}` : 'At birth'
 }
+const whole = (words: string) => words.replaceAll(' ', '\u00a0') // On one line
 export const dateNear = (at: number, now: number, local: Local) => (Math.abs(now - at) < 300 * 86400 ? shortDate(at, local) : fullDate(at, local))
 const placeOf = (one: Point) => (one.where === 'home' ? 'at home' : one.where === 'visit' ? 'at a visit' : '')
 export const pointWords = (one: Point, born: string | null | undefined, local: Local) =>
-  [oldAt(born, one.at, local), fullDate(one.at, local), placeOf(one)].filter(Boolean).join(', ')
+  [oldAt(born, one.at, local), whole(fullDate(one.at, local)), placeOf(one)].filter(Boolean).join(', ')
 export const readPoint = (one: Point, measure: Measure, born: string | null | undefined, local: Local) => `${sizeOf(one.value, measure, local)}. ${pointWords(one, born, local)}`
 export function graphLabel(measure: Measure, points: readonly Point[], local: Local): string {
   const [first, last] = [points[0]!, points.at(-1)!]
@@ -116,30 +116,30 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 
 export const forDoctor = 'For the doctor'
 export const nextOn = (at: number, local: Local) => `Next visit ${longDate(at, local)}`
-export const bornOn = (at: number, local: Local) => `Born ${fullDate(at, local)}`
+export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions'
 export const newQuestion = 'Add a question'
 export const average = 'A day, on average over the last' // And above each column, how many
 export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
-export const overDays = (days: number) => `${days} logged`
+export const overDays = (days: number) => `${days}\u00a0logged`
 export const noAverage = 'The averages start after the first whole day.'
-export const rows = { feeds: 'Feeds', milk: 'By bottle', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep' } as const
+export const rows = { feeds: 'Feeds', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep, h' } as const
+export const milkBy = (way: 'bottle' | 'tube', { units }: Local) => `By ${way}, ${units.volume}`
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
 // An average to the drop would only look exact.
-export function milkADay(ml: number, { units }: Local): string {
-  const { text, unit } = units.volume === 'oz' ? showVolume(Math.round((ml / 29.5735) * 2) * 14.78676, units) : showVolume(Math.round(ml / 10) * 10, units)
-  return `${text} ${unit}`
-}
+export const milkADay = (ml: number, { units }: Local) => String(units.volume === 'oz' ? Math.round((ml / 29.5735) * 2) / 2 : Math.round(ml / 10) * 10)
 export const sleptFor = (seconds: number) => long(Math.round(seconds / 60))
-export const inHours = (seconds: number) => `${tenths(seconds / 3600)} h` // Short enough for a column
 
 // What the numbers can't say by themselves
-export function footnotes({ carried, noAmount, noKind, joined, left }: Notes): string[] {
+export function footnotes({ milk, noKind, joined, left }: Notes): string[] {
   const was = (n: number, one: string, words: [string, string]) => (n ? [`${many(n, one)} ${words[n === 1 ? 0 : 1]}`] : [])
   const lacks = { feeds: 'no feeds', diapers: 'no diapers', both: 'no feeds or diapers' }
   return [
-    ...was(carried, 'bottle amount', ['was carried over from the bottle before.', 'were carried over from the bottle before.']),
-    ...was(noAmount, 'bottle', ['has no amount noted.', 'have no amount noted.']),
+    ...milk.flatMap(({ way, carried, noAmount }) => {
+      const one = way === 'tube' ? 'tube feed' : way
+      const from = `carried over from the ${one} before.`
+      return [...was(carried, `${one} amount`, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, ['has no amount noted.', 'have no amount noted.'])]
+    }),
     ...was(noKind, 'diaper', ['has no kind noted.', 'have no kind noted.']),
     ...was(joined, 'feed', ['began within half an hour of the one before and counts as part of it.', 'began within half an hour of the one before and count as part of it.']),
     ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted.`, `have ${lacks[why]} logged, so they aren’t counted.`])),
@@ -162,10 +162,9 @@ export function givenTimes(times: readonly number[], local: Local): string {
   for (const at of times.toReversed()) days.set(shortDate(at, local), [...(days.get(shortDate(at, local)) ?? []), clockTime(at, local)])
   return [...days].map(([day, clocks]) => `${day}, ${clocks.join(', ')}`).join('. ')
 }
-export const reading = ({ value = 0, unit = 'C', how }: Entry<'temperature'>['d']) => [`${value.toFixed(1)} °${unit}`, ways.find(([one]) => one === how)?.[1].toLowerCase()].filter(Boolean).join(', ')
 export const dayAndTime = (at: number, local: Local) => `${shortDate(at, local)}, ${clockTime(at, local)}`
 export function sizesLine({ grams, lengthMm, headMm, percentile: said }: Entry<'growth'>['d'], local: Local): string {
-  return [grams && weight(grams, local), lengthMm && lengthWords(lengthMm, local), headMm && `head ${lengthWords(headMm, local)}`, said && `percentile ${said}`].filter(Boolean).join(', ')
+  return [grams && whole(weight(grams, local)), lengthMm && whole(lengthWords(lengthMm, local)), headMm && whole(`head ${lengthWords(headMm, local)}`), said && `percentile\u00a0${said}`].filter(Boolean).join(', ')
 }
 export const print = 'Print'
 export const paperFoot = (at: number, local: Local) => `From our own log, kept with Clover. ${fullDate(at, local)}, ${clockTime(at, local)}.`
