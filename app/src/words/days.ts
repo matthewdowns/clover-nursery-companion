@@ -34,30 +34,41 @@ const otherYear = (utc: number, now: number, local: Local) => yearIn(utc, local)
 export const monthName = (utc: number, now: number, local: Local, name = month) => (otherYear(utc, now, local) ? `${name(utc, local)} ${yearIn(utc, local)}` : month(utc, local))
 export const topName = (utc: number, now: number, local: Local) => monthName(utc, now, local, shortMonth)
 
-// `ago` counts days.
-export const dayName = (utc: number, ago: number, local: Local) => (ago ? ago === 1 ? 'Yesterday' : longWeekday(utc, local) : 'Today')
 export const dateName = (utc: number, now: number, local: Local) => shortDate(utc, local, otherYear(utc, now, local))
 
 const dateIn = (utc: number, { zone }: Local) => civil(utc, zone).day
-// A day ends in the morning, not at midnight: "Dec 21, 6 am to 6 am". One that ends at midnight needs only its date.
+// A day ends in the morning, not at midnight: "Dec 21, 6 am to Dec 22, 6 am". One that ends at midnight needs only its date.
 export type From = { from: number; to: number }
-const hourAt = (utc: number, local: Local) => {
-  const { hour, minute } = civil(utc, local.zone)
-  return hourSay(hour * 60 + minute, local)
+const minuteAt = (utc: number, { zone }: Local) => {
+  const { hour, minute } = civil(utc, zone)
+  return hour * 60 + minute
 }
+const hourAt = (utc: number, local: Local) => hourSay(minuteAt(utc, local), local)
 export const hoursOf = ({ from, to }: From, local: Local) => `${hourAt(from, local)} to ${hourAt(to, local)}`
-export const dateLine = (day: From, now: number, local: Local) =>
-  dateName(day.from, now, local) + (civil(day.from, local.zone).hour ? `, ${hoursOf(day, local)}` : '')
+// After midnight the calendar is a day ahead until the family's day begins. Then no day is called today or yesterday, because
+// single entries go by the calendar: the day that's still on says since when it runs, and the others have their own names.
+export const isAhead = (from: number, now: number, local: Local) => minuteAt(now, local) < minuteAt(from, local)
+// `ago` counts days.
+export function dayName(from: number, ago: number, ahead: boolean, local: Local): string {
+  if (ahead) return ago ? longWeekday(from, local) : `Since ${longWeekday(from, local)} ${hourAt(from, local)}`
+  return ago ? ago === 1 ? 'Yesterday' : longWeekday(from, local) : 'Today'
+}
+export function dateLine({ from, to }: From, ago: number, ahead: boolean, now: number, local: Local): string {
+  const date = dateName(from, now, local)
+  if (!minuteAt(from, local)) return date
+  if (ago) return `${date}, ${hourAt(from, local)} to ${dateName(to, now, local)}, ${hourAt(to, local)}`
+  return ahead ? date : `${date}, since ${hourAt(from, local)}`
+}
 // The list begins with the end of the night, which has the next day's date.
 export const isAfterMidnight = (utc: number, { from }: From, local: Local) => dateIn(utc, local) !== dateIn(from, local)
 export const halfName = (after: boolean, { from, to }: From, local: Local) =>
   `${after ? 'After' : 'Before'} midnight, ${longWeekday(after ? to : from, local)}, ${shortDate(after ? to : from, local)}`
 // In the morning, last night's entries are on the page of the day before.
-export const nightBefore = (day: From, now: number, local: Local) =>
-  `Before ${hourAt(day.from, local)}: show ${isAfterMidnight(now, day, local) ? 'the night before' : 'last night'}`
+export const nightBefore = ({ from }: From, ahead: boolean, local: Local) =>
+  `Before ${ahead ? `${longWeekday(from, local)} ${hourAt(from, local)}: show the night before` : `${hourAt(from, local)}: show last night`}`
 // The days that a page of the picture has
 export const spanName = (from: number, to: number, local: Local) => `${shortDate(from, local)} to ${shortDate(to, local)}`
-export const ridgeName = (utc: number, ago: number, local: Local) => (ago ? `${weekday(utc, local)} ${dateIn(utc, local)}` : 'Today')
+export const ridgeName = (from: number, ago: number, ahead: boolean, local: Local) => (ago || ahead ? `${weekday(from, local)} ${dateIn(from, local)}` : 'Today')
 export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
 // Where a month begins, its name says more than a 1.
 export const gardenName = (utc: number, local: Local): [date: string, month: string] => (dateIn(utc, local) === 1 ? ['', shortMonth(utc, local)] : [String(dateIn(utc, local)), ''])
@@ -75,15 +86,15 @@ export function totals({ feeds, milk, by, diapers, slept, longest }: Sums, local
   return all.filter(([words]) => words)
 }
 // `count` is for a day without any of these.
-export const dayLabel = (utc: number, ago: number, all: string[], count: number, local: Local) =>
-  [ago < 2 ? `${dayName(utc, ago, local)}, ${monthDay(utc, local)}` : longDate(utc, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
+export const dayLabel = (from: number, ago: number, all: string[], count: number, ahead: boolean, local: Local) =>
+  [!ago || (ago === 1 && !ahead) ? `${dayName(from, ago, ahead, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
 
 export const lately = (minutes: number) => `Fed about every ${tied(long(minutes))} in the last 24\u00a0hours`
 
 // Whole days only, and as many as were logged: the same numbers as on the page for the doctor
-export function averageWords({ days, feeds, bottle, tube }: Counted, local: Local): string {
+export function averageWords({ of, days, feeds, bottle, tube }: Counted, local: Local): string {
   const milk = ([['bottle', bottle], ['tube', tube]] as const).flatMap(([way, ml]) => (ml ? [`${milkADay(ml, local)}\u00a0${local.units.volume} by ${way}`] : []))
-  return feeds ? `${days}-day average: ${[`${tenths(feeds)}\u00a0feeds`, ...milk].join(', ')}` : ''
+  return feeds ? `Average per day, ${days < of ? `${days} of the ` : ''}last ${of} days: ${[`${tenths(feeds)}\u00a0feeds`, ...milk].join(', ')}` : ''
 }
 
 const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' ? lower(contentsWords[one.d.contents ?? ''] ?? '') : '')

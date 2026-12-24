@@ -7,7 +7,7 @@ import { isDaily, logOf, type Log } from '../../day/log.ts'
 import { clamp, landUntil, stretches, writtenLand, type Land, type Span } from '../../look/day.ts'
 import { answering, asleep, child, clover, entries, local, look, now } from '../../state.ts'
 import { go, place } from '../../ui/route.ts'
-import { weekStart } from '../../words/days.ts'
+import { isAhead, weekStart } from '../../words/days.ts'
 import { dateOf, daysIn, hourOn, numberOf, rowOf, type Rows } from './calendar.ts'
 
 const [HOUR, DAY] = [3600, 86400]
@@ -18,6 +18,7 @@ export const dayOf = (n: number): Day => dayNamed(dateOf(n), clover.zone.value, 
 // ---- The one that's picked ----
 
 export const today = computed(() => dayNumber(now.value))
+export const ahead = computed(() => isAhead(dayOf(today.value).from, now.value, local.value))
 const mine = computed(() => entries.value.filter((one) => isDaily(one, child.value?.number ?? 1))) // Newest first
 
 export const picked = computed(() => {

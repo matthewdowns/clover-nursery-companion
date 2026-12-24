@@ -77,6 +77,12 @@ test('your own turn says how far it has come', () => {
 test('whoever took over still sees from whom, and when', () => {
   assert.deepEqual(said([entry('turn', now - hour, { takenAt: now - 5 * minute, takenBy: robin })]), { big: 'You took over from Ash', small: '1:55 pm' })
   assert.equal(said([entry('turn', now - 9 * hour, { takenAt: now - 7 * hour, takenBy: robin })]), undefined, 'and hours later it’s no news')
+  // Where the bottle is, somebody still has to know after they took over.
+  const bottle = (hours: number, more = {}) => said([entry('turn', now - hours * hour - 600, { text: 'There’s a bottle in the fridge', takenAt: now - hours * hour, takenBy: robin, ...more })])
+  assert.deepEqual(bottle(1), { big: '“There’s a bottle in the fridge”', small: 'You took over from Ash at 1:00 pm' })
+  assert.equal(bottle(30)?.big, '“There’s a bottle in the fridge”')
+  assert.equal(bottle(49), undefined)
+  assert.equal(bottle(1, { takenBy: jo })?.small, 'Jo accepted, 1:00 pm')
 })
 
 test('a letter to you that nobody has opened says who it’s from, and one to a child who it’s for', () => {

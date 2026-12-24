@@ -79,6 +79,8 @@
 :where(.days) .picked > header::before { content: ''; position: absolute; inset: auto 0 100%; height: var(--top); background: var(--sheet); }
 :where(.days) .picked > header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 6px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
 :where(.days) .picked h2 { font: var(--title); letter-spacing: var(--title-space); }
+:where(.days) .picked .since { font-size: min(calc(30 * var(--px)), 8vmin); line-height: 1.12; } /* "Since Wednesday 6 am" in one line */
+[data-look=hills] :where(.days) .picked .since { font-size: min(calc(36 * var(--px)), 9.4vmin); }
 :where(.days) .picked > header p { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
 :where(.days) .picked > header b { font-weight: 600; color: var(--sheet-ink); }
 :where(.days) .picked .old { margin-left: auto; }

@@ -17,12 +17,14 @@ export function between(entries: readonly Entry[], me: number | undefined, now: 
   const turn = entries.find((one) => one.kind === 'turn')
   const heart = entries.find((one) => one.kind === 'heart' && isTheirs(one, me))
   const all: Between[] = []
-  if (turn?.kind === 'turn' && now - turn.at < 24 * HOUR) {
-    const { takenAt } = turn.d
+  if (turn?.kind === 'turn') {
+    const { takenAt, text } = turn.d
     const theirs = isTheirs(turn, me)
-    if (theirs && !takenAt) return { is: 'turn', turn, at: turn.at }
-    if (!takenAt) all.push({ is: 'waits', turn, at: turn.at })
-    else if (now - takenAt < 6 * HOUR) all.push({ is: 'taken', turn, at: takenAt })
+    const isNew = now - turn.at < 24 * HOUR
+    if (isNew && theirs && !takenAt) return { is: 'turn', turn, at: turn.at }
+    if (isNew && !takenAt) all.push({ is: 'waits', turn, at: turn.at })
+    // What they wrote, such as where the bottle is, is still needed once it's yours.
+    if (takenAt && now - takenAt < (text && theirs ? 48 : 6) * HOUR) all.push({ is: 'taken', turn, at: takenAt })
   }
   if (heart?.kind === 'heart' && now - heart.at < 48 * HOUR) all.push({ is: 'heart', heart, at: heart.at })
   return all.sort((a, b) => b.at - a.at)[0]

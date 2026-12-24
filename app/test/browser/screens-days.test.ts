@@ -9,9 +9,9 @@ import { faint } from './faults.ts'
 import { patience } from './phone.ts'
 
 const phone = { width: 390, height: 844 }
-async function open(page: Page, address: string, state = 'usual') {
+async function open(page: Page, address: string, state = 'usual', time = '14:10') {
   page.setDefaultTimeout(5000)
-  await page.goto(`${demo}?at=2026-12-22T14:10&state=${state}#/${address}`)
+  await page.goto(`${demo}?at=2026-12-22T${time}&state=${state}#/${address}`)
   await page.waitForSelector('dialog[open], .place')
   await page.evaluate(() => (window.demo as Demo).ready)
 }
@@ -73,10 +73,29 @@ describe('Days and Family', { concurrency: 4 }, () => {
     const days = page.getByRole('region', { name: 'Days' })
     await days.getByRole('button', { name: 'Before 6 am: show last night' }).tap()
     await days.getByRole('heading', { name: 'Yesterday' }).waitFor()
-    await days.getByText('Dec 21, 6 am to 6 am').waitFor()
+    await days.getByText('Dec 21, 6 am to Dec 22, 6 am').waitFor()
     assert.deepEqual(await days.getByRole('heading', { level: 3 }).allTextContents(), ['After midnight, Tuesday, Dec 22', 'Before midnight, Monday, Dec 21'])
     const hours = await days.locator('.log').first().locator('time').allTextContents()
     assert.ok(hours.length > 0 && hours.every((one) => / am$/.test(one.replace('\u00a0', ' '))), hours.join())
+  }))
+
+  test('at 3 at night no day is called today or yesterday, because an entry’s “yesterday” is another day', () => visit(phone, async (page) => {
+    await open(page, 'days', 'usual', '03:00')
+    const days = page.getByRole('region', { name: 'Days' })
+    await days.getByRole('heading', { name: 'Since Monday 6 am' }).waitFor()
+    await days.getByRole('button', { name: 'Before Monday 6 am: show the night before' }).tap()
+    await days.getByRole('heading', { name: 'Sunday', exact: true }).waitFor()
+    await days.getByText('Dec 20, 6 am to Dec 21, 6 am').waitFor()
+    assert.doesNotMatch(await days.innerText(), /today|yesterday/i)
+  }))
+
+  test('what Ash wrote with a handoff stays in Family once it’s accepted', () => visit(phone, async (page) => {
+    await open(page, 'us')
+    await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'turn', d: { text: 'There’s a bottle in the fridge' } }))
+    await tap(page, /There’s a bottle in the fridge/)
+    await tap(page, 'Accept handoff')
+    await tap(page, /^Done/)
+    await sheet(page).getByRole('button', { name: /^“There’s a bottle in the fridge”\s*You took over from Ash at/ }).waitFor()
   }))
 
   test('a letter that was closed before it was saved can be found again', () => visit(phone, async (page) => {

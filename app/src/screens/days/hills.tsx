@@ -7,14 +7,14 @@ import { usePicture, type Paint } from '../../ui/picture.ts'
 import { ridgeName } from '../../words/days.ts'
 import { hoursOn } from './calendar.ts'
 import { until } from './day.ts'
-import { dayOf, first, landOn, logOn, picked, rows, today } from './model.ts'
+import { ahead, dayOf, first, landOn, logOn, picked, rows, today } from './model.ts'
 import { DayButton, flow, Pages, resting } from './pages.tsx'
 
 function ridge(ago: number, on: (n: number) => number): Ridge | undefined {
   const n = today.value - ago
   if (ago < 0 || n < first.value) return undefined
   const { day, drawn } = logOn(n)
-  return { name: ridgeName(day.from, ago, local.value), land: landOn(n), lights: drawn.feeds.map((one) => one.t), until: until(n), on: on(n) }
+  return { name: ridgeName(day.from, ago, ahead.value, local.value), land: landOn(n), lights: drawn.feeds.map((one) => one.t), until: until(n), on: on(n) }
 }
 
 function ridges(canvas: HTMLCanvasElement): Paint {
@@ -42,7 +42,7 @@ export function HillsDays() {
   return (
     <>
       <canvas ref={canvas} aria-hidden="true" />
-      <Pages>{(days) => days.map((n) => (n < first.value ? <i key={n} /> : <DayButton key={n} n={n}><span data-words={ridgeName(dayOf(n).from, today.value - n, local.value)} /></DayButton>))}</Pages>
+      <Pages>{(days) => days.map((n) => (n < first.value ? <i key={n} /> : <DayButton key={n} n={n}><span data-words={ridgeName(dayOf(n).from, today.value - n, ahead.value, local.value)} /></DayButton>))}</Pages>
     </>
   )
 }

@@ -44,7 +44,8 @@ export function betweenWords(one: Between, save: SaveState | undefined, nameOf: 
       return { big: `You handed off to ${to}`, small: save === 'saved' ? `${at}${text ? `, ${quoted(text)}` : ''}\n${to.includes(' ') ? 'Nobody has' : `${to} hasn’t`} accepted yet` : sentSmall({ late: true }, save, to) }
     }
     case 'taken': {
-      const { by, d: { takenBy } } = one.turn
+      const { by, d: { takenBy, text } } = one.turn
+      if (text && by !== me) return { big: quoted(text), small: takenBy === me ? turn.took(nameOf(by), at) : `${turn.taken(nameOf(takenBy) || 'Someone')}, ${at}` }
       return { big: `${takenBy === me ? 'You' : nameOf(takenBy) || 'Someone'} took over from ${by === me ? 'you' : nameOf(by) || 'you'}`, small: at }
     }
     case 'heart': return heartWords(one.heart, nameOf, now, local, isNew)
