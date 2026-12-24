@@ -95,7 +95,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
   }
 
   return (
-    <Sheet title={words.measurements} kind="care growth" foot={<button class="wide chief" disabled={!some} onClick={save}>{words.save}</button>}>
+    <Sheet title={words.measurements} kind="care growth" foot={<button class="wide chief" disabled={!some} onClick={save}>{words.saveSizes}</button>}>
       {old ? <ItsChild entry={old} /> : <InView />}
       <Sizes typed={typed} onType={setTyped} />
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={setWhere} none={() => setWhere(undefined)} />

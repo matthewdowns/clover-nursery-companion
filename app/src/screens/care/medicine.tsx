@@ -12,7 +12,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { InView, ItsChild } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
-import { saveWords } from '../../words/days.ts'
+import { byName, saveWords } from '../../words/days.ts'
 import { amountOf, lower } from '../../words/entries.ts'
 import { medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
@@ -51,7 +51,7 @@ function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: bo
       {doses.map((one) => {
         const minutes = sure && sureOf(one) ? since(one.at, now.value) : undefined
         const save = clover.entries.value.get(one.id)?.save
-        const small = [clockTime(one.at, local.value), whoGave(one), saveWords(save)]
+        const small = [clockTime(one.at, local.value), byName(one, whoGave(one)), saveWords(save)]
         return (
           <li key={one.id}>
             <button onClick={() => open(`medicine/${one.id}`)}>
@@ -145,7 +145,7 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
           <button class="wide" onClick={() => { if (old) shut(); else setForm(undefined) }}>{words.same}</button>
           <button class="wide" onClick={() => setAnswered(new Set([...answered, ...doses.map((one) => one.id)]))}>{words.different}</button>
         </div>
-      ) : <button class="wide chief" disabled={!form.name.trim() || (!sure && form.at === undefined)} onClick={save}>{forOne(words.save, name)}</button>}
+      ) : <button class="wide chief" disabled={!form.name.trim() || (!sure && form.at === undefined)} onClick={save}>{forOne(words.saveDose, name)}</button>}
     </>
   )
 
@@ -153,7 +153,7 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
     <Sheet title={old && !name ? words.changeDose : forOne(words.medicine, name)} kind="care medicine" foot={foot}>
       {old ? <ItsChild entry={old} /> : <InView />}
       {!form && had}
-      {!old && doses.length > 0 && <h3 id="past-day">{words.pastDay}</h3>}
+      {!old && doses.length > 0 && <h3 id="past-day">{words.givenDay}</h3>}
       {!old && <Given doses={doses} sure={sure} answer={answer} name={name} />}
       {!old && !form && miss}
       {!old && before.length > 0 && <Before all={before} form={form} start={start} />}
@@ -171,7 +171,7 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
                 <Choice title={words.whoGave} value={form.givenBy || String(me.value ?? '')} options={people.value.map((one) => ({ value: String(one.number), name: one.name }))} onChange={(who) => set({ givenBy: who === String(me.value) ? '' : who })} />
               )}
             </>
-          ) : <button class="quiet" onClick={() => setMore(true)}>{words.moreAboutIt}</button>}
+          ) : <button class="quiet" onClick={() => setMore(true)}>{words.moreAboutIt(people.value.length > 1)}</button>}
           {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
         </div>
       )}
@@ -184,11 +184,12 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
 function Before({ all, form, start }: { all: readonly Previous[]; form: Form | undefined; start: (form: Partial<Form>) => void }) {
   const is = (one: Previous) => form?.name === one.name && form.amount === one.amount
   return (
-    <div class="before" role="group" aria-label={words.givenBefore}>
+    <fieldset class="choice before">
+      <legend>{words.logDose}</legend>
       <div class="chips">
         {all.map((one) => <button key={one.name + one.amount} aria-pressed={is(one)} onClick={() => start(one)}>{one.name}{one.amount && <small>{one.amount}</small>}</button>)}
         <button aria-pressed={!!form && !all.some(is)} onClick={() => start({})}>{words.another}</button>
       </div>
-    </div>
+    </fieldset>
   )
 }

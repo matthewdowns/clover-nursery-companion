@@ -86,7 +86,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   return (
     <Sheet
       kind="clock" title={on === 'long' ? times.howLong : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
-      foot={<button class="wide chief" disabled={!!why || !read} onClick={() => void done()}>{fresh ? times.done : times.save(end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
+      foot={<button class="wide chief" disabled={!!why || !read} onClick={() => void done()}>{fresh ? times.done : times.save(end !== undefined ? spanWords(at, end, local.value) : clockTime(at, local.value) + (two ? ` ${times.to} ${times.now}` : ''))}</button>}
     >
       {two && (
         <Tabs
@@ -99,7 +99,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
       )}
       <p class="typed" aria-live="polite">
         {!read ? <span class="none">{digits}</span> : piece
-          ? <>{piece.n}{piece.unit && <button class="half" aria-label={`${piece.unit}. ${piece.unit === 'am' ? controls.toPm : controls.toAm}`} onClick={flip}>{piece.unit}</button>}</>
+          ? <>{piece.n}{piece.unit && <button class="half" aria-label={`${piece.unit}. ${piece.unit === 'am' ? controls.toPm : controls.toAm}`} onClick={flip}>{piece.unit}<Icon name="switch" size={16} width={2.2} /></button>}</>
           : on === 'end' ? times.now : lengthPieces(minutes).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
       </p>
       <p class="aside" role="status">{wrong || why}</p>
@@ -110,7 +110,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
           <button aria-label={controls.dayAfter} disabled={later > time} onClick={() => day(1)}><Icon name="later" /></button>
         </div>
       )}
-      {on !== 'at' && <div class="chips">{lengths.map((one) => <button key={one} aria-pressed={end !== undefined && minutes === one} onClick={() => set({ at, end: at + one * 60 })}>{long(one)}</button>)}</div>}
+      {on === 'long' && <div class="chips">{lengths.map((one) => <button key={one} aria-pressed={end !== undefined && minutes === one} onClick={() => set({ at, end: at + one * 60 })}>{times.length(one)}</button>)}</div>}
       <Pad press={press} />
     </Sheet>
   )

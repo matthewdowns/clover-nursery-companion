@@ -7,7 +7,7 @@ import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
 import { Pad, useTyped } from './pad.tsx'
 
-const chips = [[0, 'Now'], [10, '10 min'], [30, '30 min'], [60, '1 h']] as const
+const chips = [[0, 'Now'], [10, '10 min ago'], [30, '30 min ago'], [60, '1 h ago']] as const
 
 interface Props {
   at: number
@@ -42,12 +42,12 @@ export function When({ at, onChange, most = now.value, title = controls.when }: 
     <fieldset class="when">
       <legend>{title}</legend>
       <p class="time" aria-live="polite">
-        <span class="typed">{typing && typed && typedTime(typed, most, zone) === null ? <span class="none">{shown}</span> : n}{unit && (typing ? <button class="half" aria-label={unit === 'am' ? controls.toPm : controls.toAm} onClick={() => onChange(moved(0, 12))}>{unit}</button> : <small>{unit}</small>)}</span>
+        <span class="typed">{typing && typed && typedTime(typed, most, zone) === null ? <span class="none">{shown}</span> : n}{unit && (typing ? <button class="half" aria-label={unit === 'am' ? controls.toPm : controls.toAm} onClick={() => onChange(moved(0, 12))}>{unit}<Icon name="switch" size={16} width={2.2} /></button> : <small>{unit}</small>)}</span>
         <span class="aside">{minutes === undefined ? longDate(at, local.value) : ago(minutes)}</span>
       </p>
       <div class="chips">
         {chips.map(([back, name]) => (
-          <button key={back} aria-label={back ? `${name} ago` : undefined} aria-pressed={chosen === back} onClick={() => { setTyping(false); onChange(Math.min(most, now.value - back * 60)) }}>{name}</button>
+          <button key={back} aria-pressed={chosen === back} onClick={() => { setTyping(false); onChange(Math.min(most, now.value - back * 60)) }}>{name}</button>
         ))}
         <button aria-pressed={typing} onClick={() => { setTyping(!typing); setTyped('') }}>{controls.typeTime}</button>
       </div>

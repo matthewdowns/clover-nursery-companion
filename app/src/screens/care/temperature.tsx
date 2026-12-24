@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { childOf, logWith, nameWith, several } from '../../children.ts'
 import { readTemperature } from '../../core/index.ts'
 import { clover, family, local, now } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
 import { Choice, Group, Row } from '../../ui/kit.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
 import { open, shut } from '../../ui/route.ts'
@@ -66,7 +67,7 @@ export function Temperature({ id }: { id: string }) {
       {old ? <ItsChild entry={old} /> : <InView />}
       <div class="reading">
         {folded ? <button class="typed" aria-label={`${shown}. ${words.changeDigits}`} onClick={() => setFolded(false)}>{number}</button> : <p class="typed" aria-live="polite">{number}</p>}
-        <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}</button>
+        <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}<Icon name="switch" size={16} width={2.2} /></button>
         {slipped && <p class="aside" role="status">{words.range(...range[unit], unit)}</p>}
         <p class="fever">{told.lead}</p>
       </div>

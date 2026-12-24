@@ -12,7 +12,7 @@ import {
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
-import { changeWords, endWords, factWords, guessWords, headline, late, plain, pump, rest, sides, solids, told } from '../../src/words/entry.ts'
+import { changeWords, endWords, factWords, guessWords, headline, late, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { ownTap, tapNames } from '../../src/words/more.ts'
 import type { Local } from '../../src/words/time.ts'
@@ -253,6 +253,10 @@ test('a button that saves says how much, or what and when', () => {
   assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
   for (const words of [feedAsk.left, feedAsk.right]) assert.match(words, /^Start (left|right) side$/)
   for (const words of [feedAsk.bottle, feedAsk.tube]) assert.match(words, /^Log /)
+})
+
+test('an hour and a half is short beside the other lengths', () => {
+  assert.deepEqual([10, 60, 90, 120].map(times.length), ['10 min', '1 h', '1½ h', '2 h'])
 })
 
 test('what the app filled in says where it’s from, and its button what it confirms', () => {

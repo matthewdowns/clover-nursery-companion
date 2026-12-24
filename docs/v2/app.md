@@ -394,9 +394,9 @@ An entry can name [more than one child](#more-than-one-child).
 
 It always opens on what has been given: every dose of anything in the past 24 hours (`GET doses`), large, with the name, amount, clock time, time since and who.
 
-- Until Clover has answered, it says "Loading…". While Clover is offline, it says "None on this phone in the last 24 hours", and never that nothing was given.
-- Chips with what was given before fill the form, then the parent taps Save. The amount is text the parent wrote and is never worked out.
-- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged this at 2:10 pm. Is this the same dose?" with *Same dose* and *New dose* in place of Save. *Same dose* logs nothing. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
+- Until Clover has answered, it says "Loading the last 24 hours…". While Clover is offline, it says "No medicine logged on this phone in the last 24 hours", and never that nothing was given.
+- Under "Log a dose", chips with what was given before fill the form, then the parent taps *Save dose*. The amount is text the parent wrote and is never worked out.
+- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged this at 2:10 pm. Is this the same dose?" with *Same dose, don't log it* and *New dose, continue* in place of *Save dose*. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
 - **Clover offline,** by the list, or above Save once the form is open: "Clover is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
 - **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
 - **At the foot:** "Overdose or wrong medicine" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
@@ -687,10 +687,10 @@ An insight is a fact from this family's own log, with how much it rests on.
 ## Growth
 
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
-- Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
+- "Measured *At a visit*, *At home*" is one row, and *Today*, *Yesterday* and *Another day* the next. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above *Save measurements*.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
-- A tap on a point, or the arrow keys, puts its number above the graph. *Show list* opens any of them, to edit or delete it.
+- A tap on a point, or the arrow keys, puts its number above the graph. *Show all measurements* opens any of them, to edit or delete it.
 - "Percentile from your doctor" is optional text beside the point.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.

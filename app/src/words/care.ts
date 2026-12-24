@@ -36,22 +36,24 @@ export const notSure = 'Time unknown'
 // ---- Medicine ----
 
 export const medicine = 'Medicine'
+export const givenDay = 'Given in the last 24 hours'
 export const pastDay = 'Last 24 hours'
-export const nothingGiven = 'None in the last 24 hours'
-export const nothingHere = 'None on this phone in the last 24 hours'
-export const asking = 'Loading…'
+export const nothingGiven = 'No medicine logged in the last 24 hours'
+export const nothingHere = 'No medicine logged on this phone in the last 24 hours'
+export const asking = 'Loading the last 24 hours…'
 export const unnamed = 'Medicine'
-export const givenBefore = 'Recent'
+export const logDose = 'Log a dose'
 export const another = 'Other medicine'
-export const whatItWas = 'Name'
+export const whatItWas = 'Medicine name'
 export const howMuch = 'Dose'
 export const reason = 'Reason'
 export const whoGave = 'Given by'
-export const moreAboutIt = 'Add details'
+export const moreAboutIt = (several: boolean) => (several ? 'Add reason and who gave it' : 'Add reason')
+export const saveDose = 'Save dose'
 export const changeDose = 'Edit medicine'
 export const changeReading = 'Edit temperature'
-export const nothingFor = (name: string) => (name ? `None for ${name} in the last 24 hours` : nothingGiven)
-export const nothingHereFor = (name: string) => (name ? `None for ${name} on this phone in the last 24 hours` : nothingHere)
+export const nothingFor = (name: string) => (name ? `No medicine logged for ${name} in the last 24 hours` : nothingGiven)
+export const nothingHereFor = (name: string) => (name ? `No medicine logged for ${name} on this phone in the last 24 hours` : nothingHere)
 // Twins may well share a bottle, so what the other one just had is said in full.
 export const hadToo = (what: string, minutes: number | undefined) =>
   ` had ${what}, ${minutes === undefined ? 'time unknown' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}`
@@ -63,8 +65,8 @@ const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')
 export function sameDose({ name, at, sure }: { name?: string | undefined; at: number; sure: boolean }, who: string, local: Local): string {
   return `${by(who)} logged ${name ?? 'this'}${sure ? ` at ${clockTime(at, local).replace(' ', '\u00a0')}` : ''}. Is this the same dose?`
 }
-export const same = 'Same dose'
-export const different = 'New dose'
+export const same = 'Same dose, don’t log it'
+export const different = 'New dose, continue'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
   `Clover is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
@@ -72,12 +74,12 @@ export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
 // ---- Temperature ----
 
 export const temperature = 'Temperature'
-export const howTaken = 'Measured'
+export const howTaken = 'How it was measured'
 export const ways = [['underarm', 'Underarm'], ['ear', 'Ear'], ['forehead', 'Forehead'], ['rectal', 'Rectal'], ['mouth', 'Oral']] as const
 export const otherScale = (unit: 'C' | 'F') => `°${unit}. Change to °${unit === 'C' ? 'F' : 'C'}`
 export const range = (low: number, high: number, unit: 'C' | 'F') => `From ${low} to ${high} °${unit}`
 export const changeDigits = 'Edit temperature'
-export const earlier = 'Earlier'
+export const earlier = 'Logged in the last 7 days'
 
 // ---- Growth ----
 
@@ -89,8 +91,9 @@ export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
 export const measurements = 'Measurements'
 export const newSizes = 'Add measurements'
-export const showList = 'Show list'
-export const hideList = 'Hide list'
+export const saveSizes = 'Save measurements'
+export const showList = 'Show all measurements'
+export const hideList = 'Hide measurements'
 export const percentile = 'Percentile from your doctor'
 export const percentileSaid = (words: string) => `Percentile from your doctor: ${words}`
 
@@ -186,7 +189,7 @@ export const yesterday = 'Yesterday'
 export const whenBorn = 'At birth'
 export const anotherDay = 'Another day'
 export const whichDay = 'Date'
-export const whereWas = 'Where'
+export const whereWas = 'Measured'
 
 // ---- Saving ----
 

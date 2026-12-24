@@ -176,6 +176,17 @@ test('nothing about medicine gives advice', () => {
 
 // ---- Temperature ----
 
+test('nothing given is never claimed, just what was logged, and where', () => {
+  assert.equal(care.nothingFor(''), 'No medicine logged in the last 24 hours')
+  assert.equal(care.nothingFor('Lark'), 'No medicine logged for Lark in the last 24 hours')
+  assert.equal(care.nothingHereFor('Lark'), 'No medicine logged for Lark on this phone in the last 24 hours')
+})
+
+test('both answers about a second dose say what happens then', () => {
+  assert.deepEqual([care.same, care.different], ['Same dose, don’t log it', 'New dose, continue'])
+  assert.deepEqual([care.moreAboutIt(true), care.moreAboutIt(false)], ['Add reason and who gave it', 'Add reason'])
+})
+
 test('digits become a reading, as a thermometer shows it', () => {
   const type = (keys: string, unit: 'C' | 'F') => pointed([...keys].reduce((was, key) => (fits[unit].test(was + key) ? was + key : was), ''), unit)
   assert.deepEqual(['986', '1004', '98.6', '99', '100', '10044'].map((one) => type(one, 'F')), ['98.6', '100.4', '98.6', '99', '100', '100.4'])

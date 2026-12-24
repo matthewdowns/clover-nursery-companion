@@ -48,7 +48,6 @@
 [data-look=blocks] .care .given .since { font-stretch: 84%; }
 .care .nothing { padding: 0 10px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-soft); text-wrap: balance; }
 
-.care .before .chips { justify-content: flex-start; }
 .care .before .chips button { min-height: 52px; max-width: 100%; border-radius: 26px; flex-direction: column; padding: 6px 18px; text-align: center; }
 .care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .92; }
 .care .pair-fields { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
@@ -66,8 +65,6 @@
 /* ---- Temperature ---- */
 .care .reading { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
 .care .reading .aside { flex-basis: 100%; text-align: center; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.care:is(.temperature, .growth) .choice legend { position: absolute; clip-path: inset(50%); } /* The chips say it themselves. */
-.care.temperature .choice .chips { justify-content: center; }
 .care .fever { flex-basis: 100%; margin-top: 8px; padding: 2px 6px 0; text-align: center; text-wrap: balance; font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .sheet .body > .padfold { display: grid; grid-template-rows: 1fr; margin-top: 22px; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1), opacity .2s, margin .32s; }
 .care .padfold > div { min-height: 0; overflow: hidden; }
@@ -97,6 +94,8 @@
 }
 
 /* ---- Growth ---- */
+.care.growth .choice legend { float: left; padding: 12px 8px 0 10px; } /* Beside its chips, so where and when are in sight above Save on a small phone. */
+.care.growth .choice + .choice legend { position: absolute; clip-path: inset(50%); } /* "Today" and "Yesterday" say it themselves. */
 .care.growth .ofwhom ~ * { margin-top: 13px; } /* The way to the list stays in sight. */
 .care .size { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 .care .size .big { font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; color: var(--sheet-ink); margin-bottom: 6px; }

@@ -83,6 +83,7 @@ export const times = {
   was: 'Change to', started: 'Started', earlier: 'min earlier', ended: 'Ended', minAgo: 'min ago', ago: 'ago', took: 'Lasted', min: 'min',
   when: 'Time', whenStart: 'Start time', whenEnd: 'End time',
   howLong: 'Duration', long: 'Duration', save: (time: string) => `Save ${time}`, done: 'Done',
+  length: (minutes: number) => (minutes === 90 ? '1½ h' : long(minutes)),
   toCome: 'This time is in the future', tooEarly: 'This is before the start time',
 }
 
