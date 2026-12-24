@@ -409,11 +409,12 @@ Nobody is asked who they are: whoever holds the cable holds the board, and could
 
 The health report collects:
 
-- reset reason and the last crash;
+- why the board last started, such as after a crash;
 - uptime, free heap and PSRAM, and the slowest loop;
 - each part's state and error count;
-- Wi-Fi signal, band and channel;
-- supply voltage and the LED cap in force.
+- Wi-Fi signal and address, and on the console its band and channel;
+- supply voltage and the LED cap in force;
+- the state of the records, and how full their space is.
 
 The console, the status colours and [`GET health`](api.md#reading) read it.
 
@@ -445,8 +446,8 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | `lights.milliampsPerChannel` | 18 | 1–60, measured on the bench |
 | `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
 | `lights.nightLimitPercent` | 7 | 1–7 % of the cap |
-| `room.darkLux` / `room.lightLux` | 5 / 15 | Dark must be below light |
-| `time.timezone` | `"UTC0"` | A POSIX timezone, such as `"CST6CDT,M3.2.0,M11.1.0"` |
+| `room.darkLux` / `room.lightLux` | 5 / 15 | Above 0, up to 1000. Dark must be below light. |
+| `time.timezone` | `"UTC0"` | A POSIX timezone of up to 60 characters, such as `"CST6CDT,M3.2.0,M11.1.0"` |
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
 | `network.hostname` | `"clover"` | The local name, as `clover.local`: 1–31 lowercase letters, digits and inner hyphens |
 | `network.hotspotName` | `"Clover setup"` | 1–32 characters |
