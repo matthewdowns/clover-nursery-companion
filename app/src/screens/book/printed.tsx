@@ -9,7 +9,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
 import { sizesLine } from '../../words/care.ts'
 import { clockTime, fullDate, longWeekday, monthDay } from '../../words/time.ts'
-import { Graph, Signs } from '../care/graph.tsx'
+import { Graph, GraphKey } from '../care/graph.tsx'
 import { pointsOf } from '../care/points.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber, dayOf } from '../days/model.ts'
@@ -164,7 +164,7 @@ function Pages({ pictures }: { pictures: Pictures }) {
       <MonthPages month={before.value} pictures={pictures} />
       {months.value.toReversed().map((one) => <MonthPages key={one.n} month={one} pictures={pictures} />)}
       {year && <section><img src={year} alt={book.year} /></section>}
-      {grown.length > 0 && <section><h1>{book.grown}</h1>{grown.map(({ measure, points }) => <figure key={measure} class="grown"><Signs points={points} measure={measure} /><Graph points={points} measure={measure} width={across} /></figure>)}</section>}
+      {grown.length > 0 && <section><h1>{book.grown}</h1>{grown.map(({ measure, points }) => <figure key={measure} class="grown"><GraphKey points={points} measure={measure} /><Graph points={points} measure={measure} width={across} /></figure>)}</section>}
       <section class="filled"><Lines n={rows(0)} /></section>
       <section class="filled"><h1>{book.signed}</h1><Lines n={rows(20)} /></section>
     </>

@@ -206,7 +206,7 @@ describe('Settings', { concurrency: 4 }, () => {
         ['settings/person/2', 'Remove', /Entries by Ash are kept/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles'],
         ['settings/family', 'Pause Clover', 'Paused'],
-        ['month/3', /^Grandma came to visit/, 'In baby book'],
+        ['month/3', /^Grandma came to visit/, 'Remove from the baby book'],
       ] as const) {
         for (let tries = 0; tries < 6; tries++) {
           await go(page, address)

@@ -11,7 +11,7 @@ import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
-import { Graph, Signs } from './graph.tsx'
+import { Graph, GraphKey } from './graph.tsx'
 import { percentileOf, pointsOf, type Measure } from './points.ts'
 import { nothing, OnDay, readSizes, Sizes, typedOf, type Typed } from './sizes.tsx'
 import { From } from './told.tsx'
@@ -47,7 +47,7 @@ function Shown() {
           {one.percentile && <p>{words.percentileSaid(one.percentile)}</p>}
         </div>
       ) : <p class="nothing">{words.noneYet[measure]}</p>}
-      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><Signs points={points} measure={measure} /></div>}
+      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><GraphKey points={points} measure={measure} /></div>}
       {early && points.length > 0 && <div class="early"><p>{early.lead}</p>{early.lines.map((line) => <p key={line}>{line}</p>)}<From from={early.from} /></div>}
       {drawn && <button class="quiet" aria-expanded={listed} onClick={() => setListed(!listed)}>{listed ? words.hideList : words.showList}</button>}
       {(listed || (!drawn && points.length > 0)) && (

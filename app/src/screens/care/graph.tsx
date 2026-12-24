@@ -147,7 +147,7 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
 }
 
 // Which sign is which, once there are both
-export function Signs({ points, measure }: { points: readonly Point[]; measure: Measure }) {
+export function GraphKey({ points, measure }: { points: readonly Point[]; measure: Measure }) {
   const both = new Set(points.map((one) => one.home)).size > 1
   return (
     <p class="signs">
