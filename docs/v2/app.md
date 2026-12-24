@@ -345,7 +345,7 @@ It says exactly what one tap will do. The other ways this baby is fed stand besi
 | Breast, or breast and bottle | **Feed, left side** · Last: right | *Right*, *Bottle* |
 | The same, no feed in the last 12 hours | **Feed** · Left or right. It asks which side | *Bottle* |
 | Bottle | **Bottle, 4 oz** · Same as last | *Amount* |
-| Tube | **Tube, 60 ml** · Same as last | *Amount*, *Bottle* |
+| Tube | **Log tube feed** · 60 ml, same as last | *Other amount*, *Log bottle* |
 | Bottle, no amount known yet | **Bottle.** It saves without one, and the receipt offers a number pad | |
 | "Not sure yet" | **Feed.** The first tap asks how, and remembers | |
 | A feed is running | **Stop** · Left side, 12 min | *Switch* |

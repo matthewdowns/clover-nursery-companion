@@ -69,7 +69,7 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
   const start: Fix = back > 0 ? { act: 'earlier', name: `Start\u00a0${back}\u00a0min earlier`, tiny: `${back}\u00a0min earlier` } : setStart
   // After a feed of an hour nobody knows how long ago it really ended, so then its page asks.
   const end = (most: number): Fix => (minutes < most && (entry.end ?? now) - endsBack >= entry.at + 60 ? { act: 'endedEarlier', name: 'End\u00a05\u00a0min earlier' } : setEnd)
-  const what = title(entry, itemName)
+  const what = entry.kind === 'pump' ? 'Pumping' : title(entry, itemName) // "Pump started" would be the machine.
   if (steps.at(-1) === 'goOn') return { title: `${what} resumed`, small: `Since ${at}`, fixes: [undo] }
 
   if (did === 'diaper' && entry.kind === 'diaper') {

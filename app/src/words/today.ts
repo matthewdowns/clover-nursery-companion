@@ -209,7 +209,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const bottle: FeedButton = { act: 'bottle', name: keys.bottle, ...(usual && { small: usual }), full: `Log ${usual ? `${usual} ` : ''}bottle` }
   if (one) {
     const side = sideOf(one)
-    const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'
+    const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube feed' : 'Bottle'
     const { here, there } = side && bothSides(one) ? onSides(one, side, now) : { here: 0, there: 0 }
     return {
       running: true,

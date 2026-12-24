@@ -272,8 +272,8 @@ test('after a feed, it says how long ago it began and what it was', () => {
   assert.deepEqual(fed(entry('bottle', now - 20, { ml: 118.3 }, { by: 1 })), ['Fed', 'Just now', '4 oz bottle at 2:59 pm'])
   assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle at 1:30 pm, by Ash'])
   assert.deepEqual(fed(entry('bottle', now - 60, {}, { by: 7 })), ['Fed', '1 min ago', 'Bottle at 2:59 pm'])
-  assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', 'Tube, 2 oz at 2:59 pm'])
-  assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'Tube at 2:59 pm'])
+  assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', 'Tube feed, 2 oz at 2:59 pm'])
+  assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'Tube feed at 2:59 pm'])
   assert.deepEqual(fed(entry('breast', now - 60)), ['Fed', '1 min ago', '2:59 pm, breast'])
   assert.deepEqual(fed(breast(now - hour, ['left', 10], ['right', 12])), ['Last feed started', '1 h ago', '2:00 to 2:22 pm, left then right'])
   assert.equal(feedWords(breast(now - hour, ['left', 10], ['right', 12]), now, us), 'Left then right, 22 min')
@@ -435,7 +435,7 @@ test('while a feed runs, the button stops it, whatever the family is used to', (
     assert.deepEqual(button(feeds, running('left', 12)), ['End feed', 'Left side, 12 min', 'Switch side'])
     assert.deepEqual(button(feeds, entry('breast', now - 720, {}, { running: true })), ['End feed', 'Feeding, 12 min', 'Switch side'])
     assert.deepEqual(button(feeds, entry('bottle', now - 720, {}, { running: true })), ['End feed', 'Bottle, 12 min', ''])
-    assert.deepEqual(button(feeds, entry('tube', now - 720, {}, { running: true })), ['End feed', 'Tube, 12 min', ''])
+    assert.deepEqual(button(feeds, entry('tube', now - 720, {}, { running: true })), ['End feed', 'Tube feed, 12 min', ''])
   }
 })
 
