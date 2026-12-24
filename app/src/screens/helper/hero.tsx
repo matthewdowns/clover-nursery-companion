@@ -12,7 +12,7 @@ export const facts = said(() => factsOf(here.value, off.value))
 
 export const Title = () => <h1><span>{helper.title}</span></h1>
 
-const Side = ({ bold, rest }: Corner) => <span>{bold && <b>{bold}</b>} {rest}</span>
+const Side = ({ before, bold, rest }: Corner) => <span>{before} {bold && <b>{bold}</b>} {rest}</span>
 
 // While there's nothing else to say: who the baby is, and the room. In the last half hour, when this page closes
 export const sayings = computed(() => closing(clover.state.value.you?.ends, now.value, local.value))

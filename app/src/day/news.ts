@@ -11,7 +11,7 @@ export type News = { id: string } & (
   | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
   | { is: 'away'; entries: Entry[]; from: number }
-  | { is: 'out' } // Nobody logged a thing for some hours of the day.
+  | { is: 'out'; from: number } // Nobody logged a thing for some hours of the day.
   | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
   | { is: 'pinned'; note: Entry<'note'> }
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
@@ -133,7 +133,7 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
   if (visit.at - last > DAY) return undefined
   let empty = 0
   for (let utc = last; utc < visit.at; utc += HOUR / 4) if (!isQuiet(utc, zone, quiet)) empty += HOUR / 4
-  return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}` } : undefined
+  return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}`, from: last } : undefined
 }
 
 export const nearly = 0.8

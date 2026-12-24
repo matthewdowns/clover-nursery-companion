@@ -16,7 +16,7 @@ export const tight = (words: string) => words.split(',')[0]!
 
 // ---- A shelf ----
 
-// "Left, fed 1 h 15" on the key says what it does, and why now. Whoever hears it gets the name and the rest around it.
+// "Start left, fed 1 h 15 ago" on the key says what it does, and why now. Whoever hears it gets the name and the rest around it.
 export interface Key {
   before: string
   name: string
@@ -28,32 +28,32 @@ export function feedKey(name: string, { main, running }: FeedSay, here: Here): K
   const one = feedToTell(here)
   const minutes = one && since(one.at, here.now)
   const small = minutes === undefined ? '' : running ? short(long(minutes)) : minutes ? short(ago(minutes)) : 'just now'
-  const its = { before: `Feed ${name}, `, after: '', small, fed: !running && !!minutes }
+  const its = { before: feedThem(name), name: main.name, after: '', small, fed: !running && !!minutes }
   switch (main.act) {
-    case 'stop': return { ...its, before: '', name: 'Stop', after: ` ${of(name)} feed` }
-    case 'left': return { ...its, name: 'Left', after: ' side' }
-    case 'right': return { ...its, name: 'Right', after: ' side' }
-    case 'bottle': return { ...its, name: main.rest ?? 'Bottle', after: main.rest ? ' bottle' : '' }
-    case 'tube': return { ...its, name: main.rest ?? 'Tube', after: main.rest ? ' by tube' : '' }
-    default: return { ...its, before: '', name: 'Feed', after: ` ${name}` }
+    case 'left': return { ...its, name: 'Start left', after: ' side' }
+    case 'right': return { ...its, name: 'Start right', after: ' side' }
+    case 'bottle': return main.small ? { ...its, name: `Log ${main.small}`, after: ' bottle' } : its
+    case 'tube': return main.small ? { ...its, name: `Log ${main.small}`, after: ' by tube' } : { ...its, name: 'Log tube', after: ' feed' }
+    default: return its
   }
 }
-export const feedThem = (name: string) => `Feed ${name}: `
+export const feedThem = (name: string) => `${name}: `
 
-// "diaper 55 min", "awake 1 h 26", "medicine Tue"
+// "diaper 55 min", "awake 1 h 26", "medicine Tue". Where there's room, "ago" comes after the first.
 const inside = (words: string) => words.replace(/^Just/, 'just')
 export const lately = ({ name, words }: Tile) => `${lower(name)} ${inside(short(words))}`
+export const isAgo = ({ words }: Tile) => / ago$/.test(words)
 export const latelyInFull = ({ name, words }: Tile) => `${lower(name)} ${inside(words)}`
 
 // What else is to press for them. Above the buttons there's no heading, so one for something else has its name.
-export const keyName = (act: BelowAct, thing: string) => (act === 'asleep' ? 'Sleep' : act === 'add' || act === 'start' ? thing : keys[act])
+export const keyName = (act: BelowAct, thing: string) => (act === 'add' || act === 'start' ? thing : keys[act])
 export function keyInFull(name: string, act: BelowAct, thing: string): string {
   switch (act) {
     case 'wet': return `${name}, wet diaper`
     case 'dirty': return `${name}, dirty diaper`
     case 'asleep': return `${name}, start sleep`
     case 'awake': return `${name}, end sleep`
-    default: return `${name}, ${act} ${lower(thing)}`
+    default: return `${name}, ${lower(act === 'add' ? 'Add' : keys[act])} ${lower(thing)}`
   }
 }
 

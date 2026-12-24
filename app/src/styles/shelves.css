@@ -15,17 +15,17 @@
 .shelf .byname { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
 .shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* As wide as they ever get, so that the length of the name alone says whether there's a second line. */
-.shelf .byname p { flex: 1 1 max-content; min-width: min(calc(204 * var(--px)), 100%); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
+.shelf .byname p { flex: 1 1 max-content; min-width: min(calc(232 * var(--px)), 100%); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
 .shelf .byname p > span { position: relative; }
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: min(calc(16 * var(--px)), max(16px, 9cqi)); }
-.shelf .pair .nod { flex: 1.62; white-space: nowrap; }
-.shelf .pair .odd { flex: 1.4; flex-direction: column; gap: 1px; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); white-space: normal; }
+.shelf .pair .nod { flex: 1.36; gap: 5px; line-height: calc(18 * var(--px)); text-align: left; }
+.shelf .pair .odd { flex: 1.4; flex-direction: column; gap: 1px; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); text-align: center; }
 .shelf .pair .eat:only-child { flex: 1; }
-.shelf .pair .eat { flex: 0 0 38%; justify-content: flex-start; gap: 7px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
+.shelf .pair .eat { flex: 0 0 43%; justify-content: flex-start; gap: 7px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
 .eat .disc { width: 38px; height: 38px; font-size: 24px; }
 .eat .since { min-width: 0; text-align: left; white-space: nowrap; }
 .eat .since :is(b, small) { display: block; }
@@ -37,16 +37,21 @@
   .shelf .pair .eat { gap: 8px; }
   .eat .disc { width: 42px; height: 42px; font-size: 26px; }
 }
-@container shelf (min-width: 20.6em) and (max-width: 25em) { .shelf .woke .icon { display: none; } } /* Its words are longer. */
 @container shelf (max-width: 22em) {
   .shelf .pair .eat { gap: 6px; padding: 0 5px; }
   .eat .disc { width: 34px; height: 34px; }
 }
+@container shelf (max-width: 21em) {
+  .shelf .byname p { min-width: min(calc(204 * var(--px)), 100%); }
+  .shelf .byname .after { display: none; }
+}
 @container shelf (max-width: 20.6em) {
   .shelf .pair { gap: 5px; }
-  .shelf .pair .eat { flex-basis: 35%; }
+  .shelf .pair .eat { flex-basis: 37%; justify-content: center; }
+  .eat .disc, .shelf .pair .nod:not(.odd) .icon { display: none; } /* The words say it all. */
   .eat .since i { position: absolute; clip-path: inset(50%); } /* Whoever hears it still gets the whole. */
-  .shelf .pair .nod { flex: 1.56; flex-direction: column; gap: 1px; font-size: calc(13 * var(--px)); }
+  .shelf .pair .nod { flex: 1.2; text-align: center; }
+  .shelf .pair .odd { font-size: calc(13 * var(--px)); }
 }
 
 @container shelf (max-width: 15.5em) {
@@ -56,7 +61,7 @@
   .shelf .byname > .icon { top: calc(4px + 11.5 * var(--px)); } /* On the line of the name */
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
-  .eat .disc { width: 42px; height: 42px; font-size: 26px; }
+  .eat .disc { display: grid; width: 42px; height: 42px; font-size: 26px; }
   .shelf .pair .nod { font-size: min(calc(16 * var(--px)), max(16px, 8cqi)); }
   .shelf .pair .nod .icon { display: none; }
   .eat .since i { position: static; clip-path: none; }

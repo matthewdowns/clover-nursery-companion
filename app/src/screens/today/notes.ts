@@ -61,7 +61,7 @@ const itemOf = (one: Entry) => (one.kind === 'custom' && items.value.find(({ id 
 export const note = computed((): Note | undefined => {
   const one = news.value
   if (!one) return undefined
-  return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), local: local.value, country: family.value.country }) }
+  return { id: one.id, ...newsWords(one, { nameOf, me: me.value, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), now: now.value, local: local.value, country: family.value.country }) }
 })
 // A turn stays until somebody has it.
 export function opened(one: Note) {
