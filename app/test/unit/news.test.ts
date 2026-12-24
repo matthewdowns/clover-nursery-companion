@@ -35,7 +35,7 @@ test('an ordinary day has no note', () => {
 
 test('a Clover that fills up says so by day, and again with each twentieth', () => {
   assert.deepEqual([0.79, 0.8, 0.849, 0.85, 1].map((filled) => newsOf(facts({ filled })).find((one) => one.is === 'filling')?.id), [undefined, 'filled:16', 'filled:16', 'filled:17', undefined])
-  assert.deepEqual(words({ filled: 0.81 })[0], { words: 'Clover’s storage is 81% full', open: 'data' })
+  assert.deepEqual(words({ filled: 0.81 })[0], { words: 'Clover box storage is 81% full', open: 'data' })
   assert.deepEqual(kinds({ filled: 0.81, night: true }), [])
 })
 

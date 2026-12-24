@@ -267,7 +267,7 @@ check('the second half of the app is slow, or never comes because the phone leav
   }
   const come = await opened()
   await medicine()
-  await sees(robin, /Connecting to Clover/)
+  await sees(robin, /Connecting to the Clover box/)
   come()
   await sees(robin, /No medicine logged in the last 24 hours/)
 
@@ -278,7 +278,7 @@ check('the second half of the app is slow, or never comes because the phone leav
   lose(true)
   await robin.page.waitForTimeout(500)
   await medicine()
-  await sees(robin, /Not available offline/)
+  await sees(robin, /Can’t open this page offline/)
   assert.equal(pages, 0, 'it asks for the page where Clover isn’t')
   robin.away(false)
   await sees(robin, /No medicine logged in the last 24 hours/, 40_000)

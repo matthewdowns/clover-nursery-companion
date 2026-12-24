@@ -225,7 +225,7 @@ There are at most three notes in a day, and those about a handoff or a new phone
 | "Ash logged 2 feeds and 1 diaper" | After 3 hours or more away |
 | The words of any pinned note | Once a day, until it's no longer pinned |
 | "Add past entries" | Back after 3 hours or more of the day in which nobody logged anything |
-| "Clover's storage is 81% full" | From 80 %, and again with every 5 % |
+| "Clover box storage is 81% full" | From 80 %, and again with every 5 % |
 | "Letter from Ash", "Letter to Wren is ready to open" | When it opens |
 | "Heart from Ash" | For two days |
 | "Wren is 3 months old today" | [On that day](#signature-moments). It opens the Book |
@@ -398,7 +398,7 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 - Until Clover has answered, it says "Loading the last 24 hours…". While Clover is offline, it says "No medicine logged on this phone in the last 24 hours", and never that nothing was given.
 - Under "Log a dose", chips with what was given before fill the form, then the parent taps *Save dose*. The amount is text the parent wrote and is never worked out.
 - **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged Tylenol at 2:10 pm. Did you give it a second time?" with *No, it's already logged* and *Yes, log it* in place of *Save dose*. With another name the question is "Did you give Vitamin D as well?" "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
-- **Clover offline,** by the list, or above Save once the form is open: "Clover is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
+- **Clover offline,** by the list, or above Save once the form is open: "The Clover box is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
 - **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
 - **At the foot:** "Gave too much, or the wrong medicine?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
 - Below what was given it says "Clover doesn't know when the next dose is allowed. Read the label or ask the doctor." Nothing else speaks of a next dose, and the words "safe", "due" and "too soon" never appear.
@@ -1017,7 +1017,7 @@ Each one says what it means for the entries, and what to do. "The Clover box has
 - ***Reset the Clover box*** offers *Download backup first*, beside what's erased and what's kept. "This erases all data on it for everyone. It can't be undone." Then there's a button to hold for two seconds. Whoever can't hold one taps *Tap instead of holding* and gets a plain one, which two quick taps can't set off. There's no goodbye: some do this in grief.
 - **After a reset,** that phone rests on "The Clover box was reset", which asks for nothing. Otherwise its next question would be the baby's name. For whoever gives Clover away, it has the command that clears its Wi-Fi too. *Restore from a backup* and *Set up Clover again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page has a button to approve it.
 - **If another parent resets Clover** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
-- **At 80 % full,** a note on Today says "Clover's storage is 80% full", and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
+- **At 80 % full,** a note on Today says "Clover box storage is 80% full", and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app
 

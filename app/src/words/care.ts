@@ -77,7 +77,7 @@ export const different = (old = false) => `Yes, ${old ? 'save' : 'log'} it`
 export const nextDose = 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
-  `Clover is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
+  `The Clover box is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
 
 // ---- Temperature ----
 

@@ -12,7 +12,7 @@ export const helper = {
   title: 'Today',
   call: 'Call', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep', awake: 'End sleep',
   sleep: 'Sleep', numbers: 'Phone numbers', signs: more.signs,
-  medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
+  medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'The Clover box is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'What you logged', rest: 'Show all entries',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore', change: 'Change', changeAmount: 'Change amount',
   looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Dark screen', lights: 'Lights',

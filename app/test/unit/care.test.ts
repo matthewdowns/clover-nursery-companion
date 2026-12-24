@@ -188,7 +188,7 @@ test('nothing about medicine gives advice', () => {
   assert.equal(care.nextDose, 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.')
   assert.equal(plain(care.sameDose({ name: 'Tylenol', at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged Tylenol at 2:10 pm. Did you give it a second time?')
   assert.equal(care.sameDose({ name: 'Tylenol', at: now, sure: false }, 'you', us, 'Vitamin D'), 'You logged Tylenol. Did you give Vitamin D as well?')
-  assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'Clover is offline. Some entries after 1:15 pm may be missing.')
+  assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'The Clover box is offline. Some entries after 1:15 pm may be missing.')
 })
 
 // ---- Temperature ----
