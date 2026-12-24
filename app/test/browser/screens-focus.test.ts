@@ -33,7 +33,39 @@ const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof
   assert.ok(!wrong.size, [...wrong].join('\n'))
 }
 
+// The arrow keys go through a group's choices and move a slider, and it keeps the focus and its ring.
+const arrows = async (page: Page, known: Set<string>) => {
+  const at = (focus = '') => page.evaluate((focus) => {
+    const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!
+    const nameOf = (one: HTMLInputElement) => one.closest('fieldset')?.querySelector('legend')?.textContent || one.closest('[role=radiogroup]')?.ariaLabel || one.ariaLabel || one.name
+    const all = [...top.querySelectorAll<HTMLInputElement>('[type=radio]:checked:enabled, [type=range], [role=slider]')].filter((one) => one.checkVisibility() && !one.closest('[inert]'))
+      .sort((a, b) => Number(a.type === 'radio') - Number(b.type === 'radio')) // What's chosen may be in a slider's name.
+    all.find((one) => nameOf(one) === focus)?.focus()
+    const one = document.activeElement as HTMLInputElement
+    const ring = one.type !== 'radio' || getComputedStyle(one.closest('label')!).outlineStyle !== 'none'
+    return { all: all.map(nameOf), name: nameOf(one), ring, value: one.type === 'radio' ? `${one.checked} ${one.labels![0]!.textContent}` : one.ariaValueText ?? one.value }
+  }, focus)
+  const wrong: string[] = []
+  for (const name of (await at()).all) {
+    if (known.has(name)) continue
+    known.add(name)
+    const values = [(await at(name)).value]
+    for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight']) {
+      await page.keyboard.press(key)
+      await page.waitForTimeout(200)
+      const now = await at()
+      if (now.name !== name) wrong.push(`${name}: ${key} leads to ${now.name || 'nothing'}`)
+      if (!now.ring) wrong.push(`${name}: no ring after ${key}`)
+      values.push(now.value)
+    }
+    if (new Set(values).size < 2 || values.some((one) => one.startsWith('false'))) wrong.push(`${name}: the arrow keys do nothing, ${values.join(', ')}`)
+  }
+  return wrong
+}
+
 describe('the focus', { concurrency: 3 }, () => {
+  test('stays with what the arrow keys change', { timeout: 300_000 * patience }, () => everywhere({ look: 'hills', width: 390, height: 844 }, 'day', arrows))
+
   for (const look of tested) {
     for (const time of ['day', 'night'] as const) {
       test(`shows and tells where it is in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, async (page, known) => [...await unseen(page, known), ...await unnamed(page)]))
@@ -57,6 +89,9 @@ describe('the focus', { concurrency: 3 }, () => {
     { address: 'days', keys: [/Wet diaper/, 'Delete'], then: 'Restore' },
     { address: 'days', keys: [/Wet diaper/, 'Duplicate', 'Escape'], then: /Wet diaper/ },
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
+    { address: 'month/3', keys: ['Show this month in Days'], then: /^Today, December 22, 3 feeds/ },
+    { address: 'keep/2026-12-18', keys: ['Show this day in Days'], then: /^Friday, December 18, 9 feeds/ },
+    { address: 'poster/year', keys: ['Show this year in Days'], then: /^Today, December 22, 3 feeds/ },
   ]
   for (const look of tested) test(`goes on from what goes away in ${look}`, { timeout: 120_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     const at = () => page.evaluate(() => { const one = document.activeElement as HTMLElement; return one === document.body ? '' : (one.ariaLabel || one.textContent)!.replace(/\s+/g, ' ').trim() })

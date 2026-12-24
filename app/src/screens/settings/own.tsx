@@ -41,7 +41,7 @@ function NewOne() {
   return (
     <Sheet title={<Fitted name={words.name} hint={words.hint} value="" first onType={typing(setName)} onSave={none} />} kind="settings" foot={<button class="wide chief" onClick={() => void save()}>{words.save}</button>}>
       <p class="aside">{words.add}</p>
-      <What how={how} onPick={setHow}><Field name={words.unit} value="" most={20} hint={words.such} first onType={typing(setUnit)} onSave={none} /></What>
+      <What how={how} onPick={setHow}><Field name={words.unit} value="" most={20} hint={words.such} onType={typing(setUnit)} onSave={none} /></What>
       <p class="aside" role="status">{lacks}</p>
       <Kept of="off" />
     </Sheet>
@@ -69,7 +69,7 @@ function Known({ id }: { id: string }) {
       <Kept of="own" />
       {out ? <p class="what">{words.isOut}</p> : (
         <What how={wish ?? (unit ? 'number' : timed ? 'timer' : 'tap')} onPick={pick}>
-          <Field name={words.unit} value={unit} most={20} hint={words.such} first={wish === 'number'} onSave={(is) => void change('own', id, { unit: is || null })} />
+          <Field name={words.unit} value={unit} most={20} hint={words.such} onSave={(is) => void change('own', id, { unit: is || null })} />
         </What>
       )}
       <button class="quiet" onClick={(e) => { rest(e.currentTarget); void turn() }}>{out ? words.putBack : removeSay(name)}</button>

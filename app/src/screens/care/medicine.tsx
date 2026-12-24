@@ -83,6 +83,13 @@ export function Medicine({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
   const old = entry?.kind === 'medicine' ? entry : undefined
   const number = childOf(old)?.number || 1
+  // It's a new sheet then, and the next arrow key goes on from the child that was chosen.
+  const was = useRef(number)
+  const byKey = number !== was.current && document.activeElement?.matches('.ofwhom input')
+  useEffect(() => {
+    if (byKey) document.querySelector<HTMLElement>('.medicine .ofwhom :checked')?.focus()
+    was.current = number
+  }, [number])
   return <Doses key={number} number={number} old={old} />
 }
 
