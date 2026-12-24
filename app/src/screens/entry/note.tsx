@@ -4,12 +4,12 @@ import { nameWith, several } from '../../children.ts'
 import { clover, items, may } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
-import { Pad, Quick, useTyped } from '../../ui/pad.tsx'
+import { Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { forOne } from '../../words/children.ts'
-import { lost, note, times } from '../../words/entry.ts'
+import { lost, note } from '../../words/entry.ts'
 import { amountAsk } from '../../words/feed.ts'
 import { other } from '../today/acts.ts'
 
@@ -56,7 +56,7 @@ export function NoteSheet() {
 // The last few numbers of this kind, for one tap
 function lately(what: string): number[] {
   const all = [...clover.entries.value.values()].flatMap(({ entry }) => (entry.kind === 'custom' && entry.d.what === what && entry.d.value !== undefined ? [entry] : []))
-  return [...new Set(all.sort((a, b) => b.at - a.at).map((one) => one.d.value!))].slice(0, 4)
+  return [...new Set(all.sort((a, b) => b.at - a.at).map((one) => one.d.value!))].slice(0, 3)
 }
 
 // `id` is the item it's for, or an entry to put right.
@@ -73,10 +73,11 @@ export function CustomSheet({ id }: { id: string }) {
   }
   const value = typed ? Number(typed) : undefined
   const before = lately(what)
+  const saves = (one: number) => amountAsk.save(`${one} ${item.unit ?? ''}`.trim())
   return (
-    <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : times.save(`${value} ${item.unit ?? ''}`.trim())}</button>}>
-      <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? 0}</span>} <small>{item.unit}</small></p>
-      {!typed && before.length > 0 && <Quick name={amountAsk.lately(!!is)}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</Quick>}
+    <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : saves(value)}</button>}>
+      <p class="typed" aria-live="polite">{typed || <span class="none">0</span>} <small>{item.unit}</small></p>
+      {before.length > 0 && <div class={typed ? 'chips gone' : 'chips'}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{saves(one)}</button>)}</div>}
       <Pad press={press} point />
     </Sheet>
   )

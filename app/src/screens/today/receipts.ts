@@ -78,7 +78,7 @@ export function wordsFor(number: number, beside = false) {
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 } : {}),
     ...(too ? { too: nameOfChild(too) } : {}),
-  }, local.value)
+  }, local.value, now.value)
 }
 export const receiptWords = computed(() => wordsFor(numberInSlot.value))
 

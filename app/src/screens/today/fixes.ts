@@ -4,16 +4,17 @@ import { stepVolume, type Entry, type NewEntry, type Outcome } from '../../core/
 import { turnTo } from '../../children.ts'
 import { during, endOf, lastMilk, lastOf, otherSide, sideOf, type Log } from '../../day/log.ts'
 import { canChange, childIn, clover, logFor, now, tick } from '../../state.ts'
-import type { FixAct } from '../../words/receipt.ts'
+import { nextBack, type FixAct } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
 import { add, keep, letTwice } from './acts.ts'
 import { entryOf, fixing, leaveReceipt, made, numberInSlot, placeFor, receiptEntry, receipts, refusal, running, tooFor, type Receipt } from './receipts.ts'
 
-// Five minutes earlier, but never into the one before it
+const back = (then: number) => now.value - nextBack(then, now.value) * 60
+// As long ago as the button says, but never into the one before it
 const before = (one: Entry, { sleeps, feeds }: Log) => {
   const list: readonly Entry[] = one.kind === 'sleep' ? sleeps : feeds
   const had = lastOf(list.filter((two) => two.id !== one.id), one.at)
-  return Math.max(one.at - 300, Math.min(one.at, had ? endOf(had) : 0))
+  return Math.max(back(one.at), Math.min(one.at, had ? endOf(had) : 0))
 }
 
 export async function fix(act: FixAct, number = numberInSlot.value): Promise<void> {
@@ -51,7 +52,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
     case 'dirtyToo':
     case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }))
     case 'earlier': return again(clover.startedAt(one.id, before(entry, logFor(number))))
-    case 'endedEarlier': return again(clover.stoppedAt(one.id, Math.max(entry.at + 60, (entry.end ?? entry.at) - 300)))
+    case 'endedEarlier': return again(clover.stoppedAt(one.id, Math.max(entry.at + 60, back(entry.end ?? entry.at))))
     case 'less':
     case 'more': {
       if (entry.kind !== 'bottle' && entry.kind !== 'tube') return

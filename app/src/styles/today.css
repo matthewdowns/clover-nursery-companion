@@ -30,6 +30,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
 .receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
 .receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
+.receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
 .receipt .round .icon { display: block; margin: auto; }
 .receipt > .icon { flex: none; }
@@ -65,6 +66,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 }
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .most { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--most, 3); overflow: hidden; } /* All of a long note is one tap further. */
+.most .icon { display: inline; vertical-align: -.16em; margin-left: -1px; opacity: .8; }
 
 .dock { flex: none; display: grid; gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; }
 .feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }

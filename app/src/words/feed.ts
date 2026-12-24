@@ -8,7 +8,6 @@ export const feedAsk = {
 export const amountAsk = {
   bottle: (name = '') => (name ? `Bottle for ${name}` : 'Bottle'),
   tube: (name = '', several = false) => (several ? `Tube feed for ${name}` : 'Tube feed'),
-  // These save at once. The button below waits for digits.
-  lately: (logged: boolean) => (logged ? 'Change to an earlier amount' : 'Log an amount again'),
+  change: (amount: string) => `Change ${amount}`, lately: 'Earlier amounts', tooMuch: 'Too much for one feed',
   save: (amount = '') => `Save ${amount}`.trim(),
 } as const

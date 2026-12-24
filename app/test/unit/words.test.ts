@@ -478,9 +478,9 @@ test('the room says how old its reading is, and nothing where there is no sensor
 
 // ---- Receipts ----
 
-const receipt = (did: Did, one: Entry, more: Partial<Done> = {}, local = us) => {
-  const { title: name, small, fixes } = receiptSay({ did, entry: one, ...more }, local)
-  return [name, small, fixes.map((fix) => fix.name).join(' | ')]
+const receipt = (did: Did, one: Entry, more: Partial<Done> = {}, local = us, at?: number) => {
+  const { title: name, small, fixes } = receiptSay({ did, entry: one, ...more }, local, at)
+  return [name, small, fixes.map((fix) => fix.name.replaceAll('\u00a0', ' ')).join(' | ')]
 }
 
 test('a receipt says what was saved, and offers the likely fixes', () => {
@@ -522,26 +522,33 @@ test('what was logged later says how long and from when to when, as one tap woul
 
 test('a receipt for a timer says when it began or how long it was', () => {
   const both = breast(now, ['left', 5], ['right', 9])
-  assert.deepEqual(receipt('started', running('left', 0)), ['Feed started', '3:00 pm', '5 min earlier | Undo'])
+  assert.deepEqual(receipt('started', running('left', 0)), ['Feed started', '3:00 pm', 'Started 5 min ago | Undo'])
   assert.deepEqual(receipt('started', running('left', 0), { asleep: true }), ['Feed started', '3:00 pm', 'End sleep | Undo'])
-  assert.deepEqual(receipt('started', entry('breast', now, {}, { running: true })), ['Feed started', '3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('switched', both), ['Switched to right', '3:05 pm', 'Undo'])
-  assert.deepEqual(receipt('asleep', entry('sleep', now, {}, { running: true })), ['Sleep started', '3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 38 * minute })), ['Slept 38 min', '3:38 pm', '−5 min | Resume'])
+  assert.deepEqual(receipt('started', entry('breast', now, {}, { running: true })), ['Feed started', '3:00 pm', 'Started 5 min ago | Undo'])
+  assert.deepEqual(receipt('switched', both), ['Switched to right side', '3:05 pm', 'Undo'])
+  assert.deepEqual(receipt('asleep', entry('sleep', now, {}, { running: true })), ['Sleep started', '3:00 pm', 'Started 5 min ago | Undo'])
+  assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 38 * minute })), ['Slept 38 min', '3:38 pm', 'Ended 5 min ago | Resume'])
   assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 13 * hour })), ['Slept 13 h', '4:00 am', 'Set end time | Resume'])
 
   const stopped = (one: Entry, more?: Partial<Done>) => receipt('stopped', one, more)
   const end = { end: now + 12 * minute }
-  assert.deepEqual(stopped(both), ['Fed 14 min', 'Both sides', '−5 min | Resume'])
+  assert.deepEqual(stopped(both), ['Fed 14 min', 'Both sides', 'Ended 5 min ago | Resume'])
   assert.deepEqual(stopped(breast(now, ['right', 184])), ['Fed 3 h 4 min', 'Right side', 'Set end time | Resume'])
-  assert.deepEqual(stopped(breast(now, ['right', 12])), ['Fed 12 min', 'Right side', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('breast', now, {}, end)), ['Fed 12 min', '3:00 pm', '−5 min | Resume']) // Nobody noted a side.
-  assert.deepEqual(stopped(entry('tube', now, {}, end)), ['Fed 12 min', '3:00 pm', '−5 min | Resume'])
+  assert.deepEqual(stopped(breast(now, ['right', 12])), ['Fed 12 min', 'Right side', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('breast', now, {}, end)), ['Fed 12 min', '3:00 pm', 'Ended 5 min ago | Resume']) // Nobody noted a side.
+  assert.deepEqual(stopped(entry('tube', now, {}, end)), ['Fed 12 min', '3:00 pm', 'Ended 5 min ago | Resume'])
   assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped', '12 min', 'Add amount | Resume'])
-  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped', '12 min', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('bath', now, {}, end)), ['Bath, 12 min', '3:00 pm', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('tummy', now, {}, end)), ['Tummy time, 12 min', '3:00 pm', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('custom', now, {}, end), { itemName: 'Walk' }), ['Walk, 12 min', '3:00 pm', '−5 min | Resume'])
+  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped', '12 min', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('bath', now, {}, end)), ['Bath, 12 min', '3:00 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('tummy', now, {}, end)), ['Tummy time, 12 min', '3:00 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('custom', now, {}, end), { itemName: 'Walk' }), ['Walk, 12 min', '3:00 pm', 'Ended 5 min ago | Resume'])
+})
+
+test('a start or an end goes back to 5 minutes ago, then to 10, and never says what it can’t do', () => {
+  const began = (minutes: number, seconds = 0) => receipt('started', running('left', minutes + seconds / 60), {}, us, now)[2]
+  assert.deepEqual([began(0), began(4, 59), began(5), began(7), began(10)], ['Started 5 min ago | Undo', 'Started 5 min ago | Undo', 'Started 10 min ago | Undo', 'Started 10 min ago | Undo', 'Started 15 min ago | Undo'])
+  const ended = (long: number, ago: number) => receipt('stopped', entry('breast', now - (long + ago) * minute, {}, { end: now - ago * minute }), {}, us, now)[2]
+  assert.deepEqual([ended(13, 0), ended(8, 5), ended(3, 10), ended(5, 0)], ['Ended 5 min ago | Resume', 'Ended 10 min ago | Resume', 'Set end time | Resume', 'Set end time | Resume'])
 })
 
 test('a receipt says where the entry is, once that is known', () => {

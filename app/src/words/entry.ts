@@ -3,7 +3,7 @@ import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, title, upper, weight } from './entries.ts'
 import { endPump, ownTap } from './more.ts'
-import { ago, clockTime, long, longDate, since, spanWords, type Local } from './time.ts'
+import { ago, clockTime, long, longDate, since, spanWords, tied, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
 
 // ---- The headline ----
@@ -12,7 +12,6 @@ import { daysBetween } from '../day/line.ts'
 export type Part = string | { of: string; words: string }
 
 // Numbers stay with their units, and a short name stays in one line.
-const tied = (words: string) => words.replaceAll(' ', '\u00a0')
 const named = (words: string) => (words.length < 19 ? tied(words) : words)
 export const plain = (parts: Part[]) => parts.map((one) => (typeof one === 'string' ? one : one.words)).join('').replaceAll('\u00a0', ' ')
 

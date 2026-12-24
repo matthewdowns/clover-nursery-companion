@@ -235,7 +235,7 @@ function Row({ what }: { what: Shown }) {
       const { words, open: sheet, book } = what.one
       const line = words.length > 52 ? 'line long' : 'line'
       return sheet || book
-        ? <button class={line} onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}><span class="most">{words}</span></button>
+        ? <button class={line} onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}><span class="most">{words}{'\u00a0'}<Icon name="later" size={16} width={2.4} /></span></button>
         : <p class={line}><span class="most">{words}</span></p>
     }
   }
@@ -261,7 +261,7 @@ function Receipt() {
       <Icon name={receipt.value?.removed ? 'close' : is ? signs[is] : 'none'} size={26} width={2.4} />
       {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
-        <button key={one.name} class={one.name.length === 1 ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
+        <button key={one.name} class={one.name.length === 1 ? 'round' : /^(Started|Ended|Set)/.test(one.name) ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>
       ))}
