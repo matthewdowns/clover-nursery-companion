@@ -534,27 +534,27 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 | Blocks | A strip for each day, the newest at the bottom, and the picked one is a block of its own | 8 days on most phones |
 
 - A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The hours stand where they were, also when the clocks change.
-- The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one. The log starts at the birth, or with the first thing that was written down, however long nothing was after it.
+- The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one. The log starts at the birth, or with the first entry, however long nothing was after it.
 - Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. Once there are more than three pages, the month on top opens the phone's own calendar, to go straight to a day. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
-- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
-- **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a first stands in large letters. Names are there only for what someone else gave or wrote.
-- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. The caption is always "What was logged, and how the room was.", or "No readings of the room that day." Nothing links the two.
-- **Search,** top right, is the diary: it opens with every note, first and visit, month by month, before anyone types. It also finds names, foods and medicines, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more like this". Tapping a line goes to its day and shows it there, and Back returns to the search.
-- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "Nothing written". There's no average line and no best day.
+- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add entry* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
+- **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a milestone stands in large letters. Names are there only for what someone else gave or wrote.
+- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. The caption is always "Entries and room readings", or "No room data". Nothing links the two.
+- **Search,** top right, is the diary: it opens with every note, milestone and visit, month by month, before anyone types. It also finds names, foods and medicines, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more". Tapping a line goes to its day and shows it there, and Back returns to the search.
+- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "No entries". There's no average line and no best day.
 - **On its side,** a phone has the picture on the left and the picked day on the right.
 
 ### Doctor report
 
-It opens from More, "For the doctor". It's one screen and one printed page (A4 or US Letter).
+It opens from More. It's one screen and one printed page (A4 or US Letter).
 
-1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. Anyone who can write notes can add one here, or from More, Note, "Ask the doctor".
+1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. *Add a question* is below them, and any note can be marked as a *Question for the doctor*.
 2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
    - A feed that began within 30 minutes of the end of the one before, such as a top-up, is part of it, with a footnote.
-   - Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
+   - Footnotes: "3 bottle amounts were copied from the previous bottle.", "4 diapers have no type."
 3. **Since a date** the parent chooses (the last visit, or 7 days ago): crying, medicines and temperatures as written, weights and lengths. A medicine given more than six times shows how often and from when to when, and nothing is added up. Before a first visit with nothing logged there's nothing to choose.
-4. **The last visit:** what they said, and a tap opens it.
-5. **After the visit:** measurements, "What they said", the next date, and who they saw. "What they said" is kept word for word.
+4. **The last visit:** its notes, and a tap opens it.
+5. **Visit notes,** after the visit: measurements, "Notes", "Next visit" and "Doctor". The notes are kept word for word.
 
 On paper, in the look's own letters but black on white, an ordinary visit takes one page with lines to write on. More than that goes on to further pages, because nothing is left out.
 
@@ -564,7 +564,7 @@ There is no list of recommended visits, and never "overdue".
 
 One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
-1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
+1. **"Hello, Jo",** then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
 
    | Look | The three facts |
    | --- | --- |
@@ -572,14 +572,14 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
    | **Bloom** | A clover with three leaves. A leaf is deep when its thing has just happened, and pales with the hours. Very large text gets three cards in the leaves' colors |
    | **Blocks** | Three stripes, with the number on one side and its buttons on the other |
 
-2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says "Tap it when it happens. You can always take it back." until their first entry, and then the baby's name and age, and the room.
-3. **How we do things,** on a sheet whose title shows at the end of the first screen on most phones: the family's own text, starting with a "How we do sleep" card. Until they write one: "On the back, on their own firm, flat surface, with nothing else in it." `[REVIEW]`
-4. **Numbers:** the parents, the doctor and the after-hours line, as call buttons, under the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
+2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says the baby's name and age, and the room.
+3. **Care notes,** on a sheet whose title shows at the end of the first screen on most phones: the family's own text, starting with the card about sleep. Until they write one, it says: "On the back, on their own firm, flat surface, with nothing else in it." `[REVIEW]`
+4. **Contacts:** the parents, the doctor and the after-hours line, as call buttons, under the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
 5. **Medicine,** if they may log it: the last doses first, exactly as for parents.
-6. **What you wrote down:** their own entries, to edit or take back for 24 hours.
-7. **At the end:** the look, larger text, dark colors, and until when this page is open.
+6. **Your entries:** what they logged, to edit or delete for 24 hours.
+7. **At the end:** the look, larger text, dark colors, and "Access until 6:00 pm".
 
-In the last half hour the slot says "This page closes at 6:00 pm. All you wrote down is saved.", and the second sentence only if it's true. They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
+In the last half hour the slot says "Access ends at 6:00 pm". They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
 
 ## Room and lights
 
