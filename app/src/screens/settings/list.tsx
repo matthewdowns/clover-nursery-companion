@@ -1,6 +1,6 @@
 // A list that someone fills in, one after the other. Whatever is taken out of it can be put back.
 import { Fragment, type ComponentChildren } from 'preact'
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Outcome } from '../../core/index.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { rest } from '../../ui/press.ts'
@@ -38,8 +38,9 @@ function Row<T extends object>({ line, one, name, children, onChange, onRemove }
 // The button that removed it is gone, so this one takes the focus.
 function Removed({ name, note, onBack }: { name: string; note?: string | undefined; onBack: () => void }) {
   const back = useRef<HTMLButtonElement>(null)
+  const id = useId()
   useLayoutEffect(() => back.current!.focus(), [])
-  return <p class="went">{removedSay(name, note)} <button class="word" ref={back} onClick={(e) => { rest(e.currentTarget); onBack() }}>{putBack}</button></p>
+  return <p class="went"><span id={id}>{removedSay(name, note)}</span> <button class="word" ref={back} aria-describedby={id} onClick={(e) => { rest(e.currentTarget); onBack() }}>{putBack}</button></p>
 }
 
 interface ListProps<T> {
@@ -80,7 +81,7 @@ export function List<T extends object>({ line, list, blank, name, note, children
         </Fragment>
       ))}
       {gone && gone.at >= all.length && removed}
-      <Kept of={line} />
+      <Kept of={line} told={!!removed} />
     </>
   )
 }

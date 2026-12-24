@@ -67,7 +67,7 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
     const big = outside ? `Stuffy and ${outside === 'above' ? 'warm' : 'cool'}` : 'Stuffy'
     return { big: `Room ${about}\n${big}`, more: 'CO₂ is high. Open a window or a door.', outside }
   }
-  if (outside) return { big: `Room ${about}\n${upper(outside)} ${whose} range`, outside }
+  if (outside) return { big: `Room ${about}\n${upper(outside)} ${whose} limit`, outside }
   const more = temperatureC.quality === 'reduced' ? { more: 'Readings may be less accurate right now' } : {}
   return { big: `Room ${about}${co2Ppm.quality === 'good' ? '\nFresh air' : ''}`, ...more }
 }
@@ -81,7 +81,7 @@ export const notDetected = 'Clover doesn’t detect smoke, carbon monoxide or ga
 export function bandSay(measure: Measure, [low, high]: Band, local: Local, whose: Whose = 'your') {
   if (measure === 'co2Ppm') return `Stuffy above ${inWords([figure(measure, high, local)])}`
   if (measure === 'humidityPercent') return `Suggested: ${low} to ${percent(high)}`
-  return `${upper(whose)} range: ${warmth(low, local)} to ${warmth(high, local)}\u00a0°${local.units.temperature}`
+  return `${upper(whose)} limits: ${warmth(low, local)} to ${warmth(high, local)}\u00a0°${local.units.temperature}`
 }
 
 export const ranges = ['day', 'week', 'year'] as const

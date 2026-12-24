@@ -5,7 +5,7 @@ import { clover, local, me, now, personAt } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { lower, offSay, people as words, untilSay } from '../../words/settings.ts'
+import { itself, lower, offSay, people as words, untilSay } from '../../words/settings.ts'
 import { letInFor } from '../../words/join.ts'
 import { access } from '../join/asking.ts'
 import { endsAt, Rights } from '../join/letin.tsx'
@@ -65,7 +65,7 @@ export function PersonPage({ of }: { of: string }) {
         {number === me.value && <button class="quiet" onClick={() => open('settings/look')}>{words.flower}</button>}
         {helper?.ends && <p>{helper.ended ? (helper.waiting ? words.expired : words.over) : `${words.helps} ${lower(untilSay(helper.ends, now.value, local.value))}`}</p>}
       </div>
-      {!reached.value && <p class="aside">{words.away}</p>}
+      <p class="aside">{reached.value ? itself : words.away}</p>
       <fieldset class="needs" disabled={!reached.value}>
         {helper && <HelperMay phone={helper} name={name} />}
         <section>

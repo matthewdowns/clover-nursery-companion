@@ -7,7 +7,7 @@ import { Choice, Field } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { own as words, removeSay } from '../../words/settings.ts'
+import { itself, own as words, removeSay } from '../../words/settings.ts'
 import { change, make } from './keep.ts'
 import { Fitted, Kept } from './line.tsx'
 
@@ -67,6 +67,7 @@ function Known({ id }: { id: string }) {
   return (
     <Sheet title={out ? name : <Fitted name={words.name} hint={words.hint} value={name} onSave={(is) => { if (is) void change('own', id, { name: is }) }} />} kind="settings">
       <Kept of="own" />
+      {!out && <p class="aside">{itself}</p>}
       {out ? <p class="what">{words.isOut}</p> : (
         <What how={wish ?? (unit ? 'number' : timed ? 'timer' : 'tap')} onPick={pick}>
           <Field name={words.unit} value={unit} most={20} hint={words.such} first={wish === 'number'} onSave={(is) => void change('own', id, { unit: is || null })} />

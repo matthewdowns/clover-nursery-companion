@@ -1,6 +1,7 @@
 // What Settings promises, tried by hand on the demo page: a change is kept or says why not, what's removed can come back,
 // and two phones leave each other's changes alone.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import { codes } from '../../demo/family.ts'
@@ -12,9 +13,9 @@ import { odd, sensor } from '../../src/words/settings.ts'
 import { demo, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
-async function open(page: Page, address: string) {
+async function open(page: Page, address: string, state = 'usual') {
   page.setDefaultTimeout(5000)
-  await page.goto(`${demo}?at=2026-12-22T14:20`)
+  await page.goto(`${demo}?at=2026-12-22T14:20&state=${state}`)
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
   await page.evaluate(() => (window.demo as Demo).ready)
   await go(page, address)
@@ -168,6 +169,24 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Undo')
     await page.waitForTimeout(300)
     assert.deepEqual(await kept(page, 'howTo'), before)
+  }))
+
+  test('taking out Jo’s number says that Jo still has access, and nothing lies over that', () => visit(phone, async (page) => {
+    await open(page, 'settings/contacts')
+    await tap(page, 'Remove Jo’s number')
+    await says(page, 'Removed Jo’s number. Jo still has access to Clover.')
+    await page.waitForTimeout(300)
+    assert.equal(await sheet(page).locator('.went.done').count(), 0)
+  }))
+
+  test('weight and length can be turned off like everything else, and what’s off says so', () => visit(phone, async (page) => {
+    await open(page, 'settings/track')
+    const weight = sheet(page).locator('.kinds label', { hasText: 'Weight and length' })
+    await weight.tap()
+    await weight.getByText('Off').waitFor()
+    await go(page, 'more')
+    await sheet(page).getByRole('button', { name: 'Add temperature' }).waitFor()
+    assert.equal(await sheet(page).getByRole('button', { name: 'Add weight and length' }).count(), 0)
   }))
 
   test('something of the family’s own is there once it’s saved, and Save says what’s missing', () => visit(phone, async (page) => {
@@ -404,14 +423,41 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
 
-  test('up to the last tap, erasing everything says that it does', () => visit(phone, async (page) => {
+  test('up to the last tap, erasing everything says that it does, and claims no backup', () => visit(phone, async (page) => {
     await open(page, 'startover')
-    for (const file of ['Download backup first', /^Also download \d photos/]) {
-      await tap(page, file)
-      await says(page, /(Backup|Photos) saved to this phone’s downloads as clover-/)
+    for (const [name, what] of [['Download backup first', 'backup'], [/^Also download \d photos/, 'photo file']] as const) {
+      await tap(page, name)
+      await says(page, new RegExp(`Check that the ${what} clover.*is in this phone’s downloads`)) // Whether it is, only somebody who looks can know.
     }
+    assert.deepEqual(await sheet(page).locator('.scales').getByText(/backup/i).allInnerTexts(), ['Downloaded backups'])
     await sheet(page).getByRole('button', { name: 'Continue to erase', exact: true }).waitFor()
     assert.ok(await sheet(page).getByText('This erases all data on it for everyone. It can’t be undone.').isVisible())
+  }))
+
+  // The box is full, so what was logged last is only on this phone. The app itself says to download a backup and reset it then.
+  test('a backup before a reset has what only this phone has', () => visit(phone, async (page) => {
+    await open(page, 'data', 'full')
+    const mine = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].filter((one) => one.save !== 'saved').map((one) => one.entry.id))
+    assert.equal(mine.length, 1)
+    for (const [address, button] of [['data', 'Download backup'], ['startover', 'Download backup first']] as const) {
+      await go(page, address)
+      const [file] = await Promise.all([page.waitForEvent('download'), tap(page, button)])
+      const lines = (await readFile(await file.path(), 'utf8')).trim().split('\n').map((line) => JSON.parse(line) as { id?: string })
+      assert.ok(lines.some((one) => one.id === mine[0]), `${button} leaves it out`)
+      assert.doesNotMatch(await sheet(page).innerText(), /synced aren’t in it|which a backup doesn’t have/)
+    }
+  }))
+
+  // Such a file would go nowhere there, and nobody would know.
+  test('an app on an iPhone’s Home Screen says that a download needs Safari, and what would be lost', () => visit(phone, async (page) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+    for (const address of ['data', 'startover']) {
+      await open(page, address, 'full')
+      await says(page, /This app can’t save files\. To download a backup, open .* in Safari\./)
+      assert.equal(await sheet(page).getByRole('button', { name: /download/i }).count(), 0)
+    }
+    await says(page, '1 entry that isn’t synced, which a backup doesn’t have')
+    await sheet(page).getByRole('button', { name: 'Continue to erase', exact: true }).waitFor()
   }))
 
   test('a restart says before that entries stay, and afterwards when it was', () => visit(phone, async (page) => {

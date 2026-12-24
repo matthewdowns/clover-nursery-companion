@@ -18,7 +18,7 @@ export const cloverWords = {
   restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds. Your entries stay.', restartKeeps: 'A restart takes about 10 seconds. Your entries stay.',
   deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'How to update',
 } as const
-export const restartedAt = (utc: number, more: string, local: Local) => sentences(`Restarted at ${clockTime(utc, local)}.`, `${more}${/\.$/.test(more) ? '' : '.'}`)
+export const restartedAt = (utc: number, more: string, local: Local) => sentences(`Restarted at ${clockTime(utc, local)}.`, more)
 
 export const updateWords = {
   title: 'Update the Clover box', who: 'Only the person who set up the box can update it, on the computer they used.', cantTell: 'The app can’t check for a newer version.',

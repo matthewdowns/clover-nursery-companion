@@ -111,7 +111,7 @@ test('on a Clover built without lights, nothing speaks of them', () => {
   const said = (lit: boolean) => {
     const { say, more } = illSay('power', { health: weak, heardAt: now, now, local: us, lit })
     const charger = [weak, { ...weak, power: { millivolts: 0, lightCapPercent: 50 } }].map((health) => partsInside(health, undefined, now, us, lit).at(-1)!.note ?? '')
-    return [`${say} ${more}`, ...charger, ...words.staysSay(false, lit)].filter((one) => lights.test(one)).length
+    return [`${say} ${more}`, ...charger, ...words.staysSay(lit)].filter((one) => lights.test(one)).length
   }
   assert.equal(said(false), 0)
   assert.equal(said(true), 4)
@@ -406,8 +406,12 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 })
 
 test('what somebody reads before and after everything is erased', () => {
-  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, including letters and milestones | Names, birth dates, contacts, care notes and what you track | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
-  for (const n of [0, 1]) assert.match(words.goesSay(n, 0, us)[0]!, /^All entries,/)
+  assert.equal(words.goesSay(1770, 1, 0, us).join(' | '), 'All 1,770 entries, including letters and milestones | Names, birth dates, contacts, care notes and what you track | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
+  for (const n of [0, 1]) assert.match(words.goesSay(n, 0, 0, us)[0]!, /^All entries,/)
+  // What a backup can't have is named by itself.
+  assert.equal(words.goesSay(1770, 0, 3, us)[1], '3 entries that aren’t synced, which a backup doesn’t have')
+  assert.deepEqual([1, 3].map((n) => words.without(n, us)), ['A backup won’t have 1 entry that isn’t synced.', 'A backup won’t have 3 entries that aren’t synced.'])
+  assert.deepEqual([1, 3].map((n) => words.notInIt(n, us)), ['1 entry that isn’t synced isn’t in it.', '3 entries that aren’t synced aren’t in it.'])
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)
     // Whether anything is erased is never left open, unless nobody can know.

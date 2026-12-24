@@ -12,7 +12,8 @@ import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, offsetFor, pu
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import {
-  besideSay, cant, cardsSay, contactsSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
+  besideSay, cant, cardsSay, contactsSay, daySay, familySay, lookSay, nightWhy, numberOf, offSay, quietSay, quietWhy, removedSay, seenSay, spelled, stillIn, together, trackSay,
+  untilSay,
 } from '../../src/words/settings.ts'
 import { hourSay, type Local } from '../../src/words/time.ts'
 
@@ -46,13 +47,25 @@ test('the family is its children and their day, before and after they are here',
   assert.equal(daySay('2026-10-05', now, uk), '5 October')
 })
 
+test('night mode says that it turns on by itself, and when colors get darker', () => {
+  assert.equal(nightWhy(1140, 420, true, us).replaceAll('\u00a0', ' '), 'Night mode is a black screen with dim text. It turns on by itself during quiet hours, 7 pm to 7 am, once the room is dark. You can also turn it on and off in More. From 5 pm, colors are darker.')
+  assert.match(nightWhy(60, 420, false, us).replaceAll('\u00a0', ' '), /quiet hours, 1 am to 7 am\. .* From 11 pm, colors are darker\.$/)
+  assert.equal(nightWhy(420, 420, true, us), 'Night mode is a black screen with dim text. You can turn it on in More.')
+})
+
+test('whose number was removed still has access, and it says so', () => {
+  assert.equal(removedSay(numberOf('Jo'), stillIn('Jo')), 'Removed Jo’s number. Jo still has access to Clover.')
+  assert.equal(removedSay(numberOf('')), 'Removed')
+})
+
 test('what a family tracks is said the shorter way', () => {
   const say = (...off: Kind[]) => trackSay(new Set(off))
   assert.equal(say(), 'Everything')
   assert.equal(say('solids'), 'Everything except solids')
   assert.equal(say('solids', 'pump', 'tube'), 'Everything except pumping and solids') // Breast and bottle are feeds too.
-  assert.equal(trackSay(new Set(['sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart']), false), 'Feeds and diapers')
-  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Crying')
+  assert.equal(say('growth'), 'Everything except weight')
+  assert.equal(trackSay(new Set(['sleep', 'pump', 'solids', 'medicine', 'temperature', 'growth', 'bath', 'tummy', 'note', 'photo', 'heart']), false), 'Feeds and diapers')
+  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'growth', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Crying')
   assert.deepEqual([trackSay(new Set(), false), trackSay(new Set(['solids']), false)], ['Everything except crying', 'Everything except solids and crying'])
 })
 
@@ -65,7 +78,7 @@ test('another thermometer puts Clover’s right, also a second time and in °F',
     assert.ok(Math.abs(says * 1.8 + 32 - typed) < 0.1, `${typed} is ${says * 1.8 + 32}`)
   }
   const plain = (...one: Parameters<typeof besideSay>) => besideSay(...one).replaceAll('\u00a0', ' ')
-  assert.equal(plain(21.8, 0, { units: american }), 'The Clover box measures 71.2 °F. If another thermometer in the room shows something else, enter that here.')
+  assert.equal(plain(21.8, 0, { units: american }), 'The Clover box measures 71.2 °F. If another thermometer in the room shows something else, enter that here. The box then corrects its own readings.')
   assert.equal(plain(20.8, -1, { units: american }), 'The Clover box measures 69.4 °F, with a correction of −1.8 °F')
   assert.equal(plain(18.5, 0.4, { units: metric }), 'The Clover box measures 18.5 °C, with a correction of +0.4 °C')
 })
@@ -123,7 +136,7 @@ test('whatever Clover answers, there is a sentence for it', () => {
 test('there is one list of looks, and both Settings and setup show all of it', () => {
   assert.deepEqual(Object.keys(lookWords).sort(), [...looks].sort())
   for (const look of looks) for (const night of ['amber', 'red'] as const) {
-    assert.match(lookSay({ look, night } as Choices), new RegExp(`^${lookWords[look].name}, night mode in (warm amber|deep red)$`))
+    assert.match(lookSay({ look, night } as Choices), new RegExp(`^Design: ${lookWords[look].name}\\. Night\\smode: (warm amber|deep red)$`))
   }
   const screens = join(import.meta.dirname, '../../src/screens')
   const read = (...file: string[]) => readFileSync(join(screens, ...file), 'utf8')

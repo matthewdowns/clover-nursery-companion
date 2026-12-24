@@ -7,7 +7,7 @@ import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { Strip } from '../../ui/strip.tsx'
-import { lights as words, needsClover, pages, quietWhy } from '../../words/settings.ts'
+import { itself, lights as words, needsClover, pages, quietWhy } from '../../words/settings.ts'
 import { lampSay } from '../../words/room.ts'
 import { hourSay } from '../../words/time.ts'
 import { reached } from '../room/reading.ts'
@@ -51,7 +51,7 @@ export function Lights() {
   const heard = clover.state.value.now
   return (
     <Sheet title={flowers.value.length ? pages.lights : pages.quiet} kind="settings">
-      {!reached.value && <p class="aside">{needsClover}</p>}
+      <p class="aside">{reached.value ? itself : needsClover}</p>
       <fieldset class="needs" disabled={!reached.value}>
         <p class="say">{flowers.value.length > 0 && <small>{words.hours}</small>} {from === to ? words.none : <>{words.from} {hours(words.from, from, starts)} {words.to} {hours(words.to, to, ends)}</>}</p>
         {from !== to && <Night from={from} to={to} />}

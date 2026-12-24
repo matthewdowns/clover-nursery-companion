@@ -7,7 +7,7 @@ import { copyWords } from '../../ui/copy.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { kindWords } from '../../words/entries.ts'
-import { keyWords as words, needsClover, spelled, together, ways } from '../../words/settings.ts'
+import { itself, keyWords as words, needsClover, spelled, together, ways } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
 import { access, lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
@@ -85,6 +85,7 @@ function Old({ of }: { of: string }) {
     <Sheet title={one.name} kind="settings">
       <p class="what">{usedSay(one)}</p>
       {inSteps(one.name) && <button class="quiet" onClick={() => setSteps(true)}>{stepWords.again}</button>}
+      <p class="aside">{reached.value ? itself : needsClover}</p>
       <fieldset class="needs" disabled={!reached.value}>
         <Can may={one.may ?? []} onChange={(may) => void ask(line, async () => { access.value = await clover.api.changePhone(one.phone, { may }) })} />
         <Kept of={line} />

@@ -175,8 +175,8 @@ export const catchUp = {
 
 export const gone = {
   title: 'Recently deleted', show: 'Show deleted entries', none: 'No deleted entries', away: 'Deleted entries can’t be shown while the Clover box is offline',
-  removed: (by: string) => (by ? `Deleted by ${by}` : 'Deleted'),
-  started: (when: string) => `Started ${when}`,
+  removed: (by: string, when: string) => `Deleted${by && ` by ${by}`}${when && `, ${when}`}`,
+  from: (when: string) => `From ${when}`, started: (when: string) => `Started ${when}`,
   after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
 }
 

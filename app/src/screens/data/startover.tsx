@@ -2,13 +2,13 @@
 // come back when it's let go.
 import { useRef, useState } from 'preact/hooks'
 import { ApiError } from '../../core/index.ts'
-import { clover, local, setEmptied } from '../../state.ts'
+import { address, clover, local, setEmptied } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { illSay } from '../../words/clover.ts'
-import { goesSay, notErased, photosToo, startWords, staysSay } from '../../words/data.ts'
+import { dataWords, goesSay, inSafari, notErased, photosToo, startWords, staysSay, without } from '../../words/data.ts'
 import { sentences } from '../../words/entries.ts'
 import { lamps, Unlit } from './box.tsx'
-import { Filling, useEverything, usePhotos } from './download.tsx'
+import { cantSave, Filling, leftOut, useEverything, usePhotos } from './download.tsx'
 import { Hold } from './hold.tsx'
 import { Days, useCopy } from './picture.tsx'
 import { Telling } from './telling.tsx'
@@ -75,17 +75,18 @@ export function StartOver() {
       </Telling>
     )
   }
-  const next = !file.made ? <Filling part={file.part} name={startWords.download} onClick={() => void file.start()} />
+  const left = leftOut(copy?.backup)
+  const next = cantSave ? undefined : !file.made ? <Filling part={file.part} name={startWords.download} onClick={() => void file.start()} />
     : photos.n > 0 && !photos.made ? <Filling part={photos.part} name={photosToo(photos.n)} onClick={() => void photos.start()} />
     : undefined
   return (
     <Telling
-      say={startWords.say} more={sentences(startWords.more, photos.say || file.say)}
-      foot={<>{next}<button class={next ? 'quiet' : 'wide chief'} onClick={() => setStep('hold')}>{file.made ? startWords.goOn : startWords.without}</button></>}
+      say={startWords.say} more={sentences(startWords.more, photos.say || file.say || (left > 0 && without(left, local.value)), cantSave && inSafari(address), cantSave && photos.n > 0 && dataWords.holdPhoto)}
+      foot={<>{next}<button class={next ? 'quiet' : 'wide chief'} onClick={() => setStep('hold')}>{file.made || cantSave ? startWords.goOn : startWords.without}</button></>}
     >
       <div class="scales">
-        <List name={startWords.goes} all={goesSay(copy?.entries.length ?? 0, photos.n, local.value)} />
-        <List name={startWords.stays} all={staysSay(!!file.made, lamps().length > 0)} />
+        <List name={startWords.goes} all={goesSay((copy?.entries.length ?? 0) - left, photos.n, left, local.value)} />
+        <List name={startWords.stays} all={staysSay(lamps().length > 0)} />
       </div>
     </Telling>
   )

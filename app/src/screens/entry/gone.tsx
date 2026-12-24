@@ -42,7 +42,7 @@ export function Removed() {
         {all?.map((one) => (
           <li key={one.id}>
             {/* What was still going when it was deleted has no length. */}
-            <span><b>{plain(headline({ ...one, running: false }, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined))}</b>{one.running ? gone.started(when(one.at, now.value, local.value)) : when(one.at, now.value, local.value)}<small>{gone.removed(nameOf(one.editedBy))}</small></span>
+            <span><b>{plain(headline({ ...one, running: false }, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined))}</b>{(one.running ? gone.started : gone.from)(when(one.at, now.value, local.value))}<small>{gone.removed(nameOf(one.editedBy), one.removedAt ? when(one.removedAt, now.value, local.value) : '')}</small></span>
             {back.has(one.id) ? <em>{gone.back}</em> : <button onClick={() => void putBack(one)}>{foot.putBack}</button>}
           </li>
         ))}

@@ -31,9 +31,9 @@ const say = (room: Partial<Room>, local = us, reached = true, later = 0) => airS
 test('one sentence answers how the room is', () => {
   assert.equal(say({}).big, 'Room 71 °F\nFresh air')
   assert.equal(say({}, uk).big, 'Room 21.6 °C\nFresh air')
-  assert.equal(say({ temperatureC: good(24) }).big, 'Room 75 °F\nAbove your range')
-  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, 'the suggested').big, 'Room 75 °F\nAbove the suggested range') // Nobody has said what they like yet.
-  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Room 64 °F\nBelow your range', outside: 'below' })
+  assert.equal(say({ temperatureC: good(24) }).big, 'Room 75 °F\nAbove your limit')
+  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, 'the suggested').big, 'Room 75 °F\nAbove the suggested limit') // Nobody has said what they like yet.
+  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Room 64 °F\nBelow your limit', outside: 'below' })
   assert.equal(say({ stuffy: true, co2Ppm: good(1480) }).big, 'Room 71 °F\nStuffy')
   assert.match(say({ stuffy: true, co2Ppm: good(1480) }).more!, /Open a window or a door\.$/)
   assert.deepEqual([say({ stuffy: true, temperatureC: good(24) }).big, say({ stuffy: true, temperatureC: good(17) }).big], ['Room 75 °F\nStuffy and warm', 'Room 63 °F\nStuffy and cool'])
@@ -78,10 +78,10 @@ test('figures are as exact as their sensor', () => {
 
 test('words around the picture', () => {
   assert.deepEqual([graphSay('temperatureC', 'day'), graphSay('co2Ppm', 'week')], ['Temperature, last 24 hours', 'CO₂, last 7 days'])
-  assert.equal(bandSay('temperatureC', band, us), 'Your range: 68 to 72\u00a0°F')
-  assert.equal(bandSay('temperatureC', band, uk), 'Your range: 20 to 22.2\u00a0°C')
-  assert.equal(bandSay('temperatureC', band, us, 'the suggested'), 'The suggested range: 68 to 72\u00a0°F')
-  assert.equal(bandSay('temperatureC', band, us, 'the family’s'), 'The family’s range: 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, us), 'Your limits: 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, uk), 'Your limits: 20 to 22.2\u00a0°C')
+  assert.equal(bandSay('temperatureC', band, us, 'the suggested'), 'The suggested limits: 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, us, 'the family’s'), 'The family’s limits: 68 to 72\u00a0°F')
   assert.deepEqual([backThen({ n: '70', unit: '°F' }, '2:55 am', 'day'), backThen(undefined, 'Dec 9, on average', 'year')], ['Room 70 °F\nat 2:55 am', 'Room, no reading\nDec 9, on average'])
   assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
   assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')

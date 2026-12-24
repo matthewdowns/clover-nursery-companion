@@ -2,7 +2,7 @@
 import { clover, family, local } from '../../state.ts'
 import { rest } from '../../ui/press.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { besideSay, needsClover, odd, pages, sensor as words } from '../../words/settings.ts'
+import { besideSay, itself, needsClover, odd, pages, sensor as words } from '../../words/settings.ts'
 import { air, reached } from '../room/reading.ts'
 import { last, set, settings, share } from './keep.ts'
 import { Digits, Kept } from './line.tsx'
@@ -43,6 +43,7 @@ export function Sensor() {
   const high = <Digits name={words.high} value={isMetric ? altitudeM : inFeet(altitudeM)} onSave={(is) => void set('high', { altitudeM: isMetric ? Math.round(is) : inMeters(is) })} />
   return (
     <Sheet title={pages.sensor} kind="settings">
+      <p class="aside">{itself}</p>
       <section>
         <p class="say"><small>{words.likes}</small> {coolest} {words.and} <span>{warmest} °{temperature}</span></p>
         <p class="aside">{words.likesWhy}</p>

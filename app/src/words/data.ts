@@ -20,17 +20,22 @@ export const dateOf = (utc: number, now: number, local: Local) => {
 
 export const dataWords = {
   title: 'Your data', perDay: 'Entries per day', perWeek: 'Entries per week', today: 'Today',
-  download: 'Download backup', fromHere: 'Download this phone’s copy', backup: 'Backup', table: 'Spreadsheet', photos: 'Photos', failed: 'Download failed. The Clover box stopped responding. Try again.',
+  download: 'Download backup', fromHere: 'Download this phone’s copy', backup: 'backup', table: 'spreadsheet', photos: 'photo file', failed: 'Download failed. The Clover box stopped responding. Try again.',
   open: 'A backup is a file with all entries. If the box breaks, you can restore them on a new one. Keep a copy outside this phone, too. The file isn’t encrypted, so anyone who has it can read it.',
   onlyCopy: 'Contains the entries on this phone',
-  photosNote: 'Only on this phone, not in the backup', noPhotos: 'Couldn’t read the photos on this phone',
+  photosNote: 'Only on this phone, not in the backup', noPhotos: 'Couldn’t read the photos on this phone', holdPhoto: 'To save a photo from this phone, open it, then press and hold it.',
   sheet: 'Download spreadsheet', sheetNote: 'One row per entry, for reading only. Clover can’t load it back.', goneNote: 'Entries can be restored for 30 days', restore: 'Restore from a backup', startOver: 'Reset the Clover box', startOverNote: 'Erases all entries for everyone',
 } as const
 export const columns = ['Date', 'Start', 'End', 'Minutes', 'Type', 'Details', 'Amount', 'Unit', 'Note', 'Logged by', 'Baby']
 
 export const downloading = (part: number) => `Downloading… ${percent(part)}`
 export const again = (name: string) => `${name} again`
-export const handed = (what: string, name: string, bytes: number, note = '') => sentences(`${what} saved to this phone’s downloads as ${unbroken(name)}, ${size(bytes)}.`, note)
+// Whether the browser has kept it, the app can't know.
+export const handed = (what: string, name: string, bytes: number, note = '') => sentences(`Check that the ${what} ${unbroken(name)} (${size(bytes)}) is in this phone’s downloads.`, note)
+export const inSafari = (address: string) => `This app can’t save files. To download a backup, open ${unbroken(address)} in Safari.`
+const unsynced = (n: number, local: Local) => `${count(n, 'entry', local)} that ${n === 1 ? 'isn’t' : 'aren’t'} synced`
+export const without = (n: number, local: Local) => `A backup won’t have ${unsynced(n, local)}.`
+export const notInIt = (n: number, local: Local) => `${unsynced(n, local)} ${n === 1 ? 'isn’t' : 'aren’t'} in it.`
 export const lostBefore = (n: number, local: Local) => `Not included: about ${count(n, 'change', local)} lost to storage damage.`
 
 export interface Copied {
@@ -177,10 +182,10 @@ export const startWords = {
   name: 'Your name', nameSay: 'What’s your name?',
 } as const
 export const holdTo = (name: string) => `Hold to ${lower(name)}`
-export const goesSay = (n: number, photos: number, local: Local) => [
-  `${n > 1 ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, 'Names, birth dates, contacts, care notes and what you track', 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
+export const goesSay = (n: number, photos: number, left: number, local: Local) => [
+  `${n > 1 ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, ...(left ? [`${unsynced(left, local)}, which a backup doesn’t have`] : []), 'Names, birth dates, contacts, care notes and what you track', 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
 ]
-export const staysSay = (made: boolean, lit: boolean) => [made ? 'Your backup' : 'Downloaded backups', `Wi-Fi${lit ? ', light' : ''} and quiet hours settings`, 'Access for this phone', 'Copies and photos on other phones']
+export const staysSay = (lit: boolean) => ['Downloaded backups', `Wi-Fi${lit ? ', light' : ''} and quiet hours settings`, 'Access for this phone', 'Copies and photos on other phones']
 export const photosToo = (n: number) => `Also download ${many(n, 'photo')}`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
