@@ -51,6 +51,11 @@ export function Details({ entry, edit, draft }: Its) {
     if (!there && !wants(name)) adds.push([name, words])
     return !!there || wants(name)
   }
+  // A field that comes in takes the focus by itself. With buttons, the first one gets it here.
+  const askFor = (name: string, words: string) => {
+    ask([...asked, name])
+    requestAnimationFrame(() => [...document.querySelectorAll('dialog legend')].find((one) => one.textContent === words)?.parentElement!.querySelector('button')?.focus({ preventScroll: true }))
+  }
   // A tap notes these at once. The others open a field.
   const facts: [string, string, boolean | undefined][] = entry.kind === 'diaper' ? [['rash', diaper.rash, entry.d.rash]] : entry.kind === 'pump' ? [['kept', rest.kept, entry.d.kept]] : []
   const places = entry.kind === 'sleep' ? placesOf(entry) : []
@@ -87,7 +92,7 @@ export function Details({ entry, edit, draft }: Its) {
       {facts.length + adds.length > 0 && (
         <div class="adds">
           {facts.map(([name, words, on]) => <button key={name} aria-pressed={!!on} onClick={() => edit({ d: { [name]: on ? null : true } })}>{!on && <Plus />}{words}</button>)}
-          {adds.map(([name, words]) => <button key={name} onClick={() => ask([...asked, name])}><Plus />{words}</button>)}
+          {adds.map(([name, words]) => <button key={name} onClick={() => askFor(name, words)}><Plus />{words}</button>)}
         </div>
       )}
       {entry.kind === 'diaper' && <HealthLine told={diaperCard(family.value.country)} />}

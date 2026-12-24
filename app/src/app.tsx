@@ -16,6 +16,7 @@ import { answering, begin, clover, emptied, line, look, stage } from './state.ts
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
+import { keepFocus } from './ui/focus.ts'
 import { arrived, followPage } from './ui/fresh.ts'
 import { followFingers } from './ui/press.ts'
 import { followRest, rest, whenIdle } from './ui/rest.ts'
@@ -108,6 +109,7 @@ export function start(clover: Clover, where: Element) {
   followRest()
   followPage()
   followFingers()
+  keepFocus()
   tidyPhotos(clover)
   giveZone(clover)
 }

@@ -28,6 +28,7 @@ function Line({ one, whole, led }: { one: Entry; whole: Entry | undefined; led: 
   useLayoutEffect(() => {
     if (!led) return
     line.current!.scrollIntoView({ block: 'center' })
+    requestAnimationFrame(() => line.current?.querySelector('button')!.focus({ preventScroll: true })) // The search has shut by then.
     const timer = setTimeout(() => { lit.value = undefined }, 1600)
     return () => clearTimeout(timer)
   }, [led])
