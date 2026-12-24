@@ -306,24 +306,27 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
 
 - The second line says where the entry is: "3:12 am, not sent yet", if Clover takes more than a second, then "3:12 am, saved".
 - What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
-- Tapping its text opens Entry.
+- Tapping its text opens Entry, or after a bottle the number pad.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
 - It stays while someone looks at it, and follows what the other parent corrects. It leaves if they remove, stop or continue that entry.
 
 ### The feed button
 
-It says exactly what one tap will do. The other ways to feed stand beside it, so none of them hides behind a menu.
+It says exactly what one tap will do. The other ways this baby is fed stand beside it, so none of them hides behind a menu.
 
 | How this baby is fed now | The large button | Beside it |
 | --- | --- | --- |
 | Breast, or breast and bottle | **Feed, left side** · Last began right | *Right*, *Bottle* |
-| Bottle | **Bottle, 4 oz** | *Amount* |
-| Tube | **Tube, 60 ml** | *Amount*, *Bottle* |
+| The same, no feed in the last 12 hours | **Feed** · Left or right. It asks which side | *Bottle* |
+| Bottle | **Bottle, 4 oz** · As last time | *Amount* |
+| Tube | **Tube, 60 ml** · As last time | *Amount*, *Bottle* |
 | Bottle, no amount known yet | **Bottle.** It saves without one, and the receipt offers a number pad | |
 | "We'll see" | **Feed.** The first tap asks how, and remembers | |
 | A feed is running | **Stop** · Left side, 12 min | *Switch* |
 
-A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, if that feed was within 12 hours, so each side has its turn at being first. Otherwise the large button reads **Feed** and asks which side. A feed that already happened, a sleep that already happened, and solids are in More.
+In Blocks, at night and on narrow phones it's **Feed left**. Blocks has no second line on its button.
+
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. A feed that already happened, a sleep that already happened, and solids are in More.
 
 ### Tap counts
 
@@ -340,10 +343,10 @@ Requirements, counted from an open Today, one-handed.
 | Pump | 1 to start, 1 to stop, if it has a tile | 2 and 1 | Digits for each side |
 | Solids | | 3 for a recent food | The name of a new one |
 | Bath, tummy time, custom | 1, if it has a tile | 2 | |
-| Note | | 2, typing | |
+| Note | | 2, typing, Save | |
 | Medicine | | 4 for one given before: More, Medicine, the chip, Save | Never fewer |
 | Temperature | | 2, digits, Save | |
-| Any of these, 10 or 30 min or 1 h ago | +2 | +2 | |
+| Any of these, 10 or 30 min or 1 h ago | +2 | +2 | 5, 10 or 15 min for what still runs |
 
 ### Kinds
 
