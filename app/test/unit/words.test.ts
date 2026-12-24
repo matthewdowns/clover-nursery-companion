@@ -139,10 +139,10 @@ test('an amount is in ml, or in ounces with quarters', () => {
     ['', '0 oz', '½ oz', '¾ oz', '1¼ oz', '4 oz', '4½ oz', '3.4 oz'])
 })
 
-test('every kind has a name, and says nothing about what nobody noted', () => {
+test('every kind has a name, and says nothing about what nobody noted, except whether a diaper was wet', () => {
   const bare: Record<Kind, [string, string]> = {
     breast: ['Breast feed', 'breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
-    diaper: ['Diaper', ''], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
+    diaper: ['Diaper', 'wet or dirty not noted'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
     tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Growth', ''], letter: ['Letter', ''],
     first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Saved day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
     visit: ['Visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
@@ -174,7 +174,7 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('tube', now, { ml: 60, contents: 'formula', from: id }), 'Tube feed', '2 oz, formula', '60 ml, formula'],
     [entry('solids', now, { foods: 'Banana, oats', liked: 'liked', reaction: 'none' }), 'Solids', 'Banana, oats'],
     [entry('pump', now, { leftMl: 60, rightMl: 45, kept: true }, lasted(15)), 'Pump', '3.6 oz, 15 min', '105 ml, 15 min'],
-    [entry('diaper', now, { what: 'both', colour: 'yellow', size: 'small', rash: true }), 'Wet and dirty diaper', 'small, yellow, rash'],
+    [entry('diaper', now, { what: 'both', colour: 'yellow', size: 'small', rash: true }), 'Wet and dirty diaper', 'a little, yellow, rash'],
     [entry('sleep', now, { place: 'Crib' }, lasted(80)), 'Sleep', '1 h 20 min, Crib'],
     [entry('medicine', now, { name: 'Vitamin D', amount: '1', unit: 'drop', reason: 'Bones', givenBy: 1, unsent: true }), 'Vitamin D', '1 drop, for bones'],
     [entry('temperature', now, { value: 98.6, unit: 'F', how: 'underarm' }), 'Temperature', '98.6 °F, underarm', '98.6 °F (about 37.0 °C), underarm'],

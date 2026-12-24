@@ -23,31 +23,27 @@
 [data-look=blocks][data-time=night] .entry.changed { --tone: var(--changed); }
 [data-time=night] .entry .put { background: var(--chief); }
 
-/* The headline. A fact with a ground can be typed over, and one with a dashed edge was only assumed. */
+/* The headline. A fact with a ground and a pencil can be typed over. */
 .sheet.entry > header { align-items: flex-start; padding: 20px 14px 0 24px; }
 .sheet.entry > header h2 { font-size: min(calc(42 * var(--px)), 15vmin); line-height: 1.1; }
 [data-look=hills] .sheet.entry > header h2 { font-size: min(calc(54 * var(--px)), 17vmin, (100vw - 92px) / 4.6); line-height: 1; } /* "Tummy time," ends before the close button. */
 [data-look=bloom] .sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin, (100vw - 92px) / 6); line-height: 1.18; }
 .sheet.entry.long > header h2 { font-size: min(calc(30 * var(--px)), 11vmin); line-height: 1.16; }
 .told { padding: 0 .24em; margin-left: -.24em; border-radius: .34em; background: var(--line); }
-.guess { outline: 2px dashed color-mix(in srgb, var(--sheet-ink) 42%, transparent); outline-offset: -2px; }
-span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
-.told.guess, .entry .chips .guess { background: none; color: var(--sheet-ink); }
+.told .icon { width: .5em; height: .5em; margin-left: .22em; }
 
 .sheet.entry > .body { padding-top: 10px; }
 .sheet .its > * + * { margin-top: 20px; }
-:where(.entry) .time p, .sentence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); }
-.fact, .sentence button { min-height: 44px; min-width: 48px; padding: 0 12px; border-radius: 16px; background: var(--line); color: var(--sheet-ink); font-weight: 600; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); white-space: nowrap; }
-:where(.entry) .time span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-:where(.entry) .time .sentence { margin-top: 10px; }
-.sentence button[aria-pressed=true] { background: var(--chief); color: var(--chief-ink); }
-.sentence button:disabled { opacity: .4; }
+.its .time { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); }
+.fact { min-height: 44px; min-width: 48px; padding: 0 12px; border-radius: 16px; background: var(--line); color: var(--sheet-ink); font-weight: 600; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); white-space: nowrap; }
+.its .time span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.its .chips :disabled { opacity: .4; }
 .said { padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); }
 .wrong { display: flex; gap: 10px; padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .wrong .icon { flex: none; }
 .sure { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 0 0 10px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
-.sure p { flex: 1 1 calc(110 * var(--px)); }
-.sure button { flex: none; min-height: 44px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--chief); color: var(--chief-ink); font-weight: 600; }
+.sure p { flex: 1 1 calc(180 * var(--px)); }
+.sure button { flex: none; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--line); color: var(--sheet-ink); font-weight: 600; }
 
 /* The line someone can take hold of */
 .hold { position: relative; height: max(104px, calc(76 * var(--px))); margin: 0 14px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -93,11 +89,11 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .each b { display: block; font-size: calc(18 * var(--px)); }
 .each [aria-pressed=true] { background: var(--chief); color: var(--chief-ink); }
 .sides, .adds { display: flex; flex-wrap: wrap; gap: 8px; }
-.sides, .timeline .sentence { margin-top: 14px; }
+.sides, .timeline .choice { margin-top: 14px; }
 .sides > button { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .stepper { display: flex; align-items: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .stepper button { width: 44px; height: 44px; font-size: calc(22 * var(--px)); }
-.adds button { min-height: 44px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 4px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--sheet-soft); font-weight: 600; font-size: calc(16 * var(--px)); }
+.adds button { min-height: 44px; padding: 0 12px 0 9px; display: flex; align-items: center; gap: 3px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--sheet-soft); font-weight: 600; font-size: calc(16 * var(--px)); }
 .adds [aria-pressed=true] { background: var(--chief); color: var(--chief-ink); box-shadow: none; padding: 0 16px; }
 
 /* How much, as a vessel on its side */
@@ -130,6 +126,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .pumped { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pumped button { padding: 14px 20px; border-radius: 28px; background: var(--tone); color: var(--on); text-align: left; font-weight: 600; font-size: calc(15 * var(--px)); }
 .pumped b { display: block; white-space: nowrap; }
+.pumped span { display: flex; align-items: center; gap: 4px; min-height: calc(55 * var(--px)); font-size: calc(17 * var(--px)); }
 .pumped small { font: 600 calc(15 * var(--px))/1 var(--font); letter-spacing: 0; }
 
 .who { padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 13%, transparent); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
@@ -138,10 +135,9 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .who [aria-expanded] .icon { flex: none; transition: rotate .2s; }
 .who [aria-expanded=true] .icon { rotate: 90deg; }
 .undo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); animation: appear .2s; }
-.who .aside { padding: 8px 10px; color: var(--sheet-soft); }
-.whole { display: flex; flex-wrap: wrap; }
-.whole button:not(.wide) { min-height: 44px; padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); }
-.whole > :last-child { margin-left: auto; }
+.who .aside { padding: 8px 10px; color: var(--sheet-soft); text-wrap: balance; }
+.whole { display: flex; flex-wrap: wrap; gap: 8px; }
+.whole button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .versions { margin: 2px 10px 8px; border-left: 2px solid var(--hair); }
 .versions li { padding: 5px 0 5px 14px; font-weight: 500; }
 .versions small { display: block; color: var(--sheet-soft); font-weight: 400; font-size: calc(14 * var(--px)); }
@@ -156,7 +152,8 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 :where(.entry) .apart button b { display: block; padding-bottom: 6px; font: var(--title); letter-spacing: var(--title-space); overflow-wrap: anywhere; }
 :where(.entry) .apart button b.long { font: 600 calc(17 * var(--px))/calc(23 * var(--px)) var(--font); letter-spacing: 0; }
 .gone .its { opacity: .4; }
-.foot .both { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.foot .both { display: flex; gap: 8px; }
+.both .wide { flex: 1 1 auto; width: auto; }
 
 /* One of a few numbers, and digits to type over it */
 .trio { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -179,8 +176,9 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 /* The last hours, to put something in its place */
 .hour { bottom: 0; top: 0; width: 1px !important; background: color-mix(in srgb, var(--sheet-ink) 14%, transparent); }
 .hour span { position: absolute; top: 100%; left: 0; translate: -50% 0; padding-top: 4px; color: var(--sheet-soft); font-weight: 600; font-size: calc(14 * var(--px)); }
-.hold:has(.hour) { margin-bottom: calc(24 * var(--px)); }
+.hold:has(.hour) { margin-bottom: calc(24 * var(--px) + 12px); }
 .put { min-width: 24px; border-radius: 12px !important; }
+.put.dot { margin-left: -12px; }
 [data-look=blocks] .hold:has(.put) .knob i { background: none; box-shadow: none; }
 .was { top: 38px; height: 28px; min-width: 6px; border-radius: 8px; background: var(--fed); opacity: .5; }
 
@@ -218,10 +216,11 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .cell i.fed { background: var(--fed); }
 .cell i.changed { background: var(--changed); }
 :is([data-time=evening], [data-time=night]) .cell i:is(.fed, .changed) { color: var(--sheet); }
-.there { display: flex; align-items: center; gap: 10px; min-height: 50px; margin: 0 -14px 0 0; padding: 0 14px 6px 10px; overflow: auto hidden; scrollbar-width: none; } /* One row, however much there was at that time, so the grid stays where it is. */
+.there { display: flex; align-items: center; gap: 8px; min-height: 50px; margin: 0 -14px 0 0; padding: 0 14px 6px 10px; overflow: auto hidden; scrollbar-width: none; } /* One row, however much there was at that time, so the grid stays where it is. */
 .there > * { flex: none; }
-.there > :first-child { font: var(--title); letter-spacing: var(--title-space); }
-.there button { min-height: 44px; padding: 0 10px 0 14px; display: flex; align-items: center; gap: 4px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); }
+.there > :first-child { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); }
+.there > p { flex: 1; text-wrap: balance; }
+.there button { min-height: 44px; padding: 0 8px 0 13px; display: flex; align-items: center; gap: 4px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); }
 /* The buttons for the end of a sleep lie where the others were, as high as they are: the grid above may not move under a finger. */
 .palettes { display: grid; }
 .palettes > * { grid-area: 1 / 1; }
@@ -232,7 +231,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .palette.two { --in: 1; }
 @media (max-height: 500px) and (min-width: 540px) { .palette:has(> :nth-child(7)) { --in: 3; } } /* Beside the hours it's narrower, and there's room above. */
 .palette > :last-child { flex-grow: 1; }
-.palette button { flex: 0 0 calc((100% - 6px * (var(--in) - 1)) / var(--in)); min-height: 56px; border-radius: 18px; font-weight: 600; font-size: min(calc(17 * var(--px)), 8vw); line-height: calc(20 * var(--px)); background: var(--line); }
+.palette button { flex: 0 0 calc((100% - 6px * (var(--in) - 1)) / var(--in)); min-height: 56px; border-radius: 18px; padding: 0 4px; font-weight: 600; font-size: min(calc(16 * var(--px)), 8vw); line-height: calc(19 * var(--px)); background: var(--line); }
 .palette button:disabled { opacity: .5; }
 .palette small { display: block; font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); }
 .palette .chief { background: var(--chief); color: var(--chief-ink); }
@@ -258,9 +257,13 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   [data-time=night] :where(.entry) .ways button, [data-time=night] .palette button { min-height: 70px; }
 }
 @media (max-width: 350px) {
-  :where(.entry) .time :is(p, .sentence), .its .sentence { gap: 4px; padding-right: 0; font-size: calc(16 * var(--px)); }
-  :where(.entry) .time span { gap: 4px; }
-  .fact, .sentence button { min-width: 44px; padding: 0 9px; font-size: calc(17 * var(--px)); }
+  .its .time, .its .time span { gap: 4px; }
+  .its .time { padding-right: 0; font-size: calc(16 * var(--px)); }
+  .its .chips { gap: 6px; }
+  .its .chips button { padding-inline: 10px; }
+  .pumped button { padding-inline: 14px; }
+  .pumped span { font-size: calc(15 * var(--px)); }
+  .fact { min-width: 44px; padding: 0 9px; font-size: calc(17 * var(--px)); }
   .sides > button { padding: 0 12px; gap: 6px; }
 }
 @media (max-height: 600px) {

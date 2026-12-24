@@ -6,12 +6,11 @@
 .health > * + * { margin-top: 9px; }
 .health .lead { font-weight: 650; font-size: calc(22 * var(--px)); line-height: calc(27 * var(--px)); letter-spacing: -.3px; text-wrap: balance; }
 .health h3 + .lead { margin-top: 0; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
-.health .calls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.calls { display: flex; flex-wrap: wrap; gap: 8px; }
+.calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; }
+.health .calls { margin-top: 14px; }
 .health .calls:first-child { margin-top: 0; }
-.health .calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; background: var(--sheet); }
-.any { display: grid; gap: 7px; }
-.any li { position: relative; padding-left: 1.15em; }
-.any li::before { content: ''; position: absolute; left: .2em; top: calc(11.5 * var(--px) - 3px); width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+.health .calls > * { background: var(--sheet); }
 .calls .call { text-wrap: balance; } /* With "pretty", as around it, Safari would break a phone number that just fits. */
 .calls small { white-space: pre-line; }
 .sleepy .calls > * { flex-basis: 100%; }
@@ -51,26 +50,25 @@
 [data-look=blocks] .care .given .since { font-stretch: 84%; }
 .care .nothing { padding: 0 10px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-soft); text-wrap: balance; }
 
-.care .before .chips { justify-content: flex-start; }
 .care .before .chips button { min-height: 52px; max-width: 100%; border-radius: 26px; flex-direction: column; padding: 6px 18px; text-align: center; }
 .care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .92; }
 .care .pair-fields { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
 .care .form > * + * { margin-top: 14px; }
 .care .row.at { border-radius: 19px; background: var(--line); }
 .sheet.care .body > h3 + .given { margin-top: 6px; }
+.sheet.medicine .body > .aside { padding: 0 10px; text-align: left; text-wrap: pretty; }
 .sheet.care .aside.miss { display: flex; align-items: center; gap: 10px; padding: 2px 10px 10px; text-align: left; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-wrap: balance; }
+.care .aside.miss svg { flex: none; }
 /* What the other one just had, right above the button */
 .care .besides { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 11px 16px; border-radius: 22px; background: color-mix(in srgb, var(--fed) 24%, var(--sheet)); text-align: left; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); text-wrap: balance; }
 .care .besides b { font-weight: 700; }
 .care .foot .besides { margin-bottom: 8px; }
-.care .same { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.care .same { display: grid; grid-template-columns: 5fr 4fr; gap: 8px; }
 .care .same p { grid-column: 1 / -1; padding: 4px 10px 6px; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(25 * var(--px)); letter-spacing: -.2px; text-wrap: balance; }
 
 /* ---- Temperature ---- */
 .care .reading { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
 .care .reading .aside { flex-basis: 100%; text-align: center; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.care:is(.temperature, .growth) .choice legend { position: absolute; clip-path: inset(50%); } /* The chips say it themselves. */
-.care.temperature .choice .chips { justify-content: center; }
 .care .fever { flex-basis: 100%; margin-top: 8px; padding: 2px 6px 0; text-align: center; text-wrap: balance; font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .sheet .body > .padfold { display: grid; grid-template-rows: 1fr; margin-top: 22px; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1), opacity .2s, margin .32s; }
 .care .padfold > div { min-height: 0; overflow: hidden; }
@@ -100,6 +98,8 @@
 }
 
 /* ---- Growth ---- */
+.care.growth .choice legend { float: left; padding: 12px 8px 0 10px; } /* Beside its chips, so where and when are in sight above Save on a small phone. */
+.care.growth .choice + .choice legend { position: absolute; clip-path: inset(50%); } /* "Today" and "Yesterday" say it themselves. */
 .care.growth .ofwhom ~ * { margin-top: 13px; } /* The way to the list stays in sight. */
 .care .size { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 .care .size .big { font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; color: var(--sheet-ink); margin-bottom: 6px; }
@@ -295,13 +295,15 @@
   .care .sizes [aria-pressed=true] b { border-color: Highlight; }
 }
 
-/* One sentence that's always there, with the rest behind it */
+/* What's always there, with the numbers to call behind it */
 .worth { margin-top: 14px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
-.worth > summary { min-height: 44px; padding: 12px 10px; cursor: pointer; list-style: none; text-wrap: balance; }
+.worth > summary { min-height: 44px; padding: 12px 10px; cursor: pointer; list-style: none; }
+.worth b { display: block; font-weight: 600; }
+.warns { margin: 2px 0 4px; padding-left: 1.2em; list-style: disc; }
+.health .warns li + li { margin-top: 6px; }
 .worth > summary::-webkit-details-marker { display: none; }
 .worth > summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; rotate: 45deg; opacity: .8; }
 .worth[open] > summary::after { rotate: 225deg; margin-bottom: 0; }
 .worth > p { padding: 0 10px 8px; }
-.worth .calls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--sheet-ink); }
-.worth .calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; }
+.worth .calls { margin-top: 6px; color: var(--sheet-ink); }
 .worth > .from { padding: 0 10px; }

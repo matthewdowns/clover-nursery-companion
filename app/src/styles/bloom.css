@@ -50,7 +50,7 @@
 [data-look=bloom] :not(.plain) > .picture .began { font-size: min(1em, calc((var(--dial, 1) - .84) * 999px)); } /* "Last feed" fits in a small one. */
 [data-look=bloom] .slot { margin-bottom: 16px; }
 [data-look=bloom] .receipt { translate: 0 -7px; } /* Clear of the shelf's edge */
-[data-look=bloom] .line { min-height: var(--slot); padding: 6px 0; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); text-align: center; }
+[data-look=bloom] .line { min-height: var(--slot); padding: 2px 0 12px; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); text-align: center; }
 [data-look=bloom][data-time=night] .line { color: var(--soft); }
 [data-look=bloom] .lighted { --lit: var(--disc); }
 [data-look=bloom]:not([data-size=large]) .today header .lighted { top: 0; right: 100%; min-width: 5.6em; margin-right: .7em; text-align: right; }

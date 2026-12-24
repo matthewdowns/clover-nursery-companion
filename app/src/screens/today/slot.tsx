@@ -4,12 +4,12 @@ import { computed, signal } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { nameInView, numberInView, several, shelved, shelves, twoRows, whose } from '../../children.ts'
-import { childrenOf, isFeed, maybeForgotten, type Entry, type Kind, type Side } from '../../core/index.ts'
+import { isFeed, maybeForgotten, type Entry, type Kind, type Side } from '../../core/index.ts'
 import { otherSide, sideOf } from '../../day/log.ts'
-import { canChange, children, clover, feeding, items, local, may, nameOf, now } from '../../state.ts'
+import { canChange, clover, feeding, items, local, may, nameOf, now } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
-import { forAll, forOne } from '../../words/children.ts'
+import { forOne } from '../../words/children.ts'
 import { lower } from '../../words/entries.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
@@ -177,10 +177,16 @@ const Going = ({ one, sign, name, long, children }: { one: Entry; sign: IconName
   </div>
 )
 
+// The first of two sentences stands above the other, as in a receipt.
+function Told({ words }: { words: string }) {
+  const [, first, end, rest = ''] = /^(.+?)([.?]) (.+)$/.exec(words) ?? []
+  return first ? <p><b>{first}{end === '?' && end}</b> <small>{/\. /.test(rest) ? rest : rest.replace(/\.$/, '')}</small></p> : <p>{words}</p>
+}
+
 function Row({ what }: { what: Shown }) {
   switch (what.is) {
     case 'receipt': return <Receipt />
-    case 'refusal': return <div class="receipt"><Icon name="warning" size={24} /><p>{what.words}</p></div>
+    case 'refusal': return <div class="receipt"><Icon name="warning" size={24} /><Told words={what.words} /></div>
     case 'side': return (
       <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
         <p><b>{sideQuestion(itsName())}</b></p>
@@ -205,7 +211,7 @@ function Row({ what }: { what: Shown }) {
     )
     case 'still': return (
       <div class="receipt asks">
-        <p>{stillQuestion(what.one, now.value, whose(what.one))}</p>
+        <Told words={stillQuestion(what.one, now.value, whose(what.one))} />
         <button onClick={() => answer(what.one.id, now.value + 7200)}>{asks.still}</button>
         <button onClick={() => open(`entry/${what.one.id}`)}>{asks.ended}</button>
       </div>
@@ -218,20 +224,21 @@ function Row({ what }: { what: Shown }) {
           </Going>
         )}
         {what.all.map((one) => {
-          const { length } = childrenOf(one)
-          const its = length > 1 && length === children.value.length ? forAll(length) : whose(one)
-          const words = goingOn(one, now.value, items.value.find(({ id }) => one.kind === 'custom' && id === one.d.what)?.name, its, waits(one))
+          const words = goingOn(one, now.value, items.value.find(({ id }) => one.kind === 'custom' && id === one.d.what)?.name, whose(one), waits(one))
           return <Going key={one.id} one={one} sign={icons[one.kind] ?? 'own'} {...words}><button aria-label={forOne(`${asks.stop} ${lower(words.name)}`, whose(one))} onClick={() => stop(one)}>{asks.stop}</button></Going>
         })}
       </div>
     )
-    case 'trouble': return (
-      <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
-        <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
-        <p>{what.one.words}</p>
-        {what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act)).map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
-      </div>
-    )
+    case 'trouble': {
+      const remedies = what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act))
+      return (
+        <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'} ${remedies.length > 1 ? 'fixable' : ''}`}>
+          <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
+          <Told words={what.one.words} />
+          {remedies.map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
+        </div>
+      )
+    }
     case 'note': {
       const { words, open: sheet, book } = what.one
       const line = words.length > 52 ? 'line long' : 'line'

@@ -16,7 +16,8 @@ export const isQuiet = (utc: number, zone: Zone, quiet: Quiet) => within(minuteO
 // said so. Without a light sensor, or without Clover, the hours are enough.
 export function isNight(utc: number, zone: Zone, quiet: Quiet, heard: Now | null, old: number): boolean {
   if (!isQuiet(utc, zone, quiet)) return false
-  const seen = heard?.room?.lux.quality === 'good' && old < 300
+  const lux = heard?.room?.lux
+  const seen = lux?.quality === 'good' && old + (lux.age ?? 0) < 300
   return !seen || heard?.night.why === 'dark_room'
 }
 

@@ -6,6 +6,7 @@ import { isQuiet, type Quiet } from '../day/night.ts'
 import type { Between, Ready } from '../day/us.ts'
 import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
+import { handOff, heartFor } from './more.ts'
 import { age, ageAt, clockTime, fullDate, many, when, type Local, type Piece } from './time.ts'
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
@@ -17,8 +18,7 @@ export const us = {
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
 export { together }
 
-// A long name would push the button beside it away.
-export const heartFor = ([name, ...more]: readonly string[]) => (name && name.length <= 10 && !more.length ? `Send ${name} a heart` : 'Send a heart')
+export { heartFor }
 
 export interface Lines {
   big: string
@@ -82,14 +82,21 @@ export function whoIsIn(helpers: readonly { name: string; ends?: number | null |
 
 // ---- Your turn ----
 
+const atTime = (time: string) => (/^\d/.test(time) ? `at ${time}` : time) // Not before a day: "Mon 2:40 am"
 export const turn = {
-  known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept', passed: 'Sent', back: 'Cancel handoff',
-  tell: (to: string) => (to ? `Hand off to ${to}` : 'Hand off'),
+  known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept handoff', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
+  tell: handOff,
+  told: (to: string) => (to ? `Handed off to ${to}` : 'Handed off'),
+  // Before that tap, and after it. `here`: somebody has the app open.
+  gets: (to: string, here: boolean) => `${to} will see it ${here ? 'right away' : 'when they open the app'}, with the last feed, diaper and sleep`,
+  waits: (to: string, here: boolean) => `Not accepted yet${here ? '' : `. ${to} will see it when they open the app.`}`,
   open: (to: string) => `${to} is online`,
   later: (to: string) => `${to} will see this in the app`,
   taken: (by: string) => `${by} accepted`,
   over: (by: string) => `${by || 'Someone'} canceled the handoff`,
-  from: (name: string) => (name ? `From ${name}` : ''),
+  from: (name: string) => (name ? `Handoff from ${name}` : 'Handoff'),
+  at: (time: string) => `Handed off ${atTime(time)}`, // Where there's no note
+  took: (from: string, time: string) => `You took over${from && ` from ${from}`} ${atTime(time)}`,
 } as const
 
 export interface Fact {
@@ -110,12 +117,12 @@ export function factsOf(here: Here, night: boolean, beside = false): Fact[] {
   const sleep = lastOf(log.sleeps, now)
   const at = (utc: number) => !night && clockTime(utc, local)
   const facts: Fact[] = []
+  const past = (pieces: readonly Piece[], ago: boolean) => pieces.map((one, i) => (ago && !beside && i === pieces.length - 1 ? { ...one, unit: `${one.unit} ago` } : one))
   if (fed.lead) {
-    const last = fed.ago && !beside ? fed.pieces.length - 1 : -1
     const small = !feed || feed.running ? fed.more : feedWords(feed, now, local, feed.by !== me ? nameOf(feed.by) : '')
-    facts.push({ about: 'fed', name: fed.lead, big: fed.pieces.map((one, i) => (i === last ? { ...one, unit: `${one.unit} ago` } : one)), small })
+    facts.push({ about: 'fed', name: fed.lead, big: past(fed.pieces, !!fed.ago), small })
   }
-  if (diaper) facts.push({ about: 'changed', name: changed.name, big: changed.pieces, small: [kindsOfDiaper[diaper.d.what ?? 'unknown'], at(diaper.at)].filter(Boolean).join(', ') })
+  if (diaper) facts.push({ about: 'changed', name: changed.name, big: past(changed.pieces, !!changed.ago), small: [kindsOfDiaper[diaper.d.what ?? 'unknown'], at(diaper.at)].filter(Boolean).join(', ') })
   if (sleep && slept.words) facts.push({ about: 'slept', name: slept.name, big: slept.pieces, small: night ? '' : `Since ${at(slept.asleep ? sleep.at : endOf(sleep))}` })
   return facts
 }
@@ -135,8 +142,9 @@ export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Rea
 // ---- While you were away ----
 
 export const away = {
-  title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add several entries', more: (n: number) => `+${n} more`,
+  title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add several entries', all: (n: number) => `Show all ${n} entries`,
   since: (at: string, names: readonly string[]) => (names.length ? `Logged by ${together(names)} since ${at}` : `Since ${at}`),
+  key: [['fed', 'Feed'], ['slept', 'Sleep'], ['changed', 'Diaper']], now: 'Now', // Below the strip
 } as const
 
 // ---- Letters ----

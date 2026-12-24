@@ -11,7 +11,7 @@ import { between, readyOf, sinceThen } from '../../src/day/us.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 import {
-  betweenWords, factsOf, factsReady, firstsFor, heartFor, letterRow, livedWith, opensWords, sentSmall, sentWords, together, tookIn, whoIsIn, writtenAt,
+  away, betweenWords, factsOf, factsReady, firstsFor, heartFor, letterRow, livedWith, opensWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
 } from '../../src/words/us.ts'
 
 const [minute, hour, day] = [60, 3600, 86400]
@@ -44,6 +44,24 @@ test('the last thing one of you said stands first, and a turn that waits for you
   assert.deepEqual(said([entry('turn', now - hour)]), { big: 'Handoff', small: 'Ash, 1:00 pm' })
   assert.deepEqual(said([entry('heart', now - 30 * hour)]), { big: 'Heart from Ash', small: 'Mon 8:00 am' })
   assert.equal(said([]), undefined)
+})
+
+test('a handoff says who gets what and when, and then what has become of it', () => {
+  assert.equal(turn.tell('Ash'), 'Hand off to Ash')
+  assert.equal(turn.gets('Ash', true), 'Ash will see it right away, with the last feed, diaper and sleep')
+  assert.equal(turn.gets('Ash', false), 'Ash will see it when they open the app, with the last feed, diaper and sleep')
+  assert.equal(turn.told('Ash'), 'Handed off to Ash')
+  assert.equal(turn.waits('Ash', true), 'Not accepted yet')
+  assert.equal(turn.waits('Ash', false), 'Not accepted yet. Ash will see it when they open the app.')
+  assert.equal(turn.from('Ash'), 'Handoff from Ash')
+  assert.deepEqual([turn.at('2:09 pm'), turn.at('Mon 2:09 pm')], ['Handed off at 2:09 pm', 'Handed off Mon 2:09 pm'])
+  assert.deepEqual([turn.took('Ash', '2:40 am'), turn.took('', 'Mon 2:40 am')], ['You took over from Ash at 2:40 am', 'You took over Mon 2:40 am'])
+})
+
+test('what happened while somebody was away says whose entries they are and since when', () => {
+  assert.equal(away.since('8:00 pm', ['Ash']), 'Logged by Ash since 8:00 pm')
+  assert.equal(away.since('8:00 pm', ['Ash', 'Jo']), 'Logged by Ash and Jo since 8:00 pm')
+  assert.equal(away.all(8), 'Show all 8 entries')
 })
 
 test('your own turn says how far it has come', () => {
@@ -108,10 +126,10 @@ test('whoever takes over reads the feed, the diaper and the sleep, and less of i
   const all = [
     entry('bottle', now - 75 * minute, { ml: 118 }), entry('diaper', now - 80 * minute, { what: 'both' }), entry('sleep', now - 3 * hour, {}, { end: now - 90 * minute }),
   ]
-  assert.deepEqual(spoken(factsOf(here(all), false)), ['Fed | 1 h 15 min ago | 4 oz bottle, by Ash', 'Diaper | 1 h 20 min | Wet and dirty, 12:40 pm', 'Awake | 1 h 30 min | Since 12:30 pm'])
-  assert.deepEqual(spoken(factsOf(here(all), true)).slice(1), ['Diaper | 1 h 20 min | Wet and dirty', 'Awake | 1 h 30 min'])
+  assert.deepEqual(spoken(factsOf(here(all), false)), ['Fed | 1 h 15 min ago | 4 oz bottle, by Ash', 'Diaper | 1 h 20 min ago | Wet and dirty, 12:40 pm', 'Awake | 1 h 30 min | Since 12:30 pm'])
+  assert.deepEqual(spoken(factsOf(here(all), true)).slice(1), ['Diaper | 1 h 20 min ago | Wet and dirty', 'Awake | 1 h 30 min'])
   // Beside a twin's there's no room for "ago".
-  assert.match(spoken(factsOf(here(all), false, true))[0]!, /^Fed \| 1 h 15 min \|/)
+  assert.deepEqual(spoken(factsOf(here(all), false, true)).slice(0, 2).map((one) => one.split(' | ')[1]), ['1 h 15 min', '1 h 20 min'])
   assert.deepEqual(factsOf(here([]), false), [])
 })
 

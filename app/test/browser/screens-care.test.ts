@@ -59,7 +59,7 @@ describe('Health', { concurrency: 4 }, () => {
     await page.getByRole('button', { name: 'When to call the doctor' }).tap()
     await sheet(page).getByText('Call 911 for any of these:').waitFor()
     assert.equal(await sheet(page).getByRole('link', { name: 'Call 911' }).getAttribute('href'), 'tel:911')
-    assert.equal(await sheet(page).getByRole('link', { name: /^Call your doctor/ }).count(), 1)
+    assert.equal(await sheet(page).getByRole('link', { name: /^Call Wren’s doctor/ }).count(), 1)
     assert.equal(await sheet(page).getByRole('button', { name: /^(Add|US|UK)/ }).count(), 0)
   }))
 
@@ -92,6 +92,6 @@ describe('Health', { concurrency: 4 }, () => {
       return ash.log({ kind: 'solids', at: clover.now() - 60, d: { foods: 'Pear', reaction: 'Red cheeks' } })
     })
     await go(page, `entry/${id}`)
-    for (const name of [/^Call 911/, /^Call your doctor/]) await sheet(page).getByRole('link', { name }).waitFor()
+    for (const name of [/^Call 911/, /^Call Wren’s doctor/]) await sheet(page).getByRole('link', { name }).waitFor()
   }))
 })

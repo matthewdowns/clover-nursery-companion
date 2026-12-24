@@ -41,6 +41,7 @@
 .helper .leaflet h2 { font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 .helper .leaflet h3 { font-weight: 650; font-size: calc(22 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
 .helper .leaflet p { white-space: pre-line; text-wrap: pretty; }
+.helper .leaflet .until { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: balance; }
 .helper .howto { margin-top: 26px; }
 .helper .howto p { margin-top: 4px; }
 .helper .howto.short p { font: var(--title); font-size: calc(32 * var(--px)); line-height: calc(37 * var(--px)); letter-spacing: var(--title-space); text-wrap: balance; }
@@ -56,7 +57,10 @@
 .helper .wrote li button { width: 100%; min-height: 60px; padding: 10px 0; display: flex; gap: 4px 16px; text-align: left; align-items: baseline; }
 .helper .wrote li button[data-pressed] { scale: none; opacity: .6; }
 .helper .wrote time { flex: none; min-width: calc(88 * var(--px)); color: var(--sheet-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.helper .wrote li span { flex: 1 1 calc(140 * var(--px)); min-width: 0; }
+.helper .wrote li .icon { flex: none; align-self: center; color: var(--sheet-soft); }
 .helper .wrote b { font-weight: 650; }
+.helper .wrote q { display: block; color: var(--sheet-soft); }
 .helper .wrote .wide { margin-top: 12px; }
 .helper .doses .wide { margin-top: 20px; }
 .helper .doses > p { margin-top: 14px; }
@@ -144,7 +148,8 @@
 [data-size=large] .helper .hero .lead, [data-size=large] .helper .hero .resting { font-size: min(calc(17 * var(--px)), 30px); line-height: 1.25; }
 [data-size=large] .helper .hero .resting { flex-wrap: wrap; gap: 0 1em; }
 [data-size=large] .helper .helps button { flex-basis: calc(50% - var(--gap)); min-height: 56px; padding: 8px; font-size: min(calc(16 * var(--px)), 28px); line-height: 1.15; }
-[data-size=large] .helper .callbar a { padding: 0 10px; font-size: min(calc(18 * var(--px)), 28px); line-height: 1.1; }
+[data-size=large] .helper .callbar a { padding: 0 10px; font-size: min(calc(18 * var(--px)), 28px, 6.9vw); line-height: 1.1; }
+@media (max-width: 374px) { [data-size=large] .helper .callbar .icon { display: none; } }
 [data-size=large] .helper .leaflet { font-size: min(calc(20 * var(--px)), 36px); line-height: 1.4; }
 [data-size=large] .helper .leaflet :is(h2, .howto.short p) { font-size: min(calc(38 * var(--px)), 13cqw); line-height: 1.1; }
 [data-size=large] .helper .leaflet h3 { font-size: min(calc(22 * var(--px)), 38px); line-height: 1.2; }

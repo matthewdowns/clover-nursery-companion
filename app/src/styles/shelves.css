@@ -97,8 +97,9 @@
 .receipt.fixable { overflow: clip; gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
 .fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0; white-space: normal; }
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
-.fixable b { display: inline; }
-.fixable small { display: inline-block; }
+.fixable .about b { display: inline; }
+.fixable .about small { display: inline-block; }
+.receipt.fixable p { flex: 1 0 calc(100% - 40px); }
 [data-size=large] .today:is(.shelved, :has(> .olders)) .receipt b { font-size: clamp(13px, 7.4cqw, calc(17 * var(--px))); line-height: 1.24; }
 [data-size=large] .fixable .full { display: none; }
 [data-size=large] .fixable .tiny { display: inline; }

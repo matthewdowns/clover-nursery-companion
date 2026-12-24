@@ -33,7 +33,7 @@ async function on(api: Api, ...kinds: Entry['kind'][]) {
 const runs = async (api: Api) => (await on(api, 'breast')).filter((one) => one.endsWith('runs')).sort()
 
 // The row of names in an entry
-const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => one.page.getByRole('dialog').locator('label').filter({ hasText: name }).tap()
+const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => one.page.getByRole('dialog').getByRole('radio', { name, exact: true }).locator('xpath=ancestor::label').tap()
 
 describe('Twins, on two phones', { concurrency: true }, () => {
   check('both are fed at once from two phones, and two that were mixed up trade', async (kit) => {
@@ -95,7 +95,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await sees(robin, /Wren fed [^A-Z]*diaper just now/)
     assert.doesNotMatch(await words(robin), /Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1 dirty'])
-    await pick(ash, 'Both')
+    await pick(ash, 'Wren and Lark')
     await sees(robin, /Wren fed [^A-Z]*diaper just now .*Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1+2 dirty'])
   })

@@ -1,7 +1,8 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
+import { useEffect } from 'preact/hooks'
 import { nameWith, several } from '../../children.ts'
-import { clover, items, may } from '../../state.ts'
+import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
@@ -9,8 +10,12 @@ import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { forOne } from '../../words/children.ts'
-import { lost, note, times } from '../../words/entry.ts'
+import { lost, note } from '../../words/entry.ts'
+import { amountAsk } from '../../words/feed.ts'
+import { when } from '../../words/time.ts'
+import { contacts } from '../helper/calls.tsx'
 import { other } from '../today/acts.ts'
+import { askWho, known, others } from '../us/who.ts'
 
 interface Marked {
   question?: boolean | undefined
@@ -23,7 +28,7 @@ export function Marks({ question = false, pinned = false, set }: Marked) {
       <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="star" size={20} />{note.doctor}</button>
       {/* A helper has no Today to pin it to. */}
       {!may.value && (
-        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{note.pin}</button>
+        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{pinned ? note.pinned : note.pin}</button>
       )}
     </div>
   )
@@ -37,6 +42,7 @@ const started = signal(blank) // What's written waits here if the sheet is close
 
 export function NoteSheet() {
   const { words, question, pinned } = started.value
+  useEffect(() => void (may.value || askWho()), [])
   const save = async () => {
     const done = await other({ kind: 'note', note: words.trim(), d: { ...(question ? { question } : {}), ...(pinned ? { pinned } : {}) } })
     if (!done.ok) return
@@ -48,6 +54,7 @@ export function NoteSheet() {
       <InView />
       <div class={paper(words)}><Field name={note.title} value={words} hint={note.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
+      <p class="aside">{note.seen((may.value ? contacts.value.parents : known.value ? others.value : []).flatMap(({ name }) => name || []))}</p>
     </Sheet>
   )
 }
@@ -55,7 +62,7 @@ export function NoteSheet() {
 // The last few numbers of this kind, for one tap
 function lately(what: string): number[] {
   const all = [...clover.entries.value.values()].flatMap(({ entry }) => (entry.kind === 'custom' && entry.d.what === what && entry.d.value !== undefined ? [entry] : []))
-  return [...new Set(all.sort((a, b) => b.at - a.at).map((one) => one.d.value!))].slice(0, 4)
+  return [...new Set(all.sort((a, b) => b.at - a.at).map((one) => one.d.value!))].slice(0, 3)
 }
 
 // `id` is the item it's for, or an entry to put right.
@@ -72,10 +79,11 @@ export function CustomSheet({ id }: { id: string }) {
   }
   const value = typed ? Number(typed) : undefined
   const before = lately(what)
+  const saves = (one: number) => amountAsk.save(`${one} ${item.unit ?? ''}`.trim())
   return (
-    <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : times.save(`${value} ${item.unit ?? ''}`.trim())}</button>}>
-      <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? before[0] ?? 0}</span>} <small>{item.unit}</small></p>
-      {before.length > 0 && <div class={typed ? 'chips gone' : 'chips'}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</div>}
+    <Sheet kind="clock" title={is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : saves(value)}</button>}>
+      <p class="typed" aria-live="polite">{typed || <span class="none">0</span>} <small>{item.unit}</small></p>
+      {before.length > 0 && <div class={typed ? 'chips gone' : 'chips'}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{saves(one)}</button>)}</div>}
       <Pad press={press} point />
     </Sheet>
   )

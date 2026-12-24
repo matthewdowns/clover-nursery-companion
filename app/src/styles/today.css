@@ -33,7 +33,7 @@
 .lookback:focus-visible { outline-offset: -5px; border-radius: 34px; }
 
 /* What's in it can be higher than it is. That reaches up over the picture then, so the buttons below never move. */
-.slot { flex: none; height: var(--slot); margin: 0 var(--edge); position: relative; z-index: 1; display: grid; grid-auto-rows: max-content; align-content: end; container: slot / inline-size; }
+.slot { flex: none; height: var(--slot); margin: 0 var(--edge); position: relative; z-index: 4; display: grid; grid-auto-rows: max-content; align-content: end; container: slot / inline-size; }
 .receipt { min-width: 0; min-height: var(--slot); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 6px; padding: 2px 6px 2px 14px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 .receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 4px; }
 .receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
@@ -70,6 +70,7 @@
 [data-time=night] .feed .tiny { display: inline; }
 @container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
 @container dock (max-width: 330px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
+@media (max-width: 345px) { .receipt small { font-size: calc(13 * var(--px)); } }
 @container pane (max-width: 345px) and (min-height: 700px) { :is([data-time=night], [data-size=larger]) .feed small { display: none; } } /* On an upright tablet */
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
@@ -91,6 +92,8 @@
   .today:has(> .olders) .receipt .tiny { display: inline; }
 }
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
+/* A third line would lie on the picture. */
+@container slot (max-width: 312px) { :is([data-look=hills], [data-look=bloom]) .line.long { font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); } }
 .most { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--most, 3); overflow: hidden; } /* All of a long note is one tap further. */
 .most .icon { display: inline; vertical-align: -.16em; margin-left: -1px; opacity: .8; }
 
@@ -107,6 +110,7 @@
 .side > span:only-child { width: min-content; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); }
 .side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
 .running .side { min-width: 84px; }
+@container dock (max-width: 330px) { .feed .main { gap: 9px; } .feed .text b { font-size: calc(18 * var(--px)); line-height: calc(20 * var(--px)); } .today .feed:not(.running) .side { min-width: 54px; padding: 0 4px; } }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
 .much { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); white-space: nowrap; }
 /* Two buttons get a little more room than one. */

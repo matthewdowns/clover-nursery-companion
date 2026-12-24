@@ -1,10 +1,12 @@
 // The parents' numbers. They stay in sight, wherever someone is on the page.
 import { computed } from '@preact/signals'
+import { onlyName } from '../../children.ts'
 import { contactsOf, type Contact } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { dial } from '../../ui/kit.tsx'
-import { callWords, doctorName, helper, parentName } from '../../words/helper.ts'
+import { callDoctor } from '../../words/care.ts'
+import { callWords, helper, parentName } from '../../words/helper.ts'
 
 export const contacts = computed(() => contactsOf(clover.single('contacts')))
 // The ones that can be called. A number without a name gets one that says whose it is.
@@ -13,17 +15,15 @@ export const callable = (list: readonly (Contact | null)[], name: string): Conta
 
 const quick = computed(() => {
   const { parents, doctor } = contacts.value
-  const all = callable(parents, parentName)
-  return all.length ? all.slice(0, 2) : callable([doctor], doctorName)
+  const all = callable(parents, parentName).slice(0, 2).map(({ name, phone }) => ({ words: callWords(name), phone }))
+  return all.length || !doctor?.phone ? all : [{ words: callDoctor(onlyName.value), phone: doctor.phone }]
 })
 
 export function Calls() {
   if (!quick.value.length) return null
   return (
     <nav class="callbar" aria-label={helper.call}>
-      {quick.value.map(({ name, phone }) => (
-        <a key={phone + name} href={dial(phone)} aria-label={callWords(name)}><Icon name="call" size={22} /><span>{name}</span></a>
-      ))}
+      {quick.value.map(({ words, phone }) => <a key={phone + words} href={dial(phone)}><Icon name="call" size={22} /><span>{words}</span></a>)}
     </nav>
   )
 }

@@ -24,8 +24,15 @@ function useFit(shape: string) {
   useLayoutEffect(() => {
     const el = box.current!
     const model = el.lastElementChild as HTMLElement
+    const wide = (size: number) => {
+      model.style.fontSize = `${size}px`
+      return model.offsetWidth
+    }
     const fit = () => {
-      const size = Math.min(el.clientWidth / model.offsetWidth, el.clientHeight / model.offsetHeight) * 100
+      // Below a certain size only the digits get smaller, and the units stay as they are.
+      const units = wide(0)
+      const besideThem = (el.clientWidth - units) / (wide(50) - units) / 2
+      const size = Math.min(besideThem, el.clientWidth / wide(100), el.clientHeight / model.offsetHeight) * 100
       if (size > 0 && size < Infinity) el.style.setProperty('--size', `${Math.floor(size * 2) / 2}px`)
     }
     fit()
@@ -108,7 +115,7 @@ export function BlocksToday() {
 function Today() {
   const s = say.value
   const { main, beside } = feeds.value
-  const pair = below.value.map(({ tile }) => short(tile.pieces))
+  const pair = below.value.map(({ tile }) => short(tile.pieces)).filter(([one]) => /\d/.test(one?.n ?? '')) // "Just now" makes no number smaller.
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth

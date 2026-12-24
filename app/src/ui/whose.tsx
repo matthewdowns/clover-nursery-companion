@@ -21,7 +21,7 @@ export function Whose({ value, onChange, both = false, title = whoseIsIt, among 
   const group = useId()
   if (!several.value || among.length < 2) return null
   const numbers = among.map((one) => one.number)
-  const options = [...numbers.map((one) => ({ of: [one], name: nameOfChild(one), mark: markOf(one) })), ...(both ? [{ of: numbers, name: forAll(numbers.length), mark: '' }] : [])]
+  const options = [...numbers.map((one) => ({ of: [one], name: nameOfChild(one), mark: markOf(one) })), ...(both ? [{ of: numbers, name: forAll(numbers.map(nameOfChild)), mark: '' }] : [])]
   return (
     <fieldset class="ofwhom">
       <legend class="unseen">{title}</legend>

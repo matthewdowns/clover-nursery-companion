@@ -29,7 +29,7 @@ describe('two quick taps', { concurrency: 3 }, () => {
     await page.getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.waitForTimeout(600)
-    await twice(page, page.getByRole('button', { name: 'Bath', exact: true }))
+    await twice(page, page.getByRole('button', { name: 'Log bath', exact: true }))
     assert.deepEqual(await page.evaluate(kinds), ['bath']) // What's below it on Today may be the button that begins a feed.
   }))
 })

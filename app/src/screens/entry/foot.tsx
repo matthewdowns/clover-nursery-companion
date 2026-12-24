@@ -1,7 +1,8 @@
 // Who logged it and what was changed since, and what to do with the whole of it
+import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { sameChild, whose } from '../../children.ts'
-import { childrenOf, type Entry, type Outcome, type Seen } from '../../core/index.ts'
+import { childrenOf, type Entry, type Outcome, type Receipt, type Seen } from '../../core/index.ts'
 import { clover, local, may, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { swap } from '../../ui/route.ts'
@@ -9,6 +10,9 @@ import { changeWords, factWords, foot, versions as says } from '../../words/entr
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { again, repeats } from './spells.ts'
+
+// What Log again now has just made, and of which one. Its page looks like the first one's.
+export const copied = signal<{ id: string; of: string; receipt: Receipt } | undefined>(undefined)
 
 interface Props {
   entry: Entry
@@ -28,26 +32,30 @@ export function Foot({ entry, seen, act, undo }: Props) {
     return () => clearTimeout(timer)
   }, [waiting])
   const time = (utc: number) => when(utc, now.value, local.value)
+  const changes = entry.rev > 1 && !may.value // Clover shows them to parents.
   const { id, by, loggedAt, editedBy, editedAt, rev } = entry
   const more = async () => {
     const done = await other({ ...again(entry, clover.now()), ...sameChild(entry) })
-    if (done.ok) swap(`entry/${done.id}`)
+    if (!done.ok) return
+    copied.value = { id: done.id, of: id, receipt: done.receipt }
+    swap(`entry/${done.id}`)
   }
   return (
     <footer class="who">
       <div>
-        <button aria-expanded={all} disabled={rev < 2} onClick={() => show(!all)}>
+        <button aria-expanded={all} disabled={!changes} onClick={() => show(!all)}>
           <span>{foot.logged(nameOf(by), time(loggedAt ?? entry.at))}{here ? <><br />{foot.here}</> : rev > 1 && editedAt && <><br />{foot.changed(nameOf(editedBy), time(editedAt))}</>}</span>
-          {rev > 1 && <Icon name="later" size={18} width={2.4} />}
+          {changes && <Icon name="later" size={18} width={2.4} />}
         </button>
         {seen && undo && <button class="undo" onClick={undo}>{foot.undo}</button>}
       </div>
       {all && <History id={id} rev={rev} />}
-      <div class="whole">
-        {seen && repeats.has(entry.kind) && !entry.running && <button onClick={more}>{foot.another}</button>}
-        {seen ? <button onClick={() => void act(clover.remove(id))}>{foot.remove}</button>
-          : <button class="wide chief" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button>}
-      </div>
+      {seen && (
+        <div class="whole">
+          {repeats(entry) && <button onClick={more}>{foot.another}</button>}
+          <button onClick={() => void act(clover.remove(id))}>{foot.remove}</button>
+        </div>
+      )}
       {!seen && !may.value && <p class="aside">{foot.kept}</p>}
     </footer>
   )
