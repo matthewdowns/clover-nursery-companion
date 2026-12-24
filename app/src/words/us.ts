@@ -82,6 +82,7 @@ export function whoIsIn(helpers: readonly { name: string; ends?: number | null |
 
 // ---- Your turn ----
 
+const atTime = (time: string) => (/^\d/.test(time) ? `at ${time}` : time) // Not before a day: "Mon 2:40 am"
 export const turn = {
   known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept handoff', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
   tell: (to: string) => (to ? `Hand off to ${to}` : 'Hand off'),
@@ -94,7 +95,8 @@ export const turn = {
   taken: (by: string) => `${by} accepted`,
   over: (by: string) => `${by || 'Someone'} canceled the handoff`,
   from: (name: string) => (name ? `Handoff from ${name}` : 'Handoff'),
-  at: (time: string) => `Handed off at ${time}`, // Where there's no note
+  at: (time: string) => `Handed off ${atTime(time)}`, // Where there's no note
+  took: (from: string, time: string) => `You took over${from && ` from ${from}`} ${atTime(time)}`,
 } as const
 
 export interface Fact {
@@ -115,12 +117,12 @@ export function factsOf(here: Here, night: boolean, beside = false): Fact[] {
   const sleep = lastOf(log.sleeps, now)
   const at = (utc: number) => !night && clockTime(utc, local)
   const facts: Fact[] = []
+  const past = (pieces: readonly Piece[], ago: boolean) => pieces.map((one, i) => (ago && !beside && i === pieces.length - 1 ? { ...one, unit: `${one.unit} ago` } : one))
   if (fed.lead) {
-    const last = fed.ago && !beside ? fed.pieces.length - 1 : -1
     const small = !feed || feed.running ? fed.more : feedWords(feed, now, local, feed.by !== me ? nameOf(feed.by) : '')
-    facts.push({ about: 'fed', name: fed.lead, big: fed.pieces.map((one, i) => (i === last ? { ...one, unit: `${one.unit} ago` } : one)), small })
+    facts.push({ about: 'fed', name: fed.lead, big: past(fed.pieces, !!fed.ago), small })
   }
-  if (diaper) facts.push({ about: 'changed', name: changed.name, big: changed.pieces, small: [kindsOfDiaper[diaper.d.what ?? 'unknown'], at(diaper.at)].filter(Boolean).join(', ') })
+  if (diaper) facts.push({ about: 'changed', name: changed.name, big: past(changed.pieces, !!changed.ago), small: [kindsOfDiaper[diaper.d.what ?? 'unknown'], at(diaper.at)].filter(Boolean).join(', ') })
   if (sleep && slept.words) facts.push({ about: 'slept', name: slept.name, big: slept.pieces, small: night ? '' : `Since ${at(slept.asleep ? sleep.at : endOf(sleep))}` })
   return facts
 }

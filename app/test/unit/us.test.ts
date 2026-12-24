@@ -54,7 +54,8 @@ test('a handoff says who gets what and when, and then what has become of it', ()
   assert.equal(turn.waits('Ash', true), 'Not accepted yet')
   assert.equal(turn.waits('Ash', false), 'Not accepted yet. Ash will see it when they open the app.')
   assert.equal(turn.from('Ash'), 'Handoff from Ash')
-  assert.equal(turn.at('2:09 pm'), 'Handed off at 2:09 pm')
+  assert.deepEqual([turn.at('2:09 pm'), turn.at('Mon 2:09 pm')], ['Handed off at 2:09 pm', 'Handed off Mon 2:09 pm'])
+  assert.deepEqual([turn.took('Ash', '2:40 am'), turn.took('', 'Mon 2:40 am')], ['You took over from Ash at 2:40 am', 'You took over Mon 2:40 am'])
 })
 
 test('what happened while somebody was away says whose entries they are and since when', () => {
@@ -125,10 +126,10 @@ test('whoever takes over reads the feed, the diaper and the sleep, and less of i
   const all = [
     entry('bottle', now - 75 * minute, { ml: 118 }), entry('diaper', now - 80 * minute, { what: 'both' }), entry('sleep', now - 3 * hour, {}, { end: now - 90 * minute }),
   ]
-  assert.deepEqual(spoken(factsOf(here(all), false)), ['Fed | 1 h 15 min ago | 4 oz bottle, by Ash', 'Diaper | 1 h 20 min | Wet and dirty, 12:40 pm', 'Awake | 1 h 30 min | Since 12:30 pm'])
-  assert.deepEqual(spoken(factsOf(here(all), true)).slice(1), ['Diaper | 1 h 20 min | Wet and dirty', 'Awake | 1 h 30 min'])
+  assert.deepEqual(spoken(factsOf(here(all), false)), ['Fed | 1 h 15 min ago | 4 oz bottle, by Ash', 'Diaper | 1 h 20 min ago | Wet and dirty, 12:40 pm', 'Awake | 1 h 30 min | Since 12:30 pm'])
+  assert.deepEqual(spoken(factsOf(here(all), true)).slice(1), ['Diaper | 1 h 20 min ago | Wet and dirty', 'Awake | 1 h 30 min'])
   // Beside a twin's there's no room for "ago".
-  assert.match(spoken(factsOf(here(all), false, true))[0]!, /^Fed \| 1 h 15 min \|/)
+  assert.deepEqual(spoken(factsOf(here(all), false, true)).slice(0, 2).map((one) => one.split(' | ')[1]), ['1 h 15 min', '1 h 20 min'])
   assert.deepEqual(factsOf(here([]), false), [])
 })
 

@@ -1,5 +1,6 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
+import { useEffect } from 'preact/hooks'
 import { nameWith, several } from '../../children.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
@@ -12,7 +13,9 @@ import { forOne } from '../../words/children.ts'
 import { lost, note } from '../../words/entry.ts'
 import { amountAsk } from '../../words/feed.ts'
 import { when } from '../../words/time.ts'
+import { contacts } from '../helper/calls.tsx'
 import { other } from '../today/acts.ts'
+import { askWho, known, others } from '../us/who.ts'
 
 interface Marked {
   question?: boolean | undefined
@@ -25,7 +28,7 @@ export function Marks({ question = false, pinned = false, set }: Marked) {
       <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="star" size={20} />{note.doctor}</button>
       {/* A helper has no Today to pin it to. */}
       {!may.value && (
-        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{note.pin}</button>
+        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{pinned ? note.pinned : note.pin}</button>
       )}
     </div>
   )
@@ -39,6 +42,7 @@ const started = signal(blank) // What's written waits here if the sheet is close
 
 export function NoteSheet() {
   const { words, question, pinned } = started.value
+  useEffect(() => void (may.value || askWho()), [])
   const save = async () => {
     const done = await other({ kind: 'note', note: words.trim(), d: { ...(question ? { question } : {}), ...(pinned ? { pinned } : {}) } })
     if (!done.ok) return
@@ -50,6 +54,7 @@ export function NoteSheet() {
       <InView />
       <div class={paper(words)}><Field name={note.title} value={words} hint={note.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
+      <p class="aside">{note.seen((may.value ? contacts.value.parents : known.value ? others.value : []).flatMap(({ name }) => name || []))}</p>
     </Sheet>
   )
 }

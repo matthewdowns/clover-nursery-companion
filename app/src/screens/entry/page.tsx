@@ -76,7 +76,8 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const entry = draft ?? is // With what a finger moves at this moment
   const span = spanOf(entry, time)
   const item = is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined
-  const parts = headline(entry, time, local.value, item)
+  const removed = !seen
+  const parts = headline(removed ? { ...entry, removed } : entry, time, local.value, item)
 
   const act = async (work: Promise<Outcome>) => {
     const mine = (turn.current += 1)
@@ -98,7 +99,6 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     void act(is.running && !good.running ? clover.stop(id, good.end) : clover.edit(id, setOf(good)))
   }
 
-  const removed = !seen
   const ends = endWords(is, item?.name)
   const guess = guessWords(is, local.value)
   const flows = is.kind === 'bottle' || is.kind === 'tube' // Its line is for how much, not for how long.

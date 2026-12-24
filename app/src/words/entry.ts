@@ -3,7 +3,8 @@ import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, upper, weight } from './entries.ts'
 import { endNames, ownTap } from './more.ts'
-import { ago, clockTime, long, longDate, since, spanWords, tied, type Local } from './time.ts'
+import { together } from './children.ts'
+import { ago, clockTime, long, longDate, since, spanWords, tied, when, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
 
 // ---- The headline ----
@@ -21,6 +22,7 @@ export interface Item {
 }
 
 export function headline(one: Entry, now: number, local: Local, item?: Item): Part[] {
+  if (one.removed && one.running) return [`${item?.name || kindWords(one.kind)}, started `, tied(when(one.at, now, local))] // Its time stands still.
   const time = one.running || one.end !== undefined ? tied(long(minutesOf(one, now))) : ''
   switch (one.kind) {
     case 'breast': {
@@ -120,7 +122,7 @@ export const milk = {
 
 // ---- After pumping ----
 
-export const pump = { title: 'Amount pumped', save: (much: string, both: boolean) => ['Save', much, both && 'in total'].filter(Boolean).join(' ') }
+export const pump = { title: 'Amount pumped', oneBottle: 'If both sides went into one bottle, enter the total for one side.', save: (much: string, both: boolean) => ['Save', much, both && 'in total'].filter(Boolean).join(' ') }
 
 // ---- A diaper ----
 
@@ -137,7 +139,7 @@ export const diaper = {
 
 export const rest = {
   note: 'Note', latch: 'Latch', place: 'Place',
-  otherPlace: 'Other place', switch: (to: Side) => `Switch to ${to}`, change: 'Edit', kept: 'Stored for later', noAmount: 'Add amount', given: (by: string) => `Given by ${by}`,
+  otherPlace: 'Other place', switch: (to: Side) => `Switch to ${to}`, change: 'Edit', kept: 'Milk stored for later', noAmount: 'Add amount', given: (by: string) => `Given by ${by}`,
 }
 
 // What ends the one that's running. `name` is what the family calls it.
@@ -156,7 +158,8 @@ export const solids = {
 // ---- A note, and a number of one's own ----
 
 export const note = {
-  title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: 'Pin to Today', save: 'Save',
+  title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: 'Pin to Today', pinned: 'Pinned to Today', save: 'Save note',
+  seen: (names: readonly string[]) => names.length > 0 && `${together(names)} ${names.length > 1 ? 'see' : 'sees'} this too`,
 }
 
 // ---- Several at once ----
@@ -191,7 +194,7 @@ export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
   another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
-  kept: 'You can restore it for 30 days. Recently deleted is at the end of Search.',
+  kept: 'You can restore it for 30 days: open Days, then Search, then Recently deleted.',
   here: 'Not synced',
   history: 'Edit history', noHistory: 'Changes can’t be shown while Clover is offline', undo: 'Undo',
 }

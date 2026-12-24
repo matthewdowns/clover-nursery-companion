@@ -40,7 +40,7 @@ export function PumpSheet({ id }: { id: string }) {
     <Sheet kind="clock" title={pump.title} foot={<button class="wide chief" disabled={all === undefined} onClick={() => void save()}>{pump.save(amount(all, local.value), !!leftMl && !!rightMl)}</button>}>
       <Tabs on={on} turn={turn} all={[{ key: 'left', name: sideName.left, value: amount(leftMl, local.value) || '–' }, { key: 'right', name: sideName.right, value: amount(rightMl, local.value) || '–' }]} />
       <p class="typed" aria-live="polite">{typed || <span class="none">{was === undefined ? '0' : showVolume(was, units).text}</span>} <small>{units.volume}</small></p>
-      <p class="aside" role="status">{wrong}</p>
+      <p class="aside" role="status">{wrong || pump.oneBottle}</p>
       <Pad press={press} point={units.volume === 'oz'} />
     </Sheet>
   )

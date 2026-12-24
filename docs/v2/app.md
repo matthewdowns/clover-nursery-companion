@@ -302,7 +302,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
 
-Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." It asks Clover, because a phone may not have heard of everything, and says "Not available offline" when it can't.
+Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." A feed that was deleted while it ran is "Breast feed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Not available offline" when it can't.
 
 ### The receipt
 
@@ -377,10 +377,10 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | **Breast** | Switching sides stays in the same feed (`switch`). An optional latch note |
 | **Bottle, tube** | Units are for display only: always send ml. Contents carry over. A tube feed looks equal to every other feed |
 | **Solids** | Foods as a list, and how it went. The app works out a first time. The reaction field always shows `reaction(country)` and the doctor's button, whatever is typed. US: "Trouble breathing or swallowing, swollen lips or tongue, or unusual sleepiness: call 911." The UK has its own words, with 999. Never "safe" `[REVIEW]` |
-| **Pump** | Left and right amounts, and whether it was kept |
+| **Pump** | Left and right amounts, or the total on one side if both went into one bottle, and whether the milk was stored for later |
 | **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows which colours are worth a call to the doctor, a line for each: white or light gray, and red or black like tar (`coloursWorthACall`). Picking one of them opens the phone numbers below `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
-| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. Up to 240 characters, as on every kind. What's written waits there if the sheet is closed halfway |
+| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. A new one says who else sees it: "Ash sees this too". Up to 240 characters, as on every kind. What's written waits there if the sheet is closed halfway |
 | **Custom** | A name the family gives, logged with a tap, a timer or a number and its unit. Up to 6, and crying, the one with a `symbol` |
 
 An entry can name [more than one child](#more-than-one-child).
@@ -461,12 +461,13 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **Forgotten:** after 1 hour for a feed or pump and 14 hours for a sleep, Today asks "Still feeding? Started 1 h ago". *Yes* keeps it quiet for 2 hours. *No* opens the entry, where its end can be set and *Delete* is. Clover never ends a timer by itself.
 - Elapsed time shows minutes, not seconds, counted by the clock from the start: at 12:43, a nap that began at 11:23 is 1 h 20 min, whatever the seconds say. The first minute lasts its 60 seconds.
 
-**Handoff,** in Family, tells the other parent what they need to take over. There's no rota and no total.
+**Handoff,** in More and in Family, tells the other parent what they need to take over. There's no rota and no total.
 
 1. Robin opens *Handoff*, can add a note, "There's a bottle in the fridge.", and taps *Hand off to Ash*.
 2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see it when they open the app, with the last feed, diaper and sleep", or "right away". After the tap it says "Handed off to Ash" and "Not accepted yet". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
 3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept handoff*.
-4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
+4. *Accept handoff* leaves the page open and says "You took over from Robin at 2:40 am" on *Done*.
+5. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
 
 **While you were away** is a note without a tap from anyone: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash logged a wet diaper at 12:51 pm", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the hours as a strip, with both ends and what its colours mean, then the newest 6 entries, then *Show all 10 entries*, then *Add several entries*. The note about the night opens the same page, called "Last night".
 

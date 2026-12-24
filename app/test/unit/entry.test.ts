@@ -12,11 +12,11 @@ import {
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
-import { changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
+import { changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, note, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
-import { ownTap, tapNames } from '../../src/words/more.ts'
-import { begun, saysNothing, type Local } from '../../src/words/time.ts'
+import { openNames, ownOpen, ownTap, tapNames } from '../../src/words/more.ts'
+import { begun, clockTime, saysNothing, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour] = [60, 3600]
@@ -165,6 +165,10 @@ test('the headline says what happened', () => {
   assert.equal(says(entry('solids', now, { foods: 'avocado, oats' })), 'Avocado, oats')
   assert.equal(says(entry('custom', now, { what: 'x', value: 5 }), us, { name: 'Drops', unit: 'ml' }), 'Drops, 5 ml')
   assert.equal(says(entry('medicine', now, { name: 'Vitamin D', amount: '400', unit: 'IU' })), 'Vitamin D, 400 IU')
+  // One that was deleted while it ran doesn't count on.
+  const deleted = (one: Entry) => says({ ...one, removed: true })
+  assert.equal(deleted(fed('r8', now - 8 * minute, true)), `Breast feed, started ${clockTime(now - 8 * minute, us)}`)
+  assert.equal(deleted(entry('sleep', now - 80 * minute, {}, { end: now })), 'Slept 1 h 20 min')
 })
 
 test('every kind has a headline, however little is known', () => {
@@ -234,6 +238,7 @@ test('foods are known by name, and a first time is noticed', () => {
 
 test('a button that saves at once says what it does', () => {
   for (const words of Object.values(tapNames)) assert.match(words, /^(Log|Start) /)
+  for (const words of [...Object.values(openNames), ownOpen('Formula scoops')]) assert.match(words, /^(Add|Send) /)
   assert.equal(ownTap('Walk', true, false), 'Start walk\u00a0timer')
   assert.equal(ownTap('Walk', true, true), 'End walk\u00a0timer')
   assert.equal(ownTap('Nail trim', false, false), 'Log nail trim')
@@ -257,6 +262,10 @@ test('a button that saves says how much, or what and when', () => {
   assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
   for (const words of [feedAsk.left, feedAsk.right]) assert.match(words, /^Start (left|right) side$/)
   for (const words of [feedAsk.bottle, feedAsk.tube]) assert.match(words, /^Log /)
+})
+
+test('a note says who else sees it', () => {
+  assert.deepEqual([note.seen(['Ash']), note.seen(['Jo', 'Ash']), note.seen([])], ['Ash sees this too', 'Jo and Ash see this too', false])
 })
 
 test('an hour and a half is short beside the other lengths', () => {

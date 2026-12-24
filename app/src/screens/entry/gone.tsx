@@ -41,7 +41,7 @@ export function Removed() {
       <ul>
         {all?.map((one) => (
           <li key={one.id}>
-            <span><b>{plain(headline(one, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined))}</b>{when(one.at, now.value, local.value)}<small>{gone.removed(nameOf(one.editedBy))}</small></span>
+            <span><b>{plain(headline(one, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined))}</b>{!one.running && when(one.at, now.value, local.value)}<small>{gone.removed(nameOf(one.editedBy))}</small></span>
             {back.has(one.id) ? <em>{gone.back}</em> : <button onClick={() => void putBack(one)}>{foot.putBack}</button>}
           </li>
         ))}
