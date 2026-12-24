@@ -136,7 +136,8 @@ function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix
   const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
   const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
     ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'Right', label: 'Change to right' } : { name: 'Left', label: 'Change to left' }) }] : []), { act: 'aBottle', name: 'Bottle', label: 'Change to bottle' }]
-    : plain.filter((one) => one !== undo)
+    // With "Same for Lark", Undo and End the row is full. Its page has the start too.
+    : plain.filter((one) => one !== undo && !(too && did === 'other' && entry.running && one.act !== 'endSleep'))
   // Who isn't awake yet by the log has "End sleep" there, and the other one has the same button in their own row.
   return [...first, ...(too && !first.some(({ act }) => act === 'endSleep') ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
 }

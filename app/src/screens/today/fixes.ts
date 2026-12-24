@@ -1,7 +1,8 @@
 // The receipt's fixes, and the question whether two phones wrote down the same thing
 import { batch, signal } from '@preact/signals'
-import { stepVolume, type Entry, type NewEntry, type Outcome, type Receipt as Undoing } from '../../core/index.ts'
+import { isFeed, stepVolume, type Entry, type NewEntry, type Outcome, type Receipt as Undoing } from '../../core/index.ts'
 import { turnTo } from '../../children.ts'
+import { alikeOf } from '../../day/children.ts'
 import { during, lastMilk, otherSide, sideOf } from '../../day/log.ts'
 import { canChange, childIn, clover, logFor, now, tick } from '../../state.ts'
 import { endsBack, startsBack, type FixAct } from '../../words/receipt.ts'
@@ -89,10 +90,10 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
 async function joinIn({ did }: Receipt, entry: Entry, number: number | undefined) {
   if (!number) return
   turnTo(number)
-  const { feeds, sleeps } = logFor(number)
+  const { feeds, sleeps, others } = logFor(number)
   const at = entry.at
   if (did === 'woke' || did === 'stopped') {
-    const theirs = during<Entry>(did === 'woke' ? sleeps : feeds, now.value)
+    const theirs = isFeed(entry.kind) || did === 'woke' ? during<Entry>(did === 'woke' ? sleeps : feeds, now.value) : alikeOf(entry, others).find((one) => one.running)
     if (theirs) await keep(did, clover.stop(theirs.id, Math.max(theirs.at, entry.end ?? now.value)))
     return
   }
@@ -102,7 +103,8 @@ async function joinIn({ did }: Receipt, entry: Entry, number: number | undefined
     const sides = entry.d.sides?.map((one) => ({ ...one, side: otherSide(one.side) }))
     await add(did, 'breast', { ...as, d: sides ? { sides } : {}, ...(sides ? { assumed: ['sides'] } : {}) })
   } else if (entry.kind === 'diaper') await add(did, 'diaper', { ...as, d: entry.d.what ? { what: entry.d.what } : {} })
-  else await add(did, entry.kind as 'bottle', { ...as, d: (entry as Entry<'bottle'>).d, assumed: Object.keys(entry.d) })
+  else if (entry.kind === 'bottle' || entry.kind === 'tube') await add(did, entry.kind as 'bottle', { ...as, d: (entry as Entry<'bottle'>).d, assumed: Object.keys(entry.d) })
+  else await add(did, entry.kind as 'custom', { ...as, d: entry.d as Entry<'custom'>['d'], ...(entry.note ? { note: entry.note } : {}) })
 }
 
 // ---- Questions ----

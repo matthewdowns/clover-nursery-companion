@@ -39,7 +39,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
   check('both are fed at once from two phones, and two that were mixed up trade', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     await Promise.all([tap(robin, /^Wren: Breastfeed/), tap(ash, /^Lark: Breastfeed/)])
-    await Promise.all([sees(robin, /Wren is feeding .*Right side/), sees(ash, /Lark is feeding .*Left side/)])
+    await Promise.all([sees(robin, /Wren: feeding .*Right side/), sees(ash, /Lark: feeding .*Left side/)])
     for (const one of [robin, ash]) await sees(one, /Wren feeding .* End feed Right side.*Lark feeding .* End feed Left side/)
     assert.deepEqual(await runs(api), ['1 right runs', '2 left runs'])
 
@@ -49,7 +49,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await sees(ash, /Swapped feeds: Wren and Lark/)
     await robin.page.waitForTimeout(1500)
     assert.deepEqual(await runs(api), ['1 left runs', '2 right runs'])
-    await sees(robin, /Wren is feeding .*Left side/)
+    await sees(robin, /Wren: feeding .*Left side/)
     assert.doesNotMatch(await words(robin), /wasn’t saved|Not saved|already running/)
 
     await tap(robin, /^Lark: End feed/)
@@ -65,7 +65,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await sees(ash, /Clover box is offline.*1\s+entry is only on this phone/s, 60_000) // Once the receipt has gone
     assert.deepEqual(await runs(api), [])
     ash.away(false)
-    await sees(robin, /Lark is feeding/, 30_000)
+    await sees(robin, /Lark: feeding/, 30_000)
     await sees(ash, /^(?!.*[Nn]ot synced).*Lark feeding .* End feed Left side/)
     assert.deepEqual(await runs(api), ['2 left runs'])
   })

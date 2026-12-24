@@ -107,7 +107,19 @@ test('“Lark too” is only offered for what Lark could have had, and hasn’t'
   assert.equal(can('other', entry('sleep', { at: minutes(200), end: minutes(100) })), true)
   assert.equal(can('other', entry('sleep', { at: minutes(200), end: minutes(100) }), entry('sleep', { at: minutes(120), end: minutes(20) })), false)
   assert.equal(can('other', breast('left', 60, 40)), true)
-  for (const kind of ['medicine', 'temperature', 'growth', 'note']) assert.equal(can('other', entry(kind, { at: now })), false)
+  // What they do together, or what's true for both
+  for (const kind of ['bath', 'tummy', 'note']) {
+    assert.equal(can('other', entry(kind, { at: now })), true, kind)
+    assert.equal(can('other', entry(kind, { at: now }), entry(kind, { at: minutes(5) })), false, kind)
+  }
+  const walk = (more: object = {}, what = 'walk') => entry('custom', { at: now, running: true, d: { what }, ...more })
+  assert.equal(can('other', walk()), true)
+  assert.equal(can('other', walk(), walk({ at: minutes(90) })), false)
+  assert.equal(can('other', walk(), walk({}, 'crying')), true)
+  assert.equal(can('stopped', walk({ at: minutes(20), end: now, running: undefined }), walk({ at: minutes(20) })), true)
+  assert.equal(can('stopped', walk({ at: minutes(20), end: now, running: undefined })), false)
+  assert.equal(can('other', walk({ d: { what: 'milliliters', value: 5 } })), false)
+  for (const kind of ['medicine', 'temperature', 'growth']) assert.equal(can('other', entry(kind, { at: now })), false)
 })
 
 // ---- What stands there ----

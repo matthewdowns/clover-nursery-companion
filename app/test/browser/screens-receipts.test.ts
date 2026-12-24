@@ -188,6 +188,22 @@ describe('what was just logged', { concurrency: 6 }, () => {
       await press('Wren: End feed')
       assert.deepEqual((await has(page)).sort(), ['bottle 104', 'breast'])
     }))
+    test(`what twins do together takes one more tap, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+      await open(page, 'twins')
+      for (const [name, title, one, other] of [['Log bath', 'Bath', 'Lark', 'Wren'], ['Start tummy time', 'Tummy time started', 'Wren', 'Lark']] as const) {
+        await tap(page, 'More')
+        await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+        await says(page, `${one}: ${title}`)
+        await page.waitForTimeout(400)
+        const row = await receipt(page).evaluate((all) => new Set([...all.querySelectorAll('button:not(.about)')].map((one) => Math.round(one.getBoundingClientRect().top))).size)
+        assert.equal(row, 1, `${title}: its buttons stand in one row`)
+        await receipt(page).getByRole('button', { name: `Same for ${other}` }).click()
+        await says(page, `${other}: ${title}`)
+        await page.waitForTimeout(400)
+        assert.equal(await receipt(page).getByRole('button', { name: /^Same for/ }).count(), 0)
+      }
+      assert.deepEqual((await has(page)).sort(), ['bath', 'bath', 'tummy', 'tummy'])
+    }))
     test(`on a low phone the receipt has the other ways to feed a twin, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 320, height: 568 }, async (page) => {
       await open(page, 'twins')
       assert.equal(await page.getByRole('button', { name: /^Wren: Log .*bottle/ }).count(), 0)
