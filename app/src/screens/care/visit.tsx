@@ -11,6 +11,7 @@ import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { details, lower, title } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
+import { bothOf } from '../days/day.ts'
 import { other } from '../today/acts.ts'
 import { change } from './acts.ts'
 import { After } from './after.tsx'
@@ -50,6 +51,7 @@ function ForDoctor() {
     void change(one.id, { d: { question: isAsked(one) || null } })
   }
   const questions = [...unasked, ...asked.filter(isAsked)].sort((a, b) => a.at - b.at)
+  const said = (one: Entry) => [bothOf(one) && words.about(bothOf(one)), isAsked(one) && words.asked].filter(Boolean).join('. ')
 
   return (
     <Sheet
@@ -71,7 +73,7 @@ function ForDoctor() {
               <li key={one.id}>
                 <button role="checkbox" aria-checked={isAsked(one)} onClick={() => tickOff(one)}>
                   <span class="tick"><Icon name="check" size={18} width={3} /></span>
-                  <span><span class="question">{one.note}</span>{isAsked(one) && <small>{words.asked}</small>}</span>
+                  <span><span class="question">{one.note}</span>{said(one) && <small>{said(one)}</small>}</span>
                 </button>
               </li>
             ))}

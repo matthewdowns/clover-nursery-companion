@@ -522,7 +522,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the page for the doctor. Each has the same switch on top, and the name wherever somebody might print or show it. *What to expect* is about whoever is new, and *Parent support* about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and a helper's own entries, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 
-**The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
+**The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, handoffs, people and settings. A note, a question for the doctor or a crying spell is about a child, as a feed is. What was saved before the second child came belongs to the first, whom Clover never names. The drawing of Clover has both names on its planter, if they fit.
 
 **Family** is about all of them: "Wren and Lark, 11 weeks", counted since everyone was here. *Handoff* has the three facts of each side by side under their names, and says whose medicine that was. A letter is to one of them. A milestone or a photo can belong to both.
 

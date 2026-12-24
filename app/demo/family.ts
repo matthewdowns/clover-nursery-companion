@@ -193,6 +193,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
       firstDay('growth', time, { ...more, grams: grams(ounces - (child?.[0] === 2 ? 7 : 0)) }, child ? { child } : {})
     }
   }
+  const all = twins ? { child: [1, 2] } : {}
   const smile = firstDay('first', on(age - 43, 15.6), { title: 'First smile' }, { note: 'On the changing table, while Ash was singing.' })
   if (!twins) {
     firstDay('photo', smile.at, { on: smile.id, file: photos.morning })
@@ -200,10 +201,10 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
   }
   keep('first', on(3, 11.2), 2, { title: 'Found their own hands' }, { note: 'Can’t stop looking at them.' })
   keep('temperature', on(5, 18.3), 1, metric ? { value: 36.8, unit: 'C', how: 'underarm' } : { value: 98.4, unit: 'F', how: 'underarm' })
-  keep('note', on(9, 9.8), 2, { pinned: true }, { note: 'Spare clothes are in the second drawer now.' })
-  keep('note', on(6, 13.4), 1, { question: true }, { note: 'When do we move up a bottle size?' })
-  keep('note', on(2, 20.6), 1, { question: true }, { note: 'Are 40-minute naps okay?' })
-  keep('note', on(4, 12.1), 1, {}, { note: 'Up twice after 3 am. Maybe a growth spurt?' })
+  keep('note', on(9, 9.8), 2, { pinned: true }, { ...all, note: 'Spare clothes are in the second drawer now.' })
+  keep('note', on(6, 13.4), 1, { question: true }, { ...all, note: 'When do we move up a bottle size?' })
+  keep('note', on(2, 20.6), 1, { question: true }, { ...all, note: 'Are 40-minute naps okay?' })
+  keep('note', on(4, 12.1), 1, {}, { ...all, note: 'Up twice after 3 am. Maybe a growth spurt?' })
   keep('letter', on(10, 21.2), 1, {
     text: 'Dear Wren, you held my finger all through breakfast today. You smile whenever Ash walks in, and you hate the car seat. I’m writing it down so we remember. Love, Robin',
     to: 'Wren', opens: on(age - 365, 8),

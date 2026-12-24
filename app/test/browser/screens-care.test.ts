@@ -68,6 +68,23 @@ describe('Health', { concurrency: 4 }, () => {
     await is(false)
   }))
 
+  // Clover never names the first child, and what came without a name stood on every child's page.
+  test('with twins, a question stands only on the page of whoever it’s about', () => visit(phone, async (page) => {
+    await open(page, 'doctor', 'twins')
+    const question = sheet(page).getByRole('checkbox', { name: 'Is the rash on her arm okay?' })
+    const turnTo = (name: string) => sheet(page).getByRole('radio', { name }).locator('xpath=..').tap()
+    await turnTo('Wren')
+    await sheet(page).getByLabel('New question').fill('Is the rash on her arm okay?')
+    await sheet(page).getByRole('button', { name: 'Add question' }).tap()
+    await question.waitFor()
+    await sheet(page).getByRole('checkbox', { name: 'When do we move up a bottle size? About Wren and Lark' }).waitFor()
+    await turnTo('Lark')
+    await sheet(page).getByRole('checkbox', { name: 'When do we move up a bottle size? About Wren and Lark' }).waitFor()
+    assert.equal(await question.count(), 0)
+    await turnTo('Wren')
+    await question.waitFor()
+  }))
+
   for (const look of tested) test(`where and when a weight is from need no scrolling on a small phone in ${look}`, () => visit({ look, width: 390, height: 664 }, async (page) => {
     await open(page, 'growth/new')
     assert.equal(await sheet(page).locator('.body').evaluate((el) => el.scrollHeight - el.clientHeight), 0)

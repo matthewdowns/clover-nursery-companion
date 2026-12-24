@@ -19,11 +19,11 @@ const daily = new Set<Kind>([
   'breast', 'bottle', 'tube', 'solids', 'pump', 'diaper', 'sleep', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'custom', 'growth', 'first', 'visit',
 ])
 
-// Milk for later is everybody's, and so is what the parents send each other, who the children are, and a note or an item
-// that names no child.
+// Milk for later is everybody's, and so is what the parents send each other, and who the children are. Clover leaves out
+// the first child, so a note without one is theirs, like any other entry.
 // With more than one child, the app always names whose it is.
 export const ofUsAll: ReadonlySet<string> = new Set<Kind>(['pump', 'heart', 'turn', 'child'])
-export const isFamilys = (one: Entry) => ofUsAll.has(one.kind) || (!one.child && (one.kind === 'note' || one.kind === 'custom'))
+export const isFamilys = (one: Entry) => ofUsAll.has(one.kind)
 
 export const isOfDays = (one: Entry) => !one.removed && daily.has(one.kind)
 export const isDaily = (one: Entry, child: number) => isOfDays(one) && (isFamilys(one) || childrenOf(one).includes(child))

@@ -13,7 +13,7 @@ import { upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
 import { clockTime } from '../../words/time.ts'
 import { dateOf } from './calendar.ts'
-import { bothOf, itemOf, whoIn, whoOf } from './day.ts'
+import { itemOf, whoIn, whoOf } from './day.ts'
 import { marked, matches, sentencesOf, wordsIn } from './find.ts'
 import { dayNumber, lit } from './model.ts'
 
@@ -122,7 +122,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
         <span>
           {name && <><b><Marked text={name} /></b><Small all={[more, timed.has(one.kind) ? clockTime(one.at, local.value) : '']} /></>}
           {said.map((text) => <q key={text}><Marked text={text} /></q>)}
-          <Small below={one.kind === 'first' || said.length > 0} all={[bothOf(one) || whose(one), name ? '' : more, whoOf(one)]} />
+          <Small below={one.kind === 'first' || said.length > 0} all={[whose(one), name ? '' : more, whoOf(one)]} />
         </span>
         <Icon name="later" size={16} width={2.4} />
       </button>

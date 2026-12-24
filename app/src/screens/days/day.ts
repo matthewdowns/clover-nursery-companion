@@ -1,7 +1,7 @@
 // What the page says about one day
 import { computed } from '@preact/signals'
 import { childrenOf, type Entry, type Kind } from '../../core/index.ts'
-import { nameOfChild, names, several, whose } from '../../children.ts'
+import { nameOfChild, several, whose } from '../../children.ts'
 import { countFeeds, joined, logOf } from '../../day/log.ts'
 import { child, children, clover, entries, items, local, log, me, nameOf, night, now, off, people, said } from '../../state.ts'
 import { place } from '../../ui/route.ts'
@@ -59,7 +59,7 @@ const whoDid = (one: Entry) => (one.kind === 'medicine' ? one.d.givenBy : undefi
 export const whoIn = (one: Entry) => nameOf(whoDid(one))
 export const whoOf = (one: Entry) => (people.value.length > 1 ? byWhom(whoIn(one), whoDid(one) === me.value) : '')
 // Whose it is besides whoever is in view
-export const bothOf = (one: Entry) => (!several.value ? '' : one.kind === 'note' || one.kind === 'custom' || childrenOf(one).length > 1 ? whose(one) || names.value : '')
+export const bothOf = (one: Entry) => (childrenOf(one).length > 1 ? whose(one) : '')
 
 // ---- What's usual ----
 
