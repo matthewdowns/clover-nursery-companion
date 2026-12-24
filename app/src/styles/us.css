@@ -105,7 +105,7 @@
 [data-look=blocks] .us .chips label:has(:checked) { background: var(--main); color: var(--main-ink); }
 [data-look=blocks] .us .them { --disc: var(--main); --tile: color-mix(in srgb, var(--on) 13%, transparent); --tile-ink: var(--on); }
 [data-look=blocks] .sheet.us { background: var(--page); }
-[data-look=blocks] .sheet.us > .body { padding: 5px 5px calc(5px + var(--bottom)); display: grid; gap: 5px; grid-template: 'them them' minmax(max-content, 1fr) 'kept you' auto / 1fr 1fr; color: var(--on); }
+[data-look=blocks] .sheet.us > .body { padding: 5px 5px calc(5px + var(--bottom)); display: grid; gap: 5px; grid-template: 'them them' minmax(max-content, 1fr) 'kept you' max-content / 1fr 1fr; color: var(--on); }
 [data-look=blocks] .sheet.us > header { padding: 14px 14px 0 22px; color: var(--on); }
 [data-look=blocks] .sheet.us > header :is(h2, .whom) { font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; }
 [data-look=blocks] .sheet.us > header .shut { background: color-mix(in srgb, var(--on) 13%, transparent); color: var(--on); }
@@ -119,7 +119,9 @@
 .us .them .buttons { grid-template-columns: 1.7fr 1fr; }
 .us .them .buttons:not(:has(:nth-child(2))), [data-size=large] .us .them .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .them .buttons button { min-height: calc(var(--keys) + 4px); padding: 4px 8px; border-radius: 31px; gap: 8px; white-space: normal; text-wrap: balance; line-height: 1.15; }
+.us .kept .mail { font-size: min(calc(17 * var(--px)), 6vw); } /* The tile is half as wide as the phone. */
 .us .kept .buttons { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.us .kept .buttons button { font-size: min(calc(17 * var(--px)), 5.8vw); }
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
