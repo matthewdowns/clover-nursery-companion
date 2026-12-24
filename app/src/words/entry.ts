@@ -166,9 +166,9 @@ export const note = {
 // ---- Several at once ----
 
 export const catchUp = {
-  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time', at: (time: string) => `Add at ${time}`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel',
+  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time. Each box is 15\u00a0minutes.', at: (time: string) => `Add at ${time}`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel this sleep',
   put: { left: 'Left side', right: 'Right side', bottle: 'Bottle', tube: 'Tube', sleep: 'Sleep', wet: 'Wet', dirty: 'Dirty', both: 'Wet + dirty' },
-  sides: 'L + R', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
+  sides: 'Both sides', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
 }
 
 // ---- What was removed ----

@@ -98,6 +98,9 @@ export function totals({ feeds, shares, diapers, slept, longest }: Sums, local: 
 export const dayLabel = (from: number, ago: number, all: string[], count: number, ahead: boolean, local: Local) =>
   [!ago || (ago === 1 && !ahead) ? `${dayName(from, ago, ahead, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : 'nothing logged'])].join(', ')
 
+// The page for the doctor has them all.
+export const toAverages = 'Show daily averages'
+
 export const oneFeed = 'Feeds less than 30\u00a0min apart count as one'
 export const lately = (minutes: number) => `Fed about every ${tied(long(minutes))} in the last 24\u00a0hours`
 

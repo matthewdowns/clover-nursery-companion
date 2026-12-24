@@ -7,7 +7,7 @@ import { child, family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { Strip } from '../../ui/strip.tsx'
-import { addTo, dateLine, dayName, fetching, nightBefore, notHere, nothing, oneFeed, type Sum } from '../../words/days.ts'
+import { addTo, dateLine, dayName, fetching, nightBefore, notHere, nothing, oneFeed, toAverages, type Sum } from '../../words/days.ts'
 import { gone } from '../../words/entry.ts'
 import { age } from '../../words/time.ts'
 import { KeepThis } from '../book/keep.tsx'
@@ -79,6 +79,7 @@ export function Picked() {
         {!ago && n > first.value && <button class="quiet" onClick={() => pick(n - 1)}>{nightBefore(day, ahead.value, local.value)}</button>}
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
         <KeepThis n={n} empty={!countOn(n)} />
+        {!ago && n > first.value && <button class="quiet" onClick={() => open('doctor')}>{toAverages}</button>}
         <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>
       </div>
     </section>

@@ -80,6 +80,8 @@ export function CatchUp({ id }: { id: string }) {
     turn(at)
   }
 
+  const asleep = (at: number) => sleptIn(its.sleeps, at, time) || (from !== undefined && at === from)
+  const isNap = (at: number) => asleep(at) && !startedIn(logged, at).length
   const inside = on === undefined ? [] : [...startedIn(logged, on), ...its.sleeps.filter((one) => sleptIn([one], on, time))]
   return (
     <Sheet
@@ -120,13 +122,14 @@ export function CatchUp({ id }: { id: string }) {
               {[0, 1, 2, 3].map((i) => {
                 const at = hour + i * quarter
                 const here = startedIn(logged, at)
-                const slept = sleptIn(its.sleeps, at, time) || (from !== undefined && at === from)
+                const slept = asleep(at)
                 return (
                   <button
                     key={at} class={`cell ${slept ? 'slept' : ''}`} disabled={at > time} aria-pressed={on === at} onClick={() => tap(at)}
                   >
                     <span class="unseen">{[clockTime(at, local.value), ...here.map((one) => plain(headline(one, time, local.value))), slept ? say.put.sleep : ''].filter(Boolean).join('. ')}</span>
                     {here.map((one) => <i key={one.id} class={tone(one)} aria-hidden="true">{short(one)}</i>)}
+                    {isNap(at) && (at === hours.current[0] || !isNap(at - quarter)) && <i aria-hidden="true">{say.put.sleep}</i>}
                   </button>
                 )
               })}
