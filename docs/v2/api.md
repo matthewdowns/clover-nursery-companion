@@ -75,7 +75,7 @@ Answers anybody, so it says nothing about the family.
 - **`state`** is `starting` for a moment after a restart, then `ready`. `erasing` means a parent has started over and it isn't done yet. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
 - **`claimed`** is true once the first phone has used its token or any entry exists, and null while Clover is starting.
 - **`utc`** is null until Clover knows the time. **`addresses`** is empty while it isn't on your Wi-Fi.
-- **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
+- **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie for 400 days. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
 - **`ended: true`** appears when this phone's time as a helper is up.
 
 ### `POST join`
