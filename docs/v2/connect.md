@@ -144,7 +144,7 @@ There's no key on the stickers. Another Android phone needs steps 1 to 3, and th
 
 ## Home Assistant
 
-[Home Assistant](https://www.home-assistant.io) is free software that runs a smart home on a small computer in your house. It finds Clover by itself. Then it shows the room, the last feed and who's asleep, works the flowers, and has a button for each word above. Its own voice assistant answers "When did Wren last eat?" with nothing to set up.
+[Home Assistant](https://www.home-assistant.io) is free software that runs a smart home on a small computer in your house. It finds Clover by itself. Then it shows the room, the last feed and who's asleep, works the flowers, and has buttons for feeds, diapers and sleep. Its own voice assistant answers "When did Wren last eat?" with nothing to set up.
 
 [Clover in Home Assistant](home-assistant.md) has each step, four automations to copy, and the way on to Apple Home, Google Home and Alexa.
 
