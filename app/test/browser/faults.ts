@@ -170,14 +170,15 @@ async function measured(page: Page, within: string) {
       while (box && getComputedStyle(box).overflowY === 'visible') box = box.parentElement
       const room = box?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight }
       for (const { left, top, right, bottom } of range.getClientRects()) {
-        const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x
-        let high = Math.min(innerHeight, bottom) - y
+        const x = Math.max(0, left), wide = Math.min(innerWidth, right) - x
+        let y = Math.max(0, top), high = Math.min(innerHeight, bottom) - y
         const bare = (down: number) => {
           const over = document.elementFromPoint(x + wide / 2, y + down)
           return !!over && (el.contains(over) || over.contains(el)) && y + down > room.top && y + down < room.bottom
         }
         if (wide <= 2 || high <= 2 || !bare(high / 2)) continue
-        while (high > 2 && !bare(high - 1)) high-- // The tabs may lie over the lower part of it.
+        while (high > 2 && !bare(high - 1)) high-- // The tabs may lie over the lower part of it, and whose table it is over the upper one.
+        while (high > 2 && !bare(1)) { y++; high-- }
         if (fades.some((one) => y + high > one.from && top < one.top && left < one.right && right > one.left) && goesOn(el)) continue
         found.push({ text: text.slice(0, 40), ink: style.color, there, large, at: [x, y, wide, high] })
       }
