@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
+import type { Demo } from '../../demo/open.ts'
 import { demo, open, screens, tested, times, visit } from './demo.ts'
 import { unseen } from './faults.ts'
 import { patience } from './phone.ts'
@@ -57,5 +58,22 @@ describe('the focus', { concurrency: 3 }, () => {
       if (typeof then === 'string' ? now !== then : !then.test(now)) wrong.push(`${address || 'today'} (${state}), ${keys.join(', ')}: the focus is at "${now}"`)
     }
     assert.ok(!wrong.length, wrong.join('\n'))
+  }))
+
+  test('keeps what was just saved in its place', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
+    await start(page, 'busy')
+    await page.getByRole('button', { name: /^Wet/ }).first().press('Enter')
+    const undo = page.getByRole('button', { name: 'Undo' })
+    const later = () => page.evaluate(() => {
+      const now = performance.now.bind(performance)
+      performance.now = () => now() + 25_000
+      return (window.demo as unknown as Demo).move(25)
+    })
+    await undo.focus()
+    await later()
+    assert.equal(await undo.count(), 1)
+    await page.getByRole('button', { name: 'More' }).focus()
+    await later()
+    await undo.waitFor({ state: 'detached' })
   }))
 })

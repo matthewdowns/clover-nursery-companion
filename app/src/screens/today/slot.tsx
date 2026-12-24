@@ -33,6 +33,9 @@ type Shown =
 const icons: Partial<Record<Kind, IconName>> = { pump: 'pump', bath: 'bath', tummy: 'tummy' }
 
 const younger = (made: number, seconds: number) => performance.now() - made < seconds * 1000
+// What was just saved gives way to something else after a while, but not while someone is at it with the keyboard or a mouse.
+const isAt = () => !!document.querySelector(`[data-own]:is(:has(:focus-visible)${matchMedia('(hover: hover)').matches ? ', :hover' : ''})`)
+const stays = (one: { made: number }) => younger(one.made, 10) || isAt()
 // Whose it is, as long as that isn't clear by itself
 const itsName = () => (several.value ? nameInView.value : '')
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
@@ -45,7 +48,7 @@ export const shown = computed((): Shown | undefined => {
   // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
   if (theirs) return { is: 'same', theirs }
-  if (mine && isNew.value && younger(mine.made, 10)) return { is: 'receipt' }
+  if (mine && (isNew.value ? stays(mine) : isAt())) return { is: 'receipt' }
 
   const held = clover.held.value[0]
   const job = clover.restorer.state.value
@@ -79,7 +82,7 @@ export const empty = computed(() => !opening.value && !shown.value)
 // Away from Today, only what someone just did shows, above the tabs and for a while.
 const passing = computed(() => {
   const what = shown.value
-  const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && younger(receipt.value!.made, 10))
+  const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && stays(receipt.value!))
   return now ? what : undefined
 })
 // On a sheet, only what came from another one above it: `since` that covered this one.
@@ -274,7 +277,7 @@ function Receipt() {
   const opens = !receipt.value?.removed && canChange(entry)
   const text = <><b>{title}{opens && <More />}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
   return (
-    <div class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
+    <div data-own class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
       {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button> : <p>{text}</p>}
       {fixes.map((one) => (
