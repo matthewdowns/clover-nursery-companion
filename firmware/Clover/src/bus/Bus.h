@@ -69,7 +69,6 @@ class Bus {
 
  private:
   I2c result(uint8_t wireError);
-  I2c stopped();
   void start();
   void checkLines(uint32_t now);
   void scanSome();

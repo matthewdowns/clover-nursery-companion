@@ -2550,10 +2550,11 @@ void toldTests() {
     // The build's, until it's told
     assert(clover.cable("device") == 200 && clover.says(R"("plates":[1,6,1,6],"byteOrder":"GRBW")"));
     assert(clover.says(R"("hostname":"clover")") && clover.says(R"("quietHours":"19:00-07:00")"));
-    assert(clover.says(R"("darkLux":5,"lightLux":15)") && clover.says(R"("nightLimitPercent":7)"));
+    assert(clover.says(R"("darkLux":5,"lightLux":15,"temperatureOffsetC":0)") && clover.says(R"("nightLimitPercent":7)"));
     assert(clover.says(R"("lightsKnown":true,"restart":false)") && !board::nvs.count(told));
 
-    const string all = "device {\"lights\":{" + lamps + R"(,"nightLimitPercent":5},"room":{"darkLux":2.5,"lightLux":20},)"
+    const string all = "device {\"lights\":{" + lamps + R"(,"nightLimitPercent":5},)"
+                       R"("room":{"darkLux":2.5,"lightLux":20,"temperatureOffsetC":-1.5},)"
                        R"("time":{"timezone":"GMT0BST,M3.5.0/1,M10.5.0","quietHours":"20:30-06:15"},)"
                        R"("network":{"hostname":"nursery","hotspotName":"Our \"Clover\"","hotspotPassword":"fern \\ wren"}})";
     assert(clover.cable(all) == 200 && clover.says(lamps.c_str()) && clover.says(R"("restart":true)"));
@@ -2562,6 +2563,7 @@ void toldTests() {
     assert(strcmp(clover.fittings.values().lights.byteOrder, "GRBW") == 0);
     assert(strcmp(clover.fittings.values().hostname, "clover") == 0);
     assert(clover.settings.values()[Setting::DarkLux] == 25 && clover.settings.values()[Setting::NightLimitPercent] == 5);
+    assert(clover.settings.values()[Setting::TemperatureOffsetC] == -15);
   }
   {
     Board clover;
@@ -2598,7 +2600,8 @@ void toldTests() {
            R"("network":{"hostname":"abcdefghijklmnopqrstuvwxyz012345"})", R"("network":{"hotspotName":""})",
            R"("network":{"hotspotName":"Clöver"})", R"("network":{"hotspotPassword":"seven77"})",
            R"("network":{"hotspotPassword":null})", R"("network":{"wifi":"Home"})", R"("network":null)", R"("lights":[])",
-           R"("room":{"darkLux":15})", R"("room":{"lightLux":1000.5})", R"("time":{"timezone":"London"})",
+           R"("room":{"darkLux":15})", R"("room":{"lightLux":1000.5})", R"("room":{"temperatureOffsetC":10.1})",
+           R"("time":{"timezone":"London"})",
            R"("time":{"quietHours":"24:00-07:00"})", R"("time":{"quietHours":"19:00 07:00"})",
            R"("time":{"quietHours":"19:60-07:00"})", R"("garden":{"gnomes":7})",
        }) {

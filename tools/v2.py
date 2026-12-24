@@ -191,6 +191,9 @@ def device_header(path, password=None, public=False):
             fail(f"{name} must be a number of lux above 0, up to 1000")
     if dark >= light:
         fail("room.darkLux must be below room.lightLux")
+    offset = room["temperatureOffsetC"]
+    if isinstance(offset, bool) or not isinstance(offset, (int, float)) or not -10 <= offset <= 10:
+        fail("room.temperatureOffsetC must be a number of degrees from -10 to 10")
     zone = clock["timezone"]
     if not isinstance(zone, str) or len(zone) > 60 or not TZ.fullmatch(zone):
         fail('time.timezone must be a POSIX timezone, such as "UTC0" or "CST6CDT,M3.2.0,M11.1.0"')
@@ -233,6 +236,7 @@ constexpr uint8_t nightLimitPercent = {night};  // Of the cap, while the room is
 
 constexpr float darkLux = {float(dark)!r}f;
 constexpr float lightLux = {float(light)!r}f;
+constexpr float temperatureOffsetC = {float(offset)!r}f;  // Added to what the sensor reads
 
 constexpr const char* posixTimezone = "{zone}";
 // Quiet hours in local time, as minutes after midnight. The night limit applies between them.

@@ -66,7 +66,7 @@ The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to
 | Capacitor packs: 100 nF ceramic, and 100 µF 16 V | 1 each | 3.90 | Adafruit [100 nF](https://www.adafruit.com/product/753), [100 µF](https://www.adafruit.com/product/2193) |
 | 26 AWG silicone wire, 2 m each: orange, black, white, blue | 1 each | 3.80 | Adafruit [orange](https://www.adafruit.com/product/1883), [black](https://www.adafruit.com/product/1881), [white](https://www.adafruit.com/product/1882), [blue](https://www.adafruit.com/product/1878) |
 | M2 × 6 mm self-tapping screws, pack of 100. Clover uses 18. | 1 | 5.89 | [Amazon](https://www.amazon.com/dp/B0FJDKDFL6) |
-| **White** PETG filament, 1 kg. Clover uses about 110 g. White alone can print every part. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
+| **White** PETG filament, 1 kg. Clover uses about 100 g. White alone can print every part. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
 | Cord cover | 1 | 8.99 | [Amazon](https://www.amazon.com/dp/B07D8WVJWF) |
 | Two #8 wall screws with anchors, one cable tie up to 2.5 mm wide, a little black foam or tape | - | 3.00 | Hardware shop. This is an allowance, not a price. |
 
@@ -494,10 +494,10 @@ Three of them use a separate program, the **bench test**. It can force the light
 | --- | --- | --- |
 | **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
 | **Supply at full load** | Bench test on the wall charger: `band 5`, open the console again, then `supply` and `yes`. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V**. `status` said 5 GHz, and the Wi-Fi traffic never stopped. |
-| **One hour at the cap** | Bench test, in the finished housing, both skins on: `cap`, then `yes`. Tape the probe where the skin feels warmest. | **45 °C or less** after an hour, and no longer rising |
+| **One hour at the cap** | Bench test, in the finished housing, with the arch and the planter on: `cap`, then `yes`. Tape the probe where the outside feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
 | **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
-| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. `temperatureOffsetC` corrects it. |
+| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If Clover reads 1.2 °C too much, `api device {"room":{"temperatureOffsetC":-1.2}}` in the monitor corrects it. |
 | **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
 | **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It tells them apart, and the flowers don't fool it |
 
@@ -507,11 +507,11 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 **To light the flowers with the normal firmware,** type `lights colour 255 255 255 255` from a computer, or use [`POST lights`](api.md#lights) on the wall charger. Do it in a lit room, outside quiet hours, or the night limit holds them down.
 
-**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz Wi-Fi only, or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may let go of the 5 V at up to about 4.7 V, and Clover would restart.
+**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz only (in the app: Settings, Clover itself, Wi-Fi), or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may let go of the 5 V at up to about 4.7 V, and Clover would restart.
 
 **What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
-Unplug at once if anything smells, softens or changes shape, or if the skin reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
+Unplug at once if anything smells, softens or changes shape, or if the outside reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
 
 ## If something is wrong
 

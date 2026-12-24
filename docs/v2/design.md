@@ -27,7 +27,7 @@ The app has [principles of its own](app.md#promise-and-principles).
 
 ## Decisions
 
-- **Three looks:** the app has Hills, Bloom and Blocks, and each phone picks its own. Every other screen has one layout, and takes its letters, colours and corners from the look.
+- **Three looks:** the app has Hills, Bloom and Blocks, and each phone picks its own. Each draws the day, the weeks and the graphs its own way. Everything else has one layout, and takes its letters, colours and corners from the look.
 - **Edited text stays.** Only a removed entry's text is erased, in all its versions. An edited entry keeps its history, which is what undo and "who changed this" read. To erase words for good, remove the entry and write it again.
 - **Names stay.** A removed person, child or item of a family's own keeps its name, because other entries still show it. The family's shared settings, such as contacts, aren't erased either.
 - **First paint and photos:** the pages' security policy lets in `blob:` images, for photos. What picks day or night before the first paint is a small script inside the page, named by its hash. Nothing else may be inline. Nothing comes from another site.
