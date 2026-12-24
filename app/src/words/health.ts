@@ -48,18 +48,18 @@ const nhs = site('GB', 'the NHS', 'https://www.nhs.uk/')
 
 const us = {
   fever: checker('Fever (0-12 Months)', 'Fever+(0-12+Months)', '2026-12-24'),
-  feverBaby: aap('Fever and Your Baby', 'health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx', '2026-12-23'),
-  feverCall: aap('Fever: When to Call the Pediatrician', 'health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx', '2026-12-23'),
+  feverBaby: aap('Fever and Your Baby', 'health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx', '2026-12-24'),
+  feverCall: aap('Fever: When to Call the Pediatrician', 'health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx', '2026-12-24'),
   newborn: checker('Newborn Illness', 'Newborn+Illness+-+How+to+Recognize', '2026-12-24'),
   poison: site('US', 'Poison Control', 'https://www.poison.org/')('Get help for a poisoning', 'need-immediate-assistance', '2026-12-24'),
   poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-24'),
   poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-24'),
   poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-24'),
   dehydration: aap('Signs of Dehydration in Infants & Children', 'health-issues/injuries-emergencies/Pages/dehydration.aspx', '2026-12-24'),
-  allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-23'),
+  allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-24'),
   safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-24'),
   sleepPolicy: site('US', 'the American Academy of Pediatrics', 'https://doi.org/')('Sleep-Related Infant Deaths: Updated 2022 Recommendations', '10.1542/peds.2022-057990', '2026-12-23'),
-  calming: aap('How to Calm a Fussy Baby', 'ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx', '2026-12-23'),
+  calming: aap('How to Calm a Fussy Baby', 'ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx', '2026-12-24'),
   mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-24'),
   enoughMilk: aap('How to Tell if Your Breastfed Baby is Getting Enough Milk', 'ages-stages/baby/breastfeeding/Pages/How-to-Tell-if-Baby-is-Getting-Enough-Milk.aspx', '2026-12-24'),
   colostrum: aap('Colostrum: Your Baby’s First Meal', 'ages-stages/baby/breastfeeding/Pages/Colostrum-Your-Babys-First-Meal.aspx', '2026-12-24'),
@@ -78,22 +78,22 @@ const us = {
   jaundiced: checker('Jaundiced Newborn', 'Jaundiced+Newborn', '2026-12-24'),
   cord: aap('Umbilical Cord Care in Newborns', 'ages-stages/baby/bathing-skin-care/Pages/Umbilical-Cord-Care.aspx', '2026-12-24'),
   depression: site('US', 'the Office on Women’s Health', 'https://womenshealth.gov/')('Postpartum depression', 'mental-health/mental-health-conditions/postpartum-depression', '2026-12-24'),
-  psi: site('US', 'Postpartum Support International', 'https://postpartum.net/')('PSI HelpLine', 'get-help/psi-helpline/', '2026-12-23'),
-  lifeline: site('US', 'the 988 Lifeline', 'https://988lifeline.org/')('988 Suicide & Crisis Lifeline', '', '2026-12-23'),
+  psi: site('US', 'Postpartum Support International', 'https://postpartum.net/')('PSI HelpLine', 'get-help/psi-helpline/', '2026-12-24'),
+  lifeline: site('US', 'the 988 Lifeline', 'https://988lifeline.org/')('988 Suicide & Crisis Lifeline', '', '2026-12-24'),
 }
 
 const uk = {
   urgent: nhs('When to get urgent medical help for babies and children under 5', 'baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/', '2026-12-24'),
-  fever: nhs('High temperature (fever) in children', 'symptoms/fever-in-children/', '2026-12-23'),
-  menB: nhs('MenB vaccine for children', 'vaccinations/menb-vaccine-for-children/', '2026-12-23'),
-  paracetamol: nhs('Paracetamol for children', 'medicines/paracetamol-for-children/', '2026-12-23'),
-  poisoning: nhs('Poisoning', 'conditions/poisoning/', '2026-12-23'),
+  fever: nhs('High temperature (fever) in children', 'symptoms/fever-in-children/', '2026-12-24'),
+  menB: nhs('MenB vaccine for children', 'vaccinations/menb-vaccine-for-children/', '2026-12-24'),
+  paracetamol: nhs('Paracetamol for children', 'medicines/paracetamol-for-children/', '2026-12-24'),
+  poisoning: nhs('Poisoning', 'conditions/poisoning/', '2026-12-24'),
   nappies: nhs('How to change your baby’s nappy', 'baby/caring-for-a-newborn/how-to-change-your-babys-nappy/', '2026-12-24'),
   blood: nhs('Bleeding from the bottom', 'symptoms/bleeding-from-the-bottom-rectal-bleeding/', '2026-12-24'),
   jaundice: nhs('Jaundice in babies', 'conditions/jaundice-in-babies/', '2026-12-24'),
-  allergy: nhs('Anaphylaxis', 'conditions/anaphylaxis/', '2026-12-23'),
-  safeSleep: nhs('Sudden infant death syndrome (SIDS)', 'baby/caring-for-a-newborn/sudden-infant-death-syndrome-sids/', '2026-12-23'),
-  crying: nhs('Soothing a crying baby', 'baby/caring-for-a-newborn/soothing-a-crying-baby/', '2026-12-23'),
+  allergy: nhs('Anaphylaxis', 'conditions/anaphylaxis/', '2026-12-24'),
+  safeSleep: nhs('Sudden infant death syndrome (SIDS)', 'baby/caring-for-a-newborn/sudden-infant-death-syndrome-sids/', '2026-12-24'),
+  crying: nhs('Soothing a crying baby', 'baby/caring-for-a-newborn/soothing-a-crying-baby/', '2026-12-24'),
   weight: nhs('Your baby’s weight and height', 'baby/babys-development/height-weight-and-reviews/baby-height-and-weight/', '2026-12-24'),
   enoughMilk: nhs('Breastfeeding: is my baby getting enough milk?', 'baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/', '2026-12-24'),
   firstFeeds: nhs('Breastfeeding: the first few days', 'baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/', '2026-12-24'),
@@ -105,9 +105,9 @@ const uk = {
   notts: site('GB', 'the NHS', 'https://notts.icb.nhs.uk/')('New baby: what’s normal and what’s not (Nottinghamshire)', 'your-services/childrens-health-and-wellbeing/concerned-your-newborn-baby-is-unwell-less-than-3-months/new-baby-whats-normal-and-whats-not/', '2026-12-24'),
   bloodSpot: nhs('Newborn blood spot test', 'baby/newborn-screening/blood-spot-test/', '2026-12-24'),
   mood: nhs('Postnatal depression', 'mental-health/conditions/postnatal-depression/', '2026-12-24'),
-  urgentMind: nhs('Where to get urgent help for mental health', 'nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', '2026-12-23'),
+  urgentMind: nhs('Where to get urgent help for mental health', 'nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', '2026-12-24'),
   postnatal: site('GB', 'NICE', 'https://www.nice.org.uk/')('Postnatal care (NG194)', 'guidance/ng194/chapter/Recommendations', '2026-12-24'),
-  outOfHours: site('GB', 'nidirect', 'https://www.nidirect.gov.uk/')('GP out of hours service', 'articles/gp-out-hours-service', '2026-12-23'),
+  outOfHours: site('GB', 'nidirect', 'https://www.nidirect.gov.uk/')('GP out of hours service', 'articles/gp-out-hours-service', '2026-12-24'),
   samaritans: site('GB', 'Samaritans', 'https://www.samaritans.org/')('Contact a Samaritan', 'how-we-can-help/contact-samaritan/', '2026-12-24'),
 }
 
@@ -168,45 +168,45 @@ export function temperatureCard(country: Country, months: number, name: string, 
   const reading = (f: string, c: string) => (scale === 'F' ? `${f} °F (${c} °C)` : country === 'GB' ? `${c} °C` : `${c} °C (${f} °F)`)
   const baby = who(name)
   if (country === 'US') {
-    const under = (when: string) => `Also call the doctor ${when} at ${reading('99', '37.2')} or higher under the arm.`
-    const verySick = `Call the doctor right away over ${reading('104', '40')}, or if ${baby} looks or acts very sick.`
+    const under = (when: string) => `Also call the doctor ${when} if a temperature taken under the arm is ${reading('99', '37.2')} or higher.`
+    const verySick = `Call the doctor right away if the temperature is over ${reading('104', '40')}, or if ${baby} looks or acts very sick.`
     if (months < 3) {
       return told(`${reading('100.4', '38')} or higher: call the doctor right away, day or night.`, [us.feverBaby, us.fever, us.newborn], [
         under('right away'),
-        `Also call the doctor right away for a reading under ${reading('96.8', '36')} that doesn’t go up with warming.`,
-        `Don’t give fever medicine before a doctor has seen ${baby}.`,
-        `If how ${baby} looks or acts isn’t normal, call now, whatever the reading.`,
+        // The AAP means one taken in the bottom. A low one from any other place is as good a reason to call.
+        `Also call the doctor right away if the temperature is under ${reading('96.8', '36')} and doesn’t go up after you warm ${baby}. A temperature taken in the bottom (rectal) is the most accurate.`,
+        `Don’t give ${baby} any fever medicine before a doctor has seen ${baby}.`,
+        `If ${baby} starts to look or act in a way that isn’t normal, call the doctor right away, even if the temperature is normal.`,
       ])
     }
     if (months < 6) return told(`${reading('100.4', '38')} or higher: call the doctor within 24 hours.`, [us.fever], [under('within 24 hours'), verySick])
     return told(`${reading('103', '39.4')} or higher: call the doctor.`, [us.feverBaby, us.feverCall, us.fever], [
-      `Also call the doctor for a fever that lasts more than ${months < 24 ? '24 hours' : '3 days'}. A fever is ${reading('100.4', '38')} or higher, or ${reading('99', '37.2')} under the arm.`,
+      `Also call the doctor if a fever lasts more than ${months < 24 ? '24 hours' : '3 days'}. A fever is a temperature of ${reading('100.4', '38')} or higher, or of ${reading('99', '37.2')} or higher under the arm.`,
       verySick,
     ])
   }
   if (country === 'GB') {
     const calls = [emergencyUk, nhs111]
-    const low = `or if ${baby} feels cold or shivery`
-    const again = 'Check a low reading twice more within 10 minutes to make sure.'
-    const instinct = 'Trust your instincts. If you think something’s seriously wrong, get help now, whatever the reading.'
+    const low = `if the temperature is under ${reading('96.8', '36')}, or if ${baby} feels cold to the touch or is shivering. If the temperature is low, check it 2 more times within 10 minutes to make sure.`
+    const instinct = `Trust your instincts. If ${baby} is unwell and you think something’s seriously wrong, get medical help straight away, even if the temperature is normal.`
     if (months < 3) {
       return told(`${reading('100.4', '38')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
-        `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
-        `In the 2 days after the MenB vaccine, a high temperature is common. For ${reading('100.4', '38')} or higher then, ask for an urgent GP appointment or call 111.`,
-        'No paracetamol under 2 months, and no ibuprofen under 3 months, unless a doctor or nurse has told you to.',
+        `In the 2 days after the MenB vaccine, a high temperature is common. For ${reading('100.4', '38')} or higher on those days, ask for an urgent GP appointment or call 111 instead.`,
+        `Also call 999 or go to A&E ${low}`,
+        'Don’t give paracetamol to a baby under 2 months old, or ibuprofen to a baby under 3 months old, unless a doctor or nurse has told you to.',
         instinct,
       ], calls)
     }
     if (months < 6) {
       return told(`${reading('102.2', '39')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
-        `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
-        'In the 2 days after a vaccine, ask for an urgent GP appointment or call 111 instead.',
+        `If ${baby} had a vaccine in the past 2 days, ask for an urgent GP appointment or call 111 instead.`,
+        `Also call 999 or go to A&E ${low}`,
         `${reading('100.4', '38')} or higher for 5 days or more: call 111.`,
         instinct,
       ], calls)
     }
     return told(`${reading('100.4', '38')} or higher for 5 days or more: call 111.`, [uk.fever, uk.urgent], [
-      `Under ${reading('96.8', '36')}, ${low}: call 999 or go to A&E. ${again}`,
+      `Call 999 or go to A&E ${low}`,
       instinct,
     ], calls)
   }
@@ -383,9 +383,9 @@ export const coloursWorthACall = (country: Country): Told =>
 
 // Beside a reaction to food, whatever is typed
 export const reaction = (country: Country): Told =>
-  country === 'US' ? told('Trouble breathing or swallowing, swollen lips or tongue, or unusual sleepiness: call 911.', [us.allergy], [], [emergencyUs])
-  : country === 'GB' ? told('Trouble breathing, swollen lips, mouth, throat or tongue, or limp and floppy: call 999.', [uk.allergy], [], [emergencyUk])
-  : told('Trouble breathing or swallowing, swollen lips or tongue, limp, or unusually sleepy: call your emergency number.', [us.allergy, uk.allergy])
+  country === 'US' ? told('Call 911 if your baby has trouble breathing or swallowing, has swollen lips or a swollen tongue, or is unusually sleepy.', [us.allergy], [], [emergencyUs])
+  : country === 'GB' ? told('Call 999 if your baby has trouble breathing or swallowing, has swollen lips, mouth, throat or tongue, or is limp, floppy or not responding like normal.', [uk.allergy], [], [emergencyUk])
+  : told('Call your emergency number if your baby has trouble breathing or swallowing, has swollen lips or a swollen tongue, or is limp or unusually sleepy.', [us.allergy, uk.allergy])
 
 // ---- Sleep ----
 
