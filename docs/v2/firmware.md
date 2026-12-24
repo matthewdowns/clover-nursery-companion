@@ -485,7 +485,7 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 | --- | --- | --- |
 | Another chip, or less than 8 MB | Nothing | Nothing |
 | Nothing of Clover's: the same partition table with the records' places never written, or another table without littlefs where the records go | *Install* | Everything |
-| An older Clover | *Update* or *Erase and reinstall* | The app into the slot that isn't running, then the word that it's next |
+| An older Clover | *Update* or *Erase and reinstall* | The app into the slot that isn't running, then the switch to that slot |
 | Something of Clover's, but no answer | The same | The bootloader and the partition table as well |
 | A newer Clover, or one with the page's own version | To continue the setup | Nothing |
 | Clover, but it can't read its records | *Continue without erasing* or *Erase and reinstall* | Nothing until then |
