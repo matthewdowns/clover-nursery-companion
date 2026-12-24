@@ -11,10 +11,10 @@ import { addBirth, country as countryName, early } from '../../words/join.ts'
 import { cardsSay, contactsSay, daySay, family as words, pages, pause } from '../../words/settings.ts'
 import { hourSay } from '../../words/time.ts'
 import { dayOf } from '../join/day.tsx'
-import { Counting, countries } from '../join/place.tsx'
+import { countries } from '../join/place.tsx'
 import { unitsIn } from '../join/rules.ts'
 import { edit, share } from './keep.ts'
-import { Blank, Fitted, Kept, Line, OneOf } from './line.tsx'
+import { Blank, Fitted, Kept, Line, OneOf, Sure } from './line.tsx'
 import { clockOf, minutesOf } from './sums.ts'
 
 function OnTheCard(child: Child) {
@@ -64,6 +64,7 @@ export function Family() {
     void share('country', 'family', { country: to })
     if (usual || !country) void clover.share('units', { ...unitsIn(to) })
   }
+  const hide = (is: boolean) => void share('pause', 'family', { paused: is })
   const options = all.map((one) => ({ value: one.code, name: one.name }))
   const marks = children.value.filter((one) => alike(one, children.value)) // Two who look alike
   if (!country) options.unshift({ value: '', name: '' })
@@ -76,7 +77,6 @@ export function Family() {
       </section>
       <section>
         <OneOf name={countryName} line of="country" value={country ?? ''} options={options} note={words.countryWhy} onPick={move}>{country ? nameOf(country) : words.noCountry}</OneOf>
-        <Line name={words.counts} note={words.countsWhy} of="units"><Counting units={units} onChange={(is) => void share('units', 'units', { ...is })} /></Line>
         <Blank
           name={words.starts} line of="starts" note={words.startsWhy} type="time" value={clockOf(clover.dayStart.value)} say={(at) => hourSay(minutesOf(at), local.value)}
           onPick={(at) => { if (at) void share('starts', 'family', { dayStart: minutesOf(at) }) }}
@@ -85,8 +85,8 @@ export function Family() {
         <Line name={pages.how} note={words.howWhy} onClick={() => open('settings/how')}>{cardsSay(howToOf(clover.single('howTo')))}</Line>
       </section>
       <section class="pause">
-        {paused && <h3>{pause.is}</h3>}
-        <button class="wide" onClick={(e) => { rest(e.currentTarget); void share('pause', 'family', { paused: !paused }) }}>{paused ? pause.off : pause.on}</button>
+        {paused ? <><h3>{pause.is}</h3><button class="wide" onClick={(e) => { rest(e.currentTarget); hide(false) }}>{pause.off}</button></>
+          : <Sure class="wide" name={pause.on} says={pause.sure} does={pause.does} onDo={() => hide(true)} />}
         <p>{pause.what}</p>
         <Kept of="pause" />
       </section>

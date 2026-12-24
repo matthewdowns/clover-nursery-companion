@@ -1,5 +1,5 @@
 // Someone who's in: their name, what a helper may do and until when, and each of their phones
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useState } from 'preact/hooks'
 import type { PhoneInList } from '../../core/index.ts'
 import { clover, local, me, now, personAt } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
@@ -11,27 +11,13 @@ import { endsAt, Rights } from '../join/letin.tsx'
 import { mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
 import { ask, edit } from './keep.ts'
-import { Fitted, Kept, useLasting } from './line.tsx'
+import { Fitted, Kept, Sure, useLasting } from './line.tsx'
 import { isHere, isLast, isMine, phones, phonesOf } from './who.ts'
 
 // Taking one off is a step of its own. It says what stays, and what goes.
 export function TakeOff({ phone, name, button = words.off }: { phone: PhoneInList; name: string; button?: string }) {
-  const [sure, setSure] = useState<boolean>()
-  const here = useRef<HTMLButtonElement & HTMLParagraphElement>(null)
-  // The button and the step take each other's place, so the focus goes along.
-  useLayoutEffect(() => {
-    if (sure === undefined) return
-    here.current!.focus({ preventScroll: true })
-    here.current!.parentElement!.scrollIntoView({ block: 'nearest' })
-  }, [sure])
   const off = () => ask(`phone${phone.phone}`, async () => { access.value = await clover.api.removePhone(phone.phone) })
-  if (!sure) return <button class="takes-off" ref={here} onClick={() => setSure(true)}>{button}</button>
-  return (
-    <div class="off">
-      <p tabIndex={-1} ref={here}>{offSay(phone, name, isMine(phone))}</p>
-      <div class="ways"><button class="wide chief" onClick={() => void off()}>{button}</button><button class="wide" onClick={() => setSure(false)}>{words.stay}</button></div>
-    </div>
-  )
+  return <Sure class="takes-off" name={button} says={offSay(phone, name, isMine(phone))} onDo={() => void off()} />
 }
 
 function HelperMay({ phone, name }: { phone: PhoneInList; name: string }) {

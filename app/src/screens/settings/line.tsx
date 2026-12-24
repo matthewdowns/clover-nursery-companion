@@ -1,11 +1,11 @@
 // What these pages are made of: a small printed word, and what the family chose in large letters on a dotted line
 import type { ComponentChildren } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clover } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { shut } from '../../ui/route.ts'
-import { again, goesLater, saved, turnedDownSay } from '../../words/settings.ts'
+import { again, goesLater, notThis, saved, turnedDownSay } from '../../words/settings.ts'
 import { last } from './keep.ts'
 
 // What a page is about. Once it's gone, for instance because another phone took it off, the page closes.
@@ -36,6 +36,25 @@ export function Kept({ of }: { of: string }) {
         : turnedDown ? <>{turnedDownSay(records === 'full')} <button class="word" onClick={() => void clover.tryAgain(turnedDown.n)}>{again}</button></>
         : one?.wrong ?? (save === 'waiting' && (link === 'away' || late === one) ? goesLater : '')}
     </span>
+  )
+}
+
+// What isn't done by one tap: the button first says what comes of it.
+export function Sure({ name, says, does = name, onDo, ...button }: { class: string; name: string; says: string; does?: string; onDo: () => void }) {
+  const [asks, setAsks] = useState<boolean>()
+  const here = useRef<HTMLButtonElement & HTMLParagraphElement>(null)
+  // The button and the step take each other's place, so the focus goes along.
+  useLayoutEffect(() => {
+    if (asks === undefined) return
+    here.current!.focus({ preventScroll: true })
+    here.current!.parentElement!.scrollIntoView({ block: 'nearest' })
+  }, [asks])
+  if (!asks) return <button {...button} ref={here} onClick={() => setAsks(true)}>{name}</button>
+  return (
+    <div class="off">
+      <p tabIndex={-1} ref={here}>{says}</p>
+      <div class="ways"><button class="wide chief" onClick={onDo}>{does}</button><button class="wide" onClick={() => setAsks(false)}>{notThis}</button></div>
+    </div>
   )
 }
 

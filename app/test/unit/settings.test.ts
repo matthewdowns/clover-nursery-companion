@@ -41,7 +41,7 @@ test('the family is its children and their day, before and after they are here',
   assert.equal(say([{ name: 'Wren', due: '2027-01-30' }]), 'Wren, due January 30')
   assert.equal(say([{ due: '2027-01-30' }]), 'Baby, due January 30')
   assert.equal(say([]), 'Baby, not born yet')
-  assert.equal(say([{ name: 'Wren', born: '2026-10-05' }], true), 'Wren, ages hidden')
+  assert.equal(say([{ name: 'Wren', born: '2026-10-05' }], true), 'Wren, age hidden')
   assert.equal(daySay('2025-10-05', now, us), 'October 5, 2025') // Its year, once that isn't plain
   assert.equal(daySay('2026-10-05', now, uk), '5 October')
 })
@@ -51,8 +51,9 @@ test('what a family tracks is said the shorter way', () => {
   assert.equal(say(), 'Everything')
   assert.equal(say('solids'), 'Everything except solids')
   assert.equal(say('solids', 'pump', 'tube'), 'Everything except pumping and solids') // Breast and bottle are feeds too.
-  assert.equal(say('sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Feeds and diapers')
-  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Nothing')
+  assert.equal(trackSay(new Set(['sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart']), false), 'Feeds and diapers')
+  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Crying')
+  assert.deepEqual([trackSay(new Set(), false), trackSay(new Set(['solids']), false)], ['Everything except crying', 'Everything except solids and crying'])
 })
 
 test('another thermometer puts Clover’s right, also a second time and in °F', () => {
@@ -64,9 +65,9 @@ test('another thermometer puts Clover’s right, also a second time and in °F',
     assert.ok(Math.abs(says * 1.8 + 32 - typed) < 0.1, `${typed} is ${says * 1.8 + 32}`)
   }
   const plain = (...one: Parameters<typeof besideSay>) => besideSay(...one).replaceAll('\u00a0', ' ')
-  assert.equal(plain(21.8, 0, { units: american }), 'Clover reads 71.2 °F. If another thermometer in the room shows something else, enter that here to correct Clover.')
-  assert.equal(plain(20.8, -1, { units: american }), 'Clover reads 69.4 °F, with a correction of −1.8 °F')
-  assert.equal(plain(18.5, 0.4, { units: metric }), 'Clover reads 18.5 °C, with a correction of +0.4 °C')
+  assert.equal(plain(21.8, 0, { units: american }), 'The Clover box measures 71.2 °F. If another thermometer in the room shows something else, enter that here.')
+  assert.equal(plain(20.8, -1, { units: american }), 'The Clover box measures 69.4 °F, with a correction of −1.8 °F')
+  assert.equal(plain(18.5, 0.4, { units: metric }), 'The Clover box measures 18.5 °C, with a correction of +0.4 °C')
 })
 
 test('an hour is short when it can be', () => {
@@ -76,8 +77,8 @@ test('an hour is short when it can be', () => {
   assert.equal(quietSay(1140, 420, uk), 'Quiet hours 19:00 to 07:00')
   assert.equal(quietSay(1140, 1140, us), 'Quiet hours off')
   assert.deepEqual([[true, true], [true, false], [false, true], [false, false]].map(([flowers, sees]) => quietWhy(flowers!, sees!)), [
-    'During these hours, the lights are dimmed, and the app is in night mode once the room is dark',
-    'During these hours, the lights are dimmed, and the app is in night mode',
+    'During these hours, the lights are dimmed but not turned off, and the app is in night mode once the room is dark',
+    'During these hours, the lights are dimmed but not turned off, and the app is in night mode',
     'During these hours, the app is in night mode once the room is dark', 'During these hours, the app is in night mode',
   ])
 })
@@ -85,8 +86,8 @@ test('an hour is short when it can be', () => {
 test('numbers to call, cards and keys say who and what they are, or that there are none yet', () => {
   const contacts = (some: Partial<Contacts>): Contacts => ({ doctor: null, outOfHours: null, parents: [], others: [], ...some })
   assert.equal(contactsSay(contacts({})), 'None added')
-  assert.equal(contactsSay(contacts({ doctor: { name: '', phone: '1' }, outOfHours: { name: '', phone: '2' }, parents: [{ name: 'Robin', phone: '' }] })), 'Doctor and after hours')
-  assert.equal(contactsSay(contacts({ outOfHours: { name: '', phone: '2' }, others: [{ name: 'Jo', phone: '3' }] })), 'After hours and Jo')
+  assert.equal(contactsSay(contacts({ doctor: { name: '', phone: '1' }, outOfHours: { name: '', phone: '2' }, parents: [{ name: 'Robin', phone: '' }] })), 'Doctor and number for nights')
+  assert.equal(contactsSay(contacts({ outOfHours: { name: '', phone: '2' }, others: [{ name: 'Jo', phone: '3' }] })), 'Number for nights and Jo')
   assert.equal(cardsSay([]), 'None added')
   assert.equal(cardsSay([{ title: 'Sleep', text: '' }, { title: '', text: 'No nuts.' }, { title: 'Going out', text: '' }]), 'Sleep and going out')
   assert.equal(spelled('0123456789abcdef0123456789abcdef'), '0123 4567 89ab cdef 0123 4567 89ab cdef')
@@ -102,7 +103,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   assert.deepEqual([90, 86400, null].map((one) => say({ role: 'key', seen: one })), ['Last used 2 min ago', 'Last used 1 day ago', 'Not used since the Clover box last restarted'])
   assert.equal(say({ waiting: true }), 'Not used yet')
   assert.equal(say({ ended: true }), 'Access ended')
-  assert.equal(untilSay(null, now, us), 'No end date')
+  assert.equal(untilSay(null, now, us), 'Access has no end date')
   assert.match(untilSay(now + 3600, now, us), /^Access until .*4:00 pm$/)
   assert.match(offSay({ role: 'helper' }, 'Jo', false), /loses access\. Entries by Jo are kept\.$/)
   assert.match(offSay({ role: 'parent' }, 'Ash', false), /keeps the copy it already has\. Entries by Ash are kept\.$/)
@@ -121,7 +122,7 @@ test('whatever Clover answers, there is a sentence for it', () => {
 test('there is one list of looks, and both Settings and setup show all of it', () => {
   assert.deepEqual(Object.keys(lookWords).sort(), [...looks].sort())
   for (const look of looks) for (const night of ['amber', 'red'] as const) {
-    assert.match(lookSay({ look, night } as Choices), new RegExp(`^${lookWords[look].name}, (warm amber|deep red) at night$`))
+    assert.match(lookSay({ look, night } as Choices), new RegExp(`^${lookWords[look].name}, night mode in (warm amber|deep red)$`))
   }
   const screens = join(import.meta.dirname, '../../src/screens')
   const read = (...file: string[]) => readFileSync(join(screens, ...file), 'utf8')

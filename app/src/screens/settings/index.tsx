@@ -14,10 +14,11 @@ import { Look } from './look.tsx'
 import { Own } from './own.tsx'
 import { People } from './people.tsx'
 import { PersonPage } from './person.tsx'
+import { Sensor } from './sensor.tsx'
 import { Track } from './track.tsx'
 
 const pages: Record<string, ComponentType<{ of: string }>> = {
-  '': First, family: Family, contacts: Contacts, how: How, people: People, person: PersonPage, track: Track, own: Own, look: Look, lights: Lights, key: Key,
+  '': First, family: Family, contacts: Contacts, how: How, people: People, person: PersonPage, track: Track, own: Own, look: Look, lights: Lights, sensor: Sensor, key: Key,
 }
 const elsewhere = ['clover', 'data']
 
