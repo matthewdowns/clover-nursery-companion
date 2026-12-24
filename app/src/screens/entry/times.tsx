@@ -1,7 +1,6 @@
 // When it was, as a line of words with times to touch, and the line of whatever lasted
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { logWith } from '../../children.ts'
 import { canRun, type Entry, type EntrySet } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { local, now } from '../../state.ts'
@@ -102,8 +101,6 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
     }
   })
   const whole: Knob | undefined = running ? undefined : { value: at, min: scale[0], max: time - end + at, name: '', text: '' }
-  const { feeds, sleeps, diapers } = logWith(entry)
-  const beside = [...feeds, ...sleeps, ...diapers].filter((one) => one.id !== entry.id && (one.end ?? one.at) > scale[0] && one.at < scale[1])
   const pick = (i: number) => choose(i < 0 || i === chosen ? undefined : i)
 
   return (
@@ -115,10 +112,9 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
         {(place) => (
           <>
             <i class="axis" />
-            {beside.map((one) => <i key={one.id} class={`mark ${one.kind === 'sleep' ? 'slept' : one.kind === 'diaper' ? 'changed' : 'fed'}`} style={place(one.at, one.end ?? one.at)} />)}
             {sides.length ? sides.map((one, i) => (
               <Spell key={i} class={`spell ${one.side}`} style={place(one.at, one.end)} aria-hidden={tight} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>
-                <span>{words.short[one.side]} </span><b>{minutes[i]}<small> {words.unit}</small></b>
+                <span>{words.short[one.side]} </span><b style={{ '--digits': `${minutes[i]}`.length }}>{minutes[i]}<small> {words.unit}</small></b>
               </Spell>
             )) : <i class="spell" style={place(at, end)} />}
           </>
@@ -126,7 +122,7 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
       </Hold>
       {tight && (
         <div class="each">
-          {sides.map((one, i) => <button key={i} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>{words.short[one.side]} <b>{minutes[i]}</b></button>)}
+          {sides.map((one, i) => <button key={i} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>{words.short[one.side]} <b>{minutes[i]}<small> {words.unit}</small></b></button>)}
         </div>
       )}
       {entry.kind === 'breast' && <Sides span={span} which={chosen !== undefined && chosen < sides.length ? chosen : undefined} choose={choose} keep={keep} />}

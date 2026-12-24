@@ -57,12 +57,13 @@ const Signs = ({ of = [] }: { of: readonly string[] | undefined }) => (of.length
 export const Calls = ({ lines, doctor = true }: { lines: readonly Line[]; doctor?: boolean }) => <div class="calls">{lines.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
 
 // Where the first sentence stands somewhere else already, whoever there is to call comes first.
-export function HealthCard({ told: { lead, signs, lines, calls, from }, title, doctor = false, list = false, children }: Props) {
+export function HealthCard({ told: { lead, then, signs, lines, calls, from }, title, doctor = false, list = false, children }: Props) {
   const all = (doctor || calls.length > 0) && <Calls lines={calls} doctor={doctor} />
   return (
     <section class="health">
       {title && <h3>{title}</h3>}
       {lead ? <p class="lead">{lead}</p> : all}
+      {then && <p>{then}</p>}
       <Signs of={list ? lines : signs} />
       {!list && lines.map((one) => <p key={one}>{one}</p>)}
       {children}
@@ -85,9 +86,9 @@ export function Country() {
 }
 
 // It's always there, whatever was logged. The numbers to call are behind it.
-export const HealthLine = ({ told: { lead, signs, lines, calls, from }, open = false }: { told: Told; open?: boolean }) => (
+export const HealthLine = ({ told: { lead, then, signs, lines, calls, from }, open = false }: { told: Told; open?: boolean }) => (
   <details class="worth" open={open}>
-    <summary><b>{lead}</b><Signs of={signs} /><u>{numbers}</u></summary>
+    <summary><b>{lead}</b>{then}<Signs of={signs} /><u>{numbers}</u></summary>
     {lines.map((one) => <p key={one}>{one}</p>)}
     <Calls lines={calls} />
     <From from={from} />

@@ -391,7 +391,7 @@ An entry can name [more than one child](#more-than-one-child).
 **Diaper card** (`diaperCard`), in Entry for every wet diaper and in *What to expect*, never set off by what was logged `[REVIEW]`:
 
 - UK: no pee for 12 hours means 999 or A&E.
-- US: "When to call the doctor now: one of these signs of dehydration is enough", then a line for each: no pee for more than 8 hours, dark pee, a very dry mouth, no tears when crying.
+- US: "Signs of dehydration", "Call the doctor now if you see one of these:", then a line for each: no pee for more than 8 hours, dark pee, a very dry mouth, no tears when crying.
 
 ### Medicine
 
@@ -429,7 +429,7 @@ All health texts sit in one file, `src/words/health.ts`, with their source, coun
 - **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
 - Never a spinning dial. A future time is refused where it's typed: "This time is in the future".
 
-**A feed, a sleep or a diaper that already happened** first asks for its type, with large buttons: *Feed, left side*, *Wet diaper*. Then it lies among the last hours, beside what's already there, and "Drag to set the time" says what a finger does there. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says what it saves, and when: **Save feed, 1:50 to 2:10 pm**.
+**A feed, a sleep or a diaper that already happened** first asks for its type, with large buttons: *Feed, left side*, *Wet diaper*. Then it lies among the last hours, beside what's already there, and "Drag to set the time" says what a finger does there. Feeds, diapers and sleep each have a mark of their own shape, with a key below. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says what it saves, and when: **Save feed, 1:50 to 2:10 pm**.
 
 ### Entry
 
@@ -439,9 +439,9 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap left and right* and, once the feed has ended, *Add left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *Change left to right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
 - **A bottle** is a vessel lying on its side, filled to where the finger is. Its page with digits shows the amount that's there until another is typed, with up to three *Recent amounts* to save by one tap. One bottle holds up to 12 oz or 360 ml: above that there's no Save, but "Up to 12 oz. Type 2.5 for 2½ oz."
 - **What was assumed** is said, and that it's saved: "Saved with 4 oz of breast milk, as in the previous bottle. Is that right?" with *Yes, 4 oz of breast milk*. Changing it confirms it as well.
-- **Each choice has its name above it:** "Change time to" for *10 min ago*, "Type" for *Wet*, *Dirty* and *Wet and dirty*, then "Poop color", "How much", "Contents" and "Place". A wet diaper has no color.
-- What nobody noted takes no room. It's in one row of buttons, each with a plus: *Rash or red skin*, *How much*, *Note*. *Rash or red skin* and *Stored for later* are noted by that tap, and the others open what there is to choose.
-- **At the foot:** who logged it and when, its edit history, *Log again now* and *Delete*. *Log again now* opens the new one's page, which says "Added: wet diaper, 2:10 pm" with *Undo*. What has a length doesn't offer it, because nobody has said when the second one was.
+- **Each choice has its name above it:** "Change time to" for *10 min ago*, "Type" for *Wet*, *Dirty* and *Wet and dirty*, then "Poop color", "How much poop" or "How much pee", "Contents" and "Place". A wet diaper has no color. "Place" has the crib first, then where else the baby has slept, and never fewer than three, so that a single one doesn't look like the answer.
+- What nobody noted takes no room. It's in one row of buttons, each with a plus: *How much pee*, *How Wren latched on*, *Other place*, *Note*. They open what there is to choose. *Rash or red skin* has its place right below "Type", for every diaper. It's noted by that tap, as is *Stored for later*.
+- **At the foot:** who logged it and when, its edit history, one more of the same, and *Delete*. The button for one more says what it logs: *Log another 2½ oz bottle*, *Log another wet diaper*. It opens the new one's page, which says "Added: wet diaper, 2:10 pm" with *Undo*. What has a length doesn't offer it, because nobody has said when the second one was.
 - **Done** is the main button on every entry's page, also while it still runs. It closes the page, and says "Changes saved" once Clover has them. A deleted entry has "Deleted" and *Restore* there, next to *Done*, whatever part of the page is in view. It can be restored for 30 days.
 - In Blocks, the sheet has the colour of the block it belongs to.
 

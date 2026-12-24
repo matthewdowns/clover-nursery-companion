@@ -29,6 +29,7 @@ export interface Line {
 
 export interface Told {
   lead: string // Read first, and largest
+  then?: string // What to do about the signs, where the lead only names them
   signs?: readonly string[] // Right below it, a line for each
   lines: readonly string[]
   calls: readonly Line[] // Beside the family's own doctor
@@ -266,9 +267,10 @@ export function medicineFoot(country: Country, name: string): Told {
 // Beside every diaper, whatever was logged
 export const diaperCard = (country: Country): Told =>
   country === 'GB'
-    ? told('When to call 999 or go to A&E: no pee in the past 12 hours', [uk.urgent], [], [emergencyUk])
+    ? told('If there’s been no pee in the past 12 hours, call 999 or go to A&E', [uk.urgent], [], [emergencyUk])
     : {
-        ...told('When to call the doctor now: one of these signs of dehydration is enough', [us.dehydration, us.fever]),
+        ...told('Signs of dehydration', [us.dehydration, us.fever]),
+        then: 'Call the doctor now if you see one of these:',
         signs: ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'],
       }
 

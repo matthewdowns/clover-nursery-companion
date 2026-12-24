@@ -3,10 +3,10 @@ import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { sameChild, whose } from '../../children.ts'
 import { childrenOf, type Entry, type Outcome, type Receipt, type Seen } from '../../core/index.ts'
-import { clover, local, may, nameOf, now } from '../../state.ts'
+import { clover, items, local, may, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { swap } from '../../ui/route.ts'
-import { changeWords, factWords, foot, versions as says } from '../../words/entry.ts'
+import { anotherWords, changeWords, factWords, foot, versions as says } from '../../words/entry.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { again, lastTouch, repeats } from './spells.ts'
@@ -53,7 +53,7 @@ export function Foot({ entry, seen, act, undo }: Props) {
       {all && <History id={id} rev={rev} />}
       {seen && (
         <div class="whole">
-          {repeats(entry) && <button onClick={more}>{foot.another}</button>}
+          {repeats(entry) && <button onClick={more}>{anotherWords(entry, local.value, entry.kind === 'custom' ? items.value.find((one) => one.id === entry.d.what) : undefined)}</button>}
           <button onClick={() => void act(clover.remove(id))}>{foot.remove}</button>
         </div>
       )}

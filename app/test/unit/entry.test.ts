@@ -12,7 +12,7 @@ import {
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
-import { changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, note, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
+import { anotherWords, changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, note, otherBottle, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { openNames, ownOpen, ownTap, tapNames } from '../../src/words/more.ts'
@@ -198,6 +198,21 @@ test('a change reads as what it is now, and what it was', () => {
   assert.equal(named('start', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), 'Start 1:00 pm (was 2:00 pm)')
   assert.equal(named('end', entry('sleep', now - hour, {}, { running: true }), entry('sleep', now - hour, {}, { end: now })), 'End 3:00 pm, added')
   assert.equal(named('time', entry('bottle', now - hour, { ml: 90 }), entry('bottle', now, { ml: 90 })), 'Time 3:00 pm (was 2:00 pm)')
+})
+
+test('one more says what it logs, and the bottle beside it whose it is', () => {
+  const says = (one: Entry, item?: { name: string; unit?: string }) => plain([anotherWords(one, us, item)])
+  assert.equal(says(entry('bottle', now, { ml: 73.9 })), 'Log another 2½ oz bottle')
+  assert.equal(says(entry('bottle', now)), 'Log another bottle')
+  assert.equal(says(entry('tube', now, { ml: 59.1 })), 'Log another 2 oz tube feed')
+  assert.equal(says(entry('diaper', now, { what: 'wet' })), 'Log another wet diaper')
+  assert.equal(says(entry('solids', now, { foods: 'avocado, oats' })), 'Log the same meal again')
+  assert.equal(says(entry('bath', now)), 'Log another bath')
+  assert.equal(says(entry('tummy', now)), 'Log tummy time again')
+  assert.equal(says(entry('custom', now, { value: 2 }), { name: 'Vitamin D', unit: 'drops' }), 'Log Vitamin D again, 2 drops')
+  assert.equal(plain([otherBottle(entry('bottle', now, { ml: 88.7 }) as Entry<'bottle'>, 'Ash', us)]), 'Ash logged another 3 oz bottle at 3:00 pm')
+  assert.deepEqual(['wet', 'dirty', 'both', 'unknown', undefined].map(diaper.size), ['How much pee', 'How much poop', 'How much poop', 'How much', 'How much'])
+  assert.deepEqual([rest.latch('Wren'), rest.latch('')], ['How Wren latched on', 'How the baby latched on'])
 })
 
 test('ending is not an edit, unless somebody else ended it', () => {

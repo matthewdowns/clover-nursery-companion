@@ -1,7 +1,7 @@
 // What the sheet of one entry says, and the forms for what takes more than a tap
 import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
-import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, upper, weight } from './entries.ts'
+import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, titleInside, upper, weight } from './entries.ts'
 import { endNames, ownTap } from './more.ts'
 import { together } from './children.ts'
 import { ago, clockTime, long, longDate, since, spanWords, tied, when, type Local } from './time.ts'
@@ -98,7 +98,7 @@ export const late = {
     wet: 'Wet diaper', dirty: 'Dirty diaper', mixed: 'Wet and dirty\u00a0diaper', sleep: 'Sleep',
   },
   short: { left: 'Left side', right: 'Right side', both: 'Both sides', bottle: 'Bottle', tube: 'Tube', wet: 'Wet', dirty: 'Dirty', mixed: 'Wet and dirty', sleep: 'Sleep' },
-  drag: 'Drag to set the time',
+  drag: 'Drag to set the time', marks: { fed: 'Feed', changed: 'Diaper', slept: 'Sleep' },
   save: ({ kind }: Entry, time: string) => `Save ${kind === 'breast' ? 'feed' : lower(kindWords(kind))}, ${time}`,
   lengths: { feed: [5, 10, 20, 30], sleep: [30, 60, 90, 120] },
 }
@@ -123,7 +123,7 @@ export const milk = {
 
 // ---- After pumping ----
 
-export const pump = { title: 'Amount pumped', oneBottle: 'If both sides went into one bottle, enter the total for one side.', save: (much: string, both: boolean) => ['Save', much, both && 'in total'].filter(Boolean).join(' ') }
+export const pump = { title: 'Amount pumped', oneBottle: 'One bottle for both sides? Enter the whole amount on one side.', save: (much: string, both: boolean) => ['Save', much, both && 'in total'].filter(Boolean).join(' ') }
 
 // ---- A diaper ----
 
@@ -132,14 +132,14 @@ export const diaper = {
   colour: 'Poop color', colours: [
     ['yellow', 'Yellow'], ['brown', 'Brown'], ['green', 'Green'], ['orange', 'Orange'], ['black', 'Black'], ['red', 'Red'], ['white', 'White'], ['grey', 'Gray'],
   ] as const,
-  size: 'How much', sizes: [['small', 'A little'], ['medium', 'Medium'], ['large', 'A lot']] as const,
+  size: (what?: string) => (what === 'wet' ? 'How much pee' : what === 'dirty' || what === 'both' ? 'How much poop' : 'How much'), sizes: [['small', 'A little'], ['medium', 'Medium'], ['large', 'A lot']] as const,
   rash: 'Rash or red skin',
 }
 
 // ---- What else there is to say ----
 
 export const rest = {
-  note: 'Note', latch: 'Latch', place: 'Place',
+  note: 'Note', latch: (name: string) => `How ${name || 'the baby'} latched on`, place: 'Place', places: ['Crib', 'Stroller', 'Bassinet'],
   otherPlace: 'Other place', switch: (to: Side) => `Switch to ${to}`, change: 'Edit', kept: 'Milk stored for later', noAmount: 'Add amount', given: (by: string) => `Given by ${by}`,
 }
 
@@ -193,11 +193,28 @@ export function guessWords(one: Entry, local: Local): { words: string; yes: stri
 
 // ---- Who, when, and what they changed ----
 
+// ---- Once more ----
+
+const milkIn = (one: Entry<'bottle' | 'tube'>, local: Local) => [tied(amount(one.d.ml, local)), one.kind === 'tube' ? 'tube feed' : 'bottle'].filter(Boolean).join(' ')
+// What one more tap logs, now
+export function anotherWords(one: Entry, local: Local, item?: Item): string {
+  switch (one.kind) {
+    case 'bottle':
+    case 'tube': return `Log another ${milkIn(one, local)}`
+    case 'solids': return 'Log the same meal again'
+    case 'tummy': return 'Log tummy time again'
+    case 'custom': return `Log ${item?.name || lower(kindWords('custom'))} again${one.d.value === undefined ? '' : `, ${tied(`${one.d.value} ${item?.unit ?? ''}`.trim())}`}`
+    default: return `Log another ${titleInside(one)}`
+  }
+}
+// It may be the same one, logged by somebody else.
+export const otherBottle = (one: Entry<'bottle'>, by: string, local: Local) => `${by || 'Somebody'} logged another ${milkIn(one, local)} at ${clockTime(one.at, local)}`
+
 export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
   ended: (by: string, time: string) => (by ? `Ended by ${by}, ${time}` : `Ended ${time}`),
-  another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
+  again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
   kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries”.',
   here: 'Not synced',
   history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo',

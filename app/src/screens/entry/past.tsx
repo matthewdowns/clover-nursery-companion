@@ -131,19 +131,23 @@ function Hours({ one, move }: { one: Entry; move: (at: number) => void }) {
   const first = Math.ceil((low + zone.offsetAt(low)) / hour) * hour - zone.offsetAt(low)
   const every = one.kind === 'sleep' ? 3 : 1
   const hours = Array.from({ length: Math.floor((high - first) / hour) + 1 }, (_, i) => first + i * hour).filter((utc) => ((utc + zone.offsetAt(utc)) / hour) % every === 0)
-  const near = [...log.value.sleeps, ...log.value.feeds, ...log.value.diapers].filter((each) => (each.end ?? each.at) > low && each.at < high)
+  const { sleeps, feeds, diapers } = log.value
+  const near = ([['fed', feeds], ['changed', diapers], ['slept', sleeps]] as const).map(([as, all]) => [as, all.filter((each) => (each.end ?? each.at) > low && each.at < high)] as const).filter(([, all]) => all.length)
   return (
-    <Hold
-      scale={[low, high]} step={300} knobs={[{ value: one.at + half, min: low, max: time - half, name: times.when, text: one.end ? spanWords(one.at, last, local.value) : clockTime(one.at, local.value) }]}
-      onMove={(_, value) => put(value)} onDone={() => {}} onTap={put}
-    >
-      {(place) => (
-        <>
-          {hours.map((utc, i) => <i key={utc} class="hour" style={place(utc)}><span>{hourWords(utc, !i)}</span></i>)}
-          {near.map((each) => <i key={each.id} class={`was ${each.kind === 'sleep' ? 'slept' : each.kind === 'diaper' ? 'changed' : 'fed'}`} style={place(each.at, each.end ?? each.at)} />)}
-          <i class={`spell put ${one.end ? '' : 'dot'}`} style={place(one.at, last)} />
-        </>
-      )}
-    </Hold>
+    <>
+      <Hold
+        scale={[low, high]} step={300} knobs={[{ value: one.at + half, min: low, max: time - half, name: times.when, text: one.end ? spanWords(one.at, last, local.value) : clockTime(one.at, local.value) }]}
+        onMove={(_, value) => put(value)} onDone={() => {}} onTap={put}
+      >
+        {(place) => (
+          <>
+            {hours.map((utc, i) => <i key={utc} class="hour" style={place(utc)}><span>{hourWords(utc, !i)}</span></i>)}
+            {near.flatMap(([as, all]) => all.map((each) => <i key={each.id} class={`was ${as}`} style={place(each.at, each.end ?? each.at)} />))}
+            <i class={`spell put ${one.end ? '' : 'dot'}`} style={place(one.at, last)} />
+          </>
+        )}
+      </Hold>
+      {near.length > 0 && <p class="logged" aria-hidden="true">{near.map(([as]) => <span key={as}><i class={`was ${as}`} />{late.marks[as]}</span>)}</p>}
+    </>
   )
 }
