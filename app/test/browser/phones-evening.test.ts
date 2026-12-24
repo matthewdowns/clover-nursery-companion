@@ -45,10 +45,10 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(ash, /Fed Just now/)
     await ash.page.waitForTimeout(1100) // Of two in the same second, either one may be asked.
     await tap(ash, /^Log .*Bottle$/)
-    await sees(ash, /Robin also logged a bottle at \d+:\d\d [ap]m Merge Keep both/)
+    await sees(ash, /Robin also logged a bottle at \d+:\d\d [ap]m\. Merge into one Keep both/)
     await until(async () => (await kept(api, 'bottle')).length === 3, 'both bottles are on Clover', 15_000)
     assert.doesNotMatch(await words(robin), /Same one/)
-    await tap(ash, 'Merge')
+    await tap(ash, 'Merge into one')
     await sees(ash, /^(?!.*Same one)/)
     await sees(robin, /Fed (Just now|1 min ago) 3 oz bottle at/)
     await until(async () => (await kept(api, 'bottle')).length === 2, 'only one bottle stays', 15_000) // Robin's. The other is from before.
@@ -76,6 +76,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(ash, /Robin handed off to you/)
     await tap(ash, /handed off to you/)
     await tap(ash, 'Accept handoff')
+    await sees(ash, /You took over from Robin at \d/)
     await sees(robin, /Ash accepted/)
     await tap(robin, 'Close')
     await sees(robin, /Ash accepted/) // In Today, where the receipt was
@@ -137,7 +138,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await correct(robin, 'More')
     ash.away(false)
     await sees(ash, /Robin also edited this/, 30_000)
-    await ash.page.getByRole('dialog').getByRole('button', { name: /Keep mine/ }).tap()
+    await ash.page.getByRole('dialog').getByRole('button', { name: 'Keep my version' }).tap()
     await sees(robin, /4 oz bottle/)
     const [bottle] = await kept(api, 'bottle')
     assert.ok(bottle?.kind === 'bottle' && Math.round(bottle.d.ml! / 29.57) === 4, JSON.stringify(bottle))
@@ -146,10 +147,11 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('a note pinned for the other parent stands in their Today', async (kit) => {
     const { robin, ash } = await family(kit)
     await tap(robin, 'More')
-    await tap(robin, 'Note')
+    await tap(robin, 'Add note')
     await robin.page.getByRole('dialog').getByRole('textbox').fill('Spare clothes are in the second drawer')
     await tap(robin, 'Pin to Today')
-    await tap(robin, 'Save')
+    await sees(robin, /Ash sees this too/)
+    await tap(robin, 'Save note')
     await sees(ash, /Spare clothes are in the second drawer/)
   })
 

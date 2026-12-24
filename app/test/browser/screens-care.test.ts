@@ -75,6 +75,6 @@ describe('Health', { concurrency: 4 }, () => {
       return ash.log({ kind: 'solids', at: clover.now() - 60, d: { foods: 'Pear', reaction: 'Red cheeks' } })
     })
     await go(page, `entry/${id}`)
-    for (const name of [/^Call 911/, /^Call your doctor/]) await sheet(page).getByRole('link', { name }).waitFor()
+    for (const name of [/^Call 911/, /^Call Wren’s doctor/]) await sheet(page).getByRole('link', { name }).waitFor()
   }))
 })

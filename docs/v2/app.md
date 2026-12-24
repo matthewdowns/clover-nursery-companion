@@ -302,7 +302,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
 
-Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." A feed that was deleted while it ran is "Breast feed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Not available offline" when it can't.
+Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." A feed that was deleted while it ran is "Breast feed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Deleted entries can't be shown while Clover is offline" when it can't.
 
 ### The receipt
 

@@ -149,7 +149,7 @@ export const endWords = ({ kind }: Entry, name = '') =>
 // ---- Solids ----
 
 export const solids = {
-  title: (name?: string) => (name ? `Solids for ${name}` : 'Solids'), lately: 'Log a food again', foods: 'Foods', food: 'Food', other: 'Other food', save: 'Save',
+  title: (name?: string) => (name ? `Solids for ${name}` : 'Solids'), lately: 'Log a food again', foods: 'Foods', food: 'Food', other: 'Other food', save: 'Save solids',
   how: 'Preference', liked: [['liked', 'Liked it'], ['unsure', 'Not sure'], ['not today', 'Didn’t want\u00a0it']] as const,
   first: (foods: string[], all: number) => `First time trying ${foods.length < all ? foods.join(', ') : all > 1 ? 'these foods' : 'this food'}`,
   reaction: 'Reaction to this food', more: 'Add food',
@@ -173,7 +173,7 @@ export const catchUp = {
 // ---- What was removed ----
 
 export const gone = {
-  title: 'Recently deleted', none: 'No deleted entries', away: 'Not available offline',
+  title: 'Recently deleted', none: 'No deleted entries', away: 'Deleted entries can’t be shown while Clover is offline',
   removed: (by: string) => (by ? `Deleted by ${by}` : 'Deleted'),
   after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
 }

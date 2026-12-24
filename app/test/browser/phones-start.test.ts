@@ -262,7 +262,7 @@ check('the second half of the app is slow, or never comes because the phone leav
   }
   const medicine = async () => {
     await tap(robin, /More/)
-    await tap(robin, 'Medicine')
+    await tap(robin, 'Add medicine')
   }
   const come = await opened()
   await medicine()
