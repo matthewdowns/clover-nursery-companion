@@ -771,7 +771,7 @@ The last page of a notebook: small printed words, and what the family chose in l
 
 | Row | Holds |
 | --- | --- |
-| **Family details** | Names, birthdays, due date, *Not born yet* for the first four weeks, country, day start, contacts, care notes. Last: *Hide age, milestones and baby book* |
+| **Family details** | Names, birthdays, due date, *Wren isn't born yet* for the first four weeks, country, day start, contacts, care notes. Last: *Hide age, milestones and baby book* |
 | **People and phones** | Who is in, *Invite a helper*, what a helper can log and when their access ends, *Remove phone*, and *Connect other apps and devices*: [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
 | **What to track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own: only the time, how long, or how many of something |
 | **Lights and quiet hours** | Quiet hours, *Night light* and its brightness, *Light during feeds*, *I don't use the lights* |

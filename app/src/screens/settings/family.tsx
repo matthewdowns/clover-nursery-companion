@@ -52,7 +52,7 @@ function OnTheCard(child: Child) {
         {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
         {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
       </section>
-      {born && born > dayOf(now.value - 28 * 86400) && <Sure class="quiet" name={words.notBorn} says={words.notBornWhy} does={words.deleteBirth} onDo={() => put({ born: null, bornAt: null })} />}
+      {born && born > dayOf(now.value - 28 * 86400) && <Sure class="quiet" name={words.notBorn(name)} says={words.notBornWhy} does={words.deleteBirth} onDo={() => put({ born: null, bornAt: null })} />}
     </>
   )
 }

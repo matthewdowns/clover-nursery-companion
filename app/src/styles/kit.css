@@ -40,6 +40,7 @@ legend { padding: 0; }
 .field :is(input, textarea):focus { outline: 2.5px solid var(--chief); outline-offset: 0; }
 .field input[type=date]::-webkit-date-and-time-value { text-align: left; }
 :is([data-time=evening], [data-time=night]) .field input[type=date] { color-scheme: dark; }
+[data-time=night] input::-webkit-calendar-picker-indicator { filter: brightness(.6) sepia(1) saturate(3); } /* Chrome draws it white. */
 
 .when .time { display: grid; justify-items: center; gap: 2px; }
 .when .typed { padding: 0; min-height: 0; }

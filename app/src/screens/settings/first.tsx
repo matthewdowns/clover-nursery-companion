@@ -8,6 +8,7 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { allPhones, dataHas, familySay, lookSay, nobody, onlyHere, pages, quietSay, rangeSay, title, together, trackSay, units as unitsName, unitsWhy } from '../../words/settings.ts'
 import { cloverWords, illSay } from '../../words/clover.ts'
+import { tied } from '../../words/time.ts'
 import { useAsked } from '../data/asked.ts'
 import { ills, type Health } from '../data/health.ts'
 import { lookWhoAsks } from '../join/asking.ts'
@@ -46,7 +47,7 @@ export function First() {
         <Line {...door('look')}>{lookSay(choices.value)}</Line>
       </section>
       <section class="beside">
-        <Line name={pages.clover} onClick={() => open('clover')}>{itself}</Line>
+        <Line name={pages.clover} onClick={() => open('clover')}>{itself.replace('Clover box', tied('Clover box'))}</Line>
         <Line name={pages.data} onClick={() => open('data')}>{dataHas}</Line>
       </section>
     </Sheet>
