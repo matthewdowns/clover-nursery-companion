@@ -19,8 +19,8 @@
 [data-size=large] .feed .main { flex: 1 0 100%; min-height: 56px; padding: 6px 12px 4px; }
 [data-size=large] .feed small { font-size: min(calc(15 * var(--px)), 7.5cqw); } /* "Right 0 min, left 12 min" */
 [data-size=large] :is(.feed .disc, .side .icon, .side .letter, .pair .icon) { display: none; }
-/* "Bottle 3 oz" in one line, as high as "Switch side" */
-[data-size=large] .side { display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; gap: .3em; white-space: nowrap; }
+/* "Log 3 oz bottle" in one line, as high as "Switch side" */
+[data-size=large] .side { display: flex; justify-content: center; align-items: center; gap: .3em; white-space: nowrap; }
 [data-size=large] .side .much { font-size: 1em; line-height: inherit; }
 [data-size=large] .side > span:only-child { width: auto; font-size: 1em; line-height: inherit; }
 [data-size=large] .block .buttons button:has(small) { flex-direction: row; gap: .3em; line-height: inherit; }

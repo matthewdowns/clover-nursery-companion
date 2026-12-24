@@ -283,7 +283,7 @@ Night is the same screen with the lights off: black, amber and dim. Every button
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
 - **About 25 words at most** outside the buttons, unless something is wrong.
-- During one's own breast feed, in one feed a night, in the slot: "Avoid feeding on a couch or armchair when tired" `[REVIEW]` It opens *Safe sleep*, a sheet that says why, with a button to call the other parent. While they have Clover open, *Hand off to Ash* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
+- During one's own breastfeed, in one feed a night, in the slot: "Avoid feeding on a couch or armchair when tired" `[REVIEW]` It opens *Safe sleep*, a sheet that says why, with a button to call the other parent. While they have Clover open, *Hand off to Ash* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
 
 The phone's own sleep turns the screen off.
 
@@ -304,7 +304,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
 
-Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." A feed that was deleted while it ran is "Breast feed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Deleted entries can't be shown while Clover is offline" when it can't.
+Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." A feed that was deleted while it ran is "Breastfeed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Deleted entries can't be shown while Clover is offline" when it can't.
 
 ### The receipt
 
@@ -357,7 +357,7 @@ Requirements, counted from an open Today, one-handed.
 
 | Entry | In Today | In More | With details |
 | --- | --- | --- | --- |
-| Breast feed | 1 to start, 1 to stop | | 1 for the other side |
+| Breastfeed | 1 to start, 1 to stop | | 1 for the other side |
 | Bottle, last amount | 1 | | 2 for one step up or down |
 | Bottle, any amount | 2, digits, Done | | |
 | Diaper, wet or dirty | 1 | | 2 for both |
@@ -436,7 +436,7 @@ All health texts sit in one file, `src/words/health.ts`, with their source, coun
 It leads with what happened, as a sentence in the look's large letters: "Fed 18 min, both sides", "4 oz bottle". Everything below can be touched to change. Each touch saves by itself, and *Undo* reverses the last one. Only medicine and temperature keep a Save button, in their own forms.
 
 - **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. Over 90 minutes, a knob moves by 5 at a time. What came before and after shows on the line too.
-- **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap left and right* and, once the feed has ended, *Add left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *Change left to right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
+- **A breastfeed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap left and right* and, once the feed has ended, *Add left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *Change left to right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
 - **A bottle** is a vessel lying on its side, filled to where the finger is.
 - **What was assumed** is said, and that it's saved: "Saved with 4 oz of breast milk, as in the previous bottle. Is that right?" with *Yes, 4 oz of breast milk*. Changing it confirms it as well.
 - **Each choice has its name above it:** "Change time to" for *10 min ago*, "Type" for *Wet*, *Dirty* and *Wet and dirty*, then "Poop color", "How much", "Contents" and "Place". A wet diaper has no color.

@@ -12,7 +12,7 @@ enum class FieldType : uint8_t {
   Choice,  // One of `choices`, stored as its place in the list
   Flag,
   Text,    // `most` bytes of UTF-8
-  Sides,   // A breast feed's segments
+  Sides,   // A breastfeed's segments
   Entry,   // Another entry's id
   // These hold numbers that belong to this Clover, so putting a backup on another one must change them.
   Person,

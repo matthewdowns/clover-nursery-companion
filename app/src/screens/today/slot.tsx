@@ -261,9 +261,7 @@ function Receipt() {
   const words = receiptWords.value
   const entry = receiptEntry.value
   if (!words || !entry) return null
-  const { title, small, is, fixes } = words
-  // On a bottle it's nearly always the amount that isn't right.
-  const its = receipt.value?.did === 'bottle' ? 'amount' : 'entry'
+  const { title, small, is, full, fixes } = words
   const press = (act: FixAct) => {
     if (act === 'amount') open(entry.kind === 'pump' ? `pump/${entry.id}/left` : `amount/${entry.id}`)
     else if (act === 'change') open(`entry/${entry.id}`)
@@ -276,11 +274,11 @@ function Receipt() {
   const opens = !receipt.value?.removed && canChange(entry)
   const text = <><b>{title}{opens && <More />}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
   return (
-    <div class={shelved.value && fixes.length > 1 ? 'receipt fixable' : 'receipt'}>
+    <div class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
-      {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button> : <p>{text}</p>}
+      {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button> : <p>{text}</p>}
       {fixes.map((one) => (
-        <button key={one.act} data-act={one.act} class={/^(Started|Ended|Set)/.test(one.name) ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
+        <button key={one.act} data-act={one.act} class={/ /.test(one.name) && !one.tiny ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>
       ))}

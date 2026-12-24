@@ -13,9 +13,9 @@ What appears depends on what you select for Home Assistant's [key](connect.md#a-
 | Selected for the key | In Home Assistant |
 | --- | --- |
 | **Room data** | Temperature, humidity, carbon dioxide, air index and light |
-| **Latest entries** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of a breast feed |
+| **Latest entries** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of a breastfeed |
 | **Lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Slow fade |
-| **Breast feed** | Buttons: Start feed left, Start feed right, End feed, Start or end feed |
+| **Breastfeed** | Buttons: Start feed left, Start feed right, End feed, Start or end feed |
 | **Bottle** | Button: Log bottle |
 | **Diaper** | Buttons: Log wet diaper, Log dirty diaper |
 | **Sleep** | Buttons: Start sleep, End sleep, Start or end sleep |

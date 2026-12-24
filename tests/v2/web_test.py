@@ -488,7 +488,7 @@ def speaks(clover, token):
     assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 1
     assert re.fullmatch(r"Last diaper \d\d?:\d\d [ap]m, wet, just now\.", said(200, "GET", ask + "diaper", key))
     assert said(403, "POST", log, key, {"what": "left"}) == \
-        "This key can't log breast feeds. Change this in Clover, under People and phones."
+        "This key can't log breastfeeds. Change this in Clover, under People and phones."
     assert "People and phones" in said(403, "GET", ask + "room", key)
     assert said(400, "POST", log, key, {}).startswith("Choose what to log: wet, dirty, both")
     assert said(400, "GET", log, key) == "The address is correct. Change the method to POST."

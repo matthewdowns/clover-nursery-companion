@@ -40,7 +40,7 @@ constexpr uint8_t fieldMl = 16, fieldContents = 17, fieldWhat = 16, fieldName = 
 constexpr const char* diaperTitles[] = {"Diaper", "Wet diaper", "Dirty diaper", "Wet and dirty diaper"};
 constexpr const char* diaperWords[] = {"", "wet, ", "dirty, ", "wet and dirty, "};
 // By kind, for what a key can't log
-constexpr const char* plurals[] = {"", "breast feeds", "bottles", "tube feeds", "solids", "pumping", "diapers", "sleep",
+constexpr const char* plurals[] = {"", "breastfeeds", "bottles", "tube feeds", "solids", "pumping", "diapers", "sleep",
                                    "medicine", "temperatures", "baths", "tummy time", "notes"};
 
 // Where English writes 15:12, by the same data that browsers use. Everywhere else it's 3:12.
@@ -102,7 +102,7 @@ bool assumes(const Record& entry, uint8_t number) {
   return entry.find(fieldAssumed, guesses) && guesses.bytes && memchr(guesses.data, number, guesses.value);
 }
 
-// How long a breast feed took on each side, up to now if it's still running
+// How long a breastfeed took on each side, up to now if it's still running
 struct Nursing {
   Sides sides;
   uint32_t seconds[2] = {};  // Left and right. At least one for a side that was used
@@ -615,7 +615,7 @@ int Api::Talk::note() {
   return 200;
 }
 
-// Begins a breast feed
+// Begins a breastfeed
 int Api::Talk::nurse(int side, bool guessed) {
   add(kinds::kindBreast, true);
   if (guessed) {
@@ -819,7 +819,7 @@ bool Api::Talk::nothing(const Record& entry, const char* what) {
 }
 
 void Api::Talk::aboutFeed(bool brief) {
-  // A bottle given during a breast feed doesn't end it.
+  // A bottle given during a breastfeed doesn't end it.
   const Record now = running(feeds), feed = now.present() ? now : newest(feeds);
   if (nothing(feed, "feeds")) return;
   const Nursing so(feed, utc);

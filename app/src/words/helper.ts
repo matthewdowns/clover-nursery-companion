@@ -6,7 +6,7 @@ import { inList } from './days.ts'
 import { more } from './more.ts'
 import { details, lower, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
-import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
+import { feedSentence, lastBegan, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
 
 export const helper = {
   title: 'Today',
@@ -14,7 +14,7 @@ export const helper = {
   sleep: 'Sleep', numbers: 'Phone numbers', signs: more.signs,
   medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'The Clover box is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'What you logged', rest: 'Show all entries',
-  also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore', change: 'Change', changeAmount: 'Change amount',
+  also: 'More', isWet: 'Wet', isDirty: 'Dirty', edit: 'Edit entry',
   looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Dark screen', lights: 'Lights',
 } as const
 
@@ -34,22 +34,22 @@ function fed(here: Here): Fact {
   if (one.running && now - one.at >= 2 * 3600) return fed({ ...here, log: { ...log, feeds: log.feeds.map(({ running, ...is }) => is) } })
   const say = feedSentence(here)
   const at = clockTime(one.at, local)
-  return { is: 'fed', ...say, at: say.time ? '' : endOf(one) > now ? `since ${at}` : at, more: lower(say.brief ?? say.more) }
+  return { is: 'fed', ...say, lead: say.lead === lastBegan ? 'Fed' : say.lead, at: say.time ? '' : endOf(one) > now ? `since ${at}` : at, more: lower(say.brief ?? say.more) }
 }
 
-const kinds = { wet: 'wet', dirty: 'dirty', both: 'wet and dirty', unknown: '' } as const
+const kinds = { wet: ', wet', dirty: ', dirty', both: ', wet and dirty', unknown: '' } as const
 function changed({ log, now, local }: Here): Fact {
   const one = lastOf(log.diapers, now)
   if (!one) return { is: 'changed', lead: 'Diaper', ...nothing }
-  const what = kinds[one.d.what ?? 'unknown']
+  const lead = `Diaper${kinds[one.d.what ?? 'unknown']}`
   const minutes = since(one.at, now)
   if (minutes === undefined) {
     const piece = whenPiece(one.at, now, local)
-    return { is: 'changed', lead: 'Diaper', pieces: [piece], ago: false, big: inWords([piece]), at: '', more: what, time: true }
+    return { is: 'changed', lead, pieces: [piece], ago: false, big: inWords([piece]), at: '', more: '', time: true }
   }
   return {
-    is: 'changed', lead: 'Diaper', pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes),
-    at: clockTime(one.at, local), more: what, time: false,
+    is: 'changed', lead, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes),
+    at: clockTime(one.at, local), more: '', time: false,
   }
 }
 

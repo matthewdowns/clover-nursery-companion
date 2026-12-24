@@ -327,7 +327,7 @@ Only one feed can run at a time for each child, and the same goes for one sleep.
 | `{"op": "remove", "id", "base"}` | Marks it removed. Its versions are kept, but [their text goes](#removed-text) after 30 days. |
 | `{"op": "putBack", "id", "base"}` | Undoes that |
 | `{"op": "stop", "id", "base", "end"}` | Ends a running entry |
-| `{"op": "switch", "id", "side", "at"}` | Closes a breast feed's open side and starts the other |
+| `{"op": "switch", "id", "side", "at"}` | Closes a breastfeed's open side and starts the other |
 
 **Always send `base`,** though only `edit` insists on it. Say a phone's `remove` is saved but the reply is lost, and someone puts the entry back. When the phone sends it again, `base` lets Clover answer `conflict` instead of removing it a second time.
 
@@ -374,7 +374,7 @@ Saved. Wet diaper, 2:10 pm.
 | --- | --- |
 | `wet`, `dirty`, `both` | Logs a diaper |
 | `bottle` | Logs a bottle with `ml` or `oz`. Without either, it's the same amount as last time, and that is marked in `assumed`. |
-| `left`, `right` | Starts a breast feed on this side. If one is running, it switches to this side. |
+| `left`, `right` | Starts a breastfeed on this side. If one is running, it switches to this side. |
 | `stop` | Ends the feed |
 | `feed` | Ends the feed, or starts one on the side that didn't start the last one. If the family feeds by bottle or by tube, it logs one of those. |
 | `asleep`, `awake` | Starts a sleep, or ends it |

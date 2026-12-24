@@ -431,8 +431,8 @@ void rightTests() {
   const Who room = {Role::Key, 0, 8, mayRoom}, care = {Role::Key, 0, 9, mayCare}, stranger = {}, one = {Role::Key, 0, 10, 1u << 9};
   is(clover.tap("wet", one), "403 This key can't log diapers. Change this in Clover, under People and phones.");
   is(clover.tap("bottle", one), "403 This key can't log bottles. Change this in Clover, under People and phones.");
-  is(clover.tap("left", one), "403 This key can't log breast feeds. Change this in Clover, under People and phones.");
-  is(clover.tap("feed", one), "403 This key can't log breast feeds. Change this in Clover, under People and phones.");
+  is(clover.tap("left", one), "403 This key can't log breastfeeds. Change this in Clover, under People and phones.");
+  is(clover.tap("feed", one), "403 This key can't log breastfeeds. Change this in Clover, under People and phones.");
   is(clover.tap("stop", one), "403 This key can't log feeds. Change this in Clover, under People and phones.");
   for (const char* what : {"asleep", "awake", "sleep"}) {
     is(clover.tap(what, one), "403 This key can't log sleep. Change this in Clover, under People and phones.");

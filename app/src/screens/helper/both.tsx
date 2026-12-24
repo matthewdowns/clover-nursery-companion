@@ -14,7 +14,6 @@ import { factsOf, forAll, helper, savedOf, type Fact } from '../../words/helper.
 import type { Here } from '../../words/today.ts'
 import { diaper, fallAsleep, fix, receipts, wakeUp, wordsFor } from '../today/acts.ts'
 import { short } from '../today/blocks.tsx'
-import { Began } from '../today/corners.tsx'
 import { feedsOf, press } from '../today/dock.tsx'
 import { entryOf } from '../today/receipts.ts'
 import { shown } from '../today/slot.tsx'
@@ -25,7 +24,7 @@ import { besides, drawRidges } from './ridges.ts'
 // "Fed 12:55 pm, 3½ oz bottle", and below it how long ago that was
 const Said = ({ lead, pieces, ago, big, at, more }: Fact) => (
   <p class="howlong">
-    <span class="whenat"><span><Began words={lead} /></span>{at && <span>{at}</span>}{more && <span class={at && 'more'}>{at && ', '}{more}</span>}</span>
+    <span class="whenat"><span>{lead}</span>{at && <span>{at}</span>}{more && <span class={at && 'more'}>{at && ', '}{more}</span>}</span>
     {pieces.length
       ? <span class="figure">{short(pieces).map(({ n, unit }) => <span key={unit}><b>{n}</b>{unit && <small> {unit} </small>}</span>)}{ago && <small>ago</small>}</span>
       : <span class="figure none">{big}</span>}
@@ -59,18 +58,18 @@ function Notice({ number }: { number: number }) {
   if (of === undefined || !mine || !said || !entry) return null
   const all = isFamilys(entry) ? '' : forAll(childrenOf(entry).map(nameOfChild), children.value.length)
   const signs = said.fixes.some(({ act }) => act === 'signs')
-  const much = entry.kind === 'bottle' || entry.kind === 'tube'
+  const last = said.fixes.filter(({ act }) => act !== 'stop').at(-1)! // It takes back the last tap.
   return (
     <div class="took" role="group" aria-label={said.title}>
       {mine.removed
         ? <span><b>{said.title}</b>{all && <small>{all}</small>}</span>
         : (
-          <button aria-haspopup="dialog" onClick={() => open(signs ? 'signs' : `${much ? 'amount' : 'entry'}/${mine.id}`)}>
+          <button aria-haspopup="dialog" onClick={() => open(signs ? 'signs' : `entry/${mine.id}`)}>
             <b>{said.is === 'saved' && <Icon name="check" size={15} />}{said.title}</b>
-            <small>{said.is === 'saved' ? <Unseen>{savedOf.saved}, </Unseen> : said.is && `${savedOf[said.is]} · `}{all && `${all} · `}{signs ? helper.signs : much && !all ? helper.changeAmount : helper.change}</small>
+            <small>{said.is === 'saved' ? <Unseen>{savedOf.saved}, </Unseen> : said.is && `${savedOf[said.is]} · `}{all && `${all} · `}{signs ? helper.signs : helper.edit}</small>
           </button>
         )}
-      <button onClick={() => void fix(mine.removed ? 'putBack' : 'undo', of)}>{mine.removed ? helper.putBack : helper.undo}</button>
+      <button onClick={() => void fix(last.act, of)}>{last.name}</button>
     </div>
   )
 }

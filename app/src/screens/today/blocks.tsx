@@ -8,7 +8,7 @@ import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, to
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { inFull, keys, type Tile } from '../../words/today.ts'
+import { inFull, keys, type FeedSay, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Began, Over, Room } from './corners.tsx'
@@ -81,6 +81,9 @@ export function markAt({ feeds }: Drawn, x: number, wide: number) {
   return one && Math.abs(one.t - t) < (14 / wide) * furthest ? one.t : t
 }
 
+// The side or the amount stands below. While a feed runs, the large number says the rest.
+export const MainWords = ({ of: { main, running } }: { of: FeedSay }) => <><span>{main.name}</span> {!running && main.small && <small>{main.small}</small>}</>
+
 export const kindOf = (kind: string) => (kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing')
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
@@ -135,7 +138,7 @@ function Today() {
         </LookBack>
         {!noFeeds.value && (
           <div class="buttons">
-            <button class="main" onClick={() => press(main.act, true)}>{main.line ?? main.name}</button>
+            <button class="main" aria-label={inFull(main, true)} onClick={() => press(main.act, true)}><MainWords of={feeds.value} /></button>
             {beside.map((one) => <button key={one.act} aria-label={inFull(one, true)} onClick={() => press(one.act)}><span>{one.name}</span> {one.small && <small>{one.small}</small>}</button>)}
           </div>
         )}
@@ -143,7 +146,7 @@ function Today() {
       {below.value.map(({ kind, tile, of, buttons }, i) => (
         <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
           <Name {...tile} />
-          {tile.pieces.length ? <Digits pieces={short(tile.pieces)} ago={kind === 'diaper'} like={pair} of={of} /> : <div class="digits" />}
+          {tile.pieces.length ? <Digits pieces={short(tile.pieces)} ago={tile.ago} like={pair} of={of} /> : <div class="digits" />}
           <div class="buttons">{buttons.map(({ act, label, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{keys[act]}</button>)}</div>
         </section>
       ))}

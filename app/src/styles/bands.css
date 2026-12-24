@@ -14,10 +14,11 @@
 
 /* What fits depends on how high it is, in lines of its own text. At night the buttons take more of that. */
 .band { container: band / size; flex: 1 1 0; min-height: 0; font-size: calc(16 * var(--px)); }
+/* What belongs to one child stands on ground of its own, from edge to edge. */
+.band { margin-inline: -5px; padding: 0 5px 5px; border-radius: 34px; background: color-mix(in srgb, var(--ink) 8%, var(--page)); }
 [data-time=night] .band { font-size: calc(17.6 * var(--px)); }
 .band .byname { height: 44px; gap: 12px; padding: 0 12px 0 16px; }
 .band .byname h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
-.band:not(.inview) .byname h1 { color: color-mix(in srgb, var(--ink) 62%, var(--page)); }
 .band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .band .lookback { position: relative; inset: auto; flex: 1; min-width: 60px; height: 44px; display: grid; align-content: center; }
 .band .byname .ago { margin: 0; }
@@ -67,7 +68,7 @@
 .across .fed .detail { grid-area: detail; padding: 0; }
 .across .fed .digits { grid-area: look; margin: 4px 8px 8px; }
 .across .fed .digits p { left: auto; right: 0; }
-.across .fed .buttons { grid-area: buttons; contain: inline-size; grid-template-columns: 1.7fr 1fr 1fr; } /* The words above decide how wide their column is, and these don't. */
+.across .fed .buttons { grid-area: buttons; contain: inline-size; grid-template-columns: 1.55fr .85fr 1.2fr; } /* The words above decide how wide their column is, and these don't. */
 .across .fed .buttons:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
 .across .fed .buttons:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 [data-size=larger] .band .across .fed .buttons button { padding-inline: 8px; line-height: 1.12; white-space: normal; text-wrap: balance; }
