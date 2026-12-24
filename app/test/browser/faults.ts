@@ -81,10 +81,10 @@ export const misfits = (page: Page, within = '.app') => page.evaluate(async (wit
   // A rule for something else of the same name would leave the page dim, with nothing on it.
   const sheet = [...document.querySelectorAll('.over:not(.leaving) > .sheet')].at(-1)
   if (sheet && !sheet.getClientRects().length) found.add(`doesn't show: ${sheet.className}`)
-  // On its side, a phone shows all the digits, and what they're for, without scrolling.
+  // On its side, a phone shows all the digits, and what they're for, without scrolling. Measurements and a temperature have more below.
   if (innerHeight < 500 && sheet?.closest('[data-size=usual]')) {
     const end = (selector: string) => Math.max(0, ...[...sheet.querySelectorAll(selector)].map((el) => el.getBoundingClientRect().bottom))
-    const beside = sheet.querySelector(':scope > .body:not(:has(.sizes)):has(> .digits-pad)')
+    const beside = sheet.querySelector(':scope > .body:not(:has(.sizes, .reading)):has(> .digits-pad)')
     if (beside && beside.scrollHeight > beside.clientHeight + 1) found.add('scrolls beside the digits')
     if (end('.digits-pad:not([inert] *) button') > innerHeight) found.add('digits out of sight')
     if (end('.sizes button, .fever') > (sheet.querySelector(':scope > .foot')?.getBoundingClientRect().top ?? innerHeight) + 1) found.add('lies under Save')

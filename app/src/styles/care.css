@@ -92,7 +92,7 @@
 }
 @media (max-height: 600px) {
   .care .ofwhom ~ .digits-pad { --between: 5px; }
-  .care .ofwhom ~ .digits-pad button { min-height: 44px; }
+  .care :is(.ofwhom, .reading) ~ .digits-pad button { min-height: 44px; } /* On its side, a phone still shows whom to call. */
 }
 
 /* Two children's numbers take two lines. The button has them from the start, so that it doesn't push anything up. */
