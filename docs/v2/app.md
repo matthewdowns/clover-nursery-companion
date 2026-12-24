@@ -184,7 +184,7 @@ Today doesn't scroll, unless the text is very large. The day's list is one tap a
 
 **Heights of the dock** in Hills and Bloom:
 
-| Row | By day | At night | On phones under 700 px high |
+| Row | By day | At night, from 750 px high | On phones up to 700 px high |
 | --- | --- | --- | --- |
 | The slot | 56 px | 64 px | 56 px |
 | Feed | 80 px | 98 px | 66 px |
@@ -192,7 +192,7 @@ Today doesn't scroll, unless the text is very large. The day's list is one tap a
 | The tabs, plus the safe area | 60 px | 60 px | 50 px |
 
 - The diaper and sleep tiles also say how long it has been: "Diaper 28 min ago", "Awake 1 h 2 min".
-- The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller. In Blocks each is at least 56 px high too, and 70 px at night on phones from 700 px.
+- The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller. In Blocks each is at least 56 px high too, and 70 px at night on phones from 750 px.
 - With larger text, the picture gives up its height before any button leaves the screen. At 200 % the page scrolls to the last ones, and those for a feed are still in sight on 390×664.
 - "The hand that holds it", in Settings, swaps the sides of each row.
 
@@ -204,7 +204,7 @@ One place between the picture and the buttons, for one thing at a time. The firs
 2. **Something is wrong:** an entry that isn't saved, with *Try again* and *Drop it*, "Clover doesn't know the time.", or a phone that no longer belongs to this Clover.
 3. **Someone at the door:** "Jo would like to join." with *Look*.
 4. **Something still runs,** a feed or a pump after an hour, a sleep after 14: "Still feeding? Started 1 h 5 min ago." with *Yes* and *It ended*.
-5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for a bath, tummy time or a walk. It waits for 20 seconds after anything is saved. If Clover doesn't have that entry yet, the line says "not sent yet".
+5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for whatever else the family times, such as a walk. It waits for 20 seconds after anything is saved. If Clover doesn't have that entry yet, the line says "not sent yet".
 6. **The receipt,** until the next entry, or until the app has been out of sight for 10 minutes.
 7. **Clover is out of reach:** "Can't reach Clover. This is from 2:14 pm."
 8. **A note,** opened with a tap. At most three in a day, in this order: your turn, a note the other parent has just pinned, while you slept or were away, a pinned note, "Been out? Add the day in one go.", a letter that has just opened, a heart, the month's page, First days (until day 14), "Is feeding settled?" in the week after that, On this day, a kind word. Your turn, and "Ash has got it.", come on top of the three.
@@ -250,18 +250,18 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 
 ## Night
 
-Night is the same screen with the lights off: black, amber and dim. Every button stays where it is by day, so hands find it in the dark, and each one grows.
+Night is the same screen with the lights off: black, amber and dim. Every button stays where it is by day, so hands find it in the dark, and on phones from 750 px high each one grows.
 
 ![Hills, Bloom and Blocks at 3:10 in the morning](images/app-night.webp)
 
-**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with the moon or sun button in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open.
+**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with the moon or sun button in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open, and night waits until nobody has touched the phone for 10 seconds.
 
 - **The page is pure black** and everything on it is amber, or deep red if this phone prefers that.
 - **The picture is a faint outline of itself:** one thin warm line in Hills, petals like embers in Bloom, almost black blocks in Blocks.
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
-- **At most 25 words** outside the buttons.
-- During one's own breast feed, once a night, in the slot: "Feeling sleepy? Not on the couch or armchair." `[REVIEW]` It opens a sheet that says why, with a button to call the other parent. While they have Clover open, *Your turn* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
+- **About 25 words at most** outside the buttons, unless something is wrong.
+- During one's own breast feed, in one feed a night, in the slot: "Feeling sleepy? Not on the couch or armchair." `[REVIEW]` It opens a sheet that says why, with a button to call the other parent. While they have Clover open, *Your turn* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
 
 The phone's own sleep turns the screen off.
 
