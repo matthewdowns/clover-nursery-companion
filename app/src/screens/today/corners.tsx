@@ -1,9 +1,8 @@
 // Who this is about, the room, and whatever else Today says. Each opens its sheet.
-import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, clover, flowers, lit, local, night, now, said, say } from '../../state.ts'
+import { baby, back, clover, family, lit, local, night, now, said, say } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
@@ -12,26 +11,30 @@ import { afterName } from '../../words/shelf.ts'
 import { lightsOn, room, type Corner } from '../../words/today.ts'
 import { inPicture } from './picture.tsx'
 
-const Words = ({ before, bold, rest, sign }: Corner & { sign?: ComponentChildren }) => (
-  <>{(before || sign) && <span class="before">{sign}{before}</span>} {bold && <b>{bold}</b>} {rest && <span>{rest}</span>}</>
+const Words = ({ before, bold, rest }: Corner) => (
+  <>{before && <span class="before">{before}</span>} {bold && <b>{bold}</b>} {rest && <span>{rest}</span>}</>
 )
 
 export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><Words {...baby.value} /></button>
 // Stuffy air can wait until the morning.
-const air = said(() => room(clover.state.value.now, now.value, local.value, night.value))
-// The flower has its place there as long as there are any on the wall, so nothing moves as they go on.
+const air = said(() => room(clover.state.value.now, now.value, local.value, night.value, family.value.own ? family.value.room : undefined))
+// The light is named before the room, which stays where it is as one goes on.
 export const Room = () => air.value && (
-  <button class={lit.value ? 'room lit' : 'room'} aria-haspopup="dialog" onClick={() => open('room')}>
-    <Words {...air.value} sign={!!flowers.value.length && <Flower shape="round" />} />{lit.value && <span class="unseen">, {lightsOn}</span>}
+  <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
+    {lit.value > 0 && <span class={nameInView.value.length > 11 ? 'lighted under' : 'lighted'}><Flower shape="round" />{lightsOn(lit.value)}</span>} <Words {...air.value} />
   </button>
 )
 export const Corners = () => <header><Baby /><Room /></header>
 
-// "Fed", or "Wren fed" over the shelves
+// "Last feed started", and "Last feed" where there's little room
+export const Began = ({ words }: { words: string }) => {
+  const [, before, began] = /^(.*last feed)( started)$/i.exec(words) ?? []
+  return <>{before ?? words}{began && <span class="began">{began}</span>}</>
+}
 export function Lead() {
   const name = shelved.value ? nameInView.value : ''
-  const words = name ? afterName(say.value, back.value > 0.01) : say.value.lead
-  return name || words ? <span class="lead">{name && <b>{name}</b>}{words}</span> : null
+  const words = name ? afterName(name, say.value, back.value > 0.01) : say.value.lead
+  return name || words ? <span class="lead">{name && <b>{name}</b>}<Began words={words} /></span> : null
 }
 
 // The words come in from the same side as the picture does, once somebody has turned to another child.

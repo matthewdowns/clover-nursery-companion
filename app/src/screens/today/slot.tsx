@@ -12,7 +12,7 @@ import { go, open, place } from '../../ui/route.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
 import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
-import { answer, answered, asking, feed, fix, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
+import { answer, answered, asking, feed, fix, isNew, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
 import { asking as waiting } from '../join/asking.ts'
 import { note, opened, type Note } from './notes.ts'
 
@@ -67,7 +67,7 @@ export const shown = computed((): Shown | undefined => {
   const side = fed && sideOf(fed)
   if (fed && side && settled && canChange(fed)) return { is: 'feeding', one: fed, side }
 
-  if (mine) return { is: 'receipt' }
+  if (mine && (isNew.value || !(trouble || note.value))) return { is: 'receipt' }
   if (trouble) return { is: 'trouble', one: trouble }
   return note.value && { is: 'note', one: note.value }
 })
@@ -126,12 +126,13 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
   const pressed = useRef(false)
   const what = apart && shown.value?.is === 'receipt' ? undefined : shown.value
   const mine = receipt.value
-  const key = what?.is === 'receipt' ? `${mine?.made}${mine?.removed ? ' removed' : ''}` : what?.is
+  // A button that says more after a tap stays under the finger.
+  const key = what?.is === 'receipt' ? `${mine?.id} ${mine?.did}${mine?.removed ? ' removed' : ''}` : what?.is
   // A button that was pressed may leave with its row, so the one that takes its place gets the focus.
   useLayoutEffect(() => {
     if (pressed.current && !box.current!.contains(document.activeElement)) box.current!.querySelector<HTMLElement>('button:last-of-type')?.focus({ preventScroll: true })
     pressed.current = false
-  }, [key])
+  }, [key, mine?.made])
   // In large text the page scrolls, and Safari loses its place there as the words of the picture change. A finger that
   // comes down a moment later would be on the other child's button.
   const at = useRef(0)
@@ -177,7 +178,7 @@ const Going = ({ one, sign, name, long, children }: { one: Entry; sign: IconName
 function Row({ what }: { what: Shown }) {
   switch (what.is) {
     case 'receipt': return <Receipt />
-    case 'refusal': return <div class="receipt"><Icon name="close" size={26} width={2.4} /><p>{what.words}</p></div>
+    case 'refusal': return <div class="receipt"><Icon name="warning" size={24} /><p>{what.words}</p></div>
     case 'side': return (
       <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
         <p><b>{sideQuestion(itsName())}</b></p>
@@ -244,15 +245,19 @@ function Receipt() {
   const press = (act: FixAct) => {
     if (act === 'amount') open(entry.kind === 'pump' ? `pump/${entry.id}/left` : `amount/${entry.id}`)
     else if (act === 'change') open(`entry/${entry.id}`)
+    else if (act === 'signs') open('signs')
     else void fix(act)
   }
-  const text = <><b>{title}</b> <small>{small}</small></>
+  const [first = '', ...rest] = small.split(' · ')
+  // Where it's tight, when it ended is enough.
+  const [, from, at = first] = /^(.+ to )(.+)$/.exec(first) ?? []
+  const text = <><b>{title}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
   return (
     <div class={shelved.value && fixes.length > 1 ? 'receipt fixable' : 'receipt'}>
-      <Icon name={receipt.value?.removed ? 'close' : is ? signs[is] : 'none'} size={26} width={2.4} />
+      <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
       {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
-        <button key={one.name} class={one.name.length === 1 ? 'round' : /^(Started|Ended|Set)/.test(one.name) ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
+        <button key={one.act} data-act={one.act} class={/^(Started|Ended|Set)/.test(one.name) ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>
       ))}

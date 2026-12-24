@@ -118,7 +118,7 @@ test('what the other parent just wrote for you comes first', () => {
   assert.deepEqual(kinds({ entries: pin(robin, '22T06:50'), visit }), ['slept', 'pinned'])
 })
 
-test('they come in order: your turn, the night, pinned, a letter, a heart, a month, a memory, a kind word', () => {
+test('they come in order: your turn, the night, a letter, a heart, pinned, a month, a memory', () => {
   const entries = [
     entry('turn', at('22T06:50')), entry('diaper', at('22T03:00')), entry('note', at('20T12:00'), { pinned: true }, { note: 'Bottle in the door' }),
     entry('letter', at('01T12:00'), { opens: at('22T06:00') }), entry('heart', at('21T20:00'), { text: 'For last night.' }),
@@ -126,12 +126,30 @@ test('they come in order: your turn, the night, pinned, a letter, a heart, a mon
   ]
   const visit = { from: at('21T23:00'), at: at('22T07:30') }
   const child = { ...wren, born: '2026-09-22' }
-  assert.deepEqual(kinds({ entries, visit, child }), ['turn', 'slept', 'pinned', 'letter', 'heart', 'month'])
+  assert.deepEqual(kinds({ entries, visit, child }), ['turn', 'slept', 'letter', 'heart', 'pinned', 'month'])
   const said = words({ entries, visit, child }).map((one) => one.words)
   assert.equal(said[0], 'Ash handed off to you')
-  assert.equal(said[4], 'Ash sent you a heart: “For last night.”')
+  assert.equal(said[3], 'Ash sent you a heart: “For last night.”')
+  assert.equal(said[4], 'Note from Ash, Dec 20: “Bottle in the door”') // An older one has its day.
   assert.equal(said[5], 'Wren is 3 months old today')
   assert.equal(words({ entries: entries.slice(-1), now: at('05T15:00') })[1]!.words, '1 month ago today: first smile') // Wren is two months old that day too.
+})
+
+test('a note comes first on the day it was pinned, and after the rest once it is two days old', () => {
+  const [heart, note] = [entry('heart', at('22T09:00')), (day: string) => entry('note', at(`${day}T12:00`), { pinned: true }, { note: 'Size 2' })]
+  const visit = { from: 0, at: at('22T14:00') } // The first time on this phone
+  assert.deepEqual(kinds({ entries: [note('21'), heart], visit }), ['pinned', 'heart'])
+  assert.deepEqual(kinds({ entries: [heart, note('20')], visit }), ['heart', 'pinned'])
+})
+
+test('what the picture shows is said once for each look, as soon as there is something in it', () => {
+  const [feed, note] = [entry('breast', at('22T12:00')), entry('note', at('22T13:30'), { pinned: true }, { note: 'Size 2' })]
+  assert.deepEqual(kinds({ entries: [feed, note], look: 'hills' }), ['picture', 'pinned'])
+  assert.deepEqual(kinds({ entries: [note], look: 'hills' }), ['pinned'])
+  assert.deepEqual(kinds({ entries: [feed, note], look: 'hills', night: true }), [])
+  const [hills, bloom] = ['hills', 'bloom'].map((look) => newsOf(facts({ entries: [feed], look }))[0]!)
+  assert.notEqual(hills!.id, bloom!.id)
+  assert.equal(noteOf([hills!], [hills!.id], [], false), undefined)
 })
 
 test('on this day: a first, or else a day they kept, or an open letter to a child, and never anything from caring', () => {
@@ -185,7 +203,7 @@ test('three notes come in a day, and a turn, or who has it, comes on top of thos
   assert.equal(next({ entries: [theirs], now: at('22T06:15'), night: true }), 'turn')
   assert.equal(next({ entries: [mine], now: at('22T06:31'), night: true }), 'taken')
   const entries = [entry('note', at('21T12:00'), { pinned: true }, { note: 'Call the midwife' }), entry('heart', at('22T09:00')), entry('letter', at('01T12:00'), { opens: at('22T06:00') })]
-  assert.deepEqual([1, 2, 3, 4].map(() => next({ entries })), ['pinned', 'letter', 'heart', undefined])
+  assert.deepEqual([1, 2, 3, 4].map(() => next({ entries })), ['letter', 'heart', 'pinned', undefined])
   assert.equal(next({ entries: [...entries, entry('turn', at('22T13:50'))] }), 'turn')
   // The night's own come however many there were by day.
   assert.equal(next({ entries: [entry('letter', at('22T12:00'), { to: 'Robin', opens: at('22T23:00') })], now: at('23T02:00'), night: true }), 'letter')

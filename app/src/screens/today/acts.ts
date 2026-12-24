@@ -6,7 +6,7 @@ import { asleep, back, clover, family, feeding, items, log, night, off, theChild
 import { crying } from '../../words/more.ts'
 import type { Did } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
-import { fix } from './fixes.ts'
+import { fix, typedAmount } from './fixes.ts'
 import { asking, entryOf, leaveReceipt, made, placeFor, receipts, refusal, running, type Taught } from './receipts.ts'
 
 export * from './fixes.ts'
@@ -73,7 +73,9 @@ export function feed(how: Side | 'bottle' | 'tube', suggested = false, typed?: n
 export async function setAmount(id: string, ml: number) {
   const done = await clover.edit(id, { d: { ml } })
   refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
-  if (done.ok) tick()
+  if (!done.ok) return
+  tick()
+  typedAmount(done.receipt)
 }
 
 export function stopFeed() {

@@ -5,8 +5,19 @@
 .today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
 .today header .baby b + span { white-space: nowrap; }
-button.room:not(.lit) .flower { visibility: hidden; }
-button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
+.lighted { white-space: nowrap; }
+.lighted .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
+/* It stands where nothing else does, so it moves nothing as it comes. */
+.today header .lighted { position: absolute; right: 0; top: 100%; }
+:is([data-size=larger], [data-size=large]) .today { --lead: 91; }
+:is([data-size=larger], [data-size=large]) .began { display: none; } /* "Last feed" always fits on one line. */
+/* What's in the picture, where the names are as long as nobody touches it */
+.key { position: absolute; z-index: 1; display: flex; justify-content: center; gap: 0 1.2em; opacity: 0; transition: opacity .2s; pointer-events: none; font-weight: 600; font-size: clamp(13px, 4.2cqw, calc(16 * var(--px))); line-height: 1.4; white-space: nowrap; }
+.key.on { opacity: 1; }
+.key svg { width: 1em; height: 1em; margin-right: .4em; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.key :is([data-mark=dot], [data-mark=petal], [data-mark=bar]) { fill: currentColor; stroke: none; }
+.today .picture > header, .fed .baby { transition: opacity .2s; }
+:is(.picture, .fed):has(> .key.on) > :is(header, .baby) { opacity: 0; pointer-events: none; }
 .today header button::before { content: ''; position: absolute; inset: -13px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
@@ -29,6 +40,12 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .receipt b, .receipt small { display: block; text-wrap: balance; }
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
 .receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
+/* The dot between two of these is only there if they stand on one line: at the beginning of a line it's cut off. */
+.receipt small { margin-left: -.8em; clip-path: inset(0 0 0 .8em); }
+.receipt small > span { position: relative; display: inline-block; padding-left: .8em; }
+.receipt small i { position: absolute; left: 0; font-style: normal; white-space: pre; }
+@container slot (max-width: 345px) { .receipt .began-at { display: none; } }
+@container slot (max-width: 400px) { .receipt [data-act=less] .full, .receipt [data-act=more] .full { display: none; } .receipt [data-act=less] .tiny, .receipt [data-act=more] .tiny { display: inline; } }
 .receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
 .receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }

@@ -4,7 +4,7 @@ import { batch, computed, effect, signal } from '@preact/signals'
 import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
 import { isCounted, namesOne, newsOf, noteOf, type News } from '../../day/news.ts'
-import { child, children, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
+import { child, children, clover, entries, family, items, keep, local, look, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { nameFor, together } from '../../words/children.ts'
@@ -40,7 +40,7 @@ const news = computed((): News | undefined => {
   const { used = 0, total = 0 } = clover.state.value.now?.storage ?? {}
   const all = newsOf({
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
-    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total, newPhone: newPhone.value,
+    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total, newPhone: newPhone.value, look: look.value,
   })
   const { gone, day, shown, named, sleepy } = told.value
   const again = (one: News) => one.is === 'sleepy' && one.id === sleepy?.id && one.feed !== sleepy.feed

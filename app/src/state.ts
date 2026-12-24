@@ -152,8 +152,8 @@ export const told = computed((): Entry | undefined =>
 
 export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value.map(({ name }) => name)) : who(child.value, now.value, local.value, family.value.paused)))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
-// The flowers on the wall give light at the moment, as far as Clover can be asked.
-export const lit = computed(() => clover.state.value.link !== 'away' && flowers.value.some((name) => clover.state.value.now!.lights!.flowers[name]?.showing))
+// How many of the flowers on the wall give light at the moment, as far as Clover can be asked
+export const lit = computed(() => (clover.state.value.link === 'away' ? 0 : flowers.value.filter((name) => clover.state.value.now!.lights!.flowers[name]?.showing).length))
 
 // ---- Night, and the look ----
 

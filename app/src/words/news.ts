@@ -2,9 +2,11 @@
 import { childrenOf, dayAt, isFeed, type Entry, type Kind } from '../core/index.ts'
 import { countFeeds } from '../day/log.ts'
 import type { News } from '../day/news.ts'
+import type { LookName } from '../ui/choices.ts'
 import { forOne } from './children.ts'
 import { lower, oneOf, upper } from './entries.ts'
-import { clockTime, many, when, type Local } from './time.ts'
+import { pictureWords } from './looks.ts'
+import { clockTime, many, monthAndDay, when, type Local } from './time.ts'
 
 export interface Told {
   nameOf: (person: number | undefined) => string
@@ -77,8 +79,11 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
     case 'filling': return { words: `Clover’s storage is ${Math.floor(news.filled * 100)}% full`, open: 'data' }
     case 'pinned': {
       const from = news.note.by === me ? '' : nameOf(news.note.by)
-      return { words: `${from ? `Note from ${from}` : 'Pinned note'}: “${news.note.note ?? ''}”`, open: `entry/${news.note.id}` }
+      const then = dayAt(news.note.at, local.zone, 0).date
+      const day = then === dayAt(now, local.zone, 0).date ? '' : `, ${monthAndDay(then, local, 'short')}`
+      return { words: `${from ? `Note from ${from}` : 'Pinned note'}${day}: “${news.note.note ?? ''}”`, open: `entry/${news.note.id}` }
     }
+    case 'picture': return { words: pictureWords[news.look as LookName].note }
     case 'letter': return { words: news.toYou ? `New letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is ready to open`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: `${by(news.heart)} sent you a heart${news.heart.d.text ? `: “${news.heart.d.text}”` : ''}`, open: `heart/${news.heart.id}` }
     case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} accepted your handoff`, open: `turn/${news.turn.id}` }

@@ -28,7 +28,7 @@
 [data-size=large] .tile h2 { font-size: min(calc(13 * var(--px)), 15cqw); }
 [data-size=large] .tabs button { font-size: min(calc(13 * var(--px)), 22px); line-height: 1.15; }
 [data-size=large] .today header { font-size: min(calc(17 * var(--px)), 25px); line-height: 1.3; }
-@media (max-height: 500px) { [data-size=large] .today header .flower { display: none; } } /* Beside the buttons, the words need all the room. */
+@media (max-height: 500px), (max-width: 480px) { [data-size=large] .today header .lighted { display: none; } } /* The words need all the room. */
 
 /* What goes with it has two lines, also when it says less, so that the buttons below stay where they are. */
 [data-size=large] .words p:last-of-type { min-height: 2lh; }

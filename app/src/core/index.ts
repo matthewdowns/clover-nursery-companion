@@ -47,6 +47,7 @@ export {
 } from './backup.ts'
 export type { StorageState } from './keep.ts'
 export { canRun, childrenOf, isFeed, kinds, type SingleKind } from './kinds.ts'
+export { partsBetween } from './model.ts'
 export type { Held, SaveState, Seen, Waiting } from './model.ts'
 export { photoName, photoSize, takenAt, type NewPhoto, type Photo, type PhotoBox } from './photos.ts'
 export type { Choices, Match, Plan, Summary } from './plan.ts'

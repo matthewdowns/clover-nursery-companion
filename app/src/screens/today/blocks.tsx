@@ -11,9 +11,9 @@ import type { Piece } from '../../words/time.ts'
 import { keys, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
-import { Baby, Over, Room } from './corners.tsx'
+import { Baby, Began, Over, Room } from './corners.tsx'
 import { Around, below, feeds, press } from './dock.tsx'
-import { LookBack } from './picture.tsx'
+import { Key, LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingButtons } from './waiting.tsx'
@@ -117,9 +117,10 @@ function Today() {
     <section aria-label={places.today} class={`page today ${['none', 'fewer'][below.value.length] ?? ''}`}>
       <Others />
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
-        <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
+        <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}><Began words={s.lead} /></h1>
         {s.pieces.length > 0 && <p class="detail">{s.brief ?? s.more}</p>}
         {!s.time && <Baby />}
+        <Key />
         <Over of={told.value} />
         <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}

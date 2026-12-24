@@ -4,7 +4,7 @@ import { endOf, sideOf, type Log } from '../day/log.ts'
 import { of } from './children.ts'
 import { details, lower, sideWords, title } from './entries.ts'
 import { ago, long, monthAndDay, since, whenPiece, type Local, type Piece } from './time.ts'
-import { feedToTell, keys, who, type BelowAct, type FeedSay, type Here, type Say, type Tile } from './today.ts'
+import { feedToTell, keys, lastBegan, who, type BelowAct, type FeedSay, type Here, type Say, type Tile } from './today.ts'
 
 // Of what was longer ago, the day is enough.
 const time = /,? \d+:\d\d.*$/
@@ -74,9 +74,10 @@ export function onLine(one: Child, { others }: Log, now: number, local: Local, p
 
 export const lookBackOf = (name: string) => `${of(name)} timeline`
 
-// "Wren fed", "Wren is feeding", "Wren, last night"
-export function afterName({ lead }: Say, looking: boolean): string {
+// "Wren fed", "Wren’s last feed started", "Wren is feeding", "Wren, last night"
+export function afterName(name: string, { lead }: Say, looking: boolean): string {
   if (!lead) return ''
+  if (lead === lastBegan) return `${of(name).slice(name.length)} ${lower(lead)}`
   if (looking) return `, ${lower(lead)}`
   return lead === 'Feeding' ? ' is feeding' : ` ${lower(lead)}`
 }

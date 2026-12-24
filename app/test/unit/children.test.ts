@@ -123,9 +123,9 @@ test('every receipt says whose it is', () => {
   assert.equal(say('bottle', entry('bottle', { d: { ml: 88.72 } })).title, 'Wren, 3 oz bottle')
   assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren, sleep started')
   assert.equal(say('woke', entry('sleep', { at: minutes(45), end: now })).title, 'Wren slept 45 min')
-  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren fed 20 min')
+  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren fed for 20 min')
   assert.equal(say('other', entry('bath')).title, 'Wren, bath')
-  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).small, /^Wren, wet diaper/)
+  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).title, /^Wren, wet diaper deleted$/)
   // With one child there's no name anywhere.
   assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Feed started')
 })
@@ -180,7 +180,7 @@ test('an older one’s line says how old they are, and that they’re ill as lon
 })
 
 test('over the picture, the name begins the sentence', () => {
-  const after = (lead: string, looking = false) => `Wren${afterName({ lead } as Say, looking)}`
+  const after = (lead: string, looking = false) => `Wren${afterName('Wren', { lead } as Say, looking)}`
   assert.deepEqual([after('Fed'), after('Feeding'), after('Asleep'), after('Last night', true), after('')], ['Wren fed', 'Wren is feeding', 'Wren asleep', 'Wren, last night', 'Wren'])
 })
 

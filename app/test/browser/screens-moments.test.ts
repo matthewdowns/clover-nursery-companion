@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
+import type { Wishes } from '../../demo/visit.ts'
 import { demo, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
@@ -10,7 +11,7 @@ const at = (words: string) => Date.parse(`${words}-06:00`) / 1000
 // This phone was last used at `last`.
 async function open(page: Page, now: string, last: string) {
   page.setDefaultTimeout(5000)
-  await page.addInitScript((last) => { window.demo = { kept: { 'clover.visit': { from: 0, at: last, last, dark: true }, 'clover.quiet': { from: 1320, to: 390 } } } }, at(last))
+  await page.addInitScript((last) => { Object.assign((window.demo as Wishes).kept!, { 'clover.visit': { from: 0, at: last, last, dark: true }, 'clover.quiet': { from: 1320, to: 390 } }) }, at(last))
   await page.goto(`${demo}?at=${now}`)
   await page.waitForSelector('.page.today')
   await page.evaluate(() => (window.demo as Demo).ready)
