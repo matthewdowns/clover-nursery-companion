@@ -2,16 +2,15 @@
 // Nothing has to turn, so it all works for everyone at any time.
 import { useRef } from 'preact/hooks'
 import type { Child } from '../../core/index.ts'
-import { forThem, numberInView, shelves, turnTo } from '../../children.ts'
+import { forThem, numberInView, shelves, turnTo, twoRows } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { atHours, drawingOf, furthest, hereOf, hours as today, noFeeds, say, sentence } from '../../state.ts'
-import { Unseen } from '../../ui/kit.tsx'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import { nameFor } from '../../words/children.ts'
 import { feedThem, keyInFull, shortPieces, tight } from '../../words/shelf.ts'
 import type { Piece } from '../../words/time.ts'
-import { entryAt, feedToTell, keys, type Tile } from '../../words/today.ts'
+import { entryAt, feedToTell, inFull, keys, type Tile } from '../../words/today.ts'
 import { aTime, Digits, kindOf, markAt, short, Words } from './blocks.tsx'
 import { Over } from './corners.tsx'
 import { belowOf, feedsOf, press } from './dock.tsx'
@@ -34,7 +33,7 @@ function Band({ one }: { one: Child }) {
   const here = hereOf(number)
   const inView = number === numberInView.value
   const s = inView ? say.value : sentence(here)
-  const { main, running } = feedsOf(here, number)
+  const { main, beside, running } = feedsOf(here, number)
   const rows = belowOf(here).filter(({ kind }) => !ofUsAll.has(kind))
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
@@ -48,12 +47,17 @@ function Band({ one }: { one: Child }) {
           <div class="ago" ref={strip}><Strip day={drawingOf(number)} from={shown - furthest} to={shown} until={shown} mark={at} /></div>
         </LookBack>
       </div>
-      <div class={`quilt ${['none', 'fewer'][rows.length] ?? ''}`}>
+      <div class={`quilt ${['none', 'fewer'][rows.length] ?? ''} ${twoRows.value ? 'across' : ''}`}>
         <section class={`block fed ${running ? 'lit' : ''} ${noFeeds.value ? 'none' : ''}`}>
           <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
-          {!noFeeds.value && <div class="buttons"><button class="main" onClick={forThem(number, () => press(main.act, true))}><Unseen>{feedThem(name)}</Unseen>{main.line ?? main.name}</button></div>}
+          {!noFeeds.value && (
+            <div class="buttons">
+              <button class="main" aria-label={feedThem(name) + (main.line ?? inFull(main))} onClick={forThem(number, () => press(main.act, true))}>{main.line ?? main.name}</button>
+              {twoRows.value && beside.map((one) => <button key={one.act} aria-label={feedThem(name) + inFull(one)} onClick={forThem(number, () => press(one.act))}><span>{one.name}</span>{one.small && <small>{one.small}</small>}</button>)}
+            </div>
+          )}
         </section>
         {rows.map(({ kind, tile, of, buttons }, i) => (
           <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'low' : 'high' }} key={kind}>

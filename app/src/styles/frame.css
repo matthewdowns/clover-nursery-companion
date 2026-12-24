@@ -13,6 +13,7 @@
 /* On its side, a phone has the picture on the left and the buttons on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
   :root { --beside: clamp(306px, 47cqw, 400px); --pill: 64px; --round: 46px; --keys: 56px; --slot: 56px; --gap: 7px; --edge: 10px; }
+  :root[data-size=larger] { --slot: calc(14px + 40 * var(--px)); } /* Two lines of a note */
   .page.today { --wide: calc(100cqw - var(--beside) - var(--right)); display: grid; grid-template: 'picture .' minmax(0, 1fr) 'picture slot' max-content 'picture dock' auto / minmax(0, 1fr) var(--beside); padding: 0 var(--right) 0 0; background: var(--ground); }
   [data-size=large] .page.today { padding-bottom: 0; }
   [data-size=large] .today .picture { align-self: start; min-height: 100cqh; }
@@ -22,7 +23,7 @@
   [data-size=large] .today .slot { height: auto; }
   [data-size=large] .today .line { font-size: min(calc(15 * var(--px)), 7.6cqw); line-height: 1.28; }
   [data-size=large] .shelved .slot { --most: 2; }
-  [data-size=large]:not([data-look=blocks]) .today .slot:has(> .receipt) { grid-area: picture; align-self: end; position: sticky; bottom: calc(10px + var(--bottom)); height: 0; margin: 0 14px calc(10px + var(--bottom)) 10px; }
+  [data-size=large]:not([data-look=blocks]) .today .slot:has(> :is(.receipt, .timers)) { grid-area: picture; align-self: end; position: sticky; bottom: calc(10px + var(--bottom)); height: 0; margin: 0 14px calc(10px + var(--bottom)) 10px; }
   [data-size=large]:not([data-look=blocks]) .today .receipt { max-height: calc(100cqh - 20px - var(--bottom)); overflow: hidden auto; }
   .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
   .today .picture { grid-area: picture; }
@@ -108,7 +109,7 @@
 }
 @media (max-height: 340px) and (min-width: 540px) {
   /* What stays for longer goes over the buttons here. The time since the last feed needs the picture. (Shelves say it themselves.) */
-  [data-size=large]:not([data-look=blocks]) .today:not(.shelved) .slot:has(> :is(.going, .apart, .trouble)) { grid-area: slot; position: static; height: auto; margin: 0 var(--edge) 10px; }
+  [data-size=large]:not([data-look=blocks]) .today:not(.shelved) .slot:has(> :is(.timers, .apart, .trouble)) { grid-area: slot; position: static; height: auto; margin: 0 var(--edge) 10px; }
   [data-size=large] .there p { font-size: 6.4vw; }
 }
 

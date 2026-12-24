@@ -39,6 +39,7 @@
 [data-look=bloom] .words > * { display: block; }
 [data-look=bloom] .words .big { font-size: max(13px, calc(23px * var(--dial, 1))); line-height: 0; font-weight: 600; letter-spacing: -.2px; color: var(--ink); display: flex; gap: .42em; justify-content: center; }
 [data-look=bloom] .words .big b { font-size: calc(62px * var(--dial, 1)); line-height: calc(62px * var(--dial, 1)); letter-spacing: -.034em; margin-right: -.02em; }
+[data-look=bloom] .words .big.now b { font-size: calc(38px * var(--dial, 1)); letter-spacing: -.02em; }
 [data-look=bloom] .words .big:is(.time, :has(span + span)) { font-size: max(13px, calc(18px * var(--dial, 1))); gap: calc(7.5px * var(--dial, 1)); }
 [data-look=bloom] .words .big:is(.time, :has(span + span)) b { font-size: calc(46px * var(--dial, 1)); }
 [data-look=bloom] .ready .big { font-size: calc(27px * var(--dial, 1)); line-height: 1.16; letter-spacing: -.5px; width: calc(176px * var(--dial, 1)); white-space: normal; text-wrap: balance; }
@@ -52,7 +53,11 @@
 [data-look=bloom] .line { min-height: var(--slot); padding: 6px 0; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); text-align: center; }
 [data-look=bloom][data-time=night] .line { color: var(--soft); }
 [data-look=bloom] .lighted { --lit: var(--disc); }
-[data-look=bloom]:not([data-size=larger], [data-size=large]) .today header .lighted:not(.under) { top: 0; right: 100%; margin-right: .7em; } /* Clear of the arch, unless the name needs the room */
+[data-look=bloom]:not([data-size=large]) .today header .lighted { top: 0; right: 100%; min-width: 5.6em; margin-right: .7em; text-align: right; }
+.unlit { visibility: hidden; }
+/* A long name needs that room, and under the room it would push the flower down. */
+[data-look=bloom]:not([data-size=large]) .today:not(.shelved) .lighted.under { display: none; }
+@media (max-height: 700px), (max-width: 345px) { [data-look=bloom][data-size=larger] .today:not(.shelved) .lighted { display: none; } }
 [data-look=bloom] .receipt { box-shadow: 0 1px 2px rgb(84 44 24 / .2), 0 8px 20px -10px rgb(84 44 24 / .5); }
 [data-look=bloom] .feed { border-radius: 30px; box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
 [data-look=bloom][data-time=night] { --shine: 0; --cast: 0; }

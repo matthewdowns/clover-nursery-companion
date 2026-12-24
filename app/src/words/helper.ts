@@ -1,5 +1,6 @@
 // The helper's page: what it says to someone who has never seen this app, and is alone with the baby for the first time
 import { fixedZone, type Card, type Child, type Entry, type Kind, type SaveState } from '../core/index.ts'
+import { together } from './children.ts'
 import { sleepCard } from './health.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
 import { details, lower, title } from './entries.ts'
@@ -12,7 +13,7 @@ export const helper = {
   howTo: 'Care notes', numbers: 'Contacts', signs: 'When to call the doctor',
   medicine: 'Medicine', noDose: 'None in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'Your entries', rest: 'Show all',
-  also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore',
+  also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore', change: 'Change', changeAmount: 'Change amount',
   looks: 'Look', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Night mode', lights: 'Lights',
 } as const
 
@@ -99,6 +100,11 @@ export const doseWords = (one: Entry, now: number, local: Local) => ({
   what: [title(one), details(one, now, local)].filter(Boolean).join(', '),
   when: one.timeQuality === 'unknown' ? 'Time unknown' : `${ago(since(one.at, now) ?? 0)}, at ${clockTime(one.at, local)}`,
 })
+
+// With two babies, what was just logged stands beside the name: whose it is besides, and whether Clover has it
+export const forAll = (names: readonly string[], all: number) =>
+  names.length < 2 ? '' : `For ${names.length === 2 && all === 2 ? 'both' : together(names)}`
+export const savedOf: Record<SaveState, string> = { saved: 'Saved', waiting: 'Not synced', notSaved: 'Not saved' }
 
 // After an entry in the list of what they wrote down
 export const saveWords: Record<SaveState, string> = { saved: '', waiting: ', not synced', notSaved: ', not saved' }

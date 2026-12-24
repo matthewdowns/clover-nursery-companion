@@ -192,7 +192,7 @@ test('every question says whom it means', () => {
   assert.match(stillQuestion(asleep, now, 'Wren and Lark'), /^Are Wren and Lark still asleep\?/)
   assert.match(stillQuestion(asleep, now), /^Still asleep\?/)
   assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Logged twice\? Ash also logged a diaper for Lark at 2:05 pm\.$/)
-  assert.equal(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark').name, 'Lark, tummy time')
+  assert.deepEqual(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark'), { name: 'Tummy time', long: 'Lark, 5 min' })
 })
 
 test('what happened meanwhile says whom it happened to', () => {

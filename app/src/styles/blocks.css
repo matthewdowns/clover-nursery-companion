@@ -50,8 +50,8 @@
 .fed [data-mark=bar] { opacity: .4; }
 .fed .key { position: static; grid-area: name; justify-self: end; font-size: clamp(13px, 4cqw, calc(16 * var(--px))); color: var(--faint, var(--front)); }
 .fed .buttons { grid-area: buttons; grid-template-columns: 1.7fr 1fr 1fr; }
-.fed .buttons:not(:has(:nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
-.fed .buttons:not(:has(:nth-child(2))) { grid-template-columns: 1fr; }
+.fed .buttons:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
+.fed .buttons:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 .block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: min(calc(19 * var(--px)), 5.05cqw); }
 [data-size=larger] .today > .fed .buttons button { padding-inline: 10px; font-size: min(calc(19 * var(--px)), 6.2cqw); line-height: 1.12; white-space: normal; text-wrap: balance; }
 [data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }

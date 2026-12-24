@@ -2,7 +2,7 @@
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, clover, family, lit, local, night, now, said, say } from '../../state.ts'
+import { baby, back, clover, family, lit, local, look, night, now, said, say } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
@@ -19,11 +19,15 @@ export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={(
 // Stuffy air can wait until the morning.
 const air = said(() => room(clover.state.value.now, now.value, local.value, night.value, family.value.own ? family.value.room : undefined))
 // The light is named before the room, which stays where it is as one goes on.
-export const Room = () => air.value && (
-  <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
-    {lit.value > 0 && <span class={nameInView.value.length > 11 ? 'lighted under' : 'lighted'}><Flower shape="round" />{lightsOn(lit.value)}</span>} <Words {...air.value} />
-  </button>
-)
+// Above the rows of twins Bloom keeps its place free at all times, so the flower doesn't change its size then.
+export const Room = () => {
+  const [on, keeps] = [lit.value > 0, look.value === 'bloom' && shelved.value]
+  return air.value && (
+    <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
+      {(on || keeps) && <span class={`lighted ${nameInView.value.length > 11 ? 'under' : ''} ${on ? '' : 'unlit'}`}><Flower shape="round" />{lightsOn(lit.value)}</span>} <Words {...air.value} />
+    </button>
+  )
+}
 export const Corners = () => <header><Baby /><Room /></header>
 
 // "Last feed started", and "Last feed" where there's little room

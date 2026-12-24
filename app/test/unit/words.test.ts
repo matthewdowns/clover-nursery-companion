@@ -20,7 +20,7 @@ import {
   age, ago, clock, clockTime, correctedAge, fullAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
-  diaperTile, otherTile, feedSay, feedSentence, lookingBack, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
+  diaperTile, otherTile, feedSay, feedSentence, inFull, lookingBack, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { comingBack, notSaved, refused, wrong } from '../../src/words/trouble.ts'
 import { whole } from '../../src/ui/whole.ts'
@@ -419,10 +419,10 @@ test('why it’s that side is left out where another child settled it', () => {
 })
 
 test('a small button says all of it to somebody who can’t see what’s around it', () => {
-  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map(({ name, around }) => [around?.[0], name, around?.[1]].join(''))
+  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map(inFull)
   const right = breast(now - 3 * hour, ['left', 10])
-  assert.deepEqual(heard('both', right), ['Start feed, Left side', 'Log Bottle'])
-  assert.deepEqual(heard('both', entry('bottle', now - 5 * hour, { ml: 118.3 }), right), ['Start feed, Left side', 'Log 4 oz Bottle'])
+  assert.deepEqual(heard('both', right), ['Start feed, left side', 'Log bottle'])
+  assert.deepEqual(heard('both', entry('bottle', now - 5 * hour, { ml: 118.3 }), right), ['Start feed, left side', 'Log 4 oz bottle'])
   assert.deepEqual(heard('bottle', entry('bottle', now - 5 * hour, { ml: 118.3 })), ['Other amount'])
 })
 
@@ -793,7 +793,7 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
     const words = [
       ...sentences.flatMap((say) => [say.lead, say.big, say.more, inWords(say.pieces)]),
       ...tiles.flatMap((tile) => [tile.name, tile.words, inWords(tile.pieces)]),
-      ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [button.name, button.small ?? '', button.why ?? '', button.line ?? '', button.around?.join(button.name) ?? '']),
+      ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [button.name, button.small ?? '', button.why ?? '', button.line ?? '', button.full ?? '']),
       ...all.flatMap((entry) => [title(entry), details(entry, then, local)]),
       ...receipts.flatMap((say) => [say.title, say.small, ...say.fixes.flatMap((fix) => [fix.name, fix.label ?? ''])]),
     ]

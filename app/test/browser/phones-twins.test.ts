@@ -21,7 +21,7 @@ async function twins(kit: Kit) {
     { kind: 'child', at: now, d: { json: JSON.stringify({ name: 'Lark', born: '2026-10-05', mark: 'Yellow hat' }) } },
     { kind: 'breast', child: [2], at: now - 120 * minute, end: now - 100 * minute, d: { sides: [{ side: 'right', at: now - 120 * minute, end: now - 100 * minute }] } },
   )
-  for (const one of [all.robin, all.ash]) await sees(one, /Wren fed .* ago .*Wren: Start feed, Right side.*Lark fed .* ago .*Lark: Start feed, Left side/)
+  for (const one of [all.robin, all.ash]) await sees(one, /Wren fed .* ago R Start feed Right side.*Lark fed .* ago L Start feed Left side/)
   return { ...all, now }
 }
 
@@ -40,11 +40,11 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const { robin, ash, api } = await twins(kit)
     await Promise.all([tap(robin, /^Wren: Start/), tap(ash, /^Lark: Start/)])
     await Promise.all([sees(robin, /Wren is feeding .*Right side/), sees(ash, /Lark is feeding .*Left side/)])
-    for (const one of [robin, ash]) await sees(one, /Wren: End feed.*Lark: End feed/)
+    for (const one of [robin, ash]) await sees(one, /Wren feeding .* End feed Right side.*Lark feeding .* End feed Left side/)
     assert.deepEqual(await runs(api), ['1 right runs', '2 left runs'])
 
     // It was the other way around.
-    await tap(ash, /^(Feeding )?Lark, left side/)
+    await tap(ash, /^Lark, feed started/)
     await pick(ash, 'Wren')
     await sees(ash, /Swapped feeds: Wren and Lark/)
     await robin.page.waitForTimeout(1500)
@@ -53,7 +53,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     assert.doesNotMatch(await words(robin), /wasn’t saved|Not saved|already running/)
 
     await tap(robin, /^Lark: End feed/)
-    await sees(ash, /Wren: End feed.*Lark: Start/)
+    await sees(ash, /Wren feeding .* End feed Left side.*Lark .* Start feed/)
     assert.deepEqual(await runs(api), ['1 left runs'])
   })
 
@@ -62,11 +62,11 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     ash.away(true)
     await tap(ash, /^Lark: Start/)
     await sees(ash, /Not synced/)
-    await sees(ash, /Lark, left side \d min, not synced ?Switch to right/, 40_000) // Once the receipt has gone
+    await sees(ash, /Clover is offline.* 1 entry not synced/, 60_000) // Once the receipt has gone
     assert.deepEqual(await runs(api), [])
     ash.away(false)
     await sees(robin, /Lark is feeding/, 30_000)
-    await sees(ash, /Lark, left side \d min ?Switch to right/)
+    await sees(ash, /^(?!.*[Nn]ot synced).*Lark feeding .* End feed Left side/)
     assert.deepEqual(await runs(api), ['2 left runs'])
   })
 
@@ -76,13 +76,13 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await sees(robin, /Wren, wet diaper .* · Saved/)
     await tap(robin, 'Also Lark')
     await sees(robin, /Lark, wet diaper .* · Saved/)
-    await sees(ash, /Wren diaper just now .*Lark diaper just now/)
+    await sees(ash, /Wren fed [^A-Z]*diaper just now .*Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual((await on(api, 'diaper')).sort(), ['1 wet', '2 wet'])
 
-    await tap(robin, /^Wren, diaper/)
+    await tap(robin, /^Wren, fed/)
     await sees(robin, /Wren, wet diaper .* · Saved/)
     await tap(robin, 'Undo')
-    await sees(ash, /^(?!.*Wren diaper just now).*Lark diaper just now/)
+    await sees(ash, /^(?!.*Wren fed [^A-Z]*diaper just now).*Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
   })
 
@@ -92,11 +92,11 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await sees(ash, saved)
     await tap(ash, /^Lark, dirty diaper .*Saved/)
     await pick(ash, 'Wren')
-    await sees(robin, /Wren diaper just now/)
-    assert.doesNotMatch(await words(robin), /Lark fed .* diaper just now/)
+    await sees(robin, /Wren fed [^A-Z]*diaper just now/)
+    assert.doesNotMatch(await words(robin), /Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1 dirty'])
     await pick(ash, 'Both')
-    await sees(robin, /Wren diaper just now .*Lark diaper just now/)
+    await sees(robin, /Wren fed [^A-Z]*diaper just now .*Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1+2 dirty'])
   })
 

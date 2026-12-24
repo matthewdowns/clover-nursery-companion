@@ -47,10 +47,15 @@ function dialIn(page: HTMLElement, w: number) {
     const words = page.querySelector<HTMLElement>('.words')!
     const under = words.offsetTop + words.offsetHeight
     const own = Math.min(0.54, (floor - under - 28) / (reach * 2 + 8))
-    return { plain: true, top: -w, dock, size: own > 0.36 ? own : 0, x: w / 2, y: (under + floor) / 2 }
+    // Over two rows of buttons for each child there's no room below the words, but there is beside them.
+    if (shelved.value && !small && !beside && own < 0.36) {
+      const size = Math.min((w * 0.38) / (reach * 2), (floor - 40) / (reach * 2))
+      return { plain: true, split: true, top: -w, dock, size, x: w - 12 - reach * size, y: floor - 2 - reach * size }
+    }
+    return { plain: true, split: false, top: -w, dock, size: own > 0.36 ? own : 0, x: w / 2, y: (under + floor) / 2 }
   }
   const size = fits
-  return { plain: false, top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
+  return { plain: false, split: false, top, dock, size, x: w / 2, y: top + 8 * size + reach * size + (room - 2 * reach * size - 8 * size) * 0.35 }
 }
 
 export function bloom(canvas: HTMLCanvasElement): Paint {
@@ -62,6 +67,7 @@ export function bloom(canvas: HTMLCanvasElement): Paint {
     const [t, view] = [today.value - behind.value, atHours.value - behind.value]
     const dial = dialIn(page, w)
     page.classList.toggle('plain', dial.plain)
+    page.classList.toggle('split', dial.split)
     words.style.setProperty('--dial', dial.size.toFixed(4))
     words.style.top = `${dial.y}px`
     const seen = (nth: number) => {
@@ -124,7 +130,7 @@ export function BloomToday() {
           <h1 key={key} {...turned}>
             <Lead />{' '}
             {s.pieces.length
-              ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{s.time ? hour : one.n}</b> {one.unit} </span>)}</span>
+              ? <span class={s.time ? 'big time' : s.pieces[0]!.unit ? 'big' : 'big now'}>{s.pieces.map((one) => <span key={one.unit}><b>{s.time ? hour : one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
           </h1>
           {s.pieces.length > 0 && <p class={s.ago || day ? 'detail' : 'detail twice'}>{day || (s.ago ? 'ago' : s.brief ?? s.more)}</p>}

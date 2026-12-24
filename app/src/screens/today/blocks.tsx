@@ -8,11 +8,11 @@ import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, to
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { keys, type Tile } from '../../words/today.ts'
+import { inFull, keys, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Began, Over, Room } from './corners.tsx'
-import { Around, below, feeds, press } from './dock.tsx'
+import { below, feeds, press } from './dock.tsx'
 import { Key, LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
@@ -129,7 +129,7 @@ function Today() {
         {!noFeeds.value && (
           <div class="buttons">
             <button class="main" onClick={() => press(main.act, true)}>{main.line ?? main.name}</button>
-            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}><Around of={one} />{one.small && <small aria-hidden="true">{one.small}</small>}</button>)}
+            {beside.map((one) => <button key={one.act} aria-label={inFull(one)} onClick={() => press(one.act)}><span>{one.name}</span>{one.small && <small>{one.small}</small>}</button>)}
           </div>
         )}
       </section>

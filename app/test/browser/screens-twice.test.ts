@@ -33,3 +33,20 @@ describe('two quick taps', { concurrency: 3 }, () => {
     assert.deepEqual(await page.evaluate(kinds), ['bath']) // What's below it on Today may be the button that begins a feed.
   }))
 })
+
+// The picture hears a finger first, since it may also look back. The words above it still open what they're about.
+describe('a tap on the large time', { concurrency: 3 }, () => {
+  for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844, text: 'phone' }, async (page) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    for (const state of ['usual', 'feeding', 'twins']) {
+      await page.goto(`${demo}?at=2026-12-22T14:20&state=${state}`)
+      const time = page.locator('.page.today :is(.big, .digits p)').first()
+      await time.waitFor()
+      await page.waitForTimeout(700)
+      const { x, y, width, height } = (await time.boundingBox())!
+      await page.touchscreen.tap(x + width / 2, y + height / 2)
+      await page.waitForTimeout(700)
+      assert.ok(await page.getByRole('dialog').isVisible(), `The entry behind the time stays open (${state}).`)
+    }
+  }))
+})
