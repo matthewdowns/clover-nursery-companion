@@ -8,7 +8,7 @@ import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { logOf } from '../../src/day/log.ts'
 import { random } from '../../src/look/day.ts'
-import { about, callWords, cardsFor, closing, doseWords, factsOf, greeting, helper, hint, openUntil, saveWords, type Fact } from '../../src/words/helper.ts'
+import { about, callWords, cardsFor, closing, doseWords, factsOf, greeting, helper, openUntil, saveWords, type Fact } from '../../src/words/helper.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 
@@ -143,5 +143,5 @@ test('the page says when it closes in its last half hour, and that all is saved 
 test('it greets by name if it knows one, and nothing on the page is loud', () => {
   assert.equal(greeting('Jo'), 'Hello, Jo.')
   assert.equal(greeting(''), 'Hello.')
-  for (const words of [...Object.values(helper), ...Object.values(saveWords), ...hint, callWords('Robin')]) fine(words)
+  for (const words of [...Object.values(helper), ...Object.values(saveWords), callWords('Robin')]) fine(words)
 })

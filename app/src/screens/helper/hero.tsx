@@ -1,12 +1,11 @@
 // What someone sees first: the greeting, the three facts and the buttons
 import { computed } from '@preact/signals'
 import { baby, clover, here, local, look, me, nameOf, noFeeds, now, off, roomNow, said } from '../../state.ts'
-import { closing, factsOf, greeting, hint, type Fact } from '../../words/helper.ts'
+import { closing, factsOf, greeting, type Fact } from '../../words/helper.ts'
 import type { Corner } from '../../words/today.ts'
 import { FeedButtons } from '../today/dock.tsx'
 import { Slot } from '../today/slot.tsx'
 import { changes, naps, others, type Key } from './keys.ts'
-import { mine } from './mine.ts'
 import { clover as leaves, ridges, useFacts } from './pictures.ts'
 
 export const facts = said(() => factsOf(here.value, off.value))
@@ -20,12 +19,10 @@ export function Greeting() {
 
 const Side = ({ bold, rest }: Corner) => <span>{bold && <b>{bold}</b>} {rest}</span>
 
-// While there's nothing else to say: at first what to do, and then who the baby is, and the room. In the last half
-// hour, when this page closes
+// While there's nothing else to say: who the baby is, and the room. In the last half hour, when this page closes
+export const sayings = computed(() => closing(clover.state.value.you?.ends, now.value, clover.waiting.value, local.value))
 export function Resting({ apart = false }: { apart?: boolean }) {
-  const ends = closing(clover.state.value.you?.ends, now.value, clover.waiting.value, local.value)
-  const first = !mine.value.length && (!noFeeds.value || changes.value.length || naps.value.length || others.value.length)
-  const say = ends.length ? ends : first ? hint : []
+  const say = sayings.value
   return (
     <Slot apart={apart}>
       <p class="line resting">

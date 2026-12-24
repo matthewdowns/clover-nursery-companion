@@ -18,7 +18,9 @@
 .helper .hero .lead { font-size: min(calc(18 * var(--px)), 5.6cqw); line-height: calc(23 * var(--px)); letter-spacing: -.1px; }
 .helper .hero .lead b, .helper .resting b { font-weight: 650; }
 .helper .hero .resting { display: flex; justify-content: space-between; align-items: center; gap: 28px; text-align: left; text-wrap: balance; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
-.helper .resting .saying { flex: 0 1 42%; }
+.helper .hero .slot .resting:has(.saying) { display: block; align-content: center; font-size: min(calc(17 * var(--px)), 5.6vw); }
+[data-look=bloom]:not([data-size=large]) .helper .hero:not(.several) .resting:has(.saying) { display: flex; } /* The stem comes up between them. */
+.helper .resting .saying { flex: 0 1 42%; display: inline-block; }
 .helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
 @container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }
@@ -244,7 +246,7 @@
 @media (max-height: 500px) and (min-width: 540px) { /* On its side, a phone has them beside each other. */
   .helper .hero.several { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300 * var(--px))), 1fr)); align-content: start; }
   .several > :is(h1, .slot) { grid-area: 1 / 1 / 2 / -1; }
-  .helper .hero.several .slot .line { justify-content: flex-end; }
+  .helper .hero.several .slot .line { justify-content: flex-end; text-align: right; }
   .kid + .kid { margin-top: 0; }
   .several > .further { grid-column: 1 / -1; }
 }

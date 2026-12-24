@@ -35,7 +35,7 @@ const younger = (made: number, seconds: number) => performance.now() - made < se
 const itsName = () => (several.value ? nameInView.value : '')
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
 
-const shown = computed((): Shown | undefined => {
+export const shown = computed((): Shown | undefined => {
   void now.value
   if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
   if (asking.value?.of === numberInView.value) return { is: 'side' }

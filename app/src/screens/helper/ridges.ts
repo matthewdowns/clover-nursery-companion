@@ -22,12 +22,14 @@ interface RidgesScene {
   rise: number
   ridges: readonly Ridge[]
   full?: boolean // Names and buttons stand on these hills too, so they're deeper, and so is the sky.
+  sun?: boolean // With `full`, whether no word stands where the sun would
 }
 
 const sunUp = 7.2
 const sunDown = 17.7
 const here = 0.87 // where now is, across the screen
 const edge = 0.62 // The lights stay to the right of this.
+export const besides = 0.55 // Where the sun is while it can't follow the hour
 
 // Hills as [middle, width, height]. The first ridge has the sky to itself, and the others leave room for the words behind them.
 const lands = [
@@ -109,9 +111,9 @@ function byDay(ctx: Ctx, s: RidgesScene) {
   const r = 23
   const beside = Math.max(s.w * lerp(0.42, 0.56, up), s.words.right + r + 14)
   const clear = beside < s.w * edge
-  const x = clear ? beside : s.w * 0.55
+  const x = clear ? beside : s.w * besides
   const y = lerp(first + 24, Math.min(clear ? s.words.bottom - 14 : s.words.bottom + r, first - 8), Math.sin(Math.PI * clamp(up)) ** 0.7)
-  if (s.full ? s.w < 360 : !clear && first - s.words.bottom < r) {
+  if (s.full ? !s.sun : !clear && first - s.words.bottom < r) {
     // There's no room for a sun beside the words, or under them.
   } else if (up > -0.1 && up < 1.1) {
     glow(ctx, x, y, 150, fall(p.halo, 0.6))
