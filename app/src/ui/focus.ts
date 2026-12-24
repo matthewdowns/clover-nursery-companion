@@ -45,10 +45,10 @@ export function keepFocus() {
     spots.set(layer, { at, name: nameOf(at), boxes, before: all.slice(0, all.indexOf(at)), title: wordsOf(titleOf(layer)), seen: at.matches(':focus-visible') })
   })
   const isLost = () => document.activeElement === document.body || document.activeElement?.matches(':disabled')
-  // Someone who goes away from it by themselves doesn't want it back.
+  // Someone who goes away from it by themselves doesn't want it back, whatever changes on the page at the same moment.
   document.addEventListener('focusout', (e) => {
     const at = e.target as HTMLElement
-    setTimeout(() => { if (isLost() && canStop(at) && onTop().contains(at)) spots.delete(onTop()) })
+    queueMicrotask(() => { if (isLost() && canStop(at) && onTop().contains(at)) spots.delete(onTop()) })
   })
   new MutationObserver(() => {
     if (!isLost()) return

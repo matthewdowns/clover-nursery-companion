@@ -109,6 +109,18 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(!wrong.length, wrong.join('\n'))
   }))
 
+  test('stays away from a field that someone is done with, whatever changes at that moment', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
+    await start(page, 'usual')
+    await page.evaluate(open, 'settings/family')
+    assert.equal(await page.getByRole('textbox', { name: 'Baby’s name' }).evaluate(async (field) => {
+      field.focus()
+      field.blur()
+      document.body.append('')
+      await new Promise((done) => setTimeout(done, 100))
+      return document.activeElement!.tagName
+    }), 'BODY')
+  }))
+
   test('passes numbers on the way to the digits without choosing them', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, 'usual')
     await page.evaluate(open, 'growth/new')
