@@ -63,6 +63,7 @@ export function More() {
         <button onClick={() => swap('hard')}><Icon name="help" size={24} />{more.hard}</button>
         {!!others.value.length && !expecting.value && <button onClick={() => swap('turn')}><Icon name="switch" size={24} />{handOff(together(to))}</button>}
         {!off.value.has('heart') && <button onClick={() => swap('heart')}><Icon name="heart" size={24} />{heartFor(to)}</button>}
+        {!expecting.value && <button onClick={() => swap('signs')}><Icon name="call" size={24} />{more.signs}</button>}
       </div>
       <div class="doors" role="group" aria-label={more.places}>
         {doors.map(({ name, small, sheet }) => (

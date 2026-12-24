@@ -3,6 +3,7 @@ import { fixedZone, type Card, type Child, type Entry, type Kind, type SaveState
 import { during, endOf, lastOf } from '../day/log.ts'
 import { together } from './children.ts'
 import { inList } from './days.ts'
+import { more } from './more.ts'
 import { details, lower, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
 import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
@@ -10,7 +11,7 @@ import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } f
 export const helper = {
   title: 'Today',
   call: 'Call', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep', awake: 'End sleep',
-  sleep: 'Sleep', numbers: 'Phone numbers', signs: 'When to call the doctor',
+  sleep: 'Sleep', numbers: 'Phone numbers', signs: more.signs,
   medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'What you logged', rest: 'Show all entries',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore', change: 'Change', changeAmount: 'Change amount',

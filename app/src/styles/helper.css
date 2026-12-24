@@ -42,6 +42,7 @@
 .helper .leaflet h3 { font-weight: 650; font-size: calc(22 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
 .helper .leaflet p { white-space: pre-line; text-wrap: pretty; }
 .helper .leaflet .until { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: balance; }
+.helper .leaflet .until + * { margin-top: -42px; } /* So the heading of the notes can be seen on most phones. */
 .helper .howto { margin-top: 26px; }
 .helper .howto p { margin-top: 4px; }
 .helper .howto.short p { font: var(--title); font-size: calc(32 * var(--px)); line-height: calc(37 * var(--px)); letter-spacing: var(--title-space); text-wrap: balance; }

@@ -2,7 +2,7 @@ import type { Kind } from '../core/index.ts'
 import { lower } from './entries.ts'
 
 export const more = {
-  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Parent support', night: 'Turn on dark\u00a0screen', leaveNight: 'Turn off dark\u00a0screen',
+  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Parent support', signs: 'When to call the doctor', night: 'Turn on dark\u00a0screen', leaveNight: 'Turn off dark\u00a0screen',
   feed: 'Feed', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep',
 } as const
 

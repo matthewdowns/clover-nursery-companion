@@ -4,7 +4,7 @@ import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
 import { of } from './children.ts'
 import { lengthWords, weight } from './entries.ts'
-import { openNames } from './more.ts'
+import { more, openNames } from './more.ts'
 import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
 
 // ---- Calling somebody ----
@@ -14,7 +14,7 @@ export const doctorOf = (child: string) => (child ? `${of(child)} doctor` : 'Doc
 export const callDoctor = (child: string) => `Call ${child ? doctorOf(child) : 'the doctor'}`
 export const callOutOfHours = (name: string) => `Call ${name || 'the after-\u2060hours line'}` // It never breaks at the hyphen.
 export const addDoctor = 'Add the doctor’s number', numbers = 'Phone numbers'
-export const signs = 'When to call the doctor'
+export const { signs } = more
 export const whereAreYou = 'Choose your country to see phone numbers'
 export const inUs = 'United States'
 export const inUk = 'United Kingdom'
