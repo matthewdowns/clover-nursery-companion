@@ -73,7 +73,8 @@ Answers anybody, so it says nothing about the family.
 - **`storeId`** names this set of records. It's null while Clover is starting or being erased. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
 - **`storeOrigin`** is `new`, or `erased` if a parent [started over](#start-over) to make this set. **`previousStoreId`** is then the ID of the set that was erased, and null otherwise. Both are null while `storeId` is.
 - **`state`** is `starting` for a moment after a restart, then `ready`. `erasing` means a parent has started over and it isn't done yet. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
-- **`claimed`** is true once the first phone has used its token or any entry exists.
+- **`claimed`** is true once the first phone has used its token or any entry exists, and null while Clover is starting.
+- **`utc`** is null until Clover knows the time. **`addresses`** is empty while it isn't on your Wi-Fi.
 - **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
 - **`ended: true`** appears when this phone's time as a helper is up.
 
@@ -133,7 +134,7 @@ Parents only, as is everything under `access/`.
  "requests": [{"request": 7, "name": "Ash's phone", "phrase": "striped basket", "age": 12}]}
 ```
 
-- **`waiting: true`** means its code hasn't been used, and **`ended: true`** that its time is up. Otherwise they're left out.
+- **`waiting: true`** means its code hasn't been used, and **`ended: true`** that its time is up, or its code's. Otherwise they're left out.
 - **`seen`** is how many seconds ago it last asked for anything, or null if it hasn't since Clover started.
 - **`phone`** is a number that's never used again, so old entries stay with the phone that logged them.
 
