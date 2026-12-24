@@ -534,7 +534,7 @@ There is no list of recommended visits, and never "overdue".
 
 One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
-1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't.
+1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
 
    | Look | The three facts |
    | --- | --- |
@@ -580,7 +580,7 @@ In the last half hour the slot says "This page closes at 6:00 pm. All you wrote 
 
 - Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Getting stuffy" too. At night it doesn't.
 - No red, score, exclamation mark or notification.
-- Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
+- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that: UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
 - VOC shows change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Look inside*.
 
@@ -872,7 +872,7 @@ Clover is warm, wry and brief: a kind friend who has washed up without mentionin
 
 **Kind words:** at most one a day, by day, in [the slot](#the-slot) when nothing else is there. "The bin gets the diaper. You get the glory." / "That parcel came with no return address." / "The journal can remember the minutes. You get to remember that little face." / "Some days belong entirely to the people who lived them." / "You've held them through another feed. Let your shoulders drop a little."
 
-**After a medicine, a temperature or blood in a diaper,** nothing cheerful appears anywhere for 12 hours.
+**After a medicine, a temperature or blood in a diaper,** nothing cheerful appears anywhere for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
 All text sits in one file, ready for translation. v2.0 is in English.
 

@@ -25,7 +25,7 @@ export const airless = computed(() => !!heard.value && air.value.is === 'never')
 
 export const airSentence = computed((): AirSay => {
   if (airless.value) return neither
-  const one = air.value.is === 'silent' && reached.value ? silent : airSay(heard.value, now.value, family.value.room, local.value, reached.value)
+  const one = air.value.is === 'silent' && reached.value ? silent : airSay(heard.value, now.value, family.value.room, local.value, reached.value, family.value.own)
   if (one.more || one.outside || air.value.is !== 'now' || !pasts.value.day) return one
   const change = changeIn(pasts.value.day, now.value)
   return change ? { ...one, more: changedAt(change, local.value) } : one
