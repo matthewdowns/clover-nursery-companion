@@ -5,7 +5,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
 import { demo, open, screens, tested, times, visit } from './demo.ts'
-import { tab, unmarked, unnamed, unseen } from './faults.ts'
+import { edgeless, tab, unmarked, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
 const start = async (page: Page, state: string, at = times.day) => {
@@ -76,16 +76,16 @@ describe('the focus', { concurrency: 3 }, () => {
 
   // What's pressed one after the other, and what has the focus then. Each of these takes away what had it.
   const ways: { state?: string; address?: string; keys: (string | RegExp)[]; then: string | RegExp }[] = [
-    { keys: ['Left'], then: /^Switch/ },
+    { keys: [/left( side)?$/i], then: /^Switch/ },
     { keys: ['Start sleep', 'End sleep'], then: 'Start sleep' },
     { keys: ['Wet', 'Undo'], then: 'Restore' },
-    { state: 'feeding', keys: [/^Stop/], then: /Feed right/ },
-    { keys: ['More', 'Medicine', 'Escape'], then: 'More' },
+    { state: 'feeding', keys: [/^(Stop|End feed)/], then: /right/i },
+    { keys: ['More', 'Add medicine', 'Escape'], then: 'More' },
     { keys: ['More', /^Settings/, /^Family/, 'Escape'], then: /^Family/ },
     { keys: ['More', /^Settings/, /^Family/, 'Escape', 'Escape'], then: 'More' },
     { keys: ['More', 'Add past entry', 'Bottle'], then: /bottle$/ },
     { address: 'days', keys: [/Wet diaper/, 'Delete'], then: 'Restore' },
-    { address: 'days', keys: [/Wet diaper/, 'Duplicate', 'Escape'], then: /Wet diaper/ },
+    { address: 'days', keys: [/Wet diaper/, 'Log again now', 'Escape'], then: /Wet diaper/ },
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
     { address: 'month/3', keys: ['Show this month in Days'], then: /^Today, December 22, 3 feeds/ },
     { address: 'keep/2026-12-18', keys: ['Show this day in Days'], then: /^Friday, December 18, 9 feeds/ },
@@ -94,6 +94,7 @@ describe('the focus', { concurrency: 3 }, () => {
   for (const look of tested) test(`goes on from what goes away in ${look}`, { timeout: 120_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     const at = () => page.evaluate(() => { const one = document.activeElement as HTMLElement; return one === document.body ? '' : (one.ariaLabel || one.textContent)!.replace(/\s+/g, ' ').trim() })
     const wrong: string[] = []
+    page.setDefaultTimeout(6000 * patience)
     for (const { state = 'usual', address = '', keys, then } of ways) {
       await start(page, state)
       if (address) await page.evaluate(open, address)
@@ -141,6 +142,7 @@ describe('the chosen one of several', { concurrency: 3 }, () => {
   for (const look of tested) test(`looks it in ${look}, by day, at night, with more contrast and in a phone's own colours`, { timeout: 300_000 * patience }, async () => {
     const phone = { look, width: 390, height: 844 }
     for (const time of ['day', 'night'] as const) await everywhere(phone, time, unmarked, new Set(said))
-    for (const media of [{ contrast: 'more' }, { forcedColors: 'active' }] as const) await everywhere(phone, 'day', unmarked, new Set(), media)
+    await everywhere(phone, 'day', async (page, known) => [...await unmarked(page, known), ...await edgeless(page)], new Set(), { contrast: 'more' })
+    await everywhere(phone, 'day', unmarked, new Set(), { forcedColors: 'active' })
   })
 })
