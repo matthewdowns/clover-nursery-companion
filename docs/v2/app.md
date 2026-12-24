@@ -479,7 +479,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago."
 
-**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth, the visit sheet, First days, the page for a hard time. Each has the same switch on top, and the name wherever somebody might print or show it. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
+**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the visit sheet. Each has the same switch on top, and the name wherever somebody might print or show it. First days is about whoever is new, and the page for a hard time about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 
 **The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
 
