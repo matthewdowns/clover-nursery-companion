@@ -89,7 +89,7 @@ function holds(el: Element, { clientX: x, clientY: y }: PointerEvent) {
   return x >= left && x <= right && y >= top && y <= bottom
 }
 
-interface Ways {
+export interface Look {
   // How many hours a drag is worth, for a finger that was at `x`, `y`
   hours: (dx: number, dy: number, x: number, y: number) => number
   // The time of whatever was tapped
@@ -98,7 +98,7 @@ interface Ways {
   children?: preact.ComponentChildren
 }
 
-export function LookBack({ hours, near, number, children }: Ways) {
+export function LookBack({ hours, near, number, children }: Look) {
   const held = useRef<{ id: number; x: number; y: number; far: number; moved: number; words?: HTMLElement } | undefined>(undefined)
 
   // The words open what they're about at the click that follows. A sheet that's there before gets that click on its backdrop,

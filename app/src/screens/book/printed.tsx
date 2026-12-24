@@ -4,10 +4,11 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { childrenOf, type Entry } from '../../core/index.ts'
 import type { PlateDay } from '../../look/plate.ts'
-import { child, clover, entries, family, local, look, nameOf, people } from '../../state.ts'
+import { child, clover, entries, family, local, look, nameOf } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
+import { book } from '../../words/book.ts'
 import { sizesLine } from '../../words/care.ts'
 import { clockTime, fullDate, longWeekday, monthDay } from '../../words/time.ts'
 import { Graph, GraphKey } from '../care/graph.tsx'
@@ -20,10 +21,10 @@ import { isEmpty, type Inside, type Month } from './pages.ts'
 import { paperFor } from './paper.ts'
 import { addressOf, OnPaper, picture } from './poster.tsx'
 import { read } from './read.ts'
+import { Verse } from './spread.tsx'
 import { middle, platedOf, showing } from './shown.ts'
 import type { Stretch } from './stretch.ts'
 
-const { book } = words
 const { standalone } = navigator as { standalone?: boolean }
 
 interface Made { url?: string; stretch?: Stretch | undefined } // Without a picture nothing was logged then.
@@ -127,7 +128,7 @@ function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
     <section>
       {url ? <img src={url} alt={shows!.title} /> : <><h1>{shows?.title ?? words.monthTitle(0)}</h1><p>{shows?.dates}</p></>}
       {few && <div class={`few of-${others.length}`}>{others}</div>}
-      {lines.map((one) => <div key={one.id}><p class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>{people.value.length > 1 && <small>{words.writtenBy(nameOf(one.by))}</small>}</div>)}
+      {lines.map((one) => <Verse key={one.id} note={one} />)}
       {!lines.length && <Lines n={isEmpty(inside) ? 4 : 2} />}
       {firsts.length > 0 && <ul class="chronicle">{firsts.map((one) => <li key={one.id}><b>{one.d.title}</b> <span>{monthDay(one.at, local.value)}</span>{one.note && <em>{one.note}</em>}</li>)}</ul>}
       {glad && <p>{glad}</p>}

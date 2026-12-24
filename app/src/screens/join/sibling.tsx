@@ -9,7 +9,7 @@ import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/children.ts'
 import { due as dueWord, born as bornWord, whatDay } from '../../words/join.ts'
-import { Calendar, dayInWords, dayOf } from './day.tsx'
+import { Calendar, dayInWords, dayOf, Name } from './day.tsx'
 
 export function Sibling() {
   const today = dayOf(now.value)
@@ -26,12 +26,11 @@ export function Sibling() {
     else shut()
   }
   const day = is === 'here' ? born : due
-  const letters = String((name || words.nameIs).length)
   return (
     <Sheet title={words.another} kind="birth" foot={<button class="wide chief" onClick={save}>{words.addThem(name.trim())}</button>}>
       <Choice options={[{ value: 'here', name: words.theyAre.here }, { value: 'waiting', name: words.theyAre.waiting }]} value={is} onChange={setIs} />
       <div class="announced">
-        <input class="blank" value={name} aria-label={words.nameIs} placeholder={words.nameIs} maxLength={40} autoComplete="off" autoCorrect="off" autoCapitalize="words" enterKeyHint="done" spellcheck={false} style={{ '--letters': letters }} onInput={(e) => setName(e.currentTarget.value)} />
+        <Name hint={words.nameIs} value={name} onType={setName} />
         <p>{is === 'here' ? bornWord : dueWord} <Calendar key={is} kind={`blank ${day ? '' : 'none'}`} value={day} onPick={is === 'here' ? setBorn : setDue} {...(is === 'here' ? { most: today } : { least: today })}>{day ? dayInWords(day) : whatDay}</Calendar></p>
       </div>
       <p class="aside" role="status">{asks && is === 'here' && !born ? words.noDayYet : ''}</p>

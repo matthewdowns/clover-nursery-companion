@@ -1,6 +1,5 @@
 // Hills: the day as a landscape, with the feeds as lights on it.
 import { useState } from 'preact/hooks'
-import { shelved } from '../../children.ts'
 import { ease, Moves } from '../../look/canvas.ts'
 import { lerp } from '../../look/day.ts'
 import { beforeSunrise, drawHills, hoursAcross, place } from '../../look/hills.ts'
@@ -9,15 +8,12 @@ import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
 import { clock } from '../../words/time.ts'
-import { places } from '../../words/frame.ts'
 import type { Say } from '../../words/today.ts'
-import { Corners, Lead, Over, Room, useTurned } from './corners.tsx'
-import { Dock } from './dock.tsx'
-import { floorOf, inPicture, Key, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
-import { Shelves } from './shelves.tsx'
-import { empty, Slot } from './slot.tsx'
+import { Lead, Over, useTurned } from './corners.tsx'
+import { Page } from './page.tsx'
+import { floorOf, inPicture, pictureOf, turning, useTodayPicture } from './picture.tsx'
+import { empty } from './slot.tsx'
 import { between, Valley } from './valley.ts'
-import { WaitingDock } from './waiting.tsx'
 
 let risen = false
 
@@ -91,20 +87,12 @@ export function HillsToday() {
     return one && Math.abs(one.t - t) < hoursAcross(26, w) ? one.t : undefined
   }
   return (
-    <section aria-label={places.today} class={shelved.value ? 'page today shelved' : 'page today'}>
-      <canvas ref={canvas} aria-hidden="true" />
-      <div class="picture">
-        {shelved.value ? <header><Room /></header> : <Corners />}
-        <Key />
-        <div class="words">
-          <h1 key={key} {...turned}><Lead /> <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
-          {!expecting.value && <p class="detail">{s.more}</p>}
-          <Over of={told.value} />
-        </div>
-        {!expecting.value && <LookBack hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near} />}
+    <Page canvas={canvas} hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near}>
+      <div class="words">
+        <h1 key={key} {...turned}><Lead /> <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
+        {!expecting.value && <p class="detail">{s.more}</p>}
+        <Over of={told.value} />
       </div>
-      <Slot />
-      {shelved.value ? <Shelves /> : expecting.value ? <WaitingDock /> : <Dock />}
-    </section>
+    </Page>
   )
 }

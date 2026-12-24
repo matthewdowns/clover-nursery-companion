@@ -380,7 +380,8 @@ export function hillOf(s: HillsScene): Path2D {
   return hill
 }
 
-export function drawHills(ctx: Ctx, s: HillsScene) {
+// The night comes over the day, and is red for whoever chose that.
+export const nightOver = <S extends Pick<HillsScene, 'w' | 'h' | 'night' | 'red'>>(byDay: (ctx: Ctx, s: S) => void, byNight: (ctx: Ctx, s: S) => void) => (ctx: Ctx, s: S) => {
   if (s.night < 1) byDay(ctx, s)
   if (s.night >= 1) byNight(ctx, s)
   else if (s.night > 0) {
@@ -390,6 +391,7 @@ export function drawHills(ctx: Ctx, s: HillsScene) {
   }
   if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
 }
+export const drawHills = nightOver<HillsScene>(byDay, byNight)
 
 // One of many days. Its hours count from its own start.
 export interface Ridge {
@@ -536,13 +538,4 @@ function week(ctx: Ctx, s: WeekScene, dark: boolean) {
   }
 }
 
-export function drawWeek(ctx: Ctx, s: WeekScene) {
-  if (s.night < 1) week(ctx, s, false)
-  if (s.night >= 1) week(ctx, s, true)
-  else if (s.night > 0) {
-    const over = layer('night', 0, 0, s.w, s.h, ctx.getTransform().a)
-    week(over.ctx, s, true)
-    over.onto(ctx, s.night)
-  }
-  if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
-}
+export const drawWeek = nightOver<WeekScene>((ctx, s) => week(ctx, s, false), (ctx, s) => week(ctx, s, true))

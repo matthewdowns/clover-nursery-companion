@@ -8,7 +8,7 @@ import { noDayYet } from '../../words/children.ts'
 import * as words from '../../words/join.ts'
 import { hourSay } from '../../words/time.ts'
 import { keep } from '../today/acts.ts'
-import { Calendar, dayInWords, dayOf } from './day.tsx'
+import { Calendar, dayInWords, dayOf, Name } from './day.tsx'
 import { light, saveChild } from './save.ts'
 
 const Blank = ({ name, value, onType, unit, letters }: { name: string; value: string; onType: (words: string) => void; unit: string; letters: number }) => (
@@ -60,7 +60,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
   return (
     <Sheet title={is?.born ? words.birth : words.hasCome(is?.name ?? '')} kind="birth" foot={<button class="wide chief" onClick={save}>{words.keep}</button>}>
       <div class="announced">
-        <input class="blank" value={name} aria-label={words.babysName} placeholder={words.babysName} maxLength={40} autoComplete="off" autoCorrect="off" autoCapitalize="words" enterKeyHint="done" spellcheck={false} style={{ '--letters': String((name || words.babysName).length) }} onInput={(e) => setName(e.currentTarget.value)} />
+        <Name hint={words.babysName} value={name} onType={setName} />
         <p>{words.born} <Calendar kind={`blank ${day ? '' : 'none'}`} value={day} onPick={pick} most={today}>{!day ? words.whatDay : day === today ? words.theirDay.today : day === before ? words.theirDay.yesterday : dayInWords(day)}</Calendar></p>
         <p>{words.at} <Calendar kind={`blank ${time ? '' : 'none'}`} type="time" value={time} onPick={setTime}>{minutes === undefined ? words.whatTime : hourSay(minutes, local.value)}</Calendar></p>
         <p>

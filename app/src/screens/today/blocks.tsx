@@ -8,11 +8,11 @@ import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, to
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { inFull, keys, type FeedSay, type Tile } from '../../words/today.ts'
+import { inFull, keys, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Began, Over, Room } from './corners.tsx'
-import { type Below, below, feeds, press, Second } from './dock.tsx'
+import { aboutThem, type Below, below, type FeedProps, feeds, press, Second } from './dock.tsx'
 import { Key, LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
@@ -82,7 +82,15 @@ export function markAt({ feeds }: Drawn, x: number, wide: number) {
 }
 
 // The side or the amount stands below. While a feed runs, the large number says the rest.
-export const MainWords = ({ of: { main, running } }: { of: FeedSay }) => <><span>{main.name}</span> {!running && main.small && <small>{main.small}</small>}</>
+export function FeedKeys({ of: { main, beside, running } = feeds.value, whose, only = false }: FeedProps & { only?: boolean }) {
+  const { on, before } = aboutThem(whose)
+  return (
+    <div class="buttons">
+      <button class="main" data-act={main.act} aria-label={before + inFull(main, true)} onClick={on(() => press(main.act, true))}><span>{main.name}</span> {!running && main.small && <small>{main.small}</small>}</button>
+      {!only && beside.map((one) => <button key={one.act} aria-label={before + inFull(one, true)} onClick={on(() => press(one.act))}><span>{one.name}</span> {one.small && <small>{one.small}</small>}</button>)}
+    </div>
+  )
+}
 
 // Sleep has two colours, by what its button would do.
 export const kindOf = (kind: string, buttons: Below['buttons']) => (kind === 'sleep' ? `nap ${buttons[0]?.act === 'asleep' ? 'awake' : ''}` : kind === 'diaper' ? 'diaper' : 'thing')
@@ -118,7 +126,6 @@ export function BlocksToday() {
 
 function Today() {
   const s = say.value
-  const { main, beside } = feeds.value
   const pair = below.value.map(({ tile }) => short(tile.pieces)).filter(([one]) => /\d/.test(one?.n ?? '')) // "Just now" makes no number smaller.
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
@@ -137,12 +144,7 @@ function Today() {
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           <div class="ago" ref={strip}><Strip day={drawing.value} from={shown - furthest} to={shown} until={shown} mark={atHours.value - behind.value} /></div>
         </LookBack>
-        {!noFeeds.value && (
-          <div class="buttons">
-            <button class="main" aria-label={inFull(main, true)} onClick={() => press(main.act, true)}><MainWords of={feeds.value} /></button>
-            {beside.map((one) => <button key={one.act} aria-label={inFull(one, true)} onClick={() => press(one.act)}><span>{one.name}</span> {one.small && <small>{one.small}</small>}</button>)}
-          </div>
-        )}
+        {!noFeeds.value && <FeedKeys />}
       </section>
       {below.value.map(({ kind, tile, of, buttons }, i) => (
         <section class={`block ${kindOf(kind, buttons)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>

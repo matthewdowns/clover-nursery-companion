@@ -1,4 +1,5 @@
 // Digits, without the phone's own keyboard, which is bright at night and slow to come. A real keyboard works too.
+import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
@@ -17,6 +18,14 @@ export function useTyped(fits: RegExp, first = '') {
   const press = (key: string) => setTyped((was) => after(was, key, fits))
   return [typed, press, setTyped] as const
 }
+
+// What it was the last few times, for one tap. It makes way for the digits, once there are some.
+export const Lately = ({ typed, title, children }: { typed: string; title: string; children: ComponentChildren[] }) => (children.length > 0 ? (
+  <fieldset class={typed ? 'lately gone' : 'lately'}>
+    <legend>{title}</legend>
+    <div class="chips">{children}</div>
+  </fieldset>
+) : null)
 
 export function Pad({ press, point = false }: { press: (key: string) => void; point?: boolean }) {
   useEffect(() => {

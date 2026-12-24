@@ -5,7 +5,7 @@ import { asChosen, nameChosen, several, whose } from '../../children.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
-import { Pad, useTyped } from '../../ui/pad.tsx'
+import { Lately, Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -83,12 +83,9 @@ export function CustomSheet({ id }: { id: string }) {
   return (
     <Sheet kind="clock" title={forOne(is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : item.name, several.value ? (is ? whose(is) : nameChosen('custom')) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : amountAsk.save(much(value))}</button>}>
       <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? 0}</span>} <small>{item.unit}</small></p>
-      {before.length > 0 && (
-        <fieldset class={typed ? 'lately gone' : 'lately'}>
-          <legend>{amountAsk.lately}</legend>
-          <div class="chips">{before.map((one) => <button key={one} onClick={() => void save(one)}>{(is ? amountAsk.save : amountAsk.log)(much(one))}</button>)}</div>
-        </fieldset>
-      )}
+      <Lately typed={typed} title={amountAsk.lately}>
+        {before.map((one) => <button key={one} onClick={() => void save(one)}>{(is ? amountAsk.save : amountAsk.log)(much(one))}</button>)}
+      </Lately>
       <Pad press={press} point />
     </Sheet>
   )

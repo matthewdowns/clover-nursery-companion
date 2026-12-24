@@ -53,6 +53,14 @@ function LetterLine({ letter, waits }: Inside['letters'][number]) {
   return waits ? <Line name={big} when={small} /> : <Line name={words.book.letter(nameOf(letter.by))} when={onDay(letter.at)} />
 }
 
+// What a parent wrote at the end of a month
+export const Verse = ({ note: { d, by } }: { note: Entry<'month'> }) => (
+  <div>
+    <p class={`verse ${d.text!.length > 140 ? 'long' : ''}`}>{d.text}</p>
+    {people.value.length > 1 && <small>{words.writtenBy(nameOf(by))}</small>}
+  </div>
+)
+
 interface KeepsProps {
   month: Month
   near?: boolean
@@ -77,12 +85,7 @@ function Keeps({ month, near = false, glad, away, bare, ruled }: KeepsProps) {
   return (
     <div class="keeps" onClick={touch}>
       {away && <p>{words.book.away}</p>}
-      {lines.map((one) => (
-        <div key={one.id}>
-          <p class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>
-          {people.value.length > 1 && <small>{words.writtenBy(nameOf(one.by))}</small>}
-        </div>
-      ))}
+      {lines.map((one) => <Verse key={one.id} note={one} />)}
       {nothing ? <p>{words.book.nothingYet}</p> : ruled && !lines.length && <p class="ruled">{words.closingLine(month.n)}</p>}
       {told.length + letters.length > 0 && (
         <ul class="chronicle">

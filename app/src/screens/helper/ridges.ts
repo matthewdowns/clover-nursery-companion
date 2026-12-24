@@ -1,9 +1,9 @@
 // Hills, for a helper: one ridge for each fact. A light stands where it last happened, and the edge of the hill is lit
 // from there to now, so the longer the lit part, the longer ago it was.
 import { clamp, lerp, smooth } from '../../look/day.ts'
-import { crescent, disc, fall, glow, lamp, paints, skyOf } from '../../look/hills.ts'
-import { fade, mix, redden } from '../../look/ink.ts'
-import { grain, layer, type Ctx } from '../../look/canvas.ts'
+import { crescent, disc, fall, glow, lamp, nightOver, paints, skyOf } from '../../look/hills.ts'
+import { fade, mix } from '../../look/ink.ts'
+import { grain, type Ctx } from '../../look/canvas.ts'
 
 export interface Ridge {
   y: number // where its hill stands
@@ -162,13 +162,4 @@ function byNight(ctx: Ctx, s: RidgesScene) {
   })
 }
 
-export function drawRidges(ctx: Ctx, s: RidgesScene) {
-  if (s.night < 1) byDay(ctx, s)
-  if (s.night >= 1) byNight(ctx, s)
-  else if (s.night > 0) {
-    const over = layer('night', 0, 0, s.w, s.h, ctx.getTransform().a)
-    byNight(over.ctx, s)
-    over.onto(ctx, s.night)
-  }
-  if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)
-}
+export const drawRidges = nightOver<RidgesScene>(byDay, byNight)

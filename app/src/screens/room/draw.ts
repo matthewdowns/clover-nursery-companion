@@ -3,9 +3,9 @@
 import { room } from '../../look/bloom.ts'
 import { grain, layer, type Ctx } from '../../look/canvas.ts'
 import { lerp, random, smooth } from '../../look/day.ts'
-import { paints } from '../../look/hills.ts'
+import { disc, paints } from '../../look/hills.ts'
 import { fade, mix, redden } from '../../look/ink.ts'
-import { bandOf, dot, heightAt, label, land, line, up, type AirScene } from './curve.ts'
+import { bandOf, heightAt, label, land, line, up, type AirScene } from './curve.ts'
 import type { LookName } from '../../ui/choices.ts'
 import type { Row } from './sums.ts'
 
@@ -63,7 +63,7 @@ const hills: Draw = (ctx, s) => {
   stretch(ctx, s, haze, horizon - 0.5, s.h)
   for (const one of stars) {
     ctx.globalAlpha = one.a * dark(s.hour(one.x))
-    if (ctx.globalAlpha > 0.02) dot(ctx, one.x * s.w, 6 + one.y * (horizon - 44), one.r, '#fff')
+    if (ctx.globalAlpha > 0.02) disc(ctx, one.x * s.w, 6 + one.y * (horizon - 44), one.r, '#fff')
   }
   ctx.globalAlpha = 1
   const px = ctx.getTransform().a
@@ -181,7 +181,7 @@ const mark = (colour: string, size: number): Draw => (ctx, s) => {
   ctx.shadowColor = 'rgba(60,36,20,.6)'
   ctx.shadowBlur = size > 6 ? 21 : 0
   ctx.shadowOffsetY = 6
-  dot(ctx, x, y, size, colour)
+  disc(ctx, x, y, size, colour)
   ctx.restore()
 }
 

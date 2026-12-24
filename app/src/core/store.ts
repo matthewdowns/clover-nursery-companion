@@ -290,22 +290,24 @@ export class Clover {
   async #dropText() {
     const dropped = await this.#keep.run(false, (tx) => tx.meta('dropped'))
     if (!dropped) return
-    const find = (ids: ReadonlySet<string>) =>
-      this.#keep.run(false, async (tx) => {
-        const out = new Map<string, Entry>()
-        for (const id of ids) {
-          const one = await tx.entry(id)
-          if (one?.textDropped) out.set(id, one)
-        }
-        return out
-      })
     try {
-      await this.restorer.dropText(find)
+      await this.restorer.dropText((ids) => this.#find(ids, (one) => !!one.textDropped))
     } catch (error) {
       return console.error(error) // Next time, then.
     }
     await this.#keep.run(true, async (tx) => {
       if ((await tx.meta('dropped')) === dropped) tx.dropMeta('dropped')
+    })
+  }
+
+  #find(ids: Iterable<string>, wanted = (_: Entry) => true) {
+    return this.#keep.run(false, async (tx) => {
+      const out = new Map<string, Entry>()
+      for (const id of ids) {
+        const one = await tx.entry(id)
+        if (one && wanted(one)) out.set(id, one)
+      }
+      return out
     })
   }
 
@@ -700,14 +702,7 @@ export class Clover {
   }
 
   // Takes away the photos whose entries are gone. Once a day is enough.
-  tidyPhotos = () => this.photos.tidy((ids) => this.#keep.run(false, async (tx) => {
-    const out = new Map<string, Entry>()
-    for (const id of ids) {
-      const one = await tx.entry(id)
-      if (one) out.set(id, one)
-    }
-    return out
-  }), this.now())
+  tidyPhotos = () => this.photos.tidy((ids) => this.#find(ids), this.now())
 
   // ---- Joining ----
 

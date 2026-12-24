@@ -8,6 +8,7 @@ import { Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
+import { book } from '../../words/book.ts'
 import { photoWords } from '../../words/photos.ts'
 import { monthDay } from '../../words/time.ts'
 import { letterRow } from '../../words/us.ts'
@@ -21,8 +22,6 @@ import { InDays, Proof } from './plate.tsx'
 import { useStretches } from './read.ts'
 import { Written, Wrong } from './saved.tsx'
 import { useShown } from './shown.ts'
-
-const { book } = words
 
 // The other parent may write a line at the same moment. Then there are two, and neither takes the other's place.
 function Lines({ month, first }: { month: Month; first: boolean }) {

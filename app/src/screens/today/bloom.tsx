@@ -6,14 +6,10 @@ import { atHours, drawing, expecting, fading, hours as today, night, say, time a
 import { choices } from '../../ui/choices.ts'
 import type { Paint } from '../../ui/picture.ts'
 import { behind } from '../../visit.ts'
-import { places } from '../../words/frame.ts'
-import { Corners, Lead, Over, Room, useTurned } from './corners.tsx'
-import { Dock } from './dock.tsx'
+import { Lead, Over, useTurned } from './corners.tsx'
 import { around, Flower } from './flower.ts'
-import { floorOf, inPicture, Key, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
-import { Shelves } from './shelves.tsx'
-import { Slot } from './slot.tsx'
-import { WaitingDock } from './waiting.tsx'
+import { Page } from './page.tsx'
+import { floorOf, inPicture, pictureOf, turning, useTodayPicture } from './picture.tsx'
 
 // Where the dial goes. It takes the room between the top of the arch and the slot.
 // The arch begins low enough to leave the words in both corners alone.
@@ -123,26 +119,18 @@ export function BloomToday() {
     return mark && off(mark.t) < 0.6 ? mark.t : undefined
   }
   return (
-    <section aria-label={places.today} class={shelved.value ? 'page today shelved' : 'page today'}>
-      <canvas ref={canvas} aria-hidden="true" />
-      <div class="picture">
-        {shelved.value ? <header><span /><Room /></header> : <Corners />}
-        <Key />
-        <div class={`words ${s.pieces.length ? '' : 'ready'}`}>
-          <h1 key={key} {...turned}>
-            <Lead />{' '}
-            {s.pieces.length
-              ? <span class={s.time ? 'big time' : s.pieces[0]!.unit ? 'big' : 'big now'}>{s.pieces.map((one) => <span key={one.unit}><b>{s.time ? hour : one.n}</b> {one.unit} </span>)}</span>
-              : <span class="big">{s.big}</span>}
-          </h1>
-          {s.pieces.length > 0 && <p class={s.ago || day ? 'detail' : 'detail twice'}>{day || (s.ago ? 'ago' : s.brief ?? s.more)}</p>}
-          {!expecting.value && <p class="more">{s.more}</p>}
-          <Over of={told.value} />
-        </div>
-        {!expecting.value && <LookBack hours={hours} near={near} />}
+    <Page canvas={canvas} corner={<span />} hours={hours} near={near}>
+      <div class={`words ${s.pieces.length ? '' : 'ready'}`}>
+        <h1 key={key} {...turned}>
+          <Lead />{' '}
+          {s.pieces.length
+            ? <span class={s.time ? 'big time' : s.pieces[0]!.unit ? 'big' : 'big now'}>{s.pieces.map((one) => <span key={one.unit}><b>{s.time ? hour : one.n}</b> {one.unit} </span>)}</span>
+            : <span class="big">{s.big}</span>}
+        </h1>
+        {s.pieces.length > 0 && <p class={s.ago || day ? 'detail' : 'detail twice'}>{day || (s.ago ? 'ago' : s.brief ?? s.more)}</p>}
+        {!expecting.value && <p class="more">{s.more}</p>}
+        <Over of={told.value} />
       </div>
-      <Slot />
-      {shelved.value ? <Shelves /> : expecting.value ? <WaitingDock /> : <Dock />}
-    </section>
+    </Page>
   )
 }

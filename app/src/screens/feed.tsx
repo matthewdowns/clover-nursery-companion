@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks'
 import { nameInView, several, whose } from '../children.ts'
 import { readVolume } from '../core/index.ts'
 import { child, clover, family, local, log, now } from '../state.ts'
-import { Pad, useTyped } from '../ui/pad.tsx'
+import { Lately, Pad, useTyped } from '../ui/pad.tsx'
 import { shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { forOne } from '../words/children.ts'
@@ -64,12 +64,9 @@ export function Amount({ id }: { id: string }) {
         : <button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{is || '0'}</span>} <small>{units.volume}</small></p>
-      {before.length > 0 && (
-        <fieldset class={typed ? 'lately gone' : 'lately'}>
-          <legend>{amountAsk.lately}</legend>
-          <div class="chips">{before.map((one) => <button key={one.words} onClick={() => save(one.ml)}>{(entry ? amountAsk.save : amountAsk.log)(one.words)}</button>)}</div>
-        </fieldset>
-      )}
+      <Lately typed={typed} title={amountAsk.lately}>
+        {before.map((one) => <button key={one.words} onClick={() => save(one.ml)}>{(entry ? amountAsk.save : amountAsk.log)(one.words)}</button>)}
+      </Lately>
       <Pad press={press} point />
     </Sheet>
   )

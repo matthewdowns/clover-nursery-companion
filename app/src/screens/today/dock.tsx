@@ -56,10 +56,18 @@ export function Sign({ act }: { act: FeedAct }) {
 const inRing: FeedAct[] = ['left', 'right']
 const logs = keys.bottle.split(' ') // "Log 3 oz" and below it "bottle"
 
-// On a shelf, whatever somebody taps is about the child whose name is on it.
-export function FeedButtons({ of: { main, beside, running } = feeds.value, whose }: { of?: FeedSay; whose?: { number: number; name: string } }) {
-  const on = (act: () => void) => (whose ? forThem(whose.number, act) : act)
-  const label = (one: FeedButton) => (whose ? feedThem(whose.name) : '') + inFull(one)
+export interface FeedProps {
+  of?: FeedSay
+  whose?: { number: number; name: string } // Where each child has their own buttons
+}
+// Whatever somebody taps beside a name is about the child who has it.
+export const aboutThem = (whose: FeedProps['whose']) => ({
+  on: (act: () => void) => (whose ? forThem(whose.number, act) : act),
+  before: whose ? feedThem(whose.name) : '',
+})
+export function FeedButtons({ of: { main, beside, running } = feeds.value, whose }: FeedProps) {
+  const { on, before } = aboutThem(whose)
+  const label = (one: FeedButton) => before + inFull(one)
   return (
     <div class={`feed ${running ? 'running' : ''}`}>
       <button class="main" aria-label={label(main)} onClick={on(() => press(main.act, true))}>

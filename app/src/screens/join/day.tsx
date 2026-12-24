@@ -42,6 +42,14 @@ export const Calendar = ({ children, value, onPick, least, most, kind, type = 'd
   </label>
 )
 
+// A child's name, in a line of large words
+export const Name = ({ hint, value, onType }: { hint: string; value: string; onType: (name: string) => void }) => (
+  <input
+    class="blank" value={value} aria-label={hint} placeholder={hint} maxLength={40} autoComplete="off" autoCorrect="off" autoCapitalize="words" enterKeyHint="done" spellcheck={false}
+    style={{ '--letters': String((value || hint).length) }} onInput={(e) => onType(e.currentTarget.value)}
+  />
+)
+
 // One day for both of two. The second one can have another, and never an earlier one, because the first is who came first.
 export function Born({ done }: Step) {
   const [one, other] = children.value

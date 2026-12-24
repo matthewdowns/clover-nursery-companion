@@ -76,9 +76,3 @@ export function line(ctx: Ctx, s: AirScene, curve: Row, wide: number) {
   ctx.stroke()
 }
 
-export function dot(ctx: Ctx, x: number, y: number, r: number, colour: string) {
-  ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
-  ctx.fillStyle = colour
-  ctx.fill()
-}
