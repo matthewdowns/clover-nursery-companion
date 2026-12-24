@@ -46,7 +46,7 @@
   .shelf .pair { gap: 5px; }
   .shelf .pair .eat { flex-basis: 35%; }
   .eat .since i { position: absolute; clip-path: inset(50%); } /* Whoever hears it still gets the whole. */
-  .shelf .pair .nod { flex: 1.5; flex-direction: column; gap: 1px; font-size: calc(13 * var(--px)); }
+  .shelf .pair .nod { flex: 1.56; flex-direction: column; gap: 1px; font-size: calc(13 * var(--px)); }
 }
 
 @container shelf (max-width: 15.5em) {
