@@ -89,8 +89,8 @@ One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`
 
 - **State store:** holds the latest readings, and how the board is doing. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
-- **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over, or when it can't be read and someone types `storage format`.
-- **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others. No task rests while it holds one, because a request may be waiting for it. The one exception is making the new file system when a parent starts over: no request needs a lock then.
+- **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent resets Clover, or when it can't be read and someone types `storage format`.
+- **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others. No task rests while it holds one, because a request may be waiting for it. The one exception is making the new file system in a reset: no request needs a lock then.
 - **Event queue:** carries what the button asks for: the status, or the setup hotspot.
 
 ## Modules
@@ -194,14 +194,14 @@ A better source always replaces a worse one, and a worse one never replaces a be
 
 ### Setup hotspot
 
-| Started by | Stays on | May let in a new parent on a claimed Clover |
+| Started by | Stays on | Can add a parent's phone to a Clover with a family |
 | --- | --- | --- |
 | No saved network | Until 2 minutes after one joins | No |
 | `hotspot` on the console | 15 minutes | No |
 | A 10-second hold | 15 minutes, from the last hold | One, for each hold |
 
-- **Joining** leaves it on for 2 more minutes, so the page can say how it went. A failed try leaves at least 2.
-- **One radio:** the hotspot is always on the same channel as home Wi-Fi. Joining a network on another channel moves it, and a phone may drop off for a moment. The page keeps asking, and says how to come back.
+- **Joining** leaves it on for 2 more minutes, so the page can show the result. A failed try leaves at least 2.
+- **One radio:** the hotspot is always on the same channel as home Wi-Fi. Joining a network on another channel moves it, and a phone may drop off for a moment. The page keeps checking, and says how to reconnect.
 - **Radar channels** (52–144): the board can't run a hotspot there, so it leaves such a home network until the hotspot closes. While it's on and home Wi-Fi is lost, the board doesn't look for it, because each look would drop the phones.
 - **Its address** is 192.168.71.1, the same on the card and the setup page. The usual 192.168.4.1 is also what eero and some other routers use at home, and with the same addresses on both sides a reply can go out of the wrong one.
   - **If home Wi-Fi overlaps it anyway,** the hotspot moves to 10.71.71.1 and starts again. Phones on it drop off for a moment, and the setup page opens at the new address. It stays there until a restart. The card's address doesn't work then, but any made-up name does, such as `http://clover.setup`.
@@ -209,10 +209,10 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Phones on it can't reach the home network.** The core's network code (lwIP) passes packets on between the two sides, and that can't be switched off. So Clover looks at each packet from the hotspot first. It drops every IPv4 packet that isn't for Clover's address there, for everyone on the hotspot, or multicast. lwIP passes on no other kind. Each start of the hotspot takes this check off, and Clover puts it back straight after, or on the next pass of the loop if the Wi-Fi code restarted it.
 - **Name lookups:** while it's on, Clover answers every name with its own address there. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
 - **Which side a request came in on** is read from the connection's own two addresses. Both must be in the hotspot's own network, which home Wi-Fi mustn't share. Nothing the phone sends counts.
-- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 11 KB compressed, and 17 KB for its lettering. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
+- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 11 KB compressed, and 17 KB for its lettering. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app corrects that later.
 - **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all by our sums. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
 
-**Who may do what:** with only the hotspot's password, someone at a Clover with a family gets nothing. The password may be on a card on the wall. They need the button too, and so to be in the room.
+**Who can do what:** the hotspot's password alone gives no access to a Clover with a family, because it may be on a card on the wall. The button has to be held too, and that takes someone in the room.
 
 - **The code** for `clover.local` is random, lasts 10 minutes, works for one phone, and is gone after a restart. It is only ever in the reply to a POST from the hotspot, and after the `#` of a link, which browsers don't send.
 - **One phone for each hold,** whichever came first, the code or the hold.
@@ -227,7 +227,7 @@ There is no separate button or status light to buy. The button is the XIAO's own
 **Button:**
 - Debounce is 30 ms.
 - A short press shows the status for 5 seconds.
-- From 5 s of holding, one flower is blue, to mean "keep holding". Letting go then cancels.
+- From 5 s of holding, one flower is blue, to mean "keep holding". Releasing the button then cancels.
 - At 10 s the setup hotspot starts, and both flowers are blue for 5 seconds.
 - Holding it while the power comes on starts the chip's USB download mode instead. Unplug and plug in again to leave it.
 
@@ -240,7 +240,7 @@ The flowers show **the most important problem only**:
 | 3 | One red | A sensor or the clock board stopped answering. The app and the console's `status` name it. |
 | 4 | Both amber | Wi-Fi is weak or disconnected |
 | 5 | Both purple | The clock's coin cell is dead, or the clock lost its time |
-| 6 | Both green | All good |
+| 6 | Both green | No problems found |
 
 The colours are dim, steady and faded in and out like everything else, and the scene comes back by itself. They pass through the night limit and the cap too. If a family sets a night limit under 7 %, the status alone may use 7 %, because dimmer colours can't be told apart.
 
@@ -278,8 +278,8 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - An append-only log in files of 64 KB, on littlefs. Nothing is ever changed in place: an edit or a removal adds a new version. Only [removed text](#erasing-removed-text) is ever taken out, by writing its files again. The last sound version of an entry is the entry.
 - Every record carries a CRC-32. `saved` is only answered once the record is on flash. A power cut can lose only what was never answered.
 - The whole log is mirrored in PSRAM with an index, so reads never wait for flash.
-- **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover says so on the console, in the API and in `hello`, and waits for a person. `storage format` on the console is the only way to erase such storage. It tries to read the storage once more first, and erases nothing if that works. After the restart, a [sweep](#erasing-removed-text) erases the old blocks as well.
-- **Nothing goes missing quietly.** If a folder's newest state is damaged, littlefs goes back to an older one without saying so. So Clover also keeps the store's ID and the last confirmed version number in the `settings` partition, and compares them at every start:
+- **A failed mount never formats.** Only a partition that has never been written to is set up by itself. If the storage can't be read, Clover reports it on the console, in the API and in `hello`, and changes nothing by itself. `storage format` on the console is the only way to erase such storage. It tries to read the storage once more first, and erases nothing if that works. After the restart, a [sweep](#erasing-removed-text) erases the old blocks as well.
+- **Missing entries are reported.** If a folder's newest state is damaged, littlefs goes back to an older one without saying so. So Clover also keeps the store's ID and the last confirmed version number in the `settings` partition, and compares them at every start:
   - newest entries gone: Clover goes on, never uses their numbers again, and says about how many are missing (`missing` in the health report). The family's phones may still hold them;
   - all the log's files gone: that counts as storage that can't be read, not as a new Clover.
 - **A damaged link inside a file** would make every save fail, because littlefs reads them all to find free space. At start, Clover walks every file. It removes room history it can't read, and makes the log read-only if the log is what's damaged.
@@ -290,12 +290,12 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 **Settings:**
 - Twelve settings and the timezone, listed in the [API](api.md#settings), in the `settings` partition.
 - Every setting has a default from the family build. Only what a parent changed is stored, so a new default reaches everyone who never touched it.
-- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, whether removed text may still be on the chip, and the mark that [starting over](#starting-over) leaves.
+- The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, whether removed text may still be on the chip, and the mark that a [reset](#reset) leaves.
 
 **Phones:**
-- The first phone needs a code: the setup page's, or the one from the console's `join` or the start-up message, which is new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that a parent lets each phone in: by answering its request, or with a code for one helper.
-- An empty or unreadable list never lets anybody in. A Clover with entries counts as claimed, and the last parent can't be removed.
-- If a Clover without records has lost its phone, `join reset` on the console forgets every phone, and a code works again.
+- The first phone needs a code: the setup page's, or the one from the console's `join` or the start-up message, which is new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, a parent approves each phone's request, or creates a code for one helper.
+- An empty or unreadable list never gives anyone access. A Clover with entries counts as claimed, and the last parent can't be removed.
+- If a Clover without records has lost its phone, `join reset` on the console removes every phone, and a code works again.
 
 **Room history:**
 - One point each minute, kept for today and the two days before, by UTC, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
@@ -308,7 +308,7 @@ What phones see is in the [API](api.md#removed-text). The store task does this o
 
 1. **Tidy up** what a power cut left behind.
 2. **Give each entry that's due one more version** without its text. This is how phones that are up to date hear of it.
-3. **Promise a sweep,** in the `settings` partition. From here on, the next start finishes the job, even without the time.
+3. **Mark that a sweep is due,** in the `settings` partition. From here on, the next start finishes the job, even without the time.
 4. **Write each file that still holds such text again,** newest first, as `<number>.new`. Every other record stays the same to the byte, with the same version number. Damaged bytes are left out. Read it back, compare, and rename it over the old one.
 5. **Sweep:** erase every block that no file uses. littlefs only forgets old blocks, and the words would stay on the chip.
 
@@ -330,12 +330,12 @@ Unpacked, 40 entries a day would fill the records' space in a little over a year
 - **Files with bad bytes** are never packed.
 - **Memory sets two more limits.** A file takes 64 KB of PSRAM, however small it's packed, so there can be 64: that's 4 MB of the board's 8. The index takes 1.5 MB for 65,536 entries and can only double, so there can be no more. Flash is full before that: in our trials, after 45,000 entries with a note each (55 files), or 56,000 with none (36 files). A log that packs smaller still gets to one of the others first, and that's the same kind of full: `used` is whichever is furthest along, flash, files or index. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
 
-#### Starting over
+#### Reset
 
-What a parent sees is in the [API](api.md#start-over). The order means a power cut leaves Clover untouched or finishes the job at the next start:
+What a parent sees is in the [API](api.md#reset). The order means a power cut leaves Clover untouched or finishes the job at the next start:
 
-1. **The promise.** The web task writes `erasing <old ID> <new ID> <phone>` to the `settings` partition. That one small write decides it. If it fails, nothing has changed.
-2. **At once, in memory,** the records are forgotten and every other phone is out. Only then is the phone answered.
+1. **The mark.** The web task writes `erasing <old ID> <new ID> <phone>` to the `settings` partition. That one small write decides it. If it fails, nothing has changed.
+2. **At once, in memory,** the records are dropped and every other phone loses access. Only then does the phone get its answer.
 3. **The slow part,** on the store task: it erases every block of the storage and crash partitions that isn't blank, one at a time. Then it makes a new file system and starts a new log under the ID chosen in step 1.
 4. **The other phones** are removed from flash. The last phone number given out is stored first, so none is used twice.
 5. **Done.** The same mark becomes `erased <old ID> <new ID> <phone>`, in one write. `hello` reads where the store came from here.
@@ -343,7 +343,7 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 - **At start,** this mark is read before the log's own, which would take the missing files for damage. While it says `erasing`, whatever is in flash is erased, and Clover counts as claimed. Every step can be done again, and gives the same new ID.
 - **Speed:** a block takes about 45 ms to erase, then the store task rests 50 ms. With 464 blocks of storage and 16 for crashes, that's about 46 s when all are full, and about 3.6 minutes at the 400 ms a slow chip may take.
 - **The main loop** runs in every rest. The LEDs hold their colour while a block is erased, and no LED frame or sensor message is cut. A moving scene goes in coarser steps until it's done.
-- **If flash refuses,** it tries again each minute and stays closed until it works.
+- **If flash fails,** it tries again each minute, and Clover keeps answering `erasing` until it works.
 - **A planned restart** doesn't wait for it, and writes no old room history. The rest is erased after it.
 - The room is measured all the while, and those readings are kept.
 
@@ -351,14 +351,14 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 
 The [API](api.md) and the app's page. `tools/v2.py` puts the [app](../../app/README.md) in, and builds it first if it has changed, which takes Node 24. The repo itself has a stub in its place, a page that only says Clover is running, from [firmware/app-stub](../../firmware/app-stub/). `--stub` builds with that one, and needs no Node. The [setup page](#setup-hotspot) is always beside either. After changing the stub or the setup page, run `tools/v2.py bundle`. `--app-dir` puts in another folder of files for one build.
 
-- Up to 10 connections, 4 of them event streams. When all are taken, the next phone waits a moment, and Clover closes the one that has been idle for longest. It never closes one with a request waiting in it: ESP-IDF's own way does, and when two phones opened the app at once, one of them could go without a file. A phone leaves nothing to chance either: a page that lost a file loads again.
+- Up to 10 connections, 4 of them event streams. When all are taken, the next phone waits a moment, and Clover closes the one that has been idle for longest. It never closes one with a request waiting in it: ESP-IDF's own way does, and when two phones opened the app at once, one of them could go without a file. The page checks this too, and loads again if one of its files is missing.
 - One request is handled at a time, and each has [a deadline](api.md#rules-for-every-request), so no phone can hold the server.
 - Buffers live in PSRAM. Replies are sent whole.
-- **Phones keep the app for a year:** each file with a hash in its name, and the page too, because it [looks for a newer one itself](app.md#sync-and-offline). So the app opens at once, and also where Clover isn't. A phone that kept an old page but lost its script gets a few words of script that fetch the page of now. The stub and the setup page are never kept.
+- **Phones keep the app for a year:** each file with a hash in its name, and the page too, because it [looks for a newer one itself](app.md#sync-and-offline). So the app opens at once, and also where Clover isn't. A phone that kept an old page but lost its script gets a short script that fetches the current page. The stub and the setup page are never kept.
 
 ### Console
 
-A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, or read all of its flash, which isn't encrypted, so the console needs no password. A program that has the port open and stops reading, such as a terminal after Ctrl-S, holds the main loop for 0.4 s at most. What Clover says after that is dropped until the program reads again.
+A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, or read all of its flash, which isn't encrypted, so the console needs no password. A program that has the port open and stops reading, such as a terminal after Ctrl-S, holds the main loop for 0.4 s at most. Output after that is dropped until the program reads again.
 
 | Command | Does |
 | --- | --- |
@@ -377,7 +377,7 @@ A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into
 | `hotspot` | Starts the setup hotspot, without the rights a held button gives, and shows its password |
 | `key` / `key set <hex>` | Says whether an update key is set; stores one (64 hex digits). `tools/v2.py upload` does this over USB. |
 | `update` | The running app slot, its trial, and whether updates over Wi-Fi are ready |
-| `join` | The setup code for the first phone. `join reset` forgets every phone, but not which numbers were used, and only works while nothing has been logged. |
+| `join` | The setup code for the first phone. `join reset` removes every phone, but keeps which numbers were used, and only works while nothing has been logged. |
 | `storage` / `storage format` | How full the storage is, and anything unreadable in it. `format` erases it, and only works if it can't be read. |
 | `api <route> [<json>]` | [For programs](#the-console-for-programs), such as the install page: one line of JSON |
 | `reboot` | Restarts the board |
@@ -403,7 +403,7 @@ Each answer is one line that starts with `{"api":`, with the route it was asked 
 | `device {…}` | Tells the board any part of that. All of what's sent is stored, or none of it. |
 | `keep {}` | Ends the [trial](#updates) of a new firmware. Until then, a restart brings back the one before. |
 
-Nobody is asked who they are: whoever holds the cable holds the board, and could erase it. None of these routes has anything of the family's, and none waits for the records or the files, because the main loop answers them.
+None of these routes needs a token, because whoever has the cable could also erase the board. None returns anything the family has logged, and none waits for the records or the files, because the main loop answers them.
 
 ### Health
 
@@ -429,8 +429,8 @@ The web layer never touches hardware, and never calls a module that belongs to t
 | `Scenes` | What the flowers should show, and what they really come to under the limits |
 | `StoreTask::feeding` | Which side a running feed is on, for the glow |
 | `Api::takeClock` | A phone's time. The loop collects it. |
-| `Api::takeRestart` | A parent's wish to restart. The loop saves everything first. |
-| `WifiBox` | A new network to try and a wish to scan, one way. What the network is doing and the last scan, the other. Never a password. |
+| `Api::takeRestart` | A parent's request to restart. The loop saves everything first. |
+| `WifiBox` | A new network to try and a request to scan, one way. What the network is doing and the last scan, the other. Never a password. |
 | `Fittings` | This board's name, for links and the check of `Host`. It doesn't change while Clover runs. |
 | `CareLog`, `RoomHistory` | Records and history. The loop only reads their counters. |
 | `Updates` | The update route |
@@ -469,34 +469,34 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 | Plates, byte order, mA per channel, cap, local name, the hotspot's name and password | One value beside the saved network, so a power cut leaves the old ones or the new ones, never a mix | After a restart |
 | Time zone, quiet hours, dark and light, temperature offset, night limit | The settings a parent changes in the app | At once |
 
-- **Which counts:** what the board was told, then `device.json`, then the example. An update of either kind leaves it alone, and so does starting over. `api device {"lights":null}` forgets the lights it was told.
-- **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. One that isn't costs only itself: the build's is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. Whatever is told, [the ceiling](#lights) holds.
+- **Which counts:** what the board was told, then `device.json`, then the example. An update of either kind leaves it alone, and so does a reset. `api device {"lights":null}` forgets the lights it was told.
+- **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. For one that isn't, the build's value is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. [The ceiling](#lights) always holds.
 - **Lights** start dark, and a Clover that was never told of any has none. The app then shows it as one built without. It can be told later.
 - **The hotspot's password:** a board whose image has none makes a random one at its first start and keeps it. The console shows it then, and `hotspot` shows it again. A password in `device.json` counts before it. `python3 tools/v2.py card --usb` asks the board and makes its card, and the install page prints the same.
 - **Who built it** isn't in it: `--public` leaves out the folders that asserts would name.
 
 ### The install page
 
-[site/install/](../../site/install/) puts Clover on a board from Chrome or Edge, with a USB cable and nothing to install. It finds the board, writes the image, asks which lights it has and tries them, joins the Wi-Fi, and shows the code for the first phone. It speaks to the chip's own loader through Espressif's esptool-js, and to Clover through [the console](#the-console-for-programs). It keeps nothing in the browser: someone who comes back later goes on where the board says things stand. It loads nothing from anywhere else, and tells nobody.
+[site/install/](../../site/install/) installs Clover on a board from Chrome or Edge, over a USB cable and without other software. It finds the board, writes the image, asks which lights it has and tests them, joins the Wi-Fi, and shows the code for the first phone. It speaks to the chip's own loader through Espressif's esptool-js, and to Clover through [the console](#the-console-for-programs). It keeps nothing in the browser: when someone comes back later, it asks the board which steps are done. It loads nothing from other sites, and sends nothing to them.
 
-**It looks before it writes.** It asks Clover first, and the loader only if nothing answers. Then it reads the chip, the flash size and the partition table:
+**It checks the board before it writes.** It asks Clover first, and the loader only if nothing answers. Then it reads the chip, the flash size and the partition table:
 
 | On the board | It offers | What's written |
 | --- | --- | --- |
 | Another chip, or less than 8 MB | Nothing | Nothing |
-| Nothing of Clover's: the same partition table with the records' places never written, or another table without littlefs where the records go | Put Clover on it | Everything |
-| An older Clover | Update, or start fresh | The app into the slot that isn't running, then the word that it's next |
+| Nothing of Clover's: the same partition table with the records' places never written, or another table without littlefs where the records go | *Install* | Everything |
+| An older Clover | *Update* or *Erase and reinstall* | The app into the slot that isn't running, then the word that it's next |
 | Something of Clover's, but no answer | The same | The bootloader and the partition table as well |
-| A newer Clover, or one with the page's own version | To go on from where it stands | Nothing |
-| Clover, but it can't read its records | Leave it, or start fresh | Nothing until then |
-| Clover with its records in other places | Start fresh, after a download in the app | Nothing until then |
+| A newer Clover, or one with the page's own version | To continue the setup | Nothing |
+| Clover, but it can't read its records | *Continue without erasing* or *Erase and reinstall* | Nothing until then |
+| Clover with its records in other places | *Erase and reinstall*, after a backup in the app | Nothing until then |
 
-- **An update** never touches the records, the settings or the running version, and it starts [on trial](#updates), like one over Wi-Fi. A cable that comes out leaves the old version. The page ends the trial once the new one has read its records and answered. If it doesn't, the bootloader brings the old one back, and the page says so.
-- **Starting fresh** erases the records first, so a cable that comes out halfway leaves none behind.
+- **An update** never touches the records, the settings or the running version, and it starts [on trial](#updates), like one over Wi-Fi. If the cable comes out, the old version stays. The page ends the trial once the new one has read its records and answered. If it doesn't, the bootloader brings the old one back, and the page says so.
+- **Erase and reinstall** erases the records first, so none are left if the cable comes out halfway.
 - **Before and after:** each part of the image is checked against its SHA-256 before anything is written, and each piece in the flash against its MD5.
 - **What a family's own build had built in,** such as its lights, is told to the new version, which is the one for everyone.
 
-`site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover. The folder opens with [a front page](../../site/door/), where anyone can try the real app with an invented family, and which leads to this one.
+`site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover. The folder opens with [a front page](../../site/door/), where anyone can try the real app with sample data, and which links to this one.
 
 ## Code layout
 
@@ -569,7 +569,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `--flash FILE` | Keeps the board's flash in a file for next time. Without it, each run is a new board. |
 | `--app-dir DIR` | Serves that folder instead of `app/dist`. It's compiled in at the start, so restart to see a change. |
 | `--stub` | Serves a page that only says Clover is running, which needs no Node |
-| `--public` | Runs [the image for every Clover](#one-image-for-every-clover), which knows no lights until it's told |
+| `--public` | Runs [the image for every Clover](#one-image-for-every-clover), which has no lights until it's told |
 | `--build FOLDER` | Only compiles the simulator into that folder, for tests that start it themselves |
 
 **Commands:** type console commands exactly as on the device. Commands starting with `!` change the simulated hardware:
@@ -583,7 +583,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!unplug pod`, `!plug pod` | Unplugs or replugs a part: `pod` (both pod boards), `co2`, `voc`, `light` or `clock` |
 | `!coincell dead` | Kills the clock's coin cell, so the next power cut stops its oscillator. `good` fits a new one. |
 | `!jam`, `!jam stuck`, `!unjam` | A part holds SDA low: until clocked free, or for good until `!unjam` |
-| `!pressure refused`, `!pressure taken` | The CO₂ sensor won't be told the air pressure, or will again |
+| `!pressure refused`, `!pressure taken` | The CO₂ sensor refuses the air pressure, or takes it again |
 | `!ntp`, `!ntp 2026-01-01T19:00:00Z` | Delivers internet time, once the firmware has started SNTP. With a time, the world's time jumps to it first. |
 | `!clockdrift 30` | Puts the DS3231 that many seconds ahead, or behind if negative |
 | `!network Cottage cottage-pass -60 2.4` | Puts a Wi-Fi network in range, with its password (`-` for none), signal and band. Quote a name or password with spaces. |
@@ -633,15 +633,15 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - part state changes, the light sensor's ranging, and dark and light decisions;
   - SHA-256 and HMAC against the FIPS 180-2 and RFC 4231 vectors, the update proof against a vector `tools/v2.py` checks too, every refusal of the update engine, and the trial boot;
   - the record log on a simulated flash chip: the power cut at every flash operation of a save and of a first start, writes that fail, a bit damaged in every byte of the folders' blocks, damaged and unreadable files, a newer format, and a full store;
-  - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that refuses; saves and starting over between any two pieces; a chip that's nearly full; a log that runs out of files or of its index before flash; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
+  - erasing removed text and packing: the power cut at every flash operation, and again in the next start; flash that fails; saves and a reset between any two pieces; a chip that's nearly full; a log that runs out of files or of its index before flash; damaged and newer packed files; and the raw chip searched for the words. All else is compared entry by entry;
   - two years at 40 entries a day with packing on, beside room history, with entries removed all along;
-  - every sentence that Clover says after a tap or a question, word for word, in both units and both clocks;
+  - every answer to [`POST log`](api.md#post-log) and [`GET say`](api.md#get-say), word for word, in both units and both clocks;
   - every rule of the API: joining, repeats, conflicts, running entries, limits, paging and settings;
   - what a board is told over USB: every limit, damaged values in flash, and the power cut at every write;
   - a backup of every kind of entry restored to a blank board, stopped after every batch and at flash operations within one, then repeated; and thousands of damaged backup lines;
-  - starting over on a full log: the power cut at every flash operation, settings writes too, and again while finishing after it; flash that refuses; and the chip searched for an old note;
+  - a reset of a full log: the power cut at every flash operation, settings writes too, and again while finishing after it; flash that fails; and the chip searched for an old note;
   - room history's gaps and late time, and when a saved VOC state may be used.
-- **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a sender that dawdles, four event streams with a refused fifth, and the setup hotspot: sign-in checks, each failure, the code and its handover, and a restart.
+- **Web server tests** ([web_test.py](../../tests/v2/web_test.py)) drive the simulator over real sockets: other sites' pages, wrong names, tokens and sizes, a slow sender, four event streams with a refused fifth, and the setup hotspot: sign-in checks, each failure, the code and its handover, and a restart.
 - **Cable tests** ([cable_test.py](../../tests/v2/cable_test.py)) take a board with the image for every Clover from its first start to home Wi-Fi over the console, as the install page does, and cut its power while it stores what it's told.
 - **Simulator scenarios** run the whole firmware against simulated parts that speak their I²C protocols: unplugging parts, a dead coin cell, a jammed bus, the room changing, and a family's records through restarts.
 - **Bench checks:** each milestone ends with console commands on the real board.
@@ -702,7 +702,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 - **Records and web details to check on the bench (milestone 7):**
   - *Power cuts:* pull the plug many times while saving. The tests cut a simulated chip between and within operations, but a real chip can also leave a half-erased block.
   - *Erase pauses:* how long a save really stops the loop, and that the flowers don't flicker.
-  - *Starting over:* how long it takes on a full store, how a moving scene looks meanwhile, and whether 50 ms between blocks is enough for the network.
+  - *Reset:* how long it takes on a full store, how a moving scene looks meanwhile, and whether 50 ms between blocks is enough for the network.
   - *Removed text and packing:* how long each takes, how long a request waits meanwhile, whether the flowers move smoothly, and whether 1 KB packed in one piece takes about 3 ms, as assumed. Check too that a file packed on the board is read by the tests' own code, and the other way round.
   - *Slow phones:* the deadline while headers arrive. The simulator only covers bodies.
   - *Streams:* that four phones stay live through sleep, weak signal and a router restart.
