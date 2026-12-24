@@ -936,7 +936,7 @@ Clover is the record, and each phone holds a copy.
 
 Every sheet about Clover or its records opens with one sentence in large letters that says what's true now, and has a picture under it. The sentence changes as things do. Only a parent's phone has these sheets.
 
-**The picture** is Clover, drawn from the housing's real measurements, so whatever is drawn is where it really is. When something is wrong, the flowers show what the real ones show when someone presses [the button](firmware.md#service-button-and-status): both red for a weak charger, one red for a stopped sensor, amber for weak Wi-Fi. A flower without a lamp stays dark.
+**The picture** is Clover, drawn from the housing's real measurements, so whatever is drawn is where it really is. When something is wrong, the flowers show what the real ones show when someone presses [the button](firmware.md#service-button-and-status): both red for a weak charger, one red for a stopped sensor, amber for weak Wi-Fi, purple for a clock that lost its time. A flower without a lamp stays dark.
 
 **What comes first,** if more than one thing is wrong. The first is the sentence, with its fix as the button. The others are one line each.
 
