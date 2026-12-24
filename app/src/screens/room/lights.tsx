@@ -132,6 +132,12 @@ function Bud({ name }: { name: FlowerName }) {
 }
 
 function Flowers() {
+  // Both change together, unless they're set differently already.
+  useEffect(() => {
+    const { left, right } = lights.peek()!.flowers
+    const alike = !right || (left.scene === right.scene && levelSay(left) === levelSay(right))
+    chosen.value = alike ? 'both' : left.scene === 'off' ? 'right' : 'left'
+  }, [])
   const canvas = usePicture(paint, { watch: () => [lights.value, look.value, owners.value, under.value], beside: '.bud' })
   const stay = (e: TouchEvent) => e.stopPropagation() // Otherwise a drag down would pull the sheet along.
   return (
@@ -166,10 +172,6 @@ export const Strip = () => (
 const asked = signal<number | undefined>(undefined)
 
 export function Lamp() {
-  useEffect(() => {
-    const all = lights.peek()?.flowers
-    chosen.value = !all?.right || all.left.scene === all.right.scene ? 'both' : all.left.scene === 'off' ? 'right' : 'left'
-  }, [])
   if (!lights.value) return <p class="more" role="status">{flowers.value.length ? note : ''}</p>
   const one = shown()
   const to = target()
