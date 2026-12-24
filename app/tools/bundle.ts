@@ -84,13 +84,14 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
   }
   const map: Record<string, string> = {}
   for (const { path, code: made, needs } of own) {
-    let code = packed ? await smaller(made) : made
+    let code = made
     for (const to of new Set(needs)) {
       const parts = code.split(`"./${basename(to)}"`)
       if (parts.length < 2) throw new Error(`${path} doesn't name ${to}`)
       code = parts.join(`"${names.get(to)}"`)
     }
-    map[names.get(path)!] = kept(names.get(path)!, '.js', code)
+    // Not before: terser goes by which letters a script has most of, and would give everything in it other names.
+    map[names.get(path)!] = kept(names.get(path)!, '.js', packed ? await smaller(code) : code)
   }
   const of = (entry: string) => outputs.find((one) => one.entryPoint === entry)!
   const styles = outputs.filter(({ path }) => path.endsWith('.css')).map(({ path, file }) => [basename(path), kept(basename(path, '.css'), '.css', file.text.trim())] as const)
