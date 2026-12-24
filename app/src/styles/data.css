@@ -104,7 +104,10 @@ ul.tells li + li { margin-top: 7px; }
 /* The button, in three small pictures */
 .shown { display: grid; gap: 8px; }
 .shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; padding-right: 8px; }
-@media (max-width: 350px) { [data-size=large] .shown li { grid-template-columns: 1fr; } }
+@media (max-width: 350px) {
+  [data-size=large] .shown li { grid-template-columns: 1fr; padding: 0 10px; }
+  [data-size=large] .shown .clover-box { width: calc(100% + 20px); margin-left: -10px; }
+}
 .shown .clover-box { height: 132px; border-radius: var(--corner); background: var(--wall); }
 .behind .base { fill: color-mix(in srgb, var(--arch) 86%, var(--stem)); }
 .behind .board { fill: var(--board); }
