@@ -54,7 +54,7 @@ Touch and hold **Wet diaper**, tap **Duplicate**, and give the copy a name. Then
 | Bottle | `bottle` | Logs the same amount as last time |
 | Feed | `feed` | Starts a feed on the next side, or ends the feed that's running. If Wren is bottle-fed, it logs a bottle |
 | Feed left, Feed right | `left`, `right` | Starts a feed on this side, or switches to it |
-| Stop feed | `stop` | |
+| End feed | `stop` | |
 | Sleep | `sleep` | Starts or ends sleep |
 | Asleep, Awake | `asleep`, `awake` | Asleep starts sleep, and Awake ends it |
 | Pump | `pump` | Starts or ends pumping. The key needs **Pump** |
@@ -100,10 +100,10 @@ An NFC sticker is a thin chip that a phone can read. Hold your phone to a sticke
 
 - **Buy** round 25 mm stickers of the type NTAG213. They cost about ten cents each in a pack. For a metal surface, get the ones made for metal.
 - **Start with five:** Feed, Sleep, Bottle, Wet and Dirty. One tap on Feed or Sleep starts it, and the next tap ends it.
-- **Label them.** [This sheet](images/stickers.svg) has labels for these, for Feed left, Feed right, Stop feed, Asleep and Awake, and blank ones to write on. On a computer, download it, open it in a browser, and print it at 100 % on sticker paper, US Letter or A4. Cut along the stitches, and put each label on top of its sticker.
+- **Label them.** [This sheet](images/stickers.svg) has labels for these, for Feed left, Feed right, End feed, Asleep and Awake, and blank ones to write on. On a computer, download it, open it in a browser, and print it at 100 % on sticker paper, US Letter or A4. Cut along the stitches, and put each label on top of its sticker.
 - **Hold the phone to it** with the screen on: an iPhone's top edge, or the back of an Android phone, near the middle or the camera.
 
-[<img src="images/stickers.svg" width="560" alt="A sheet of round labels, each with hills under its own sky: Feed, Sleep, Bottle, Wet, Dirty, Feed left, Feed right, Stop feed, Asleep, Awake, and blank ones">](images/stickers.svg)
+[<img src="images/stickers.svg" width="560" alt="A sheet of round labels, each with hills under its own sky: Feed, Sleep, Bottle, Wet, Dirty, Feed left, Feed right, End feed, Asleep, Awake, and blank ones">](images/stickers.svg)
 
 ### On an iPhone
 

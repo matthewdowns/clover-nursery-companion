@@ -12,18 +12,18 @@ What appears depends on what you select for Home Assistant's [key](connect.md#a-
 
 | Selected for the key | In Home Assistant |
 | --- | --- |
-| **Room** | Temperature, humidity, carbon dioxide, air index and light |
-| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of a breast feed |
-| **Lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Breathing |
-| **Breast feed** | Buttons: Feed left, Feed right, Stop feed, Start or stop feed |
-| **Bottle** | Button: Bottle |
-| **Diaper** | Buttons: Wet diaper, Dirty diaper |
+| **Room data** | Temperature, humidity, carbon dioxide, air index and light |
+| **Latest entries** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of a breast feed |
+| **Lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Slow fade |
+| **Breast feed** | Buttons: Start feed left, Start feed right, End feed, Start or end feed |
+| **Bottle** | Button: Log bottle |
+| **Diaper** | Buttons: Log wet diaper, Log dirty diaper |
 | **Sleep** | Buttons: Start sleep, End sleep, Start or end sleep |
 | Any type | The action [Clover: Log](#two-actions), for types without a button |
 
-- **Start or stop feed** starts a feed on the next side, or ends the feed that's running. **Start or end sleep** works the same way.
-- **Feed left** switches sides if a feed is running on the right.
-- **Bottle** logs the same amount as last time.
+- **Start or end feed** starts a feed on the next side, or ends the feed that's running. **Start or end sleep** works the same way.
+- **Start feed left** switches sides if a feed is running on the right.
+- **Log bottle** logs the same amount as last time.
 - **A button pressed twice within a minute** logs once. Wet and dirty within a minute are one diaper with both.
 - There are no counts, averages or scores. A missing or old value is shown as Unknown.
 
@@ -107,7 +107,7 @@ triggers:
 actions:
   - action: button.press
     target:
-      entity_id: "button.clover_{{ trigger.id }}_diaper"
+      entity_id: "button.clover_log_{{ trigger.id }}_diaper"
 ```
 
 If nothing happens, press the button and open its page in Home Assistant. It shows the name of this press. Add that name to the list.
@@ -247,7 +247,7 @@ Home Assistant can add Clover to these.
 | Home Assistant asks you to sign in to Clover again | The key was revoked, or Clover was reset. Create a new key and paste it. Everything else stays the same. |
 | Everything is Unavailable | Clover is unplugged, restarting or off the Wi-Fi. It reconnects automatically, also at another address. |
 | One value is Unknown | There's no current reading. After a restart, the air sensor takes up to a minute. |
-| Assist doesn't understand "When did Wren last eat?" | Select **Care** for the key in the Clover app. |
+| Assist doesn't understand "When did Wren last eat?" | Select **Latest entries** for the key in the Clover app. |
 
 If you ask for help, add the file from **Download diagnostics**, in the menu with the three dots on Clover's page. It has no key, no names and nothing from the log.
 

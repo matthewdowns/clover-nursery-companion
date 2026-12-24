@@ -17,7 +17,7 @@ import pytest
 PAGE = Page("connect.md")
 WET, EATEN, NOTE, ROOM = PAGE.quotes()
 # What the app ticks for Siri, and whatever the page adds. The app's own test says the same: `screens-settings.test.ts`.
-FOR_SIRI = "**Breast feed** **Bottle** **Diaper** **Sleep** **Note** **Care**"
+FOR_SIRI = "**Breast feed** **Bottle** **Diaper** **Sleep** **Note** **Latest entries**"
 FOR_SIRI += PAGE.find(r"^2\. Tap \*\*Siri\*\*\.( .+)$")[0]
 # Clover's app reading a copy. It gives the number of versions, or false if anything is wrong with the file.
 READ = """

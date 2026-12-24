@@ -50,8 +50,8 @@ EVERYTHING = [
 
 # What can be ticked for a key in Clover's app
 TICKS = {
-    "Room": "room",
-    "Care": "care",
+    "Room data": "room",
+    "Latest entries": "care",
     "Lights": "lights",
     "Breast feed": "breast",
     "Bottle": "bottle",

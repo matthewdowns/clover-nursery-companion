@@ -143,7 +143,7 @@ function Today() {
       {below.value.map(({ kind, tile, of, buttons }, i) => (
         <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
           <Name {...tile} />
-          {tile.pieces.length ? <Digits pieces={short(tile.pieces)} like={pair} of={of} /> : <div class="digits" />}
+          {tile.pieces.length ? <Digits pieces={short(tile.pieces)} ago={kind === 'diaper'} like={pair} of={of} /> : <div class="digits" />}
           <div class="buttons">{buttons.map(({ act, label, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{keys[act]}</button>)}</div>
         </section>
       ))}
