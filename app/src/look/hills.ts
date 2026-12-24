@@ -102,7 +102,7 @@ export interface HillsScene {
   clock: (t: number) => string
 }
 
-type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky' | 'clear'>
+type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky' | 'clear'> & { shine?: number } // How bright the sun is, 1 if it isn't said
 const size = (s: Pick<HillsScene, 'base' | 'words'>) => clamp((s.base - s.words) / 250, 0.3, 1.2)
 const hourOf = (t: number) => ((t % 24) + 24) % 24
 
@@ -216,7 +216,7 @@ export function heaven(ctx: Ctx, s: Sky, k: number) {
     const near = 1 - clamp(Math.sin(Math.PI * clamp(up)) * 1.6)
     const [r, wide] = [lerp(21, 29, near) * clamp(k, 0.72, 1), lerp(88, 190, near) * clamp(k, 0.8, 1.1)]
     sun.y = underWords(s, sun.x, sun.y, r)
-    glow(ctx, sun.x, sun.y, wide, fall(p.halo, lerp(0.42, 0.8, near) * lit))
+    glow(ctx, sun.x, sun.y, wide, fall(p.halo, lerp(0.42, 0.8, near) * lit * (s.shine ?? 1)))
     if (up > -0.08 && up < 1.08) disc(ctx, sun.x, sun.y, r, p.disc)
   }
   const r = 17 * clamp(k, 0.75, 1)
@@ -427,14 +427,14 @@ const readable = (on: string, dark: string) => {
 function week(ctx: Ctx, s: WeekScene, dark: boolean) {
   const p = paints(s.sky)
   const horizon = s.ground - s.gap * (s.count - 0.55)
-  const sky = { ...s, base: horizon + 138 * 0.72, words: s.words - 20 } // Between the words and the farthest ridge
+  const sky = { ...s, base: horizon + 138 * 0.72, words: s.words - 20, shine: 0.4 } // Between the words, which are small and close to it, and the farthest ridge
   if (dark) {
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, s.w, s.h)
     const moon = moonAt(sky, 0.72)
     if (moon) crescent(ctx, moon.x, moon.y, 13, '#c67631')
   } else {
-    skyOf(ctx, { ...s, base: horizon + s.gap * 0.6 }, p.sky)
+    skyOf(ctx, { ...s, base: horizon }, p.sky)
     heaven(ctx, sky, 0.72)
   }
 
