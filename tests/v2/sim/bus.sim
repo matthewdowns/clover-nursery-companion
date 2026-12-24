@@ -22,10 +22,12 @@ i2c scan
 !expect said The sensor bus is stuck
 !expect said 0 addresses answered.
 
-# Released, the bus says so and every part is found again at its next probe.
+# Released, the bus is free again at the next check, and every part is found again at its next probe.
+!wait 10
 !unjam
-!wait 45
+!wait 2
 !expect said Sensor bus free again.
+!wait 45
 status
 !expect said Parts: pod ok
 !expect said VOC ok
