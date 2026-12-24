@@ -86,7 +86,7 @@
 /* Beside the other two pages, on a wide screen */
 .aired > header { padding-top: 16px; }
 .place.aired h1 { font: var(--title); }
-.aired > .always { padding-inline: 24px; color: var(--soft); } /* It isn't on a card. */
+.aired > .always { padding-inline: 24px; color: var(--ink); } /* It isn't on a card. */
 .aircard { margin: 14px 12px; padding: 14px 14px 12px; border-radius: var(--curve); overflow: hidden; background: var(--sheet); color: var(--sheet-ink); }
 .aircard.lights { position: relative; isolation: isolate; height: 600px; padding: 14px 9px 12px; display: flex; }
 .aircard .sill { margin-top: 16px; }
