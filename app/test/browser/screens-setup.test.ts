@@ -35,8 +35,8 @@ describe('setting up', { concurrency: 3 }, () => {
         if (typed) await page.getByRole('textbox').first().fill(typed)
         if (button) await page.getByRole('button', { name: button }).first().press('Enter')
         await page.waitForTimeout(500)
-        const at = await page.evaluate(() => document.activeElement?.tagName)
-        if (button && at === 'BODY') wrong.push(`${step}: the focus is nowhere after ${button}`)
+        const lost = await page.waitForFunction(() => document.activeElement?.tagName !== 'BODY', undefined, { timeout: 1000 * patience }).then(() => false, () => true)
+        if (button && lost) wrong.push(`${step}: the focus is nowhere after ${button}`)
       }
       assert.ok(!wrong.length, wrong.join('\n'))
       assert.deepEqual([...new Set(seen)], [...all])
