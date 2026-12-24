@@ -10,7 +10,7 @@ import { places } from '../../words/frame.ts'
 import { Corners, Lead, Over, Room, useTurned } from './corners.tsx'
 import { Dock } from './dock.tsx'
 import { around, Flower } from './flower.ts'
-import { floorOf, inPicture, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
+import { floorOf, inPicture, Key, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
 import { Shelves } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingDock } from './waiting.tsx'
@@ -119,6 +119,7 @@ export function BloomToday() {
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
         {shelved.value ? <header><span /><Room /></header> : <Corners />}
+        <Key />
         <div class={`words ${s.pieces.length ? '' : 'ready'}`}>
           <h1 key={key} {...turned}>
             <Lead />{' '}

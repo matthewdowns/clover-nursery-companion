@@ -64,22 +64,23 @@ test("one that's between two typed numbers says so", () => {
 
 const ounces = (many: number) => value(readVolume(String(many), american)) as number
 
-test('half an ounce more is what someone would have typed', () => {
+test('a step up or down goes to the next half ounce', () => {
   for (const parts of [10, 4]) {
     for (let i = parts; i <= 16 * parts; i++) {
-      const more = (i * 10 + parts * 5) / (parts * 10)
-      assert.equal(stepVolume(ounces(i / parts), 1, american), ounces(more), `${i / parts} oz`)
-      assert.equal(stepVolume(ounces(more), -1, american), ounces(i / parts), `${more} oz`)
+      const halves = (i * 2) / parts
+      assert.equal(stepVolume(ounces(i / parts), 1, american), ounces((Math.floor(halves) + 1) / 2), `${i / parts} oz`)
+      assert.equal(stepVolume(ounces(i / parts), -1, american), ounces((Math.ceil(halves) - 1) / 2), `${i / parts} oz`)
     }
   }
+  assert.deepEqual([1, -1].map((step) => stepVolume(ounces(3.25), step, american)), [ounces(3.5), ounces(3)])
   // Many taps don't add up to a little off.
   let ml = ounces(0.5)
   for (let taps = 2; taps <= 40; taps++) assert.equal(ml = stepVolume(ml, 1, american), ounces(taps / 2))
 })
 
-test('10 ml more or less keeps the rest of the number', () => {
-  assert.deepEqual([60, 62.3, 5, 145, 150, 999.9 - 10].map((ml) => stepVolume(ml, 1, metric)), [65, 67.3, 10, 150, 160, 999.9])
-  assert.deepEqual([60, 62.3, 20, 150, 160].map((ml) => stepVolume(ml, -1, metric)), [55, 57.3, 15, 145, 150])
+test('a step up or down goes to the next 5 or 10 ml', () => {
+  assert.deepEqual([60, 62.3, 5, 145, 150, 155].map((ml) => stepVolume(ml, 1, metric)), [65, 65, 10, 150, 160, 160])
+  assert.deepEqual([60, 62.3, 20, 150, 160, 155].map((ml) => stepVolume(ml, -1, metric)), [55, 60, 15, 145, 150, 150])
   assert.equal(stepVolume(60, 3, metric), 75)
 })
 

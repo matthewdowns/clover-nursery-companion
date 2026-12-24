@@ -10,7 +10,7 @@ import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } f
 export const helper = {
   title: 'Today',
   call: 'Call', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep', awake: 'End sleep',
-  sleep: 'Sleep', numbers: 'Phone numbers', fever: 'Fever',
+  sleep: 'Sleep', numbers: 'Phone numbers',
   medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'What you logged', rest: 'Show all entries',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore',

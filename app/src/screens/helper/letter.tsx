@@ -8,9 +8,9 @@ import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
 import { pickLook, turnNight } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
-import { callDoctor, callOutOfHours } from '../../words/care.ts'
+import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { tied } from '../../words/days.ts'
-import { cardMonths, sleepCard, temperatureCard } from '../../words/health.ts'
+import { sleepCard } from '../../words/health.ts'
 import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
 import { when } from '../../words/time.ts'
@@ -44,29 +44,16 @@ function Numbers() {
     ...(outOfHours?.phone ? [{ words: callOutOfHours(outOfHours.name), who: '', phone: outOfHours.phone }] : []),
     ...callable(others.filter((one) => one.name !== nameOf(me.value)), otherName).map(({ name, phone }) => ({ words: callWords(name), who: '', phone })),
   ]
-  if (!first.length && !rest.length) return null
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>
       {children.value.map((one) => <p key={one.id}>{about(one, now.value, local.value)}</p>)}
+      <button class="wide" onClick={() => open('signs')}>{signs}</button>
       {[...first, ...rest].map(({ words, who, phone }, i) => (
         <a key={phone + words} class={i < first.length ? 'chief' : undefined} href={dial(phone)}>
           <span><b>{words}</b> <small>{[who, phoneWords(phone)].filter(Boolean).join(', ')}</small></span><Icon name="call" size={30} />
         </a>
       ))}
-    </section>
-  )
-}
-
-// It's there on a good day too, and goes by the age of the youngest.
-function Fever() {
-  const months = Math.min(...children.value.map((one) => cardMonths(one, now.value, local.value)))
-  const { lead, lines, from } = temperatureCard(family.value.country, months, children.value.flatMap((one) => one.name || []).join(' or '), clover.units.value.temperature)
-  return (
-    <section class="fever">
-      <h2>{helper.fever}</h2>
-      <div class="howto"><h3>{lead}</h3>{lines.map((one) => <p key={one}>{one}</p>)}</div>
-      <From from={from} />
     </section>
   )
 }
@@ -147,7 +134,6 @@ export const Letter = () => {
       {ends && <p class="until">{openUntil(ends, now.value, local.value)}</p>}
       <HowTo />
       <Numbers />
-      <Fever />
       {!off.value.has('medicine') && <Medicine />}
       <Own />
       <Lamps />

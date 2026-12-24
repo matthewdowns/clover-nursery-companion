@@ -51,6 +51,7 @@ function onSides(one: Feed, side: Side, now: number) {
   return { here, there: Math.max(0, minutesBetween(one.at, now) - here) }
 }
 
+export const lastBegan = 'Last feed started'
 export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
   const one = feedToTell({ log, now })
   if (!one) return ready
@@ -64,10 +65,11 @@ export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
   const from = one.by !== me ? nameOf(one.by) : ''
   const brief = feedWords(one, now, local, from)
   const minutes = since(one.at, now)
-  if (minutes === undefined) return timed('Fed', whenPiece(one.at, now, local), brief)
-  // It counts from the start, so the times say so.
+  // It counts from the start, and with a feed whose end is told too that has to be said.
+  const lead = one.kind === 'breast' && one.end !== undefined && one.end - one.at >= 60 ? lastBegan : 'Fed'
+  if (minutes === undefined) return timed(lead, whenPiece(one.at, now, local), brief)
   return {
-    lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
+    lead, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
   }
 }
 
@@ -106,8 +108,8 @@ function thatTime(at: number, now: number, { zone }: Local) {
 export function entryAt(at: number, { log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined {
   const off = (one: Entry) => Math.abs(one.at - at)
   const near = (list: readonly Entry[], within: number) => list.filter((one) => one.at <= now && off(one) < within).sort((a, b) => off(a) - off(b))[0]
-  // A tap on a feed goes right to its start. It tells about that one, also if it's a bottle given during another feed.
-  return near(log.feeds, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420) ?? near(log.diapers, 300) ?? near(log.others, 300) ?? during(log.sleeps, at)
+  // A tap on a feed or a diaper goes right to it. It tells about that one, also if it's a bottle given during another feed.
+  return near(log.feeds, 30) ?? near(log.diapers, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420) ?? near(log.diapers, 300) ?? near(log.others, 300) ?? during(log.sleeps, at)
 }
 // While someone looks back in the picture, it says so.
 export function lookingBack(at: number, here: Here): Say {
@@ -232,9 +234,11 @@ export const who = (child: Child | undefined, now: number, local: Local, paused 
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
 
-export const lightsOn = 'lights on'
-// Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
-export function room(heard: Now | null, now: number, local: Local, atNight = false): Corner | undefined {
+// The flowers on the wall that give light at the moment
+export const lightsOn = (many: number) => (many > 1 ? 'Lights on' : 'Light on')
+// Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached. `chosen` is
+// the range that the family wants. The one that Clover suggests makes nothing too warm.
+export function room(heard: Now | null, now: number, local: Local, atNight = false, chosen?: readonly [number, number]): Corner | undefined {
   if (!heard?.room) return undefined
   const { temperatureC, stuffy } = heard.room
   if (temperatureC.quality === 'missing' && temperatureC.age === null) return undefined
@@ -244,5 +248,6 @@ export function room(heard: Now | null, now: number, local: Local, atNight = fal
   if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room data' }
   const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
-  return stuffy && !atNight ? { bold, rest: 'Stuffy' } : { before: 'Room', bold, rest: '' }
+  const [is, low, high] = [temperatureC.value, ...(chosen ?? [-99, 99])].map((one) => Number.parseInt(degrees(one, local))) as [number, number, number]
+  return { before: 'Room', bold, rest: is > high ? 'too warm' : is < low ? 'too cold' : stuffy && !atNight ? 'stuffy' : '' }
 }

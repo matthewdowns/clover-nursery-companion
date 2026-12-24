@@ -579,11 +579,10 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
 2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Log wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says the baby's name and age, and the room.
 3. **Until when:** "You can use this app until 6:00 pm today", at the top of the sheet below.
 4. **"Notes from Robin and Ash":** the family's own text, starting with the one about sleep. Until they write one, a part of its own called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]`
-5. **Phone numbers:** *Call Robin*, *Call Wren's doctor* and the after-hours line under the family's name for it, below the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
-6. **Fever:** the [temperature card](#temperature) for the age of the youngest, on every day, because a helper has nowhere else to look `[REVIEW]`.
-7. **Medicine,** if they may log it: the last doses first, exactly as for parents.
-8. **What you logged,** to edit or delete for 24 hours, each with its note below it: "Asleep since 2:12 pm", "Lark: wet and dirty diaper, a lot".
-9. **At the end:** the look, larger text and *Dark screen*.
+5. **Phone numbers:** *Call Robin*, *Call Wren's doctor* and the after-hours line under the family's name for it, below the baby's name, age and birthday, because a doctor asks for those first. *When to call the doctor* stands above them: a page with every sign, from the same sources as the cards `[REVIEW]`. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
+6. **Medicine,** if they may log it: the last doses first, exactly as for parents.
+7. **What you logged,** to edit or delete for 24 hours, each with its note below it: "Asleep since 2:12 pm", "Lark: wet and dirty diaper, a lot".
+8. **At the end:** the look, larger text and *Dark screen*.
 
 In the last half hour the slot says "You can use this app until 6:00 pm". They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
 

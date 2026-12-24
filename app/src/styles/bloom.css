@@ -28,6 +28,13 @@
 [data-look=bloom] .today header { position: absolute; inset: 0 0 auto; padding: calc(12px + var(--top)) 20px 0; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
 [data-look=bloom] .today header b { display: block; font-weight: 600; font-size: calc(23 * var(--px)); line-height: calc(27 * var(--px)); letter-spacing: -.3px; }
 [data-look=bloom][data-time=night] .today header { color: var(--soft); }
+[data-look=bloom] .key { inset: calc(14px + var(--top)) 20px auto; display: grid; grid-template-columns: 1fr auto; } /* In the corners, clear of the arch */
+[data-look=bloom][data-time=day] [data-mark=petal] { color: #ec7f4e; }
+[data-look=bloom][data-time=day] [data-mark=arc] { color: #7f8ac9; }
+[data-look=bloom][data-time=day] [data-mark=dot] { color: #86a47d; }
+[data-look=bloom][data-time=evening] [data-mark=petal] { color: #ff9767; }
+[data-look=bloom][data-time=evening] [data-mark=arc] { color: #a3aae2; }
+[data-look=bloom][data-time=evening] [data-mark=dot] { color: #a4c698; }
 [data-look=bloom] .words { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; white-space: nowrap; font-size: max(13px, calc(5px + 11px * var(--dial, 1))); line-height: 1.24; color: var(--soft); }
 [data-look=bloom] .words > * { display: block; }
 [data-look=bloom] .words .big { font-size: max(13px, calc(23px * var(--dial, 1))); line-height: 0; font-weight: 600; letter-spacing: -.2px; color: var(--ink); display: flex; gap: .42em; justify-content: center; }
@@ -39,11 +46,13 @@
 [data-look=bloom] .words .more { display: none; }
 [data-look=bloom] h1:has(.time) + .detail { width: max(86px, calc(146px * var(--dial, 1))); height: 2.48em; margin: 0 auto; overflow: hidden; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
 [data-look=bloom] :not(.plain) > .picture .lead:has(+ .time) { font-size: min(1em, calc((var(--dial, 1) - .55) * 999px)); } /* The smallest dial has room for the time and what went on. */
+[data-look=bloom] :not(.plain) > .picture .began { font-size: min(1em, calc((var(--dial, 1) - .84) * 999px)); } /* "Last feed" fits in a small one. */
 [data-look=bloom] .slot { margin-bottom: 16px; }
 [data-look=bloom] .receipt { translate: 0 -7px; } /* Clear of the shelf's edge */
-[data-look=bloom] .line { min-height: var(--slot); padding: 2px 0 12px; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); }
+[data-look=bloom] .line { min-height: var(--slot); padding: 2px 0 12px; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); text-align: center; }
 [data-look=bloom][data-time=night] .line { color: var(--soft); }
-[data-look=bloom] button.room .flower { --lit: var(--disc); width: .7em; }
+[data-look=bloom] .lighted { --lit: var(--disc); }
+[data-look=bloom]:not([data-size=larger], [data-size=large]) .today header .lighted:not(.under) { top: 0; right: 100%; margin-right: .7em; } /* Clear of the arch, unless the name needs the room */
 [data-look=bloom] .receipt { box-shadow: 0 1px 2px rgb(84 44 24 / .2), 0 8px 20px -10px rgb(84 44 24 / .5); }
 [data-look=bloom] .feed { border-radius: 30px; box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
 [data-look=bloom][data-time=night] { --shine: 0; --cast: 0; }

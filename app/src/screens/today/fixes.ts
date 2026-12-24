@@ -1,6 +1,6 @@
 // The receipt's fixes, and the question whether two phones wrote down the same thing
 import { batch, signal } from '@preact/signals'
-import { stepVolume, type Entry, type NewEntry, type Outcome } from '../../core/index.ts'
+import { stepVolume, type Entry, type NewEntry, type Outcome, type Receipt as Undoing } from '../../core/index.ts'
 import { turnTo } from '../../children.ts'
 import { during, endOf, lastMilk, lastOf, otherSide, sideOf, type Log } from '../../day/log.ts'
 import { canChange, childIn, clover, logFor, now, tick } from '../../state.ts'
@@ -17,13 +17,24 @@ const before = (one: Entry, { sleeps, feeds }: Log) => {
   return Math.max(back(one.at), Math.min(one.at, had ? endOf(had) : 0))
 }
 
+// Two taps on the same button are taken back together.
+function stepped({ steps = [], asleep }: Receipt, what: string, undo: Undoing): Pick<Receipt, 'steps'> {
+  const last = steps.at(-1)
+  return { steps: last?.what === what && last.undo.id === undo.id ? [...steps.slice(0, -1), { ...last, undo: { ...undo, before: last.undo.before } }] : [...steps, { what, undo, asleep }] }
+}
+// How much it was, typed on the page behind it
+export function typedAmount(undo: Undoing) {
+  for (const [number, one] of receipts.value) if (one.id === undo.id) leaveReceipt(number, { ...one, ...stepped(one, 'typed', undo), made: made() })
+}
+
 export async function fix(act: FixAct, number = numberInSlot.value): Promise<void> {
   const one = receipts.value.get(number)
   const entry = entryOf(one)
   if (!one || !entry) return
   const its = entry.child ? { child: entry.child } : childIn(number)
   letTwice()
-  const again = async (work: Promise<Outcome>, change: Partial<Receipt> | null = {}) => {
+  // `step` where Undo takes back only this
+  const again = async (work: Promise<Outcome>, change: Partial<Receipt> | null = {}, step?: string) => {
     fixing.value = true
     const done = await work
     batch(() => {
@@ -32,17 +43,21 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
       if (!done.ok) return
       tick()
       const still = receipts.value.get(number)
-      if (still?.id === one.id) leaveReceipt(number, change ? { ...still, ...change, made: made() } : undefined)
+      if (still?.id === one.id) leaveReceipt(number, change ? { ...still, ...change, ...(step ? stepped(still, step, done.receipt) : {}), made: made() } : undefined)
     })
   }
   switch (act) {
-    // Taking back a new entry removes it. Taking back a stop or a switch only puts the timer back as it was.
-    case 'undo':
+    // The last tap on one of its buttons. Before the first of them, it's the entry: a new one is removed, and a stop or a
+    // switch only puts the timer back as it was.
+    case 'undo': {
+      const last = one.steps?.at(-1)
+      if (last) return again(clover.undo(last.undo), { steps: one.steps!.slice(0, -1), asleep: last.asleep })
       if (one.taught) void clover.share('family', { feeds: one.taught.was })
       return again(clover.undo(one.undo), one.undo.before ? null : { removed: true, entry })
+    }
     case 'putBack':
       if (one.taught) void clover.share('family', { feeds: one.taught.is })
-      return again(clover.putBack(one.id), { removed: false, made: made() })
+      return again(clover.putBack(one.id), { removed: false })
     // A helper may stop what a parent started, but never change it. So it goes on as a new one, right where it stopped.
     case 'keepGoing':
     case 'stillAsleep': return again(
@@ -50,24 +65,24 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
         ? clover.keepGoing(one.id)
         : clover.log({ ...its, kind: entry.kind, at: entry.end, running: true, d: entry.kind === 'sleep' ? entry.d : {} } as NewEntry), null)
     case 'dirtyToo':
-    case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }))
-    case 'earlier': return again(clover.startedAt(one.id, before(entry, logFor(number))))
-    case 'endedEarlier': return again(clover.stoppedAt(one.id, Math.max(entry.at + 60, back(entry.end ?? entry.at))))
+    case 'wetToo': return again(clover.edit(one.id, { d: { what: 'both' } }), {}, 'both')
+    case 'earlier': return again(clover.startedAt(one.id, before(entry, logFor(number))), {}, 'began')
+    case 'endedEarlier': return again(clover.stoppedAt(one.id, Math.max(entry.at + 60, back(entry.end ?? entry.at))), {}, 'ended')
     case 'less':
     case 'more': {
       if (entry.kind !== 'bottle' && entry.kind !== 'tube') return
       const step = act === 'more' ? 1 : -1
-      return again(clover.edit(one.id, (is) => ({ d: { ml: stepVolume((is as typeof entry).d.ml ?? 0, step, clover.units.value) } })))
+      return again(clover.edit(one.id, (is) => ({ d: { ml: stepVolume((is as typeof entry).d.ml ?? 0, step, clover.units.value) } })), {}, 'amount')
     }
     case 'endSleep': {
       const slept = during(logFor(number).sleeps, now.value)
-      if (slept) return again(clover.stop(slept.id, Math.max(entry.at, slept.at)), { asleep: false })
+      if (slept) return again(clover.stop(slept.id, Math.max(entry.at, slept.at)), { asleep: false }, 'sleep')
       return
     }
     // The wrong button, or the wrong guess. It began when it began.
     case 'otherSide': {
       const side = entry.kind === 'breast' && sideOf(entry)
-      if (side) return again(clover.edit(one.id, { d: { sides: [{ side: otherSide(side), at: entry.at }] } }))
+      if (side) return again(clover.edit(one.id, { d: { sides: [{ side: otherSide(side), at: entry.at }] } }), {}, 'side')
       return
     }
     case 'aBottle': {

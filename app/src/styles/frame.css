@@ -28,6 +28,7 @@
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
   .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
+  [data-look=bloom] .plain .words .lead { font-size: min(calc(16 * var(--px)), var(--wide) * .11); }
   :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big { font-size: min(calc(20 * var(--px)), var(--wide) * .1); }
   :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big b { font-size: min(calc(56 * var(--px)), var(--wide) * .24); }
   [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), var(--wide) * .17); }
@@ -40,7 +41,7 @@
   [data-look] .block .buttons button { font-size: min(calc(17 * var(--px)), 26px, 3.5vw); }
   [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
   [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(45px + 52 * var(--px)); }
-  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / auto minmax(0, 1fr); }
+  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(calc(19px + var(--lead) * var(--px)), auto) minmax(0, 1fr); }
   .fed .detail { margin: 0 11px; padding: 0 0 10px; }
   [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 6vw); }
   [data-size=large] .fed .digits small { font-size: max(.115em, min(calc(13 * var(--px)), 3.1vw)); }

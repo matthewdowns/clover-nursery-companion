@@ -46,7 +46,7 @@ const us = {
   fever: checker('Fever (0-12 Months)', 'Fever+(0-12+Months)', '2026-12-24'),
   feverBaby: aap('Fever and Your Baby', 'health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx', '2026-12-23'),
   feverCall: aap('Fever: When to Call the Pediatrician', 'health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx', '2026-12-23'),
-  newborn: checker('Newborn Illness', 'Newborn+Illness+-+How+to+Recognize', '2026-12-23'),
+  newborn: checker('Newborn Illness', 'Newborn+Illness+-+How+to+Recognize', '2026-12-24'),
   poison: site('US', 'Poison Control', 'https://www.poison.org/')('Need immediate assistance?', 'need-immediate-assistance', '2026-12-23'),
   poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-23'),
   poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-23'),
@@ -72,7 +72,7 @@ const us = {
 }
 
 const uk = {
-  urgent: nhs('When to get urgent medical help for babies and children under 5', 'baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/', '2026-12-23'),
+  urgent: nhs('When to get urgent medical help for babies and children under 5', 'baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/', '2026-12-24'),
   fever: nhs('High temperature (fever) in children', 'symptoms/fever-in-children/', '2026-12-23'),
   menB: nhs('MenB vaccine for children', 'vaccinations/menb-vaccine-for-children/', '2026-12-23'),
   paracetamol: nhs('Paracetamol for children', 'medicines/paracetamol-for-children/', '2026-12-23'),
@@ -195,6 +195,53 @@ export function temperatureCard(country: Country, months: number, name: string, 
   const anyone = 'Call the doctor for any temperature that worries you.'
   return told(anyone, [], country ? ['Health information isn’t available for your country.'] : [])
 }
+
+// ---- When to call the doctor ----
+
+// The page that has everything in one place, by what there is to do. Each line is a sign, and one is enough.
+// A temperature, a diaper and its colours have cards of their own.
+export const emergencySigns = (country: Country): readonly Told[] =>
+  country === 'GB' ? [
+    told('Call 999 or go to A&E for any of these:', [uk.urgent], [
+      'Can’t be woken up, is difficult to wake, or has fainted',
+      'Breathing very fast, or with difficulty',
+      'Blue, grey, pale or blotchy skin, lips or tongue',
+      'Cold or damp skin',
+      'A rash that doesn’t fade when you press it',
+      'Swollen lips, tongue or throat, with difficulty swallowing or talking',
+      'A weak, high-pitched or continuous cry',
+      'A seizure',
+    ], [emergencyUk]),
+    told('If you’re worried about any symptom, or don’t know what to do: call 111.', [uk.urgent], [], [nhs111]),
+  ] : [
+    told(`${country === 'US' ? 'Call 911' : 'Call your emergency number'} for any of these:`, [us.newborn, us.fever], [
+      'Can’t be woken up, isn’t moving, or is very weak',
+      'Struggles for each breath, or can barely cry',
+      'Moans or grunts with each breath',
+      'Bluish or gray lips, tongue or face',
+      'Purple or blood-colored spots or dots on the skin',
+      'Anything else you think is life-threatening',
+    ], country === 'US' ? [emergencyUs] : []),
+  ]
+
+// The AAP has these for a newborn, up to 12 weeks. The NHS has one list for every age.
+export const newbornSigns = (country: Country, months: number): readonly Told[] =>
+  country === 'GB' || months >= 3 ? [] : [
+    told(`Go to ${country === 'US' ? 'the ER' : 'a hospital’s emergency department'} for any of these:`, [us.newborn], [
+      'Green vomit',
+      'Floppy, or moves less than usual',
+      'Sucks weakly, or can’t suck for long',
+      'A weak or strange cry',
+    ]),
+    told('Call the doctor right away for any of these:', [us.newborn], [
+      'Has to be woken for feeds, or can’t finish them',
+      'Sweats during feeds',
+      'Sleeps more than normal',
+      'Pale, bluish or gray arms or legs',
+      'The soft spot on top of the head looks swollen',
+      'Any sign of illness, such as coughing, vomiting or diarrhea',
+    ]),
+  ]
 
 // ---- Medicine ----
 

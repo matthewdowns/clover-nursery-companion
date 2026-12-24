@@ -53,6 +53,23 @@ describe('Health', { concurrency: 4 }, () => {
     }
   }))
 
+  // Whoever is alone with the child finds it too, with the family's numbers, and nothing there that only a parent can do.
+  test('a helper has the page that says when to call the doctor', () => visit(phone, async (page) => {
+    await open(page, '', 'helper')
+    await page.getByRole('button', { name: 'When to call the doctor' }).tap()
+    await sheet(page).getByText('Call 911 for any of these:').waitFor()
+    assert.equal(await sheet(page).getByRole('link', { name: 'Call 911' }).getAttribute('href'), 'tel:911')
+    assert.equal(await sheet(page).getByRole('link', { name: /^Call your doctor/ }).count(), 1)
+    assert.equal(await sheet(page).getByRole('button', { name: /^(Add|US|UK)/ }).count(), 0)
+  }))
+
+  test('where the ages differ, each card says whose it is, and the youngest comes first', () => visit(phone, async (page) => {
+    await open(page, 'signs', 'siblings')
+    assert.deepEqual(await sheet(page).locator('.health h3').allInnerTexts(), ['Lark', 'Lark', 'Lark', 'Wren'])
+    await open(page, 'signs', 'twins')
+    assert.equal(await sheet(page).locator('.health h3').count(), 0)
+  }))
+
   test('a baby born early has a corrected age for the doctor, on the screen as on paper', () => visit(phone, async (page) => {
     await open(page, 'doctor', 'tube')
     const age = /11 weeks \(6 weeks corrected\)/

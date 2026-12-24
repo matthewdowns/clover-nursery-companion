@@ -13,7 +13,7 @@ export function CallDoctor({ alone = false }: { alone?: boolean }) {
   const { doctor, outOfHours } = contactsOf(clover.single('contacts'))
   return (
     <>
-      {doctor?.phone ? <Call name={callDoctor(onlyName.value)} number={doctor.phone} note={[doctor.name, doctor.phone].filter(Boolean).join(', ')} /> : <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
+      {doctor?.phone ? <Call name={callDoctor(onlyName.value)} number={doctor.phone} note={[doctor.name, doctor.phone].filter(Boolean).join(', ')} /> : clover.state.value.you?.role === 'parent' && <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
       {outOfHours?.phone && !alone && <Call name={callOutOfHours(outOfHours.name)} number={outOfHours.phone} note={outOfHours.phone} />}
     </>
   )
@@ -49,6 +49,7 @@ interface Props {
   told: Told
   title?: string
   doctor?: boolean // With the family's own number
+  list?: boolean // Of signs, where one is enough
   children?: ComponentChildren
 }
 const Signs = ({ of = [] }: { of: readonly string[] | undefined }) => (of.length ? <ul class="warns">{of.map((one) => <li key={one}>{one}</li>)}</ul> : null)
@@ -56,14 +57,14 @@ const Signs = ({ of = [] }: { of: readonly string[] | undefined }) => (of.length
 export const Calls = ({ lines, doctor = true }: { lines: readonly Line[]; doctor?: boolean }) => <div class="calls">{lines.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
 
 // Where the first sentence stands somewhere else already, whoever there is to call comes first.
-export function HealthCard({ told: { lead, signs, lines, calls, from }, title, doctor = false, children }: Props) {
+export function HealthCard({ told: { lead, signs, lines, calls, from }, title, doctor = false, list = false, children }: Props) {
   const all = (doctor || calls.length > 0) && <Calls lines={calls} doctor={doctor} />
   return (
     <section class="health">
       {title && <h3>{title}</h3>}
       {lead ? <p class="lead">{lead}</p> : all}
-      <Signs of={signs} />
-      {lines.map((one) => <p key={one}>{one}</p>)}
+      <Signs of={list ? lines : signs} />
+      {!list && lines.map((one) => <p key={one}>{one}</p>)}
       {children}
       {lead && all}
       <From from={from} />
