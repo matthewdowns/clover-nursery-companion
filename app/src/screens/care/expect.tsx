@@ -5,6 +5,7 @@ import { dayAt } from '../../core/index.ts'
 import { countFeeds, type Log } from '../../day/log.ts'
 import { child, children, clover, family, local, logFor, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
@@ -33,7 +34,7 @@ export function Expect({ id }: { id: string }) {
   const { country, feeds } = family.value
   const early = !!born && !!due && noon(due) - noon(born) > 20.5 * DAY // Three weeks, also across a clock change
   const said = whatToExpect(country, day, { name, feeds, early })
-  const card = diaperCard(country)
+  const card = diaperCard(country, name, day)
 
   return (
     <Sheet title={words.whatToExpect} kind="care expect" foot={<CallDoctor alone />}>
@@ -49,7 +50,7 @@ export function Expect({ id }: { id: string }) {
         {said.parts.map((one) => <section key={one.title}><h3>{one.title}</h3><p>{one.words}</p></section>)}
         <From from={said.from} />
       </div>
-      <HealthCard told={said.call} />
+      <HealthCard told={said.call}><button class="wide" onClick={() => open('signs')}>{words.signs}</button></HealthCard>
       <HealthCard told={card} />
     </Sheet>
   )

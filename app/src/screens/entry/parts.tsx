@@ -4,6 +4,7 @@ import { logWith, nameWith } from '../../children.ts'
 import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
 import { entries, family, local, nameOf } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { nameAndDays } from '../care/diaper.ts'
 import { Field } from '../../ui/kit.tsx'
 import { rest as pause } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
@@ -93,7 +94,7 @@ export function Details({ entry, edit, draft }: Its) {
           {adds.map(([name, words]) => <button key={name} onClick={() => ask([...asked, name])}><Plus />{words}</button>)}
         </div>
       )}
-      {entry.kind === 'diaper' && <HealthLine told={diaperCard(family.value.country)} />}
+      {entry.kind === 'diaper' && <HealthLine told={diaperCard(family.value.country, ...nameAndDays(entry))} />}
     </>
   )
 }

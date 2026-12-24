@@ -41,7 +41,7 @@ const days = (country: string | null) => Array.from({ length: health.lastFirstDa
   ways.flatMap((feeds) => [false, true].map((early) => health.whatToExpect(country, n, { name: 'Wren', feeds, early } as never))))
 
 test('every health text says whose words they are, with a page to read and the day it was checked', () => {
-  const official = /^https:\/\/([a-z0-9-]+\.)*(nhs\.uk|nice\.org\.uk|healthychildren\.org|aap\.org|poison\.org|poisonhelp\.org|988lifeline\.org|womenshealth\.gov|doi\.org|postpartum\.net|samaritans\.org|cry-sis\.org\.uk|findahelpline\.com|iasp\.info|gov\.uk|hrsa\.gov|cdc\.gov|fda\.gov|lullabytrust\.org\.uk)\//
+  const official = /^https:\/\/([a-z0-9-]+\.)*(nhs\.uk|nice\.org\.uk|healthychildren\.org|aap\.org|poison\.org|poisonhelp\.org|988lifeline\.org|womenshealth\.gov|postpartum\.net|samaritans\.org|cry-sis\.org\.uk|findahelpline\.com|iasp\.info|gov\.uk|hrsa\.gov|cdc\.gov|fda\.gov|lullabytrust\.org\.uk)\//
   for (const country of countries) {
     const hard = health.hardNow(country, 'Wren')
     const from = [...cards(country).flatMap((one) => [...one.from, ...one.calls.map((call) => call.from)]), ...days(country).flatMap((one) => one.from), ...hard.from, ...health.helplines(country).map((one) => one.from)]
@@ -59,7 +59,7 @@ test('every health text says whose words they are, with a page to read and the d
 test('beside medicines stands what the temperature card says about fever medicine, until they’re 3 months old', () => {
   const words = (country: string | null, months: number, name = 'Wren') => health.feverMedicine(country, months, name)?.lines.join()
   assert.deepEqual([words('US', 0), words('US', 2, ''), words('US', 3), words(null, 0), words('FR', 0)], [
-    'Don’t give fever medicine before a doctor has seen Wren.', 'Don’t give fever medicine before a doctor has seen your baby.', undefined, undefined, undefined,
+    'Don’t give Wren any fever medicine before a doctor has seen Wren.', 'Don’t give your baby any fever medicine before a doctor has seen your baby.', undefined, undefined, undefined,
   ])
   for (const country of ['US', 'GB']) {
     const [card, here] = [health.temperatureCard(country, 2, 'Wren', 'F'), health.feverMedicine(country, 2, 'Wren')!]
@@ -67,19 +67,58 @@ test('beside medicines stands what the temperature card says about fever medicin
   }
 })
 
-test('the source of a health text is named as a source', () => {
+test('a health text says whose words it has', () => {
   assert.deepEqual([health.medicineFoot('US', '').from, health.diaperCard('GB').from, [...health.medicineFoot('US', '').from, ...health.diaperCard('US').from]].map(health.saidBy), [
-    'Source: Poison Control', 'Source: NHS', 'Sources: Poison Control and American Academy of Pediatrics',
+    'From Poison Control', 'From the NHS', 'From Poison Control and the American Academy of Pediatrics',
   ])
 })
 
 test('when to call goes by what there is to do: an ambulance first, and the signs of a newborn up to 12 weeks', () => {
   const leads = (country: string | null, months: number) => [...health.emergencySigns(country), ...health.newbornSigns(country, months)].map((one) => plain(one.lead))
-  assert.deepEqual(leads('US', 2), ['Call 911 for any of these:', 'Go to the ER for any of these:', 'Call the doctor right away for any of these:'])
+  assert.deepEqual(leads('US', 2), ['Call 911 for any of these:', 'Go to the emergency room for any of these:', 'Call the doctor right away for any of these:'])
   assert.deepEqual(leads('US', 3), ['Call 911 for any of these:'])
-  assert.deepEqual(leads('GB', 0), ['Call 999 or go to A&E for any of these:', 'If you’re worried about any symptom, or don’t know what to do: call 111.'])
+  const uk = ['Call 999 or go to A&E for any of these:', 'Call 111 if you’re worried about any symptom, or don’t know what to do.']
+  assert.deepEqual(leads('GB', 0), [...uk, 'Ask for an urgent GP or midwife appointment, or call 111, for any of these:'])
+  assert.deepEqual(leads('GB', 1), uk)
   // Where nobody has said which country it is, there's no number that could be the wrong one.
   for (const country of ['FR', null]) for (const one of [...health.emergencySigns(country), ...health.newbornSigns(country, 0)]) assert.doesNotMatch(lines(one).join(), /\d{3}/)
+})
+
+// What a page says to do about each sign: one in a list goes with the line above it, and a sentence has its own.
+const advice = (one: health.Told) => [one.lead, ...(one.signs ?? []).map((sign) => `${one.then ?? one.lead} ${sign}`), ...one.lines.map((line) => (one.lead.endsWith(':') && !one.signs ? `${one.lead} ${line}` : line))].map(plain)
+const sameEverywhere: Record<string, [sign: RegExp, todo: RegExp][]> = {
+  US: [
+    [/can’t be woken up/, /^Call 911 /],
+    [/hard to wake up/, /go to the emergency room/i],
+    [/used to wake up to eat|doesn’t want to eat|unusually fast|turn yellow|bleeds more than/, /call the doctor right away|^Also call right away/i],
+    [/yellow.* doesn’t finish feeds/, /go to the emergency room/i],
+  ],
+  GB: [
+    [/can’t be woken up|hard to wake up|limp, floppy/, /^Call 999 or go to A&E /],
+    [/used to wake up for feeds|eyes look yellow|turn yellow later/, /ask for an urgent GP or midwife appointment, or call 111/i],
+    [/first 24 hours after|sleepier than normal/, /call 999 or go to A&E/i],
+  ],
+}
+
+test('a sign has the same thing to do on both pages, and both say when waking a newborn isn’t one', () => {
+  for (const [country, signs] of Object.entries(sameEverywhere)) {
+    const call = [...health.emergencySigns(country, 'Wren'), ...health.newbornSigns(country, 0, 'Wren')].flatMap(advice)
+    for (let day = 0; day <= health.lastFirstDay; day++) for (const feeds of ['breast', 'bottle', 'both'] as const) {
+      const expected = health.whatToExpect(country, day, { name: 'Wren', feeds, early: false })
+      const expect = [...expected.parts.flatMap((part) => plain(part.words).split(/(?<=\.) /)), ...advice(expected.call)]
+      for (const page of [call, expect]) {
+        for (const [sign, todo] of signs) {
+          const those = page.filter((words) => sign.test(words))
+          assert.ok(those.length, `${country}, day ${day}: ${sign}`)
+          for (const words of those) assert.match(words, todo)
+        }
+        assert.ok(page.some((words) => /you may need to wake|some babies may need to be woken/.test(words)))
+      }
+    }
+  }
+  // How often somebody with a feeding tube is fed is up to their care team.
+  const tube = [...health.newbornSigns('US', 0, 'Wren', true), health.whatToExpect('US', 3, { name: 'Wren', feeds: 'tube', early: false }).call].flatMap(advice).join(' ')
+  assert.doesNotMatch(tube, /need to wake/)
 })
 
 test('no health text has a hole in it, shouts, or promises that a baby is well', () => {
@@ -89,13 +128,21 @@ test('no health text has a hole in it, shouts, or promises that a baby is well',
     for (const words of all) assert.doesNotMatch(words, never)
   }
   // Without a name there's still a sentence.
-  for (const country of countries) for (const one of [health.temperatureCard(country, 0, '', 'F'), health.medicineFoot(country, '')]) for (const words of lines(one)) assert.doesNotMatch(words, /\s\s|^\s|(^|\. )[a-z]/)
+  for (const country of countries) for (const one of [health.temperatureCard(country, 0, '', 'F'), health.medicineFoot(country, ''), ...health.emergencySigns(country), ...health.newbornSigns(country, 0), health.whatToExpect(country, 1, { name: '', feeds: 'both', early: false }).call]) {
+    for (const words of lines(one)) assert.doesNotMatch(words, /\s\s|^\s|(^|\. )[a-z]/)
+  }
 })
 
 test('the lines beside a diaper name each sign, say that one is enough, and open for each colour they name', () => {
-  assert.deepEqual([health.diaperCard('US').lead, health.diaperCard('US').then], ['Signs of dehydration', 'Call the doctor now if you see one of these:'])
-  assert.equal(plain(health.diaperCard('GB').lead), 'If there’s been no pee in the past 12 hours, call 999 or go to A&E')
-  assert.deepEqual(health.diaperCard('US').signs, ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'])
+  const all = (country: string, days?: number) => lines(health.diaperCard(country, 'Wren', days)).map(plain)
+  const [lead, right, ...rest] = ['Signs of too little water in the body (dehydration)', 'Call the doctor right away if you see even one of these:', 'Wren’s pee is dark', 'Wren’s mouth is very dry', 'Wren cries with fewer tears than usual']
+  assert.deepEqual(all('US'), [lead, right, 'Wren hasn’t peed for more than 8 hours', ...rest])
+  assert.deepEqual(all('GB'), ['Call 999 or go to A&E if Wren hasn’t peed in the past 12 hours.'])
+  // In the first days there are only two or three wet ones, so a long time without one says less.
+  for (const days of [0, 4]) assert.deepEqual(all('US', days), [lead, 'In the first 4 days after birth, call the doctor within 24 hours if Wren hasn’t peed for more than 8 hours. Call right away if you see even one of these:', ...rest])
+  // The NHS has the same 12 hours for them, and says beside it how few to expect.
+  for (const days of [0, 2]) assert.deepEqual(all('GB', days), [...all('GB'), 'In the first 48 hours after the birth, only 2 or 3 wet nappies are likely. If you’re worried that Wren isn’t peeing enough, call your midwife or 111.'])
+  assert.deepEqual([all('US', 5), all('GB', 3)], [all('US'), all('GB')])
   for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
   assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])
   assert.deepEqual([care.callDoctor('Wren'), care.callDoctor(''), care.callOutOfHours('Nurse line'), care.callOutOfHours('HealthLink')], ['Call Wren’s doctor', 'Call the doctor', 'Call nurse line', 'Call HealthLink'])
@@ -147,10 +194,10 @@ test('what was logged that day comes with its number, and a kind nobody logged s
 })
 
 test('a baby born in the evening is still in their first 24 hours on day 1', () => {
-  const skin = (country: string, day: number) => plain(health.whatToExpect(country, day, { name: 'Wren', feeds: 'breast', early: false }).parts.find((part) => part.title === 'Skin')!.words)
-  for (const day of [0, 1]) assert.match(skin('GB', day), /^Yellow skin or eyes in the first 24 hours: call 999 or go to A&E\./)
+  const skin = (country: string, day: number) => plain(health.whatToExpect(country, day, { name: 'Wren', feeds: 'breast', early: false }).parts.find((part) => part.title.startsWith('Yellow skin'))!.words)
+  for (const day of [0, 1]) assert.match(skin('GB', day), /^If Wren’s skin or eyes turn yellow in the first 24 hours after the birth, call 999 or go to A&E\./)
   for (let day = 1; day <= health.lastFirstDay; day++) assert.match(skin('GB', day), /not feeding, call 999 or go to A&E\.$/)
-  for (const day of [0, 1, 2]) assert.match(skin('US', day), /call the doctor right away/i)
+  for (let day = 0; day <= health.lastFirstDay; day++) assert.match(skin('US', day), /^If Wren’s skin or eyes turn yellow.*, call the doctor right away\./)
 })
 
 test('a page that was checked long ago says so', () => {

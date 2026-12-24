@@ -10,7 +10,7 @@
 .calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; }
 .health .calls { margin-top: 14px; }
 .health .calls:first-child { margin-top: 0; }
-.health .calls > * { background: var(--sheet); }
+.health .calls > *, .expect .health > .wide { background: var(--sheet); }
 .calls .call { text-wrap: balance; } /* With "pretty", as around it, Safari would break a phone number that just fits. */
 .calls small { white-space: pre-line; }
 .sleepy .calls > * { flex-basis: 100%; }

@@ -24,7 +24,7 @@ export const callName = (name: string) => `Call ${name || 'the other parent'}`
 
 // ---- The first days, and hard nights ----
 
-export const whatToExpect = 'What to expect'
+export const whatToExpect = 'What to expect in the first 2 weeks'
 export const dayNumber = (day: number) => (day ? `Day ${day}` : 'Day of birth')
 export const dayNumberOf = (name: string, day: number) => `${name}, ${day ? `day\u00a0${day}` : 'day of birth'}`
 export const thatDay = 'Logged that day'
