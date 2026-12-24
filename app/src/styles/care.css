@@ -264,8 +264,9 @@
 @media (prefers-reduced-motion: reduce) { .care .steps li { animation: none; } }
 [data-look=hills] .care { --step: 38; }
 [data-look=bloom] .care { --step: 27; }
-.sheet.hard .calls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 28px; }
-.sheet.hard .calls .call { justify-content: flex-start; padding-left: 24px; gap: 14px; text-align: left; }
+.sheet:is(.hard, .helplines) .calls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.sheet.hard .calls { margin-top: 28px; }
+.sheet:is(.hard, .helplines) .calls .call { justify-content: flex-start; padding-left: 24px; gap: 14px; text-align: left; }
 .care.hard .danger { padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .care.hard .calm, .care.hard > .body > .from { padding: 0 10px; }
 /* What it's called matters less than what to do. */

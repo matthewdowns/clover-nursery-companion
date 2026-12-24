@@ -166,7 +166,7 @@ export function opensWords({ way, opens, to, child, paused }: Opening, { local, 
   if (opens <= now && way && to && !child) return { big: `${to} can read it now`, small: turn.later(to) }
   if (opens <= now) return { big: 'Ready to open', small: 'Everyone in the family can read it' }
   const day = fullDate(opens, local)
-  const early = to && !child ? `Hidden from ${to} until then` : 'Anyone in the family can open it early'
+  const early = to && !child ? `Hidden from ${to} until then` : 'Your family can open it early'
   const years = child && !paused ? yearsAt(child, opens, local.zone) : 0
   if (years) {
     const big = years > 1 ? `Opens when ${to || 'the baby'} turns ${years}` : `Opens on ${to ? `${to}’s` : 'the'} first birthday`

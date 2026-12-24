@@ -37,7 +37,7 @@ function whereWords(one: Entry<'breast'>): string {
 }
 function milkWords(one: Entry<'bottle' | 'tube'>, local: Local): string {
   const how = amount(one.d.ml, local)
-  return one.kind === 'tube' ? (how ? `${how} by tube` : 'Tube') : how ? `${how} bottle` : 'Bottle'
+  return one.kind === 'tube' ? (how ? `Tube, ${how}` : 'Tube') : how ? `${how} bottle` : 'Bottle'
 }
 
 // "Right side, 14 min", "4 oz bottle, by Ash"

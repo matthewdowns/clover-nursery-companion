@@ -49,6 +49,7 @@
 .fed .buttons:not(:has(:nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
 .fed .buttons:not(:has(:nth-child(2))) { grid-template-columns: 1fr; }
 .block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: calc(19 * var(--px)); }
+@media (max-width: 345px) { .block.fed .buttons button { font-size: calc(16.5 * var(--px)); } }
 [data-size=larger] .today > .fed .buttons button { font-size: min(calc(19 * var(--px)), 6.2cqw); }
 [data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }
 .block.nap { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }

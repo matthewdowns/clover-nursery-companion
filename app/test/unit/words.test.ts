@@ -272,7 +272,7 @@ test('after a feed, it says how long ago it began and what it was', () => {
   assert.deepEqual(fed(entry('bottle', now - 20, { ml: 118.3 }, { by: 1 })), ['Fed', 'Just now', '4 oz bottle at 2:59 pm'])
   assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle at 1:30 pm, by Ash'])
   assert.deepEqual(fed(entry('bottle', now - 60, {}, { by: 7 })), ['Fed', '1 min ago', 'Bottle at 2:59 pm'])
-  assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', '2 oz by tube at 2:59 pm'])
+  assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', 'Tube, 2 oz at 2:59 pm'])
   assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'Tube at 2:59 pm'])
   assert.deepEqual(fed(entry('breast', now - 60)), ['Fed', '1 min ago', '2:59 pm, breast'])
   assert.deepEqual(fed(breast(now - hour, ['left', 10], ['right', 12])), ['Fed', '1 h ago', '2:00 to 2:22 pm, left then right'])

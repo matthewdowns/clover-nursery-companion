@@ -8,13 +8,13 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { betweenWords, heartFor, letter, livedWith, together, us, whoIsIn } from '../../words/us.ts'
 import { useHeart, type Sent } from './acts.ts'
-import { ForYou } from './help.tsx'
+import { Helplines } from './help.tsx'
 import { Letters } from './letters.tsx'
 import { OnItsWay, Said } from './said.tsx'
 import { longest, Scene, type Act, type Cell } from './scene.tsx'
 import { askWho, helpers, isHere, others } from './who.ts'
 
-export const Us = ({ id }: { id: string }) => (id === 'letters' ? <Letters /> : id === 'for-you' ? <ForYou /> : <Home />)
+export const Us = ({ id }: { id: string }) => (id === 'letters' ? <Letters /> : id === 'helplines' ? <Helplines /> : <Home />)
 
 // What passed between you last, or how long you've been a family
 function Latest({ sent, to }: { sent: Sent | undefined; to: string }) {
@@ -56,7 +56,7 @@ function Home() {
   const letters = folded.length + read.length > 0 && <button class="mail" onClick={() => open('us/letters')}><Icon name="letter" size={20} />{letter.all}</button>
   const without = [writes && 'letter', (expecting.value || paused) && 'first']
   const keys = things.map(([sheet, name]) => !without.includes(sheet) && <button key={sheet} onClick={() => open(sheet)}>{name}</button>)
-  const forYou = <button onClick={() => open('us/for-you')}>{us.help}</button>
+  const calls = <button onClick={() => open('us/helplines')}>{us.help}</button>
   const isIn = whoIsIn(helpers.value.map((one) => ({ name: nameOf(one.person ?? undefined) || one.name, ends: one.ends })), now.value, local.value)
   const helping = isIn && <button onClick={() => open('settings/people')}>{isIn}</button>
   return (
@@ -65,12 +65,12 @@ function Home() {
       {look.value === 'blocks' ? (
         <>
           <section class="block kept"><h3 style={{ '--n': longest(names) }}>{names}{letters}</h3><div class="buttons">{keys}</div></section>
-          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{helping}{forYou}</div></section>
+          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{helping}{calls}</div></section>
         </>
       ) : (
         <div class="dock">
           <section class="tile"><h2>{names}{letters}</h2><div class="pair">{keys}</div></section>
-          <div class="pair">{forYou}{helping}</div>
+          <div class="pair">{calls}{helping}</div>
         </div>
       )}
     </Sheet>

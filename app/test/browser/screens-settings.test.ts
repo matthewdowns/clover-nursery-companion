@@ -170,11 +170,16 @@ describe('Settings', { concurrency: 4 }, () => {
     await button.scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
     const { x, y, width, height } = (await button.boundingBox())!
+    let [last, longest] = [0, 0]
     for (; times; --times) {
+      const at = Date.now()
+      if (last) longest = Math.max(longest, at - last)
+      last = at
       await page.touchscreen.tap(x + width / 2, y + height / 2)
       await page.waitForTimeout(apart)
     }
     await page.waitForTimeout(400)
+    return longest
   }
   for (const text of ['phone', 'largest'] as const) {
     test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
@@ -198,9 +203,11 @@ describe('Settings', { concurrency: 4 }, () => {
     const wet = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
       .filter((one) => one.kind === 'diaper' && one.d.what === 'wet').sort((a, b) => b.at - a.at)[0]!.id)
     const chosen = async (address: string, name: string, times: number, apart: number) => {
-      await go(page, 'settings')
-      await go(page, address)
-      await taps(page, name, times, apart)
+      for (let tries = 0; tries < 6; tries++) {
+        await go(page, 'settings')
+        await go(page, address)
+        if (await taps(page, name, times, apart) < 330) break // On a busy machine the second one may come too late to be a quick one.
+      }
       return sheet(page).locator('[aria-pressed=true]').allInnerTexts()
     }
     for (const apart of [60, 120, 200]) {

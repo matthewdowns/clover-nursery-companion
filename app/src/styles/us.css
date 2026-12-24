@@ -120,8 +120,8 @@
 .us .them .buttons:not(:has(:nth-child(2))), [data-size=large] .us .them .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .them .buttons button { min-height: calc(var(--keys) + 4px); padding: 4px 8px; border-radius: 31px; gap: 8px; white-space: normal; text-wrap: balance; line-height: 1.15; }
 .us .kept .mail { font-size: min(calc(17 * var(--px)), 6vw); } /* The tile is half as wide as the phone. */
-.us .kept .buttons { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
-.us .kept .buttons button { font-size: min(calc(17 * var(--px)), 5.8vw); }
+.us .kept .buttons { grid-auto-flow: row; grid-template-columns: auto auto; } /* As wide as their words need */
+.us .kept .buttons button { font-size: min(calc(17 * var(--px)), 4.9vw); }
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
@@ -144,17 +144,6 @@
 .us .them .family { flex-basis: 56px; margin: 0 -11px; }
 .us .them .family .blossom { left: auto; right: -34%; bottom: -150px; width: 118%; height: auto; }
 .post .them .family .blossom { right: auto; left: 60%; bottom: auto; top: 50%; width: auto; height: 210%; translate: -50% -50%; }
-.help .hotlines { padding: 0 14px; display: grid; grid-auto-rows: max-content; gap: 8px; }
-.us .hotlines .wide { min-height: 66px; justify-content: flex-start; gap: 16px; padding: 9px 22px; background: var(--card); color: var(--card-ink); text-align: left; }
-[data-size=large] .us .hotlines .wide { gap: 10px; padding-inline: 14px; }
-.hotlines .icon { flex: none; }
-.us .hotlines small { white-space: pre-line; text-wrap: pretty; opacity: 1; color: var(--card-soft); }
-[data-look=blocks] .sheet.help > .body { display: flex; }
-[data-look=blocks] .help .them { flex: 1 0 260px; }
-[data-look=blocks] .us .hotlines { padding: 0; gap: 5px; }
-[data-look=blocks] .us .hotlines .wide { border-radius: 34px; background: var(--chief); color: var(--chief-ink); }
-[data-look=blocks] .us .hotlines small { color: inherit; }
-[data-look=blocks][data-time=night] .us .hotlines .wide { background: color-mix(in srgb, var(--ink) 11%, #000); color: var(--on); }
 .earlier-hearts { padding: 12px 24px 4px; }
 .sheet.us .earlier-hearts h3 { padding: 0 0 6px; color: var(--soft); }
 .earlier-hearts li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 7px 0; }
@@ -210,9 +199,11 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   [data-look=hills] .us .family:has(~ .names) { flex: none; height: max(124px, 100dvh - 516px); margin-top: auto; }
 }
 /* A small one, where the buttons have to stay in sight */
-@media (max-height: 600px) {
+@media (max-height: 670px) {
   .us.post .home { min-height: 264px; }
   :is([data-look=hills], [data-look=bloom]) .us.post .family { flex-basis: 66px; margin-bottom: 16px; }
+}
+@media (max-height: 600px) {
   [data-look=hills] .us.post .family .blossom { height: 105%; }
   .post .ways-to-open { min-height: 98px; gap: 4px; }
   [data-look=blocks] .us:not(.post) .them .family { flex-basis: 20px; }
@@ -232,15 +223,8 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   .sheet.us .family { flex-basis: 60px; }
   [data-look=hills] .sheet.heart:not(.post) .family { margin-bottom: 14px; } /* The words end above the hills. */
   [data-look=bloom] .sheet.us.us:not(.open) > header { padding: 22px calc(45.5% + 4px) 0 0; } /* In the middle of the arch */
-  [data-look=bloom] .sheet.us.help:not(.open) > header { padding-right: calc(55.5% + 4px); }
   [data-look=blocks] .sheet.us > .body { grid-template: 'them kept' minmax(max-content, 1fr) 'them you' minmax(max-content, 1fr) / 1.2fr 1fr; }
   [data-look=blocks] .sheet.heart > .body { grid-template: 'them' minmax(max-content, 1fr) / 1fr; }
-  .sheet.us.help > .body { display: flex; flex-direction: row; }
-  .us.help :is(.home, .them) { flex: 1; min-width: 0; }
-  [data-size=large] .us.help .spoken { padding-inline: 24px; }
-  /* The numbers scroll beside the picture, from the Close button to the edge. */
-  .us.help .hotlines { --end: calc(14px + var(--bottom)); flex: 1.25; align-content: start; margin: 66px 0 calc(-1 * var(--end)); padding-bottom: var(--end); overflow: hidden auto; overscroll-behavior: contain; }
-  [data-look=blocks] .us.help .hotlines { --end: calc(5px + var(--bottom)); }
   [data-look=hills] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 290px); margin-top: auto; }
   [data-look=bloom] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 275px); margin-top: auto; }
   .us .kept h3 { padding-right: 67px; } /* The Close button is there. */

@@ -7,7 +7,7 @@
 .today header .baby b + span { white-space: nowrap; }
 button.room:not(.lit) .flower { visibility: hidden; }
 button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
-.today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
+.today header button::before { content: ''; position: absolute; inset: -13px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
 /* Whatever Today says opens its entry. */
@@ -84,7 +84,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .tiles:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 .tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; background: var(--tile); color: var(--tile-ink); }
 .shows { flex: 1; position: relative; }
-.shows .opens { inset: -14px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
+.shows .opens { inset: -19px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
 .tile h2 { font-weight: 600; font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
 .tile:not(:has(button + button)) h2 { font-size: clamp(calc(13 * var(--px)), 10.5cqw, calc(16 * var(--px))); } /* With "Asleep 1 h 30 min" in one line */
 @container tile (max-width: 178px) { h2 .after { display: none; } }

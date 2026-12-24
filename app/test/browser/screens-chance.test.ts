@@ -23,7 +23,7 @@ const pages = [
   '', 'more', 'feed', 'settings', 'settings/family', 'settings/contacts', 'settings/how', 'settings/people', 'settings/person/1', 'settings/person/2', 'settings/person/9', 'settings/track', 'settings/own',
   'settings/look', 'settings/lights', 'settings/key', 'past', 'note', 'solids', 'catchup', 'catchup/2026-12-19', 'removed', 'room', 'lights', 'air', 'medicine', 'temperature', 'growth', 'growth/new',
   'doctor', 'doctor/after', 'hard', 'expect/3', 'days', 'days/2026-12-19', 'days/2026-02-30', 'search', 'join', 'clover', 'clover/update', 'wifi', 'wifi/networks', 'data', 'restore', 'us', 'us/letters',
-  'us/for-you', 'turn', 'away/1797904800', 'heart', 'letter', 'first', 'photo', 'book', 'cover', 'month/3', 'month/0', 'month/99', 'month/2/line', 'poster/2', 'poster/year', 'keep/2026-12-18', 'printed',
+  'us/helplines', 'turn', 'away/1797904800', 'heart', 'letter', 'first', 'photo', 'book', 'cover', 'month/3', 'month/0', 'month/99', 'month/2/line', 'poster/2', 'poster/year', 'keep/2026-12-18', 'printed',
   'born', 'marks', 'sibling', 'entry/0000000000000000', 'when//at', 'nothing/here',
 ]
 

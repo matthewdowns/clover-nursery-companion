@@ -21,7 +21,7 @@ const screens: Partial<Record<State, string[]>> = {
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
     'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
-    'us', 'us/letters', 'us/for-you', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
+    'us', 'us/letters', 'us/helplines', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
     'book', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
   ],
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
@@ -46,7 +46,7 @@ const sideways: Partial<Record<State, string[]>> = {
   ...wide,
   usual: [
     ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
-    'wifi/networks', 'us', 'us/letters', 'us/for-you', 'letter', 'letter/{letter}', 'photo/{photo}', 'first', 'month/3', 'poster/2',
+    'wifi/networks', 'us', 'us/letters', 'us/helplines', 'letter', 'letter/{letter}', 'photo/{photo}', 'first', 'month/3', 'poster/2',
   ],
   feeding: ['', 'entry/{breast}'], helper: ['', 'amount', 'temperature'], twins: ['', 'days', 'more'], twinshelper: [''], siblings: [''],
 }
