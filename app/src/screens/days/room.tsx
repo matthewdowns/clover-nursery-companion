@@ -27,6 +27,7 @@ async function ask(n: number) {
 // A missing reading leaves a gap, and one between two gaps is a dot. The scale is at least `least` wide, so that small changes stay small.
 function pathOf(all: readonly (number | null)[], least: number, x: (i: number) => number) {
   const known = all.filter((one) => one !== null)
+  if (known.length < 2) return '' // The day's first one alone would look like dust.
   const [low, high] = [Math.min(...known), Math.max(...known)]
   const wide = Math.max(least, high - low)
   const foot = (low + high - wide) / 2
