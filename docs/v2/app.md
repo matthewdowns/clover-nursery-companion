@@ -607,7 +607,7 @@ The lights have a sheet of their own, because a drag on a flower and a sheet tha
 | A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly in amber, if it's off. A bottle or a tube uses both | Clover |
 | A heart, or the watch passed on or taken | Both take the colour of whoever gets it for 4 s, or each that of one of two. Never at night | The phone it happens on, with `lights/cue` |
 | Choosing a flower, in setup or Settings | The left flower takes the colour | The phone |
-| *They're here* | Both rise to 25 % in amber. Never at night | The phone |
+| *They're here* | Both rise to 25 % in amber for 8 s. Never at night | The phone |
 
 The first two settings start off. The flowers never flash, never react to the air, and never signal a problem with the baby. The colours for Clover's own [status](firmware.md#service-button-and-status) are separate.
 
