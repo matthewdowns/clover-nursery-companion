@@ -668,9 +668,9 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Speed:* how long a 1.25 MB upload takes over Wi-Fi, and that the main loop and lights carry on meanwhile.
 - **Sensor details to check on the bench (milestone 2):**
   - *STCC4, latest reading:* the datasheet says the buffer empties on reading, but not whether a read every 10 s gets the newest of the ten samples or the oldest. The firmware assumes the newest.
-  - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or 0 to 100 % as missing.
+  - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or −2 to 102 % as missing.
   - *STCC4 status word:* only the testing-mode bit is documented. The firmware reads the word but doesn't act on it.
-  - *STCC4 bypass:* the datasheet ties the fixed 390 ppm to the first 20 s of continuous mode during initial operation. The firmware marks the first 21 s after every start as warming up, to be safe.
+  - *STCC4 bypass:* the datasheet ties the fixed 390 ppm to the first 20 s of continuous mode during initial operation. The firmware marks the first 21.5 s after every start as warming up, to be safe.
   - *STCC4 air pressure:* that it takes `0xE016` while measuring, with no new errors on the health page, and how far CO₂ moves in the same air when the altitude goes from 0 to 1,600 m. The datasheet doesn't say how much.
   - *SGP41 timings:* 50 ms for conditioning and measuring, and 10 s of conditioning, come from Sensirion's driver and datasheet. Check that reads 52 ms after the command succeed.
   - *VEML7700 scale:* the current datasheet (rev. 1.8) gives 0.0042 lx per count at gain 2 and 800 ms. Older revisions, and Adafruit's library, use 0.0036. Compare with a lux meter or a phone at about 5 and 15 lx, the thresholds that matter.
