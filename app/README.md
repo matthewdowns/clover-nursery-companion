@@ -59,8 +59,8 @@ const clover = await openClover()
 
 function Latest() {
   const [first] = clover.entries.value.values() // Newest first
-  if (!first) return <p>Nothing yet</p>
-  return <p>{first.entry.kind}: {first.save === 'saved' ? 'Saved' : first.save === 'waiting' ? 'Waiting for Clover' : 'Not saved'}</p>
+  if (!first) return <p>No entries</p>
+  return <p>{first.entry.kind}: {first.save === 'saved' ? 'Saved' : first.save === 'waiting' ? 'Not synced' : 'Not saved'}</p>
 }
 
 const done = await clover.log({ kind: 'diaper', d: { what: 'wet' } })
@@ -77,7 +77,7 @@ if (done.ok) await clover.undo(done.receipt)
 
 ## Build a screen
 
-A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page or its sheets. Its words are in `src/words/<name>.ts`, its styles in `src/styles/<name>.css`, and its tests in `test/unit/<name>.test.ts`. No word on screen is written in a screen itself: `test/unit/rules.test.ts` checks that, and the tone of every word. Read [the design](../docs/v2/app.md) first: what it says about a screen, then Design, Words and Accessibility.
+A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page or its sheets. Its words are in `src/words/<name>.ts`, its styles in `src/styles/<name>.css`, and its tests in `test/unit/<name>.test.ts`. No word on screen is written in a screen itself: `test/unit/rules.test.ts` checks that, and that none of the texts has a word the app never uses. Read [the design](../docs/v2/app.md) first: what it says about a screen, then Design, [Words](../docs/v2/app.md#words) and Accessibility.
 
 **Read** from `src/state.ts`. These are signals, so read `.value` while drawing and the screen follows by itself.
 
@@ -85,7 +85,7 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | --- | --- |
 | `now` | The time in UTC seconds, on Clover's clock, every 5 seconds |
 | `local` | The time zone, units, 12 or 24 hours and language, which the functions in `src/words` ask for |
-| `child`, `children`, `expecting` | The baby, all of them, and whether the family is still waiting |
+| `child`, `children`, `expecting` | The baby, all of them, and whether the family is still expecting |
 | `people`, `me`, `nameOf(n)`, `shapeOf(n)` | The parents and others, by their number |
 | `flowers` | The lights on the wall by name: `left` and `right`, one of them, or none if Clover was built without. A parent says so in the family's settings, since Clover can't tell |
 | `family`, `off`, `items`, `tiles` | How the baby is fed and so on, the kinds that are switched off, the family's own things to log, and the two kinds below the feed button on Today |
@@ -138,14 +138,14 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 
 - **A link with a code** (`#join=`) works by itself. The code leaves the address at once, and `linkJoin` says how it went. For a typed code, call `join`.
 - **`join({ name })`** asks the phones that are in. Clover tells the `request`, its `secret` and the two words of its `phrase` only in that first answer, so keep them until `checkJoin(request, secret)` says how it went.
-- **`asksWho`** is true for a phone that came in with a code on a Clover that has a family, since Clover takes it for the first person. Ask "Who's this phone?", then call `iAm(person)`. It stays true after a reload.
+- **`asksWho`** is true for a phone that came in with a code on a Clover that has a family, since Clover takes it for the first person. Ask "What's your name?", then call `iAm(person)`. It stays true after a reload.
 - **`invite`** makes a code for a helper. If Clover doesn't know the time, it sends the phone's and tries once more.
 - **`clover.api`** has the Wi-Fi calls: `wifi`, `networks`, `joinNetwork`, `restart` and `handover`. `hold_button` means somebody has to hold Clover's button first.
 - **`state.zone`** is Clover's time zone, for helpers too.
-- **From `src/screens/join`:** `followAsking()` in `asking.ts` keeps `asking`, the phones that wait to be let in, and the sheet `join` answers them. `LookChooser` in `looks.tsx` shows every look as a live picture and changes the look by itself. Put it straight into a sheet.
+- **From `src/screens/join`:** `followAsking()` in `asking.ts` keeps `asking`, the phones that ask to join, and the sheet `join` answers them. `LookChooser` in `looks.tsx` shows every look as a live picture and changes the look by itself. Put it straight into a sheet.
 - **`Lamp` and `Mark`** in `ui/flowers.tsx` are the large flower as on the wall, in the colour of the nearest `data-flower`, and Clover's own mark. `drawn(text)` in `ui/qr.ts` is a QR code for up to 106 characters, as one path.
 
-## Back up, restore and start over
+## Back up, restore and reset
 
 These are for a parent's phone, and most of them throw an `ApiError` when Clover says no or can't be reached.
 
@@ -161,8 +161,8 @@ if (read.ok) {
 
 - **`backup`** has every version of every entry. **`copyBackup`** makes a file from the phone's copy, for when Clover is gone or was erased. It only has the latest version of each entry, and perhaps only the last weeks, so show `whole`, `from`, `to` and `unsent`.
 - **`readBackup`** sends nothing. If the file has `trouble`, ask first, then start with `{ anyway: true }`.
-- **`restorer.plan`** sends nothing either. Show its `summary` and `people`. To match people another way, pass your choices to `restorer.choose`. **`planBack`** is the same for "Put your entries back".
+- **`restorer.plan`** sends nothing either. Show its `summary` and `people`. To match people another way, pass your choices to `restorer.choose`. **`planBack`** is the same for *Restore entries*, from the phone's own copy.
 - **`restorer.state`** is a signal with how far it is. A restore goes on by itself after a reload or a power cut. If it's `asking`, something was still going in the backup and something else is now: call `answer`. When it's `over`, `tally` counts what was added, updated, already here, kept and refused, and `rows` lists them.
-- **Removed text:** 30 days after an entry is removed, Clover erases its note and details, and the phone does the same. It can't be put back then. A backup made earlier still has the text, so say so.
-- **`askToStartOver`** then **`startOver`**, after a second tap. The token lasts a minute.
-- When `state.other` is `'erased'`, a parent erased the records. The phone keeps its copy until you call **`forget`**, which takes its photos too, so say what happened and offer `copyBackup` first. A parent whose phone was let in again may put them back with `planBack`.
+- **Deleted text:** 30 days after an entry is deleted, Clover erases its note and details, and the phone does the same. It can't be restored then. A backup made earlier still has the text, so say so.
+- **`askToStartOver`** then **`startOver`** reset Clover, after a second step. The token lasts a minute.
+- When `state.other` is `'erased'`, a parent erased the records. The phone keeps its copy until you call **`forget`**, which takes its photos too, so say what happened and offer `copyBackup` first. A parent whose phone has joined again may restore them with `planBack`.
