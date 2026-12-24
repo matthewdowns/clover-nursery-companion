@@ -76,6 +76,9 @@ export const fullDate = (utc: number, local: Local) => written(utc, local, { mon
 export const monthAndDay = (day: string, local: Local, month: 'long' | 'short' = 'long') =>
   written(Date.parse(day) / 1000, { ...local, zone: { offsetAt: () => 0 } }, { month, day: 'numeric' })
 
+// "December 22"
+export const dayOf = (utc: number, local: Local) => written(utc, local, { month: 'long', day: 'numeric' })
+
 // A time today, or since this time yesterday, needs no day. Further off the day comes first, and then the date.
 export function whenPiece(utc: number, now: number, local: Local): Piece {
   const { n, unit } = clockPiece(utc, local)

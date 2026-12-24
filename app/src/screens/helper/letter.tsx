@@ -13,10 +13,11 @@ import { tied } from '../../words/days.ts'
 import { sleepCard } from '../../words/health.ts'
 import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
-import { when } from '../../words/time.ts'
+import { clockTime, dayOf, when } from '../../words/time.ts'
 import { From } from '../care/told.tsx'
 import { sentencesOf } from '../days/find.ts'
 import { callable, contacts } from './calls.tsx'
+import { dropCalls, keepCalls } from './late.ts'
 import { mine } from './mine.ts'
 
 function HowTo() {
@@ -39,11 +40,22 @@ function HowTo() {
 function Numbers() {
   const { parents, doctor, outOfHours, others } = contacts.value
   const first = callable(parents, parentName).map(({ name, phone }) => ({ words: callWords(name), who: '', phone }))
-  const rest = [
+  const care = [
     ...(doctor?.phone ? [{ words: callDoctor(onlyName.value), who: doctor.name, phone: doctor.phone }] : []),
     ...(outOfHours?.phone ? [{ words: callOutOfHours(outOfHours.name), who: '', phone: outOfHours.phone }] : []),
+  ]
+  const rest = [
+    ...care,
     ...callable(others.filter((one) => one.name !== nameOf(me.value)), otherName).map(({ name, phone }) => ({ words: callWords(name), who: '', phone })),
   ]
+  const { ends } = clover.state.value.you ?? {}
+  const calls = [...first.map(({ words, phone }) => ({ words, phone, chief: true })), ...care.map(({ words, phone }) => ({ words, phone }))]
+  const told = Boolean(clover.single('contacts'))
+  useEffect(() => {
+    if (!ends) return dropCalls()
+    const [on, at] = [dayOf(ends, local.value), clockTime(ends, local.value)]
+    keepCalls({ ends, on, at, name: nameOf(me.value), parents: parents.flatMap((one) => one.name || []), calls }, told)
+  }, [ends, me.value, told, JSON.stringify(calls)])
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>

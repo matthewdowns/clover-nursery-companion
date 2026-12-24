@@ -1,5 +1,6 @@
 // Letting a phone in, and setting up
 import type { FlowerColour, FlowerShape, WayToFeed } from '../core/index.ts'
+import type { Late } from '../screens/helper/late.ts'
 import type { Length, May, Stop } from '../screens/join/rules.ts'
 import { together } from './children.ts'
 
@@ -156,8 +157,8 @@ export const codeFirst = 'Type all 8 digits first'
 export const oneMoment = 'Loading…'
 export const stillTrying = 'Can’t connect to the Clover box. Retrying…'
 
-export const bothShow = 'Check that both phones show the same two words'
-export const letIn = (name: string) => `Open Clover on a parent’s phone and approve ${name}`
+export const bothShow = 'Request sent. A parent’s phone now shows the same two words:'
+export const letIn = (name: string) => `Waiting for a parent to approve ${name}. They can do that in Clover on their phone.`
 export const stopAsking = 'Cancel request'
 
 // What came in the way: the words, what to do about it, and the button
@@ -172,8 +173,12 @@ export const waitFor = (seconds: number) => `Try again in ${seconds} ${seconds =
 
 export const offClover = 'This phone was removed from Clover'
 export const offMore = 'Entries that were synced are still on the Clover box. To use Clover on this phone again, ask for access.'
-export const over = 'Your access to Clover has ended'
-export const overMore = 'Entries that were synced are still on the Clover box. A parent can give you access again.'
+export const over = (late: Pick<Late, 'on' | 'at'> | undefined, today: string) =>
+  late ? `Your access to Clover ended${late.on === today ? '' : ` on ${late.on}`} at ${late.at}` : 'Your access to Clover has ended'
+// `parents` are the ones who left a number.
+export const overMore = (parents: readonly string[] = []) =>
+  `${parents.length && parents.length < 3 ? parents.join(' or ') : 'A parent'} can add time on their phone: in Clover, under Settings, People and phones. This phone then opens Clover again.`
+export const askForTime = 'Ask for more time'
 export const stillHolds = (count: number) => `${count} ${count === 1 ? 'entry' : 'entries'} on this phone ${count === 1 ? 'isn’t' : 'aren’t'} synced. Ask for access to sync ${count === 1 ? 'it' : 'them'}, or download a backup.`
 export const saveCopy = 'Download backup'
 

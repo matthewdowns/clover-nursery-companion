@@ -29,7 +29,10 @@
 .asking .answers > * { animation: rise .36s cubic-bezier(.2, .9, .3, 1) backwards; }
 .asking .answers > :nth-child(2) { animation-delay: .06s; }
 .asking :is(.main, .other) { width: 100%; min-height: 64px; padding: 10px 18px; border-radius: var(--large); display: flex; align-items: center; justify-content: center; text-align: center; background: var(--main); color: var(--main-ink); font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.3px; }
-[data-time=night] .asking .answers > .main { --main: var(--chief); --main-ink: var(--chief-ink); }
+[data-time=night] .asking .answers :is(.main, .tocall .main) { --main: var(--chief); --main-ink: var(--chief-ink); }
+.asking .tocall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130 * var(--px))), 1fr)); gap: var(--gap); }
+.asking .tocall a { gap: 8px; text-decoration: none; text-wrap: balance; }
+.asking .tocall .icon { flex: none; }
 .asking .other { min-height: 56px; background: var(--other); color: var(--other-ink); font-size: calc(17 * var(--px)); text-decoration: none; }
 .asking .pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .asking .pick .main { font-size: min(calc(19 * var(--px)), var(--wide) * .077); }

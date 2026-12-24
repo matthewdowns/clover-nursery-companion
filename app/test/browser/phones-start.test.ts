@@ -50,7 +50,7 @@ check('from the first question to two parents in Today', async (kit) => {
   await sees(ash, /Use Clover on this phone/)
   await ash.page.getByRole('textbox').first().fill('Ash')
   await tap(ash, 'Ask for access')
-  await sees(robin, /Ash wants to join/)
+  await sees(robin, /Ash asks for access/)
   await tap(robin, 'Review')
   // Both show the same two words, and nothing is in before one of the parents says so.
   await sees(ash, /same two words/)
@@ -101,6 +101,40 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })
 
+check('when a helper\u2019s time is over, their phone still says who to call, and a parent can add time', async (kit) => {
+  const { robin, api } = await family(kit)
+  await log(api, { kind: 'person', d: { json: JSON.stringify({ name: 'Jo', colour: 'iris', shape: 'round' }) } as never })
+  await log(api, { id: '0000000000000026', kind: 'contacts', d: { json: JSON.stringify({ doctor: { name: 'Dr. Osei', phone: '555 0142' }, parents: [{ name: 'Robin', phone: '555 0100' }, { name: 'Ash', phone: '555 0101' }] }) } as never })
+  const person = (await kept(api, 'person')).map((one) => personOf(one as Entry<'person'>)).find(({ name }) => name === 'Jo')!.number
+  const now = async () => (await api.now()).utc!
+  const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'], ends: (await now()) + 4 * 3600 })
+  const jo = await kit.phone()
+  await jo.page.goto(`${home}#join=${code}`)
+  await sees(jo, /You can use this app until/)
+  await tap(jo, 'Log wet diaper')
+  await sees(robin, /Diaper just now/)
+
+  const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
+  await api.changePhone(phone, { ends: (await now()) + 1 })
+  await sees(jo, /Your access to Clover ended at \d/)
+  await sees(jo, /Robin or Ash can add time on their phone/)
+  const calls = await jo.page.locator('.tocall a').evaluateAll((all) => all.map((one) => `${one.textContent} ${one.getAttribute('href')}`))
+  assert.deepEqual(calls, ['Call Robin tel:5550100', 'Call Ash tel:5550101', 'Call Wren’s doctor tel:5550142'])
+  assert.doesNotMatch(await words(jo), /diaper|oz|Fed/i) // Its copy is gone.
+
+  await tap(jo, 'Ask for more time')
+  await sees(jo, /Request sent\. A parent\u2019s phone now shows the same two words/)
+  assert.equal(await jo.page.locator('.tocall a').count(), 2)
+  await sees(robin, /Jo asks for access/)
+  await tap(jo, 'Cancel request')
+  await sees(jo, /Your access to Clover ended/)
+
+  // Robin adds time instead, and the phone goes on by itself.
+  await api.changePhone(phone, { ends: (await now()) + 3600 })
+  await sees(jo, /You can use this app until/, 25_000)
+  jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
+})
+
 check('on an iPhone, Safari lets in the app on the Home Screen, and then rests', async (kit) => {
   const [safari, app] = [await kit.phone(), await kit.phone()]
   await safari.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' }))
@@ -140,7 +174,7 @@ check('a helper whose phone was taken off comes back as a helper', async (kit) =
   await jo.page.getByRole('textbox').fill('Jo')
   await jo.page.waitForTimeout(450)
   await tap(jo, 'Ask for access')
-  await sees(robin, /Jo wants to join/)
+  await sees(robin, /Jo asks for access/)
   await tap(robin, 'Review')
   await tap(robin, 'Approve')
   await sees(robin, /can log and change/) // It isn't a parent's phone that comes in with one tap.
@@ -158,7 +192,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
   await jo.page.getByRole('textbox').first().fill('Jo')
   await tap(jo, 'Ask for access')
   for (const one of [robin, ash]) {
-    await sees(one, /Jo wants to join/)
+    await sees(one, /Jo asks for access/)
     await tap(one, 'Review')
     await sees(one, /Jo asks for access/)
   }
@@ -168,8 +202,8 @@ check('when one parent answers at the door, the other one’s phone says so', as
   await sees(robin, /This request has expired/)
 
   await tap(jo, 'Ask again')
-  await sees(robin, /Jo (wants to join|asks for access)/)
-  await sees(ash, /Jo (wants to join|asks for access)/)
+  await sees(robin, /Jo asks for access/)
+  await sees(ash, /Jo asks for access/)
   await tap(ash, 'Review')
   await tap(ash, /^New parent/)
   await sees(ash, /Jo has access now/)
@@ -185,7 +219,7 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await sees(jo, /Use Clover on this phone/)
   await jo.page.getByRole('textbox').first().fill('Jo')
   await tap(jo, 'Ask for access')
-  await sees(ash, /Jo wants to join/)
+  await sees(ash, /Jo asks for access/)
   await tap(ash, 'Review')
   await tap(ash, /^New parent/)
   await sees(ash, /Jo has access now/)

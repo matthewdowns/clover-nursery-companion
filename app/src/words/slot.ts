@@ -20,7 +20,7 @@ export function stillQuestion(entry: Entry, now: number, whose = ''): string {
   return minutes === undefined ? what : `${what} Started ${ago(minutes)}.`
 }
 
-export const atTheDoor = (name: string) => `${name || 'Someone'} wants to join Clover`
+export const atTheDoor = (name: string) => `${name || 'Someone'} asks for access to Clover`
 
 const soFar = (entry: Entry, now: number, waits: boolean) => long(minutesOf(entry, now)) + (waits ? ', not synced' : '')
 
