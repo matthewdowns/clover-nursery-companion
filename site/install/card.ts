@@ -14,7 +14,7 @@ export async function printCard({ hostname, hotspotName, hotspotPassword }: { ho
   document.querySelector('iframe')?.remove()
   const frame = document.createElement('iframe')
   frame.src = 'card.html'
-  frame.title = 'Clover’s card'
+  frame.title = 'Clover setup card'
   await new Promise((done) => {
     frame.onload = done
     document.body.append(frame)
@@ -24,8 +24,8 @@ export async function printCard({ hostname, hotspotName, hotspotPassword }: { ho
   const said = { name: hotspotName, password: hotspotPassword, hostname, address: hotspot }
   for (const [name, words] of Object.entries(said)) for (const one of put(name)) one.textContent = words
   const quoted = [hotspotName, hotspotPassword].map((one) => one.replace(/[\\;,:"]/g, '\\$&'))
-  for (const one of put('join')) one.innerHTML = code(`WIFI:T:WPA;S:${quoted[0]};P:${quoted[1]};;`, 'QR code that joins Clover’s Wi-Fi')
-  for (const one of put('open')) one.innerHTML = code(`http://${hotspot}/setup`, 'QR code that opens Clover')
+  for (const one of put('join')) one.innerHTML = code(`WIFI:T:WPA;S:${quoted[0]};P:${quoted[1]};;`, 'QR code to join Clover’s Wi-Fi')
+  for (const one of put('open')) one.innerHTML = code(`http://${hotspot}/setup`, 'QR code to open Clover')
   await card.fonts.ready
   frame.contentWindow!.print()
 }

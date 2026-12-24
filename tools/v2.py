@@ -365,8 +365,8 @@ def write_card(network):
     card = string.Template(CARD.read_text(encoding="utf-8")).substitute(
         name=html.escape(name), password=html.escape(password), hostname=network["hostname"], address=HOTSPOT,
         lettering=base64.b64encode((SETUP_PAGE / "setup-title.woff2").read_bytes()).decode(),
-        join=qr.svg(join, "QR code that joins Clover's Wi-Fi"),
-        open=qr.svg(f"http://{HOTSPOT}/setup", "QR code that opens Clover"))
+        join=qr.svg(join, "QR code to join Clover's Wi-Fi"),
+        open=qr.svg(f"http://{HOTSPOT}/setup", "QR code to open Clover"))
     path.write_text(card, encoding="utf-8", newline="\n")
     print(f"The hotspot's card, to print: {path}")
 
