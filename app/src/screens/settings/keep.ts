@@ -80,10 +80,10 @@ export const change = (line: string, id: string, d: Members) => write(line, id, 
 // ---- What needs Clover right now ----
 
 export async function ask(line: string, work: () => Promise<unknown>): Promise<boolean> {
-  last.value = { line }
+  const asked = last.value = { line }
   try {
     await work()
-    last.value = { line, done: true }
+    if (last.value === asked) last.value = { line, done: true } // Otherwise something newer has been said.
     return true
   } catch (error) {
     if (!(error instanceof ApiError)) throw error

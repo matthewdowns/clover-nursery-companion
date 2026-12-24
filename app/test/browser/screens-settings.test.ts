@@ -8,6 +8,7 @@ import type { Demo } from '../../demo/open.ts'
 import type { SingleKind } from '../../src/core/index.ts'
 import { looks } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
+import { lights, odd } from '../../src/words/settings.ts'
 import { demo, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
@@ -147,6 +148,20 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Go by Clover’s sensor')
     await says(page, /^Clover says 71\.2.°F\. If/)
     assert.equal(await offset(), 0)
+  }))
+
+  test('what’s wrong with a number stays there when Clover has saved the one before it', () => visit(phone, async (page) => {
+    await open(page, 'settings/lights')
+    await page.evaluate(() => { // As on slow Wi-Fi
+      const { api } = (window.demo as Demo).clover, send = api.setSettings.bind(api)
+      api.setSettings = async (some) => { await new Promise((later) => setTimeout(later, 500)); return send(some) }
+    })
+    const other = sheet(page).getByLabel(lights.other)
+    for (const typed of ['69.5', '20']) { await other.fill(typed); await other.press('Enter') }
+    await says(page, odd)
+    await page.waitForTimeout(1000)
+    assert.equal(await page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC), -1)
+    assert.ok(await sheet(page).getByText(odd).isVisible())
   }))
 
   // Many people tap everything twice, and by then something else may lie under the finger.
