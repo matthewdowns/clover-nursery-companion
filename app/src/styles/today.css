@@ -56,7 +56,6 @@
 .timers .receipt:not(:only-child) { flex-wrap: nowrap; min-height: min(var(--slot), calc(48 * var(--px))); }
 .timers .going:not(:only-child) .about { flex-basis: auto; }
 .timers .going:not(:only-child) > .icon { display: none; }
-@container slot (max-width: 345px) { .receipt [data-act=less] .full, .receipt [data-act=more] .full { display: none; } .receipt [data-act=less] .tiny, .receipt [data-act=more] .tiny { display: inline; } }
 .receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
 .receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
 /* With four buttons only the ones stay that its page doesn't have. */
@@ -143,7 +142,6 @@
 .shows { flex: 1; position: relative; }
 .shows .opens { inset: -19px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
 .shows h2 { height: calc(20 * var(--px)); display: flex; flex-wrap: wrap; column-gap: .27em; overflow: hidden; box-sizing: content-box; font-weight: 600; font-size: clamp(13px, min(var(--wide, 9.2cqw), (100cqw - 12px) / var(--letters) * 1.9), calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; margin-bottom: 5px; padding: 0 clamp(5px, 5cqw, 9px); }
-:is([data-size=larger], [data-size=large]) h2 .after { display: none; }
 .tile:not(:has(button + button)) .shows { --wide: 10.5cqw; } /* With "Asleep 1 h 30 min" in one line */
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
 @container tile (max-width: 145px) { [data-size=larger] .pair .icon { display: none; } }
@@ -162,6 +160,7 @@
 }
 :is([data-size=larger], [data-size=large]) .shows h2 { height: calc(40 * var(--px)); font-size: clamp(calc(13 * var(--px)), 9.2cqw, calc(16 * var(--px))); }
 :is([data-size=larger], [data-size=large]) .tile h2 small { display: block; height: calc(20 * var(--px)); overflow: hidden; } /* Always below it, or a tile would get lower with "0 min". */
+:is([data-size=larger], [data-size=large]) .tile h2 > .after { align-self: flex-end; } /* On the line of the time */
 .pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
 .dock > .pair button { padding-inline: 8px; background: var(--tile); color: var(--tile-ink); }

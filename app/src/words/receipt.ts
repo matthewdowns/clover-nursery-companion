@@ -90,10 +90,10 @@ function said({ did, entry, asleep, woken, itemName, steps = [], to = '', last, 
     if (entry.d.ml === undefined) return { title: name, small, fixes: [...waking, { act: 'amount', name: 'Add amount', tiny: 'Amount' }, undo] }
     // How much a tap changes, because it goes to the next half ounce. From the smallest amount there's no less.
     const step = (by: number) => amount(addVolumes(Math.abs(stepVolume(entry.d.ml!, by, local.units) - entry.d.ml!), 0, local.units), local)
-    const less: Fix[] = stepVolume(entry.d.ml, -1, local.units) < entry.d.ml ? [{ act: 'less', name: `−${step(-1)}`, label: `${step(-1)} less`, tiny: `−${step(-1).split(' ')[0]}` }] : []
+    const less: Fix[] = stepVolume(entry.d.ml, -1, local.units) < entry.d.ml ? [{ act: 'less', name: `−${step(-1)}`, label: `${step(-1)} less` }] : []
     return {
       title: last === undefined ? milk(entry, local) : `${name}, ${amount(entry.d.ml, local)}`, small,
-      fixes: [...waking, ...less, { act: 'more', name: `+${step(1)}`, label: `${step(1)} more`, tiny: `+${step(1).split(' ')[0]}` }, undo],
+      fixes: [...waking, ...less, { act: 'more', name: `+${step(1)}`, label: `${step(1)} more` }, undo],
     }
   }
   if (did === 'switched' && entry.kind === 'breast') return { title: `Switched to ${sideOf(entry) ?? 'other'} side`, small: clockTime(entry.d.sides?.at(-1)?.at ?? entry.at, local), fixes: [undo] }

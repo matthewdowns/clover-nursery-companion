@@ -81,6 +81,14 @@ describe('what was just logged', { concurrency: 6 }, () => {
     }))
   }
 
+  for (const text of ['phone', 'larger', 'largest'] as const) test(`the buttons that change an amount show its unit on a small phone too, text ${text}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 320, height: 568, text }, async (page) => {
+    await open(page)
+    await page.locator('.dock').getByRole('button', { name: /bottle/i }).first().click()
+    const more = receipt(page).getByRole('button', { name: '½ oz more' })
+    await more.waitFor()
+    assert.match(await more.innerText(), /^\+½\s+oz$/)
+  }))
+
   test('a second bottle within minutes says that it is another one', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
     await open(page)
     const bottle = page.locator('.dock').getByRole('button', { name: /bottle/i }).first()

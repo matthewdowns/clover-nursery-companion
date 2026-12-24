@@ -511,10 +511,10 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.equal(receipt('bottle', milk('milk'), { name: 'Lark' })[0], 'Lark: 4 oz breast milk')
   // A step ends on a half ounce, and the button says how far that is.
   const steps = (ml: number, local: Local) => receiptSay({ did: 'bottle', entry: entry('bottle', now, { ml }) }, local).fixes.slice(0, -1).map(({ name, tiny, label }) => [name, tiny, label].join('/'))
-  assert.deepEqual(steps(96.1, us), ['−¼ oz/−¼/¼ oz less', '+¼ oz/+¼/¼ oz more'])
+  assert.deepEqual(steps(96.1, us), ['−¼ oz//¼ oz less', '+¼ oz//¼ oz more'])
   for (let i = 5; i <= 32; i++) for (const { name } of receiptSay({ did: 'bottle', entry: entry('bottle', now, { ml: Math.round(i * 73.934) / 10 }) }, us).fixes.slice(0, -1)) assert.match(name, /^[−+][¼½] oz$/)
-  assert.deepEqual(steps(155, uk), ['−5 ml/−5/5 ml less', '+5 ml/+5/5 ml more'])
-  assert.deepEqual(steps(14.8, us), ['+½ oz/+½/½ oz more']) // Half an ounce has no less.
+  assert.deepEqual(steps(155, uk), ['−5 ml//5 ml less', '+5 ml//5 ml more'])
+  assert.deepEqual(steps(14.8, us), ['+½ oz//½ oz more']) // Half an ounce has no less.
 
   assert.deepEqual(receipt('other', entry('medicine', now, { name: 'Tylenol' })), ['Tylenol', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('custom', now), { itemName: 'Vitamin K' }), ['Vitamin K', '3:00 pm', 'Undo'])

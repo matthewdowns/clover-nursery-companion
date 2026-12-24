@@ -102,12 +102,11 @@ describe('Undo', { concurrency: 4 }, () => {
     await act(page, 'Undo')
     await shows(page, 'Wet diaper deleted')
   })
-  check('Save without a change leaves no line, and a correction can be undone after the other parent’s', 'usual', async (page) => {
+  check('Save without a change says so, and a correction can be undone after the other parent’s', 'usual', async (page) => {
     await onPage(page, `temperature/${(await newest(page, 'temperature')).id}`)
     const before = await newest(page, 'temperature') as Entry<'temperature'>
     await sheet(page).getByRole('button', { name: /^Save/ }).click()
-    await pause(page)
-    assert.equal(await line(page).count(), 0)
+    await shows(page, 'No changes')
     await onPage(page, `temperature/${before.id}`)
     for (let i = 0; i < 4; i++) await sheet(page).locator('.erase').click()
     for (const key of ['9', '9', '1']) await sheet(page).getByRole('button', { name: key, exact: true }).click()
