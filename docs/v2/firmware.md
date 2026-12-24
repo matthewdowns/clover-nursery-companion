@@ -368,7 +368,8 @@ A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into
 | `lights` | What each plate shows, the estimated current, and the cap and night limit in force |
 | `lights test` / `lights off` / `lights night` | Light checks and the night light |
 | `lights colour <r> <g> <b> <w>` / `lights breathe <r> <g> <b> <w>` / `lights set <plate> <r> <g> <b> <w>` | A steady colour, slow breathing, or one plate, each channel 0–255 |
-| `power` | Supply voltage, LED cap and brownout history |
+| `power` | Supply voltage and its lowest, LED cap, what the flowers draw, and the last reset |
+| `button` | Whether the service button is down, and for how long |
 | `wifi` | State, network, signal, band, channel and address; the hotspot and its time left; the local name |
 | `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Tries a network and saves it once it has joined, forgets it, or lists networks in range. Quote a name or password with spaces; a quoted password keeps them all. |
 | `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
@@ -387,9 +388,9 @@ A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into
 
 ```
 api wifi
-{"api":"wifi","reply":{"network":null,"try":null,"hotspot":null},"status":200}
+{"api":"wifi","reply":{"network":null,"try":null,"hotspot":{"held":false,"left":null}},"status":200}
 api wifi {"ssid":"Attic","password":"attic-password"}
-{"api":"wifi","reply":{"network":null,"try":{"ssid":"Attic","result":"joining"},"hotspot":null},"status":200}
+{"api":"wifi","reply":{"network":null,"try":{"ssid":"Attic","result":"joining"},"hotspot":{"held":false,"left":null}},"status":200}
 ```
 
 Each answer is one line that starts with `{"api":`, with the route it was asked for, what the route answers, and the HTTP status that would come with it. Other lines may come in between. A line holds up to 511 bytes.
