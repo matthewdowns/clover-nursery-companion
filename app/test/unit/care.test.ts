@@ -271,7 +271,8 @@ test('what the numbers can’t say by themselves is said below them', () => {
   assert.deepEqual(notes, { milk: [{ way: 'bottle', carried: 1, noAmount: 1 }, { way: 'tube', carried: 0, noAmount: 0 }], noKind: 2, joined: 1, left: [] })
   assert.equal(counted[0]!.feeds, (24 + 2) / 3)
   assert.deepEqual(care.footnotes(notes), [
-    '1 bottle amount was copied from the previous bottle', '1 bottle has no amount', '2 diapers have no type',
+    '1 bottle was logged without an amount, so the amount of the previous bottle is used', '1 bottle was logged without an amount and isn’t in the total',
+    '2 diapers weren’t marked wet or dirty',
     '1 feed started within 30 minutes of the previous feed and counts as part of it',
   ])
 })
@@ -281,7 +282,9 @@ test('milk by tube is never called a bottle', () => {
   const more = [entry('tube', back, { ml: 60 }, { assumed: ['ml'] } as never), entry('tube', back + 4 * hour, {})]
   const { counted: [three], notes } = count([...household(10), ...more].sort((a, b) => a.at - b.at))
   assert.deepEqual([three!.bottle, three!.tube], [800, 20])
-  assert.deepEqual(care.footnotes(notes), ['1 tube feed amount was copied from the previous tube feed', '1 tube feed has no amount'])
+  assert.deepEqual(care.footnotes(notes), [
+    '1 tube feed was logged without an amount, so the amount of the previous tube feed is used', '1 tube feed was logged without an amount and isn’t in the total',
+  ])
 })
 
 test('medicines are written out with their times, and never added up', () => {
@@ -308,6 +311,22 @@ test('a graph has the family’s own points and nothing else', () => {
   assert.deepEqual(pointsOf(all, 'weight').map(({ value, home, percentile }) => [value, home, percentile]), [[3345, false, undefined], [4000, false, undefined], [4300, true, '38th']])
   assert.deepEqual(pointsOf(all, 'length').map((one) => one.value), [495])
   assert.deepEqual(pointsOf(all, 'weight', 2), [])
+  // Nobody can say later what a bare percentile was of.
+  const visit = sizes(['2026-12-04', { grams: 4905, lengthMm: 571.5, headMm: 383.5, where: 'visit', percentile: '38th' }])
+  assert.deepEqual((['weight', 'length', 'head'] as const).map((of) => pointsOf(visit, of)[0]!.percentile), ['38th', undefined, undefined])
+  assert.equal(care.sizesLine(visit[0]!.d as never, us).replaceAll('\u00a0', ' '), '10 lb 13 oz (percentile 38th), length 22.5 in, head 15.1 in')
+  assert.equal(care.sizesLine({ lengthMm: 571.5 }, us).replaceAll('\u00a0', ' '), 'length 22.5 in')
+})
+
+test('a weight says how old they were, when and where, and its graph says what it shows', () => {
+  const [home, visit, birth] = (['2026-12-18', '2026-12-04', '2026-10-05'] as const).map((day, i) => ({ id: day, at: at(`${day}T18:00Z`), value: 4900, home: !i, where: i === 2 ? undefined : i ? 'visit' as const : 'home' as const }))
+  const wren = { born: '2026-10-05', due: null }
+  const say = (one: typeof home, when = '2026-12-22') => care.pointWords(one!, wren, at(`${when}T18:00Z`), us).replaceAll('\u00a0', ' ')
+  assert.equal(say(home), 'At 10 weeks, Dec 18, at home')
+  assert.equal(say(visit), 'At 8 weeks, Dec 4, at the doctor')
+  assert.equal(say(birth), 'At birth, Oct 5')
+  assert.equal(say(home, '2028-01-05'), 'At 10 weeks, December 18, 2026, at home', 'a year later the year is said')
+  assert.equal(care.byAge.head, 'Head size by age')
 })
 
 test('round lines beside the points, and a small change never fills the graph', () => {

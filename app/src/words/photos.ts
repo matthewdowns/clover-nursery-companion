@@ -1,7 +1,8 @@
 export const photoWords = {
   alt: 'Photo',
   elsewhere: (name = '') => (name ? `Photo on ${name}’s phone` : 'Photo on another phone'),
-  stays: 'Photos are stored on this phone only. Location data is removed.',
+  // `to` is the other parent, if there is one.
+  stays: (to: string) => `Photos are stored on this phone only. ${to ? `${to} can’t see them until you share them. ` : ''}Location data is removed.`,
   wrong: {
     unreadable: 'Can’t open this photo',
     notKept: 'Photo not saved. This phone may be full, or you may be using private browsing.',

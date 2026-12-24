@@ -90,9 +90,8 @@ function Passing({ id: known }: { id: string }) {
     else setWrong(refused(done))
   }
   const more = one && !takenAt && text.trim() !== (one.d.text ?? '') // Words that haven't left yet
-  const save = () => { if (more) void clover.edit(id, { d: { text: text.trim() || null } }) }
   const here = others.value.some((each) => isHere(each.number))
-  const small = wrong || (!one ? say.gets(to, here) : seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '') : say.waits(to, here))
+  const small = wrong || (!one ? say.gets(to, here) : more ? say.unsent : seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '') : say.waits(to, here))
   const by = nameOf(takenBy) || to
   return (
     <Sheet title={one ? say.told(to) : us.turn} kind="us heart">
@@ -100,10 +99,10 @@ function Passing({ id: known }: { id: string }) {
         cells={others.value.map((who) => ({ who, to: true }))} lit={glows || lit}
         words={sent ? <OnItsWay sent={sent} to={to} />
           : takenAt ? <Said lines={{ big: say.taken(by), small: when(takenAt, now.value, local.value) }} />
-          : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={save} />}
+          : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} />}
         acts={!one ? [{ name: say.tell(to), icon: 'switch', go: () => once(pass) }]
           : takenAt ? [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button) }]
-          : [{ name: more ? say.more : say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
+          : [more ? { name: say.more, icon: 'letter', go: () => void clover.edit(id, { d: { text: text.trim() || null } }) } : { name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
       />
     </Sheet>
   )

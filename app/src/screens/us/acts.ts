@@ -85,16 +85,16 @@ export interface Sent {
   glows?: boolean // Their flower does, on the wall.
   late?: boolean // Clover had time enough to answer.
 }
-// One tap sends a heart. `lit` is while their flower glows on the screen.
+// One tap sends a heart, and says whether it could. `lit` is while their flower glows on the screen.
 export function useHeart(to: readonly Person[]) {
   const [sent, setSent] = useState<Sent>()
   const [lit, setLit] = useState(false)
   const timer = useRef(0)
   const taken = !!sent?.id && !clover.entries.value.has(sent.id) // It was taken back.
   useEffect(() => () => clearTimeout(timer.current), [])
-  const send = async (button: Element, text = '') => {
+  const send = async (button: Element, text = ''): Promise<boolean> => {
     if (!still()) fly(button.querySelector('[data-icon=heart]')!)
-    if (timer.current && !taken) return // Every tap while it glows is the same heart.
+    if (timer.current && !taken) return false // Every tap while it glows is the same heart.
     clearTimeout(timer.current)
     const rest = () => {
       clearTimeout(timer.current)
@@ -108,12 +108,14 @@ export function useHeart(to: readonly Person[]) {
     const done = await other({ kind: 'heart', d: text ? { text } : {} })
     if (!done.ok) {
       rest()
-      return setSent({ id: '', wrong: refused(done) })
+      setSent({ id: '', wrong: refused(done) })
+      return false
     }
     setSent({ id: done.id })
     const tell = (more: Partial<Sent>) => setSent((was) => (was?.id === done.id ? { ...was, ...more } : was))
     setTimeout(() => tell({ late: true }), 1200)
-    if (await glow(to)) tell({ glows: true })
+    void glow(to).then((shown) => { if (shown) tell({ glows: true }) })
+    return true
   }
   return { sent: taken ? undefined : sent, lit: lit && !taken, send }
 }

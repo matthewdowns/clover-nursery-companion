@@ -1,7 +1,7 @@
 // Three places, and a sheet with everything else
 import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
-import { places } from '../words/frame.ts'
+import { bookInShort, places } from '../words/frame.ts'
 import { columns } from './columns.ts'
 import { go, open, place } from './route.ts'
 
@@ -15,7 +15,7 @@ export function Tabs() {
   return (
     <nav class="tabs" aria-label={controls.places}>
       {names.map((name) => (alone || name !== 'today') && (
-        <button key={name} aria-current={chosen === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={name} />{places[name]}</button>
+        <button key={name} aria-current={chosen === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={name} />{name === 'book' ? <><span class="fully">{places.book}</span><span class="shortly">{bookInShort}</span></> : places[name]}</button>
       ))}
       <button aria-haspopup="dialog" onClick={() => open('more')}><Icon name="plus" />{places.more}</button>
     </nav>

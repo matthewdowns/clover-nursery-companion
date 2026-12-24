@@ -4,6 +4,8 @@ import type { Entry, Kind } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { rest } from '../../ui/press.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { saveWords } from '../../words/days.ts'
+import { upper } from '../../words/entries.ts'
 import { kept as say } from '../../words/us.ts'
 import { Blossom } from './flowers.tsx'
 import { others, writerOf } from './who.ts'
@@ -49,9 +51,11 @@ interface EndingProps {
 // Removing it asks nothing, because it can be put back right there.
 export const Ending = ({ of, gone, only = false, change }: EndingProps) => {
   const who = writerOf(of)
+  const save = clover.entries.value.get(of.id)?.save
   return (
     <div class="ending">
-      <p>{who && others.value.length > 0 && <><Blossom of={who} />{who.name}</>}</p>
+      <p>{who && others.value.length > 0 && <><Blossom of={who} />{say.by(who.name)}</>}</p>
+      {save && save !== 'saved' && <small role="status">{upper(saveWords(save))}</small>}
       {!only && (
         <div>
           {gone

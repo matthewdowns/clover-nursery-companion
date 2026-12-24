@@ -9,7 +9,14 @@ import { place, shut } from './route.ts'
 // A sheet that leaves is shut at once, so what's behind it works again while it still slides away. One that lies on
 // another sheet stays in front of it until it's gone.
 type Leaving = false | 'shut' | 'slides'
-const Leaving = createContext<Leaving>(false)
+// What says that something was saved: `since` leaves out all that's older.
+type Passing = ComponentType<{ since?: number }>
+interface Frame {
+  leaving: Leaving
+  top: boolean
+  Passing: Passing
+}
+const Frame = createContext<Frame>({ leaving: false, top: true, Passing: () => null })
 const exit = 220 // Milliseconds. The styles have the same.
 
 interface Shown {
@@ -19,7 +26,7 @@ interface Shown {
 const same = (a: readonly Shown[], b: readonly Shown[]) => a.length === b.length && a.every((one, i) => one.name === b[i]!.name && one.leaving === b[i]!.leaving)
 
 // Every open sheet, and for a moment the ones that are leaving
-export function Sheets({ Sheet: Named }: { Sheet: ComponentType<{ name: string }> }) {
+export function Sheets({ Sheet: Named, Passing }: { Sheet: ComponentType<{ name: string }>; Passing: Passing }) {
   const { over } = place.value
   const [all, setAll] = useState<readonly Shown[]>([])
   useKeyboard()
@@ -35,7 +42,7 @@ export function Sheets({ Sheet: Named }: { Sheet: ComponentType<{ name: string }
     const timer = setTimeout(() => setAll((now) => now.filter((one) => !one.leaving)), exit)
     return () => clearTimeout(timer)
   }, [left])
-  return <>{next.map((one) => <Leaving.Provider key={one.name} value={one.leaving}><Named name={one.name} /></Leaving.Provider>)}</>
+  return <>{next.map(({ name, leaving }) => <Frame.Provider key={name} value={{ leaving, top: name === over.at(-1), Passing }}><Named name={name} /></Frame.Provider>)}</>
 }
 
 // A finger can pull the sheet down, from its header or from anywhere once its content is at the top.
@@ -128,7 +135,7 @@ interface Props {
 }
 
 export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
-  const leaving = useContext(Leaving)
+  const { leaving, top, Passing } = useContext(Frame)
   const box = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const body = useRef<HTMLDivElement>(null)
@@ -152,6 +159,10 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
     dialog.showModal()
     if (!dialog.querySelector('[autofocus]')) heading.current!.focus({ preventScroll: true })
   }, [leaving])
+  // What was saved on a sheet above this one is said here, once that has closed.
+  const covered = useRef(Infinity)
+  useLayoutEffect(() => { if (!top) covered.current = performance.now() }, [top])
+  const passing = top && <Passing since={covered.current} />
   // Long words with nothing to press can only be scrolled by keyboard if they can have the focus.
   useLayoutEffect(() => {
     const { scrollHeight, clientHeight } = body.current!
@@ -172,7 +183,7 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
           <button class="shut" aria-label={controls.close} onClick={shut}><Icon name="close" /></button>
         </header>
         <div class="body" ref={body} onScroll={(e) => e.currentTarget.parentElement!.toggleAttribute('data-moved', e.currentTarget.scrollTop > 4)}>{children}</div>
-        {foot && <div class="foot">{foot}</div>}
+        {foot ? <div class="foot">{passing}{foot}</div> : passing}
       </div>
     </dialog>
   )

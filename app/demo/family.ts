@@ -198,7 +198,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     firstDay('photo', smile.at, { on: smile.id, file: photos.morning })
     keep('photo', on(1, 10.4), 2, { text: 'Watching the first snow', file: photos.snow })
   }
-  keep('first', on(3, 11.2), 2, { title: 'Found their hands' }, { note: 'Can’t stop looking at them.' })
+  keep('first', on(3, 11.2), 2, { title: 'Found their own hands' }, { note: 'Can’t stop looking at them.' })
   keep('temperature', on(5, 18.3), 1, metric ? { value: 36.8, unit: 'C', how: 'underarm' } : { value: 98.4, unit: 'F', how: 'underarm' })
   keep('note', on(9, 9.8), 2, { pinned: true }, { note: 'Spare clothes are in the second drawer now.' })
   keep('note', on(6, 13.4), 1, { question: true }, { note: 'When do we move up a bottle size?' })

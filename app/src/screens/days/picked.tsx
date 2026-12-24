@@ -1,16 +1,18 @@
 // The day someone picked: its name, what it adds up to, its strip and its entries
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks'
+import { nameInView, several } from '../../children.ts'
 import { still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { child, family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { Strip } from '../../ui/strip.tsx'
-import { addTo, dateName, dayName, fetching, notHere, nothing, todayName } from '../../words/days.ts'
+import { addTo, dateLine, dayName, fetching, nightBefore, notHere, nothing } from '../../words/days.ts'
+import { gone } from '../../words/entry.ts'
 import { age } from '../../words/time.ts'
 import { KeepThis } from '../book/keep.tsx'
 import { dateOf } from './calendar.ts'
-import { countOn, summed, until, usual } from './day.ts'
+import { average, besides, countOn, summed, until, usual } from './day.ts'
 import { List } from './list.tsx'
 import { first, isHere, lit, logOn, pick, picked, stuck, today } from './model.ts'
 import { RoomLane } from './room.tsx'
@@ -59,19 +61,21 @@ export function Picked() {
     <section class="picked" {...swipe}>
       <header>
         <h2>{dayName(day.from, ago, local.value)}</h2>
-        <p>{ago ? dateName(day.from, now.value, local.value) : todayName(day, now.value, local.value)}</p>
+        <p>{several.value && <><b>{nameInView}</b>, </>}{dateLine(day, now.value, local.value)}</p>
         {old && <p class="old">{old}</p>}
       </header>
       <div class={`about ${from ? 'came' : ''}`} key={n} style={{ '--from': `${from}px` }}>
         {countOn(n) || isHere(n)
-          ? <p class="sums">{(countOn(n) ? summed(n) : [nothing]).map((one) => <span key={one}>{one}</span>)}</p>
+          ? <p class="sums">{countOn(n) ? summed(n).map(([one, mark]) => <span key={mark} class={mark}>{one}</span>) : nothing}</p>
           : <p class="usual late" key={String(stuck.value)}>{stuck.value ? notHere : fetching}</p>}
-        {!ago && usual.value && <p class="usual">{usual.value}</p>}
         <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />
         <RoomLane n={n}><Hours n={n} /></RoomLane>
+        {[...(ago ? [] : [usual.value, average.value]), ...(several.value ? besides(n) : [])].map((one) => one && <p key={one} class="usual">{one}</p>)}
         <List n={n} />
+        {!ago && n > first.value && <button class="quiet" onClick={() => pick(n - 1)}>{nightBefore(day, now.value, local.value)}</button>}
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
         <KeepThis n={n} />
+        <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>
       </div>
     </section>
   )

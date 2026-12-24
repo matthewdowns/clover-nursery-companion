@@ -77,9 +77,13 @@ export function pageOf(month: Month, all: readonly Entry[], { now, dayNumber }: 
 }
 
 const mostPhotos = 6
-// The photos that a page shows: those on this phone, and first of all the ones that say something
-export function photosOn({ photos, firsts }: Inside, isHere: (one: Entry<'photo'>) => boolean): { photo: Entry<'photo'>; words: string }[] {
-  const all = photos.filter(isHere).map((photo) => ({ photo, words: photo.d.text || (firsts.find((one) => one.id === photo.d.on)?.d.title ?? '') }))
+// The photos that a page shows: those on this phone, and first of all the ones that say something. One without words of
+// its own stands for the milestone it was added to.
+export function photosOn({ photos, firsts }: Inside, isHere: (one: Entry<'photo'>) => boolean): { photo: Entry<'photo'>; words: string; first: Entry<'first'> | undefined }[] {
+  const all = photos.filter(isHere).map((photo) => {
+    const first = photo.d.text ? undefined : firsts.find((one) => one.id === photo.d.on)
+    return { photo, words: photo.d.text || (first?.d.title ?? ''), first }
+  })
   const chosen = new Set([...all.filter((one) => one.words), ...all.filter((one) => !one.words)].slice(0, mostPhotos))
   return all.filter((one) => chosen.has(one))
 }

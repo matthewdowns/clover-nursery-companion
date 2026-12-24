@@ -22,7 +22,8 @@ export function textsOf(one: Entry, itemName = ''): string[] {
 export function matches(one: Entry, words: readonly string[], itemName = '', who = '', whose = ''): boolean {
   if (!words.length) return true
   const all = [...textsOf(one, itemName), everyday.has(one.kind) ? '' : who].map(plain)
-  const says = (word: string) => all.some((text) => text.includes(word))
+  // Whoever looks for the pediatrician finds the doctor.
+  const says = (word: string) => all.some((text) => text.includes(word) || (/^pa?edia/.test(word) && text.includes('doctor')))
   const isTheirs = (word: string) => plain(whose).split(' ').some((name) => name.startsWith(word))
   return words.every((word) => says(word) || isTheirs(word)) && (!everyday.has(one.kind) || !!one.note || words.some(says))
 }

@@ -11,7 +11,7 @@ import { between, readyOf, sinceThen } from '../../src/day/us.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 import {
-  away, betweenWords, factsOf, factsReady, firstsFor, heartFor, letterRow, livedWith, opensWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
+  arrivedWords, away, betweenWords, factsOf, factsReady, firstsFor, heartFor, heartWords, letterRow, livedWith, opensWords, savedWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
 } from '../../src/words/us.ts'
 
 const [minute, hour, day] = [60, 3600, 86400]
@@ -31,7 +31,7 @@ const entry = <K extends Kind>(kind: K, when: number, d: Details[K] = {}, more: 
 const newest = (...all: Entry[]) => all.sort((a, b) => b.at - a.at)
 const said = (all: Entry[], local = us) => {
   const one = between(all, robin, now)
-  return one && betweenWords(one, 'saved', nameOf, 'Ash', now, local)
+  return one && betweenWords(one, 'saved', nameOf, 'Ash', robin, now, local)
 }
 
 // ---- Hearts and turns ----
@@ -39,9 +39,9 @@ const said = (all: Entry[], local = us) => {
 test('the last thing one of you said stands first, and a turn that waits for you before anything', () => {
   const heart = entry('heart', now - 10 * minute, { text: 'Go to bed' })
   const turn = entry('turn', now - hour, { text: 'Bottle’s in the fridge door' })
-  assert.deepEqual(said(newest(heart, turn)), { big: '“Bottle’s in the fridge door”', small: 'Ash, 1:00 pm' })
-  assert.deepEqual(said(newest(heart, entry('turn', now - hour, { takenAt: now - 50 * minute, takenBy: robin }))), { big: '“Go to bed”', small: 'Ash, 1:50 pm' })
-  assert.deepEqual(said([entry('turn', now - hour)]), { big: 'Handoff', small: 'Ash, 1:00 pm' })
+  assert.deepEqual(said(newest(heart, turn)), { big: '“Bottle’s in the fridge door”', small: 'Ash handed off to you, 1:00 pm' })
+  assert.deepEqual(said(newest(heart, entry('turn', now - hour, { takenAt: now - 50 * minute, takenBy: robin }))), { big: '“Go to bed”', small: 'Heart from Ash, 1:50 pm' })
+  assert.deepEqual(said([entry('turn', now - hour)]), { big: 'Ash handed off to you', small: '1:00 pm' })
   assert.deepEqual(said([entry('heart', now - 30 * hour)]), { big: 'Heart from Ash', small: 'Mon 8:00 am' })
   assert.equal(said([]), undefined)
 })
@@ -66,11 +66,29 @@ test('what happened while somebody was away says whose entries they are and sinc
 
 test('your own turn says how far it has come', () => {
   const mine = (d: Details['turn'] = {}, more: Partial<Entry> = {}) => said([entry('turn', now - hour, d, { by: robin, ...more })])
-  assert.deepEqual(mine(), { big: 'Hand off to Ash', small: 'Ash will see this in the app' })
-  assert.deepEqual(mine({ takenAt: now - 5 * minute, takenBy: ash }), { big: 'Ash accepted', small: '1:55 pm' })
+  assert.deepEqual(mine(), { big: 'You handed off to Ash', small: '1:00 pm\nAsh hasn’t accepted yet' })
+  assert.deepEqual(mine({ text: 'Bottle’s in the fridge door' }), { big: 'You handed off to Ash', small: '1:00 pm, “Bottle’s in the fridge door”\nAsh hasn’t accepted yet' })
+  assert.deepEqual(mine({ takenAt: now - 5 * minute, takenBy: ash }), { big: 'Ash took over from you', small: '1:55 pm' })
   // Until Clover has it, it has no name. It's still yours, and nothing to answer.
   assert.equal(between([entry('turn', now, {}, { rev: 0, by: undefined })], robin, now)?.is, 'waits')
   assert.equal(between([entry('heart', now, {}, { rev: 0, by: undefined })], robin, now), undefined)
+})
+
+test('whoever took over still sees from whom, and when', () => {
+  assert.deepEqual(said([entry('turn', now - hour, { takenAt: now - 5 * minute, takenBy: robin })]), { big: 'You took over from Ash', small: '1:55 pm' })
+  assert.equal(said([entry('turn', now - 9 * hour, { takenAt: now - 7 * hour, takenBy: robin })]), undefined, 'and hours later it’s no news')
+})
+
+test('a letter to you that nobody has opened says who it’s from, and one to a child who it’s for', () => {
+  const [mine, wrens] = [entry('letter', now - 7 * 24 * hour, { to: 'Robin', opens: now - 7 * 24 * hour }), entry('letter', now - hour, { to: 'Wren', opens: now - hour })]
+  assert.deepEqual(arrivedWords(mine, 'Ash', true, now, us), { big: 'Letter from Ash', small: 'Dec 15, 2:00 pm, not opened yet' })
+  assert.deepEqual(arrivedWords(wrens, 'Ash', false, now, us), { big: 'Letter for Wren', small: 'From Ash, ready to open' })
+})
+
+test('a heart that wasn’t shown yet says that it’s new', () => {
+  const [plain, spoken] = [entry('heart', now - hour), entry('heart', now - hour, { text: 'Go to bed' })]
+  assert.deepEqual(heartWords(plain, nameOf, now, us, true), { big: 'New heart from Ash', small: '1:00 pm' })
+  assert.deepEqual(heartWords(spoken, nameOf, now, us, true), { big: '“Go to bed”', small: 'New heart from Ash, 1:00 pm' })
 })
 
 test('a day later a turn has passed, and two days later a heart', () => {
@@ -80,15 +98,17 @@ test('a day later a turn has passed, and two days later a heart', () => {
 })
 
 test('a heart never claims to be further than it is', () => {
-  assert.equal(sentSmall({}, 'waiting', 'Ash'), '')
-  assert.match(sentSmall({ late: true }, 'waiting', 'Ash'), /^Not synced yet$/)
+  assert.equal(sentSmall({}, 'waiting', 'Ash'), 'Sending…')
+  assert.equal(sentSmall({ late: true }, 'waiting', 'Ash'), 'Not synced yet. Ash will get it when Clover is back online.')
+  assert.equal(sentSmall({ late: true }, 'waiting', ''), 'Not synced yet')
   assert.equal(sentSmall({}, 'saved', 'Ash'), 'Sent to Ash')
-  assert.equal(sentSmall({ glows: true }, 'saved', 'Ash'), 'Sent to Ash. Their light is on.')
-  assert.equal(sentSmall({ glows: true }, 'saved', 'Sam and Ash'), 'Sent to Sam and Ash. Their lights are on.')
+  assert.equal(sentSmall({}, 'saved', 'Ash', 'Heart'), 'Heart sent to Ash', 'where a field with words that nobody sent stands above it')
+  assert.equal(sentSmall({ glows: true }, 'saved', 'Ash'), 'Sent to Ash. The nursery lights glow in Ash’s color for a moment.')
+  assert.equal(sentSmall({ glows: true }, 'saved', 'Ash and Sam'), 'Sent to Ash and Sam. The nursery lights glow in their colors for a moment.')
   assert.match(sentSmall({ glows: true }, 'notSaved', 'Ash'), /^Not saved\./)
   assert.equal(sentSmall({ wrong: 'Clover’s memory is full.' }, undefined, 'Ash'), 'Clover’s memory is full.')
   assert.equal(sentWords({ wrong: 'Clover’s memory is full.' }, undefined, 'Ash').more, undefined) // There's nothing to add words to.
-  assert.deepEqual(sentWords({ glows: true }, 'saved', 'Ash', 'Thank you'), { big: '“Thank you”', small: 'Sent to Ash. Their light is on.' })
+  assert.deepEqual(sentWords({ glows: true }, 'saved', 'Ash', 'Thank you'), { big: '“Thank you”', small: 'Sent to Ash. The nursery lights glow in Ash’s color for a moment.' })
 })
 
 test('names are put together, and a long one doesn’t push a button away', () => {
@@ -98,7 +118,7 @@ test('names are put together, and a long one doesn’t push a button away', () =
 })
 
 test('how long it has been, with or without a name, and before the birth', () => {
-  assert.equal(livedWith([wren], now, us), 'Wren, 11 weeks')
+  assert.equal(livedWith([wren], now, us), 'Wren, 11\u00a0weeks')
   assert.equal(livedWith([{ ...wren, name: '' }], now, us), '11 weeks')
   assert.equal(livedWith([{ ...wren, born: '2026-12-22' }], now, us), 'Wren, born today')
   assert.equal(livedWith([wren, { ...wren, name: 'Kit', born: '2026-12-22' }].map((one) => ({ ...one, born: '2026-12-22' })), now, us), 'Wren and Kit, born today')
@@ -106,7 +126,7 @@ test('how long it has been, with or without a name, and before the birth', () =>
   assert.equal(livedWith([], now, us), 'Expecting')
   // More than one: since they've all been here
   const older = { ...wren, name: 'Ash', born: '2024-06-20' }
-  assert.equal(livedWith([older, wren], now, us), 'Ash and Wren, 11 weeks')
+  assert.equal(livedWith([older, wren], now, us), 'Ash and Wren, 11\u00a0weeks')
   assert.equal(livedWith([older, { ...wren, born: null }], now, us), 'Expecting Wren')
 })
 
@@ -230,35 +250,43 @@ test('a letter opens when the words say it does', () => {
 test('and the words say it plainly', () => {
   const words = (way: Way | undefined, opens: number, more: Partial<Parameters<typeof opensWords>[0]> = {}) => opensWords({ way, opens, to: 'Wren', child: wren, paused: false, ...more }, { local: us, now, quiet })
   const [first, grown] = [birthdayAt(wren, 1, zone)!, birthdayAt(wren, 18, zone)!]
-  assert.deepEqual(words('age', grown), { big: 'Opens when Wren turns 18', small: 'October 5, 2044\nYour family can open it early' })
+  assert.deepEqual(words('age', grown), { big: 'Opens when Wren turns 18', small: 'October\u00a05, 2044\nYour family can open it early' })
   assert.equal(words('age', first).big, 'Opens on Wren’s first birthday')
   assert.equal(words('age', first, { to: '' }).big, 'Opens on the first birthday')
   assert.equal(words('age', grown, { to: '' }).big, 'Opens when the baby turns 18')
-  assert.equal(words('date', first, { paused: true }).big, 'Opens on October 5, 2027') // The same day, without the birthday
+  assert.equal(words('date', first, { paused: true }).big, 'Opens on Oct\u00a05,\u00a02027') // The same day, without the birthday
   assert.equal(words('night', at('2026-12-22T19:00'), { to: 'Ash', child: undefined }).big, 'Opens tonight')
   assert.equal(words('date', 0).big, 'Choose a date in the future')
-  assert.equal(words('now', 0).big, 'Ready to open')
-  assert.equal(words('now', 0, { to: 'Ash', child: undefined }).big, 'Ash can read it now')
+  assert.deepEqual(words('now', 0), { big: 'Opens now', small: 'Everyone in the family can read it' })
+  assert.deepEqual(words('now', 0, { to: 'Ash', child: undefined }), { big: 'Opens now', small: 'Ash will see it in the app' })
+  assert.equal(words(undefined, 0).big, 'Letter for Wren')
   // Until it opens, a letter to the other parent is hidden from them, and one to a child from nobody.
   assert.match(words('date', now + 9 * day, { to: 'Ash', child: undefined }).small ?? '', /^Hidden from Ash until then$/)
   assert.match(words('date', now + 9 * day).small ?? '', /^Your family can open it early$/)
 })
 
+test('a letter is only saved once Clover has it', () => {
+  const lines = { big: 'Opens now', small: 'Everyone in the family can read it' }
+  assert.deepEqual(savedWords('saved', false, lines), { big: 'Letter saved', small: 'Opens now\nEveryone in the family can read it' })
+  assert.deepEqual((['waiting', 'notSaved'] as const).map((save) => savedWords(save, true, lines).big), ['Letter not synced yet', 'Letter not saved'])
+  assert.equal(savedWords('waiting', false, lines).big, 'Saving…')
+})
+
 test('a letter in the list has a name while it waits, and its first words once it’s read', () => {
   const row = (one: Entry<'letter'>, folded: boolean) => letterRow(one, folded, 'Ash', now, us)
-  assert.deepEqual(row(letter(birthdayAt(wren, 1, zone)), true), { big: 'To Wren', small: 'Opens October 5, 2027' })
-  assert.equal(row(letter(at('2026-12-22T19:00')), true).small, 'Opens at 7:00 pm')
-  assert.equal(row(letter(now - 1), true).small, 'Ready to open')
+  assert.deepEqual(row(letter(birthdayAt(wren, 1, zone)), true), { big: 'Letter for Wren', small: 'From Ash, opens October 5, 2027' })
+  assert.equal(row(letter(at('2026-12-22T19:00')), true).small, 'From Ash, opens at 7:00 pm')
+  assert.equal(row(letter(now - 1), true).small, 'From Ash, ready to open')
   assert.deepEqual(row(letter(undefined), false), { big: 'Dear Wren, you slept.', small: 'Ash to Wren, December 13, 2026' })
   const long = row(letter(undefined, {}, { text: 'word '.repeat(40) }), false).big
-  assert.ok(long.endsWith('word…') && long.length <= 72)
+  assert.ok(long.endsWith('word…') && long.length <= 140)
 })
 
 // ---- Firsts and photos ----
 
 test('what a first could be called follows the age, and leaves out the ones they have', () => {
   const firsts = (child: Partial<Child>, used: string[] = []) => firstsFor({ ...wren, ...child }, used, now, us)
-  assert.deepEqual(firsts({}), ['First trip', 'First laugh', 'First smile', 'Met the grandparents', 'First walk', 'First bath'])
+  assert.deepEqual(firsts({}), ['First trip', 'First laugh', 'First smile', 'Met the grandparents', 'First walk outside', 'First bath'])
   assert.ok(!firsts({}, ['first laugh']).includes('First laugh'))
   assert.ok(!firsts({ born: '2026-12-20' }).some((one) => /smile|laugh|word|steps/.test(one)))
   // Born early, it's the due date that counts.
@@ -276,11 +304,11 @@ test('a day is written with the age on it, unless there’s none to tell', () =>
 test('a file with photos says what came of it', () => {
   assert.equal(tookIn({ added: 1, known: 0, strange: 0 }), '1 photo added')
   assert.equal(tookIn({ added: 3, known: 2, strange: 1 }), '3 photos added. 1 couldn’t be added.')
-  assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'Already on this phone')
+  assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'These photos are already on this phone')
   assert.equal(tookIn({ added: 0, known: 0, strange: 2 }), 'Couldn’t add the photos. They may be from a different Clover, or this phone may be full.')
   assert.equal(tookIn({ added: 0, known: 0, strange: 0 }), 'This file has no photos')
 })
 
 test('a helper is no parent, but their turn has a name', () => {
-  assert.equal(said([entry('turn', now - hour, { takenAt: now - minute, takenBy: jo }, { by: robin })])?.big, 'Jo accepted')
+  assert.equal(said([entry('turn', now - hour, { takenAt: now - minute, takenBy: jo }, { by: robin })])?.big, 'Jo took over from you')
 })

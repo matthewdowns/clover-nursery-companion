@@ -11,7 +11,7 @@ import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { fullDate } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
-import { kept, letter as say, opensWords, turn, type Lines } from '../../words/us.ts'
+import { heart, kept, letter as say, opensWords, savedWords, turn, type Lines } from '../../words/us.ts'
 import { other } from '../today/acts.ts'
 import { useOnce } from './acts.ts'
 import { middleOf } from './flowers.tsx'
@@ -39,6 +39,11 @@ function draftOf(one?: Entry<'letter'>): Draft {
     date: dateOf(opens || now.value + 365 * 86_400), ...recall<Partial<Draft>>(place(one?.id ?? '')),
   }
 }
+// One that was closed before it was saved
+export function begun(): { to?: string | undefined } | undefined {
+  const { text, to } = recall<Partial<Draft>>(place('')) ?? {}
+  return text?.trim() ? { to } : undefined
+}
 // Whoever has no name of their own yet, or changed it, is one of the children too.
 const childNamed = (name: string) => (others.value.some((one) => one.name === name) ? undefined : children.value.find((one) => one.name === name) ?? children.value[0])
 
@@ -48,7 +53,7 @@ export function Letter({ id: known }: { id: string }) {
   const [draft, setDraft] = useState(() => (known ? undefined : draftOf()))
   const [open, unfold] = useState<boolean | undefined>(known ? undefined : true)
   const [wrong, setWrong] = useState('')
-  const [isKept, setKept] = useState(false) // Just now
+  const [isKept, setKept] = useState<false | 'now' | 'late'>(false) // Just now, or a moment ago
   const { once } = useOnce()
   const { paused = false } = family.value
   const here = { local: local.value, now: now.value, quiet: quiet.value }
@@ -73,7 +78,8 @@ export function Letter({ id: known }: { id: string }) {
       if (!done.ok) return setWrong(refused(done))
       keep(place(id), null)
       setId(done.id)
-      setKept(true)
+      setKept('now')
+      setTimeout(() => setKept('late'), 1200)
       setDraft(undefined)
     }
     const names = [...new Set([...children.value, ...others.value].map((each) => each.name))]
@@ -90,7 +96,7 @@ export function Letter({ id: known }: { id: string }) {
         </>}
         lines={{ ...opensWords({ ...wish, to, child, paused }, here), ...(wrong ? { small: wrong } : {}) }}
         ways={<Ways {...wish} date={draft.date} put={put} />}
-        acts={[{ name: kept.keep, icon: 'check', go: (button) => once(() => save(button)) }, { name: say.unfold, icon: 'note', go: () => unfold(true) }]}
+        acts={[{ name: say.save, icon: 'check', go: (button) => once(() => save(button)) }, { name: say.unfold, icon: 'note', go: () => unfold(true) }]}
       ><Paper value={text} hint={say.dear(to)} onType={(typed) => put({ text: typed })} /></Post>
     )
   }
@@ -107,15 +113,16 @@ export function Letter({ id: known }: { id: string }) {
   const change: Act = { name: kept.change, icon: 'note', go: () => { setDraft(draftOf(one)); unfold(true) } }
   const canChange = mine && (waits || !forYou || !opens)
   const acts: Act[] = gone ? [{ name: kept.putBack, icon: 'past', go: (button) => { rest(button); void clover.putBack(id) } }]
-    : isKept ? [{ name: kept.kept, icon: 'check', go: shut }, ...(canChange ? [change] : [])] // A second tap on Keep it changes nothing.
+    : isKept ? [{ name: heart.done, icon: 'check', go: shut }, ...(canChange ? [change] : [])] // A second tap on Keep it changes nothing.
     : canChange ? [change, remove]
     : [{ name: waits || !forYou ? say.read : say.open, icon: 'letter', go: read }]
+  const lines = waits || !opens ? opensWords({ opens, to, child, paused }, here)
+    : mine && !forYou ? { big: say.canRead(to), small: turn.later(to) }
+    : { big: mine ? say.forName(to) : say.from(nameOf(one.by)), small: fullDate(one.at, local.value) }
   return (
     <Post
       writer={writerOf(one)} open={!gone && (open ?? (!!one.d.openedAt || !opens))} title={say.to(to)}
-      lines={gone ? { big: kept.removed } : waits || !opens ? opensWords({ opens, to, child, paused }, here)
-        : mine && !forYou ? { big: say.canRead(to), small: turn.later(to) }
-        : { big: mine ? say.forName(to) : say.from(nameOf(one.by)), small: fullDate(one.at, local.value) }}
+      lines={gone ? { big: kept.removed } : isKept ? savedWords(clover.entries.value.get(id)?.save, isKept === 'late', lines) : lines}
       acts={acts}
     ><Reading letter={one} acts={mine ? [change, remove] : []} /></Post>
   )

@@ -1,13 +1,15 @@
 // What was written down that day, the newest first. Sleep stands as a band as high as it was long, so the time awake
 // between two of them reads as one piece.
-import { isFeed, type Entry } from '../../core/index.ts'
+import type { Entry } from '../../core/index.ts'
+import { Fragment } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { endOf, joined, type Feed } from '../../day/log.ts'
 import { clamp } from '../../look/day.ts'
 import { clover, local, now, shapeOf } from '../../state.ts'
-import { Flower } from '../../ui/icons.tsx'
+import { Flower, Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { inList, milkWords, sameFeed, saveWords, tied } from '../../words/days.ts'
+import { countedWith, halfName, inList, isAfterMidnight, saveWords, tied } from '../../words/days.ts'
+import { upper } from '../../words/entries.ts'
 import { clockTime } from '../../words/time.ts'
 import { itemOf, whoOf } from './day.ts'
 import { sentencesOf } from './find.ts'
@@ -15,10 +17,10 @@ import { isHere, lit, logOn, stuck } from './model.ts'
 
 const groups: Partial<Record<Entry['kind'], string>> = { breast: 'fed', bottle: 'fed', tube: 'fed', sleep: 'slept', diaper: 'changed', note: 'noted', first: 'noted first' }
 
-// `sameMilk` says that all of the day's bottles held the same. Then it isn't worth a word on each.
-function Line({ one, sameMilk, part, led }: { one: Entry; sameMilk: boolean; part: boolean; led: boolean }) {
+// `whole` is the feed that this one is counted with.
+function Line({ one, whole, led }: { one: Entry; whole: Entry | undefined; led: boolean }) {
   const [words, more] = inList(one, now.value, local.value, itemOf(one))
-  const quiet = [part && sameFeed, sameMilk && isFeed(one.kind) ? '' : more, whoOf(one), saveWords(clover.entries.value.get(one.id)?.save)].filter(Boolean)
+  const quiet = [more, whoOf(one), whole && countedWith(whole, local.value), saveWords(clover.entries.value.get(one.id)?.save)].flatMap((part) => part || [])
   const said = sentencesOf(one).map((text) => <q key={text} class={text.length > 120 ? 'long' : ''}>{text}</q>)
   const loud = one.kind === 'note' || one.kind === 'first'
   const hours = one.kind === 'sleep' ? (Math.min(endOf(one), now.value) - one.at) / 3600 : 0
@@ -33,24 +35,29 @@ function Line({ one, sameMilk, part, led }: { one: Entry; sameMilk: boolean; par
     <li ref={line} class={`${groups[one.kind] ?? 'other'} ${led ? 'lit' : ''}`} style={{ '--long': clamp(hours, 0, 6).toFixed(2) }}>
       <button onClick={() => open(`entry/${one.id}`)}>
         <time>{one.kind === 'first' && one.d.timeUnknown ? '' : clockTime(one.at, local.value)}</time>
-        <i>{one.kind === 'first' && <Flower shape={shapeOf(one.by)} size={18} />}</i>
+        <i>{one.kind === 'first' && <Flower shape={shapeOf(one.by)} size={16} />}</i>
         <span>
           {words && <b>{tied(words)}</b>}
           {loud && said}
-          {quiet.map((part) => <small key={part}>{part}</small>)}
+          {quiet.map((part, i) => <small key={part}>{tied(loud && !i ? upper(part) : part)}</small>)}
           {!loud && said}
         </span>
+        <Icon name="later" size={16} width={2.4} />
       </button>
     </li>
   )
 }
 
 export function List({ n }: { n: number }) {
-  const { feeds, sleeps, diapers, others } = logOn(n).log
-  const all: Entry[] = [...feeds, ...sleeps, ...diapers, ...others]
-  const sameMilk = new Set(feeds.map(milkWords).filter(Boolean)).size < 2
+  const { day, log: { feeds, sleeps, diapers, others } } = logOn(n)
+  const all: Entry[] = [...feeds, ...sleeps, ...diapers, ...others].sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1))
   const parts = joined(feeds)
+  const whole = (one: Entry) => (parts.has(one as Feed) ? feeds.findLast((other) => !parts.has(other) && other.at <= one.at) : undefined)
+  const late = all.findIndex((one) => !isAfterMidnight(one.at, day, local.value)) // From there on, it's before midnight.
   // The search can lead here before the rest of the day has come.
   const led = isHere(n) || stuck.value ? lit.value?.id : undefined
-  return <ol class="log">{all.sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1)).map((one) => <Line key={one.id} one={one} sameMilk={sameMilk} part={parts.has(one as Feed)} led={one.id === led} />)}</ol>
+  const lines = (some: Entry[]) => some.length > 0 && <ol class="log">{some.map((one) => <Line key={one.id} one={one} whole={whole(one)} led={one.id === led} />)}</ol>
+  if (!late) return lines(all)
+  const halves = late < 0 ? [all] : [all.slice(0, late), all.slice(late)]
+  return <>{all.length > 0 && halves.map((some, i) => <Fragment key={i}><h3 class="midnight">{halfName(!i, day, local.value)}</h3>{lines(some)}</Fragment>)}</>
 }

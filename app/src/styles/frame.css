@@ -5,6 +5,7 @@
   .app[data-tab=days] .tabs { background: var(--ground); --tab: inherit; --tab-on: inherit; }
   .app .tabs::before { display: none; }
   .tabs button { flex: 0 1 58px; width: 68px; }
+  .app .tabs .fully { width: min-content; white-space: normal; } /* Two words are as wide as the rail. */
   .pane { left: calc(var(--rail) + var(--left)); }
   .over { padding-inline: var(--left) var(--right); }
   [data-size=large] .page.today { bottom: 0; padding-bottom: calc(8px + var(--bottom)); }

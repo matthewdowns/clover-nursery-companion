@@ -39,7 +39,7 @@ function ForDoctor() {
   const lists = ([
     [words.crying, facts.crying, 'entry'], [words.medicines, facts.medicines, 'medicine'],
     [words.temperatures, facts.temperatures, 'temperature'], [words.sizes, facts.sizes, 'growth'],
-  ] as const).filter(([, all]) => all.length)
+  ] as const).filter(([, all, sheet]) => all.length || sheet === 'growth') // There's always a way to add those.
   const unasked = questionsNow()
   const [asked, setAsked] = useState<readonly Entry<'note'>[]>([])
   const tickOff = (one: Entry<'note'>, was: boolean) => {
@@ -52,7 +52,7 @@ function ForDoctor() {
   return (
     <Sheet
       title={words.forDoctor} kind="care visit"
-      foot={<div class="two"><button class="wide" onClick={() => window.print()}>{words.print}</button><button class="wide chief" onClick={() => open('doctor/after')}>{words.afterVisit}</button></div>}
+      foot={<div class="two"><button class="wide" onClick={() => window.print()}>{words.print}</button><button class="wide chief" onClick={() => open('doctor/after')}>{words.addVisit}</button></div>}
     >
       <InView />
       <p class="whose">
@@ -75,14 +75,18 @@ function ForDoctor() {
         <NewQuestion key={questions.length} />
       </section>
       <Numbers {...facts} />
-      {(last || lists.length > 0) && (
+      {(last || lists.length > 1) && (
         <Choice
-          title={words.since} value={span} onChange={setPicked}
+          title={words.showSince} value={span} onChange={setPicked}
           options={[...(last ? [{ value: 'visit' as const, name: words.lastVisit(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
         />
       )}
+      {last && lists.length < 2 && <p class="note">{words.nothingSince}</p>}
       {lists.map(([title, all, sheet]) => (
-        <Group key={sheet} title={title}>{all.map((one) => <Row key={one.id} name={one.what} note={one.when} onClick={() => open(`${sheet}/${one.id}`)} />)}</Group>
+        <Group key={sheet} title={title}>
+          {all.map((one) => <Row key={one.id} name={one.what} note={one.when} onClick={() => open(`${sheet}/${one.id}`)} />)}
+          {sheet === 'growth' && <Row icon="plus" name={words.newSizes} onClick={() => open('growth/new')} />}
+        </Group>
       ))}
       {last && <Group><Row name={words.lastVisit(last.at, local.value)} note={last.d.said} onClick={() => open(`doctor/${last.id}`)} /></Group>}
       <Paper facts={facts} questions={questions.filter((one) => !isAsked(one)).map((one) => one.note!)} since={shortDate(from, local.value)} />
@@ -90,9 +94,16 @@ function ForDoctor() {
   )
 }
 
-const NewQuestion = () => (
-  <Field name={words.newQuestion} value="" onSave={(note) => { if (note) void other({ kind: 'note', note, d: { question: true } }) }} />
-)
+// It's added when somebody leaves the field, and the button is a way to.
+function NewQuestion() {
+  const [typed, setTyped] = useState('')
+  return (
+    <>
+      <Field name={words.newQuestion} value="" onType={setTyped} onSave={(note) => { if (note) void other({ kind: 'note', note, d: { question: true } }) }} />
+      {typed.trim() && <button class="wide" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>{words.addQuestion}</button>}
+    </>
+  )
+}
 
 export function Numbers({ counted, footnotes }: Pick<Facts, 'counted' | 'footnotes'>) {
   if (!counted.length) return <p class="note">{words.noAverage}</p>

@@ -36,18 +36,18 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **Today** | What just happened, and what do I do now? | The picture of the day, one sentence, the dock |
 | **Days** | What happened then? | Every past day, drawn and listed, with search |
-| **Book** | What do we want to keep? | A page for each month, with milestones, letters, saved days and photos |
+| **Baby book** | What do we want to keep? | A page for each month, with milestones, letters, pictures of single days and photos |
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
 | **More** | The last tab | The other things to log. What saves at once says so, such as *Log bath* and *Start tummy time*, and what opens a page says *Add medicine*, *Add weight and length*. Then *Add past entry*, *Parent support*, *Hand off to Ash* and *Send Ash a heart*, and Room, Family, *For the doctor* and Settings. *Turn on dark screen* is beside its Close button |
 | **Room** | The temperature in Today, or More | The air, its history, the lights |
-| **Family** | The child's name in Today, or More | Heart, Handoff, letters, milestones, photos, a note, who has access, Support |
+| **Family** | The child's name in Today, or More | Heart, handoff, letters, milestones, photos, a note, who has access, Helplines |
 | **For the doctor** | More | [The facts for a visit](#for-the-doctor) |
 | **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
 | **Settings** | More | Family, people and phones, tracking, lights and quiet hours, room sensor, units, look, Clover box, data |
 
-- There are four tabs, each with a name: Today, Days, Book, More. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
+- There are four tabs, each with a name: Today, Days, Baby book, More. Only very large text shortens the third to "Book", which alone was read as reserving something. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
 - A sheet rises no higher than it needs. It closes with the Close button in its header, a swipe down, or a tap outside it.
 - The phone's Back gesture closes the top sheet. Places and open days have addresses (`#/days/2026-12-22`), so Back and reload work.
@@ -231,7 +231,7 @@ There are at most three notes in a day, and those about a handoff or a new phone
 | "Heart from Ash" | For two days |
 | "Wren is 3 months old today" | [On that day](#signature-moments). It opens the Book |
 | "Day 4: what to expect" | Days 0 to 13 |
-| "6 months ago: first laugh" | On this day: a milestone, a saved day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
+| "6 months ago: first laugh" | On this day: a milestone, the picture of a day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
 
 A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who accepted it, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash logged a wet diaper at 12:40 am".
 
@@ -327,6 +327,7 @@ Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-t
   After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Edit end* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Resume* begins a new entry where that one stopped.
 
 - The second line says where the entry is: "3:12 am · Not synced", if Clover takes more than a second, then "3:12 am · Saved". A dose has its amount there too: "Vitamin D / 400 IU, 2:10 pm · Saved".
+- What was changed on its own page and saved there says so, "Weight and length edited / Dec 18 · Saved", and Undo takes back only the change.
 - What was logged later has both its times: "Fed 20 min / 1:50 to 2:10 pm · Saved".
 - Tapping its text opens Entry, or after a bottle the number pad.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
@@ -466,7 +467,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 **Handoff,** in More and in Family, tells the other parent what they need to take over. There's no rota and no total.
 
 1. Robin opens *Handoff*, can add a note, "There's a bottle in the fridge.", and taps *Hand off to Ash*.
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see it when they open the app, with the last feed, diaper and sleep", or "right away". After the tap it says "Handed off to Ash" and "Not accepted yet". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see it when they open the app, with the last feed, diaper and sleep", or "right away". After the tap it says "Handed off to Ash" and "Not accepted yet". Words can still follow: only *Send note* sends them, and until then it says "Your note isn't sent yet". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
 3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept handoff*.
 4. *Accept handoff* leaves the page open and says "You took over from Robin at 2:40 am" on *Done*.
 5. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
@@ -475,17 +476,20 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 ## Family
 
-It begins with the last thing one parent said to the other, in the look's large letters: "“Thanks for the 3 am feed” Ash, 12:36 pm". When there's nothing from the past two days, it says "Wren, 11 weeks".
+It begins with the last thing one parent said to the other, in the look's large letters, with what it is and whom it's from: "“Thanks for the 3 am feed” Heart from Ash, 12:36 pm", or "Ash handed off to you". After your own handoff it says "You handed off to Ash", with your note and "Ash hasn't accepted yet", and for six hours after an accepted one who took over: "You took over from Ash, 2:40 am". A letter that nobody has opened stands before all of it, "Letter from Ash, not opened yet", and a heart is a "New heart" until this phone has shown it. When there's nothing from the past two days, it says "Wren, 11 weeks".
 
 - **The parents' flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "online" is under Ash's while Ash has Clover open.
-- **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. Their light is on." is only said if they do. A message can come after, and so can *Unsend*. With two other parents, each of the two real flowers takes the colour of one.
+- **Each button says what comes of it,** in a line under its name, so nobody has to try it to find out: "Send Ash a heart. Ash will see it in the app", "Hand off to Ash. Asks Ash to take over, with the last feed, diaper and sleep", "Write a letter. To open later", "Add milestone. For the baby book", "Add photo. This phone only", "Add note. In today's entries".
+- **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. The nursery lights glow in Ash's color for a moment." is only said if they do. A message can come after, and so can *Unsend*. Only *Send message* sends one: until then the page says "Heart sent. Your message is a draft until you send it", and a page that's closed keeps the words on this phone for the next time. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
-- Below are *Letter*, *Milestone*, *Photo* and *Note*, *All letters* once there is one, *Support*, and "Jo has access until 6:00 pm".
-- While Clover is paused, the ages and *Milestone* stay away here too.
+- Under *Hand off to Ash* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and, as long as a helper can use the app, *People and phones* with "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
+- A tap on a flower or a name opens that person's page, and a tap on the child the family details. In Blocks the headings of the blocks do, "Wren" and "Robin", each with a small arrow.
+- While Clover is paused, the ages and *Add milestone* stay away here too.
+- **The page of a milestone or a photo** says who added it, beside *Edit* and *Delete*, and "Not synced" until Clover has it.
 
-**A letter** is written on paper with nothing else on the screen. *Next* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
+**A letter** is written on paper with nothing else on the screen. *Choose when it opens* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. *Save letter* says "Letter saved" once Clover has it, and when it opens. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
 
-- A draft stays on the phone until the letter is saved, so a closed app loses nothing.
+- A draft stays on the phone until the letter is saved, so a closed app loses nothing. Family then says *Continue letter*, "Draft saved on this phone", and the draft is the first of all letters.
 - A letter for a birthday opens at 8 am. Until the birth, ages count from the due date.
 - One for the next night feed is told in Today at night. All others wait for the morning.
 - A letter to Ash stays a surprise. Ash's phone doesn't list it before it opens.
@@ -511,7 +515,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Receipts:** one for each child, and each names whose it is: "Wren, left side". *Undo* removes only that one. *+ Lark* logs the same for Lark, as an entry of Lark's own, and at the breast on the other side. It's there for feeds, diapers, sleep and waking, as long as Lark could have had it and hasn't. Never for medicine or temperature. With large text the page scrolls. In Blocks the receipt stays in sight then, at the bottom. In Hills and Bloom it stays above the shelves, because anywhere else it would cover a button.
 
-**In an entry,** the first row is *Wren · Lark · Wren and Lark*, with three children *All 3*. One tap gives the entry to the other one. If each has a feed or a sleep running, the two trade. The last one isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
+**In an entry,** the first row is *Wren · Lark · Wren and Lark*, with three children *All 3*. One tap gives the entry to the other one, and says so under the names: "Moved to Wren · Saved", or "Now for Wren and Lark · Saved". If each has a feed or a sleep running, the two trade. The last one isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
 
 **Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago".
 
@@ -527,7 +531,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Adding one:** in setup, with *Add twin* under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, *Add child* in Settings, Family asks for a name, and whether they're born. "Added by mistake? Remove" is there for a day, as long as nothing was logged for them. While a family expects two, Today names both.
 
-They're never charted together, and no sentence sets one beside the other.
+They're never charted together, and nothing compares them.
 
 ## Days
 
@@ -539,28 +543,32 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 | Bloom | A small flower for each day, with its date in the middle and its sleep around it, in a calendar that ends with this week | 5 weeks |
 | Blocks | A strip for each day, the newest at the bottom, and the picked one is a block of its own | 8 days on most phones |
 
-- A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The hours stand where they were, also when the clocks change.
+- **A key** under the month says what the marks are: "Awake · Feed" in Hills, "Feed · Sleep · Noon at the top" in Bloom, "Sleep · Feed" in Blocks. Beside it, under the arrows, stand the days in view: "Dec 16 to Dec 22". A calendar of weeks has its numbers instead, and very large text the days' own names.
+- A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The date says so: "Dec 21, 6 am to 6 am". The hours stand where they were, also when the clocks change.
 - The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one. The log starts at the birth, or with the first entry, however long nothing was after it.
 - Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. Once there are more than three pages, the month on top opens the phone's own calendar, to go straight to a day. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
-- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · Longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add entry* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
-- **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a milestone stands in large letters. Names are there only for what someone else gave or wrote.
+- **The sheet:** the day's name, its totals, each with its mark ("9 feeds, 3 oz by bottle · 8 diapers · Slept 14 h 31 min in all, longest 3 h 32 min"), right below them the strip with the same marks, then today's averages more quietly, and its entries, newest first. *Add entry* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
+- **Where the date changes, the list says so:** "After midnight, Tuesday, Dec 22" stands above the end of the night, and "Before midnight, Monday, Dec 21" above the rest. Today's list ends with "Before 6 am: show last night", which goes to the day before.
+- **With twins,** the child's name stays in sight beside the date, and a quiet line has what the other one was given that day: "Wren: 8 feeds, 17¾ oz by bottle, 7 diapers".
+- **In the list,** each line has a small arrow, because a tap opens it, to edit or delete. A sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a milestone stands in large letters. Names are there only for what someone else gave or wrote. A bottle says what was in it, if somebody said so: "2½ oz bottle, formula". One that began within 30 minutes of the feed before is "counted as one feed with the 1:47 pm bottle". What nobody marked says so: "Diaper, wet or dirty not noted". A sleep that's still going is "Asleep, 1 h 20 min so far".
 - **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. Without readings it says "No room data". Nothing links the two.
-- **Search,** top right, is the diary: it opens with every note, milestone and visit, month by month, before anyone types. It also finds names, foods and medicines, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more". Tapping a line goes to its day and shows it there, and Back returns to the search.
-- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "No entries". There's no average line and no best day.
+- **Search,** top right, is the diary: it opens with every note, milestone and visit, month by month, before anyone types. It also finds names, foods and medicines, with a chip for each kind in use, and "pediatrician" finds what's about the doctor. A dose and a temperature have their time. A daily vitamin stands once in each month, with *Show 21 earlier entries like this*. Whoever typed something reads under the results what else there is: "The search covers notes, milestones, foods, medicine and visits. Feeds, diapers and sleep are in Days." Tapping a line goes to its day and shows it there, and Back returns to the search.
+- ***Show deleted entries,*** at the end of each day and of the search, opens *Recently deleted*. What was still running when it was deleted says when it started, not how long it would have been by now.
+- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "No entries". There's no best day.
 - **On its side,** a phone has the picture on the left and the picked day on the right.
 
 ### For the doctor
 
 It opens from More. It's one screen and one printed page (A4 or US Letter).
 
-1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. *Add question* is below them, and any note can be marked as a *Question for the doctor*.
-2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
+1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. The field *New question* is below them, with *Add question* under it as soon as something is typed, and any note can be marked as a *Question for the doctor*.
+2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty diapers, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
    - A feed that began within 30 minutes of the end of the one before, such as a top-up, is part of it, with a footnote.
-   - Footnotes: "3 bottle amounts were copied from the previous bottle", "4 diapers have no type".
-3. **Since a date** the parent chooses (the last visit, or 7 days ago): crying, medicines and temperatures as written, weights and lengths. A medicine given more than six times shows how often and from when to when, and nothing is added up. Before a first visit with nothing logged there's nothing to choose.
+   - Footnotes: "3 bottles were logged without an amount, so the amount of the previous bottle is used", "4 diapers weren't marked wet or dirty".
+3. **Show entries since** a date the parent chooses (the last visit, or 7 days ago): crying, medicines and temperatures as written, weights and lengths. How long somebody cried is the same number as in Days. A medicine given more than six times shows how often and from when to when, and nothing is added up. *Weight and length* is always there, because it has the button that adds them without a visit. A percentile stands beside what it's of: "10 lb 13 oz (percentile 38th), length 22.5 in". Before a first visit with nothing logged there's nothing to choose.
 4. **The last visit:** its notes, and a tap opens it.
-5. **Visit notes,** after the visit: measurements, "Notes", "Next visit" and "Doctor". The notes are kept word for word.
+5. ***Add a doctor's visit,*** after the visit: weight and length, "Notes", "Next visit" and "Doctor". The notes are kept word for word. The report begins at the last visit, so saving one says so: "Doctor's visit / The report now starts on Dec 22 · Saved", with *Undo*. An older one is "Visit on Dec 4", with *Delete visit*, which leaves what was weighed there in Growth.
 
 On paper, in the look's own letters but black on white, an ordinary visit takes one page with lines to write on. More than that goes on to further pages, because nothing is left out.
 
@@ -654,14 +662,15 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Typical time between feeds: 2 h 40 min" |
-| Longest sleep | Days, in the totals, and the page for the doctor | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
-| 3- and 7-day averages | The page for the doctor | With the number of logged days |
+| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Fed about every 2 h 40 min in the last 24 hours" |
+| Sleep | Days, in the totals, and the longest on the page for the doctor | "Slept 14 h 31 min in all, longest 3 h 32 min", and only of what was logged. A sleep belongs to the day it started on, so the list adds up to the same |
+| 7-day average | Days, on today's page, by day | "7-day average: 9.1 feeds, 3.5 oz by bottle". Whole days only, so without today, from three logged days on. The same numbers as on the page for the doctor |
+| 3- and 7-day averages of everything | The page for the doctor | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "No entries", never "missed".
 - How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
-- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the time between feeds.
+- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the time between feeds and the average.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
 **Never worked out, shown or implied:**
@@ -681,7 +690,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 13. Comparison with other babies, or between twins
 14. Which parent did more
 
-**Support,** in Family, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
+**Helplines,** in Family, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
 
 - US: National Maternal Mental Health Hotline 1-833-852-6262, 988, Postpartum Support International 1-800-944-4773
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
@@ -694,27 +703,27 @@ An insight is a fact from this family's own log, with how much it rests on.
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
 - "Measured *At a visit*, *At home*" is one row, and *Today*, *Yesterday* and *Another day* the next. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above *Save*.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
-- Home and visit weights have different marks and separate lines, because scales differ.
-- A tap on a point, or the arrow keys, puts its number above the graph. *Show list* opens any of them, to edit or delete it.
-- "Percentile from your doctor" is optional text beside the point.
+- Home and visit weights have different marks and separate lines, because scales differ. The key under the graph says what it shows: "Weight by age", "At the doctor", "At home". It's on paper too, in the printed Book.
+- A tap on a point, or the arrow keys, puts its number above the graph, with "At 10 weeks, Dec 18, at home". *Show list* opens any of them, to edit or delete it.
+- "Weight percentile from your doctor" is optional text beside the point. With several measures it's of the first one, and it stands only with that one.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
 
 ## The Book
 
-A page for each month, newest first, in the large letters of the phone's look, with no controls until you touch a page. It's made like a printed book: one strong picture on each page, and quiet paper under it. Only parents see it.
+A page for each month, newest first, in the large letters of the phone's look. It's made like a printed book: one strong picture on each page, and quiet paper under it. A page has one button, at its end. Its name with the arrow leads to the same place, and so does a tap anywhere on it. Only a photo opens by itself. Only parents see it.
 
-**The cover** is cloth in the look's colour, with Wren's name, the date they came, and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
+**The cover** is cloth in the look's colour, with Wren's name, "Born October 5, 2026", and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip, and a line under the cover says so: "The cover shows the first full day you logged". Then there are two buttons, *Add to month 3* and *Edit cover or print book*.
 
 **A month's page,** starting on the day of the month Wren was born. It's called "Month 3", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest. After a birth in the small hours, before the family's day begins, the first page also has what was saved on the day before.
 
-1. The picture: every day of the month in this phone's look, with the month's name and its dates
-2. The family's note for the month, up to 2,000 characters. Once the month is over, a blank ruled line stands there until they write one, and opens it. If both parents write one at the same time, both stay
+1. The picture: every day of the month in this phone's look, with the month's name, its dates and a key: "Each ridge is a day", with the marks for "Awake" and "Feed"
+2. The family's note for the month, up to 2,000 characters, and "Written by Robin" if there are two parents. Once the month is over, a ruled line stands there until they write one: "Add a note for month 3". If both parents write one at the same time, both stay
 3. Milestones, newest first
 4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
-5. Saved days, each as its own small picture
-6. Up to 6 photos on this phone, first of all those with a caption, and "1 more photo on Robin's phone"
-7. "9 baths, 23 walks and 2 new foods: pear and oats". Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
+5. Pictures of single days, each with its date and hours: "December 18, 6 am to 6 am". Bloom writes "noon" and "midnight" on the flower, because it goes around once a day, and the one on Today twice
+6. Up to 6 photos on this phone, first of all those with a caption, and "1 more photo on Robin's phone". A photo that was added to a milestone stands for it, with its title
+7. "9 baths, 23 walks and 2 new foods in month 3: pear and oats". Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
 
 **The pictures** are drawn from what was really logged, as in Today and Days. Each has to be good enough to hang on a wall:
 
@@ -724,19 +733,19 @@ A page for each month, newest first, in the large letters of the phone's look, w
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without a feed or a sleep is left out. At the end of the Book a line says how to read the picture, for whoever wasn't there.
+A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add to month 1*.
 
 | Keepsake | What it is |
 | --- | --- |
 | **Milestones** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
 | **Letters** | [To Wren or to each other](#family), up to 2,000 characters. Opens on a date, at an age, tonight, or right away. Anyone in the family can open one for a child early. One for the other parent is hidden from them until it opens |
 | **Hearts** | One tap in Family, with an optional message of 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
-| **Saved days** | Any day's picture, saved in the Book with a caption of up to 100 characters, or without one |
-| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, a saved day or a letter to a child. Never a care entry |
+| **Picture of a day** | Any day's picture, with a caption of up to 100 characters, or without one |
+| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, the picture of a day or a letter to a child. Never a care entry |
 | **First year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed Book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
-**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). The button is "Add a note for month 3". It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. After *Not now* it isn't asked again, and the next time the page has its ruled line like any other.
+**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). Under its picture it says why, "Month 3 is over. Add a note?", with *Add note* and *Not now*. It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. It isn't asked again, and the next time the page has its ruled line like any other.
 
 | When | What the Book shows |
 | --- | --- |
@@ -744,7 +753,8 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 | The first days, or a month that isn't over | One page with the days there are, and "Since December 5, 2026" |
 | A month from before Clover | Its name, and whatever was kept in it |
 | Something kept from before the birth | A last page, "Before birth" |
-| Ages and milestones are hidden | The cover, and "The baby book is hidden together with ages and milestones. A parent can show them again in Settings, under Family details." |
+| Ages and milestones are hidden | No cover and no page: "The baby book is hidden. Robin hid it together with ages and milestones, on all phones. Nothing is deleted." A parent can tap *Show again on all phones* |
+| Nothing was put in it yet | Under the cover: "Photos, letters and milestones you save appear here, with a picture of each month" |
 | Clover is offline | What the phone has, and "Clover is offline. Some entries may be missing." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 
@@ -752,13 +762,13 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 
 | Address | What it is |
 | --- | --- |
-| `cover` | The dedication, the way to the first year and the printed Book, and how to read the picture |
-| `month/3`, `month/3/line` | A page to work on, or straight to its note. `month/0` is the time before the birth |
+| `cover` | The dedication, and the way to the first year and the printed Book |
+| `month/3`, `month/3/line` | A page to work on, or straight to its note: the picture, the note, *Milestone*, *Photo* and *Picture of a day* under "Add to the baby book", and what's in it. A month without a picture says why: "No feeds or sleep were logged in month 2, so there's no picture". `month/0` is the time before the birth |
 | `poster/3`, `poster/year`, `poster/2026-12-18` | A month, the first year or a single day as a picture to save or print |
-| `keep/2026-12-18` | *Add to baby book*, or change its caption. From the end of the day's page in Days, or from a month's page |
+| `keep/2026-12-18` | *Add to the baby book* or *Remove from the baby book*, and the caption. From the end of the day's page in Days, *Add this day's picture to the baby book*, or from a month's page |
 | `printed` | The printed Book |
 
-**Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day.
+**Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day. It says whose it is, from when to when, and how to read it: "Wren, December 5 to December 22, 2026. Each row is a day. Long blocks are sleep, and short ones are feeds." A month that isn't over ends there with the last day in its picture.
 
 - A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To save it to your photos, press and hold the picture".
 - *Print* opens the phone's own print dialog. For the printed Book, the iPhone's Home Screen app adds "If no printer is listed, open Clover in Safari and print from there".
@@ -768,7 +778,7 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 
 **Speed.** Two years are about 23,000 entries. A month is read from the phone when its page comes near, counted, and let go. Its picture is drawn out of sight a few days at a time, and only the pictures near the screen are kept.
 
-**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added. A photo is dated by the time inside its file, so it lands on the month it was taken in. A deleted one leaves the phone after 30 days. The other parent's phone shows "Photo on Robin's phone". *Send photos to Ash* makes a file to share by hand, with all of them or only those added since the last file. The same page on Ash's phone takes it in. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
+**Photos stay on the phone that added them,** resized to 1,600 px with the location removed. The page says so where a photo is added: "Ash can't see them until you share them". A photo is dated by the time inside its file, so it lands on the month it was taken in. A deleted one leaves the phone after 30 days. The other parent's phone shows "Photo on Robin's phone". *Share photos with Ash* saves them as a file to send by hand, all of them or only those "not shared yet", and says what comes next: "Send it to Ash now". On Ash's phone the same page has *Add photos from a file*. At night a photo is seen as if by the look's own small light, and on a red night in red alone.
 
 ## Settings
 
@@ -802,9 +812,9 @@ Everything a family sets is "Same on all phones", except the look, night colour,
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
-**Hide age, milestones and baby book:** "On all phones. This also hides memories on Today. You can still log, and nothing is deleted." It asks first, with *Hide on all phones*. One tap on *Show age, milestones and baby book* ends it. The rest of this document calls it paused. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the Doctor report and the helper's page still say how old, in case a doctor asks. Logging still works.
+**Hide age, milestones and baby book:** "On all phones. This also hides memories on Today. You can still log, and nothing is deleted." It asks first, with *Hide on all phones*. One tap on *Show age, milestones and baby book* ends it. The rest of this document calls it paused. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the page for the doctor and the helper's page still say how old, in case a doctor asks. Logging still works.
 
-For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: in the page for the doctor, in Growth, and with the contacts a helper may need.
+For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: on the page for the doctor, in Growth, and with the contacts a helper may need.
 
 ## Signature moments
 
@@ -820,7 +830,7 @@ With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms
 6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. It plays at most the last 12 hours. The buttons work from the first moment.
 7. **Last night.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Last night: 2 feeds and 1 diaper". If only the other parent was up, it's "Last night, logged by Ash: 2 feeds and 1 diaper", at most once a week. The page behind it then ends with *Send a heart*.
 8. **Dusk and first light.** *The day's two edges.* When night begins with the app open and idle for 10 s, the colours sink to black over 4 s and the buttons grow. A touch finishes it, and an app opened at night opens already dark. On the first open after quiet hours, the colours come back over 1.2 s.
-9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "Add a note for month 3?" *Not now* is equal in size, and it's never asked again.
+9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "Month 3 is over. Add a note?" *Not now* is equal in size, and it's never asked again.
 
 ## Design
 
@@ -889,18 +899,20 @@ The look of everything is a set of CSS variables: for each look one set by day, 
 
 ## Words
 
-The app reads like any other app on the phone: short, plain and factual.
+The app reads like any other app on the phone: plain, factual and complete. Clear comes before short, because most people read a page for the first time, tired, and in a hurry.
 
-1. A label comes before a sentence: "Amount", "No entries".
-2. Buttons have the usual verbs, such as *Save*, *Cancel*, *Edit*, *Delete*, *Restore*, *Undo*, *Discard* and *Continue*. Never "OK", "Submit" or "Are you sure?"
-3. Say what's true, then what to do, if there's anything to do. No error codes and no blame.
-4. Numbers are digits: "2 feeds and 1 diaper". One sentence has no period at its end, and two sentences both have one. The health texts are paragraphs and keep theirs.
-5. No coaching, comfort, praise or jokes, and nothing that the page already shows. A line that nobody would miss is left out.
-6. Clover is a device. It's offline, starting up, not responding, being reset or full. It never hears, waits or wakes up.
-7. No word that judges, such as *should*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The health texts keep to the words of their sources.
-8. The baby is named, or "they". No "mommy" or "daddy".
-9. No exclamation marks, except in what the family writes.
-10. "Saved" means that Clover has it. Before that it's "Not synced", and if Clover turns it down, "Not saved".
+1. A button says what a tap does: *Add milestone*, *Show deleted entries*. A name alone only opens the page with that name, or is one choice under a heading that can be seen.
+2. What saves at once says what it saves. Then a whole phrase says what was done, with the way back beside it: "Moved to Wren · Saved".
+3. A line by itself says what it is and whom it's from: "Note from Ash". A number has its noun, a stretch of time its start, and a picture or a graph has a line or a key that says what it shows.
+4. Buttons have the usual verbs, such as *Save*, *Cancel*, *Edit*, *Delete*, *Restore*, *Undo*, *Discard* and *Continue*. Never "OK", "Submit" or "Are you sure?"
+5. Say what's true, then what to do, if there's anything to do. No error codes and no blame.
+6. Numbers are digits: "2 feeds and 1 diaper". One sentence has no period at its end, and two sentences both have one. The health texts are paragraphs and keep theirs.
+7. No coaching, comfort, praise or jokes, and nothing that the page already shows. A line that nobody would miss is left out.
+8. Clover is a device. It's offline, starting up, not responding, being reset or full. It never hears, waits or wakes up.
+9. No word that judges, such as *should*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The health texts keep to the words of their sources.
+10. The baby is named, or "they". No "mommy" or "daddy".
+11. No exclamation marks, except in what the family writes.
+12. "Saved" means that Clover has it. Before that it's "Not synced", and if Clover turns it down, "Not saved".
 
 | Situation | Text |
 | --- | --- |
@@ -919,11 +931,11 @@ The app reads like any other app on the phone: short, plain and factual.
 | A handoff | "Ash handed off to you", and *Accept handoff* on its page |
 | A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
-**One thing has one name.** *Family* is the people and the babies, and the *Clover box* is what hangs on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Parent support*, *Helplines*, *Connect other apps and devices*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset the Clover box*.
+**One thing has one name.** *Family* is the people and the babies, and the *Clover box* is what hangs on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *For the doctor*, *Parent support*, *Helplines*, *Connect other apps and devices*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset the Clover box*.
 
 **After a medicine, a temperature or red in a diaper,** the slot has no letter, no month and no memory for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
-All of it is in one folder, `src/words`, ready for translation. A test keeps exclamation marks and the words of rules 7 and 8 out of it. v2.0 is in English, with American spelling. The health texts use the words of the family's country, such as "nappies" in the UK.
+All of it is in one folder, `src/words`, ready for translation. A test keeps exclamation marks and the words of rules 9 and 10 out of it. v2.0 is in English, with American spelling. The health texts use the words of the family's country, such as "nappies" in the UK.
 
 ## Accessibility
 

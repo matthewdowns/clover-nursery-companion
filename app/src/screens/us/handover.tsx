@@ -29,7 +29,7 @@ export function HandOver() {
     const { year, month, day } = civil(now.value, local.value.zone)
     saveFile(await packPhotos((some && which === 'fresh' ? fresh : mine).map((one) => one.d.file!)), `Clover photos ${year}-${month}-${day}.zip`)
     keep(place, mine.map((one) => one.d.file))
-    tell({ ...said, made: say.made })
+    tell({ ...said, made: say.made(to) })
   }
   const take = async (files: FileList | null) => {
     if (!files?.length) return
