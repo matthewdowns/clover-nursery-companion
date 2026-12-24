@@ -130,7 +130,7 @@ Last comes one screen with three plain truths:
 > **Clover is a notebook and a lamp.** It doesn't watch Wren, and it can't tell you if Wren is safe or well.
 > **Keep your alarms.** Clover doesn't detect carbon monoxide, smoke or gas.
 
-Then Today, and its picture [draws itself once](#signature-moments).
+Then Today. In Hills the land rises once, and the other two begin with an empty day.
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
 - Everything after B4 can be skipped, always with an answer of its own beside the others, never with a small "Skip". Clover asks later, in place, only where a feature needs the answer.
@@ -153,7 +153,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 - Ask for `hello` straight after joining.
 - Every page leads back to the one before, after a "no" or a wrong code too, and a name that was typed stays.
 - Removing a phone takes effect at once. Its entries keep its name.
-- When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. The new phone says that a parent can do that, and where.
+- When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can make room, and where.
 - Clover's Wi-Fi page says: "Clover uses your home Wi-Fi without encryption of its own. Someone able to read your network's traffic could read this too."
 
 ## Today
@@ -771,7 +771,7 @@ Any tap ends one. None delays logging, and none is the only way to learn somethi
 
 With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms or less.
 
-1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it at 15 %. On *This one*, both rise to 25 % for 3 s.
+1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it. On *This one*, both do for 3 s. They're as bright as for a heart: much dimmer, and peony and marigold are the same red there.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
 3. **They're here.** *Once for each child.* The sun comes up over the land, the first petal opens, or the first block unfolds, over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours.
 4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
