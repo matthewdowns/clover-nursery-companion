@@ -239,6 +239,18 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   assert.doesNotMatch(await words(robin), /New phone/)
 })
 
+check('who hasn’t got the code reads who has it, for how long it works, and where a new one comes from', async (kit) => {
+  await tellTime(kit.board)
+  const one = await kit.phone()
+  await one.page.goto(home)
+  await sees(one, /The person who connected the Clover box to your home Wi-Fi saw this code at the end\. It works once, for 10 minutes\./)
+  await one.page.locator('.naming input').fill('00000000')
+  await sees(one, /Wrong code, or it’s more than 10 minutes old\. .* or get a new one\./)
+  assert.deepEqual(one.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
+  await tap(one, 'I don’t have the code')
+  await sees(one, /Get a new code A code works once, for 10 minutes\. The Clover box can make a new one\. Plug it in, then:/)
+})
+
 check('a page whose files get lost on the way opens all the same', async (kit) => {
   await tellTime(kit.board)
   for (const [file, times] of [['app', 2], ['chunk', 1], ['style', 2]] as const) {

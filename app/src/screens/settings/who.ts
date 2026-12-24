@@ -1,7 +1,10 @@
 // Whose phones are in. Only Clover knows, so the last it said is kept for when it's out of reach.
 import { computed, effect, signal } from '@preact/signals'
 import type { PhoneInList } from '../../core/index.ts'
-import { clover, keep, me, now, people, recall } from '../../state.ts'
+import { clover, keep, local, me, now, people, recall } from '../../state.ts'
+import { seenSay } from '../../words/settings.ts'
+import { when } from '../../words/time.ts'
+import type { Health } from '../data/health.ts'
 import { access } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 
@@ -38,6 +41,11 @@ export const parents = computed(() => all.value.filter((one) => isIn(one.number)
 export const helpers = computed(() => all.value.filter((one) => isIn(one.number) && isHelper(one.number)))
 export const without = computed(() => all.value.filter((one) => !isIn(one.number))) // Nobody of these has a phone that's in.
 export const inHere = computed(() => [...parents.value, ...helpers.value])
+
+// Clover only knows who was here since it last started, so a page asks when that was.
+const began = signal<number | undefined>(undefined)
+export const askBegan = () => void clover.api.health().then((health) => { began.value = now.peek() - (health as unknown as Health).upSeconds }, () => undefined)
+export const seen = (one: PhoneInList) => seenSay(one, began.value && when(began.value, now.value, local.value))
 
 // Nobody would be left to let anyone in.
 export const isLast = (one: PhoneInList) => one.role === 'parent' && phones.value.filter((is) => is.role === 'parent').length < 2

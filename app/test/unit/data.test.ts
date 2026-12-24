@@ -123,7 +123,7 @@ test('inside, every part says what it reads, in the family’s units', () => {
   const inside = partsInside(well, room, now, us)
   assert.equal(inside.length, 7) // The drawing has seven numbers.
   const shown = Object.fromEntries(inside.map(({ name, value, note }) => [name, note ? `${value}, ${note}` : value]))
-  assert.equal(shown['Air sensor'], '678 ppm, 70.9 °F, 48%')
+  assert.equal(shown['Air sensor'], 'CO₂ 678 ppm, 70.9 °F, humidity\u00a048%')
   assert.equal(shown.Light, '6.2 lux')
   assert.equal(shown.Antenna, '−55 dBm, Strong. Below\u00a0−75\u00a0is\u00a0weak.')
   assert.equal(shown.Charger, '5.04 V, Below 4.6 V is low')
@@ -142,9 +142,9 @@ test('inside, every part says what it reads, in the family’s units', () => {
 
 test('the other numbers are there for whoever built it', () => {
   const facts = numbersInside(well, now, us, 'clover.local')
-  assert.deepEqual(facts.map((one) => one.name), ['Address', 'Uptime', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
-  assert.equal(facts[2]!.value, '400 kB of 1.5 MB')
-  assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us, 'clover.local')[3]!.note, '3,120 bytes, 1 file')
+  assert.deepEqual(facts.map((one) => one.name), ['Software version', 'Address', 'Uptime', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
+  assert.equal(facts[3]!.value, '400 kB of 1.5 MB')
+  assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us, 'clover.local')[4]!.note, '3,120 bytes, 1 file')
   for (const restartReason of ['power on', 'crash', 'watchdog', 'brownout', 'other']) {
     for (const upSeconds of [20, 50 * minute, 30 * hour, 40 * day]) {
       for (const { value, note = '' } of numbersInside({ ...well, restartReason, upSeconds }, now, uk, 'clover.local')) assert.doesNotMatch(`${value} ${note}`, /undefined|NaN|null/)
@@ -406,7 +406,7 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 })
 
 test('what somebody reads before and after everything is erased', () => {
-  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, including letters and milestones | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
+  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, including letters and milestones | Names, birth dates, contacts, care notes and what you track | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
   for (const n of [0, 1]) assert.match(words.goesSay(n, 0, us)[0]!, /^All entries,/)
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)

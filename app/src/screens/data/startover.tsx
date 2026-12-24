@@ -79,9 +79,10 @@ export function StartOver() {
     : undefined
   return (
     <Telling
-      say={startWords.say} more={photos.say || file.say || startWords.more}
+      say={startWords.say} more={startWords.more}
       foot={<>{next}<button class={next ? 'quiet' : 'wide chief'} onClick={() => setStep('hold')}>{file.made ? startWords.goOn : startWords.without}</button></>}
     >
+      {(photos.say || file.say) && <p class="tells" role="status">{photos.say || file.say}</p>}
       <div class="scales">
         <List name={startWords.goes} all={goesSay(copy?.entries.length ?? 0, photos.n, local.value)} />
         <List name={startWords.stays} all={staysSay(!!file.made, lamps().length > 0)} />

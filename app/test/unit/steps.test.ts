@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { addressOf } from '../../src/core/link.ts'
 import { logAt, scriptCommand, stickerCommand } from '../../src/screens/settings/sums.ts'
+import { ways } from '../../src/words/settings.ts'
 import { forAndroid, forScripts, forShortcuts, forStickers, nextOne, nextSticker, olderPhones, others, type Step } from '../../src/words/steps.ts'
 
 const page = readFileSync(new URL('../../../docs/v2/connect.md', import.meta.url), 'utf8')
@@ -19,6 +20,13 @@ test('what stands on a button or gets typed is called the same in the document',
     assert.equal(parts.length % 2, 1, `A star is missing: ${words}`)
     for (const name of parts.filter((_, i) => i % 2)) assert.ok(new RegExp(`[*\`]${name.replace(/[+]/g, '\\+')}[*\`]`).test(page), `connect.md doesn’t have ${name}`)
   }
+})
+
+test('the pages say how many steps there are before anyone starts', () => {
+  const [iphone, sticker, android] = [forShortcuts(url, key, false).length, forShortcuts(url, key, true).length + forStickers.length, forAndroid('').length]
+  for (const says of [ways.siri.does, ways.siri.takes]) assert.match(says, new RegExp(`in ${iphone} steps`))
+  assert.match(ways.stickers.does, new RegExp(`in ${sticker} steps`))
+  assert.match(ways.stickers.takes, new RegExp(`in ${sticker} steps on an iPhone or ${android} on an Android phone`))
 })
 
 test('what gets pasted is in the document, with the key left out', () => {

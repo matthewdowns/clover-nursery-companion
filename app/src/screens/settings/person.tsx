@@ -1,11 +1,11 @@
 // Someone who's in: their name, what a helper may do and until when, and each of their phones
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import type { PhoneInList } from '../../core/index.ts'
 import { clover, local, me, now, personAt } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { lower, offSay, people as words, seenSay, untilSay } from '../../words/settings.ts'
+import { lower, offSay, people as words, untilSay } from '../../words/settings.ts'
 import { letInFor } from '../../words/join.ts'
 import { access } from '../join/asking.ts'
 import { endsAt, Rights } from '../join/letin.tsx'
@@ -13,7 +13,7 @@ import { mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
 import { ask, edit } from './keep.ts'
 import { Fitted, Kept, Sure, useLasting } from './line.tsx'
-import { codes, isHere, isLast, isMine, keepCodes, phones, phonesOf } from './who.ts'
+import { askBegan, codes, isHere, isLast, isMine, keepCodes, phones, phonesOf, seen } from './who.ts'
 
 // Taking one off is a step of its own. It says what stays, and what goes.
 export function TakeOff({ phone, name, button = phone.waiting ? words.back : words.off }: { phone: PhoneInList; name: string; button?: string }) {
@@ -52,6 +52,7 @@ function Code({ phone, name }: { phone: PhoneInList; name: string }) {
 
 export function PersonPage({ of }: { of: string }) {
   const person = useLasting(personAt(Number(of)))
+  useEffect(askBegan, [])
   if (!person) return null
   const { id, number, name, colour, shape } = person
   const all = phonesOf(number)
@@ -70,7 +71,7 @@ export function PersonPage({ of }: { of: string }) {
         <section>
           {all.map((one) => (
             <div class="written" key={one.phone}>
-              <small>{one.waiting ? words.itsCode : (!sameName(one.name, name) && one.name) || words.phone}</small> <b>{isMine(one) ? words.thisPhone : seenSay(one)}</b>
+              <small>{one.waiting ? words.itsCode : (!sameName(one.name, name) && one.name) || words.phone}</small> <b>{isMine(one) ? words.thisPhone : seen(one)}</b>
               {one.waiting ? <div class="codeways"><Code phone={one} name={name} /><TakeOff phone={one} name={name} /></div>
               : isLast(one) ? <span class="why">{words.last}</span> : <TakeOff phone={one} name={name} />}
               <Kept of={`phone${one.phone}`} />

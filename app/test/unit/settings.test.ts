@@ -101,6 +101,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   const seen = [4, 60, 3600, 86400, 3 * 86400 + 5, null].map((one) => say({ seen: one }))
   assert.deepEqual(seen, ['Online', 'Last online 1 min ago', 'Last online 1 h ago', 'Last online 1 day ago', 'Last online 3 days ago', 'Not online since the Clover box last restarted'])
   assert.deepEqual([90, 86400, null].map((one) => say({ role: 'key', seen: one })), ['Last used 2 min ago', 'Last used 1 day ago', 'Not used since the Clover box last restarted'])
+  assert.equal(seenSay(phone({ seen: null }), '2:36 pm'), 'Not online since 2:36 pm')
   assert.equal(say({ waiting: true }), 'Not used yet')
   assert.equal(say({ ended: true }), 'Access ended')
   assert.equal(untilSay(null, now, us), 'Access has no end date')

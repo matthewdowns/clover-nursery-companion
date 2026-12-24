@@ -129,11 +129,11 @@ export const people = {
   noPhoneNow: (name: string) => `${name} has no phone in Clover now. ${name}’s entries are kept.`,
 } as const
 
-export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role' | 'waiting' | 'ended' | 'seen'>): string {
+export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role' | 'waiting' | 'ended' | 'seen'>, since: string | number | undefined = ''): string {
   const here = role === 'key' ? 'used' : 'online'
   if (waiting) return 'Not used yet'
   if (ended) return 'Access ended'
-  if (seen === null) return `Not ${here} since the Clover box last restarted`
+  if (seen === null) return `Not ${here} since ${since || 'the Clover box last restarted'}`
   if (seen < 60) return role === 'key' ? 'In use' : 'Online'
   const days = Math.floor(seen / 86400)
   return `Last ${here} ${(days ? `${days} ${days > 1 ? 'days' : 'day'} ago` : ago(Math.round(seen / 60))).replaceAll(' ', '\u00a0')}`
@@ -201,19 +201,34 @@ export function besideSay(celsius: number, offset: number, { units }: Pick<Local
 // ---- Keys for other things ----
 
 export const keyWords = {
-  title: 'Connect other apps and devices', has: 'Connected', things: ['Siri', 'NFC stickers', 'Home Assistant'], other: 'Another app or script', builders: 'For people who build their own',
+  title: 'Connect other apps and devices', has: 'With access', begun: 'Not set up yet', nothing: 'None connected', such: 'For example Siri, stickers that log when a phone touches them, or a smart home',
+  things: ['Siri', 'NFC stickers', 'Home Assistant'], other: 'Another app or script',
   name: 'Name', hint: 'For example, Backup', log: 'Can log', use: 'Can use', uses: { care: 'Latest entries', room: 'Room data', lights: 'Lights' },
-  care: 'Latest entries are the current and last feed, diaper, sleep and medicine. Names and notes aren’t shared.',
+  care: '“Latest entries” are the current and last feed, diaper, sleep and medicine, without names and notes',
   here: 'Do this on the phone that will use it', make: 'Create key', set: (thing: string) => `Set up ${thing}`,
   once: 'Copy the key now. It can’t be shown again after you close this page.', copy: 'Copy key', copied: 'Copied',
   cantCopy: 'This browser can’t copy. Select the key instead.', off: 'Remove access', unused: 'Not used yet',
   home: 'Enter this key when you add Clover in Home Assistant',
 } as const
-// What each is called, what it does, and what comes before it's set up
+// What each is for, its name, what it does, and on its page what it takes before anyone starts
 export const ways = {
-  siri: [keyWords.things[0], 'Say “Hey Siri, wet diaper” to log it', 'You create a shortcut for each thing you want to say, in Apple’s Shortcuts app. First choose what Siri can log.'],
-  stickers: [keyWords.things[1], 'Hold a phone to a sticker by the changing table to log', 'You need NFC stickers and a phone that can read them. First choose what they can log.'],
-  home: [keyWords.things[2], 'Use the room readings and lights in your smart home', 'It gets a key, which is like a password. First choose what it can log and read.'],
-  other: [keyWords.other, 'Log and read entries from your own program', 'It gets a key, which is like a password. First choose what it can log and read.'],
+  siri: {
+    is: 'Log by voice', name: keyWords.things[0], does: 'Say “Hey Siri, wet diaper”. You build the shortcut for it yourself, in 7 steps.',
+    takes: 'With a shortcut, you can say “Hey Siri, wet diaper” to log it. You build it yourself in Apple’s Shortcuts app, in 7 steps with terms such as URL and JSON. Everything can also be logged without Siri.',
+    first: 'First choose what Siri can log',
+  },
+  stickers: {
+    is: 'Log by touching a sticker', name: keyWords.things[1], does: 'Hold a phone to a sticker by the changing table. You set it up yourself, in 9 steps.',
+    takes: 'You need NFC stickers and a phone that can read them. You set them up yourself, in 9 steps on an iPhone or 4 on an Android phone, with terms such as URL and JSON. Everything can also be logged without stickers.',
+    first: 'First choose what they can log',
+  },
+  home: {
+    is: 'Smart home', name: keyWords.things[2], does: 'Use the room readings and lights there',
+    takes: 'It gets a key, which is like a password', first: 'First choose what it can log and read',
+  },
+  other: {
+    is: 'Your own program', name: keyWords.other, does: 'Log and read entries',
+    takes: 'It gets a key, which is like a password', first: 'First choose what it can log and read',
+  },
 } as const
 export const spelled = (key: string) => key.match(/.{1,4}/g)?.join(' ') ?? key

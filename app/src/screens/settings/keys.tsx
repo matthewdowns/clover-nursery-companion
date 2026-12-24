@@ -1,13 +1,13 @@
 // Keys, so that Siri, stickers or Home Assistant can log and see things too. Each does only what was ticked.
 // docs/v2/connect.md uses the same names for the ticks.
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { isFeed, type Kind, type PhoneInList, type WayToFeed } from '../../core/index.ts'
 import { clover, family, flowers, items, me, off } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { kindWords } from '../../words/entries.ts'
-import { keyWords as words, needsClover, seenSay, spelled, together, ways } from '../../words/settings.ts'
+import { keyWords as words, needsClover, spelled, together, ways } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
 import { access, lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
@@ -15,7 +15,7 @@ import { ask } from './keep.ts'
 import { Fitted, Kept, Line, useLasting } from './line.tsx'
 import { TakeOff } from './person.tsx'
 import { fresh, home, inSteps, Steps, thingOf } from './steps.tsx'
-import { keys } from './who.ts'
+import { askBegan, keys, seen } from './who.ts'
 
 const feeds: Partial<Record<WayToFeed, Kind[]>> = { bottle: ['bottle'], tube: ['tube', 'bottle'] }
 const others: Kind[] = ['diaper', 'sleep', 'solids', 'pump', 'medicine', 'temperature', 'bath', 'tummy', 'note']
@@ -51,18 +51,23 @@ type Way = keyof typeof ways
 export const Key = ({ of }: { of: string }) => (Number(of) ? <Old of={of} /> : of in ways ? <New of={of as Way} /> : <Ways />)
 
 function Ways() {
-  const way = (one: Way) => <Line key={one} name={ways[one][0]} onClick={() => open(`settings/key/${one}`)}><i>{ways[one][1]}</i></Line>
+  useEffect(askBegan, [])
+  const old = (one: PhoneInList) => <Line key={one.phone} name={usedSay(one)} onClick={() => open(`settings/key/${one.phone}`)}>{one.name}</Line>
   return (
     <Sheet title={words.title} kind="settings">
       {!reached.value && <p class="aside">{needsClover}</p>}
-      {keys.value.length > 0 && <section><h3>{words.has}</h3>{keys.value.map((one) => <Line key={one.phone} name={usedSay(one)} onClick={() => open(`settings/key/${one.phone}`)}>{one.name}</Line>)}</section>}
-      <section>{way('siri')}{way('stickers')}</section>
-      <section><h3>{words.builders}</h3>{way('home')}{way('other')}</section>
+      {keys.value.some((one) => !isBegun(one)) && <section><h3>{words.has}</h3>{keys.value.filter((one) => !isBegun(one)).map(old)}</section>}
+      {keys.value.some(isBegun) && <section>{keys.value.filter(isBegun).map(old)}</section>}
+      <section>
+        {Object.entries(ways).map(([way, { is, name, does }]) => <Line key={way} name={is} note={does} onClick={() => open(`settings/key/${way}`)}>{name}</Line>)}
+      </section>
     </Sheet>
   )
 }
-// Clover only knows of its use since it last started. Of a key that was made a moment ago, more is known here.
-const usedSay = (one: PhoneInList) => (one.seen === null && fresh.value.has(one.phone) ? words.unused : seenSay(one))
+// Clover only knows of its use since it last started. Of a key that was made a moment ago, more is known here: the steps
+// for Siri or a sticker may not even have been begun.
+export const isBegun = (one: PhoneInList) => one.seen === null && fresh.value.has(one.phone) && inSteps(one.name)
+const usedSay = (one: PhoneInList) => (isBegun(one) ? words.begun : one.seen === null && fresh.value.has(one.phone) ? words.unused : seen(one))
 
 function Old({ of }: { of: string }) {
   const one = useLasting(keys.value.find((is) => is.phone === Number(of)))
@@ -91,7 +96,7 @@ function Old({ of }: { of: string }) {
 
 function New({ of }: { of: Way }) {
   const isOther = of === 'other'
-  const [thing, , why] = ways[of]
+  const { name: thing, takes, first } = ways[of]
   const [name, setName] = useState<string>(isOther ? '' : thing)
   // To begin with, what most families want it for. Siri can take down a sentence.
   const [may, setMay] = useState<string[]>(() => (isOther ? [] : [
@@ -120,7 +125,8 @@ function New({ of }: { of: Way }) {
   const foot = <><Kept of="key" /><button class="wide chief" disabled={!may.length || !reached.value} onClick={() => void make()}>{inSteps(thing) ? words.set(thing) : words.make}</button></>
   return (
     <Sheet title={thing} kind="settings" foot={foot}>
-      <p class="aside">{reached.value ? why : needsClover}</p>
+      <p class="aside">{reached.value ? takes : needsClover}</p>
+      {reached.value && <p class="aside">{first}</p>}
       {isOther && <Fitted name={words.name} hint={words.hint} value={name} onSave={setName} onType={setName} />}
       <Can may={may} onChange={setMay} />
       {inSteps(thing) && <p class="aside">{words.here}</p>}

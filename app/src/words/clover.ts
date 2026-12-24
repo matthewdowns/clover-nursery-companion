@@ -15,12 +15,13 @@ export const percent = (part: number) => `${Math.min(100, Math.floor(part * 100)
 
 export const cloverWords = {
   title: 'Clover box', working: 'The Clover box is working', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Technical details', front: 'Hide details',
-  restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds',
-  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'Update the box',
+  restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds. Your entries stay.', restartKeeps: 'A restart takes about 10 seconds. Your entries stay.',
+  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'How to update',
 } as const
+export const restartedAt = (utc: number, more: string, local: Local) => sentences(`Restarted at ${clockTime(utc, local)}.`, `${more}${/\.$/.test(more) ? '' : '.'}`)
 
 export const updateWords = {
-  title: 'Update the Clover box', cantTell: 'The app can’t check for a newer version.',
+  title: 'Update the Clover box', who: 'Only the person who set up the box can update it, on the computer they used.', cantTell: 'The app can’t check for a newer version.',
   steps: [
     'On the computer that was used to set up the box, open the Terminal app (PowerShell on Windows) in Clover’s folder. Type this to get the newest version:',
     'Then type this to send it to the box. It takes 1 to 2 minutes, and the box restarts.',
@@ -28,7 +29,7 @@ export const updateWords = {
   commands: ['git pull', 'python3 tools/v2.py upload --wifi'],
   back: 'Your entries are kept. If the update fails, the box goes back to the version it has now.',
 } as const
-export const versionSay = (version: string | undefined) => `${version ? `The box has version ${version}. ` : ''}${updateWords.cantTell}`
+export const versionSay = (version: string | undefined) => `${updateWords.who} ${version ? `The box has version ${version}. ` : ''}${updateWords.cantTell}`
 
 const partCalled: Record<PartName, string> = {
   pod: 'Air sensor', light: 'Light sensor', voc: 'Air quality sensor', clock: 'Clock',
@@ -96,7 +97,7 @@ export interface Fact {
 const minus = (n: number) => String(n).replace('-', '−')
 
 // The parts from top to bottom, as they sit in the case, each with what it reads right now. The drawing has their numbers.
-export function partsInside({ version, parts, power, wifi, timeQuality }: Health, room: Room | undefined, now: number, local: Local, lit = true): Fact[] {
+export function partsInside({ parts, power, wifi, timeQuality }: Health, room: Room | undefined, now: number, local: Local, lit = true): Fact[] {
   const sensor = (name: PartName, reading: string | false | undefined, note?: string) => {
     const { state, errors } = parts[name]
     return state === 'ok' && reading ? { value: reading, ...(note ? { note } : {}) } : { value: fitted[state], ...(errors ? { note: `${many(errors, 'error')} since it started` } : {}) }
@@ -107,8 +108,8 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   return [
     { name: 'Antenna', value: wifi.signalDbm === null ? 'Not connected' : `${minus(wifi.signalDbm)} dBm`, note: `${strength(wifi.signalDbm)}. Below\u00a0−75\u00a0is\u00a0weak.` },
     { name: 'Light', part: 'VEML7700', ...sensor('light', lux !== undefined && `${lux < 10 ? lux.toFixed(1) : Math.round(lux)} lux`) },
-    { name: 'Board', part: 'XIAO ESP32-C5', value: version, note: 'Software version' },
-    { name: 'Air sensor', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
+    { name: 'Board', part: 'XIAO ESP32-C5', value: fitted.ok },
+    { name: 'Air sensor', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `CO₂ ${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, humidity\u00a0${Math.round(damp)}%` : undefined) },
     { name: 'Clock', part: 'DS3231', ...sensor('clock', timeQuality !== 'unknown' && clockTime(now, local), timeFrom[timeQuality]) },
     { name: 'Air quality', part: 'SGP41', ...sensor('voc', !!voc && `VOC ${Math.round(voc)}`, nox ? `NOx ${Math.round(nox)}` : undefined) }, // Both begin at 1.
     power.millivolts < 1000
@@ -117,11 +118,12 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   ]
 }
 
-export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wifi, storage, memory }: Health, now: number, local: Local, address: string): Fact[] {
+export function numbersInside({ version, upSeconds, restartReason, slowestLoopMicros, wifi, storage, memory }: Health, now: number, local: Local, address: string): Fact[] {
   const { badBytes, lostFiles, missing } = storage
   const on = Math.floor(upSeconds / 60)
   const started = startedBy[restartReason] ?? ''
   return [
+    { name: 'Software version', value: version },
     { name: 'Address', value: address, ...(wifi.address ? { note: wifi.address } : {}) },
     { name: 'Uptime', value: on < 2880 ? long(on) : many(Math.floor(on / 1440), 'day'), note: `Since ${on < 1440 ? when(now - upSeconds, now, local) : fullDate(now - upSeconds, local)}${started && `, ${started}`}` },
     { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries, with names and\u00a0settings` },

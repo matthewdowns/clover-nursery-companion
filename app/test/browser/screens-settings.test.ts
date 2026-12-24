@@ -359,6 +359,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Show code')
     assert.equal(await code(), first)
     await tap(page, 'Done')
+    await page.waitForTimeout(500) // What's under a sheet that closes doesn't take a tap at once.
     await tap(page, 'Stop code')
     await says(page, 'Jo can’t join with this code anymore')
     await tap(page, 'Keep code')
@@ -403,6 +404,25 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
 
+  test('up to the last tap, erasing everything says that it does', () => visit(phone, async (page) => {
+    await open(page, 'startover')
+    for (const file of ['Download backup first', /^Also download \d photos/]) {
+      await tap(page, file)
+      await says(page, /^Saved to this phone’s downloads/)
+    }
+    await sheet(page).getByRole('button', { name: 'Continue to erase', exact: true }).waitFor()
+    assert.ok(await sheet(page).getByText('This erases all data on it for everyone. It can’t be undone.').isVisible())
+  }))
+
+  test('a restart says before that entries stay, and afterwards when it was', () => visit(phone, async (page) => {
+    await open(page, 'clover')
+    await says(page, 'A restart takes about 10 seconds. Your entries stay.')
+    await tap(page, 'Restart the box')
+    await says(page, 'Restarting…')
+    await page.setDefaultTimeout(20_000)
+    await says(page, /^Restarted at \d+:\d\d\spm\. No problems found\.$/)
+  }))
+
   // docs/v2/connect.md counts on these.
   test('what Siri needs is ticked, and what stickers need', () => visit(phone, async (page) => {
     const ticked = () => sheet(page).getByRole('checkbox').evaluateAll((all) =>
@@ -415,7 +435,9 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
-    await tap(page, /^Siri/)
+    await tap(page, /^Log by voice Siri/)
+    // Before it starts, it says what it takes, and that nobody needs it.
+    await says(page, /You build it yourself in Apple’s Shortcuts app, in 7 steps with terms such as URL and JSON\. Everything can also be logged without Siri\./)
     await tap(page, 'Set up Siri')
     await says(page, /^You can go to the other app and come back/)
     const steps = () => sheet(page).locator('.way li').count()
@@ -427,6 +449,12 @@ describe('Settings', { concurrency: 4 }, () => {
     await sheet(page).locator('.paste').last().tap()
     await says(page, 'Copied')
     const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.role === 'key').map((one) => one.phone))
+    // Who only read the steps isn't told that Siri is connected.
+    await go(page, 'settings/key')
+    await sheet(page).getByRole('button', { name: 'Not set up yet Siri' }).waitFor()
+    assert.equal(await sheet(page).getByRole('heading', { name: 'With access' }).count(), 0)
+    await go(page, 'settings/people')
+    await sheet(page).getByRole('button', { name: /^Connect other apps and devices None connected/ }).waitFor()
     await go(page, `settings/key/${(await phones())[0]}`)
     await tap(page, 'Setup instructions')
     assert.deepEqual([await steps(), await pasted()], [7, [address, key]]) // This phone still knows it.
@@ -448,7 +476,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
     await open(page, 'settings/people')
     await tap(page, /^Connect other apps and devices/)
-    await tap(page, /^Another app or script/)
+    await tap(page, /^Your own program Another app or script/)
     await page.waitForTimeout(300)
     for (const name of ['Diaper', 'Sleep']) await sheet(page).getByRole('checkbox', { name }).locator('xpath=..').tap()
     await sheet(page).getByRole('textbox').fill('Changing table')

@@ -168,7 +168,7 @@ export function photosSay({ added, known, strange }: { added: number; known: num
 export const startWords = {
   say: 'Reset the Clover box?', more: 'This erases all data on it for everyone. It can’t be undone.', away: 'It has to be online to be reset. Check that it’s plugged in and this phone is on your home Wi-Fi.',
   goes: 'Erased', stays: 'Kept',
-  download: 'Download backup first', goOn: 'Continue', without: 'Continue without a backup',
+  download: 'Download backup first', goOn: 'Continue to erase', without: 'Continue to erase without a backup',
   hold: 'Erase all data', holdMore: 'Hold the button for 2 seconds to erase', tapMore: 'Tapping the button erases all data for everyone', erase: 'Erase all data', cant: 'Tap instead of holding',
   erasing: 'Erasing…', erasingMore: 'This takes a few minutes. You can close this page.', wait: 'Connecting…',
   done: 'The Clover box was reset', doneMore: 'All data on the box and on this phone was erased. Downloaded files and copies on other phones aren’t affected.', again: 'Set up Clover again',
@@ -177,9 +177,9 @@ export const startWords = {
 } as const
 export const holdTo = (name: string) => `Hold to ${lower(name)}`
 export const goesSay = (n: number, photos: number, local: Local) => [
-  `${n > 1 ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
+  `${n > 1 ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, 'Names, birth dates, contacts, care notes and what you track', 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
 ]
-export const staysSay = (made: boolean, lit: boolean) => [made ? 'Your backup' : 'Downloaded backups', `Wi-Fi${lit ? ', light' : ''} and quiet hours settings`, 'Access for this phone']
+export const staysSay = (made: boolean, lit: boolean) => [made ? 'Your backup' : 'Downloaded backups', `Wi-Fi${lit ? ', light' : ''} and quiet hours settings`, 'Access for this phone', 'Copies and photos on other phones']
 export const photosToo = (n: number) => `Also download ${many(n, 'photo')}`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
