@@ -1,4 +1,4 @@
-// "This is hard right now." Three steps, slowly, and people to call. Nothing here is written down anywhere.
+// "This is hard right now." Three steps, and people to call. Nothing here is written down anywhere.
 import { babies } from '../../children.ts'
 import { contactsOf } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
@@ -16,6 +16,7 @@ export function Hard() {
   const { doctor } = contactsOf(clover.single('contacts'))
   return (
     <Sheet title={words.hard} kind="care hard">
+      <p class="when">{words.needBreak}</p>
       <ol class="steps">{steps.map((one) => <li key={one}>{one}</li>)}</ol>
       <div class="calls">
         <CallOthers />

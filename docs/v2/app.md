@@ -682,7 +682,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
 - Anywhere else: [findahelpline.com](https://findahelpline.com), which lists them by country
 
-**Parent support,** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add phone numbers* is at the end.
+**Parent support,** in More, opens a plain page with no logging `[REVIEW]`. US: "If you need a break:" and then three numbered steps, "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add phone numbers* is at the end.
 
 ## Growth
 

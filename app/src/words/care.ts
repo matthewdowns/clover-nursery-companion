@@ -25,6 +25,7 @@ export const dayNumberOf = (name: string, day: number) => `${name}, day\u00a0${d
 export const thatDay = 'Logged that day'
 export const noneLogged = 'None logged'
 export const hard = 'Parent support'
+export const needBreak = 'If you need a break:'
 export const sleepy = 'Safe sleep'
 export const addNumbers = 'Add phone numbers'
 
