@@ -55,7 +55,7 @@ export function StartOver() {
   if (step === 'name') {
     return (
       <Telling say={startWords.nameSay} foot={<button class="wide chief" disabled={!name.trim()} onClick={() => setStep('hold')}>{startWords.goOn}</button>}>
-        <Field name={startWords.name} value={name} onSave={setName} onType={setName} most={40} first />
+        <Field name={startWords.name} value={name} onType={setName} most={40} first />
       </Telling>
     )
   }

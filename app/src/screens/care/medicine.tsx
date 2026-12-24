@@ -176,13 +176,13 @@ export function Medicine({ id }: { id: string }) {
       {form && (
         <div class="form" key={number} ref={box}>
           <div class="pair-fields">
-            <Field name={words.whatItWas} value={form.name} most={80} onType={(name) => set({ name })} onSave={(name) => set({ name })} />
-            <Field name={words.howMuch} hint={words.muchHint} value={form.amount} most={40} onType={(amount) => set({ amount })} onSave={(amount) => set({ amount })} />
+            <Field name={words.whatItWas} value={form.name} most={80} onType={(name) => set({ name })} />
+            <Field name={words.howMuch} hint={words.muchHint} value={form.amount} most={40} onType={(amount) => set({ amount })} />
           </div>
           <At at={form.at} onChange={(at) => set({ at })} sure={sure} />
           {form.more ? (
             <>
-              <Field name={words.reason} value={form.reason} most={120} onType={(reason) => set({ reason })} onSave={(reason) => set({ reason })} />
+              <Field name={words.reason} value={form.reason} most={120} onType={(reason) => set({ reason })} />
               {people.value.length > 1 && (
                 <Choice title={words.whoGave} value={form.givenBy || logger} options={people.value.map((one) => ({ value: String(one.number), name: one.name }))} onChange={(who) => set({ givenBy: who === logger ? '' : who })} />
               )}

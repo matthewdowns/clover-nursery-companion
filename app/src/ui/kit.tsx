@@ -51,30 +51,27 @@ export function Toggle({ name, note, on, onChange, disabled = false }: { name: s
 export interface Option<T extends string> {
   value: T
   name: ComponentChildren
-  note?: ComponentChildren
 }
 interface ChoiceProps<T extends string> {
   title?: ComponentChildren
   options: readonly Option<T>[]
   value: T | undefined
   onChange: (value: T) => void
-  list?: boolean // One under the other, with notes. Otherwise they're chips.
   none?: () => void // A tap on the chosen chip takes it back.
 }
-export function Choice<T extends string>({ title, options, value, onChange, list = false, none }: ChoiceProps<T>) {
+export function Choice<T extends string>({ title, options, value, onChange, none }: ChoiceProps<T>) {
   const name = useId()
   return (
     <fieldset class="choice">
       {title && <legend>{title}</legend>}
-      <div class={list ? 'rows' : 'chips'}>
+      <div class="chips">
         {options.map((one) => (
-          <label key={one.value} class={list ? 'row' : undefined}>
+          <label key={one.value}>
             <input
               type="radio" name={name} value={one.value} checked={one.value === value}
               onChange={() => onChange(one.value)} onClick={() => { if (none && one.value === value) none() }}
             />
-            {list ? <span class="name">{one.name}{one.note && <small>{one.note}</small>}</span> : one.name}
-            {list && <Icon name="check" size={22} width={2.4} />}
+            {one.name}
           </label>
         ))}
       </div>
@@ -87,7 +84,8 @@ export function Choice<T extends string>({ title, options, value, onChange, list
 export interface FieldProps {
   name: string
   value: string
-  onSave: (words: string, was: string) => void // When the field is left, and when its sheet closes. `was` stood here before anything was typed.
+  // When the field is left, and when its sheet closes. `was` stood here before anything was typed. Without it, `onType` hears that too.
+  onSave?: ((words: string, was: string) => void) | undefined
   onType?: (words: string) => void // With every letter
   type?: 'text' | 'tel' | 'date'
   most?: number // How many letters fit
@@ -97,7 +95,7 @@ export interface FieldProps {
   first?: boolean // It has the focus when the sheet opens, or when it comes into one that's open.
   whose?: string | undefined // For screen readers, where several have the same name
 }
-export function Field({ name, value, onSave, onType, type = 'text', most = 240, hint, note, long = false, first = false, whose }: FieldProps) {
+export function Field({ name, value, onType, onSave = onType, type = 'text', most = 240, hint, note, long = false, first = false, whose }: FieldProps) {
   const [words, setWords] = useState(value)
   const id = useId()
   const box = useRef<HTMLTextAreaElement & HTMLInputElement>(null)
@@ -113,7 +111,7 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
   const save = () => {
     const { words: is, value, onSave: keep } = latest.current
     if (is === was.current) show()
-    else if (is.trim() !== value.trim()) keep(is.trim(), was.current)
+    else if (is.trim() !== value.trim()) keep?.(is.trim(), was.current)
   }
   useLayoutEffect(() => {
     if (first) box.current!.focus()
@@ -149,11 +147,6 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
 }
 
 // ---- Things to read ----
-
-// A card that stands apart from the rest, for what matters more than the form around it
-export const Card = ({ children, title }: { children: ComponentChildren; title?: string }) => (
-  <section class="card">{title && <h3>{title}</h3>}{children}</section>
-)
 
 // An extension isn't part of the number. The phone waits a moment, and then dials it.
 export const dial = (number: string) => `tel:${number.replace(/(ext[a-z]*\.?|x)\s*(?=\d)|[^\d+*#]/gi, (_, extension) => (extension ? ',' : ''))}`

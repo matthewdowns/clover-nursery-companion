@@ -83,7 +83,7 @@ interface FittedProps {
   hint?: string
   first?: boolean
   whose?: string | undefined
-  onSave: (value: string) => void
+  onSave?: (value: string) => void
   onType?: (value: string) => void
 }
 export const Fitted = ({ value, hint, ...rest }: FittedProps) => (

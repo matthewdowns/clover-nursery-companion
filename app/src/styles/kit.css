@@ -33,8 +33,6 @@ legend { padding: 0; }
 .choice { position: relative; } /* Or the hidden inputs below would make the whole dialog scroll. */
 .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .choice label { cursor: pointer; }
-.choice .row > .icon { color: var(--sheet-ink); opacity: 0; }
-.choice .row:has(:checked) > .icon { opacity: 1; }
 .choice .chips { justify-content: flex-start; }
 .chips :is(button[aria-pressed=true], label:has(:checked)) { background: var(--chief); color: var(--chief-ink); }
 
@@ -60,9 +58,6 @@ legend { padding: 0; }
 .half { display: inline-flex; align-items: center; justify-content: center; gap: 5px; align-self: center; min-height: 44px; min-width: 56px; padding: 0 11px 0 14px; margin-left: 6px; border-radius: 22px; background: var(--line); font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; }
 [data-size=large] .half { padding: 0 8px; font-size: 26px; }
 
-.card { padding: 16px 18px; border-radius: var(--corner); background: color-mix(in srgb, var(--fed) 16%, var(--sheet)); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
-.sheet .card h3 { padding: 0 0 6px; font-weight: 700; color: inherit; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
-.card > * + * { margin-top: 10px; }
 .call { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
 .call > :not(.icon) { min-width: 0; overflow-wrap: anywhere; }
 .call small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); opacity: .88; }

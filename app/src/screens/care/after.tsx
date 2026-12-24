@@ -79,7 +79,7 @@ function New() {
       <Fields key={number} is={{ ...is, next }} put={put}>
         <Sizes typed={is.typed} onType={(typed) => put({ typed })} />
         <fieldset disabled={!measured}>
-          <Field name={words.percentile(percentileOf(sizes ?? {}))} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
+          <Field name={words.percentile(percentileOf(sizes ?? {}))} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
         </fieldset>
       </Fields>
     </Sheet>
@@ -111,7 +111,7 @@ function Change({ old }: { old: Entry<'visit'> }) {
 
 type Written = Pick<Draft, 'said' | 'who' | 'next' | 'at'>
 function Fields({ is, put, children: before }: { is: Written; put: (part: Partial<Written>) => void; children: ComponentChildren }) {
-  const field = (part: 'said' | 'who' | 'next') => ({ value: is[part] ?? '', onType: (words: string) => put({ [part]: words }), onSave: (words: string) => put({ [part]: words }) })
+  const field = (part: 'said' | 'who' | 'next') => ({ value: is[part] ?? '', onType: (words: string) => put({ [part]: words }) })
   return (
     <>
       {before}

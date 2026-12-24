@@ -208,7 +208,7 @@ function Ways({ ways, way, years, least, date, put }: Omit<ReturnType<typeof ope
           onInput={(e) => put({ years: e.currentTarget.valueAsNumber })}
         />
       )}
-      {way === 'date' && <Field type="date" name={say.day} value={date} onType={(value) => put({ date: value })} onSave={(value) => put({ date: value })} />}
+      {way === 'date' && <Field type="date" name={say.day} value={date} onType={(value) => put({ date: value })} />}
     </div>
   )
 }

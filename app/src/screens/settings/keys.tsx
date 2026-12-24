@@ -135,7 +135,7 @@ function New({ of }: { of: Way }) {
     <Sheet title={thing} kind="settings" foot={foot}>
       <p class="aside">{reached.value ? takes : needsClover}</p>
       {reached.value && <p class="aside">{first}</p>}
-      {isOther && <Fitted name={words.name} hint={words.hint} value={name} onSave={setName} onType={setName} />}
+      {isOther && <Fitted name={words.name} hint={words.hint} value={name} onType={setName} />}
       <Can of={thing} may={may} onChange={setMay} />
       {inSteps(thing) && <p class="aside">{words.here}</p>}
     </Sheet>

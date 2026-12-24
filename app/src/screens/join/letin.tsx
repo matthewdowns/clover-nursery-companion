@@ -34,7 +34,7 @@ export function Rights({ wish, onChange, name, isIn }: { wish: Wish; onChange: (
   const [sees, never] = words.helperSees(name ?? (wish.name.trim() || undefined), wish.may.includes('notes'))
   return (
     <>
-      {!name && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
+      {!name && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} first />}
       <fieldset class="choice">
         <legend>{words.canLog(name ?? wish.name.trim())}</legend>
         <div class="chips">
