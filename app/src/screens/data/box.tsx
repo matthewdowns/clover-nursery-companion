@@ -26,7 +26,7 @@ export const lamps = (): readonly FlowerName[] => {
 }
 export const lampAt = { left: 'translate(-22.6 46.5)', right: 'translate(22.6 46.5)' } as const
 
-const isOff = (side: FlowerName) => clover.state.value.now?.lights?.flowers[side]?.scene === 'off'
+const isOff = (side: FlowerName) => clover.state.value.now?.lights?.flowers[side]?.showing === 0
 const Lamp = ({ side, light, dark }: { side: FlowerName; light: string; dark: boolean }) => (
   <g class={`glow glow-${side} ${dark || !lamps().includes(side) ? 'dark' : ''}`} transform={lampAt[side]}>
     <radialGradient id={light}><stop stop-color="currentColor" stop-opacity=".62" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>

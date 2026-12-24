@@ -34,7 +34,7 @@ export function phoneName(name: string) {
 
 // What a parent ticks, and the kinds that it stands for
 export const mays = {
-  feeds: ['breast', 'bottle', 'tube', 'solids'], diapers: ['diaper'], sleep: ['sleep'], notes: ['note', 'custom'], medicine: ['medicine', 'temperature'], baths: ['bath', 'tummy'], lights: ['lights'],
+  feeds: ['breast', 'bottle', 'tube', 'solids'], diapers: ['diaper'], sleep: ['sleep'], notes: ['note'], custom: ['custom'], medicine: ['medicine', 'temperature'], baths: ['bath', 'tummy'], lights: ['lights'],
 } satisfies Record<string, (Kind | 'lights')[]>
 export type May = keyof typeof mays
 

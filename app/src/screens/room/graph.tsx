@@ -6,7 +6,7 @@ import { clamp, lerp } from '../../look/day.ts'
 import { clover, family, local, look, night, now, time as light } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
-import { lastHeard, markSay, measureWords, readingSay, sinceSay, type Band, type Range } from '../../words/room.ts'
+import { firstHeard, lastHeard, markSay, measureWords, noneYet, readingSay, type Band, type Range } from '../../words/room.ts'
 import { drawAir } from './draw.ts'
 import { pasts } from './history.ts'
 import { air, began, picked, pieceOf, range, reading, rest, span, timeOf } from './reading.ts'
@@ -110,7 +110,8 @@ export function Graph() {
   const marker = reading.value ?? rest.value
   const piece = pieceOf(picked.value)
   const note = reading.value !== undefined ? timeOf(marker)
-  : air.value.is === 'silent' || air.value.is === 'old' ? lastHeard(marker, now.value, local.value) : undefined
+  : air.value.is === 'silent' || air.value.is === 'old' ? lastHeard(marker, now.value, local.value)
+  : pasts.value[range.value]?.temperatureC.every((value) => value === null) ? noneYet : undefined
   const noted = note ? marker : began.value ?? marker
   return (
     <div class="aircurve">
@@ -124,7 +125,7 @@ export function Graph() {
         onKeyDown={key} onBlur={() => home()}
       />
       {(note || began.value) && (
-        <p class="readat"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? sinceSay(noted, range.value, local.value)}</b></p>
+        <p class="readat"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? firstHeard(noted, range.value, local.value)}</b></p>
       )}
       <p class="axis" aria-hidden="true">
         {marksIn(span.value, range.value, clover.zone.value).filter((utc) => k(utc) > 7 && k(utc) < 93).map((utc) => (

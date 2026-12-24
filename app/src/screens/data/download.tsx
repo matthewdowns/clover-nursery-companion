@@ -1,11 +1,12 @@
 // The files somebody can keep: every entry, the same as a spreadsheet, and the photos on this phone
 import { useEffect, useState } from 'preact/hooks'
 import { several, whose } from '../../children.ts'
-import { ApiError, readBackup, type Entry } from '../../core/index.ts'
+import { ApiError, readBackup, type Entry, type PhoneBackup } from '../../core/index.ts'
 import { child, clover, items, local, nameOf, now } from '../../state.ts'
 import { packPhotos } from '../../ui/photos.tsx'
 import { saveFile } from '../../ui/save.ts'
-import { dataWords, downloading, handed, lostBefore } from '../../words/data.ts'
+import { dataWords, downloading, handed, lostBefore, notInIt } from '../../words/data.ts'
+import { sentences } from '../../words/entries.ts'
 import { logged } from './days.ts'
 import { tableOf } from './table.ts'
 
@@ -22,7 +23,7 @@ interface Download {
   start: () => Promise<void> // Once it's made, it's only handed over again.
 }
 
-function useFile(make: (onProgress: (part: number) => void) => Promise<File | null>, sorry: string): Download {
+function useFile(what: string, make: (onProgress: (part: number) => void) => Promise<File | null>, sorry: string): Download {
   const [part, setPart] = useState<number>()
   const [made, setMade] = useState<File>()
   const [failed, setFailed] = useState(false)
@@ -43,20 +44,22 @@ function useFile(make: (onProgress: (part: number) => void) => Promise<File | nu
     }
     setPart(undefined)
   }
-  return { part, made, at, say: failed ? sorry : made ? handed(made.name, made.file.size, made.note) : '', start }
+  return { part, made, at, say: failed ? sorry : made ? handed(what, made.name, made.file.size, made.note) : '', start }
 }
 
-// From Clover. Or from this phone's copy, if `own` says so or Clover can't read its records any more.
+// From Clover. What isn't synced is only on this phone, so its own copy is the better one then, if it has all the rest
+// too. It's also what there is if `own` says so, or if Clover can't read its records any more.
 async function everything(own: boolean, onProgress: (part: number) => void): Promise<File | null> {
-  if (!own) {
+  if (!own) await clover.sync.poke('changes')
+  const copy = await clover.copyBackup()
+  if (!own && !(copy?.unsent && copy.whole)) {
     try {
       const it = await clover.backup({ onProgress })
-      return { ...it, note: it.missing ? lostBefore(it.missing, local.value) : '' }
+      return { ...it, note: sentences(!!it.missing && lostBefore(it.missing, local.value), !!copy?.unsent && notInIt(copy.unsent, local.value)) }
     } catch (error) {
       if (!(error instanceof ApiError) || error.code !== 'damaged') throw error
     }
   }
-  const copy = await clover.copyBackup()
   return copy && { ...copy, note: copy.whole ? '' : dataWords.onlyCopy }
 }
 const isApart = () => {
@@ -64,12 +67,18 @@ const isApart = () => {
   return link === 'away' || records === 'other' || records === 'erasing'
 }
 
-export const useEverything = () => ({ own: isApart(), ...useFile((onProgress) => everything(isApart(), onProgress), dataWords.failed) })
+// An app on an iPhone's Home Screen can't save a file by itself: nothing happens, or there's no way back from the page
+// that shows it.
+export const cantSave = !!(navigator as { standalone?: boolean }).standalone
+// How many entries a backup won't have, because they're only here
+export const leftOut = (copy: PhoneBackup | undefined) => (copy && (cantSave || !(copy.whole || isApart())) ? copy.unsent : 0)
+
+export const useEverything = () => ({ own: isApart(), ...useFile(dataWords.backup, (onProgress) => everything(isApart(), onProgress), dataWords.failed) })
 
 const today = () => new Date((clover.now() + clover.zone.value.offsetAt(clover.now())) * 1000).toISOString().slice(0, 10)
 
 export function useTable() {
-  return useFile(async (onProgress) => {
+  return useFile(dataWords.table, async (onProgress) => {
     const it = await everything(isApart(), onProgress)
     const read = it && (await readBackup(it.file))
     if (!read?.ok) return null
@@ -82,7 +91,7 @@ export function useTable() {
 export function usePhotos() {
   useEffect(() => void clover.photos.open(), [])
   const names = [...(clover.photos.names.value ?? [])]
-  return { n: names.length, ...useFile(async () => ({ file: await packPhotos(names), name: `clover-photos-${today()}.zip` }), dataWords.noPhotos) }
+  return { n: names.length, ...useFile(dataWords.photos, async () => ({ file: await packPhotos(names), name: `clover-photos-${today()}.zip` }), dataWords.noPhotos) }
 }
 
 interface Props {

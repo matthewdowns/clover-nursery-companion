@@ -2,7 +2,7 @@
 import type { FlowerColour, FlowerShape, WayToFeed } from '../core/index.ts'
 import type { Length, May, Stop } from '../screens/join/rules.ts'
 import { daysBetween } from '../day/line.ts'
-import { together } from './children.ts'
+import { of, together } from './children.ts'
 import { clockTime, monthDay, type Local } from './time.ts'
 
 export const back = 'Back'
@@ -39,9 +39,8 @@ export const hadOne = 'Restore from a backup'
 export const pickFlower = 'Choose your flower'
 export const flowerWhy = 'It’s shown next to what you log'
 export const thisOne = 'Continue'
-export const lookUp = 'The box shows this color now'
+export const lookUp = 'The box shows this color for 10 seconds'
 export const noLights = 'My box has no lights'
-export const withLights = 'My box has lights'
 export const colourNames: Record<FlowerColour, string> = {
   marigold: 'Marigold', peony: 'Peony', iris: 'Iris', cornflower: 'Cornflower', buttercup: 'Buttercup', sage: 'Sage',
 }
@@ -60,6 +59,7 @@ export const babysName = 'Baby’s name'
 export const here = 'Already born'
 export const addBirth = 'Add birth date'
 export const birth = 'Birth details'
+export const hasCome = (name: string) => `Has ${name || 'your baby'} been born?`
 export const waiting = 'Not born yet'
 export const twins = 'Add twin'
 export const justOne = 'Remove twin'
@@ -70,7 +70,7 @@ export const firstBorn = 'Enter the older twin first'
 const them = (name: string, two = false) => (two ? 'them' : name || 'the baby')
 export const whenBorn = (name: string, two = false) => (two || !name ? 'Birth date' : `${name}’s birth date`)
 export const bornWhy = 'Used to show their age and what to expect'
-export const dueWhy = 'You can add the birth date later on Today'
+export const dueWhy = 'The app counts down to it. After the birth, you can add the birth date on the app’s first page.'
 export const whenDue = (name: string, two = false) => (two || !name ? 'Due date' : `${name}’s due date`)
 export const bothOld = (age: string) => (/^\d/.test(age) ? `Both ${age} old` : `Both ${age.toLowerCase()}`)
 export const theOne = (nth: number) => (nth ? 'Baby 2' : 'Baby 1')
@@ -94,6 +94,9 @@ export const add = (name: string) => `Add ${name || 'person'}`
 export const theirName = 'Their name'
 export const justMe = 'Skip'
 export const justUs = 'Continue'
+export const changeName = (name: string) => `Change ${of(name)} name`
+export const saveName = 'Save name'
+export const cancel = 'Cancel'
 export const wasAdded = (names: readonly string[]) => `${together(names)} ${names.length > 1 ? 'were' : 'was'} added. After setup, add their ${names.length > 1 ? 'phones' : 'phone'} in Settings.`
 
 export const howFed = (name: string, waits: boolean, two = false) =>
@@ -118,11 +121,12 @@ export const number = 'Phone number'
 export const keep = 'Save'
 
 export const shouldGlow = 'Light during feeds'
-export const glowWhy = 'When you feed on the left, the left light turns on, dim and orange. For a bottle, both do.'
+export const glowWhy = 'While you breastfeed, the light on that side is on, dim and orange. It goes off when the feed ends.'
 export const glowFailed = 'Not saved. The Clover box didn’t respond. Try again.'
 export const yesGlow = 'Use the light'
 export const stayDark = 'Not now'
 export const showMe = 'Show it on the box'
+export const wasShown = 'The lights on the box turned on for 5 seconds'
 
 export const truths = 'Before you start'
 export const theTruths: [truth: string, more: string][] = [
@@ -139,17 +143,17 @@ export const notKept = 'Not saved. The Clover box is offline. Try again.'
 export const whoIsThere = 'Use Clover on this phone'
 export const joinWhy = 'Type your name. A parent then approves this phone.'
 export const askToJoin = 'Ask for access'
-export const haveCode = 'I have a code'
+export const haveCode = 'I have an 8-digit code'
 
 export const typeCode = 'Enter the code'
 export const code = 'Code'
 export const eightDigits = '8 digits'
-export const newCode = 'It’s on the page where you connected the Clover box to your home Wi-Fi'
+export const newCode = 'The person who connected the Clover box to your home Wi-Fi saw this code at the end. It works once, for 10\u00a0minutes.'
 export const helperCode = 'A parent can create one in Clover’s Settings, under People and phones'
-export const wrongCode = (isNew: boolean) => (isNew ? 'Wrong code, or it has expired. Check it on the page where you connected the Clover box to your home Wi-Fi.' : 'Wrong code, or it was already used. Check the digits, or ask a parent for a new code.')
+export const wrongCode = (isNew: boolean) => (isNew ? 'Wrong code, or it’s more than 10\u00a0minutes old. Check it with the person who connected the Clover box to your home Wi-Fi, or get a new one.' : 'Wrong code, or it was already used or has expired. Check the digits, or ask a parent for a new code.')
 export const noCode = 'I don’t have the code'
 export const getCode = 'Get a new code'
-export const getCodeWhy = 'A code works once, for 10\u00a0minutes. The Clover box can make a new one. Plug it in, then:'
+export const getCodeWhy = 'A code works once, for 10\u00a0minutes. The Clover box can make a new one, and everything on it stays. Plug it in, then:'
 export const codeThere = 'The page shows a new code. Then connect this phone to your home Wi-Fi again.'
 export const nameFirst = 'Type your name first'
 export const theirsFirst = 'Type their name first'
@@ -190,16 +194,20 @@ export const someoneElse = 'My name isn’t on the list'
 // ---- On a parent's phone ----
 
 export const letSomeoneIn = 'Add phone'
-export const waysIn = (either: boolean) => [
-  'Connect the other phone to your home Wi-Fi.', `Scan this code with its camera, or open ${either ? 'one of these addresses' : 'this address'} in its browser.`,
-  `There, tap “${askToJoin}”.`, 'Here, approve it and choose what they can do.',
+export const letInFor = (name: string) => `Add a phone for ${name}`
+// `name` is whose it is, if that's known.
+export const waysIn = (either: boolean, name = '') => [
+  `Connect ${name ? `${name}’s` : 'the other'} phone to your home Wi-Fi.`, `Scan this QR code with its camera, or open ${either ? 'one of these addresses' : 'this address'} in its browser.`,
+  `There, ${name && `type “${name}” and `}tap “${askToJoin}”.`, name ? `Here, tap “${letThemIn}”.` : 'Here, approve it and choose what they can do.',
 ]
-export const sameAddress = 'Always use the same address on that phone. It’s signed in only there.'
+export const staysTheirs = (name: string) => `${name}’s entries stay. What’s logged on the new phone is added to them.`
+export const sameAddress = (either: boolean) => (either ? 'Save one of these two addresses on that phone and always open that one. At the other, it has to ask for access again.' : 'Save this address on that phone')
 export const orAddress = (address: string) => `or ${address}`
-export const helperNeeds = 'Invite a helper with a code'
-export const helperWhy = 'With a code, a helper’s phone needs no approval, also when you’re not there'
+export const helperNeeds = 'Invite a helper with an 8-digit code'
+export const helperWhy = 'With an 8-digit code, a helper’s phone doesn’t have to be approved, even when you’re not there'
 
 export const wantsIn = (name: string) => `${name} asks for access`
+export const showAsk = (name: string) => `Show ${of(name)} request for access`
 export const theseWords = 'Approve if the other phone shows the same two words'
 export const letThemIn = 'Approve'
 export const dont = 'Decline'
@@ -214,17 +222,26 @@ export const invite = 'Invite a helper'
 export const helperCan = 'Can log what you choose next'
 export const asHelper = (name: string) => `Approve ${name} as a helper`
 export const isIn = (name: string) => `${name} has access now`
+export const isOut = (name: string) => `${of(name)} request was declined`
+export const afterAll = 'The phone that asked has no access. If you want to let it in after all, tap “Ask again” on it.'
 
 export const canLog = (name: string) => `${name || 'The helper'} can log and change`
-export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }
-export const helperSees = (name: string) => `${name || 'The helper'} always sees the room, contacts, care notes, and the last feed, diaper, sleep and medicine, but not letters, photos or your notes`
+export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', custom: 'Your own types', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }
+export const helperSees = (name = 'The helper', notes: boolean) => [
+  `${name} always sees: the temperature and air in the room, the phone numbers for helpers, the care notes, and the last feed, diaper, sleep and medicine.`,
+  `${name} never sees: letters, photos and ${notes ? 'notes that somebody else wrote' : 'your notes'}.`,
+] as const
+export const careNotes = 'Write care notes'
 export const howLong = (name: string) => `${name ? `${name}’s access` : 'Access'} ends`
+export const howLongNow = (name: string) => `Change when ${name}’s access ends`
+export const everyDay = (ends: boolean) => `Access is for every day${ends ? ' until it ends' : ''}`
 // `morning` is when the family's next day begins.
 export const lengths: Record<Length, (morning: string) => string> = { day: (morning) => `Tomorrow, ${morning}`, week: () => 'In 1 week', open: () => 'Never' }
 export const makeCode = 'Create code'
 export const codeFor = (name: string) => `${name}’s code`
-export const howToUse = (name: string, address: string) => `On your home Wi-Fi, scan this with ${name}’s phone, or open ${address} on it and enter the code`
+export const howToUse = (name: string, address: string) => `On your home Wi-Fi, scan the QR code with ${name}’s phone, or open ${address} on it and enter the 8-digit code`
 export const codeEnds = (last: string) => `The code works once and expires ${last}`
+export const seeAgain = (name: string) => `To see it again on this phone, open ${name} under Settings, People and phones`
 export const accessEnds = (name: string, ends: string) => (ends ? `${name}’s access ends ${ends}` : `${name}’s access doesn’t end by itself`)
 export const leadsTo = (address: string) => `QR code for ${address}`
 export const done = 'Done'
@@ -244,5 +261,5 @@ export const whatTime = 'time'
 export const weightIn = { lb: 'Weight in pounds', oz: 'and ounces', kg: 'Weight in kilograms' }
 export const lengthIn = { in: 'Length in inches', cm: 'Length in centimeters' }
 export const dayIsEnough = 'Time, weight and length are optional'
-export const toCome = 'This date is in the future'
+export const toCome = (what: 'date' | 'time') => `This ${what} is in the future`
 export const cantRead = 'Enter a valid weight or length'

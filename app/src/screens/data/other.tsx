@@ -3,10 +3,10 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { clover, local, setEmptied } from '../../state.ts'
 import { back, swap } from '../../ui/route.ts'
-import { dataWords, otherWords, photosToo, restoreWords, stillHas, stillWaiting } from '../../words/data.ts'
+import { again, otherWords, photosToo, restoreWords, stillHas, stillWaiting } from '../../words/data.ts'
 import { Join } from '../join/index.tsx'
 import { Unlit } from './box.tsx'
-import { Filling, useEverything, usePhotos } from './download.tsx'
+import { cantSave, Filling, useEverything, usePhotos } from './download.tsx'
 import { Emptied } from './emptied.tsx'
 import { Hold } from './hold.tsx'
 import { Days, useCopy } from './picture.tsx'
@@ -92,16 +92,16 @@ function Another({ onPut }: { onPut: () => void }) {
     )
   }
   const has = stillHas(all.length, local.value)
-  const aside = file.say || photos.say || (unsent ? stillWaiting(unsent, local.value) : '')
+  const aside = file.say || photos.say || (unsent && !cantSave ? stillWaiting(unsent, local.value) : '')
   return (
     <OnPage
       say={say} more={copy && `${different ? '' : `${otherWords.erasedMore} `}${has} ${different ? otherWords.differentMore : otherWords.againMore}`}
       foot={
         <>
           <button class="wide chief" onClick={onPut}>{different ? otherWords.back : otherWords.again}</button>
-          {file.made && photos.n > 0 && !photos.made
+          {cantSave ? null : file.made && photos.n > 0 && !photos.made
             ? <Filling chief={false} part={photos.part} name={photosToo(photos.n)} onClick={() => void photos.start()} />
-            : <Filling chief={false} part={file.part} name={file.made ? dataWords.again : otherWords.download} onClick={() => void file.start()} />}
+            : <Filling chief={false} part={file.part} name={file.made ? again(otherWords.download) : otherWords.download} onClick={() => void file.start()} />}
           <button class="quiet" onClick={() => setLeaving(true)}>{otherWords.fresh}</button>
         </>
       }

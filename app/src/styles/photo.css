@@ -1,5 +1,5 @@
 .photo { position: relative; display: grid; aspect-ratio: var(--ratio); overflow: hidden; border-radius: 14px; background: color-mix(in srgb, currentColor 9%, transparent); }
-.photo img { width: 100%; height: 100%; object-fit: cover; animation: appear .3s; }
+.photo img { width: 100%; height: 100%; object-fit: cover; -webkit-touch-callout: default; animation: appear .3s; } /* Holding a finger on it saves it, where the app can't. */
 .photo.elsewhere { place-content: center; padding: 12px; text-align: center; text-wrap: balance; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); }
 /* A bright picture would light up a dark room, so at night it's seen by the look's own small light, and on a red night in red alone.
    `.choose` is where one is picked. */

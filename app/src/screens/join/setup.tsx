@@ -2,7 +2,7 @@
 import { untracked, useComputed, useSignalEffect } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
-import { child, children, clover, me, people, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
+import { breastfeeds, child, children, clover, me, people, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { open, place } from '../../ui/route.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
@@ -69,7 +69,7 @@ function Questions({ again }: { again: boolean }) {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
     return [...(first || !mine.value?.name ? ['name'] : []), 'flower', 'look', ...(first ? about : [])]
   })
-  const asks = all.filter((one) => one !== 'glow' || wall.value)
+  const asks = all.filter((one) => one !== 'glow' || (wall.value && breastfeeds.value))
   const [onIPhone] = useState(() => !!safari())
   const [start] = useState(() => settingUp.value ?? (onIPhone && !again ? 'home' : asks.find((one) => !answered[one]?.()) ?? asks[0]!))
   useWay(start)

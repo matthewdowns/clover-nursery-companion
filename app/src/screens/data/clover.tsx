@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { clover, local, now } from '../../state.ts'
 import { Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { cloverWords, illSay, strength, updateWords, versionSay } from '../../words/clover.ts'
+import { cloverWords, illSay, restartedAt, strength, updateWords, versionSay } from '../../words/clover.ts'
 import { useAsked } from './asked.ts'
 import { Box, lamps, type Glow } from './box.tsx'
 import { ills, stopped, type Health, type Ill } from './health.ts'
@@ -27,11 +27,16 @@ export const CloverItself = ({ id }: { id: string }) => (id === 'update' ? <Upda
 
 function Doing() {
   const [asked, setAsked] = useState<number>() // How long it had been on when it was asked to restart
+  const [back, setBack] = useState<number>() // When it was back
   const [deaf, setDeaf] = useState(false)
   const [inside, setInside] = useState(false)
   const restarting = asked !== undefined
   const health = useAsked(clover.api.health, restarting ? 1000 : 5000).said as Health | undefined
-  useEffect(() => { if (restarting && health && health.upSeconds < asked) setAsked(undefined) }, [health])
+  useEffect(() => {
+    if (!restarting || !health || health.upSeconds >= asked) return
+    setAsked(undefined)
+    setBack(now.value)
+  }, [health])
   useEffect(() => {
     const timer = setTimeout(() => setAsked(undefined), longest)
     return () => clearTimeout(timer)
@@ -60,7 +65,7 @@ function Doing() {
   const bare = !!here && (inside || first === 'parts')
   return (
     <Telling
-      say={say} more={deaf ? cloverWords.deaf : more}
+      say={say} more={deaf ? cloverWords.deaf : back && !restarting ? restartedAt(back, more, local.value) : more}
       foot={act && <button class={`wide ${first === 'away' ? '' : 'chief'}`} onClick={does[first!] ?? (() => open('data'))}>{act}</button>}
     >
       <div class={`clover-wall ${inside && bare ? 'tall' : ''}`}>
@@ -77,6 +82,7 @@ function Doing() {
           {act !== cloverWords.restart && <button class="wide" onClick={restart}>{cloverWords.restart}</button>}
         </div>
       )}
+      {here && <p class="tells">{cloverWords.restartKeeps}</p>}
     </Telling>
   )
 }

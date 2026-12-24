@@ -10,7 +10,7 @@ export const more = {
 export const crying = 'Crying'
 
 export const thingNames = {
-  pump: 'Pump', solids: 'Solids', medicine: 'Medicine', temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', photo: 'Photo', heart: 'Heart',
+  pump: 'Pump', solids: 'Solids', medicine: 'Medicine', temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', photo: 'Photo', heart: 'Heart', growth: 'Weight and length',
 } as const satisfies Partial<Record<Kind, string>>
 
 // What a tap does: it logs, it starts or ends a timer, or it opens a page

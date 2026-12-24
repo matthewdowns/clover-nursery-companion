@@ -79,7 +79,7 @@ async function hold(one: Handset, name: string) {
 
 async function erase(one: Handset) {
   await goTo(one, 'startover')
-  await tap(one, 'Continue without a backup')
+  await tap(one, 'Continue to erase without a backup')
   await tap(one, 'Tap instead of holding')
   await one.page.waitForTimeout(900) // Until then it's deaf, so that two quick taps erase nothing.
   await tap(one, 'Erase all data')
@@ -109,7 +109,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await sees(robin, /Diaper just now/)
   const later = (await book(api)).filter((one) => !before.includes(one))
   assert.equal(later.length, 1)
-  await tap(robin, 'Continue')
+  await tap(robin, 'Continue to erase')
   await sees(robin, /Erase all data/)
   await hold(robin, 'Hold to erase all data')
   await sees(robin, /The Clover box was reset All data/, 30_000)
@@ -407,7 +407,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await tap(jo, 'Back')
   await sees(jo, /Use Clover on this phone/)
   await moment(jo)
-  await tap(jo, 'I have a code')
+  await tap(jo, 'I have an 8-digit code')
   await sees(jo, /Enter the code/)
   await moment(jo)
   await tap(jo, 'Back')

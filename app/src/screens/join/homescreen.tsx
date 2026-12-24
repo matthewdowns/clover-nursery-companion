@@ -32,9 +32,9 @@ export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void })
       <div class="body">
         <p class="aside" role="status">{tapped ? onlyPictures : tapThese}</p>
         <ol class="apple" onClick={() => setTapped(true)}>
-          <li class="key bar"><Bar version={version} /></li>
-          {version > 25 && <li class="key"><Item name={apples.share}>{share}</Item></li>}
-          <li class="key"><Item name={apples.add}>{add}</Item></li>
+          <li class="tap bar"><Bar version={version} /></li>
+          {version > 25 && <li class="tap"><Item name={apples.share}>{share}</Item></li>}
+          <li class="tap"><Item name={apples.add}>{add}</Item></li>
           <li class="placed"><Mark />{appName}</li>
         </ol>
       </div>

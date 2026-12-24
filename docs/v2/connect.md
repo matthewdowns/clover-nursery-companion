@@ -19,7 +19,7 @@ Clover connects to all of them on your home network, without a cloud or an accou
 
 1. Open **Settings**, then **People and phones**, then **Connect other apps and devices**.
 2. Tap **Siri**. What it needs is selected already.
-3. Tap **Set up Siri**. The next page has the steps below, with a button to copy each text you paste. You can go to the other app and come back. The key in these steps is shown until you close Clover on this phone.
+3. Tap **Set up Siri**. The next page has the steps below, with a button to copy each text you paste. You can go to the other app and come back. The key in these steps is shown until you close Clover on this phone. After that, **Setup instructions** on the same page can create a new one.
 
 **Then create the shortcut** in the **Shortcuts** app, which comes with the iPhone:
 
@@ -49,16 +49,16 @@ Touch and hold **Wet diaper**, tap **Duplicate**, and give the copy a name. Then
 
 | Shortcut | Instead of `wet` | What it does |
 | --- | --- | --- |
-| Dirty diaper | `dirty` | |
-| Wet and dirty | `both` | |
-| Bottle | `bottle` | Logs the same amount as last time |
-| Feed | `feed` | Starts a feed on the next side, or ends the feed that's running. If Wren is bottle-fed, it logs a bottle |
-| Feed left, Feed right | `left`, `right` | Starts a feed on this side, or switches to it |
-| End feed | `stop` | |
-| Sleep | `sleep` | Starts or ends sleep |
-| Asleep, Awake | `asleep`, `awake` | Asleep starts sleep, and Awake ends it |
-| Pump | `pump` | Starts or ends pumping. The key needs **Pump** |
-| Bath, Tummy time | `bath`, `tummy` | The key needs **Bath** and **Tummy time** |
+| **Dirty diaper** | `dirty` | |
+| **Wet and dirty** | `both` | |
+| **Bottle** | `bottle` | Logs the same amount as last time |
+| **Feed** | `feed` | Starts a feed on the next side, or ends the feed that's running. If Wren is fed by bottle or by tube, it logs one of those |
+| **Feed left**, **Feed right** | `left`, `right` | Starts a feed on this side, or switches to it |
+| **End feed** | `stop` | |
+| **Sleep** | `sleep` | Starts or ends sleep |
+| **Asleep**, **Awake** | `asleep`, `awake` | Asleep starts sleep, and Awake ends it |
+| **Pump** | `pump` | Starts or ends pumping. The key needs **Pump** |
+| **Bath**, **Tummy time** | `bath`, `tummy` | The key needs **Bath** and **Tummy time** |
 
 - **Another amount:** under `what`, add a **Number** field with `oz` on the left, or `ml`, and the amount on the right.
 - **A second child:** add a **Text** field with `child` on the left and the name on the right. Without it, the entry is for the first child. With twins, make one shortcut for each, such as `Wet diaper for Lark`. If you have more than one child, the answer says which one it logged for.
@@ -76,12 +76,12 @@ The last word of the URL is the topic:
 
 | Shortcut | Word |
 | --- | --- |
-| When did Wren last eat | `feed` |
-| When was Wren last changed | `diaper` |
-| Is Wren asleep | `sleep` |
-| What medicine did Wren have | `medicine` |
-| How was the day | `day` |
-| How is the nursery | `room`. The key needs **Room data** |
+| **When did Wren last eat** | `feed` |
+| **When was Wren last changed** | `diaper` |
+| **Is Wren asleep** | `sleep` |
+| **What medicine did Wren have** | `medicine` |
+| **How was the day** | `day` |
+| **How is the nursery** | `room`. The key needs **Room data** |
 
 ### Tell Clover
 

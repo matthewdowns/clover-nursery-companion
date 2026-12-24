@@ -9,7 +9,7 @@ import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../
 import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
 import { feelForWarmth } from '../../src/words/health.ts'
 import {
-  airNow, airSay, backThen, bandSay, changedAt, figure, graphSay, lampSay, limitSay, markSay, neither, readingSay, silentSay, sinceSay, stretchSay, timeSay,
+  airNow, airSay, backThen, bandSay, behindSay, changedAt, endsSay, figure, firstHeard, graphSay, lampSay, limitSay, listTitle, markSay, neither, readingSay, silentSay, stretchSay, timeSay,
 } from '../../src/words/room.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -31,9 +31,9 @@ const say = (room: Partial<Room>, local = us, reached = true, later = 0) => airS
 test('one sentence answers how the room is', () => {
   assert.equal(say({}).big, 'Room 71 °F\nFresh air')
   assert.equal(say({}, uk).big, 'Room 21.6 °C\nFresh air')
-  assert.equal(say({ temperatureC: good(24) }).big, 'Room 75 °F\nAbove your range')
-  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, 'the suggested').big, 'Room 75 °F\nAbove the suggested range') // Nobody has said what they like yet.
-  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Room 64 °F\nBelow your range', outside: 'below' })
+  assert.equal(say({ temperatureC: good(24) }).big, 'Room 75 °F\nAbove your limit')
+  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, 'the suggested').big, 'Room 75 °F\nAbove the suggested limit') // Nobody has said what they like yet.
+  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Room 64 °F\nBelow your limit', outside: 'below' })
   assert.equal(say({ stuffy: true, co2Ppm: good(1480) }).big, 'Room 71 °F\nStuffy')
   assert.match(say({ stuffy: true, co2Ppm: good(1480) }).more!, /Open a window or a door\.$/)
   assert.deepEqual([say({ stuffy: true, temperatureC: good(24) }).big, say({ stuffy: true, temperatureC: good(17) }).big], ['Room 75 °F\nStuffy and warm', 'Room 63 °F\nStuffy and cool'])
@@ -77,11 +77,17 @@ test('figures are as exact as their sensor', () => {
 })
 
 test('words around the picture', () => {
-  assert.deepEqual([graphSay('temperatureC', 'day'), graphSay('co2Ppm', 'week')], ['Temperature, last 24 hours', 'CO₂, last 7 days'])
-  assert.equal(bandSay('temperatureC', band, us), 'Your range: 68 to 72\u00a0°F')
-  assert.equal(bandSay('temperatureC', band, uk), 'Your range: 20 to 22.2\u00a0°C')
-  assert.equal(bandSay('temperatureC', band, us, 'the suggested'), 'The suggested range: 68 to 72\u00a0°F')
-  assert.equal(bandSay('temperatureC', band, us, 'the family’s'), 'The family’s range: 68 to 72\u00a0°F')
+  assert.deepEqual([graphSay('temperatureC', 'day', us), graphSay('co2Ppm', 'week', us)], ['Temperature, last 24 hours', 'CO₂, last 7 days'])
+  const first = Date.parse('2026-12-09T05:00Z') / 1000
+  assert.deepEqual([graphSay('temperatureC', 'year', us, first), listTitle('year', us, first), listTitle('year', us)], ['Temperature since Dec 9', 'Room since Dec 9', 'Room, last 12 months'])
+  assert.equal(endsSay('temperatureC', [20.6, 21.9], 'day', us), 'Lowest 69 °F, highest 71 °F')
+  assert.equal(endsSay('temperatureC', [20.6, 20.6], 'week', us), 'Lowest and highest 69 °F')
+  assert.equal(endsSay('co2Ppm', [512, 1104], 'year', us), 'Daily averages: lowest 510 ppm, highest 1,100 ppm')
+  assert.deepEqual([behindSay(1), behindSay(3)], ['Behind it: the day before', 'Behind it: the 3 days before'])
+  assert.equal(bandSay('temperatureC', band, us), 'Your limits: 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, uk), 'Your limits: 20 to 22.2\u00a0°C')
+  assert.equal(bandSay('temperatureC', band, us, 'the suggested'), 'The suggested limits: 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, us, 'the family’s'), 'The family’s limits: 68 to 72\u00a0°F')
   assert.deepEqual([backThen({ n: '70', unit: '°F' }, '2:55 am', 'day'), backThen(undefined, 'Dec 9, on average', 'year')], ['Room 70 °F\nat 2:55 am', 'Room, no reading\nDec 9, on average'])
   assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
   assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')
@@ -90,7 +96,7 @@ test('words around the picture', () => {
   assert.equal(feelForWarmth(['']).lead, 'To check whether the baby is too warm, feel their chest or the back of their neck.')
   assert.equal(changedAt(now, us), 'Air quality changed at 3:00 pm. Paint, cleaning or cooking can cause this.')
   assert.equal(readingSay('2:26 am', undefined), 'No reading, 2:26 am')
-  assert.deepEqual([sinceSay(now, 'day', us), sinceSay(now, 'week', us)], ['Since 3:00 pm', 'Since Tue'])
+  assert.deepEqual([firstHeard(now, 'day', us), firstHeard(now, 'week', us)], ['First reading 3:00 pm', 'First reading Tue'])
 })
 
 test('the marks under a day are the hours that people know', () => {
@@ -109,8 +115,13 @@ test('the marks stay on the hour through the night the clocks change', () => {
 
 test('a line of the list says what it’s about', () => {
   assert.equal(stretchSay(now, now + hour, 'day', us), '3\u00a0pm')
-  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue\u00a022')
-  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov\u00a024 to\u00a0Dec\u00a022')
+  const midnight = at('2026-12-22T00:00-05:00')
+  assert.equal(stretchSay(midnight, midnight + day, 'week', us), 'Tue\u00a022')
+  assert.equal(stretchSay(midnight - 27 * day, midnight + day, 'year', us), 'Nov\u00a025 to\u00a0Dec\u00a022')
+  // A week in which the clocks go forward: counted back from tonight, the days before it start an hour early.
+  const tonight = at('2027-03-18T00:00-04:00')
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => stretchSay(tonight - n * day, tonight - (n - 1) * day, 'week', us).replace('\u00a0', ' ')),
+    ['Wed 17', 'Tue 16', 'Mon 15', 'Sun 14', 'Sat 13', 'Fri 12', 'Thu 11'])
 })
 
 test('every picture ends now, on a whole step', () => {
@@ -170,19 +181,19 @@ const lights = (left: Flower, right?: Flower, limitedBy: Lights['limitedBy'] = n
 
 test('the title is how bright the flowers are', () => {
   assert.equal(lampSay({ left: off, right: off }), 'Both off')
-  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both at 40% brightness')
+  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both on at 40% brightness')
   assert.equal(lampSay({ left: flower({ scene: 'night', level: 16 }), right: flower({ scene: 'night', level: 16 }) }), 'Night light at 16% brightness')
   assert.equal(lampSay({ left: flower(), right: off }), 'Left at 40% brightness, right off')
   assert.deepEqual([lampSay({ left: off }), lampSay({ left: flower() })], ['Off', 'On at 40% brightness'])
-  assert.equal(lampSay({ left: flower({ scene: 'breathing', showing: 22 }), right: flower({ scene: 'breathing', showing: 22 }) }), 'Slow fade at 22% brightness')
+  assert.equal(lampSay({ left: flower({ scene: 'breathing', showing: 22 }), right: flower({ scene: 'breathing', showing: 22 }) }), 'Both fading in and out, up to 22% brightness')
   assert.deepEqual([15, 60].map(timeSay), ['15 min', '1 h'])
 })
 
 test('it says when a flower gets as bright as it’s set to, or why it doesn’t', () => {
   assert.equal(limitSay(lights(flower(), flower())), '')
   const held = flower({ showing: 22 })
-  assert.equal(limitSay(lights(held, held, 'night'), '6:30 am'), '40% after quiet hours end at 6:30 am')
-  assert.equal(limitSay(lights(held, off, 'night'), '6:30 am'), 'brighter after quiet hours end at 6:30 am')
+  assert.equal(limitSay(lights(held, held, 'night'), '6:30 am'), '40% after quiet hours end at 6:30 am, if the room isn’t dark then')
+  assert.equal(limitSay(lights(held, off, 'night'), '6:30 am'), 'brighter after quiet hours end at 6:30 am, if the room isn’t dark then')
   assert.equal(limitSay(lights(held, held, 'night')), '40% when the room isn’t dark')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'not 100%, because of the Clover box’s power limit')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'not 100%, because the charger is weak')

@@ -115,7 +115,7 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   await sees(robin, /Diaper just now/)
 
   const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
-  await api.changePhone(phone, { ends: (await now()) + 2 })
+  await api.changePhone(phone, { ends: (await now()) + 3 })
   await sees(jo, /Your access to Clover ended at \d/)
   await sees(jo, /Robin or Ash can add time on their phone/)
   const calls = () => jo.page.locator('.tocall a').evaluateAll((all) => all.map((one) => `${one.textContent} ${one.getAttribute('href')}`))
@@ -146,6 +146,7 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   await safari.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' }))
   await safari.page.goto(`${home}#join=${await kit.board.code()}`)
   await sees(safari, /Add Clover to your Home Screen/)
+  assert.deepEqual(await safari.page.locator('.apple li').evaluateAll((all) => all.map((one) => getComputedStyle(one).opacity)), ['1', '1', '1', '1']) // What to tap, and what comes of it
   await safari.page.waitForTimeout(450)
   await tap(safari, 'Done')
   await sees(safari, /Open Clover from your Home Screen/)
@@ -203,7 +204,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
     await sees(one, /Jo asks for access/)
   }
   await tap(ash, 'Decline')
-  await sees(ash, /clover\.local or 192\.168\.1\.50 Connect the other phone to your home Wi-Fi\. Scan this code with its camera, or open one of these addresses in its browser\. There, tap “Ask for access”\. Here, approve it and choose what they can do\. Always use the same address on that phone\. It’s signed in only there\./)
+  await sees(ash, /Jo’s request was declined The phone that asked has no access/)
   await sees(jo, /Request declined/)
   await sees(robin, /This request has expired/)
 
@@ -242,6 +243,18 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await sees(robin, /Wren/)
   await robin.page.waitForTimeout(1500)
   assert.doesNotMatch(await words(robin), /New phone/)
+})
+
+check('who hasn’t got the code reads who has it, for how long it works, and where a new one comes from', async (kit) => {
+  await tellTime(kit.board)
+  const one = await kit.phone()
+  await one.page.goto(home)
+  await sees(one, /The person who connected the Clover box to your home Wi-Fi saw this code at the end\. It works once, for 10 minutes\./)
+  await one.page.locator('.naming input').fill('00000000')
+  await sees(one, /Wrong code, or it’s more than 10 minutes old\. .* or get a new one\./)
+  assert.deepEqual(one.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
+  await tap(one, 'I don’t have the code')
+  await sees(one, /Get a new code A code works once, for 10 minutes\. The Clover box can make a new one, and everything on it stays\. Plug it in, then:/)
 })
 
 check('a page whose files get lost on the way opens all the same', async (kit) => {

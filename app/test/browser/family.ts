@@ -89,7 +89,7 @@ export async function family({ board, phone }: Kit, look: LookName = 'hills', sh
   return { robin, ash, api: first, ashApi: second }
 }
 
-export const words = ({ page }: Handset) => page.evaluate(() => (document.querySelector('.app') as HTMLElement | null)?.innerText.replace(/\s+/g, ' ') ?? '')
+export const words = ({ page }: Handset) => page.evaluate(() => (document.querySelector('.app') as HTMLElement | null)?.innerText.replace(/\u2060/g, '').replace(/\s+/g, ' ') ?? '') // "Wi-Fi" is held together by something nobody sees.
 
 // Waits until Today reads like this, and says how long that took.
 export async function sees(one: Handset, what: RegExp, within = 15_000) {

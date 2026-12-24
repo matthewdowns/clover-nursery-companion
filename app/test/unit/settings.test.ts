@@ -12,7 +12,8 @@ import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, offsetFor, pu
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import {
-  besideSay, cant, cardsSay, contactsSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
+  besideSay, cant, cardsSay, contactsSay, daySay, familySay, lookSay, nightWhy, numberOf, offSay, quietSay, quietWhy, removedSay, seenSay, spelled, stillIn, together, trackSay,
+  untilSay,
 } from '../../src/words/settings.ts'
 import { hourSay, type Local } from '../../src/words/time.ts'
 
@@ -46,13 +47,25 @@ test('the family is its children and their day, before and after they are here',
   assert.equal(daySay('2026-10-05', now, uk), '5 October')
 })
 
+test('night mode says that it turns on by itself, and when colors get darker', () => {
+  assert.equal(nightWhy(1140, 420, true, us).replaceAll('\u00a0', ' '), 'Night mode is a black screen with dim text. It turns on by itself during quiet hours, 7 pm to 7 am, once the room is dark. You can also turn it on and off in More. From 5 pm, colors are darker.')
+  assert.match(nightWhy(60, 420, false, us).replaceAll('\u00a0', ' '), /quiet hours, 1 am to 7 am\. .* From 11 pm, colors are darker\.$/)
+  assert.equal(nightWhy(420, 420, true, us), 'Night mode is a black screen with dim text. You can turn it on in More.')
+})
+
+test('whose number was removed still has access, and it says so', () => {
+  assert.equal(removedSay(numberOf('Jo'), stillIn('Jo')), 'Removed Jo’s number. Jo still has access to Clover.')
+  assert.equal(removedSay(numberOf('')), 'Removed')
+})
+
 test('what a family tracks is said the shorter way', () => {
   const say = (...off: Kind[]) => trackSay(new Set(off))
   assert.equal(say(), 'Everything')
   assert.equal(say('solids'), 'Everything except solids')
   assert.equal(say('solids', 'pump', 'tube'), 'Everything except pumping and solids') // Breast and bottle are feeds too.
-  assert.equal(trackSay(new Set(['sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart']), false), 'Feeds and diapers')
-  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Crying')
+  assert.equal(say('growth'), 'Everything except weight')
+  assert.equal(trackSay(new Set(['sleep', 'pump', 'solids', 'medicine', 'temperature', 'growth', 'bath', 'tummy', 'note', 'photo', 'heart']), false), 'Feeds and diapers')
+  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'growth', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Crying')
   assert.deepEqual([trackSay(new Set(), false), trackSay(new Set(['solids']), false)], ['Everything except crying', 'Everything except solids and crying'])
 })
 
@@ -65,7 +78,7 @@ test('another thermometer puts Clover’s right, also a second time and in °F',
     assert.ok(Math.abs(says * 1.8 + 32 - typed) < 0.1, `${typed} is ${says * 1.8 + 32}`)
   }
   const plain = (...one: Parameters<typeof besideSay>) => besideSay(...one).replaceAll('\u00a0', ' ')
-  assert.equal(plain(21.8, 0, { units: american }), 'The Clover box measures 71.2 °F. If another thermometer in the room shows something else, enter that here.')
+  assert.equal(plain(21.8, 0, { units: american }), 'The Clover box measures 71.2 °F. If another thermometer in the room shows something else, enter that here. The box then corrects its own readings.')
   assert.equal(plain(20.8, -1, { units: american }), 'The Clover box measures 69.4 °F, with a correction of −1.8 °F')
   assert.equal(plain(18.5, 0.4, { units: metric }), 'The Clover box measures 18.5 °C, with a correction of +0.4 °C')
 })
@@ -77,9 +90,9 @@ test('an hour is short when it can be', () => {
   assert.equal(quietSay(1140, 420, uk), 'Quiet hours 19:00 to 07:00')
   assert.equal(quietSay(1140, 1140, us), 'Quiet hours off')
   assert.deepEqual([[true, true], [true, false], [false, true], [false, false]].map(([flowers, sees]) => quietWhy(flowers!, sees!)), [
-    'During these hours, the lights are dimmed but not turned off, and the app is in night mode once the room is dark',
-    'During these hours, the lights are dimmed but not turned off, and the app is in night mode',
-    'During these hours, the app is in night mode once the room is dark', 'During these hours, the app is in night mode',
+    'During these hours, lights that are on get dimmer, but don’t go off. The app goes into night mode when the room is dark.',
+    'During these hours, lights that are on get dimmer, but don’t go off. The app goes into night mode.',
+    'During these hours, the app goes into night mode when the room is dark', 'During these hours, the app goes into night mode',
   ])
 })
 
@@ -101,6 +114,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   const seen = [4, 60, 3600, 86400, 3 * 86400 + 5, null].map((one) => say({ seen: one }))
   assert.deepEqual(seen, ['Online', 'Last online 1 min ago', 'Last online 1 h ago', 'Last online 1 day ago', 'Last online 3 days ago', 'Not online since the Clover box last restarted'])
   assert.deepEqual([90, 86400, null].map((one) => say({ role: 'key', seen: one })), ['Last used 2 min ago', 'Last used 1 day ago', 'Not used since the Clover box last restarted'])
+  assert.equal(seenSay(phone({ seen: null }), '2:36 pm'), 'Not online since 2:36 pm')
   assert.equal(say({ waiting: true }), 'Not used yet')
   assert.equal(say({ ended: true }), 'Access ended')
   assert.equal(untilSay(null, now, us), 'Access has no end date')
@@ -108,7 +122,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   assert.match(offSay({ role: 'helper' }, 'Jo', false), /loses access\. Entries by Jo are kept\.$/)
   assert.match(offSay({ role: 'parent' }, 'Ash', false), /keeps the copy it already has\. Entries by Ash are kept\.$/)
   assert.match(offSay({ role: 'parent' }, 'Robin', true), /^This phone loses access\. Your entries stay on the Clover box\./)
-  assert.equal(offSay({ role: 'helper', waiting: true }, 'Jo', false), 'The code stops working')
+  assert.equal(offSay({ role: 'helper', waiting: true }, 'Jo', false), 'Jo can’t join with this code anymore')
   assert.equal(offSay({ role: 'key' }, 'Home Assistant', false), 'Home Assistant loses access. Its entries are kept.')
 })
 
@@ -122,7 +136,7 @@ test('whatever Clover answers, there is a sentence for it', () => {
 test('there is one list of looks, and both Settings and setup show all of it', () => {
   assert.deepEqual(Object.keys(lookWords).sort(), [...looks].sort())
   for (const look of looks) for (const night of ['amber', 'red'] as const) {
-    assert.match(lookSay({ look, night } as Choices), new RegExp(`^${lookWords[look].name}, night mode in (warm amber|deep red)$`))
+    assert.match(lookSay({ look, night } as Choices), new RegExp(`^Design: ${lookWords[look].name}\\. Night\\smode: (warm amber|deep red)$`))
   }
   const screens = join(import.meta.dirname, '../../src/screens')
   const read = (...file: string[]) => readFileSync(join(screens, ...file), 'utf8')

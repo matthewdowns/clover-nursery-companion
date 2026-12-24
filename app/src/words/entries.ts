@@ -9,7 +9,8 @@ export const sideWords: Record<Side, string> = { left: 'Left side', right: 'Righ
 export const lower = (words: string) => (/^.[\p{Ll}\s]/u.test(words) ? words.charAt(0).toLowerCase() + words.slice(1) : words)
 // Two sentences have their periods, and one alone has none.
 export function sentences(...all: readonly (string | false | null | undefined)[]): string {
-  const words = all.filter(Boolean).join(' ')
+  const each = all.filter((one) => !!one) as string[]
+  const words = each.map((one) => (each.length < 2 || /[.?…:]$/.test(one) ? one : `${one}.`)).join(' ')
   return /[.?…] /.test(words) ? words : words.replace(/\.$/, '')
 }
 export const upper = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)

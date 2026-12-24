@@ -111,7 +111,7 @@ test('on a Clover built without lights, nothing speaks of them', () => {
   const said = (lit: boolean) => {
     const { say, more } = illSay('power', { health: weak, heardAt: now, now, local: us, lit })
     const charger = [weak, { ...weak, power: { millivolts: 0, lightCapPercent: 50 } }].map((health) => partsInside(health, undefined, now, us, lit).at(-1)!.note ?? '')
-    return [`${say} ${more}`, ...charger, ...words.staysSay(false, lit)].filter((one) => lights.test(one)).length
+    return [`${say} ${more}`, ...charger, ...words.staysSay(lit)].filter((one) => lights.test(one)).length
   }
   assert.equal(said(false), 0)
   assert.equal(said(true), 4)
@@ -123,7 +123,7 @@ test('inside, every part says what it reads, in the family’s units', () => {
   const inside = partsInside(well, room, now, us)
   assert.equal(inside.length, 7) // The drawing has seven numbers.
   const shown = Object.fromEntries(inside.map(({ name, value, note }) => [name, note ? `${value}, ${note}` : value]))
-  assert.equal(shown['Air sensor'], '678 ppm, 70.9 °F, 48%')
+  assert.equal(shown['Air sensor'], 'CO₂ 678 ppm, 70.9 °F, humidity\u00a048%')
   assert.equal(shown.Light, '6.2 lux')
   assert.equal(shown.Antenna, '−55 dBm, Strong. Below\u00a0−75\u00a0is\u00a0weak.')
   assert.equal(shown.Charger, '5.04 V, Below 4.6 V is low')
@@ -142,9 +142,9 @@ test('inside, every part says what it reads, in the family’s units', () => {
 
 test('the other numbers are there for whoever built it', () => {
   const facts = numbersInside(well, now, us, 'clover.local')
-  assert.deepEqual(facts.map((one) => one.name), ['Address', 'Uptime', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
-  assert.equal(facts[2]!.value, '400 kB of 1.5 MB')
-  assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us, 'clover.local')[3]!.note, '3,120 bytes, 1 file')
+  assert.deepEqual(facts.map((one) => one.name), ['Software version', 'Address', 'Uptime', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
+  assert.equal(facts[3]!.value, '400 kB of 1.5 MB')
+  assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us, 'clover.local')[4]!.note, '3,120 bytes, 1 file')
   for (const restartReason of ['power on', 'crash', 'watchdog', 'brownout', 'other']) {
     for (const upSeconds of [20, 50 * minute, 30 * hour, 40 * day]) {
       for (const { value, note = '' } of numbersInside({ ...well, restartReason, upSeconds }, now, uk, 'clover.local')) assert.doesNotMatch(`${value} ${note}`, /undefined|NaN|null/)
@@ -406,8 +406,12 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 })
 
 test('what somebody reads before and after everything is erased', () => {
-  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, including letters and milestones | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
-  assert.match(words.goesSay(0, 0, us)[0]!, /^All entries/)
+  assert.equal(words.goesSay(1770, 1, 0, us).join(' | '), 'All 1,770 entries, including letters and milestones | Names, birth dates, contacts, care notes and what you track | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
+  for (const n of [0, 1]) assert.match(words.goesSay(n, 0, 0, us)[0]!, /^All entries,/)
+  // What a backup can't have is named by itself.
+  assert.equal(words.goesSay(1770, 0, 3, us)[1], '3 entries that aren’t synced, which a backup doesn’t have')
+  assert.deepEqual([1, 3].map((n) => words.without(n, us)), ['A backup won’t have 1 entry that isn’t synced.', 'A backup won’t have 3 entries that aren’t synced.'])
+  assert.deepEqual([1, 3].map((n) => words.notInIt(n, us)), ['1 entry that isn’t synced isn’t in it.', '3 entries that aren’t synced aren’t in it.'])
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)
     // Whether anything is erased is never left open, unless nobody can know.

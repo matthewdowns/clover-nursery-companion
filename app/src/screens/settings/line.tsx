@@ -19,7 +19,7 @@ export function useLasting<T>(one: T | undefined): T | undefined {
 
 const shown = 2600 // How long "Saved" stays, in milliseconds. The styles have the same.
 // How the last change went, if it was made here
-export function Kept({ of }: { of: string }) {
+export function Kept({ of, told = false }: { of: string; told?: boolean }) { // `told`: the page says by itself that it's done.
   const one = last.value?.line === of ? last.value : undefined
   const save = one?.id ? clover.entries.value.get(one.id)?.save : undefined
   const turnedDown = clover.held.value.find(({ id, held }) => id === one?.id && held?.why !== 'conflict')
@@ -32,8 +32,8 @@ export function Kept({ of }: { of: string }) {
   }, [isSaved, one])
   const { link, records } = clover.state.value
   return (
-    <span class={`went ${isSaved ? 'done' : ''}`} role="status">
-      {isSaved ? <><Icon name="check" size={16} width={2.6} />{saved}</>
+    <span class={`went ${isSaved && !told ? 'done' : ''}`} role="status">
+      {isSaved ? !told && <><Icon name="check" size={16} width={2.6} />{saved}</>
         : turnedDown ? <>{turnedDownSay(records === 'full')} <button class="word" onClick={() => void clover.tryAgain(turnedDown.n)}>{again}</button></>
         : one?.wrong ?? (save === 'waiting' && (link === 'away' || late === one) ? goesLater : '')}
     </span>
@@ -41,7 +41,7 @@ export function Kept({ of }: { of: string }) {
 }
 
 // What isn't done by one tap: the button first says what comes of it.
-export function Sure({ name, says, does = name, onDo, ...button }: { class: string; name: string; says: string; does?: string; onDo: () => void }) {
+export function Sure({ name, says, does = name, not = notThis, onDo, ...button }: { class: string; name: string; says: string; does?: string; not?: string; onDo: () => void }) {
   const [asks, setAsks] = useState<boolean>()
   const here = useRef<HTMLButtonElement & HTMLParagraphElement>(null)
   // The button and the step take each other's place, so the focus goes along.
@@ -54,7 +54,7 @@ export function Sure({ name, says, does = name, onDo, ...button }: { class: stri
   return (
     <div class="off">
       <p tabIndex={-1} ref={here}>{says}</p>
-      <div class="ways"><button class="wide chief" onClick={onDo}>{does}</button><button class="wide" onClick={() => setAsks(false)}>{notThis}</button></div>
+      <div class="ways"><button class="wide chief" onClick={onDo}>{does}</button><button class="wide" onClick={() => setAsks(false)}>{not}</button></div>
     </div>
   )
 }

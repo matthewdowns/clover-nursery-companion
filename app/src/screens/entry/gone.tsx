@@ -1,7 +1,7 @@
 // What was removed in the last 30 days, to put back. This phone may not have heard of all of it, so Clover is asked.
 import { useEffect, useState } from 'preact/hooks'
 import { whose } from '../../children.ts'
-import type { Entry } from '../../core/index.ts'
+import { membersOf, type Entry } from '../../core/index.ts'
 import { clover, items, local, nameOf, now } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { forOne } from '../../words/children.ts'
@@ -41,13 +41,20 @@ export function Removed() {
       {away ? <p class="aside">{gone.away}</p> : all?.length === 0 ? <p class="aside">{gone.none}</p> : null}
       {wrong && <p class="wrong" role="alert">{wrong}</p>}
       <ul>
-        {all?.map((one) => (
-          <li key={one.id}>
-            {/* What was still going when it was deleted has no length. */}
-            <span><b>{forOne(plain(headline({ ...one, running: false }, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined)), whose(one))}</b>{one.running ? gone.started(when(one.at, now.value, local.value)) : when(one.at, now.value, local.value)}<small>{gone.removed(nameOf(one.editedBy))}</small></span>
-            {back.has(one.id) ? <em>{gone.back}</em> : <button onClick={() => void putBack(one)}>{foot.putBack}</button>}
-          </li>
-        ))}
+        {all?.map((one) => {
+          const of = gone.of[one.kind]
+          return (
+            <li key={one.id}>
+              <span>
+                {/* What was still going when it was deleted has no length. */}
+                <b>{of ? `${(one.kind === 'item' ? one.d.name : membersOf(one).name) || gone.noName} (${of})` : forOne(plain(headline({ ...one, running: false }, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined)), whose(one))}</b>
+                {!of && (one.running ? gone.started : gone.from)(when(one.at, now.value, local.value))}
+                <small>{gone.removed(nameOf(one.editedBy), one.removedAt ? when(one.removedAt, now.value, local.value) : '', of)}</small>
+              </span>
+              {back.has(one.id) ? <em>{gone.back}</em> : <button onClick={() => void putBack(one)}>{foot.putBack}</button>}
+            </li>
+          )
+        })}
       </ul>
       {!!all?.length && <p class="aside">{gone.after}</p>}
     </Sheet>

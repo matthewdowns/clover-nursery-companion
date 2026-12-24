@@ -36,6 +36,9 @@
 .settings .written > .whose:has(> :nth-child(4)) { grid-area: 3 / 1; margin-top: 8px; }
 .settings .written > .takes-off { grid-area: 1 / 2 / span 2; align-self: end; }
 .settings .takes-off { margin-block: -4px; }
+.settings .codeways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.settings .codeways > button { margin: 0; }
+.settings .codeways .off { flex: 1 0 100%; }
 .settings :is(.takes-off, .body .quiet) { min-height: 44px; padding: 6px 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: inherit; }
 
 /* What this phone chose lies on the page as its own small screen, in the look's colours. */

@@ -1,7 +1,7 @@
 // The lights: the flowers as they hang on the wall. A tap switches one, and a drag up or down makes it brighter or dimmer.
 import { computed, signal } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Flower, FlowerName } from '../../core/index.ts'
 import { ease, Moves } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
@@ -13,13 +13,14 @@ import { Choice } from '../../ui/kit.tsx'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import {
-  brightness, everyNight, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, litByFeed, noLights, offIn,
-  offTimes, scene, sceneWords, shortAway, showThem, theirColor, timeSay, waitingFor, warmWords, which, whichWords, type Which,
+  brightness, byItself, duringFeeds, everyNight, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsHere, lightsTitle, limitSay, litByFeed, noLights, offIn,
+  offTimes, percent, plainColor, scene, sceneWords, shortAway, showThem, theirColor, timeSay, untilOff, waitingFor, warmWords, which, whichWords, type Which,
 } from '../../words/room.ts'
 import { hourSay } from '../../words/time.ts'
+import { set as change } from '../settings/keep.ts'
 import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
-import { hold, lights, minutesLeft, trouble, wishFor } from './lamp.ts'
+import { darkForFeed, hold, isDarkForFeed, lights, minutesLeft, trouble, wishFor } from './lamp.ts'
 import { amber, candle, flowerLight, onScreen, sameLight, warm, type Wish } from './light.ts'
 
 const away = computed(() => clover.state.value.link === 'away')
@@ -35,7 +36,7 @@ function dim(to: Which, level: number, one: Flower, before?: Flower['scene']) {
   wishFor(to, step < 5 ? { scene: 'off' } : { ...lit(one, before), level: Math.max(10, step) })
 }
 
-// The left flower is the first parent's, and the right one the second's.
+// Their own colours, which the lights can have too
 const owners = computed(() => people.value.toSorted((a, b) => a.number - b.number).slice(0, 2))
 const breath = (time: number) => 0.2 + 0.8 * (0.5 + 0.5 * Math.cos((time / 6000) * Math.PI * 2)) // As slow as the real ones. It begins full.
 
@@ -64,11 +65,10 @@ function paint(canvas: HTMLCanvasElement): Paint {
     if (!now) return false
     const [from, box] = [canvas.getBoundingClientRect(), wall.getBoundingClientRect()]
     let breathing = false
-    const all = flowers.value.flatMap((name, i): Lit[] => {
+    const all = flowers.value.flatMap((name): Lit[] => {
       const one = now.flowers[name]
       const place = wall.querySelector(`.${name}`)?.getBoundingClientRect()
       if (!one || !place) return []
-      const owner = owners.value[i] ?? owners.value[0]
       const finger = under.value && under.value.which !== (name === 'left' ? 'right' : 'left') ? under.value.level : undefined
       const long = finger === undefined ? 480 : 60
       const isOn = one.showing > 0
@@ -76,8 +76,8 @@ function paint(canvas: HTMLCanvasElement): Paint {
       breathing ||= breathesNow
       return [{
         box: [place.left - from.left, place.top - from.top, place.width, place.height],
-        shape: owner?.shape ?? 'round',
-        own: flowerLight[owner?.colour ?? 'marigold'].paint,
+        shape: name === 'left' ? 'round' : 'pointed', // As on the box
+        own: flowerLight.marigold.paint,
         colour: blend(name, onScreen(one.why === 'feeding' ? amber : one.colour), time),
         open: moves.follow(`${name}open`, isOn ? 1 : 0, time, 480, ease.out),
         level: moves.follow(`${name}level`, (finger ?? (isOn ? one.level : 0)) / 100, time, long, ease.out),
@@ -105,7 +105,7 @@ function Bud({ name }: { name: FlowerName }) {
   useEffect(() => end, [])
   return (
     <button
-      class={`bud ${name}`} disabled={away.value} aria-pressed={one.scene !== 'off'} aria-label={flowerName(name, flowers.value.length < 2)}
+      class={`bud ${name}`} disabled={away.value} aria-pressed={one.scene !== 'off' || one.why === 'feeding'} aria-label={flowerName(name, flowers.value.length < 2)}
       onPointerDown={(e) => {
         if (e.button || from.current) return
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -127,7 +127,8 @@ function Bud({ name }: { name: FlowerName }) {
       onPointerUp={(e) => { if (from.current?.id === e.pointerId) end() }} onPointerCancel={end}
       onClick={(e) => {
         if (moved.current && e.detail) return // The end of a drag. A key has no detail.
-        wishFor(touched(), one.scene === 'off' ? lit(one) : { scene: 'off' })
+        if (one.why === 'feeding') darkForFeed()
+        else wishFor(touched(), one.scene === 'off' ? lit(one) : { scene: 'off' })
       }}
     />
   )
@@ -166,7 +167,7 @@ export const Strip = () => (
   <div class="sill" {...dusk()}>
     <Flowers />
     <button class="tolights" onClick={() => open('lights')}>
-      <span><b>{lightsTitle}</b><small>{away.value ? shortAway : areNow.value || note}</small></span>
+      <span><b>{lightsHere}</b><small>{away.value ? shortAway : areNow.value || note}</small></span>
       <Icon name="later" size={22} />
     </button>
   </div>
@@ -175,25 +176,45 @@ export const Strip = () => (
 const asked = signal<number | undefined>(undefined)
 
 export function Lamp() {
+  const [said, setSaid] = useState('')
   if (!lights.value) return <p class="more" role="status">{flowers.value.length ? note : showThem}</p>
   const one = shown()
+  const left = minutesLeft(one)
   const to = target()
-  const byHand = areNow.value && !note.value && one.scene === 'night' && clover.state.value.you?.role === 'parent' && clover.state.value.settings?.nightLight === 'off'
+  const all = Object.values(lights.value.flowers)
+  const { state } = clover
+  const { nightLight } = state.value.settings ?? {}
+  const isParent = state.value.you?.role === 'parent'
+  const fed = !!litByFeed(lights.value.flowers)
+  const glows = to === 'both' ? fed : one.why === 'feeding'
+  // One that came on for quiet hours goes off with them, and nobody can tell that from one that was turned on by hand.
+  const stays = one.scene !== 'off' && !note.value && left === undefined && (one.scene !== 'night' || nightLight === 'off') && all.every((other) => other.scene === one.scene && other.level === one.level)
+  const nightly = stays && one.scene === 'night' && isParent && quiet.value.quietStartMinute !== quiet.value.quietEndMinute
+  const level = one.scene !== 'off' ? one.level : Math.max(5, glows ? one.showing : 0)
   const next = one.scene === 'off' && night.value ? candle : one.colour // At night a tap turns on the night light.
   const set = (wish: Wish) => wishFor(to, { ...lit(one), ...wish })
   const colours: { id: string; light: Flower['colour']; name: string; picture: ComponentChildren }[] = [
     ...Object.entries(warm).map(([id, light]) => ({ id, light, name: warmWords[id as keyof typeof warm], picture: <i /> })),
-    ...owners.value.map(({ id, name, shape, colour }) => ({ id, light: flowerLight[colour].light, name: theirColor(name), picture: <Shape shape={shape} size={40} /> })),
+    ...owners.value.map(({ id, name, shape, colour }) => ({ id, light: flowerLight[colour].light, name: isParent ? theirColor(name) : plainColor[colour], picture: <Shape shape={shape} size={40} /> })),
   ]
-  const left = minutesLeft(one)
   const chip = left === undefined ? undefined : asked.value !== undefined && left <= asked.value ? asked.value : offTimes.find((time) => left <= time) ?? 60
   return (
-    <fieldset class="lamps" disabled={away.value}>
-      <p class="note">{areNow}{areNow.value && note.value && ', '}<span role="status">{note}</span>{byHand && `. ${everyNight}.`}</p>
+    <fieldset class="lamps" disabled={away.value} onClickCapture={() => setSaid('')}>
+      <p class="note">
+        {!said && [areNow.value, isDarkForFeed.value && duringFeeds.off, stays && untilOff(all.length > 1 && one.scene !== 'night')].filter(Boolean).join(' ')}{nightly && `. ${everyNight}.`}
+        {!said && areNow.value && note.value && ', '}<span role="status">{said || note}{!said && fed && `. ${byItself(all.length > 1 && all.every((other) => other.why))}`}</span>
+      </p>
       <Flowers />
       <div class="lampwork">
+        {fed && (
+          <div class="forfeed">
+            <button class="wide" onClick={darkForFeed}>{duringFeeds.once}</button>
+            {isParent && <button class="wide" onClick={() => void change('glow', { feedingGlow: 'off' }).then((done) => setSaid(done ? duringFeeds.isOff : lampFailed))}>{duringFeeds.always}</button>}
+          </div>
+        )}
         {flowers.value.length > 1 && (
           <div class="which">
+            <span aria-hidden="true">{which}</span>
             <Choice
               title={which} value={to} onChange={(value) => (chosen.value = value)}
               options={(['left', 'both', 'right'] as const).map((value) => ({ value, name: whichWords[value] }))}
@@ -203,15 +224,15 @@ export function Lamp() {
         <label class="bright">
           <span>{brightness}</span>
           <input
-            class="dimmer" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level} aria-valuetext={levelSay(one)}
-            style={{ '--far': one.scene === 'off' ? 0 : (one.level - 5) / 95, '--light': onScreen(one.colour) }}
+            class="dimmer" type="range" min={5} max={100} step={5} value={level} aria-valuetext={glows ? percent(level) : levelSay(one)}
+            style={{ '--far': (level - 5) / 95, '--light': onScreen(one.colour) }}
             onInput={(e) => dim(to, e.currentTarget.valueAsNumber <= 5 ? 0 : e.currentTarget.valueAsNumber, one)}
           />
         </label>
         <div class="scenes">
           <Choice
-            title={scene} value={one.scene} onChange={(value) => wishFor(to, { scene: value })}
-            options={(['off', 'night', 'steady', 'breathing'] as const).map((value) => ({ value, name: sceneWords[value] }))}
+            title={scene} value={glows ? undefined : one.scene} onChange={(value) => wishFor(to, { scene: value })}
+            options={(['off', 'steady', 'night', 'breathing'] as const).map((value) => ({ value, name: sceneWords[value] }))}
           />
         </div>
         <div class="hues">

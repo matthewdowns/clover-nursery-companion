@@ -1,11 +1,12 @@
 // How this phone shows Clover, and the flower that everyone knows its person by
 import { useState } from 'preact/hooks'
-import { family, local, now } from '../../state.ts'
+import { clover, family, flowers, local, now, quiet } from '../../state.ts'
 import { choices, choose, type Choices, type LookName } from '../../ui/choices.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
-import { lookWords } from '../../words/looks.ts'
-import { lookWord as words, nightWords, onlyHere, pages } from '../../words/settings.ts'
+import { sentences } from '../../words/entries.ts'
+import { exampleWords, lookWords } from '../../words/looks.ts'
+import { itself, lookWord as words, nightWhy, nightWords, onlyHere, pages } from '../../words/settings.ts'
 import { clock, clockTime } from '../../words/time.ts'
 import { LookChooser } from '../join/looks.tsx'
 import { Bed } from '../join/me.tsx'
@@ -20,12 +21,15 @@ const texts = ['phone', 'larger', 'largest'] as const
 export function Look() {
   const [near, setNear] = useState<LookName>(choices.value.look ?? 'hills')
   const { night, hand, text, clock: hours } = choices.value
+  const { quietStartMinute: from, quietEndMinute: to } = quiet.value
   const at = (twelve: boolean) => clockTime(now.value, { ...local.value, twelve })
   const clocks: Choices['clock'][] = ['phone', '12', '24']
   const person = mine.value
   return (
     <Sheet title={pages.look} kind="settings">
+      <p class="aside">{itself}</p>
       <h3>{onlyHere}</h3>
+      <p class="aside">{exampleWords.note}</p>
       <LookChooser near={setNear} />
       <p class="look-note"><b>{lookWords[near].name}</b> {lookWords[near].note}</p>
       <fieldset class="nights">
@@ -39,7 +43,7 @@ export function Look() {
           ))}
         </div>
       </fieldset>
-      <p class="aside">{words.nightWhy}</p>
+      <p class="aside">{nightWhy(from, to, clover.state.value.now?.room?.lux.quality === 'good', local.value)}</p>
       <Choice title={words.hand} options={hands.map((value) => ({ value, name: words.hands[value] }))} value={hand} onChange={(is) => choose({ hand: is })} />
       <p class="aside">{words.handWhy}</p>
       <Choice title={words.text} options={texts.map((value) => ({ value, name: words.texts[value] }))} value={text} onChange={(is) => choose({ text: is })} />
@@ -48,7 +52,7 @@ export function Look() {
         <section>
           <h3>{words.flower}</h3>
           <Bed title={words.flower} value={person} onPick={({ colour, shape }) => { void edit('flower', person.id, { colour, shape }); if (family.value.flowers) light(colour) }} />
-          <p class="aside">{words.flowerWhy}</p>
+          <p class="aside">{sentences(words.flowerWhy, flowers.value.length > 0 && words.glows)}</p>
           <Kept of="flower" />
         </section>
       )}

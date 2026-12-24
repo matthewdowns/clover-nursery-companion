@@ -15,7 +15,8 @@ function write(kind: 'person' | 'child', id: string | undefined, members: Member
   const json = JSON.stringify({ ...known(id), ...members })
   return id ? clover.edit(id, { d: { json } }) : clover.log({ kind, d: { json }, ...(at === undefined ? {} : { at }) })
 }
-export const saveMe = (members: Members) => write('person', mine.value?.id, members)
+export const savePerson = (members: Members, id?: string) => write('person', id, members)
+export const saveMe = (members: Members) => savePerson(members, mine.value?.id)
 // Of two that are written down together, the first one is a second older: that's their order until Clover has numbered them.
 export const saveChild = (members: Members, id?: string, at?: number) => write('child', id, members, at)
 

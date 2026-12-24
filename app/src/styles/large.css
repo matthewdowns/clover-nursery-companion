@@ -28,6 +28,7 @@
 [data-size=large] .side > span:only-child { width: auto; font-size: 1em; line-height: inherit; }
 [data-size=large] .block .buttons button:has(small) { flex-direction: row; gap: .3em; line-height: inherit; }
 [data-size=large] .block .buttons small { line-height: inherit; white-space: nowrap; }
+[data-size=large] .block:is(.them, .you) .buttons small { white-space: normal; } /* On Family it's a sentence. */
 [data-size=large] .block .buttons button:not(.main):has(small) { flex-direction: column; gap: 0; line-height: 1.12; } /* "3 oz" below "Log bottle" */
 /* One line, so that the row is as high as with "End feed" and "Switch side" */
 [data-size=large] .band .block .buttons .main:has(small) { font-size: min(calc(17 * var(--px)), var(--wide) * .078); }

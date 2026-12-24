@@ -1,9 +1,11 @@
 // The flowers as this phone shows them. What someone asks for shows at once, and then Clover's own answer does.
 import { computed, effect, signal, untracked } from '@preact/signals'
-import type { Flower, FlowerName, Lights, LightsWish, Now } from '../../core/index.ts'
-import { clover, flowers, night, now } from '../../state.ts'
+import { isFeed, type Flower, type FlowerName, type Lights, type LightsWish, type Now } from '../../core/index.ts'
+import { nextTurn } from '../../day/night.ts'
+import { clamp } from '../../look/day.ts'
+import { clover, flowers, night, now, quiet } from '../../state.ts'
 import type { Which } from '../../words/room.ts'
-import { amber, foreseen, holds, type Look, type Wish } from './light.ts'
+import { amber, asSeen, foreseen, holds, isUnseen, unseen, type Look, type Wish } from './light.ts'
 
 type Each<T> = Partial<Record<FlowerName, T>>
 
@@ -32,14 +34,41 @@ export const lights = computed((): Lights | undefined => {
   const nightLevel = clover.state.value.settings?.nightLightLevel ?? 16
   const most = last.limitedBy || night.value ? dimmed : 100
   const see = (name: FlowerName) => {
-    const [flower, wish] = [last.flowers[name], mine.value[name]]
-    return flower && wish ? foreseen(flower, wish, { own: own[name] ?? { colour: amber, level: 40 }, nightLevel, most }) : flower
+    const [flower, wish] = [last.flowers[name] && asSeen(last.flowers[name], own[name]), mine.value[name]]
+    return flower && wish ? asSeen(foreseen(flower, wish, { own: own[name] ?? { colour: amber, level: 40 }, nightLevel, most }), own[name]) : flower
   }
   const right = flowers.value.includes('right') && see('right')
   return { ...last, flowers: { left: see('left')!, ...(right ? { right } : {}) } }
 })
 
 export const isHeard = computed(() => !!lights.value)
+
+// ---- During a feed ----
+
+const settings = () => clover.state.value.settings
+const feeds = computed(() => clover.running.value.flatMap(({ entry }) => (isFeed(entry.kind) ? [entry.at] : [])))
+const dark = computed(() => flowers.value.filter((name) => {
+  const [flower, wish] = [heard.value?.lights.flowers[name], mine.value[name]]
+  return wish ? wish.colour === unseen.colour : !!flower && isUnseen(flower)
+}))
+// Dark for as long as Clover would light them for this feed. A night light that comes on by itself needs them off by then.
+function unlit(): Wish {
+  const ends = Math.min(Math.max(...feeds.value) + 7200, settings()?.nightLight === 'on' ? nextTurn(now.value, clover.zone.value, quiet.value) : Infinity)
+  return { ...unseen, offInMinutes: clamp(Math.ceil((ends - now.value) / 60), 1, 120) }
+}
+export function darkForFeed() {
+  for (const name of flowers.value) if (lights.value?.flowers[name]?.scene === 'off') wishFor(name, { scene: 'off' })
+}
+export const isDarkForFeed = computed(() => feeds.value.length > 0 && dark.value.length > 0 && flowers.value.every((name) => lights.value?.flowers[name]?.scene === 'off'))
+// After the feed they're off as usual, so that the next one lights them again. Clover has to hear first that this one is over.
+effect(() => {
+  const [first, second] = dark.value
+  if (feeds.value.length || !first) return
+  const timer = setTimeout(() => {
+    clover.api.setLights({ scene: 'off', ...(second ? {} : { flower: first }) }).then((lights) => hear(lights, clover.now()), () => {})
+  }, 5000)
+  return () => clearTimeout(timer)
+})
 
 // How many minutes until a flower goes off by itself
 export function minutesLeft(flower: Flower): number | undefined {
@@ -90,10 +119,15 @@ function settle() {
 export function wishFor(which: Which, wish: Wish) {
   if (clover.state.value.link === 'away') return void clover.sync.poke('hello')
   const next = { ...mine.value }
+  // Clover would light one that's off, and off is off. A helper's phone doesn't know the settings.
+  const lit = wish.scene === 'off' && settings()?.feedingGlow !== 'off' && feeds.value.length > 0
+  if (lit) wish = unlit()
   for (const name of which === 'both' ? flowers.value : [which]) {
-    if (holds(lights.value?.flowers[name], wish)) continue
-    next[name] = { ...next[name], ...wish }
-    due[name] = { ...due[name], ...wish }
+    const isDark = dark.value.includes(name)
+    if (isDark && lit || holds(lights.value?.flowers[name], wish)) continue
+    // Nothing of the light that can't be seen stays, and its end doesn't either.
+    next[name] = { ...(isDark ? { offInMinutes: null } : next[name]), ...wish }
+    due[name] = { ...(isDark ? { offInMinutes: null } : due[name]), ...wish }
   }
   mine.value = next
   if (!timer && isDue()) void send()

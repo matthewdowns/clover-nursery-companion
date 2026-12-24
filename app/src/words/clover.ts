@@ -15,12 +15,13 @@ export const percent = (part: number) => `${Math.min(100, Math.floor(part * 100)
 
 export const cloverWords = {
   title: 'Clover box', working: 'The Clover box is working', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Technical details', front: 'Hide details',
-  restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds',
-  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'Update the box',
+  restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds. Your entries stay.', restartKeeps: 'A restart takes about 10 seconds. Your entries stay.',
+  deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'How to update the box',
 } as const
+export const restartedAt = (utc: number, more: string, local: Local) => sentences(`Restarted at ${clockTime(utc, local)}.`, more)
 
 export const updateWords = {
-  title: 'Update the Clover box', cantTell: 'The app can’t check for a newer version.',
+  title: 'Update the Clover box', who: 'The person who set up the box can do this on a computer.', cantTell: 'The app can’t check for a newer version.',
   steps: [
     'On the computer that was used to set up the box, open the Terminal app (PowerShell on Windows) in Clover’s folder. Type this to get the newest version:',
     'Then type this to send it to the box. It takes 1 to 2 minutes, and the box restarts.',
@@ -28,7 +29,7 @@ export const updateWords = {
   commands: ['git pull', 'python3 tools/v2.py upload --wifi'],
   back: 'Your entries are kept. If the update fails, the box goes back to the version it has now.',
 } as const
-export const versionSay = (version: string | undefined) => `${version ? `The box has version ${version}. ` : ''}${updateWords.cantTell}`
+export const versionSay = (version: string | undefined) => `${updateWords.who} ${version ? `The box has version ${version}. ` : ''}${updateWords.cantTell}`
 
 const partCalled: Record<PartName, string> = {
   pod: 'Air sensor', light: 'Light sensor', voc: 'Air quality sensor', clock: 'Clock',
@@ -96,7 +97,7 @@ export interface Fact {
 const minus = (n: number) => String(n).replace('-', '−')
 
 // The parts from top to bottom, as they sit in the case, each with what it reads right now. The drawing has their numbers.
-export function partsInside({ version, parts, power, wifi, timeQuality }: Health, room: Room | undefined, now: number, local: Local, lit = true): Fact[] {
+export function partsInside({ parts, power, wifi, timeQuality }: Health, room: Room | undefined, now: number, local: Local, lit = true): Fact[] {
   const sensor = (name: PartName, reading: string | false | undefined, note?: string) => {
     const { state, errors } = parts[name]
     return state === 'ok' && reading ? { value: reading, ...(note ? { note } : {}) } : { value: fitted[state], ...(errors ? { note: `${many(errors, 'error')} since it started` } : {}) }
@@ -107,8 +108,8 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   return [
     { name: 'Antenna', value: wifi.signalDbm === null ? 'Not connected' : `${minus(wifi.signalDbm)} dBm`, note: `${strength(wifi.signalDbm)}. Below\u00a0−75\u00a0is\u00a0weak.` },
     { name: 'Light', part: 'VEML7700', ...sensor('light', lux !== undefined && `${lux < 10 ? lux.toFixed(1) : Math.round(lux)} lux`) },
-    { name: 'Board', part: 'XIAO ESP32-C5', value: version, note: 'Software version' },
-    { name: 'Air sensor', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
+    { name: 'Board', part: 'XIAO ESP32-C5', value: fitted.ok },
+    { name: 'Air sensor', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `CO₂ ${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, humidity\u00a0${Math.round(damp)}%` : undefined) },
     { name: 'Clock', part: 'DS3231', ...sensor('clock', timeQuality !== 'unknown' && clockTime(now, local), timeFrom[timeQuality]) },
     { name: 'Air quality', part: 'SGP41', ...sensor('voc', !!voc && `VOC ${Math.round(voc)}`, nox ? `NOx ${Math.round(nox)}` : undefined) }, // Both begin at 1.
     power.millivolts < 1000
@@ -117,11 +118,12 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   ]
 }
 
-export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wifi, storage, memory }: Health, now: number, local: Local, address: string): Fact[] {
+export function numbersInside({ version, upSeconds, restartReason, slowestLoopMicros, wifi, storage, memory }: Health, now: number, local: Local, address: string): Fact[] {
   const { badBytes, lostFiles, missing } = storage
   const on = Math.floor(upSeconds / 60)
   const started = startedBy[restartReason] ?? ''
   return [
+    { name: 'Software version', value: version },
     { name: 'Address', value: address, ...(wifi.address ? { note: wifi.address } : {}) },
     { name: 'Uptime', value: on < 2880 ? long(on) : many(Math.floor(on / 1440), 'day'), note: `Since ${on < 1440 ? when(now - upSeconds, now, local) : fullDate(now - upSeconds, local)}${started && `, ${started}`}` },
     { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries, with names and\u00a0settings` },
@@ -135,12 +137,13 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
 // ---- Its Wi-Fi ----
 
 export const wifiWords = {
-  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Change network', moving: 'Moving, or new router or password', here: 'Connected', open: 'No password',
+  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Choose another Wi-Fi now', gone: 'The old Wi-Fi is gone', goneNote: 'After a move, or with a new router or password', here: 'Connected', open: 'No password',
   looking: 'Searching for networks…', nothing: 'No networks found', again: 'Search again', other: 'Other network',
   name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
   join: 'Connect', retry: 'Try again', done: 'Done', bands: 'Wi-Fi band', bandsWhy: 'Keep both if the connection works. 2.4 GHz reaches farther.', band: { auto: 'Both', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'This can take 30 seconds. The app may disconnect during that time.',
-  heard: 'Data on this Wi-Fi isn’t encrypted, so everyone on it could read your entries. Give the password only to people you trust.',
+  heard: 'Clover sends your entries over this Wi-Fi without encryption, so anyone who has the password could read them. Give it only to people you trust.',
+  phonesToo: 'Your phones have to use this Wi-Fi, too, to connect to Clover.', anyone: 'It has no password, so anyone nearby could read your entries.',
 } as const
 export const isOn = (ssid: string) => `Connected to ${ssid}`
 export const isTrying = (ssid: string) => `Connecting to ${ssid}…`
@@ -167,13 +170,13 @@ export function notJoined(result: Exclude<WifiResult, 'joining' | 'joined'>, ssi
 }
 
 export const buttonWords = {
-  title: 'Connect the box to new Wi-Fi', why: 'After a move, or when the name or password of your Wi-Fi has changed, the box can’t connect by itself. Plug it in, then:',
+  title: 'Connect the box to new Wi-Fi', why: 'After a move, or when the name or password of your Wi-Fi has changed, the box can’t connect by itself. Your entries stay on it. Plug it in, then:',
   steps: [
     'Loosen the small screw underneath, left of the cable. The base slides down.',
-    'Hold the BOOT pad for 10\u00a0seconds.',
-    'Release it when the light turns blue.',
+    'Hold the BOOT pad for 10\u00a0seconds. One light turns blue first: keep holding.',
+    'Release it when both lights are blue.',
   ],
-  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. The setup page then opens by itself. If\u00a0it\u00a0doesn’t:',
+  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. If you don’t have it, ask the person who built the box. The setup page opens by itself. If\u00a0it\u00a0doesn’t:',
   same: 'Then connect your phones to the same Wi-Fi as the box',
   page: '192.168.71.1', open: 'Open 192.168.71.1', pad: 'BOOT',
 } as const

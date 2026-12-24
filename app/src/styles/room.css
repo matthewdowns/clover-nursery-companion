@@ -56,6 +56,7 @@
 .below { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 6px; }
 .graphname { padding: 10px 10px 4px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .graphname .word { position: relative; z-index: 1; margin: -12px 0 -12px -4px; padding: 12px 8px; font-weight: 600; text-decoration: underline 1.5px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .14em; color: var(--sheet-ink); }
+.graphname span { display: block; }
 .graphname b { display: block; font-weight: 600; color: var(--sheet-ink); }
 .below .quiet, .below .chips label { margin: 0; padding: 6px 12px; min-width: 44px; background: none; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-ink); }
 .below .chips { gap: 0; }
@@ -116,16 +117,18 @@
 .lamps .chips label { padding: 0 13px; background: none; }
 .lamps .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
 .lamps .which { margin-top: 10px; }
-.lamps .which .chips { display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; padding: 0 10%; }
+.lamps .which .chips { display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; }
 .lamps .which label:has(:checked) { background: color-mix(in srgb, var(--sheet-ink) 15%, transparent); color: var(--sheet-ink); }
 [data-look=bloom][data-time=evening] .which label:has(:checked) { background: rgb(52 24 14 / .4); }
 .scenes { margin-top: 4px; }
+.lamps .scenes label { padding: 0 11px; }
 .hues, .offin { margin-top: 12px; }
 @media (max-height: 600px) {
   .hues, .offin { margin-top: 6px; }
   .lamps .hung { flex: 1 99 128px; min-height: 104px; } /* The flowers give way before the last row does. */
 }
 .lamps .hues .chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+[data-size=large] .lamps .hues .chips { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
 .lamps .hues label { flex-direction: column; justify-content: start; gap: 3px; min-width: 0; padding: 0; text-align: center; overflow-wrap: anywhere; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
 .lamps .hues label:has(:checked) { background: none; color: var(--sheet-ink); font-weight: 650; }
 .hues span { color: var(--lit, var(--hue)); width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid transparent; }
@@ -135,14 +138,15 @@
 [data-amber=red][data-time=night] .lampwork { --lit: var(--red); }
 @container (width < 340px) {
   .lamps .scenes .chips { gap: 0; }
-  .lamps .scenes label { padding: 0 6px; min-width: 44px; font-size: calc(15 * var(--px)); }
+  .lamps .scenes label { padding: 0 5px; min-width: 44px; font-size: calc(14 * var(--px)); }
   .lamps .offin label { padding: 0 9px; }
 }
 .bright { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-left: 6px; }
 .bright span { font-size: calc(16 * var(--px)); opacity: .8; }
 .bright .dimmer { flex: 1 1 150px; width: auto; min-width: 0; margin: 0; }
-.offin { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
-.offin > span { padding: 0 6px; font-size: calc(16 * var(--px)); opacity: .8; }
+.which, .offin { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+:is(.which, .offin) > span { padding: 0 6px; font-size: calc(16 * var(--px)); opacity: .8; }
+.forfeed { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(120 * var(--px)), 1fr)); gap: 8px; }
 
 /* The same flowers, small, at the foot of the room */
 .sill { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 72px; border-radius: 36px; overflow: hidden; color: var(--sheet-ink); }

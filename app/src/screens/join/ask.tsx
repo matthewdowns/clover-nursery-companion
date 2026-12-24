@@ -6,7 +6,7 @@ import { still } from '../../look/canvas.ts'
 import { clover } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { back as goingBack, counted, oneMoment, stillTrying } from '../../words/join.ts'
-import { answers as given, most, room } from './picture.tsx'
+import { room } from './picture.tsx'
 
 interface Path {
   back?: (() => void) | undefined
@@ -57,7 +57,7 @@ export function Ask({ title, lead, why, children, answers }: AskProps) {
           <h1 tabIndex={-1} ref={heading}>{lead && <span class="lead">{lead}</span>} {title && <span class="big">{title}</span>}</h1>
           {why && <p class="aside">{why}</p>}
           {/* What the lights and the petals are to the other looks */}
-          {count && <p class="marks" aria-hidden="true">{Array.from({ length: most.value }, (_, i) => <i key={i} class={i < given.value ? 'given' : ''} />)}</p>}
+          {count && <p class="marks" aria-hidden="true">{Array.from({ length: count[1] }, (_, i) => <i key={i} class={i < count[0] ? 'given' : ''} />)}</p>}
         </div>
         {children}
       </section>

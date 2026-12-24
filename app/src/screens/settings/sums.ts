@@ -27,10 +27,13 @@ export function quietIn(from: number, to: number): [from: number, to: number][] 
 }
 
 // What logs from outside the app, for a sticker on an Android phone and for a script
-export const logAt = (address: string) => `http://${address}/api/v2/log`
-const curl = (address: string, key: string, body: string) => `curl ${logAt(address)} -H "Authorization: ${key || 'YOUR KEY'}" -d '${body}'`
-export const stickerCommand = (address: string, key: string) => curl(address, key, '{"what": "{{what}}", "source": "nfc"}')
-export const scriptCommand = (address: string, key: string) => curl(address, key, '{"what": "wet"}')
+const at = (address: string, path: string) => `http://${address}/api/v2/${path}`
+export const logAt = (address: string) => at(address, 'log')
+export const askAt = (address: string, about: string) => at(address, `say?about=${about}`)
+const curl = (url: string, key: string, body?: string) => `curl ${url} -H "Authorization: ${key || 'YOUR KEY'}"${body ? ` -d '${body}'` : ''}`
+export const stickerCommand = (address: string, key: string) => curl(logAt(address), key, '{"what": "{{what}}", "source": "nfc"}')
+export const scriptCommand = (address: string, key: string, word: string) => curl(logAt(address), key, JSON.stringify({ what: word, ...(word === 'note' ? { text: 'Hello' } : {}) }).replace(/([:,])/g, '$1 '))
+export const readCommand = (address: string, key: string) => curl(at(address, 'now'), key)
 
 const same = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other)
 export const includes = <T>(list: readonly T[], one: T) => list.some((is) => same(is, one))

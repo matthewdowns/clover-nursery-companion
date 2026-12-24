@@ -7,6 +7,9 @@ export const lookWords: Record<LookName, { name: string; note: string }> = {
   blocks: { name: 'Blocks', note: 'Large tiles and large text' },
 }
 
+// The pictures to choose from show made-up numbers.
+export const exampleWords = { awake: 'Awake', diaper: 'Diaper', note: 'The pictures show an example day' }
+
 // What Today's picture shows. It stands over the picture while a finger is on it, and is a note the first time.
 export type Mark = 'up' | 'down' | 'dot' | 'petal' | 'arc' | 'bar' | 'line'
 export const pictureWords: Record<LookName, { marks: readonly (readonly [Mark, string])[]; note: string }> = {

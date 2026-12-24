@@ -8,8 +8,9 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { howFed, ways } from '../../words/join.ts'
 import { crying, thingNames } from '../../words/more.ts'
-import { own as ownWords, pages, track as words } from '../../words/settings.ts'
+import { itself, own as ownWords, pages, together, track as words } from '../../words/settings.ts'
 import { things } from '../things.ts'
+import { others } from '../us/who.ts'
 import { share } from './keep.ts'
 import { Kept, Line, OneOf } from './line.tsx'
 
@@ -19,6 +20,7 @@ const all: { kinds: Kind[]; icon: IconName; tone: string; name: string }[] = [
   { kinds: ['sleep'], icon: 'moon', tone: 'slept', name: words.sleep },
   ...things.map(({ kind, icon, tone }) => ({ kinds: [kind] as Kind[], icon, tone, name: thingNames[kind] })),
 ]
+const weight = { kinds: ['growth'] as Kind[], icon: 'growth' as const, tone: 'changed', name: thingNames.growth } // Not a button for Today
 
 export function Track() {
   const isOn = (kinds: Kind[]) => kinds.some((one) => !off.value.has(one))
@@ -35,12 +37,13 @@ export function Track() {
   const cry = items.value.find((one) => one.symbol === 'crying')
   const own = items.value.filter((one) => one !== cry)
   const switches = [
-    ...all.map(({ kinds, ...one }) => ({ ...one, on: isOn(kinds), turn: (on: boolean) => turn(kinds, on) })),
+    ...[...all, weight].map(({ kinds, name, ...one }) => ({ ...one, name: name === thingNames.heart ? words.hearts(together(others.value.map((one) => one.name))) : name, on: isOn(kinds), turn: (on: boolean) => turn(kinds, on) })),
     { icon: 'cry' as const, tone: 'slept', name: cry?.name ?? crying, on: cries.value, turn: (on: boolean) => void share('off', 'display', { crying: on }) },
   ]
   const nameOf = (kind: string) => options.find((one) => one.value === kind)?.name ?? words.nothing
   return (
     <Sheet title={pages.track} kind="settings">
+      <p class="aside">{itself}</p>
       <Choice
         title={howFed(child.value?.name ?? '', !child.value?.born, several.value)} options={waysToFeed.map((value) => ({ value, name: ways[value] }))}
         value={family.value.feeds} onChange={(is: WayToFeed) => void share('feeds', 'family', { feeds: is })}
@@ -48,7 +51,7 @@ export function Track() {
       <p class="aside">{words.feedsWhy}</p>
       <Kept of="feeds" />
       <section>
-        <h3>{words.below}</h3>
+        <h3>{words.below(nameOf(places[0]!), nameOf(places[1]!))}</h3>
         <div class="places">
           <span class="pill">{words.feeds}</span>
           {[0, 1].map((nth) => (
@@ -64,7 +67,7 @@ export function Track() {
         <div class="kinds">
           {switches.map(({ icon, tone, name, on, turn }) => (
             <label key={name} class={on ? tone : undefined}>
-              <input type="checkbox" role="switch" checked={on} onChange={(e) => turn(e.currentTarget.checked)} /><Icon name={icon} size={26} />{name}
+              <input type="checkbox" role="switch" checked={on} onChange={(e) => turn(e.currentTarget.checked)} /><Icon name={icon} size={26} />{name}{!on && <small aria-hidden="true">{words.isOff}</small>}
             </label>
           ))}
         </div>
