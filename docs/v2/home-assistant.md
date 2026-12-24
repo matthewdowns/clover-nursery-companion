@@ -195,7 +195,7 @@ actions:
 
 ## Two actions
 
-**Clover: Ask** gives Clover's answer in plain words, for a message or a speaker, as in the second automation above. `about` is `feed`, `diaper`, `sleep`, `medicine`, `day` or `room`. The answer is in `answer`.
+**Clover: Ask** gives Clover's answer in plain words, for a message or a speaker, as in the second automation above. `about` is `feed`, `diaper`, `sleep`, `medicine`, `day` or `room`. The answer is in `answer`. With a `child`'s name it's about that one, and otherwise about each.
 
 **Clover: Log** writes down any kind that's ticked, with everything that belongs to it. This one is a bottle that ended just now:
 

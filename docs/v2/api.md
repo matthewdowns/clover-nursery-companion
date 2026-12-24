@@ -16,7 +16,7 @@ Without `--stub` it has the app too, which takes Node 24. Then open `http://loca
 
 ## Rules for every request
 
-- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's own address, usually 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
+- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. A board with another [`network.hostname`](firmware.md#family-build-inputs) has that in place of `clover`. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's own address, usually 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
 - **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256. People type a key into that header by hand, so capitals and spaces don't matter there, and the word `Bearer` may be missing. A request with that header is about that key alone: a cookie beside it doesn't count, and a wrong key gets 401.
 - **Every POST** sends JSON. With a key in its header, that's all. Without one, it also needs `Content-Type: application/json`, `X-Clover: 1` and an `Origin` that matches the `Host`, so another site's page can't use the cookie. Clover never answers a cross-origin question with a yes.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
@@ -25,7 +25,7 @@ Without `--stub` it has the app too, which takes Node 24. Then open `http://loca
 - **Order:** the token is checked before the body is read, so a stranger can't make Clover read anything.
 - **Numbers** have at most the decimals the field keeps, so round before sending: `0.1 + 0.2` in JavaScript is refused.
 
-Clover answers one request at a time. A device on the home network that means harm can still slow it down with many unfinished requests, use up the tries at a code, or fill the places for phones asking to join. Without a token, it can't read or change anything.
+Clover answers one request at a time, and has [ten connections](firmware.md#web-server) for the whole home. A script that asks now and then should send `Connection: close`. A device on the home network that means harm can still slow it down with many unfinished requests, use up the tries at a code, or fill the places for phones asking to join. Without a token, it can't read or change anything.
 
 **Plain HTTP:** Clover uses your home Wi-Fi without encryption of its own. Someone able to read your network's traffic could read this too, tokens included.
 
@@ -254,7 +254,7 @@ An entry is anything a family logs:
 | Field | Meaning |
 | --- | --- |
 | `id` | 16 lowercase hex digits, chosen at random by the phone. Sending the same entry twice is therefore safe. IDs below `0000000000010000` are for the shared settings kinds. |
-| `at`, `end` | When it started and ended. `running: true` marks one that hasn't ended. |
+| `at`, `end` | When it started and ended, from 1500000000 to 4000000000. `running: true` marks one that hasn't ended. |
 | `zone` | A multiple of 15. Left out, it's the family's own at that time. |
 | `child` | Child numbers. Left out, it means child 1, and that's how Clover sends it. |
 | `note` | Up to 960 bytes |
@@ -406,7 +406,7 @@ The app pages through `GET changes?versions=all` from the start, and writes a fi
 {"count":2,"crc32":"0a1b2c3d"}
 ```
 
-- **First line:** what it is, the format's version (1), the `storeId` it came from, the date in UTC seconds, and Clover's own settings, as [`GET settings`](#get-settings-post-settings) gives them. A file without those is fine.
+- **First line:** what it is, the format's version (1), the `storeId` it came from, the date in UTC seconds, and Clover's own settings, as [`GET settings`](#get-settings-post-settings) gives them. A file without those is fine. One that a phone made from its own copy also has `copy`: whether that was `whole`, and how many entries were still `unsent`.
 - **Then one version a line,** in `seq` order and just as Clover sent it, with `raw` and removed entries too.
 - **Last line:** the number of versions, and the CRC-32 (as in zip) of every byte before this line, as 8 hex digits. A file without it is cut short.
 
@@ -453,7 +453,7 @@ The token works once. A new first call or a restart ends it. A token that is wro
 - **The phone that asked** keeps its token and number and becomes person 1. No `person` entry exists yet, so the app asks for a name and writes one first.
 - **Every other phone** is out at once: its stream ends, and its token gets 401 `not_joined`. Their numbers are never used again.
 - **It takes a while:** about a minute if the storage is full, a few seconds if it's nearly empty, and up to about 4 minutes with a slow flash chip. These are worked out, not measured.
-- **Meanwhile** every route that needs the records or room history, joining too, answers 503 `erasing` straight away, so nothing is taken that would then be lost. `hello`, `health`, `settings`, `clock`, `lights`, `GET access` and `live` still work.
+- **Meanwhile** every route that needs the records or room history, joining too, answers 503 `erasing` straight away, so nothing is taken that would then be lost. `hello`, `health`, `settings`, `clock`, `lights`, `wifi`, `GET access` and `live` still work.
 - **When it's done,** `hello` has a new `storeId`. [`live`](#get-live) sends `store` when the erase starts and again when it's done.
 - **If the power goes,** Clover goes on erasing at the next start. It never asks for a setup code, and no other phone gets in.
 
@@ -529,7 +529,7 @@ An event stream that says **that** something changed, never what. The page then 
 | `lights` | `lights` |
 | `store`: the records were opened, or someone is [starting over](#start-over) | `hello` |
 
-`settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
+Something comes at least every 15 seconds. A stream that's silent for longer is lost. `settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
 
 Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead, and `settings` if it shows them, since `now` doesn't tell when they change. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
 
@@ -561,7 +561,7 @@ POST takes any of these. If one can't be used, nothing changes.
 
 - **A flower that's off remembers** its colour and level. Sending only those doesn't turn it on.
 - **`night`** is warm white at `nightLightLevel`, unless a `colour` or `level` comes with it. The flower's own colour comes back after it.
-- **`showing`** is the level the flower really comes to, once its fade is over. It's lower than `level` when a limit holds it down, and `limitedBy` says which: `night` (a dark room or quiet hours), `cap` (the family's current cap), `supply` (a weak charger lowered the cap) or null.
+- **`showing`** is the level the flower really comes to, once its fade is over. It's lower than `level` when a limit holds it down, and `limitedBy` says which: `night` (a dark room or quiet hours), `cap` (the family's current cap), `supply` (a weak charger lowered the cap) or null. It's 0 if the `colour` is too dark to show at all.
 - **`why`** is there when a flower shows something other than its scene: `cue`, or `feeding` for the glow, which only a flower that's off can show.
 - **A build with one plate** has only `left`. Clover can't tell whether its lights are connected: a family that built it without says so in the app, which keeps `"flowers": false` with the family's settings.
 - **After a restart** the flowers are off.
