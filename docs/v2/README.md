@@ -101,7 +101,7 @@ The advice in the app comes from public sources such as the American Academy of 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/book-night.webp">
-  <img src="images/book-day.webp" width="100%" alt="The Book's cover, a month's page with a line to remember it by, and a month's poster.">
+  <img src="images/book-day.webp" width="100%" alt="The Book's cover, a month's page with a note, and a month's poster.">
 </picture>
 
 Each month has a page and a poster, drawn from your own days. Milestones, letters and photos are in it too. You can print a poster or the whole Book.
@@ -129,7 +129,7 @@ Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add
 
 ## What it isn't
 
-Clover is a log and a night light. **It isn't a medical device or a baby monitor,** and it doesn't detect smoke, gas or carbon monoxide. It never watches your baby. Keep your normal alarms, and call your doctor when you're worried.
+Clover is a log and a night light. **It isn't a medical device or a baby monitor,** and it doesn't detect smoke, gas or carbon monoxide. It doesn't monitor your baby. Keep your normal alarms, and call your doctor when you're worried.
 
 ## Guides
 

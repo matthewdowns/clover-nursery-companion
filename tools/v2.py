@@ -464,7 +464,7 @@ def prepare_sketch(args):
     shutil.copytree(SKETCH, sketch)
     if public:
         (sketch / DEVICE_HEADER).write_text(device_header(DEVICE_EXAMPLE, public=True), encoding="utf-8")
-        print("Building one image for every Clover, with nobody's lights or password in it.")
+        print("Building the image for every Clover, without lights or a password.")
     else:
         write_device(args, sketch)
     if app:
