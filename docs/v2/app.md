@@ -25,7 +25,7 @@ When two principles disagree, the earlier one wins.
 5. **Two people, one memory.** Everything a parent needs to take over is there without asking. Nothing counts who did more.
 6. **Light use looks complete.** Two taps in a day still make a lovely page.
 7. **The flowers on the wall are part of the app.** What you do on the phone shows on them, and the app always says what they're doing.
-8. **Nothing is decoration.** Every shape in a picture stands for something that happened.
+8. **Nothing is decoration.** Every light, petal, band and mark in a picture stands for something that happened.
 9. **One finished thing beats three good ones.** Anything not on the [Must list](#order-of-work) waits.
 
 ## Places and sheets
@@ -56,7 +56,7 @@ There are three places. Everything else is a sheet over one of them.
 
 ## Three looks
 
-Each phone picks one of three looks, and can change it at any time. They do the same things with the same words. Only the picture, the letters, the colours and the corners differ.
+Each phone picks one of three looks, and can change it at any time. They do the same things with the same words, some of them shorter in Blocks. Only the picture, the letters, the colours and the corners differ.
 
 ![Hills, Bloom and Blocks at 5:20 in the afternoon](images/app-day.webp)
 
@@ -67,23 +67,23 @@ Each phone picks one of three looks, and can change it at any time. They do the 
 | **Sleep** | The valley between two hills | A blue band on the ring | The dark part of the strip |
 | **Feeds** | Lights on the land, the last one largest | Petals where the hour hand was, the last one deepest | Marks across the strip |
 | **Diapers** | Not drawn yet. Small trees on the front ridge are worth a try | Green dots on the ring | A block of their own |
-| **Now** | A white dot, where the land runs into the mist | The white knob | The white mark at the end |
+| **Now** | A white dot, where the land runs into the mist | The white knob | The tall mark at the end |
 | **Also** | The sky is the time of day, and the four days before stand behind, at the same hours | The shape of a petal says who fed | |
 
-- The same entries always make the same picture. Nothing in it is random, and nothing is there only to look nice.
+- The same entries always make the same picture. Nothing in it is random. Where nobody wrote anything for hours, the land in Hills rolls a little.
 - **A day with no sleep logged** still looks whole: each feed raises a low hill of its own, the ring stays open, and the strip stays light.
-- **A day with nothing logged** is flat land under the right sky, an empty dial, or blocks with only their names.
+- **A day with nothing logged** is low land under the right sky, an empty dial, or blocks with only their names.
 - Everything a picture shows is also in a list. For assistive technology the picture is a slider called "Look back", and its value is the sentence.
 - Sheets have one layout. They take their letters, colours and corners from the look.
 
 ### Looking back
 
-Dragging across the picture goes back in time, and the whole screen goes with it: the light, the picture and the sentence. "Last night, 1:05 am. Right side, for 12 min."
+Dragging across the picture goes back in time, and the whole screen goes with it: the light, the picture and the sentence. "Last night 1:05 am. Right side, 12 min."
 
 - It reaches 24 hours back. Anything earlier is in Days.
 - Letting go comes back to now in half a second.
 - Tapping a light, a petal or a mark goes to it for 3 seconds.
-- With a keyboard: the arrow keys move 15 minutes, Page Up and Page Down an hour, and Escape comes back to now.
+- With a keyboard: the arrow keys move 15 minutes, Page Up and Page Down an hour, Home goes all the way back, and End or Escape comes back to now.
 - A button in the dock always logs at the real time, never at the time in view.
 
 ### Where else the day is drawn
