@@ -42,14 +42,14 @@
 .doors b, .doors small { display: block; }
 .doors b { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
 .doors small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }
-.wide { width: 100%; min-height: 58px; padding: 8px 20px; border-radius: 29px; background: var(--line); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; }
+.wide { width: 100%; min-height: 58px; padding: 8px 20px; border-radius: 29px; background: var(--line); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; text-wrap: balance; }
 .wide.chief { background: var(--chief); color: var(--chief-ink); font-size: min(calc(19 * var(--px)), 10.5vw); line-height: calc(24 * var(--px)); }
 .also { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(136 * var(--px)), 1fr)); gap: 8px; }
 .also button { min-height: 64px; padding: 8px 14px; border-radius: var(--corner); display: flex; align-items: center; gap: 10px; background: var(--line); text-align: left; text-wrap: balance; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.1px; }
 .also .icon { flex: none; }
 .ways .wide { min-height: 84px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
 .sheet .body > .aside { margin-top: 14px; text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 .sheet > *, .foot .quiet { animation: rest .4s !important; } /* The second of two quick taps doesn't take what has just come under the finger. */
 @keyframes rest { from, to { pointer-events: none; } }
 .foot > .quiet:only-child { min-height: 58px; } /* As tall as the main button that takes its place */

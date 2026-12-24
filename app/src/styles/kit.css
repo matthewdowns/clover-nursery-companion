@@ -4,14 +4,14 @@
 .row + .row::before { content: ''; position: absolute; inset: 0 0 auto 16px; height: 1px; background: color-mix(in srgb, var(--sheet-ink) 10%, transparent); }
 .row[data-pressed] { scale: none; }
 button.row[data-pressed], label.row[data-pressed] { background: color-mix(in srgb, var(--sheet-ink) 6%, transparent); }
-.row .name { flex: 1; min-width: 0; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; overflow-wrap: anywhere; }
+.row .name { flex: 1; min-width: 0; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; overflow-wrap: anywhere; text-wrap: balance; }
 .row .value { flex: 0 1 auto; max-width: 60%; text-align: right; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); overflow-wrap: anywhere; }
 /* With large text the value goes below a name that has no room beside it. */
 [data-size=large] .row:has(> .value):not(:has(small)) { flex-wrap: wrap; }
 [data-size=large] .row > .name:not(:has(small)):has(+ .value) { flex-basis: auto; }
 [data-size=large] .row .value { max-width: 100%; }
 [data-size=large] .row > .icon { margin-left: auto; }
-.row small { display: block; margin-top: 1px; text-wrap: balance; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
+.row small { display: block; margin-top: 1px; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
 .row > .icon { flex: none; color: var(--sheet-soft); }
 .row .sign { flex: none; width: 28px; display: grid; place-items: center; }
 .note { padding: 8px 10px 0; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
