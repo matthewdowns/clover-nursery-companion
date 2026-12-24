@@ -10,6 +10,7 @@ export interface Place {
 interface Step {
   place: Place
   added: boolean // Going back stays in the app.
+  deep?: number | undefined // So many steps back is Today, with nothing open on it.
 }
 
 const tabs: readonly Tab[] = ['today', 'days', 'book']
@@ -27,25 +28,30 @@ export const hashOf = ({ tab, day, over }: Place) => `#/${over.at(-1) ?? (tab ==
 const step = () => history.state as Step | null
 export const place = signal<Place>(step()?.place ?? placeOf(location.hash))
 
+const isHome = ({ tab, over }: Place) => tab === 'today' && !over.length
 function show(next: Place, add: boolean) {
-  const state: Step = { place: next, added: add || !!step()?.added }
+  const was = isHome(place.value) ? 0 : step()?.deep
+  const deep = isHome(next) ? 0 : was !== undefined && add ? was + 1 : was || undefined
+  const state: Step = { place: next, added: add || !!step()?.added, deep }
   history[add ? 'pushState' : 'replaceState'](state, '', hashOf(next))
   place.value = next
 }
 
 // Going back takes a moment. The second of two quick taps would go back once more then, and that can lead out of the app.
 let leaving = -Infinity
-export function back() {
+export function back(steps = 1) {
   if (performance.now() - leaving < 500) return
   leaving = performance.now()
-  history.back()
+  history.go(-steps)
 }
 window.addEventListener('popstate', () => { leaving = -Infinity })
 
-// Today is home, so the other two are one step away from it, and never from each other.
+// Today is home, so the other two are one step away from it, and never from each other. Only a day that the search found is
+// further away, and Today doesn't lead back through the search.
 export function go(tab: Tab, day?: string) {
   const was = place.value
-  if (tab === 'today' && was.tab !== 'today' && step()?.added && !was.over.length) back()
+  const deep = step()?.deep
+  if (tab === 'today' && was.tab !== 'today' && deep && !was.over.length) back(deep)
   else show({ tab, day, over: [] }, was.tab === 'today' && tab !== 'today')
 }
 
