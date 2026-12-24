@@ -513,7 +513,7 @@ Wren ate 40 minutes ago, at 2:10. The left side, for 14 minutes.
 
 With more than one child, it says a sentence about each. `child` picks one, by number or by name.
 
-Amounts and temperatures come in the family's units. The family's `country` decides them until somebody chooses, and also between 3:12 and 15:12.
+Amounts and temperatures come in the family's units. The family's `country` decides them until somebody chooses, and also between 3:12 and 15:12. Minutes are counted by the clock, as in the app: from 11:23 to 12:43 is an hour and 20 minutes, whatever the seconds were.
 
 ### `GET live`
 
