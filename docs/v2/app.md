@@ -294,40 +294,40 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 
 1. **A tap on a button in Today saves at once.** Only what needs words or a number opens a form first: medicine, temperature, solids, a note, a photo and a heart.
 2. **The receipt fixes it.** It shows what was saved, up to three quick fixes, the time, and Undo.
-3. **What was assumed is stored as assumed.** A carried-over amount and a suggested side go in `assumed`. *Yes, 4 oz* in Entry confirms them, and so does setting another. The visit sheet says how many amounts were carried over, and how many diapers have no kind.
+3. **What was assumed is stored as assumed.** A carried-over amount and a suggested side go in `assumed`. *Confirm 4 oz* in Entry confirms them, and so does setting another. The Doctor report says how many amounts were carried over, and how many diapers have no type.
 4. **Unknown is its own value,** never a zero. Leave the field out.
-5. **Undo stays until the next entry.** "Removed. Put back" then takes its place. There is no countdown. Afterwards, Remove lives in Entry, and "Recently removed" lists entries for 30 days.
-6. **Saved means stored.** The receipt reads "not sent yet" until Clover answers, then "saved". If Clover turns it down, it reads "not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Drop it*.
+5. **Undo stays until the next entry.** "Deleted" with *Restore* then takes its place. There is no countdown. Afterwards, *Delete* is in Entry, and "Recently deleted" lists entries for 30 days.
+6. **Saved means stored.** The receipt reads "Not synced" until Clover answers, then "Saved". If Clover turns it down, it reads "Not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Discard*.
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
-8. **No confirmation questions,** except for restore, start over, and taking a phone or a key off.
+8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
 
-Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too. "Recently removed" asks Clover, because a phone may not have heard of everything, and says so when Clover is out of reach.
+Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Copies you've downloaded still have them." It asks Clover, because a phone may not have heard of everything, and says "Not available offline" when it can't.
 
 ### The receipt
 
 > **Bottle, 4 oz**   [−] [+]   [Undo]
-> 3:12 am, saved
+> 3:12 am · Saved
 
 - It sits in [the slot](#the-slot): two short lines, up to two fixes, three for twins, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows. Away from Today, it stands above the tabs for about 10 seconds.
 - The fixes, after:
 
   | Entry | Fixes |
   | --- | --- |
-  | A diaper | *Dirty too*, or *Wet too* |
+  | A diaper | *+ Dirty*, or *+ Wet* |
   | A feed or a sleep that starts | *5 min earlier*. If the baby was asleep as the feed began, *End sleep* |
-  | A feed that stops | *−5 min* and *Keep going*, which is the Undo |
-  | A bottle | *−* and *+*, or *How much?* if no amount is known |
-  | A sleep that ends | *−5 min* and *Still asleep*, which is the Undo |
-  | A pump that stops | *How much?* and *Keep going* |
-  | One of twins | *It's the left*, *A bottle*, *Lark too* |
+  | A feed that stops | *−5 min* and *Resume*, which is the Undo |
+  | A bottle | *−* and *+*, or *Add amount* if no amount is known |
+  | A sleep that ends | *−5 min* and *Resume*, which is the Undo |
+  | A pump that stops | *Add amount* and *Resume* |
+  | One of twins | *Change to left*, *Change to bottle*, *+ Lark* |
 
-  After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Earlier* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Keep going* and *Still asleep* begin a new entry where that one stopped.
+  After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Edit end* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Resume* begins a new entry where that one stopped.
 
-- The second line says where the entry is: "3:12 am, not sent yet", if Clover takes more than a second, then "3:12 am, saved". A dose has its amount there too: "Vitamin D / 400 IU, 2:10 pm, saved".
-- What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
+- The second line says where the entry is: "3:12 am · Not synced", if Clover takes more than a second, then "3:12 am · Saved". A dose has its amount there too: "Vitamin D / 400 IU, 2:10 pm · Saved".
+- What was logged later has both its times: "Fed 20 min / 1:50 to 2:10 pm · Saved".
 - Tapping its text opens Entry, or after a bottle the number pad.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
-- It stays while someone looks at it, and follows what the other parent corrects. It leaves if they remove, stop or continue that entry.
+- It stays while someone looks at it, and follows what the other parent corrects. It leaves if they delete, stop or resume that entry.
 
 ### The feed button
 
@@ -335,17 +335,17 @@ It says exactly what one tap will do. The other ways this baby is fed stand besi
 
 | How this baby is fed now | The large button | Beside it |
 | --- | --- | --- |
-| Breast, or breast and bottle | **Feed, left side** · Last began right | *Right*, *Bottle* |
+| Breast, or breast and bottle | **Feed, left side** · Last: right | *Right*, *Bottle* |
 | The same, no feed in the last 12 hours | **Feed** · Left or right. It asks which side | *Bottle* |
-| Bottle | **Bottle, 4 oz** · As last time | *Amount* |
-| Tube | **Tube, 60 ml** · As last time | *Amount*, *Bottle* |
+| Bottle | **Bottle, 4 oz** · Same as last | *Amount* |
+| Tube | **Tube, 60 ml** · Same as last | *Amount*, *Bottle* |
 | Bottle, no amount known yet | **Bottle.** It saves without one, and the receipt offers a number pad | |
-| "We'll see" | **Feed.** The first tap asks how, and remembers | |
+| "Not sure yet" | **Feed.** The first tap asks how, and remembers | |
 | A feed is running | **Stop** · Left side, 12 min | *Switch* |
 
 In Blocks, at night and on narrow phones it's **Feed left**. Blocks has no second line on its button.
 
-A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. If it has to ask which side, the feed counts from the tap that asked. The first feed after "We'll see" sets `feeds` for the whole family, and its *Undo* takes that back too. What already happened, and solids, are in More.
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. If it has to ask which side, the feed counts from the tap that asked. The first feed after "Not sure yet" sets `feeds` for the whole family, and its *Undo* resets that too. What already happened, and solids, are in More.
 
 ### Tap counts
 
@@ -377,14 +377,14 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | **Bottle, tube** | Units are for display only: always send ml. Contents carry over. A tube feed looks equal to every other feed |
 | **Solids** | Foods as a list, and how it went. The app works out a first time. The reaction field always shows `reaction(country)` and the doctor's button, whatever is typed. US: "Trouble breathing or swallowing, swollen lips or tongue, or unusual sleepiness: call 911." The UK has its own words, with 999. Never "safe" `[REVIEW]` |
 | **Pump** | Left and right amounts, and whether it was kept |
-| **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows a "worth a call" card for white, grey, red, and black after the first days (`coloursWorthACall`) `[REVIEW]` |
+| **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows which colours are worth a call to the doctor: white, grey, red, and black after the first days (`coloursWorthACall`) `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
 | **Note** | Can be a question for the doctor, or pinned on Today for the other parent. Up to 240 characters, as on every kind. What's written waits there if the sheet is closed halfway |
 | **Custom** | A name the family gives, logged with a tap, a timer or a number and its unit. Up to 6, and crying, the one with a `symbol` |
 
 An entry can name [more than one child](#more-than-one-child).
 
-**Diaper card** (`diaperCard`), one line in Entry for every diaper and in First days, never set off by what was logged `[REVIEW]`:
+**Diaper card** (`diaperCard`), one line in Entry for every diaper and in *What to expect*, never set off by what was logged `[REVIEW]`:
 
 - UK: no pee for 12 hours means 999 or A&E.
 - US: more than 8 hours without pee, with dark pee, a very dry mouth and no tears, means call the doctor now.
@@ -393,12 +393,12 @@ An entry can name [more than one child](#more-than-one-child).
 
 It always opens on what has been given: every dose of anything in the past 24 hours (`GET doses`), large, with the name, amount, clock time, time since and who.
 
-- Until Clover has answered, or while it can't be reached, it never says that nothing was given.
+- Until Clover has answered, it says "Loading…". While Clover is offline, it says "None on this phone in the last 24 hours", and never that nothing was given.
 - Chips with what was given before fill the form, then the parent taps Save. The amount is text the parent wrote and is never worked out.
-- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged this at 2:10 pm. Is this the same dose?" with *Same dose* and *Another dose* in place of Save. *Same dose* logs nothing. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
-- **Clover out of reach,** by the list, or above Save once the form is open: "This may not show what others logged since 1:15." Save it with `unsent`.
-- **Uncertain clock:** "Time not certain", no time since, and the parent is asked to type the time.
-- **At the foot:** "Too much, or the wrong one?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
+- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged this at 2:10 pm. Is this the same dose?" with *Same dose* and *New dose* in place of Save. *Same dose* logs nothing. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
+- **Clover offline,** by the list, or above Save once the form is open: "Clover is offline. Entries from other phones since 1:15 pm may not show." It's saved with `unsent`.
+- **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
+- **At the foot:** "Overdose or wrong medicine" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
 - The words "next dose", "safe", "due" and "too soon" never appear.
 
 ### Temperature
@@ -414,38 +414,38 @@ US card, under 3 months `[REVIEW]`:
 > If how Wren looks or acts isn't normal, call now, whatever the reading.
 > **[Call our doctor]**
 
-The family's own scale comes first. The UK card is written separately, with its own numbers (38 °C under 3 months means 999 or A&E), what to do about a low reading, and a line about the MenB vaccine `[REVIEW]`. Any other country shows "We don't have a card for your country. Call your doctor for any temperature that worries you." A family that hasn't said where it lives gets that advice too, with "We're in the US" and "We're in the UK" below it.
+The family's own scale comes first. The UK card is written separately, with its own numbers (38 °C under 3 months means 999 or A&E), what to do about a low reading, and a line about the MenB vaccine `[REVIEW]`. Any other country shows "Call your doctor for any temperature that worries you." and "Health information isn't available for your country." A family that hasn't said where it lives gets the first of the two, then "Choose your country to see phone numbers." with *United States* and *United Kingdom*.
 
 All health texts sit in one file, `src/words/health.ts`, with their source, country, link and the date they were checked, and a tap on "From the NHS" shows the pages. Each was compared with its page on December 23, 2026, and what no source says was left out. That isn't an approval: no pediatrician has read them yet, so each one keeps its `[REVIEW]`. A card older than 12 months shows "Checked on" and its date.
 
 ### Time
 
-- For 15 minutes after a tap, its entry asks in words: "It was *10 min*, *30 min*, *1 h*, *2 h* or *3 h* ago". One that can last also asks "It took *5*, *10*, *20*, *30* min". One that still runs asks "It started *5*, *10*, *15* min earlier" and "It ended *5*, *10*, *15* min ago".
+- For 15 minutes after a tap, its entry has a row for an earlier time: "Happened *10 min*, *30 min*, *1 h*, *2 h*, *3 h* ago". One that can last also has "Lasted *5*, *10*, *20*, *30* min". One that still runs has "Started *5*, *10*, *15* min earlier" and "Ended *5*, *10*, *15* min ago".
 - Every time is a button. It opens large digits to type over it: "215" becomes 2:15, am or pm, whichever is nearest to the time that was there and isn't still to come. A button flips it, and the day has a step to either side.
 - **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
-- Never a spinning dial. A future time is refused where it's typed: "That's still to come."
+- Never a spinning dial. A future time is refused where it's typed: "This time is in the future."
 
-**A feed, a sleep or a diaper that already happened** first asks what it was, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says them before anything is saved.
+**A feed, a sleep or a diaper that already happened** first asks for its type, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says them before anything is saved.
 
 ### Entry
 
-It leads with what happened, as a sentence in the look's large letters: "Fed 18 min, both sides", "4 oz bottle". Everything below can be touched to change. Each touch saves by itself, and *Undo* takes the last one back. Only medicine and temperature keep a Save button, in their own forms.
+It leads with what happened, as a sentence in the look's large letters: "Fed 18 min, both sides", "4 oz bottle". Everything below can be touched to change. Each touch saves by itself, and *Undo* reverses the last one. Only medicine and temperature keep a Save button, in their own forms.
 
 - **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. Over 90 minutes, a knob moves by 5 at a time. What came before and after shows on the line too.
-- **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap sides* and *Left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *It was the right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
+- **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap sides* and *Add left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *Change to right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
 - **A bottle** is a vessel lying on its side, filled to where the finger is.
-- **What was assumed** has a dashed edge. "The same as the last bottle" stands beside *Yes, 4 oz*, and changing it confirms it as well.
-- What nobody noted takes no room. It waits in one row: *+ Rash*, *+ Latch*, *+ Note*.
-- **At the foot:** who logged it, when, its changes, *Another like this*, and *Remove*, with *Put back* in its place. Another one ends now and lasts as long as the first.
+- **What was assumed** has a dashed edge. "Amount from the last bottle" stands beside *Confirm 4 oz*, and changing it confirms it as well.
+- What nobody noted takes no room. It's in one row of buttons, each with a plus: *Rash*, *Latch*, *Note*.
+- **At the foot:** who logged it and when, its edit history, *Duplicate* and *Delete*. Once it's deleted, *Restore* is there. A duplicate ends now and lasts as long as the first.
 - In Blocks, the sheet has the colour of the block it belongs to.
 
 ### Two parents at once
 
 - A change shows on the other open phone within 2 seconds. Nothing pops over what the person is doing.
 - The receipt belongs to this phone. The other parent's entries appear in the picture, the tiles and the list only.
-- **The same kind within 15 minutes from two phones:** keep both, and ask the second person once, in place of the receipt: "Ash logged a wet diaper at 3:42 pm. Same one?" *Yes* keeps the first and merges the details. *No, two*, or no answer, keeps both.
-- **`conflict`:** in the slot "Ash changed the wet diaper too.", and in Entry "Ash changed this too" shows both versions of what differs, with *Keep Ash's* and *Use mine*.
-- Any parent can edit any entry. It then shows "Changed by Ash, 3:50 pm".
+- **The same kind within 15 minutes from two phones:** keep both, and ask the second person once, in place of the receipt: "Ash also logged a wet diaper at 3:42 pm. Duplicate?" *Yes* keeps the first and merges the details. *No*, or no answer, keeps both.
+- **`conflict`:** in the slot "Ash also edited the wet diaper.", and in Entry "Ash also edited this" shows both versions of what differs, with *Keep Ash's* and *Keep mine*.
+- Any parent can edit any entry. It then shows "Edited by Ash, 3:50 pm".
 
 ## Timers and handoff
 
