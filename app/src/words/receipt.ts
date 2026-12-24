@@ -43,12 +43,11 @@ const setEnd: Fix = { act: 'change', name: 'Set\u00a0end time' }
 const oneMore = (name: string, another?: boolean) => (another ? `Another ${lower(name)}` : name)
 
 // Nobody gave these an hour, only a day.
-const isOfDay = (entry: Entry) => entry.kind === 'pressed' || (entry.kind === 'first' && !!entry.d.timeUnknown)
+const isOfDay = (entry: Entry) => entry.kind === 'pressed' || entry.kind === 'month' || (entry.kind === 'first' && !!entry.d.timeUnknown)
 
 function said({ did, entry, asleep, itemName, another, to = '' }: Done, local: Local, now: number): ReceiptSay {
   const day = shortDate(entry.at, local)
-  // It was there already.
-  if (did === 'changed') return { title: title(entry, itemName), small: `${day}, changed`, fixes: [undo] }
+  if (did === 'changed') return { title: `${title(entry, itemName)} edited`, small: isOfDay(entry) ? 'Baby book' : day, fixes: [undo] }
   // The page for the doctor begins at the last one.
   if (entry.kind === 'visit') return { title: title(entry), small: now - entry.at < 86_400 ? `The report now starts on ${day}` : day, fixes: [undo] }
   const past = did === 'other' && entry.end !== undefined // Logged later, so it says from when to when.
@@ -111,6 +110,7 @@ function said({ did, entry, asleep, itemName, another, to = '' }: Done, local: L
 function titleOf({ did, entry, itemName, another }: Done, name: string, plain: string, local: Local): string {
   if (/^(Slept|Fed)\b/.test(plain)) return `${name} ${lower(plain)}`
   if (entry.kind === 'heart' || entry.kind === 'turn') return plain
+  if (did === 'changed') return `${name}, ${titleInside(entry, itemName)} edited`
   if (entry.kind === 'temperature') return `${name}, ${lower(plain)}`
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${another ? 'another ' : ''}${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? `${titleInside(entry, itemName)}${entry.running ? ' started' : ''}` : lower(plain)}`

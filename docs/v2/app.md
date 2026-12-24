@@ -325,7 +325,7 @@ Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-t
   After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Edit end* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Resume* begins a new entry where that one stopped.
 
 - The second line says where the entry is: "3:12 am · Not synced", if Clover takes more than a second, then "3:12 am · Saved". A dose has its amount there too: "Vitamin D / 400 IU, 2:10 pm · Saved".
-- What was changed on its own page and saved there says so, "Weight and length / Dec 18, changed · Saved", and Undo takes back only the change.
+- What was changed on its own page and saved there says so, "Weight and length edited / Dec 18 · Saved", and Undo takes back only the change.
 - What was logged later has both its times: "Fed 20 min / 1:50 to 2:10 pm · Saved".
 - Tapping its text opens Entry, or after a bottle the number pad.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.

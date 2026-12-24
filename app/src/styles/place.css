@@ -9,7 +9,7 @@
 .passing { position: absolute; left: 0; right: 0; bottom: calc(var(--tabs) + var(--bottom) + 8px); z-index: 3; border-radius: calc(var(--slot) / 2); background: var(--page); box-shadow: 0 6px 26px rgb(0 0 0 / .22); animation: appear .25s; }
 .sheet > .passing { bottom: calc(var(--bottom) + 8px); }
 .foot > .passing { bottom: calc(100% + 4px); }
-.passing .receipt { padding-block: 7px; } /* It can have three lines. */
+.slot.passing .receipt { padding-block: 8px; } /* It can have three lines. */
 [data-look=blocks] .passing { left: 8px; right: 8px; border-radius: 34px; }
 
 .opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; background: var(--page); color: var(--ink); }

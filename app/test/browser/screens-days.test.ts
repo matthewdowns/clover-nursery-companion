@@ -144,10 +144,10 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: /^Last visit/ }).last().tap()
     await sheet(page).getByRole('textbox', { name: 'Notes' }).fill('Growing well. Back in February.')
     await tap(page, 'Save visit')
-    await sheet(page).getByText('Dec 4, changed · Saved').waitFor()
+    await sheet(page).getByText('Doctor’s visit edited').waitFor()
     assert.equal(await visits(), 'Growing well. Back in February.')
     await tap(page, 'Undo')
-    await sheet(page).getByText('Dec 4, changed · Saved').waitFor({ state: 'detached' })
+    await sheet(page).getByText('Doctor’s visit edited').waitFor({ state: 'detached' })
     assert.equal(await visits(), before)
   }))
 

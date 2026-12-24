@@ -486,9 +486,12 @@ const receipt = (did: Did, one: Entry, more: Partial<Done> = {}, local = us, at?
   return [name, small, fixes.map((fix) => fix.name.replaceAll('\u00a0', ' ')).join(' | ')]
 }
 
-test('what was there already says that it changed, and a doctor’s visit where the report begins', () => {
+test('what was there already says that it was edited, and a doctor’s visit where the report begins', () => {
   const weight = entry('growth', now - 4 * 24 * hour, { grams: 5400 })
-  assert.deepEqual(receipt('changed', weight), ['Weight and length', 'Dec 18, changed', 'Undo'])
+  assert.deepEqual(receipt('changed', weight), ['Weight and length edited', 'Dec 18', 'Undo'])
+  assert.deepEqual(receipt('changed', weight, { name: 'Wren' }), ['Wren, weight and length edited', 'Dec 18', 'Undo'])
+  assert.deepEqual(receipt('changed', entry('medicine', now, { name: 'Tylenol' }), { name: 'Wren' })[0], 'Wren, Tylenol edited')
+  assert.deepEqual(receipt('changed', entry('month', now, { text: 'Snow' })), ['Month note edited', 'Baby book', 'Undo'])
   assert.deepEqual(receipt('other', entry('visit', now), {}, us, now), ['Doctor’s visit', 'The report now starts on Dec 22', 'Undo'])
   assert.deepEqual(receipt('other', entry('visit', now - 30 * 24 * hour), {}, us, now), ['Doctor’s visit', 'Nov 22', 'Undo'], 'an older one may not be the last')
 })
