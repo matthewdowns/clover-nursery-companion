@@ -307,7 +307,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 6. **Saved means stored.** The receipt reads "Not synced" until Clover answers, then "Saved". If Clover turns it down, it reads "Not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Discard entry*.
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
-9. **A main button that can't act yet says why, in the button itself:** "Save note" and below it "Write something first". It's `Main` in `ui/kit.tsx`, and a test looks for others on every page. On phones narrower than 375 px, the letter's button shows only the reason.
+9. **A main button that can't act yet says why, in the button itself:** "Save note" and below it "Write something first". It's `Main` in `ui/kit.tsx`, and a test looks for others on every page. The button stays as tall when it can act, so the number keys above it don't move. On phones narrower than 375 px, the letter's button shows only the reason.
 10. **Save with nothing changed** closes the page as usual, and Today says "No changes".
 
 Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "You can restore an entry for 30 days. Then it's erased from Clover, but downloaded backups may still include it." A feed that was deleted while it ran is "Breastfeed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Deleted entries can't be shown while Clover is offline" when it can't.
