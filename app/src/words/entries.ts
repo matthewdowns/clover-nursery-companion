@@ -31,7 +31,7 @@ export const diaperWords = ({ d }: Diaper) =>
 export const minutesOf = (one: Entry, now: number) => Math.max(1, minutesBetween(one.at, one.end ?? (one.running ? now : one.at)))
 const lasted = (one: Entry, now: number) => (one.running || one.end !== undefined ? long(minutesOf(one, now)) : '')
 
-function whereWords(one: Entry<'breast'>): string {
+export function whereWords(one: Entry<'breast'>): string {
   const side = sideOf(one)
   if (!side) return 'Breast'
   return !bothSides(one) ? sideWords[side] : one.d.sides!.length > 2 ? 'Both sides' : side === 'right' ? 'Left then right' : 'Right then left'
@@ -115,7 +115,7 @@ export function details(one: Entry, now: number, local: Local, unit = ''): strin
       return some(one.d.foods)
     case 'diaper': {
       const { what = 'unknown', size = '', colour, rash } = one.d
-      return some(what === 'unknown' && 'wet or dirty not noted', muchWords[size], colour === 'grey' ? 'gray' : colour !== 'unknown' && colour, rash && 'rash')
+      return some(what === 'unknown' && 'wet or dirty not noted', muchWords[size], colour === 'grey' ? 'gray' : colour !== 'unknown' && colour, rash && 'rash or red skin')
     }
     case 'medicine': {
       const reason = one.d.reason?.trim()

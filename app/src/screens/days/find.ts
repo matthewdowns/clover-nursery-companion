@@ -11,7 +11,7 @@ const everyday = new Set<Kind>(['breast', 'bottle', 'tube', 'sleep', 'diaper', '
 
 const there = (all: (string | undefined)[]) => all.filter((words) => !!words) as string[]
 // The sentences in an entry
-export const sentencesOf = (one: Entry) => there([one.note, one.kind === 'solids' ? one.d.reaction : one.kind === 'visit' ? one.d.said : ''])
+export const sentencesOf = (one: Entry) => there([one.note, one.kind === 'solids' ? one.d.reaction : one.kind === 'visit' ? one.d.said : one.kind === 'heart' || one.kind === 'turn' ? one.d.text : ''])
 // And everything else that someone typed
 export function textsOf(one: Entry, itemName = ''): string[] {
   const name = everyday.has(one.kind) || (one.kind === 'note' && !one.d.question) ? '' : title(one, itemName)

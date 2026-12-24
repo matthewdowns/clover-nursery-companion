@@ -13,7 +13,7 @@ import { upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
 import { clockTime } from '../../words/time.ts'
 import { dateOf } from './calendar.ts'
-import { itemOf, whoOf } from './day.ts'
+import { bothOf, itemOf, whoIn, whoOf } from './day.ts'
 import { marked, matches, sentencesOf, wordsIn } from './find.ts'
 import { dayNumber, lit } from './model.ts'
 
@@ -54,7 +54,7 @@ const chips = computed(() => {
 })
 // With nothing typed and nothing picked, these are the pages that someone wrote in.
 const results = computed(() => known.value.filter((one) =>
-  (chip.value ? chipOf(one) === chip.value : words.value.length || one.note || one.kind === 'first' || one.kind === 'visit') && matches(one, words.value, itemOf(one)?.name, whoOf(one), whose(one))))
+  (chip.value ? chipOf(one) === chip.value : words.value.length || one.note || one.kind === 'first' || one.kind === 'visit') && matches(one, words.value, itemOf(one)?.name, whoOf(one) && whoIn(one), whose(one))))
 
 // A daily vitamin would fill pages. What's written in the same words more than three times stands only once in each month.
 const lines = computed(() => {
@@ -122,7 +122,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
         <span>
           {name && <><b><Marked text={name} /></b><Small all={[more, timed.has(one.kind) ? clockTime(one.at, local.value) : '']} /></>}
           {said.map((text) => <q key={text}><Marked text={text} /></q>)}
-          <Small below={one.kind === 'first' || said.length > 0} all={[whose(one), name ? '' : more, whoOf(one)]} />
+          <Small below={one.kind === 'first' || said.length > 0} all={[bothOf(one) || whose(one), name ? '' : more, whoOf(one)]} />
         </span>
         <Icon name="later" size={16} width={2.4} />
       </button>

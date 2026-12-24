@@ -227,7 +227,7 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
     case 'size': return muchWords[known] ?? ''
     case 'how': return how[known] ?? ''
     case 'value': return typeof d.value !== 'number' ? '' : one.kind === 'temperature' ? showTemperature({ value: d.value, unit: one.d.unit ?? local.units.temperature }, local.units).text : String(d.value)
-    case 'rash': return d.rash ? 'rash' : ''
+    case 'rash': return d.rash ? 'rash or red skin' : ''
     case 'kept': return d.kept ? 'stored for later' : ''
     case 'question': return d.question ? 'for the doctor' : ''
     case 'pinned': return d.pinned ? 'pinned' : ''

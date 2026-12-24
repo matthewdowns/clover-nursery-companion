@@ -29,6 +29,10 @@ export function sleepOf(sleeps: readonly Entry<'sleep'>[], now: number): { slept
   return { slept, longest }
 }
 
+// Minutes at the breast. One that nobody timed would make the sum too small, so then there's none.
+export const nursedOf = (feeds: readonly Entry[], now: number): number | undefined =>
+  feeds.every((one) => one.running || one.end !== undefined) ? feeds.reduce((sum, one) => sum + minutesBetween(one.at, one.end ?? now), 0) : undefined
+
 // The milk in the day's bottles and tubes. A sum that leaves some out would mislead, so then there's none.
 export function milkOf(feeds: readonly Feed[], units: Units): number | undefined {
   const all = feeds.flatMap((one) => (one.kind === 'breast' || one.running ? [] : [one.d.ml]))

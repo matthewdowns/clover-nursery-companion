@@ -189,6 +189,30 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.equal(words, `Moved to ${to} · Saved`)
   }))
 
+  // "9 feeds, 17¾ oz by bottle" was read as a day of bottles with too little milk.
+  test('the day’s total has the breastfeeds too, and the other twin has the same facts', () => visit(phone, async (page) => {
+    await open(page, 'days/2026-12-21', 'twins')
+    const totals = (await page.locator('.picked .sums').allTextContents()).map((one) => one.replaceAll('\u00a0', ' '))
+    assert.equal(totals.length, 2)
+    for (const one of totals) assert.match(one, /\d feeds: [\d¼½¾]+ oz in \d bottles and [\d hmin]+ in \d breastfeeds.*diapers.*Slept .* in all, longest/, totals.join('\n'))
+  }))
+
+  test('two bottles in the same minute are both there, and so is what the parents sent each other', () => visit(phone, async (page) => {
+    await open(page, 'days')
+    await page.evaluate(async () => {
+      const { ash, clover } = window.demo as Demo
+      const at = clover.now() - 70 * 60
+      for (const one of [clover, ash]) await one.log({ kind: 'bottle', at, end: at, d: { ml: 88.7 } })
+      await clover.log({ kind: 'heart', d: {} })
+    })
+    const line = (name: RegExp) => page.locator('.log').getByRole('button', { name })
+    await line(/2 bottles at 1:00 pm, 6 oz together, by Ash/).waitFor()
+    await line(/2 bottles at 1:00 pm, 6 oz together, by you/).waitFor()
+    await page.getByText('Feeds less than 30 min apart count as one').waitFor()
+    await line(/Heart to Ash/).tap()
+    await sheet(page).getByText('Heart sent to Ash').waitFor()
+  }))
+
   test('the search says what it leaves out, and what was deleted is at the end of each day', () => visit(phone, async (page) => {
     await open(page, 'search')
     const box = sheet(page).getByRole('searchbox', { name: 'Search' })

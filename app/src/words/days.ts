@@ -1,10 +1,11 @@
 // What the page with many days says
-import { civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
+import { addVolumes, civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
+import type { Feed } from '../day/log.ts'
 import type { Counted } from '../screens/care/sums.ts'
 import type { LookName } from '../ui/choices.ts'
 import { milkADay, tenths } from './care.ts'
-import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title } from './entries.ts'
-import { headline, plain } from './entry.ts'
+import { together } from './children.ts'
+import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title, whereWords } from './entries.ts'
 import { clockTime, hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
 
 export const pageName = 'Days'
@@ -54,10 +55,10 @@ export function dayName(from: number, ago: number, ahead: boolean, local: Local)
   return ago ? ago === 1 ? 'Yesterday' : longWeekday(from, local) : 'Today'
 }
 export function dateLine({ from, to }: From, ago: number, ahead: boolean, now: number, local: Local): string {
-  const date = dateName(from, now, local)
-  if (!minuteAt(from, local)) return date
-  if (ago) return `${date}, ${hourAt(from, local)} to ${dateName(to, now, local)}, ${hourAt(to, local)}`
-  return ahead ? date : `${date}, since ${hourAt(from, local)}`
+  const [date, next] = [from, to].map((utc) => dateName(utc, now, local).replace(' ', '\u00a0'))
+  if (!minuteAt(from, local)) return date!
+  if (ago) return `${date}, ${hourAt(from, local)} to ${next}, ${hourAt(to, local)}`
+  return ahead ? date! : `${date}, since ${hourAt(from, local)}`
 }
 // The list begins with the end of the night, which has the next day's date.
 export const isAfterMidnight = (utc: number, { from }: From, local: Local) => dateIn(utc, local) !== dateIn(from, local)
@@ -70,25 +71,34 @@ export const nightBefore = ({ from }: From, ahead: boolean, local: Local) =>
 export const spanName = (from: number, to: number, local: Local) => `${shortDate(from, local)} to ${shortDate(to, local)}`
 export const ridgeName = (from: number, ago: number, ahead: boolean, local: Local) => (ago || ahead ? `${weekday(from, local)} ${dateIn(from, local)}` : 'Today')
 export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
-// Where a month begins, its name says more than a 1.
-export const gardenName = (utc: number, local: Local): [date: string, month: string] => (dateIn(utc, local) === 1 ? ['', shortMonth(utc, local)] : [String(dateIn(utc, local)), ''])
+// Where a month begins, its name stands with the 1.
+export const gardenName = (utc: number, local: Local) => (dateIn(utc, local) === 1 ? shortDate(utc, local) : String(dateIn(utc, local)))
 export const weekdayLetters = (week: number[], local: Local) => week.map((utc) => weekday(utc, local).charAt(0))
 
 // Where a line breaks, a number stays with its unit, and a length of time or a weight in one piece.
 export const tied = (words: string) => words.replace(/([\d¼½¾]|\ba) (?=\S)/g, '$1\u00a0').replace(/(\d\u00a0(?:h|lb)) (?=\d)/g, '$1\u00a0')
 
-// `by` is how the milk was given beside the breast. Each sum names its mark in the strip below.
-export interface Sums { feeds: number; milk: number | undefined; by: readonly ('bottle' | 'tube')[]; diapers: number; slept: number; longest: number }
+// How many of one way to feed, and how much that was in all: minutes at the breast, or millilitres. Nothing if a part of it isn't known.
+export interface Share { of: 'bottle' | 'tube' | 'breast'; count: number; much: number | undefined }
+export interface Sums { feeds: number; shares: readonly Share[]; diapers: number; slept: number; longest: number }
+const wayNames = { bottle: 'bottle', tube: 'tube feed', breast: 'breastfeed' }
+// "9 feeds: 17¾ oz in 5 bottles and 58 min in 4 breastfeeds". With only one way, "9 bottles, 27 oz" says it all.
+function fedWords(feeds: number, shares: readonly Share[], local: Local): string {
+  const all = shares.map(({ of, count, much }) => [much ? tied(of === 'breast' ? long(much) : amount(much, local)) : '', tied(many(count, wayNames[of]))] as const)
+  if (shares.length === 1 && shares[0]!.count === feeds) return all[0]!.toReversed().filter(Boolean).join(', ')
+  return feeds ? `${many(feeds, 'feed')}${all.length ? `: ${together(all.map((one) => one.filter(Boolean).join(' in ')))}` : ''}` : ''
+}
+// Each sum names its mark in the strip below.
 export type Sum = readonly [words: string, mark: 'fed' | 'changed' | 'slept']
-export function totals({ feeds, milk, by, diapers, slept, longest }: Sums, local: Local): Sum[] {
-  const fed = [feeds ? many(feeds, 'feed') : '', milk ? amount(milk, local).replace(' ', '\u00a0') + (by.length ? ` by ${by.join(' and ')}` : '') : ''].filter(Boolean).join(', ')
-  const all: Sum[] = [[fed, 'fed'], [diapers ? many(diapers, 'diaper') : '', 'changed'], [slept ? `Slept ${tied(long(slept))}${slept > longest ? ` in all, longest\u00a0${tied(long(longest))}` : ''}` : '', 'slept']]
+export function totals({ feeds, shares, diapers, slept, longest }: Sums, local: Local): Sum[] {
+  const all: Sum[] = [[fedWords(feeds, shares, local), 'fed'], [diapers ? many(diapers, 'diaper') : '', 'changed'], [slept ? `Slept ${tied(long(slept))}${slept > longest ? ` in\u00a0all, longest\u00a0${tied(long(longest))}` : ''}` : '', 'slept']]
   return all.filter(([words]) => words)
 }
 // `count` is for a day without any of these.
 export const dayLabel = (from: number, ago: number, all: string[], count: number, ahead: boolean, local: Local) =>
   [!ago || (ago === 1 && !ahead) ? `${dayName(from, ago, ahead, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
 
+export const oneFeed = 'Feeds less than 30\u00a0min apart count as one'
 export const lately = (minutes: number) => `Fed about every ${tied(long(minutes))} in the last 24\u00a0hours`
 
 // Whole days only, and as many as were logged: the same numbers as on the page for the doctor
@@ -103,7 +113,10 @@ const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' 
 export function inList(one: Entry, now: number, local: Local, item: { name?: string; unit?: string } = {}): [words: string, more: string] {
   const more = details(one, now, local, item.unit)
   switch (one.kind) {
-    case 'breast': return [plain(headline(one, now, local)), '']
+    case 'breast': {
+      const [time, where] = [one.running || one.end !== undefined ? long(minutesOf(one, now)) : '', lower(whereWords(one))]
+      return [`${one.running ? `Breastfeeding, ${time} so far` : `Breastfed ${time}`.trim()}${where === 'breast' ? '' : `, ${where}`}`, '']
+    }
     case 'bottle':
     case 'tube': return [feedWords(one, now, local), milkWords(one)]
     case 'sleep': {
@@ -113,12 +126,29 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
     case 'diaper': return [diaperWords(one), more]
     case 'note': return ['', one.d.question ? title(one) : '']
     case 'first': return [title(one), '']
-    default: return [title(one, item.name), more]
+    default: return [title(one, item.name), one.running ? `${long(minutesOf(one, now))} so far` : more]
   }
 }
-// A feed that began within half an hour of the end of the one before
-export const countedWith = (one: Entry, local: Local) => `counted as one feed with the ${tied(clockTime(one.at, local))} ${{ bottle: 'bottle', tube: 'tube feed' }[one.kind as string] ?? 'feed'}`
-export const byName = (one: Entry, name: string) => name && `${one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'medicine' ? 'given by' : 'from'} ${name}`
+// A feed that began within half an hour of the end of the one before. `all` are those that count as one, the oldest first.
+// Of two bottles, both were given, so it says how much that was together.
+export function countedWith(one: Feed, all: readonly Feed[], local: Local): string {
+  const time = (of: Entry) => tied(clockTime(of.at, local))
+  const first = all[0]!
+  const sum = (some: readonly Feed[]) => {
+    const ml = some.map((of) => (of.kind === 'breast' ? undefined : of.d.ml))
+    return ml.length < 2 || ml.includes(undefined) ? '' : `, ${tied(amount(ml.reduce((a, b) => addVolumes(a!, b!, local.units)), local))} together`
+  }
+  const same = all.filter((of) => of.kind === one.kind && time(of) === time(one))
+  if (one.kind !== 'breast' && same.length > 1) return `${many(same.length, wayNames[one.kind])} at ${time(one)}${sum(same)}`
+  return `counted as one feed with the ${time(first)} ${wayNames[first.kind]}${first.kind === 'breast' ? '' : sum(all.filter((of) => of.kind !== 'breast'))}`
+}
+export const byWhom = (name: string, you: boolean) => (you ? 'by you' : name && `by ${name}`)
+// What the parents sent each other. `by` is empty for one's own, and `to` is whoever else there is.
+export function sentWords(one: Entry<'heart' | 'turn'>, by: string, to: string, local: Local): [words: string, more: string] {
+  if (one.kind === 'heart') return [by ? `Heart from ${by}` : `Heart to ${to}`, '']
+  const { takenAt } = one.d
+  return [by ? `Handoff from ${by}` : `Handed off to ${to}`, takenAt ? `accepted at ${clockTime(takenAt, local)}` : 'not accepted']
+}
 
 // Nothing about an entry that Clover has
 export const saveWords = (save?: string) => (save === 'waiting' ? 'not synced' : save === 'notSaved' ? 'not saved' : '')
@@ -130,12 +160,12 @@ const range = (of: string, all: readonly (number | null)[], show: (value: number
   const [low, high] = [show(Math.min(...known)), show(Math.max(...known))]
   return `${of} ${low === high ? low : `${low} to ${high}`}\u00a0${unit}`
 }
+export const stuffyAbove = 1200 // Parts of CO₂ in a million parts of air
 export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Local): [temperature: string, air: string] {
   const warm = units.temperature === 'F'
-  return [
-    range('Room', temperatureC, (c) => String(Math.round(warm ? c * 1.8 + 32 : c)), warm ? '\u00b0F' : '\u00b0C'),
-    range('CO\u2082', co2Ppm, (ppm) => String(Math.round(ppm / 10) * 10).replace(/\B(?=\d{3}$)/, ','), 'ppm'),
-  ]
+  const thousands = (ppm: number) => String(Math.round(ppm / 10) * 10).replace(/\B(?=\d{3}$)/, ',')
+  const air = range('CO\u2082', co2Ppm, thousands, 'ppm')
+  return [range('Room', temperatureC, (c) => String(Math.round(warm ? c * 1.8 + 32 : c)), warm ? '\u00b0F' : '\u00b0C'), air && `${air}, stuffy above\u00a0${thousands(stuffyAbove)}`]
 }
 
 // ---- Search ----

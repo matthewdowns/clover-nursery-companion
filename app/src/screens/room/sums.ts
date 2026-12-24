@@ -1,5 +1,6 @@
 // The sums that the pictures and the list of the air need
 import type { Zone } from '../../core/index.ts'
+import { stuffyAbove } from '../../words/days.ts'
 import type { Band, Measure, Range } from '../../words/room.ts'
 
 export type Row = readonly (number | null)[]
@@ -81,7 +82,7 @@ export function changeIn({ vocIndex, from, step }: Past, now: number): number | 
 }
 
 const usual: Record<Measure, Band> = { temperatureC: [0, 0], humidityPercent: [20, 60], co2Ppm: [400, 1400] }
-export const bands = (temperature: Band): Record<Measure, Band> => ({ temperatureC: temperature, humidityPercent: [30, 50], co2Ppm: [0, 1200] })
+export const bands = (temperature: Band): Record<Measure, Band> => ({ temperatureC: temperature, humidityPercent: [30, 50], co2Ppm: [0, stuffyAbove] })
 
 // From the bottom of the picture to its top. It holds the band and everything there is.
 export function scaleOf(measure: Measure, [low, high]: Band, parts: readonly (Part | null)[]): Band {

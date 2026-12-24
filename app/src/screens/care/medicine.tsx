@@ -12,10 +12,11 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { InView, ItsChild } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
-import { byName, saveWords } from '../../words/days.ts'
+import { saveWords } from '../../words/days.ts'
 import { amountOf, lower } from '../../words/entries.ts'
 import { medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
+import { whoOf } from '../days/day.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
 import { givenBefore, givenLately, maybeSame, sameName, type Before as Previous, type Dose } from './given.ts'
@@ -41,7 +42,6 @@ function useAnswer(): Answer | undefined {
 }
 
 const sureOf = (one: Dose) => one.timeQuality !== 'unknown'
-const whoGave = (one: Dose) => nameOf(one.d.givenBy ?? one.by)
 
 // It never says that nothing was given before Clover has answered, or when it can't.
 function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: boolean; answer: Answer | undefined; name: string }) {
@@ -51,7 +51,7 @@ function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: bo
       {doses.map((one) => {
         const minutes = sure && sureOf(one) ? since(one.at, now.value) : undefined
         const save = clover.entries.value.get(one.id)?.save
-        const small = [clockTime(one.at, local.value), byName(one, whoGave(one)), saveWords(save)]
+        const small = [clockTime(one.at, local.value), whoOf(one), saveWords(save)]
         return (
           <li key={one.id}>
             <button onClick={() => open(`medicine/${one.id}`)}>
