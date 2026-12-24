@@ -86,6 +86,7 @@ export interface HillsScene {
   w: number
   h: number
   words: number // where the words end
+  shine?: number // how bright the sun's light around it is, 1 if it isn't said
   clear?: () => readonly Box[] // where words are, asked only when there are stars, or when the sky is low
   base: number // where the land meets the ground
   now: number
@@ -103,7 +104,7 @@ export interface HillsScene {
   clock: (t: number) => string
 }
 
-type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky' | 'clear'> & { shine?: number } // How bright the sun is, 1 if it isn't said
+type Sky = Pick<HillsScene, 'w' | 'words' | 'base' | 'sky' | 'clear' | 'shine'>
 const size = (s: Pick<HillsScene, 'base' | 'words'>) => clamp((s.base - s.words) / 250, 0.3, 1.2)
 const hourOf = (t: number) => ((t % 24) + 24) % 24
 

@@ -3,7 +3,7 @@ import { computed } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { landsBefore } from '../../day/drawn.ts'
 import { drawRoom } from '../../look/bloom.ts'
-import { landUntil, rolling, type Span } from '../../look/day.ts'
+import { clamp, landUntil, rolling, type Span } from '../../look/day.ts'
 import { drawHills, hillOf, paints, place, type HillsScene } from '../../look/hills.ts'
 import { asleep, children, drawing, expecting, hours, night, time } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
@@ -20,6 +20,7 @@ function sceneOf(w: number, h: number, words: number, foot: number, lights: read
   const slept = sleeps.map((one): Span => [one.from, one.to])
   const fed = feeds.map((one) => one.t)
   return {
+    shine: clamp((h - foot - words) / 160, 0, 1), // On a small phone the sun stands right under the words.
     w: w / place, h, words, base: h - foot, under: 0, now: t, at: t, sky: expecting.value ? 6.75 : ((t % 24) + 24) % 24, dot: 0, night: isNight(), red: choices.value.night === 'red', rise: 1,
     land: rolling(landUntil(slept, fed, t - 48, t, !!asleep.value), slept, fed, t - 48, t), past: past.value, labels: 0, clock: () => '',
     lights: lights.map((x) => ({ t: t - (1 - x) * across, open: 1, last: 1, breath: 0 })),
@@ -36,7 +37,7 @@ export function Hills({ lights, children }: Props) {
   const scene = (canvas: HTMLCanvasElement, w: number, h: number) => {
     const part = (name: string) => canvas.parentElement!.querySelector<HTMLElement>(name)!
     const feet = part('.family')
-    return sceneOf(w, h, part('.spoken').offsetHeight + 12, h - feet.offsetTop - feet.offsetHeight, lights)
+    return sceneOf(w, h, part('.spoken').offsetHeight + 24, h - feet.offsetTop - feet.offsetHeight, lights)
   }
   const land = usePicture((canvas) => (ctx, w, h) => {
     const one = scene(canvas, w, h)
