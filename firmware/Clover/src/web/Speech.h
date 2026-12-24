@@ -18,6 +18,11 @@ struct Facts {
   const char* what = "";   // {what}
 };
 
+// Minutes go by the clock, as on the phones, so that from 11:23 to 12:43 is never an hour and 19 minutes.
+inline uint32_t minutesFrom(uint32_t at, uint32_t end) { return end > at ? end / 60 - at / 60 : 0; }
+// How many seconds that makes. The first minute lasts its 60. None, if another phone's clock is a little ahead.
+inline uint32_t clockSpan(uint32_t at, uint32_t end) { return end < at + 60 ? (end > at ? end - at : 0) : minutesFrom(at, end) * 60; }
+
 struct Speech {
   TimeZone zone;
   uint32_t now = 0;     // UTC

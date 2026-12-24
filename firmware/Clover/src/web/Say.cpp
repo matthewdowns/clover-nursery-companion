@@ -111,7 +111,7 @@ struct Nursing {
     if (feed.kind() != kinds::kindBreast || !feed.find(fieldSides, field) || !sides.read(field, feed.at())) sides.count = 0;
     for (uint8_t i = 0; i < sides.count; ++i) {
       const Sides::Side& one = sides.side[i];
-      seconds[one.right] += std::max<uint32_t>(1, std::max(one.at, one.end ? one.end : now) - one.at);
+      seconds[one.right] += std::max<uint32_t>(1, minutesFrom(one.at, one.end ? one.end : now) * minute);
     }
   }
   bool any() const { return sides.count; }
@@ -476,7 +476,7 @@ int Api::Talk::already(const Record& entry) {
 void Api::Talk::recite(const Record& entry) {
   const bool told = this->told(entry), runs = entry.running();
   is.at = entry.at();
-  is.seconds = std::max(minute, endOf(entry) - is.at);
+  is.seconds = std::max(minute, clockSpan(is.at, endOf(entry)));
   is.tenths = entry.value(fieldMl);
   switch (entry.kind()) {
     case kinds::kindDiaper:
@@ -633,7 +633,7 @@ int Api::Talk::side(bool right) {
   const Nursing so(feed, utc);
   const bool told = this->told(feed), first = !so.any(), same = !first && so.last().right == right;
   is.right = right;
-  is.seconds = first ? 0 : utc - std::min(utc, so.last().at);
+  is.seconds = first ? 0 : clockSpan(so.last().at, utc);
   if (same && so.sides.open()) {
     if (is.seconds < oneTap) return already(feed);
     return tell(told ? "{who}'s still on the {side}, for {long} so far." : "{who}'s on the {side} already.");
@@ -802,7 +802,7 @@ bool Api::Talk::nothing(const Record& entry, const char* what) {
   is.what = what;
   if (!entry.present()) return tell("No {what} is written down for {who} yet.");
   is.at = entry.at();
-  is.seconds = utc - std::min(utc, is.at);
+  is.seconds = clockSpan(is.at, utc);
   if (!forgotten(entry, utc)) return false;
   unended(entry);
   return true;
@@ -824,7 +824,7 @@ void Api::Talk::aboutFeed(bool brief) {
   tell("{who} ate {ago}, at {time}.");
   if (brief) return;
   const bool lasted = feed.value(fieldLength);
-  is.seconds = std::max(minute, endOf(feed) - is.at);
+  is.seconds = std::max(minute, clockSpan(is.at, endOf(feed)));
   if (feed.kind() == kinds::kindBreast) {
     if (so.both()) tell(lasted ? " Both sides, the {side} one last, for {long}." : " Both sides, the {side} one last.");
     else if (so.any()) tell(lasted ? " The {side} side, for {long}." : " The {side} side.");
@@ -852,9 +852,9 @@ void Api::Talk::aboutSleep(bool brief) {
     tell("{who} has been asleep since {time}{so}.");
     return;
   }
-  const uint32_t slept = std::max(minute, endOf(sleep) - sleep.at());
+  const uint32_t slept = std::max(minute, clockSpan(sleep.at(), endOf(sleep)));
   is.at = endOf(sleep);
-  is.seconds = utc - std::min(utc, is.at);
+  is.seconds = clockSpan(is.at, utc);
   if (is.seconds >= mostAwake) {
     tell("{who}'s last sleep ended {ago}, at {time}.");
     return;
@@ -914,7 +914,7 @@ void Api::Talk::aboutDay(bool brief) {
     if (kind == kinds::kindDiaper) {
       ++diapers;
     } else if (kind == kinds::kindSleep) {
-      longest = std::max(longest, end - entry.at());
+      longest = std::max(longest, clockSpan(entry.at(), end));
     } else {
       // What begins within half an hour of the end of the one before is still the same feed: a top-up, or the other side.
       fed += !fedUntil || entry.at() >= fedUntil + hour / 2;

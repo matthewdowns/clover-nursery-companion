@@ -80,7 +80,7 @@ uint32_t ouncesOf(uint32_t tenths) {
 
 void Speech::say(JsonOut& out, const char* sentence, const Facts& is) const {
   enum Blank : int { Who, Time, Ago, So, Long, Also, Much, Count, Times, Side, Other, What };
-  const uint32_t since = is.at < now ? now - is.at : 0;  // Another phone's clock may be a little ahead.
+  const uint32_t since = clockSpan(is.at, now);
   for (const char* p = sentence; *p;) {
     const size_t plain = strcspn(p, "{");
     out.append(p, plain);

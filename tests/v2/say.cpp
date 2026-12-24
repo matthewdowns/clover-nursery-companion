@@ -289,6 +289,15 @@ void howTheyFeedTests() {
   is(clover.tap("feed"), "Got it. A tube feed for Wren, 40 milliliters like last time, at 2:10.");
 }
 
+// The phone shows 11:23 to 12:43 and 1 h 20 min. Clover says no other length, whatever the seconds were.
+void clockTests() {
+  board::blank();
+  Nursery clover;
+  clover.put(-37 * 60 + 50, 43 * 60 + 10, R"("kind":"sleep")");
+  clover.pass(17 * minute + 5);
+  is(clover.ask("sleep"), "Wren has been awake since 12:43, so an hour and 44 minutes. The last sleep took an hour and 20 minutes.");
+}
+
 void sleepTests() {
   board::blank();
   Nursery clover;
@@ -688,7 +697,8 @@ void speechTests() {
   is(ago(uint32_t(-30)), "just now, at 2:10");  // Another phone's clock is a little ahead.
   is(ago(59), "just now, at 2:09");
   is(ago(60), "a minute ago, at 2:09");
-  is(ago(12 * hour - 1), "11 hours and 59 minutes ago, at 2:10");
+  is(ago(12 * hour - 61), "11 hours and 59 minutes ago, at 2:11");
+  is(ago(12 * hour - 1), "12 hours ago, at 2:10 am");
   is(ago(12 * hour), "12 hours ago, at 2:10 am");
   is(ago(2 * hour + 10 * minute), "2 hours and 10 minutes ago, at 12:00");
   is(ago(14 * hour + 10 * minute), "14 hours and 10 minutes ago, at 12:00 am");
@@ -743,6 +753,7 @@ int main() {
   turnTests();
   bottleTests();
   howTheyFeedTests();
+  clockTests();
   sleepTests();
   noteTests();
   childTests();
