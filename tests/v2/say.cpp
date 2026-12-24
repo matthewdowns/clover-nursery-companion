@@ -401,6 +401,11 @@ void childTests() {
   is(clover.ask("sleep&child=robin"), "Robin has been awake since 2:20. The last sleep took 10 minutes.");
   is(clover.ask("sleep&child=2"), "Robin has been awake since 2:20. The last sleep took 10 minutes.");
   is(clover.ask("sleep&child=Ren"), "400 Clover doesn't know a child called Ren. It knows Wren and Robin.");
+  // A name that's too long is cut between two letters, and what's no text is no name.
+  string sent = "sleep&child=", said = "400 Clover doesn't know a child called ";
+  for (int i = 0; i < 20; ++i) sent += "%C3%A9%E2%82%AC", said += i < 12 ? "é€" : "";
+  is(clover.ask(sent), (said + "é. It knows Wren and Robin.").c_str());
+  is(clover.ask("sleep&child=%FF%C0%80"), clover.ask("sleep").c_str());
   is(clover.ask("diaper"), "Wren had a wet and dirty diaper 10 minutes ago, at 2:10. Robin had a dirty diaper 10 minutes ago, at 2:10.");
   is(clover.ask("diaper&child=the+baby"), "Wren had a wet and dirty diaper 10 minutes ago, at 2:10. Robin had a dirty diaper 10 minutes ago, at 2:10.");
   // The first is gone, so the second is all there is.

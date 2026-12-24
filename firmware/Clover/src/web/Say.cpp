@@ -763,6 +763,7 @@ int Api::Talk::say() {
   char asked[24] = "", wanted[64] = "";
   queryText(request.query, "about", asked, sizeof asked);
   queryText(request.query, "child", wanted, sizeof wanted);
+  while (!soundUtf8(wanted, strlen(wanted))) wanted[strlen(wanted) - 1] = '\0';  // Clover says it back, and that has to be text.
   nameOf(wanted);
   const int about = wordOf(asked, questions);
   if (about < 0) {
