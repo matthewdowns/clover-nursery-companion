@@ -166,11 +166,15 @@ def lines():
 
 
 def rows_after(start):
-    """The rows of the table whose heading line begins like this."""
-    all_lines = SOURCE.split('\n')
+    """The rows of the table in wiring.md whose heading line begins like this."""
+    return rows_in(SOURCE, start)
+
+
+def rows_in(source, start):
+    all_lines = source.split('\n')
     at = [i for i, line in enumerate(all_lines) if line.startswith(start)]
     if len(at) != 1:
-        raise SystemExit(f'wiring.md has {len(at)} tables that begin with "{start}".')
+        raise SystemExit(f'The source has {len(at)} tables that begin with "{start}".')
     rows = []
     for line in all_lines[at[0] + 2:]:
         if not line.strip().startswith('|'):
