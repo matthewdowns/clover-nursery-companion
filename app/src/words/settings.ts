@@ -93,7 +93,7 @@ export const unitsWhy = 'Tap a unit to change it'
 export const family = {
   name: 'Baby’s name', born: 'born', at: 'at', due: 'due', addTime: 'Add time of birth', addDue: 'Add due date', bornOn: 'Born on', bornAt: 'Born at', dueOn: 'Due on',
   countryWhy: 'Sets the helplines and health information you see', starts: 'Day starts at', startsWhy: 'Entries before this time count toward the previous day',
-  contactsWhy: 'Phone numbers for you and your helpers', howWhy: 'Instructions that helpers see on their phones', mistake: 'Remove this child', noCountry: 'Not set',
+  tap: 'Tap a detail to change it. Changes are saved automatically.', contactsWhy: 'Phone numbers for you and your helpers', howWhy: 'Instructions that helpers see on their phones', mistake: 'Remove this child', noCountry: 'Not set',
   notBorn: (name: string) => `${name || 'Your baby'} isn’t born yet`, notBornWhy: 'This deletes the birth date and time. Entries stay.', deleteBirth: 'Delete date',
 } as const
 // What it hides holds while it's on and before.
@@ -111,7 +111,7 @@ export function contactsSay({ doctor, outOfHours, parents, others }: Contacts): 
 }
 export const cardsSay = (cards: readonly Card[]) => together(cards.map((one, i) => (i ? lower(one.title) : one.title)).filter(Boolean)) || noneYet
 
-export const contacts = { number: 'Phone number', theirName: 'Name', doctorsName: 'Doctor’s name', add: 'Add contact', why: 'You and your helpers can see and call these numbers' } as const
+export const contacts = { number: 'Phone number', theirName: 'Name', doctorsName: 'Doctor’s name', add: 'Add contact', why: 'Tap a number to change it. Helpers see these numbers on their phones and can call them.' } as const
 
 export const how = {
   why: 'Helpers see these notes on their phones. Changes are saved automatically.', about: 'Topic', words: 'Note', add: 'Add a note about', other: 'Something else', first: 'Helpers see this until you write your own:',
@@ -150,7 +150,7 @@ export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>,
 
 export const track = {
   feedsWhy: 'Sets the feed buttons on Today, on all phones', below: 'Buttons on Today. Tap a lower one to change it.', nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
-  all: 'Tap to turn off what you don’t track. Existing entries are kept.', yours: 'Your own. Tap one to change or remove it.', own: 'Add your own',
+  all: 'Tap to turn each one off or on. Existing entries are kept.', yours: 'Your own. Tap one to change or remove it.', own: 'Add your own',
 } as const
 export const own = {
   name: 'Name', hint: 'Name, such as Walk', add: 'Everyone can then log it in More', how: 'What to log', hows: { tap: 'Time only', timer: 'How long', number: 'How many' },

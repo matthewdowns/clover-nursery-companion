@@ -73,6 +73,7 @@ export function Family() {
   if (!country) options.unshift({ value: '', name: '' })
   return (
     <Sheet title={pages.family} kind="settings">
+      <p class="aside">{words.tap}</p>
       {children.value.map((one) => <OnTheCard key={one.id} {...one} />)}
       <section>
         {marks.length > 0 && <Line name={tellApart} onClick={() => open('marks')}>{cardsSay(marks.flatMap(({ mark }) => (mark ? [{ title: mark, text: '' }] : [])))}</Line>}
