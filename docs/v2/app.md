@@ -289,7 +289,7 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
 > **Bottle, 4 oz**   [−] [+]   [Undo]
 > 3:12 am, saved
 
-- It sits in [the slot](#the-slot): two short lines, up to two fixes, three for twins, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows.
+- It sits in [the slot](#the-slot): two short lines, up to two fixes, three for twins, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows. Away from Today, it stands above the tabs for about 10 seconds.
 - The fixes, after:
 
   | Entry | Fixes |
@@ -302,7 +302,7 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
   | A pump that stops | *How much?* and *Keep going* |
   | One of twins | *It's the left*, *A bottle*, *Lark too* |
 
-  After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Earlier* opens its page in place of *−5 min*.
+  After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Earlier* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Keep going* and *Still asleep* begin a new entry where that one stopped.
 
 - The second line says where the entry is: "3:12 am, not sent yet", if Clover takes more than a second, then "3:12 am, saved".
 - What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
@@ -326,7 +326,7 @@ It says exactly what one tap will do. The other ways this baby is fed stand besi
 
 In Blocks, at night and on narrow phones it's **Feed left**. Blocks has no second line on its button.
 
-A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. What already happened, and solids, are in More.
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. If it has to ask which side, the feed counts from the tap that asked. The first feed after "We'll see" sets `feeds` for the whole family, and its *Undo* takes that back too. What already happened, and solids, are in More.
 
 ### Tap counts
 
@@ -360,7 +360,7 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | **Pump** | Left and right amounts, and whether it was kept |
 | **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows a "worth a call" card for white, grey, red, and black after the first days (`coloursWorthACall`) `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
-| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. Up to 240 characters, as on every kind |
+| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. Up to 240 characters, as on every kind. What's written waits there if the sheet is closed halfway |
 | **Custom** | A name the family gives, logged with a tap, a timer or a number and its unit. Up to 6, and crying, the one with a `symbol` |
 
 An entry can name [more than one child](#more-than-one-child).
@@ -406,13 +406,13 @@ All health texts sit in one file, `src/words/health.ts`, with their source, coun
 - **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
 - Never a spinning dial. A future time is refused where it's typed: "That's still to come."
 
-**A feed, a sleep or a diaper that already happened** first asks what it was, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. The button says them before anything is saved.
+**A feed, a sleep or a diaper that already happened** first asks what it was, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says them before anything is saved.
 
 ### Entry
 
 It leads with what happened, as a sentence in the look's large letters: "Fed 18 min, both sides", "4 oz bottle". Everything below can be touched to change. Each touch saves by itself, and *Undo* takes the last one back. Only medicine and temperature keep a Save button, in their own forms.
 
-- **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. What came before and after shows on the line too.
+- **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. Over 90 minutes, a knob moves by 5 at a time. What came before and after shows on the line too.
 - **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap sides* and *Left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *It was the right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
 - **A bottle** is a vessel lying on its side, filled to where the finger is.
 - **What was assumed** has a dashed edge. "The same as the last bottle" stands beside *Yes, 4 oz*, and changing it confirms it as well.
