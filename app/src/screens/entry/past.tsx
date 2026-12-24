@@ -5,6 +5,7 @@ import { nextSideFor, numberInView } from '../../children.ts'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { family, local, log, now, off } from '../../state.ts'
+import { rest } from '../../ui/press.ts'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -65,7 +66,7 @@ export function Past() {
   if (!one) return (
     <Sheet kind="entry" title={late.what}>
       <InView />
-      <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${toneOf(what)}`} onClick={() => (draft.value = make(what))}>{late.whats[what]}</button>)}</div>
+      <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${toneOf(what)}`} onClick={(e) => { rest(e.currentTarget); draft.value = make(what) }}>{late.whats[what]}</button>)}</div>
       <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
   )

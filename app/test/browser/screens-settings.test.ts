@@ -111,14 +111,14 @@ describe('Settings', { concurrency: 4 }, () => {
   }))
 
   // Many people tap everything twice, and by then something else may lie under the finger.
-  const taps = async (page: Page, name: string | RegExp, times: number) => {
+  const taps = async (page: Page, name: string | RegExp, times: number, apart = 150) => {
     const button = sheet(page).getByRole('button', { name }).first()
     await button.scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
     const { x, y, width, height } = (await button.boundingBox())!
     for (; times; --times) {
       await page.touchscreen.tap(x + width / 2, y + height / 2)
-      await page.waitForTimeout(150)
+      await page.waitForTimeout(apart)
     }
     await page.waitForTimeout(400)
   }
@@ -138,6 +138,23 @@ describe('Settings', { concurrency: 4 }, () => {
       }
     }))
   }
+  // A diaper's colors and a sleep's length come up right where the finger was.
+  for (const look of looks) test(`two quick taps on what it was choose nothing below it in ${look}`, () => visit({ ...phone, look }, async (page) => {
+    await open(page, 'settings')
+    const wet = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
+      .filter((one) => one.kind === 'diaper' && one.d.what === 'wet').sort((a, b) => b.at - a.at)[0]!.id)
+    const chosen = async (address: string, name: string, times: number, apart: number) => {
+      await go(page, 'settings')
+      await go(page, address)
+      await taps(page, name, times, apart)
+      return sheet(page).locator('[aria-pressed=true]').allInnerTexts()
+    }
+    for (const apart of [60, 120, 200]) {
+      assert.deepEqual(await chosen('past', 'Slept', 2, apart), await chosen('past', 'Slept', 1, apart))
+      assert.deepEqual(await chosen(`entry/${wet}`, 'Both', 2, apart), ['Both'])
+      assert.deepEqual(await chosen(`entry/${wet}`, 'Wet', 1, apart), ['Wet'])
+    }
+  }))
   test('quick taps on an arrow go as many days', () => visit(phone, async (page) => {
     await open(page, 'keep/2026-12-19')
     await taps(page, 'The day before', 3)

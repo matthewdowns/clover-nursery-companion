@@ -5,6 +5,7 @@ import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/ind
 import { entries, family, local, nameOf } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
+import { rest as pause } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { amount } from '../../words/entries.ts'
 import { diaper, milk, rest, sides, solids, told } from '../../words/entry.ts'
@@ -55,7 +56,7 @@ export function Details({ entry, edit, draft }: Its) {
       {entry.kind === 'diaper' && (
         <>
           <div class="three" role="group" aria-label={diaper.what}>
-            {diaper.kinds.map(([one, words]) => <button key={one} aria-pressed={one === entry.d.what} onClick={() => edit({ d: { what: one === entry.d.what ? 'unknown' : one } })}>{words}</button>)}
+            {diaper.kinds.map(([one, words]) => <button key={one} aria-pressed={one === entry.d.what} onClick={(e) => { pause(e.currentTarget); edit({ d: { what: one === entry.d.what ? 'unknown' : one } }) }}>{words}</button>)}
           </div>
           {shows('colour', diaper.colour, dirty || (entry.d.colour && entry.d.colour !== 'unknown')) && <Colours entry={entry} edit={edit} draft={draft} />}
           {shows('size', diaper.size, dirty || (entry.d.size && entry.d.size !== 'unknown')) && <Chips name={diaper.size} all={diaper.sizes} value={entry.d.size} onChange={(size) => edit({ d: { size } })} />}
