@@ -147,7 +147,7 @@ Parents only, as is everything under `access/`.
 | `access/invite` | `name`, `person`, `may`, `ends` | Makes a helper's code: `{"phone": 3, "code": "52901846"}` |
 | `access/key` | `name`, `may`, and `person` and `ends` if wanted | Makes a key: `{"phone": 4, "key": "…"}` |
 | `access/change` | `phone`, and any of `name`, `person`, `may`, `ends` | Changes what's sent. A null `ends` means no end. A role can't change. |
-| `access/remove` | `phone` | Its token stops working at once |
+| `access/remove` | `phone` | Its token stops working at once. What the phone has kept is out of Clover's reach. |
 
 A code or a key is shown only this once. The other routes answer as `GET access` does.
 

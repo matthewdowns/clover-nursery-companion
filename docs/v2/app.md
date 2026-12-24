@@ -152,7 +152,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
 - Every page leads back to the one before, after a "no" or a wrong code too, and a name that was typed stays.
-- Removing a phone takes effect at once. Its entries keep its name.
+- Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. A parent's keeps it, and nobody else can clear that.
 - When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. The new phone says that a parent can do that, and where.
 - The page about Clover's Wi-Fi says: "What Clover and your phones tell each other isn't encrypted. Someone on this Wi-Fi who knows how could read along."
 
@@ -753,7 +753,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **Two phones at once** keep both changes. Only if they changed the same thing does the later one count. What's taken out of a list leaves "Removed Bottles. Put back" in its place.
 
-**Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
+**Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then, but it keeps the copy it has. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
 
 **A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. Once the key is made, the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
