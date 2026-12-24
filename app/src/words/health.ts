@@ -10,7 +10,7 @@ import { together } from './children.ts'
 import { upper } from './entries.ts'
 import { ageAt, fullDate, type Local } from './time.ts'
 
-type Country = string | null // As the family has it, and null until they've said
+export type Country = string | null // As the family has it, and null until they've said
 
 export interface Source {
   country: string // Two letters. Empty when it's for every country.

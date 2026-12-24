@@ -105,6 +105,7 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   const { robin, api } = await family(kit)
   await log(api, { kind: 'person', d: { json: JSON.stringify({ name: 'Jo', colour: 'iris', shape: 'round' }) } as never })
   await log(api, { id: '0000000000000026', kind: 'contacts', d: { json: JSON.stringify({ doctor: { name: 'Dr. Osei', phone: '555 0142' }, parents: [{ name: 'Robin', phone: '555 0100' }, { name: 'Ash', phone: '555 0101' }] }) } as never })
+  await log(api, { id: '0000000000000025', kind: 'howTo', d: { json: JSON.stringify({ cards: [{ title: 'Bottles', text: 'Warm it in a bowl of water' }] }) } as never })
   const person = (await kept(api, 'person')).map((one) => personOf(one as Entry<'person'>)).find(({ name }) => name === 'Jo')!.number
   const now = async () => (await api.now()).utc!
   const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'], ends: (await now()) + 4 * 3600 })
@@ -122,6 +123,26 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   const numbers = ['Call Robin tel:5550100', 'Call Ash tel:5550101', 'Call Wren’s doctor tel:5550142']
   assert.deepEqual(await calls(), numbers)
   assert.doesNotMatch(await words(jo), /diaper|oz|Fed/i) // Its copy is gone.
+
+  // What Jo could read before, for the baby who is still there. Clover itself gives nothing more, and no other page opens.
+  await tap(jo, 'Notes from Robin and Ash')
+  await sees(jo, /Bottles\s*Warm it in a bowl of water/)
+  await tap(jo, 'Close')
+  await tap(jo, 'When to call the doctor')
+  await sees(jo, /Wren can\u2019t be woken up/)
+  await tap(jo, 'Close')
+  await jo.page.reload()
+  await tap(jo, 'Notes from Robin and Ash')
+  await sees(jo, /Bottles\s*Warm it in a bowl of water/)
+  await tap(jo, 'Close')
+  const asks = await jo.page.evaluate(() => Promise.all(['now', 'shift', 'doses', 'log', 'changes?since=0'].map(async (path) => (await fetch(`/api/v2/${path}`)).status)))
+  assert.deepEqual(asks, [401, 401, 401, 401, 401])
+  for (const address of ['note', 'entry/00000000000b0001', 'settings', 'medicine']) {
+    await jo.page.evaluate((to) => { location.hash = `#/${to}`; dispatchEvent(new PopStateEvent('popstate')) }, address)
+    await sees(jo, /^\s*Your access to Clover ended/)
+    assert.equal(await jo.page.locator('dialog[open]').count(), 0, address)
+  }
+  jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 ')))
 
   await tap(jo, 'Ask for more time')
   await sees(jo, /Request sent at \d+:\d\d [ap]m[\s\S]*Not approved yet\. A parent can approve Jo in Clover on their phone, if it shows the same two words\./)

@@ -126,10 +126,12 @@ export const saveWords: Record<SaveState, string> = { saved: '', waiting: ', not
 // ---- The end ----
 
 const soon = 1800
-export function openUntil(ends: number, now: number, local: Local) {
+// In the last half hour, also what's left afterwards
+export function openUntil(ends: number, now: number, local: Local, notes = false) {
   const time = when(ends, now, local)
-  return `You can use this app until ${time}${time === clockTime(ends, local) ? ' today' : ''}`
+  const until = `You can use this app until ${time}${time === clockTime(ends, local) ? ' today' : ''}`
+  return ends - now < soon ? `${until}. After that, ${together([...(notes ? ['these notes'] : []), 'the phone numbers', `“${more.signs}”`])} stay on this phone for 24\u00a0hours.` : until
 }
-export const closing = (ends: number | null | undefined, now: number, local: Local) =>
-  ends && ends - now < soon ? [`You can use this app until ${clockTime(ends, local)}.`, 'The phone numbers stay on this phone.'] : []
+export const closing = (ends: number | null | undefined, now: number, local: Local, notes = false) =>
+  ends && ends - now < soon ? [`You can use this app until ${clockTime(ends, local)}.`, `The ${notes ? 'notes and phone numbers' : 'phone numbers'} stay on this phone.`] : []
 

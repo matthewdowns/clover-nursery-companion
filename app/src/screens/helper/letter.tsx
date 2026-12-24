@@ -1,5 +1,4 @@
 // Everything to read, on one sheet of paper: the family's own words, the numbers, and what someone wrote down here
-import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { onlyName, whose } from '../../children.ts'
 import { howToOf, type Entry } from '../../core/index.ts'
@@ -11,34 +10,14 @@ import { pickLook, turnNight } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
 import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { tied } from '../../words/days.ts'
-import { sleepCard } from '../../words/health.ts'
-import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep, toldDoctor } from '../../words/helper.ts'
+import { about, callWords, doseWords, helper, inOwn, openUntil, otherName, parentName, phoneWords, saveWords, toldDoctor } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
 import { when } from '../../words/time.ts'
-import { From } from '../care/told.tsx'
 import { sentencesOf } from '../days/find.ts'
 import { callable, contacts } from './calls.tsx'
-import { keepCalls } from './late.ts'
+import { HowTo } from './howto.tsx'
+import { keepCalls, type Late } from './late.ts'
 import { mine } from './mine.ts'
-
-function HowTo({ until }: { until: ComponentChildren }) {
-  const cards = howToOf(clover.single('howTo'))
-  const sleep = tellsSleep(cards) ? undefined : sleepCard(family.value.country)
-  const parents = contacts.value.parents.flatMap((one) => one.name || []) // Clover tells a helper of nobody else.
-  return (
-    <>
-      {!sleep && !cards.length && until}
-      {sleep && <section><h2>{helper.sleep}</h2>{until}<div class="howto short"><p>{sleep.lead}</p></div>{sleep.lines.map((one) => <p key={one}>{one}</p>)}<From from={sleep.from} /></section>}
-      {cards.length > 0 && (
-        <section>
-          <h2>{notesFrom(parents)}</h2>
-          {!sleep && until}
-          {cardsFor(cards).map(({ title: name, text }, i) => <div key={i} class={text.length < 150 && !i ? 'howto short' : 'howto'}>{name && <h3>{name}</h3>}{text && <p>{text}</p>}</div>)}
-        </section>
-      )}
-    </>
-  )
-}
 
 function Numbers() {
   const { parents, doctor, outOfHours, others } = contacts.value
@@ -51,12 +30,15 @@ function Numbers() {
     ...care,
     ...callable(others.filter((one) => one.name !== nameOf(me.value)), otherName).map(({ name, phone }) => ({ words: callWords(name), who: '', phone })),
   ]
-  const { ends } = clover.state.value.you ?? {}
+  const { you, told } = clover.state.value
   const calls = [...first.map(({ words, phone }) => ({ words, phone, chief: true })), ...care.map(({ words, phone }) => ({ words, phone }))]
-  const told = Boolean(clover.single('contacts'))
-  useEffect(() => {
-    keepCalls({ ends: ends ?? null, name: nameOf(me.value), parents: parents.flatMap((one) => one.name || []), calls }, told)
-  }, [ends, me.value, told, JSON.stringify(calls)])
+  const { country, feeds } = family.value
+  const late: Late = {
+    ends: you?.ends ?? null, name: nameOf(me.value), parents: parents.flatMap((one) => one.name || []), calls,
+    cards: howToOf(clover.single('howTo')), country, feeds, scale: clover.units.value.temperature,
+    children: children.value.map(({ number, name, born, due }) => ({ number, name, born, due })),
+  }
+  useEffect(() => keepCalls(late, !!told && children.value.length > 0), [JSON.stringify(late), !told])
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>
@@ -143,9 +125,10 @@ const Foot = () => (
 
 export const Letter = () => {
   const { ends } = clover.state.value.you ?? {}
+  const cards = howToOf(clover.single('howTo'))
   return (
     <div class="leaflet">
-      <HowTo until={ends && <p class="until">{openUntil(ends, now.value, local.value)}</p>} />
+      <HowTo cards={cards} parents={contacts.value.parents.flatMap((one) => one.name || [])} country={family.value.country} until={ends && <p class="until">{openUntil(ends, now.value, local.value, cards.length > 0)}</p>} />
       <Numbers />
       {!off.value.has('medicine') && <Medicine />}
       <Own />

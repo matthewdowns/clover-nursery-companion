@@ -9,8 +9,11 @@ import { dial } from '../../ui/kit.tsx'
 import { unbroken } from '../../words/clover.ts'
 import * as words from '../../words/join.ts'
 import { clockTime } from '../../words/time.ts'
+import { open } from '../../ui/route.ts'
+import { signs } from '../../words/care.ts'
+import { notesFrom } from '../../words/helper.ts'
 import { Steps } from '../data/button.tsx'
-import { dropCalls, lateCalls, type Call } from '../helper/late.ts'
+import { dropCalls, late } from '../helper/late.ts'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
 import { askAgain, asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
 import { answers, most, Picture, waits } from './picture.tsx'
@@ -65,16 +68,21 @@ const NoCode = () => (
   </Ask>
 )
 
-// Whom a helper can call once their time is over
-const ToCall = ({ calls }: { calls: readonly Call[] }) => calls.length ? (
+// Once a helper's time is over: whom they can call, and what they can still read
+const ToCall = () => late.value?.calls.length ? (
   <div class="tocall">
-    {calls.map(({ words: name, phone, chief }) => <a key={phone + name} class={chief ? 'main' : 'other'} href={dial(phone)}><Icon name="call" size={22} />{name}</a>)}
+    {late.value.calls.map(({ words: name, phone, chief }) => <a key={phone + name} class={chief ? 'main' : 'other'} href={dial(phone)}><Icon name="call" size={22} />{name}</a>)}
+  </div>
+) : null
+const ToRead = () => late.value ? (
+  <div class="body tocall">
+    <button class="other" onClick={() => open('signs')}>{signs}</button>
+    {late.value.cards.length > 0 && <button class="other" onClick={() => open('howto')}>{notesFrom(late.value.parents)}</button>}
   </div>
 ) : null
 
 function Asked() {
   const { phrase, name, at } = asked.value!
-  const [late] = useState(() => (clover.state.value.access === 'ended' ? lateCalls(clover.now(), clover.state.value.you?.ends) : undefined))
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     let over = false
@@ -84,8 +92,9 @@ function Asked() {
   }, [])
   const away = clover.state.value.link === 'away'
   return (
-    <Ask lead={words.sentAt(clockTime(at / 1000, local.value))} title={<Phrase words={phrase} />} answers={<><ToCall calls={late?.calls ?? []} /><button class="other" onClick={stopAsking}>{words.stopAsking}</button></>}>
+    <Ask lead={words.sentAt(clockTime(at / 1000, local.value))} title={<Phrase words={phrase} />} answers={<><ToCall /><button class="other" onClick={stopAsking}>{words.stopAsking}</button></>}>
       <p class="aside" role="status">{away ? words.stillTrying : words.letIn(name)}</p>
+      <ToRead />
     </Ask>
   )
 }
@@ -121,26 +130,28 @@ function Gone({ ended }: { ended: boolean }) {
     return () => { if (url) URL.revokeObjectURL(url) }
   }, [kept > 0])
   const { ends } = clover.state.value.you ?? {}
-  const [late] = useState(() => (ended ? lateCalls(clover.now(), ends) : dropCalls()))
+  const still = late.value
+  useEffect(() => { if (!ended) dropCalls() }, [])
   // A parent can add time on their own phone, and then it goes on here.
   useEffect(() => {
     if (!ended) return
     const timer = setInterval(() => document.visibilityState === 'visible' && void clover.sync.poke('hello'), 15_000)
     return () => clearInterval(timer)
   }, [ended])
-  const ask = () => (late?.name ? void askToJoin(late.name) : goTo('who'))
+  const ask = () => (still?.name ? void askToJoin(still.name) : goTo('who'))
   return (
     <Ask
-      title={ended ? words.over(ends, clover.now(), local.value) : words.offClover} why={ended ? words.overMore(late?.parents) : words.offMore}
+      title={ended ? words.over(ends, clover.now(), local.value) : words.offClover} why={ended ? words.overMore(still?.parents) : words.offMore}
       answers={
         <>
-          <ToCall calls={late?.calls ?? []} />
-          <button class={late?.calls.length ? 'other' : 'main'} aria-busy={busy.value} onClick={ask}>{ended ? words.askForTime : words.askToJoin}</button>
+          <ToCall />
+          <button class={still?.calls.length ? 'other' : 'main'} aria-busy={busy.value} onClick={ask}>{ended ? words.askForTime : words.askToJoin}</button>
           {copy && <a class="other" href={copy.url} download={copy.name}>{words.saveCopy}</a>}
         </>
       }
     >
       {kept > 0 && <p class="aside">{words.stillHolds(kept, ended, !!copy)}</p>}
+      <ToRead />
     </Ask>
   )
 }

@@ -4,6 +4,7 @@ import { computed, effect, untracked } from '@preact/signals'
 import { render } from 'preact'
 import { comeBackToShelves } from './children.ts'
 import { phoneZoneSetting, type Clover } from './core/index.ts'
+import { late } from './screens/helper/late.ts'
 import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
 import { announced, forgetReceipts } from './screens/today/acts.ts'
@@ -52,6 +53,8 @@ function Home() {
 
 // Not in, or not in any longer: what was open is for those who are.
 const outside = computed(() => stage.value === 'Join' || stage.value === 'OtherClover')
+// A helper whose time is over still has the baby, and can read what their phone kept for that.
+const keeps = computed(() => stage.value === 'Join' && !!late.value && place.value.over.every((one) => one === 'signs' || one === 'howto'))
 // Whoever has emptied Clover is in, though, and another phone may ask them to let it in.
 const letsIn = computed(() => stage.value === 'OtherClover' && emptied.value && clover.state.value.records !== 'other' && place.value.over.at(-1) === 'join')
 
@@ -61,7 +64,7 @@ function App() {
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
-      {(!outside.value || letsIn.value) && <Sheets Sheet={SheetNamed} Passing={Passing} />}
+      {(!outside.value || letsIn.value || keeps.value) && <Sheets Sheet={SheetNamed} Passing={Passing} />}
       <p class="unseen" role="status">{announced}</p>
       <p class="unseen" role="status">{asked}</p>
       <p class="unseen" role="status">{!outside.value && troubled.value}</p>
@@ -103,7 +106,7 @@ export function start(clover: Clover, where: Element) {
   followVisits()
   followAsking()
   rememberNotes()
-  effect(() => { if (outside.value) untracked(() => { if (place.value.over.length) go('today') }) })
+  effect(() => { if (outside.value && !keeps.value) untracked(() => { if (place.value.over.length) go('today') }) })
   colourEdges()
   effect(() => { document.title = place.value.tab === 'today' ? 'Clover' : `${places[place.value.tab]} \u00b7 Clover` })
   where.replaceChildren()

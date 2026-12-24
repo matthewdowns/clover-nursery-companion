@@ -22,7 +22,9 @@
 .helper .hero .slot .resting:has(.saying) { display: block; align-content: center; font-size: min(calc(17 * var(--px)), 5.6vw); }
 [data-look=bloom]:not([data-size=large]) .helper .hero:not(.several) .resting:has(.saying) { display: flex; } /* The stem comes up between them. */
 .helper .resting .saying { flex: 0 1 42%; display: inline-block; }
-@container pane (max-width: 345px) { .helper .resting .saying + .saying { display: none; } }
+.sheet.notes .howto p { margin-top: 0; padding: 0 10px; font: inherit; letter-spacing: normal; white-space: pre-line; }
+@container pane (max-width: 345px) { .helper .resting .saying + .saying { display: none; } } /* The sheet below says all of it. */
+[data-size=large] .helper .resting .saying + .saying { display: none; }
 .helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
 @container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }

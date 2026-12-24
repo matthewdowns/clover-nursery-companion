@@ -219,6 +219,7 @@
 [data-look=blocks] .asking :is(.naming input, .phone input, .picked span) { font: 700 min(calc(150 * var(--px)), var(--wide) * 1.96 / var(--letters, 11))/1 var(--font); font-stretch: 84%; letter-spacing: -.025em; }
 [data-look=blocks] .asking .body { flex: 1 0 auto; margin: 0; padding-top: 18px; }
 [data-look=blocks] .asking:is([data-step=look], [data-step=flower]) .body { flex: 1 1 0; }
+[data-look=blocks] .asking .body.tocall { flex: none; padding: 5px 0 0; border-radius: 0; background: none; }
 [data-look=blocks] .asking[data-step=look] :is(.lead, .aside) { font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 [data-look=blocks] .asking[data-step=look] .big { font-size: min(calc(50 * var(--px)), var(--wide) * .13); }
 [data-look=blocks] .asking[data-step=glow] .big { font-size: min(calc(56 * var(--px)), var(--wide) * .144); }

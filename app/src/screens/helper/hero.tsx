@@ -1,5 +1,6 @@
 // What someone sees first: the three facts and the buttons
 import { computed } from '@preact/signals'
+import { howToOf } from '../../core/index.ts'
 import { baby, clover, here, local, look, noFeeds, now, off, roomNow, said } from '../../state.ts'
 import { closing, factsOf, helper, type Fact } from '../../words/helper.ts'
 import type { Corner } from '../../words/today.ts'
@@ -15,7 +16,7 @@ export const Title = () => <h1><span>{helper.title}</span></h1>
 const Side = ({ before, bold, rest }: Corner) => <span>{before} {bold && <b>{bold}</b>} {rest}</span>
 
 // While there's nothing else to say: who the baby is, and the room. In the last half hour, when this page closes
-export const sayings = computed(() => closing(clover.state.value.you?.ends, now.value, local.value))
+export const sayings = computed(() => closing(clover.state.value.you?.ends, now.value, local.value, howToOf(clover.single('howTo')).length > 0))
 export function Resting({ apart = false }: { apart?: boolean }) {
   const say = sayings.value
   return (

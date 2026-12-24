@@ -5,5 +5,5 @@ import { childrenOf, type Child, type Entry } from '../../core/index.ts'
 import { local, now } from '../../state.ts'
 import { ageAt } from '../../words/time.ts'
 
-export const daysOld = (one?: Child) => (one?.born ? ageAt(one.born, now.value, local.value).days : undefined)
+export const daysOld = (one?: Pick<Child, 'born'>) => (one?.born ? ageAt(one.born, now.value, local.value).days : undefined)
 export const nameAndDays = (entry: Entry) => [childrenOf(entry).length > 1 ? '' : nameWith(entry), daysOld(childOf(entry))] as const

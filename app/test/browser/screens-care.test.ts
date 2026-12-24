@@ -179,6 +179,26 @@ describe('Health', { concurrency: 4 }, () => {
   }))
 
   // Whoever is alone with the child finds it too, with the family's numbers, and nothing there that only a parent can do.
+  test('after their time, a helper can still read the notes and when to call the doctor, for a day', () => visit(phone, async (page) => {
+    await open(page, '', 'helper')
+    const later = (hours: number) => page.evaluate((s) => (window.demo as Demo).move(s), hours * 3600)
+    await later(3.4)
+    await page.getByText('After that, these notes, the phone numbers and “When to call the doctor” stay on this phone for 24\u00a0hours.').waitFor()
+    await later(1)
+    await page.getByText(/^Your access to Clover ended at 6:00/).waitFor()
+    await page.getByRole('button', { name: 'Notes from Robin and Ash' }).tap()
+    await sheet(page).getByText(/^About 4 oz every 3 hours/).waitFor()
+    await sheet(page).getByRole('button', { name: 'Close' }).tap()
+    await page.waitForTimeout(600)
+    await page.getByRole('button', { name: 'When to call the doctor' }).tap()
+    await sheet(page).getByText('Call 911 for any of these:').waitFor()
+    assert.equal(await sheet(page).getByRole('link', { name: 'Call Robin' }).getAttribute('href'), 'tel:3125550118')
+    // A day later, all of it is gone.
+    await later(24)
+    await page.locator('dialog[open]').waitFor({ state: 'detached' })
+    assert.equal(await page.getByRole('button', { name: /^(Notes from|When to call)/ }).count(), 0)
+    assert.equal(await page.getByRole('link', { name: /^Call/ }).count(), 0)
+  }))
   test('a helper has the page that says when to call the doctor', () => visit(phone, async (page) => {
     await open(page, '', 'helper')
     await page.getByRole('button', { name: 'When to call the doctor' }).tap()

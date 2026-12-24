@@ -15,7 +15,7 @@ export const sheets: Sheets = {
 }
 
 // All that a helper's phone can open. The others would be empty there, because Clover doesn't send it what they show.
-const forHelpers = new Set(['amount', 'feed', 'entry', 'when', 'medicine', 'temperature', 'solids', 'note', 'custom', 'signs'])
+const forHelpers = new Set(['amount', 'feed', 'entry', 'when', 'medicine', 'temperature', 'solids', 'note', 'custom', 'signs', 'howto'])
 
 // An old link may name a sheet that's gone.
 function Gone() {
