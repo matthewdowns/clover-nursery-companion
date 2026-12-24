@@ -60,7 +60,7 @@ export function Temperature({ id }: { id: string }) {
 
   return (
     <Sheet
-      title={old && !whose ? words.changeDose : forOne(words.temperature, whose)} kind="care temperature"
+      title={old && !whose ? words.changeReading : forOne(words.temperature, whose)} kind="care temperature"
       foot={<button class="wide chief" disabled={value === undefined} onClick={save}>{forOne(`${words.save}${value === undefined ? '' : ` ${value.toFixed(1)} °${unit}`}`, whose)}</button>}
     >
       {old ? <ItsChild entry={old} /> : <InView />}

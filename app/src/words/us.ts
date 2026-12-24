@@ -72,7 +72,7 @@ export function livedWith(children: readonly Child[], now: number, local: Local)
   return !names ? old : old.startsWith('Born') ? `${names}, ${lower(old)}` : `${names}, ${old}`
 }
 
-export const help = { big: 'Help and support' } as const
+export const help = { big: 'Support lines for parents' } as const
 
 // "Jo is helping until 6:00 pm"
 export function whoIsIn(helpers: readonly { name: string; ends?: number | null | undefined }[], now: number, local: Local): string {

@@ -23,7 +23,7 @@ describe('Moments', { concurrency: 4 }, () => {
       const { clover } = window.demo as Demo
       for (const { entry } of [...clover.entries.value.values()]) if ((entry.at > evening && entry.by === 1) || entry.kind === 'note') await clover.remove(entry.id)
     }, at('2026-12-21T21:45'))
-    await page.getByText(/^Ash had this one\. /).tap()
+    await page.getByText(/^Last night, logged by Ash: /).tap()
     await page.getByRole('button', { name: 'Send a heart' }).tap()
     await page.getByRole('button', { name: 'Send Ash a heart' }).tap()
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'heart')
@@ -39,7 +39,7 @@ describe('Moments', { concurrency: 4 }, () => {
     await page.goto(`${demo}?at=2026-12-22T14:20&state=waiting`)
     await page.waitForSelector('.page.today')
     await page.evaluate(() => { location.hash = '#/born/1' })
-    await page.getByRole('button', { name: 'Hello, Wren' }).tap()
+    await page.getByRole('button', { name: 'Save' }).tap()
     await page.waitForTimeout(400)
     await page.touchscreen.tap(195, 330)
     const picture = () => page.locator('.today canvas').evaluate((it: HTMLCanvasElement) => it.toDataURL())

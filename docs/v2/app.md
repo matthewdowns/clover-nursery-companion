@@ -319,7 +319,7 @@ Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-t
   | A bottle | *−* and *+*, or *Add amount* if no amount is known |
   | A sleep that ends | *−5 min* and *Resume*, which is the Undo |
   | A pump that stops | *Add amount* and *Resume* |
-  | One of twins | *Change to left*, *Change to bottle*, *+ Lark* |
+  | One of twins | *Left*, *Bottle*, *+ Lark* |
 
   After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Edit end* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Resume* begins a new entry where that one stopped.
 
@@ -497,7 +497,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 - **The shelves never trade places.** Child 1 is always on top, whoever is in the picture, because hands learn places.
 - The feed button says what a tap does and why now: "Left, fed 1 h 15". Its accessible name says it all: "Feed Wren, left side, fed 1 h 15 ago".
-- The other side and a bottle are one tap further: the receipt has *Change to right* and *Change to bottle* first.
+- The other side and a bottle are one tap further: the receipt has *Right* and *Bottle* first.
 - Under the feed button are the two kinds that the family chose in Settings, for everyone the same. Pumping and hearts are nobody's in particular, so they stand on a line above the shelves.
 - While one of them feeds on the left, the other's button offers the right, and it does so for an hour afterwards.
 - A shelf is open while its child is under one year old, or had a feed, a diaper or a sleep logged in the last three days. Anyone else stands on one line, "Wren 2 years", which opens More for them. With one open shelf, Today is the Today of one child with all of its buttons, plus that line.

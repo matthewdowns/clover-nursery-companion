@@ -19,8 +19,8 @@ export const cloverWords = {
 } as const
 
 export const updateWords = {
-  title: 'Update from the computer you used to set up Clover.',
-  steps: ['Get the latest version. In Clover’s folder:', 'Install it. This takes 1 to 2 minutes, then Clover restarts:'],
+  title: 'Update Clover',
+  steps: ['On the computer you used to set up Clover, open its folder and get the latest version:', 'Install it. This takes 1 to 2 minutes, then Clover restarts:'],
   commands: ['git pull', 'python3 tools/v2.py upload --wifi'],
   back: 'Your entries are kept. If the update fails, Clover returns to the current version.',
 } as const

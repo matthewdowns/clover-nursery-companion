@@ -131,8 +131,8 @@ test('every receipt says whose it is', () => {
 })
 
 test('on a shelf, the receipt first offers what the shelf has no button for', () => {
-  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Change to right', 'Change to bottle', '+ Lark', 'Undo'])
-  assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['Change to left', 'Change to bottle', 'Undo'])
+  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Right', 'Bottle', '+ Lark', 'Undo'])
+  assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['Left', 'Bottle', 'Undo'])
   assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['+ Dirty', '+ Lark', 'Undo'])
   // A name that's too long for a small phone has a short form, a longer one has nothing else, and whoever hears it gets both.
   const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!

@@ -25,7 +25,7 @@ describe('two quick taps', { concurrency: 3 }, () => {
     await page.goto(`${demo}?at=2026-12-22T14:20`)
     await page.waitForSelector('.page.today')
     await twice(page, page.locator('.baby'))
-    await page.getByRole('heading', { name: 'Us', exact: true }).waitFor({ timeout: 1000 }) // It would close again at once.
+    await page.getByRole('heading', { name: 'Family', exact: true }).waitFor({ timeout: 1000 }) // It would close again at once.
     await page.getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.waitForTimeout(600)

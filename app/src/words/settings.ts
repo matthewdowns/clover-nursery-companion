@@ -23,7 +23,7 @@ export const lower = (words: string) => words.charAt(0).toLowerCase() + words.sl
 
 export const saved = 'Saved'
 export const goesLater = 'Not synced yet'
-export const turnedDownSay = (isFull: boolean) => (isFull ? 'Not saved. Clover’s storage is full.' : 'Not saved. Try again.')
+export const turnedDownSay = (isFull: boolean) => (isFull ? 'Not saved. Clover’s storage is full.' : 'Not saved.')
 export const again = 'Try again'
 export const removeSay = (name: string) => `Remove ${name || 'this'}`
 export const removedSay = (name: string) => `Removed${name && ` ${name}`}`
@@ -161,7 +161,7 @@ export const lookWord = {
 
 export const quietWhy = (flowers: boolean, sees: boolean) => `${flowers ? 'The lights are dimmed, and the app' : 'The app'} uses night colors${sees ? ' once the room is dark' : ''}.`
 export const lights = {
-  from: 'From', to: 'to', none: 'Turn off', some: 'Turn on',
+  from: 'From', to: 'to', none: 'Quiet hours off', off: 'Turn off quiet hours', on: 'Turn on quiet hours',
   night: 'Night light', nightWhy: 'On during quiet hours', level: 'Brightness', glow: 'Light during feeds', glowWhy: 'Dim amber, on the feeding side', now: 'Lights now',
   without: 'No lights connected', with: 'Lights are connected',
   hangs: 'Altitude', sea: '', high: 'Altitude', highWhy: 'Used to correct the CO₂ reading.',

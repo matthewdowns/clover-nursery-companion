@@ -89,7 +89,7 @@ export function Lights() {
         {from !== to && <Night from={from} to={to} />}
         {from !== to && <p class="aside">{quietWhy(flowers.value.length > 0, heard?.room?.lux.quality === 'good')}</p>}
         <Kept of="quiet" />
-        <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('quiet', from === to ? usual : { quietEndMinute: from }) }}>{from === to ? words.some : words.none}</button>
+        <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('quiet', from === to ? usual : { quietEndMinute: from }) }}>{from === to ? words.on : words.off}</button>
         {flowers.value.length > 0 && (
           <section>
             {from !== to && <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />}

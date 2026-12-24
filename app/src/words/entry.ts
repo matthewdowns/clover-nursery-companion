@@ -88,7 +88,7 @@ export const times = {
 // ---- One that already happened ----
 
 export const late = {
-  what: 'Type',
+  what: 'Add past entry',
   whats: {
     left: 'Left side', right: 'Right side', both: 'Both sides', bottle: 'Bottle', tube: 'Tube feed',
     wet: 'Wet diaper', dirty: 'Dirty diaper', mixed: 'Wet and dirty', sleep: 'Sleep',
@@ -134,7 +134,7 @@ export const diaper = {
 
 export const rest = {
   note: 'Note', latch: 'Latch', place: 'Place',
-  stop: 'Stop', switch: 'Switch', change: 'Edit', kept: 'Saved', given: (by: string) => `Given by ${by}`,
+  stop: 'Stop', switch: 'Switch', change: 'Edit', kept: 'Stored', given: (by: string) => `Given by ${by}`,
 }
 
 // ---- Solids ----

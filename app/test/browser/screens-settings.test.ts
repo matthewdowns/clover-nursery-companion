@@ -92,7 +92,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.evaluate(() => (window.demo as Demo).fault('refused'))
     await name.fill('Rose')
     await name.press('Enter')
-    await says(page, /Not saved\. Check the value\./)
+    await says(page, /^Not saved\./)
     assert.equal(await name.inputValue(), 'Wren Rose')
     await tap(page, 'Try again')
     await says(page, 'Saved')
@@ -124,10 +124,10 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, 'settings/how')
     const before = await kept(page, 'howTo')
     await tap(page, 'Remove Bottles')
-    await says(page, 'Removed Bottles.')
+    await says(page, 'Removed Bottles')
     await page.waitForTimeout(300)
     assert.equal((await kept(page, 'howTo')).cards.length, before.cards.length - 1)
-    await tap(page, 'Restore')
+    await tap(page, 'Undo')
     await page.waitForTimeout(300)
     assert.deepEqual(await kept(page, 'howTo'), before)
   }))
@@ -139,14 +139,14 @@ describe('Settings', { concurrency: 4 }, () => {
     const write = async (words: string) => { await other.fill(words); await other.press('Enter') }
     await says(page, /^Clover reads 71\.2.°F\. Enter the other reading/)
     await write('69.5')
-    await says(page, /^Clover says 69\.4.°F\. 1\.8.°F is taken off what its sensor reads\.$/)
+    await says(page, /^Clover reads 69\.4.°F, with a correction of −1\.8.°F\.$/)
     assert.equal(await offset(), -1)
     assert.equal(await other.inputValue(), '') // It isn't what Clover says, so it doesn't stay.
     await write('20') // Somebody with a thermometer in °C
     await says(page, 'Not saved. Check the value.')
     assert.equal(await offset(), -1)
     await tap(page, 'Remove correction')
-    await says(page, /^Clover says 71\.2.°F\. If/)
+    await says(page, /^Clover reads 71\.2.°F\. Enter/)
     assert.equal(await offset(), 0)
   }))
 
@@ -180,11 +180,11 @@ describe('Settings', { concurrency: 4 }, () => {
     test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
       await open(page, 'settings')
       for (const [address, name, then] of [
-        ['settings', /^Lights and quiet hours/, /^Quiet hours/],
-        ['settings/person/2', 'Remove', /What Ash wrote stays/],
-        ['settings/how', 'Remove Bottles', 'Removed Bottles.'],
+        ['settings', /^Lights and quiet hours/, /^From/],
+        ['settings/person/2', 'Remove', /Entries by Ash are kept/],
+        ['settings/how', 'Remove Bottles', 'Removed Bottles'],
         ['settings/family', 'Pause Clover', 'Paused'],
-        ['month/3', /^Sun in the kitchen/, 'This day is in the Book'],
+        ['month/3', /^Sun in the kitchen/, 'In the Book'],
       ] as const) {
         await go(page, address)
         await taps(page, name, 2)
@@ -223,7 +223,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('quick taps on an arrow go as many days', () => visit(phone, async (page) => {
     await open(page, 'keep/2026-12-19')
     await taps(page, 'Previous day', 3)
-    await says(page, 'Wednesday, December 16')
+    await says(page, 'December 16')
   }))
 
   test('two phones that write in the same list while apart keep what both wrote', () => visit(phone, async (page) => {
@@ -252,7 +252,7 @@ describe('Settings', { concurrency: 4 }, () => {
     const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.map((one) => one.phone))
     const before = await phones()
     await tap(page, 'Remove')
-    await says(page, /What Ash wrote stays/)
+    await says(page, /Entries by Ash are kept/)
     assert.deepEqual(await phones(), before)
     await tap(page, 'Remove')
     await page.waitForTimeout(400)
@@ -272,8 +272,8 @@ describe('Settings', { concurrency: 4 }, () => {
         await (window.demo as Demo).home.ask('Lark')
       })
       if (inList) await tap(page, 'Add a phone')
-      else await page.locator('.today').getByRole('button', { name: 'Look' }).tap()
-      await tap(page, /Another parent/)
+      else await page.locator('.today').getByRole('button', { name: 'Review' }).tap()
+      await tap(page, /Full access/)
       await says(page, 'Phone limit reached')
       await tap(page, 'People and phones')
       await tap(page, /^Ash/)
@@ -284,8 +284,8 @@ describe('Settings', { concurrency: 4 }, () => {
       await says(page, 'People and phones')
       await page.waitForTimeout(400)
       await tap(page, inList ? 'Add a phone' : 'Close')
-      await tap(page, 'Let Lark in') // By now they're in the family.
-      await says(page, 'Lark is in')
+      await tap(page, 'Approve') // By now they're in the family.
+      await says(page, 'Lark joined')
     }))
   }
 

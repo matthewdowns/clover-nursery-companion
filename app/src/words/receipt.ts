@@ -100,7 +100,7 @@ function alsoFor(name: string): Fix {
 function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix[] {
   const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
   const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
-    ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'Change to right', tiny: 'Right' } : { name: 'Change to left', tiny: 'Left' }) }] : []), { act: 'aBottle', name: 'Change to bottle', tiny: 'Bottle' }]
+    ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'Right', label: 'Change to right' } : { name: 'Left', label: 'Change to left' }) }] : []), { act: 'aBottle', name: 'Bottle', label: 'Change to bottle' }]
     : plain.filter((one) => one !== undo)
   return [...first, ...(too ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
 }

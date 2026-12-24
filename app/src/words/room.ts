@@ -77,7 +77,7 @@ export function bandSay(measure: Measure, [low, high]: Band, local: Local, own =
 export const ranges = ['day', 'week', 'year'] as const
 export type Range = (typeof ranges)[number]
 export const rangeWords: Record<Range, string> = { day: 'Day', week: 'Week', year: 'Year' }
-export const lastWords: Record<Range, string> = { day: 'Last day', week: 'Last week', year: 'Last year' }
+export const lastWords: Record<Range, string> = { day: 'Last 24 hours', week: 'Last 7 days', year: 'Last 12 months' }
 export const longer = 'More time'
 export const asList = 'Show as list'
 export const waking = 'Warming up'
@@ -99,7 +99,7 @@ export function markSay(utc: number, range: Range, local: Local): string {
 export const stretchSay = (from: number, to: number, range: Range, local: Local) =>
   (markSay(from, range, local) + (range === 'day' ? '' : range === 'week' ? ` ${civil(from, local.zone).day}` : ` to ${shortDate(to - 1, local)}`))
     .replace(/ (?!to)/g, '\u00a0') // It breaks before "to", and nowhere else.
-export const onAverage = 'Average'
+export const onAverage: Record<Range, string> = { day: 'Hourly average', week: 'Daily average', year: '4-week average' }
 export const lastHeard = (utc: number, now: number, local: Local) => `Last reading ${when(utc, now, local)}`
 export const sinceSay = (utc: number, range: Range, local: Local) => `Since ${range === 'day' ? clockTime(utc, local) : weekday(utc, local)}`
 export const readingSay = (at: string, value: Piece | undefined) => `${value ? inWords([value]) : noReading}, ${at}`

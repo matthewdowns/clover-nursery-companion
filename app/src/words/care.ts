@@ -48,7 +48,8 @@ export const howMuch = 'Dose'
 export const reason = 'Reason'
 export const whoGave = 'Given by'
 export const moreAboutIt = 'Add reason or person'
-export const changeDose = 'Edit'
+export const changeDose = 'Edit medicine'
+export const changeReading = 'Edit temperature'
 export const nothingFor = (name: string) => (name ? `None for ${name} in the last 24 hours` : nothingGiven)
 export const nothingHereFor = (name: string) => (name ? `None for ${name} on this phone in the last 24 hours` : nothingHere)
 // Twins may well share a bottle, so what the other one just had is said in full.
