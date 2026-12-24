@@ -105,6 +105,16 @@ export const belowOf = (here: Here): Below[] => tiles.value.flatMap((kind): Belo
 })
 export const below = computed(() => belowOf(here.value))
 
+// All on one line, however long it was. What there's no room for goes last: "ago", or the hour of what was days ago.
+function Heading({ name, words, ago }: Tile) {
+  const [, first = '', rest = ''] = /^(.+?)(,? \d+:\d\d.*)?$/.exec(words.replace(/ ago$/, '').replace(/^Just/, 'just')) ?? []
+  return (
+    <h2 class={name.length > 7 ? 'apart' : undefined} style={{ '--letters': name.length + 1 + first.length }}>
+      {name}{first && '\u00a0'}<small>{first.replaceAll(' ', '\u00a0')}{rest}{ago && <span class="after"> ago</span>}</small>
+    </h2>
+  )
+}
+
 export const Dock = () => (
   <div class="dock">
     <Lines />
@@ -113,7 +123,7 @@ export const Dock = () => (
       {below.value.map(({ kind, tile, of, buttons }) => (
         <section class="tile" key={kind}>
           <div class="shows">
-            <h2>{tile.name} <small>{lower(tile.words.replace(/ ago$/, ''))}{tile.ago && <span class="after"> ago</span>}</small></h2>
+            <Heading {...tile} />
             <Second {...tile} />
             <Over of={of} />
           </div>

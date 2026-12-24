@@ -185,3 +185,35 @@ test('a pinned note stays on Today until it is unpinned', { timeout: 90_000 * pa
   await top.getByRole('button', { name: 'Close' }).click()
   await slot.getByRole('button', { name: 'Your note: “Use the bottle in the door”' }).waitFor()
 }))
+
+// "Diaper 4 h 44 min ago" was a line too long, and everything above it went up.
+describe('the tiles stay as high, however long it was', { concurrency: 6 }, () => {
+  for (const look of tested.filter((one) => one !== 'blocks')) for (const width of [320, 360, 390]) {
+    test(`${look}, ${width} wide`, { timeout: 90_000 * patience }, () => visit({ look, width, height: 844 }, async (page) => {
+      await page.goto(`${demo}?at=2026-12-22T14:10`)
+      await page.locator('.tile').first().waitFor()
+      const read = () => page.locator('.tiles').evaluate((all) => ({
+        high: [...all.querySelectorAll<HTMLElement>('.shows')].map((one) => one.offsetHeight),
+        cut: [...all.querySelectorAll('h2')].filter((one) => {
+          const words = document.createRange()
+          words.setStart(one, 0)
+          words.setEndAfter(one.querySelector('small')!.firstChild!)
+          return words.getBoundingClientRect().bottom > one.getBoundingClientRect().bottom + 3
+        }).map((one) => one.textContent),
+        words: [...all.querySelectorAll('h2')].map((one) => one.textContent!.replaceAll('\u00a0', ' ')),
+      }))
+      const before = await read()
+      const heard = new Set<string>()
+      for (let i = 0; i < 26; i++) { // Up to 11 hours, and then days
+        await page.evaluate((minutes) => (window.demo as unknown as Demo).move(minutes * 60), i < 23 ? 25 : 2000)
+        await page.waitForTimeout(80)
+        const { high, cut, words } = await read()
+        words.forEach((one) => heard.add(one))
+        assert.deepEqual([high, cut], [before.high, []], words.join(', '))
+      }
+      assert.ok([...heard].some((one) => /Diaper 1\d h \d+ min/.test(one)), [...heard].join('\n'))
+      const day = [...heard].find((one) => /^Diaper [a-z]+ \d+:\d\d/i.test(one))
+      assert.match(day ?? '', /^Diaper [A-Z]/) // "Tue", and never "tue"
+    }))
+  }
+})
