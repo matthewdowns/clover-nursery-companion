@@ -27,7 +27,8 @@ const remember = (next: Partial<Told>) => {
   keep('clover.told', told.peek())
 }
 const today = computed(() => dayAt(now.value, clover.zone.value, clover.dayStart.value).date)
-const leave = (id: string) => remember({ gone: [...told.peek().gone, id].slice(-80) })
+export const leave = (id: string) => remember({ gone: [...told.peek().gone, id].slice(-80) })
+export const isGone = (id: string) => told.peek().gone.includes(id)
 
 // Until the phone has caught up, half of what a note says could be missing.
 const heard = computed(() => {

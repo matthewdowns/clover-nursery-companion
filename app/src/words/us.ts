@@ -14,7 +14,7 @@ export const us = {
   // What there is to do, and what comes of it
   letter: ['Write a letter', 'To open later'], first: ['Add milestone', 'For the baby book'], photo: ['Add photo', 'This phone only'], note: ['Add note', 'In today’s entries'],
   seen: (to: string) => `${to} will see it in the app`,
-  sums: 'With last feed, diaper and sleep',
+  sums: (to: string) => `Asks ${to} to take over, with the last feed, diaper and sleep`,
 } as const
 
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
@@ -31,27 +31,36 @@ export interface Lines {
 export const quoted = (words: string) => `“${words}”`
 
 type Names = (person: number | undefined) => string
-export function betweenWords(one: Between, save: SaveState | undefined, nameOf: Names, to: string, now: number, local: Local): Lines {
+// `isNew` is a heart that this phone hasn't shown before.
+export function betweenWords(one: Between, save: SaveState | undefined, nameOf: Names, to: string, me: number | undefined, now: number, local: Local, isNew = false): Lines {
   const at = when(one.at, now, local)
   switch (one.is) {
     case 'turn': {
       const [says, { text }] = [`${nameOf(one.turn.by)} handed off to you`, one.turn.d]
       return text ? { big: quoted(text), small: `${says}, ${at}` } : { big: says, small: at }
     }
-    case 'waits': return { big: `Handed off to ${to}`, small: save === 'saved' ? `${at}, not accepted yet` : sentSmall({ late: true }, save, to) }
-    case 'taken': return { big: `${turn.taken(nameOf(one.turn.d.takenBy) || to)} the handoff`, small: at }
-    case 'heart': return heartWords(one.heart, nameOf, now, local)
+    case 'waits': {
+      const { text } = one.turn.d
+      return { big: `You handed off to ${to}`, small: save === 'saved' ? `${at}${text ? `, ${quoted(text)}` : ''}\n${to.includes(' ') ? 'Nobody has' : `${to} hasn’t`} accepted yet` : sentSmall({ late: true }, save, to) }
+    }
+    case 'taken': {
+      const { by, d: { takenBy } } = one.turn
+      return { big: `${takenBy === me ? 'You' : nameOf(takenBy) || 'Someone'} took over from ${by === me ? 'you' : nameOf(by) || 'you'}`, small: at }
+    }
+    case 'heart': return heartWords(one.heart, nameOf, now, local, isNew)
   }
 }
 // What the other one sent
-export function heartWords({ by, at, d: { text } }: Entry<'heart'>, nameOf: Names, now: number, local: Local): Lines {
-  const [says, sentAt] = [heart.from(nameOf(by)), when(at, now, local)]
+export function heartWords({ by, at, d: { text } }: Entry<'heart'>, nameOf: Names, now: number, local: Local, isNew = false): Lines {
+  const [says, sentAt] = [isNew ? `New ${lower(heart.from(nameOf(by)))}` : heart.from(nameOf(by)), when(at, now, local)]
   return text ? { big: quoted(text), small: `${says}, ${sentAt}` } : { big: says, small: sentAt }
 }
 
 export const heart = {
   name: 'Heart', words: 'Message', hint: 'Add a message',
-  done: 'Done', leaving: 'Sending…', back: 'Unsend', reply: 'Send a heart back', earlier: 'Earlier messages',
+  done: 'Done', leaving: 'Sending…', back: 'Unsend', reply: 'Send a heart back', earlier: 'Earlier messages', both: 'Send heart and message', message: 'Message',
+  // Words that nobody has sent. The heart itself may have left before.
+  draft: (sent: boolean) => (sent ? 'Heart sent. Your message is a draft until you send it.' : 'Draft, not sent yet'),
   to: (name: string) => `Heart for ${name}`,
   from: (name: string) => (name ? `Heart from ${name}` : 'Heart'),
 } as const
@@ -61,12 +70,13 @@ interface Sending {
   glows?: boolean
   late?: boolean
 }
-// Where a heart is, after it has left. Clover may not have it yet.
-export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | undefined, to: string): string {
+// Where a heart is, after it has left. Clover may not have it yet. `what` it was, if that isn't said right above.
+export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | undefined, to: string, what = ''): string {
   if (wrong) return wrong
   if (save === 'notSaved') return 'Not saved. Try again.'
   if (save === 'waiting') return late ? sentences('Not synced yet.', to && `${to} will get it when Clover is back online.`) : heart.leaving
-  return !to ? '' : glows ? `Sent to ${to}. The flowers light up.` : save === 'saved' ? `Sent to ${to}` : ''
+  const sent = `${what ? `${what} sent` : 'Sent'} to ${to}`
+  return !to ? '' : glows ? `${sent}. The nursery lights glow in ${to.includes(' ') ? 'their colors' : `${to}’s color`} for a moment.` : save === 'saved' ? sent : ''
 }
 export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
   ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: us.words }) })
@@ -198,6 +208,11 @@ export function letterRow({ at, d: { text = '', to, opens = 0 } }: Entry<'letter
   const begins = text.trim().replace(/\s+/g, ' ')
   const whose = by && to ? `${by} to ${to}` : by || to
   return { big: begins.length > 140 ? `${begins.slice(0, 139).replace(/\s\S*$/, '')}…` : begins, small: [whose, fullDate(at, local)].filter(Boolean).join(', ') }
+}
+
+// One that has arrived, and nobody has opened. `toYou` if it isn't for a child.
+export function arrivedWords(one: Entry<'letter'>, by: string, toYou: boolean, now: number, local: Local): Lines {
+  return toYou ? { big: letter.from(by), small: `${when(one.d.opens!, now, local)}, not opened yet` } : letterRow(one, true, by, now, local)
 }
 
 // "December 14, 2026, at 10 weeks". `whose` where there's more than one child.

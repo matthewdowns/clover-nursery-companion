@@ -1,13 +1,16 @@
 // The two of you, or however many you are
-import { useEffect } from 'preact/hooks'
-import { lettersOf } from '../../day/letters.ts'
+import { useEffect, useMemo } from 'preact/hooks'
+import type { Entry } from '../../core/index.ts'
+import { arrived, isFor, lettersOf } from '../../day/letters.ts'
 import { between } from '../../day/us.ts'
 import { children, clover, entries, expecting, family, local, look, me, nameOf, now, personAt } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { betweenWords, heartFor, letter, livedWith, together, turn, us, whoIsIn } from '../../words/us.ts'
+import { pages } from '../../words/settings.ts'
+import { arrivedWords, betweenWords, heartFor, letter, livedWith, together, turn, us, whoIsIn } from '../../words/us.ts'
 import { Helplines } from '../care/hard.tsx'
+import { isGone, leave } from '../today/notes.ts'
 import { useHeart, type Sent } from './acts.ts'
 import { Letters } from './letters.tsx'
 import { OnItsWay, Said } from './said.tsx'
@@ -16,14 +19,18 @@ import { askWho, helpers, isHere, others } from './who.ts'
 
 export const Us = ({ id }: { id: string }) => (id === 'letters' ? <Letters /> : id === 'helplines' ? <Helplines /> : <Home />)
 
-// What passed between you last, or how long you've been a family
-function Latest({ sent, to }: { sent: Sent | undefined; to: string }) {
-  if (sent) return <OnItsWay sent={sent} to={to} />
+// A letter that nobody has opened, what passed between you last, or how long you've been a family
+function Latest({ sent, to, letter }: { sent: Sent | undefined; to: string; letter: Entry<'letter'> | undefined }) {
   const one = to ? between(entries.value, me.value, now.value) : undefined
-  if (one) {
-    const { id } = one.is === 'heart' ? one.heart : one.turn
-    return <Said lines={betweenWords(one, clover.entries.value.get(id)?.save, nameOf, to, now.value, local.value)} sheet={`${one.is === 'heart' ? 'heart' : 'turn'}/${id}`} />
+  const { id } = one ? (one.is === 'heart' ? one.heart : one.turn) : { id: '' }
+  // A heart is read here as well as on its own page.
+  const isNew = useMemo(() => one?.is === 'heart' && !isGone(`heart:${id}`), [id])
+  useEffect(() => { if (isNew) leave(`heart:${id}`) }, [id])
+  if (sent) return <OnItsWay sent={sent} to={to} />
+  if (letter && one?.is !== 'turn') {
+    return <Said lines={arrivedWords(letter, nameOf(letter.by), !children.value.some(({ name }) => name === letter.d.to), now.value, local.value)} sheet={`letter/${letter.id}`} />
   }
+  if (one) return <Said lines={betweenWords(one, clover.entries.value.get(id)?.save, nameOf, to, me.value, now.value, local.value, isNew)} sheet={`${one.is === 'heart' ? 'heart' : 'turn'}/${id}`} />
   return <Said lines={family.value.paused ? {} : { big: livedWith(children.value, now.value, local.value) }} />
 }
 
@@ -54,22 +61,23 @@ function Home() {
   const [name, small] = us.letter
   const letterFirst: Act = { name, small, icon: 'letter', go: () => open('letter') }
   const heart: Act = { name: heartFor(others.value.map((one) => one.name)), small: us.seen(to), icon: 'heart', go: (button) => void send(button) }
-  const acts = !to ? [letterFirst] : expecting.value ? [letterFirst, heart] : [heart, { name: turn.tell(to), small: us.sums, icon: 'switch', go: () => open('turn') } as const]
+  const acts = !to ? [letterFirst] : expecting.value ? [letterFirst, heart] : [heart, { name: turn.tell(to), small: us.sums(to), icon: 'switch', go: () => open('turn') } as const]
 
   const { folded, read } = lettersOf(entries.value, you, now.value)
+  const unread = folded.find((one) => arrived(one, now.value) && isFor(one, others.value.map(({ name }) => name)))
   const letters = folded.length + read.length > 0 && <button class="mail" onClick={() => open('us/letters')}><Icon name="letter" size={20} />{letter.all}</button>
   const without = [writes && 'letter', (expecting.value || paused) && 'first']
   const doors = <div class="doors">{things.map((sheet) => !without.includes(sheet) && <button key={sheet} onClick={() => open(sheet)}><b>{us[sheet][0]}</b><small>{us[sheet][1]}</small></button>)}</div>
   const calls = <button onClick={() => open('us/helplines')}>{us.help}</button>
   const isIn = whoIsIn(helpers.value.map((one) => ({ name: nameOf(one.person ?? undefined) || one.name, ends: one.ends })), now.value, local.value)
-  const helping = isIn && <button onClick={() => open('settings/people')}>{isIn}</button>
+  const helping = isIn && <button onClick={() => open('settings/people')}><span><b>{pages.people}</b><small>{isIn}</small></span></button>
   return (
     <Sheet title={us.title} kind="us">
-      <Scene cells={cells} lit={lit} names words={<Latest sent={sent} to={to} />} acts={acts} />
+      <Scene cells={cells} lit={lit} names words={<Latest sent={sent} to={to} letter={unread} />} acts={acts} />
       {look.value === 'blocks' ? (
         <>
           <section class="block kept"><h3 style={{ '--n': longest(names) }}>{names}{letters}</h3>{doors}</section>
-          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{helping}{calls}</div></section>
+          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{calls}{helping}</div></section>
         </>
       ) : (
         <div class="dock">

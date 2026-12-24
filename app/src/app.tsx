@@ -59,7 +59,7 @@ function App() {
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
-      {(!outside.value || letsIn.value) && <Sheets Sheet={SheetNamed} />}
+      {(!outside.value || letsIn.value) && <Sheets Sheet={SheetNamed} Passing={Passing} />}
       <p class="unseen" role="status">{announced}</p>
     </div>
   )

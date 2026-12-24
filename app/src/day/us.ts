@@ -9,7 +9,7 @@ const HOUR = 3600
 export type Between =
   | { is: 'turn'; turn: Entry<'turn'>; at: number } // It's yours, and nobody has it yet.
   | { is: 'waits'; turn: Entry<'turn'>; at: number } // You passed it on.
-  | { is: 'taken'; turn: Entry<'turn'>; at: number } // You did, and somebody has it.
+  | { is: 'taken'; turn: Entry<'turn'>; at: number } // Somebody took over, you or another.
   | { is: 'heart'; heart: Entry<'heart'>; at: number }
 
 // The last thing one of you said to the other. `entries` are the newest first. A turn that waits for you always wins.
@@ -21,7 +21,8 @@ export function between(entries: readonly Entry[], me: number | undefined, now: 
     const { takenAt } = turn.d
     const theirs = isTheirs(turn, me)
     if (theirs && !takenAt) return { is: 'turn', turn, at: turn.at }
-    if (!theirs) all.push(takenAt ? { is: 'taken', turn, at: takenAt } : { is: 'waits', turn, at: turn.at })
+    if (!takenAt) all.push({ is: 'waits', turn, at: turn.at })
+    else if (now - takenAt < 6 * HOUR) all.push({ is: 'taken', turn, at: takenAt })
   }
   if (heart?.kind === 'heart' && now - heart.at < 48 * HOUR) all.push({ is: 'heart', heart, at: heart.at })
   return all.sort((a, b) => b.at - a.at)[0]

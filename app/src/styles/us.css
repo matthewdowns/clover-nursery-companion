@@ -74,10 +74,11 @@
 .us .second { min-height: var(--keys); padding: 5px calc((var(--pill) - var(--round)) / 2); display: flex; align-items: center; gap: 13px; border-radius: 28px; background: var(--tile); color: var(--tile-ink); text-align: left; }
 .us .second .icon { flex: none; width: var(--round); } /* Under the one of the main button */
 .us .second .text b { font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.us .text small { text-wrap: balance; }
 .us .second small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--tile-soft); }
 .us .doors { gap: 6px; }
 [data-size=large] .us .doors { grid-template-columns: 1fr; }
-[data-size=large] .us .second .icon { display: none; }
+[data-size=large] .us :is(.second, .them .buttons) .icon { display: none; }
 .us .doors button { min-height: max(48px, var(--keys) - 4px); padding: 5px min(13px, 3vw); border-radius: 22px; background: var(--key); }
 .us .doors b { line-height: calc(20 * var(--px)); }
 .us .doors small { color: var(--tile-soft); }
@@ -130,7 +131,8 @@
 .us .block .buttons { position: relative; margin-top: auto; }
 .us .them .buttons { grid-template-columns: 1.7fr 1fr; }
 .us .them .buttons:has(small) { grid-auto-flow: row; grid-template-columns: 1fr; }
-.us .them .buttons button:has(small) { justify-content: flex-start; gap: 14px; padding-inline: 18px; text-align: left; }
+.us .them .buttons button:has(small) { flex-direction: row; justify-content: flex-start; gap: 14px; padding-inline: 18px; text-align: left; }
+.us .them .buttons .icon { flex: none; }
 .us .them .buttons small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
 .us .block small { color: inherit; }
 .us .block .doors button { background: color-mix(in srgb, var(--front) 13%, transparent); }
@@ -138,6 +140,8 @@
 .us .them .buttons button { min-height: calc(var(--keys) + 4px); padding: 4px 8px; border-radius: 31px; gap: 8px; white-space: normal; text-wrap: balance; line-height: 1.15; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
+.us .dock > .pair small { display: block; font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(17 * var(--px)); color: var(--tile-soft); }
+.us .you .buttons small { display: block; }
 .us .block .spoken { --closer: -.025em; padding: 0 11px 20px; }
 .us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: var(--closer); }
 .us .block .spoken .brief { font-size: min(calc(84 * var(--px)), 25cqw); line-height: .86; }
