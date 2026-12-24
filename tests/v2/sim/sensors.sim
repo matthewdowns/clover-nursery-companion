@@ -134,3 +134,18 @@ sensors
 !expect pressure none
 sensors
 !expect said CO2         1250 ppm (good
+
+# A parent sets the thermometer by another one. The last reading changes with it, and the humidity as it would in cooler air.
+!room temperature 23.4
+!room humidity 38
+!wait 11
+!room temperature 30
+!http POST /api/v2/settings {"temperatureOffsetC":-1.2}
+!expect status 200
+!wait 0.1
+!http GET /api/v2/now
+!expect body "temperatureC":{"value":22.2,
+!expect body "humidityPercent":{"value":41,
+!wait 11
+!http GET /api/v2/now
+!expect body "temperatureC":{"value":28.8,

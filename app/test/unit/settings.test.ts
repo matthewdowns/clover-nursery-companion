@@ -8,11 +8,11 @@ import type { Child, Contacts } from '../../src/core/shared.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Kind, PhoneInList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
-import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, putBackAt, quietIn, swapped } from '../../src/screens/settings/sums.ts'
+import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, offsetFor, putBackAt, quietIn, swapped } from '../../src/screens/settings/sums.ts'
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import {
-  cant, cardsSay, contactsSay, dataSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
+  besideSay, cant, cardsSay, contactsSay, dataSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
 } from '../../src/words/settings.ts'
 import { hourSay, type Local } from '../../src/words/time.ts'
 
@@ -53,6 +53,20 @@ test('what a family tracks is said the shorter way', () => {
   assert.equal(say('solids', 'pump', 'tube'), 'Everything but pumping and solids') // Breast and bottle are feeds too.
   assert.equal(say('sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Feeds and diapers')
   assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Nothing right now')
+})
+
+test('another thermometer puts Clover’s right, also a second time and in °F', () => {
+  assert.equal(offsetFor(0, 21.8, 20.6), -1.2)
+  assert.equal(offsetFor(-1.2, 20.6, 20.9), -0.9)
+  for (let typed = 60; typed < 80; typed += 0.1) {
+    const reads = 21.8 // The sensor itself, in °C
+    const says = reads + offsetFor(0, reads, (typed - 32) / 1.8)
+    assert.ok(Math.abs(says * 1.8 + 32 - typed) < 0.1, `${typed} is ${says * 1.8 + 32}`)
+  }
+  const plain = (...one: Parameters<typeof besideSay>) => besideSay(...one).replaceAll('\u00a0', ' ')
+  assert.equal(plain(21.8, 0, { units: american }), 'Clover says 71.2 °F. If the other one is right, write down what it says.')
+  assert.equal(plain(20.8, -1, { units: american }), 'Clover says 69.4 °F. 1.8 °F is taken off what its sensor reads.')
+  assert.equal(plain(18.5, 0.4, { units: metric }), 'Clover says 18.5 °C. 0.4 °C is added to what its sensor reads.')
 })
 
 test('an hour is short when it can be', () => {

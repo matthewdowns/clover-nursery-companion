@@ -66,6 +66,7 @@ test('a heart never claims to be further than it is', () => {
   assert.match(sentSmall({ late: true }, 'waiting', 'Ash'), /^On this phone\./)
   assert.equal(sentSmall({}, 'saved', 'Ash'), 'Ash will see it when they open Clover.')
   assert.equal(sentSmall({ glows: true }, 'saved', 'Ash'), 'Ash’s flower is glowing.')
+  assert.equal(sentSmall({ glows: true }, 'saved', 'Sam and Ash'), 'The flowers glow for Sam and Ash.')
   assert.match(sentSmall({ glows: true }, 'notSaved', 'Ash'), /^It isn’t saved\./)
   assert.equal(sentSmall({ wrong: 'Clover’s memory is full.' }, undefined, 'Ash'), 'Clover’s memory is full.')
   assert.equal(sentWords({ wrong: 'Clover’s memory is full.' }, undefined, 'Ash').more, undefined) // There's nothing to add words to.

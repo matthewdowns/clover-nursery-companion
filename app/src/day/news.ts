@@ -60,9 +60,16 @@ export function monthsSince(then: { year: number; month: number; day: number }, 
   return Math.min(then.day, last) === day ? (year - then.year) * 12 + month - then.month : 0
 }
 
+// A vitamin is given once a day, week after week. That's no sign of a hard day.
+function isDaily({ entries, zone }: Facts, { at, child, d: { name } }: Entry<'medicine'>): boolean {
+  const same = entries.filter((one) => one.kind === 'medicine' && one.child === child && one.d.name === name && one.at <= at && one.at > at - 7.5 * DAY)
+  const days = new Set(same.map((one) => Math.floor((one.at + zone.offsetAt(one.at)) / DAY)))
+  return days.size > 5 && same.length === days.size
+}
+
 // After a medicine, a temperature or blood in a diaper, the app says nothing cheerful for 12 hours.
-const isGrave = ({ entries, now }: Facts) =>
-  entries.some((one) => now - one.at < 12 * HOUR && (one.kind === 'medicine' || one.kind === 'temperature' || (one.kind === 'diaper' && one.d.colour === 'red')))
+const isGrave = (facts: Facts) => facts.entries.some((one) => facts.now - one.at < 12 * HOUR
+  && ((one.kind === 'medicine' && !isDaily(facts, one)) || one.kind === 'temperature' || (one.kind === 'diaper' && one.d.colour === 'red')))
 
 // The last quiet hours that are over
 function lastNight({ visit: { at }, zone, quiet: { quietStartMinute: from, quietEndMinute: to } }: Facts) {

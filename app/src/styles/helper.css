@@ -64,7 +64,7 @@
 
 /* Hills */
 [data-look=hills] .helper .hero h1 { padding: 10px 24px 0; font-size: clamp(30 * var(--px), (var(--room) - 48px) / (var(--letters) * .37), var(--most)); line-height: 1.045; --most: calc(46 * var(--px)); }
-[data-look=hills] .helper .glance { margin-top: 34px; container: glance / inline-size; --figures: min(calc(38 * var(--px)), 4.6cqh); }
+[data-look=hills] .helper .glance { margin-top: 34px; container: glance / inline-size; --figures: min(calc(38 * var(--px)), (100cqh - var(--top) - var(--bottom) - 420px) * .107); }
 [data-look=hills] .helper .glance li { padding: 4px 24px 0; color: var(--ink); }
 [data-look=hills] .helper .hero .lead { color: var(--soft); }
 [data-look=hills] .helper .glance li .big { display: block; margin-left: -2px; font: 400 min(var(--figures), (100cqw - 48px) / 7.6)/.92 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
@@ -121,13 +121,18 @@
 [data-look=blocks] .helper .leaflet h2 { font-size: calc(38 * var(--px)); line-height: calc(41 * var(--px)); }
 [data-hand=left] .helper .glance .block { grid-template-areas: 'buttons lead' 'buttons look'; grid-template-columns: var(--two) minmax(0, 1fr); }
 
+@media (max-height: 700px) {
+  [data-look=blocks] .helper .hero h1 { padding: 1px 13px 2px; --most: calc(30 * var(--px)); }
+  [data-look=blocks] .helper .hero .slot { --slot: 46px; }
+  .helper .glance .block { padding: 5px; }
+}
+@media (max-height: 650px) {
+  [data-look=bloom] .helper .hero h1 { padding-top: 8px; }
+  [data-look=bloom] .helper .glance { min-height: 236px; margin-top: 8px; }
+}
 @media (max-height: 600px) {
   [data-look=hills] .helper .hero h1 { padding-top: 2px; --most: calc(36 * var(--px)); }
   [data-look=hills] .helper .glance { margin-top: 24px; --figures: 4.4cqh; }
-  [data-look=bloom] .helper .hero h1 { padding-top: 8px; }
-  [data-look=bloom] .helper .glance { min-height: 236px; margin-top: 8px; }
-  [data-look=blocks] .helper .hero h1 { padding: 1px 13px 2px; --most: calc(30 * var(--px)); }
-  .helper .glance .block { padding: 5px; }
 }
 
 /* Text so large that a row can't hold it: everything takes the room it needs, and the page scrolls. */

@@ -16,12 +16,21 @@ export function inFeet(meters: number): number {
 export const inF = (celsius: number) => Math.round(celsius * 1.8 + 32)
 export const inC = (fahrenheit: number) => Math.round((fahrenheit - 32) / 0.18) / 10
 
+// What Clover adds to its thermometer, once another one beside it says `other`. It keeps tenths of a degree Celsius.
+export const offsetFor = (offset: number, says: number, other: number) => Math.round((offset + other - says) * 10) / 10
+
 // Hours after noon, so that a night is in one piece, and where quiet hours lie in such a day
 export const afterNoon = (minutes: number) => ((minutes + 720) % 1440) / 60
 export function quietIn(from: number, to: number): [from: number, to: number][] {
   const [start, end] = [afterNoon(from), afterNoon(to) || 24]
   return start < end ? [[start, end]] : [[0, end], [start, 24]]
 }
+
+// What logs from outside the app, for a sticker on an Android phone and for a script
+export const logAt = (address: string) => `http://${address}/api/v2/log`
+const curl = (address: string, key: string, body: string) => `curl ${logAt(address)} -H "Authorization: ${key || 'YOUR KEY'}" -d '${body}'`
+export const stickerCommand = (address: string, key: string) => curl(address, key, '{"what": "{{what}}", "source": "nfc"}')
+export const scriptCommand = (address: string, key: string) => curl(address, key, '{"what": "wet"}')
 
 const same = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other)
 export const includes = <T>(list: readonly T[], one: T) => list.some((is) => same(is, one))

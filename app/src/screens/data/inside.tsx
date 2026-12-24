@@ -1,6 +1,6 @@
 // What's behind the front: every part where it sits, with a number, and the same numbers with what each part says
 import { useState } from 'preact/hooks'
-import { clover, local, now } from '../../state.ts'
+import { address, clover, local, now } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { open } from '../../ui/route.ts'
 import { cloverWords, numbersInside, partsInside, type Fact } from '../../words/clover.ts'
@@ -52,7 +52,7 @@ export function Inside({ health }: { health: Health }) {
   return (
     <>
       <Facts all={partsInside(health, clover.state.value.now?.room, now.value, local.value, lamps().length > 0)} numbered />
-      <Facts all={numbersInside(health, now.value, local.value)} />
+      <Facts all={numbersInside(health, now.value, local.value, address)} />
       <div class="halves">
         <button class="wide" onClick={() => open('clover/update')}>{cloverWords.update}</button>
         <button class="wide" onClick={() => setCopied(copyWords(all))}>{copied ? cloverWords.copied : cloverWords.copy}</button>

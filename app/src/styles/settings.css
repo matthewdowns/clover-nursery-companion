@@ -7,7 +7,7 @@
 .sheet.settings :is(.body, .needs) > * + * { margin-top: 28px; }
 .sheet.settings :is(.body, .needs) > span.went { margin-top: 8px; }
 .sheet.settings .body > .went:first-child:empty + * { margin-top: 0; }
-.sheet.settings :is(.body, .needs) > .quiet { margin: 6px 0 0 -18px; text-align: left; } /* Its words begin where the lines do. */
+.sheet.settings :is(.body, .needs, section) > .quiet { margin: 6px 0 0 -18px; text-align: left; } /* Its words begin where the lines do. */
 .sheet.settings :is(.body, .needs) > .quiet + * { margin-top: 16px; }
 .sheet.settings :is(h3, legend) { padding-inline: 0; }
 .sheet.settings :is(.aside, .why, .went, .note, .pause p, .till-then small, .someone small, .level small) { font: 500 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
@@ -169,4 +169,16 @@
 @media (max-width: 340px) { [data-size=large] .settings .kinds label { font-size: calc(13 * var(--px)); } }
 
 /* Keys */
+.settings .way { counter-reset: way; }
+.settings .way li { position: relative; padding-left: 40px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
+.settings .way li + li { margin-top: 20px; }
+.settings .way b { font-weight: 700; }
+.sheet.settings .way + .aside { margin-top: 24px; }
+.settings .way li::before { counter-increment: way; content: counter(way); position: absolute; left: 0; top: 0; font: var(--title); font-size: calc(var(--written) * var(--px)); line-height: calc(24 * var(--px)); }
+.settings .way li:only-child { padding-left: 0; }
+.settings .way li:only-child::before { content: none; }
+.settings .way li:only-child .paste { width: 100%; margin-left: 0; }
+.settings .way .paste { width: calc(100% + 40px); min-height: 52px; margin: 10px 0 0 -40px; padding: 10px 14px 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-radius: 16px; background: var(--line); text-align: left; }
+.settings .paste code { font: 500 calc(13 * var(--px))/calc(20 * var(--px)) ui-monospace, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+.settings .paste span { flex: none; font-weight: 600; font-size: calc(15 * var(--px)); }
 .settings .secret { font: var(--title); font-variant-numeric: tabular-nums; text-wrap: balance; user-select: all; }

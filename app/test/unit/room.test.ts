@@ -32,6 +32,7 @@ test('one sentence answers how the room is', () => {
   assert.equal(say({}).big, 'Fresh enough.\n71 °F at the wall.')
   assert.equal(say({}, uk).big, 'Fresh enough.\n21.6 °C at the wall.')
   assert.equal(say({ temperatureC: good(24) }).big, 'Warmer than you like it.\n75 °F at the wall.')
+  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, false).big, 'Warmer than suggested.\n75 °F at the wall.') // Nobody has said what they like yet.
   assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Cooler than you like it.\n64 °F at the wall.', outside: true })
   assert.equal(say({ stuffy: true, co2Ppm: good(1480) }).big, 'Getting stuffy.')
   assert.match(say({ stuffy: true, co2Ppm: good(1480) }).more!, /^A window or an open door/)
@@ -76,6 +77,7 @@ test('figures are as exact as their sensor', () => {
 test('words around the picture', () => {
   assert.equal(bandSay('temperatureC', band, us), 'You like 68 to 72\u00a0°F')
   assert.equal(bandSay('temperatureC', band, uk), 'You like 20 to 22.2\u00a0°C')
+  assert.equal(bandSay('temperatureC', band, us, false), 'Suggested: 68 to 72\u00a0°F')
   assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
   assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')
   assert.equal(feelForWarmth(['Wren']).lead, 'To check Wren, feel their chest or the back of their neck.')

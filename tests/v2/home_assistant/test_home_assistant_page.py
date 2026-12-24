@@ -45,8 +45,12 @@ async def test_say_it_to_assist(family, connect, assist) -> None:
     for say in more.split('"')[1::2]:
         assert "Wren" in await assist(say), say
     family.name("Robin")
-    (robin,) = PAGE.find(r"add the name: \"(.+)\"\.$")
-    assert (await assist(robin)).startswith("Got it. A wet diaper for Robin")
+    (named,) = PAGE.find(r"add the name: \"(.+)\"\.$")
+    said = [await assist(say) for say in named.split('" or "')]
+    assert said == [
+        "Got it. A wet diaper for Robin, at 2:10.",
+        "Robin's asleep, since 2:10.",
+    ]
 
 
 @pytest.fixture

@@ -289,6 +289,22 @@ void howTheyFeedTests() {
   is(clover.tap("feed"), "Got it. A tube feed for Wren, 40 milliliters like last time, at 2:10.");
 }
 
+// A key that can't see care doesn't hear how much somebody else gave, or on which side they began.
+void unseenTests() {
+  board::blank();
+  Nursery clover;
+  clover.put(0, bottle90);
+  is(clover.tap("bottle", sticker), "Got it. A bottle for Wren, as large as the last one, at 2:10.");
+  is(clover.tap("bottle", sticker), "Already written down. A bottle for Wren, as large as the last one, at 2:10.");
+  assert(clover.saved("\"ml\":90"));
+
+  board::blank();
+  Nursery other;
+  other.put(-90 * 60, -78 * 60, breast(sideAt("right", noon - 90 * minute, noon - 78 * minute)));
+  is(other.tap("feed", sticker), "Wren's eating on the left side, since 2:10.");
+  assert(other.saved("\"assumed\":[\"sides\"]"));
+}
+
 // The phone shows 11:23 to 12:43 and 1 h 20 min. Clover says no other length, whatever the seconds were.
 void clockTests() {
   board::blank();
@@ -765,6 +781,7 @@ int main() {
   turnTests();
   bottleTests();
   howTheyFeedTests();
+  unseenTests();
   clockTests();
   sleepTests();
   noteTests();

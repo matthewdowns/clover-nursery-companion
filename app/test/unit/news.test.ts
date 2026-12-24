@@ -212,6 +212,19 @@ test('after a medicine, a temperature or blood, nothing cheerful for 12 hours', 
   assert.ok(kinds({ entries: [entry('diaper', at('22T04:00'), { colour: 'yellow' })] }).includes('kind'))
 })
 
+test('a vitamin that is given every day holds nothing back, and a medicine for a week does', () => {
+  const child = { ...wren, born: '2026-09-22' }
+  const letter = entry('letter', at('01T12:00'), { opens: at('22T06:00') })
+  const given = (days: number[], hours: string[], name = 'Vitamin D') => days.flatMap((day) => hours.map((hour) => entry('medicine', at(`${day}T${hour}`), { name }))).toSorted((a, b) => b.at - a.at)
+  const week = [16, 17, 18, 19, 20, 21, 22]
+  const says = (medicines: Entry[]) => kinds({ child, entries: [...medicines, letter] }).includes('letter')
+  assert.ok(says(given(week, ['07:40'])))
+  assert.ok(says(given(week.filter((day) => day !== 19), ['07:40']))) // Forgotten once
+  assert.ok(!says(given([20, 21, 22], ['07:40'])))
+  assert.ok(!says(given(week, ['07:40', '19:30'], 'Amoxicillin')))
+  assert.ok(!says([...given([22], ['06:00'], 'Tylenol'), ...given(week, ['05:40'])]))
+})
+
 test('a family that paused hears of no ages, months, memories or letters', () => {
   const entries = [entry('letter', at('01T12:00'), { opens: at('22T06:00') }), entry('note', at('21T12:00'), { pinned: true }, { note: 'Call the midwife' })]
   assert.deepEqual(kinds({ paused: true, child: { ...wren, born: '2026-12-18' }, entries }), ['pinned'])

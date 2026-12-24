@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ApiError, type Person } from '../../core/index.ts'
 import { lineAt } from '../../day/line.ts'
-import { clover, flowers, me, now, people } from '../../state.ts'
+import { address, clover, flowers, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
@@ -42,8 +42,6 @@ export const Rights = ({ wish, onChange, named }: { wish: Wish; onChange: (wish:
     <Choice title={words.howLong} options={lengthNames.map((value) => ({ value, name: lengths[value] }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
   </>
 )
-
-const address = 'clover.local'
 
 // Always dark on light, or phones can't read it. `name` says where it leads.
 function QR({ text, name }: { text: string; name: string }) {
@@ -147,7 +145,7 @@ export function LetIn({ id }: { id: string }) {
   }
   if (made) {
     const link = `${address}/#join=${made.code}`
-    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name))}</>, main(words.done, shut))
+    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}</>, main(words.done, shut))
   }
   if (full) {
     const phonesOpen = place.value.over.at(-2) === 'settings/people'

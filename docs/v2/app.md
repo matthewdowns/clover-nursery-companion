@@ -422,24 +422,24 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 **A timer is an entry with a start and no end,** stored on Clover. Phones only draw it, so closing the app, a flat battery or a restart loses nothing.
 
 - Either parent can start, stop, switch or fix it, from any phone.
-- One feed and one sleep can run at once for each child, and one pump. Starting a feed during a sleep asks nothing; the receipt offers "End the sleep too".
-- **While running:** *Stop* and *Switch* are in Today. Entry adds *Started earlier* and *Stopped earlier* (5, 10, 15 min, type it).
+- One feed and one sleep can run at once for each child, and one pump. A bath, tummy time and the family's own things run beside them. Starting a feed during a sleep asks nothing; the receipt offers *End sleep*.
+- **While running:** *Stop* and *Switch* are in Today. Entry adds "It started" and "It ended", 5, 10 or 15 minutes ago, and a tap on a time types it.
 - **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
-- **Forgotten:** after 2 hours for a feed or pump and 14 hours for a sleep, on the next open: "Still feeding? Started 2 h ago." with *Yes*, *Ended about…* and *Remove*. Clover never ends a timer by itself.
+- **Forgotten:** after 1 hour for a feed or pump and 14 hours for a sleep, Today asks "Still feeding? Started 1 h ago." *Yes* keeps it quiet for 2 hours. *It ended* opens the entry, where its end can be set and *Remove* is. Clover never ends a timer by itself.
 - Elapsed time shows minutes, not seconds, counted by the clock from the start: at 12:43, a nap that began at 11:23 is 1 h 20 min, whatever the seconds say. The first minute lasts its 60 seconds.
 
 **"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
 
 1. Robin taps *Your turn* and can add one line: "Bottle's in the fridge door."
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, and until then Robin can take it back.
-3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day. It ends with *Got it*.
-4. Ash's flower brightens on the wall for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, for a day at most, and until then Robin can take it back.
+3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Got it*.
+4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
 
-**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. Opened, it says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. "While you slept" opens the same page about the night.
+**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash changed Wren at 12:51 pm.", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
 
 ## Us
 
-A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing, it says "11 weeks of Wren".
+A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "11 weeks of Wren".
 
 - **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
 - **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Ash's flower is glowing." is only said if they do. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
@@ -479,7 +479,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago."
 
-**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth, the visit sheet, First days, the page for a hard time. Each has the same switch on top, and the name wherever somebody might print or show it. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
+**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the visit sheet. Each has the same switch on top, and the name wherever somebody might print or show it. First days is about whoever is new, and the page for a hard time about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and what a helper wrote down, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 
 **The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
 
@@ -508,8 +508,8 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 - Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. Once there are more than three pages, the month on top opens the phone's own calendar, to go straight to a day. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
 - **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add to this day* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
 - **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a first stands in large letters. Names are there only for what someone else gave or wrote.
-- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. The caption is always "What was logged, and how the room was." Nothing links the two.
-- **Search,** top right, is the diary: it opens with everything that was written down, month by month, before anyone types. It covers notes, names, foods, medicines and firsts, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more like this". Tapping a line goes to its day and shows it there, and Back returns to the search.
+- **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. The caption is always "What was logged, and how the room was.", or "No readings of the room that day." Nothing links the two.
+- **Search,** top right, is the diary: it opens with every note, first and visit, month by month, before anyone types. It also finds names, foods and medicines, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more like this". Tapping a line goes to its day and shows it there, and Back returns to the search.
 - **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "Nothing written". There's no average line and no best day.
 - **On its side,** a phone has the picture on the left and the picked day on the right.
 
@@ -520,11 +520,11 @@ It opens from More, "For the doctor". It's one screen and one printed page (A4 o
 1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. Anyone who can write notes can add one here, or from More, Note, "Ask the doctor".
 2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
-   - A bottle within 30 minutes of a breast feed is part of that feed, with a footnote.
+   - A feed that began within 30 minutes of the end of the one before, such as a top-up, is part of it, with a footnote.
    - Footnotes: "3 bottle amounts were carried over from the bottle before", "4 diapers have no kind noted".
 3. **Since a date** the parent chooses (the last visit, or 7 days ago): crying, medicines and temperatures as written, weights and lengths. A medicine given more than six times shows how often and from when to when, and nothing is added up. Before a first visit with nothing logged there's nothing to choose.
 4. **The last visit:** what they said, and a tap opens it.
-5. **After the visit:** measurements, "What they said", and the next date. "What they said" is kept word for word.
+5. **After the visit:** measurements, "What they said", the next date, and who they saw. "What they said" is kept word for word.
 
 On paper, in the look's own letters but black on white, an ordinary visit takes one page with lines to write on. More than that goes on to further pages, because nothing is left out.
 
@@ -534,7 +534,7 @@ There is no list of recommended visits, and never "overdue".
 
 One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
-1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't.
+1. **"Hello, Jo."** Then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
 
    | Look | The three facts |
    | --- | --- |
@@ -542,8 +542,8 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
    | **Bloom** | A clover with three leaves. A leaf is deep when its thing has just happened, and pales with the hours. Very large text gets three cards in the leaves' colors |
    | **Blocks** | Three stripes, with the number on one side and its buttons on the other |
 
-2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Wet diaper". A helper can also stop a feed or a sleep that a parent started. The slot above says "Tap it when it happens. You can always take it back." until their first entry, and then the baby's name and age, and the room.
-3. **How we do things,** on a sheet whose title shows at the end of the first screen: the family's own text, starting with a "How we do sleep" card. Until they write one: "On the back, on their own firm, flat surface, with nothing else in it." `[REVIEW]`
+2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says "Tap it when it happens. You can always take it back." until their first entry, and then the baby's name and age, and the room.
+3. **How we do things,** on a sheet whose title shows at the end of the first screen on most phones: the family's own text, starting with a "How we do sleep" card. Until they write one: "On the back, on their own firm, flat surface, with nothing else in it." `[REVIEW]`
 4. **Numbers:** the parents, the doctor and the after-hours line, as call buttons, under the baby's name, age and birthday, because a doctor asks for those first. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
 5. **Medicine,** if they may log it: the last doses first, exactly as for parents.
 6. **What you wrote down:** their own entries, to edit or take back for 24 hours.
@@ -574,15 +574,15 @@ In the last half hour the slot says "This page closes at 6:00 pm. All you wrote 
 3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures. It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
    - **Each look draws it as its own thing,** from the same numbers at the same places. Hills has a land under the sky of every hour, with the three days before as the ridges behind it. Bloom has an edge cut into the sheet's own paper, with the wall in that hour's light behind it. Blocks has a block for each hour, from its lowest to its highest. At night, all of them are embers.
    - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the sentence steps back. When the finger lifts, the marker goes home to now.
-   - **Week and year** sit behind *Longer*. The year starts with Clover's first day, so it's never an empty picture. All three have a list behind one button.
+   - **Week and year** sit behind *Longer*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. All three have a list behind one button.
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
 5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
-- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. It changes nothing on Today at night.
+- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Getting stuffy" too. At night it doesn't.
 - No red, score, exclamation mark or notification.
-- Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
+- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that: UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
-- VOC and NOx show change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word.
+- VOC shows change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Look inside*.
 
 ### Light controls
 
@@ -604,10 +604,10 @@ The lights have a sheet of their own, because a drag on a flower and a sheet tha
 | When | The flowers | Who does it |
 | --- | --- | --- |
 | Quiet hours, with `nightLight` on | Warm white at the family's level | Clover |
-| A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly. A bottle uses both | Clover |
-| A heart, or Your turn | Both flowers take the receiver's colour for 4 s. Never at night | The sender's phone, with `lights/cue` |
-| Choosing a flower in setup | The left flower takes the colour | The phone |
-| First light | Both rise to 10 % and settle over 3 s, once a day | The phone |
+| A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly in amber, if it's off. A bottle or a tube uses both | Clover |
+| A heart, or the watch passed on or taken | Both take the colour of whoever gets it for 4 s, or each that of one of two. Never at night | The phone it happens on, with `lights/cue` |
+| Choosing a flower, in setup or Settings | The left flower takes the colour | The phone |
+| *They're here* | Both rise to 25 % in amber for 8 s. Never at night | The phone |
 
 The first two settings start off. The flowers never flash, never react to the air, and never signal a problem with the baby. The colours for Clover's own [status](firmware.md#service-button-and-status) are separate.
 
@@ -618,13 +618,13 @@ An insight is a fact from this family's own log, with how much it rests on.
 | Insight | Where | Rule |
 | --- | --- | --- |
 | Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, a feed about every 2 h 40 min." |
-| Longest sleep | Days, in the totals | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
+| Longest sleep | Days, in the totals, and the visit sheet | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "nothing written", never "missed".
 - How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
-- Insights live where someone went looking. They never pop up, never follow a save and never appear at night.
+- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the usual gap.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
 **Never worked out, shown or implied:**
@@ -636,7 +636,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 5. Predicted naps, wake windows, bedtimes or feeds
 6. Late or missed milestones
 7. Mood, depression or coping scores for a parent
-8. Safer sleep, or anything about breathing or SIDS
+8. Whether a sleep is safe, how the baby breathes, or the risk of SIDS
 9. The baby's own temperature or comfort from the room
 10. Health claims from CO₂, VOC or NOx
 11. A cause from diaper colour
@@ -650,14 +650,15 @@ An insight is a fact from this family's own log, with how much it rests on.
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
 - Anywhere else: [findahelpline.com](https://findahelpline.com), which lists them by country
 
-**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. "Crying won't hurt them" was in the first draft, but no official page says it.
+**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add numbers to call* is at the end. "Crying won't hurt them" was in the first draft, but no official page says it.
 
 ## Growth
 
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
 - Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
-- One plain graph for each: the family's own points joined by a line, drawn in the look's own way. A small change never fills it. No curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
+- One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
+- A tap on a point, or the arrow keys, puts its number above the graph. *Show the list* opens any of them, to change or remove it.
 - "Percentile your doctor gave you" is optional text beside the point.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
@@ -754,9 +755,9 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
 
-**A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button.
+**A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. Once the key is made, the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
-**Lights and quiet hours** also has how high Clover hangs above the sea, because the CO₂ reading depends on it, the temperatures the family likes, and "This Clover has no lights". Whatever a Clover was built without stays out.
+**Lights and quiet hours** also has how high Clover hangs above the sea, because the CO₂ reading depends on it, the temperatures the family likes, and "This Clover has no lights". If the temperature seems off, put another thermometer beside Clover and write down what it says there. Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand, Hills and Bloom show the two the other way round. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
@@ -871,7 +872,7 @@ Clover is warm, wry and brief: a kind friend who has washed up without mentionin
 
 **Kind words:** at most one a day, by day, in [the slot](#the-slot) when nothing else is there. "The bin gets the diaper. You get the glory." / "That parcel came with no return address." / "The journal can remember the minutes. You get to remember that little face." / "Some days belong entirely to the people who lived them." / "You've held them through another feed. Let your shoulders drop a little."
 
-**After a medicine, a temperature or blood in a diaper,** nothing cheerful appears anywhere for 12 hours.
+**After a medicine, a temperature or blood in a diaper,** nothing cheerful appears anywhere for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
 All text sits in one file, ready for translation. v2.0 is in English.
 

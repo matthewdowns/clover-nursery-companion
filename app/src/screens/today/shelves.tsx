@@ -48,7 +48,7 @@ function Shelf({ one }: { one: Child }) {
         {!noFeeds.value && (
           <button class="eat" onClick={forThem(number, () => press(main.act, true))}>
             <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && <Unseen> ago</Unseen>}</small></span>
+            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}{key.small && ','}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && <Unseen> ago</Unseen>}</small></span>
           </button>
         )}
         {rows.flatMap(({ kind, tile, buttons }) => buttons.map(({ act, icon, press }) => (

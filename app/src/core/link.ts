@@ -6,3 +6,7 @@ export function takeCode({ location, history }: Pick<Window, 'location' | 'histo
   history.replaceState(history.state, '', location.pathname + location.search)
   return /^\d{8}$/.test(found[1]!) ? found[1]! : null
 }
+
+// What another phone or a program types to get here. Not everybody's Clover is called clover. A phone that can't find
+// names came by a number, which may be another one tomorrow.
+export const addressOf = ({ hostname, host }: Pick<Location, 'hostname' | 'host'>) => (hostname.endsWith('.local') ? host : 'clover.local')
