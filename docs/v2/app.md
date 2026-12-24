@@ -415,7 +415,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. What came before and after shows on the line too.
 - **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap sides* and *Left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *It was the right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
 - **A bottle** is a vessel lying on its side, filled to where the finger is.
-- **What was assumed** has a dashed edge. "The same as the last bottle" stands beside *That's right*, and changing it confirms it as well.
+- **What was assumed** has a dashed edge. "The same as the last bottle" stands beside *Yes, 4 oz*, and changing it confirms it as well.
 - What nobody noted takes no room. It waits in one row: *+ Rash*, *+ Latch*, *+ Note*.
 - **At the foot:** who logged it, when, its changes, *Another like this*, and *Remove*, with *Put back* in its place. Another one ends now and lasts as long as the first.
 - In Blocks, the sheet has the colour of the block it belongs to.
@@ -424,9 +424,9 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 - A change shows on the other open phone within 2 seconds. Nothing pops over what the person is doing.
 - The receipt belongs to this phone. The other parent's entries appear in the picture, the tiles and the list only.
-- **The same kind within 5 minutes from two phones:** keep both, and ask the second person once, in the receipt: "Ash logged a diaper at 3:42. Same one?" *Same* keeps the first and merges the details. *Both*, or no answer, keeps both.
-- **`conflict`:** "Ash changed this too" shows both versions of what differs, with *Keep Ash's* and *Use mine*.
-- Any parent can edit any entry. It then shows "Changed by Ash, 3:50".
+- **The same kind within 15 minutes from two phones:** keep both, and ask the second person once, in place of the receipt: "Ash logged a wet diaper at 3:42 pm. Same one?" *Yes* keeps the first and merges the details. *No, two*, or no answer, keeps both.
+- **`conflict`:** in the slot "Ash changed the wet diaper too.", and in Entry "Ash changed this too" shows both versions of what differs, with *Keep Ash's* and *Use mine*.
+- Any parent can edit any entry. It then shows "Changed by Ash, 3:50 pm".
 
 ## Timers and handover
 
