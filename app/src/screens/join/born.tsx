@@ -50,7 +50,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
     else shut()
   }
   return (
-    <Sheet title={words.here} kind="birth" foot={<button class="wide chief" onClick={save}>{words.helloName(name.trim())}</button>}>
+    <Sheet title={words.here} kind="birth" foot={<button class="wide chief" onClick={save}>{words.keep}</button>}>
       <div class="announced">
         <input class="blank" value={name} aria-label={words.babysName} placeholder={words.babysName} maxLength={40} autoComplete="off" autoCorrect="off" autoCapitalize="words" enterKeyHint="done" spellcheck={false} style={{ '--letters': String((name || words.babysName).length) }} onInput={(e) => setName(e.currentTarget.value)} />
         <p>{words.born} <Calendar kind="blank" value={day} onPick={setDay} most={today}>{day === today ? words.theirDay.today : day === before ? words.theirDay.yesterday : monthAndDay(day, local.value)}</Calendar></p>

@@ -66,7 +66,7 @@ export function illSay(ill: Ill, { health, heardAt, now, local, lit = true }: Ab
     }
     case 'wifi': return { say: 'Weak Wi-Fi signal', more: 'Syncing may be slow. Move the router closer to Clover.', act: 'Wi-Fi' }
     case 'time': return { say: 'Clover’s clock isn’t set', more: 'New entries from Clover have no time until it’s set.', act: 'Set from this phone' }
-    case 'nearlyFull': return { say: `Storage is ${percent(health!.storage.used / health!.storage.total)} full`, more: 'New entries are still saved.', act: 'Manage storage' }
+    case 'nearlyFull': return { say: `Clover’s storage is ${percent(health!.storage.used / health!.storage.total)} full`, more: 'New entries are still saved.', act: 'Manage storage' }
     case 'lost': return { say: 'Some records were lost', more: 'Clover’s storage had a fault. This phone may still have copies.', act: 'Restore' }
   }
 }

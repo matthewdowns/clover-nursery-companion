@@ -9,7 +9,7 @@ import type { Entry } from '../../src/core/types.ts'
 import { family, home, kept, log, minute, sees, tap, tellTime, words } from './family.ts'
 import { check, type Kit } from './phone.ts'
 
-const saved = /, saved/
+const saved = / · Saved/
 
 // Lark came right after Wren. Wren's last feed at the breast began on the left, and Lark's on the right.
 async function twins(kit: Kit) {
@@ -46,11 +46,11 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     // It was the other way around.
     await tap(ash, /^(Feeding )?Lark, left side/)
     await pick(ash, 'Wren')
-    await sees(ash, /Wren and Lark traded feeds\./)
+    await sees(ash, /Swapped feeds: Wren and Lark/)
     await robin.page.waitForTimeout(1500)
     assert.deepEqual(await runs(api), ['1 left runs', '2 right runs'])
     await sees(robin, /Wren is feeding .*Left side/)
-    assert.doesNotMatch(await words(robin), /isn’t saved|already running/)
+    assert.doesNotMatch(await words(robin), /wasn’t saved|Not saved|already running/)
 
     await tap(robin, /^Stop Lark’s feed/)
     await sees(ash, /Stop ?Wren’s feed.*Feed Lark/)
@@ -61,26 +61,26 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const { robin, ash, api } = await twins(kit)
     ash.away(true)
     await tap(ash, /^Feed Lark/)
-    await sees(ash, /not sent yet/)
-    await sees(ash, /Lark, left side \d min, not sent yet ?Switch to the right/, 40_000) // Once the receipt has gone
+    await sees(ash, /Not synced/)
+    await sees(ash, /Lark, left side \d min, not synced ?Switch to right/, 40_000) // Once the receipt has gone
     assert.deepEqual(await runs(api), [])
     ash.away(false)
     await sees(robin, /Lark is feeding/, 30_000)
-    await sees(ash, /Lark, left side \d min ?Switch to the right/)
+    await sees(ash, /Lark, left side \d min ?Switch to right/)
     assert.deepEqual(await runs(api), ['2 left runs'])
   })
 
   check('one tap says that the other one had it too, and Undo is about one of them', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     await tap(robin, 'Wren, wet diaper')
-    await sees(robin, /Wren, wet diaper .*, saved/)
-    await tap(robin, 'Lark too')
-    await sees(robin, /Lark, wet diaper .*, saved/)
+    await sees(robin, /Wren, wet diaper .* · Saved/)
+    await tap(robin, '+ Lark')
+    await sees(robin, /Lark, wet diaper .* · Saved/)
     await sees(ash, /Wren diaper just now .*Lark diaper just now/)
     assert.deepEqual((await on(api, 'diaper')).sort(), ['1 wet', '2 wet'])
 
     await tap(robin, /^Wren, diaper/)
-    await sees(robin, /Wren, wet diaper .*, saved/)
+    await sees(robin, /Wren, wet diaper .* · Saved/)
     await tap(robin, 'Undo')
     await sees(ash, /^(?!.*Wren diaper just now).*Lark diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
@@ -90,7 +90,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const { robin, ash, api } = await twins(kit)
     await tap(ash, 'Lark, dirty diaper')
     await sees(ash, saved)
-    await tap(ash, /^Lark, dirty diaper .*saved/)
+    await tap(ash, /^Lark, dirty diaper .*Saved/)
     await pick(ash, 'Wren')
     await sees(robin, /Wren diaper just now/)
     assert.doesNotMatch(await words(robin), /Lark diaper just now/)
@@ -104,12 +104,12 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const { robin, ash, api, now } = await twins(kit)
     await log(api, { kind: 'sleep', child: [1, 2], at: now - 40 * minute, running: true, d: {} })
     for (const one of [robin, ash]) await sees(one, /Wren .*asleep 4\d min .*Lark .*asleep 4\d min/)
-    await tap(ash, 'Wren woke up')
+    await tap(ash, 'Wren, end sleep')
     await sees(robin, /Wren .*awake \d min .*Lark .*asleep 4\d min/)
     const all = await kept(api, 'sleep')
     assert.deepEqual(all.map((one) => [childrenOf(one), !!one.running, one.at]).sort(), [[[1], false, now - 40 * minute], [[2], true, now - 40 * minute]])
     // And if that was the wrong button
-    await tap(ash, 'Still asleep')
+    await tap(ash, 'Resume')
     await sees(robin, /Wren .*asleep 4\d min .*Lark .*asleep 4\d min/)
   })
 
@@ -120,11 +120,11 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'] })
     const jo = await kit.phone()
     await jo.page.goto(`${home}#join=${code}`)
-    await sees(jo, /Hello, Jo\..* Wren .* Lark Yellow hat /)
+    await sees(jo, /Hello, Jo .* Wren .* Lark Yellow hat /)
     await tap(jo, /^Lark: Wet/)
     await sees(robin, /Lark diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
-    await tap(jo, /^Wren: Asleep/)
+    await tap(jo, /^Wren: Start sleep/)
     await sees(robin, /Wren .*asleep \d min/)
     assert.deepEqual(await on(api, 'sleep'), ['1 runs'])
     await tellTime(kit.board, 25 * minute)

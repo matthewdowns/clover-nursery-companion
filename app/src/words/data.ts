@@ -56,7 +56,7 @@ export const noCopy = 'This browser doesn’t store a copy.'
 // `days` is how long it may still take.
 export function fullSay(part: number, days: number | undefined): { say: string; more: string } {
   const left = days === undefined ? '' : `Space for about ${days < 14 ? many(Math.max(1, days), 'more day') : many(Math.round(days / 7), 'more week')}. `
-  return { say: `Storage ${percent(part)} full`, more: `${left}When it’s full, new entries can’t be saved. To free space, download a backup, then reset Clover.` }
+  return { say: `Clover’s storage is ${percent(part)} full`, more: `${left}When it’s full, new entries can’t be saved. To free space, download a backup, then reset Clover.` }
 }
 export const isFull = { say: 'Clover’s storage is full', more: 'New entries stay on this phone. To free space, download a backup, then reset Clover.' }
 

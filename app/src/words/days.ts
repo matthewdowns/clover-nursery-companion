@@ -53,7 +53,7 @@ export function totals({ feeds, milk, by, diapers, longest }: Sums, local: Local
 export const dayLabel = (utc: number, ago: number, all: string[], count: number, local: Local) =>
   [ago < 2 ? `${dayName(utc, ago, local)}, ${monthDay(utc, local)}` : longDate(utc, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
 
-export const lately = (minutes: number) => `Average time between feeds: ${tied(long(minutes))}`
+export const lately = (minutes: number) => `Typical time between feeds: ${tied(long(minutes))}`
 
 export const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' ? lower(contentsWords[one.d.contents ?? ''] ?? '') : '')
 

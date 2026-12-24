@@ -128,7 +128,7 @@ const putAway = (minutes: number) => {
 
 test('where not to fall asleep is said in one feed a night', { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
   await page.goto(`${demo}?at=2026-12-22T03:10&state=feeding`)
-  const line = page.getByRole('button', { name: /^Feeling sleepy/ })
+  const line = page.getByRole('button', { name: /^Tired\?/ })
   await line.waitFor()
   await page.evaluate(putAway, 4)
   await line.waitFor() // For as long as this feed lasts

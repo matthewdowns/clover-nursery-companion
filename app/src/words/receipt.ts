@@ -15,8 +15,7 @@ export interface Fix {
 export interface ReceiptSay {
   title: string
   small: string
-  wrong?: boolean // It wasn't saved.
-  waits?: boolean // It's only on this phone.
+  is?: SaveState | undefined // Undefined for the moment in which it's on its way
   fixes: Fix[]
 }
 export interface Done {
@@ -111,7 +110,7 @@ export function receiptSay(one: Done, local: Local): ReceiptSay {
   const plain = said(one, local)
   const { small } = plain
   const [name, fixes] = one.name ? [titleOf(one, one.name, plain.title, local), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
-  if (one.save === 'saved') return { title: name, small: `${small} · Saved`, fixes }
-  if (one.save === 'notSaved') return { title: name, small: `${small} · Not saved`, wrong: true, fixes }
-  return one.save === 'waiting' ? { title: name, small: `${small} · Not synced`, waits: true, fixes } : { title: name, small, fixes }
+  if (one.save === 'saved') return { title: name, small: `${small} · Saved`, is: one.save, fixes }
+  if (one.save === 'notSaved') return { title: name, small: `${small} · Not saved`, is: one.save, fixes }
+  return one.save === 'waiting' ? { title: name, small: `${small} · Not synced`, is: one.save, fixes } : { title: name, small, fixes }
 }

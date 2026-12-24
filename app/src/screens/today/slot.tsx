@@ -232,11 +232,13 @@ function Row({ what }: { what: Shown }) {
   }
 }
 
+// The tick is drawn once Clover has it, and until then its place is empty.
+const signs = { saved: 'check', waiting: 'waits', notSaved: 'warning' } as const
 function Receipt() {
   const words = receiptWords.value
   const entry = receiptEntry.value
   if (!words || !entry) return null
-  const { title, small, wrong: failed, waits, fixes } = words
+  const { title, small, is, fixes } = words
   // On a bottle it's nearly always the amount that isn't right.
   const its = receipt.value?.did === 'bottle' ? 'amount' : 'entry'
   const press = (act: FixAct) => {
@@ -247,7 +249,7 @@ function Receipt() {
   const text = <><b>{title}</b> <small>{small}</small></>
   return (
     <div class={shelved.value && fixes.length > 1 ? 'receipt fixable' : 'receipt'}>
-      <Icon name={receipt.value?.removed ? 'close' : failed ? 'warning' : waits ? 'waits' : 'check'} size={26} width={2.4} />
+      <Icon name={receipt.value?.removed ? 'close' : is ? signs[is] : 'none'} size={26} width={2.4} />
       {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
       {fixes.map((one) => (
         <button key={one.name} class={one.name.length === 1 ? 'round' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>

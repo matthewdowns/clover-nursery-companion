@@ -7,8 +7,8 @@ import type { Entry } from '../../src/core/types.ts'
 import { until } from '../page.ts'
 import { check, patience } from './phone.ts'
 
-const saved = /, saved/
-const waiting = /not sent yet/
+const saved = / · Saved/
+const waiting = /Not synced/
 
 describe('An evening with two phones', { concurrency: true }, () => {
   check('one tap logs, and the other phone knows', async (kit) => {
@@ -45,7 +45,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(ash, /Fed Now/)
     await ash.page.waitForTimeout(1100) // Of two in the same second, either one may be asked.
     await tap(ash, 'Bottle')
-    await sees(ash, /Robin logged a bottle at \d+:\d\d [ap]m\. Same one\?/)
+    await sees(ash, /Robin also logged a bottle at \d+:\d\d [ap]m\. Duplicate\?/)
     await until(async () => (await kept(api, 'bottle')).length === 3, 'both bottles are on Clover', 15_000)
     assert.doesNotMatch(await words(robin), /Same one/)
     await tap(ash, 'Yes')
@@ -72,13 +72,13 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('somebody sleepy can pass the watch on without a ring, while the other one has Clover open', async (kit) => {
     const { robin, ash } = await family(kit)
     await robin.page.evaluate(() => { location.hash = '#/sleepy'; dispatchEvent(new PopStateEvent('popstate')) })
-    await tap(robin, /Your turn, Ash/)
-    await sees(ash, /Robin says it’s your turn\./)
-    await tap(ash, /it’s your turn/)
+    await tap(robin, /Hand off to Ash/)
+    await sees(ash, /Robin handed off to you/)
+    await tap(ash, /handed off to you/)
     await tap(ash, 'Accept')
-    await sees(robin, /Ash has got it/)
+    await sees(robin, /Ash accepted/)
     await tap(robin, 'Close')
-    await sees(robin, /Ash has got it\./) // In Today, where the receipt was
+    await sees(robin, /Ash accepted/) // In Today, where the receipt was
   })
 
   check('out of reach, a phone keeps what is logged and brings it back', async (kit) => {
@@ -136,8 +136,8 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await correct(ash, 'More', 'More')
     await correct(robin, 'More')
     ash.away(false)
-    await sees(ash, /Robin changed this too/, 30_000)
-    await ash.page.getByRole('dialog').getByRole('button', { name: /Use mine/ }).tap()
+    await sees(ash, /Robin also edited this/, 30_000)
+    await ash.page.getByRole('dialog').getByRole('button', { name: /Keep mine/ }).tap()
     await sees(robin, /4 oz bottle/)
     const [bottle] = await kept(api, 'bottle')
     assert.ok(bottle?.kind === 'bottle' && Math.round(bottle.d.ml! / 29.57) === 4, JSON.stringify(bottle))

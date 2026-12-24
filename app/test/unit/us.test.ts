@@ -212,7 +212,7 @@ test('a letter opens when the words say it does', () => {
 test('and the words say it plainly', () => {
   const words = (way: Way | undefined, opens: number, more: Partial<Parameters<typeof opensWords>[0]> = {}) => opensWords({ way, opens, to: 'Wren', child: wren, paused: false, ...more }, { local: us, now, quiet })
   const [first, grown] = [birthdayAt(wren, 1, zone)!, birthdayAt(wren, 18, zone)!]
-  assert.deepEqual(words('age', grown), { big: 'Opens when Wren turns 18', small: 'October 5, 2044\nAnyone here can open it early.' })
+  assert.deepEqual(words('age', grown), { big: 'Opens when Wren turns 18', small: 'October 5, 2044\nAnyone in the family can open it early' })
   assert.equal(words('age', first).big, 'Opens on Wren’s first birthday')
   assert.equal(words('age', first, { to: '' }).big, 'Opens on the first birthday')
   assert.equal(words('age', grown, { to: '' }).big, 'Opens when the baby turns 18')
@@ -221,6 +221,9 @@ test('and the words say it plainly', () => {
   assert.equal(words('date', 0).big, 'Choose a date in the future.')
   assert.equal(words('now', 0).big, 'Open now')
   assert.equal(words('now', 0, { to: 'Ash', child: undefined }).big, 'Ash can read it now')
+  // Until it opens, a letter to the other parent is hidden from them, and one to a child from nobody.
+  assert.match(words('date', now + 9 * day, { to: 'Ash', child: undefined }).small ?? '', /^Hidden from Ash until then$/)
+  assert.match(words('date', now + 9 * day).small ?? '', /^Anyone in the family can open it early$/)
 })
 
 test('a letter in the list has a name while it waits, and its first words once it’s read', () => {

@@ -538,8 +538,8 @@ test('a receipt says where the entry is, once that is known', () => {
   assert.equal(small('saved'), '3:00 pm · Saved')
   assert.equal(small('notSaved'), '3:00 pm · Not saved')
   // Its sign is a tick only once Clover has it.
-  const waits = (save: SaveState | undefined) => !!receiptSay({ did: 'diaper', entry: entry('diaper', now), save }, us).waits
-  assert.deepEqual([waits(undefined), waits('waiting'), waits('saved')], [false, true, false])
+  const is = (save: SaveState | undefined) => receiptSay({ did: 'diaper', entry: entry('diaper', now), save }, us).is
+  assert.deepEqual([is(undefined), is('waiting'), is('saved')], [undefined, 'waiting', 'saved'])
 })
 
 test('a removed entry can be put back, and keeps the name the family gave it', () => {

@@ -147,7 +147,6 @@ export const letter = {
   title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Next', toWhom: 'To',
   opens: 'Opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
   past: 'Choose a date in the future.', unfold: 'Open', read: 'Read now', open: 'Open',
-  waits: 'Anyone here can open it early.',
   dear: (name: string) => `Dear ${name || 'you'},`,
   to: (name: string) => `To ${name || 'baby'}`,
   from: (name: string) => (name ? `Letter from ${name}` : 'Letter'),
@@ -167,15 +166,16 @@ interface Opening {
 export function opensWords({ way, opens, to, child, paused }: Opening, { local, now, quiet }: { local: Local; now: number; quiet: Quiet }): Lines {
   if (way === 'date' && opens <= now) return { big: letter.past }
   if (opens <= now && way && to && !child) return { big: `${to} can read it now`, small: turn.later(to) }
-  if (opens <= now) return { big: 'Open now', small: 'Everyone in the family can read it.' }
+  if (opens <= now) return { big: 'Open now', small: 'Everyone in the family can read it' }
   const day = fullDate(opens, local)
+  const early = to && !child ? `Hidden from ${to} until then` : 'Anyone in the family can open it early'
   const years = child && !paused ? yearsAt(child, opens, local.zone) : 0
   if (years) {
     const big = years > 1 ? `Opens when ${to || 'the baby'} turns ${years}` : `Opens on ${to ? `${to}’s` : 'the'} first birthday`
-    return { big, small: `${day}\n${letter.waits}` }
+    return { big, small: `${day}\n${early}` }
   }
-  if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens at the next night feed', small: `From ${clockTime(opens, local)}\n${letter.waits}` }
-  return { big: `Opens on ${day}`, small: letter.waits }
+  if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens at the next night feed', small: `From ${clockTime(opens, local)}\n${early}` }
+  return { big: `Opens on ${day}`, small: early }
 }
 
 // How a letter is listed: by whom it's for while it waits, and by how it begins once it's read

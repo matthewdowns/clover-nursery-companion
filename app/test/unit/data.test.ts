@@ -101,7 +101,7 @@ test('every trouble has a short sentence, and says what helps', () => {
     }
   }
   assert.equal(illSay('parts', { health: part('pod', 'faulty'), heardAt: now, now, local: us }).say, 'CO₂ sensor not responding')
-  assert.equal(illSay('nearlyFull', { health: kept({ used: 1_250_000 }), heardAt: now, now, local: us }).say, 'Storage is 83% full')
+  assert.equal(illSay('nearlyFull', { health: kept({ used: 1_250_000 }), heardAt: now, now, local: us }).say, 'Clover’s storage is 83% full')
   assert.match(illSay('away', { health: undefined, heardAt: now - 3 * hour, now, local: us }).more, /12:00 pm\.$/)
 })
 

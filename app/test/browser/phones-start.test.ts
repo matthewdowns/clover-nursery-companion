@@ -24,47 +24,47 @@ check('from the first question to two parents in Today', async (kit) => {
     await until(() => !!colour, 'the left flower takes it', 15_000)
     return colour
   }
-  const shown = [await onWall(() => answer(/Who’s this phone/, 'That’s me', 'Robin'))]
+  const shown = [await onWall(() => answer(/What’s your name/, 'Continue', 'Robin'))]
   for (const name of ['Peony', 'Cornflower', 'Iris', 'Buttercup', 'Sage', 'Marigold']) {
     shown.push(await onWall(() => robin.page.getByRole('radio', { name: `${name}, round` }).tap()))
   }
   assert.equal(new Set(shown).size, 6, shown.join())
-  await answer(/Pick your flower/, 'This one')
-  await answer(/How should your day look/, /^Use /)
-  await answer(/Who is Clover for/, 'They’re here', 'Wren')
-  await answer(/When was Wren born/, 'Yesterday')
+  await answer(/Choose your flower/, 'Continue')
+  await answer(/Choose a look/, /^Use /)
+  await answer(/About your baby/, 'Born', 'Wren')
+  await answer(/Wren’s birth date/, 'Yesterday')
   await answer(/1 day old/, 'Continue')
-  await answer(/Who else looks after Wren/, /^Add/, 'Ash')
+  await answer(/Who else cares for your baby/, /^Add/, 'Ash')
   await answer(/How is Wren fed/, 'Both')
-  await answer(/Is this home/, 'That’s right')
-  await answer(/Who do you call/, 'Not now')
-  await answer(/Should the flowers glow/, 'Preview')
+  await answer(/Location and units/, 'Continue')
+  await answer(/Doctor’s phone numbers/, 'Not now')
+  await answer(/Light up during feeds/, 'Preview')
   await kit.board.said(/flowers: plate 1 (rgbw\(12, 2, 0, 0\)), plate 2 \1, plate 3 \1, plate 4 \1/)
-  await answer(/Should the flowers glow/, 'Turn on')
-  await answer(/Keep your alarms/, 'Get started')
-  await sees(robin, /Whenever you’re ready/)
+  await answer(/Light up during feeds/, 'Turn on')
+  await answer(/Before you start/, 'Get started')
+  await sees(robin, /No feeds yet/)
 
   const ash = await kit.phone()
   await ash.page.goto(home)
-  await sees(ash, /Who’s there/)
+  await sees(ash, /Join Clover/)
   await ash.page.getByRole('textbox').first().fill('Ash')
   await tap(ash, 'Ask to join')
-  await sees(robin, /Ash would like to join/)
-  await tap(robin, 'Look')
+  await sees(robin, /Ash wants to join/)
+  await tap(robin, 'Review')
   // Both show the same two words, and nothing is in before one of the parents says so.
   await sees(ash, /same two words/)
   const said = /two words\. (\w+ \w+) /.exec(await words(ash))?.[1] ?? '?'
   assert.match(await words(robin), new RegExp(`Ash wants to join ${said} `))
   assert.equal((await ash.page.context().cookies()).length, 0)
-  await tap(robin, 'Let Ash in')
-  await sees(robin, /Ash is in/)
-  await sees(ash, /Pick your flower, Ash/)
+  await tap(robin, 'Approve')
+  await sees(robin, /Ash joined/)
+  await sees(ash, /Choose your flower/)
   await ash.page.waitForTimeout(450)
-  await tap(ash, 'This one')
-  await sees(ash, /How should your day look/)
+  await tap(ash, 'Continue')
+  await sees(ash, /Choose a look/)
   await ash.page.waitForTimeout(450)
   await tap(ash, /^Use /)
-  await sees(ash, /Whenever you’re ready/)
+  await sees(ash, /No feeds yet/)
 
   await tap(ash, 'Wet')
   await sees(robin, /Diaper Just now/)
@@ -79,7 +79,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'] })
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${code}`)
-  await sees(jo, /Hello, Jo\. Fed .*, 3 oz bottle/)
+  await sees(jo, /Hello, Jo Fed .*, 3 oz bottle/)
 
   // What Jo logs is there for the parents, with Jo's name on it.
   await tap(jo, 'Wet diaper')
@@ -89,13 +89,13 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   // Nothing of the family's opens, not even from an old link.
   for (const address of ['settings', 'growth', 'us', 'days', 'entry/00000000000b0001']) {
     await jo.page.evaluate((to) => { location.hash = `#/${to}` }, address)
-    await sees(jo, /^Hello, Jo\./)
+    await sees(jo, /^Hello, Jo /)
     assert.doesNotMatch(await words(jo), /Settings|Growth|Letter/)
   }
 
   const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
   await api.removePhone(phone)
-  await sees(jo, /This phone isn’t on Clover anymore/)
+  await sees(jo, /This phone was removed from Clover/)
   assert.doesNotMatch(await words(jo), /Jo|Wren|oz/)
   jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })
@@ -104,47 +104,47 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   const [safari, app] = [await kit.phone(), await kit.phone()]
   await safari.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' }))
   await safari.page.goto(`${home}#join=${await kit.board.code()}`)
-  await sees(safari, /Put Clover on your Home Screen/)
+  await sees(safari, /Add Clover to your Home Screen/)
   await safari.page.waitForTimeout(450)
   await tap(safari, 'Done')
-  await sees(safari, /Now open Clover from there/)
+  await sees(safari, /Open Clover from your Home Screen/)
   await app.page.goto(home)
-  await sees(app, /Who’s there/)
+  await sees(app, /Join Clover/)
   await app.page.getByRole('textbox').fill('Robin')
   await tap(app, 'Ask to join')
   await sees(safari, /Robin wants to join/)
-  await tap(safari, 'Let Robin in')
-  await sees(app, /Pick your flower, Robin/)
-  await sees(safari, /^Back Now open Clover from there\. Clover Stay in Safari$/)
+  await tap(safari, 'Approve')
+  await sees(app, /Choose your flower/)
+  await sees(safari, /^Back Open Clover from your Home Screen\. Clover Continue in Safari$/)
 })
 
 check('a helper whose phone was taken off comes back as a helper', async (kit) => {
   const { robin, api } = await family(kit)
   await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })
-  await sees(robin, /They can log/)
+  await sees(robin, /Can log/)
   await robin.page.getByRole('dialog').getByRole('textbox').fill('Jo')
   await tap(robin, 'Create code')
   await sees(robin, /Jo’s code/)
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${(await robin.page.locator('.letin .code').innerText()).replace(/\D/g, '')}`)
-  await sees(jo, /Hello, Jo\./)
-  await sees(robin, /Jo is in/)
-  await sees(robin, /^(?!.*Jo is in)/)
+  await sees(jo, /Hello, Jo /)
+  await sees(robin, /Jo joined/)
+  await sees(robin, /^(?!.*Jo joined)/)
   const helper = async () => (await api.access()).phones.find((one) => one.role === 'helper')
   const { phone, person } = (await helper())!
   await api.removePhone(phone)
 
-  await sees(jo, /isn’t on Clover anymore/)
+  await sees(jo, /was removed from Clover/)
   await tap(jo, 'Ask to join')
   await jo.page.getByRole('textbox').fill('Jo')
   await jo.page.waitForTimeout(450)
   await tap(jo, 'Ask to join')
-  await sees(robin, /Jo would like to join/)
-  await tap(robin, 'Look')
-  await tap(robin, 'Let Jo in')
-  await sees(robin, /They can log/) // It isn't a parent's phone that comes in with one tap.
-  await tap(robin, 'Let Jo in')
-  await sees(jo, /Hello, Jo\./)
+  await sees(robin, /Jo wants to join/)
+  await tap(robin, 'Review')
+  await tap(robin, 'Approve')
+  await sees(robin, /Can log/) // It isn't a parent's phone that comes in with one tap.
+  await tap(robin, 'Approve')
+  await sees(jo, /Hello, Jo /)
   assert.equal((await helper())?.person, person) // Jo is still the same person.
   jo.wrong.length = 0 // Clover said that this phone was taken off.
 })
@@ -153,27 +153,27 @@ check('when one parent answers at the door, the other one’s phone says so', as
   const { robin, ash } = await family(kit)
   const jo = await kit.phone()
   await jo.page.goto(home)
-  await sees(jo, /Who’s there/)
+  await sees(jo, /Join Clover/)
   await jo.page.getByRole('textbox').first().fill('Jo')
   await tap(jo, 'Ask to join')
   for (const one of [robin, ash]) {
-    await sees(one, /Jo would like to join/)
-    await tap(one, 'Look')
+    await sees(one, /Jo wants to join/)
+    await tap(one, 'Review')
     await sees(one, /Jo wants to join/)
   }
-  await tap(ash, 'Don’t let them in')
-  await sees(ash, /clover\.local or 192\.168\.1\.50 Open one of these on their phone and tap “Ask to join”\. You’ll see it here\. Under the other one, it would have to join again\./)
-  await sees(jo, /Not this time/)
-  await sees(robin, /That phone isn’t waiting anymore/)
+  await tap(ash, 'Decline')
+  await sees(ash, /clover\.local or 192\.168\.1\.50 On the other phone, open one of these addresses and tap “Ask to join”\. The request appears here\. A phone that changes to the other address has to join again\./)
+  await sees(jo, /Request declined/)
+  await sees(robin, /This request has expired/)
 
   await tap(jo, 'Ask again')
   await sees(robin, /Jo wants to join/)
-  await sees(ash, /Jo would like to join/)
-  await tap(ash, 'Look')
-  await tap(ash, /^Another parent/)
-  await sees(ash, /Jo is in/)
-  await sees(robin, /Jo is in/)
-  await sees(jo, /Pick your flower, Jo/)
+  await sees(ash, /Jo wants to join/)
+  await tap(ash, 'Review')
+  await tap(ash, /^Parent/)
+  await sees(ash, /Jo joined/)
+  await sees(robin, /Jo joined/)
+  await sees(jo, /Choose your flower/)
   assert.deepEqual(jo.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
 })
 
@@ -183,7 +183,7 @@ check('a page whose files get lost on the way opens all the same', async (kit) =
     const one = await kit.phone()
     one.lose(new RegExp(`^/a/${file}-`), times)
     await one.page.goto(home)
-    await sees(one, /Type the code/, 20_000)
+    await sees(one, /Enter the code/, 20_000)
     const styled = () => one.page.evaluate(() => getComputedStyle(document.querySelector('.app')!).position === 'relative')
     await until(() => styled().catch(() => false), `it has its style, after ${file} got lost`, 20_000) // It may be loading again.
     assert.ok(one.lost! <= 0, `${file} was never asked for again`)
@@ -196,12 +196,12 @@ check('a page that never gets its files says what to do', async (kit) => {
   await one.page.addInitScript(() => sessionStorage.setItem('clover.lost', '9')) // It has tried often enough.
   one.lose(/^\/a\/app-/, Infinity)
   await one.page.goto(home)
-  const said = one.page.getByRole('heading', { name: 'Clover is slow to open' })
+  const said = one.page.getByRole('heading', { name: 'Clover isn’t loading' })
   assert.equal(await said.count(), 0) // It says nothing for a while, since most of the time the app is only a moment away.
   await said.waitFor()
   one.lose(/never/, 0)
   await one.page.getByRole('link', { name: 'Try again' }).tap()
-  await sees(one, /Type the code/)
+  await sees(one, /Enter the code/)
 })
 
 check('the second half of the app gets lost on the way, and comes later', async (kit) => {
@@ -240,9 +240,9 @@ check('the second half of the app is slow, or never comes because the phone leav
   }
   const come = await opened()
   await medicine()
-  await sees(robin, /Looking for Clover/)
+  await sees(robin, /Connecting to Clover/)
   come()
-  await sees(robin, /Nothing logged in the past 24 hours/)
+  await sees(robin, /None in the last 24 hours/)
 
   // Loading the page again would now leave the browser's error in place of the app.
   const lose = await opened()
@@ -254,5 +254,5 @@ check('the second half of the app is slow, or never comes because the phone leav
   await sees(robin, /Not available offline/)
   assert.equal(pages, 0, 'it asks for the page where Clover isn’t')
   robin.away(false)
-  await sees(robin, /Nothing logged in the past 24 hours/, 40_000)
+  await sees(robin, /None in the last 24 hours/, 40_000)
 })

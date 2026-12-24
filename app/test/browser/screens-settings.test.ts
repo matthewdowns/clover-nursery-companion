@@ -44,7 +44,7 @@ describe('Settings', { concurrency: 4 }, () => {
   const setUpTo = async (page: Page) => {
     await page.goto(`${demo}?state=new#join=${codes.setup}`)
     await page.getByRole('textbox').first().fill('Robin')
-    for (const answer of ['That’s me', 'This one']) {
+    for (const answer of ['Continue', 'Continue']) {
       await page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
       await page.getByRole('button', { name: answer }).first().tap()
     }
@@ -92,7 +92,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.evaluate(() => (window.demo as Demo).fault('refused'))
     await name.fill('Rose')
     await name.press('Enter')
-    await says(page, /so this is how it was/)
+    await says(page, /Not saved\. Check the value\./)
     assert.equal(await name.inputValue(), 'Wren Rose')
     await tap(page, 'Try again')
     await says(page, 'Saved')
@@ -127,7 +127,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await says(page, 'Removed Bottles.')
     await page.waitForTimeout(300)
     assert.equal((await kept(page, 'howTo')).cards.length, before.cards.length - 1)
-    await tap(page, 'Put back')
+    await tap(page, 'Restore')
     await page.waitForTimeout(300)
     assert.deepEqual(await kept(page, 'howTo'), before)
   }))
@@ -137,7 +137,7 @@ describe('Settings', { concurrency: 4 }, () => {
     const offset = () => page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC)
     const other = sheet(page).getByLabel('Reading on another thermometer')
     const write = async (words: string) => { await other.fill(words); await other.press('Enter') }
-    await says(page, /^Clover says 71\.2.°F\. If the other one is right/)
+    await says(page, /^Clover reads 71\.2.°F\. Enter the other reading/)
     await write('69.5')
     await says(page, /^Clover says 69\.4.°F\. 1\.8.°F is taken off what its sensor reads\.$/)
     assert.equal(await offset(), -1)
@@ -180,7 +180,7 @@ describe('Settings', { concurrency: 4 }, () => {
     test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
       await open(page, 'settings')
       for (const [address, name, then] of [
-        ['settings', /^Lights and quiet hours/, /^Quiet from/],
+        ['settings', /^Lights and quiet hours/, /^Quiet hours/],
         ['settings/person/2', 'Remove', /What Ash wrote stays/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles.'],
         ['settings/family', 'Pause Clover', 'Paused'],
@@ -244,7 +244,7 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('Clover’s Wi-Fi page says that whoever is on it could read along', () => visit(phone, async (page) => {
     await open(page, 'wifi')
-    await says(page, /isn’t encrypted\. Someone on this Wi.+Fi who knows how could read along\./)
+    await says(page, /isn’t encrypted\. Someone on this Wi.+Fi could read it\./)
   }))
 
   test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {
@@ -304,7 +304,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, 'settings/key')
     await sheet(page).getByText('Siri', { exact: true }).tap()
     await tap(page, 'Create key')
-    await says(page, /^Leave this page open/)
+    await says(page, /^Keep this page open/)
     const steps = () => sheet(page).locator('.way li').count()
     const pasted = () => sheet(page).locator('.paste code').allInnerTexts()
     assert.equal(await steps(), 7)
@@ -325,7 +325,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, 'settings/key')
     await sheet(page).getByText('Stickers', { exact: true }).tap()
     await tap(page, 'Create key')
-    await says(page, /^Leave this page open/)
+    await says(page, /^Keep this page open/)
     await sheet(page).getByText('iPhone', { exact: true }).tap()
     assert.equal(await sheet(page).locator('.way li').count(), 9)
     await sheet(page).getByText('Android phone', { exact: true }).tap()
@@ -335,19 +335,19 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
     await open(page, 'settings/people')
-    await tap(page, /Let something else log/)
+    await tap(page, /Integrations/)
     await page.waitForTimeout(300)
     for (const name of ['Diaper', 'Sleep']) await sheet(page).getByRole('checkbox', { name }).locator('xpath=..').tap()
     await sheet(page).getByRole('textbox').fill('Changing table')
     await tap(page, 'Create key')
-    await says(page, /only this once/)
+    await says(page, /The key is shown once/)
     assert.match(await sheet(page).locator('.secret').innerText(), /^([0-9a-z]{4} ?){8}$/i)
     const key = () => page.evaluate(() => (window.demo as Demo).home.phones.places.find((one) => one.role === 'key'))
     assert.deepEqual([(await key())?.name, (await key())?.may?.toSorted()], ['Changing table', ['care', 'diaper', 'sleep']])
     await go(page, `settings/key/${(await key())!.phone}`)
     assert.equal(await sheet(page).locator('.secret').count(), 0)
-    await tap(page, 'Take it back')
-    await tap(page, 'Take it back')
+    await tap(page, /^(Cancel code|Revoke key)$/)
+    await tap(page, /^(Cancel code|Revoke key)$/)
     await page.waitForTimeout(400)
     assert.equal(await key(), undefined)
   }))
@@ -356,7 +356,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, '')
     await page.evaluate(() => { (window.demo as Demo).home.sensors = 'old' })
     await go(page, 'clover')
-    await says(page, /have stopped/)
+    await says(page, /aren’t responding/)
     const [left, right, sensor] = await Promise.all(['.glow-left rect', '.glow-right rect', '.drawn .bad'].map((one) => sheet(page).locator(one).first().evaluate((it) => getComputedStyle(it).fill)))
     assert.equal(left, sensor)
     assert.notEqual(right, sensor)

@@ -102,7 +102,7 @@ test('what a day is called', () => {
 })
 
 test('what is usual, without a word about how it should be', () => {
-  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Average time between feeds: 2 h 50 min')
+  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Typical time between feeds: 2 h 50 min')
 })
 
 test('every kind of entry is a line of its own', () => {

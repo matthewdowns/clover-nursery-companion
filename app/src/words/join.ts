@@ -192,7 +192,6 @@ export const noAnswer = 'Can’t connect to Clover. Try again.'
 
 // ---- They're here ----
 
-export const helloName = (name: string) => (name ? `Hello, ${name}` : 'Hello')
 export const theirDay = { today: 'today', yesterday: 'yesterday' }
 export const born = 'born'
 export const due = 'due'
