@@ -85,9 +85,16 @@ export function bloom(canvas: HTMLCanvasElement): Paint {
   }
 }
 
+// "Tue 1:03", "Dec 22, 1:03" and "Dec 22, 2026" are too long for the dial, so the day or the year goes below.
+const inDial = (words = ''): readonly [string, string] => {
+  const [, day, rest] = /^(.+?),? (\d+:\d\d|\d{4})$/.exec(words) ?? []
+  return !day || !rest ? [words, ''] : rest.includes(':') ? [rest, day] : [day, rest]
+}
+
 export function BloomToday() {
   const canvas = useTodayPicture(bloom)
   const s = say.value
+  const [hour, day] = s.time ? inDial(s.pieces[0]?.n) : []
   const { key, ...turned } = useTurned()
   const dial = () => dialIn(canvas.current!.parentElement!, canvas.current!.offsetWidth)
   const hours = (dx: number, dy: number, x: number, y: number) => {
@@ -117,10 +124,10 @@ export function BloomToday() {
           <h1 key={key} {...turned}>
             <Lead />{' '}
             {s.pieces.length
-              ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{one.n}</b> {one.unit} </span>)}</span>
+              ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{s.time ? hour : one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
           </h1>
-          {s.pieces.length > 0 && <p class={s.ago ? 'detail' : 'detail twice'}>{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
+          {s.pieces.length > 0 && <p class={s.ago || day ? 'detail' : 'detail twice'}>{s.time ? day : s.ago ? 'ago' : s.brief ?? s.more}</p>}
           {!expecting.value && <p class="more">{s.more}</p>}
           <Over of={told.value} />
         </div>

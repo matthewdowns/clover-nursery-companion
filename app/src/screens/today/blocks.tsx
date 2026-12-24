@@ -44,10 +44,10 @@ const many = (all: Piece[]) => all.reduce((sum, one) => sum + one.n.length, all.
 const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one) > many(most) ? one : most), hourly)
 
 // The headings say the same in full, so nobody hears these. `of` is the entry they're about. Digits that stand beside
-// others are given all of them as `like`, and then they're all as large as the widest can be.
+// others are given all of them as `like`, and then they're all as large as the widest can be. One from another day is wider still.
 export const aTime: Piece[][] = [[{ n: '00:00', unit: 'pm' }]] // While looking back, 9:54 and 10:45 are as large.
 export function Digits({ pieces, ago = false, of, like }: { pieces: Piece[]; ago?: boolean; of?: Entry | undefined; like?: readonly Piece[][] }) {
-  const zeros = (like ? widest(like) : pieces).map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
+  const zeros = (like ? widest([...like, pieces]) : pieces).map((one) => ({ ...one, n: one.n.replace(/\d/g, '0') }))
   const box = useFit(JSON.stringify([zeros, ago]))
   const line = (all: Piece[]) => all.map((one, i) => (
     <span key={i}>{one.n}<small>{one.unit}{ago && i === all.length - 1 && <>{one.unit && <br />}ago</>}</small></span>

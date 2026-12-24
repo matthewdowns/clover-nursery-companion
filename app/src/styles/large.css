@@ -44,7 +44,7 @@
 @media (min-height: 701px) { [data-size=large][data-look=bloom] .plain .picture { padding-bottom: 28px; } }
 @media (min-height: 780px) { [data-size=large][data-look=bloom] .plain .picture { padding-bottom: 188px; } } /* For the flower. On a short screen the buttons need the room more. */
 [data-look=bloom] .plain .words .big { width: auto; align-items: baseline; gap: 0 .3em; font-size: min(calc(20 * var(--px)), 9.6cqw); line-height: 1.1; }
-[data-look=bloom] .plain .words .big b { font-size: min(calc(56 * var(--px)), 17cqw); line-height: 1.1; }
+[data-look=bloom] .plain .words .big b { font-size: min(calc(56 * var(--px)), 17cqw); line-height: 1.1; white-space: nowrap; }
 [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), 11.5cqw); }
 [data-look=bloom] .plain .ready:has(.more) .big { min-height: calc(1.35 * min(18 * var(--px), 9.6cqw) + 1.624em); }
 
