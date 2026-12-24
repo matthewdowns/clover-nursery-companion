@@ -94,13 +94,13 @@ export function HillsToday() {
     <section aria-label={places.today} class={shelved.value ? 'page today shelved' : 'page today'}>
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
-        {!expecting.value && <LookBack hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near} />}
         {shelved.value ? <header><Room /></header> : <Corners />}
         <div class="words">
           <h1 key={key} {...turned}><Lead /> <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
           {!expecting.value && <p class="detail">{s.more}</p>}
           <Over of={told.value} />
         </div>
+        {!expecting.value && <LookBack hours={(dx) => hoursAcross(dx, canvas.current!.offsetWidth)} near={near} />}
       </div>
       <Slot />
       {shelved.value ? <Shelves /> : expecting.value ? <WaitingDock /> : <Dock />}
