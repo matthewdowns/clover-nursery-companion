@@ -53,9 +53,11 @@ interface Props {
 }
 const Signs = ({ of = [] }: { of: readonly string[] | undefined }) => (of.length ? <ul class="warns">{of.map((one) => <li key={one}>{one}</li>)}</ul> : null)
 
+export const Calls = ({ lines, doctor = true }: { lines: readonly Line[]; doctor?: boolean }) => <div class="calls">{lines.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
+
 // Where the first sentence stands somewhere else already, whoever there is to call comes first.
 export function HealthCard({ told: { lead, signs, lines, calls, from }, title, doctor = false, children }: Props) {
-  const all = (doctor || calls.length > 0) && <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
+  const all = (doctor || calls.length > 0) && <Calls lines={calls} doctor={doctor} />
   return (
     <section class="health">
       {title && <h3>{title}</h3>}
@@ -86,7 +88,7 @@ export const HealthLine = ({ told: { lead, signs, lines, calls, from }, open = f
   <details class="worth" open={open}>
     <summary><b>{lead}</b><Signs of={signs} /><u>{numbers}</u></summary>
     {lines.map((one) => <p key={one}>{one}</p>)}
-    <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}<CallDoctor /></div>
+    <Calls lines={calls} />
     <From from={from} />
   </details>
 )

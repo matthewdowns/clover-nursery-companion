@@ -150,19 +150,19 @@ export function temperatureCard(country: Country, months: number, name: string, 
   const reading = (f: string, c: string) => (scale === 'F' ? `${f} °F (${c} °C)` : country === 'GB' ? `${c} °C` : `${c} °C (${f} °F)`)
   const baby = who(name)
   if (country === 'US') {
-    const under = `Under the arm, ${reading('99', '37.2')} counts too.`
-    const verySick = `Over ${reading('104', '40')}, or if ${baby} looks or acts very sick: call right away.`
+    const under = (when: string) => `Also call the doctor ${when} at ${reading('99', '37.2')} or higher under the arm.`
+    const verySick = `Call the doctor right away over ${reading('104', '40')}, or if ${baby} looks or acts very sick.`
     if (months < 3) {
       return told(`${reading('100.4', '38')} or higher: call the doctor right away, day or night.`, [us.feverBaby, us.fever, us.newborn], [
-        under,
-        `So does a reading under ${reading('96.8', '36')} that doesn’t go up with warming.`,
-        `Don’t give fever medicine before ${baby} has been seen.`,
+        under('right away'),
+        `Also call the doctor right away for a reading under ${reading('96.8', '36')} that doesn’t go up with warming.`,
+        `Don’t give fever medicine before a doctor has seen ${baby}.`,
         `If how ${baby} looks or acts isn’t normal, call now, whatever the reading.`,
       ])
     }
-    if (months < 6) return told(`${reading('100.4', '38')} or higher: call the doctor within 24 hours.`, [us.fever], [under, verySick])
+    if (months < 6) return told(`${reading('100.4', '38')} or higher: call the doctor within 24 hours.`, [us.fever], [under('within 24 hours'), verySick])
     return told(`${reading('103', '39.4')} or higher: call the doctor.`, [us.feverBaby, us.feverCall, us.fever], [
-      `The same for a fever that lasts more than ${months < 24 ? '24 hours' : '3 days'}. A fever is ${reading('100.4', '38')} or higher, or ${reading('99', '37.2')} under the arm.`,
+      `Also call the doctor for a fever that lasts more than ${months < 24 ? '24 hours' : '3 days'}. A fever is ${reading('100.4', '38')} or higher, or ${reading('99', '37.2')} under the arm.`,
       verySick,
     ])
   }
@@ -173,7 +173,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
     const instinct = 'Trust your instincts. If you think something’s seriously wrong, get help now, whatever the reading.'
     if (months < 3) {
       return told(`${reading('100.4', '38')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
-        `The same for under ${reading('96.8', '36')}, ${low}. ${again}`,
+        `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
         `In the 2 days after the MenB vaccine, a high temperature is common. For ${reading('100.4', '38')} or higher then, ask for an urgent GP appointment or call 111.`,
         'No paracetamol under 2 months, and no ibuprofen under 3 months, unless a doctor or nurse has told you to.',
         instinct,
@@ -181,7 +181,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
     }
     if (months < 6) {
       return told(`${reading('102.2', '39')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
-        `The same for under ${reading('96.8', '36')}, ${low}. ${again}`,
+        `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
         'In the 2 days after a vaccine, ask for an urgent GP appointment or call 111 instead.',
         `${reading('100.4', '38')} or higher for 5 days or more: call 111.`,
         instinct,
@@ -198,7 +198,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
 
 // ---- Medicine ----
 
-export const medicineTrouble = 'Overdose or wrong medicine'
+export const medicineTrouble = 'Gave too much, or the wrong medicine?'
 
 export function medicineFoot(country: Country, name: string): Told {
   const baby = who(name)

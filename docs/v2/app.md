@@ -396,22 +396,22 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 
 - Until Clover has answered, it says "Loading the last 24 hours…". While Clover is offline, it says "No medicine logged on this phone in the last 24 hours", and never that nothing was given.
 - Under "Log a dose", chips with what was given before fill the form, then the parent taps *Save dose*. The amount is text the parent wrote and is never worked out.
-- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged this at 2:10 pm. Is this the same dose?" with *Same dose, don't log it* and *New dose, continue* in place of *Save dose*. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
+- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged Tylenol at 2:10 pm. Did you give it a second time?" with *No, it's already logged* and *Yes, log it* in place of *Save dose*. With another name the question is "Did you give Vitamin D as well?" "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
 - **Clover offline,** by the list, or above Save once the form is open: "Clover is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
 - **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
-- **At the foot:** "Overdose or wrong medicine" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
-- The words "next dose", "safe", "due" and "too soon" never appear.
+- **At the foot:** "Gave too much, or the wrong medicine?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
+- Below what was given it says "Clover doesn't know when the next dose is allowed. Read the label or ask the doctor." Nothing else speaks of a next dose, and the words "safe", "due" and "too soon" never appear.
 
 ### Temperature
 
-An age card goes with every reading. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. The card's first sentence stands right under the number, where whoever types it has it before them, and the rest follows below.
+An age card goes with every reading. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. The card's first sentence stands right under the number, where whoever types it has it before them, and the rest follows below. Once the number is typed, whichever it is, the phone numbers to call take the place of the digits.
 
 US card, under 3 months `[REVIEW]`:
 
 > **100.4 °F (38 °C) or higher: call the doctor right away, day or night.**
-> Under the arm, 99 °F (37.2 °C) counts too.
-> So does a reading under 96.8 °F (36 °C) that doesn't go up with warming.
-> Don't give fever medicine before Wren has been seen.
+> Also call the doctor right away at 99 °F (37.2 °C) or higher under the arm.
+> Also call the doctor right away for a reading under 96.8 °F (36 °C) that doesn't go up with warming.
+> Don't give fever medicine before a doctor has seen Wren.
 > If how Wren looks or acts isn't normal, call now, whatever the reading.
 > **[Call Wren’s doctor]**
 

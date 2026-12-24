@@ -142,8 +142,7 @@ test('what was given in the past 24 hours, from this phone and from Clover, once
 })
 
 test('it asks about a dose that may be the same one, and only then', () => {
-  const none = new Set<string>()
-  const ask = (doses: Dose[], name: string, ago = 0, me = 1, answered: ReadonlySet<string> = none, id?: string) => maybeSame(doses, { name, at: now - ago, ...(id ? { id } : {}) }, now, me, answered)
+  const ask = (doses: Dose[], name: string, ago = 0, me = 1, id?: string) => maybeSame(doses, { name, at: now - ago, ...(id ? { id } : {}) }, now, me)
   const mine = dose('Infant Tylenol', 5 * hour)
   assert.equal(ask([mine], 'infant tylenol '), mine)
   assert.equal(ask([mine], 'Tylenol'), mine)
@@ -158,9 +157,8 @@ test('it asks about a dose that may be the same one, and only then', () => {
   assert.equal(ask([dose('Paracetamol', 20 * minute, { by: 2 })], 'Tylenol'), undefined)
   assert.equal(ask([dose('Paracetamol', 3 * hour, { by: 2, loggedAt: now - 60 })], 'Tylenol')?.d.name, 'Paracetamol')
   assert.equal(ask([dose('Paracetamol', 10 * minute)], 'Tylenol'), undefined)
-  // Never about itself, and never twice
-  assert.equal(ask([mine], 'Infant Tylenol', 5 * hour, 1, none, mine.id), undefined)
-  assert.equal(ask([mine], 'Infant Tylenol', 0, 1, new Set([mine.id])), undefined)
+  // Never about itself
+  assert.equal(ask([mine], 'Infant Tylenol', 5 * hour, 1, mine.id), undefined)
 })
 
 test('what was given before fills in the form as it was, the latest first', () => {
@@ -173,12 +171,13 @@ test('what was given before fills in the form as it was, the latest first', () =
 test('nothing about medicine gives advice', () => {
   const never = /next dose|\bsafe|\bdue\b|too soon|\btotal|overdue|\bmax|allowed|\bwait\b/i
   const said = [
-    ...(Object.entries(care).flatMap(([name, one]) => (typeof one === 'string' && name !== 'sleepy' ? one : [])) as string[]),
-    care.sameDose({ name: 'Tylenol', at: now, sure: true }, 'Ash', us), care.sameDose({ at: now, sure: false }, '', us), care.mayMiss(now - hour, now, us), care.mayMiss(null, now, us),
+    ...(Object.entries(care).flatMap(([name, one]) => (typeof one === 'string' && name !== 'sleepy' && name !== 'nextDose' ? one : [])) as string[]),
+    care.sameDose({ name: 'Tylenol', at: now, sure: true }, 'Ash', us), care.mayMiss(now - hour, now, us), care.mayMiss(null, now, us),
   ]
   for (const words of said) assert.doesNotMatch(words, never)
-  assert.equal(plain(care.sameDose({ at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged this at 2:10 pm. Is this the same dose?')
-  assert.equal(care.sameDose({ at: now, sure: false }, 'you', us), 'You logged this. Is this the same dose?')
+  assert.equal(care.nextDose, 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.')
+  assert.equal(plain(care.sameDose({ name: 'Tylenol', at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged Tylenol at 2:10 pm. Did you give it a second time?')
+  assert.equal(care.sameDose({ name: 'Tylenol', at: now, sure: false }, 'you', us, 'Vitamin D'), 'You logged Tylenol. Did you give Vitamin D as well?')
   assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'Clover is offline. Some entries after 1:15 pm may be missing.')
 })
 
@@ -191,7 +190,7 @@ test('nothing given is never claimed, just what was logged, and where', () => {
 })
 
 test('both answers about a second dose say what happens then', () => {
-  assert.deepEqual([care.same, care.different], ['Same dose, don’t log it', 'New dose, continue'])
+  assert.deepEqual([care.same, care.different(), care.different(true)], ['No, it’s already logged', 'Yes, log it', 'Yes, save it'])
   assert.deepEqual([care.moreAboutIt(true), care.moreAboutIt(false)], ['Add reason and who gave it', 'Add reason'])
 })
 

@@ -64,12 +64,14 @@ export const typeTheTime = 'Enter time'
 
 const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')
 
-// Never says what to do. It asks whether two people wrote down one dose.
-export function sameDose({ name, at, sure }: { name?: string | undefined; at: number; sure: boolean }, who: string, local: Local): string {
-  return `${by(who)} logged ${name ?? 'this'}${sure ? ` at ${clockTime(at, local).replace(' ', '\u00a0')}` : ''}. Is this the same dose?`
+// Never says what to do. It asks whether two people wrote down one dose. `also` is what the form says, if it has another name.
+export function sameDose({ name, at, sure }: { name: string; at: number; sure: boolean }, who: string, local: Local, also?: string): string {
+  const asks = also === undefined ? 'Did you give it a second time?' : `Did you give ${also || 'another medicine'} as well?`
+  return `${by(who)} logged ${name}${sure ? ` at ${clockTime(at, local).replace(' ', '\u00a0')}` : ''}. ${asks}`
 }
-export const same = 'Same dose, don’t log it'
-export const different = 'New dose, continue'
+export const same = 'No, it’s already logged'
+export const different = (old = false) => `Yes, ${old ? 'save' : 'log'} it`
+export const nextDose = 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
   `Clover is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
