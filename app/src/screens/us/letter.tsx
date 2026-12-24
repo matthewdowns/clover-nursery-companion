@@ -61,6 +61,7 @@ export function Letter({ id: known }: { id: string }) {
   const [id, setId] = useState(known)
   const { one, gone, looking } = useEntry(id, 'letter')
   const [draft, setDraft] = useState(() => (known ? undefined : draftOf()))
+  const [was, begin] = useState<Entry>() // The one that's being changed, as it was then
   const [open, unfold] = useState<boolean | undefined>(known ? undefined : true)
   const [wrong, setWrong] = useState('')
   const [isKept, setKept] = useState<false | 'now' | 'late'>(false) // Just now, or a moment ago
@@ -86,7 +87,7 @@ export function Letter({ id: known }: { id: string }) {
       if (wish.way === 'date' && !wish.opens) return button.closest('dialog')!.querySelector<HTMLInputElement>('[type=date]')!.focus()
       const d = { text: text.trim(), ...(to ? { to } : {}) }
       const opens = asIs && one && one.d.to === d.to ? one.d.opens ?? 0 : wish.opens || (child ? 0 : clover.now())
-      const done = one ? await clover.edit(id, { d: { ...d, opens: opens || null } }) : await other({ kind: 'letter', ...(child ? { child: [child.number] } : {}), d: opens ? { ...d, opens } : d })
+      const done = one ? await clover.edit(id, { d: { ...d, opens: opens || null } }, was) : await other({ kind: 'letter', ...(child ? { child: [child.number] } : {}), d: opens ? { ...d, opens } : d })
       if (!done.ok) return setWrong(refused(done))
       keep(place(id), null)
       setId(done.id)
@@ -127,7 +128,7 @@ export function Letter({ id: known }: { id: string }) {
     unfold(true)
   }
   const remove: Act = { name: kept.remove, icon: 'close', go: (button) => { rest(button); unfold(false); void clover.remove(id) } }
-  const again = (paper: boolean) => () => { setDraft(draftOf(one)); unfold(paper) }
+  const again = (paper: boolean) => () => { begin(one); setDraft(draftOf(one)); unfold(paper) }
   const change: Act = { name: say.unfold, icon: 'note', go: again(true) }
   const move: Act = { name: say.move[0], small: say.move[1], icon: 'past', go: again(false) }
   const canChange = mine && (waits || !forYou || !opens)

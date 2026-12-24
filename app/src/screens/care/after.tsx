@@ -87,19 +87,20 @@ function New() {
 }
 
 function Change({ old }: { old: Entry<'visit'> }) {
+  const [was] = useState(old)
   const [is, setIs] = useState({ said: old.d.said ?? '', who: old.d.with ?? '', next: old.d.next === undefined ? '' : dateOf(old.d.next), at: old.at as number | undefined })
   const theirs = entries.value.find((one): one is Entry<'growth'> => one.kind === 'growth' && one.d.visit === old.id)
   const save = () => {
     shut()
     const time = is.at === undefined ? {} : { at: is.at }
     // What they measured goes along to another day.
-    const along = theirs && is.at !== old.at && dateOf(theirs.at) === dateOf(old.at) ? clover.edit(theirs.id, time) : undefined
-    const next = !is.next ? null : old.d.next && dateOf(old.d.next) === is.next ? old.d.next : noon(is.next)
-    void rewrite(old, { ...time, d: { said: is.said.trim() || null, with: is.who.trim() || null, next } }, along)
+    const along = theirs && is.at !== was.at && dateOf(theirs.at) === dateOf(was.at) ? clover.edit(theirs.id, time) : undefined
+    const next = !is.next ? null : was.d.next && dateOf(was.d.next) === is.next ? was.d.next : noon(is.next)
+    void rewrite(was, { ...time, d: { said: is.said.trim() || null, with: is.who.trim() || null, next } }, along)
   }
   return (
     <Sheet title={words.visitOn(old.at, local.value)} kind="care after" foot={<button class="wide chief" onClick={save}>{words.saveVisit([])}</button>}>
-      <Fields is={is} put={(part) => setIs((was) => ({ ...was, ...part }))}>
+      <Fields is={is} put={(part) => setIs((all) => ({ ...all, ...part }))}>
         {theirs && <Group title={words.sizes}><Row name={words.sizesLine(theirs.d, local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group>}
       </Fields>
       <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{theirs ? <>{words.visitOnly}<small>{words.itsSizes}</small></> : words.removeVisit}</button>

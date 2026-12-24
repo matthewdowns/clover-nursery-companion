@@ -1,6 +1,7 @@
 // Keeping a day: its picture goes in the Book, with one line
 import { useState } from 'preact/hooks'
 import { numberInView } from '../../children.ts'
+import { edited } from '../../core/index.ts'
 import { family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
@@ -54,7 +55,7 @@ export function KeepSheet({ id }: { id: string }) {
         : <><p class="aside">{book.drawnFrom}</p><Proof of={shown.plated} what={dateOf(n)} span={shown.hours} /></>}
       <InDays show="day" to={n + 1} />
       {entry
-        ? <Written key={entry.id} id={entry.id} long name={book.oneLine} value={entry.d.text ?? ''} most={100} onSave={(words) => void rewrite(entry, { d: { text: words || null } })} />
+        ? <Written key={entry.id} id={entry.id} long name={book.oneLine} value={entry.d.text ?? ''} most={100} onSave={(words, was) => void rewrite(edited(entry, { d: { text: was || null } }), { d: { text: words || null } })} />
         : <Field key={day} long name={book.oneLine} value={halfway.get(day) ?? ''} most={100} onType={(words) => halfway.set(day, words)} onSave={() => {}} />}
       <Wrong />
     </Sheet>

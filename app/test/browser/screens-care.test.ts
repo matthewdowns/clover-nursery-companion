@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
-import type { Kind } from '../../src/core/types.ts'
+import type { Entry, EntrySet, Kind } from '../../src/core/types.ts'
 import { demo, tested, visit } from './demo.ts'
 
 const phone = { look: 'hills', width: 390, height: 844 } as const
@@ -27,7 +27,65 @@ const newest = (page: Page, kind: Kind) => page.evaluate((kind) => {
   return { id, day: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(at * 1000) }
 }, kind)
 
+// The other parent puts something right in an entry while its page is open here.
+const ashEdits = (page: Page, id: string, set: EntrySet) => page.evaluate(async ({ id, set }) => {
+  const { ash, clover } = window.demo as Demo
+  await ash.change({ op: 'edit', id, base: clover.entries.value.get(id)!.entry.rev, set })
+}, { id, set })
+const entryOf = (page: Page, id: string) => page.evaluate((id) => (window.demo as Demo).clover.entries.value.get(id)!, id)
+
 describe('Health', { concurrency: 4 }, () => {
+  test('Save on a page changes what was changed there, and leaves what the other parent put right meanwhile', () => visit(phone, async (page) => {
+    await open(page, '')
+    const typing = async (field: string, words: string) => {
+      await sheet(page).getByLabel(field).fill(words)
+      await page.waitForTimeout(100)
+    }
+    const pages: [Kind, string, EntrySet, () => Promise<void>, object][] = [
+      ['temperature', 'temperature', { d: { value: 38.2, unit: 'C' } }, () => sheet(page).getByText('Forehead').tap(), { value: 38.2, unit: 'C', how: 'forehead' }],
+      ['medicine', 'medicine', { d: { amount: '3', unit: 'ml' } }, () => typing('Medicine name', 'Vitamin D drops'), { amount: '3', unit: 'ml', name: 'Vitamin D drops' }],
+      ['growth', 'growth', { d: { percentile: '40th' } }, () => sheet(page).getByText('At the doctor').tap(), { percentile: '40th', where: 'visit' }],
+      ['visit', 'doctor', { d: { with: 'Dr. Lind' } }, () => typing('Notes', 'All is well'), { with: 'Dr. Lind', said: 'All is well' }],
+      ['first', 'first', { note: 'In the bath' }, async () => { await sheet(page).getByRole('button', { name: 'Edit' }).tap(); await typing('Title', 'First laugh') }, { title: 'First laugh' }],
+    ]
+    for (const [kind, address, theirs, mine, d] of pages) {
+      await page.evaluate((kind) => (window.demo as Demo).clover.loadKinds(kind), kind)
+      const { id } = await newest(page, kind)
+      await go(page, `${address}/${id}`)
+      const early = kind === 'first' ? mine() : undefined // Its fields come with a tap.
+      await early
+      const { at } = (await entryOf(page, id)).entry
+      await ashEdits(page, id, theirs)
+      if (!early) await mine()
+      await sheet(page).getByRole('button', { name: /^Save/ }).tap()
+      await page.waitForTimeout(400)
+      const { entry, save } = await entryOf(page, id)
+      assert.equal(save, 'saved', kind)
+      assert.deepEqual({ ...entry.d, ...d }, entry.d, kind)
+      assert.equal(entry.at, at, kind)
+      if (theirs.note) assert.equal(entry.note, theirs.note)
+    }
+    // The same field, changed by both: Robin is asked, as for any other entry.
+    const { id } = await newest(page, 'temperature')
+    await go(page, `temperature/${id}`)
+    await ashEdits(page, id, { d: { how: 'ear' } })
+    await sheet(page).getByText('Mouth (oral)').tap()
+    await sheet(page).getByRole('button', { name: /^Save/ }).tap()
+    await page.waitForTimeout(400)
+    const { entry, held } = await entryOf(page, id)
+    assert.deepEqual([(entry as Entry<'temperature'>).d.how, held?.held?.why], ['ear', 'conflict'])
+
+    // A field that somebody only tapped holds no words of theirs.
+    const note = await newest(page, 'note')
+    await go(page, `entry/${note.id}`)
+    await sheet(page).getByLabel('Note').focus()
+    await ashEdits(page, note.id, { note: 'Out of wipes' })
+    await sheet(page).getByLabel('Note').blur()
+    await page.waitForTimeout(300)
+    assert.equal(await sheet(page).getByLabel('Note').inputValue(), 'Out of wipes')
+    assert.equal((await entryOf(page, note.id)).entry.note, 'Out of wipes')
+  }))
+
   test('an older visit can move to today, and what was measured there goes along', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     const { id, day } = await newest(page, 'visit')

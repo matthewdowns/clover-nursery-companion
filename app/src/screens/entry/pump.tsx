@@ -1,5 +1,5 @@
 // How much came from each side, once the pump has stopped
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import { addVolumes, readVolume, showVolume, type Side } from '../../core/index.ts'
 import { clover, local } from '../../state.ts'
 import { Pad, useTyped } from '../../ui/pad.tsx'
@@ -15,6 +15,8 @@ export function PumpSheet({ id }: { id: string }) {
   const [of = '', side = 'left'] = id.split('/')
   const { entry, why } = useEntry(of)
   const { units } = local.value
+  const was = useRef(entry) // As it was when this was opened
+  was.current ??= entry
   const had = entry?.kind === 'pump' ? entry.d : {}
   const [on, turn] = useState(side as Side)
   const fits = units.volume === 'oz' ? /^\d{0,2}(\.\d{0,2})?$/ : /^\d{0,3}$/
@@ -29,17 +31,17 @@ export function PumpSheet({ id }: { id: string }) {
   }
   const [leftMl, rightMl] = [much(left[0], had.leftMl), much(right[0], had.rightMl)]
   const [typed, press] = on === 'left' ? left : right
-  const was = on === 'left' ? had.leftMl : had.rightMl
+  const now = on === 'left' ? had.leftMl : had.rightMl
   const all = leftMl === undefined ? rightMl : rightMl === undefined ? leftMl : addVolumes(leftMl, rightMl, units)
   const save = async () => {
-    const done = await clover.edit(of, { d: { ...(leftMl === undefined ? {} : { leftMl }), ...(rightMl === undefined ? {} : { rightMl }) } })
+    const done = await clover.edit(of, { d: { ...(leftMl === undefined ? {} : { leftMl }), ...(rightMl === undefined ? {} : { rightMl }) } }, was.current)
     if (done.ok) shut()
     else setWrong(refused(done))
   }
   return (
     <Sheet kind="clock" title={pump.title} foot={<button class="wide chief" disabled={all === undefined} onClick={() => void save()}>{pump.save(amount(all, local.value), !!leftMl && !!rightMl)}</button>}>
       <Tabs on={on} turn={turn} all={[{ key: 'left', name: sideName.left, value: amount(leftMl, local.value) || '–' }, { key: 'right', name: sideName.right, value: amount(rightMl, local.value) || '–' }]} />
-      <p class="typed" aria-live="polite">{typed || <span class="none">{was === undefined ? '0' : showVolume(was, units).text}</span>} <small>{units.volume}</small></p>
+      <p class="typed" aria-live="polite">{typed || <span class="none">{now === undefined ? '0' : showVolume(now, units).text}</span>} <small>{units.volume}</small></p>
       <Pad press={press} point={units.volume === 'oz'} />
       <p class="aside" role="status">{wrong || pump.oneBottle}</p>
     </Sheet>

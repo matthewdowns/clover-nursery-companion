@@ -87,6 +87,7 @@ const what = ({ name, amount }: Pick<Form, 'name' | 'amount'>) => [name.trim(), 
 export function Medicine({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
   const old = entry?.kind === 'medicine' ? entry : undefined
+  const [was] = useState(old)
   const number = childOf(old)?.number || 1
   // Another child begins without any of it, so that no amount is left standing there from the first one's.
   const { mine: filled, set: setForm, all } = useEach<Form | undefined>(old && { ...formOf(old, amountOf(old)), more: !!old.d.reason || !!old.d.givenBy }, () => undefined, !!old)
@@ -134,8 +135,8 @@ export function Medicine({ id }: { id: string }) {
   const keep = (number: number, form: Form) => {
     const name = form.name.trim()
     const givenBy = form.givenBy ? Number(form.givenBy) : undefined
-    if (old) {
-      void rewrite(old, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, ...(form.amount.trim() === amountOf(old) ? {} : { amount: form.amount.trim() || null, unit: null }), reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
+    if (was) {
+      void rewrite(was, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, ...(form.amount.trim() === amountOf(was) ? {} : { amount: form.amount.trim() || null, unit: null }), reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
     } else {
       void other({
         kind: 'medicine', ...childIn(number), ...(form.at === undefined ? {} : { at: form.at }),

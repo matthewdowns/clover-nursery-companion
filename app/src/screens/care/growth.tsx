@@ -77,6 +77,7 @@ interface Draft extends Pick<Entry<'growth'>['d'], 'where'> {
 
 function Form({ old }: { old?: Entry<'growth'> }) {
   const { units } = local.value
+  const [was] = useState(old)
   const [first] = useState<Draft>(() => ({ typed: old ? typedOf(old.d, units) : nothing, percentile: old?.d.percentile ?? '', at: old?.at, where: old?.d.where }))
   const { number, mine, set, all } = useEach(first, (was) => ({ ...was, typed: nothing, percentile: '' }), !!old)
   const { typed, percentile, at, where } = mine
@@ -93,13 +94,13 @@ function Form({ old }: { old?: Entry<'growth'> }) {
   }
 
   const save = () => {
-    if (old) {
+    if (was) {
       if (!read) return
       const said = percentile.trim()
       // What wasn't touched stays as it was, to the gram.
       const same = (...parts: (keyof Typed)[]) => parts.every((part) => typed[part] === first.typed[part])
-      void rewrite(old, {
-        ...(at === undefined || at === old.at ? {} : { at }),
+      void rewrite(was, {
+        ...(at === undefined || at === was.at ? {} : { at }),
         d: {
           ...(same('first', 'ounces') ? {} : { grams: read.grams ?? null }), ...(same('length') ? {} : { lengthMm: read.lengthMm ?? null }),
           ...(same('head') ? {} : { headMm: read.headMm ?? null }), where: where ?? null, percentile: said || null,

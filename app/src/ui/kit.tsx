@@ -87,7 +87,7 @@ export function Choice<T extends string>({ title, options, value, onChange, list
 export interface FieldProps {
   name: string
   value: string
-  onSave: (words: string) => void // When the field is left, and when its sheet closes
+  onSave: (words: string, was: string) => void // When the field is left, and when its sheet closes. `was` stood here before anything was typed.
   onType?: (words: string) => void // With every letter
   type?: 'text' | 'tel' | 'date'
   most?: number // How many letters fit
@@ -103,11 +103,17 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
   const box = useRef<HTMLTextAreaElement & HTMLInputElement>(null)
   const latest = useRef({ words, value, onSave })
   latest.current = { words, value, onSave }
+  const was = useRef(value)
   // Another phone may change it while nobody types here.
-  useLayoutEffect(() => { if (document.activeElement !== box.current) setWords(value) }, [value])
+  const show = () => {
+    was.current = latest.current.value
+    setWords(was.current)
+  }
+  useLayoutEffect(() => { if (document.activeElement !== box.current) show() }, [value])
   const save = () => {
-    const { words: is, value: was, onSave: keep } = latest.current
-    if (is.trim() !== was.trim()) keep(is.trim())
+    const { words: is, value, onSave: keep } = latest.current
+    if (is === was.current) show()
+    else if (is.trim() !== value.trim()) keep(is.trim(), was.current)
   }
   useLayoutEffect(() => {
     if (first) box.current!.focus()

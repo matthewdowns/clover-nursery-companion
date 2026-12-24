@@ -1,6 +1,7 @@
 // A photo with a line of words under it
-import { useState } from 'preact/hooks'
+import { useRef, useState } from 'preact/hooks'
 import { childOf, numberInView, several, whose } from '../../children.ts'
+import type { Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
 import { family, local, me } from '../../state.ts'
 import { ItsChild } from '../../ui/its.tsx'
@@ -25,17 +26,22 @@ function Page({ id: known }: { id: string }) {
   const [id, setId] = useState(known)
   const { one, gone, looking } = useEntry(id, 'photo')
   const [file, choose] = useState<File>()
-  const [words, type] = useState<string>()
+  const [words, write] = useState<string>()
+  const was = useRef<Entry>(undefined) // The photo as it was when somebody began to type
   const [on, put] = useState([numberInView.value]) // Whoever is on it. Often that's both.
   const [wrong, setWrong] = useState('')
   const { once, busy } = useOnce()
   if (looking) return null
+  const type = (is: string) => {
+    was.current ??= one
+    write(is)
+  }
   const text = words ?? one?.d.text ?? ''
   const caption = (small?: string, onDone?: () => void) => <div class="caption"><Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={onDone} /></div>
   if (one) {
     const day = writtenAt(one.at, family.value.paused ? undefined : childOf(one), local.value, false, whose(one))
     const mine = !isTheirs(one, me.value) && !gone
-    const change = () => { if (text.trim() !== (one.d.text ?? '')) void rewrite(one, { d: { text: text.trim() || null } }) }
+    const change = () => { if (text.trim() !== (one.d.text ?? '')) void rewrite(was.current ?? one, { d: { text: text.trim() || null } }) }
     return (
       <Sheet title={say.name} kind="keepsake">
         {one.d.file && <Photo name={one.d.file} by={one.by} text={one.d.text} large />}

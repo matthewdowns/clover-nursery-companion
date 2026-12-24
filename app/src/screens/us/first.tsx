@@ -1,7 +1,7 @@
 // A first: what it was in large words, the day, and a photo if there is one. It's written on the page where it stays.
 import { useEffect, useState } from 'preact/hooks'
 import { childOf, several, whose } from '../../children.ts'
-import { childrenOf, civil, utcOf } from '../../core/index.ts'
+import { childrenOf, civil, utcOf, type Entry } from '../../core/index.ts'
 import { clover, entries, family, keep, local, now, recall } from '../../state.ts'
 import { ItsChild } from '../../ui/its.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -35,6 +35,7 @@ const timeOf = (utc: number) => {
   const { hour, minute } = civil(utc, local.value.zone)
   return `${two(hour)}:${two(minute)}`
 }
+const timeIn = (one: Entry<'first'>) => (one.d.timeUnknown ? '' : timeOf(one.at))
 // Noon stands for a day without a time, and nothing is ever still to come.
 function when({ date, time }: Draft) {
   const [year, month, day] = date.split('-').map(Number)
@@ -48,6 +49,7 @@ export function First({ id: known }: { id: string }) {
   const { one, gone, looking } = useEntry(id, 'first')
   const fresh = (): Draft => ({ title: '', note: '', date: dayOf(now.value), time: timeOf(now.value), ...recall<Partial<Draft>>(place) })
   const [draft, setDraft] = useState<Draft | undefined>(() => (known ? undefined : fresh()))
+  const [was, begin] = useState<Entry<'first'>>() // The one that's being changed, as it was then
   const [file, choose] = useState<File>()
   const [wrong, setWrong] = useState('')
   const { once, busy } = useOnce()
@@ -58,7 +60,10 @@ export function First({ id: known }: { id: string }) {
   if (!draft) {
     if (!one) return <Missing title={say.name} />
     const { title = say.name, timeUnknown } = one.d
-    const change = () => setDraft({ title, note: one.note ?? '', date: dayOf(one.at), time: timeUnknown ? '' : timeOf(one.at) })
+    const change = () => {
+      begin(one)
+      setDraft({ title, note: one.note ?? '', date: dayOf(one.at), time: timeIn(one) })
+    }
     return (
       <Sheet title={say.name} kind="keepsake">
         <p class="gist">{title}<small>{writtenAt(one.at, child, local.value, !timeUnknown, whose(one))}</small></p>
@@ -80,8 +85,9 @@ export function First({ id: known }: { id: string }) {
     const dialog = button.closest('dialog')!
     if (!title) return dialog.querySelector('textarea')!.focus()
     const [at, note] = [when(draft), draft.note.trim()]
-    const done = one
-      ? await rewrite(one, { at, note: note || null, d: { title, timeUnknown: draft.time ? null : true } })
+    const done = was
+      // The fields know no seconds, so a time that nobody touched isn't sent.
+      ? await rewrite(was, { ...(draft.date === dayOf(was.at) && draft.time === timeIn(was) ? {} : { at }), note: note || null, d: { title, timeUnknown: draft.time ? null : true } })
       : await other({ kind: 'first', at, ...(note ? { note } : {}), d: { title, ...(draft.time ? {} : { timeUnknown: true }) } })
     if (!done.ok) return setWrong(refused(done))
     if (!id) keep(place, null)

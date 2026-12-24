@@ -97,7 +97,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
     ? { does: last.before.running && !last.after.running ? foot.resume(is) : foot.undoChange, act: () => void act(clover.undo(last)).then(() => setLast(undefined)) }
     : undefined
-  const edit = (set: Parameters<typeof clover.edit>[1]) => void act(clover.edit(id, set))
+  const edit = (set: Parameters<typeof clover.edit>[1], was?: Entry) => void act(clover.edit(id, set, was))
   // What's below moves up, or the button becomes its opposite. A second quick tap would meet that.
   const once = (e: Event, work: Promise<Outcome>) => {
     pause(e.currentTarget as Element)

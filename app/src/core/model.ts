@@ -123,12 +123,14 @@ export function joinAssumed(before: readonly string[] = [], wanted: readonly str
 
 const whenNames = ['at', 'end', 'running', 'd.sides']
 
+const partOf = (name: string) => (whenNames.includes(name) ? 'when' : name)
+
 export function partsOf(set: EntrySet): string[] {
   const names = Object.entries(set)
     .filter(([name, value]) => name !== 'd' && value !== undefined)
     .map(([name]) => name)
   for (const [name, value] of Object.entries(set.d ?? {})) if (value !== undefined) names.push(`d.${name}`)
-  return [...new Set(names.map((name) => (whenNames.includes(name) ? 'when' : name)))]
+  return [...new Set(names.map(partOf))]
 }
 
 const partsOfEntry = (entry: Entry) => [
@@ -181,6 +183,15 @@ export function setBack(entry: Entry, parts: string[]): EntrySet {
 
 export const partsBetween = (a: Entry, b: Entry) =>
   [...new Set([...partsOfEntry(a), ...partsOfEntry(b)])].filter((part) => partValue(a, part) !== partValue(b, part))
+
+// What a set changes in an entry. A page sends all its fields, and most of them say what was there already.
+export function onlyNew(entry: Entry, set: EntrySet): EntrySet {
+  const parts = partsBetween(entry, edited(entry, set))
+  const some = (of: object, before = '') => Object.fromEntries(Object.entries(of).filter(([name]) => parts.includes(partOf(before + name))))
+  const { d, ...common } = set
+  const its = some(d ?? {}, 'd.')
+  return { ...some(common), ...(Object.keys(its).length ? { d: its } : {}) } as EntrySet
+}
 
 function joinSets(first: EntrySet, then: EntrySet): EntrySet {
   // The later word on whether it runs or ended replaces both of the earlier ones.

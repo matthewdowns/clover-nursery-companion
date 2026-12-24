@@ -1,6 +1,6 @@
 // A page of the Book to work on: the line, the picture to print, and everything that was put on it
 import { useEffect, useRef, useState } from 'preact/hooks'
-import type { Entry } from '../../core/index.ts'
+import { edited, type Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
 import { local, look, me, nameOf, now } from '../../state.ts'
 import { Group, Row } from '../../ui/kit.tsx'
@@ -30,8 +30,8 @@ function Lines({ month, first }: { month: Month; first: boolean }) {
   const [begun, begin] = useState(false)
   const [mine, setMine] = useState('') // The one that was begun here
   const busy = useRef(false) // Leaving the field and closing the sheet come at once, and it's still only one line.
-  const write = async (text: string, was?: Entry<'month'>) => {
-    if (was) return void (text ? rewrite(was, { d: { text } }) : takeAway(was))
+  const write = async (text: string, was: string, one?: Entry<'month'>) => {
+    if (one) return void (text ? rewrite(edited(one, { d: { text: was || null } }), { d: { text } }) : takeAway(one))
     if (busy.current) return
     busy.current = true
     const done = await other({ kind: 'month', at: now.value, d: { month: keyOf(month), text } })
@@ -46,7 +46,7 @@ function Lines({ month, first }: { month: Month; first: boolean }) {
         <Written
           key={fresh && !i ? 'new' : one!.id} id={one?.id}
           long name={words.lineFor(month.n, one && isTheirs(one, me.value) ? nameOf(one.by) : '')} value={one?.d.text ?? ''} most={2000} first={first && !i}
-          onType={() => begin(fresh)} onSave={(text) => void write(text, one)}
+          onType={() => begin(fresh)} onSave={(text, was) => void write(text, was, one)}
         />
       ))}
       <Wrong />

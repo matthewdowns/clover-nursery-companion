@@ -10,7 +10,7 @@ import { Keep, type StorageState } from './keep.ts'
 import { canRun, childrenOf, isSingle, lastingKinds, rounded, runningGroup, singleIds, wrongField, type SingleKind } from './kinds.ts'
 import type { OpenStream, Tabs } from './live.ts'
 import {
-  byEntry, changed, creation, edited, makeCreated, noLater, partsBetween, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
+  byEntry, changed, creation, edited, makeCreated, noLater, onlyNew, partsBetween, partsOf, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
 import { Jotter, type Words } from './jotter.ts'
@@ -435,8 +435,14 @@ export class Clover {
   }
 
   // A step up or down is worked out from the entry as it is by then, so two quick taps are two steps.
-  edit = (id: string, set: EntrySet | ((now: Entry) => EntrySet)): Promise<Outcome> =>
-    this.#act(id, (now) => (now ? { op: 'edit', id, set: fullSet(now, typeof set === 'function' ? set(now) : set) } : null))
+  // `was` is the entry as it stood on a page that has been open for a while. Only what differs from it is changed, so
+  // that what somebody else put right meanwhile stays.
+  edit = (id: string, set: EntrySet | ((now: Entry) => EntrySet), was?: Entry): Promise<Outcome> =>
+    this.#act(id, (now) => {
+      if (!now) return null
+      const wanted = typeof set === 'function' ? set(now) : set
+      return { op: 'edit', id, ...(was ? { was, set: fullSet(now, onlyNew(was, roundedSet(now, wanted))) } : { set: fullSet(now, wanted) }) }
+    })
 
   remove = (id: string): Promise<Outcome> => this.#act(id, (now) => (now ? { op: 'remove', id } : null))
   // One that Clover never took is only in `entry` once it's removed.
@@ -526,6 +532,7 @@ export class Clover {
       if (wish.op !== 'create' && wish.op !== 'putBack' && before?.removed) return { ok: false, why: 'gone' }
       const wrong = await this.#wrong(tx, queue, before, wish)
       if (wrong) return wrong
+      if (before && wish.op === 'edit' && wish.was && !partsOf(wish.set).length) return { ok: true, id, receipt: { id, before, after: before } }
       const after = changed(wish.op === 'create' ? undefined : before!, based(wish, 0))!
       await addChange(tx, wish, this.now())
       return { ok: true, id, receipt: { id, before, after } }
@@ -806,10 +813,12 @@ function told(now: Entry, set: EntrySet): { assumed?: string[] | null } {
   return !left || left.length === now.assumed?.length ? {} : { assumed: left.length ? left : null }
 }
 
+const roundedSet = (now: Entry, set: EntrySet) => (set.d ? { ...set, d: rounded(now.kind, set.d) } : set) as EntrySet
+
 // Clover takes the start, end and sides as one, so they're sent together.
 function fullSet(now: Entry, set: EntrySet): EntrySet {
-  const d = set.d ? rounded(now.kind, set.d) : undefined
-  const out = { ...told(now, set), ...set, ...(d ? { d } : {}) } as EntrySet
+  const out = { ...told(now, set), ...roundedSet(now, set) } as EntrySet
+  const { d } = out
   const moved = set.at !== undefined || (set.end !== undefined && set.end !== null)
   const sides = sidesOf(now)
   if (!moved || !sides.length || (d && 'sides' in d)) return out

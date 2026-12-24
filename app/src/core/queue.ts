@@ -10,7 +10,7 @@ import type { Change, ChangeResult, Entry, EntrySet, Side } from './types.ts'
 // A change before it's known which version it applies to
 export type Wish =
   | Extract<Change, { op: 'create' }>
-  | { op: 'edit'; id: string; set: EntrySet }
+  | { op: 'edit'; id: string; set: EntrySet; was?: Entry } // `was` is what the person had in front of them, if that wasn't the newest.
   | { op: 'remove' | 'putBack'; id: string }
   | { op: 'stop'; id: string; end: number }
   | { op: 'switch'; id: string; side: Side; at: number }
@@ -20,7 +20,11 @@ export const mostBytes = 60_000 // Clover takes 64 KB.
 const mostFull = 10
 
 const wishId = (wish: Wish) => (wish.op === 'create' ? wish.entry.id : wish.id)
-export const based = (wish: Wish, base: number): Change => (wish.op === 'create' ? wish : ({ ...wish, base } as Change))
+export function based(wish: Wish, base: number): Change {
+  if (wish.op === 'create') return wish
+  const { was: _, ...change } = wish as Extract<Wish, { op: 'edit' }>
+  return { ...change, base } as Change
+}
 const mineIn = (queue: Waiting[], id: string) => queue.filter((one) => one.id === id)
 
 // Takes a copy of an entry if it's newer than the one here.
@@ -52,13 +56,16 @@ export async function addChange(tx: Tx, wish: Wish, madeAt: number): Promise<voi
   const { active } = activeChanges(stored, mine)
   const tail = active[active.length - 1]
   const now = seen(stored, mine)?.entry
+  const was = wish.op === 'edit' ? wish.was ?? now : undefined
+  // The same was changed by somebody else while the page was open, so a person decides.
+  const clash = !!stored && !!was && !!now && wish.op === 'edit' && clashes(partValues(was, partsOf(wish.set)), now, changed(now, based(wish, 0)))
 
   if (active[0]?.held && wish.op === 'remove') {
     // Clover never took it, so there's nothing there to remove.
     for (const one of mine) tx.removeWaiting(one.n)
     return
   }
-  if (tail && (!tail.sent || tail.held)) {
+  if (tail && !clash && (!tail.sent || tail.held)) {
     const [first, then] = [tail.change.op, wish.op]
     if ((first === 'remove' && then === 'putBack') || (first === 'putBack' && then === 'remove')) {
       tx.removeWaiting(tail.n)
@@ -72,14 +79,15 @@ export async function addChange(tx: Tx, wish: Wish, madeAt: number): Promise<voi
     if (both) {
       const { held: _, ...rest } = tail
       const next: Waiting = { ...rest, change: both, sent: false, v: tail.v + 1 }
-      if (both.op === 'edit' && wish.op === 'edit' && now) next.saw = { ...partValues(now, partsOf(wish.set)), ...tail.saw }
+      if (both.op === 'edit' && wish.op === 'edit' && was) next.saw = { ...partValues(was, partsOf(wish.set)), ...tail.saw }
       tx.putWaiting(next)
       return
     }
   }
   const made: Omit<Waiting, 'n'> = { id, change: based(wish, tail ? 0 : (stored?.rev ?? 0)), sent: false, v: 1, madeAt }
   if (tail) made.after = tail.n
-  if (wish.op === 'edit' && now) made.saw = partValues(now, partsOf(wish.set))
+  if (wish.op === 'edit' && was) made.saw = partValues(was, partsOf(wish.set))
+  if (clash) made.held = { why: 'conflict', entry: stored }
   await tx.addWaiting(made)
 }
 
@@ -167,6 +175,10 @@ function foldIn(tx: Tx, queue: Waiting[], one: Waiting, wanted: (entry: Waiting[
   return true
 }
 
+// Whether something that a change is about isn't as the person saw it, nor as they want it. What was assumed never clashes.
+const clashes = (saw: Record<string, string>, is: Entry, wanted: Entry | null) =>
+  Object.entries(saw).some(([part, value]) => part !== 'assumed' && partValue(is, part) !== value && !(wanted && partValue(is, part) === partValue(wanted, part)))
+
 // The next change to an entry can go now that the one before it is on Clover.
 function follow(tx: Tx, queue: Waiting[], done: Waiting, entry: Entry | undefined) {
   for (const one of queue.filter((other) => other.after === done.n)) {
@@ -182,13 +194,7 @@ function follow(tx: Tx, queue: Waiting[], done: Waiting, entry: Entry | undefine
       next.change = { ...next.change, set: { ...next.change.set, assumed: assumed.length ? assumed : null } }
     }
     // Somebody else's change came in with ours. If it's to what this one changes, a person decides.
-    const mine = one.change.op === 'edit' ? changed(entry, one.change) : null
-    const clash = Object.entries(one.saw ?? {}).some(([part, value]) => {
-      if (part === 'assumed') return false
-      const is = partValue(entry, part)
-      return is !== value && (!mine || is !== partValue(mine, part))
-    })
-    if (clash) hold(tx, next, { why: 'conflict', entry })
+    if (clashes(one.saw ?? {}, entry, one.change.op === 'edit' ? changed(entry, one.change) : null)) hold(tx, next, { why: 'conflict', entry })
     else tx.putWaiting(next)
   }
 }

@@ -39,6 +39,7 @@ const week = 7 * 86400
 export function Temperature({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
   const old = entry?.kind === 'temperature' ? entry : undefined
+  const [was] = useState(old)
   const [first] = useState<Draft>(() => ({
     typed: old?.d.value?.toFixed(1) ?? '', unit: old?.d.unit ?? clover.units.value.temperature, how: old?.d.how === 'unknown' ? undefined : old?.d.how, at: old?.at,
   }))
@@ -65,7 +66,7 @@ export function Temperature({ id }: { id: string }) {
       if (value === undefined) continue
       const { unit, how = 'unknown' as const, at } = one
       const its = { ...(at === undefined ? {} : { at }), d: { value, unit, how } }
-      void (old ? rewrite(old, its) : other({ kind: 'temperature', ...childIn(number), ...its }))
+      void (old ? rewrite(was!, its) : other({ kind: 'temperature', ...childIn(number), ...its }))
     }
     shut()
   }

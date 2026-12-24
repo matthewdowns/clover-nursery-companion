@@ -38,6 +38,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const { zone } = local.value
   const time = now.value
   const [base, setBase] = useState<Ends>({ at: entry.at, end: entry.end }) // What the digits work on
+  const [was] = useState(entry)
   const [on, turnTo] = useState<Which>(first)
   const [typed, press, setTyped] = useTyped(/^\d{0,4}$/)
   const [wrong, setWrong] = useState('')
@@ -75,7 +76,8 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
       const { id, running } = entry
       const span = spanOf(entry, time)
       const set = span && end !== undefined ? { ...setOf(tidy(between(span, at, end))), ...(running ? { running: null } : {}) } : { at }
-      const did = await (running && end !== undefined && at === entry.at ? clover.stop(id, end) : clover.edit(id, set))
+      // Somebody else may have ended it meanwhile. Whoever only changes its start leaves that as it is.
+      const did = await (running && end !== undefined && at === entry.at ? clover.stop(id, end) : clover.edit(id, set, end === undefined && entry.at === was.at ? undefined : was))
       if (!did.ok) return setWrong(refused(did))
     }
     shut()

@@ -1,7 +1,7 @@
 // What each kind of entry holds besides its time
 import { useState } from 'preact/hooks'
 import { logWith, nameWith } from '../../children.ts'
-import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
+import { edited, stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
 import { entries, family, local, nameOf } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { nameAndDays } from '../care/diaper.ts'
@@ -19,9 +19,13 @@ import { Meal } from './solids.tsx'
 
 interface Its<K extends Kind = Kind> {
   entry: Entry<K>
-  edit: (set: EntrySet | ((now: Entry) => EntrySet)) => void
+  edit: (set: EntrySet | ((now: Entry) => EntrySet), was?: Entry) => void
   draft: (entry: Entry | undefined) => void // Shown while a finger holds it, and not kept yet
 }
+
+// For a field: what stood there before somebody typed goes along, because the other parent may have changed it meanwhile.
+const written = ({ entry, edit }: Pick<Its, 'entry' | 'edit'>, set: (words: string | null) => EntrySet) =>
+  (words: string, was: string) => edit(set(words || null), edited(entry, set(was || null)))
 
 interface Chips<T extends string> {
   name: string
@@ -85,14 +89,14 @@ export function Details({ entry, edit, draft }: Its) {
       {entry.kind === 'solids' && <Meal entry={entry} edit={edit} more={shows('food', solids.more, !entry.d.foods)} />}
       {entry.kind === 'solids' && shows('reaction', solids.reaction, entry.d.reaction) && (
         <>
-          <Field name={solids.reaction} value={entry.d.reaction ?? ''} long first={wants('reaction')} onSave={(words) => edit({ d: { reaction: words || null } })} />
+          <Field name={solids.reaction} value={entry.d.reaction ?? ''} long first={wants('reaction')} onSave={written({ entry, edit }, (reaction) => ({ d: { reaction } }))} />
           <HealthCard told={reaction(family.value.country)} doctor />
         </>
       )}
       {entry.kind === 'pump' && <Pump entry={entry} />}
       <Told entry={entry} />
-      {entry.kind === 'breast' && shows('latch', rest.latch(nameWith(entry)), entry.d.latch) && <Field name={rest.latch(nameWith(entry))} hint={rest.latchHint} value={entry.d.latch ?? ''} first={wants('latch')} onSave={(words) => edit({ d: { latch: words || null } })} />}
-      {entry.kind === 'note' ? <Words entry={entry} edit={edit} draft={draft} /> : shows('note', rest.note, entry.note) && <Field name={rest.note} value={entry.note ?? ''} long first={wants('note')} onSave={(words) => edit({ note: words || null })} />}
+      {entry.kind === 'breast' && shows('latch', rest.latch(nameWith(entry)), entry.d.latch) && <Field name={rest.latch(nameWith(entry))} hint={rest.latchHint} value={entry.d.latch ?? ''} first={wants('latch')} onSave={written({ entry, edit }, (latch) => ({ d: { latch } }))} />}
+      {entry.kind === 'note' ? <Words entry={entry} edit={edit} draft={draft} /> : shows('note', rest.note, entry.note) && <Field name={rest.note} value={entry.note ?? ''} long first={wants('note')} onSave={written({ entry, edit }, (note) => ({ note }))} />}
       {(adds.length > 0 || entry.kind === 'pump') && (
         <div class="adds">
           {entry.kind === 'pump' && fact('kept', rest.kept, entry.d.kept)}
@@ -154,7 +158,7 @@ function Words({ entry, edit }: Its<'note'>) {
   const { question, pinned } = entry.d
   return (
     <>
-      <div class={paper(entry.note ?? '')}><Field name={rest.note} value={entry.note ?? ''} long onSave={(words) => edit({ note: words || null })} /></div>
+      <div class={paper(entry.note ?? '')}><Field name={rest.note} value={entry.note ?? ''} long onSave={written({ entry, edit }, (note) => ({ note }))} /></div>
       <Marks question={question} pinned={pinned} kept set={(mark, on) => edit({ d: { [mark]: on || null } })} />
     </>
   )

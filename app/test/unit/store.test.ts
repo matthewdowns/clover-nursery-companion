@@ -21,6 +21,34 @@ check('an entry waits, then is saved, and only then says so', async ({ clover, p
   assert.equal(clover.versions.length, 1)
 })
 
+check('a page that was open for a while changes only what this person changed, and asks if the other parent changed the same', async ({ clover, phone, open }) => {
+  const [robin, ash] = [await open(phone(1)), await open(phone(2))]
+  const { id } = await logged(robin, { kind: 'temperature', d: { value: 38.1, unit: 'C', how: 'ear' } })
+  await robin.sync.poke()
+  await ash.sync.poke('changes')
+  const was = shown(robin, id)!.entry
+  assert.ok((await ash.edit(id, { d: { how: 'underarm' } })).ok)
+  await ash.sync.poke()
+  await robin.sync.poke('changes')
+
+  // Its page sends all its fields.
+  await robin.edit(id, { d: { value: 38.4, unit: 'C', how: 'ear' } }, was)
+  await robin.sync.poke()
+  assert.deepEqual(clover.latest(id)?.d, { value: 38.4, unit: 'C', how: 'underarm' })
+  assert.equal(shown(robin, id)?.save, 'saved')
+  const { length } = clover.versions
+  assert.equal((await robin.edit(id, { at: was.at, d: { value: 38.1, unit: 'C', how: 'ear' } }, was)).ok, true)
+  await robin.sync.poke()
+  assert.equal(clover.versions.length, length, 'with nothing changed on it, a page sends nothing')
+
+  await robin.edit(id, { d: { value: 38.9 } }, was)
+  assert.deepEqual([shown(robin, id)?.save, shown(robin, id)?.held?.held?.why], ['notSaved', 'conflict'])
+  assert.equal((shown(robin, id)?.entry as Entry<'temperature'>).d.value, 38.4, 'until somebody decides, it stays as it is')
+  assert.equal(await robin.keepMine(shown(robin, id)!.held!.n), true)
+  await robin.sync.poke()
+  assert.deepEqual(clover.latest(id)?.d, { value: 38.9, unit: 'C', how: 'underarm' })
+})
+
 check('when the answer is lost, sending it again saves nothing twice', async ({ clover, phone, open }) => {
   const page = await open(phone(1))
   let lost = 0

@@ -1,6 +1,6 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
-import { useEffect } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { asChosen, nameChosen, several, whose } from '../../children.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
@@ -68,12 +68,13 @@ function lately(what: string): number[] {
 export function CustomSheet({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
   const is = entry?.kind === 'custom' ? entry : undefined
+  const [was] = useState(is)
   const what = is?.d.what ?? id
   const item = items.value.find((one) => one.id === what)
   const [typed, press] = useTyped(/^\d{0,5}(\.\d?)?$/)
   if (!item) return <Sheet title={lost.title}><p class="aside">{lost.gone}</p></Sheet>
   const save = async (value: number) => {
-    const done = await (is ? clover.edit(id, { d: { value } }) : other({ kind: 'custom', d: { what, value }, ...asChosen('custom') }))
+    const done = await (is ? clover.edit(id, { d: { value } }, was) : other({ kind: 'custom', d: { what, value }, ...asChosen('custom') }))
     if (done.ok) shut()
   }
   const value = typed ? Number(typed) : undefined

@@ -69,8 +69,8 @@ export function feed(how: Side | 'bottle' | 'tube', suggested = false, typed?: n
 }
 
 // How much it was, typed afterwards
-export async function setAmount(id: string, ml: number) {
-  const done = await clover.edit(id, { d: { ml } })
+export async function setAmount(id: string, ml: number, was?: Entry) {
+  const done = await clover.edit(id, { d: { ml } }, was)
   refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
   if (!done.ok) return
   tick()

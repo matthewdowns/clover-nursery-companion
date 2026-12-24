@@ -1,4 +1,5 @@
 // The two small questions about a feed: how it went, the first time, and how much it was
+import { useState } from 'preact/hooks'
 import { nameInView, several, whose } from '../children.ts'
 import { readVolume } from '../core/index.ts'
 import { child, clover, family, local, log, now } from '../state.ts'
@@ -38,6 +39,7 @@ function lately(): { ml: number; words: string }[] {
 export function Amount({ id }: { id: string }) {
   const units = clover.units.value
   const entry = id ? clover.entries.value.get(id)?.entry : undefined
+  const [was] = useState(entry)
   const kind = entry?.kind === 'bottle' || entry?.kind === 'tube' ? entry.kind : family.value.feeds === 'tube' ? 'tube' : 'bottle'
   const ounces = units.volume === 'oz'
   const [typed, press] = useTyped(ounces ? /^\d{0,3}(\.\d{0,2})?$/ : /^\d{0,3}(\.\d?)?$/)
@@ -47,7 +49,7 @@ export function Amount({ id }: { id: string }) {
   const before = lately()
 
   const save = (much: number) => {
-    void (id ? setAmount(id, much) : feed(kind, false, much))
+    void (id ? setAmount(id, much, was) : feed(kind, false, much))
     shut()
   }
 
