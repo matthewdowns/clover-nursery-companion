@@ -304,7 +304,7 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
 
   After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Earlier* opens its page in place of *−5 min*. *5 min earlier* stops where the one before it ended, and *−5 min* leaves at least a minute. A helper can't change what a parent started, so for them *Keep going* and *Still asleep* begin a new entry where that one stopped.
 
-- The second line says where the entry is: "3:12 am, not sent yet", if Clover takes more than a second, then "3:12 am, saved".
+- The second line says where the entry is: "3:12 am, not sent yet", if Clover takes more than a second, then "3:12 am, saved". A dose has its amount there too: "Vitamin D / 400 IU, 2:10 pm, saved".
 - What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
 - Tapping its text opens Entry, or after a bottle the number pad.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
