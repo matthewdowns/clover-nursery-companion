@@ -2,11 +2,10 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ApiError, type AccessList, type Person } from '../../core/index.ts'
-import { lineAt } from '../../day/line.ts'
-import { address, clover, flowers, items, local, me, now, people } from '../../state.ts'
+import { address, clover, local, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
-import { Choice, Field, Group, Main, Row } from '../../ui/kit.tsx'
+import { Group, Main, Row } from '../../ui/kit.tsx'
 import { drawn } from '../../ui/qr.ts'
 import { rest } from '../../ui/press.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
@@ -15,44 +14,12 @@ import { unbroken } from '../../words/clover.ts'
 import * as words from '../../words/join.ts'
 import { pages, people as peopleWords } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
-import { clockTime, when } from '../../words/time.ts'
+import { when } from '../../words/time.ts'
 import { access, asking, followAsking, know } from './asking.ts'
-import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
+import { endsAt, Rights, type Wish } from './rights.tsx'
+import { likely, mays, phoneName, sameName } from './rules.ts'
 import { newPerson } from './save.ts'
 import { codes, keepCodes, type Code } from '../settings/who.ts'
-
-interface Wish {
-  name: string
-  may: May[]
-  length?: Length // Without one, it ends when it did.
-}
-const lengthNames = Object.keys(words.lengths) as Length[]
-export const endsAt = (length: Length) => endOf(length, lineAt(now.value, clover.zone.value).utc, clover.dayStart.value)
-
-// `name` is whose they are, if that's known. Otherwise it's asked for first. `isIn` when this changes what they have.
-export function Rights({ wish, onChange, name, isIn }: { wish: Wish; onChange: (wish: Wish) => void; name?: string | undefined; isIn?: boolean }) {
-  const [sees, never] = words.helperSees(name ?? (wish.name.trim() || undefined), wish.may.includes('notes'))
-  return (
-    <>
-      {!name && <Field name={words.helpersName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} first />}
-      <fieldset class="choice">
-        <legend>{words.canLog(name ?? wish.name.trim())}</legend>
-        <div class="chips">
-          {(Object.keys(mays) as May[]).filter((one) => one === 'lights' ? flowers.value.length : one === 'custom' ? items.value.length : true).map((one) => (
-            <label key={one}>
-              <input type="checkbox" checked={wish.may.includes(one)} onChange={(e) => onChange({ ...wish, may: e.currentTarget.checked ? [...wish.may, one] : wish.may.filter((is) => is !== one) })} />
-              {words.mayWords[one]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <p class="aside">{sees} <button class="word" onClick={() => openSheet('settings/how')}>{words.careNotes}</button></p>
-      <p class="aside">{never}</p>
-      <Choice title={isIn ? words.howLongNow(name!) : words.howLong(name ?? wish.name.trim())} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
-      <p class="aside">{words.everyDay(wish.length !== 'open')}</p>
-    </>
-  )
-}
 
 // Always dark on light, or phones can't read it. `name` says where it leads.
 function QR({ text, name }: { text: string; name: string }) {

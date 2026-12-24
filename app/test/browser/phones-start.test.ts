@@ -55,7 +55,7 @@ check('from the first question to two parents in Today', async (kit) => {
   // Both show the same two words, and nothing is in before one of the parents says so.
   await sees(ash, /same two words/)
   const said = /two words\. (\w+ \w+) /.exec(await words(ash))?.[1] ?? '?'
-  assert.match(await words(robin), new RegExp(`Ash asks for access ${said} `))
+  await sees(robin, new RegExp(`Ash asks for access ${said} `))
   assert.equal((await ash.page.context().cookies()).length, 0)
   await tap(robin, 'Approve')
   await sees(robin, /Ash has access now/)
@@ -304,7 +304,7 @@ check('who hasn’t got the code reads who has it, for how long it works, and wh
 
 check('a page whose files get lost on the way opens all the same', async (kit) => {
   await tellTime(kit.board)
-  for (const [file, times] of [['app', 2], ['chunk', 1], ['style', 2]] as const) {
+  for (const [file, times] of [['app', 2], ['style', 2]] as const) {
     const one = await kit.phone()
     one.lose(new RegExp(`^/a/${file}-`), times)
     await one.page.goto(home)
@@ -347,7 +347,7 @@ check('the second half of the app is slow, or never comes because the phone leav
   const { robin } = await family(kit)
   await robin.page.route(/\/a\//, (route) => route.continue()) // From now on, its browser keeps no files.
   const opened = async () => {
-    const come = robin.hold(/^\/a\/rest-/)
+    const come = robin.hold(/^\/a\/(everyone|rest)-/)
     robin.asked()
     await robin.page.goto('about:blank')
     await robin.page.goto(home)

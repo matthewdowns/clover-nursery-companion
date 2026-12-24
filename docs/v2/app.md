@@ -884,7 +884,7 @@ The look of everything is a set of CSS variables: for each look one set by day, 
 | Smallest allowed | 13 / 15: the tabs, hours, units, and more on small phones |
 
 - "Rounded" is `ui-rounded` on Apple phones and Nunito on others.
-- The fonts come from Clover, never from a font service. Each is cut down to Latin letters with accents and ships with its OFL licence. A phone loads only the font its look needs.
+- The fonts come from Clover, never from a font service. Each is cut down to Latin letters and ships with its OFL licence. A phone loads only the font its look needs. Letters with accents are in a second file, which a phone loads if a name has one. The app's own words have none, and a test checks that.
 - Sizes are in rem, from the phone's own text setting. On iPhones that takes `font: -apple-system-body` on `html`.
 - The size of a time is worked out from the same words with every digit as a zero, so nothing shifts from one minute to the next.
 
@@ -1073,12 +1073,12 @@ Each one says what it means for the entries, and what to do. "The Clover box has
 | --- | --- |
 | Language | TypeScript, strict |
 | Interface | Preact and `@preact/signals` |
-| Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
+| Bundler | esbuild: ES modules, splitting, for Safari 16.4 and Chrome 111. Then terser makes the scripts smaller, and zopfli compresses every file |
 | Styles | Plain CSS with custom properties |
 
 No router, chart, date or CSS library. Node 24 is needed only to build and test the app. Its source is in `app/src`: `core` (API, sync, queue, time and units), `words` (every text), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
 
-`tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
+`npm run build` leaves each file compressed beside itself, and `tools/v2.py` puts those inside the firmware, so the app and the API always match. All of it comes with `npm ci`, and the same source gives the same bytes on every system. gzip it is, since browsers take Brotli only over HTTPS. While developing:
 
 ```
 python3 tools/v2.py sim --web 8080          this computer
@@ -1089,13 +1089,20 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 **Size,** compressed:
 
-| | Page | For Today, night and logging | Other screens | Fonts | Icons | First load | Everything |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Now | 1 KB | 102 KB JavaScript, 22 KB CSS | 180 KB JavaScript, 39 KB CSS | 17 to 41 KB, of the phone's own look | 13 KB | 128 KB | 450 KB |
-| Goal | | | | | | **130 KB** | **450 KB** |
+| | A parent's phone | A helper's phone |
+| --- | ---: | ---: |
+| First load: the page, `app.js` and `style.css` | 121 KB | 121 KB |
+| `everyone`: the way in, and the sheets that a helper has too | 92 KB | 92 KB |
+| `rest`: everything else for a parent | 101 KB | |
+| `helper`: the helper's page | | 13 KB |
+| The font of the look: Hills 11 KB, Bloom 18 KB, Blocks 27 KB | 11 KB | 11 KB |
+| **First visit** | **325 KB** | **237 KB** |
 
-- CI fails above 160 KB for the first load, or 480 KB in all.
-- Only the first load is waited for: `style.css`, and one file with Today and what every screen shares. The rest, `rest.css` and `screens/rest.ts`, comes once Today is on the screen, and phones keep all of it until Clover is updated.
+- `npm run size` prints each file and checks the sums. CI fails above 130 KB for the first load, 345 KB for a parent, 250 KB for a helper, or 480 KB for everything Clover keeps (now 453 KB).
+- Only the first load is waited for. The parts come once Today is on the screen: see `ui/rest.ts`. After that, everything a parent or helper may need away from home is on their phone.
+- `seldom` (9 KB) only comes when somebody opens one of its pages: approving a phone, keys for Siri and Home Assistant, and the printed book. If it can't come, the page says so and has *Try again*.
+- Phones keep each file until it changes. Its name ends in a hash of what's in it, and scripts name each other through a map in the page, so an update only sends the files that are different. An old page that asks for a file from before an update loads the page of now, and the sheet that was open opens again.
+- All three looks are in everyone's files. Setup and Settings show them side by side, and leaving two out would save 11 KB. American and British health texts are together, too: apart they'd save 4 KB, and a phone could be without them.
 - The whole firmware, app included, must stay under 2,831,155 bytes: 90 % of its slot. `tools/v2.py` checks it.
 - At most 6 requests before Today can be used.
 - On home Wi-Fi with a warm cache, the buttons work within 1 s of opening, on a four-year-old mid-range phone. `[UNTESTED]`

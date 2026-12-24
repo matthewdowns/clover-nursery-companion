@@ -16,8 +16,8 @@ import { reached } from '../room/reading.ts'
 import { askOnce, useRights } from './keep.ts'
 import { Fitted, Kept, Line, useLasting } from './line.tsx'
 import { TakeOff } from './person.tsx'
-import { examples, fresh, home, inSteps, Steps, stickers, thingOf } from './steps.tsx'
-import { askBegan, keys, seen } from './who.ts'
+import { examples, Steps } from './steps.tsx'
+import { askBegan, fresh, home, inSteps, isBegun, keys, seen, stickers, thingOf } from './who.ts'
 
 const feeds: Partial<Record<WayToFeed, Kind[]>> = { bottle: ['bottle'], tube: ['tube', 'bottle'] }
 const others: Kind[] = ['diaper', 'sleep', 'solids', 'pump', 'medicine', 'temperature', 'bath', 'tummy', 'note']
@@ -77,7 +77,6 @@ function Ways() {
 }
 // Clover only knows of its use since it last started. Of a key that was made a moment ago, more is known here: the steps
 // for Siri or a sticker may not even have been begun.
-export const isBegun = (one: PhoneInList) => one.seen === null && fresh.value.has(one.phone) && inSteps(one.name)
 const usedSay = (one: PhoneInList) => (isBegun(one) ? words.begun : one.seen === null && fresh.value.has(one.phone) ? words.unused : seen(one))
 
 function Old({ of }: { of: string }) {

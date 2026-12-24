@@ -21,14 +21,14 @@ import { colourEdges } from './ui/edges.ts'
 import { keepFocus } from './ui/focus.ts'
 import { arrived, followPage } from './ui/fresh.ts'
 import { followFingers } from './ui/press.ts'
-import { followRest, rest, whenIdle } from './ui/rest.ts'
+import { fetchPart, followRest, here, pageNamed, whenIdle } from './ui/rest.ts'
 import { follow, go, place } from './ui/route.ts'
 import { Sheets } from './ui/sheet.tsx'
 import { followTextSize } from './ui/size.ts'
 import { keepTimesWhole } from './ui/whole.ts'
 import { Tabs } from './ui/tabs.tsx'
 import { followVisits } from './visit.ts'
-import { followAsking } from './screens/join/asking.ts'
+import { asking, followAsking } from './screens/join/asking.ts'
 import { places } from './words/frame.ts'
 
 const todays = { hills: HillsToday, bloom: BloomToday, blocks: BlocksToday }
@@ -36,8 +36,8 @@ const todays = { hills: HillsToday, bloom: BloomToday, blocks: BlocksToday }
 function Home() {
   const { tab } = place.value
   const Today = todays[look.value]
-  const Beside = rest.value?.[tab === 'book' ? 'Book' : 'Days']
-  const Third = rest.value?.RoomColumn
+  const Beside = here.value.rest?.[tab === 'book' ? 'Book' : 'Days']
+  const Third = here.value.rest?.RoomColumn
   return (
     <>
       <main>
@@ -60,7 +60,7 @@ const letsIn = computed(() => stage.value === 'OtherClover' && emptied.value && 
 
 function App() {
   const which = stage.value
-  const Page = which === 'home' ? Home : which === 'opening' ? Opening : rest.value?.[which] ?? Opening
+  const Page = which === 'home' ? Home : which === 'opening' ? Opening : pageNamed(which) ?? Opening
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
@@ -105,6 +105,7 @@ export function start(clover: Clover, where: Element) {
   comeBackToShelves()
   followVisits()
   followAsking()
+  effect(() => { if (asking.value.length) void fetchPart('seldom') }) // The next tap is on it.
   rememberNotes()
   effect(() => { if (outside.value && !keeps.value) untracked(() => { if (place.value.over.length) go('today') }) })
   colourEdges()

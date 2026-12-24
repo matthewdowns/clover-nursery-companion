@@ -12,6 +12,7 @@ import { Flower as Shape, Icon } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
+import { Sheet } from '../../ui/sheet.tsx'
 import {
   brightness, byItself, duringFeeds, everyNight, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsHere, lightsTitle, limitSay, litByFeed, noLights, offIn,
   offTimes, percent, plainColor, scene, sceneWords, shortAway, showThem, theirColor, timeSay, untilOff, waitingFor, warmWords, which, whichWords, type Which,
@@ -20,7 +21,7 @@ import { hourSay } from '../../words/time.ts'
 import { set as change } from '../settings/keep.ts'
 import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
-import { darkForFeed, hold, isDarkForFeed, lights, minutesLeft, trouble, wishFor } from './lamp.ts'
+import { darkForFeed, followLights, hold, isDarkForFeed, lights, minutesLeft, trouble, wishFor } from './lamp.ts'
 import { amber, candle, flowerLight, onScreen, sameLight, warm, type Wish } from './light.ts'
 
 const away = computed(() => clover.state.value.link === 'away')
@@ -255,4 +256,9 @@ export function Lamp() {
       </div>
     </fieldset>
   )
+}
+
+export function Lights() {
+  useEffect(followLights, [])
+  return <div {...dusk()}><Sheet title={lampTitle.value} kind="lights"><Lamp /></Sheet></div>
 }

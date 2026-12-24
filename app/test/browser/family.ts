@@ -52,8 +52,8 @@ export async function kept(api: Api, ...kinds: Entry['kind'][]) {
   return entries.filter((one) => kinds.includes(one.kind) && !one.removed).sort((a, b) => b.at - a.at)
 }
 
-// The sheets come after Today. A phone that leaves the house or the page before that has none yet.
-const whole = ({ page }: Handset) => page.waitForFunction(() => ['js', 'css'].every((kind) => performance.getEntriesByType('resource').some(({ name }) => name.includes('/a/rest-') && name.endsWith(kind))))
+// The other parts of the app come after Today. A phone that leaves the house or the page before that has none yet.
+export const whole = ({ page }: Handset, ...parts: string[]) => page.waitForFunction((parts) => parts.every((part) => ['js', 'css'].every((kind) => performance.getEntriesByType('resource').some(({ name }) => name.includes(`/a/${part}-`) && name.endsWith(kind)))), ['everyone', ...parts])
 
 export async function family({ board, phone }: Kit, look: LookName = 'hills', shape?: Parameters<Kit['phone']>[0]) {
   const robin = await phone(shape)
@@ -84,7 +84,7 @@ export async function family({ board, phone }: Kit, look: LookName = 'hills', sh
     }, { look, told: JSON.stringify(readAlready) })
     await one.page.goto(home)
     await sees(one, /2 h 1\d min ago/)
-    await whole(one)
+    await whole(one, 'rest')
   }))
   return { robin, ash, api: first, ashApi: second }
 }

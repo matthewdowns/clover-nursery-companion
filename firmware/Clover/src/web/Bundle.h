@@ -11,7 +11,7 @@ struct BundleFile {
   bool fixed;         // Phones may keep it for a year: its name has a hash in it, or it looks for a newer one itself
   const uint8_t* data;
   uint32_t size;
-  const char* script; // The hash of the script inside a page, for its security policy, or nullptr
+  const char* script; // The hashes of what a page has inside it, a script and a map of its files, for its security policy, or nullptr
 };
 
 extern const BundleFile bundle[];

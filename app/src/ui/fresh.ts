@@ -7,15 +7,15 @@ import { place } from './route.ts'
 const [between, calm] = [600_000, 60_000]
 
 // Loads the page again, but only if Clover is there to give it: the browser's own error would take the place of the app.
-// Three times in ten minutes at most. If that didn't help, it could go round for ever.
+// Three times in ten minutes at most. If that didn't help, it could go round for ever. But whoever asks for it may always try.
 let asking = false
-export async function startAgain(may = () => true) {
+export async function startAgain(may = () => true, byHand = false) {
   const mark = 'clover.again'
   if (asking || !may()) return
   asking = true
   try {
     const times = (sessionStorage.getItem(mark) ?? '').split(' ').filter((one) => Date.now() - Number(one) < between)
-    if (times.length < 3 && (await fetch('/', { cache: 'no-cache' })).ok && may()) {
+    if ((byHand || times.length < 3) && (await fetch('/', { cache: 'no-cache' })).ok && may()) {
       sessionStorage.setItem(mark, [...times, Date.now()].join(' '))
       location.reload()
     }
@@ -36,7 +36,7 @@ export function arrived() {
 
 export function followPage() {
   // The files this page is made of. Their names change with what's in them. The demo has none.
-  const files = [...document.head.querySelectorAll<HTMLElement>('[src^="/a/"], [href^="/a/"], [data-href]')].map((one) => one.getAttribute('src') ?? one.getAttribute('href') ?? one.dataset.href!)
+  const files = document.head.innerHTML.match(/\/a\/[\w-]+\.\w+/g) ?? []
   if (!files.length) return
   let [looked, old] = [0, false]
   // Setup and a restore have more to lose: words half typed, or a file that's just being chosen in another app.

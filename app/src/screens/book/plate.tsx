@@ -51,8 +51,9 @@ export const drawings: Record<LookName, (ctx: Ctx, of: Plated, at: Room, air: Ai
   blocks: (ctx, { days, number, rows }, at, { ink }, come) => drawWeave(ctx, { ...at, rows, number, ink, days, come }),
 }
 
-// Every font that a drawing writes with. A canvas doesn't ask for them by itself.
-export const fontsReady = (...fonts: string[]) => Promise.all(fonts.map((one) => document.fonts.load(one))).catch(() => {})
+// Every font that a drawing writes these words with. A canvas doesn't ask for them by itself, and letters such as é have a file of
+// their own.
+export const fontsReady = (words: string, ...fonts: string[]) => Promise.all(fonts.map((one) => document.fonts.load(one, words))).catch(() => {})
 
 // Draws a few days in each frame, so that the phone can do other things in between. False if it was stopped.
 export async function slowly(drawing: Drawing, on: () => boolean): Promise<boolean> {
@@ -109,7 +110,7 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
       const on = () => mine === run
       const { offsetWidth: w, offsetHeight: h, width: before } = el
       if (!w || !h) return
-      if (look.value === 'blocks') await fontsReady(`700 condensed 40px ${numberFont}`)
+      if (look.value === 'blocks') await fontsReady('0', `700 condensed 40px ${numberFont}`)
       if (!on()) return
       const above = el.parentElement!.querySelector('header')?.offsetHeight ?? 0
       const draw = (to: HTMLCanvasElement, scale: number, come: Come) => {

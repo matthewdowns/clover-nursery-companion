@@ -1,7 +1,11 @@
-/* One font for each look, made by fonts/make.py. A phone only loads the one its look uses. */
+/* One font for each look, made by fonts/make.py. A phone only loads the one its look uses. Letters with accents have a file of
+   their own, for the names that people type: the app's own words have none. */
 @font-face { font-family: 'Instrument Serif'; src: url('./fonts/instrument-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url('./fonts/instrument-serif-accents.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+C0-D6, U+D8-F6, U+F8-24F, U+300-36F, U+1E00-1EFF; }
 @font-face { font-family: 'Nunito'; src: url('./fonts/nunito.woff2') format('woff2'); font-weight: 500 800; font-display: swap; }
+@font-face { font-family: 'Nunito'; src: url('./fonts/nunito-accents.woff2') format('woff2'); font-weight: 500 800; font-display: swap; unicode-range: U+C0-D6, U+D8-F6, U+F8-24F, U+300-36F, U+1E00-1EFF; }
 @font-face { font-family: 'Bricolage Grotesque'; src: url('./fonts/bricolage-grotesque.woff2') format('woff2'); font-weight: 500 700; font-stretch: 84% 100%; font-display: swap; }
+@font-face { font-family: 'Bricolage Grotesque'; src: url('./fonts/bricolage-grotesque-accents.woff2') format('woff2'); font-weight: 500 700; font-stretch: 84% 100%; font-display: swap; unicode-range: U+C0-D6, U+D8-F6, U+F8-24F, U+300-36F, U+1E00-1EFF; }
 
 /* Instrument Serif has no ½, and no letters such as ọ. The phone's serif lends them, as tall as the letters beside them. */
 @font-face { font-family: 'Instrument Serif Before'; src: local('TimesNewRomanPSMT'); size-adjust: 114%; }

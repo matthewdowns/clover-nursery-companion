@@ -14,7 +14,7 @@ import { posterFonts, typeset, type Poster } from './typeset.ts'
 
 // Undefined if it was stopped, because nobody waits for it anymore.
 export async function picture(poster: Poster, wide: number, ratio: number, on: () => boolean): Promise<Blob | undefined> {
-  await posterFonts()
+  await posterFonts(poster)
   const canvas = document.createElement('canvas')
   Object.assign(canvas, { width: wide, height: Math.round(wide * ratio) })
   const done = on() && await slowly(typeset(canvas.getContext('2d')!, poster, wide, ratio), on)

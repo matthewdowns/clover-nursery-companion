@@ -91,7 +91,7 @@ function begin(frame: HTMLIFrameElement, phone: Phone, inside: Document) {
   changes.observe(own, { attributeFilter: ['data-look', 'data-time', 'data-amber'] })
   changes.observe(tint, { attributes: true })
   phone.clover.entries.subscribe(() => draw(phone))
-  for (const one of document.fonts) one.load().catch(() => undefined) // Then the next look has its letters right away.
+  for (const one of document.fonts) if (/^U\+0-10FFFF$/i.test(one.unicodeRange)) one.load().catch(() => undefined) // Then the next look has its letters right away.
 }
 
 function turn(change: () => void, now = still()) {

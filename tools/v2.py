@@ -27,6 +27,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+import zlib
 from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -380,7 +381,7 @@ def bundle_source(folder):
              "namespace clover {", ""]
     table = []
     files = [(file, "/" + file.relative_to(root).as_posix()) for root in (folder, SETUP_PAGE)
-             for file in sorted(root.rglob("*")) if file.is_file() and file.suffix != ".map"]
+             for file in sorted(root.rglob("*")) if file.is_file() and file.suffix not in (".map", ".gz")]
     if len({path for _, path in files}) < len(files):
         sys.exit(f"{folder} has a file with the same name as one of the setup page's.")
     for file, path in files:
@@ -389,7 +390,7 @@ def bundle_source(folder):
         if not re.fullmatch(r"[A-Za-z0-9._/-]+", path):
             sys.exit(f"{file}: use only letters, digits, dots, dashes and underscores in names.")
         plain = file.read_bytes().replace(b"\r\n", b"\n") if file.suffix in TEXT else file.read_bytes()
-        packed = gzip.compress(plain, 9, mtime=0)
+        packed = packed_already(file, plain) or gzip.compress(plain, 9, mtime=0)
         tag = hashlib.sha256(plain).hexdigest()[:16]
         name = f"file{len(table)}"
         lines.append(f"static const uint8_t {name}[] = {{")
@@ -406,12 +407,21 @@ def bundle_source(folder):
     return "\n".join(lines)
 
 
+def packed_already(file, plain):
+    """The app's build compresses its files better than Python can, and leaves the result beside each one."""
+    try:
+        packed = file.with_name(file.name + ".gz").read_bytes()
+        return packed if gzip.decompress(packed) == plain else None
+    except (OSError, EOFError, zlib.error):
+        return None
+
+
 def script_hash(page):
-    """How a security policy names the one script that a page has inside it, or None."""
-    found = re.findall(rb"<script>(.*?)</script>", page, re.S)
-    if len(found) > 1:
-        sys.exit("Only one script may stand in a page. The others need files of their own.")
-    return f"'sha256-{base64.b64encode(hashlib.sha256(found[0]).digest()).decode()}'" if found else None
+    """How a security policy names the script that a page has inside it, and the map of its files, or None."""
+    found = re.findall(rb'<script( type="importmap")?>(.*?)</script>', page, re.S)
+    if len(found) > len({kind for kind, _ in found}):
+        sys.exit("Only one script and one map may stand in a page. The others need files of their own.")
+    return " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(words).digest()).decode()}'" for _, words in found) or None
 
 
 def bundle_tags(source):
@@ -442,7 +452,8 @@ def built_app():
         sys.exit("First the app has to be built, and that takes Node 24. Install it from https://nodejs.org and run this again.\n"
                  "The install page has a Clover with the app in it and needs nothing on this computer. See docs/v2/wiring.md.\n"
                  "With --stub, Clover has a page that only says it's running.")
-    if not (WEB_APP / "node_modules").is_dir():
+    tools = WEB_APP / "node_modules" / ".package-lock.json"  # npm writes it last.
+    if not tools.exists() or tools.stat().st_mtime_ns < parts[0].stat().st_mtime_ns:
         run(npm, "--prefix", WEB_APP, "ci", "--no-audit", "--no-fund")
     run(npm, "--prefix", WEB_APP, "run", "build")
     return made.parent

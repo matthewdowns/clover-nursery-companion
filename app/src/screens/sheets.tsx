@@ -1,12 +1,13 @@
-// Every sheet by its name, such as 'more' or 'amount/00000000000000a1'. These come with Today, and `rest.ts` has the others.
+// Every sheet by its name, such as 'more' or 'amount/00000000000000a1'. These come with Today, and `everyone.ts` and `rest.ts`
+// have the others.
 import { useEffect } from 'preact/hooks'
 import { may } from '../state.ts'
-import { rest } from '../ui/rest.ts'
+import { isWhole, sheetNamed } from '../ui/rest.ts'
 import { shut } from '../ui/route.ts'
 import { Amount, FirstFeed } from './feed.tsx'
 import { More } from './more.tsx'
 import { Fetching } from './opening.tsx'
-import type { Sheets } from './rest.ts'
+import type { Sheets } from './everyone.ts'
 
 export const sheets: Sheets = {
   more: More,
@@ -26,6 +27,6 @@ function Gone() {
 export function SheetNamed({ name }: { name: string }) {
   const [first = '', ...id] = name.split('/')
   const closed = may.value && !forHelpers.has(first) && !(first === 'lights' && may.value.has('lights'))
-  const One = (closed ? Gone : sheets[first]) ?? (rest.value ? rest.value.sheets[first] ?? Gone : Fetching)
-  return <One id={id.join('/')} />
+  const One = (closed ? Gone : sheets[first]) ?? sheetNamed(first) ?? (isWhole.value ? Gone : undefined)
+  return One ? <One id={id.join('/')} /> : <Fetching part={forHelpers.has(first) || first === 'lights' ? 'everyone' : 'rest'} />
 }

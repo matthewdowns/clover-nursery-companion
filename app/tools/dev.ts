@@ -39,8 +39,8 @@ createServer((from, to) => {
     return
   }
   // The same policy as the firmware's, so nothing works here that wouldn't there.
-  const script = extname(file) === '.html' && /<script>(.*?)<\/script>/s.exec(readFileSync(file, 'utf8'))?.[1]
-  const named = script ? `; script-src 'self' 'sha256-${createHash('sha256').update(script).digest('base64')}'` : ''
+  const within = extname(file) === '.html' ? [...readFileSync(file, 'utf8').matchAll(/<script(?: type="importmap")?>(.*?)<\/script>/gs)] : []
+  const named = within.length ? `; script-src 'self' ${within.map(([, script]) => `'sha256-${createHash('sha256').update(script!).digest('base64')}'`).join(' ')}` : ''
   to.writeHead(200, {
     'Content-Type': types[extname(file)] ?? 'application/octet-stream',
     'Cache-Control': 'no-store',

@@ -15,7 +15,7 @@ import { dayOf, daysOn, first, followDays, pages, pick, picked, room, today, tur
 import { nearest, page, passing } from './pages.tsx'
 import { Picked } from './picked.tsx'
 import { Search, startSearch } from './search.tsx'
-import type { Sheets } from '../rest.ts'
+import type { Sheets } from '../everyone.ts'
 
 const pictures = { hills: HillsDays, bloom: BloomDays, blocks: BlocksDays }
 
