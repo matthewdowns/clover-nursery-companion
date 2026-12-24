@@ -422,24 +422,24 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 **A timer is an entry with a start and no end,** stored on Clover. Phones only draw it, so closing the app, a flat battery or a restart loses nothing.
 
 - Either parent can start, stop, switch or fix it, from any phone.
-- One feed and one sleep can run at once for each child, and one pump. Starting a feed during a sleep asks nothing; the receipt offers "End the sleep too".
-- **While running:** *Stop* and *Switch* are in Today. Entry adds *Started earlier* and *Stopped earlier* (5, 10, 15 min, type it).
+- One feed and one sleep can run at once for each child, and one pump. Starting a feed during a sleep asks nothing; the receipt offers *End sleep*.
+- **While running:** *Stop* and *Switch* are in Today. Entry adds "It started" and "It ended", 5, 10 or 15 minutes ago, and a tap on a time types it.
 - **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
-- **Forgotten:** after 2 hours for a feed or pump and 14 hours for a sleep, on the next open: "Still feeding? Started 2 h ago." with *Yes*, *Ended about…* and *Remove*. Clover never ends a timer by itself.
+- **Forgotten:** after 1 hour for a feed or pump and 14 hours for a sleep, Today asks "Still feeding? Started 1 h ago." *Yes* keeps it quiet for 2 hours. *It ended* opens the entry, where its end can be set and *Remove* is. Clover never ends a timer by itself.
 - Elapsed time shows minutes, not seconds, counted by the clock from the start: at 12:43, a nap that began at 11:23 is 1 h 20 min, whatever the seconds say. The first minute lasts its 60 seconds.
 
 **"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
 
 1. Robin taps *Your turn* and can add one line: "Bottle's in the fridge door."
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, and until then Robin can take it back.
-3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day. It ends with *Got it*.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, for a day at most, and until then Robin can take it back.
+3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Got it*.
 4. Ash's flower brightens on the wall for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
 
-**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. Opened, it says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. "While you slept" opens the same page about the night.
+**While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. Opened, it says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
 
 ## Us
 
-A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing, it says "11 weeks of Wren".
+A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "11 weeks of Wren".
 
 - **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
 - **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and the flower glows for 4 seconds. "Ash's flower is glowing." is only said if the one on the wall does too. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
