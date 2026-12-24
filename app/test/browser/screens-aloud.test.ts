@@ -40,7 +40,8 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
   { state: 'empty', steps: [[(page) => page.getByRole('button', { name: /feed/i }).first().press('Enter'), /side/], [tap('Right'), /2:20 pm · Saved/]] },
   { address: 'entry/{breast}', steps: [[tap(/^Swap left and right/), 'Fed 21 min, both sides'], [tap('Delete'), 'Deleted'], [tap('Restore'), 'Fed 21 min, both sides']] },
   { address: 'first/{first}', steps: [[tap('Delete'), 'Deleted']] },
-  { address: 'first/{first}', steps: [[tell((demo) => demo.away(true))], [tap('Edit')], [tap('Save'), 'Not synced']] },
+  { address: 'first/{first}', steps: [[tell((demo) => demo.away(true))], [tap('Edit')], [(page) => page.getByRole('textbox').first().fill('Rolled over twice')], [tap('Save'), 'Not synced']] },
+  { address: 'first/{first}', steps: [[tap('Edit')], [tap('Save')]] }, // Nothing was changed, so nothing is sent.
   { address: 'entry/{diaper}', steps: [[tell((demo) => demo.away(true))], [tap('Dirty'), 'Dirty diaper', 'Not synced']] },
   { address: 'when/{diaper}/at', steps: [[tap('Previous day'), 'Monday, December 21']] },
   { address: 'growth/new', steps: [[tap('1'), '1 lb']] },
