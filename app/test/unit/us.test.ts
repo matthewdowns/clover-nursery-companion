@@ -99,7 +99,7 @@ test('a day later a turn has passed, and two days later a heart', () => {
 
 test('a heart never claims to be further than it is', () => {
   assert.equal(sentSmall({}, 'waiting', 'Ash'), 'Sending…')
-  assert.equal(sentSmall({ late: true }, 'waiting', 'Ash'), 'Not synced yet. Ash will get it when Clover is back online.')
+  assert.equal(sentSmall({ late: true }, 'waiting', 'Ash'), 'Not synced yet. Ash will get it when the Clover box is back online.')
   assert.equal(sentSmall({ late: true }, 'waiting', ''), 'Not synced yet')
   assert.equal(sentSmall({}, 'saved', 'Ash'), 'Sent to Ash')
   assert.equal(sentSmall({}, 'saved', 'Ash', 'Heart'), 'Heart sent to Ash', 'where a field with words that nobody sent stands above it')

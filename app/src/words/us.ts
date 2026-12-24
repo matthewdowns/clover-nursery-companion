@@ -74,7 +74,7 @@ interface Sending {
 export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | undefined, to: string, what = ''): string {
   if (wrong) return wrong
   if (save === 'notSaved') return 'Not saved. Try again.'
-  if (save === 'waiting') return late ? sentences('Not synced yet.', to && `${to} will get it when Clover is back online.`) : heart.leaving
+  if (save === 'waiting') return late ? sentences('Not synced yet.', to && `${to} will get it when the Clover box is back online.`) : heart.leaving
   const sent = `${what ? `${what} sent` : 'Sent'} to ${to}`
   return !to ? '' : glows ? `${sent}. The nursery lights glow in ${to.includes(' ') ? 'their colors' : `${to}’s color`} for a moment.` : save === 'saved' ? sent : ''
 }
