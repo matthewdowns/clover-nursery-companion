@@ -33,12 +33,14 @@ after(async () => {
 export class Road {
   to: () => number // The port that answers at Clover's address
   readonly asked: string[] = []
+  readonly carried: { path: string; bytes: number }[] = [] // Every answer, as many bytes as it had on the way
   cut = false
   // A file that doesn't arrive so many times, as when Clover has no connection left
   lost: { file: RegExp; times: number } | undefined
   // These wait on the way until it's decided what becomes of them.
   held: { file: RegExp; then: ((lost: boolean) => void)[] } | undefined
-  // Clover's page names its script so, as after an update. If it's gone, that's a page from before one, and comes only once.
+  // Clover's page names one of its scripts so, as after an update, and doesn't have what it was called before. If it's gone,
+  // that's a page from before one, and comes only once.
   script: { name: string; gone: boolean; was?: string } | undefined
   readonly #server: Server
   readonly #open = new Set<Socket>()
@@ -56,12 +58,14 @@ export class Road {
       const renamed = script && pathname === '/'
       if (renamed) delete headers['if-none-match']
       if (script?.gone) this.script = undefined
-      const path = (pathname === script?.name && script.was) || pathname
+      const kin = script && new RegExp(`${script.name.split('-')[0]}-\\w+\\.js`, 'g')
+      const isOld = script && pathname !== script.name && !pathname.startsWith('/a/app-') && kin!.test(pathname)
+      const path = isOld ? '/a/none' : (pathname === script?.name && script.was) || pathname
       const on = request({ host: '127.0.0.1', port: this.to(), method: ask.method, path: path + search, headers, agent: false }, (reply) => {
         if (renamed) {
           const parts: Buffer[] = []
           return void reply.on('data', (part) => parts.push(part)).on('end', () => {
-            const page = gunzipSync(Buffer.concat(parts)).toString().replaceAll(/\/a\/app-\w+\.js/g, (was) => {
+            const page = gunzipSync(Buffer.concat(parts)).toString().replaceAll(kin!, (was) => {
               script.was = was
               return script.name
             })
@@ -70,6 +74,9 @@ export class Road {
           })
         }
         answer.writeHead(reply.statusCode!, reply.rawHeaders)
+        const answered = { path: pathname, bytes: 0 }
+        this.carried.push(answered)
+        reply.on('data', (part: Buffer) => { answered.bytes += part.length })
         reply.on('error', () => answer.destroy())
         reply.pipe(answer)
       })
@@ -168,6 +175,11 @@ class Handset {
   // Everything asked of Clover since the last time, such as 'GET /api/v2/now'
   asked() {
     return this.#road.asked.splice(0)
+  }
+
+  // What this phone has downloaded since the last time, without what the API said. A file that it had already comes with 0 bytes.
+  loaded() {
+    return this.#road.carried.splice(0).filter(({ path }) => !path.startsWith('/api/'))
   }
 
   lose(file: RegExp, times: number) {

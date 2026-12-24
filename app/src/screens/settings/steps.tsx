@@ -1,23 +1,15 @@
 // What to do with a key: the steps in Shortcuts, on an Android phone, or for a script. What gets pasted there has a button
 // to copy it here.
-import { signal } from '@preact/signals'
 import { Fragment } from 'preact'
 import { useState } from 'preact/hooks'
 import { address, child, family } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { upper } from '../../words/entries.ts'
-import { keyWords } from '../../words/settings.ts'
 import { alsoText, askWords, forAndroid, forScripts, forShortcuts, forStickers, logWords, more, nextOne, nextSticker, olderPhones, readsAll, stepWords as words, type Step, type Word } from '../../words/steps.ts'
 import { Kept } from './line.tsx'
 import { askAt, logAt, readCommand, scriptCommand, stickerCommand } from './sums.ts'
-
-export const [siri, stickers, home] = keyWords.things
-export const thingOf = (name: string) => keyWords.things.find((one) => name.includes(one)) // Also when it's called "Siri in the kitchen"
-export const inSteps = (name: string) => [siri, stickers].includes(thingOf(name) as typeof siri)
-
-// Keys made since the app was opened, by the phone they stand for. Clover never says one again.
-export const fresh = signal<ReadonlyMap<number, string>>(new Map())
+import { inSteps, stickers, thingOf } from './who.ts'
 
 const Marked = ({ say }: { say: string }) => <>{say.split('*').map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>
 

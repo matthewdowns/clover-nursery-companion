@@ -1,7 +1,7 @@
 // Us: the two of you, and what you keep
 import type { ComponentType } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import type { Sheets } from '../rest.ts'
+import type { Sheets } from '../everyone.ts'
 import { Away } from './away.tsx'
 import { First } from './first.tsx'
 import { Heart } from './heart.tsx'

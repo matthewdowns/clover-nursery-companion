@@ -1,7 +1,7 @@
 // Clover itself: how it's doing, its Wi-Fi, copies of the log, and starting over. All of it is for parents.
 import { clover } from '../../state.ts'
 import { unready } from '../../words/data.ts'
-import type { Sheets } from '../rest.ts'
+import type { Sheets } from '../everyone.ts'
 import { CloverItself } from './clover.tsx'
 import { Data } from './data.tsx'
 import { Restore } from './restore.tsx'

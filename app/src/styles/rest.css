@@ -1,12 +1,6 @@
-/* Every screen but Today. It comes with their code: see ui/rest.ts */
+/* What only a parent sees after Today */
 @import './days.css';
 @import './book.css';
-@import './entry.css';
-@import './care.css';
-@import './room.css';
 @import './us.css';
 @import './us-pages.css';
 @import './settings.css';
-@import './data.css';
-@import './join.css';
-@import './helper.css';

@@ -7,14 +7,14 @@ import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { book } from '../../words/book.ts'
-import type { Sheets } from '../rest.ts'
+import type { Sheets } from '../everyone.ts'
+import { seldom } from '../later.tsx'
 import { justClosed } from './closing.tsx'
 import { Cover, useFirstDay } from './cover.tsx'
 import { KeepSheet } from './keep.tsx'
 import { MonthSheet } from './month.tsx'
 import { before, loadKept, monthAt, months } from './months.ts'
 import { PosterSheet } from './poster.tsx'
-import { PrintedSheet } from './printed.tsx'
 import { showing } from './shown.ts'
 import { EarlySpread, MonthSpread, YearSpread } from './spread.tsx'
 import { CoverSheet } from './whole.tsx'
@@ -78,5 +78,5 @@ export const bookSheets: Sheets = {
   month: forParents(MonthSheet, (id) => !!monthAt(parseInt(id))),
   poster: forParents(PosterSheet, (id) => !!showing(id)),
   keep: forParents(KeepSheet),
-  printed: forParents(PrintedSheet, () => months.value.length > 0),
+  printed: forParents(seldom('PrintedSheet'), () => months.value.length > 0),
 }

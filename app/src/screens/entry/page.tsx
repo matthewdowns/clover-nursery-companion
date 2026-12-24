@@ -6,7 +6,7 @@ import { clover, items, local, may, me, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { ItsChild } from '../../ui/its.tsx'
 import { rest as pause } from '../../ui/press.ts'
-import { rest as everything } from '../../ui/rest.ts'
+import { sheetNamed } from '../../ui/rest.ts'
 import { open, shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { titleInside } from '../../words/entries.ts'
@@ -60,7 +60,7 @@ const own: Partial<Record<Kind, string>> = {
 
 export function EntrySheet({ id }: { id: string }) {
   const known = useEntry(id)
-  const Own = known.seen && everything.value?.sheets[own[known.seen.entry.kind] ?? '']
+  const Own = known.seen && sheetNamed(own[known.seen.entry.kind] ?? '')
   return Own ? <Own id={id} /> : <General id={id} known={known} />
 }
 

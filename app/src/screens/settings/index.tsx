@@ -3,12 +3,12 @@ import type { ComponentType } from 'preact'
 import { useEffect } from 'preact/hooks'
 import { may } from '../../state.ts'
 import { shut, swap } from '../../ui/route.ts'
-import type { Sheets } from '../rest.ts'
+import type { Sheets } from '../everyone.ts'
+import { seldom } from '../later.tsx'
 import { Contacts } from './contacts.tsx'
 import { Family } from './family.tsx'
 import { First } from './first.tsx'
 import { How } from './how.tsx'
-import { Key } from './keys.tsx'
 import { Lights } from './lights.tsx'
 import { Look } from './look.tsx'
 import { Own } from './own.tsx'
@@ -18,7 +18,7 @@ import { Sensor } from './sensor.tsx'
 import { Track } from './track.tsx'
 
 const pages: Record<string, ComponentType<{ of: string }>> = {
-  '': First, family: Family, contacts: Contacts, how: How, people: People, person: PersonPage, track: Track, own: Own, look: Look, lights: Lights, sensor: Sensor, key: Key,
+  '': First, family: Family, contacts: Contacts, how: How, people: People, person: PersonPage, track: Track, own: Own, look: Look, lights: Lights, sensor: Sensor, key: seldom('Key'),
 }
 const elsewhere = ['clover', 'data']
 

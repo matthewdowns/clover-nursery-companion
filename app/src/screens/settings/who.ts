@@ -2,7 +2,7 @@
 import { computed, effect, signal } from '@preact/signals'
 import type { PhoneInList } from '../../core/index.ts'
 import { clover, keep, local, me, now, people, recall } from '../../state.ts'
-import { seenSay } from '../../words/settings.ts'
+import { keyWords, seenSay } from '../../words/settings.ts'
 import { when } from '../../words/time.ts'
 import type { Health } from '../data/health.ts'
 import { access } from '../join/asking.ts'
@@ -33,6 +33,13 @@ effect(() => {
 })
 
 export const keys = computed(() => phones.value.filter((one) => one.role === 'key'))
+export const [siri, stickers, home] = keyWords.things
+export const thingOf = (name: string) => keyWords.things.find((one) => name.includes(one)) // Also when it's called "Siri in the kitchen"
+export const inSteps = (name: string) => [siri, stickers].includes(thingOf(name) as typeof siri)
+// Keys made since the app was opened, by the phone they stand for. Clover never says one again.
+export const fresh = signal<ReadonlyMap<number, string>>(new Map())
+export const isBegun = (one: PhoneInList) => one.seen === null && fresh.value.has(one.phone) && inSteps(one.name)
+
 // The one that says best how things are comes first: one that has access, then a code nobody has used, then what's over.
 const rank = ({ ended, waiting }: PhoneInList) => (ended ? 2 : waiting ? 1 : 0)
 export const phonesOf = (person: number) => phones.value.filter((one) => one.person === person && one.role !== 'key')

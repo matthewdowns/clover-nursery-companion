@@ -4,17 +4,12 @@ import { flowers } from '../../state.ts'
 import { columns } from '../../ui/columns.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import type { Sheets } from '../rest.ts'
+import type { Sheets } from '../everyone.ts'
 import { Air } from './air.tsx'
 import { followLights, isHeard } from './lamp.ts'
-import { dusk, Lamp, lampTitle, Strip } from './lights.tsx'
+import { dusk, Lamp, lampTitle, Lights, Strip } from './lights.tsx'
 import { AirList } from './list.tsx'
 import { airless, airSentence, airTitle } from './reading.ts'
-
-function Lights() {
-  useEffect(followLights, [])
-  return <div {...dusk()}><Sheet title={lampTitle.value} kind="lights"><Lamp /></Sheet></div>
-}
 
 function Room() {
   // On a wide screen it's already there, as a column.
@@ -42,4 +37,4 @@ export function RoomColumn() {
   )
 }
 
-export const roomSheets: Sheets = { room: Room, lights: Lights, air: AirList }
+export const roomSheets: Sheets = { room: Room, air: AirList }

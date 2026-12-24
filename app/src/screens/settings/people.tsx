@@ -8,9 +8,8 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { keyWords, pages, people as words, together, untilSay } from '../../words/settings.ts'
 import { lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
-import { isBegun } from './keys.tsx'
 import { Line } from './line.tsx'
-import { askBegan, helpers, isHere, keys, parents, phonesOf, seen, without } from './who.ts'
+import { askBegan, helpers, isBegun, isHere, keys, parents, phonesOf, seen, without } from './who.ts'
 
 const often = 30_000 // Milliseconds
 

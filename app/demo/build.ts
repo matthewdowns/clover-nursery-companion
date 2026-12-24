@@ -15,10 +15,11 @@ const readable = process.argv.includes('--readable')
 const out = process.argv.slice(2).find((one) => !one.startsWith('--')) ?? 'build/demo.html'
 const root = fileURLToPath(new URL('..', import.meta.url))
 
+const later = ['everyone', 'rest', 'helper'] // As the app's page has them
 const first = existsSync(join(root, 'src/first.ts')) ? ['src/first.ts'] : []
 const { outputFiles } = await esbuild.build({
   absWorkingDir: root,
-  entryPoints: ['demo/main.ts', 'src/styles/style.css', 'src/styles/rest.css', ...first],
+  entryPoints: ['demo/main.ts', 'src/styles/style.css', ...later.map((name) => `src/styles/${name}.css`), ...first],
   bundle: true, write: false, outdir: 'build', format: 'iife', minify: !readable, legalComments: 'none', logLevel: 'warning',
   target: ['safari16.4', 'chrome111'], jsx: 'automatic', jsxImportSource: 'preact',
   loader: { '.woff2': 'dataurl' },
@@ -27,7 +28,7 @@ const built = (name: string) => outputFiles.find((one) => one.path.endsWith(name
 // As small as the app itself, so that the tests of the demo try what phones get
 const scripts = new Map(await Promise.all(['main.js', ...(first.length ? ['first.js'] : [])].map(async (name) => [name, readable ? built(name) : await smaller(built(name), false)] as const)))
 const script = (name: string) => `<script>${scripts.get(name)!.replaceAll('</script', '<\\/script')}</script>\n`
-const style = `<style>${(built('style.css') + built('rest.css')).replaceAll('</style', '<\\/style')}</style>\n${first.length ? script('first.js') : ''}`
+const style = `<style>${(['style', ...later].map((name) => built(`/${name}.css`)).join('')).replaceAll('</style', '<\\/style')}</style>\n${first.length ? script('first.js') : ''}`
 
 // The app's own page, without what it would ask a server for
 const page = (await readFile(join(root, 'src/index.html'), 'utf8'))

@@ -10,7 +10,10 @@ import { smaller, zip } from './pack.ts'
 export const root = fileURLToPath(new URL('..', import.meta.url))
 export const dist = join(root, 'dist')
 
-const entries = { app: 'src/main.tsx', first: 'src/first.ts', style: 'src/styles/style.css', rest: 'src/styles/rest.css' }
+const entries = {
+  app: 'src/main.tsx', first: 'src/first.ts',
+  style: 'src/styles/style.css', everyone: 'src/styles/everyone.css', rest: 'src/styles/rest.css', helper: 'src/styles/helper.css',
+}
 // The later parts say that they come after `app.tsx`. In the app that's all of `main.tsx`, and then the page waits for one script,
 // not for one that asks for another. The demo has a main file of its own.
 const oneScript: esbuild.Plugin = {
@@ -51,12 +54,28 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
     path, entryPoint, imports, file: result.outputFiles.find((one) => one.path.replaceAll('\\', '/').endsWith(path))!,
   }))
   const isScript = ({ path, entryPoint }: { path: string; entryPoint?: string | undefined }) => path.endsWith('.js') && entryPoint !== entries.first
-  // What two parts share has no name of its own, so it goes by the parts that use it.
-  const scripts = outputs.filter(isScript).filter((one) => !(one.entryPoint === entries.app && one.imports.length))
-  const users = (path: string) => scripts.flatMap(({ entryPoint, imports }) => (entryPoint && imports.some((to) => to.path === path && to.kind === 'import-statement') ? [parse(entryPoint).name] : [])).sort()
-  const has = (path: string, source: string) => source in result.metafile.outputs[path]!.inputs
-  const names = new Map(scripts.map(({ path, entryPoint }) => [path, entryPoint ? parse(entryPoint).name : has(path, entries.app) ? 'app' : users(path).join('-')]))
-  if (new Set(names.values()).size < names.size) throw new Error(`Two scripts have one name: ${[...names.values()].join(', ')}`)
+  // Where parts share something, esbuild makes one file of what they share, and leaves of a part that's all in there only its list
+  // of exports. That list goes to the end of the shared file then, which takes the part's name. So phones ask for one file less.
+  const scripts = outputs.filter(isScript).map(({ path, entryPoint, imports, file }) => ({ path, entryPoint, code: file.text.trim(), needs: imports.flatMap((one) => (one.external ? [] : [one.path])) }))
+  const names = new Map<string, string>()
+  const own = scripts.filter(({ path, entryPoint, code, needs }) => {
+    if (!entryPoint) return true
+    const name = entryPoint === entries.app ? 'app' : parse(entryPoint).name
+    const home = scripts.find((one) => !one.entryPoint && entryPoint in result.metafile.outputs[one.path]!.inputs)
+    names.set(path, name)
+    if (!home) return true
+    names.set(home.path, name)
+    const listed = /^(?:import"[^"]+";)*(?:import{([^}]+)}from"[^"]+";(?:import"[^"]+";)*export{([^}]+)};)?$/.exec(code)
+    const last = /export{([^}]+)};$/.exec(home.code)
+    if (!listed || !last || needs.some((one) => one !== home.path && !home.needs.includes(one))) throw new Error(`${path} has more in it than its exports`)
+    const pairs = (words = '') => words.split(',').filter(Boolean).map((one) => one.split(' as ') as [string, string?]).map(([from, to = from]) => [from, to] as const)
+    const inside = new Map(pairs(last[1]).map(([from, to]) => [to, from])), here = new Map(pairs(listed[1]).map(([from, to]) => [to, from]))
+    const more = pairs(listed[2]).map(([from, to]) => `,${inside.get(here.get(from)!)!} as ${to}`)
+    home.code = home.code.replace(/};$/, `${more.join('')}};`)
+    return false
+  })
+  const unnamed = own.filter(({ path }) => !names.has(path))
+  if (unnamed.length) throw new Error(`Some parts share what's in no file with a name. Import it in everyone.ts or rest.ts: ${unnamed.flatMap(({ path }) => Object.keys(result.metafile.outputs[path]!.inputs)).join(', ')}`)
 
   const kept = (name: string, end: string, what: string) => {
     const path = `/a/${name}-${createHash('sha256').update(what).digest('hex').slice(0, 10)}${end}`
@@ -64,9 +83,9 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
     return path
   }
   const map: Record<string, string> = {}
-  for (const { path, imports, file } of scripts) {
-    let code = packed ? await smaller(file.text) : file.text.trim()
-    for (const to of new Set(imports.filter((one) => !one.external).map((one) => one.path))) {
+  for (const { path, code: made, needs } of own) {
+    let code = packed ? await smaller(made) : made
+    for (const to of new Set(needs)) {
       const parts = code.split(`"./${basename(to)}"`)
       if (parts.length < 2) throw new Error(`${path} doesn't name ${to}`)
       code = parts.join(`"${names.get(to)}"`)
@@ -74,7 +93,7 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
     map[names.get(path)!] = kept(names.get(path)!, '.js', code)
   }
   const of = (entry: string) => outputs.find((one) => one.entryPoint === entry)!
-  const style = (entry: string) => kept(basename(of(entry).path, '.css'), '.css', of(entry).file.text.trim())
+  const styles = outputs.filter(({ path }) => path.endsWith('.css')).map(({ path, file }) => [basename(path), kept(basename(path, '.css'), '.css', file.text.trim())] as const)
   for (const { path, file } of outputs) if (path.endsWith('.woff2')) files.set(path.replace('dist', ''), file.contents)
 
   // The first script goes into the page itself: it helps when a file got lost, so it can't be one. Clover's security policy
@@ -83,8 +102,7 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
   if (/<\/script|<!--/i.test(within)) throw new Error('first.ts has something in it that would end its element')
   files.set('/index.html', lines(await readFile(join(root, 'src/index.html'), 'utf8'))
     .replace('<!-- map -->', () => `<script type="importmap">${JSON.stringify({ imports: map })}</script>`)
-    .replace('/style.css', style(entries.style))
-    .replace('/rest.css', style(entries.rest))
+    .replace(/(?<=ref="\/)[a-z]+\.css/g, (name) => new Map(styles).get(name)!.slice(1))
     .replace('<script src="/first.js"></script>', () => `<script>${within}</script>`)
     .replace('/main.js', map.app!))
 
