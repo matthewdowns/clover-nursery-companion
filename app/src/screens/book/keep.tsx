@@ -5,14 +5,14 @@ import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { book, noPicture } from '../../words/book.ts'
+import { book, noPicture, ofWhom } from '../../words/book.ts'
 import { controls } from '../../words/controls.ts'
 import { longDate } from '../../words/time.ts'
 import { rewrite, takeAway } from '../care/acts.ts'
 import { dateOf, numberOf } from '../days/calendar.ts'
 import { today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
-import { keptOn } from './months.ts'
+import { keptOn, whose } from './months.ts'
 import { isDay } from './pages.ts'
 import { Proof } from './plate.tsx'
 import { Unsent, Wrong } from './saved.tsx'
@@ -39,7 +39,7 @@ export function KeepSheet({ id }: { id: string }) {
     shut()
   }
   return (
-    <Sheet title={book.aDay} foot={entry
+    <Sheet title={ofWhom(whose.value, book.aDay)} foot={entry
       ? <button class="quiet" onClick={() => { halfway.set(n, entry.d.text ?? ''); void takeAway(entry); shut() }}>{book.takeAway}</button>
       : <button class="wide chief" disabled={!shown.plated?.days.length} onClick={keep}>{book.add}</button>}>
       <div class="turns which-day">
@@ -49,7 +49,7 @@ export function KeepSheet({ id }: { id: string }) {
       </div>
       {shown.plated?.days.length === 0
         ? <p class="aside">{shown.all ? noPicture('day') : book.away}</p>
-        : <Proof of={shown.plated} what={dateOf(n)} span={shown.hours} />}
+        : <><p class="aside">{book.drawnFrom}</p><Proof of={shown.plated} what={dateOf(n)} span={shown.hours} /></>}
       <Field
         long key={entry?.id ?? n} name={book.oneLine} value={(entry ? entry.d.text : halfway.get(n)) ?? ''} most={100}
         onType={(words) => halfway.set(n, words)} onSave={(words) => { if (entry) void rewrite(entry, { d: { text: words || null } }) }}

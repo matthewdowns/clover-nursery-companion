@@ -715,15 +715,15 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 A page for each month, newest first, in the large letters of the phone's look. It's made like a printed book: one strong picture on each page, and quiet paper under it. A page has one button, at its end. Its name with the arrow leads to the same place, and so does a tap anywhere on it. Only a photo opens by itself. Only parents see it.
 
-**The cover** is cloth in the look's colour, with Wren's name, "Born October 5, 2026", and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip, and a line under the cover says so: "The cover shows the first full day you logged". Then there are two buttons, *Add to month 3* and *Edit cover or print book*.
+**The cover** is cloth in the look's colour, with Wren's name, "Born October 5, 2026", and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip, and a line under the cover says so: "The cover shows the first full day you logged". Then there are two buttons, *Add note, photo or letter* and *Edit cover or print book*. With twins every page names the child: "Wren, month 3".
 
 **A month's page,** starting on the day of the month Wren was born. It's called "Month 3", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest. After a birth in the small hours, before the family's day begins, the first page also has what was saved on the day before.
 
-1. The picture: every day of the month in this phone's look, with the month's name, its dates and a key: "Each ridge is a day", with the marks for "Awake" and "Feed"
+1. The picture: every day of the month in this phone's look, with the month's name, its dates and a key: "Each row of hills is a day", with the marks for "Awake" and "Feed"
 2. The family's note for the month, up to 2,000 characters, and "Written by Robin" if there are two parents. Once the month is over, a ruled line stands there until they write one: "Add a note for month 3". If both parents write one at the same time, both stay
 3. Milestones, newest first
-4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
-5. Pictures of single days, each with its date and hours: "December 18, 6 am to 6 am". Bloom writes "noon" and "midnight" on the flower, because it goes around once a day, and the one on Today twice
+4. Letters written that month, so that whoever saves one finds it there at once. One that waits says when it opens, "Letter to Wren: From Robin, opens October 5, 2044", and isn't printed before. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
+5. Drawings of single days, each with its date and hours: "Drawing of December 18, 6 am to 6 am". Bloom writes "noon" and "midnight" on the flower, because it goes around once a day, and the one on Today twice
 6. Up to 6 photos on this phone, first of all those with a caption, and "1 more photo on Robin's phone". A photo that was added to a milestone stands for it, with its title
 7. "9 baths, 23 walks and 2 new foods in month 3: pear and oats". Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
 
@@ -735,15 +735,15 @@ A page for each month, newest first, in the large letters of the phone's look. I
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add to month 1*.
+A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add note, photo or milestone*. A letter is dated today, so only this month has it.
 
 | Keepsake | What it is |
 | --- | --- |
 | **Milestones** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
 | **Letters** | [To Wren or to each other](#family), up to 2,000 characters. Opens on a date, at an age, tonight, or right away. Anyone in the family can open one for a child early. One for the other parent is hidden from them until it opens |
 | **Hearts** | One tap in Family, with an optional message of 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
-| **Picture of a day** | Any day's picture, with a caption of up to 100 characters, or without one |
-| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, the picture of a day or a letter to a child. Never a care entry |
+| **Drawing of a day** | Any day's sleep and feeds, drawn as in Days, with a caption of up to 100 characters, or without one |
+| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, the drawing of a day or a letter to a child. Never a care entry |
 | **First year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed Book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
@@ -756,7 +756,7 @@ A day without a feed or a sleep is left out. The key is on each month and at the
 | A month from before Clover | Its name, and whatever was kept in it |
 | Something kept from before the birth | A last page, "Before birth" |
 | Ages and milestones are hidden | No cover and no page: "The baby book is hidden. Robin hid it together with ages and milestones, on all phones. Nothing is deleted." A parent can tap *Show again on all phones* |
-| Nothing was put in it yet | Under the cover: "Photos, letters and milestones you save appear here, with a picture of each month" |
+| Nothing was put in it yet | Under the cover: "Photos, letters and milestones you save appear here, with a drawing of each month" |
 | Clover is offline | What the phone has, and "The Clover box is offline. Some entries may be missing." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 
@@ -765,14 +765,14 @@ A day without a feed or a sleep is left out. The key is on each month and at the
 | Address | What it is |
 | --- | --- |
 | `cover` | The dedication, and the way to the first year and the printed Book |
-| `month/3`, `month/3/line` | A page to work on, or straight to its note: the picture, the note, *Milestone*, *Photo* and *Picture of a day* under "Add to the baby book", and what's in it. A month without a picture says why: "No feeds or sleep were logged in month 2, so there's no picture". `month/0` is the time before the birth |
-| `poster/3`, `poster/year`, `poster/2026-12-18` | A month, the first year or a single day as a picture to save or print |
-| `keep/2026-12-18` | *Add to the baby book* or *Remove from the baby book*, and the caption. From the end of the day's page in Days, *Add this day's picture to the baby book*, or from a month's page |
+| `month/3`, `month/3/line` | A page to work on, or straight to its note: the picture, the note, *Milestone*, *Photo*, *Letter* and *Drawing of a day* under "Add to the baby book", and what's in it. A month without a drawing says why: "No feeds or sleep were logged in month 2, so there's no drawing". `month/0` is the time before the birth |
+| `poster/3`, `poster/year`, `poster/2026-12-18` | A month, the first year or a single day as a drawing to save or print |
+| `keep/2026-12-18` | *Add to the baby book* or *Remove from the baby book*, and the caption. "Drawn from the day's sleep and feeds" says what it is, because a "picture" was taken for a photo. From the end of the day's page in Days, *Add a drawing of this day to the baby book*, or from a month's page |
 | `printed` | The printed Book |
 
 **Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day. It says whose it is, from when to when, and how to read it: "Wren, December 5 to December 22, 2026. Each row is a day. Long blocks are sleep, and short ones are feeds." A month that isn't over ends there with the last day in its picture.
 
-- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To save it to your photos, press and hold the picture".
+- A plain HTTP page has no share sheet. *Save drawing* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To save it to your photos, press and hold the drawing".
 - *Print* opens the phone's own print dialog. For the printed Book, the iPhone's Home Screen app adds "If no printer is listed, open Clover in Safari and print from there".
 - A printed page is 182 mm wide, and at most 264 mm high on A4 and 240 mm on Letter. Safari enlarges every page to the width of the paper, so less fits on Letter than its size suggests.
 - No picture, letter or graph is cut in half. This is checked in Chrome and in the Mac's own WebKit.

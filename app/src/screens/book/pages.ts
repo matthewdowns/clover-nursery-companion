@@ -50,7 +50,7 @@ export interface Inside {
   lines: Entry<'month'>[]
   firsts: Entry<'first'>[]
   days: Entry<'pressed'>[]
-  letters: { letter: Entry<'letter'>; opened: number }[]
+  letters: { letter: Entry<'letter'>; waits: boolean }[] // One that waits for its day only says when that is.
   photos: Entry<'photo'>[]
 }
 export const isEmpty = (inside: Inside) => Object.values(inside).every((one) => !one.length)
@@ -59,7 +59,7 @@ export interface Around {
   now: number
   dayNumber: (utc: number) => number
 }
-// A letter goes on the page of the month in which it opened.
+// A letter goes on the page of the month in which it was written, so that whoever saves one finds it there at once.
 export function pageOf(month: Month, all: readonly Entry[], { now, dayNumber }: Around): Inside {
   // Whoever was born in the small hours came on the family's day before, and the month before ends there.
   const [from, to] = month.n ? [month.from - (month.n === 1 ? 1 : 0), month.to] : [-Infinity, month.to - 1]
@@ -69,9 +69,7 @@ export function pageOf(month: Month, all: readonly Entry[], { now, dayNumber }: 
     lines: only(all, 'month').filter((one) => one.d.month === key && one.d.text),
     firsts: only(all, 'first').filter((one) => one.d.title && its(one.at)),
     days: only(all, 'pressed').filter((one) => its(one.at)),
-    letters: only(all, 'letter')
-      .map((letter) => ({ letter, opened: letter.d.openedAt ?? Math.max(letter.at, letter.d.opens ?? 0) }))
-      .filter(({ opened }) => opened <= now && its(opened)),
+    letters: only(all, 'letter').filter((one) => its(one.at)).map((letter) => ({ letter, waits: !letter.d.openedAt && (letter.d.opens ?? 0) > now })),
     photos: only(all, 'photo').filter((one) => one.d.file && its(one.at)),
   }
 }

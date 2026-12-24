@@ -7,7 +7,7 @@ import type { Between, Ready } from '../day/us.ts'
 import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
 import { handOff, heartFor } from './more.ts'
-import { age, ageAt, clockTime, fullDate, many, shortDate, when, type Local, type Piece } from './time.ts'
+import { age, ageAt, clockTime, fullDate, many, shortDate, tied, when, type Local, type Piece } from './time.ts'
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
 export const us = {
@@ -176,7 +176,7 @@ export const letter = {
   dear: (name: string) => `Dear ${name || 'baby'},`,
   to: (name: string) => `To ${name || 'baby'}`,
   from: (name: string) => (name ? `Letter from ${name}` : 'Letter'),
-  forName: (name: string) => `Letter for ${name || 'baby'}`,
+  forName: (name: string) => `Letter to ${name || 'baby'}`,
   canRead: (name: string) => `${name} can read it now`,
   opened: (at: string) => `Opened ${lower(at)}`,
 } as const
@@ -212,7 +212,7 @@ export function savedWords(save: SaveState | undefined, late: boolean, { big, sm
 // How a letter is listed: by whom it's for while it waits, and by how it begins once it's read
 export function letterRow({ at, d: { text = '', to, opens = 0 } }: Entry<'letter'>, folded: boolean, by: string, now: number, local: Local): Lines {
   if (folded) {
-    const when = opens <= now ? 'Ready to open' : `Opens ${opens - now < 86_400 ? `at ${clockTime(opens, local)}` : fullDate(opens, local)}`
+    const when = opens <= now ? 'Ready to open' : `Opens ${opens - now < 86_400 ? `at ${clockTime(opens, local)}` : tied(fullDate(opens, local))}`
     return { big: letter.forName(to ?? ''), small: by ? `From ${by}, ${lower(when)}` : when }
   }
   const begins = text.trim().replace(/\s+/g, ' ')

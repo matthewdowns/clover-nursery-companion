@@ -5,18 +5,19 @@ import { useLayoutEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { turnOf } from '../../look/bouquet.ts'
 import { skyBehind } from '../../look/range.ts'
-import { clover, local, look, nameOf, people } from '../../state.ts'
+import { clover, local, look, nameOf, now, people } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Means } from '../../ui/means.tsx'
 import { holder, Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import * as words from '../../words/book.ts'
 import { monthDay, tied, type Local } from '../../words/time.ts'
+import { letterRow } from '../../words/us.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber } from '../days/model.ts'
 import { Asks } from './closing.tsx'
-import { chosenPhotos, gladOf, insideOf, isHere } from './months.ts'
-import { isEmpty, type Month } from './pages.ts'
+import { chosenPhotos, gladOf, insideOf, isHere, whose } from './months.ts'
+import { isEmpty, type Inside, type Month } from './pages.ts'
 import { Plate, useNear } from './plate.tsx'
 import { useStretches } from './read.ts'
 import { useShown, type Shown } from './shown.ts'
@@ -27,7 +28,7 @@ const Title = ({ shown, month, near, comes = false, onClick }: { shown: Shown; m
   <div class="plate" style={{ '--behind': skyBehind(month), '--turn': turnOf(month) }}>
     {shown.plated?.days.length !== 0 && <Plate of={shown.plated} near={near} comes={comes} />}
     <header>
-      <h2><button onClick={onClick}>{shown.title}<Icon name="later" size={24} /></button></h2>
+      <h2><button onClick={onClick}>{words.ofWhom(whose.value, shown.title)}<Icon name="later" size={24} /></button></h2>
       <p>{shown.dates}</p>
       {shown.plated?.days.length !== 0 && <Means each={words.each[look.value]} />}
     </header>
@@ -40,12 +41,17 @@ function KeptDay({ day, near }: { day: Entry<'pressed'>; near: boolean }) {
   return (
     <figure>
       {plated?.days.length !== 0 && <Plate of={plated} near={near} />}
-      <figcaption>{day.d.text && <b>{day.d.text}</b>} <span>{onDay(day.at)}{shown?.hours && !!plated?.days.length && `, ${tied(shown.hours)}`}</span></figcaption>
+      <figcaption>{day.d.text && <b>{day.d.text}</b>} <span>{words.drawingOf(tied(onDay(day.at)))}{shown?.hours && !!plated?.days.length && `, ${tied(shown.hours)}`}</span></figcaption>
     </figure>
   )
 }
 
-const Line = ({ name, at }: { name: ComponentChildren; at: number }) => <li><b>{name}</b> <span>{onDay(at)}</span></li>
+const Line = ({ name, when }: { name: ComponentChildren; when: string }) => <li><b>{name}</b> <span>{when}</span></li>
+// One that waits is there too, with the day it opens.
+function LetterLine({ letter, waits }: Inside['letters'][number]) {
+  const { big, small = '' } = letterRow(letter, true, nameOf(letter.by), now.value, local.value)
+  return waits ? <Line name={big} when={small} /> : <Line name={words.book.letter(nameOf(letter.by))} when={onDay(letter.at)} />
+}
 
 interface KeepsProps {
   month: Month
@@ -80,15 +86,15 @@ function Keeps({ month, near = false, glad, away, bare, ruled }: KeepsProps) {
       {nothing ? <p>{words.book.nothingYet}</p> : ruled && !lines.length && <p class="ruled">{words.closingLine(month.n)}</p>}
       {told.length + letters.length > 0 && (
         <ul class="chronicle">
-          {told.map((one) => <Line key={one.id} name={one.d.title} at={one.at} />)}
-          {letters.map(({ letter, opened }) => <Line key={letter.id} name={words.book.letter(nameOf(letter.by))} at={opened} />)}
+          {told.map((one) => <Line key={one.id} name={one.d.title} when={onDay(one.at)} />)}
+          {letters.map((one) => <LetterLine key={one.letter.id} {...one} />)}
         </ul>
       )}
       {days.length > 0 && <div class="specimens">{days.map((one) => <KeptDay key={one.id} day={one} near={near} />)}</div>}
       {shots.length > 0 && <div class="shots">{shots.map(({ photo, words: under, first }, i) => <figure key={photo.id} data-photo={photo.id}><Photo large={near && !i && shots.length % 2 > 0} name={photo.d.file!} by={photo.by} text={photo.d.text} /><figcaption>{under && <b>{under}</b>} <span>{onDay((first ?? photo).at)}</span></figcaption></figure>)}</div>}
       {elsewhere.length > 0 && <p>{words.photosElsewhere(elsewhere.length, holder(elsewhere[0]!.by))}</p>}
       {glad && <p>{glad}</p>}
-      <div class="chips"><button>{empty ? words.addTo(month.n) : words.edit(month.n)}</button></div>
+      <div class="chips"><button>{empty ? words.addThings(!month.over) : words.edit(month.n)}</button></div>
     </div>
   )
 }
@@ -125,7 +131,7 @@ export function EarlySpread({ month }: { month: Month }) {
   if (isEmpty(insideOf(month))) return null
   return (
     <section class="spread">
-      <div class="plate"><header><h2><button onClick={() => open('month/0')}>{words.monthTitle(0)}<Icon name="later" size={24} /></button></h2></header></div>
+      <div class="plate"><header><h2><button onClick={() => open('month/0')}>{words.ofWhom(whose.value, words.monthTitle(0))}<Icon name="later" size={24} /></button></h2></header></div>
       <Keeps month={month} />
     </section>
   )

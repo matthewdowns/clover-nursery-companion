@@ -82,7 +82,7 @@ test('whoever took over still sees from whom, and when', () => {
 test('a letter to you that nobody has opened says who it’s from, and one to a child who it’s for', () => {
   const [mine, wrens] = [entry('letter', now - 7 * 24 * hour, { to: 'Robin', opens: now - 7 * 24 * hour }), entry('letter', now - hour, { to: 'Wren', opens: now - hour })]
   assert.deepEqual(arrivedWords(mine, 'Ash', true, now, us), { big: 'Letter from Ash', small: 'Dec 15, 2:00 pm, not opened yet' })
-  assert.deepEqual(arrivedWords(wrens, 'Ash', false, now, us), { big: 'Letter for Wren', small: 'From Ash, ready to open' })
+  assert.deepEqual(arrivedWords(wrens, 'Ash', false, now, us), { big: 'Letter to Wren', small: 'From Ash, ready to open' })
 })
 
 test('a heart that wasn’t shown yet says that it’s new', () => {
@@ -259,7 +259,7 @@ test('and the words say it plainly', () => {
   assert.equal(words('date', 0).big, 'Choose a date in the future')
   assert.deepEqual(words('now', 0), { big: 'Opens now', small: 'Everyone in the family can read it' })
   assert.deepEqual(words('now', 0, { to: 'Ash', child: undefined }), { big: 'Opens now', small: 'Ash will see it in the app' })
-  assert.equal(words(undefined, 0).big, 'Letter for Wren')
+  assert.equal(words(undefined, 0).big, 'Letter to Wren')
   // Until it opens, a letter to the other parent is hidden from them, and one to a child from nobody.
   assert.match(words('date', now + 9 * day, { to: 'Ash', child: undefined }).small ?? '', /^Hidden from Ash until then$/)
   assert.match(words('date', now + 9 * day).small ?? '', /^Your family can open it early$/)
@@ -274,7 +274,7 @@ test('a letter is only saved once Clover has it', () => {
 
 test('a letter in the list has a name while it waits, and its first words once it’s read', () => {
   const row = (one: Entry<'letter'>, folded: boolean) => letterRow(one, folded, 'Ash', now, us)
-  assert.deepEqual(row(letter(birthdayAt(wren, 1, zone)), true), { big: 'Letter for Wren', small: 'From Ash, opens October 5, 2027' })
+  assert.deepEqual(row(letter(birthdayAt(wren, 1, zone)), true), { big: 'Letter to Wren', small: 'From Ash, opens October\u00a05,\u00a02027' })
   assert.equal(row(letter(at('2026-12-22T19:00')), true).small, 'From Ash, opens at 7:00 pm')
   assert.equal(row(letter(now - 1), true).small, 'From Ash, ready to open')
   assert.deepEqual(row(letter(undefined), false), { big: 'Dear Wren, you slept.', small: 'Ash to Wren, December 13, 2026' })

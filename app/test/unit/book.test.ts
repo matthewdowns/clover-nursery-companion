@@ -10,7 +10,7 @@ import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { book, came, dates, dedicationHint, each, fileName, gladly, justOver, lineFor, monthTitle, noPicture, photosElsewhere, pictureOf, posterOf, reads, writtenBy } from '../../src/words/book.ts'
+import { addThings, book, came, dates, dedicationHint, drawingOf, each, fileName, gladly, justOver, lineFor, monthTitle, noPicture, ofWhom, photosElsewhere, posterOf, reads, writtenBy } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -109,19 +109,21 @@ test('someone born at 3 am has everything from that night on the first page', ()
   assert.deepEqual(titles(pages.before.firsts), ['Bag packed'])
 })
 
-test('a letter is on the page of the month in which it opened, and nothing shows one that waits', () => {
+test('a letter is on the page of the month in which it was written, also while it waits for its day', () => {
   const [december, spring] = [at('2026-12-10T09:00-05:00'), at('2027-04-01T09:00-04:00')]
   const pages = pagesOf(
     entry('letter', '2026-10-20T12:00-04:00', { text: 'Opened later by its date', opens: december }),
     entry('letter', '2026-10-21T12:00-04:00', { text: 'Opened early', opens: spring, openedAt: at('2026-11-20T09:00-05:00') }),
     entry('letter', '2026-10-22T12:00-04:00', { text: 'Expecting', opens: spring }),
     entry('letter', '2026-10-23T12:00-04:00', { text: 'Never closed' }),
+    entry('letter', '2026-12-20T12:00-05:00', { text: 'For your first birthday', opens: at('2027-10-05T08:00-04:00') }),
+    entry('letter', '2026-09-20T12:00-04:00', { text: 'Before you came', opens: spring }),
   )
-  const said = (page: ReturnType<typeof pageOf>) => page.letters.map(({ letter }) => letter.d.text)
-  assert.deepEqual(said(pages.third), ['Opened later by its date'])
-  assert.equal(pages.third.letters[0]!.opened, december)
-  assert.deepEqual(said(pages.second), ['Opened early'])
-  assert.deepEqual(said(pages.first), ['Never closed'])
+  const said = (page: ReturnType<typeof pageOf>) => page.letters.map(({ letter, waits }) => [letter.d.text, waits])
+  assert.deepEqual(said(pages.first), [['Opened later by its date', false], ['Opened early', false], ['Expecting', true], ['Never closed', false]])
+  assert.deepEqual(said(pages.second), [])
+  assert.deepEqual(said(pages.third), [['For your first birthday', true]])
+  assert.deepEqual(said(pages.before), [['Before you came', true]])
 })
 
 test('what the parents write to each other never gets into the Book', () => {
@@ -255,6 +257,11 @@ test('each month of a year has a sky of its own, and the next year begins again'
 test('months have a number', () => {
   assert.equal(monthTitle(3), 'Month 3')
   assert.equal(monthTitle(0), 'Before birth')
+  // With twins each page says whose it is.
+  assert.deepEqual([monthTitle(3), monthTitle(0), book.aDay, drawingOf('month 3')].map((title) => ofWhom('Wren', title)), ['Wren, month 3', 'Wren, before birth', 'Wren, drawing of a day', 'Wren, drawing of month 3'])
+  assert.equal(ofWhom('', monthTitle(3)), 'Month 3')
+  // A letter is dated today, so the page of an older month doesn't offer one.
+  assert.deepEqual([true, false].map(addThings), ['Add note, photo or letter', 'Add note, photo or milestone'])
 })
 
 test('from when to when', () => {
@@ -289,22 +296,22 @@ test('the first page, the cover and the names of files', () => {
   assert.equal(came('', 'Monday, October 5, 2026', ''), 'Born on Monday, October 5, 2026')
   assert.equal(dedicationHint('Wren', 'Ash'), 'For Wren, from Ash')
   assert.equal(dedicationHint('', 'Ash'), '')
-  assert.equal(pictureOf('month 3'), 'Picture of month 3')
-  assert.equal(posterOf('Wren', 'The third month', 'Since December 5, 2026'), 'Wren, The third month, Since December 5, 2026, as a picture')
+  assert.equal(drawingOf('month 3'), 'Drawing of month 3')
+  assert.equal(posterOf('Wren', 'The third month', 'Since December 5, 2026'), 'Wren, The third month, Since December 5, 2026, as a drawing')
   assert.equal(fileName('Wren', 'The third month'), 'Wren, the third month.jpg')
   assert.equal(fileName('', 'Rain / no: rain?'), 'rain no rain.jpg')
   assert.ok(fileName('Wren', 'long '.repeat(60)).length < 90)
 })
 
-test('a note says whose words it is, and a page without a picture says why', () => {
+test('a note says whose words it is, and a page without a drawing says why', () => {
   assert.equal(lineFor(3), 'Note for month 3')
   assert.equal(lineFor(3, 'Ash'), 'Note for month 3, by Ash')
   assert.equal(writtenBy('Ash'), 'Written by Ash')
   assert.equal(writtenBy(''), '')
   assert.equal(justOver(3), 'Month 3 is over. Add a note?')
-  assert.equal(noPicture(2), 'No feeds or sleep were logged in month 2, so there’s\u00a0no\u00a0picture')
-  assert.equal(noPicture('day'), 'No feeds or sleep were logged on this day, so there’s\u00a0no\u00a0picture')
-  assert.equal(noPicture(), 'No feeds or sleep were logged, so there’s\u00a0no\u00a0picture')
+  assert.equal(noPicture(2), 'No feeds or sleep were logged in month 2, so there’s\u00a0no\u00a0drawing')
+  assert.equal(noPicture('day'), 'No feeds or sleep were logged on this day, so there’s\u00a0no\u00a0drawing')
+  assert.equal(noPicture(), 'No feeds or sleep were logged, so there’s\u00a0no\u00a0drawing')
 })
 
 test('every look says how to read its picture', () => {
@@ -313,6 +320,7 @@ test('every look says how to read its picture', () => {
     assert.match(reads(look, 1), /\bfeeds?\b/)
     assert.match(reads(look, 1), /\bsleep\b|\bawake\b/)
   }
+  assert.equal(each.hills, 'Each row of hills is a day')
   assert.equal(reads('blocks', 18), 'Each row is a day. Long blocks are sleep, and short ones are feeds.')
   assert.equal(reads('hills', 1, '6 am to 6 am'), 'Hills are time awake, and lights are feeds, from 6 am to 6 am.', 'a day by itself says its hours')
 })

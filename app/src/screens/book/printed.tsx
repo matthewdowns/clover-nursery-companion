@@ -110,7 +110,8 @@ const Lines = ({ n }: { n: number }) => <div class="lines">{Array.from({ length:
 const Blank = ({ name }: { name: string }) => <p class="blank"><span>{name}</span><i /></p>
 
 function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
-  const inside = insideOf(month)
+  const all = insideOf(month)
+  const inside = { ...all, letters: all.letters.filter(({ waits }) => !waits) } // Nobody reads the others before their day.
   const { lines, firsts, letters, days } = inside
   const { url, stretch } = pictures.get(String(month.n)) ?? {}
   const glad = gladOf(month, stretch)
@@ -129,7 +130,7 @@ function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
       {!lines.length && <Lines n={isEmpty(inside) ? 4 : 2} />}
       {firsts.length > 0 && <ul class="chronicle">{firsts.map((one) => <li key={one.id}><b>{one.d.title}</b> <span>{monthDay(one.at, local.value)}</span>{one.note && <em>{one.note}</em>}</li>)}</ul>}
       {glad && <p>{glad}</p>}
-      {letters.map(({ letter, opened }) => <blockquote key={letter.id}><p>{letter.d.text}</p><p>{[nameOf(letter.by), fullDate(opened, local.value)].filter(Boolean).join(', ')}</p></blockquote>)}
+      {letters.map(({ letter }) => <blockquote key={letter.id}><p>{letter.d.text}</p><p>{[nameOf(letter.by), fullDate(letter.at, local.value)].filter(Boolean).join(', ')}</p></blockquote>)}
       {!few && others.length > 0 && <div class="two-up">{others}</div>}
     </section>
   )

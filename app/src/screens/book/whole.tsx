@@ -3,7 +3,7 @@ import { child, clover, family, me, nameOf } from '../../state.ts'
 import { Field, Group, Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { book, dedicationHint, pictureOf } from '../../words/book.ts'
+import { book, dedicationHint, drawingOf } from '../../words/book.ts'
 import { months } from './months.ts'
 import { Unsent } from './saved.tsx'
 
@@ -15,7 +15,7 @@ export function CoverSheet() {
       <Unsent id={clover.single('family')?.id} />
       {months.value.length > 0 && (
         <Group>
-          <Row name={pictureOf(book.theYear)} note={book.yearNote} onClick={() => open('poster/year')} />
+          <Row name={drawingOf(book.theYear)} note={book.yearNote} onClick={() => open('poster/year')} />
           <Row name={book.printed} note={book.printedNote} onClick={() => open('printed')} />
         </Group>
       )}

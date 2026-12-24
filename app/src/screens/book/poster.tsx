@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { child, family, look } from '../../state.ts'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { book, fileName, noPicture, pictureOf, posterOf } from '../../words/book.ts'
+import { book, drawingOf, fileName, noPicture, ofWhom, posterOf } from '../../words/book.ts'
+import { whose } from './months.ts'
 import { paperFor } from './paper.ts'
 import { slowly } from './plate.tsx'
 import { useShown, type Shown } from './shown.ts'
@@ -83,7 +84,7 @@ export function PosterSheet({ id }: { id: string }) {
   const { ratio } = paperFor(family.value.country)
   return (
     <Sheet
-      title={pictureOf(shown.of)}
+      title={ofWhom(whose.value, drawingOf(shown.of))}
       foot={(
         <div class="pair-up">
           {!standalone && <button class="wide" disabled={!made?.file} onClick={() => saveFile(made!.file!, fileName(name, shown.title))}>{book.save}</button>}

@@ -1,12 +1,14 @@
 // The pages of this family's Book
 import { computed, signal } from '@preact/signals'
 import { childOf, type Entry } from '../../core/index.ts'
+import { nameInView, several } from '../../children.ts'
 import { child, children, clover, entries, items, now, people } from '../../state.ts'
 import { gladly } from '../../words/book.ts'
 import { dayNumber, today } from '../days/model.ts'
 import { firstTastes, isEmpty, kept, keptFor, monthsBy, pageOf, photosOn, startOf, type Inside, type Month } from './pages.ts'
 import type { Stretch } from './stretch.ts'
 
+export const whose = computed(() => (several.value ? nameInView.value : '')) // Only where there's more than one Book
 export const months = computed(() => (child.value?.born ? monthsBy(child.value.born, today.value) : [])) // Newest first
 export const before = computed((): Month => ({ n: 0, from: -Infinity, to: months.value.at(-1)?.from ?? Infinity, over: months.value.length > 0 }))
 export const monthAt = (n: number) => (n ? months.value.find((one) => one.n === n) : before.value)

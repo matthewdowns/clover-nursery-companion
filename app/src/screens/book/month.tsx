@@ -10,11 +10,12 @@ import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
 import { photoWords } from '../../words/photos.ts'
 import { monthDay } from '../../words/time.ts'
+import { letterRow } from '../../words/us.ts'
 import { rewrite, takeAway } from '../care/acts.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber, today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
-import { gladOf, insideOf, loadKept, monthAt } from './months.ts'
+import { gladOf, insideOf, loadKept, monthAt, whose } from './months.ts'
 import { keyOf, type Month } from './pages.ts'
 import { Proof } from './plate.tsx'
 import { useStretches } from './read.ts'
@@ -64,9 +65,11 @@ export function MonthSheet({ id }: { id: string }) {
   const { firsts, letters, days, photos } = insideOf(month)
   const glad = gladOf(month, stretch)
   const on = (utc: number) => monthDay(utc, local.value)
+  // A letter that waits says the same as under All letters.
+  const waiting = (one: Entry<'letter'>) => { const { big, small } = letterRow(one, true, nameOf(one.by), now.value, local.value); return { name: big, note: small } }
   const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
   return (
-    <Sheet title={words.monthTitle(month.n)}>
+    <Sheet title={words.ofWhom(whose.value, words.monthTitle(month.n))}>
       {!!shown?.plated?.days.length && <Proof of={shown.plated} what={n} each={words.each[look.value]} />}
       {shown?.plated?.days.length === 0 && <p class="note">{shown.all ? words.noPicture(month.n) : book.away}</p>}
       {month.n > 0 && <Lines month={month} first={how === 'line'} />}
@@ -75,14 +78,15 @@ export function MonthSheet({ id }: { id: string }) {
         <div class="chips">
           <button onClick={() => open('first')}>{book.aFirst}</button>
           <button onClick={() => open('photo')}>{book.aPhoto}</button>
-          {month.n > 0 ? <button onClick={() => open(`keep/${dateOf(last)}`)}>{book.aDay}</button> : <button onClick={() => open('letter')}>{book.aLetter}</button>}
+          {!month.over && <button onClick={() => open('letter')}>{book.aLetter}</button>}
+          {month.n > 0 && <button onClick={() => open(`keep/${dateOf(last)}`)}>{book.aDay}</button>}
         </div>
       </fieldset>
       {firsts.length + letters.length + days.length > 0 && (
         <Group title={book.onIt} note={glad}>
           {firsts.toReversed().map((one) => <Row key={one.id} name={one.d.title} value={on(one.at)} onClick={() => open(`first/${one.id}`)} />)}
-          {letters.map(({ letter, opened }) => <Row key={letter.id} name={book.letter(nameOf(letter.by))} value={on(opened)} onClick={() => open(`letter/${letter.id}`)} />)}
-          {days.map((one) => <Row key={one.id} name={one.d.text || book.aDay} value={on(one.at)} onClick={() => open(`keep/${dateOf(dayNumber(one.at))}`)} />)}
+          {letters.map(({ letter, waits }) => <Row key={letter.id} {...(waits ? waiting(letter) : { name: book.letter(nameOf(letter.by)), value: on(letter.at) })} onClick={() => open(`letter/${letter.id}`)} />)}
+          {days.map((one) => <Row key={one.id} {...(one.d.text ? { name: one.d.text, note: words.drawingOf(on(one.at)) } : { name: book.aDay, value: on(one.at) })} onClick={() => open(`keep/${dateOf(dayNumber(one.at))}`)} />)}
         </Group>
       )}
       {photos.length > 0 && (
