@@ -209,7 +209,7 @@ test('who it was, and what the parents sent each other', () => {
   assert.deepEqual([byWhom('Ash', false), byWhom('Robin', true), byWhom('', false)], ['by Ash', 'by you', ''])
   const [heart, turn] = [entry('heart', now) as Entry<'heart'>, (d: Details['turn'] = {}) => entry('turn', now, d) as Entry<'turn'>]
   assert.deepEqual([sentWords(heart, '', 'Ash', us), sentWords(heart, 'Ash', 'Ash', us)], [['Heart to Ash', ''], ['Heart from Ash', '']])
-  assert.deepEqual([sentWords(turn(), '', 'Ash', us), sentWords(turn({ takenAt: now }), 'Ash', 'Ash', us)], [['Handed off to Ash', 'not accepted'], ['Handoff from Ash', 'accepted at 3:00 pm']])
+  assert.deepEqual([sentWords(turn(), '', 'Ash', us), sentWords(turn({ takenAt: now }), 'Ash', 'Ash', us)], [['You asked Ash to take over', 'no answer yet'], ['Handoff from Ash', 'accepted at 3:00 pm']])
 })
 
 test('how the room was, from the lowest to the highest', () => {

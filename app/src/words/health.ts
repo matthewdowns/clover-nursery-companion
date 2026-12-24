@@ -14,7 +14,7 @@ type Country = string | null // As the family has it, and null until they've sai
 
 export interface Source {
   country: string // Two letters. Empty when it's for every country.
-  by: string // As it reads after "From"
+  by: string // As it reads after "Source:", such as "NHS"
   page: string
   url: string
   checked: string // YYYY-MM-DD
@@ -41,10 +41,10 @@ export interface Told {
 // ---- The pages ----
 
 const site = (country: string, by: string, root: string) => (page: string, path: string, checked: string): Source => ({ country, by, page, url: root + path, checked })
-const aap = site('US', 'the American Academy of Pediatrics', 'https://www.healthychildren.org/English/')
+const aap = site('US', 'American Academy of Pediatrics', 'https://www.healthychildren.org/English/')
 const checker = (about: string, symptom: string, checked: string) => aap(`Symptom checker: ${about}`, `tips-tools/Symptom-Checker/Pages/symptomviewer.aspx?symptom=${symptom}`, checked)
-const cdc = site('US', 'the CDC', 'https://www.cdc.gov/infant-toddler-nutrition/')
-const nhs = site('GB', 'the NHS', 'https://www.nhs.uk/')
+const cdc = site('US', 'CDC', 'https://www.cdc.gov/infant-toddler-nutrition/')
+const nhs = site('GB', 'NHS', 'https://www.nhs.uk/')
 
 const us = {
   fever: checker('Fever (0-12 Months)', 'Fever+(0-12+Months)', '2026-12-24'),
@@ -76,9 +76,9 @@ const us = {
   jaundice: aap('Jaundice in Newborns', 'ages-stages/baby/Pages/jaundice.aspx', '2026-12-24'),
   jaundiced: checker('Jaundiced Newborn', 'Jaundiced+Newborn', '2026-12-24'),
   cord: aap('Umbilical Cord Care in Newborns', 'ages-stages/baby/bathing-skin-care/Pages/Umbilical-Cord-Care.aspx', '2026-12-24'),
-  depression: site('US', 'the Office on Women’s Health', 'https://womenshealth.gov/')('Postpartum depression', 'mental-health/mental-health-conditions/postpartum-depression', '2026-12-24'),
+  depression: site('US', 'Office on Women’s Health', 'https://womenshealth.gov/')('Postpartum depression', 'mental-health/mental-health-conditions/postpartum-depression', '2026-12-24'),
   psi: site('US', 'Postpartum Support International', 'https://postpartum.net/')('PSI HelpLine', 'get-help/psi-helpline/', '2026-12-24'),
-  lifeline: site('US', 'the 988 Lifeline', 'https://988lifeline.org/')('988 Suicide & Crisis Lifeline', '', '2026-12-24'),
+  lifeline: site('US', '988 Lifeline', 'https://988lifeline.org/')('988 Suicide & Crisis Lifeline', '', '2026-12-24'),
 }
 
 const uk = {
@@ -100,9 +100,9 @@ const uk = {
   bottles: nhs('Bottle feeding advice', 'baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/', '2026-12-24'),
   newborn: nhs('Your newborn baby', 'pregnancy/labour-and-birth/getting-to-know-your-newborn/', '2026-12-24'),
   // Local pages of the NHS, for what the pages for everyone don't say about the first days
-  rotherham: site('GB', 'the NHS', 'https://www.therotherhamft.nhs.uk/')('After you have had your baby (Rotherham)', 'patients-and-visitors/patient-information/after-you-have-had-your-baby', '2026-12-24'),
-  cambridge: site('GB', 'the NHS', 'https://www.cuh.nhs.uk/')('Going home (Cambridge)', 'rosie-hospital/maternity/going-home/', '2026-12-24'),
-  notts: site('GB', 'the NHS', 'https://notts.icb.nhs.uk/')('New baby: what’s normal and what’s not (Nottinghamshire)', 'your-services/childrens-health-and-wellbeing/concerned-your-newborn-baby-is-unwell-less-than-3-months/new-baby-whats-normal-and-whats-not/', '2026-12-24'),
+  rotherham: site('GB', 'NHS', 'https://www.therotherhamft.nhs.uk/')('After you have had your baby (Rotherham)', 'patients-and-visitors/patient-information/after-you-have-had-your-baby', '2026-12-24'),
+  cambridge: site('GB', 'NHS', 'https://www.cuh.nhs.uk/')('Going home (Cambridge)', 'rosie-hospital/maternity/going-home/', '2026-12-24'),
+  notts: site('GB', 'NHS', 'https://notts.icb.nhs.uk/')('New baby: what’s normal and what’s not (Nottinghamshire)', 'your-services/childrens-health-and-wellbeing/concerned-your-newborn-baby-is-unwell-less-than-3-months/new-baby-whats-normal-and-whats-not/', '2026-12-24'),
   bloodSpot: nhs('Newborn blood spot test', 'baby/newborn-screening/blood-spot-test/', '2026-12-24'),
   mood: nhs('Postnatal depression', 'mental-health/conditions/postnatal-depression/', '2026-12-24'),
   urgentMind: nhs('Where to get urgent help for mental health', 'nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', '2026-12-24'),
@@ -112,7 +112,7 @@ const uk = {
 }
 
 const everywhere = {
-  helplines: site('', 'the International Association for Suicide Prevention', 'https://www.iasp.info/')('Crisis Centres & Helplines', 'crisis-centres-helplines/', '2026-12-24'),
+  helplines: site('', 'International Association for Suicide Prevention', 'https://www.iasp.info/')('Crisis Centres & Helplines', 'crisis-centres-helplines/', '2026-12-24'),
 }
 
 // ---- Numbers ----
@@ -567,7 +567,10 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
 
 // ---- Where it's from ----
 
-export const saidBy = (from: readonly Source[]) => `From ${together([...new Set(from.map((one) => one.by))])}`
+export function saidBy(from: readonly Source[]): string {
+  const all = [...new Set(from.map((one) => one.by))]
+  return `${all.length > 1 ? 'Sources' : 'Source'}: ${together(all)}`
+}
 export const checkedOn = (checked: string, local: Local) => `Checked on ${fullDate(Date.parse(`${checked}T12:00Z`) / 1000, local)}`
 
 // After a year a card says so itself.

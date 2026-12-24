@@ -69,7 +69,7 @@ test('beside medicines stands what the temperature card says about fever medicin
 
 test('a health text says whose words it has', () => {
   assert.deepEqual([health.medicineFoot('US', '').from, health.diaperCard('GB').from, [...health.medicineFoot('US', '').from, ...health.diaperCard('US').from]].map(health.saidBy), [
-    'From Poison Control', 'From the NHS', 'From Poison Control and the American Academy of Pediatrics',
+    'Source: Poison Control', 'Source: NHS', 'Sources: Poison Control and American Academy of Pediatrics',
   ])
 })
 

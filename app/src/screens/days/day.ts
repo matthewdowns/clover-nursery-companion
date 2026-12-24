@@ -45,7 +45,7 @@ export const hasJoined = (n: number) => isFedShown() && joined(logOn(n).log.feed
 export type Sent = Entry<'heart' | 'turn'>
 export const isSent = (one: Entry): one is Sent => !one.removed && (one.kind === 'heart' || one.kind === 'turn')
 const sent = computed(() => entries.value.filter(isSent))
-// "Heart from Ash", or "Handed off to Ash" with whether it was accepted
+// "Heart from Ash", or "You asked Ash to take over" with whether it was accepted
 export const sentSay = (one: Sent) => sentWords(one, isTheirs(one, me.value) ? nameOf(one.by) : '', together(others.value.map(({ name }) => name)), local.value)
 export const sentOn = (n: number) => sent.value.filter(inDay(n))
 

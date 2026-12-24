@@ -150,7 +150,7 @@ export const byWhom = (name: string, you: boolean) => (you ? 'by you' : name && 
 export function sentWords(one: Entry<'heart' | 'turn'>, by: string, to: string, local: Local): [words: string, more: string] {
   if (one.kind === 'heart') return [by ? `Heart from ${by}` : `Heart to ${to}`, '']
   const { takenAt } = one.d
-  return [by ? `Handoff from ${by}` : `Handed off to ${to}`, takenAt ? `accepted at ${clockTime(takenAt, local)}` : 'not accepted']
+  return [by ? `Handoff from ${by}` : to ? `You asked ${to} to take over` : 'Handoff sent', takenAt ? `accepted at ${clockTime(takenAt, local)}` : by ? 'not accepted' : 'no answer yet']
 }
 
 // Nothing about an entry that Clover has
