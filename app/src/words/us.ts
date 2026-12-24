@@ -90,12 +90,11 @@ export function livedWith(children: readonly Child[], now: number, local: Local)
   return !names ? old : old.startsWith('Born') ? `${names}, ${lower(old)}` : `${names}, ${old.replace(' ', '\u00a0')}`
 }
 
-// "Jo is helping until 6:00 pm"
+// "1 helper: Jo, until 6:00 pm"
 export function whoIsIn(helpers: readonly { name: string; ends?: number | null | undefined }[], now: number, local: Local): string {
-  const [one] = helpers
-  if (!one) return ''
-  const names = together([...new Set(helpers.map(({ name }) => name))])
-  return `${names} ${names === one.name ? 'has' : 'have'} access${helpers.length === 1 && one.ends ? ` until ${lower(when(one.ends, now, local))}` : ''}`
+  const names = [...new Set(helpers.map(({ name }) => name))]
+  const ends = helpers.length === 1 && helpers[0]!.ends
+  return names.length ? `${names.length} ${names.length > 1 ? 'helpers' : 'helper'}: ${together(names)}${ends ? `, until ${lower(when(ends, now, local))}` : ''}` : ''
 }
 
 // ---- Your turn ----

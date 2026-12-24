@@ -131,9 +131,9 @@ test('how long it has been, with or without a name, and before the birth', () =>
 })
 
 test('who else is in', () => {
-  assert.equal(whoIsIn([{ name: 'Jo', ends: at('2026-12-22T18:10') }], now, us), 'Jo has access until 6:10 pm')
-  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Sam', ends: now + hour }], now, us), 'Jo and Sam have access')
-  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Jo' }], now, us), 'Jo has access') // On two phones
+  assert.equal(whoIsIn([{ name: 'Jo', ends: at('2026-12-22T18:10') }], now, us), '1 helper: Jo, until 6:10 pm')
+  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Sam', ends: now + hour }], now, us), '2 helpers: Jo and Sam')
+  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Jo' }], now, us), '1 helper: Jo') // On two phones
   assert.equal(whoIsIn([], now, us), '')
 })
 
