@@ -41,7 +41,7 @@
 [data-look=bloom] :not(.plain) > .picture .lead:has(+ .time) { font-size: min(1em, calc((var(--dial, 1) - .55) * 999px)); } /* The smallest dial has room for the time and what went on. */
 [data-look=bloom] .slot { margin-bottom: 16px; }
 [data-look=bloom] .receipt { translate: 0 -7px; } /* Clear of the shelf's edge */
-[data-look=bloom] .line { min-height: var(--slot); padding: 6px 0; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); }
+[data-look=bloom] .line { min-height: var(--slot); padding: 2px 0 12px; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); }
 [data-look=bloom][data-time=night] .line { color: var(--soft); }
 [data-look=bloom] button.room .flower { --lit: var(--disc); width: .7em; }
 [data-look=bloom] .receipt { box-shadow: 0 1px 2px rgb(84 44 24 / .2), 0 8px 20px -10px rgb(84 44 24 / .5); }
