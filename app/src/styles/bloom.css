@@ -37,6 +37,8 @@
 [data-look=bloom] .ready .big { font-size: calc(27px * var(--dial, 1)); line-height: 1.16; letter-spacing: -.5px; width: calc(176px * var(--dial, 1)); white-space: normal; text-wrap: balance; }
 [data-look=bloom] .detail:empty::before { content: '\00a0'; }
 [data-look=bloom] .words .more { display: none; }
+[data-look=bloom] h1:has(.time) + .detail { width: max(86px, calc(146px * var(--dial, 1))); height: 2.48em; margin: 0 auto; overflow: hidden; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+[data-look=bloom] :not(.plain) > .picture .lead:has(+ .time) { font-size: min(1em, calc((var(--dial, 1) - .55) * 999px)); } /* The smallest dial has room for the time and what went on. */
 [data-look=bloom] .slot { margin-bottom: 16px; }
 [data-look=bloom] .receipt { translate: 0 -7px; } /* Clear of the shelf's edge */
 [data-look=bloom] .line { min-height: var(--slot); padding: 6px 0; text-wrap: balance; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); }

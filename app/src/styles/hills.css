@@ -47,4 +47,3 @@
 [data-look=hills] .line { position: relative; align-self: end; margin: 6px calc(24px - var(--edge)) 7px; text-align: left; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--soft); text-wrap: pretty; }
 [data-look=hills] button.line::before { content: ''; position: absolute; inset: -14px -12px; }
 [data-look=hills] .line .flower { color: #ffb784; }
-[data-look=hills] .looking { display: none; }

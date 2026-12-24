@@ -120,7 +120,7 @@ export function BloomToday() {
               ? <span class={s.time ? 'big time' : 'big'}>{s.pieces.map((one) => <span key={one.unit}><b>{one.n}</b> {one.unit} </span>)}</span>
               : <span class="big">{s.big}</span>}
           </h1>
-          {s.pieces.length > 0 && <p class={s.ago ? 'detail' : 'detail twice'}>{s.time ? '' : s.ago ? 'ago' : s.brief ?? s.more}</p>}
+          {s.pieces.length > 0 && <p class={s.ago ? 'detail' : 'detail twice'}>{s.ago ? 'ago' : s.brief ?? s.more}</p>}
           {!expecting.value && <p class="more">{s.more}</p>}
           <Over of={told.value} />
         </div>
