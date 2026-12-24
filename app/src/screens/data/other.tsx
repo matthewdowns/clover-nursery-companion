@@ -2,7 +2,7 @@
 // family's new one, or the one of a friend they're visiting. Nothing on this phone goes until somebody says so.
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
 import { clover, local, setEmptied } from '../../state.ts'
-import { swap } from '../../ui/route.ts'
+import { back, swap } from '../../ui/route.ts'
 import { dataWords, otherWords, photosToo, restoreWords, stillHas, stillWaiting } from '../../words/data.ts'
 import { Join } from '../join/index.tsx'
 import { Unlit } from './box.tsx'
@@ -50,7 +50,7 @@ function useStep(): [inside: boolean, begin: () => void, leave: () => void] {
   const leave = () => {
     if (!inside) return
     setInside(false)
-    history.back()
+    back()
   }
   return [inside, begin, leave]
 }
