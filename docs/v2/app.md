@@ -442,7 +442,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "11 weeks of Wren".
 
 - **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
-- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and the flower glows for 4 seconds, as both on the wall do in its colour. "Ash's flower is glowing." is only said if they do. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
+- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Ash's flower is glowing." is only said if they do. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does everyone who still waits for the baby.
 - Below are *Letter*, *First*, *Photo* and *Note*, the letters so far, *For you*, and "Jo is helping until 6:00 pm".
 - While Clover is paused, the ages, the firsts and the letters that open stay away here too.
