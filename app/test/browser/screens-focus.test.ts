@@ -143,6 +143,6 @@ describe('the chosen one of several', { concurrency: 3 }, () => {
     const phone = { look, width: 390, height: 844 }
     for (const time of ['day', 'night'] as const) await everywhere(phone, time, unmarked, new Set(said))
     await everywhere(phone, 'day', async (page, known) => [...await unmarked(page, known), ...await edgeless(page)], new Set(), { contrast: 'more' })
-    await everywhere(phone, 'day', unmarked, new Set(), { forcedColors: 'active' })
+    if (process.env.ENGINE !== 'webkit') await everywhere(phone, 'day', unmarked, new Set(), { forcedColors: 'active' }) // Safari has no such colours.
   })
 })
