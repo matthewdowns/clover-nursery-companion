@@ -11,7 +11,7 @@ import { open } from '../../ui/route.ts'
 import { book } from '../../words/book.ts'
 import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
-import { months } from './months.ts'
+import { isNew, months } from './months.ts'
 import { useStretches } from './read.ts'
 
 interface Cloth { spine: number; w: number; top: number; h: number; foil: string; cloth: string; fed: string } // The room between the name and the date
@@ -64,10 +64,10 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
       <div class="cover" style={{ '--long': longest(called) }}>
         <canvas ref={canvas} aria-hidden="true" />
         <h1><button onClick={edit}>{called}</button></h1>
-        {first && <p>{fullDate(dayOf(first.from).from + 43200, local.value)}</p>}
+        {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
         <p class="for">{dedication || book.dedicate}</p>
       </div>
-      {day && <p class="oncover">{book.shows}</p>}
+      {(day || isNew.value) && <p class="oncover">{isNew.value ? book.comes : book.shows}</p>}
       <div class="chips"><button onClick={edit}>{first ? book.orPrint : book.editCover}</button></div>
     </>
   )

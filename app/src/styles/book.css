@@ -64,7 +64,9 @@
 .shots { columns: 2; column-gap: 8px; margin-bottom: -8px; }
 .shots figure { break-inside: avoid; padding-bottom: 8px; }
 .shots figure:first-child:nth-last-child(odd) { column-span: all; }
-.oncover { margin: 14px var(--outer) 0 var(--inner); text-align: center; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
+.oncover { margin: 14px var(--outer) 0 var(--inner); text-align: center; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: balance; animation: appear .2s .3s both; } /* Once it's known what's in the Book */
+.unshown { max-width: 620px; padding: 36px var(--outer) 0 var(--inner); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
+.unshown p { margin: 8px 0 20px; color: var(--sheet-soft); animation: appear .2s .3s both; } /* By then Clover has said who it was. */
 .book .chips { margin-top: 12px; }
 .keeps .chips { justify-content: flex-start; margin-top: 20px; color: var(--sheet-ink); }
 .spread .means { margin-top: 8px; }
@@ -82,7 +84,8 @@
 
 /* Bloom is a plate out of a book about plants, and everything on it is in the middle. */
 [data-look=bloom] .plate canvas { width: min(100% - 20px, 100vh); aspect-ratio: 1; margin: 0 auto 16px; }
-[data-look=bloom] :is(.spread header, .keeps, .closing, .book > .verse) { text-align: center; }
+[data-look=bloom] :is(.spread header, .keeps, .closing, .unshown, .book > .verse) { text-align: center; }
+[data-look=bloom] .unshown { margin: 0 auto; }
 [data-look=bloom] :is(.spread .means, .ruled, .keeps .chips) { justify-content: center; }
 [data-look=bloom] .spread h2 { font-size: calc(32 * var(--px)); line-height: calc(38 * var(--px)); }
 [data-look=bloom] .keeps { margin: 0 auto; }

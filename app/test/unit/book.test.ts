@@ -10,7 +10,7 @@ import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { came, dates, dedicationHint, each, fileName, gladly, key, monthTitle, photosElsewhere, pictureOf, posterOf } from '../../src/words/book.ts'
+import { book, came, dates, dedicationHint, each, fileName, gladly, key, monthTitle, photosElsewhere, pictureOf, posterOf } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -29,6 +29,13 @@ const newestFirst = (...all: Entry[]) => all.toSorted((a, b) => b.at - a.at)
 // ---- Months ----
 
 const starts = (born: string, n: number) => Array.from({ length: n }, (_, i) => dateOf(startOf(born, i + 1)))
+
+test('a hidden book says who hid it, what went with it, and that nothing is lost', () => {
+  const rest = 'together with ages and milestones, on all phones. Nothing\u00a0is\u00a0deleted.'
+  assert.equal(book.hiddenBy('Robin', false), `Robin hid it ${rest}`)
+  assert.equal(book.hiddenBy('Robin', true), `You hid it ${rest}`)
+  assert.equal(book.hiddenBy('', false), `It’s hidden ${rest}`, 'as long as nobody knows who')
+})
 
 test('a month goes from the day of the month they were born to the day before the next one', () => {
   assert.deepEqual(starts('2026-10-05', 4), ['2026-10-05', '2026-11-05', '2026-12-05', '2027-01-05'])

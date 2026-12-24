@@ -65,6 +65,8 @@
 .sheet.heart .family .blossom { left: 12%; width: 76%; height: min(100%, 300px); }
 .us .names { position: relative; display: flex; justify-content: center; align-items: baseline; padding: 0 14px 14px; text-align: center; }
 .us .names span { min-width: 0; overflow-wrap: anywhere; }
+.us .names button { position: relative; width: 100%; font: inherit; letter-spacing: inherit; overflow-wrap: inherit; }
+.us .names button::after { content: ''; position: absolute; inset: -110px 0 -10px; } /* The flower above it belongs to it. */
 .us .names .child { min-width: min-content; overflow-wrap: normal; } /* Their light is small, and their name may be long. */
 .us .names small { display: block; font: 600 calc(14 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: 0; }
 .us .side { min-width: 84px; }

@@ -1,7 +1,8 @@
 // The Book: a cover, a page for each month, and what can be printed of it
 import type { ComponentType } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { child, family, stage } from '../../state.ts'
+import { familyOf, type Entry } from '../../core/index.ts'
+import { child, clover, family, me, nameOf, stage } from '../../state.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -18,6 +19,26 @@ import { showing } from './shown.ts'
 import { EarlySpread, MonthSpread, YearSpread } from './spread.tsx'
 import { CoverSheet } from './whole.tsx'
 
+// Hidden with the ages, on all phones. Clover knows who did it, and any parent can show it again.
+function Hidden() {
+  const { id, rev } = clover.single('family')!
+  const [by, setBy] = useState<number>()
+  useEffect(() => {
+    const isHidden = (one: Entry | undefined) => familyOf(one).paused
+    clover.api.history(id).then(({ versions }) => {
+      const one = versions.findLast((each, i) => isHidden(each) && !isHidden(versions[i - 1]))
+      setBy(one?.editedBy ?? one?.by)
+    }, () => {})
+  }, [id, rev])
+  return (
+    <div class="unshown">
+      <h1 class="verse">{book.hidden}</h1>
+      <p>{book.hiddenBy(nameOf(by), by === me.value)}</p>
+      <button class="wide" onClick={() => void clover.share('family', { paused: false })}>{book.showAgain}</button>
+    </div>
+  )
+}
+
 export function Book() {
   const [closing] = useState(justClosed)
   const day = useFirstDay()
@@ -25,9 +46,9 @@ export function Book() {
   return (
     <section class="place book" aria-label={book.of(child.value?.name ?? '')}>
       <InView />
-      <Cover day={day} />
-      {family.value.paused ? <p class="verse">{book.resting}</p> : (
+      {family.value.paused ? <Hidden /> : (
         <>
+          <Cover day={day} />
           {!months.value.length && <p class="verse">{book.waiting}</p>}
           {months.value.flatMap((one) => [
             one.n === 12 && one.over && <YearSpread key="year" />,

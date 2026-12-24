@@ -36,7 +36,7 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **Today** | What just happened, and what do I do now? | The picture of the day, one sentence, the dock |
 | **Days** | What happened then? | Every past day, drawn and listed, with search |
-| **Book** | What do we want to keep? | A page for each month, with milestones, letters, saved days and photos |
+| **Baby book** | What do we want to keep? | A page for each month, with milestones, letters, saved days and photos |
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ There are three places. Everything else is a sheet over one of them.
 | **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
 | **Settings** | More | Family, people and phones, tracking, lights and quiet hours, look, Device, data |
 
-- There are four tabs, each with a name: Today, Days, Book, More. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
+- There are four tabs, each with a name: Today, Days, Baby book, More. Only very large text shortens the third to "Book", which alone was read as reserving something. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
 - A sheet rises no higher than it needs. It closes with the Close button in its header, a swipe down, or a tap outside it.
 - The phone's Back gesture closes the top sheet. Places and open days have addresses (`#/days/2026-12-22`), so Back and reload work.
@@ -477,6 +477,7 @@ It begins with the last thing one parent said to the other, in the look's large 
 - **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. The flowers light up." is only said if they do. A message can come after, and so can *Unsend*. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
 - Under *Hand off to Ash* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
+- A tap on a flower or a name opens that person's page, and a tap on the child the family details.
 - While Clover is paused, the ages and *Add milestone* stay away here too.
 - **The page of a milestone or a photo** says who added it, beside *Edit* and *Delete*, and "Not synced" until Clover has it.
 
@@ -700,7 +701,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 A page for each month, newest first, in the large letters of the phone's look, with no controls until you touch a page. It's made like a printed book: one strong picture on each page, and quiet paper under it. Only parents see it.
 
-**The cover** is cloth in the look's colour, with Wren's name, the date they came, and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
+**The cover** is cloth in the look's colour, with Wren's name, "Born October 5, 2026", and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
 
 **A month's page,** starting on the day of the month Wren was born. It's called "Month 3", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest. After a birth in the small hours, before the family's day begins, the first page also has what was saved on the day before.
 
@@ -740,7 +741,8 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 | The first days, or a month that isn't over | One page with the days there are, and "Since December 5, 2026" |
 | A month from before Clover | Its name, and whatever was kept in it |
 | Something kept from before the birth | A last page, "Before birth" |
-| Paused | The cover, and "The baby book is hidden while Clover is paused" |
+| Paused | No cover and no page: "The baby book is hidden. Robin hid it together with ages and milestones, on all phones. Nothing is deleted." A parent can tap *Show again on all phones* |
+| Nothing was put in it yet | Under the cover: "Photos, letters and milestones you save appear here, with a picture of each month" |
 | Clover is offline | What the phone has, and "Clover is offline. Some entries may be missing." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 

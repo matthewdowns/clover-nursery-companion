@@ -77,7 +77,7 @@ export function livedWith(children: readonly Child[], now: number, local: Local)
   const names = together((waited.length ? waited : here).map((one) => one.name).filter(Boolean))
   if (waited.length || !here.length) return (names ? `Expecting ${names}` : 'Expecting')
   const old = age(here.map((one) => one.born!).sort().at(-1)!, now, local)
-  return !names ? old : old.startsWith('Born') ? `${names}, ${lower(old)}` : `${names}, ${old}`
+  return !names ? old : old.startsWith('Born') ? `${names}, ${lower(old)}` : `${names}, ${old.replace(' ', '\u00a0')}`
 }
 
 // "Jo is helping until 6:00 pm"

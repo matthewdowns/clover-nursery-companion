@@ -80,7 +80,7 @@ test('names are put together, and a long one doesn’t push a button away', () =
 })
 
 test('how long it has been, with or without a name, and before the birth', () => {
-  assert.equal(livedWith([wren], now, us), 'Wren, 11 weeks')
+  assert.equal(livedWith([wren], now, us), 'Wren, 11\u00a0weeks')
   assert.equal(livedWith([{ ...wren, name: '' }], now, us), '11 weeks')
   assert.equal(livedWith([{ ...wren, born: '2026-12-22' }], now, us), 'Wren, born today')
   assert.equal(livedWith([wren, { ...wren, name: 'Kit', born: '2026-12-22' }].map((one) => ({ ...one, born: '2026-12-22' })), now, us), 'Wren and Kit, born today')
@@ -88,7 +88,7 @@ test('how long it has been, with or without a name, and before the birth', () =>
   assert.equal(livedWith([], now, us), 'Expecting')
   // More than one: since they've all been here
   const older = { ...wren, name: 'Ash', born: '2024-06-20' }
-  assert.equal(livedWith([older, wren], now, us), 'Ash and Wren, 11 weeks')
+  assert.equal(livedWith([older, wren], now, us), 'Ash and Wren, 11\u00a0weeks')
   assert.equal(livedWith([older, { ...wren, born: null }], now, us), 'Expecting Wren')
 })
 

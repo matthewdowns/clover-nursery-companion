@@ -120,6 +120,22 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.match(await said(''), old)
   }))
 
+  test('a hidden book says who hid it, and a parent shows it again from there', () => visit(phone, async (page) => {
+    await open(page, 'book')
+    const book = page.locator('.place.book')
+    await page.evaluate(() => void (window.demo as Demo).clover.share('family', { paused: true }))
+    await book.getByText('You hid it').waitFor()
+    assert.equal(await book.locator('.cover').count(), 0)
+    await book.getByRole('button', { name: 'Show again on all phones' }).tap()
+    await book.locator('.cover').waitFor()
+    await page.evaluate(async () => {
+      const { home, ash } = window.demo as Demo
+      const { id, rev, d } = home.versions.findLast((one) => one.kind === 'family')!
+      await ash.change({ op: 'edit', id, base: rev, set: { d: { json: JSON.stringify({ ...JSON.parse((d as { json: string }).json), paused: true }) } } })
+    })
+    await book.getByText('Ash hid it').waitFor()
+  }))
+
   test('what was removed comes back where it was, with all its words', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
     const before = await kept(page, 'howTo')

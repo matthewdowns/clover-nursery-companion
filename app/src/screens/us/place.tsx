@@ -40,10 +40,13 @@ function Home() {
   const { paused = false } = family.value
   const to = together(others.value.map((one) => one.name))
   const names = together(children.value.map((one) => one.name).filter(Boolean)) || us.baby
+  // A tap on somebody opens their page.
+  const page = (number: number) => () => open(`settings/person/${number}`)
+  const details = () => open('settings/family')
   const cells: Cell[] = [
-    ...others.value.map((who) => ({ who, to: true, small: isHere(who.number) ? us.here : '' })),
-    ...children.value.map((one) => ({ child: one.name })),
-    ...(you ? [{ who: you }] : []),
+    ...others.value.map((who) => ({ who, to: true, small: isHere(who.number) ? us.here : '', go: page(who.number) })),
+    ...children.value.map((one) => ({ child: one.name || us.baby, go: details })),
+    ...(you ? [{ who: you, go: page(you.number) }] : []),
   ]
 
   // A letter comes first for whoever waits for the baby, and for a parent alone.

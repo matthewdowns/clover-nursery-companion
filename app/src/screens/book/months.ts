@@ -4,7 +4,7 @@ import { childOf, type Entry } from '../../core/index.ts'
 import { child, children, clover, entries, items, now, people } from '../../state.ts'
 import { gladly } from '../../words/book.ts'
 import { dayNumber, today } from '../days/model.ts'
-import { firstTastes, kept, keptFor, monthsBy, pageOf, photosOn, startOf, type Inside, type Month } from './pages.ts'
+import { firstTastes, isEmpty, kept, keptFor, monthsBy, pageOf, photosOn, startOf, type Inside, type Month } from './pages.ts'
 import type { Stretch } from './stretch.ts'
 
 export const months = computed(() => (child.value?.born ? monthsBy(child.value.born, today.value) : [])) // Newest first
@@ -34,6 +34,8 @@ const mine = computed(() => {
   return keptFor(entries.value, { number: number.value, names, parents: people.value.map((one) => one.name) })
 })
 export const insideOf = (month: Month): Inside => pageOf(month, mine.value, { now: now.value, dayNumber })
+// Until something was put in it, the Book says what comes into it.
+export const isNew = computed(() => [before.value, ...months.value].every((one) => isEmpty(insideOf(one))))
 export const keptOn = (n: number) => mine.value.find((one): one is Entry<'pressed'> => one.kind === 'pressed' && dayNumber(one.at) === n)
 
 export const isHere = (one: Entry<'photo'>) => !!clover.photos.names.value?.has(one.d.file!)

@@ -7,7 +7,7 @@ import { Blossom } from './flowers.tsx'
 import { Bloom, Hills } from './home.tsx'
 
 // Everyone who stands in it, from left to right. A child is a light among the flowers.
-export type Cell = { who: Person; to?: boolean; small?: string } | { child: string }
+export type Cell = { go?: () => void } & ({ who: Person; to?: boolean; small?: string } | { child: string })
 const Words = ({ name, small }: Act) => <span class="text"><b>{name}</b>{small && <small>{small}</small>}</span>
 const wide = (one: Cell) => ('child' in one ? 1 : 1.7)
 // How many letters its longest word has. Long ones are written smaller.
@@ -72,7 +72,7 @@ export function Scene({ cells, lit = false, closed = false, covered = false, nam
       <div class="home" inert={covered}>
         {words}
         <Back key={lights.join()} lights={lights}><div class="family" aria-hidden="true">{row((one) => ('child' in one ? <i /> : flower(one)))}</div></Back>
-        {names && <p class="names">{row((one) => ('child' in one ? one.child : <>{one.who.name}{one.small && <small>{one.small}</small>}</>))}</p>}
+        {names && <div class="names">{row((one) => <button onClick={one.go}>{'child' in one ? one.child : <>{one.who.name}{one.small && <small>{one.small}</small>}</>}</button>)}</div>}
       </div>
       {main && (
         <div class="dock" inert={covered}>
