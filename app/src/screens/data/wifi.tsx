@@ -7,7 +7,7 @@ import { clover, local, now } from '../../state.ts'
 import { Choice, Row } from '../../ui/kit.tsx'
 import { open, shut, swap } from '../../ui/route.ts'
 import {
-  canSee, cloverWords, illSay, isOn, isTrying, maybeThere, notJoined, putOn, signalSay, strength, wifiWords,
+  canSee, cloverWords, illSay, isOn, isTrying, maybeThere, notJoined, putOn, signalSay, strength, unbroken, wifiWords,
 } from '../../words/clover.ts'
 import { useAsked } from './asked.ts'
 import { Box, Waves } from './box.tsx'
@@ -49,6 +49,7 @@ function Now() {
           }}
         />
       )}
+      <p class="tells">{unbroken(wifiWords.plain)}</p>
     </Telling>
   )
 }

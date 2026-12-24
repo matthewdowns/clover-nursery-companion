@@ -1,5 +1,6 @@
 // The first thing a family does with Clover: put it on their Wi-Fi, from the page that a phone's sign-in check opens
 import assert from 'node:assert/strict'
+import { family, sees, tap } from './family.ts'
 import { check } from './phone.ts'
 
 check("from Clover's own Wi-Fi to the app", async ({ board, phone }) => {
@@ -32,4 +33,23 @@ check("from Clover's own Wi-Fi to the app", async ({ board, phone }) => {
   assert.equal((await joined).status(), 200)
   assert.equal(await home.page.evaluate(() => isSecureContext), false) // As on a real phone
   assert.ok(!home.page.url().includes(code)) // It doesn't stay in the address.
+})
+
+check('another Wi-Fi, from the app', async (kit) => {
+  const { robin } = await family(kit)
+  kit.board.type('!network Blackbird under-the-eaves -70 2.4')
+  await robin.page.evaluate(() => { location.hash = '#/wifi'; dispatchEvent(new PopStateEvent('popstate')) })
+  await sees(robin, /Clover is on Home\. The signal is .* Clover uses your home Wi\W+Fi without encryption of its own\. Someone able to read your network’s traffic could read this too\./)
+  const join = async (password: string) => {
+    await robin.page.getByLabel('Its password').fill(password)
+    await tap(robin, /^(Join|Try again)$/)
+  }
+  await tap(robin, 'Change the Wi-Fi')
+  await sees(robin, /Clover can see 2 networks/)
+  await tap(robin, /^Blackbird/)
+  await join('under-the-leaves')
+  await sees(robin, /Clover is trying Blackbird/)
+  await sees(robin, /That password didn’t work\. Capital letters count\. It’s still on Home\./, 40_000)
+  await join('under-the-eaves')
+  await sees(robin, /Clover is on Blackbird\. The signal is fair\./, 40_000)
 })
