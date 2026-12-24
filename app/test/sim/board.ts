@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { request, type IncomingMessage } from 'node:http'
-import { createServer } from 'node:net'
+import { createServer, type Server } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,17 +28,33 @@ function simulator() {
   return (program = said.trim().split('\n').at(-1)!.trim())
 }
 
-// Each test file is a process, and looks for ports in a stretch of its own. The longest takes 44.
-let nextPort = Number(process.env.CLOVER_PORT ?? 8180 + (process.pid % 400) * 60)
+// Several test files run at once, each in a process of its own, and other runs may be going on beside them. So each file has
+// a stretch of ports to itself: it holds the first one for as long as it runs. The longest file takes 44 of them.
+// CLOVER_PORT is where to begin looking for a stretch.
+const stretch = 60
+let nextPort = 0
+let lastPort = 0
+const hold = (port: number) => new Promise<Server | undefined>((done) => {
+  const server = createServer()
+  server.once('error', () => done(undefined))
+  server.listen({ port, host: '127.0.0.1', exclusive: true }, () => done(server.unref()))
+})
+async function ownStretch() {
+  for (let first = Number(process.env.CLOVER_PORT ?? 8180); ; first += stretch) {
+    if (!await hold(first)) continue
+    nextPort = first + 1
+    lastPort = first + stretch
+    return
+  }
+}
 async function freePort() {
   for (;;) {
+    if (nextPort === lastPort) await ownStretch()
     const port = nextPort++
-    const free = await new Promise<boolean>((done) => {
-      const probe = createServer()
-      probe.once('error', () => done(false))
-      probe.listen(port, '127.0.0.1', () => probe.close(() => done(true)))
-    })
-    if (free) return port
+    const probe = await hold(port)
+    if (!probe) continue
+    await new Promise((done) => probe.close(done))
+    return port
   }
 }
 
