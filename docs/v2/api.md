@@ -343,7 +343,7 @@ The reply has one result for each change, in the same order:
 | `running` | Another feed, sleep or pump is running: `entry` | Offer to stop that one |
 | `refused` | `field` can't be used | Show it. Sending it again won't help. |
 | `skipped` | It follows a `create` in this batch that wasn't saved | Keep it with that `create` |
-| `unknown` | There's no such entry | Drop the change |
+| `unknown` | There's no such entry | Say so, and let go of the change |
 | `full` | No room | Keep it and say so |
 
 **Conflicts:** two people who edit *different* fields of an entry both get their way. If they change the *same* field to different values, the second gets `conflict` and nothing is overwritten. Editing a removed entry is a conflict too, and so are two long texts that don't fit into one entry together (9 KB). `assumed` never is: its names merge one by one, so two parents can each correct a guessed value of the same entry.
