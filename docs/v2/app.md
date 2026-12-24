@@ -947,7 +947,7 @@ Every sheet about Clover or its records opens with one sentence in large letters
 3. The charger, a stopped sensor, the Wi-Fi, the time.
 4. More than 80 % full, or some records were lost.
 
-A part that was never fitted isn't a fault.
+A part that was never fitted isn't a fault. *Restart Clover* is there whenever Clover answers, and it's the main button when Clover can't save or a sensor has stopped.
 
 **Look inside** takes the front off, for whoever built it. Each part has a number, and beside the same number below is what it reads right now. Then come the address, how long it's been on and why it started, storage and memory, a button that copies it all, and the two commands that update Clover.
 
