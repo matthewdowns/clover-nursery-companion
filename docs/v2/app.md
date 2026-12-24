@@ -967,7 +967,7 @@ A part that was never fitted isn't a fault.
 - **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one, which two quick taps can't set off. No question whether they're sure, and no goodbye: some do this in grief.
 - **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
 - **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
-- **At 80 % full,** the app says so, and for how long there's still room. Nothing a family logged is ever dropped to make space.
+- **At 80 % full,** a note on Today says so, and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app
 

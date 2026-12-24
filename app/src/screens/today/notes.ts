@@ -35,9 +35,10 @@ const heard = computed(() => {
 
 const news = computed((): News | undefined => {
   if (!heard.value) return undefined
+  const { used = 0, total = 0 } = clover.state.value.now?.storage ?? {}
   const all = newsOf({
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
-    zone: clover.zone.value, child: child.value, paused: !!family.value.paused,
+    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total,
   })
   const { gone, day, shown, named } = told.value
   const one = noteOf(all, gone, day === today.value ? shown : [], night.value)
