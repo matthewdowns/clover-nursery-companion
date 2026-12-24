@@ -203,13 +203,13 @@ Today doesn't scroll, unless the text is very large. The day's list is one tap a
 
 One place between the picture and the buttons, for one thing at a time. The first match wins:
 
-1. **What the last tap led to:** why nothing was logged ("This time is in the future"), "Choose a side", "Ash also logged a wet diaper at 3:42 pm" with *Merge* and *Keep both*, and then [the receipt](#the-receipt) for its first 10 seconds.
-2. **Something is wrong:** an entry that isn't saved, with *Try again* and *Discard*, "Clover's clock isn't set" with *Set time*, or a phone that was removed from Clover.
+1. **What the last tap led to:** why nothing was logged ("Not saved. A feed is already in progress. End it first."), "Choose a side", "Ash also logged a wet diaper at 3:42 pm" with *Merge* and *Keep both*, and then [the receipt](#the-receipt) for its first 10 seconds.
+2. **Something is wrong:** an entry that isn't saved ("Wet diaper from 2:20 pm wasn't saved. It's only on this phone." with *Try again* and *Discard entry*), "Clover box storage is full. New entries stay on this phone.", or a phone that was removed from Clover. Each says what's wrong and what it means for the entries, and has a button if somebody can do something about it.
 3. **A phone asks to join:** "Jo wants to join" with *Review*.
 4. **Something still runs,** a feed or a pump after an hour, a sleep after 14: "Still feeding? Started 1 h 5 min ago" with *Yes* and *No*. *No* opens the entry.
 5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for whatever else the family times, such as a walk. It waits for 20 seconds after anything is saved. While Clover is offline and doesn't have that entry yet, the line adds "not synced".
 6. **The receipt,** until the next entry, or until the app has been out of sight for 10 minutes.
-7. **Clover is offline:** "Clover is offline. Last updated 2:14 pm."
+7. **Clover is offline:** "The Clover box is offline. Last updated 2:14 pm."
 8. **A note,** opened with a tap.
 9. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
 
@@ -299,7 +299,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 3. **What was assumed is stored as assumed.** A carried-over amount and a suggested side go in `assumed`. *Confirm 4 oz* in Entry confirms them, and so does setting another. The Doctor report says how many amounts were carried over, and how many diapers have no type.
 4. **Unknown is its own value,** never a zero. Leave the field out.
 5. **Undo stays until the next entry.** "Deleted" with *Restore* then takes its place. There is no countdown. Afterwards, *Delete* is in Entry, and "Recently deleted" lists entries for 30 days.
-6. **Saved means stored.** The receipt reads "Not synced" until Clover answers, then "Saved". If Clover turns it down, it reads "Not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Discard*.
+6. **Saved means stored.** The receipt reads "Not synced" until Clover answers, then "Saved". If Clover turns it down, it reads "Not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Discard entry*.
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
 
@@ -901,8 +901,9 @@ The app reads like any other app on the phone: short, plain and factual.
 | --- | --- |
 | Saved | "3:42 pm · Saved" |
 | Logged while Clover is offline | "3:42 pm · Not synced" |
-| Turned down | "Not saved. Clover's storage is full." |
-| Clover is offline | "Clover is offline. Last updated 2:14 pm." |
+| Turned down | "Wet diaper from 2:20 pm wasn't saved. It's only on this phone." |
+| Clover is full | "Clover box storage is full. New entries stay on this phone." |
+| Clover is offline | "The Clover box is offline. Last updated 2:14 pm." |
 | Nothing logged | "No entries" |
 | Fewer feeds than usual, or days without an entry | Nothing |
 | A time that's still to come | "This time is in the future" |
@@ -965,10 +966,10 @@ Clover is the record, and each phone holds a copy.
 
 | Situation | What happens |
 | --- | --- |
-| App open, Clover offline | Logging works as usual. The receipt says "2:20 pm · Not synced". The slot says "Clover is offline. Last updated 2:14 pm." Elapsed times go on |
-| Several entries waiting | Said in one place, the slot: "Clover is offline. Last updated 2:14 pm. 3 entries not synced." |
+| App open, Clover offline | Logging works as usual. The receipt says "2:20 pm · Not synced". The slot says "The Clover box is offline. Last updated 2:14 pm. 1 entry is only on this phone." Elapsed times go on |
+| Several entries waiting | Said in one place, the slot: "The Clover box is offline. Last updated 2:14 pm. 3 entries are only on this phone." |
 | Clover comes back | The receipt changes to "Saved" quietly |
-| Clover restarting | "Clover is starting up" |
+| Clover restarting | "The Clover box is starting up. New entries sync after that." |
 | The app doesn't load | After 10 s: "Clover isn't loading", and which browsers it needs if this one is too old |
 | **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Add past entries". The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again removes it, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add entry* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. `[UNTESTED]` |

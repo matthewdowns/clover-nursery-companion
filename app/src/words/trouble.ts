@@ -7,20 +7,20 @@ import { when, type Local } from './time.ts'
 
 type State = Clover['state']['value']
 
-const running = (one: Entry | undefined) =>
-  `${one?.kind === 'sleep' ? 'Sleep' : one?.kind === 'pump' ? 'Pumping' : one && isFeed(one.kind) ? 'A feed' : 'Another entry'} is already in progress`
+const nameOf = (one: Entry | undefined) => (one?.kind === 'sleep' ? 'sleep' : one?.kind === 'pump' ? 'pumping' : one && isFeed(one.kind) ? 'feed' : 'entry')
+const running = (one: Entry | undefined) => `${{ sleep: 'Sleep', pumping: 'Pumping', feed: 'A feed', entry: 'Another entry' }[nameOf(one)]} is already in progress.`
 
-// Nothing was kept, so this comes in place of the receipt.
+// Nothing was kept, so this comes in place of the receipt. Today shows what comes after the first sentence below it.
 export function refused(refusal: Refusal): string {
   switch (refusal.why) {
-    case 'future': return 'This time is in the future'
-    case 'field': return refusal.field === 'end' ? 'The end time is before the start time' : 'Not saved. Check the entry and try again.'
-    case 'running': return running(refusal.other)
-    case 'gone': return 'This entry was already stopped or deleted'
-    case 'changed': return 'Can’t undo. The entry has been edited since.'
-    case 'notJoined': return 'This phone hasn’t joined Clover yet'
-    case 'otherClover': return 'This is a different Clover'
-    case 'erasing': return 'Clover is being reset. Entries can’t be saved right now.'
+    case 'future': return 'Not saved. The time is in the future.'
+    case 'field': return refusal.field === 'end' ? 'Not saved. The end time is before the start time.' : 'Not saved. Check the entry and try again.'
+    case 'running': return `Not saved. ${running(refusal.other)} End it first.`
+    case 'gone': return 'Not saved. This entry was already ended or deleted.'
+    case 'changed': return 'Can’t undo. This entry has been edited since.'
+    case 'notJoined': return 'Not saved. This phone doesn’t have access to Clover.'
+    case 'otherClover': return 'Not saved. This is a different Clover box.'
+    case 'erasing': return 'Not saved. The Clover box is being reset. Try again in a few minutes.'
   }
 }
 
@@ -32,55 +32,57 @@ export interface Trouble {
   remedies: { act: Remedy; name: string }[]
 }
 
-// A change that Clover turned down. Nothing about it is lost: it stays on this phone until someone decides.
-export function notSaved(one: Waiting, seen: Seen | undefined, by: string, whose = ''): Trouble {
+// A change that Clover turned down. Nothing about it is lost: it stays on this phone until someone decides. `from` is
+// when the entry began, where nothing beside these words says so.
+export function notSaved(one: Waiting, seen: Seen | undefined, by: string, whose = '', from = ''): Trouble {
   const { why = 'refused', entry: theirs } = one.held ?? {}
   // One of the family's own kinds has its name in another entry.
   const plain = seen && seen.entry.kind !== 'custom' ? titleInside(seen.entry) : 'an entry'
-  const inside = whose ? `${of(whose)} ${plain.replace(/^(an?|the) /i, '')}` : plain
+  const inside = `${whose ? `${of(whose)} ${plain.replace(/^(an?|the) /i, '')}` : plain}${from && ` from ${from}`}`
   const it = whose || /^(an?|the|your) /i.test(inside) ? inside : `the ${inside}`
   const what = {
-    create: `${upper(inside)} wasn’t saved.`, edit: `The change to ${it} wasn’t saved.`, stop: `${upper(it)} wasn’t stopped.`,
+    create: `${upper(inside)} wasn’t saved.`, edit: `The change to ${it} wasn’t saved.`, stop: `${upper(it)} wasn’t ended.`,
     switch: 'The side change wasn’t saved.', remove: `${upper(it)} wasn’t deleted.`, putBack: `${upper(it)} wasn’t restored.`,
   }[one.change.op]
   const who = by || 'Someone'
   if (why === 'conflict') {
-    return { words: `${who} also edited ${it}`, grave: true, n: one.n, remedies: [{ act: 'letGo', name: by ? `Keep ${by}’s` : 'Keep theirs' }, { act: 'keepMine', name: 'Keep mine' }] }
+    return { words: `${who} also edited ${it}. Which version do you want to keep?`, grave: true, n: one.n, remedies: [{ act: 'letGo', name: by ? `Keep ${by}’s` : 'Keep theirs' }, { act: 'keepMine', name: 'Keep mine' }] }
   }
+  const letGo = { act: 'letGo' as const, name: one.change.op === 'create' ? 'Discard entry' : 'Discard change' }
   if (why === 'running') {
     // What runs already is of the same kind as this one.
-    return { words: `${what} ${running(theirs ?? seen?.entry)}.`, grave: true, n: one.n, remedies: [{ act: 'stopOther', name: 'Stop the other one' }, { act: 'letGo', name: 'Discard' }] }
+    const other = theirs ?? seen?.entry
+    return { words: `${what} ${running(other)}`, grave: true, n: one.n, remedies: [{ act: 'stopOther', name: `End the other ${nameOf(other)}` }, letGo] }
   }
-  const words = sentences(what, why === 'unknown' && 'The entry no longer exists.')
-  return { words, grave: true, n: one.n, remedies: [{ act: 'tryAgain', name: 'Try again' }, { act: 'letGo', name: 'Discard' }] }
+  return { words: `${what} ${why === 'unknown' ? 'The entry no longer exists.' : 'It’s only on this phone.'}`, grave: true, n: one.n, remedies: [{ act: 'tryAgain', name: 'Try again' }, letGo] }
 }
 
-// Whether this phone and Clover can do their work. The first that's true is the one to say. `waiting` is how many
-// entries haven't reached Clover yet.
+// Whether this phone and Clover can do their work, and what it means for the entries. The first that's true is the one to
+// say. `waiting` is how many entries haven't reached Clover yet.
 export function wrong(
   { access, records, other, link, timeQuality, heardAt }: State, storage: Clover['storage']['value'], now: number, local: Local, waiting = 0,
 ): Trouble | undefined {
   const say = (words: string, grave: boolean, ...remedies: Trouble['remedies']): Trouble => ({ words, grave, remedies })
-  if (access === 'removed') return say('This phone was removed from Clover', true, { act: 'join', name: 'Join again' })
-  if (access === 'ended') return say('Your access to Clover has ended', true)
-  if (access === 'notJoined') return say('This phone hasn’t joined Clover yet', true, { act: 'join', name: 'Join' })
-  if (records === 'other') return say(other === 'erased' ? 'Clover was reset' : 'This is a different Clover', true, { act: 'data', name: 'Details' })
-  if (records === 'erasing') return say('Clover is being reset. This takes a few minutes.', true)
-  if (records === 'full') return say('Not saved. Clover’s storage is full.', true, { act: 'data', name: 'Details' })
-  if (records === 'damaged') return say('Some of Clover’s records are damaged', true, { act: 'data', name: 'Details' })
-  if (records === 'notSaving') return say('Clover can’t save right now. Entries stay on this phone.', true)
-  if (storage === 'full') return say('This phone’s storage is full. New entries can’t be saved here.', true)
+  if (access === 'removed') return say('This phone was removed from Clover. New entries can’t be saved.', true, { act: 'join', name: 'Ask for access' })
+  if (access === 'ended') return say('Your access to Clover has ended. A parent can give you access again.', true)
+  if (access === 'notJoined') return say('This phone doesn’t have access to Clover. New entries can’t be saved.', true, { act: 'join', name: 'Ask for access' })
+  if (records === 'other') return say(`${other === 'erased' ? 'The Clover box was reset' : 'This is a different Clover box'}. Your entries are still on this phone.`, true, { act: 'data', name: 'Details' })
+  if (records === 'erasing') return say('The Clover box is being reset. New entries can’t be saved until that’s done.', true)
+  if (records === 'full') return say('Clover box storage is full. New entries stay on this phone.', true, { act: 'data', name: 'Details' })
+  if (records === 'damaged') return say('The Clover box can’t read its storage. New entries stay on this phone.', true, { act: 'data', name: 'Details' })
+  if (records === 'notSaving') return say('The Clover box can’t save right now. New entries stay on this phone.', true, { act: 'settings', name: 'Details' })
+  if (storage === 'full') return say('This phone’s storage is full. Free up space to save new entries.', true)
   // Private windows and some settings keep nothing. That only matters while something waits.
-  if (storage !== 'kept' && waiting) return say(`This browser can’t store entries. Keep this page open until ${waiting === 1 ? 'your entry is' : 'your entries are'} synced.`, true)
-  if (link === 'waking') return say('Clover is starting up', false)
+  if (storage !== 'kept' && waiting) return say(`This browser can’t store entries. Keep this page open until ${waiting === 1 ? '1 entry is' : `${waiting} entries are`} synced.`, true)
+  if (link === 'waking') return say('The Clover box is starting up. New entries sync after that.', false)
   if (link === 'away') {
-    const here = !waiting ? '' : waiting === 1 ? ' 1 entry not synced.' : ` ${waiting} entries not synced.`
-    return say(heardAt ? `Clover is offline. Last updated ${when(heardAt, now, local)}.${here}` : 'Clover is offline. Entries will sync later.', false)
+    const here = waiting ? `${waiting === 1 ? '1 entry is' : `${waiting} entries are`} only on this phone.` : heardAt === null && 'New entries sync later.'
+    return say(sentences('The Clover box is offline.', heardAt !== null && `Last updated ${when(heardAt, now, local)}.`, here), false)
   }
-  if (timeQuality === 'unknown') return say('Clover’s clock isn’t set', true, { act: 'settings', name: 'Set time' })
+  if (timeQuality === 'unknown') return say('The clock in the Clover box isn’t set. Siri and stickers can’t log.', true, { act: 'settings', name: 'Set the clock' })
   return undefined
 }
 
 // While a backup goes back, what Today says may be older than what the family knows.
 export const comingBack = (state: 'going' | 'asking' | 'paused'): Trouble =>
-  ({ words: state === 'going' ? 'Restoring entries…' : 'Some entries aren’t restored yet', grave: false, remedies: [{ act: 'restore', name: 'Details' }] })
+  ({ words: state === 'going' ? 'Restoring entries. Some are missing here until it’s done.' : 'The restore isn’t finished. Some entries are missing here.', grave: false, remedies: [{ act: 'restore', name: 'Details' }] })

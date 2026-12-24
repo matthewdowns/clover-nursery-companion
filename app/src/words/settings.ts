@@ -24,7 +24,7 @@ export const lower = (words: string) => words.charAt(0).toLowerCase() + words.sl
 
 export const saved = 'Saved'
 export const goesLater = 'Not synced yet'
-export const turnedDownSay = (isFull: boolean) => (isFull ? 'Not saved. The Clover box storage is full.' : 'Not saved.') // A button follows on the same line.
+export const turnedDownSay = (isFull: boolean) => (isFull ? 'Not saved. Clover box storage is full.' : 'Not saved.') // A button follows on the same line.
 export const again = 'Try again'
 export const notThis = 'Cancel'
 export const removeSay = (name: string) => `Remove ${name || 'this'}`

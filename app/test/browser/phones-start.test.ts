@@ -68,7 +68,7 @@ check('from the first question to two parents in Today', async (kit) => {
   await sees(ash, /No feeds yet/)
 
   await tap(ash, 'Wet')
-  await sees(robin, /Diaper Just now/)
+  await sees(robin, /Diaper just now/)
   const people = await kept(apiOf(robin.page), 'person')
   assert.deepEqual(people.map((one) => personOf(one as Entry<'person'>).name).sort(), ['Ash', 'Robin']) // Ash was named in setup, and stays one person.
 })
@@ -84,7 +84,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
 
   // What Jo logs is there for the parents, with Jo's name on it.
   await tap(jo, 'Wet diaper')
-  await sees(robin, /Diaper Just now/)
+  await sees(robin, /Diaper just now/)
   assert.equal((await kept(api, 'diaper'))[0]!.by, person)
 
   // Nothing of the family's opens, not even from an old link.
