@@ -59,11 +59,11 @@ async function personal(browser, rows, base) {
   assert.match(await page.locator('#you-summary').textContent(), /knows you as Dad/);
   const slots = page.locator('[name=slot] option');
   assert.equal(await slots.nth(2).textContent(), 'Letter 3 · Sealed for you');
-  assert.equal(await slots.nth(2).isDisabled(), true);
+  assert.equal(await slots.nth(2).evaluate(option => option.disabled), true);
   assert.match(await slots.nth(1).textContent(), /^Letter 2 · For Mom · /);
   assert.equal(await page.locator('[name=slot]').inputValue(), '5');
   assert.equal(await page.locator('[name=to]').inputValue(), '1');
-  assert.equal(await page.locator('[name=to] option[value="2"]').isDisabled(), true);
+  assert.equal(await page.locator('[name=to] option[value="2"]').evaluate(option => option.disabled), true);
   assert.equal(await page.locator('[name=trigger] option[value="1"]').textContent(), 'After Mom’s next feed');
   await page.locator('#letter-settings summary').tap();
   await page.locator('[name=words]').fill('You are doing beautifully.');
