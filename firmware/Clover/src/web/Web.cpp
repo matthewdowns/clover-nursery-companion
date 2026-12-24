@@ -15,7 +15,7 @@ namespace clover {
 namespace {
 
 constexpr size_t headRoom = 640;  // Kept free in front of each reply for its status line and headers
-constexpr const char* wrongName = "Open Clover by its own name or address.";
+constexpr const char* wrongName = "Use Clover's own name or IP address.";
 // On every answer. Without the second, any web page could load Clover's icon, and so tell that there's a baby at home.
 #define CLOVER_GUARDS "X-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\n"
 
@@ -185,7 +185,7 @@ esp_err_t Web::send(httpd_req_t* request, int status, const char* headers, JsonO
     status = 500;
     headers = "";
     reply_.clear(headRoom);
-    apiError(out, status, "no_memory", "Clover ran short of memory. Try again.");
+    apiError(out, status, "no_memory", "Clover is out of memory. Try again.");
     out.retryAfter = 0;
     if (!reply_.ok()) return ESP_FAIL;
   }
@@ -274,14 +274,14 @@ esp_err_t Web::answer(httpd_req_t* request) {
   const char* query = question ? question + 1 : "";
   const size_t length = question ? size_t(question - request->uri) : strlen(request->uri);
   if ((request->method != HTTP_GET && !post) || length >= sizeof path) {
-    return refuse(request, 404, "not_found", "There's nothing here.", true);
+    return refuse(request, 404, "not_found", "Not found.", true);
   }
   // The server would read a body that nothing here asked for, however long, and answer nobody meanwhile.
-  if (!post && request->content_len) return refuse(request, 400, "bad_request", "A GET has no body.", true);
+  if (!post && request->content_len) return refuse(request, 400, "bad_request", "GET requests can't have a body.", true);
   memcpy(path, request->uri, length);
   path[length] = '\0';
   if (strncmp(path, "/api/v2/", 8) != 0) {
-    if (post) return refuse(request, 404, "not_found", "There's nothing here.", true);
+    if (post) return refuse(request, 404, "not_found", "Not found.", true);
     // The hotspot's address is for setting up. Clover's name still opens the app.
     if (hotspot && hotspotHost(host) && !fileAt(path[1] ? path : "")) return toSetup(request);
     return file(request, path);
@@ -304,10 +304,10 @@ esp_err_t Web::answer(httpd_req_t* request) {
     if (!call.bearer && (!header(request, "Origin", origin, sizeof origin) || strcasecmp(origin, wanted) != 0 ||
                          !header(request, "X-Clover", sent, sizeof sent) || strcmp(sent, "1") != 0)) {
       if (Api::speaks(call.path)) return refuse(request, 401, "not_joined", Api::noKeySay, true);
-      return refuse(request, 403, "wrong_page", "Open Clover's own page to do that.", true);
+      return refuse(request, 403, "wrong_page", "This request must come from Clover's own page.", true);
     }
     if (!call.bearer && (!header(request, "Content-Type", type, sizeof type) || !isJson(type))) {
-      return refuse(request, 400, "bad_request", "Send JSON.", true);
+      return refuse(request, 400, "bad_request", "The request must be JSON.", true);
     }
   }
   reply_.clear(headRoom);
@@ -322,18 +322,18 @@ esp_err_t Web::answer(httpd_req_t* request) {
   if (post) {
     const bool batch = strcmp(call.path, "changes") == 0 || strcmp(call.path, "restore") == 0;
     const size_t most = batch ? changesMax : bodyMax;
-    if (request->content_len > most) return refuse(request, 413, "too_large", "That's too much at once.", true);
+    if (request->content_len > most) return refuse(request, 413, "too_large", "The request is too large.", true);
     size_t got = 0;
     int stalls = 0;
     while (got < request->content_len) {
       const int n = httpd_req_recv(request, body_ + got, request->content_len - got);
       if (n == HTTPD_SOCK_ERR_TIMEOUT && ++stalls < 2) continue;
-      if (n <= 0) return refuse(request, 408, "too_slow", "That took too long to arrive.", true);
+      if (n <= 0) return refuse(request, 408, "too_slow", "The request timed out.", true);
       got += size_t(n);
     }
     call.body = Json::parse(body_, got);
     if (!call.body.isObject()) {
-      const char* say = Api::speaks(call.path) ? Api::notJsonSay : "That wasn't sound JSON.";
+      const char* say = Api::speaks(call.path) ? Api::notJsonSay : "Invalid JSON.";
       return refuse(request, 400, "bad_request", say, false);
     }
   }
@@ -377,7 +377,7 @@ esp_err_t Web::newPage(httpd_req_t* request) {
 esp_err_t Web::file(httpd_req_t* request, const char* path) {
   const BundleFile* found = fileAt(path);
   if (!found && strncmp(path, "/a/app-", 7) == 0) return newPage(request);
-  if (!found) return refuse(request, 404, "not_found", "There's nothing here.", false);
+  if (!found) return refuse(request, 404, "not_found", "Not found.", false);
   char seen[48];
   const bool same = header(request, "If-None-Match", seen, sizeof seen) && strcmp(seen, found->etag) == 0;
   char head[headRoom];
@@ -423,7 +423,7 @@ esp_err_t Web::live(httpd_req_t* request, const char* query, const Who& who) {
     close(old, oldFd);
     if (httpd_queue_work(server_, onClose, this) != ESP_OK) closing_ = false;
   }
-  if (!free) return refuse(request, 503, "live_full", "Ask again every few seconds instead.", false);
+  if (!free) return refuse(request, 503, "live_full", "Too many live connections. Check every few seconds instead.", false);
   static const char head[] =
       "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n"
       CLOVER_GUARDS "\r\nretry: 2000\n\n";

@@ -56,8 +56,8 @@ class Api {
   int allow(const ApiRequest& request, JsonOut& out) const;
   // Whether this route answers with a sentence instead of JSON, refusals too. `path` may go on with a query.
   static bool speaks(const char* path);
-  static constexpr const char* noKeySay = "There's no key in this. Add a header called Authorization, with your key in it.";
-  static constexpr const char* notJsonSay = "Clover can't read this. Choose JSON as the request body, with a field called what.";
+  static constexpr const char* noKeySay = "The key is missing. Add a header named Authorization with your key.";
+  static constexpr const char* notJsonSay = "Invalid request body. Choose JSON, with a field named what.";
 
   // For the main loop: what a program at the other end of the USB cable asks, such as the install page. `line`
   // is a route, then the JSON to post to it, if any. The answer is one line of JSON:

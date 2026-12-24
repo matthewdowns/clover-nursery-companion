@@ -483,30 +483,30 @@ def speaks(clover, token):
     log, ask = "/api/v2/log", "/api/v2/say?about="
     before = clover.ask("GET", "/api/v2/now", parent)[2]["entries"]
     first = said(200, "POST", log, key, {"what": "wet"})
-    assert re.fullmatch(r"Got it\. A wet diaper for the baby, at \d\d?:\d\d\.", first), first
-    assert said(200, "POST", log, key, {"what": "wet"}) == first.replace("Got it.", "Already written down.")
+    assert re.fullmatch(r"Saved\. Wet diaper, \d\d?:\d\d [ap]m\.", first), first
+    assert said(200, "POST", log, key, {"what": "wet"}) == first.replace("Saved.", "Already saved.")
     assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 1
-    assert re.fullmatch(r"The baby had a wet diaper just now, at \d\d?:\d\d\.", said(200, "GET", ask + "diaper", key))
+    assert re.fullmatch(r"Last diaper \d\d?:\d\d [ap]m, wet, just now\.", said(200, "GET", ask + "diaper", key))
     assert said(403, "POST", log, key, {"what": "left"}) == \
-        "This key can't log breast feeds. Tick it in Clover, under People and phones."
+        "This key can't log breast feeds. Change this in Clover, under People and phones."
     assert "People and phones" in said(403, "GET", ask + "room", key)
-    assert said(400, "POST", log, key, {}).startswith("Say wet, dirty, both")
-    assert said(400, "GET", log, key) == "That's the right address. Now choose POST as its method."
+    assert said(400, "POST", log, key, {}).startswith("Choose what to log: wet, dirty, both")
+    assert said(400, "GET", log, key) == "The address is correct. Change the method to POST."
     # curl and other small tools send JSON without calling it that. A form isn't JSON, and the answer says what to choose.
     for kind in (None, "text/plain", "application/x-www-form-urlencoded"):
-        assert said(200, "POST", log, {**key, "Content-Type": kind}, {"what": "wet"}).startswith("Already written down.")
+        assert said(200, "POST", log, {**key, "Content-Type": kind}, {"what": "wet"}).startswith("Already saved.")
         assert "Choose JSON" in said(400, "POST", log, {**key, "Content-Type": kind}, b"what=wet")
     assert said(413, "POST", log, key, {"what": "x" * 5000})
     assert said(421, "GET", ask + "feed", {**key, "Host": "example.com"})
     # A parent's own phone may use both. Another site's page can't use its cookie for them.
-    assert said(200, "POST", log, parent, {"what": "wet"}).startswith("Got it.")
+    assert said(200, "POST", log, parent, {"what": "wet"}).startswith("Saved.")
     for headers in ({"Origin": None, "X-Clover": None}, {**parent, "Origin": "http://example.com"}, {**parent, "X-Clover": None}):
-        assert said(401, "POST", log, headers, {"what": "wet"}).startswith("There's no key in this.")
-    assert said(401, "GET", ask + "feed", None).startswith("There's no key in this.")
+        assert said(401, "POST", log, headers, {"what": "wet"}).startswith("The key is missing.")
+    assert said(401, "GET", ask + "feed", None).startswith("The key is missing.")
 
     assert clover.ask("POST", "/api/v2/access/remove", parent, {"phone": made["phone"]})[0] == 200
     for reply in (said(401, "POST", log, key, {"what": "wet"}), said(401, "GET", ask + "feed", key)):
-        assert reply == "Clover doesn't know this key. Make a new one in Clover, under People and phones."
+        assert reply == "This key isn't valid. Create a new one in Clover, under People and phones."
     assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 2
 
 
@@ -667,7 +667,7 @@ def hotspot(program, folder):
 
         before = until(lambda: len(minutes()) >= 2 and minutes())
         assert clover.ask("POST", "/api/v2/restart", second, {})[0] == 200
-        clover.said("Asked to restart")
+        clover.said("Restart requested")
         assert clover.process.wait(PATIENCE) == 75  # The simulator's way to restart
         clover = Clover(program, folder, clover)
         assert clover.ask("GET", "/api/v2/now", second)[0] == 200

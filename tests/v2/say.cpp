@@ -94,121 +94,121 @@ void tapTests() {
   board::blank();
   Nursery clover;
   const uint32_t before = clover.care.entries();
-  is(clover.tap("wet"), "Got it. A wet diaper for Wren, at 2:10.");
+  is(clover.tap("wet"), "Saved. Wet diaper, 2:10 pm.");
   assert(clover.saved("\"kind\":\"diaper\"") && clover.saved("\"what\":\"wet\"") && clover.saved("\"source\":\"api\""));
   assert(clover.saved("\"at\":" + std::to_string(twoTen)) && clover.saved("\"zone\":-300"));
   assert(clover.saved("\"phone\":5") && clover.care.entries() == before + 1);
   clover.pass(2 * minute);
-  is(clover.tap("dirty"), "Got it. A dirty diaper for Wren, at 2:12.");
+  is(clover.tap("dirty"), "Saved. Dirty diaper, 2:12 pm.");
   clover.pass(2 * minute);
-  is(clover.tap("both"), "Got it. A wet and dirty diaper for Wren, at 2:14.");
-  is(clover.tap("bath"), "Got it. A bath for Wren, at 2:14.");
-  is(clover.tap("tummy"), "Got it. Tummy time for Wren, at 2:14.");
+  is(clover.tap("both"), "Saved. Wet and dirty diaper, 2:14 pm.");
+  is(clover.tap("bath"), "Saved. Bath, 2:14 pm.");
+  is(clover.tap("tummy"), "Saved. Tummy time, 2:14 pm.");
   assert(clover.saved("\"kind\":\"tummy\"") && !clover.saved("\"running\""));
-  is(clover.tap("pump"), "Pumping, since 2:14.");
+  is(clover.tap("pump"), "Pumping started, 2:14 pm.");
   assert(clover.saved("\"kind\":\"pump\"") && clover.saved("\"running\":true"));
   clover.pass(18 * minute);
-  is(clover.tap("pump"), "That was 18 minutes of pumping. The amount can wait.");
+  is(clover.tap("pump"), "Pumping ended after 18 minutes. No amount logged.");
   // From a parent's phone or a helper's, the entry is theirs.
-  is(clover.tap("wet", wren), "Got it. A wet diaper for Wren, at 2:32.");
+  is(clover.tap("wet", wren), "Saved. Wet diaper, 2:32 pm.");
   assert(clover.saved("\"source\":\"app\"") && clover.saved("\"by\":1") && clover.saved("\"phone\":1"));
-  is(clover.tap("dirty", jo), "Got it. A dirty diaper for Wren, at 2:32.");
+  is(clover.tap("dirty", jo), "Saved. Dirty diaper, 2:32 pm.");
   assert(clover.saved("\"by\":2") && clover.saved("\"phone\":7"));
-  is(clover.tap("wet", siri, R"(,"source":"nfc")"), "Got it. A wet diaper for Wren, at 2:32.");
+  is(clover.tap("wet", siri, R"(,"source":"nfc")"), "Saved. Wet diaper, 2:32 pm.");
   assert(clover.saved("\"source\":\"nfc\""));
   assert(clover.care.entries() == before + 9);
   // As a phone's keyboard may write it, with a capital first and a space last
   clover.pass(hour);
   assert(clover.post("log", R"({"What ":" Wet ", "child": "", "ml": null})", siri) == 200);
-  is(clover.body, "Got it. A wet diaper for Wren, at 3:32.");
+  is(clover.body, "Saved. Wet diaper, 3:32 pm.");
 }
 
 // Stickers get read twice, and Siri gets asked again.
 void twiceTests() {
   board::blank();
   Nursery clover;
-  is(clover.tap("wet"), "Got it. A wet diaper for Wren, at 2:10.");
+  is(clover.tap("wet"), "Saved. Wet diaper, 2:10 pm.");
   const uint32_t before = clover.care.entries();
   clover.pass(20);
-  is(clover.tap("wet"), "Already written down. A wet diaper for Wren, at 2:10.");
+  is(clover.tap("wet"), "Already saved. Wet diaper, 2:10 pm.");
   // Wet and then dirty is one diaper.
-  is(clover.tap("dirty"), "Got it. A wet and dirty diaper for Wren, at 2:10.");
+  is(clover.tap("dirty"), "Saved. Wet and dirty diaper, 2:10 pm.");
   assert(clover.saved("\"what\":\"both\"") && clover.saved("\"rev\":2"));
   for (const char* what : {"wet", "dirty", "both"}) {
-    is(clover.tap(what), "Already written down. A wet and dirty diaper for Wren, at 2:10.");
+    is(clover.tap(what), "Already saved. Wet and dirty diaper, 2:10 pm.");
   }
   assert(clover.care.entries() == before);
   // Another phone's is another diaper, for all that Clover knows. A minute later, so is one's own.
-  is(clover.tap("wet", sticker), "Got it. A wet diaper for Wren, at 2:10.");
+  is(clover.tap("wet", sticker), "Saved. Wet diaper, 2:10 pm.");
   clover.pass(40);
-  is(clover.tap("wet"), "Got it. A wet diaper for Wren, at 2:11.");
+  is(clover.tap("wet"), "Saved. Wet diaper, 2:11 pm.");
   assert(clover.care.entries() == before + 2);
 
-  is(clover.tap("bath"), "Got it. A bath for Wren, at 2:11.");
-  is(clover.tap("bath"), "Already written down. A bath for Wren, at 2:11.");
-  is(clover.tap("tummy"), "Got it. Tummy time for Wren, at 2:11.");
-  is(clover.tap("tummy"), "Already written down. Tummy time for Wren, at 2:11.");
-  is(clover.tap("pump"), "Pumping, since 2:11.");
-  is(clover.tap("pump"), "Already written down. Pumping, since 2:11.");
-  is(clover.tap("feed"), "Wren's eating, since 2:11. Say left or right, and Clover adds the side.");
-  is(clover.tap("feed"), "Already written down. Wren's eating, since 2:11. Say left or right, and Clover adds the side.");
-  is(clover.tap("sleep"), "Wren's asleep, since 2:11.");
+  is(clover.tap("bath"), "Saved. Bath, 2:11 pm.");
+  is(clover.tap("bath"), "Already saved. Bath, 2:11 pm.");
+  is(clover.tap("tummy"), "Saved. Tummy time, 2:11 pm.");
+  is(clover.tap("tummy"), "Already saved. Tummy time, 2:11 pm.");
+  is(clover.tap("pump"), "Pumping started, 2:11 pm.");
+  is(clover.tap("pump"), "Already saved. Pumping started, 2:11 pm.");
+  is(clover.tap("feed"), "Feed started, 2:11 pm. No side logged.");
+  is(clover.tap("feed"), "Already saved. Feed started, 2:11 pm. No side logged.");
+  is(clover.tap("sleep"), "Sleep started, 2:11 pm.");
   clover.pass(59);
-  is(clover.tap("sleep"), "Already written down. Wren's asleep, since 2:11.");
+  is(clover.tap("sleep"), "Already saved. Sleep started, 2:11 pm.");
   clover.pass(1);
-  is(clover.tap("sleep"), "Wren's awake, after a minute of sleep.");
-  is(clover.tap("sleep"), "Already written down. Wren's awake, after a minute of sleep.");
+  is(clover.tap("sleep"), "Sleep ended after 1 minute.");
+  is(clover.tap("sleep"), "Already saved. Sleep ended after 1 minute.");
   // Someone took it back in the app, so it isn't there any more.
   clover.pass(5 * minute);
-  is(clover.tap("sleep"), "Wren's asleep, since 2:17.");
+  is(clover.tap("sleep"), "Sleep started, 2:17 pm.");
   assert(clover.saved("\"kind\":\"sleep\""));
   const string id = clover.body.substr(clover.body.find("\"id\":\"") + 6, 16);
   assert(clover.save(only("remove", id.c_str())) == "saved");
-  is(clover.tap("sleep"), "Wren's asleep, since 2:17.");
+  is(clover.tap("sleep"), "Sleep started, 2:17 pm.");
   // The answer was lost with Clover's power. The next start still knows.
   Nursery again(nullptr);
   again.setTime(twoTen + 7 * minute + 30, TimeQuality::Clock);
-  is(again.tap("sleep"), "Already written down. Wren's asleep, since 2:17.");
-  is(again.tap("sleep", sticker), "Wren's awake, at 2:17.");
+  is(again.tap("sleep"), "Already saved. Sleep started, 2:17 pm.");
+  is(again.tap("sleep", sticker), "Sleep ended, 2:17 pm.");
 }
 
 void sideTests() {
   board::blank();
   Nursery clover;
-  is(clover.tap("left"), "Wren's eating on the left side, since 2:10.");
+  is(clover.tap("left"), "Feed started, left side, 2:10 pm.");
   assert(clover.saved("\"running\":true") && clover.saved(sideAt("left", twoTen)) && !clover.saved("assumed"));
-  is(clover.tap("left"), "Already written down. Wren's eating on the left side, since 2:10.");
+  is(clover.tap("left"), "Already saved. Feed started, left side, 2:10 pm.");
   clover.pass(8 * minute);
-  is(clover.tap("left"), "Wren's still on the left, for 8 minutes so far.");
-  is(clover.tap("right"), "Wren's on the right now, after 8 minutes on the left.");
+  is(clover.tap("left"), "The left side already started 8 minutes ago.");
+  is(clover.tap("right"), "Switched to the right side after 8 minutes on the left.");
   assert(clover.saved(sideAt("left", twoTen, twoTen + 8 * minute) + "," + sideAt("right", twoTen + 8 * minute)));
-  is(clover.tap("right"), "Already written down. Wren's eating on the right side, since 2:10.");
+  is(clover.tap("right"), "Already saved. Feed started, 2:10 pm. Now on the right side.");
   clover.pass(10 * minute);
-  is(clover.tap("stop"), "Wren ate for 8 minutes on the left and 10 minutes on the right.");
+  is(clover.tap("stop"), "Feed ended: 8 minutes on the left, 10 minutes on the right.");
   assert(clover.saved("\"end\":" + std::to_string(twoTen + 18 * minute)));
-  is(clover.tap("stop"), "Already written down. Wren ate for 8 minutes on the left and 10 minutes on the right.");
+  is(clover.tap("stop"), "Already saved. Feed ended: 8 minutes on the left, 10 minutes on the right.");
   clover.pass(minute);
-  is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
+  is(clover.tap("stop"), "No feed is running.");
 
   // The wrong sticker, and then the right one: the side is put right, not changed.
-  is(clover.tap("right"), "Wren's eating on the right side, since 2:29.");
+  is(clover.tap("right"), "Feed started, right side, 2:29 pm.");
   clover.pass(20);
-  is(clover.tap("left"), "Wren's eating on the left side, since 2:29.");
+  is(clover.tap("left"), "Feed started, left side, 2:29 pm.");
   assert(clover.saved("[" + sideAt("left", twoTen + 19 * minute) + "]"));
   clover.pass(minute);
-  is(clover.tap("right"), "Wren's on the right now, after a minute on the left.");
+  is(clover.tap("right"), "Switched to the right side after 1 minute on the left.");
   // Both the side and the feed ended in the app, where one side can be stopped by itself.
   clover.pass(5 * minute);
-  is(clover.tap("stop"), "Wren ate for a minute on the left and 5 minutes on the right.");
+  is(clover.tap("stop"), "Feed ended: 1 minute on the left, 5 minutes on the right.");
 
   // A feed that somebody else began. Without a side, it began on this one.
   clover.pass(hour);
   const string id = clover.put(203 * 60, R"("kind":"breast","running":true)");
-  is(clover.tap("left", jo), "Wren's eating on the left side, since 3:23.");
+  is(clover.tap("left", jo), "Feed started, left side, 3:23 pm.");
   assert(clover.saved("[" + sideAt("left", noon + 203 * minute) + "]") && clover.saved("\"editedPhone\":7"));
   clover.pass(4 * minute);
-  is(clover.tap("right", jo), "Wren's on the right now, after 16 minutes on the left.");
-  is(clover.tap("stop", jo), "Wren ate for 16 minutes on the left and a minute on the right.");
+  is(clover.tap("right", jo), "Switched to the right side after 16 minutes on the left.");
+  is(clover.tap("stop", jo), "Feed ended: 16 minutes on the left, 1 minute on the right.");
   assert(clover.saved(id));
 }
 
@@ -220,62 +220,62 @@ void turnTests() {
   const uint32_t before = noon - 90 * minute;
   clover.put(-90 * 60, -78 * 60, breast(sideAt("right", before, before + 59) + "," + sideAt("left", before + 59, before + 6 * minute) +
                                         "," + sideAt("right", before + 6 * minute, before + 12 * minute)));
-  is(clover.tap("feed"), "Wren's eating on the right side, since 2:10. The last feed began on the left.");
+  is(clover.tap("feed"), "Feed started, right side, 2:10 pm. The last feed started on the left side.");
   assert(clover.saved("\"assumed\":[\"sides\"]") && clover.saved(sideAt("right", twoTen)));
   clover.pass(14 * minute);
-  is(clover.tap("feed"), "Wren ate for 14 minutes, on the right side.");
+  is(clover.tap("feed"), "Feed ended: 14 minutes on the right.");
   clover.pass(hour);
-  is(clover.tap("feed"), "Wren's eating on the left side, since 3:24. The last feed began on the right.");
+  is(clover.tap("feed"), "Feed started, left side, 3:24 pm. The last feed started on the right side.");
   // It was the other side after all, and now nothing about it is a guess.
-  is(clover.tap("right"), "Wren's eating on the right side, since 3:24.");
+  is(clover.tap("right"), "Feed started, right side, 3:24 pm.");
   assert(!clover.saved("assumed"));
   clover.pass(3 * hour);
   // Nobody eats for so long. Only a person knows when it ended.
   for (const char* what : {"feed", "left"}) {
-    is(clover.tap(what), "409 Wren's last feed began 3 hours ago, at 3:24, and has no end yet. Say in Clover when it ended, then try again.");
+    is(clover.tap(what), "409 Last feed started 3:24 pm, 3 hours ago, and has no end time. Add the end time in Clover, then try again.");
   }
-  is(clover.tap("feed", sticker), "409 Wren's last feed has no end yet. Say in Clover when it ended, then try again.");
-  is(clover.tap("stop"), "Wren ate for 3 hours, on the right side. If that's not right, change it in Clover.");
+  is(clover.tap("feed", sticker), "409 Last feed has no end time. Add the end time in Clover, then try again.");
+  is(clover.tap("stop"), "Feed ended: 3 hours on the right. You can edit the end time in Clover.");
   clover.pass(13 * hour);
-  is(clover.tap("feed"), "Wren's eating, since 7:24. Say left or right, and Clover adds the side.");
+  is(clover.tap("feed"), "Feed started, 7:24 am. No side logged.");
   assert(!clover.saved("sides") && !clover.saved("assumed"));
-  is(clover.tap("right"), "Wren's eating on the right side, since 7:24.");
+  is(clover.tap("right"), "Feed started, right side, 7:24 am.");
   clover.pass(hour);
   clover.tap("stop");
   clover.pass(hour);
-  is(clover.tap("feed", sticker), "Wren's eating on the left side, since 9:24.");
+  is(clover.tap("feed", sticker), "Feed started, left side, 9:24 am.");
 }
 
 // For a baby who has bottles, it's a bottle.
 void bottleTests() {
   board::blank();
   Nursery clover;
-  is(clover.tap("bottle"), "Got it. A bottle for Wren, at 2:10. The amount can wait.");
+  is(clover.tap("bottle"), "Saved. Bottle, 2:10 pm. No amount logged.");
   assert(!clover.saved("\"ml\"") && !clover.saved("assumed"));
-  is(clover.tap("bottle"), "Already written down. A bottle for Wren, at 2:10. The amount can wait.");
-  is(clover.tap("bottle", siri, ",\"ml\":120"), "Got it. A bottle for Wren, 120 milliliters, at 2:10.");
+  is(clover.tap("bottle"), "Already saved. Bottle, 2:10 pm. No amount logged.");
+  is(clover.tap("bottle", siri, ",\"ml\":120"), "Saved. Bottle, 120 milliliters, 2:10 pm.");
   assert(clover.saved("\"ml\":120") && clover.saved("\"rev\":2"));
-  is(clover.tap("bottle", siri, ",\"ml\":\"120\""), "Already written down. A bottle for Wren, 120 milliliters, at 2:10.");
+  is(clover.tap("bottle", siri, ",\"ml\":\"120\""), "Already saved. Bottle, 120 milliliters, 2:10 pm.");
   clover.pass(hour);
   clover.put(180 * 60, bottle90);
-  is(clover.tap("bottle"), "Got it. A bottle for Wren, 90 milliliters like last time, at 3:10.");
+  is(clover.tap("bottle"), "Saved. Bottle, 90 milliliters, 3:10 pm. Same amount as last time.");
   assert(clover.saved("\"ml\":90") && clover.saved("\"contents\":\"milk\"") && clover.saved("\"assumed\":[\"ml\",\"contents\"]"));
-  is(clover.tap("bottle", siri, ",\"oz\":\"3,5\""), "Got it. A bottle for Wren, 103.5 milliliters, at 3:10.");
+  is(clover.tap("bottle", siri, ",\"oz\":\"3,5\""), "Saved. Bottle, 103.5 milliliters, 3:10 pm.");
   assert(clover.saved("\"ml\":103.5") && clover.saved("\"assumed\":[\"contents\"]"));
   clover.pass(hour);
   clover.ounces();
-  is(clover.tap("bottle"), "Got it. A bottle for Wren, 3 and a half ounces like last time, at 4:10.");
-  is(clover.tap("bottle", siri, ",\"oz\":4"), "Got it. A bottle for Wren, 4 ounces, at 4:10.");
+  is(clover.tap("bottle"), "Saved. Bottle, 3 and a half ounces, 4:10 pm. Same amount as last time.");
+  is(clover.tap("bottle", siri, ",\"oz\":4"), "Saved. Bottle, 4 ounces, 4:10 pm.");
   assert(clover.saved("\"ml\":118.3"));
 
   clover.feeds("bottle");
   clover.pass(hour);
-  is(clover.tap("feed"), "Got it. A bottle for Wren, 4 ounces like last time, at 5:10.");
-  is(clover.tap("feed"), "Already written down. A bottle for Wren, 4 ounces like last time, at 5:10.");
-  is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
+  is(clover.tap("feed"), "Saved. Bottle, 4 ounces, 5:10 pm. Same amount as last time.");
+  is(clover.tap("feed"), "Already saved. Bottle, 4 ounces, 5:10 pm. Same amount as last time.");
+  is(clover.tap("stop"), "No feed is running.");
   clover.pass(hour);
-  is(clover.tap("bottle", siri, ",\"oz\":\" 5 \""), "Got it. A bottle for Wren, 5 ounces, at 6:10.");
-  is(clover.tap("bottle", sticker), "Got it. A bottle for Wren, as large as the last one, at 6:10.");
+  is(clover.tap("bottle", siri, ",\"oz\":\" 5 \""), "Saved. Bottle, 5 ounces, 6:10 pm.");
+  is(clover.tap("bottle", sticker), "Saved. Bottle, 6:10 pm. Same amount as last time.");
   assert(clover.saved("\"ml\":147.9"));
 }
 
@@ -285,14 +285,14 @@ void howTheyFeedTests() {
     Nursery clover;
     clover.feeds(how);
     const string first = clover.tap("feed");
-    if (strcmp(how, "tube") == 0) is(first, "Got it. A tube feed for Wren, at 2:10. The amount can wait.");
-    else is(first, "Wren's eating, since 2:10. Say left or right, and Clover adds the side.");
+    if (strcmp(how, "tube") == 0) is(first, "Saved. Tube feed, 2:10 pm. No amount logged.");
+    else is(first, "Feed started, 2:10 pm. No side logged.");
   }
   // Nobody has said how, so it's as it was last time.
   board::blank();
   Nursery clover;
   clover.put(0, R"("kind":"tube","d":{"ml":40})");
-  is(clover.tap("feed"), "Got it. A tube feed for Wren, 40 milliliters like last time, at 2:10.");
+  is(clover.tap("feed"), "Saved. Tube feed, 40 milliliters, 2:10 pm. Same amount as last time.");
 }
 
 // A key that can't see care doesn't hear how much somebody else gave, or on which side they began.
@@ -300,14 +300,14 @@ void unseenTests() {
   board::blank();
   Nursery clover;
   clover.put(0, bottle90);
-  is(clover.tap("bottle", sticker), "Got it. A bottle for Wren, as large as the last one, at 2:10.");
-  is(clover.tap("bottle", sticker), "Already written down. A bottle for Wren, as large as the last one, at 2:10.");
+  is(clover.tap("bottle", sticker), "Saved. Bottle, 2:10 pm. Same amount as last time.");
+  is(clover.tap("bottle", sticker), "Already saved. Bottle, 2:10 pm. Same amount as last time.");
   assert(clover.saved("\"ml\":90"));
 
   board::blank();
   Nursery other;
   other.put(-90 * 60, -78 * 60, breast(sideAt("right", noon - 90 * minute, noon - 78 * minute)));
-  is(other.tap("feed", sticker), "Wren's eating on the left side, since 2:10.");
+  is(other.tap("feed", sticker), "Feed started, left side, 2:10 pm.");
   assert(other.saved("\"assumed\":[\"sides\"]"));
 }
 
@@ -317,33 +317,33 @@ void clockTests() {
   Nursery clover;
   clover.put(-37 * 60 + 50, 43 * 60 + 10, R"("kind":"sleep")");
   clover.pass(17 * minute + 5);
-  is(clover.ask("sleep"), "Wren has been awake since 12:43, so an hour and 44 minutes. The last sleep took an hour and 20 minutes.");
+  is(clover.ask("sleep"), "Awake for 1 hour 44 minutes, since 12:43 pm. The last sleep was 1 hour 20 minutes.");
 }
 
 void sleepTests() {
   board::blank();
   Nursery clover;
-  is(clover.tap("awake"), "Wren's awake already.");
-  is(clover.tap("asleep"), "Wren's asleep, since 2:10.");
-  is(clover.tap("asleep"), "Wren's asleep already, since 2:10.");
+  is(clover.tap("awake"), "No sleep is running.");
+  is(clover.tap("asleep"), "Sleep started, 2:10 pm.");
+  is(clover.tap("asleep"), "Sleep already started, 2:10 pm.");
   clover.pass(25 * minute);
-  is(clover.tap("asleep", sticker), "Wren's asleep already.");
-  is(clover.tap("awake"), "Wren's awake, after 25 minutes of sleep.");
-  is(clover.tap("awake"), "Already written down. Wren's awake, after 25 minutes of sleep.");
+  is(clover.tap("asleep", sticker), "Sleep already started.");
+  is(clover.tap("awake"), "Sleep ended after 25 minutes.");
+  is(clover.tap("awake"), "Already saved. Sleep ended after 25 minutes.");
   clover.pass(35 * minute);
-  is(clover.tap("awake"), "Wren's awake already, since 2:35.");
-  is(clover.tap("sleep"), "Wren's asleep, since 3:10.");
+  is(clover.tap("awake"), "Sleep already ended, 2:35 pm.");
+  is(clover.tap("sleep"), "Sleep started, 3:10 pm.");
   clover.pass(70 * minute);
   // Whoever picks the baby up may say so, and hears no more than that.
-  is(clover.tap("sleep", sticker), "Wren's awake, at 4:20.");
+  is(clover.tap("sleep", sticker), "Sleep ended, 4:20 pm.");
   assert(clover.saved("\"editedPhone\":6"));
-  is(clover.tap("awake", sticker), "Already written down. Wren's awake, at 4:20.");
-  is(clover.tap("asleep"), "Wren's asleep, since 4:20.");
+  is(clover.tap("awake", sticker), "Already saved. Sleep ended, 4:20 pm.");
+  is(clover.tap("asleep"), "Sleep started, 4:20 pm.");
   clover.pass(15 * hour);
   for (const char* what : {"asleep", "sleep"}) {
-    is(clover.tap(what), "409 Wren's last sleep began 15 hours ago, at 4:20 pm, and has no end yet. Say in Clover when it ended, then try again.");
+    is(clover.tap(what), "409 Last sleep started 4:20 pm, 15 hours ago, and has no end time. Add the end time in Clover, then try again.");
   }
-  is(clover.tap("awake"), "Wren's awake, after 15 hours of sleep. If that's not right, change it in Clover.");
+  is(clover.tap("awake"), "Sleep ended after 15 hours. You can edit the end time in Clover.");
 }
 
 void noteTests() {
@@ -353,18 +353,18 @@ void noteTests() {
     const int status = clover.post("log", "{\"what\":\"note\",\"text\":" + text + "}", siri);
     return status == 200 ? clover.body : std::to_string(status) + " " + clover.body;
   };
-  is(note(R"("smiled at the cat")"), "Written down: smiled at the cat");
+  is(note(R"("smiled at the cat")"), "Saved: smiled at the cat");
   assert(clover.saved("\"kind\":\"note\"") && clover.saved("\"note\":\"smiled at the cat\""));
-  is(note(R"("smiled at the cat")"), "Already written down: smiled at the cat");
-  is(note(R"("Said \"ba\" \u2013 twice \ud83d\ude0a")"), "Written down: Said \"ba\" – twice 😊");
+  is(note(R"("smiled at the cat")"), "Already saved: smiled at the cat");
+  is(note(R"("Said \"ba\" \u2013 twice \ud83d\ude0a")"), "Saved: Said \"ba\" – twice 😊");
   const uint32_t before = clover.care.entries();
   const string longest(960, 'x');
-  is(note("\"" + longest + "\""), "Written down, word for word.");
+  is(note("\"" + longest + "\""), "Note saved.");
   assert(clover.saved(longest));
-  is(note("\"" + longest + "\""), "Already written down, word for word.");
-  is(note("\"" + longest + "x\""), "400 That's too long for one note.");
-  is(note("\"\""), "400 Say the note in a field called text.");
-  is(note("7"), "400 Say the note in a field called text.");
+  is(note("\"" + longest + "\""), "Note already saved.");
+  is(note("\"" + longest + "x\""), "400 This note is too long.");
+  is(note("\"\""), "400 Add a field named text with the note.");
+  is(note("7"), "400 Add a field named text with the note.");
   assert(clover.care.entries() == before + 1);
 }
 
@@ -373,44 +373,55 @@ void childTests() {
   {
     // Nobody has written down a name, or not even a child.
     Nursery clover(nullptr);
-    is(clover.tap("wet"), "Got it. A wet diaper for the baby, at 2:10.");
-    is(clover.tap("asleep"), "The baby's asleep, since 2:10.");
+    is(clover.tap("wet"), "Saved. Wet diaper, 2:10 pm.");
+    is(clover.tap("asleep"), "Sleep started, 2:10 pm.");
     clover.baby("");
-    is(clover.tap("awake"), "The baby's awake, after a minute of sleep.");
-    is(clover.tap("wet", siri, ",\"child\":2"), "400 Clover doesn't know a child called 2. It knows the baby.");
+    is(clover.tap("awake"), "Sleep ended after 1 minute.");
+    is(clover.tap("wet", siri, ",\"child\":2"), "400 No child named 2.");
   }
   board::blank();
   Nursery clover;
   clover.baby("Robin");
-  is(clover.tap("wet"), "Got it. A wet diaper for Wren, at 2:10.");
+  is(clover.tap("wet"), "Saved. Wet diaper for Wren, 2:10 pm.");
   for (const char* child : {"2", "\"2\"", "\"Robin\"", "\"robin \"", "\" ROBIN\""}) {
-    is(clover.tap("dirty", siri, string(",\"child\":") + child), child[0] == '2' ? "Got it. A dirty diaper for Robin, at 2:10."
-                                                                                : "Already written down. A dirty diaper for Robin, at 2:10.");
+    is(clover.tap("dirty", siri, string(",\"child\":") + child), child[0] == '2' ? "Saved. Dirty diaper for Robin, 2:10 pm."
+                                                                                : "Already saved. Dirty diaper for Robin, 2:10 pm.");
   }
   assert(clover.saved("\"child\":[2]"));
-  is(clover.tap("dirty", siri, ",\"child\":\"The baby\""), "Got it. A wet and dirty diaper for Wren, at 2:10.");
-  is(clover.tap("wet", siri, ",\"child\":\"Ren\""), "400 Clover doesn't know a child called Ren. It knows Wren and Robin.");
-  is(clover.tap("wet", siri, ",\"child\":3"), "400 Clover doesn't know a child called 3. It knows Wren and Robin.");
-  is(clover.tap("wet", siri, ",\"child\":[2]"), "400 Name one child, or send a number.");
+  is(clover.tap("dirty", siri, ",\"child\":\"The baby\""), "Saved. Wet and dirty diaper for Wren, 2:10 pm.");
+  is(clover.tap("wet", siri, ",\"child\":\"Ren\""), "400 No child named Ren. Use Wren or Robin.");
+  is(clover.tap("wet", siri, ",\"child\":3"), "400 No child named 3. Use Wren or Robin.");
+  is(clover.tap("wet", siri, ",\"child\":[2]"), "400 Invalid child. Use one name or number.");
   // Each has their own sleep and their own feed.
-  is(clover.tap("sleep"), "Wren's asleep, since 2:10.");
-  is(clover.tap("sleep", siri, ",\"child\":2"), "Robin's asleep, since 2:10.");
+  is(clover.tap("sleep"), "Sleep started for Wren, 2:10 pm.");
+  is(clover.tap("sleep", siri, ",\"child\":2"), "Sleep started for Robin, 2:10 pm.");
   clover.pass(10 * minute);
-  is(clover.tap("awake", siri, ",\"child\":2"), "Robin's awake, after 10 minutes of sleep.");
-  is(clover.ask("sleep"), "Wren has been asleep since 2:10, so 10 minutes. Robin has been awake since 2:20.");
-  is(clover.ask("sleep&child=robin"), "Robin has been awake since 2:20. The last sleep took 10 minutes.");
-  is(clover.ask("sleep&child=2"), "Robin has been awake since 2:20. The last sleep took 10 minutes.");
-  is(clover.ask("sleep&child=Ren"), "400 Clover doesn't know a child called Ren. It knows Wren and Robin.");
+  is(clover.tap("awake", siri, ",\"child\":2"), "Sleep ended for Robin after 10 minutes.");
+  is(clover.ask("sleep"), "Wren has been asleep for 10 minutes, since 2:10 pm. Robin has been awake for less than a minute, since 2:20 pm.");
+  is(clover.ask("sleep&child=robin"), "Robin has been awake for less than a minute, since 2:20 pm. The last sleep was 10 minutes.");
+  is(clover.ask("sleep&child=2"), "Robin has been awake for less than a minute, since 2:20 pm. The last sleep was 10 minutes.");
+  is(clover.ask("sleep&child=Ren"), "400 No child named Ren. Use Wren or Robin.");
   // A name that's too long is cut between two letters, and what's no text is no name.
-  string sent = "sleep&child=", said = "400 Clover doesn't know a child called ";
+  string sent = "sleep&child=", said = "400 No child named ";
   for (int i = 0; i < 20; ++i) sent += "%C3%A9%E2%82%AC", said += i < 12 ? "é€" : "";
-  is(clover.ask(sent), (said + "é. It knows Wren and Robin.").c_str());
+  is(clover.ask(sent), (said + "é. Use Wren or Robin.").c_str());
   is(clover.ask("sleep&child=%FF%C0%80"), clover.ask("sleep").c_str());
-  is(clover.ask("diaper"), "Wren had a wet and dirty diaper 10 minutes ago, at 2:10. Robin had a dirty diaper 10 minutes ago, at 2:10.");
-  is(clover.ask("diaper&child=the+baby"), "Wren had a wet and dirty diaper 10 minutes ago, at 2:10. Robin had a dirty diaper 10 minutes ago, at 2:10.");
+  is(clover.ask("diaper"), "Wren's last diaper 2:10 pm, wet and dirty, 10 minutes ago. Robin's last diaper 2:10 pm, dirty, 10 minutes ago.");
+  is(clover.ask("diaper&child=the+baby"), "Wren's last diaper 2:10 pm, wet and dirty, 10 minutes ago. Robin's last diaper 2:10 pm, dirty, 10 minutes ago.");
   // The first is gone, so the second is all there is.
   assert(clover.save(only("remove", "00000000000b0000")) == "saved");
-  is(clover.tap("wet"), "Got it. A wet diaper for Robin, at 2:20.");
+  is(clover.tap("wet"), "Saved. Wet diaper, 2:20 pm.");
+
+  // One of them has no name yet, so it has the app's.
+  board::blank();
+  Nursery three;
+  three.baby("");
+  three.baby("Robin");
+  is(three.tap("wet", siri, ",\"child\":2"), "Saved. Wet diaper for Baby 2, 2:10 pm.");
+  is(three.tap("wet", siri, ",\"child\":\"baby 2\""), "Already saved. Wet diaper for Baby 2, 2:10 pm.");
+  is(three.tap("wet", siri, ",\"child\":\"Ren\""), "400 No child named Ren. Use Wren, Baby 2 or Robin.");
+  is(three.ask("feed"), "No feeds for Wren yet. No feeds for Baby 2 yet. No feeds for Robin yet.");
+  is(three.ask("diaper&child=2"), "Baby 2's last diaper 2:10 pm, wet, just now.");
 }
 
 void rightTests() {
@@ -418,46 +429,46 @@ void rightTests() {
   Nursery clover;
   const uint32_t before = clover.care.entries();
   const Who room = {Role::Key, 0, 8, mayRoom}, care = {Role::Key, 0, 9, mayCare}, stranger = {}, one = {Role::Key, 0, 10, 1u << 9};
-  is(clover.tap("wet", one), "403 This key can't log diapers. Tick it in Clover, under People and phones.");
-  is(clover.tap("bottle", one), "403 This key can't log bottles. Tick it in Clover, under People and phones.");
-  is(clover.tap("left", one), "403 This key can't log breast feeds. Tick it in Clover, under People and phones.");
-  is(clover.tap("feed", one), "403 This key can't log breast feeds. Tick it in Clover, under People and phones.");
-  is(clover.tap("stop", one), "403 This key can't log feeds. Tick it in Clover, under People and phones.");
+  is(clover.tap("wet", one), "403 This key can't log diapers. Change this in Clover, under People and phones.");
+  is(clover.tap("bottle", one), "403 This key can't log bottles. Change this in Clover, under People and phones.");
+  is(clover.tap("left", one), "403 This key can't log breast feeds. Change this in Clover, under People and phones.");
+  is(clover.tap("feed", one), "403 This key can't log breast feeds. Change this in Clover, under People and phones.");
+  is(clover.tap("stop", one), "403 This key can't log feeds. Change this in Clover, under People and phones.");
   for (const char* what : {"asleep", "awake", "sleep"}) {
-    is(clover.tap(what, one), "403 This key can't log sleep. Tick it in Clover, under People and phones.");
+    is(clover.tap(what, one), "403 This key can't log sleep. Change this in Clover, under People and phones.");
   }
-  is(clover.tap("pump", one), "403 This key can't log pumping. Tick it in Clover, under People and phones.");
-  is(clover.tap("bath", one), "403 This key can't log baths. Tick it in Clover, under People and phones.");
-  is(clover.tap("tummy", one), "403 This key can't log tummy time. Tick it in Clover, under People and phones.");
-  is(clover.tap("note", one, ",\"text\":\"hello\""), "403 This key can't log notes. Tick it in Clover, under People and phones.");
+  is(clover.tap("pump", one), "403 This key can't log pumping. Change this in Clover, under People and phones.");
+  is(clover.tap("bath", one), "403 This key can't log baths. Change this in Clover, under People and phones.");
+  is(clover.tap("tummy", one), "403 This key can't log tummy time. Change this in Clover, under People and phones.");
+  is(clover.tap("note", one, ",\"text\":\"hello\""), "403 This key can't log notes. Change this in Clover, under People and phones.");
   const Who helper = {Role::Helper, 2, 11, maskOf(kinds::kindNote)};
-  is(clover.tap("wet", helper), "403 This phone can't log diapers. Tick it in Clover, under People and phones.");
+  is(clover.tap("wet", helper), "403 This phone can't log diapers. Change this in Clover, under People and phones.");
   for (const Who& who : {room, care}) {
-    is(clover.tap("wet", who), "403 This key can't log anything. Tick what it may log in Clover, under People and phones.");
+    is(clover.tap("wet", who), "403 This key can't log entries. Change this in Clover, under People and phones.");
   }
-  is(clover.tap("wet", stranger), "401 There's no key in this. Add a header called Authorization, with your key in it.");
-  is(clover.ask("feed", stranger), "401 There's no key in this. Add a header called Authorization, with your key in it.");
+  is(clover.tap("wet", stranger), "401 The key is missing. Add a header named Authorization with your key.");
+  is(clover.ask("feed", stranger), "401 The key is missing. Add a header named Authorization with your key.");
   assert(clover.care.entries() == before);
 
   // Someone else's bottle feed is running, and this key may only end what it may begin.
   clover.put(130 * 60, R"("kind":"bottle","running":true)");
   const Who breastOnly = {Role::Key, 0, 12, maskOf(kinds::kindBreast)};
-  is(clover.tap("stop", breastOnly), "403 This key can't log bottles. Tick it in Clover, under People and phones.");
-  is(clover.tap("left", breastOnly), "409 Wren's last feed has no end yet. Say in Clover when it ended, then try again.");
-  is(clover.tap("stop", sticker), "Wren has finished eating, at 2:10.");
-  is(clover.tap("stop", sticker), "Already written down. Wren has finished eating, at 2:10.");
+  is(clover.tap("stop", breastOnly), "403 This key can't log bottles. Change this in Clover, under People and phones.");
+  is(clover.tap("left", breastOnly), "409 Last feed has no end time. Add the end time in Clover, then try again.");
+  is(clover.tap("stop", sticker), "Feed ended, 2:10 pm.");
+  is(clover.tap("stop", sticker), "Already saved. Feed ended, 2:10 pm.");
 
   // A backup may say that anything runs, such as the family's settings. That's no feed.
   assert(clover.post("restore", R"({"entries":[{"id":"0000000000000022","kind":"family","at":1797958800,"zone":0,)"
                                 R"("running":true,"by":0,"phone":0,"rev":1,"d":{"json":"{}"}}]})") == 200);
   assert(clover.says("\"saved\""));
   clover.pass(hour);
-  is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
+  is(clover.tap("stop"), "No feed is running.");
 
   for (const char* about : {"feed", "diaper", "sleep", "medicine", "day"}) {
-    is(clover.ask(about, room), "403 This key can't see feeds, diapers or sleep. Tick Care in Clover, under People and phones.");
+    is(clover.ask(about, room), "403 This key has no access to care. Turn on Care in Clover, under People and phones.");
   }
-  is(clover.ask("room", care), "403 This key can't see the room. Tick it in Clover, under People and phones.");
+  is(clover.ask("room", care), "403 This key has no access to the room. Turn on Room in Clover, under People and phones.");
   assert(clover.get("say?about=room", jo) == 200 && clover.get("say?about=feed", jo) == 200);  // Every helper sees both.
 }
 
@@ -466,22 +477,22 @@ void refusedTests() {
   Nursery clover;
   const uint32_t before = clover.care.entries();
   constexpr const char* words = "wet, dirty, both, bottle, left, right, stop, feed, asleep, awake, sleep, pump, bath, tummy or note.";
-  is(clover.tap("wett"), (string("400 Clover doesn't know wett. Say ") + words).c_str());
-  is(clover.tap(""), (string("400 Say ") + words).c_str());
+  is(clover.tap("wett"), (string("400 Unknown word: wett. Use ") + words).c_str());
+  is(clover.tap(""), (string("400 Choose what to log: ") + words).c_str());
   assert(clover.post("log", "{}", siri) == 400);
-  is(clover.body, (string("Say ") + words).c_str());
-  is(clover.tap("medicine"), "400 Nothing is written down: a dose needs eyes. Log medicine in Clover, on your phone.");
-  is(clover.tap("wet", siri, ",\"children\":2"), "400 Clover doesn't know a field called children here.");
-  is(clover.tap("wet", siri, ",\"source\":\"carrier pigeon\""), "400 Clover doesn't know that source. Leave it out.");
-  is(clover.tap("wet", siri, ",\"ml\":90"), "400 An amount goes with a bottle. Leave it out here.");
+  is(clover.body, (string("Choose what to log: ") + words).c_str());
+  is(clover.tap("medicine"), "400 Not saved. Log medicine in the Clover app.");
+  is(clover.tap("wet", siri, ",\"children\":2"), "400 Unknown field: children.");
+  is(clover.tap("wet", siri, ",\"source\":\"carrier pigeon\""), "400 Unknown source. Remove it.");
+  is(clover.tap("wet", siri, ",\"ml\":90"), "400 The amount is for bottles. Remove it.");
   for (const char* amount : {"\"lots\"", "-3", "true", "\"4 oz\""}) {
-    is(clover.tap("bottle", siri, string(",\"oz\":") + amount), "400 Clover can't read that amount. Send a number.");
+    is(clover.tap("bottle", siri, string(",\"oz\":") + amount), "400 Invalid amount. Use a number.");
   }
-  is(clover.tap("bottle", siri, ",\"ml\":1000"), "400 That's more than Clover can write down for one bottle.");
-  is(clover.tap("bottle", siri, ",\"oz\":100000"), "400 That's more than Clover can write down for one bottle.");
+  is(clover.tap("bottle", siri, ",\"ml\":1000"), "400 This amount is too large.");
+  is(clover.tap("bottle", siri, ",\"oz\":100000"), "400 This amount is too large.");
   assert(clover.care.entries() == before);
   assert(clover.get("log", siri) == 400);
-  is(clover.body, "That's the right address. Now choose POST as its method.");
+  is(clover.body, "The address is correct. Change the method to POST.");
   for (const char* query : {"say", "say?about=", "say?about=weather", "say?child=1"}) {
     assert(clover.get(query, siri) == 400);
     is(clover.body, "Ask about feed, diaper, sleep, medicine, day or room.");
@@ -489,16 +500,16 @@ void refusedTests() {
 
   board::blank();
   Nursery timeless("Wren", false);
-  is(timeless.tap("wet"), "409 Clover doesn't know the time yet. Open its app on a phone, then try again.");
-  is(timeless.ask("feed"), "409 Clover doesn't know the time yet. Open its app on a phone, then try again.");
+  is(timeless.tap("wet"), "409 Clover's clock isn't set. Open the Clover app on a phone, then try again.");
+  is(timeless.ask("feed"), "409 Clover's clock isn't set. Open the Clover app on a phone, then try again.");
 
   board::blank();
   Nursery failing;
   board::chip.failFrom = 0;
   board::chip.failCount = 1000000;
-  is(failing.tap("wet"), "507 Not saved. Try again in a moment.");
+  is(failing.tap("wet"), "507 Not saved. Try again.");
   board::power();
-  is(failing.tap("wet"), "Got it. A wet diaper for Wren, at 2:10.");
+  is(failing.tap("wet"), "Saved. Wet diaper, 2:10 pm.");
 }
 
 void fullTests() {
@@ -518,61 +529,61 @@ void fullTests() {
 void aboutFeedTests() {
   board::blank();
   Nursery clover;
-  is(clover.ask("feed"), "No feed is written down for Wren yet.");
+  is(clover.ask("feed"), "No feeds yet.");
   clover.put(90 * 60, 104 * 60, breast(sideAt("left", noon + 90 * minute, noon + 104 * minute)));
-  is(clover.ask("feed"), "Wren ate 40 minutes ago, at 1:30. The left side, for 14 minutes.");
-  is(clover.ask("Feed%20"), "Wren ate 40 minutes ago, at 1:30. The left side, for 14 minutes.");
+  is(clover.ask("feed"), "Last feed 1:30 pm, left side, 40 minutes ago. It lasted 14 minutes.");
+  is(clover.ask("Feed%20"), "Last feed 1:30 pm, left side, 40 minutes ago. It lasted 14 minutes.");
   clover.put(110 * 60, 126 * 60, breast(sideAt("left", noon + 110 * minute, noon + 118 * minute) + "," +
                                         sideAt("right", noon + 118 * minute, noon + 126 * minute)));
-  is(clover.ask("feed"), "Wren ate 20 minutes ago, at 1:50. Both sides, the right one last, for 16 minutes.");
+  is(clover.ask("feed"), "Last feed 1:50 pm, both sides, right side last, 20 minutes ago. It lasted 16 minutes.");
   clover.put(120 * 60, bottle90);
-  is(clover.ask("feed"), "Wren ate 10 minutes ago, at 2:00. A bottle, 90 milliliters.");
+  is(clover.ask("feed"), "Last feed 2:00 pm, bottle, 90 milliliters, 10 minutes ago.");
   clover.put(121 * 60, R"("kind":"bottle")");
-  is(clover.ask("feed"), "Wren ate 9 minutes ago, at 2:01. A bottle.");
+  is(clover.ask("feed"), "Last feed 2:01 pm, bottle, 9 minutes ago.");
   clover.put(122 * 60, R"("kind":"tube","d":{"ml":40})");
-  is(clover.ask("feed"), "Wren ate 8 minutes ago, at 2:02. By tube, 40 milliliters.");
+  is(clover.ask("feed"), "Last feed 2:02 pm, tube, 40 milliliters, 8 minutes ago.");
   clover.put(123 * 60, 125 * 60, R"("kind":"breast")");
-  is(clover.ask("feed"), "Wren ate 7 minutes ago, at 2:03. It took 2 minutes.");
+  is(clover.ask("feed"), "Last feed 2:03 pm, 7 minutes ago. It lasted 2 minutes.");
   clover.put(130 * 60, R"("kind":"breast")");
-  is(clover.ask("feed"), "Wren ate just now, at 2:10.");
+  is(clover.ask("feed"), "Last feed 2:10 pm, just now.");
   // What a phone with a wrong clock wrote for next week says nothing about today.
   clover.put(7 * 86400, bottle90);
-  is(clover.ask("feed"), "Wren ate just now, at 2:10.");
+  is(clover.ask("feed"), "Last feed 2:10 pm, just now.");
 
-  is(clover.tap("left"), "Wren's eating on the left side, since 2:10.");
+  is(clover.tap("left"), "Feed started, left side, 2:10 pm.");
   clover.pass(6 * minute);
-  is(clover.ask("feed"), "Wren has been eating since 2:10, so 6 minutes. The left side.");
+  is(clover.ask("feed"), "Current feed started 2:10 pm, left side, 6 minutes ago.");
   clover.tap("right");
   clover.pass(2 * minute);
-  is(clover.ask("feed"), "Wren has been eating since 2:10, so 8 minutes. The right side for 2 minutes now, after the left.");
+  is(clover.ask("feed"), "Current feed started 2:10 pm, 8 minutes ago. On the right side for 2 minutes.");
   clover.pass(2 * hour);
-  is(clover.ask("feed"), "Wren's last feed began 2 hours and 8 minutes ago, at 2:10, and has no end yet.");
+  is(clover.ask("feed"), "Last feed started 2:10 pm, 2 hours 8 minutes ago, and has no end time.");
   clover.tap("stop");
   clover.pass(13 * hour);
-  is(clover.ask("feed"), "Wren ate 15 hours and 8 minutes ago, at 2:10 pm. Both sides, the right one last, for 2 hours and 8 minutes.");
+  is(clover.ask("feed"), "Last feed 2:10 pm, both sides, right side last, 15 hours 8 minutes ago. It lasted 2 hours 8 minutes.");
   clover.pass(24 * hour);
-  is(clover.ask("feed"), "Wren ate a day ago, at 2:10 pm. Both sides, the right one last, for 2 hours and 8 minutes.");
+  is(clover.ask("feed"), "Last feed 2:10 pm, both sides, right side last, 1 day ago. It lasted 2 hours 8 minutes.");
 }
 
 void aboutSleepTests() {
   board::blank();
   Nursery clover;
-  is(clover.ask("sleep"), "No sleep is written down for Wren yet.");
-  is(clover.ask("diaper"), "No diaper is written down for Wren yet.");
+  is(clover.ask("sleep"), "No sleep yet.");
+  is(clover.ask("diaper"), "No diapers yet.");
   clover.put(-3600, 600, asleep);
-  is(clover.ask("sleep"), "Wren has been awake since 12:10, so 2 hours. The last sleep took an hour and 10 minutes.");
+  is(clover.ask("sleep"), "Awake for 2 hours, since 12:10 pm. The last sleep was 1 hour 10 minutes.");
   clover.pass(11 * hour);
-  is(clover.ask("sleep"), "Wren's last sleep ended 13 hours ago, at 12:10 pm.");
+  is(clover.ask("sleep"), "Last sleep ended 12:10 pm, 13 hours ago.");
   clover.tap("asleep");
   clover.pass(25 * minute);
-  is(clover.ask("sleep"), "Wren has been asleep since 1:10, so 25 minutes.");
+  is(clover.ask("sleep"), "Asleep for 25 minutes, since 1:10 am.");
   clover.pass(15 * hour);
-  is(clover.ask("sleep"), "Wren's last sleep began 15 hours and 25 minutes ago, at 1:10 am, and has no end yet.");
+  is(clover.ask("sleep"), "Last sleep started 1:10 am, 15 hours 25 minutes ago, and has no end time.");
   clover.tap("dirty");
   clover.pass(3 * 86400);
-  is(clover.ask("diaper"), "Wren had a dirty diaper 3 days ago, at 4:35 pm.");
+  is(clover.ask("diaper"), "Last diaper 4:35 pm, dirty, 3 days ago.");
   clover.put(130 * 60 + 11 * 3600 + 25 * 60 + 15 * 3600 + 3 * 86400, R"("kind":"diaper")");
-  is(clover.ask("diaper"), "Wren had a fresh diaper just now, at 4:35.");
+  is(clover.ask("diaper"), "Last diaper 4:35 pm, just now.");
 }
 
 // As the family wrote it: nothing counted, nothing worked out, nothing advised.
@@ -580,24 +591,25 @@ void aboutMedicineTests() {
   board::blank();
   Nursery clover;
   auto dose = [&](int32_t minutes, const char* d) { clover.put(minutes * 60, string("\"kind\":\"medicine\",\"d\":{") + d + "}"); };
-  is(clover.ask("medicine"), "No medicine is written down for Wren in the past 24 hours.");
+  is(clover.ask("medicine"), "No medicine in the last 24 hours.");
   dose(-25 * 60, R"("name":"Tylenol")");
-  is(clover.ask("medicine"), "No medicine is written down for Wren in the past 24 hours.");
+  is(clover.ask("medicine"), "No medicine in the last 24 hours.");
   dose(-10, R"("name":"Tylenol","amount":"2.5","unit":"ml")");
-  is(clover.ask("medicine"), "Wren had Tylenol, 2.5 ml, 2 hours and 20 minutes ago, at 11:50.");
+  is(clover.ask("medicine"), "Last medicine: Tylenol, 2.5 ml, 11:50 am, 2 hours 20 minutes ago.");
   dose(-270, R"("name":"Tylenol","amount":"2.5","unit":"ml")");
-  is(clover.ask("medicine"), "Wren had Tylenol, 2.5 ml, 2 hours and 20 minutes ago, at 11:50. Before that, Tylenol at 7:30.");
+  is(clover.ask("medicine"), "Last medicine: Tylenol, 2.5 ml, 11:50 am, 2 hours 20 minutes ago. Before that: Tylenol at 7:30 am.");
   dose(-345, R"("name":"vitamin D")");
-  is(clover.ask("medicine"), "Wren had Tylenol, 2.5 ml, 2 hours and 20 minutes ago, at 11:50. Before that, Tylenol at 7:30, and vitamin D at 6:15.");
+  is(clover.ask("medicine"), "Last medicine: Tylenol, 2.5 ml, 11:50 am, 2 hours 20 minutes ago. Before that: Tylenol at 7:30 am, "
+                             "vitamin D at 6:15 am.");
   dose(-16 * 60, R"("name":"vitamin D")");
-  is(clover.ask("medicine"), "Wren had Tylenol, 2.5 ml, 2 hours and 20 minutes ago, at 11:50. Before that, Tylenol at 7:30, and vitamin D at "
-                             "6:15, and vitamin D at 8:00 pm.");
+  is(clover.ask("medicine"), "Last medicine: Tylenol, 2.5 ml, 11:50 am, 2 hours 20 minutes ago. Before that: Tylenol at 7:30 am, "
+                             "vitamin D at 6:15 am, vitamin D at 8:00 pm.");
   for (int i = 0; i < 3; ++i) dose(-17 * 60, R"("name":"vitamin D")");
-  assert(clover.ask("medicine").find("at 8:00 pm, and vitamin D at 7:00 pm, and more that's in Clover.") != string::npos);
+  assert(clover.ask("medicine").find("at 8:00 pm, vitamin D at 7:00 pm. See all in Clover.") != string::npos);
   dose(129, R"("name":"Gripe water","unit":"drops")");
-  assert(clover.ask("medicine").find("Wren had Gripe water a minute ago, at 2:09. Before that, ") == 0);
+  assert(clover.ask("medicine").find("Last medicine: Gripe water, 2:09 pm, 1 minute ago. Before that: ") == 0);
   dose(130, R"("amount":"half a spoon")");
-  assert(clover.ask("medicine").find("Wren had medicine, half a spoon, just now, at 2:10. Before that, Gripe water at 2:09, and ") == 0);
+  assert(clover.ask("medicine").find("Last medicine: half a spoon, 2:10 pm, just now. Before that: Gripe water at 2:09 pm, ") == 0);
 }
 
 // Milk by tube isn't called a bottle.
@@ -605,49 +617,49 @@ void tubeDayTests() {
   board::blank();
   Nursery clover;
   clover.put(-5 * 3600, R"("kind":"tube","d":{"ml":60})");
-  is(clover.ask("day"), "Today Wren ate once, 60 milliliters in all.");
+  is(clover.ask("day"), "Today: 1 feed, 60 milliliters by tube.");
   clover.put(0, 600, breast(sideAt("left", noon, noon + 10 * minute)));
-  is(clover.ask("day"), "Today Wren ate twice, 60 milliliters of it by tube.");
+  is(clover.ask("day"), "Today: 2 feeds, 60 milliliters by tube.");
   clover.put(-3 * 3600, bottle90);
-  is(clover.ask("day"), "Today Wren ate 3 times, 150 milliliters of it by bottle and tube.");
+  is(clover.ask("day"), "Today: 3 feeds, 150 milliliters by bottle and tube.");
 }
 
 void aboutDayTests() {
   board::blank();
   Nursery clover;
-  is(clover.ask("day"), "No feed, diaper or sleep is written down for Wren today yet.");
+  is(clover.ask("day"), "No feeds, diapers or sleep today.");
   clover.put(-6 * 3600 - 1, R"("kind":"diaper")");  // A second before six in the morning, so it's yesterday's.
-  is(clover.ask("day"), "No feed, diaper or sleep is written down for Wren today yet.");
+  is(clover.ask("day"), "No feeds, diapers or sleep today.");
   clover.put(-6 * 3600, R"("kind":"diaper")");
-  is(clover.ask("day"), "Today Wren had one diaper.");
+  is(clover.ask("day"), "Today: 1 diaper.");
   clover.put(-5 * 3600, bottle90);
-  is(clover.ask("day"), "Today Wren ate once, 90 milliliters in all, and had one diaper.");
+  is(clover.ask("day"), "Today: 1 feed, 90 milliliters by bottle, 1 diaper.");
   clover.put(-4 * 3600, bottle90);
   clover.put(-3 * 3600, R"("kind":"diaper")");
-  is(clover.ask("day"), "Today Wren ate twice, 180 milliliters in all, and had 2 diapers.");
+  is(clover.ask("day"), "Today: 2 feeds, 180 milliliters by bottle, 2 diapers.");
   clover.put(-3 * 3600, -3 * 3600 + 130 * 60, asleep);
   clover.put(3600, 7200, asleep);
-  is(clover.ask("day"), "Today Wren ate twice, 180 milliliters in all, and had 2 diapers. The longest sleep was 2 hours and 10 minutes.");
+  is(clover.ask("day"), "Today: 2 feeds, 180 milliliters by bottle, 2 diapers. Longest sleep 2 hours 10 minutes.");
   clover.put(0, 600, breast(sideAt("left", noon, noon + 10 * minute)));
-  is(clover.ask("day"), "Today Wren ate 3 times, 180 milliliters of it by bottle, and had 2 diapers. The longest sleep was 2 hours and 10 minutes.");
+  is(clover.ask("day"), "Today: 3 feeds, 180 milliliters by bottle, 2 diapers. Longest sleep 2 hours 10 minutes.");
   // One bottle's amount isn't known, and a sum that leaves it out would mislead. It tops up the feed before.
   clover.put(60, R"("kind":"bottle")");
-  is(clover.ask("day"), "Today Wren ate 3 times and had 2 diapers. The longest sleep was 2 hours and 10 minutes.");
+  is(clover.ask("day"), "Today: 3 feeds, 2 diapers. Longest sleep 2 hours 10 minutes.");
   // The family's day begins at noon, so that was all yesterday but the last feed and the nap since.
   clover.family("0000000000000022", "family", R"({\"dayStart\":720})");
-  is(clover.ask("day"), "Today Wren ate once. The longest sleep was an hour.");
+  is(clover.ask("day"), "Today: 1 feed. Longest sleep 1 hour.");
   // Within half an hour of the end of the one before it's the same feed, as on the app's page.
   for (const int at : {600 + 1799, 600 + 2 * 1799}) {
     clover.put(at, bottle90);
-    is(clover.ask("day"), "Today Wren ate once. The longest sleep was an hour.");
+    is(clover.ask("day"), "Today: 1 feed. Longest sleep 1 hour.");
   }
   clover.put(600 + 2 * 1799 + 1800, bottle90);
-  is(clover.ask("day"), "Today Wren ate twice. The longest sleep was an hour.");
+  is(clover.ask("day"), "Today: 2 feeds. Longest sleep 1 hour.");
   clover.baby("Robin");
-  is(clover.ask("day"), "Today Wren ate twice. No feed, diaper or sleep is written down for Robin today yet.");
+  is(clover.ask("day"), "Wren today: 2 feeds. No feeds, diapers or sleep for Robin today.");
   clover.tap("asleep", siri, ",\"child\":2");
   clover.pass(20 * minute);
-  is(clover.ask("day"), "Today Wren ate twice. Today Robin's longest sleep was 20 minutes.");
+  is(clover.ask("day"), "Wren today: 2 feeds. Robin today: longest sleep 20 minutes.");
   // The clocks go back on the night to November 1, 2026, so the day that began the morning before has 25 hours.
   board::blank();
   Nursery autumn;
@@ -655,11 +667,11 @@ void aboutDayTests() {
   auto diaper = [&](uint32_t at) { autumn.put(int32_t(at - noon), R"("kind":"diaper")"); };
   autumn.setTime(six - 1, TimeQuality::Clock);
   diaper(six - 25 * hour - 1);
-  is(autumn.ask("day"), "No feed, diaper or sleep is written down for Wren today yet.");
+  is(autumn.ask("day"), "No feeds, diapers or sleep today.");
   diaper(six - 25 * hour);
-  is(autumn.ask("day"), "Today Wren had one diaper.");
+  is(autumn.ask("day"), "Today: 1 diaper.");
   autumn.setTime(six, TimeQuality::Clock);
-  is(autumn.ask("day"), "No feed, diaper or sleep is written down for Wren today yet.");
+  is(autumn.ask("day"), "No feeds, diapers or sleep today.");
 }
 
 void aboutRoomTests() {
@@ -672,19 +684,19 @@ void aboutRoomTests() {
     });
     return clover.ask("room");
   };
-  is(room(21.6f, Quality::Good, Quality::Good), "22 degrees, and the air is fresh.");
+  is(room(21.6f, Quality::Good, Quality::Good), "22 degrees, fresh air.");
   is(room(21.6f, Quality::Good, Quality::Missing), "22 degrees.");
   is(room(-1.2f, Quality::Reduced, Quality::Missing), "About -1 degrees.");
-  is(room(0, Quality::Warming, Quality::Warming), "The air sensor is waking up. That takes less than a minute.");
-  is(room(0, Quality::Missing, Quality::Warming), "The air sensor is waking up. That takes less than a minute.");
-  is(room(0, Quality::Missing, Quality::Missing), "Clover can't hear from its air sensor. Everything else works.");
+  is(room(0, Quality::Warming, Quality::Warming), "The air sensor is warming up. This takes less than a minute.");
+  is(room(0, Quality::Missing, Quality::Warming), "The air sensor is warming up. This takes less than a minute.");
+  is(room(0, Quality::Missing, Quality::Missing), "The air sensor isn't responding.");
   clover.ounces();
-  is(room(21.6f, Quality::Good, Quality::Good), "71 degrees, and the air is fresh.");
+  is(room(21.6f, Quality::Good, Quality::Good), "71 degrees, fresh air.");
   BoardReport report;
   report.time.offer(TimeQuality::Clock, twoTen, clover.now);
   report.stuffy = true;
   clover.state.setBoard(report);
-  is(room(21.6f, Quality::Good, Quality::Good), "71 degrees, and the air is getting stuffy.");
+  is(room(21.6f, Quality::Good, Quality::Good), "71 degrees, stuffy air.");
 }
 
 // Until somebody chooses, the family's country says how they measure and how they read a clock.
@@ -697,11 +709,11 @@ void countryTests() {
     clover.state.update([&](Readings& r) { r.temperature = {20, Quality::Good, clover.now}; });
     const string feed = clover.ask("feed"), room = clover.ask("room");
     if (strcmp(code, "US") == 0) {
-      is(feed, "Wren ate 40 minutes ago, at 1:30. A bottle, 3 ounces.");
+      is(feed, "Last feed 1:30 pm, bottle, 3 ounces, 40 minutes ago.");
       is(room, "68 degrees.");
     } else {
-      is(feed, strcmp(code, "GB") == 0 ? "Wren ate 40 minutes ago, at 13:30. A bottle, 90 milliliters."
-                                       : "Wren ate 40 minutes ago, at 1:30. A bottle, 90 milliliters.");
+      is(feed, strcmp(code, "GB") == 0 ? "Last feed 13:30, bottle, 90 milliliters, 40 minutes ago."
+                                       : "Last feed 1:30 pm, bottle, 90 milliliters, 40 minutes ago.");
       is(room, "20 degrees.");
     }
   }
@@ -727,31 +739,31 @@ void speechTests() {
   };
   is(length(0), "less than a minute");
   is(length(59), "less than a minute");
-  is(length(60), "a minute");
-  is(length(119), "a minute");
+  is(length(60), "1 minute");
+  is(length(119), "1 minute");
   is(length(120), "2 minutes");
-  is(length(3600), "an hour");
-  is(length(3660), "an hour and a minute");
+  is(length(3600), "1 hour");
+  is(length(3660), "1 hour 1 minute");
   is(length(7200), "2 hours");
-  is(length(26 * hour + 5 * minute), "26 hours and 5 minutes");
+  is(length(26 * hour + 5 * minute), "26 hours 5 minutes");
   auto ago = [](uint32_t seconds, bool twelve = true) {
     Facts facts;
     facts.at = twoTen - seconds;
-    return filled("{ago}, at {time}", facts, false, twelve);
+    return filled("{time}, {ago}", facts, false, twelve);
   };
-  is(ago(0), "just now, at 2:10");
-  is(ago(uint32_t(-30)), "just now, at 2:10");  // Another phone's clock is a little ahead.
-  is(ago(59), "just now, at 2:09");
-  is(ago(60), "a minute ago, at 2:09");
-  is(ago(12 * hour - 61), "11 hours and 59 minutes ago, at 2:11");
-  is(ago(12 * hour - 1), "12 hours ago, at 2:10 am");
-  is(ago(12 * hour), "12 hours ago, at 2:10 am");
-  is(ago(2 * hour + 10 * minute), "2 hours and 10 minutes ago, at 12:00");
-  is(ago(14 * hour + 10 * minute), "14 hours and 10 minutes ago, at 12:00 am");
-  is(ago(day), "a day ago, at 2:10 pm");
-  is(ago(3 * day), "3 days ago, at 2:10 pm");
-  is(ago(0, false), "just now, at 14:10");
-  is(ago(12 * hour, false), "12 hours ago, at 02:10");
+  is(ago(0), "2:10 pm, just now");
+  is(ago(uint32_t(-30)), "2:10 pm, just now");  // Another phone's clock is a little ahead.
+  is(ago(59), "2:09 pm, just now");
+  is(ago(60), "2:09 pm, 1 minute ago");
+  is(ago(12 * hour - 61), "2:11 am, 11 hours 59 minutes ago");
+  is(ago(12 * hour - 1), "2:10 am, 12 hours ago");
+  is(ago(12 * hour), "2:10 am, 12 hours ago");
+  is(ago(2 * hour + 10 * minute), "12:00 pm, 2 hours 10 minutes ago");
+  is(ago(14 * hour + 10 * minute), "12:00 am, 14 hours 10 minutes ago");
+  is(ago(day), "2:10 pm, 1 day ago");
+  is(ago(3 * day), "2:10 pm, 3 days ago");
+  is(ago(0, false), "14:10, just now");
+  is(ago(12 * hour, false), "02:10, 12 hours ago");
 
   auto milk = [](uint32_t tenths, bool ounces) {
     Facts facts;
@@ -780,13 +792,13 @@ void speechTests() {
     assert(ouncesOf(uint32_t(lround(hundredths * 2.95735295625))) == hundredths);
   }
 
+  // Only a family with more than one child hears a name.
   Facts facts;
-  facts.count = 1;
-  is(filled("{who} ate {times}. {who} and {who} {count}", facts), "The baby ate once. The baby and the baby 1");
-  facts.who = "Wren";
   facts.count = 2;
+  is(filled("{last} feed. Bath{for}, {count} feeds", facts), "Last feed. Bath, 2 feeds");
+  facts.who = "Wren";
   facts.right = true;
-  is(filled("{who} ate {times}, {side} and {other}", facts), "Wren ate twice, right and left");
+  is(filled("{last} feed. Bath{for}, {who}, {side} and {other}", facts), "Wren's last feed. Bath for Wren, Wren, right and left");
 }
 
 }  // namespace

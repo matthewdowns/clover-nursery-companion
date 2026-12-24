@@ -19,7 +19,7 @@ constexpr const char* resultWord[] = {"saved", "same", "conflict", "running", "r
 constexpr const char* lastName[] = {"feed", "diaper", "sleep", "pump"};
 constexpr const char* partName[sensorPartCount] = {"pod", "voc", "light", "clock"};
 
-int notFound(JsonOut& out) { return apiError(out, 404, "not_found", "There's nothing here."); }
+int notFound(JsonOut& out) { return apiError(out, 404, "not_found", "Not found."); }
 int badRequest(JsonOut& out, const char* say) { return apiError(out, 400, "bad_request", say); }
 
 // How long ago that was, in ms. The main loop may have noted it a moment after the request came.
@@ -92,14 +92,14 @@ bool readName(const Json& json, Access::Name& out) {
   return true;
 }
 
-int starting(JsonOut& out) { return apiError(out, 503, "starting", "Clover is starting. Try again in a moment."); }
+int starting(JsonOut& out) { return apiError(out, 503, "starting", "Clover is starting up. Try again in a few seconds."); }
 
-int erasing(JsonOut& out) { return apiError(out, 503, "erasing", "Clover is starting over. Try again in a minute."); }
+int erasing(JsonOut& out) { return apiError(out, 503, "erasing", "Clover is being reset. Try again in a few minutes."); }
 
-int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again."); }
+int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Not saved. Try again."); }
 
-constexpr const char* unknownKey = "Clover doesn't know this key. Make a new one in Clover, under People and phones.";
-constexpr const char* nothingToLog = "This key can't log anything. Tick what it may log in Clover, under People and phones.";
+constexpr const char* unknownKey = "This key isn't valid. Create a new one in Clover, under People and phones.";
+constexpr const char* nothingToLog = "This key can't log entries. Change this in Clover, under People and phones.";
 
 constexpr const char* byHold = "Hold Clover's button for 10 seconds, until both flowers turn blue. Then try again.";
 
@@ -273,7 +273,7 @@ int Api::allow(const ApiRequest& request, JsonOut& out) const {
     if (log_.state() == CareLog::State::Loading) return starting(out);
     return log_.state() == CareLog::State::Ready && access_.state(hasEntries()) == Access::State::Open ? 200 : holdButton(out);
   }
-  if (who.ended) return apiError(out, 401, "ended", "This phone's time with Clover is over. A parent can give it more.");
+  if (who.ended) return apiError(out, 401, "ended", "Access to Clover has ended. A parent can extend it.");
   if (who.role == Role::None) {
     return apiError(out, 401, "not_joined", !out.plain ? "This phone hasn't joined Clover." : request.bearer ? unknownKey : noKeySay);
   }
@@ -288,7 +288,7 @@ int Api::allow(const ApiRequest& request, JsonOut& out) const {
   if ((is("changes", true) || is("log", true)) && (who.may & careKinds)) return 200;
   if (is("say", false) || is("log", false)) return 200;  // The first depends on the question, and the other gives a hint.
   if ((is("lights", false) || is("lights", true) || is("lights/cue", true)) && who.uses(mayLights)) return 200;
-  return apiError(out, 403, "not_allowed", out.plain ? nothingToLog : "Only a parent's phone can do that.");
+  return apiError(out, 403, "not_allowed", out.plain ? nothingToLog : "This needs a parent's phone.");
 }
 
 int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
@@ -310,7 +310,7 @@ int Api::answer(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   if (is("access", false)) return phones(request, out);
   if (is("lights", false) || is("lights", true)) return lights(request, out);
   if (is("lights/cue", true)) return cue(request, out);
-  if (is("log", false)) return badRequest(out, "That's the right address. Now choose POST as its method.");
+  if (is("log", false)) return badRequest(out, "The address is correct. Change the method to POST.");
 
   // The rest needs the family's log.
   const bool one = !request.post && strncmp(request.path, "entries/", 8) == 0;
@@ -411,7 +411,7 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   const Json code = request.body["code"], asked = request.body["request"];
   Access::Name name = "";
   if (request.body["name"].present() && !readName(request.body["name"], name)) {
-    return badRequest(out, "That name can't be used.");
+    return badRequest(out, "This name can't be used.");
   }
   const uint32_t utc = this->utc(request.now);
   Who who;
@@ -424,11 +424,11 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
     int64_t id = 0;
     Access::Token secret = "";
     if (!asked.number(id) || id < 1 || id > UINT32_MAX || !request.body["secret"].text(secret, sizeof secret)) {
-      return badRequest(out, "That isn't a request to join.");
+      return badRequest(out, "Invalid request to join.");
     }
     outcome = access_.collect(uint32_t(id), secret, request.now, utc, token, who);
   } else {
-    if (!name[0]) return badRequest(out, "Give this phone a name.");
+    if (!name[0]) return badRequest(out, "Enter a name for this phone.");
     Access::Request made;
     outcome = access_.ask(name, hasEntries(), request.now, made);
     if (outcome == Access::Outcome::Done) {
@@ -448,19 +448,19 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
       out.key("waiting").flag(true);
       out.close('}');
       return 200;
-    case Access::Outcome::WrongCode: return apiError(out, 403, "wrong_code", "That code doesn't work.");
-    case Access::Outcome::Refused: return apiError(out, 403, "refused", "A parent said no.");
-    case Access::Outcome::NotFound: return apiError(out, 404, "not_found", "That took too long. Ask again.");
-    case Access::Outcome::Full: return apiError(out, 409, "full", "Clover knows 16 phones already. A parent can remove one.");
+    case Access::Outcome::WrongCode: return apiError(out, 403, "wrong_code", "Wrong code, or it was already used.");
+    case Access::Outcome::Refused: return apiError(out, 403, "refused", "Request declined.");
+    case Access::Outcome::NotFound: return apiError(out, 404, "not_found", "This request has expired. Ask again.");
+    case Access::Outcome::Full: return apiError(out, 409, "full", "Clover supports 16 phones and keys. A parent can remove one.");
     case Access::Outcome::NotSaved: return notSaved(out);
     case Access::Outcome::TooMany:
-      return code.present() ? apiError(out, 429, "wait", "Too many wrong codes. Wait a minute.")
-                            : apiError(out, 429, "wait", "Other phones are waiting to join. Try again in a few minutes.");
+      return code.present() ? apiError(out, 429, "wait", "Too many attempts. Try again in a minute.")
+                            : apiError(out, 429, "wait", "Too many requests to join. Try again in a few minutes.");
     default:
       if (access_.state(hasEntries()) == Access::State::Recovery) {
-        return apiError(out, 403, "not_allowed", "Clover holds a family's log but knows no parent's phone. Hold its button for 10 seconds, then join its hotspot.");
+        return apiError(out, 403, "not_allowed", "No parent's phone has access. Hold Clover's button for 10 seconds, then connect to its Wi-Fi.");
       }
-      return apiError(out, 403, "not_allowed", "This Clover is new. The first phone needs its setup code.");
+      return apiError(out, 403, "not_allowed", "The first phone needs the setup code.");
   }
   out.open('{');
   out.key("role").text(roleWord(who.role));
@@ -522,32 +522,32 @@ bool Api::isPerson(uint8_t number) {
 
 const char* Api::readGrant(const Json& body, uint32_t utc, Access::Grant& grant) {
   const Json name = body["name"], person = body["person"], may = body["may"], ends = body["ends"];
-  if (name.present() && !readName(name, grant.name)) return "That name can't be used.";
+  if (name.present() && !readName(name, grant.name)) return "This name can't be used.";
   int64_t number;
   if (person.present()) {
     // Only somebody the family has added, so a number never comes to mean two people. A key can be nobody's.
-    if (!person.number(number) || number < 0 || number > maxPeople) return "There's no such person.";
-    if (number ? !isPerson(uint8_t(number)) : grant.role != Role::Key) return "There's no such person.";
+    if (!person.number(number) || number < 0 || number > maxPeople) return "Person not found.";
+    if (number ? !isPerson(uint8_t(number)) : grant.role != Role::Key) return "Person not found.";
     grant.person = uint8_t(number);
   } else if (!grant.person && grant.role != Role::Key) {
-    return "Say whose phone it is.";
+    return "Choose a person.";
   }
-  if (grant.role == Role::Parent) return may.present() || ends.present() ? "A parent may do everything." : nullptr;
+  if (grant.role == Role::Parent) return may.present() || ends.present() ? "A parent's access can't be limited." : nullptr;
   if (may.present()) {
-    if (!may.isArray()) return "That isn't a list of what it may do.";
+    if (!may.isArray()) return "Invalid list of permissions.";
     grant.may = 0;
     for (Json one = may.first(); one.present(); one = one.next()) {
       char word[24] = "";
       const uint32_t right = one.text(word, sizeof word) ? rightNamed(word) : 0;
-      if (!right) return "That can't be allowed.";
+      if (!right) return "Unknown permission.";
       grant.may |= right;
     }
   }
   if (ends.isNull()) {
     grant.ends = 0;
   } else if (ends.present()) {
-    if (!ends.number(number) || number < earliestTime || number > latestTime) return "That isn't a time.";
-    if (utc && number <= utc) return "That time has passed.";
+    if (!ends.number(number) || number < earliestTime || number > latestTime) return "Invalid time.";
+    if (utc && number <= utc) return "This time is in the past.";
     grant.ends = uint32_t(number);
   }
   return nullptr;
@@ -571,10 +571,10 @@ int Api::letIn(const ApiRequest& request, JsonOut& out) {
   if (is("allow") || is("invite") || is("key")) {
     grant.role = is("key") ? Role::Key : is("invite") || body["role"].is("helper") ? Role::Helper : Role::Parent;
     if (is("allow") && body["role"].present() && !body["role"].is("helper") && !body["role"].is("parent")) {
-      return badRequest(out, "A phone is a parent's or a helper's.");
+      return badRequest(out, "The role must be parent or helper.");
     }
     if (const char* wrong = readGrant(body, utc, grant)) return badRequest(out, wrong);
-    if (!is("allow") && !grant.name[0]) return badRequest(out, "Give it a name.");
+    if (!is("allow") && !grant.name[0]) return badRequest(out, "Enter a name.");
     if (is("allow")) outcome = access_.allow(numbered("request"), grant, request.now, utc);
     else if (is("key")) outcome = access_.add(grant, utc, key, who);
     else outcome = access_.invite(grant, utc, code, who);
@@ -595,13 +595,13 @@ int Api::letIn(const ApiRequest& request, JsonOut& out) {
   }
   switch (outcome) {
     case Access::Outcome::Done: break;
-    case Access::Outcome::Full: return apiError(out, 409, "full", "Clover knows 16 phones already. Remove one first.");
+    case Access::Outcome::Full: return apiError(out, 409, "full", "Clover supports 16 phones and keys. Remove one first.");
     case Access::Outcome::LastParent:
-      return apiError(out, 409, "last_parent", "This is the only parent's phone. Let another parent in first.");
+      return apiError(out, 409, "last_parent", "The last parent's phone can't be removed.");
     case Access::Outcome::NotSaved: return notSaved(out);
     case Access::Outcome::NoTime:
-      return apiError(out, 409, "no_time", "Clover doesn't know the time yet, so a code would never run out. Set its clock first.");
-    default: return apiError(out, 404, "not_found", is("allow") || is("refuse") ? "That phone isn't waiting anymore." : "There's no such phone.");
+      return apiError(out, 409, "no_time", "Clover's clock isn't set. Set it first, so the code can expire.");
+    default: return apiError(out, 404, "not_found", is("allow") || is("refuse") ? "This request has expired." : "Phone not found.");
   }
   if (!who.phone) return phones(request, out);
   // The only time the code or the key is ever shown
@@ -923,7 +923,7 @@ int Api::changes(const ApiRequest& request, JsonOut& out) {
 }
 
 int Api::history(uint64_t id, const ApiRequest& request, JsonOut& out) {
-  if (!log_.latest(id).present()) return apiError(out, 404, "not_found", "That entry isn't on Clover.");
+  if (!log_.latest(id).present()) return apiError(out, 404, "not_found", "Entry not found.");
   const size_t from = out.size();
   uint32_t next = queryNumber(request.query, "since", 0);
   bool more = false;
@@ -958,17 +958,17 @@ int Api::entries(const ApiRequest& request, JsonOut& out) {
         if (strcmp(k.name, word) == 0) kind = k.number;
       }
     }
-    if (!kind) return badRequest(out, "There's no such kind of entry.");
+    if (!kind) return badRequest(out, "Unknown entry type.");
   }
   const uint32_t child = queryNumber(request.query, "child", 0);
   if (queryAt(request.query, "child") && (child < 1 || child > maxChildren)) {
-    return badRequest(out, "There's no such child.");
+    return badRequest(out, "Child not found.");
   }
   const uint32_t children = child ? 1u << (child - 1) : UINT32_MAX;
   char* text = scratch_->text;
   text[0] = '\0';
   if (queryAt(request.query, "text") && !queryText(request.query, "text", text, sizeof scratch_->text)) {
-    return badRequest(out, "That search is too long.");
+    return badRequest(out, "The search is too long.");
   }
   const size_t textSize = strlen(text);
   uint32_t beforeAt = 0;
@@ -977,7 +977,7 @@ int Api::entries(const ApiRequest& request, JsonOut& out) {
   if (before) {
     const bool fits = queryText(request.query, "before", word, sizeof word);
     char* dash = fits ? strchr(word, '-') : nullptr;
-    if (!dash || !readId(dash + 1, beforeId)) return badRequest(out, "That page isn't there.");
+    if (!dash || !readId(dash + 1, beforeId)) return badRequest(out, "Page not found.");
     beforeAt = uint32_t(strtoul(word, nullptr, 10));
   }
 
@@ -1249,21 +1249,21 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
 
 int Api::allowWriting(const ApiRequest& request, JsonOut& out) const {
   if (log_.readOnly() != CareLog::ReadOnly::No) {
-    return apiError(out, 503, "damaged", "Clover can show its log but can't add to it. See its health page.");
+    return apiError(out, 503, "damaged", "Clover can't save new entries. Open the Clover app for details.");
   }
   if (!request.who.parent() && access_.wrote(request.who.phone, request.now) >= Access::wroteMost) {
-    return apiError(out, 429, "wait", "Not saved. Too much was logged this way today. Use the app for now.");
+    return apiError(out, 429, "wait", "Not saved. This phone or key reached its daily limit. Try again later.");
   }
   return 200;
 }
 
 int Api::allowBatch(const ApiRequest& request, const Json& list, JsonOut& out) const {
-  if (!list.isArray()) return badRequest(out, "That wasn't a list of changes.");
+  if (!list.isArray()) return badRequest(out, "Invalid list of changes.");
   const int allowed = allowWriting(request, out);
   if (allowed != 200) return allowed;
   uint8_t count = 0;
   for (Json change = list.first(); change.present(); change = change.next()) {
-    if (++count > maxChanges) return apiError(out, 413, "too_many", "Send at most 50 changes.");
+    if (++count > maxChanges) return apiError(out, 413, "too_many", "Send up to 50 changes at a time.");
   }
   return 200;
 }
@@ -1273,10 +1273,8 @@ int Api::commit(const ApiRequest& request, JsonOut& out) {
   const uint32_t bytes = log_.stagedBytes();
   switch (log_.commit()) {
     case CareLog::Saved::Yes: break;
-    case CareLog::Saved::Full: return apiError(out, 409, "full", out.plain ? fullSay : "Clover is full. It's still on this phone.");
-    case CareLog::Saved::No:
-      return apiError(out, 507, "not_saved", out.plain ? "Not saved. Try again in a moment."
-                                                       : "Clover couldn't save that. It's still on this phone.");
+    case CareLog::Saved::Full: return apiError(out, 409, "full", fullSay);
+    case CareLog::Saved::No: return notSaved(out);
   }
   access_.wrote(request.who.phone, request.now, bytes);
   return 200;
@@ -1486,7 +1484,7 @@ int Api::erase(const ApiRequest& request, JsonOut& out) {
   if (!whole || !eraseToken_[0] || request.who.phone != erasePhone_ || request.now - eraseAt_ >= eraseMs ||
       !sameBytes(reinterpret_cast<const uint8_t*>(token), reinterpret_cast<const uint8_t*>(eraseToken_),
                  Access::tokenDigits)) {
-    return apiError(out, 403, "wrong_token", "That took too long, or was already used. Start again.");
+    return apiError(out, 403, "wrong_token", "This request has expired. Start again.");
   }
   if (!log_.startOver(request.who.phone)) return notSaved(out);
   eraseToken_[0] = '\0';
@@ -1501,7 +1499,7 @@ int Api::erase(const ApiRequest& request, JsonOut& out) {
 
 int Api::roomHistory(const ApiRequest& request, JsonOut& out) {
   const uint32_t step = queryNumber(request.query, "step", 60);
-  if (step != 60 && step != 900) return badRequest(out, "A step is 60 or 900 seconds.");
+  if (step != 60 && step != 900) return badRequest(out, "The step must be 60 or 900 seconds.");
   const TimeKeeper time = state_.board().time;
   const uint32_t current = time.known() ? time.utc(request.now) : 0;
   uint32_t to = queryNumber(request.query, "to", current);
@@ -1554,7 +1552,7 @@ bool readZone(const Json& zone, Settings::Values& values) {
 
 int wrongSetting(JsonOut& out, const char* name) {
   char say[80];
-  snprintf(say, sizeof say, "That can't be used for \"%s\".", name);
+  snprintf(say, sizeof say, "Invalid value for %s.", name);
   return badRequest(out, say);
 }
 
@@ -1584,10 +1582,10 @@ int Api::change(const ApiRequest& request, JsonOut& out) {
       }
       if (!taken) return wrongSetting(out, spec.name);
     }
-    if (!taken) return badRequest(out, "There's no such setting.");
+    if (!taken) return badRequest(out, "Unknown setting.");
   }
   if (const char* wrong = Settings::wrong(values)) return wrongSetting(out, wrong);
-  if (!settings_.save(values)) return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again.");
+  if (!settings_.save(values)) return notSaved(out);
   return settings(out);
 }
 
@@ -1595,12 +1593,12 @@ int Api::clock(const ApiRequest& request, JsonOut& out) {
   const Json time = request.body["utc"], zone = request.body["zone"];
   int64_t utc = 0;
   if (time.present() && (!time.number(utc) || utc < earliestTime || utc > latestTime)) {
-    return badRequest(out, "That isn't a time.");
+    return badRequest(out, "Invalid time.");
   }
   if (zone.present()) {
     Settings::Values values = settings_.values();
     if (!readZone(zone, values) || Settings::wrong(values)) return wrongSetting(out, "zone");
-    if (!settings_.save(values)) return apiError(out, 507, "not_saved", "Clover couldn't save that. Try again.");
+    if (!settings_.save(values)) return notSaved(out);
   }
   if (utc) {
     std::lock_guard<std::mutex> hold(clockLock_);
@@ -1694,26 +1692,26 @@ int Api::useNetwork(const ApiRequest& request, JsonOut& out) {
   const bool named = bytes.present() ? bytes.base64(reinterpret_cast<uint8_t*>(ssid), ssidMax, size)
                                      : name.text(ssid, sizeof ssid, &size);
   // A zero byte would end the name early, and the radio can't join one.
-  if (!named || strlen(ssid) != size || !size) return badRequest(out, "A network's name is 1 to 32 bytes.");
+  if (!named || strlen(ssid) != size || !size) return badRequest(out, "The network name must be 1 to 32 characters.");
   if (secret.present() && !secret.isNull() && !secret.text(password, sizeof password)) {
-    return badRequest(out, "A Wi-Fi password is 8 to 63 characters.");
+    return badRequest(out, "The password must be 8 to 63 characters.");
   }
   const bool wrong = wifiProblem(ssid, password) != nullptr;
   if (!wrong) wifi_.join(ssid, password);
   memset(password, 0, sizeof password);
-  if (wrong) return badRequest(out, "A Wi-Fi password is 8 to 63 characters.");
+  if (wrong) return badRequest(out, "The password must be 8 to 63 characters.");
   return wifi(out);
 }
 
 // A cookie belongs to one address, so the setup page can't sign in a phone for home Wi-Fi. It hands over
 // a code instead.
 int Api::handover(const ApiRequest& request, JsonOut& out) {
-  if (!request.hotspot) return apiError(out, 403, "not_allowed", "Only Clover's own hotspot gives that code.");
+  if (!request.hotspot) return apiError(out, 403, "not_allowed", "This needs a connection to Clover's own Wi-Fi.");
   const uint32_t hold = wifi_.report().hold;
   Access::Code code;
   uint32_t left = 0;
   if (access_.handover(hold, hasEntries(), request.now, code, left) != Access::Outcome::Done) {
-    return hold ? apiError(out, 403, "hold_button", "A phone has used this code already. Hold Clover's button again for a new one.")
+    return hold ? apiError(out, 403, "hold_button", "This code was already used. For a new one, hold Clover's button for 10 seconds.")
                 : holdButton(out);
   }
   out.open('{');
@@ -1822,27 +1820,27 @@ int Api::lights(const ApiRequest& request, JsonOut& out) {
       int64_t minutes = 0;
       if (strcmp(name, "flower") == 0) {
         change.flowers = readFlowers(member, scenes_.flowers());
-        if (!change.flowers) return badRequest(out, "There's no such flower.");
+        if (!change.flowers) return badRequest(out, "Unknown flower.");
       } else if (strcmp(name, "scene") == 0) {
         char word[16];
         const int place = member.text(word, sizeof word) ? placeOf(word, lights::sceneChoices) : -1;
-        if (place < 0) return badRequest(out, "There's no such scene.");
+        if (place < 0) return badRequest(out, "Unknown scene.");
         change.hasScene = true;
         change.scene = lights::Scene(place);
       } else if (strcmp(name, "colour") == 0) {
-        if (!readColour(member, change.colour)) return badRequest(out, "That isn't a colour.");
+        if (!readColour(member, change.colour)) return badRequest(out, "Invalid color.");
         change.hasColour = true;
       } else if (strcmp(name, "level") == 0) {
-        if (!readLevel(member, change.level)) return badRequest(out, "A level is 10 to 100.");
+        if (!readLevel(member, change.level)) return badRequest(out, "The level must be 10 to 100.");
         change.hasLevel = true;
       } else if (strcmp(name, "offInMinutes") == 0) {
         if (!member.isNull() && !readWithin(member, 1, 720, minutes)) {
-          return badRequest(out, "The timer can be 1 to 720 minutes.");
+          return badRequest(out, "The timer must be 1 to 720 minutes.");
         }
         change.hasTimer = true;
         change.offInMs = uint32_t(minutes) * 60000;
       } else {
-        return badRequest(out, "The flowers don't have that.");
+        return badRequest(out, "Unknown light setting.");
       }
     }
     scenes_.change(change, request.now);
@@ -1859,11 +1857,11 @@ int Api::cue(const ApiRequest& request, JsonOut& out) {
   lights::Rgbw colour;
   uint8_t level = 60;
   int64_t seconds = 4;
-  if (!flowers) return badRequest(out, "There's no such flower.");
-  if (!readColour(body["colour"], colour)) return badRequest(out, "That isn't a colour.");
-  if (body["level"].present() && !readLevel(body["level"], level)) return badRequest(out, "A level is 10 to 100.");
+  if (!flowers) return badRequest(out, "Unknown flower.");
+  if (!readColour(body["colour"], colour)) return badRequest(out, "Invalid color.");
+  if (body["level"].present() && !readLevel(body["level"], level)) return badRequest(out, "The level must be 10 to 100.");
   if (body["seconds"].present() && !readWithin(body["seconds"], 1, 10, seconds)) {
-    return badRequest(out, "A cue lasts 1 to 10 seconds.");
+    return badRequest(out, "The cue must be 1 to 10 seconds.");
   }
   const char* night = state_.board().night;
   const bool shown = !night || body["atNight"].isTrue();
@@ -1942,7 +1940,7 @@ void Api::cable(const char* line, uint32_t now, Buffer& reply) {
   out.key("api").text(path);
   out.key("reply");
   const bool sound = !request.post || request.body.isObject();
-  const int status = sound ? overCable(request, out) : badRequest(out, "That wasn't sound JSON.");
+  const int status = sound ? overCable(request, out) : badRequest(out, "Invalid JSON.");
   out.key("status").number(status);
   out.close('}');
   reply.append("\n");
@@ -2068,7 +2066,7 @@ int Api::code(JsonOut& out) const {
   if (!access_.setupCode(hasEntries(), code)) {
     return access_.state(hasEntries()) == Access::State::Recovery
                ? holdButton(out)
-               : apiError(out, 409, "joined", "A phone has joined already. A parent's phone can let in others.");
+               : apiError(out, 409, "joined", "A phone has already joined. A parent's phone can add others.");
   }
   out.open('{');
   writeCode(out, code);
