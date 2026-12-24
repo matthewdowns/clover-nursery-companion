@@ -618,13 +618,13 @@ An insight is a fact from this family's own log, with how much it rests on.
 | Insight | Where | Rule |
 | --- | --- | --- |
 | Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, a feed about every 2 h 40 min." |
-| Longest sleep | Days, in the totals | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
+| Longest sleep | Days, in the totals, and the visit sheet | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Visit sheet only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "nothing written", never "missed".
 - How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
-- Insights live where someone went looking. They never pop up, never follow a save and never appear at night.
+- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the usual gap.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
 **Never worked out, shown or implied:**
@@ -636,7 +636,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 5. Predicted naps, wake windows, bedtimes or feeds
 6. Late or missed milestones
 7. Mood, depression or coping scores for a parent
-8. Safer sleep, or anything about breathing or SIDS
+8. Whether a sleep is safe, how the baby breathes, or the risk of SIDS
 9. The baby's own temperature or comfort from the room
 10. Health claims from CO₂, VOC or NOx
 11. A cause from diaper colour
@@ -656,7 +656,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
 - Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
-- One plain graph for each: the family's own points joined by a line, drawn in the look's own way. A small change never fills it. No curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
+- One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
 - "Percentile your doctor gave you" is optional text beside the point.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
