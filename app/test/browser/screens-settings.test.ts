@@ -138,6 +138,11 @@ describe('Settings', { concurrency: 4 }, () => {
       }
     }))
   }
+  test('quick taps on an arrow go as many days', () => visit(phone, async (page) => {
+    await open(page, 'keep/2026-12-19')
+    await taps(page, 'The day before', 3)
+    await says(page, 'Wednesday, December 16')
+  }))
 
   test('two phones that write in the same list while apart keep what both wrote', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
