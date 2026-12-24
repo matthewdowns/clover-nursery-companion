@@ -76,7 +76,7 @@
 
 /* What to tap on an iPhone, drawn as the iPhone draws it */
 .apple { --glass: rgb(255 255 255 / .94); --glass-ink: #111; --hit: #0a84ff; display: grid; justify-items: center; gap: min(12px, 1.6cqh); margin-top: 14px; font: 400 17px/22px -apple-system, system-ui, sans-serif; letter-spacing: -.02em; text-align: left; }
-.apple .key { width: 100%; min-height: 52px; padding: 4px 8px 4px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: 17px; background: var(--glass); color: var(--glass-ink); box-shadow: 0 6px 20px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .08); }
+.apple .tap { width: 100%; min-height: 52px; padding: 4px 8px 4px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: 17px; background: var(--glass); color: var(--glass-ink); box-shadow: 0 6px 20px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .08); }
 .apple .bar { padding: 4px 14px 4px 8px; border-radius: 26px; }
 .apple .bar :last-child:is(b) { margin-right: -6px; }
 .apple b { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; color: var(--hit); box-shadow: inset 0 0 0 2.5px var(--hit); }
@@ -86,7 +86,7 @@
 .asking[data-step=there] .clover { width: 128px; height: 128px; border-radius: 30px; }
 :is([data-time=evening], [data-time=night]) .apple { --glass: rgb(44 44 46 / .96); --glass-ink: #fff; --hit: #4aa3ff; }
 [data-time=night] .apple { --glass: #000; --glass-ink: var(--ink); --hit: var(--ink); }
-[data-time=night] .apple .key { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent); }
+[data-time=night] .apple .tap { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent); }
 
 /* On a parent's phone */
 .page-in > * + * { margin-top: 20px; }

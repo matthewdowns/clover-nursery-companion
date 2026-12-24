@@ -140,6 +140,7 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   await safari.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' }))
   await safari.page.goto(`${home}#join=${await kit.board.code()}`)
   await sees(safari, /Add Clover to your Home Screen/)
+  assert.deepEqual(await safari.page.locator('.apple li').evaluateAll((all) => all.map((one) => getComputedStyle(one).opacity)), ['1', '1', '1', '1']) // What to tap, and what comes of it
   await safari.page.waitForTimeout(450)
   await tap(safari, 'Done')
   await sees(safari, /Open Clover from your Home Screen/)
