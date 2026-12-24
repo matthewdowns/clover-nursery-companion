@@ -63,7 +63,7 @@ export const book = {
   hiddenBy: (name: string, mine: boolean) => `${mine ? 'You hid it' : name ? `${name} hid it` : 'It’s hidden'} together with ages and milestones, on all phones. Nothing\u00a0is\u00a0deleted.`,
   showAgain: 'Show again on all phones',
   waiting: 'The baby book starts on the birth date',
-  away: 'Clover is offline. Some entries may be missing.',
+  away: 'The Clover box is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
   comes: 'Photos, letters and milestones you save appear here, with a picture of each month',
   shows: (look: LookName) => `The cover shows the first full day you logged${look === 'bloom' ? ', with noon at\u00a0the\u00a0top' : ''}`,

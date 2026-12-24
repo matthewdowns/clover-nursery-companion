@@ -226,7 +226,7 @@ There are at most three notes in a day, and those about a handoff or a new phone
 | "Ash logged 2 feeds and 1 diaper" | After 3 hours or more away |
 | The words of any pinned note | Once a day, until it's no longer pinned |
 | "Add past entries" | Back after 3 hours or more of the day in which nobody logged anything |
-| "Clover's storage is 81% full" | From 80 %, and again with every 5 % |
+| "Clover box storage is 81% full" | From 80 %, and again with every 5 % |
 | "Letter from Ash", "Letter to Wren is ready to open" | When it opens |
 | "Heart from Ash" | For two days |
 | "Wren is 3 months old today" | [On that day](#signature-moments). It opens the Book |
@@ -242,7 +242,7 @@ A note never comes within 10 seconds of a save. At night there are fewer: a hand
 | **Not born yet** | The land before sunrise, a closed bud on the dial, or one block. "Due Jan 4", or "Not born yet" without a date. The buttons are *Write a letter*, *Room* and *Enter birth date*. No countdown |
 | **Birth date** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". The day has to be chosen, so that nobody is born by a tap on *Save*, and time, weight and length are optional. Today then has "Wren, born December 22" with *Undo*. For the first four weeks, *Not born yet* in Settings, under Family details, deletes the date again |
 | **Empty** | The picture with nothing on it yet, and "No feeds yet". The first tap on *Feed* asks how, and remembers |
-| **Days 0 to 13** | A note, "Day 4: what to expect", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call Wren’s doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
+| **Days 0 to 13** | A note, "Day 4: what to expect", opens what was logged, "8 feeds", "4 wet diapers" and "3 dirty diapers", with a mark for each and without targets, the sourced text for that day `[REVIEW]` and *Call Wren’s doctor*. Today's numbers look back 24 hours, so there's something to see at 2 am. A kind nobody logged says "No wet diapers logged", and a day nobody wrote down has no numbers |
 | **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
 | **Back after a long time** | Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
 
@@ -400,7 +400,7 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 - Until Clover has answered, it says "Loading the last 24 hours…". While Clover is offline, it says "No medicine logged on this phone in the last 24 hours", and never that nothing was given.
 - Under "Log a dose", chips with what was given before fill the form, then the parent taps *Save dose*. The amount is text the parent wrote and is never worked out.
 - **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged Tylenol at 2:10 pm. Did you give it a second time?" with *No, it's already logged* and *Yes, log it* in place of *Save dose*. With another name the question is "Did you give Vitamin D as well?" "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
-- **Clover offline,** by the list, or above Save once the form is open: "Clover is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
+- **Clover offline,** by the list, or above Save once the form is open: "The Clover box is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
 - **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
 - **At the foot:** "Gave too much, or the wrong medicine?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
 - Below what was given it says "Clover doesn't know when the next dose is allowed. Read the label or ask the doctor." Nothing else speaks of a next dose, and the words "safe", "due" and "too soon" never appear.
@@ -755,7 +755,7 @@ A day without a feed or a sleep is left out. The key is on each month and at the
 | Something kept from before the birth | A last page, "Before birth" |
 | Ages and milestones are hidden | No cover and no page: "The baby book is hidden. Robin hid it together with ages and milestones, on all phones. Nothing is deleted." A parent can tap *Show again on all phones* |
 | Nothing was put in it yet | Under the cover: "Photos, letters and milestones you save appear here, with a picture of each month" |
-| Clover is offline | What the phone has, and "Clover is offline. Some entries may be missing." |
+| Clover is offline | What the phone has, and "The Clover box is offline. Some entries may be missing." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 
 **Its sheets,** each of which can be linked to:
@@ -987,7 +987,9 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the slot: "The Clover box is offline. Last updated 2:14 pm. 3 entries are only on this phone." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "The Clover box is starting up. New entries sync after that." |
-| The app doesn't load | After 10 s: "Clover isn't loading", and which browsers it needs if this one is too old |
+| The app doesn't load | After 10 s: "Clover isn't loading", what to check, and which browsers it needs if this one is too old |
+| Clover offline, and nothing of it is on the phone | "Can't connect to the Clover box", what to check, and *Try again* |
+| Clover offline, and the page isn't on the phone yet | "Can't open this page offline. It isn't on this phone yet.", and what to check |
 | **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Add past entries". The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. "Add at 1:30 pm" stands above the kinds, and after *Sleep* it's "Asleep from 1:30 pm. Choose the end time.". The same tap again removes it, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add entry* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. `[UNTESTED]` |
 
@@ -1030,7 +1032,7 @@ Each one says what it means for the entries, and what to do. "The Clover box has
 - ***Reset the Clover box*** offers *Download backup first*, beside what's erased and what's kept. "This erases all data on it for everyone. It can't be undone." Then there's a button to hold for two seconds. Whoever can't hold one taps *Tap instead of holding* and gets a plain one, which two quick taps can't set off. There's no goodbye: some do this in grief.
 - **After a reset,** that phone rests on "The Clover box was reset", which asks for nothing. Otherwise its next question would be the baby's name. For whoever gives Clover away, it has the command that clears its Wi-Fi too. *Restore from a backup* and *Set up Clover again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page has a button to approve it.
 - **If another parent resets Clover** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
-- **At 80 % full,** a note on Today says "Clover's storage is 80% full", and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
+- **At 80 % full,** a note on Today says "Clover box storage is 80% full", and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app
 

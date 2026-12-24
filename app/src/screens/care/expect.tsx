@@ -61,19 +61,20 @@ function Marks({ log, born, day, isToday }: { log: Log; born: string; day: numbe
   const inside = (one: { at: number }) => one.at >= from && one.at < to
   const diapers = log.diapers.filter(inside)
   const all = [
-    ['feeds', words.rows.feeds, countFeeds(log.feeds.filter(inside))],
-    ['wet', words.rows.wet, diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length],
-    ['dirty', words.rows.dirty, diapers.filter(({ d }) => d.what === 'dirty' || d.what === 'both').length],
+    ['feeds', countFeeds(log.feeds.filter(inside))],
+    ['wet', diapers.filter(({ d }) => d.what === 'wet' || d.what === 'both').length],
+    ['dirty', diapers.filter(({ d }) => d.what === 'dirty' || d.what === 'both').length],
   ] as const
   // An empty day says nothing about the baby, only about who had time to write.
-  if (!all.some(([, , count]) => count)) return null
+  if (!all.some(([, count]) => count)) return null
   return (
     <section class="marks">
       <h3>{isToday ? words.pastDay : words.thatDay}</h3>
       <ul key={day}>
-        {all.map(([kind, name, count]) => (
-          <li key={kind} class={kind} aria-label={`${name}: ${count}`}>
-            <span>{name}</span><span class="dots" aria-hidden="true">{count ? Array.from({ length: count }, (_, i) => <i key={i} style={{ animationDelay: `${i * 28}ms` }} />) : <small>{words.noneLogged}</small>}</span>
+        {all.map(([kind, count]) => (
+          <li key={kind} class={kind}>
+            {words.loggedOf[kind](count)}
+            <span class="dots" aria-hidden="true">{Array.from({ length: count }, (_, i) => <i key={i} style={{ animationDelay: `${i * 28}ms` }} />)}</span>
           </li>
         ))}
       </ul>

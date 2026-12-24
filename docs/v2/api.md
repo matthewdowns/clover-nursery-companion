@@ -2,7 +2,7 @@
 
 # v2 API
 
-Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. [Integrations](connect.md) has the steps for Siri, stickers and scripts. Firmware updates have [their own route](firmware.md#updates).
+Phones, Shortcuts and scripts talk to Clover through this API. It's JSON over plain HTTP on the home network, at `http://clover.local/api/v2/`. [Connect other apps and devices](connect.md) has the steps for Siri, stickers and scripts. Firmware updates have [their own route](firmware.md#updates).
 
 This page covers what the firmware answers today. A few of its routes answer [over the USB cable](firmware.md#the-console-for-programs) too.
 

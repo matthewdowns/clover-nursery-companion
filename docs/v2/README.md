@@ -6,7 +6,7 @@
 
 **Two flowers for the nursery wall, and an app for everyone who looks after the baby.**
 
-[Start with one board](#start-with-one-board) · [Wire it](wiring.md) · [Print the case](../../hardware/v2/README.md) · [Integrations](connect.md) · [All guides](#guides)
+[Start with one board](#start-with-one-board) · [Wire it](wiring.md) · [Print the case](../../hardware/v2/README.md) · [Connect other apps](connect.md) · [All guides](#guides)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/home-night.webp">
@@ -137,7 +137,7 @@ Clover is a log and a night light. **It isn't a medical device or a baby monitor
 | --- | --- |
 | Buy the parts and solder the board | [Wiring](wiring.md) |
 | Print the case and put it together | [Housing](../../hardware/v2/README.md) |
-| Use Siri, stickers or scripts | [Integrations](connect.md) |
+| Use Siri, stickers or scripts | [Connect other apps and devices](connect.md) |
 | Use it in a smart home | [Home Assistant](home-assistant.md) |
 | Read what the app does, and why | [The app](app.md) |
 | Work on the app | [app/](../../app/README.md) |

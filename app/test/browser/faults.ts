@@ -20,12 +20,13 @@ export const misfits = (page: Page, within = '.app') => page.evaluate(async (wit
   ] as const).filter(([, left, top, right, bottom]) => right > left && bottom > top)
   const goesOn = (el: Element | null, up: boolean): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY)
     && (up ? el.scrollTop : el.scrollHeight - el.clientHeight - el.scrollTop) > 4) || goesOn(el.parentElement, up))
-  // What a box cuts off at its top or bottom, nobody can scroll to. A dialog lies on top of the page, and nothing around it cuts it.
+  // What a box cuts off at its top or bottom, nobody can scroll to. A dialog lies on top of the page, and nothing around it cuts it. Where
+  // there's no room for all facts in a line, the last ones wrap out of sight, but none of them may be seen in part.
   const cuts = (el: Element, top: number, bottom: number) => {
     for (let up = el.parentElement; up; up = up.parentElement) {
-      const { overflowY } = getComputedStyle(up), edge = up.getBoundingClientRect()
+      const { overflowY, flexWrap } = getComputedStyle(up), edge = up.getBoundingClientRect()
       if (/auto|scroll/.test(overflowY)) return false
-      if (overflowY !== 'visible' && (bottom > edge.bottom || top < edge.top)) return true
+      if (overflowY !== 'visible' && (bottom > edge.bottom || top < edge.top)) return flexWrap !== 'wrap' || top < edge.bottom
       if (up instanceof HTMLDialogElement) return false
     }
     return false
@@ -103,9 +104,18 @@ export async function unfair(page: Page) {
   })
 }
 
+// What's still being made can move a page between two pictures of it. Then it's measured again.
+export async function faint(page: Page, within = '.app') {
+  const places = () => page.evaluate((within) => [...document.querySelectorAll(`${within} :is(.page, .sheet, .body)`)].map((one) => `${one.getBoundingClientRect().top} ${one.scrollHeight}`).join(), within)
+  for (let tries = 0; ; tries++) {
+    const before = await places(), found = await measured(page, within)
+    if (tries > 3 || await places() === before) return found
+  }
+}
+
 // Words that are hard to read on what's behind them, pictures too, which axe can't judge. A photo without the words
 // shows what that is. Large letters may have less contrast, as in WCAG.
-export async function faint(page: Page, within = '.app') {
+async function measured(page: Page, within: string) {
   // What goes on for as long as Clover is looking for something never ends by itself.
   await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity))
   const words = await page.evaluate((within) => {
@@ -126,10 +136,16 @@ export async function faint(page: Page, within = '.app') {
       const range = document.createRange()
       range.selectNodeContents(one)
       const size = parseFloat(style.fontSize), large = size >= 24 || (size >= 18.66 && parseInt(style.fontWeight) >= 700)
+      let box: Element | null = el // On a large screen a sheet ends above the edge, and what scrolled out of it isn't there.
+      while (box && getComputedStyle(box).overflowY === 'visible') box = box.parentElement
+      const room = box?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight }
       for (const { left, top, right, bottom } of range.getClientRects()) {
         const x = Math.max(0, left), y = Math.max(0, top), wide = Math.min(innerWidth, right) - x
         let high = Math.min(innerHeight, bottom) - y
-        const bare = (down: number) => { const over = document.elementFromPoint(x + wide / 2, y + down); return !!over && (el.contains(over) || over.contains(el)) }
+        const bare = (down: number) => {
+          const over = document.elementFromPoint(x + wide / 2, y + down)
+          return !!over && (el.contains(over) || over.contains(el)) && y + down > room.top && y + down < room.bottom
+        }
         if (wide <= 2 || high <= 2 || !bare(high / 2)) continue
         while (high > 2 && !bare(high - 1)) high-- // The tabs may lie over the lower part of it.
         if (fades.some((one) => y + high > one.from && top < one.top && left < one.right && right > one.left) && goesOn(el)) continue

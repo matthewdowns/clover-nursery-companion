@@ -41,10 +41,11 @@ export function press(act: FeedAct, suggested = false) {
   }
 }
 
+// The letters are drawn by the styles, as the words beside them say it already.
 export function Sign({ act }: { act: FeedAct }) {
   switch (act) {
-    case 'left': return <>L</>
-    case 'right': return <>R</>
+    case 'left': return <span data-side="L" />
+    case 'right': return <span data-side="R" />
     case 'stop': return <i />
     case 'switch': return <Icon name="switch" />
     case 'bottle': return <Icon name="bottle" />
@@ -66,7 +67,7 @@ export function FeedButtons({ of: { main, beside, running } = feeds.value, whose
       </button>
       {beside.map((one) => (
         <button class="side" key={one.act} aria-label={label(one)} onClick={on(() => press(one.act))}>
-          {one.small ? <span class="much">{one.small}</span> : inRing.includes(one.act) ? <span class="letter"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
+          {one.small ? <><span class="much">{one.small}</span> </> : inRing.includes(one.act) ? <span class="letter"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
           <span>{one.name}</span>
         </button>
       ))}

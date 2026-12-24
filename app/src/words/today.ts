@@ -171,8 +171,10 @@ export interface FeedButton {
   line?: string // Name and side or amount in one, for Blocks
   full?: string // All of it, where a small key shows less
 }
-// What a screen reader says for it
-export const inFull = ({ name, small, why, full }: FeedButton) => full ?? [name, small, why].filter(Boolean).join(', ')
+// What a screen reader says for it. Whoever talks to their phone says what they see, so those words are in it, in the same order: Blocks
+// has the amount below the word.
+export const inFull = ({ act, name, small, why, full }: FeedButton, below = false) =>
+  below && act === 'bottle' && small ? `Log bottle, ${small}` : full ?? [name, small, why].filter(Boolean).join(', ')
 export interface FeedSay {
   main: FeedButton
   beside: FeedButton[]

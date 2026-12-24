@@ -76,7 +76,7 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
         : { words: one && news.entries.every(({ by }) => by === one.by) ? `${by(one)} logged ${lower(counts(news.entries, itemOf))} ${since(news.from)}` : `Logged ${since(news.from)}: ${lower(counts(news.entries, itemOf))}`, open: `away/${news.from}` }
     }
     case 'out': return { words: `Add past entries ${since(news.from)}`, open: 'catchup' }
-    case 'filling': return { words: `Clover’s storage is ${Math.floor(news.filled * 100)}% full`, open: 'data' }
+    case 'filling': return { words: `Clover box storage is ${Math.floor(news.filled * 100)}% full`, open: 'data' }
     case 'pinned': {
       const from = news.note.by === me ? '' : nameOf(news.note.by)
       const then = dayAt(news.note.at, local.zone, 0).date

@@ -17,7 +17,7 @@ Everything here is tested on a simulator, and the firmware compiles for the C5. 
 | **[Firmware](firmware.md)** | Sensors, lights, clock, Wi-Fi, signed updates, the family's records and the web server. Power cuts, broken flash and lost connections are tried in the simulator |
 | **[API](api.md)** | Parents' phones, helpers, keys for integrations, live events, [backup and restore](api.md#backup-and-restore), and [reset](api.md#reset) |
 | **[The app](app.md)** | All of it, in three looks, by day and at night. Tested in Chromium, WebKit and Firefox on the real firmware code |
-| **[Integrations](connect.md)** | Siri, stickers, scripts and [Home Assistant](home-assistant.md). Every recipe on those pages runs in the tests |
+| **[Connect other apps and devices](connect.md)** | Siri, stickers, scripts and [Home Assistant](home-assistant.md). Every recipe on those pages runs in the tests |
 | **[The site](firmware.md#the-install-page)** | A first page where anyone can try the app, and a page that installs Clover on a board from a browser. Tested with a pretend board, and not published anywhere yet |
 
 `tools/v2.py` builds, simulates, tests and updates. GitHub runs every test, and compiles the firmware with the app inside.
