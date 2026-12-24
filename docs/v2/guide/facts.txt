@@ -1,6 +1,6 @@
 # Made by docs/v2/guide/guide.py. What the building guide was made from.
-pdf 44ba2cbd8bd434ae8035f843137dc7b8730295aafbf7daa73831aa8ea6d086e4
-words 85b1f4010f9b085b7a9d675312aa8c044f6d31b0f15cef3148f0a98a434aa937
+pdf 2126d7568d663b2438e2b8744929d7b7674f6ab820a3ba8f89a48a886424b32e
+words e4275fd2c2658b14ffb6d57db039b5cbcc6d4140c626cfd683beac2207f8a56a
 Parts
 21 | XIAO ESP32-C5 | 1 | 12.99 | https://www.amazon.com/dp/B0GWQ8K461, https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html
 22 | Perfboard | 1 | 2.50 | https://www.adafruit.com/product/4785
@@ -197,7 +197,7 @@ K1 and E2 | about 47 kΩ after a minute, the same way
 0x68 | Clock
 Checks
 Fuse | Bench test on the wall charger, board on the bench: fuse, then yes. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, cap lights them again.
-Supply at full load | Bench test on the wall charger: band 5, open the console again, then supply and yes. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below 4.75 V. status said 5 GHz, and the Wi-Fi traffic never stopped.
+Supply at full load | Bench test on the wall charger: supply, then yes. If the router has 5 GHz and status says 2.4, type band 5 first and open the console again. | It runs for all 600 seconds and stops with time limit. The lowest supply is 4.75 V or more.
 One hour at the cap | Bench test, in the finished housing, with the arch and the planter on: cap, then yes. Tape the probe where the outside feels warmest. | 45 °C or less after an hour, and no longer rising
 Dark start | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one
 Wi-Fi | Normal firmware: wifi, where Clover will hang, before and after it goes in the housing | About as strong as the bare board
@@ -208,3 +208,12 @@ Housing
 size | (96.0, 152.0, 19.0)
 wall screws apart | 87.5
 fit test | (1.7, 0.6, 0.25)
+Versions
+black tip | T7
+The board alone | stages 1, 15 | skip none | 0 links, 0 wires | 21 × 1
++ air | stages 1, 3 to 9, 15 | skip 4.6, 4.7, 4.8, 4.10, 4.11, 4.12, 5.1, 5.3, 9.2, 9.3, 9.4 | 5 links, 7 wires | 21 × 1, 22 × 1, 23 × 1, 31 × 1, 32 × 1, 33 × 1, 35 × 1, 36 × 1, 37 × 1, 38 × 1, 39 × 1
++ room light | stages 1, 3 to 9, 15 | skip 4.6, 4.7, 4.8, 4.10, 4.11, 4.12, 5.1, 5.3, 9.3, 9.4 | 5 links, 7 wires | 21 × 1, 22 × 1, 23 × 1, 25 × 1, 26 × 1, 31 × 1, 32 × 1, 33 × 1, 35 × 1, 36 × 1, 37 × 1, 38 × 1, 39 × 1
+The base build | stages 1 to 15 | skip 1.6, 9.3, 9.4, 11.8, 12.3, 12.5, 15.1 | 12 links, 16 wires | 21 × 1, 22 × 1, 23 × 1, 24 × 2, 25 × 1, 26 × 1, 27 × 1, 28 × 1, 29 × 1, 30 × 1, 31 × 1, 32 × 1, 33 × 2, 34 × 1, 35 × 1, 36 × 1, 37 × 1, 38 × 1, 39 × 1, 41 × 15, 42 × 2, 43 × 1, 44 × 1, 45 × 1, 46 × 1, 51 × 1, 52 × 1, 53 × 2, 54 × 1, 55 × 1, 56 × 2, 57 × 2
+With both extras | stages 1 to 15 | skip 1.6, 11.8, 15.1 | 12 links, 16 wires | 21 × 1, 22 × 1, 23 × 1, 24 × 2, 25 × 1, 26 × 1, 27 × 1, 28 × 1, 29 × 1, 30 × 1, 31 × 1, 32 × 1, 33 × 2, 34 × 1, 35 × 1, 36 × 1, 37 × 1, 38 × 1, 39 × 1, 41 × 18, 42 × 2, 43 × 1, 44 × 1, 45 × 1, 46 × 1, 51 × 1, 52 × 1, 53 × 3, 54 × 1, 55 × 1, 56 × 2, 57 × 2, 61 × 1, 62 × 1, 63 × 1
+Housing without flowers | stages 1 to 9, 11 to 15 | skip 4.6, 4.7, 4.8, 4.10, 4.11, 4.12, 5.1, 5.3, 9.3, 9.4, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 12.3, 12.5, 12.8, 13.3, 13.6, 15.1 | 5 links, 7 wires | 21 × 1, 22 × 1, 23 × 1, 25 × 1, 26 × 1, 31 × 1, 32 × 1, 33 × 1, 35 × 1, 36 × 1, 37 × 1, 38 × 1, 39 × 1, 41 × 11, 42 × 2, 43 × 1, 44 × 1, 45 × 1, 46 × 1, 51 × 1, 52 × 1, 53 × 2, 54 × 1, 55 × 1, 56 × 2, 57 × 2
+Flowers, at the table only | stages 1, 3 to 11, 15 | skip 1.6, 9.3, 9.4 | 12 links, 16 wires | 21 × 1, 22 × 1, 23 × 1, 24 × 2, 25 × 1, 26 × 1, 27 × 1, 28 × 1, 29 × 1, 30 × 1, 31 × 1, 32 × 1, 33 × 2, 34 × 1, 35 × 1, 36 × 1, 37 × 1, 38 × 1, 39 × 1

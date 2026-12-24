@@ -62,11 +62,27 @@ th { text-align: left; font-weight: 800; font-size: 10.8pt; color: var(--soft); 
 td { padding: 1.35mm 2mm; border-top: .25mm solid var(--line); vertical-align: middle }
 td.num, th.num { text-align: right; font-feature-settings: 'tnum', 'lnum' }
 .wires td { font-size: 12.4pt; padding: 1.7mm 2mm }
+.narrow .wires td { font-size: 11.6pt; padding: 1.7mm 1mm } .narrow .wires th { padding: 0 1mm 1mm }
 .wires .id { display: inline-grid; place-items: center; min-width: 7mm; height: 6mm; border: .5mm solid var(--ink); border-radius: 1.6mm; font-weight: 900; background: #fff }
 .wires .id.link { border-radius: 3mm; min-width: 6mm }
 .hole { font-weight: 900; font-size: 1.12em }
 .say { display: block; font-size: 10.4pt; color: var(--soft); font-weight: 650; line-height: 1.15 }
 .swatch { display: inline-block; width: 11mm; height: 2.6mm; border: .3mm solid var(--ink); border-radius: 1.3mm; margin-right: 1.6mm; vertical-align: .2mm }
+
+.tag { display: inline-block; font-size: 10.4pt; line-height: 1.25; font-weight: 750; border: .35mm solid var(--soft); border-radius: 1.6mm; padding: 0 1.6mm; background: #fff; color: var(--ink); white-space: nowrap; vertical-align: .3mm }
+td .tag { font-size: 9.6pt; line-height: 1.15; padding: 0 1.2mm }
+
+/* A window of the computer, drawn */
+.window { border: .5mm solid var(--ink); border-radius: 2.4mm; overflow: hidden; font: 600 9.6pt/1.5 Mono; background: #fff }
+.window .bar { font: 750 10.4pt/1.3 Nunito; background: #e4e7e2; border-bottom: .4mm solid var(--ink); padding: 1.2mm 3mm; display: flex; align-items: center; gap: 1.4mm }
+.window .bar i { width: 3mm; height: 3mm; border-radius: 2mm; border: .35mm solid var(--ink); background: #fff }
+.window .bar b { margin-left: auto; letter-spacing: 1.6mm }
+.window .in { padding: 2.4mm 3mm; white-space: pre-wrap; overflow-wrap: anywhere }
+.window .you { background: var(--tint); padding: .3mm .8mm; border-radius: .8mm; font-weight: 750 }
+.window.dark .in { background: var(--ink); color: #fff } .window.dark .you { color: var(--ink) }
+/* Pages with few words have bigger ones */
+.large { font-size: 13.8pt } .large .open, .large .warn, .large .info { font-size: 13.4pt; padding-top: 4mm; padding-bottom: 4mm } .large .small { font-size: 12.4pt }
+.large h3 { font-size: 14.4pt }
 
 /* The front */
 .cover { padding: 0; background: #f3f0e8 }
@@ -84,13 +100,14 @@ td.num, th.num { text-align: right; font-feature-settings: 'tnum', 'lnum' }
 .legend td { border: 0; padding: 1.6mm 2mm } .legend td:first-child { width: 60mm }
 .legend td svg { margin: 0 auto }
 .cards { display: grid; gap: 4.5mm 4mm }
-.card { min-width: 0; font-size: 10.6pt; line-height: 1.28 }
+.card { min-width: 0; font-size: 12.2pt; line-height: 1.3 }
 .card .art { background: var(--paper); border-radius: 2.4mm; padding: 2mm; margin-bottom: 1.4mm }
-.card h3 { font-size: 12pt; line-height: 1.18; margin-top: .8mm }
-.card .line { display: flex; align-items: center; gap: 1.6mm; font-size: 12pt }
-.card .price { margin-left: auto; font-size: 10.6pt; color: var(--soft); font-weight: 700 }
+.card h3 { font-size: 13.6pt; line-height: 1.18; margin-top: 1mm }
+.card .line b { white-space: nowrap }
+.card .line { display: flex; align-items: center; gap: 1.6mm; font-size: 13pt }
+.card .price { margin-left: auto; font-size: 11.8pt; color: var(--soft); font-weight: 700 }
 .card p { margin-top: .6mm }
-.card .buy { font-size: 9.4pt; line-height: 1.25; overflow-wrap: anywhere; font-weight: 650 }
+.card .buy { font-size: 11pt; line-height: 1.25; font-weight: 650 }
 .mini { grid-template-columns: repeat(4, 1fr); gap: 3mm }
 .mini .card .art { padding: 1mm }
 .wide { grid-column: span 3; background: var(--paper); border-radius: 2.4mm; padding: 3mm 4mm; font-size: 11.6pt }
@@ -98,7 +115,7 @@ td.num, th.num { text-align: right; font-feature-settings: 'tnum', 'lnum' }
 .ways .card { background: var(--paper); border-radius: 2.4mm; padding: 3mm 4mm; font-size: 12pt; line-height: 1.35 }
 .ways .card svg { margin: 0 auto 2mm }
 .ways h3 { font-size: 13.4pt }
-table.small { font-size: 10.8pt }
+table.small { font-size: 11.4pt }
 .stages { columns: 3; list-style: none; padding: 0; font-weight: 700; font-size: 12pt; column-gap: 5mm }
 .stages li { margin: 0 0 1.4mm; display: flex; gap: 2mm; align-items: flex-start; break-inside: avoid; line-height: 1.25 }
 .stages i { font-style: normal; font-weight: 900; font-size: 10.6pt; color: #fff; background: var(--ink); min-width: 6.6mm; height: 5.6mm; border-radius: 1.5mm; display: grid; place-items: center; flex: none }

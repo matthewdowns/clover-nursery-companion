@@ -68,7 +68,7 @@ If another one is better, set `FIT`, `M2_HOLE` or `WINDOW` at the top of [enclos
 
 ![The base with everything in it, and the numbers of the steps, computer render](images/inside.jpg)
 
-The board, sensors and lights go in as one piece, with their wires attached. The numbers are the order. The clock and the air quality sensor are extras.
+The board, sensors and lights go in as one piece, with their wires attached. The numbers are the order, but lay the wires (7) before you stick on the antenna (6): its lead runs on top of them. The clock and the air quality sensor are extras.
 
 | | Part | Screws | Where, and what to watch |
 | ---: | --- | ---: | --- |
@@ -78,7 +78,7 @@ The board, sensors and lights go in as one piece, with their wires attached. The
 | 4 | Perfboard | 4 | The jack points down. The posts take boards with holes 2.0 to 2.4 mm from the edges. |
 | 5 | Jewels | 4 | The left one has the wires from the board. The wires between them pass just above the top wall screw. |
 | 6 | Antenna | | Straight up through the two slotted guides, onto the raised pad |
-| 7 | Wires | | Flat over the right half of the board, and round the left Jewel, lower than its LEDs. **None may touch the yellow fuse.** |
+| 7 | Wires | | The cables of the CO₂ and the light sensor go up beside the light sensor, along the top edge of the board, and down to columns Q to T. Hold them down with black tape. The lights' wires go round the left Jewel, lower than its LEDs. **None may come within 5 mm of the yellow fuse.** |
 | 8 | Black foam | | In the two slots of the panel, round the light sensor on every side but the left, and where the arch's rings cross the wires |
 | 9 | Boot key | 2 | Over the wires. You should feel the XIAO's button click. |
 | | Planter | 1 | From below. **It locks the arch and the planter, and keeps the coin cell away from children.** |

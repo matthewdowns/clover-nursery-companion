@@ -433,44 +433,114 @@ def sensor_wires(column, names, colours):
     return d.add(f'<g transform="translate({shift[0]} {shift[1]})">{"".join(again.body)}</g>')
 
 
+# Where Adafruit puts the pads of a Jewel, in mm from its middle, seen from the back with the words upright. From its board files,
+# github.com/adafruit/Adafruit-NeoPixel-Jewel-7: the RGB and the SK6812 (RGBW) board have the same places. There x runs the other way, seen from the front.
+JEWEL_PADS = {'PWR': (-2.04, 4.14), 'IN': (2.04, 3.96), 'OUT': (2.30, -4.00), 'GND': (-4.21, .11), 'GND 2': (-2.30, -4.20)}
+
+
 def light_wires():
-    """From the main board to the left flower, and on to the right one. The backs of both, as names in a row."""
-    d = sheet(182, 74)
+    """From the main board to the left flower, and on to the right one, with the pads of both backs in their places."""
+    d = sheet(182, 86)
     m = B.Map(34, crop=(0, 2, 11, 14), title=False)
     for name in ('A14', 'A13', 'A12'):
         m.pad(name)
     m.pad('C13', 'done')
     m.pad('C11', 'done')
-    d.add(f'<g transform="translate(0 14)">{"".join(m.body)}</g>')
-    d.text(17, 9, 'main board, front', 3.8)
-    left, right = (82, 40), (152, 40)
-    for (x, y), word in ((left, 'left flower, back'), (right, 'right flower, back')):
-        circle(d, x, y, 25, '#eef0ec', .5)
-        d.text(x, 9, word, 3.8)
-    pads = {}
-    for side, (x, y) in (('L', left), ('R', right)):
-        for k, (a, b) in enumerate((('PWR', 'PWR'), ('IN', 'OUT'), ('GND', 'GND'))):
-            yy = y - 13 + k * 13
-            pads[side, a, 'in'] = (x - 15, yy)
-            if side == 'L' or k == 1:
-                pads[side, b, 'out'] = (x + 15, yy)
-            if side == 'L' and k == 0:                       # both orange wires share one hole
-                pads[side, a, 'in'] = pads[side, b, 'out'] = (x, yy)
-    done = set()
-    colours = {'PWR': 'orange', 'IN': 'blue', 'GND': 'black'}
-    rows = {'PWR': 'A14', 'IN': 'A13', 'GND': 'A12'}
-    # First the wires, then the places on them
-    for name, hole in rows.items():
-        x, y = m.of(hole)
-        strand(d, (x + 3, y + 14), pads['L', name, 'in'], colours[name], '', .5)
-        out = 'OUT' if name == 'IN' else name
-        strand(d, pads['L', out, 'out'], pads['R', name, 'in'], colours[name], '', .5)
-    for (side, name, way), (x, y) in pads.items():
-        if (side, x, y) in done:
-            continue
-        done.add((side, x, y))
-        circle(d, x, y, 2.2, '#ffcda0' if not (side == 'R' and name == 'OUT') else '#fff', .45)
-        d.text(x, y - 3.4, name, 3.9)
-    for x, y, word in ((47, 27, 'orange'), (47, 41.8, 'blue'), (47, 55, 'black'), (117, 26.5, 'orange'), (117, 41.8, 'blue'), (117, 54.8, 'black')):
+    down, k = 24, 2.62
+    d.add(f'<g transform="translate(0 {down})">{"".join(m.body)}</g>')
+    d.text(17, down - 3, 'main board, front', 3.8)
+    places = {'left': (81, 45), 'right': (151, 45)}
+    at = {}
+    for side, (x, y) in places.items():
+        circle(d, x, y, 11.5 * k, '#eef0ec', .5)
+        for s in (-1, 1):
+            circle(d, x + s * 9.5 * k, y, 1.1 * k, '#fff', .35)
+        d.text(x, 9, f'{side} flower, back', 3.8)
+        for name, (a, b) in JEWEL_PADS.items():
+            at[side, name] = (x + a * k, y + b * k)
+    for n, name in enumerate(('A14', 'A13', 'A12')):
+        x, y = m.of(name)
+        at[name] = (x + 3.6, y + down)
+    colours = {'orange': '#d9660a', 'blue': '#1d5fbf', 'black': '#111'}
+
+    def run(a, b, colour, one, two):
+        (ax, ay), (bx, by) = at[a], at[b]
+        path = f'M{ax:.1f} {ay:.1f}C{one[0]} {one[1]} {two[0]} {two[1]} {bx:.1f} {by:.1f}'
+        curve(d, path, colour='#fff', width=2.6)
+        curve(d, path, colour=colours[colour], width=1.35, more=' stroke-dasharray="4 1.7"' if colour == 'blue' else '')
+
+    run('A12', ('left', 'GND'), 'black', (38, 62), (50, 42))
+    run('A14', ('left', 'PWR'), 'orange', (38, 22), (44, 70))
+    run('A13', ('left', 'IN'), 'blue', (52, 96), (86, 86))
+    run(('left', 'GND 2'), ('right', 'GND'), 'black', (86, 6), (118, 34))
+    run(('left', 'OUT'), ('right', 'IN'), 'blue', (128, 34), (118, 92))
+    run(('left', 'PWR'), ('right', 'PWR'), 'orange', (88, 84), (126, 74))
+    for (side, name), (x, y) in [(q, v) for q, v in at.items() if isinstance(q, tuple)]:
+        free = side == 'right' and name in ('OUT', 'GND 2')
+        circle(d, x, y, 2.3, '#fff' if free else '#ffcda0', .45)
+        dx, dy, where = {'PWR': (-3.4, -2.2, 'end'), 'IN': (3.4, -1.6, 'start'), 'OUT': (3.6, 1.4, 'start'), 'GND': (3.6, 1.4, 'start'), 'GND 2': (-3.2, -1.6, 'end')}[name]
+        d.text(x + dx, y + dy, name.split()[0], 3.9, anchor=where)
+    for x, y, word in ((42, 34, 'orange'), (45, 83, 'blue'), (43, 52, 'black'), (116, 27, 'black'), (116, 48, 'blue'), (114, 78, 'orange')):
         d.text(x, y, word, 3.6)
+    return d
+
+
+def strip(d, y=20, fills=(), at=(9, 22, 35, 48)):
+    """Four holes in a row, cut open, some of them full of solder already."""
+    slab(d, 1, y, 55, at, 5)
+    for x in fills:
+        curve(d, f'M{x - 3.8} {y - .6}C{x - 3} {y - 3.4} {x + 3} {y - 3.4} {x + 3.8} {y - .6}L{x + 1.7} {y}V{y + 4.6}H{x - 1.7}V{y}Z', SOLDER)
+    rect(d, at[0] - 3, y - 3.4, at[-1] - at[0] + 6, 1.3, PIN, .3, .6)
+
+
+def row_steps():
+    """One link of four holes, from the side: hold it, fix one end, fill the rest."""
+    out = []
+    for n in range(3):
+        d = sheet(57, 31)
+        full = ((), (48,), (48, 35))[n]
+        strip(d, 20, full)
+        if n == 0:
+            curve(d, 'M3 16.2H16V18.6H3Z', '#f7edcf', width=.3)
+            d.note((9, 16.4), (9, 8), 'tape', 3.6, 'middle')
+            d.note((35, 17), (35, 8), 'bare leg', 3.6, 'middle')
+        if n == 1:
+            tip(d, 50, 16.4, 24, .74)
+            curve(d, 'M3 16.2H16V18.6H3Z', '#f7edcf', width=.3)
+        if n == 2:
+            tip(d, 24, 16.4, 24, .74)
+            curve(d, 'M4 5C10 8 15 12 20 16.4', colour=INK, width=1.4)
+            curve(d, 'M4 5C10 8 15 12 20 16.4', colour=SOLDER, width=.8)
+            d.text(8, 13.6, 'solder', 3.4)
+        out.append(d.grow(0, 4, 0, -4))
+    return out
+
+
+def four_rows(bridge=False, wick=False, width=57):
+    """Links i to l from above, on the back: columns T to Q, rows 7 to 4."""
+    p, x0, y0 = 11, 13, 9.5
+    d = sheet(width, 50)
+    rect(d, 6, 3.6, 44, 45, '#fcfcf9', .25, 0, '#c9cec9')
+    for i, c in enumerate('TSRQ'):
+        d.text(x0 + i * p, 2.6, c, 3.6, halo=False)
+    for j, r in enumerate('7654'):
+        d.text(3, y0 + j * p + 1.3, r, 3.6, halo=False)
+        for i in range(4):
+            circle(d, x0 + i * p, y0 + j * p, 3.9, COPPER, .22)
+        for i in range(4):
+            circle(d, x0 + i * p, y0 + j * p, 3.3, SOLDER, .3)
+        rect(d, x0 - 3.2, y0 + j * p - .75, 3 * p + 6.4, 1.5, PIN, .3, .7)
+    if bridge:
+        x, y = x0 + p, y0 + p
+        curve(d, f'M{x - 3} {y + 1}C{x - 2} {y + 4} {x - 2} {y + 7} {x - 3} {y + 10}C{x - 1} {y + 12} {x + 1} {y + 12} {x + 3} {y + 10}C{x + 2} {y + 7} {x + 2} {y + 4} {x + 3} {y + 1}C{x + 1} {y - .4} {x - 1} {y - .4} {x - 3} {y + 1}Z', SOLDER, width=.55, colour=ACCENT)
+    if wick:
+        x, y = x0 + p, y0 + 1.5 * p
+        d.add(f'<g transform="rotate(-28 {x} {y})">')
+        rect(d, x - 5, y - 3.2, 38, 6.4, '#d99a63', .35, .6)
+        for q in range(12):
+            d.path([(x - 4.5 + q * 3.1, y - 3), (x - 1.8 + q * 3.1, y + 3)], width=.22)
+            d.path([(x - 1.8 + q * 3.1, y - 3), (x - 4.5 + q * 3.1, y + 3)], width=.22)
+        d.add('</g>')
+        tip(d, x, y - .4, -40, .8)
+        d.text(43, 13.5, 'wick', 3.8)
     return d

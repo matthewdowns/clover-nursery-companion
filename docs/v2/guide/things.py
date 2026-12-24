@@ -166,6 +166,11 @@ def pen():
     return [(cyl_x(0, 60, 0, 4, 4), WHITE), (Manifold.cylinder(8, 1.2, 3.4, 24).rotate((0, 90, 0)).translate((-8, 0, 4)), MID), (cyl_x(-10, -8, 0, 4, 1.0), BLACKISH), (cyl_x(52, 80, 0, 4, 4.6), BLACKISH)]
 
 
+def tweezers():
+    arm = lambda s: Manifold.batch_hull([box(-40, -38, s * 1.0 - .5, s * 1.0 + .5, 3, 5), box(-4, 0, s * 8 - 1, s * 8 + 1, 1, 7)]) + Manifold.batch_hull([box(-4, 0, s * 8 - 1, s * 8 + 1, 1, 7), box(38, 44, s * 1.5 - 1, s * 1.5 + 1, 0, 8)])
+    return [(arm(1), MID), (arm(-1), MID)]
+
+
 def data_cable():
     return [*usb_plug(-24, 0, 0, -1), (wire([(-24, 0, 3), (-8, 2, 3), (6, 14, 3), (20, 2, 3), (32, -10, 3), (44, 0, 3)], 1.8, 14), PLAIN), *usb_plug(44, 0, 0)]
 
@@ -224,8 +229,9 @@ ICONS = {
 }
 KIT = e.Kit()
 TOOLS = {
-    'iron': (iron, 'Soldering iron', 'With a fine tip, and a stand'), 'solder': (solder, 'Solder', 'Thin, for electronics'),
+    'iron': (iron, 'Soldering iron', 'With a fine tip, and a stand'), 'solder': (solder, 'Solder, solder wick', 'Thin solder, and a copper braid that takes solder off'),
     'cutters': (cutters, 'Side cutters', 'Small ones'), 'strippers': (strippers, 'Wire strippers', 'For 26 AWG wire'),
+    'tweezers': (tweezers, 'Tweezers', 'For small hot parts. Small pliers do too.'),
     'goggles': (goggles, 'Eye protection', ''), 'meter': (meter, 'Multimeter', 'It must beep when its tips touch'),
     'pen': (pen, 'Silver or white pen', 'The perfboard is black'), 'cable': (data_cable, 'USB-C data cable', 'For the computer. Many cables only charge.'),
     'laptop': (laptop, 'Computer', 'Windows, Mac or Linux'), 'driver': (screwdriver, 'Small screwdriver', 'It has to fit the M2 screws'),

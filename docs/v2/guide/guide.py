@@ -10,7 +10,8 @@ Checking takes the packages only.
     lines.py    line drawings from 3D models      boards.py   the perfboard, from tools/v2_wiring.py
     models.py   the parts                         things.py   pictures for the lists of parts
     scenes.py   the pictures of the steps         facts.py    what the sources say, and whether they agree
-    pages.py    every page                        print.mjs   the PDF, and whether everything fits its page
+    versions.py who does which step, and counts   pages.py    every page
+    print.mjs   the PDF, and whether it all fits
     shots.ts    the pictures of the app, from the real app and the simulated Clover
 
 facts.txt keeps each fact the PDF was made from. The check makes it again from the sources, so a changed pin, price,
@@ -27,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.stdout.reconfigure(encoding='utf-8')
 import facts                                                                 # noqa: E402
+import versions                                                              # noqa: E402
 
 ROOT = facts.ROOT
 PDF = ROOT / 'docs' / 'v2' / 'Clover-building-guide.pdf'
@@ -36,7 +38,7 @@ OUT = ROOT / 'build' / 'guide'
 
 def written(words):
     pdf = hashlib.sha256(PDF.read_bytes()).hexdigest()
-    return '\n'.join(['# Made by docs/v2/guide/guide.py. What the building guide was made from.', f'pdf {pdf}', f'words {words}', *facts.lines()]) + '\n'
+    return '\n'.join(['# Made by docs/v2/guide/guide.py. What the building guide was made from.', f'pdf {pdf}', f'words {words}', *facts.lines(), *versions.lines()]) + '\n'
 
 
 def main():
@@ -61,7 +63,7 @@ def main():
         if now != was:
             print('\n'.join(unified_diff(was.split('\n'), now.split('\n'), 'in the PDF', 'in the sources', lineterm='', n=0)))
             sys.exit('The building guide is out of date. Run python docs/v2/guide/guide.py')
-        print(f'The building guide has {count} pages and agrees with its sources: {len(facts.lines())} facts.')
+        print(f'The building guide has {count} pages and agrees with its sources: {len(facts.lines()) + len(versions.lines())} facts.')
         return
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'guide.html').write_text(html, encoding='utf-8')

@@ -200,12 +200,17 @@ def front(width, new=(), done=(), crop=None, title=True, words=True):
     return m
 
 
-def back(width, links=(), wires=(), done_links=(), done_wires=(), title=True):
-    m = Map(width, back=True, title=title)
+def back(width, links=(), wires=(), done_links=(), done_wires=(), title=True, crop=None):
+    m = Map(width, back=True, title=title, crop=crop)
+    if crop:                                         # what lies outside the piece stays off the page
+        (u0, v0), (u1, v1) = m.spot(m.c1, m.r1), m.spot(m.c0, m.r0)
+        m.add(f'<clipPath id="{m.clip}"><rect x="{u0:.2f}" y="{v0:.2f}" width="{u1 - u0:.2f}" height="{v1 - v0:.2f}"/></clipPath><g clip-path="url(#{m.clip})">')
     for n in done_wires:
         m.wire(n, False)
     for n in done_links:
         m.link(n, False)
+    if crop:
+        m.add('</g>')
     for n in links:
         m.link(n)
     for n in wires:

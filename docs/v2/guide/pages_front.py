@@ -3,10 +3,11 @@ import base64
 
 import boards as B
 import facts as f
-from kit import Page, check, info, md, need, no, pic, rows, step, tick, ticks, unproven, warn
+from kit import LAMPS, Page, box, check, info, md, no, rows, tag, tick, ticks, unproven, warn
 import scenes as S
 import sketches as K
 import things
+import versions as V
 
 ROOT = f.ROOT
 at = f.where
@@ -28,19 +29,19 @@ Page(f'''<h1>Read this first</h1>
 <p>The design was checked on paper, against data sheets and photos, and with computer models. Nothing has been printed, soldered, powered or measured. The pictures in this guide are drawn from the models.</p>
 <p>So a step here may be wrong, or harder than it looks. A box with a <b>dashed edge, like this one,</b> marks what only a real build can show. Please report what you find: <a href="https://github.com/matthewdowns/clover-nursery-companion/issues">github.com/matthewdowns/clover-nursery-companion/issues</a></p></div>
 {warn('Clover is not a medical device, a baby monitor or an alarm', 'It keeps a log, shows the air in the room, and glows. It doesn’t watch your baby. It doesn’t detect smoke, gas or carbon monoxide. Keep your normal alarms.')}
-{warn('Don’t leave it running alone in a nursery until every bench check has passed', 'They are in stages 11, 13 and 15. One of them needs an oscilloscope, a tool that shows very short dips in a voltage. A makerspace may have one.')}
-{info('<b>Never soldered before?</b> Read the skills pages first, and practice on a spare board. <b>If a check fails</b> and you can’t find out why, stop there. Don’t plug it in to see what happens.')}''', title='Before you start')
+{warn('Don’t leave it running alone in a nursery until every bench check has passed', 'They are in stages 11 and 13. You can do all of them with the tools on page <!--tools-->.')}
+{info('<b>Never soldered before?</b> Read the skills pages first, and practice on a spare board. <b>If a check fails</b> and you can’t find out why, stop there. Don’t plug it in to see what happens.')}''', title='Before you start', kind='large')
 
 Page(f'''<h1>Where Clover goes</h1>
 <p>Choose its place on the wall before you buy a cable or a cord cover.</p>
 <div class="middle">{K.cot_room().svg()}</div>
 <div class="row three">{''.join(f'<div class="grow">{d.svg()}<p class="small">{words}</p></div>' for d, words in K.bad_places())}</div>
-{info('<b>Good places:</b> an inside wall with a socket below, out of a child’s reach. Clover needs your home Wi-Fi there.', '<b>Dry and at room temperature.</b> The cable goes straight down from Clover.')}''', title='Before you start')
+{info('<b>Good places:</b> an inside wall with a socket below, out of a child’s reach. Clover needs your home Wi-Fi there.', '<b>Dry and at room temperature.</b> The cable goes straight down from Clover.', '<b>Measure from that place down to the socket.</b> The cable of the listed charger is 1.5 m long, so Clover hangs at most about 1.4 m (4½ ft) above the socket. Buy a cord cover that is as long as the whole way.')}''', title='Before you start', kind='large')
 
 # ------------------------------------------------------------------ how to read it
 legend = [
     (S.board(['headers', '100k'], ['100 uF'], width=56).svg(), '<b>Orange with a thick edge</b> is new in this step. <b>Gray</b> was there before. The arrow shows which way it goes.'),
-    (need((f.C100N, 1)), 'The box in the corner says which <b>parts</b> the step takes, and how many. The number in the black circle is the part’s number in the list on the next pages.'),
+    (box((f.C100N, 1)), 'The box in the corner says which <b>parts</b> the step takes, and how many. The number in the black circle is the part’s number in the list on the next pages.'),
     ('<span class="hole" style="font-size:22pt">E1</span>', 'A letter with a number is a <b>hole on the perfboard</b>: column E, row 1.'),
     (f'<div class="wires"><span class="id">5</span> <span class="id link">b</span></div>', 'A number in a square is an insulated <b>wire</b>, 1 to 16. A letter in a circle is a <b>link</b>, a short piece of bare wire. Part numbers start at 21, so they can’t be mixed up.'),
     (tick(), 'An empty box is for your <b>tick</b>. Tick each wire when it’s soldered. Then you can stop at any time and go on tomorrow.'),
@@ -50,25 +51,42 @@ Page(f'''<h1>How to read this guide</h1>
 <table class="legend">{''.join(f'<tr><td class="middle">{a}</td><td>{b}</td></tr>' for a, b in legend)}</table>
 <h2>The stages</h2>
 <!--stages-->
-<p>Do them in order. Each ends with a box, <b>Check before you go on.</b> A fault is easy to find right after the step that made it, and hard to find later.</p>''', title='Before you start')
+<p>Each ends with a box, <b>Check before you go on.</b> A fault is easy to find right after the step that made it, and hard to find later.</p>''', title='Before you start')
 
 # ------------------------------------------------------------------ which one to build
 s = f.STAGES
 skip = f.wiring.tables(f.USED, f.ROUTES)['later'][0]
 Page(f'''<h1>Which Clover do you want?</h1>
-<p>Every sensor is optional. You can stop after any line of this table, use what you have, and add the rest later. Each line includes the ones above it.</p>
-{rows(('Build', 'What you get', 'Do these stages', 'Parts'), [
-    ('<b>The board alone</b>', 'The whole app on every phone in the home. Nothing to solder.', '1 and 15', f'${s[0][2]}'),
-    ('<b>+ air</b>', 'CO₂, temperature and humidity', '1, 3 to 9, 15', f'${s[1][2]}'),
-    ('<b>+ room light</b>', 'Clover knows when the room is dark', 'the same', f'${s[2][2]}'),
-    ('<b>+ flowers</b>', 'Two colored lights: a night light, a glow during a feed, and the status of Clover', '+ 10 and 11', f'${s[3][2]}'),
-    ('<b>+ housing</b>', 'What the cover of this guide shows: the base build', 'all', f'${s[4][2]}'),
-    ('<b>+ a charger</b>', 'If you don’t own a USB-C phone charger', '', f'${s[5][2]}'),
-], numbers=(3,))}
-{info(f'<b>With shipping,</b> the base build comes to about {f.BUILDS["Base"][1]}, or {f.BUILDS["Base"][2]} if you already own a charger, wire and filament. With the two extras, air quality and the clock, it’s about {f.BUILDS["Full"][1]}, or {f.BUILDS["Full"][2]}. Prices are from December 22, 2026. Sales tax and tools aren’t included.')}
-<div class="info"><p><b>No flowers, or flowers later:</b> {md(skip).split('</b> ', 1)[1]}</p>
-<p>In stage 1, tell Clover that it has no lights: copy <code>device.example.json</code> to <code>device.local.json</code>, open the copy in a text editor, and change the line that begins with <code>"plates"</code> to <code>"plates": [],</code></p></div>
+<div class="check"><h3>Most people should build the base build: about ${round(float(f.BUILDS["Base"][1].strip("$")))} in all</h3>
+<p>It’s the Clover on the cover, with lights, a CO₂ sensor and a light sensor. The price includes every part, a charger and shipping. Do you own a USB-C phone charger, thin wire and white PETG filament? Then it’s about <b>${round(float(f.BUILDS["Base"][2].strip("$")))}.</b></p></div>
+<p>You can also start smaller. Each line of this table includes the ones above it. Stop after any of them, use what you have, and add the rest later.</p>
+{rows(('Build', 'What you get', 'Parts'), [
+    ('<b>The board alone</b>', 'The whole app on every phone in the home. Nothing to solder.', f'${s[0][2]}'),
+    ('<b>+ air</b>', 'CO₂, temperature and humidity', f'${s[1][2]}'),
+    ('<b>+ room light</b>', 'The app shows how light the room is', f'${s[2][2]}'),
+    ('<b>The base build:</b> + flowers, housing and charger', 'The cover of this guide. Two colored lights: a night light, a glow during a feed, and the status of Clover.', f'<b>{f.BUILDS["Base"][0]}</b>'),
+    ('<b>With both extras</b>', 'Also air quality, and a clock that keeps the time in a power cut', f.BUILDS['Full'][0]),
+], numbers=(2,))}
+<p class="small">The table is without shipping. Prices are from December 22, 2026. Shipping is an estimate. Sales tax and tools aren’t included.</p>
+{warn('The flowers and the clock need the housing', 'The fuse of the flowers can get hotter than 100 °C, and the clock has a coin cell that a child can swallow. The housing covers both. So this guide doesn’t offer them as an open board for a nursery.')}
 {check('You have a multimeter, or can borrow one. For everything but the board alone, this guide can’t do without it. A short circuit can’t be seen reliably by eye.', 'You have a soldering iron, or can use one at a makerspace.', 'You have a 3D printer, or know who will print the housing.', title='Before you order')}''', title='Before you start', kind='tight')
+
+
+def routes():
+    """A line for each version, worked out from the steps. It's called when every page is there."""
+    out = []
+    for name, v in V.VERSIONS.items():
+        stages, leave = V.route(v)
+        out.append((tick(), f'<b>{name}</b>', V.runs(stages), ', '.join(leave) or 'none'))
+    return rows(('', 'Your Clover', 'Do these stages', 'In them, skip these steps'), out)
+
+
+Page(f'''<h1>Your route</h1>
+<p>Tick your line. Do its stages in order. A step that you skip also has a tag, such as {tag('No flowers? Skip it.')}</p>
+<!--routes-->
+<div class="info"><p><b>No flowers:</b> {md(skip).split('</b> ', 1)[1]} In the tables, leave out the lines that say {LAMPS.strip()}</p>
+<p><b>You add the flowers later?</b> Delete the file <code>device.local.json</code> that you made in step 1.6, and load the program again without <code>--erase</code>.</p></div>
+{info('<b>Flowers, at the table only:</b> you can build and test the flowers before you have the housing. Use them only while you sit beside them, and unplug Clover when you leave. The fuse lies open and can get hotter than 100 °C.')}''', title='Before you start')
 
 
 # ------------------------------------------------------------------ what you need
@@ -77,21 +95,21 @@ def buy(part):
     for word, url in part.buy:
         short = url.replace('https://www.', '').replace('https://', '')
         short = short.replace('seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html', 'seeedstudio.com, p-6609')
-        out.append(f'<a href="{url}">{short}</a>')
+        out.append(f'<a href="{url}">{short.replace("/", "/<wbr>").replace("-", "-<wbr>")}</a>')
     return out
 
 
 WHICH = {f.R330: '470 Ω', f.R10K: '10 kΩ', f.R47K: '47 kΩ', f.R100K: '100 kΩ', f.C100N: '100 nF', f.C100U: '100 µF', f.ORANGE: 'orange', f.BLACK: 'black', f.WHITE: 'white', f.BLUE: 'blue'}
-SHARED = {**{n: '4 packs' for n in (f.R330, f.R10K, f.R47K, f.R100K)}, **{n: '2 packs' for n in (f.C100N, f.C100U)}, **{n: '4 rolls' for n in (f.ORANGE, f.BLACK, f.WHITE, f.BLUE)}}
+SHARED = {**{n: 'for 4' for n in (f.R330, f.R10K, f.R47K, f.R100K)}, **{n: 'for 2' for n in (f.C100N, f.C100U)}, **{n: 'for 4' for n in (f.ORANGE, f.BLACK, f.WHITE, f.BLUE)}}
 
 
-def card(no_, w=32, h=21):
+def card(no_, w=36, h=22):
     p = f.PARTS[no_]
     where = [url for (word, _), url in zip(p.buy, buy(p)) if no_ not in WHICH or word == WHICH[no_]]
     price = p.price.split(',')[0]
-    price = f'{SHARED[no_]}: ${price}' if no_ in SHARED else f'${price}' if price[0].isdigit() else ''
+    price = f'${price} {SHARED[no_]}' if no_ in SHARED else f'${price}' if price[0].isdigit() else ''
     if no_ in (f.TIE, f.FOAM):
-        price = f'with {f.WALL_SCREW}'
+        price = 'same shop'
     many = 'as needed' if no_ == f.FOAM else f'{p.qty} ×'
     return (f'<div class="card"><div class="middle art">{things.icon(no_, w, h)}</div><div class="line">{no(no_)}<b>{many}</b><span class="price">{price}</span></div>'
             f'<h3>{p.name}</h3><p>{p.note}</p>' + (f'<p class="buy">{"<br>".join(where[:2])}</p>' if where else '') + '</div>')
@@ -102,7 +120,7 @@ def cards(numbers, across=4):
 
 
 Page(f'''<h1>What you need: electronics</h1>
-<p class="small">The pictures aren’t to scale. Prices are in US dollars, for a whole pack. Links are for reading on a screen, and short enough to type.</p>
+<p class="small">The pictures aren’t to scale. Prices are in US dollars, for a whole pack.</p>
 {cards([f.XIAO, f.BOARD, f.CO2, f.LIGHT, f.QT, f.JEWEL, f.CHIP, f.FUSE])}
 <ul class="small"><li><b>{f.XIAO}: Amazon’s page sells other XIAO boards too.</b> Choose <b>ESP32C5, 1PCS.</b> The metal lid has to say XIAO-ESP32-C5.</li>
 <li><b>{f.FUSE}: order the fuse first.</b> It can take three weeks. It comes in a pack of 10, and Clover needs one.</li>
@@ -111,14 +129,15 @@ Page(f'''<h1>What you need: electronics</h1>
 Page(f'''<h1>What you need: small parts and power</h1>
 {cards([f.R330, f.R10K, f.R47K, f.R100K, f.C100N, f.C100U, f.CHARGER])}
 {cards([f.ORANGE, f.BLACK, f.WHITE, f.BLUE])}
-{info('<b>You may own some of this already.</b> Any good USB-C phone charger with its cable will do. Any thin, flexible wire of size 26 AWG will do. Keep to the colors, or write down your own, so that you can still follow the pictures.')}''', title='What you need')
+<p class="small">You may own some of this. Any flexible wire of size 26 AWG will do. Keep to the colors.</p>''', title='What you need')
 
 c = f.SCREWS
 Page(f'''<h1>What you need: housing</h1>
 {cards([f.M2, f.WALL_SCREW, f.TIE, f.FOAM, f.COVER, f.FILAMENT], 3)}
+<p class="small">The wall screws, the cable tie and the foam are from a hardware shop, for about $3 together.</p>
 <div class="row two"><div class="grow"><h2>Printed parts</h2><p class="small">You print these from the filament. Stage 2 says how.</p>
 <div class="cards mini">{''.join(f'<div class="card"><div class="middle art">{things.icon(n, 25, 19)}</div><div class="line">{no(n)}<b>{q} ×</b></div><h3>{word}</h3></div>' for n, (word, q) in f.PRINTED.items())}</div></div>
-<div style="width:62mm"><h2>Where the {f.BASE_SCREWS} screws go</h2>{rows(('Part', 'Screws'), [(k, v) for k, v in c.items() if k not in ('Clock', 'Air quality sensor')] + [('<b>Together</b>', f'<b>{f.BASE_SCREWS}</b>')], numbers=(1,))}
+<div style="width:62mm"><h2>The {f.BASE_SCREWS} small screws</h2>{rows(('Part', 'Screws'), [(k, v) for k, v in c.items() if k not in ('Clock', 'Air quality sensor')] + [('<b>Together</b>', f'<b>{f.BASE_SCREWS}</b>')], numbers=(1,))}
 <p class="small">The air quality sensor takes {c['Air quality sensor']} more, and the clock {c['Clock']}: {f.ALL_SCREWS} in all. A pack has 100.</p></div></div>''', title='What you need')
 
 instead = [(md(a), md(b), md(c_)) for a, b, c_ in f.INSTEAD]
@@ -128,12 +147,12 @@ Page(f'''<h1>Extras, and other parts that fit</h1>
 <h2>If you can’t get a part</h2>
 {rows(('Part', 'Use instead', 'Take care'), instead, 'small')}''', title='What you need')
 
-TOOL = [('iron', 'solder', 'cutters', 'strippers'), ('goggles', 'meter', 'pen', 'driver'), ('laptop', 'cable', 'printer', 'drill'), ('probe',)]
+TOOL = [('iron', 'solder', 'cutters', 'strippers'), ('goggles', 'meter', 'pen', 'tweezers'), ('laptop', 'cable', 'printer', 'driver'), ('drill', 'probe')]
 flat = [t for r in TOOL for t in r]
 Page(f'''<h1>Tools</h1>
-<div class="cards tools" style="grid-template-columns:repeat(4,1fr)">{''.join(f'<div class="card"><div class="middle art">{things.icon(t, 36, 25)}</div><h3>{things.TOOLS[t][1]}</h3><p>{things.TOOLS[t][2]}</p></div>' for t in flat)}
-<div class="card wide"><h3>Good to have</h3><p>A bright lamp, a ruler with millimeters, a heat-proof mat, tape to hold parts in place, and solder wick, a copper braid that soaks up solder. A flat file and a 2.5 mm drill bit, for stage 12 and 14, if something doesn’t fit.</p><p><b>To borrow:</b> an oscilloscope, for one check in stage 11.</p></div></div>
-{info('<b>The charger’s own cable doesn’t help at the computer.</b> The listed charger has its cable built in, so you need a second one for the computer. It has to carry data. Many cables only charge.')}''', title='What you need')
+<div class="cards tools" style="grid-template-columns:repeat(5,1fr)">{''.join(f'<div class="card"><div class="middle art">{things.icon(t, 29, 22)}</div><h3>{things.TOOLS[t][1]}</h3><p>{things.TOOLS[t][2]}</p></div>' for t in flat)}
+</div><div class="info"><h3>Small things</h3><p><b>You need</b> tape to hold parts in place, a ruler with millimeters, a printer for one page, and a drill bit for the wall anchors. The charger’s cable doesn’t come off, so you need the data cable for the computer.</p><p><b>Good to have:</b> a bright lamp, a heat-proof mat, a glue stick for the printer’s plate, and sandpaper, a flat file, a knife and a 2.5 mm drill bit in case something doesn’t fit.</p></div>
+''', title='What you need')
 
 # ------------------------------------------------------------------ skills
 Page(f'''<h1>Safe at the table</h1>
@@ -163,7 +182,7 @@ Page(f'''<h1>Find a hole on the perfboard</h1>
 
 j = K.joint_steps()
 Page(f'''<h1>Solder a joint</h1>
-<p>Solder is a metal that melts at the tip of the iron. It joins the part’s leg to the ring round the hole. The part sits on the front, and you solder on the <b>back.</b></p>
+<p>Solder is a metal that melts at the tip of the iron. It joins the part’s leg to the ring round the hole. The part sits on the front, and you solder on the <b>back.</b> Bend its legs apart a little on the back, or hold it with tape, so that it doesn’t fall out when you turn the board over.</p>
 <div class="row three">{''.join(f'<div class="grow">{d.svg()}<p><b>{n}</b> {w}</p></div>' for n, (d, w) in enumerate(zip(j, (
     'Hold the tip against the ring <b>and</b> the leg for about two seconds.', 'Feed solder into the joint, not onto the iron. Stop when the ring is covered.', 'Take the solder away, then the iron. Hold still until it’s hard.')), 1))}</div>
 <h2>Is it good?</h2>
@@ -185,11 +204,11 @@ Page(f'''<h1>Prepare and solder a wire</h1>
 
 Page(f'''<h1>Links, filled holes and long legs</h1>
 <h2>A bare link, and holes for later</h2>
-<div class="row two"><div class="grow">{fa.svg()}<p>Some holes hold no part yet: <b>{at('Lights', 'GND')} to {at('Lights', '5 V')}</b> and <b>{at('CO₂', '3V3')} to {at('Clock', 'GND')}.</b> Lay the link or wire flat across them, and fill each hole with solder.</p></div>
-<div class="grow">{fb.svg()}<p>Later, melt that solder from the back, and push the tinned end of the new wire in from the front.</p></div></div>
+<div class="row two"><div class="grow">{fa.svg()}<p>Some holes hold no part yet: <b>{at('Lights', 'GND')} to {at('Lights', '5 V')}</b> and <b>{at('CO₂', '3V3')} to {at('Clock', 'GND')}.</b> Lay the link or wire flat across them, and fill each hole with solder. <b>Hold metal with tweezers.</b> It gets hot along its whole length.</p></div>
+<div class="grow">{fb.svg()}<p>Later, melt that solder from the back, and push the tinned end of the new wire in from the front. The old wire on the back comes loose too: hold it down with tweezers until the solder is hard.</p></div></div>
 <h2>Cut it short</h2>
 <p>Afterwards cut the leg off just above the solder, no more than <b>2 mm</b> above the board. The housing has little room behind the board. <b>Keep the legs of the resistors.</b> They become the bare links in stages 5 and 6.</p>
-{info('Keep wires and solder at least <b>3 mm away from the four corner holes,</b> where the screws go, and off the bare silver pads at the left and right edge.')}''', title='Skills')
+{info('Keep wires and solder at least <b>3 mm away from the four corner holes,</b> where the screws go, and off the bare silver pads at the left and right edge.')}''', title='Skills', kind='large')
 
 pieces = S.K_WAYS()
 Page(f'''<h1>Which way round?</h1>
@@ -222,4 +241,4 @@ Page(f'''<h1>Screws into plastic</h1>
 <p>The housing has no metal threads or inserts. The small screws {no(f.M2)} are self-tapping: they cut their own thread into the printed posts.</p>
 <div class="row three">{''.join(f'<div class="grow middle">{d.svg()}<p>{w}</p></div>' for d, w in zip(sc, ('Set the screw upright on its hole.', 'Turn it in slowly. Stop when its head sits on the board and it feels <b>snug.</b>', 'Too far: the thread breaks, and the screw turns without holding.')))}</div>
 {info('<b>To put a screw back into an old hole,</b> first turn it backwards until it drops a little. It has found its old thread. Then tighten it.', '<b>If a screw turns without holding,</b> push a thin strip of plastic into the hole and drive the screw in again.')}
-{unproven('How well the screws hold in the plastic, and how often they can come out and go back. The fit test in stage 2 tells you about your printer and your screws.')}''', title='Skills')
+{unproven('How well the screws hold in the plastic, and how often they can come out and go back. The fit test in stage 2 tells you about your printer and your screws.')}''', title='Skills', kind='large')

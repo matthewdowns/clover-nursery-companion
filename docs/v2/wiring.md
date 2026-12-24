@@ -42,6 +42,8 @@ Prices are in US dollars, read from the shops' pages on 22 December 2026. Packs 
 
 The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to solder anything for that: do [step 1](#1-test-the-xiao-on-its-own), then stand it out of a child's reach, on something that doesn't conduct. Clover has no lights and no room readings then, and the app leaves them out. The records stay when you add the rest later.
 
+**The flowers and the clock need the housing.** The fuse can pass 100 °C and lies open without it, and nothing covers the coin cell. So don't use an open board with either of them in a nursery. An open board without them stays 1 m from the crib with its whole cable, out of reach, on something that doesn't conduct.
+
 | Step | Adds | Total |
 | --- | ---: | ---: |
 | 1. The XIAO | 12.99 | **12.99** |
@@ -99,7 +101,7 @@ This is what you save by leaving it out.
 
 | Part | Use instead | Take care |
 | --- | --- | --- |
-| RGBW Jewel | [2226](https://www.adafruit.com/product/2226), or a generic 23 mm board with 7 WS2812B LEDs | RGB only, so white is mixed. Set `"byteOrder": "GRB"`. A generic board needs two holes 19 mm apart to fit the housing. |
+| RGBW Jewel | [2226](https://www.adafruit.com/product/2226), or a generic 23 mm board with 7 WS2812B LEDs | RGB only, so white is mixed. Set `"byteOrder": "GRB"` in `device.local.json`. A generic board needs two holes 19 mm apart to fit the housing. |
 | XIAO ESP32-C5 | Nothing else | Its metal lid must say **XIAO-ESP32-C5**. Other XIAO boards have other pins. |
 | SEN0678 | [Adafruit 6478](https://www.adafruit.com/product/6478), 27.50, for the electronics only | It doesn't fit the housing. Boards sold for "eCO₂" don't measure CO₂. |
 | GY-SGP41 | Nothing cheaper | An **SGP40** looks the same and answers at the same address, but it won't work: `sensors` calls it faulty. |
@@ -108,7 +110,7 @@ This is what you save by leaving it out.
 
 ### Tools
 
-Soldering iron with a fine tip, thin solder, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe and, for one of them, an oscilloscope. A makerspace may lend you those.
+Soldering iron with a fine tip, thin solder, solder wick, tweezers or small pliers for the hot links, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe.
 
 **For the housing:** a 3D printer or a printing service, a small cross-head screwdriver for the M2 screws, and a drill and a screwdriver for the two wall screws.
 
@@ -300,7 +302,7 @@ The XIAO is still off, and nothing is plugged in. **If anything is wrong, fix it
 | J13 | I13 |
 <!-- /beeps -->
 
-**In ohms:**
+**In ohms,** with the red probe on the first hole and the black one on the second:
 
 | Between | Reading |
 | --- | --- |
@@ -312,7 +314,7 @@ The XIAO is still off, and nothing is plugged in. **If anything is wrong, fix it
 
 ### First power
 
-The XIAO is on its pins, with its jack pointing down and the pin called **VBUS** in E1. The lights and sensors aren't connected yet. The black probe is on **E2**.
+The XIAO is on its pins, with its jack pointing down and the pin called **VBUS** in E1. The lights and sensors aren't connected yet. The black probe is on **T7**: it's ground too, and 18 mm from the nearest 5 V. E2, beside E1 and E3, is where a slip shorts the charger.
 
 | Red probe on | Reading |
 | --- | --- |
@@ -347,6 +349,7 @@ The order of the wires is **not the same on each board.** Read the name printed 
 - **Cable colours can change between batches.** Check each one against the name on its board with the meter.
 - **SDA and SCL are both blue** on the last two. Finish both ends of one before you start the other.
 - **In ohms,** from Q4 to Q5 and from Q4 to Q6: about **4.7 kΩ** with the first sensor, then **2.4 kΩ**, **1.9 kΩ** and **1.6 kΩ**, as each board adds its own resistors.
+- **Without the light sensor** they are about 3.1 kΩ with the first extra and 2.4 kΩ with both.
 - **On the bus,** `i2c scan` in the monitor lists each one:
 
 | Address | Part |
@@ -371,7 +374,7 @@ Left and right are as seen from the front.
 | Left Jewel **OUT** | Right Jewel **IN** | Blue | 60 mm |
 | Left Jewel **GND** | Right Jewel **GND** | Black | 60 mm |
 
-- **A Jewel's back has longer names:** PWR is **5V DC Power**, IN is **Data Input** and OUT is **Data Out**.
+- **A Jewel's back has longer names:** PWR is **5V DC Power**, IN is **Data Input** and OUT is **Data Out**. The guide's picture has them where Adafruit's [board files](https://github.com/adafruit/Adafruit-NeoPixel-Jewel-7) put them.
 - **Both orange wires share the left Jewel's PWR hole.** It has two GND holes, one for each black wire. One of them is right beside Data Out.
 - **`lights test`** in the monitor shows the left flower's middle light in red, green, blue and white, then its ring, then the same on the right. If the colours are in the wrong order, change `byteOrder` in the settings.
 
@@ -435,14 +438,14 @@ Three of them use a separate program, the **bench test**. It can force the light
 - **To stop a run,** press Enter, press the Boot button, or unplug.
 - **Over Wi-Fi, a run also stops** if the console closes or the computer sleeps. Keep the computer awake. Over USB, closing the console doesn't stop it.
 - **The voltage is printed every second,** and the lowest one at the end. It is only a guide: it misses short dips.
-- **After any restart the lights stay dark.** If the last reset was `brownout`, the supply fell too low, and that check has failed.
+- **After any restart the lights stay dark.** A run that ends early because Clover restarted has failed, whatever `status` gives as the last reset: `brownout` if the 3.3 V sagged, or `power on` if the 5 V was gone for a moment.
 
 ### The checks
 
 | Check | How | Pass |
 | --- | --- | --- |
 | **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
-| **Supply at full load** | Bench test on the wall charger: `band 5`, open the console again, then `supply` and `yes`. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V**. `status` said 5 GHz, and the Wi-Fi traffic never stopped. |
+| **Supply at full load** | Bench test on the wall charger: `supply`, then `yes`. If the router has 5 GHz and `status` says 2.4, type `band 5` first and open the console again. | It runs for all 600 seconds and stops with `time limit`. The lowest supply is **4.75 V** or more. |
 | **One hour at the cap** | Bench test, in the finished housing, with the arch and the planter on: `cap`, then `yes`. Tape the probe where the outside feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
 | **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
@@ -450,7 +453,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
 | **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It can tell them apart, with the flowers on too |
 
-**If the lights are still bright when `fuse` stops by itself, the fuse has failed.** Don't use the build. A tripped fuse lets a little current through, so they may glow faintly. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
+**If the lights are still bright when `fuse` stops by itself, the fuse has failed.** Look for a bridge from A1 to C1, check that the fuse says XF025, and test another one from the pack. If that fails too, don't use the build. A tripped fuse lets a little current through, so they may glow faintly. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
 
 **To go back to the normal firmware,** plug the XIAO into the computer and run `python3 tools/v2.py upload`. Then `python3 tools/v2.py monitor` and `status` must show Clover's version, not the bench test.
 
@@ -460,7 +463,15 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 **What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
-Unplug at once if anything smells, softens or changes shape, or if the outside reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
+Unplug at once if anything smells, softens or changes shape, or if the outside gets warmer than 45 °C. That limit is our own margin, not a safety standard.
+
+### A check for the project itself
+
+**The supply, with an oscilloscope.** The supply check above notices a dip only if Clover restarts, or if it lasts long enough for a reading ten times a second. Nobody who builds one Clover needs more: a dip makes Clover restart, and it isn't a hazard. The records are saved, the lights start dark, and the app says that the power is low. The project still wants to know how close a good charger comes to the limit.
+
+- Bench test on the wall charger, on 5 GHz: `band 5`, open the console again, then `supply` and `yes`.
+- Probe tip on E1, its ground clip on a wire in T7. DC, 1 V a division, single trigger on a falling edge at 4.75 V, for the 10 minutes.
+- **Pass:** it never triggers.
 
 ## If something is wrong
 

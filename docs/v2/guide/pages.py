@@ -2,6 +2,7 @@
 import re
 
 import facts as f
+import versions as V
 from kit import PAGES, STAGE, words_of
 
 STAGE.update({1: 'Test the XIAO', 2: 'Print the housing', 3: 'Prepare the board', 4: 'Solder the parts', 5: 'Wire 5 V and ground', 6: 'Wire the signals', 7: 'Check with the meter',
@@ -18,13 +19,17 @@ def document():
     for number, page in enumerate(PAGES, 1):
         if page.stage:
             first.setdefault(page.stage, number)
-    extra = {'Troubleshooting': next(n for n, p in enumerate(PAGES, 1) if p.title == 'If something is wrong'), 'Checklist': len(PAGES)}
-    stages = ''.join(f'<li><i>{n}</i><span>{name}</span><em>{first[n]}</em></li>' for n, name in STAGE.items())
+    find = lambda head: next(n for n, p in enumerate(PAGES, 1) if head in p.body)
+    before = {'Your route': find('<h1>Your route'), 'Parts': find('<h1>What you need'), 'Tools': find('<h1>Tools'), 'Skills': find('<h1>Safe at the table')}
+    extra = {'Boot key and rescue': find('<h2>Rescue'), 'If something is wrong': find('<h1>If something is wrong'), 'Checklist': len(PAGES)}
+    stages = ''.join(f'<li><i class="end"></i><span>{name}</span><em>{n}</em></li>' for name, n in before.items())
+    stages += ''.join(f'<li><i>{n}</i><span>{name}</span><em>{first[n]}</em></li>' for n, name in STAGE.items())
     stages += ''.join(f'<li><i class="end"></i><span>{name}</span><em>{n}</em></li>' for name, n in extra.items())
     body = [p.html(n, len(PAGES)) for n, p in enumerate(PAGES, 1)]
     body = [one.replace('<!--stages-->', f'<ol class="stages">{stages}</ol>') for one in body]
+    body = [one.replace('<!--routes-->', pages_front.routes()) for one in body]
     named = {'help': next(n for n, p in enumerate(PAGES, 1) if p.title == 'If something is wrong')}
-    named |= {word: n for n, p in enumerate(PAGES, 1) for word, head in (('joint', '<h1>Solder a joint'), ('place', '<h1>Where Clover goes'), ('rescue', '<h2>Rescue')) if head in p.body}
+    named |= {word: n for n, p in enumerate(PAGES, 1) for word, head in (('joint', '<h1>Solder a joint'), ('place', '<h1>Where Clover goes'), ('rescue', '<h2>Rescue'), ('tools', '<h1>Tools'), ('links', '<h1>Links, filled holes'), ('phone', '<h2>Phone and app')) if head in p.body}
     for word, n in named.items():
         body = [one.replace(f'<!--{word}-->', str(n)) for one in body]
     base = (f.ROOT / 'docs' / 'v2' / 'guide').as_uri()
@@ -68,6 +73,7 @@ def faults(words):
         want = f.ALL_SCREWS if p.no == f.M2 else p.qty
         if p.no not in (f.FILAMENT, f.NFC) and TAKEN.get(p.no) != want:
             out.append(f'The steps take {TAKEN.get(p.no, 0)} of part {p.no}, {p.name}, and Clover needs {want}.')
+    out += V.faults()
     for one in ('\u2014', '!'):
         if one in re.sub(r'!\w+', '', text):
             out.append(f'The words have a {one!r}.')
