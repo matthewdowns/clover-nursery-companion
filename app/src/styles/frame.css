@@ -141,7 +141,6 @@
 
 @media (prefers-contrast: more) {
   :root[data-look][data-time] { --soft: var(--ink); --card-soft: var(--card-ink); --tile-soft: var(--tile-ink); --tab: var(--tab-on); --sheet-soft: var(--sheet-ink); --receipt-soft: var(--receipt-ink); --side-ink: var(--card-ink); --faint: var(--front); --number: var(--front); }
-  .tabs [aria-current] { text-decoration: underline 2px; text-underline-offset: 4px; }
   /* Whatever has a ground of its own, but no bare words */
   :is(.tile, .feed, .receipt, .block, .pair, .kinds, .also, .doors, .adds, .three, .sides, .sentence, .turns, .digits-pad, .palette, .helps, .buttons, .answers) button:not(.feed .main, .opens, .turn, .baby, .mail, .about, .erase, .spoken button),
   :is(.ending, .removed li, .pumped, .sure, .whole, [data-look=blocks] .slot) button, .settings .body .quiet, :is(.callbar, .numbers) a, .day .turn,

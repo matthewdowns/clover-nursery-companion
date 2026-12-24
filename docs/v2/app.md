@@ -47,7 +47,7 @@ There are three places. Everything else is a sheet over one of them.
 | **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
 | **Settings** | More | Family, people and phones, tracking, lights and quiet hours, room sensor, units, look, Clover box, data |
 
-- There are four tabs, each with a name: Today, Days, Baby book, More. Only very large text shortens the third to "Book", which alone was read as reserving something. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
+- There are four tabs, each with a name: Today, Days, Baby book, More. The one that's open is underlined. Only very large text shortens the third to "Book", which alone was read as reserving something. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
 - A sheet rises no higher than it needs. It closes with the Close button in its header, a swipe down, or a tap outside it.
 - The phone's Back gesture closes the top sheet. Places and open days have addresses (`#/days/2026-12-22`), so Back and reload work.
@@ -735,7 +735,7 @@ A page for each month, newest first, in the large letters of the phone's look. I
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add to month 1*. On the sheet of a month, of the first year or of a saved day, *Show this month in Days* leads to the same days in words.
+A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add to month 1*. On the sheet of a month, of the first year or of a saved day, *Show this month in Days* leads to the same days in words. For the day on the cover, *Edit cover or print book* has *Show the first full day in Days*.
 
 | Keepsake | What it is |
 | --- | --- |

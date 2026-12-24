@@ -94,7 +94,7 @@ export const book = {
   aDay: 'Picture of a day',
   aLetter: 'Letter',
   takeOut: 'Save or print picture',
-  inDays: { day: 'Show this day in Days', month: 'Show this month in Days', year: 'Show this year in Days' },
+  inDays: { day: 'Show this day in Days', month: 'Show this month in Days', year: 'Show this year in Days', first: 'Show the first full day in Days' },
 
   save: 'Save picture',
   printIt: 'Print picture',

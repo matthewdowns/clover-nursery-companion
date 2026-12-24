@@ -89,6 +89,7 @@ describe('the focus', { concurrency: 3 }, () => {
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
     { address: 'month/3', keys: ['Show this month in Days'], then: /^Today, December 22, 3 feeds/ },
     { address: 'keep/2026-12-18', keys: ['Show this day in Days'], then: /^Friday, December 18, 9 feeds/ },
+    { address: 'cover', keys: ['Show the first full day in Days'], then: /^Thursday, December 10, 9 feeds/ },
     { address: 'poster/year', keys: ['Show this year in Days'], then: /^Today, December 22, 3 feeds/ },
   ]
   for (const look of tested) test(`goes on from what goes away in ${look}`, { timeout: 120_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
@@ -161,7 +162,7 @@ describe('the focus', { concurrency: 3 }, () => {
 
 describe('the chosen one of several', { concurrency: 3 }, () => {
   // Words say which one it is: those above it, or its own.
-  const said = ['button. in nav.tabs', 'button. in div.trio', 'button.turn in div.byname', 'button.turn in h1.', 'button.day  in div.leaf', ...['fed', 'slept', 'changed', 'written'].map((kind) => `label.${kind} in div.kinds`)]
+  const said = ['button. in div.trio', 'button.turn in div.byname', 'button.turn in h1.', 'button.day  in div.leaf', ...['fed', 'slept', 'changed', 'written'].map((kind) => `label.${kind} in div.kinds`)]
   for (const look of tested) test(`looks it in ${look}, by day, at night, with more contrast and in a phone's own colours`, { timeout: 300_000 * patience }, async () => {
     const phone = { look, width: 390, height: 844 }
     for (const time of ['day', 'night'] as const) await everywhere(phone, time, unmarked, new Set(said))

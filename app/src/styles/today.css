@@ -165,7 +165,7 @@
 .tabs { position: absolute; z-index: 1; inset: auto 0 0; height: calc(var(--tabs) + var(--bottom)); padding: 0 16px var(--bottom); display: flex; justify-content: space-around; align-items: center; color: var(--tab); }
 .tabs button { position: relative; flex: 0 1 74px; min-height: 46px; display: grid; justify-items: center; align-content: center; gap: 1px; font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); border-radius: 16px; }
 .tabs button::before { content: ''; position: absolute; inset: -7px -6px; }
-.tabs [aria-current] { color: var(--tab-on); }
+.tabs [aria-current] { color: var(--tab-on); text-decoration: underline 2px; text-underline-offset: 4px; }
 .app:not([data-tab=today]) .tabs { background: var(--sheet); --tab: var(--sheet-soft); --tab-on: var(--sheet-ink); }
 .app:not([data-tab=today]) .tabs::before { content: ''; position: absolute; inset: auto 0 100%; height: 28px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; } /* What goes on below isn't cut off flat. */
 

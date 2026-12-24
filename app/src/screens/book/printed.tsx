@@ -3,6 +3,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
+import type { PlateDay } from '../../look/plate.ts'
 import { child, clover, entries, family, local, look, nameOf, people } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -96,7 +97,7 @@ function usePhotosIn(ready: boolean): boolean {
 }
 
 // The first whole day once more, as on the cover, but in ink
-async function stampOn(days: Stretch['days']): Promise<Blob> {
+async function stampOn(days: readonly PlateDay[]): Promise<Blob> {
   const canvas = Object.assign(document.createElement('canvas'), { width: 1440, height: 640 })
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = '#fff'
