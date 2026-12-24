@@ -16,7 +16,7 @@ import { changeWords, diaper, endWords, factWords, foot, guessWords, headline, l
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { ownTap, tapNames } from '../../src/words/more.ts'
-import type { Local } from '../../src/words/time.ts'
+import { begun, saysNothing, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour] = [60, 3600]
@@ -115,6 +115,10 @@ const clock = (utc: number | null, local = us) => {
   return `${month}/${day} ${h}:${String(m).padStart(2, '0')}`
 }
 test('digits mean the time someone is likely to mean', () => {
+  // "20" is on its way to 2:05, unless this family's clock goes to 24.
+  assert.deepEqual(['', '2', '20', '205', '1205'].map(begun), [false, true, true, false, false])
+  assert.deepEqual(['2', '12', '13', '20'].map((one) => saysNothing(one, true)), [false, false, true, true])
+  assert.equal(saysNothing('20', false), false)
   const { zone } = us
   assert.equal(clock(startTyped('215', now, now, zone)), '12/22 14:15')
   assert.equal(clock(startTyped('315', now, now, zone)), '12/22 3:15', 'never one that is still to come')

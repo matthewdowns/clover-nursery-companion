@@ -8,7 +8,7 @@ import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { controls } from '../../words/controls.ts'
 import { lost, times } from '../../words/entry.ts'
-import { clockPiece, clockTime, lengthPieces, long, longDate, spanWords } from '../../words/time.ts'
+import { begun, clockPiece, clockTime, lengthPieces, long, longDate, saysNothing, spanWords } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
 import { useEntry } from './page.tsx'
 import { draft, timed } from './past.tsx'
@@ -41,7 +41,8 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const [on, turnTo] = useState<Which>(first)
   const [typed, press, setTyped] = useTyped(/^\d{0,4}$/)
   const [wrong, setWrong] = useState('')
-  const read = typed ? typedEnds(base, on, typed, time, zone) : base
+  const part = on !== 'long' && begun(typed)
+  const read = !typed ? base : part && saysNothing(typed, local.value.twelve) ? null : typedEnds(base, on, typed, time, zone)
   const { at, end } = read ?? base
   const two = end !== undefined || !!entry.running || on !== 'at'
   const minutes = minutesBetween(at, end ?? time)
@@ -86,7 +87,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   return (
     <Sheet
       kind="clock" title={on === 'long' ? times.howLong : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
-      foot={<button class="wide chief" disabled={!!why || !read} onClick={() => void done()}>{fresh ? times.done : times.save(end !== undefined ? spanWords(at, end, local.value) : clockTime(at, local.value) + (two ? ` ${times.to} ${times.now}` : ''))}</button>}
+      foot={<button class="wide chief" disabled={!!why || !read} onClick={() => void done()}>{fresh ? times.done : !read ? times.save() : times.save(end !== undefined ? spanWords(at, end, local.value) : clockTime(at, local.value) + (two ? ` ${times.to} ${times.now}` : ''))}</button>}
     >
       {two && (
         <Tabs
@@ -98,7 +99,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
         />
       )}
       <p class="typed" aria-live="polite">
-        {!read ? <span class="none">{digits}</span> : piece
+        {!read || part ? digits : piece
           ? <>{piece.n}{piece.unit && <button class="half" aria-label={`${piece.unit}. ${piece.unit === 'am' ? controls.toPm : controls.toAm}`} onClick={flip}>{piece.unit}<Icon name="switch" size={16} width={2.2} /></button>}</>
           : on === 'end' ? times.now : lengthPieces(minutes).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
       </p>
