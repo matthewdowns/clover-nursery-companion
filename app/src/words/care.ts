@@ -95,12 +95,12 @@ export const atHome = 'At home'
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
 export const measurements = 'Measurements'
-export const newSizes = 'Add measurements'
+export const newSizes = 'Add weight and\u00a0length'
 export const saveSizes = 'Save measurements'
 export const showList = 'Show all measurements'
 export const hideList = 'Hide measurements'
-export const percentile = 'Percentile from your doctor'
-export const percentileSaid = (words: string) => `Percentile from your doctor: ${words}`
+export const percentile = 'Percentile from the doctor'
+export const percentileSaid = (words: string) => `Percentile from the doctor: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
 export const upTo = (mm: number, local: Local) => `Up to ${lengthWords(mm, local)}`
@@ -125,7 +125,7 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 
 // ---- For the doctor ----
 
-export const forDoctor = 'Doctor report'
+export const forDoctor = 'Report for the doctor'
 export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions'

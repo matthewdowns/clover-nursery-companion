@@ -1,9 +1,10 @@
 // The buttons besides the feed. Each says what it means by itself, because nobody has explained it.
 import { computed } from '@preact/signals'
-import { unshelved } from '../../children.ts'
+import { nameInView, several, unshelved } from '../../children.ts'
 import type { Kind } from '../../core/index.ts'
 import { asleep, items, off } from '../../state.ts'
 import { open } from '../../ui/route.ts'
+import { forOne } from '../../words/children.ts'
 import { helper } from '../../words/helper.ts'
 import { ofBabies, ownTapOf, tapOf, things, type Tap } from '../things.ts'
 import { diaper, fallAsleep, wakeUp } from '../today/acts.ts'
@@ -24,7 +25,10 @@ export const naps = computed((): Key[] => !may('sleep') ? [] : [
   asleep.value ? { id: 'awake', name: helper.awake, press: () => void wakeUp() } : { id: 'asleep', name: helper.asleep, press: () => void fallAsleep() },
 ])
 
-const keyOf = (id: string, { name, sheet, act }: Tap): Key => ({ id, name, press: () => (sheet ? open(sheet) : act!()) })
+// With more than one child, each says whom it's for.
+const ofNobody: ReadonlySet<string> = new Set<Kind>(['pump', 'note', 'photo', 'heart'])
+const keyOf = (id: string, { name, sheet, act }: Tap): Key =>
+  ({ id, name: forOne(name, several.value && !ofNobody.has(id) ? nameInView.value : ''), press: () => (sheet ? open(sheet) : act!()) })
 export const others = computed((): Key[] => [
   ...(unshelved.value ? [...changes.value, ...naps.value] : []),
   ...things.filter(({ kind }) => may(kind) && !(unshelved.value && ofBabies.has(kind))).map((one) => keyOf(one.kind, tapOf(one))),

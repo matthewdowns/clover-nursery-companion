@@ -1,7 +1,8 @@
 // The helper's page: what it says to someone who has never seen this app, and is alone with the baby for the first time
 import { fixedZone, type Card, type Child, type Entry, type Kind, type SaveState } from '../core/index.ts'
-import { sleepCard } from './health.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
+import { together } from './children.ts'
+import { inList } from './days.ts'
 import { details, lower, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
 import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
@@ -9,11 +10,11 @@ import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } f
 export const helper = {
   title: 'Today',
   call: 'Call', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep', awake: 'End sleep',
-  howTo: 'Care notes', numbers: 'Contacts',
-  medicine: 'Medicine', noDose: 'None in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
-  own: 'Your entries', rest: 'Show all',
+  sleep: 'Sleep', numbers: 'Phone numbers', fever: 'Fever',
+  medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
+  own: 'What you logged', rest: 'Show all entries',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore',
-  looks: 'Look', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Night mode', lights: 'Lights',
+  looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Dark screen', lights: 'Lights',
 } as const
 
 // ---- The three facts ----
@@ -66,21 +67,17 @@ export const factsOf = (here: Here, off: ReadonlySet<Kind>): Fact[] =>
 
 // ---- How we do things ----
 
-// The one about sleep comes first.
-const howWeSleep = 'Sleep'
-export function cardsFor(cards: readonly Card[], country: string | null): Card[] {
-  const sleep = cards.findIndex((one) => /\b(a?sleep\w*|naps?|bed(time)?)\b/i.test(one.title))
-  if (sleep < 0) return [{ title: howWeSleep, text: sleepCard(country).lead }, ...cards] // Until the family says it in their own words
-  return [cards[sleep]!, ...cards.filter((_, i) => i !== sleep)]
-}
+export const notesFrom = (parents: readonly string[]) => (parents.length ? `Notes from ${together(parents)}` : 'Care notes')
+// The one about sleep comes first. Without one, the page has a health text in its place, which isn't from the family.
+const aboutSleep = ({ title }: Card) => /\b(a?sleep\w*|naps?|bed(time)?)\b/i.test(title)
+export const tellsSleep = (cards: readonly Card[]) => cards.some(aboutSleep)
+export const cardsFor = (cards: readonly Card[]) => [...cards].sort((a, b) => Number(aboutSleep(b)) - Number(aboutSleep(a)))
 
 // ---- Numbers ----
 
 export const callWords = (name: string) => `Call ${name}`
-export const doctorName = 'Doctor'
-export const nightName = 'After-hours line'
-export const parentName = 'Parent'
-export const otherName = 'Other contact'
+export const parentName = 'a parent'
+export const otherName = 'other contact'
 // The end of "ext. 3" doesn't stand alone on a line.
 export const phoneWords = (phone: string) => phone.replace(/ (?=\S+$)/, '\u00a0')
 
@@ -100,13 +97,27 @@ export const doseWords = (one: Entry, now: number, local: Local) => ({
   when: one.timeQuality === 'unknown' ? 'Time unknown' : `${ago(since(one.at, now) ?? 0)}, at ${clockTime(one.at, local)}`,
 })
 
+// ---- What they wrote down ----
+
+// "Asleep since 2:12 pm" while it lasts, "Slept 52 min" afterwards. For one of more than one child: "Lark: slept 52 min"
+const goingOn: Partial<Record<Kind, string>> = { sleep: 'Asleep', breast: 'Feeding', pump: 'Pumping' }
+const typed: readonly Kind[] = ['medicine', 'custom']
+export function inOwn(one: Entry, now: number, local: Local, item?: { name?: string; unit?: string }, whose = ''): [words: string, more: string] {
+  const [first, more] = one.running ? [`${goingOn[one.kind] ?? title(one, item?.name)} since ${clockTime(one.at, local)}`, ''] : inList(one, now, local, item)
+  const words = first || title(one)
+  return [whose ? `${whose}: ${typed.includes(one.kind) ? words : lower(words)}` : words, more]
+}
+
 // After an entry in the list of what they wrote down
 export const saveWords: Record<SaveState, string> = { saved: '', waiting: ', not synced', notSaved: ', not saved' }
 
 // ---- The end ----
 
 const soon = 1800
-export const openUntil = (ends: number, now: number, local: Local) => `Access until ${when(ends, now, local)}`
+export function openUntil(ends: number, now: number, local: Local) {
+  const time = when(ends, now, local)
+  return `You can use this app until ${time}${time === clockTime(ends, local) ? ' today' : ''}`
+}
 export const closing = (ends: number | null | undefined, now: number, local: Local) =>
-  ends && ends - now < soon ? [`Access ends at ${clockTime(ends, local)}`] : []
+  ends && ends - now < soon ? [`You can use this app until ${clockTime(ends, local)}`] : []
 

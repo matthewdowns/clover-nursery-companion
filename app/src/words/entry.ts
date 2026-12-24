@@ -2,7 +2,7 @@
 import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, upper, weight } from './entries.ts'
-import { endPump, ownTap } from './more.ts'
+import { endNames, ownTap } from './more.ts'
 import { ago, clockTime, long, longDate, since, spanWords, tied, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
 
@@ -142,7 +142,7 @@ export const rest = {
 
 // What ends the one that's running. `name` is what the family calls it.
 export const endWords = ({ kind }: Entry, name = '') =>
-  kind === 'sleep' ? 'End sleep' : isFeed(kind) ? 'End feed' : kind === 'pump' ? endPump : kind === 'custom' ? ownTap(name || kindWords(kind), true, true) : `End ${lower(kindWords(kind))}`
+  kind === 'sleep' ? 'End sleep' : isFeed(kind) ? 'End feed' : kind === 'pump' ? endNames.pump : kind === 'custom' ? ownTap(name || kindWords(kind), true, true) : `End ${lower(kindWords(kind))}`
 
 // ---- Solids ----
 

@@ -13,7 +13,7 @@ export function CallDoctor({ alone = false }: { alone?: boolean }) {
   const { doctor, outOfHours } = contactsOf(clover.single('contacts'))
   return (
     <>
-      {doctor?.phone ? <Call name={callDoctor(onlyName.value)} number={doctor.phone} note={doctor.phone} /> : <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
+      {doctor?.phone ? <Call name={callDoctor(onlyName.value)} number={doctor.phone} note={[doctor.name, doctor.phone].filter(Boolean).join(', ')} /> : <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
       {outOfHours?.phone && !alone && <Call name={callOutOfHours(outOfHours.name)} number={outOfHours.phone} note={outOfHours.phone} />}
     </>
   )

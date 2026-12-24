@@ -2,7 +2,7 @@ import type { Kind } from '../core/index.ts'
 import { lower } from './entries.ts'
 
 export const more = {
-  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Parent support', night: 'Turn on night\u00a0mode', leaveNight: 'Turn off night\u00a0mode',
+  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Parent support', night: 'Turn on dark\u00a0screen', leaveNight: 'Turn off dark\u00a0screen',
   feed: 'Feed', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep',
 } as const
 
@@ -13,14 +13,18 @@ export const thingNames = {
   pump: 'Pump', solids: 'Solids', medicine: 'Medicine', temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', photo: 'Photo', heart: 'Heart',
 } as const satisfies Partial<Record<Kind, string>>
 
-// What a tap does, where it saves at once. The others open the page with their name.
-export const tapNames = { pump: 'Start pumping', bath: 'Log bath', tummy: 'Log tummy\u00a0time' } as const satisfies Partial<Record<Kind, string>>
-export const endPump = 'End pumping'
+// What a tap does: it logs, it starts or ends a timer, or it opens a page
+export const tapNames = { pump: 'Start pumping', bath: 'Log bath', tummy: 'Start tummy time' } as const satisfies Partial<Record<Kind, string>>
+export const endNames = { pump: 'End pumping', bath: 'End bath', tummy: 'End tummy time' } as const satisfies Record<keyof typeof tapNames, string>
+export const openNames = {
+  solids: 'Add solids', medicine: 'Add medicine', temperature: 'Add temperature', note: 'Add note', photo: 'Add photo', heart: 'Send a heart',
+} as const satisfies Partial<Record<Kind, string>>
 export const ownTap = (name: string, timed: boolean, running: boolean) => (timed ? `${running ? 'End' : 'Start'} ${lower(name)}\u00a0timer` : `Log ${lower(name)}`)
+export const ownOpen = (name: string) => `Add ${lower(name)}`
 
 export const doorWords = {
   room: { name: 'Room', small: '' },
   us: { name: 'Family', small: '' },
-  doctor: { name: 'Doctor report', small: 'One-page summary' },
-  settings: { name: 'Settings', small: 'Look, units, phones' },
+  doctor: { name: 'Report for the doctor', small: 'One-page summary' },
+  settings: { name: 'Settings', small: 'Appearance, phones, backup' },
 } as const

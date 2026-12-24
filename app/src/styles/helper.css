@@ -55,7 +55,10 @@
 .helper .wrote li button { width: 100%; min-height: 60px; padding: 10px 0; display: flex; gap: 4px 16px; text-align: left; align-items: baseline; }
 .helper .wrote li button[data-pressed] { scale: none; opacity: .6; }
 .helper .wrote time { flex: none; min-width: calc(88 * var(--px)); color: var(--sheet-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.helper .wrote li span { flex: 1 1 calc(140 * var(--px)); min-width: 0; }
+.helper .wrote li .icon { flex: none; align-self: center; color: var(--sheet-soft); }
 .helper .wrote b { font-weight: 650; }
+.helper .wrote q { display: block; color: var(--sheet-soft); }
 .helper .wrote .wide { margin-top: 12px; }
 .helper .doses .wide { margin-top: 20px; }
 .helper .doses > p { margin-top: 14px; }
