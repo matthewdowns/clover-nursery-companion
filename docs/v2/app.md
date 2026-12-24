@@ -754,7 +754,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **Taking a phone off** is a step of its own that says what stays and what goes: "It can't see or log anything new then. What Ash wrote stays. To come back, they ask to join again." The last parent's phone has a sentence there instead of a button. A flower is lit while that person has Clover open.
 
-**A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button.
+**A key** is called "Let something else log for you". *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. Once the key is made, the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
 **Lights and quiet hours** also has how high Clover hangs above the sea, because the CO₂ reading depends on it, the temperatures the family likes, and "This Clover has no lights". If the temperature seems off, put another thermometer beside Clover and write down what it says there. Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
 

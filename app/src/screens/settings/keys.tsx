@@ -7,12 +7,14 @@ import { copyWords } from '../../ui/copy.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { kindWords } from '../../words/entries.ts'
-import { keyWords as words, needsClover, seenSay, spelled, whereTo } from '../../words/settings.ts'
+import { keyWords as words, needsClover, seenSay, spelled } from '../../words/settings.ts'
+import { stepWords } from '../../words/steps.ts'
 import { access, lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 import { ask } from './keep.ts'
 import { Fitted, Kept, useLasting } from './line.tsx'
 import { TakeOff } from './person.tsx'
+import { fresh, home, inSteps, siri, Steps, thingOf } from './steps.tsx'
 import { keys } from './who.ts'
 
 const feeds: Partial<Record<WayToFeed, Kind[]>> = { bottle: ['bottle'], tube: ['tube', 'bottle'] }
@@ -49,11 +51,20 @@ export const Key = ({ of }: { of: string }) => (of ? <Old of={of} /> : <New />)
 
 function Old({ of }: { of: string }) {
   const one = useLasting(keys.value.find((is) => is.phone === Number(of)))
+  const [steps, setSteps] = useState(false)
   if (!one) return null
   const line = `phone${one.phone}`
+  if (steps) {
+    return (
+      <Sheet title={one.name} kind="settings">
+        <Steps of={one.name} sent={fresh.value.get(one.phone) ?? ''} may={one.may ?? []} />
+      </Sheet>
+    )
+  }
   return (
     <Sheet title={one.name} kind="settings">
       <p class="what">{seenSay(one)}</p>
+      {inSteps(one.name) && <button class="quiet" onClick={() => setSteps(true)}>{stepWords.again}</button>}
       <fieldset class="needs" disabled={!reached.value}>
         <Can may={one.may ?? []} onChange={(may) => void ask(line, async () => { access.value = await clover.api.changePhone(one.phone, { may }) })} />
         <Kept of={line} />
@@ -69,24 +80,25 @@ function New() {
   const [made, setMade] = useState('')
   const [note, setNote] = useState<string>(words.once)
   const called = name.trim() || words.other
-  const isHome = (thing: string) => thing === words.things[2]
   const pick = (thing: string) => {
     setName(thing)
-    const most = logs().filter((one) => isFeed(one) || one === 'diaper' || one === 'sleep' || (one === 'note' && thing === words.things[0])) // Siri can take down a sentence.
-    setMay([...most, ...(isHome(thing) ? uses() : ['care'])])
+    const most = logs().filter((one) => isFeed(one) || one === 'diaper' || one === 'sleep' || (one === 'note' && thing === siri)) // Siri can take down a sentence.
+    setMay([...most, ...(thing === home ? uses() : ['care'])])
   }
   const make = () => ask('key', async () => {
     // It logs for whoever made it. Home Assistant can't know who pressed its button.
-    const { key } = await clover.api.makeKey({ name: called, may, ...(me.value && !isHome(called) ? { person: me.value } : {}) })
+    const { phone, key } = await clover.api.makeKey({ name: called, may, ...(me.value && thingOf(called) !== home ? { person: me.value } : {}) })
+    fresh.value = new Map(fresh.value).set(phone, key)
     setMade(key)
     void lookWhoAsks()
   })
+  if (made && inSteps(called)) return <Sheet title={called} kind="settings"><p class="aside">{stepWords.stay}</p><Steps of={called} sent={made} may={may} /></Sheet>
   if (made) {
     return (
       <Sheet title={called} kind="settings" foot={<button class="wide chief" onClick={() => setNote(copyWords(made) ? words.copied : words.cantCopy)}>{words.copy}</button>}>
         <p class="secret">{spelled(made)}</p>
         <p class="aside" role="status">{note}</p>
-        <p class="aside">{whereTo(called)}</p>
+        {thingOf(called) === home ? <p class="aside">{words.home}</p> : <Steps of={called} sent={made} may={may} />}
       </Sheet>
     )
   }

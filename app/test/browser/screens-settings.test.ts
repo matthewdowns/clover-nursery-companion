@@ -248,6 +248,39 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Care'])
   }))
 
+  test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
+    await open(page, 'settings/key')
+    await sheet(page).getByText('Siri', { exact: true }).tap()
+    await tap(page, 'Make a key')
+    await says(page, /^Leave this page open/)
+    const steps = () => sheet(page).locator('.way li').count()
+    const pasted = () => sheet(page).locator('.paste code').allInnerTexts()
+    assert.equal(await steps(), 7)
+    const [address, key] = await pasted()
+    assert.equal(address, 'http://clover.local/api/v2/log')
+    assert.match(key!, /^\w{32}$/)
+    await sheet(page).locator('.paste').last().tap()
+    await says(page, 'Copied')
+    const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.role === 'key').map((one) => one.phone))
+    await go(page, `settings/key/${(await phones())[0]}`)
+    await tap(page, 'How to set it up')
+    assert.deepEqual([await steps(), await pasted()], [7, [address, key]]) // This phone still knows it.
+    await page.reload()
+    await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), new RegExp(key!)) // Nothing keeps it.
+  }))
+  test('the steps for a sticker fit the phone in the hand', () => visit(phone, async (page) => {
+    await open(page, 'settings/key')
+    await sheet(page).getByText('Stickers', { exact: true }).tap()
+    await tap(page, 'Make a key')
+    await says(page, /^Leave this page open/)
+    await sheet(page).getByText('iPhone', { exact: true }).tap()
+    assert.equal(await sheet(page).locator('.way li').count(), 9)
+    await sheet(page).getByText('Android phone', { exact: true }).tap()
+    const [command] = await sheet(page).locator('.paste code').allInnerTexts()
+    assert.match(command!, /^curl http:\/\/clover\.local\/api\/v2\/log -H "Authorization: \w{32}" -d /)
+  }))
+
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
     await open(page, 'settings/people')
     await tap(page, /Let something else log/)
