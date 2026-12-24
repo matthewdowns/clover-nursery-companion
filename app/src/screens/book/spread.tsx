@@ -1,10 +1,12 @@
-// A page of the Book: a picture, its name, and what the family put on it. There are no controls until the page is touched,
-// and then all of it is one.
+// A page of the Book: a picture, its name, and what the family put on it. Its only button stands at the end, and a tap
+// anywhere on the page does the same.
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
+import { turnOf } from '../../look/bouquet.ts'
 import { skyBehind } from '../../look/range.ts'
-import { clover, local, nameOf } from '../../state.ts'
+import { clover, local, look, nameOf } from '../../state.ts'
+import { Means } from '../../ui/means.tsx'
 import { holder, Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import * as words from '../../words/book.ts'
@@ -21,11 +23,12 @@ import { useShown, type Shown } from './shown.ts'
 const onDay = (utc: number, at: Local = local.value) => monthDay(utc, at)
 
 const Title = ({ shown, month, near, comes = false, onClick }: { shown: Shown; month: number; near: boolean; comes?: boolean; onClick: () => void }) => (
-  <div class="plate" style={{ '--behind': skyBehind(month) }}>
+  <div class="plate" style={{ '--behind': skyBehind(month), '--turn': turnOf(month) }}>
     {shown.plated?.days.length !== 0 && <Plate of={shown.plated} near={near} comes={comes} />}
     <header>
       <h2><button onClick={onClick}>{shown.title}</button></h2>
       <p>{shown.dates}</p>
+      {shown.plated?.days.length !== 0 && <Means each={words.each[look.value]} />}
     </header>
   </div>
 )
@@ -54,23 +57,25 @@ function Keeps({ month, near = false, glad, away, ruled }: KeepsProps) {
   const inside = insideOf(month)
   const { lines, firsts, letters, days, photos } = inside
   const shots = chosenPhotos(inside)
+  const told = firsts.filter((one) => !shots.some(({ first }) => first === one)).toReversed()
   const elsewhere = clover.photos.names.value ? photos.filter((one) => !isHere(one)) : []
   const touch = (e: Event) => open(`month/${month.n}${(e.target as Element).matches('.ruled') ? '/line' : ''}`)
   return (
     <div class="keeps" onClick={touch}>
       {away && <p>{words.book.away}</p>}
       {lines.map((one) => <p key={one.id} class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>)}
-      {ruled && !lines.length && <p class="ruled" />}
-      {firsts.length + letters.length > 0 && (
+      {ruled && !lines.length && <p class="ruled">{words.closingLine(month.n)}</p>}
+      {told.length + letters.length > 0 && (
         <ul class="chronicle">
-          {firsts.toReversed().map((one) => <Line key={one.id} name={one.d.title} at={one.at} />)}
+          {told.map((one) => <Line key={one.id} name={one.d.title} at={one.at} />)}
           {letters.map(({ letter, opened }) => <Line key={letter.id} name={words.book.letter(nameOf(letter.by))} at={opened} />)}
         </ul>
       )}
       {days.length > 0 && <div class="specimens">{days.map((one) => <KeptDay key={one.id} day={one} near={near} />)}</div>}
-      {shots.length > 0 && <div class="shots">{shots.map(({ photo, words: under }, i) => <figure key={photo.id}><Photo large={near && !i && shots.length % 2 > 0} name={photo.d.file!} by={photo.by} text={photo.d.text} />{under && <figcaption>{under}</figcaption>}</figure>)}</div>}
+      {shots.length > 0 && <div class="shots">{shots.map(({ photo, words: under, first }, i) => <figure key={photo.id}><Photo large={near && !i && shots.length % 2 > 0} name={photo.d.file!} by={photo.by} text={photo.d.text} /><figcaption>{under && <b>{under}</b>} {onDay((first ?? photo).at)}</figcaption></figure>)}</div>}
       {elsewhere.length > 0 && <p>{words.photosElsewhere(elsewhere.length, holder(elsewhere[0]!.by))}</p>}
       {glad && <p>{glad}</p>}
+      <div class="chips"><button>{words.edit(month.n)}</button></div>
     </div>
   )
 }
@@ -93,7 +98,13 @@ export function MonthSpread({ month, closing }: { month: Month; closing: boolean
 export function YearSpread() {
   const [box, near] = useNear<HTMLElement>()
   const shown = useShown('year', near)!
-  return <section class="spread" ref={box}><Title shown={shown} month={0} near={near} onClick={() => open('poster/year')} /></section>
+  const go = () => open('poster/year')
+  return (
+    <section class="spread" ref={box}>
+      <Title shown={shown} month={0} near={near} onClick={go} />
+      <div class="keeps" onClick={go}><div class="chips"><button>{words.book.takeOut}</button></div></div>
+    </section>
+  )
 }
 
 // What was kept from the time before they came

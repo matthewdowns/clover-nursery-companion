@@ -1,7 +1,7 @@
 // A picture on a page of the Book. It's drawn when it comes near, a few days at a time, and let go when it's far away.
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { RefObject } from 'preact'
-import { drawBouquet } from '../../look/bouquet.ts'
+import { drawBouquet, turnOf } from '../../look/bouquet.ts'
 import { ease, still, type Ctx } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { allHere, wholly, type Come, type Drawing, type PlateDay } from '../../look/plate.ts'
@@ -9,6 +9,9 @@ import { drawRange, skyOver } from '../../look/range.ts'
 import { drawWeave, numberFont, type WeaveInk } from '../../look/weave.ts'
 import { look, night, time, untouched } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
+import { Means } from '../../ui/means.tsx'
+import { open } from '../../ui/route.ts'
+import { book } from '../../words/book.ts'
 
 // The days in one picture, and what it says besides
 export interface Plated {
@@ -121,3 +124,12 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
   }, [of, near, look.value, time.value, choices.value.night])
   return <canvas ref={canvas} width={0} height={0} aria-hidden="true" />
 }
+
+// A picture on a sheet, with how to read it. A tap makes a poster of it.
+export const Proof = ({ of, what, each }: { of: Plated | undefined; what: string; each?: string }) => (
+  <button class="proof" style={{ '--turn': turnOf(of?.month ?? 0) }} onClick={() => open(`poster/${what}`)}>
+    <Plate of={of} />
+    <Means {...each && { each }} />
+    <span>{book.takeOut}</span>
+  </button>
+)

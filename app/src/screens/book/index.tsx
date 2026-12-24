@@ -1,11 +1,11 @@
 // The Book: a cover, a page for each month, and what can be printed of it
 import type { ComponentType } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { child, family, look, stage } from '../../state.ts'
+import { child, family, stage } from '../../state.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
-import { book, key } from '../../words/book.ts'
+import { book } from '../../words/book.ts'
 import type { Sheets } from '../rest.ts'
 import { justClosed } from './closing.tsx'
 import { Cover, useFirstDay } from './cover.tsx'
@@ -34,7 +34,6 @@ export function Book() {
             <MonthSpread key={one.n} month={one} closing={one.n === closing} />,
           ])}
           <EarlySpread month={before.value} />
-          {day && <p class="colophon">{key[look.value]}</p>}
         </>
       )}
     </section>

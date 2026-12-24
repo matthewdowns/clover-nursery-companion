@@ -4,7 +4,7 @@ import type { Entry, Kind } from '../../core/index.ts'
 import { countFeeds } from '../../day/log.ts'
 import { items, local, me, nameOf, night, now, off, said } from '../../state.ts'
 import { place } from '../../ui/route.ts'
-import { byName, lately, totals } from '../../words/days.ts'
+import { byName, lately, totals, type Sum } from '../../words/days.ts'
 import { hourOn } from './calendar.ts'
 import { dayOf, logOn, today } from './model.ts'
 import { longestSleep, milkOf, usualGap } from './sums.ts'
@@ -13,7 +13,7 @@ const shown = (kind: Kind) => !off.value.has(kind)
 const minute = computed(() => Math.floor(now.value / 60) * 60)
 
 // What a family doesn't keep track of isn't added up, though its entries stay.
-export function summed(n: number): string[] {
+export function summed(n: number): Sum[] {
   const { feeds, diapers, sleeps } = logOn(n).log
   const had = (kind: Kind) => feeds.some((one) => one.kind === kind)
   return totals({

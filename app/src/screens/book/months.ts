@@ -45,5 +45,5 @@ export function gladOf(month: Month, stretch: Stretch | undefined): string {
   if (!stretch) return ''
   const own = items.value.flatMap(({ id, name }) => (stretch.glad[id] ? [{ name, n: stretch.glad[id] }] : []))
   const foods = tasted.value.filter((one) => one.day >= month.from && one.day < month.to).map((one) => one.name)
-  return gladly({ baths: stretch.glad.bath ?? 0, own, foods })
+  return gladly({ baths: stretch.glad.bath ?? 0, own, foods }, month.n)
 }

@@ -9,7 +9,7 @@ import { clockHour, dateOf, daysIn, hoursOn, numberOf, rowOf } from '../../src/s
 import { marked, matches, textsOf, wordsIn } from '../../src/screens/days/find.ts'
 import { longestSleep, milkOf, usualGap } from '../../src/screens/days/sums.ts'
 import {
-  dateName, dayLabel, dayName, gardenName, inList, lately, monthName, ridgeName, roomRanges, tied, topName, totals, weekStart,
+  dateName, dayLabel, dayName, gardenName, inList, lately, marks, monthName, ridgeName, roomRanges, tied, topName, totals, weekStart,
 } from '../../src/words/days.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -84,13 +84,20 @@ test('hours stand where they were, also when the clocks change', () => {
 
 test('a day in one line', () => {
   const sums = { feeds: 9, milk: 103.5, by: ['bottle'] as const, diapers: 8, longest: 215 }
-  assert.deepEqual(totals(sums, us).map((one) => one.replaceAll('\u00a0', ' ')), ['9 feeds', '3½ oz by bottle', '8 diapers', 'Longest sleep 3 h 35 min'])
-  assert.equal(totals({ ...sums, by: ['bottle', 'tube'] }, us)[1]!.replaceAll('\u00a0', ' '), '3½ oz by bottle and tube')
-  assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, longest: 0 }, uk), ['1 feed', '105 ml', '1 diaper'])
+  assert.deepEqual(totals(sums, us).map(([one]) => one.replaceAll('\u00a0', ' ')), ['9 feeds, 3½ oz by bottle', '8 diapers', 'Longest sleep 3 h 35 min'])
+  assert.equal(totals({ ...sums, by: ['bottle', 'tube'] }, us)[0]![0].replaceAll('\u00a0', ' '), '9 feeds, 3½ oz by bottle and tube')
+  assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, longest: 0 }, uk), [['1 feed, 105 ml', 'fed'], ['1 diaper', 'changed']], 'each with its mark in the strip')
   assert.deepEqual(totals({ feeds: 0, milk: undefined, by: [], diapers: 0, longest: 0 }, us), [])
   assert.equal(dayLabel(now, 0, ['9 feeds'], 9, us), 'Today, December 22, 9 feeds')
   assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, no entries')
   assert.equal(dayLabel(now - 3 * day, 3, [], 1, us), 'Saturday, December 19, 1 entry')
+})
+
+test('every picture of days says what its marks mean', () => {
+  for (const [name, all] of Object.entries(marks)) {
+    assert.ok(all.some(([mark, words]) => mark === 'fed' && words === 'Feed'), name)
+    assert.ok(all.some(([mark, words]) => (mark === 'slept' && words === 'Sleep') || (mark === 'awake' && words === 'Awake')), name)
+  }
 })
 
 test('what a day is called', () => {
@@ -102,7 +109,7 @@ test('what a day is called', () => {
 })
 
 test('what is usual, without a word about how it should be', () => {
-  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Typical time between feeds: 2 h 50 min')
+  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Fed about every 2 h 50 min in the last 24 hours')
 })
 
 test('every kind of entry is a line of its own', () => {
@@ -119,8 +126,8 @@ test('every kind of entry is a line of its own', () => {
 
 test('how the room was, from the lowest to the highest', () => {
   const room = (temperatureC: (number | null)[], co2Ppm: (number | null)[]) => ({ temperatureC, co2Ppm }) as Parameters<typeof roomRanges>[0]
-  assert.deepEqual(roomRanges(room([20.5, null, 22], [480, 1083, null]), us).map((one) => one.replaceAll('\u00a0', ' ')), ['69 to 72 °F', '480 to 1,080 ppm CO₂'])
-  assert.deepEqual(roomRanges(room([20.6, 21.4], [null]), uk).map((one) => one.replaceAll('\u00a0', ' ')), ['21 °C', ''])
+  assert.deepEqual(roomRanges(room([20.5, null, 22], [480, 1083, null]), us).map((one) => one.replaceAll('\u00a0', ' ')), ['Room 69 to 72 °F', 'CO₂ 480 to 1,080 ppm'])
+  assert.deepEqual(roomRanges(room([20.6, 21.4], [null]), uk).map((one) => one.replaceAll('\u00a0', ' ')), ['Room 21 °C', ''])
 })
 
 // ---- Search ----

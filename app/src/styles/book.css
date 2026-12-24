@@ -53,8 +53,8 @@
 .keeps b { font-weight: 600; color: var(--sheet-ink); overflow-wrap: anywhere; }
 .verse { font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); text-wrap: pretty; overflow-wrap: anywhere; white-space: pre-line; }
 .verse.long { font: 500 calc(17 * var(--px))/1.5 var(--font); letter-spacing: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 16; overflow: hidden; }
-.book > .verse { margin: 44px var(--outer) 0 var(--inner); }
-.ruled { height: calc(52 * var(--px)); border-bottom: 1px solid color-mix(in srgb, var(--sheet-ink) 34%, transparent); }
+.book > .verse { margin: 44px var(--outer) 0 var(--inner); text-wrap: balance; }
+.ruled { display: flex; align-items: flex-end; min-height: calc(52 * var(--px)); padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--sheet-ink) 34%, transparent); }
 .chronicle li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; }
 .chronicle li + li { margin-top: 8px; }
 .chronicle b { flex: 1 1 9em; }
@@ -64,7 +64,10 @@
 .shots { columns: 2; column-gap: 8px; margin-bottom: -8px; }
 .shots figure { break-inside: avoid; padding-bottom: 8px; }
 .shots figure:first-child:nth-last-child(odd) { column-span: all; }
-.colophon { margin: 76px var(--outer) 0 var(--inner); font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
+.oncover { margin: 14px var(--outer) 0 var(--inner); text-align: center; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
+.book .chips { margin-top: 12px; }
+.keeps .chips { justify-content: flex-start; margin-top: 20px; color: var(--sheet-ink); }
+.spread .means { margin-top: 8px; }
 
 /* Hills goes from edge to edge, with its name in the sky. */
 [data-look=hills] .plate:has(canvas) { display: grid; }
@@ -72,14 +75,15 @@
 [data-look=hills] .plate canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
 [data-look=hills] .plate:has(canvas) header { padding-top: 22px; }
 [data-look=hills]:not([data-time=night]) .plate:has(canvas) { background: var(--behind); }
-[data-look=hills]:not([data-time=night]) .plate:has(canvas) header :is(h2, p) { color: #fff; }
+[data-look=hills]:not([data-time=night]) .plate:has(canvas) header :is(h2, p, .means) { color: #fff; }
 [data-look=hills] .spread h2 { font-size: calc(48 * var(--px)); line-height: calc(48 * var(--px)); }
 [data-look=hills] .specimens canvas { aspect-ratio: 5 / 4; border-radius: 3px; }
 [data-look=hills] .specimens:has(> :only-child) canvas { aspect-ratio: 16 / 9; }
 
 /* Bloom is a plate out of a book about plants, and everything on it is in the middle. */
 [data-look=bloom] .plate canvas { width: min(100% - 20px, 100vh); aspect-ratio: 1; margin: 0 auto 16px; }
-[data-look=bloom] :is(.spread header, .keeps, .colophon, .closing, .book > .verse) { text-align: center; }
+[data-look=bloom] :is(.spread header, .keeps, .closing, .book > .verse) { text-align: center; }
+[data-look=bloom] :is(.spread .means, .ruled, .keeps .chips) { justify-content: center; }
 [data-look=bloom] .spread h2 { font-size: calc(32 * var(--px)); line-height: calc(38 * var(--px)); }
 [data-look=bloom] .keeps { margin: 0 auto; }
 [data-look=bloom] .chronicle li { display: block; }
@@ -94,16 +98,16 @@
 /* ---- Sheets ---- */
 .quiet.keep { margin-top: 10px; }
 .proof { position: relative; display: block; width: 100%; padding: 0; overflow: clip; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
-.proof canvas { display: block; width: 100%; max-height: 40vh; aspect-ratio: 4 / 3; } /* The words under it stay in view. */
-.proof span { display: block; padding: 13px 16px; }
+.proof canvas { display: block; width: 100%; max-height: clamp(110px, 100dvh - 440px, 40vh); aspect-ratio: 4 / 3; } /* The words under it stay in view. */
+.proof .means { justify-content: center; padding: 12px 14px 0; }
+.proof > span { display: block; padding: 8px 14px 13px; }
 .which-day span { width: min(calc(207 * var(--px)), 100% - 110px); } /* The longest date, so that the arrows keep their places */
 .sheet .shots button { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; }
 .pair-up { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .sheet .sleeve { display: grid; place-items: center; text-align: center; width: min(100%, 56vh); margin: 0 auto; background: var(--line); }
 .sleeve img { display: block; width: 100%; -webkit-touch-callout: default; user-select: auto; animation: appear .3s; }
-[data-look=bloom] .proof canvas { aspect-ratio: 1; width: min(100% - 28px, 40vh); margin: 14px auto; }
-[data-look=blocks] .proof canvas { aspect-ratio: 5 / 4; width: calc(100% - 28px); margin: 14px auto; }
-:is([data-look=bloom], [data-look=blocks]) .proof span { padding-top: 0; }
+[data-look=bloom] .proof canvas { aspect-ratio: 1; width: min(100% - 28px, clamp(110px, 100dvh - 440px, 40vh)); margin: 14px auto 0; }
+[data-look=blocks] .proof canvas { aspect-ratio: 5 / 4; width: calc(100% - 28px); margin: 14px auto 0; }
 
 /* White paper would light up a dark room. */
 /* White paper is seen by the look's own small light at night, as photos are. */
@@ -118,8 +122,8 @@
 @media (prefers-reduced-motion: no-preference) { .closing { animation: appear .5s 1.7s both; } }
 
 /* The pages that are being made for the printed Book, side by side */
-.proofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; min-height: 110px; align-items: center; }
-.proofs img { width: 100%; animation: appear .3s; }
+.proofs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 110px; align-items: center; }
+.proofs img { width: min(calc(33.3% - 6px), 130px); animation: appear .3s; }
 
 /* ---- On paper ---- */
 body > :is(.sleeve, .bound) { width: 182mm; margin: 0 auto; }

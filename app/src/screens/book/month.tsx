@@ -1,7 +1,7 @@
 // A page of the Book to work on: the line, the picture to print, and everything that was put on it
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
-import { local, nameOf, now } from '../../state.ts'
+import { local, look, nameOf, now } from '../../state.ts'
 import { Group, Field, Row } from '../../ui/kit.tsx'
 import { Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
@@ -15,7 +15,7 @@ import { dayNumber, today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
 import { gladOf, insideOf, loadKept, monthAt } from './months.ts'
 import { keyOf, type Month } from './pages.ts'
-import { Plate } from './plate.tsx'
+import { Proof } from './plate.tsx'
 import { useStretches } from './read.ts'
 import { Unsent, Wrong } from './saved.tsx'
 import { useShown } from './shown.ts'
@@ -66,12 +66,7 @@ export function MonthSheet({ id }: { id: string }) {
   const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
   return (
     <Sheet title={words.monthTitle(month.n)}>
-      {!!shown?.plated?.days.length && (
-        <button class="proof" onClick={() => open(`poster/${n}`)}>
-          <Plate of={shown.plated} />
-          <span>{book.takeOut}</span>
-        </button>
-      )}
+      {!!shown?.plated?.days.length && <Proof of={shown.plated} what={n} each={words.each[look.value]} />}
       {month.n > 0 && <Lines month={month} first={how === 'line'} />}
       {firsts.length + letters.length + days.length > 0 && (
         <Group title={book.onIt} note={glad}>

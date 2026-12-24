@@ -15,14 +15,14 @@ import { today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
 import { keptOn } from './months.ts'
 import { isDay } from './pages.ts'
-import { Plate } from './plate.tsx'
+import { Proof } from './plate.tsx'
 import { Unsent, Wrong } from './saved.tsx'
 import { middle, useShown } from './shown.ts'
 
 // At the end of a day in Days
 export function KeepThis({ n }: { n: number }) {
   if (family.value.paused) return null
-  return <button class="quiet keep" onClick={() => open(`keep/${dateOf(n)}`)}>{keptOn(n) ? book.inIt : book.keep}</button>
+  return <button class="quiet keep" onClick={() => open(`keep/${dateOf(n)}`)}>{keptOn(n) ? book.editIt : book.keepIt}</button>
 }
 
 const halfway = new Map<number, string>() // What was typed for a day waits here if the sheet is closed before the day is kept.
@@ -50,7 +50,7 @@ export function KeepSheet({ id }: { id: string }) {
       </div>
       {shown.plated?.days.length === 0
         ? <p class="aside">{book.nothing}</p>
-        : <button class="proof" aria-label={book.takeOut} onClick={() => open(`poster/${dateOf(n)}`)}><Plate of={shown.plated} /></button>}
+        : <Proof of={shown.plated} what={dateOf(n)} />}
       <Field
         long key={entry?.id ?? n} name={book.oneLine} value={(entry ? entry.d.text : halfway.get(n)) ?? ''} most={100}
         onType={(words) => halfway.set(n, words)} onSave={(words) => { if (entry) void change(entry.id, { d: { text: words || null } }) }}

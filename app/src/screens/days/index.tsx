@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clamp } from '../../look/day.ts'
 import { local, look, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { Means } from '../../ui/means.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { earlier, goToDay, later, pageName, search, topName } from '../../words/days.ts'
 import { BlocksDays } from './blocks.tsx'
@@ -73,6 +74,7 @@ export function Days() {
           <button aria-label={search} aria-haspopup="dialog" onClick={startSearch}><Icon name="search" /></button>
         </header>
         <InView />
+        <Means />
         <Picture />
       </div>
       <Picked />

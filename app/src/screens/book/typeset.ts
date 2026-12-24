@@ -6,6 +6,7 @@ import { skyOver } from '../../look/range.ts'
 import { allHere, type Drawing } from '../../look/plate.ts'
 import { numberFont } from '../../look/weave.ts'
 import type { LookName } from '../../ui/choices.ts'
+import { each, key } from '../../words/book.ts'
 import { drawings, fontsReady, type Air, type Plated } from './plate.tsx'
 
 export interface Poster extends Plated {
@@ -18,16 +19,24 @@ export interface Poster extends Plated {
 const [serif, round] = ['\'Instrument Serif\', serif', 'Nunito, sans-serif']
 const byDay: Air = { dusk: 0, night: 0, red: false, ground: '', ink: { slept: '#3d3a9e', fed: '#ff7f50', number: '#ffd24d', over: 'multiply' } }
 
-// As few lines as fit, and smaller letters only if two aren't enough
+const reads = (s: Poster) => `${s.rows > 1 ? `${each[s.look]}. ` : ''}${key[s.look]}`
+
+// As few lines as fit, and smaller letters only if two aren't enough. Of two lines, neither is much shorter than the other.
 function setTitle(ctx: Ctx, words: string, font: (size: number) => string, size: number, width: number): { lines: string[]; size: number } {
   ctx.font = font(size)
   const lines: string[] = []
-  for (const word of words.split(/\s+/)) {
+  const all = words.split(/\s+/)
+  for (const word of all) {
     const longer = lines.length ? `${lines.at(-1)} ${word}` : word
     if (lines.length && ctx.measureText(longer).width <= width) lines[lines.length - 1] = longer
     else lines.push(word)
   }
-  const fits = lines.length < 3 && lines.every((one) => ctx.measureText(one).width <= width)
+  const wide = (some: string[]) => Math.max(...some.map((one) => ctx.measureText(one).width))
+  const fits = lines.length < 3 && wide(lines) <= width
+  if (fits && lines.length > 1) {
+    const ways = all.slice(1).map((_, i) => [all.slice(0, i + 1).join(' '), all.slice(i + 1).join(' ')])
+    return { lines: ways.reduce((best, one) => (wide(one) < wide(best) ? one : best)), size }
+  }
   return fits || size < 12 ? { lines, size } : setTitle(ctx, words, font, size * 0.92, width)
 }
 
@@ -48,6 +57,8 @@ const sheets: Record<LookName, Set> = {
     ctx.font = `400 15px ${serif}`
     ctx.fillText(s.name, 27.5, foot + 24)
     ctx.fillText(s.dates, 27.5, foot + 41)
+    ctx.font = `400 12px ${serif}`
+    ctx.fillText(reads(s), 27.5, high - 15, 336)
   },
   *bloom(ctx, s, high) {
     drawPaper(ctx, 390, high, 10, byDay)
@@ -61,18 +72,21 @@ const sheets: Record<LookName, Set> = {
     ctx.fillStyle = '#6e6258'
     ctx.font = `600 10.4px ${round}`
     ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 195, high - 59)
+    ctx.font = `600 9px ${round}`
+    ctx.fillText(reads(s), 195, high - 24, 350)
   },
   *blocks(ctx, s, high) {
     ctx.fillStyle = '#fffaf1'
     ctx.fillRect(0, 0, 390, high)
     const { lines, size } = setTitle(ctx, s.title, (px) => `700 ${px}px ${numberFont}`, 37, 346)
-    const top = high - 46 - (lines.length - 1) * size
+    const top = high - 60 - (lines.length - 1) * size
     yield* drawings.blocks(ctx, s, { x: 22, y: 22, w: 346, h: top - size - 8 - 22, words: 0 }, byDay, allHere)
     ctx.fillStyle = '#1f1410'
     ctx.font = `700 ${size}px ${numberFont}`
     lines.forEach((one, i) => ctx.fillText(one, 21, top + i * size))
     ctx.font = `500 12px ${numberFont}`
-    ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 22, high - 24)
+    ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 22, high - 38)
+    ctx.fillText(reads(s), 22, high - 20, 346)
   },
 }
 

@@ -64,7 +64,7 @@ export function Picked() {
       </header>
       <div class={`about ${from ? 'came' : ''}`} key={n} style={{ '--from': `${from}px` }}>
         {countOn(n) || isHere(n)
-          ? <p class="sums">{(countOn(n) ? summed(n) : [nothing]).map((one) => <span key={one}>{one}</span>)}</p>
+          ? <p class="sums">{countOn(n) ? summed(n).map(([one, mark]) => <span key={mark} class={mark}>{one}</span>) : nothing}</p>
           : <p class="usual late" key={String(stuck.value)}>{stuck.value ? notHere : fetching}</p>}
         {!ago && usual.value && <p class="usual">{usual.value}</p>}
         <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />

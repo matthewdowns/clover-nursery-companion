@@ -27,11 +27,11 @@ interface Glad {
   own: readonly { name: string; n: number }[] // All that the family keeps track of itself
   foods: readonly string[] // Tasted for the first time
 }
-// "Nine baths, 23 walks and two new foods: pear and oats."
-export function gladly({ baths, own, foods }: Glad): string {
+// "9 baths, 23 walks and 2 new foods in month 3: pear and oats"
+export function gladly({ baths, own, foods }: Glad, month: number): string {
   const all = [...(baths ? [some(baths, 'bath')] : []), ...own.flatMap(owned), ...(foods.length ? [some(foods.length, 'new food')] : [])]
   const tasted = foods.length && foods.length < 4 ? `: ${list(foods.map(lower))}` : ''
-  return all.length ? `${upper(list(all))}${tasted}` : ''
+  return all.length ? `${upper(list(all))} in month ${month}${tasted}` : ''
 }
 
 export const photosElsewhere = (n: number, name: string) => `${n} more ${n > 1 ? 'photos' : 'photo'} on ${name ? `${name}\u2019s phone` : 'another phone'}`
@@ -43,19 +43,24 @@ export const drawing = (n: number, all: number) => `Preparing page ${n} of ${all
 export const posterOf = (name: string, title: string, when: string) => `${[name, title, when].filter(Boolean).join(', ')}, as a picture`
 export const fileName = (name: string, title: string) => `${[name, lower(title)].filter(Boolean).join(', ').replace(/[^\p{L}\p{N},'\u2019-]+/gu, ' ').slice(0, 80).trim()}.jpg`
 export const dedicationHint = (name: string, from: string) => (name && from ? `For ${name}, from ${from}` : '')
-export const stamped = (name: string) => `The cover shows ${name ? `${name}\u2019s` : 'the'} first full day.`
+export const pictureOf = (what: string) => `Picture of ${what}`
+export const edit = (n: number) => (n ? `Edit or add to month ${n}` : 'Edit or add to this page')
 
 export const book = {
   of: (name: string) => (name ? `${name}\u2019s baby book` : 'Baby book'),
   baby: 'Baby',
   dedicate: 'Add dedication',
-  dedication: 'Dedication',
+  dedication: 'Dedication on the cover',
   resting: 'The baby book is hidden while Clover is paused',
   waiting: 'The baby book starts on the birth date',
   away: 'Clover is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
+  shows: 'The cover shows the first full day you logged',
+  editCover: 'Edit cover',
+  orPrint: 'Edit cover or print book',
   year: 'First year',
-  yearNote: 'All days on one page',
+  theYear: 'the first year',
+  yearNote: 'All days so far on one page',
   printed: 'Printed baby book',
   printedNote: 'All pages, with space for photos',
 
@@ -70,30 +75,33 @@ export const book = {
   signed: 'With love from',
 
   another: 'Add another',
-  onIt: 'On this page',
+  onIt: 'In baby book',
   add: 'Add to baby book',
   aFirst: 'Milestone',
   aPhoto: 'Photo',
   aDay: 'Day',
   aLetter: 'Letter',
   keptDay: 'Saved day',
-  takeOut: 'Save or print',
+  takeOut: 'Save or print picture',
 
   save: 'Save picture',
-  printIt: 'Print',
+  printIt: 'Print picture',
   hold: 'To save it to your photos, press and hold the picture',
   nothing: 'No entries',
 
-  keepDay: 'Add day',
+  keepIt: 'Add this day to baby book',
+  editIt: 'Edit this day in baby book',
+  keepDay: 'Add day to baby book',
   keep: 'Add to baby book',
-  inIt: 'In baby book',
+  inIt: 'Day in baby book',
   oneLine: 'Caption',
   takeAway: 'Remove from baby book',
 }
 
-// How to read the pictures, for whoever wasn't there
+// How to read the pictures, for whoever wasn't there. On paper they always have the colors of the day.
+export const each: Record<LookName, string> = { hills: 'Each ridge is a day', bloom: 'Each flower is a day', blocks: 'Each row is a day' }
 export const key: Record<LookName, string> = {
-  hills: 'Each ridge is a day. Hills are time awake, and lights are feeds.',
-  bloom: 'Each flower is a day, with noon at the top. Petals are feeds, and blue is sleep.',
-  blocks: 'Each row is a day. Long blocks are sleep, and short ones are feeds.',
+  hills: 'Hills are time awake, and lights are feeds.',
+  bloom: 'Petals are feeds, and blue is sleep.',
+  blocks: 'Long blocks are sleep, and short ones are feeds.',
 }

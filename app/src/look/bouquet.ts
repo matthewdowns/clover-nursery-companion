@@ -25,6 +25,7 @@ const veins = 'M0-50V-138M-3-56C-12-84-15-108-12-134M3-56C12-84 15-108 12-134M-5
 // The flowers of each month have a colour of their own, by degrees from the coral that Today has: rose, then pink, and
 // back over apricot to marigold. A year of them blooms in rings.
 const turns = [0, -24, -46, -62, -36, -14, 6, 16, 26, 33, 23, 11]
+export const turnOf = (month: number) => `${month ? turns[(month - 1) % 12] : 0}deg` // The same for a petal beside it
 const around = (t: number) => ((t - 12) / 12) * Math.PI
 
 // Seeds in a sunflower: each a golden angle further on, so they never line up. The whole of it is moved to the middle.

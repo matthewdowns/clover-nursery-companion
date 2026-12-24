@@ -84,7 +84,7 @@ export function DayButton({ n, children }: { n: number; children?: ComponentChil
   return (
     <button
       ref={box} class={`day ${countOn(n) ? '' : 'bare'}`} aria-pressed={on} tabIndex={on ? 0 : -1} onClick={() => pick(n)}
-      aria-label={dayLabel(dayOf(n).from, today.value - n, summed(n), countOn(n), local.value)}
+      aria-label={dayLabel(dayOf(n).from, today.value - n, summed(n).map(([one]) => one), countOn(n), local.value)}
     ><span class="face" aria-hidden="true">{children}</span></button>
   )
 }

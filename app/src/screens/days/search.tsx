@@ -9,6 +9,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { diaryDate, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search } from '../../words/days.ts'
+import { upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
 import { dateOf } from './calendar.ts'
 import { itemOf, whoOf } from './day.ts'
@@ -93,11 +94,12 @@ async function ask(before?: string | number) {
 }
 
 const Marked = ({ text }: { text: string }) => <>{marked(text, words.value).map(({ text: part, hit }, i) => (hit ? <mark key={i}>{part}</mark> : part))}</>
-const Small = ({ all }: { all: string[] }) => <>{all.filter(Boolean).map((text) => <small key={text}><Marked text={text} /></small>)}</>
+const Small = ({ all, below = false }: { all: string[]; below?: boolean }) => <>{all.filter(Boolean).map((text, i) => <small key={text}><Marked text={below && !i ? upper(text) : text} /></small>)}</>
 
 type Written = (typeof lines.value)[number]
 function Line({ line: { one, month, said: [name, more], key, more: same }, before }: { line: Written; before: Written | undefined }) {
   const n = dayNumber(one.at)
+  const said = sentencesOf(one)
   const [date, weekday] = diaryDate(one.at, local.value)
   const go = () => {
     if (several.value && !isFamilys(one) && !childrenOf(one).includes(numberInView.value)) turnTo(childrenOf(one)[0]!)
@@ -116,8 +118,8 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
         <time>{(!before || before.month !== month || dayNumber(before.one.at) !== n) && <><b>{date}</b>{weekday}</>}</time>
         <span>
           {name && <><b><Marked text={name} /></b><Small all={[more]} /></>}
-          {sentencesOf(one).map((text) => <q key={text}><Marked text={text} /></q>)}
-          <Small all={[whose(one), name ? '' : more, whoOf(one)]} />
+          {said.map((text) => <q key={text}><Marked text={text} /></q>)}
+          <Small below={one.kind === 'first' || said.length > 0} all={[whose(one), name ? '' : more, whoOf(one)]} />
         </span>
       </button>
       {!!same && <button class="same" onClick={unfold}>{moreLike(same)}</button>}

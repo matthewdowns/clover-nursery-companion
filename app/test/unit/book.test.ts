@@ -10,7 +10,7 @@ import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { came, dates, dedicationHint, fileName, gladly, key, monthTitle, photosElsewhere, posterOf, stamped } from '../../src/words/book.ts'
+import { came, dates, dedicationHint, each, fileName, gladly, key, monthTitle, photosElsewhere, pictureOf, posterOf } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -170,6 +170,7 @@ test('six photos at most, those with words before the others, and in the order o
   const shown = photosOn(page, () => true)
   assert.deepEqual(shown.map((one) => one.photo.d.file), ['6', '7', '8', '9', '11', '12'])
   assert.deepEqual(shown.slice(-2).map((one) => one.words), ['Rain', 'First step'], 'one that belongs to a first says so')
+  assert.deepEqual(shown.slice(-2).map((one) => one.first), [undefined, step], 'and stands for it on the page')
   assert.deepEqual(photosOn(page, (one) => +one.d.file! > 11).map((one) => one.photo.d.file), ['12', '13'], 'only those on this phone')
 })
 
@@ -259,15 +260,15 @@ test('from when to when', () => {
 
 test('one sentence counts the joyful things', () => {
   const own = (name: string, n: number) => ({ name, n })
-  assert.equal(gladly({ baths: 9, own: [own('Walk', 23)], foods: ['Pear', 'Oats'] }), '9 baths, 23 walks and 2 new foods: pear and oats')
-  assert.equal(gladly({ baths: 1, own: [], foods: ['Pear'] }), '1 bath and 1 new food: pear')
-  assert.equal(gladly({ baths: 0, own: [own('Outing', 1), own('Bedtime story', 3), own('Outside', 14), own('Skin to skin', 2), own('Day at the beach', 1)], foods: [] }), '1 outing, 3 bedtime stories, outside 14 times, skin to skin 2 times and day at the beach 1 time')
-  assert.equal(gladly({ baths: 0, own: [], foods: ['Pear', 'Oats', 'Plum', 'Leek'] }), '4 new foods', 'more than three are only counted')
-  assert.equal(gladly({ baths: 0, own: [], foods: [] }), '', 'and it never says that there was nothing')
+  assert.equal(gladly({ baths: 9, own: [own('Walk', 23)], foods: ['Pear', 'Oats'] }, 3), '9 baths, 23 walks and 2 new foods in month 3: pear and oats')
+  assert.equal(gladly({ baths: 1, own: [], foods: ['Pear'] }, 3), '1 bath and 1 new food in month 3: pear')
+  assert.equal(gladly({ baths: 0, own: [own('Outing', 1), own('Bedtime story', 3), own('Outside', 14), own('Skin to skin', 2), own('Day at the beach', 1)], foods: [] }, 3), '1 outing, 3 bedtime stories, outside 14 times, skin to skin 2 times and day at the beach 1 time in month 3')
+  assert.equal(gladly({ baths: 0, own: [], foods: ['Pear', 'Oats', 'Plum', 'Leek'] }, 3), '4 new foods in month 3', 'more than three are only counted')
+  assert.equal(gladly({ baths: 0, own: [], foods: [] }, 3), '', 'and it never says that there was nothing')
 })
 
 test('nothing hard that a family keeps track of is ever counted in it', () => {
-  for (const name of ['Crying', 'Reflux', 'Vitamin D', 'Nebulizer', 'Doctor visit', 'Phototherapy', 'Tube change', 'Trip to the hospital', 'Display', 'Booking']) assert.equal(gladly({ baths: 0, own: [{ name, n: 9 }], foods: [] }), '', name)
+  for (const name of ['Crying', 'Reflux', 'Vitamin D', 'Nebulizer', 'Doctor visit', 'Phototherapy', 'Tube change', 'Trip to the hospital', 'Display', 'Booking']) assert.equal(gladly({ baths: 0, own: [{ name, n: 9 }], foods: [] }, 3), '', name)
 })
 
 test('whoever has a photo is named', () => {
@@ -280,7 +281,7 @@ test('the first page, the cover and the names of files', () => {
   assert.equal(came('', 'Monday, October 5, 2026', ''), 'Born on Monday, October 5, 2026')
   assert.equal(dedicationHint('Wren', 'Ash'), 'For Wren, from Ash')
   assert.equal(dedicationHint('', 'Ash'), '')
-  assert.equal(stamped(''), 'The cover shows the first full day.')
+  assert.equal(pictureOf('month 3'), 'Picture of month 3')
   assert.equal(posterOf('Wren', 'The third month', 'Since December 5, 2026'), 'Wren, The third month, Since December 5, 2026, as a picture')
   assert.equal(fileName('Wren', 'The third month'), 'Wren, the third month.jpg')
   assert.equal(fileName('', 'Rain / no: rain?'), 'rain no rain.jpg')
@@ -288,8 +289,8 @@ test('the first page, the cover and the names of files', () => {
 })
 
 test('every look says how to read its picture', () => {
+  for (const words of Object.values(each)) assert.match(words, /^Each .* is a day$/)
   for (const words of Object.values(key)) {
-    assert.match(words, /\bday\b/)
     assert.match(words, /\bfeeds?\b/)
     assert.match(words, /\bsleep\b|\bawake\b/)
   }

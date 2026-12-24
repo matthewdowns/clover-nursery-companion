@@ -8,6 +8,7 @@ import { clover, local, now, shapeOf } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { inList, milkWords, sameFeed, saveWords, tied } from '../../words/days.ts'
+import { upper } from '../../words/entries.ts'
 import { clockTime } from '../../words/time.ts'
 import { itemOf, whoOf } from './day.ts'
 import { sentencesOf } from './find.ts'
@@ -18,7 +19,7 @@ const groups: Partial<Record<Entry['kind'], string>> = { breast: 'fed', bottle: 
 // `sameMilk` says that all of the day's bottles held the same. Then it isn't worth a word on each.
 function Line({ one, sameMilk, part, led }: { one: Entry; sameMilk: boolean; part: boolean; led: boolean }) {
   const [words, more] = inList(one, now.value, local.value, itemOf(one))
-  const quiet = [part && sameFeed, sameMilk && isFeed(one.kind) ? '' : more, whoOf(one), saveWords(clover.entries.value.get(one.id)?.save)].filter(Boolean)
+  const quiet = [part && sameFeed, sameMilk && isFeed(one.kind) ? '' : more, whoOf(one), saveWords(clover.entries.value.get(one.id)?.save)].flatMap((part) => part || [])
   const said = sentencesOf(one).map((text) => <q key={text} class={text.length > 120 ? 'long' : ''}>{text}</q>)
   const loud = one.kind === 'note' || one.kind === 'first'
   const hours = one.kind === 'sleep' ? (Math.min(endOf(one), now.value) - one.at) / 3600 : 0
@@ -33,11 +34,11 @@ function Line({ one, sameMilk, part, led }: { one: Entry; sameMilk: boolean; par
     <li ref={line} class={`${groups[one.kind] ?? 'other'} ${led ? 'lit' : ''}`} style={{ '--long': clamp(hours, 0, 6).toFixed(2) }}>
       <button onClick={() => open(`entry/${one.id}`)}>
         <time>{one.kind === 'first' && one.d.timeUnknown ? '' : clockTime(one.at, local.value)}</time>
-        <i>{one.kind === 'first' && <Flower shape={shapeOf(one.by)} size={18} />}</i>
+        <i>{one.kind === 'first' && <Flower shape={shapeOf(one.by)} size={16} />}</i>
         <span>
           {words && <b>{tied(words)}</b>}
           {loud && said}
-          {quiet.map((part) => <small key={part}>{part}</small>)}
+          {quiet.map((part, i) => <small key={part}>{loud && !i ? upper(part) : part}</small>)}
           {!loud && said}
         </span>
       </button>
