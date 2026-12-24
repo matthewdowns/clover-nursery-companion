@@ -18,7 +18,7 @@ const every = 2500 // Milliseconds between two looks for an answer
 function Who({ name, onType }: { name: string; onType: (words: string) => void }) {
   const ask = () => (name.trim() ? void askToJoin(name.trim()) : startTyping())
   return (
-    <Ask title={words.whoIsThere} answers={<><button class="main" aria-busy={busy.value} onClick={ask}>{words.askToJoin}</button><button class="other" onClick={() => goTo('code')}>{words.haveCode}</button></>}>
+    <Ask title={words.whoIsThere} why={words.joinWhy} answers={<><button class="main" aria-busy={busy.value} onClick={ask}>{words.askToJoin}</button><button class="other" onClick={() => goTo('code')}>{words.haveCode}</button></>}>
       <TypedName name={words.yourName} value={name} onType={onType} onDone={ask} own />
     </Ask>
   )
@@ -34,9 +34,11 @@ function Code({ isNew, code, onType }: { isNew: boolean; code: string; onType: (
   }
   useEffect(() => { if (wrong.value) document.querySelector<HTMLInputElement>('.naming input')!.select() }, [wrong.value])
   return (
-    <Ask title={words.typeCode} answers={<button class="main" aria-busy={busy.value} onClick={() => (code.length === 8 ? void sendCode(code) : startTyping())}>{words.letMeIn}</button>}>
+    <Ask
+      title={words.typeCode} why={<span role="status">{wrong.value ? words.wrongCode(isNew) : isNew ? words.newCode : words.helperCode}</span>}
+      answers={<button class="main" aria-busy={busy.value} onClick={() => (code.length === 8 ? void sendCode(code) : startTyping())}>{words.letMeIn}</button>}
+    >
       <div class="naming">
-        <p class="aside" role="status">{wrong.value ? words.wrongCode : isNew ? words.newCode : words.helperCode}</p>
         <input
           value={code.replace(/^(.{4})(?=.)/, '$1 ')} aria-label={words.code} placeholder={words.eightDigits} inputMode="numeric" autoComplete="one-time-code" enterKeyHint="done"
           onInput={(e) => type(e.currentTarget.value)}
@@ -94,7 +96,7 @@ function Gone({ ended }: { ended: boolean }) {
     return () => { if (url) URL.revokeObjectURL(url) }
   }, [kept > 0])
   return (
-    <Ask title={ended ? words.over : words.offClover} answers={<><button class="main" onClick={() => goTo('who')}>{words.askToJoin}</button>{copy && <a class="other" href={copy.url} download={copy.name}>{words.saveCopy}</a>}</>}>
+    <Ask title={ended ? words.over : words.offClover} why={ended ? words.overMore : words.offMore} answers={<><button class="main" onClick={() => goTo('who')}>{words.askToJoin}</button>{copy && <a class="other" href={copy.url} download={copy.name}>{words.saveCopy}</a>}</>}>
       {kept > 0 && <p class="aside">{words.stillHolds(kept)}</p>}
     </Ask>
   )
@@ -120,14 +122,14 @@ export function Which() {
   const note = failed && <p class="aside" role="status">{words.notKept}</p>
   if (step.value === 'else') {
     return (
-      <Ask title={words.whoIsThis} answers={<button class="main" aria-busy={sending} onClick={add}>{words.thatsMe}</button>}>
+      <Ask title={words.whoIsThis} why={words.nameWhy} answers={<button class="main" aria-busy={sending} onClick={add}>{words.thatsMe}</button>}>
         <TypedName name={words.yourName} value={name} onType={setName} onDone={add} own />{note}
       </Ask>
     )
   }
   return (
     <Ask
-      lead={words.lookingAfter(names.value)} title={words.chooseName}
+      lead={words.lookingAfter(names.value)} title={words.chooseName} why={words.nameWhy}
       answers={
         <>
           <div class="pick many people">

@@ -34,11 +34,11 @@ check('from the first question to two parents in Today', async (kit) => {
   await answer(/About your baby/, 'Already born', 'Wren')
   await answer(/Wren’s birth date/, 'Yesterday')
   await answer(/1 day old/, 'Continue')
-  await answer(/Other caregivers/, /^Add/, 'Ash')
+  await answer(/Who else looks after Wren/, /^Add/, 'Ash')
   await answer(/How is Wren fed/, 'Both')
-  await answer(/Location and units/, 'Continue')
+  await answer(/Country and units/, 'Continue')
   await answer(/Doctor’s phone numbers/, 'Not now')
-  await answer(/Light during feeds/, 'Preview')
+  await answer(/Light during feeds/, 'Show it on Clover')
   await kit.board.said(/flowers: plate 1 (rgbw\(12, 2, 0, 0\)), plate 2 \1, plate 3 \1, plate 4 \1/)
   await answer(/Light during feeds/, 'Turn on')
   await answer(/Before you start/, 'Get started')
@@ -115,13 +115,13 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   await sees(safari, /Robin wants to join/)
   await tap(safari, 'Approve')
   await sees(app, /Choose your flower/)
-  await sees(safari, /^Back Open Clover from your Home Screen Clover Continue in Safari$/)
+  await sees(safari, /^Back Open Clover from your Home Screen Setup continues there\. If it asks to join, come back here to approve it\. Clover Continue in Safari$/)
 })
 
 check('a helper whose phone was taken off comes back as a helper', async (kit) => {
   const { robin, api } = await family(kit)
   await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })
-  await sees(robin, /Permissions/)
+  await sees(robin, /Can log and change/)
   await robin.page.getByRole('dialog').getByRole('textbox').fill('Jo')
   await tap(robin, 'Create code')
   await sees(robin, /Jo’s code/)
@@ -142,7 +142,7 @@ check('a helper whose phone was taken off comes back as a helper', async (kit) =
   await sees(robin, /Jo wants to join/)
   await tap(robin, 'Review')
   await tap(robin, 'Approve')
-  await sees(robin, /Permissions/) // It isn't a parent's phone that comes in with one tap.
+  await sees(robin, /Can log and change/) // It isn't a parent's phone that comes in with one tap.
   await tap(robin, 'Approve')
   await sees(jo, /Today /)
   assert.equal((await helper())?.person, person) // Jo is still the same person.
@@ -162,7 +162,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
     await sees(one, /Jo wants to join/)
   }
   await tap(ash, 'Decline')
-  await sees(ash, /clover\.local or 192\.168\.1\.50 On the other phone, scan the code or open one of these addresses, then tap “Ask to join”\. The request appears here\. Always use the same address on that phone\./)
+  await sees(ash, /clover\.local or 192\.168\.1\.50 On the other phone, scan the code or open one of these addresses, then tap “Ask to join”\. The request appears here, and you choose what they can do\. Always use the same address on that phone\./)
   await sees(jo, /Request declined/)
   await sees(robin, /This request has expired/)
 
@@ -170,7 +170,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
   await sees(robin, /Jo wants to join/)
   await sees(ash, /Jo wants to join/)
   await tap(ash, 'Review')
-  await tap(ash, /^Parent/)
+  await tap(ash, /^New parent/)
   await sees(ash, /Jo joined/)
   await sees(robin, /Jo joined/)
   await sees(jo, /Choose your flower/)
@@ -186,7 +186,7 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await tap(jo, 'Ask to join')
   await sees(ash, /Jo wants to join/)
   await tap(ash, 'Review')
-  await tap(ash, /^Parent/)
+  await tap(ash, /^New parent/)
   await sees(ash, /Jo joined/)
   await tap(ash, 'Close')
   await sees(robin, /New phone added for Jo/)

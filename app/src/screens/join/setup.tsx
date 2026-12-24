@@ -102,7 +102,7 @@ function Questions({ again }: { again: boolean }) {
   return (
     <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
-      <Way.Provider value={{ back, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' ? waitsHere : undefined }}>
+      <Way.Provider value={{ back, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' && now !== 'glow' ? waitsHere : undefined }}>
         <One key={now} done={next} first={asks.includes('child')} />
       </Way.Provider>
     </main>

@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks'
 import { ApiError } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
-import { begin, glowNote, notKept, shouldGlow, showMe, stayDark, theTruths, truths, yesGlow } from '../../words/join.ts'
+import { begin, glowFailed, glowWhy, shouldGlow, showMe, stayDark, theTruths, truths, yesGlow } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { light } from './save.ts'
@@ -31,12 +31,12 @@ export function Glow({ done }: Step) {
   }
   return (
     <Ask
-      title={shouldGlow}
+      title={shouldGlow} why={glowWhy}
       answers={<div class="pick"><button class="main" aria-busy={busy} onClick={() => void save('on')}>{yesGlow}</button><button class="main" onClick={done}>{stayDark}</button></div>}
     >
       <div class="body">
         <button class="wall" onClick={show} data-flower="amber" key={shown} data-shown={shown > 0}><Lamp shape="round" /><Lamp shape="pointed" /><span class="other">{showMe}</span></button>
-        <p class="aside" role="status">{failed ? notKept : glowNote}</p>
+        <p class="aside" role="status">{failed && glowFailed}</p>
       </div>
     </Ask>
   )

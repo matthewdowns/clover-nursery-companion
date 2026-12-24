@@ -167,7 +167,7 @@ export const quietWhy = (flowers: boolean, sees: boolean) => `During these hours
 export const lights = {
   hours: 'Quiet hours', from: 'From', to: 'to', none: 'Off', off: 'Turn off quiet hours', on: 'Turn on quiet hours',
   night: 'Night light', nightWhy: 'Keeps the lights on dimly during quiet hours', level: 'Night light brightness',
-  glow: 'Light during feeds', glowWhy: 'Starting a feed turns on a dim amber light on that side', now: 'Lights now',
+  glow: 'Light during feeds', glowWhy: 'While a feed is running, the light on the side in use glows dim amber', now: 'Lights now',
   without: 'Hide the lights in the app', with: 'Show the lights in the app', withoutWhy: 'For a Clover without lights. This changes all phones.',
   high: 'Altitude of your home', highWhy: 'Clover needs it to measure CO₂ correctly',
   likes: 'Room temperature range', likesWhy: 'The Room page shows when it’s warmer or cooler than this', and: 'to', coolest: 'Minimum', warmest: 'Maximum',

@@ -284,7 +284,7 @@ describe('Settings', { concurrency: 4 }, () => {
       })
       if (inList) await tap(page, 'Add phone')
       else await page.locator('.today').getByRole('button', { name: 'Review' }).tap()
-      await tap(page, /Full access/)
+      await tap(page, /Can see and change everything/)
       await says(page, 'Phone limit reached')
       await tap(page, 'People and phones')
       await tap(page, /^Ash/)

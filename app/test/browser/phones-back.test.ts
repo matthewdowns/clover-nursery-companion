@@ -172,7 +172,7 @@ check('started over without a file: what the other phone still has brings it bac
   await tap(ash, 'Join again')
   await tap(ash, 'Ask to join')
   await tap(robin, 'Approve')
-  await tap(robin, /^Parent/)
+  await tap(robin, /^New parent/)
   await sees(ash, /3 entries to restore/)
   assert.deepEqual((await book(api)).map((one) => one.split(',')[0]), ['person Ash', 'person Robin']) // Nothing goes before somebody says so.
   await tap(ash, 'Restore')
@@ -214,7 +214,7 @@ check('another Clover: the file on its first page, and then the other phone with
     assert.deepEqual(await everything(newApi), [])
 
     await choose(jo, file.buffer, file.name)
-    await sees(jo, /Choose your name Names from the backup Robin Ash Not listed/)
+    await sees(jo, /Choose your name Names from the backup Robin Ash My name isn’t on the list/)
     await tap(jo, 'Ash')
     await sees(jo, /4 entries to restore/)
     await tap(jo, 'Restore')
@@ -267,7 +267,7 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   await tap(robin, 'Restore from a backup')
   await choose(robin, file)
   await sees(robin, /Choose your name/)
-  await tap(robin, 'Not listed') // Too quickly
+  await tap(robin, 'My name isn’t on the list') // Too quickly
   await robin.page.context().route(/\/restore$/, (route) => void setTimeout(() => void route.continue().catch(() => {}), 300)) // A real one takes longer than the simulator.
   await sees(robin, /[\d,]+ entries to restore.*Wren, Lark, Robin, Ash and Jo will be added/)
   const [, n] = /([\d,]+) entries to restore/.exec(await words(robin))!
@@ -338,7 +338,7 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await moment(fresh)
     await fresh.page.getByRole('textbox').fill('Robin')
     await tap(fresh, 'Continue')
-    await tap(fresh, /^Parent/)
+    await tap(fresh, /^New parent/)
     await sees(ash, /2 entries to restore.* 1 that wasn’t synced is included/)
     await tap(ash, 'Restore')
     // It was about to ask for a flower, a name for the baby and more. All of that is here by now.
@@ -417,8 +417,8 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await tap(jo, 'Ask to join')
   await sees(robin, /Jo wants to join/)
   await tap(robin, 'Review')
-  await tap(robin, /^Helper/)
-  await sees(robin, /Permissions/)
+  await tap(robin, /^New helper/)
+  await sees(robin, /Can log and change/)
   await tap(robin, 'Back')
   await tap(robin, 'Decline')
   await sees(jo, /Request declined/)
@@ -432,7 +432,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await tap(jo, 'Ask to join')
   await tap(robin, 'Review')
   await tap(robin, 'Approve as someone else')
-  await sees(robin, /Parent Full access/)
+  await sees(robin, /New parent Can see and change everything/)
   await tap(robin, 'Back')
   await sees(robin, /Approve/)
   await tap(robin, 'Decline')
@@ -445,12 +445,12 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   const { code } = (await setup.handover()) as { code: string }
   await jo.page.goto('about:blank')
   await jo.page.goto(`${home}#join=${code}`)
-  await sees(jo, /Choose your name Robin Ash Not listed/)
+  await sees(jo, /Choose your name Others see it next to what you log Robin Ash My name isn’t on the list/)
   await moment(jo)
-  await tap(jo, 'Not listed')
-  await sees(jo, /Back .*What’s your name\? Continue/)
+  await tap(jo, 'My name isn’t on the list')
+  await sees(jo, /Back .*What’s your name\? Others see it next to what you log Continue/)
   await moment(jo)
   await tap(jo, 'Back')
-  await sees(jo, /Robin Ash Not listed/)
+  await sees(jo, /Robin Ash My name isn’t on the list/)
   for (const one of [ash, jo]) one.wrong.length = 0 // Their codes and tokens were wrong on purpose.
 })

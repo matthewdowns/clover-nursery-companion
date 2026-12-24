@@ -11,7 +11,7 @@ import { drawn } from '../../ui/qr.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
-import { pages } from '../../words/settings.ts'
+import { pages, people as peopleWords } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
 import { access, asking, followAsking, know } from './asking.ts'
 import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
@@ -156,11 +156,12 @@ export function LetIn({ id }: { id: string }) {
   }
   if (helper) {
     const name = request && (who?.name ?? request.name)
-    return show('helper', name ?? words.aHelper, <><Rights wish={wish} onChange={setWish} named={!!name} />{say(words.helperSees)}</>,
+    return show('helper', name ? words.asHelper(name) : words.aHelper, <><Rights wish={wish} onChange={setWish} named={!!name} />{say(words.helperSees)}</>,
       <>{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
-    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone(!!also))}</>,
+    if (clover.state.value.link === 'away') return show('door', words.letSomeoneIn, <p class="aside">{peopleWords.away}</p>)
+    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone(!!also))}<p class="aside">{words.helperWhy}</p></>,
       <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
   }
   const is = other ? undefined : likely(request.name, people.value, phones)

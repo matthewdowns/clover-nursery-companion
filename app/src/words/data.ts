@@ -68,7 +68,7 @@ export const restoreWords = {
   reading: 'Reading file…', comparing: 'Comparing with Clover…', inFile: 'In the file', onPhone: 'On this phone', onClover: 'Already on Clover',
   add: 'Restore', addAnyway: 'Restore anyway', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Pause', goOn: 'Continue', leave: 'End restore', notNow: 'Not now',
   goes: 'You can close this page. The restore continues.', waits: 'Clover is offline. The restore continues when it reconnects.', compares: 'Comparing…', file: 'Backup file', copy: 'This phone’s copy', stay: 'Keep this page open until the restore is finished',
-  nobody: 'Add as new', notMe: 'Not listed', whoAreYou: 'Choose your name', whoMore: 'Names from the backup', inIt: 'Person in the backup', onIt: 'Person on this phone', leaveOut: 'Skip',
+  nobody: 'Add as new', notMe: 'My name isn’t on the list', whoAreYou: 'Choose your name', whoMore: 'Names from the backup', inIt: 'Person in the backup', onIt: 'Person on this phone', leaveOut: 'Skip',
   photos: 'Choose photos',
 } as const
 

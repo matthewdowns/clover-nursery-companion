@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks'
 import { address } from '../../state.ts'
 import { Mark } from '../../ui/flowers.tsx'
 import { Icon } from '../../ui/icons.tsx'
-import { appName, apples, itsThere, later, onlyPictures, openThere, putHome, stayHere, tapThese } from '../../words/join.ts'
+import { appName, apples, homeWhy, itsThere, later, onlyPictures, openThere, putHome, stayHere, tapThese, thereWhy } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { safariOf } from './rules.ts'
@@ -28,7 +28,7 @@ export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void })
   const [tapped, setTapped] = useState(false)
   const version = safari() ?? 27
   return (
-    <Ask title={putHome} answers={<div class="pick"><button class="main" onClick={() => go('there')}>{itsThere}</button><button class="main" onClick={done}>{later}</button></div>}>
+    <Ask title={putHome} why={homeWhy} answers={<div class="pick"><button class="main" onClick={() => go('there')}>{itsThere}</button><button class="main" onClick={done}>{later}</button></div>}>
       <div class="body">
         <p class="aside" role="status">{tapped ? onlyPictures : tapThese}</p>
         <ol class="apple" onClick={() => setTapped(true)}>
@@ -44,7 +44,7 @@ export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void })
 
 // The app on the Home Screen may ask to join like any other phone. Then this page lets it in: see `Setup`.
 export const There = ({ done }: Step) => (
-  <Ask title={openThere} answers={<button class="main" onClick={done}>{stayHere}</button>}>
+  <Ask title={openThere} why={thereWhy} answers={<button class="main" onClick={done}>{stayHere}</button>}>
     <div class="body apple"><p class="placed"><Mark />{appName}</p></div>
   </Ask>
 )

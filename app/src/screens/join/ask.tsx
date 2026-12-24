@@ -17,11 +17,12 @@ export const Way = createContext<Path>({})
 interface AskProps {
   title?: ComponentChildren
   lead?: ComponentChildren // Small, above the question
+  why?: ComponentChildren // What it's asked for, below it
   children?: ComponentChildren
   answers: ComponentChildren
 }
 
-export function Ask({ title, lead, children, answers }: AskProps) {
+export function Ask({ title, lead, why, children, answers }: AskProps) {
   const { back, count, note } = useContext(Way)
   const question = useRef<HTMLElement>(null)
   const below = useRef<HTMLDivElement>(null)
@@ -49,6 +50,7 @@ export function Ask({ title, lead, children, answers }: AskProps) {
             {count && <span>{counted(...count)}</span>}
           </header>
           <h1 tabIndex={-1} ref={heading}>{lead && <span class="lead">{lead}</span>} {title && <span class="big">{title}</span>}</h1>
+          {why && <p class="aside">{why}</p>}
           {/* What the lights and the petals are to the other looks */}
           {count && <p class="marks" aria-hidden="true">{Array.from({ length: most.value }, (_, i) => <i key={i} class={i < given.value ? 'given' : ''} />)}</p>}
         </div>

@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import { civil } from '../../core/index.ts'
 import { children, local, now } from '../../state.ts'
-import { anotherDay, anotherDayFor, bothOld, dueOn, early, goOn, notSure, old, onDay, pickDay, today, whenBorn, whenDue, yesterday } from '../../words/join.ts'
+import { anotherDay, anotherDayFor, bornWhy, bothOld, dueOn, dueWhy, early, goOn, notSure, old, onDay, pickDay, today, whenBorn, whenDue, yesterday } from '../../words/join.ts'
 import { age, monthAndDay } from '../../words/time.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
@@ -49,7 +49,7 @@ export function Born({ done }: Step) {
   const said = day && old(age(day, now.value, local.value))
   return (
     <Ask
-      title={whenBorn(one?.name ?? '', !!other)}
+      title={whenBorn(one?.name ?? '', !!other)} why={bornWhy}
       answers={day
         ? <><Calendar kind="other" value={planned} onPick={setPlanned} least={day}>{planned ? dueOn(monthAndDay(planned, local.value)) : early}</Calendar><button class="main" onClick={save}>{goOn}</button></>
         : (
@@ -84,7 +84,7 @@ export function Due({ done }: Step) {
   const least = dayOf(now.value - 21 * 86400)
   return (
     <Ask
-      title={whenDue(one?.name ?? '', !!other)}
+      title={whenDue(one?.name ?? '', !!other)} why={dueWhy}
       answers={day
         ? <button class="main" onClick={save}>{goOn}</button>
         : <div class="pick"><Calendar kind="main" value="" onPick={setDay} least={least}>{pickDay}</Calendar><button class="main" onClick={save}>{notSure}</button></div>}

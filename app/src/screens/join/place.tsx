@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks'
 import { american, contactsOf, metric, type Units } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
-import { and, closed, countIn, country, doctor, doctors, isHome, keep, later, number, thatsRight, turnInto, unitWords } from '../../words/join.ts'
+import { and, closed, countIn, country, doctor, doctors, doctorsWhy, homeSets, isHome, keep, later, number, thatsRight, turnInto, unitWords } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { unitsIn } from './rules.ts'
@@ -41,13 +41,13 @@ export function Place({ done }: Step) {
     done()
   }
   return (
-    <Ask title={isHome} answers={<button class="main" onClick={save}>{thatsRight}</button>}>
+    <Ask title={isHome} why={homeSets} answers={<button class="main" onClick={save}>{thatsRight}</button>}>
       <div class="body">
         <label class="picked">
           <span>{nameOf(home)}</span>
           <select aria-label={country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select>
         </label>
-        <p class="counting">{countIn} <Counting units={units} onChange={setUnits} /></p>
+        <p class="counting"><small>{countIn}</small> <Counting units={units} onChange={setUnits} /></p>
       </div>
     </Ask>
   )
@@ -66,7 +66,7 @@ export function Doctors({ done }: Step) {
   )
   return (
     <Ask
-      title={doctors}
+      title={doctors} why={doctorsWhy}
       answers={one.trim() || other.trim() ? <button class="main" onClick={save}>{keep}</button> : <button class="main" onClick={done}>{later}</button>}
     >
       <div class="body">{field(doctor, one, setOne)}{field(closed, other, setOther)}</div>
