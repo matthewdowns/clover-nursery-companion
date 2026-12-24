@@ -39,6 +39,8 @@
 .sheet.us { height: 100%; overflow: clip; background: var(--ground); color: var(--ink); }
 .sheet.us > header { position: absolute; inset: 0 0 auto; z-index: 2; }
 .sheet.us > header :is(h2, .whom) { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: -.2px; }
+.sheet.us > header h2 { transition: opacity .15s; }
+.sheet.us[data-moved] > header h2 { opacity: 0; } /* Large words that scroll take its place. */
 .sheet.us > header .shut { background: var(--tile); color: var(--tile-ink); }
 .sheet.us > .body { flex: 1; padding: 0 0 calc(14px + var(--bottom)); display: flex; flex-direction: column; gap: var(--gap); }
 .sheet.us > .body > * { margin: 0; }

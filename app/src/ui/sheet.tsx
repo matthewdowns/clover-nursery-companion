@@ -171,7 +171,7 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
           {tools}
           <button class="shut" aria-label={controls.close} onClick={shut}><Icon name="close" /></button>
         </header>
-        <div class="body" ref={body}>{children}</div>
+        <div class="body" ref={body} onScroll={(e) => e.currentTarget.parentElement!.toggleAttribute('data-moved', e.currentTarget.scrollTop > 4)}>{children}</div>
         {foot && <div class="foot">{foot}</div>}
       </div>
     </dialog>
