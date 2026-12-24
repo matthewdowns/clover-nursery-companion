@@ -24,7 +24,8 @@
 [data-size=large] .side .much { font-size: 1em; line-height: inherit; }
 [data-size=large] .side > span:only-child { width: auto; font-size: 1em; line-height: inherit; }
 [data-size=large] .block .buttons button:has(small) { flex-direction: row; gap: .3em; line-height: inherit; }
-[data-size=large] .block .buttons small { line-height: inherit; white-space: nowrap; }
+[data-size=large] .block .buttons small { line-height: inherit; }
+[data-size=large] .fed .buttons small { white-space: nowrap; } /* On Family it's a sentence. */
 [data-size=large] .band .block .buttons button:has(small) { font-size: min(calc(17 * var(--px)), var(--wide) * .078); } /* One line, so that the row is as high as with "Switch side" */
 [data-size=large] .band .block .buttons small { font-size: min(calc(13 * var(--px)), .84em); }
 [data-size=large] .slot { --most: 4; }
