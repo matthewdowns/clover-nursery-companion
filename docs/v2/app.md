@@ -829,6 +829,7 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 - Steps of 4, 8, 12, 16, 24, 32 and 48 px. Words keep 24 px from the edge of the screen, and buttons 5 to 14 px.
 - Corners are 25 to 34 px, and fully round on the feed button. Only Bloom has soft shadows, and none at night.
 - Targets are at least 56 px in logging, 70 px at night and 44 px elsewhere. The quick fixes in the receipt are 44 px.
+- **Two quick taps do what one does.** A sheet that has just opened takes none for 0.4 seconds, so the second one never hits what has just come under the finger. A button that turns into its opposite makes its page rest as long (`rest` in `ui/press.ts`).
 - At 390×664, the whole dock is visible with 130 % text. With 200 % text the feed buttons are, and the page scrolls to the others. The narrowest width supported is 320 px.
 - One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it.
 

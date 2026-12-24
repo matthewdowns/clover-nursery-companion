@@ -110,6 +110,35 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await kept(page, 'howTo'), before)
   }))
 
+  // Many people tap everything twice, and by then something else may lie under the finger.
+  const taps = async (page: Page, name: string | RegExp, times: number) => {
+    const button = sheet(page).getByRole('button', { name }).first()
+    await button.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    const { x, y, width, height } = (await button.boundingBox())!
+    for (; times; --times) {
+      await page.touchscreen.tap(x + width / 2, y + height / 2)
+      await page.waitForTimeout(150)
+    }
+    await page.waitForTimeout(400)
+  }
+  for (const text of ['phone', 'largest'] as const) {
+    test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
+      await open(page, 'settings')
+      for (const [address, name, then] of [
+        ['settings', /^Lights and quiet hours/, /^Quiet from/],
+        ['settings/person/2', 'Take it off', /What Ash wrote stays/],
+        ['settings/how', 'Remove Bottles', 'Removed Bottles.'],
+        ['settings/family', 'Pause Clover', 'Clover is paused.'],
+        ['month/3', /^Sun in the kitchen/, 'This day is in the Book'],
+      ] as const) {
+        await go(page, address)
+        await taps(page, name, 2)
+        await says(page, then)
+      }
+    }))
+  }
+
   test('two phones that write in the same list while apart keep what both wrote', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
     await page.evaluate(() => (window.demo as Demo).away(true))

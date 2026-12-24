@@ -66,6 +66,7 @@
 .us .names .child { min-width: min-content; overflow-wrap: normal; } /* Their light is small, and their name may be long. */
 .us .names small { display: block; font: 600 calc(14 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: 0; }
 .us .side { min-width: 84px; }
+.us .side, .us .buttons > :not(.main) { animation: rest .4s !important; } /* The second of two quick taps on a heart doesn't take it back. */
 .us .tile h2, .us .kept h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .mail { flex: none; min-height: 44px; margin: -11px -6px -11px -12px; padding: 0 12px; display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(17 * var(--px)); }
 

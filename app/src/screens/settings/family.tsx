@@ -3,6 +3,7 @@ import { canTakeBack, several } from '../../children.ts'
 import { contactsOf, howToOf, type Child, type Members } from '../../core/index.ts'
 import { alike } from '../../day/children.ts'
 import { children, clover, family, local, now } from '../../state.ts'
+import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { another, tellApart } from '../../words/children.ts'
@@ -76,7 +77,7 @@ export function Family() {
       </section>
       <section class="pause">
         {paused && <h3>{pause.is}</h3>}
-        <button class="wide" onClick={() => void share('pause', 'family', { paused: !paused })}>{paused ? pause.off : pause.on}</button>
+        <button class="wide" onClick={(e) => { rest(e.currentTarget); void share('pause', 'family', { paused: !paused }) }}>{paused ? pause.off : pause.on}</button>
         <p>{paused ? '' : pause.what}</p>
         <Kept of="pause" />
       </section>

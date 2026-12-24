@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks'
 import { civil } from '../../core/index.ts'
 import { clover, family, flowers, local, now, quiet } from '../../state.ts'
 import { Toggle } from '../../ui/kit.tsx'
+import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { Strip } from '../../ui/strip.tsx'
@@ -69,7 +70,7 @@ export function Lights() {
         {from !== to && <Night from={from} to={to} />}
         {from !== to && <p class="aside">{quietWhy(flowers.value.length > 0, heard?.room?.lux.quality === 'good')}</p>}
         <Kept of="quiet" />
-        <button class="quiet" onClick={() => void set('quiet', from === to ? usual : { quietEndMinute: from })}>{from === to ? words.some : words.none}</button>
+        <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('quiet', from === to ? usual : { quietEndMinute: from }) }}>{from === to ? words.some : words.none}</button>
         {flowers.value.length > 0 && (
           <section>
             {from !== to && <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />}
@@ -94,7 +95,7 @@ export function Lights() {
           <Kept of="likes" />
         </section>
       )}
-      <button class="quiet" onClick={() => void share('flowers', 'family', { flowers: !family.value.flowers })}>{family.value.flowers ? words.without : words.with}</button>
+      <button class="quiet" onClick={(e) => { rest(e.currentTarget); void share('flowers', 'family', { flowers: !family.value.flowers }) }}>{family.value.flowers ? words.without : words.with}</button>
       <Kept of="flowers" />
     </Sheet>
   )

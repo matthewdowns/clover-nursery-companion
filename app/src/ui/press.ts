@@ -33,3 +33,7 @@ export function followFingers() {
   addEventListener('pointerup', lets(true), { capture: true, passive: true })
   addEventListener('pointercancel', lets(false), { capture: true, passive: true })
 }
+
+// After a tap that turns a button into its opposite, or moves the page. The second of two quick ones would undo it, or do
+// something else.
+export const rest = (one: Element) => void one.closest('.body')?.animate({ pointerEvents: ['none', 'none'] }, 400)

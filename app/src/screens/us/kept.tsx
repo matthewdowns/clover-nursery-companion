@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Entry, Kind } from '../../core/index.ts'
 import { clover } from '../../state.ts'
+import { rest } from '../../ui/press.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { kept as say } from '../../words/us.ts'
 import { Blossom } from './flowers.tsx'
@@ -54,8 +55,8 @@ export const Ending = ({ of, gone, only = false, change }: EndingProps) => {
       {!only && (
         <div>
           {gone
-            ? <><span role="status">{say.removed}</span><button onClick={() => void clover.putBack(of.id)}>{say.putBack}</button></>
-            : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={() => void clover.remove(of.id)}>{say.remove}</button></>}
+            ? <><span role="status">{say.removed}</span><button onClick={(e) => { rest(e.currentTarget); void clover.putBack(of.id) }}>{say.putBack}</button></>
+            : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={(e) => { rest(e.currentTarget); void clover.remove(of.id) }}>{say.remove}</button></>}
         </div>
       )}
     </div>

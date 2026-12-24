@@ -96,7 +96,6 @@
 .proof { position: relative; display: block; width: 100%; padding: 0; overflow: clip; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 .proof canvas { display: block; width: 100%; max-height: 40vh; aspect-ratio: 4 / 3; } /* The words under it stay in view. */
 .proof span { display: block; padding: 13px 16px; }
-.sheet:has(.proof) > .foot { animation: rest .4s !important; } /* The second of two quick taps doesn't put a day back that was just taken out. */
 .sheet .shots button { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; }
 .pair-up { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .sheet .sleeve { display: grid; place-items: center; text-align: center; width: min(100%, 56vh); margin: 0 auto; background: var(--line); }
