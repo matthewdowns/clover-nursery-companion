@@ -133,7 +133,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
         await page.waitForTimeout(400)
       }
       const offers = async () => (await receipt(page).getByRole('button').allInnerTexts()).map((one) => one.replaceAll('\u00a0', ' '))
-      await press('Lark: Log 3½ oz bottle')
+      await press(look === 'blocks' ? 'Lark: Log bottle, 3½ oz' : 'Lark: Log 3½ oz bottle') // In the order in which the words stand there
       await says(page, 'Lark, 3½ oz bottle')
       assert.deepEqual((await offers()).slice(-4), ['−½', '+½', 'Also Wren', 'Undo'])
       await press('Wren: Start feed, left side')
@@ -145,7 +145,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
     }))
     test(`on a low phone the receipt has the other ways to feed a twin, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 320, height: 568 }, async (page) => {
       await open(page, 'twins')
-      assert.equal(await page.getByRole('button', { name: 'Wren: Log 3¼ oz bottle' }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: /^Wren: Log .*bottle/ }).count(), 0)
       await page.getByRole('button', { name: /^Wren: Start/ }).first().click()
       await says(page, 'Wren, feed started')
       await page.waitForTimeout(400)

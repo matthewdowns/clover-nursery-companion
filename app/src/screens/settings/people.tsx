@@ -45,7 +45,7 @@ export function People() {
   )
   return (
     <Sheet title={pages.people} kind="settings" foot={foot}>
-      {!reached.value && <p class="aside">{words.away}</p>}
+      <p class="aside">{reached.value ? words.tap : words.away}</p>
       <section>{parents.value.map((one) => <One key={one.id} {...one} />)}</section>
       {helpers.value.length > 0 && <section><h3>{words.helpers}</h3>{helpers.value.map((one) => <One key={one.id} {...one} />)}</section>}
       {rest.length > 0 && <section><h3>{words.noPhone}</h3>{rest.map((one) => <One key={one.id} {...one} />)}</section>}
