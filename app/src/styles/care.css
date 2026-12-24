@@ -199,6 +199,7 @@
 /* Where the letters are too large for three columns, each name gets a line of its own. */
 @container (max-width: 20.5em) {
   .care .numbers tr { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .care .numbers td:has(span) { font-size: min(calc(21 * var(--px)), 9cqi); } /* "52 min" stays in its third. */
   .care .numbers thead td { display: none; }
   .care .numbers :is(thead th, td) { width: auto; padding-inline: 10px 0; text-align: left; white-space: normal; }
   .care .numbers tbody th { grid-column: 1 / -1; padding-bottom: 0; color: var(--sheet-soft); }
