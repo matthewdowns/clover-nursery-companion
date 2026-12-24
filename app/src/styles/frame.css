@@ -37,6 +37,7 @@
   [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
   [data-size=large][data-look=blocks] .page.today { grid-template-rows: minmax(max-content, 1fr) max-content; }
   [data-size=large][data-look=blocks] .page.today:has(> .olders) { grid-template-rows: max-content minmax(max-content, 1fr) max-content; }
+  [data-look=blocks][data-size=larger] .today .line:not(.long):has(+ .room .lighted) { font-size: calc(15.5 * var(--px)); line-height: calc(19 * var(--px)); } /* On two lines beside "Right light on" */
   [data-look=blocks] .page.fewer { grid-template: 'fed left' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
   [data-look] .waiting .block.fed { grid-area: 1 / 1 / 2 / -1; grid-template: 'look buttons' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
   .waiting .buttons { align-self: end; }

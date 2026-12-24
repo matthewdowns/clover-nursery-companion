@@ -61,7 +61,7 @@ function Band({ one }: { one: Child }) {
           )}
         </section>
         {rows.map(({ kind, tile, of, buttons }, i) => (
-          <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'low' : 'high' }} key={kind}>
+          <section class={`block ${kindOf(kind, buttons)}`} style={{ gridArea: i ? 'low' : 'high' }} key={kind}>
             <Beside tile={tile} of={of} />
             <div class="buttons">
               {buttons.map(({ act, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={keyInFull(name, act, tile.name)} onClick={forThem(number, press)}>{keys[act]}</button>)}

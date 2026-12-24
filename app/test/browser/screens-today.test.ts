@@ -34,7 +34,7 @@ describe('looking back', { concurrency: 6 }, () => {
         found.add(await slider(page).getAttribute('aria-valuetext') ?? '')
         await slider(page).press('Escape')
       }
-      assert.ok(found.has('Earlier today 9:58 am. Left then right, 20 min'), [...found].join('\n'))
+      assert.ok(found.has('Fed earlier today at 9:58 am. Left then right, 20 min'), [...found].join('\n'))
       if (look === 'blocks') assert.ok([...found].every((one) => !/asleep|awake/i.test(one)), [...found].join('\n'))
       if (look === 'bloom') assert.ok([...found].some((one) => /diaper/i.test(one)), [...found].join('\n')) // Bloom has a dot for each.
 
@@ -80,6 +80,7 @@ describe('the buttons that log', { concurrency: 6 }, () => {
       for (const hand of ['right', 'left'] as const) await visit({ look, width, height, hand }, async (page) => {
         await page.goto(`${demo}?state=${state}&at=2026-12-22T${time}`)
         await slider(page).first().waitFor()
+        await page.waitForTimeout(700) // What opens an entry comes after half a second.
         const seen = await page.evaluate(rows)
         assert.ok(seen.flat().length > 5)
         for (const { name, high } of seen.flat()) assert.ok(high >= least, `${name} reacts to ${high} px`)

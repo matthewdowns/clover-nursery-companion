@@ -180,8 +180,8 @@ test('an older one’s line says how old they are, and that they’re ill as lon
 })
 
 test('over the picture, the name begins the sentence', () => {
-  const after = (lead: string, looking = false) => `Wren${afterName('Wren', { lead } as Say, looking)}`
-  assert.deepEqual([after('Fed'), after('Feeding'), after('Asleep'), after('Last night', true), after('')], ['Wren fed', 'Wren is feeding', 'Wren asleep', 'Wren, last night', 'Wren'])
+  const after = (lead: string) => `Wren${afterName({ lead } as Say)}`
+  assert.deepEqual([after('Fed'), after('Last feed started'), after('Fed last night at'), after('')], ['Wren: fed', 'Wren: last feed started', 'Wren: fed last night at', 'Wren'])
 })
 
 test('every question says whom it means', () => {

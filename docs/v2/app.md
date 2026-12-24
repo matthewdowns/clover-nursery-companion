@@ -78,7 +78,7 @@ Each phone picks one of three looks, and can change it at any time. They do the 
 
 ### Looking back
 
-Dragging across the picture goes back in time, and the whole screen goes with it: the light, the picture and the sentence. "Last night 1:05 am. Right side, 12 min."
+Dragging across the picture goes back in time, and the whole screen goes with it: the light, the picture and the sentence. "Fed last night at 1:05 am. Right side, 12 min."
 
 - It reaches 24 hours back. Anything earlier is in Days.
 - Letting go comes back to now in half a second.
@@ -197,7 +197,8 @@ Today doesn't scroll, unless the text is very large. The day's list is one tap a
 | *Wet*, *Dirty*, *Start sleep* | 56 px | 56 px | 70 px | 70 px |
 | The tabs, plus the safe area | 60 px | 50 px | As by day | As by day |
 
-- The diaper and sleep tiles also say how long it has been: "Diaper 28 min ago", "Awake 1 h 2 min".
+- The diaper and sleep tiles also say how long it has been: "Diaper 28 min ago", "Awake 1 h 2 min". On phones from 740 px high, a second line says what it was and when: "Wet, 12:51 pm", "Since 12:43 pm". Larger text leaves it out. The line keeps its place while there's nothing to say.
+- In Blocks, the sleep block is light while the child is awake and dark while they're asleep. At night it is dark brown while they sleep, and black with an outline while they are awake. The helper's page does the same.
 - The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller. In Blocks each is at least 56 px high too, and 70 px at night on phones from 640 px.
 - With larger text, the picture gives up its height before any button leaves the screen. At 200 % the page scrolls to the last ones, and those for a feed are still in sight on 390×664.
 - "Hand", in Settings under Look, swaps the sides of each row.

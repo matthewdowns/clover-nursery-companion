@@ -6,6 +6,7 @@
   --font: 'Bricolage Grotesque', 'Bricolage Grotesque Before', system-ui, sans-serif; --veil: rgb(31 20 16 / .5);
   --feeds: #ff7f50; --feeds-ink: #1f1410; --feeds-main: #1f1410; --feeds-main-ink: #ffe9dc;
   --naps: #3d3a9e; --naps-ink: #efeaff; --naps-main: #efeaff; --naps-main-ink: #25226e;
+  --up: #d3cdff; --up-ink: #211e62; --up-main: #3d3a9e; --up-main-ink: #efeaff;
   --diapers: #bfe5c5; --diapers-ink: #11291a; --air: #fffaf1; --air-ink: #1f1410; --hand: #fff5ea;
   --chief: #1f1410; --chief-ink: #ffe9dc; --curve: 34px; --corner: 24px;
   --title: 700 min(calc(32 * var(--px)), 14vmin)/min(calc(36 * var(--px)), 15.8vmin) var(--font); --title-space: -.03em; --figure: 700 condensed calc(92 * var(--px))/1 var(--font); --figure-space: -.01em;
@@ -16,6 +17,7 @@
   --receipt: #6a4e10; --receipt-ink: #ffeab4; --receipt-soft: #efd593; --receipt-key: rgb(255 234 180 / .16); --veil: rgb(8 5 3 / .6);
   --feeds: #983a25; --feeds-ink: #ffeadd; --feeds-main: #ffb597; --feeds-main-ink: #360f04;
   --naps: #2a2769; --naps-ink: #e2ddff; --naps-main: #c1bbfb; --naps-main-ink: #1a1754;
+  --up: #544fa3; --up-ink: #f3f0ff; --up-main: #d6d1ff; --up-main-ink: #1a1754;
   --diapers: #1f4d37; --diapers-ink: #d9f4de; --air: #2e221a; --air-ink: #fdeadb; --hand: #fff5ea;
   --chief: #ffb597; --chief-ink: #360f04;
 }
@@ -25,6 +27,7 @@
   --receipt: #3a2010; --receipt-ink: #f09a4e; --receipt-soft: #ca7d3e; --receipt-key: #54301a; --veil: rgb(0 0 0 / .7);
   --feeds: #1b0f07; --feeds-ink: #f09a4e; --feeds-main: #d6863f; --feeds-main-ink: #180b04;
   --naps: #1b0f07; --naps-ink: #f09a4e; --naps-main: #4d2c16; --naps-main-ink: #ffb676;
+  --up: #000; --up-ink: #f09a4e; --up-main: #4d2c16; --up-main-ink: #ffb676;
   --diapers: #1b0f07; --diapers-ink: #f09a4e; --air: #1b0f07; --air-ink: #f09a4e; --hand: #ffcf9d;
   --number: #cb7f3b; --faint: #ca7d3e;
   --chief: #d6863f; --chief-ink: #180b04;
@@ -58,10 +61,13 @@
 .block.fed .buttons small { font-size: clamp(13px, 4.1cqw, calc(13 * var(--px))); line-height: 1.23; } /* Always two lines, so that the row is as high while a feed runs */
 [data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }
 .block.nap { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
+.block.nap.awake { --back: var(--up); --front: var(--up-ink); --main: var(--up-main); --main-ink: var(--up-main-ink); } /* Dark while asleep, light while awake */
+[data-time=night] .block.nap.awake { box-shadow: inset 0 0 0 2px var(--naps); }
 .block.diaper { --back: var(--diapers); --front: var(--diapers-ink); }
 .block.thing { --back: var(--air); --front: var(--air-ink); }
 :is(.nap, .diaper, .thing) { display: flex; flex-direction: column; padding: 13px 9px 9px; }
 :is(.nap, .diaper, .thing) h2 { margin: 0 9px; }
+.block .beneath { margin: 1px 9px 0; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); font-weight: 550; opacity: .82; }
 .today > .thing h2 { font-size: min(calc(21 * var(--px)), 6.3cqw); } /* "Temperature" */
 :is(.nap, .diaper, .thing) .buttons { margin-top: auto; }
 :is(.nap, .diaper, .thing) .digits { margin: 8px 7px 14px; }

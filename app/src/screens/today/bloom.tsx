@@ -49,7 +49,8 @@ function dialIn(page: HTMLElement, w: number) {
     const own = Math.min(0.54, (floor - under - 28) / (reach * 2 + 8))
     // Over two rows of buttons for each child there's no room below the words, but there is beside them.
     if (shelved.value && !small && !beside && own < 0.36) {
-      const size = Math.min((w * 0.38) / (reach * 2), (floor - 40) / (reach * 2))
+      const own = Math.min((w * 0.38) / (reach * 2), (floor - 40) / (reach * 2))
+      const size = own > 0.12 ? own : 0
       return { plain: true, split: true, top: -w, dock, size, x: w - 12 - reach * size, y: floor - 2 - reach * size }
     }
     return { plain: true, split: false, top: -w, dock, size: own > 0.36 ? own : 0, x: w / 2, y: (under + floor) / 2 }

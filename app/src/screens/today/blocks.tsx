@@ -12,7 +12,7 @@ import { inFull, keys, type FeedSay, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Began, Over, Room } from './corners.tsx'
-import { below, feeds, press } from './dock.tsx'
+import { type Below, below, feeds, press, Second } from './dock.tsx'
 import { Key, LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
@@ -84,7 +84,8 @@ export function markAt({ feeds }: Drawn, x: number, wide: number) {
 // The side or the amount stands below. While a feed runs, the large number says the rest.
 export const MainWords = ({ of: { main, running } }: { of: FeedSay }) => <><span>{main.name}</span> {!running && main.small && <small>{main.small}</small>}</>
 
-export const kindOf = (kind: string) => (kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing')
+// Sleep has two colours, by what its button would do.
+export const kindOf = (kind: string, buttons: Below['buttons']) => (kind === 'sleep' ? `nap ${buttons[0]?.act === 'asleep' ? 'awake' : ''}` : kind === 'diaper' ? 'diaper' : 'thing')
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
 // An older one, or somebody who isn't there yet, stands on a line above everything.
@@ -144,8 +145,9 @@ function Today() {
         )}
       </section>
       {below.value.map(({ kind, tile, of, buttons }, i) => (
-        <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
+        <section class={`block ${kindOf(kind, buttons)}`} style={{ gridArea: i ? 'right' : 'left' }} key={kind}>
           <Name {...tile} />
+          <Second {...tile} />
           {tile.pieces.length ? <Digits pieces={short(tile.pieces)} ago={tile.ago} like={pair} of={of} /> : <div class="digits" />}
           <div class="buttons">{buttons.map(({ act, label, press }) => <button key={act} class={kind === 'sleep' ? 'main' : undefined} aria-label={label} onClick={press}>{keys[act]}</button>)}</div>
         </section>

@@ -323,7 +323,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
 })
 
 describe('the picture', { concurrency: 3 }, () => {
-  const firstWords = { hills: /^The hills show the last 24 hours/, bloom: /^The flower shows the last 12 hours/, blocks: /^The strip shows the last 24 hours/ }
+  const firstWords = { hills: /^Front row: the last 24 hours/, bloom: /^The flower shows the last 12 hours/, blocks: /^The strip shows the last 24 hours/ }
   for (const look of tested) test(`a new phone reads what ${look} shows, once, and a finger brings the key`, { timeout: 60_000 * patience }, () => visit({ look, ...phone, fresh: true }, async (page) => {
     await open(page)
     const words = slot(page).getByText(firstWords[look])

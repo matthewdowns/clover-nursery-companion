@@ -311,16 +311,15 @@ const lookedBack = (time: string, entries: Entry[] = [fedAtOne, slept, bottle, w
   said(lookingBack(at(time.length > 5 ? time : `2026-12-22T${time}-05:00`), here(entries, then)))
 
 test('looking back says what was going on then', () => {
-  assert.deepEqual(lookedBack('01:10'), ['Last night', '1:10 am', 'Right side, 12 min'])
-  assert.deepEqual(lookedBack('00:59'), ['Last night', '12:59 am', 'Right side, 12 min'])
-  assert.deepEqual(lookedBack('03:00'), ['Last night', '3:00 am', 'Asleep since 1:30 am'])
-  assert.deepEqual(lookedBack('04:30'), ['Last night', '4:30 am', '4 oz bottle, by Ash'])
-  assert.deepEqual(lookedBack('05:30'), ['Last night', '5:30 am', 'Awake since 4:20 am'])
-  assert.deepEqual(lookedBack('06:02'), ['Earlier today', '6:02 am', 'Wet diaper'])
+  for (const near of ['01:10', '00:59', '01:05']) assert.deepEqual(lookedBack(near), ['Fed last night at', '1:05 am', 'Right side, 12 min'])
+  assert.deepEqual(lookedBack('03:00'), ['Asleep last night at', '3:00 am', 'Since 1:30 am'])
+  assert.deepEqual(lookedBack('04:30'), ['Fed last night at', '4:30 am', '4 oz bottle, by Ash'])
+  assert.deepEqual(lookedBack('05:30'), ['Awake last night at', '5:30 am', 'Since 4:20 am'])
+  assert.deepEqual(lookedBack('06:02'), ['Changed earlier today at', '6:00 am', 'Wet diaper'])
   assert.deepEqual(lookedBack('08:00'), ['Earlier today', '8:00 am', 'Question for the doctor'])
   const bath = entry('bath', at('2026-12-22T09:00-05:00'), {}, { end: at('2026-12-22T09:12-05:00') })
   assert.deepEqual(lookedBack('09:00', [bath]), ['Earlier today', '9:00 am', 'Bath, 12 min'])
-  assert.deepEqual(lookedBack('14:55', [running('left', 12)]), ['Earlier today', '2:55 pm', 'Left side, 12 min'])
+  assert.deepEqual(lookedBack('14:55', [running('left', 12)]), ['Fed earlier today at', '2:48 pm', 'Left side, 12 min'])
 })
 
 test('looking back before the first entry gives the time alone', () => {
@@ -360,9 +359,9 @@ test('a night is named after the evening it began in', () => {
 test('the diaper tile says when the last one was', () => {
   const tile = (...entries: Entry[]) => diaperTile(here(entries))
   assert.deepEqual(tile(), { name: 'Diaper', pieces: [], ago: false, words: '' })
-  assert.deepEqual(tile(entry('diaper', now - 28 * minute)), { name: 'Diaper', pieces: [{ n: '28', unit: 'min' }], ago: true, words: '28 min ago' })
-  assert.deepEqual(tile(entry('diaper', now - 5)), { name: 'Diaper', pieces: [{ n: 'Just now', unit: '' }], ago: false, words: 'Just now' })
-  assert.deepEqual(tile(entry('diaper', now - 26 * hour)), { name: 'Diaper', pieces: [{ n: 'Mon 1:00', unit: 'pm' }], ago: false, words: 'Mon 1:00 pm' })
+  assert.deepEqual(tile(entry('diaper', now - 28 * minute, { what: 'both' })), { name: 'Diaper', pieces: [{ n: '28', unit: 'min' }], ago: true, words: '28 min ago', what: 'Wet and dirty', at: '2:32 pm' })
+  assert.deepEqual(tile(entry('diaper', now - 5)), { name: 'Diaper', pieces: [{ n: 'Just now', unit: '' }], ago: false, words: 'Just now', what: '', at: 'At 2:59 pm' })
+  assert.deepEqual(tile(entry('diaper', now - 26 * hour)), { name: 'Diaper', pieces: [{ n: 'Mon 1:00', unit: 'pm' }], ago: false, words: 'Mon 1:00 pm', what: '', at: '' })
 })
 
 test('a tile for anything else says when that was last, and counts while it goes on', () => {
@@ -376,12 +375,12 @@ test('a tile for anything else says when that was last, and counts while it goes
 
 test('the sleep tile counts while they sleep and while they are awake, unless nobody can say', () => {
   const tile = (...entries: Entry[]) => {
-    const { name, words, asleep } = sleepTile(here(entries))
-    return [name, words, asleep]
+    const { name, words, asleep, what } = sleepTile(here(entries))
+    return [name, words, asleep, ...(what ? [what] : [])]
   }
   assert.deepEqual(tile(), ['Sleep', '', false])
-  assert.deepEqual(tile(entry('sleep', now - 38 * minute, {}, { running: true })), ['Asleep', '38 min', true])
-  assert.deepEqual(tile(entry('sleep', now - 2 * hour, {}, { end: now - 62 * minute })), ['Awake', '1 h 2 min', false])
+  assert.deepEqual(tile(entry('sleep', now - 38 * minute, {}, { running: true })), ['Asleep', '38 min', true, 'Since 2:22 pm'])
+  assert.deepEqual(tile(entry('sleep', now - 2 * hour, {}, { end: now - 62 * minute })), ['Awake', '1 h 2 min', false, 'Since 1:58 pm'])
   assert.deepEqual(tile(entry('sleep', now - 20 * hour, {}, { end: now - 12 * hour })), ['Sleep', '', false])
   assert.deepEqual(tile(entry('sleep', now - 2 * hour)), ['Sleep', '', false])
 })
@@ -521,7 +520,7 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('custom', now), { itemName: 'Vitamin K' }), ['Vitamin K', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('custom', now, {}, { running: true }), { itemName: 'Walk' }), ['Walk started', '3:00 pm', 'Start 5 min earlier | Undo | End'])
   assert.deepEqual(receipt('other', entry('heart', now), { to: 'Ash' }), ['Heart sent to Ash', '3:00 pm', 'Undo'])
-  assert.deepEqual(receipt('other', entry('turn', now), { to: 'Ash', name: 'Wren' }), ['Handoff sent to Ash', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('turn', now), { to: 'Ash', name: 'Wren' }), ['You asked Ash to take over', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('letter', now, { to: 'Wren' }), { name: 'Lark' }), ['Letter to Wren', '3:00 pm', 'Undo'])
   assert.deepEqual([receipt('other', entry('heart', now), { removed: true })[0], receipt('other', entry('turn', now), { removed: true, name: 'Wren' })[0]], ['Heart taken back', 'Handoff canceled'])
   assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to Today', '3:00 pm', 'Undo'])

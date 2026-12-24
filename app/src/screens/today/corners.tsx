@@ -2,7 +2,7 @@
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, clover, family, lit, local, look, night, now, said, say } from '../../state.ts'
+import { baby, clover, family, flowers, lit, local, look, night, now, said, say } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
@@ -21,10 +21,10 @@ const air = said(() => room(clover.state.value.now, now.value, local.value, nigh
 // The light is named before the room, which stays where it is as one goes on.
 // Above the rows of twins Bloom keeps its place free at all times, so the flower doesn't change its size then.
 export const Room = () => {
-  const [on, keeps] = [lit.value > 0, look.value === 'bloom' && shelved.value]
+  const [on, keeps] = [lit.value.length > 0, look.value === 'bloom' && shelved.value]
   return air.value && (
     <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
-      {(on || keeps) && <span class={`lighted ${nameInView.value.length > 11 ? 'under' : ''} ${on ? '' : 'unlit'}`}><Flower shape="round" />{lightsOn(lit.value)}</span>} <Words {...air.value} />
+      {(on || keeps) && <span class={`lighted ${nameInView.value.length > 11 ? 'under' : ''} ${on ? '' : 'unlit'}`}><Flower shape="round" />{lightsOn(lit.value, flowers.value.length)}</span>} <Words {...air.value} />
     </button>
   )
 }
@@ -37,7 +37,7 @@ export const Began = ({ words }: { words: string }) => {
 }
 export function Lead() {
   const name = shelved.value ? nameInView.value : ''
-  const words = name ? afterName(name, say.value, back.value > 0.01) : say.value.lead
+  const words = name ? afterName(say.value) : say.value.lead
   return name || words ? <span class="lead">{name && <b>{name}</b>}<Began words={words} /></span> : null
 }
 

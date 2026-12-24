@@ -76,6 +76,9 @@ export function FeedButtons({ of: { main, beside, running } = feeds.value, whose
   )
 }
 
+// Also there while it has nothing to say, so that the tiles above stay as high with the first entry.
+export const Second = ({ what, at }: Tile) => <p class="beneath">{what}{at && <span>{what && ', '}{at}</span>}</p>
+
 // The two below it, as the family chose: what each says, the entry it's about, and its buttons
 export interface Below {
   kind: string
@@ -111,6 +114,7 @@ export const Dock = () => (
         <section class="tile" key={kind}>
           <div class="shows">
             <h2>{tile.name} <small>{lower(tile.words.replace(/ ago$/, ''))}{tile.ago && <span class="after"> ago</span>}</small></h2>
+            <Second {...tile} />
             <Over of={of} />
           </div>
           <div class="pair">

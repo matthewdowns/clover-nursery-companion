@@ -32,6 +32,7 @@
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
+.shelf > :is(.feed, .pair) { position: relative; } /* So the buttons lie over its last bit. */
 .shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: min(calc(16 * var(--px)), max(16px, 9cqi)); }
 .shelf .pair .nod { flex: 1.36; gap: 5px; line-height: calc(18 * var(--px)); text-align: left; }
@@ -42,7 +43,7 @@
 .eat .does { min-width: 0; text-align: left; white-space: nowrap; }
 .eat .does :is(b, small) { display: block; }
 .eat .does b { font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.3px; }
-.eat .does small { font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
+.eat .does small { font-weight: 550; font-size: min(calc(15 * var(--px)), 4cqi); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
 .eat .does small:empty { display: none; }
 @container shelf (min-width: 24em) {
   .shelf .pair .eat { gap: 8px; }
@@ -63,6 +64,7 @@
 @container shelf (max-width: 20.6em) {
   .shelf .pair { gap: 5px; }
   .shelf .pair .eat { flex-basis: 37%; justify-content: center; }
+  .eat .does small { font-size: min(calc(15 * var(--px)), max(13px, 4.6cqi)); }
   .eat .disc, .shelf .pair .nod:not(.odd) .icon { display: none; } /* The words say it all. */
   .shelf .pair .nod { flex: 1.2; text-align: center; }
   .shelf .pair .odd { font-size: calc(13 * var(--px)); }
@@ -161,4 +163,9 @@
 /* On the smallest phone, in larger text, there's room for one of them. */
 @media (max-height: 340px) and (min-width: 540px) {
   [data-size=larger] .shelved:has(.slot > .line) :is(.more, [data-look=hills] .detail) { display: none; }
+}
+/* On a small phone in larger text, the note has two lines above the shelves and nothing beside it. */
+@media (max-height: 600px) and (max-width: 345px) {
+  [data-size=larger]:not([data-look=blocks]) .shelved .slot > .line { font-size: 13px; line-height: 17px; }
+  [data-size=larger]:not([data-look=blocks]) .shelved:has(.slot > .line) header { visibility: hidden; }
 }

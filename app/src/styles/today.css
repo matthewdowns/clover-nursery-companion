@@ -142,6 +142,15 @@
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
 @container tile (max-width: 145px) { [data-size=larger] .pair .icon { display: none; } }
 .tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; white-space: nowrap; }
+/* What it was and when, where the screen is high enough */
+.beneath { display: none; white-space: nowrap; }
+.beneath::before { content: '\200b'; } /* As high while it's empty */
+@media (min-height: 740px) {
+  :root:not([data-size^=large]) .beneath { display: block; }
+  .tile h2:has(+ .beneath) { padding-bottom: 0; }
+  .tile .beneath { color: var(--tile-soft); font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.1px; padding: 0 clamp(5px, 5cqw, 9px) 6px; }
+  @container tile (max-width: 150px) { .tile .beneath span { display: none; } }
+}
 :is([data-size=larger], [data-size=large]) .tile h2 small { display: block; min-height: calc(20 * var(--px)); } /* Always below it, or a tile would get lower with "0 min". */
 .pair { position: relative; display: flex; gap: 6px; }
 .dock > .pair { gap: var(--gap); }
