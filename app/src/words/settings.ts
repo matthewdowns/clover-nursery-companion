@@ -121,7 +121,7 @@ export const how = {
 // ---- People and phones ----
 
 export const people = {
-  helpers: 'Helpers', noPhone: 'Without a phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
+  tap: 'Tap a person to change their name, phone or access', helpers: 'Helpers', noPhone: 'Without a phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
   thisPhone: 'This phone', phone: 'Phone', many: (phones: number) => `${phones} phones`, mine: (phones: number) => (phones > 1 ? `This phone and ${phones - 1} more` : 'This phone'),
   letIn: 'Add phone', code: 'Invite a helper', itsCode: 'Code', unused: 'Code not used yet', back: 'Cancel code',
   off: 'Remove phone', last: 'The last parent’s phone can’t be removed', away: 'The Clover box is offline. You can manage phones when it’s back online.',
