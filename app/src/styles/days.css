@@ -107,7 +107,7 @@
 .log { container-type: inline-size; margin: 16px 0 0; font-size: calc(17 * var(--px)); }
 .midnight { margin: 18px 0 -10px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .log button { width: 100%; min-height: 44px; padding: 7px 6px 7px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 28px minmax(0, 1fr) 20px; align-content: center; align-items: baseline; text-align: left; }
-.log button > .icon { place-self: center end; opacity: .45; }
+:is(.log, .diary) button > .icon { place-self: center end; opacity: .45; }
 .log button[data-pressed] { scale: .985; }
 .log time { text-align: right; font-size: calc(15 * var(--px)); font-variant-numeric: tabular-nums; letter-spacing: -.1px; color: var(--sheet-soft); }
 .log button > span { text-wrap: pretty; overflow-wrap: anywhere; }
@@ -194,7 +194,7 @@
 .search .chips button { flex: none; }
 .diary { container-type: inline-size; font-size: calc(17 * var(--px)); }
 .diary h3 { padding: 14px 10px 6px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
-.diary > button { width: 100%; min-height: 48px; padding: 8px 10px; display: grid; grid-template-columns: calc(52 * var(--px)) minmax(0, 1fr); align-items: baseline; border-radius: 18px; text-align: left; }
+.diary > button { width: 100%; min-height: 48px; padding: 8px 6px 8px 10px; display: grid; grid-template-columns: calc(52 * var(--px)) minmax(0, 1fr) 20px; align-items: baseline; border-radius: 18px; text-align: left; }
 .diary > button[data-pressed] { scale: .985; }
 .diary > .same { min-height: 44px; margin-top: -8px; padding: 0 10px 16px calc(10px + 52 * var(--px)); display: block; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .diary time { font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); color: var(--sheet-soft); }
@@ -206,7 +206,9 @@
 .diary h3:not(:first-child) { padding-top: 30px; }
 .diary mark { border-radius: 4px; background: color-mix(in oklab, var(--fed) 38%, transparent); color: inherit; }
 @container (max-width: 13em) {
-  .diary > button { grid-template-columns: minmax(0, 1fr); }
+  .diary > button { grid-template-columns: minmax(0, 1fr) 20px; }
+  .diary > button > :not(.icon) { grid-column: 1; }
+  .diary > button > .icon { grid-area: 1 / 2 / span 2; }
   .diary time { display: flex; align-items: baseline; gap: 8px; }
   .diary > .same { padding-left: 10px; }
 }
