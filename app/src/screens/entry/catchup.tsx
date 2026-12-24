@@ -26,7 +26,7 @@ function short(one: Entry) {
   if (one.kind === 'breast') return bothSides(one) ? say.sides : sides.short[sideOf(one) ?? 'left']
   if (one.kind === 'bottle' || one.kind === 'tube') return one.d.ml === undefined ? late.short[one.kind] : amount(one.d.ml, local.value)
   if (one.kind === 'diaper') return one.d.what && one.d.what !== 'unknown' ? say.put[one.d.what] : kindWords('diaper')
-  return <Icon name={things.find(({ kind }) => kind === one.kind)?.icon ?? 'star'} size={20} />
+  return <Icon name={things.find(({ kind }) => kind === one.kind)?.icon ?? (one.end === undefined && !one.running ? 'tag' : 'own')} size={20} />
 }
 
 export function CatchUp({ id }: { id: string }) {
@@ -88,14 +88,14 @@ export function CatchUp({ id }: { id: string }) {
         <>
           {wrong && <p class="wrong" role="alert">{wrong}</p>}
           <div class="there">
-            {from !== undefined ? <p>{say.until(clockTime(from, local.value))}</p> : on === undefined ? <p>{say.when}</p> : <b>{say.at(clockTime(on, local.value))}</b>}
+            {from !== undefined ? <p>{say.until(clockTime(from, local.value))}</p> : on === undefined ? <p>{say.when}</p> : <b>{(!inside.length ? say.at : inside.some((one) => [...added.current.values()].some(({ id }) => id === one.id)) ? say.now : say.has)(clockTime(on, local.value))}</b>}
             {from === undefined && inside.map((one) => <button key={one.id} class={tone(one)} onClick={() => open(`entry/${one.id}`)}>{plain(headline(one, time, local.value))}<Icon name="later" size={16} width={2.4} /></button>)}
           </div>
           <div class="palettes">
             <div class="palette" inert={from !== undefined}>
               {kinds.map((what) => (
                 <button
-                  key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={added.current.has(`${what} ${on}`)}
+                  key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={added.current.has(`${numberInView.value} ${what} ${on}`)}
                   onClick={() => (what === 'sleep' ? setFrom(on) : void put(what, on!))}
                 >{say.put[what]}</button>
               ))}

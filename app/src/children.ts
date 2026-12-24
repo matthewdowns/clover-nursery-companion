@@ -1,5 +1,5 @@
 // More than one child: whose something is, and who stands where. With one child, none of this shows anywhere.
-import { computed, effect, untracked } from '@preact/signals'
+import { computed, effect, signal, untracked } from '@preact/signals'
 import { childrenOf, isFeed, membersOf, type Child, type Entry, type Kind, type NewEntry, type Outcome } from './core/index.ts'
 import { alike, isOpen, sideBeside, youngest } from './day/children.ts'
 import { during, isFamilys, nextSide, ofUsAll } from './day/log.ts'
@@ -75,6 +75,7 @@ export const forThem = (number: number, act: () => unknown) => () => {
 // Today, and their page has a switch of its own.
 export const comeBackToShelves = () => effect(() => {
   const { tab, over } = place.value
+  if (!over.length) forAllOfThem.value = false
   if (!several.value || may.value || tab !== 'today' || over.length || columns.value > 1) return
   const those = shelves.value.length ? shelves.value : children.value.filter((one) => one.number && !one.born)
   if (!those.length || those.some((one) => one.number === numberInView.value)) return
@@ -92,6 +93,12 @@ export const sameChild = (one: Entry) => (several.value && !isFamilys(one) ? { c
 // Both of them had it at once. At the breast each has a side, and what's still going ends for each of them on its own.
 const shared = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'sleep', 'bath', 'tummy', 'note', 'custom', 'photo', 'first'])
 export const canBeBoth = (one: Entry) => childrenOf(one).length > 1 || isFamilys(one) || (shared.has(one.kind) && !one.running)
+
+// What's logged next can be both's from the start. A page with that choice says so, and once it's closed the choice is over.
+export const forAllOfThem = signal(false)
+const isForAll = (kind: Kind) => several.value && forAllOfThem.value && shared.has(kind)
+export const asChosen = (kind: Kind) => (isForAll(kind) ? { child: children.value.map((one) => one.number) } : {})
+export const nameChosen = (kind: Kind) => (isForAll(kind) ? names.value : nameInView.value)
 
 // It was somebody else's all along. Only one feed and one sleep can run for each child, so if theirs is running as well,
 // the two trade places.

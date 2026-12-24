@@ -50,13 +50,13 @@ export function More() {
         </button>
       )}
     >
-      <InView />
+      <InView both={!older} />
       <div class="also kinds">
         {shown.map((one) => <Tile key={one.kind} {...one} tap={tapOf(one)} />)}
         {!expecting.value && !off.value.has('growth') && <Tile icon="growth" tone="changed" tap={{ name: openNames.growth, sheet: 'growth/new' }} />}
         {older && daily.map(({ kind, icon, tone, name, act }) => !off.value.has(kind) && <button key={name} class={tone} onClick={act}><Icon name={icon} size={26} />{name}</button>)}
         {!expecting.value && !older && cries.value && <Tile icon="cry" tone="slept" tap={cried ? ownTapOf(cried) : { name: ownTap(crying, true, false), act: () => void cry() }} />}
-        {own.map((one) => <Tile key={one.id} icon="own" tone="slept" tap={ownTapOf(one)} />)}
+        {own.map((one) => <Tile key={one.id} icon={one.timed ? 'own' : 'tag'} tone="slept" tap={ownTapOf(one)} />)}
       </div>
       <div class="also">
         {!expecting.value && <button onClick={() => swap('past')}><Icon name="past" size={24} />{more.earlier}</button>}

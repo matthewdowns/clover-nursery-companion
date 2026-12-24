@@ -1,7 +1,7 @@
 // A feed, a diaper or a sleep that nobody logged while it happened. It's an entry that's made here, and kept when it's right.
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { nextSideFor, numberInView } from '../../children.ts'
+import { asChosen, canBeBoth, nameChosen, nextSideFor, numberInView, several } from '../../children.ts'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { family, local, log, now, off } from '../../state.ts'
@@ -65,7 +65,7 @@ export function Past() {
   ]
   if (!one) return (
     <Sheet kind="entry" title={late.what}>
-      <InView />
+      <InView both />
       <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${toneOf(what)}`} onClick={(e) => { rest(e.currentTarget); draft.value = make(what) }}>{late.whats[what]}</button>)}</div>
       <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
@@ -80,16 +80,16 @@ export function Past() {
   const same = whats.filter((what) => toneOf(what) === tone)
   const save = async () => {
     const { kind, d, assumed } = one
-    const done = await other({ kind, at, ...(end === undefined ? {} : { end }), d, ...(assumed?.length ? { assumed } : {}) } as NewEntry)
+    const done = await other({ kind, at, ...(end === undefined ? {} : { end }), d, ...(assumed?.length ? { assumed } : {}), ...asChosen(kind) } as NewEntry)
     if (done.ok) shut()
   }
   return (
     <Sheet
       kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} />}
-      foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
+      foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value), several.value ? nameChosen(one.kind) : '')}</button>}
     >
       <div class="its">
-        <InView />
+        <InView both={canBeBoth(one)} />
         {same.length > 1 && (
           <fieldset class="choice">
             <legend>{diaper.what}</legend>

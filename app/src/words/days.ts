@@ -97,7 +97,7 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
     case 'tube': return [feedWords(one, now, local), milkWords(one)]
     case 'sleep': {
       const time = one.running || one.end !== undefined ? long(minutesOf(one, now)) : ''
-      return [one.running ? `Asleep, ${time} so far` : `Slept ${time}`.trim(), [one.end !== undefined && `until ${clockTime(one.end, local)}`, one.d.place].filter(Boolean).join(', ')]
+      return [one.running ? `Asleep, ${time} so far` : `Slept ${time}`.trim(), [one.end !== undefined && `until\u00a0${clockTime(one.end, local)}`, one.d.place].filter(Boolean).join(', ')]
     }
     case 'diaper': return [diaperWords(one), more]
     case 'note': return ['', one.d.question ? title(one) : '']

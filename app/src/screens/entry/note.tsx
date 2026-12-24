@@ -1,7 +1,7 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { nameInView, several, whose } from '../../children.ts'
+import { asChosen, nameChosen, several, whose } from '../../children.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
@@ -24,12 +24,10 @@ interface Marked {
 }
 export function Marks({ question = false, pinned = false, set }: Marked) {
   return (
-    <div class="chips">
-      <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="star" size={20} />{note.doctor}</button>
-      {/* A helper has no Today to pin it to. */}
-      {!may.value && (
-        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{pinned ? note.pinned : note.pin}</button>
-      )}
+    <div class="chips tall">
+      {/* A helper has no More to find it in, and no Today to pin it to. */}
+      <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="question" size={22} /><span>{note.doctor}{!may.value && <small>{note.asks}</small>}</span></button>
+      {!may.value && <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={22} /><span>{pinned ? note.pinned : note.pin}<small>{note.stays}</small></span></button>}
     </div>
   )
 }
@@ -44,18 +42,17 @@ export function NoteSheet() {
   const { words, question, pinned } = started.value
   useEffect(() => void (may.value || askWho()), [])
   const save = async () => {
-    const done = await other({ kind: 'note', note: words.trim(), d: { ...(question ? { question } : {}), ...(pinned ? { pinned } : {}) } })
+    const done = await other({ kind: 'note', note: words.trim(), d: { ...(question ? { question } : {}), ...(pinned ? { pinned } : {}) }, ...asChosen('note') })
     if (!done.ok) return
     started.value = blank
     shut()
   }
   return (
-    <Sheet kind="entry written" title={note.title} foot={<button class="wide chief" disabled={!words.trim()} onClick={() => void save()}>{note.save}</button>}>
-      <InView />
+    <Sheet kind="entry written" title={note.title} foot={<button class="wide chief" disabled={!words.trim()} onClick={() => void save()}>{forOne(note.save, several.value ? nameChosen('note') : '')}</button>}>
+      <InView both />
       <div class={paper(words)}><Field name={note.title} value={words} hint={note.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
-      {!may.value && <p class="aside">{note.asks}</p>}
-      <p class="aside">{note.seen((may.value ? contacts.value.parents : known.value ? others.value : []).flatMap(({ name }) => name || []))}</p>
+      <p class="aside">{note.seen((may.value ? contacts.value.parents : known.value ? others.value : []).flatMap(({ name }) => name || []), pinned)}</p>
     </Sheet>
   )
 }
@@ -75,14 +72,14 @@ export function CustomSheet({ id }: { id: string }) {
   const [typed, press] = useTyped(/^\d{0,5}(\.\d?)?$/)
   if (!item) return <Sheet title={lost.title}><p class="aside">{lost.gone}</p></Sheet>
   const save = async (value: number) => {
-    const done = await (is ? clover.edit(id, { d: { value } }) : other({ kind: 'custom', d: { what, value } }))
+    const done = await (is ? clover.edit(id, { d: { value } }) : other({ kind: 'custom', d: { what, value }, ...asChosen('custom') }))
     if (done.ok) shut()
   }
   const value = typed ? Number(typed) : undefined
   const before = lately(what)
   const much = (one: number) => `${one} ${item.unit ?? ''}`.trim()
   return (
-    <Sheet kind="clock" title={forOne(is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : item.name, several.value ? (is ? whose(is) : nameInView.value) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : amountAsk.save(much(value))}</button>}>
+    <Sheet kind="clock" title={forOne(is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : item.name, several.value ? (is ? whose(is) : nameChosen('custom')) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : amountAsk.save(much(value))}</button>}>
       <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? 0}</span>} <small>{item.unit}</small></p>
       {before.length > 0 && (
         <fieldset class={typed ? 'lately gone' : 'lately'}>

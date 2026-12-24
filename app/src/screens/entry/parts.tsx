@@ -2,13 +2,13 @@
 import { useState } from 'preact/hooks'
 import { logWith, nameWith } from '../../children.ts'
 import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
-import { entries, family, local, may, nameOf } from '../../state.ts'
+import { entries, family, local, nameOf } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { rest as pause } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { amount } from '../../words/entries.ts'
-import { diaper, milk, note, otherBottle, rest, sideName, solids, told } from '../../words/entry.ts'
+import { diaper, milk, otherBottle, rest, sideName, solids, told } from '../../words/entry.ts'
 import { coloursWorthACall, diaperCard, reaction, worthACall } from '../../words/health.ts'
 import { HealthCard, HealthLine } from '../care/told.tsx'
 import { mostIn } from '../feed.tsx'
@@ -150,7 +150,6 @@ function Words({ entry, edit }: Its<'note'>) {
     <>
       <div class={paper(entry.note ?? '')}><Field name={rest.note} value={entry.note ?? ''} long onSave={(words) => edit({ note: words || null })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => edit({ d: { [mark]: on || null } })} />
-      {!may.value && <p class="note">{note.asks}</p>}
     </>
   )
 }

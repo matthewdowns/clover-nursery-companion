@@ -1,4 +1,5 @@
 // What there is to log besides feeds, diapers and sleep. More shows all of it, and Today what the family chose.
+import { asChosen } from '../children.ts'
 import type { Kind, NewEntry } from '../core/index.ts'
 import { canChange, type items, log } from '../state.ts'
 import type { IconName } from '../ui/icons.tsx'
@@ -37,11 +38,11 @@ const going = (kind: Kind, what?: string) => log.value.others.find((one) => one.
 export function tapOf({ kind, sheet, entry }: Thing): Tap {
   if (sheet) return { name: openNames[kind as keyof typeof openNames], sheet }
   const [one, name] = [going(kind), kind as keyof typeof tapNames]
-  return one ? { name: endNames[name], act: () => void stop(one) } : { name: tapNames[name], act: () => void other(entry!) }
+  return one ? { name: endNames[name], act: () => void stop(one) } : { name: tapNames[name], act: () => void other({ ...entry!, ...asChosen(entry!.kind) }) }
 }
 
 export function ownTapOf({ id, name, unit, timed }: (typeof items.value)[number]): Tap {
   if (unit) return { name: ownOpen(name), sheet: `custom/${id}` }
   const one = timed ? going('custom', id) : undefined
-  return { name: ownTap(name, !!timed, !!one), act: () => void (one ? stop(one) : other({ kind: 'custom', d: { what: id }, ...(timed ? { running: true } : {}) })) }
+  return { name: ownTap(name, !!timed, !!one), act: () => void (one ? stop(one) : other({ kind: 'custom', d: { what: id }, ...asChosen('custom'), ...(timed ? { running: true } : {}) })) }
 }

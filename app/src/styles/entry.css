@@ -201,6 +201,8 @@
 .foods button { min-height: 56px !important; border-radius: 28px !important; padding: 0 20px !important; font-size: calc(18 * var(--px)) !important; }
 :where(.entry) .first { padding: 0 10px; font-weight: 600; }
 .paper label { position: absolute; opacity: 0; }
+.entry .tall button { min-height: 56px; padding: 7px 20px 9px 15px; gap: 11px; border-radius: 28px; text-align: left; }
+.entry .tall small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
 .paper .field textarea { padding: 4px 10px; background: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
 .paper .field textarea:focus { outline: none; }
 .paper.small .field textarea { font: 500 calc(20 * var(--px))/1.4 var(--font); letter-spacing: 0; }

@@ -3,7 +3,7 @@ import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side
 import { bothSides, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, titleInside, upper, weight } from './entries.ts'
 import { endNames, ownTap } from './more.ts'
-import { together } from './children.ts'
+import { forOne, together } from './children.ts'
 import { ago, clockTime, long, longDate, since, spanWords, tied, when, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
 
@@ -99,7 +99,7 @@ export const late = {
   },
   short: { left: 'Left side', right: 'Right side', both: 'Both sides', bottle: 'Bottle', tube: 'Tube', wet: 'Wet', dirty: 'Dirty', mixed: 'Wet and dirty', sleep: 'Sleep' },
   drag: 'Drag to set the time', marks: { fed: 'Feed', changed: 'Diaper', slept: 'Sleep' },
-  save: ({ kind }: Entry, time: string) => `Save ${kind === 'breast' ? 'feed' : lower(kindWords(kind))}, ${time}`,
+  save: ({ kind }: Entry, time: string, name = '') => `Save ${forOne(kind === 'breast' ? 'feed' : lower(kindWords(kind)), name)}, ${time}`,
   lengths: { feed: [5, 10, 20, 30], sleep: [30, 60, 90, 120] },
 }
 
@@ -159,15 +159,16 @@ export const solids = {
 // ---- A note, and a number of one's own ----
 
 export const note = {
-  title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: 'Pin to Today', pinned: 'Pinned to Today', save: 'Save note',
-  asks: 'Questions for the doctor are listed in More',
-  seen: (names: readonly string[]) => names.length > 0 && `${together(names)} ${names.length > 1 ? 'see' : 'sees'} this too`,
+  title: 'Note', hint: 'Add a note', save: 'Save note',
+  doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to Today', pinned: 'Pinned to Today', stays: 'Stays until someone unpins it',
+  // Days has every note, and Today the pinned ones.
+  seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this on Today when they open Clover` : 'can read this in Days'}`,
 }
 
 // ---- Several at once ----
 
 export const catchUp = {
-  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time', at: (time: string) => `Add at ${time}`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel',
+  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time', at: (time: string) => `Add at ${time}`, has: (time: string) => `At ${time}:`, now: (time: string) => `Added at ${time}:`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel',
   put: { left: 'Left side', right: 'Right side', bottle: 'Bottle', tube: 'Tube', sleep: 'Sleep', wet: 'Wet', dirty: 'Dirty', both: 'Wet + dirty' },
   sides: 'L + R', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
 }

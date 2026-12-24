@@ -107,6 +107,52 @@ describe('With twins', { concurrency: 4 }, () => {
   }))
 })
 
+describe('Both twins', { concurrency: 4 }, () => {
+  const children = (page: Page, kind: Kind) => logged(page, kind).then((all) => all.map(({ child }) => child))
+
+  test('can be chosen for a new note, which says so', () => visit(phone, async (page) => {
+    await open(page, 'note', 'twins')
+    await sheet(page).getByRole('textbox').fill('Both slept in the car')
+    await turn(page, 'Wren and Lark')
+    await button(page, 'Save note for Wren and Lark').tap()
+    await page.waitForTimeout(500)
+    assert.deepEqual(await children(page, 'note'), ['1,2'])
+  }))
+
+  test('can be chosen on More for a bath, and for a timer that ends for each', () => visit(phone, async (page) => {
+    await open(page, 'more', 'twins')
+    await turn(page, 'Wren and Lark')
+    await button(page, 'Log bath').tap()
+    await page.waitForTimeout(500)
+    assert.deepEqual(await children(page, 'bath'), ['1,2'])
+    await page.evaluate(() => { location.hash = '#/more' })
+    await calm(page)
+    assert.equal(await sheet(page).getByRole('radio', { name: 'Wren and Lark' }).isChecked(), false) // The choice was for that one.
+    await turn(page, 'Wren and Lark')
+    await button(page, 'Start tummy time').tap()
+    await page.waitForTimeout(500)
+    assert.deepEqual(await children(page, 'tummy'), ['1,2'])
+  }))
+
+  test('are kept for a past diaper, and a feed at the breast is for one', () => visit(phone, async (page) => {
+    await open(page, 'past', 'twins')
+    await turn(page, 'Wren and Lark')
+    await button(page, 'Wet diaper').tap()
+    await calm(page)
+    await button(page, /^Save diaper for Wren and Lark, /).tap()
+    await page.waitForTimeout(500)
+    assert.deepEqual(await children(page, 'diaper'), ['1,2'])
+    await page.evaluate(() => { location.hash = '#/past' })
+    await calm(page)
+    await turn(page, 'Lark')
+    await turn(page, 'Wren and Lark')
+    await button(page, 'Feed, left side').tap()
+    await calm(page)
+    await button(page, /^Save feed for Lark, /).waitFor()
+    assert.equal(await sheet(page).getByRole('radio', { name: 'Wren and Lark' }).count(), 0)
+  }))
+})
+
 describe('How much was in the bottle', { concurrency: 4 }, () => {
   const newest = (page: Page) => page.evaluate(() => {
     const all = [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)

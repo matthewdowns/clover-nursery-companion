@@ -297,8 +297,9 @@ test('a button that saves says how much, or what and when', () => {
   for (const words of [feedAsk.bottle, feedAsk.tube]) assert.match(words, /^Log /)
 })
 
-test('a note says who else sees it', () => {
-  assert.deepEqual([note.seen(['Ash']), note.seen(['Jo', 'Ash']), note.seen([])], ['Ash sees this too', 'Jo and Ash see this too', false])
+test('a note says who else sees it, and where', () => {
+  assert.deepEqual([note.seen(['Ash'], false), note.seen(['Jo', 'Ash'], false), note.seen([], true)], ['Ash can read this in Days', 'Jo and Ash can read this in Days', false])
+  assert.deepEqual([note.seen(['Ash'], true), note.seen(['Jo', 'Ash'], true)], ['Ash sees this on Today when they open Clover', 'Jo and Ash see this on Today when they open Clover'])
 })
 
 test('an hour and a half is short beside the other lengths', () => {
