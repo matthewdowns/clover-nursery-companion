@@ -15,8 +15,9 @@ class Stcc4 : public PartDriver {
   explicit Stcc4(StateStore& store) : store_(store) {}
 
   void turn(Bus& bus, uint32_t now) override;
-  // Added to the temperature shown, for the warmth of the board itself. Relative humidity follows it.
-  void setOffset(float celsius) { offset_ = celsius; }
+  // Added to the temperature shown, for the warmth of the board itself. Relative humidity follows it. The last reading
+  // changes at once: whoever compares it with another thermometer is looking.
+  void setOffset(float celsius);
   // Thinner air changes what it measures, so it's told the air pressure at the family's altitude.
   void setAltitude(int32_t metres);
   // The latest temperature and humidity at the sensor, if fresh. The SGP41 corrects its readings

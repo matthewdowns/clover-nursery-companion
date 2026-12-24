@@ -91,6 +91,16 @@ void Stcc4::turn(Bus& bus, uint32_t now) {
   }
 }
 
+void Stcc4::setOffset(float celsius) {
+  if (celsius == offset_) return;
+  offset_ = celsius;
+  store_.update([&](Readings& readings) {
+    if (readings.temperature.quality == Quality::Missing) return;
+    readings.temperature.value = celsius_ + offset_;
+    readings.humidity.value = humidityAt(humidity_, celsius_, celsius_ + offset_);
+  });
+}
+
 void Stcc4::setAltitude(int32_t metres) {
   const uint16_t pressure = pressureAt(metres);
   if (pressure == pressure_) return;

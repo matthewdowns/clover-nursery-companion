@@ -110,6 +110,24 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await kept(page, 'howTo'), before)
   }))
 
+  test('another thermometer puts Clover’s right, and its own can come back', () => visit(phone, async (page) => {
+    await open(page, 'settings/lights')
+    const offset = () => page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC)
+    const other = sheet(page).getByLabel('What the other thermometer says')
+    const write = async (words: string) => { await other.fill(words); await other.press('Enter') }
+    await says(page, /^Clover says 71\.2.°F\. If the other one is right/)
+    await write('69.5')
+    await says(page, /^Clover says 69\.4.°F\. 1\.8.°F is taken off what its sensor reads\.$/)
+    assert.equal(await offset(), -1)
+    assert.equal(await other.inputValue(), '') // It isn't what Clover says, so it doesn't stay.
+    await write('20') // Somebody with a thermometer in °C
+    await says(page, 'That can’t be right, so this is how it was.')
+    assert.equal(await offset(), -1)
+    await tap(page, 'Go by Clover’s sensor')
+    await says(page, /^Clover says 71\.2.°F\. If/)
+    assert.equal(await offset(), 0)
+  }))
+
   // Many people tap everything twice, and by then something else may lie under the finger.
   const taps = async (page: Page, name: string | RegExp, times: number, apart = 150) => {
     const button = sheet(page).getByRole('button', { name }).first()

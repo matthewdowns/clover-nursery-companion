@@ -166,7 +166,16 @@ export const lights = {
   without: 'This Clover has no lights', with: 'It has lights after all',
   hangs: 'Clover hangs', sea: 'above the sea.', high: 'How high it is', highWhy: 'Air is thinner higher up, and the CO₂ reading needs to know.',
   likes: 'You like the room between', and: 'and', coolest: 'At least', warmest: 'At most',
+  beside: 'A thermometer beside Clover says', other: 'What the other thermometer says', own: 'Go by Clover’s sensor',
 } as const
+// What Clover says now, and how far its own thermometer was put right
+export function besideSay(celsius: number, offset: number, { units }: Pick<Local, 'units'>): string {
+  const isF = units.temperature === 'F'
+  const degrees = (is: number) => `${Math.round(is * 10) / 10}\u00a0°${units.temperature}`
+  const says = `Clover says ${degrees(isF ? celsius * 1.8 + 32 : celsius)}`
+  const by = degrees(Math.abs(isF ? offset * 1.8 : offset))
+  return offset ? `${says}. ${by} is ${offset < 0 ? 'taken off' : 'added to'} what its sensor reads.` : `${says}. If the other one is right, write down what it says.`
+}
 
 // ---- Keys for other things ----
 

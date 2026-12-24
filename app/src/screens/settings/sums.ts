@@ -16,6 +16,9 @@ export function inFeet(meters: number): number {
 export const inF = (celsius: number) => Math.round(celsius * 1.8 + 32)
 export const inC = (fahrenheit: number) => Math.round((fahrenheit - 32) / 0.18) / 10
 
+// What Clover adds to its thermometer, once another one beside it says `other`. It keeps tenths of a degree Celsius.
+export const offsetFor = (offset: number, says: number, other: number) => Math.round((offset + other - says) * 10) / 10
+
 // Hours after noon, so that a night is in one piece, and where quiet hours lie in such a day
 export const afterNoon = (minutes: number) => ((minutes + 720) % 1440) / 60
 export function quietIn(from: number, to: number): [from: number, to: number][] {
