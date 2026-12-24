@@ -140,7 +140,7 @@
 .signs .graph-mark { --panel: var(--sheet); --dot: var(--sheet-soft); }
 
 /* Where backgrounds are left out: on paper, as in the Book, and in a phone's own high contrast */
-@media print, (forced-colors: active) { .graph { --panel: Canvas !important; --panel-ink: CanvasText !important; --trace: CanvasText !important; --dot: CanvasText !important; --land-top: .35 !important; --land-foot: .05 !important; } }
+@media print, (forced-colors: active) { .graph, .signs .graph-mark { --panel: Canvas !important; --panel-ink: CanvasText !important; --trace: CanvasText !important; --dot: CanvasText !important; --land-top: .35 !important; --land-foot: .05 !important; } .signs { color: CanvasText; } }
 
 /* Three numbers on one pad */
 .care .sizes div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2px; padding-left: 10px; }

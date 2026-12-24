@@ -46,7 +46,7 @@
 .spread h2 button { min-height: 44px; text-align: inherit; }
 .spread h2 .icon { display: inline-block; margin-left: .1em; vertical-align: -.02em; opacity: .7; }
 .spread header { padding: 0 var(--gutter); }
-.spread header p { margin-top: 4px; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--sheet-soft); }
+.spread header p { margin-top: 4px; text-wrap: balance; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--sheet-soft); }
 
 /* What was put on it */
 .keeps { max-width: 620px; padding: 0 var(--gutter); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -172,6 +172,6 @@ body > .bound .front h1 { margin: 26mm 0 0; font-size: min(200pt, 1040pt / var(-
 .bound :is(figcaption, small) { display: block; margin-top: 1.5mm; font-size: 10.5pt; line-height: 1.35; }
 .bound .grown { --px: 1.35px; }
 .bound .grown .graph { width: auto !important; }
-.bound .grown svg { width: 100%; height: auto; }
+.bound .grown .graph svg { width: 100%; height: auto; }
 .bound .grown svg * { animation: none; }
 .bound .grown .land { fill: color-mix(in srgb, var(--land) 26%, #fff); mask: none; } /* Safari can't print it fading. */

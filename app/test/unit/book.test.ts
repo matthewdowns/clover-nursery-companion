@@ -10,7 +10,7 @@ import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { book, came, dates, dedicationHint, each, fileName, gladly, lineFor, monthTitle, noPicture, photosElsewhere, pictureOf, posterOf, reads, writtenBy } from '../../src/words/book.ts'
+import { book, came, dates, dedicationHint, each, fileName, gladly, justOver, lineFor, monthTitle, noPicture, photosElsewhere, pictureOf, posterOf, reads, writtenBy } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -301,6 +301,7 @@ test('a note says whose words it is, and a page without a picture says why', () 
   assert.equal(lineFor(3, 'Ash'), 'Note for month 3, by Ash')
   assert.equal(writtenBy('Ash'), 'Written by Ash')
   assert.equal(writtenBy(''), '')
+  assert.equal(justOver(3), 'Month 3 is over. Add a note?')
   assert.equal(noPicture(2), 'No feeds or sleep were logged in month 2, so there’s\u00a0no\u00a0picture')
   assert.equal(noPicture('day'), 'No feeds or sleep were logged on this day, so there’s\u00a0no\u00a0picture')
   assert.equal(noPicture(), 'No feeds or sleep were logged, so there’s\u00a0no\u00a0picture')

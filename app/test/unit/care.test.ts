@@ -290,6 +290,17 @@ test('a graph has the family’s own points and nothing else', () => {
   assert.equal(care.sizesLine({ lengthMm: 571.5 }, us).replaceAll('\u00a0', ' '), 'length 22.5 in')
 })
 
+test('a weight says how old they were, when and where, and its graph says what it shows', () => {
+  const [home, visit, birth] = (['2026-12-18', '2026-12-04', '2026-10-05'] as const).map((day, i) => ({ id: day, at: at(`${day}T18:00Z`), value: 4900, home: !i, where: i === 2 ? undefined : i ? 'visit' as const : 'home' as const }))
+  const wren = { born: '2026-10-05', due: null }
+  const say = (one: typeof home, when = '2026-12-22') => care.pointWords(one!, wren, at(`${when}T18:00Z`), us).replaceAll('\u00a0', ' ')
+  assert.equal(say(home), 'At 10 weeks, Dec 18, at home')
+  assert.equal(say(visit), 'At 8 weeks, Dec 4, at the doctor')
+  assert.equal(say(birth), 'At birth, Oct 5')
+  assert.equal(say(home, '2028-01-05'), 'At 10 weeks, December 18, 2026, at home', 'a year later the year is said')
+  assert.equal(care.byAge.head, 'Head size by age')
+})
+
 test('round lines beside the points, and a small change never fills the graph', () => {
   const scale = (values: number[], measure: Measure, units = american) => scaleOf(values.map((value, i) => ({ id: String(i), at: i, value, home: false })), measure, units)
   assert.deepEqual(scale([3345, 3150, 3430, 3900, 4900], 'weight').marks.map((one) => one.text), ['8 lb', '10 lb'])

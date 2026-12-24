@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks'
 import { child, family, keep, night, recall } from '../../state.ts'
 import { open } from '../../ui/route.ts'
-import { book, closingLine } from '../../words/book.ts'
+import { book, justOver } from '../../words/book.ts'
 import { today } from '../days/model.ts'
 import { insideOf, months } from './months.ts'
 import type { Month } from './pages.ts'
@@ -24,7 +24,7 @@ export function Asks({ month }: { month: Month }) {
   if (!on || insideOf(month).lines.length) return null
   return (
     <div class="closing">
-      <p class="verse">{closingLine(month.n)}</p>
+      <p class="verse">{justOver(month.n)}</p>
       <div class="pair-up">
         <button class="wide" onClick={() => open(`month/${month.n}/line`)}>{book.write}</button>
         <button class="wide" onClick={() => setOn(false)}>{book.notNow}</button>

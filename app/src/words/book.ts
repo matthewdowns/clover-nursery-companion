@@ -41,6 +41,7 @@ export const photosElsewhere = (n: number, name: string) => `${n} more ${n > 1 ?
 export const lineFor = (n: number, by = '') => (n ? `Note for month ${n}${by && `, by ${by}`}` : '')
 export const writtenBy = (name: string) => name && `Written by ${name}`
 export const closingLine = (n: number) => `Add a note for month ${n}`
+export const justOver = (n: number) => `Month ${n} is over. Add a note?` // The Book opened there by itself.
 export const came = (name: string, day: string, time: string) => `${name ? `${name} was born` : 'Born'} on ${day}${time && ` at ${time}`}`
 export const drawing = (n: number, all: number) => `Preparing page ${n} of ${all}`
 export const posterOf = (name: string, title: string, when: string) => `${[name, title, when].filter(Boolean).join(', ')}, as a picture`

@@ -697,8 +697,8 @@ An insight is a fact from this family's own log, with how much it rests on.
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
 - Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
-- Home and visit weights have different marks and separate lines, because scales differ.
-- A tap on a point, or the arrow keys, puts its number above the graph. *Show list* opens any of them, to edit or delete it.
+- Home and visit weights have different marks and separate lines, because scales differ. The key under the graph says what it shows: "Weight by age", "At the doctor", "At home". It's on paper too, in the printed Book.
+- A tap on a point, or the arrow keys, puts its number above the graph, with "At 10 weeks, Dec 18, at home". *Show list* opens any of them, to edit or delete it.
 - "Weight percentile from your doctor" is optional text beside the point. With several measures it's of the first one, and it stands only with that one.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
@@ -739,7 +739,7 @@ A day without a feed or a sleep is left out. The key is on each month and at the
 | **First year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed Book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
-**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). Under its picture it asks for one thing, "Add a note for month 3", with *Add note* and *Not now*. It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. It isn't asked again, and the next time the page has its ruled line like any other.
+**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). Under its picture it says why, "Month 3 is over. Add a note?", with *Add note* and *Not now*. It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. It isn't asked again, and the next time the page has its ruled line like any other.
 
 | When | What the Book shows |
 | --- | --- |
@@ -820,7 +820,7 @@ With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms
 6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. It plays at most the last 12 hours. The buttons work from the first moment.
 7. **Last night.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Last night: 2 feeds and 1 diaper". If only the other parent was up, it's "Last night, logged by Ash: 2 feeds and 1 diaper", at most once a week. The page behind it then ends with *Send a heart*.
 8. **Dusk and first light.** *The day's two edges.* When night begins with the app open and idle for 10 s, the colours sink to black over 4 s and the buttons grow. A touch finishes it, and an app opened at night opens already dark. On the first open after quiet hours, the colours come back over 1.2 s.
-9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "Add a note for month 3?" *Not now* is equal in size, and it's never asked again.
+9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "Month 3 is over. Add a note?" *Not now* is equal in size, and it's never asked again.
 
 ## Design
 

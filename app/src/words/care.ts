@@ -83,7 +83,8 @@ export const earlier = 'Earlier'
 
 export const growth = 'Growth'
 export const sizeWords: Record<Measure, string> = { weight: 'Weight', length: 'Length', head: 'Head' }
-export const atVisit = 'At a visit'
+export const byAge: Record<Measure, string> = { weight: 'Weight by age', length: 'Length by age', head: 'Head size by age' }
+export const atVisit = 'At the doctor'
 export const atHome = 'At home'
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
@@ -102,14 +103,15 @@ function oldAt(whose: Whose, at: number, local: Local): string {
   if (!whose?.born) return ''
   const { born, due } = whose
   const { days } = ageAt(born, at, local)
-  return days < 0 ? '' : days ? fullAge({ born, due }, at, local) : 'At birth'
+  return days < 0 ? '' : days ? `At ${fullAge({ born, due }, at, local)}` : 'At birth'
 }
 const whole = (words: string) => words.replaceAll(' ', '\u00a0') // On one line
 export const dateNear = (at: number, now: number, local: Local) => (Math.abs(now - at) < 300 * 86400 ? shortDate(at, local) : fullDate(at, local))
-const placeOf = (one: Point) => (one.where === 'home' ? 'at home' : one.where === 'visit' ? 'at a visit' : '')
-export const pointWords = (one: Point, whose: Whose, local: Local) =>
-  [oldAt(whose, one.at, local), whole(fullDate(one.at, local)), placeOf(one)].filter(Boolean).join(', ')
-export const readPoint = (one: Point, measure: Measure, whose: Whose, local: Local) => `${sizeOf(one.value, measure, local)}. ${pointWords(one, whose, local)}`
+const placeOf = (one: Point) => (one.where === 'home' ? 'at home' : one.where === 'visit' ? 'at the doctor' : '')
+// "At 10 weeks, Dec 18, at home"
+export const pointWords = (one: Point, whose: Whose, now: number, local: Local) =>
+  [oldAt(whose, one.at, local), whole(dateNear(one.at, now, local)), whole(placeOf(one))].filter(Boolean).join(', ')
+export const readPoint = (one: Point, measure: Measure, whose: Whose, now: number, local: Local) => `${sizeOf(one.value, measure, local)}. ${pointWords(one, whose, now, local)}`
 export function graphLabel(measure: Measure, points: readonly Point[], local: Local): string {
   const [first, last] = [points[0]!, points.at(-1)!]
   const say = (one: Point) => `${sizeOf(one.value, measure, local)} on ${fullDate(one.at, local)}`
