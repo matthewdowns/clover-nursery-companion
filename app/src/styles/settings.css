@@ -1,5 +1,5 @@
 /* Settings, as the last page of a notebook: small printed words, and what the family chose in large letters on dotted lines */
-.sheet.settings { --written: 26; --dots: color-mix(in srgb, currentColor 38%, transparent); }
+.sheet.settings { --written: 26; --dots: color-mix(in srgb, var(--sheet-ink) 51%, var(--sheet)); }
 [data-look=hills] .sheet.settings { --written: 31; }
 .sheet.settings > .body { padding: 4px 24px calc(28px + var(--bottom)); }
 .sheet.settings > .body:has(+ .foot) { padding-bottom: 14px; }
@@ -62,8 +62,8 @@
 .settings .say > small { display: block; font: 500 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; opacity: .72; }
 .settings :is(.say > span, .at) { white-space: nowrap; }
 .settings .digits-in { width: calc(var(--letters) * .6em); min-width: 44px; padding: 0; text-align: center; border-bottom: 2px dotted var(--dots); border-radius: 0; font: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; }
-.settings .field :is(input, textarea) { padding: 1px 0 9px; min-height: 44px; border-radius: 0; background: none; border-bottom: 2px dotted var(--dots); }
-.settings :is(.field :is(input, textarea), .digits-in):focus { outline: none; border-bottom: 2px solid var(--chief); }
+.settings .field :is(input, textarea) { padding: 1px 0 9px; min-height: 44px; border-radius: 0; background: none; box-shadow: none; border-bottom: 2px dotted var(--dots); }
+.settings :is(.field :is(input, textarea), .digits-in):focus { outline-color: transparent; border-bottom: 2px solid; box-shadow: 0 1px; }
 .settings .field textarea { font: 500 calc(17 * var(--px))/calc(25 * var(--px)) var(--font); letter-spacing: -.1px; }
 
 /* A long name in smaller letters, so that all of it can be read */
@@ -124,7 +124,7 @@
 /* What we track: as More shows it, with a dotted place for what's off */
 .settings .kinds label { position: relative; min-height: 78px; padding: 8px 2px 7px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); border: 2px dotted var(--dots); background: none; color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; text-align: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
 .settings .kinds label:has(:checked) { border-color: transparent; background: var(--line); color: inherit; }
-.settings .kinds label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-contrast: more), (forced-colors: active) { .settings .kinds label:has(:checked) { border: 3px solid; } }
 .settings .kinds input { position: absolute; inset: 0; opacity: 0; }
 .settings .places { padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .settings .pill { grid-column: 1 / -1; min-height: 54px; display: grid; place-items: center; border-radius: 27px; background: var(--card); color: var(--card-ink); font-weight: 600; font-size: calc(17 * var(--px)); }

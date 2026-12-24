@@ -322,3 +322,7 @@
   [data-look=blocks] .asking[data-step=look] .answers { left: calc(5px + var(--left)); bottom: calc(5px + var(--bottom)); width: var(--beside); }
 }
 
+@media (forced-colors: active) {
+  .look { forced-color-adjust: none; } /* It's a picture of the look. */
+  .asking :is(.naming, .phone) input { border-bottom: 2px solid; }
+}

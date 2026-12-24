@@ -131,8 +131,8 @@
 
 .who { padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 13%, transparent); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 .who > div:first-child { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
-.who [aria-expanded] { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; text-align: left; color: var(--sheet-soft); opacity: 1; }
-.who [aria-expanded] .icon { flex: none; transition: rotate .2s; }
+.who .logged { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; text-align: left; color: var(--sheet-soft); opacity: 1; }
+.who .logged .icon { flex: none; transition: rotate .2s; }
 .who [aria-expanded=true] .icon { rotate: 90deg; }
 .undo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); animation: appear .2s; }
 .who .aside { padding: 8px 10px; color: var(--sheet-soft); text-wrap: balance; }
@@ -185,8 +185,8 @@
 .foods button { min-height: 56px !important; border-radius: 28px !important; padding: 0 20px !important; font-size: calc(18 * var(--px)) !important; }
 :where(.entry) .first { padding: 0 10px; font-weight: 600; }
 .paper label { position: absolute; opacity: 0; }
-.paper .field textarea { padding: 4px 10px; background: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
-.paper .field textarea:focus { outline: none; }
+.paper .field textarea { padding: 4px 10px; border-radius: 0; background: none; box-shadow: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
+.paper .field textarea:focus { outline-color: transparent; box-shadow: 0 3px; }
 .paper.small .field textarea { font: 500 calc(20 * var(--px))/1.4 var(--font); letter-spacing: 0; }
 
 /* The hours of a day to fill in */
@@ -252,6 +252,7 @@
   .hold :is(.mark, .was, i.spell), .cell.slept, :is(.entry, .clock) [aria-pressed=true]:not(.colours button) { background: Highlight !important; color: HighlightText !important; }
   .timeline .spell[aria-pressed=false] { background: Canvas !important; color: CanvasText !important; }
   .hold .grade.in { background: HighlightText !important; color: HighlightText; }
+  .cell.slept[aria-pressed=true] { border-color: HighlightText; }
 }
 @media (min-height: 750px) {
   [data-time=night] :where(.entry) .ways button, [data-time=night] .palette button { min-height: 70px; }

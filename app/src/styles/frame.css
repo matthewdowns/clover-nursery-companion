@@ -144,13 +144,19 @@
   .tabs [aria-current] { text-decoration: underline 2px; text-underline-offset: 4px; }
 }
 
+/* The chosen one of several has a thick edge, and each of them a thin one. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .chips :is(button, label), .field :is(input, textarea) { border: 1px solid; }
+  :is([aria-pressed=true], label:has(input:checked)):not(.toggle) { border: 3px solid; }
+}
+
 /* The phone's own colours, for those who need them. The drawing goes, and the words stay. */
 @media (forced-colors: active) {
   .page canvas { visibility: hidden; }
   button, .tile, .feed, .block, .receipt, .sheet, .slot .room { border: 1px solid; }
-  .feed .main, .receipt .about, .today header button, .tabs button:not([aria-current]) { border: 0; }
+  .feed .main, .receipt .about, .today header button, .tabs button, .opens { border: 0; }
   .digits p, .strip i { forced-color-adjust: none; }
   .digits p { color: CanvasText; --faint: CanvasText; }
-  .tabs [aria-current] { border-color: Highlight; }
-  .chips :is(button[aria-pressed=true], label:has(:checked)) { outline: 3px solid Highlight; }
+  .tabs [aria-current] { border: 1px solid Highlight; }
+  :is([aria-pressed=true], label:has(input:checked)):not(.toggle) { border: 3px solid Highlight; }
 }

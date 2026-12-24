@@ -9,10 +9,18 @@
   --title: 400 min(calc(36 * var(--px)), 14vmin)/min(calc(40 * var(--px)), 15.6vmin) var(--serif); --title-space: -.01em; --figure: 400 calc(84 * var(--px))/1 var(--serif); --figure-space: -.02em;
 }
 [data-look=hills][data-time=day] { --sky: #21509a; } /* Until the sky itself is drawn */
+[data-look=hills][data-time=day] :is([aria-pressed=true], [aria-checked=true], :checked, :has(> :checked)) { --chief: #c0502a; --chief-ink: #fff; } /* The chosen one, in 3:1 with the others */
 /* The sky has its own evening. Only what lies on it turns down. */
 [data-look=hills][data-time=evening] {
   --card: #f7d3b8; --card-soft: #67507a; --disc: #de6c3e; --side: #eabfa4; --side-ink: #452f5b;
   --sheet: #281d43; --sheet-ink: #fdf0e4; --sheet-soft: #bfaecd; --line: #392c57; --slept: #9688cc; --changed: #6db3a7;
+}
+/* What lies on the landscape can also let nothing of it through. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-look=hills]:not([data-time=night]) {
+    --tile: color-mix(in srgb, #ffe2d6 13%, var(--ground)); --key: color-mix(in srgb, #ffe2d6 26%, var(--ground));
+    --receipt: color-mix(in srgb, #fff0e6 20%, var(--ground)); --receipt-key: color-mix(in srgb, #fff0e6 36%, var(--ground));
+  }
 }
 [data-look=hills][data-time=night] {
   --page: #000; --ink: #ef9a50; --soft: #be753d;

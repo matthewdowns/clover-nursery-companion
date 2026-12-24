@@ -13,7 +13,7 @@
 .airnow label:nth-of-type(3) { flex: 112 1 calc(112 * var(--px)); }
 .airnow input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .airnow label:has(:checked) { background: var(--line); color: var(--sheet-ink); }
-.airnow label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.airnow :checked ~ span:last-child { text-decoration: underline 2px; text-underline-offset: 4px; }
 .airnow b { display: block; font: var(--weight) calc(var(--measure) * var(--px))/calc(38 * var(--px)) var(--face, var(--font)); letter-spacing: var(--figure-space); white-space: nowrap; color: var(--sheet-ink); }
 .airnow b small { margin-left: .28em; font: 500 calc(15 * var(--px))/1 var(--font); letter-spacing: 0; }
 .airnow .silent { font: 600 calc(15 * var(--px))/calc(38 * var(--px)) var(--font); letter-spacing: 0; }
@@ -168,5 +168,6 @@
 /* The phone's own colours. The drawings here say something, so they stay, and the sheet of the lights is dark already. */
 @media (forced-colors: active) {
   .aircurve, .sill, .sheet.lights, .aircard.lights { forced-color-adjust: none; }
-  .airnow label:has(:checked) { outline: 2px solid Highlight; }
+  .lights .chips :is(button, label):is(button, label) { border-color: currentColor; } /* It keeps its own dark ground. */
+  .lights .hues label:is(label) { border: 0; }
 }

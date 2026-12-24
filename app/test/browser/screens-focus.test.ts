@@ -1,11 +1,11 @@
 // By keyboard and with a screen reader: every button, field and switch is reached, shows that it has the focus and has a name of
-// its own, and nobody loses their place.
+// its own, and nobody loses their place. What's chosen looks it, also to those who need more contrast.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
 import { demo, open, screens, tested, times, visit } from './demo.ts'
-import { unnamed, unseen } from './faults.ts'
+import { unmarked, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
 const start = async (page: Page, state: string, at = times.day) => {
@@ -13,27 +13,34 @@ const start = async (page: Page, state: string, at = times.day) => {
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
 }
 
-describe('the focus', { concurrency: 3 }, () => {
-  const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof times, known?: Set<string>) => {
-    const wrong = new Set<string>()
-    const parts = Object.entries(screens).flatMap(([state, all]) => Array.from({ length: Math.ceil(all.length / 12) }, (_, i) => ({ state, some: all.slice(i * 12, i * 12 + 12) })))
-    await Promise.all(Array.from({ length: 5 }, () => visit(phone, async (page) => {
-      for (let part = parts.shift(); part; part = parts.shift()) {
-        await start(page, part.state, times[time])
-        for (const address of part.some) {
-          await page.evaluate(open, address)
-          await page.waitForTimeout(300)
-          for (const one of [...await unseen(page, known), ...(known ? await unnamed(page) : [])]) wrong.add(`${address || 'today'} (${part.state}): ${one}`)
-        }
+type Media = Parameters<Page['emulateMedia']>[0]
+
+// Every page and sheet of every family. Kinds of things in `known` were looked at before.
+const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof times, look: (page: Page, known: Set<string>) => Promise<string[]>, known = new Set<string>(), media: Media = {}) => {
+  const wrong = new Set<string>()
+  const parts = Object.entries(screens).flatMap(([state, all]) => Array.from({ length: Math.ceil(all.length / 12) }, (_, i) => ({ state, some: all.slice(i * 12, i * 12 + 12) })))
+  await Promise.all(Array.from({ length: 5 }, () => visit(phone, async (page) => {
+    await page.emulateMedia(media)
+    for (let part = parts.shift(); part; part = parts.shift()) {
+      await start(page, part.state, times[time])
+      for (const address of part.some) {
+        await page.evaluate(open, address)
+        await page.waitForTimeout(300)
+        for (const one of await look(page, known)) wrong.add(`${address || 'today'} (${part.state}): ${one}`)
       }
-    })))
-    assert.ok(!wrong.size, [...wrong].join('\n'))
-  }
+    }
+  })))
+  assert.ok(!wrong.size, [...wrong].join('\n'))
+}
+
+describe('the focus', { concurrency: 3 }, () => {
   for (const look of tested) {
-    for (const time of ['day', 'night'] as const) test(`shows and tells where it is in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, new Set()))
+    for (const time of ['day', 'night'] as const) {
+      test(`shows and tells where it is in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, async (page, known) => [...await unseen(page, known), ...await unnamed(page)]))
+    }
     test(`is never covered in ${look}, in the largest text and on a phone on its side`, { timeout: 300_000 * patience }, async () => {
-      await everywhere({ look, width: 320, height: 568, text: 'largest' }, 'day')
-      await everywhere({ look, width: 844, height: 390 }, 'day')
+      await everywhere({ look, width: 320, height: 568, text: 'largest' }, 'day', (page) => unseen(page))
+      await everywhere({ look, width: 844, height: 390 }, 'day', (page) => unseen(page))
     })
   }
 
@@ -84,4 +91,14 @@ describe('the focus', { concurrency: 3 }, () => {
     await later()
     await undo.waitFor({ state: 'detached' })
   }))
+})
+
+describe('the chosen one of several', { concurrency: 3 }, () => {
+  // Words say which one it is: those above it, or its own.
+  const said = ['button. in nav.tabs', 'button. in div.trio', 'button.turn in div.byname', 'button.turn in h1.', 'button.day  in div.leaf', ...['fed', 'slept', 'changed', 'written'].map((kind) => `label.${kind} in div.kinds`)]
+  for (const look of tested) test(`looks it in ${look}, by day, at night, with more contrast and in a phone's own colours`, { timeout: 300_000 * patience }, async () => {
+    const phone = { look, width: 390, height: 844 }
+    for (const time of ['day', 'night'] as const) await everywhere(phone, time, unmarked, new Set(said))
+    for (const media of [{ contrast: 'more' }, { forcedColors: 'active' }] satisfies Media[]) await everywhere(phone, 'day', unmarked, new Set(), media)
+  })
 })
