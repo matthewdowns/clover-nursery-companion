@@ -1,14 +1,14 @@
 // What Today says where it holds more than one child: on each shelf, on the line of an older one, and over the picture
-import type { Child } from '../core/index.ts'
-import type { Log } from '../day/log.ts'
+import { minutesBetween, type Child } from '../core/index.ts'
+import { endOf, sideOf, type Log } from '../day/log.ts'
 import { of } from './children.ts'
-import { details, lower, title } from './entries.ts'
-import { ago, long, monthAndDay, since, type Local, type Piece } from './time.ts'
+import { details, lower, sideWords, title } from './entries.ts'
+import { ago, long, monthAndDay, since, whenPiece, type Local, type Piece } from './time.ts'
 import { feedToTell, keys, who, type BelowAct, type FeedSay, type Here, type Say, type Tile } from './today.ts'
 
-// "1 h 15" and "55 min" are as clear as with every unit, and shorter. Of what was longer ago, the day is enough.
+// Of what was longer ago, the day is enough.
 const time = /,? \d+:\d\d.*$/
-const short = (words: string) => words.replace(/ ago$/, '').replace(/( h \d+) min$/, '$1').replace(time, '')
+const short = (words: string) => words.replace(/ ago$/, '').replace(time, '')
 export const shortPieces = (pieces: readonly Piece[]) => pieces.map(({ n, unit }) => (time.test(n) ? { n: n.replace(time, ''), unit: '' } : { n, unit }))
 
 // In half a block there's no room for who it was from.
@@ -16,26 +16,29 @@ export const tight = (words: string) => words.split(',')[0]!
 
 // ---- A shelf ----
 
-// "Start left, fed 1 h 15 ago" on the key says what it does, and why now. Whoever hears it gets the name and the rest around it.
+// "fed 1 h 15 min ago", beside the name
+export function fedLine(here: Here): string {
+  const one = feedToTell(here)
+  if (!one) return ''
+  if (endOf(one) > here.now) return `feeding ${long(minutesBetween(one.at, here.now))}`
+  const minutes = since(one.at, here.now)
+  return `fed ${minutes === undefined ? whenPiece(one.at, here.now, here.local).n.replace(time, '') : inside(ago(minutes))}`
+}
+// "Start feed" and below it "Right side", as on the one button of a family with one child
 export interface Key {
   before: string
   name: string
-  after: string
+  after: string // For lack of room, only whoever hears it gets this.
   small: string
-  fed: boolean // It's how long ago the last feed was.
 }
-export function feedKey(name: string, { main, running }: FeedSay, here: Here): Key {
+export function feedKey(name: string, { main }: FeedSay, here: Here): Key {
+  const its = { before: feedThem(name), name: main.name, after: '', small: main.small ?? '' }
+  if (main.act === 'tube') return { ...its, name: 'Log tube', after: ' feed' }
+  if (main.act === 'ask') return { ...its, small: '' }
+  if (main.act !== 'stop') return its
   const one = feedToTell(here)
-  const minutes = one && since(one.at, here.now)
-  const small = minutes === undefined ? '' : running ? short(long(minutes)) : minutes ? short(ago(minutes)) : 'just now'
-  const its = { before: feedThem(name), name: main.name, after: '', small, fed: !running && !!minutes }
-  switch (main.act) {
-    case 'left': return { ...its, name: 'Start left', after: ' side' }
-    case 'right': return { ...its, name: 'Start right', after: ' side' }
-    case 'bottle': return main.small ? { ...its, name: `Log ${main.small}`, after: ' bottle' } : its
-    case 'tube': return main.small ? { ...its, name: `Log ${main.small}`, after: ' by tube' } : { ...its, name: 'Log tube', after: ' feed' }
-    default: return its
-  }
+  const side = one?.kind === 'breast' ? sideOf(one) : undefined
+  return { ...its, small: side ? sideWords[side] : '' }
 }
 export const feedThem = (name: string) => `${name}: `
 

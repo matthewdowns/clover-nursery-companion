@@ -21,7 +21,7 @@ async function twins(kit: Kit) {
     { kind: 'child', at: now, d: { json: JSON.stringify({ name: 'Lark', born: '2026-10-05', mark: 'Yellow hat' }) } },
     { kind: 'breast', child: [2], at: now - 120 * minute, end: now - 100 * minute, d: { sides: [{ side: 'right', at: now - 120 * minute, end: now - 100 * minute }] } },
   )
-  for (const one of [all.robin, all.ash]) await sees(one, /Wren: Start right side, fed .* ago .*Lark: Start left side, fed .* ago/)
+  for (const one of [all.robin, all.ash]) await sees(one, /Wren fed .* ago .*Wren: Start feed, Right side.*Lark fed .* ago .*Lark: Start feed, Left side/)
   return { ...all, now }
 }
 
@@ -93,7 +93,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await tap(ash, /^Lark, dirty diaper .*Saved/)
     await pick(ash, 'Wren')
     await sees(robin, /Wren diaper just now/)
-    assert.doesNotMatch(await words(robin), /Lark diaper just now/)
+    assert.doesNotMatch(await words(robin), /Lark fed .* diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1 dirty'])
     await pick(ash, 'Wren and Lark')
     await sees(robin, /Wren diaper just now .*Lark diaper just now/)
@@ -122,7 +122,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await jo.page.goto(`${home}#join=${code}`)
     await sees(jo, /Today .* Wren .* Lark Yellow hat /)
     await tap(jo, /^Lark: Wet/)
-    await sees(robin, /Lark diaper just now/)
+    await sees(robin, /Lark fed .* diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
     await tap(jo, /^Wren: Start sleep/)
     await sees(robin, /Wren .*asleep (just now|\d min)/)

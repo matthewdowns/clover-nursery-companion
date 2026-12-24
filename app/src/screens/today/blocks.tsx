@@ -64,7 +64,7 @@ export function Words({ words }: { words: string }) {
   return <div class="digits words" ref={box} aria-hidden="true"><p>{lines()}</p><p class="model">{lines()}</p></div>
 }
 
-// "1 h 02 min", as wide as "1 h 12 min"
+// "1 h 02 min", so that the digits don't move from one minute to the next
 export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { ...then, n: then.n.padStart(2, '0') }] : [first])
 
 // What a finger on the strip means: the feed whose mark is nearest, or that moment. `x` counts from where the strip begins.
