@@ -67,7 +67,7 @@ Each phone picks one of three looks, and can change it at any time. They do the 
 | **Sleep** | The valley between two hills | A blue band on the ring | The dark part of the strip |
 | **Feeds** | Lights on the land, the last one largest | Petals where the hour hand was, the last one deepest | Marks across the strip |
 | **Diapers** | Not drawn yet. Small trees on the front ridge are worth a try | Green dots on the ring | A block of their own |
-| **Now** | A white dot, where the land runs into the mist | The white knob | The tall mark at the end |
+| **Now** | A white dot, where the front hill ends | The white knob | The tall mark at the end |
 | **Also** | The sky is the time of day, and the four days before stand behind, at the same hours | The shape of a petal says who fed | |
 
 - The same entries always make the same picture. Nothing in it is random. Where nobody wrote anything for hours, the land in Hills rolls a little.

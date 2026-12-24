@@ -217,3 +217,21 @@ describe('the tiles stay as high, however long it was', { concurrency: 6 }, () =
     }))
   }
 })
+
+// It went on to the edge of the screen, as if somebody knew what comes next.
+test('today’s hill ends now', { skip: !tested.includes('hills'), timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+  await page.goto(`${demo}?at=2026-12-22T02:40`)
+  await page.locator('.tile').first().waitFor()
+  await page.waitForTimeout(600)
+  // At night it's a bright line on black, and the days before are faint ones.
+  const bright = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('.today canvas')!
+    const scale = canvas.width / canvas.offsetWidth
+    const now = (canvas.offsetWidth * 318) / 390
+    return [-14, 30, 50].map((dx) => {
+      const { data } = canvas.getContext('2d')!.getImageData(Math.round((now + dx) * scale), 0, 1, canvas.height)
+      return Math.max(...data.filter((_, i) => i % 4 === 0)) > 100
+    })
+  })
+  assert.deepEqual(bright, [true, false, false])
+}))

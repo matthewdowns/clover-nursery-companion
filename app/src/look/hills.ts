@@ -9,6 +9,7 @@ const sunDown = 17.7
 export const beforeSunrise = 6.75 // The hour it always is for a family that still waits
 const span = 11.2 // hours from the left edge to now
 export const place = 318 / 390 // where now stands across the screen
+const ending = 22 // pixels in which today's hill fades out after now
 export const hoursAcross = (px: number, w: number) => (px * span) / (w * place)
 const text = 'system-ui, -apple-system, sans-serif'
 
@@ -252,7 +253,7 @@ function byDay(ctx: Ctx, s: HillsScene) {
     ctx.fill()
   })
 
-  // Today's own hill. After now it goes into the mist.
+  // Today's own hill. It ends now, with a soft edge: nobody knows yet what comes after.
   const tall = 82 * k * smooth(s.rise * 1.3)
   const top = s.base - 104 * k
   const scale = ctx.getTransform().a
@@ -272,7 +273,7 @@ function byDay(ctx: Ctx, s: HillsScene) {
   front.ctx.fill()
   const end = x(s.now)
   if (end < s.w) {
-    const mist = front.ctx.createLinearGradient(end + 2, 0, end + 74, 0)
+    const mist = front.ctx.createLinearGradient(end, 0, end + ending, 0)
     mist.addColorStop(0, '#000')
     mist.addColorStop(1, 'rgba(0,0,0,0)')
     front.ctx.globalCompositeOperation = 'destination-in'
@@ -354,7 +355,7 @@ function byNight(ctx: Ctx, s: HillsScene) {
   const line = ctx.createLinearGradient(0, 0, s.w, 0)
   line.addColorStop(0, '#e08a42')
   line.addColorStop(end, '#e08a42')
-  line.addColorStop(1, x(s.now) > s.w ? '#e08a42' : 'rgba(224,138,66,0)')
+  line.addColorStop(clamp(end + ending / s.w), x(s.now) > s.w ? '#e08a42' : 'rgba(224,138,66,0)')
   ctx.strokeStyle = line
   ctx.lineWidth = 2.2
   ctx.lineJoin = 'round'
