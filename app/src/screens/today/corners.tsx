@@ -9,7 +9,7 @@ import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
 import { when } from '../../words/time.ts'
 import { afterName } from '../../words/shelf.ts'
-import { flowersOn, room, type Corner } from '../../words/today.ts'
+import { lightsOn, room, type Corner } from '../../words/today.ts'
 import { inPicture } from './picture.tsx'
 
 const Words = ({ bold, rest, sign }: Corner & { sign?: ComponentChildren }) => <>{(bold || sign) && <b>{sign}{bold}</b>} <span>{rest}</span></>
@@ -20,7 +20,7 @@ const air = said(() => room(clover.state.value.now, now.value, local.value, nigh
 // The flower has its place there as long as there are any on the wall, so nothing moves as they go on.
 export const Room = () => air.value && (
   <button class={lit.value ? 'room lit' : 'room'} aria-haspopup="dialog" onClick={() => open('room')}>
-    <Words {...air.value} sign={!!flowers.value.length && <Flower shape="round" />} />{lit.value && <span class="unseen">, {flowersOn}</span>}
+    <Words {...air.value} sign={!!flowers.value.length && <Flower shape="round" />} />{lit.value && <span class="unseen">, {lightsOn}</span>}
   </button>
 )
 export const Corners = () => <header><Baby /><Room /></header>

@@ -245,7 +245,7 @@ test('counts read like a sentence', () => {
   assert.equal(counts(list('medicine', 'bath', 'tummy')), 'Medicine, a bath and tummy time')
   const named = [entry('medicine', 0, { name: 'Vitamin D' }), entry('medicine', 60, { name: 'Vitamin D' }), entry('custom', 0, { what: 'cry' })]
   assert.equal(counts(named, (one) => (one.kind === 'custom' ? 'Crying' : '')), 'Vitamin D (2 times) and Crying')
-  assert.equal(counts(list('breast', 'diaper', 'sleep', 'bath', 'tummy', 'note')), '1 feed, 1 diaper, 1 sleep and other entries')
+  assert.equal(counts(list('breast', 'diaper', 'sleep', 'bath', 'tummy', 'note')), '1 feed, 1 diaper, 1 sleep and more')
 })
 
 test('during a feed of yours at night, one line about where to fall asleep, once a night', () => {
@@ -257,5 +257,5 @@ test('during a feed of yours at night, one line about where to fall asleep, once
   const id = (time: string) => newsOf(facts({ ...feed({}), now: at(time) }))[0]!.id
   assert.equal(id('21T23:30'), id('22T05:00')) // The same night
   assert.notEqual(id('22T05:00'), id('22T23:30'))
-  assert.deepEqual(words(feed({}))[0], { words: 'If you’re tired, avoid feeding on a couch or armchair', open: 'sleepy' })
+  assert.deepEqual(words(feed({}))[0], { words: 'Avoid feeding on a couch or armchair when tired', open: 'sleepy' })
 })

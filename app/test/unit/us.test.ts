@@ -108,7 +108,7 @@ test('whoever takes over reads the feed, the diaper and the sleep, and less of i
   const all = [
     entry('bottle', now - 75 * minute, { ml: 118 }), entry('diaper', now - 80 * minute, { what: 'both' }), entry('sleep', now - 3 * hour, {}, { end: now - 90 * minute }),
   ]
-  assert.deepEqual(spoken(factsOf(here(all), false)), ['Fed | 1 h 15 min ago | 4 oz bottle, given by Ash', 'Diaper | 1 h 20 min | Wet and dirty, 12:40 pm', 'Awake | 1 h 30 min | Since 12:30 pm'])
+  assert.deepEqual(spoken(factsOf(here(all), false)), ['Fed | 1 h 15 min ago | 4 oz bottle, by Ash', 'Diaper | 1 h 20 min | Wet and dirty, 12:40 pm', 'Awake | 1 h 30 min | Since 12:30 pm'])
   assert.deepEqual(spoken(factsOf(here(all), true)).slice(1), ['Diaper | 1 h 20 min | Wet and dirty', 'Awake | 1 h 30 min'])
   // Beside a twin's there's no room for "ago".
   assert.match(spoken(factsOf(here(all), false, true))[0]!, /^Fed \| 1 h 15 min \|/)

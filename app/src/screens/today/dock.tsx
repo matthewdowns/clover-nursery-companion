@@ -5,6 +5,7 @@ import type { Entry, Kind } from '../../core/index.ts'
 import { during } from '../../day/log.ts'
 import { canChange, clover, family, here, may, noFeeds, off, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
+import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { lower } from '../../words/entries.ts'
 import {
@@ -60,7 +61,7 @@ export function FeedButtons() {
     <div class={`feed ${running ? 'running' : ''}`}>
       <button class="main" onClick={() => press(main.act, true)}>
         <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny">{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
+        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny"><Unseen>{main.name}, </Unseen>{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
       </button>
       {beside.map((one) => (
         <button class="side" key={one.act} onClick={() => press(one.act)}>

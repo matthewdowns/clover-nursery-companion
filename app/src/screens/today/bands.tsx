@@ -5,6 +5,7 @@ import type { Child } from '../../core/index.ts'
 import { forThem, numberInView, shelves, turnTo } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { atHours, drawingOf, furthest, hereOf, hours as today, noFeeds, say, sentence } from '../../state.ts'
+import { Unseen } from '../../ui/kit.tsx'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import { nameFor } from '../../words/children.ts'
@@ -15,7 +16,6 @@ import { aTime, Digits, kindOf, markAt, short, Words } from './blocks.tsx'
 import { Over } from './corners.tsx'
 import { belowOf, feedsOf, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
-import { Unseen } from './shelves.tsx'
 
 const Pieces = ({ pieces }: { pieces: Piece[] }) => <>{pieces.map(({ n, unit }) => <span key={unit}>{n}{unit && <small>{unit}</small>}</span>)}</>
 

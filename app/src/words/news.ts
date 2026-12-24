@@ -39,7 +39,7 @@ export function counts(entries: readonly Entry[], itemOf: Told['itemOf'] = () =>
     ...([[feeds, 'feed'], [of('diaper'), 'diaper'], [of('sleep'), 'sleep']] as const).flatMap(([n, one]) => (n ? [counted(n, one)] : [])),
     ...[...named].map(([words, n]) => (n > 1 ? `${words} (${n} times)` : words)),
   ]
-  const shown = all.length > 4 ? [...all.slice(0, 3), 'other entries'] : all
+  const shown = all.length > 4 ? [...all.slice(0, 3), 'more'] : all
   return upper(shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown[0] ?? '')
 }
 
@@ -56,7 +56,7 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose =
   switch (news.is) {
     case 'turn': return { words: news.turn.d.text ? `${by(news.turn)}: “${news.turn.d.text}”` : `${by(news.turn)} handed off to you`, open: `turn/${news.turn.id}` }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
-    case 'sleepy': return { words: `If you’re tired, avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair`, open: 'sleepy' }
+    case 'sleepy': return { words: `Avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair when tired`, open: 'sleepy' }
     case 'latest': return { words: meanwhile(news.entry, by(news.entry), local, itemOf(news.entry), whose(news.entry)), open: `entry/${news.entry.id}` }
     case 'slept': {
       const name = nameOf(news.by)

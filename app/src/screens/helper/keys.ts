@@ -12,6 +12,7 @@ import { diaper, fallAsleep, other, wakeUp } from '../today/acts.ts'
 export interface Key {
   id: string
   name: string
+  before?: string // Only a screen reader says it.
   press: () => void
 }
 const may = (kind: Kind) => !off.value.has(kind)

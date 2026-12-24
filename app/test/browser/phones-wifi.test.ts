@@ -39,7 +39,7 @@ check('another Wi-Fi, from the app', async (kit) => {
   const { robin } = await family(kit)
   kit.board.type('!network Blackbird under-the-eaves -70 2.4')
   await robin.page.evaluate(() => { location.hash = '#/wifi'; dispatchEvent(new PopStateEvent('popstate')) })
-  await sees(robin, /Connected to Home.* The connection between Clover and your phones isn’t encrypted\./)
+  await sees(robin, /Connected to Home.* Data between Clover and your phones isn’t encrypted\./)
   const join = async (password: string) => {
     await robin.page.getByRole('textbox', { name: 'Password' }).fill(password)
     await tap(robin, /^(Join|Try again)$/)

@@ -45,9 +45,10 @@ export const misfits = (page: Page, within = '.app') => page.evaluate(async (wit
     const range = document.createRange()
     range.selectNodeContents(el)
     // The letters themselves take about the middle half of a line.
-    const lines = taps ? [{ top: box.top + 2, bottom: box.bottom - 2 }] : says ? [...range.getClientRects()].map(({ top, bottom, height }) => ({ top: top + height / 4, bottom: bottom - height / 4 })) : []
+    const letters = says ? [...range.getClientRects()].map(({ left, right, top, bottom, height }) => ({ left, right, top: top + height / 4, bottom: bottom - height / 4 })) : []
+    const lines = taps ? [{ top: box.top + 2, bottom: box.bottom - 2 }] : letters
     if (style.opacity !== '0' && !el.closest('[inert], .leaving') && lines.some(({ top, bottom }) => cuts(el, top, bottom))) found.add(`cut by its box: ${words || el.ariaLabel || el.textContent.slice(0, 40) || el.id}`)
-    for (const [side, left, top, right, bottom] of el.matches('textarea') ? [] : margins) for (const one of taps ? [box] : says ? range.getClientRects() : []) {
+    for (const [side, left, top, right, bottom] of el.matches('textarea') ? [] : margins) for (const one of taps ? [box] : letters) {
       const [x, y, to, end] = [Math.max(one.left, left), Math.max(one.top, top), Math.min(one.right, right), Math.min(one.bottom, bottom)]
       if (to - x < 1 || end - y < 1 || (side === 'left' || side === 'right' ? strip : goesOn(el, side === 'top'))) continue
       const seen = document.elementFromPoint((x + to) / 2, (y + end) / 2)

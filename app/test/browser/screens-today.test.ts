@@ -101,7 +101,7 @@ describe('the flowers on the wall', { concurrency: 6 }, () => {
       await room.waitFor()
       assert.ok(!await room.locator('svg').isVisible())
       await page.evaluate(light, 'steady' as const)
-      await page.getByRole('button', { name: /flowers on$/ }).locator('svg').waitFor()
+      await page.getByRole('button', { name: /lights on$/ }).locator('svg').waitFor()
       await page.evaluate(light, 'off' as const)
       await room.locator('svg').waitFor({ state: 'hidden' })
       // Out of reach, nobody knows.
@@ -128,13 +128,13 @@ const putAway = (minutes: number) => {
 
 test('where not to fall asleep is said in one feed a night', { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
   await page.goto(`${demo}?at=2026-12-22T03:10&state=feeding`)
-  const line = page.getByRole('button', { name: /^Tired\?/ })
+  const line = page.getByRole('button', { name: /^Avoid feeding on a couch/ })
   await line.waitFor()
   await page.evaluate(putAway, 4)
   await line.waitFor() // For as long as this feed lasts
   await page.getByRole('button', { name: /^Stop/ }).click()
   await page.evaluate(putAway, 80)
-  await page.getByRole('button', { name: /^Feed right|^Feed left/ }).click()
+  await page.getByRole('button', { name: /^Feed, (left|right)/i }).click()
   await page.getByRole('button', { name: /^Stop/ }).waitFor()
   await page.evaluate(putAway, 11)
   await page.getByRole('button', { name: 'Undo' }).waitFor({ state: 'detached' })

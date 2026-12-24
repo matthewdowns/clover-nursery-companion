@@ -135,18 +135,18 @@ describe('Settings', { concurrency: 4 }, () => {
   test('another thermometer puts Clover’s right, and its own can come back', () => visit(phone, async (page) => {
     await open(page, 'settings/lights')
     const offset = () => page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC)
-    const other = sheet(page).getByLabel('Reading on another thermometer')
+    const other = sheet(page).getByLabel('Actual temperature')
     const write = async (words: string) => { await other.fill(words); await other.press('Enter') }
-    await says(page, /^Clover reads 71\.2.°F\. Enter the other reading/)
+    await says(page, /^Clover reads 71\.2.°F\. To correct it, enter/)
     await write('69.5')
-    await says(page, /^Clover reads 69\.4.°F, with a correction of −1\.8.°F\.$/)
+    await says(page, /^Clover reads 69\.4.°F, with a correction of −1\.8.°F$/)
     assert.equal(await offset(), -1)
     assert.equal(await other.inputValue(), '') // It isn't what Clover says, so it doesn't stay.
     await write('20') // Somebody with a thermometer in °C
     await says(page, 'Not saved. Check the value.')
     assert.equal(await offset(), -1)
     await tap(page, 'Remove correction')
-    await says(page, /^Clover reads 71\.2.°F\. Enter/)
+    await says(page, /^Clover reads 71\.2.°F\. To correct it, enter/)
     assert.equal(await offset(), 0)
   }))
 
@@ -184,7 +184,7 @@ describe('Settings', { concurrency: 4 }, () => {
         ['settings/person/2', 'Remove', /Entries by Ash are kept/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles'],
         ['settings/family', 'Pause Clover', 'Paused'],
-        ['month/3', /^Grandma came to visit/, 'In the Book'],
+        ['month/3', /^Grandma came to visit/, 'In baby book'],
       ] as const) {
         await go(page, address)
         await taps(page, name, 2)
@@ -244,7 +244,7 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('Clover’s Wi-Fi page says that whoever is on it could read along', () => visit(phone, async (page) => {
     await open(page, 'wifi')
-    await says(page, /isn’t encrypted\. Someone on this Wi.+Fi could read it\./)
+    await says(page, /isn’t encrypted\. Others on this Wi.+Fi could read it\./)
   }))
 
   test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {
@@ -258,7 +258,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.waitForTimeout(400)
     assert.deepEqual(await phones(), before.filter((one) => one !== 2))
     await go(page, 'settings/person/1')
-    await says(page, 'The last parent’s phone can’t be removed.')
+    await says(page, 'The last parent’s phone can’t be removed')
     assert.equal(await sheet(page).getByRole('button', { name: 'Remove' }).count(), 0)
   }))
 
@@ -295,9 +295,9 @@ describe('Settings', { concurrency: 4 }, () => {
     const ticked = () => sheet(page).getByRole('checkbox').evaluateAll((all) =>
       (all as HTMLInputElement[]).filter((one) => one.checked).map((one) => one.closest('label')!.innerText.trim()))
     await sheet(page).getByText('Siri', { exact: true }).tap()
-    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Care'])
-    await sheet(page).getByText('Stickers', { exact: true }).tap()
-    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Care'])
+    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Latest entries'])
+    await sheet(page).getByText('NFC stickers', { exact: true }).tap()
+    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Latest entries'])
   }))
 
   test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
@@ -323,7 +323,7 @@ describe('Settings', { concurrency: 4 }, () => {
   }))
   test('the steps for a sticker fit the phone in the hand', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
-    await sheet(page).getByText('Stickers', { exact: true }).tap()
+    await sheet(page).getByText('NFC stickers', { exact: true }).tap()
     await tap(page, 'Create key')
     await says(page, /^Keep this page open/)
     await sheet(page).getByText('iPhone', { exact: true }).tap()

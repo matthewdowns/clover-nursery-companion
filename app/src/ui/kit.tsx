@@ -3,6 +3,9 @@ import type { ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Icon, type IconName } from './icons.tsx'
 
+// Only a screen reader says it.
+export const Unseen = ({ children }: { children: ComponentChildren }) => <span class="unseen">{children}</span>
+
 // ---- Lists ----
 
 // Rows on one card, with a title above

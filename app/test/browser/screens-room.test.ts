@@ -35,7 +35,7 @@ describe('Room', { concurrency: 4 }, () => {
     await page.evaluate((place) => { location.hash = `#/${place}` }, place)
     const sheet = page.locator('dialog[open]').last()
     await sheet.getByText('Left 40%, right 85%').waitFor()
-    await sheet.getByRole('button', { name: 'Right flower' }).tap()
+    await sheet.getByRole('button', { name: 'Right light' }).tap()
     await sheet.getByText('Left 40%, right off').waitFor()
     if (place === 'lights') assert.ok(await sheet.getByLabel('Right', { exact: true }).isChecked())
   }))

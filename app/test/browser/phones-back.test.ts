@@ -80,9 +80,9 @@ async function hold(one: Handset, name: string) {
 async function erase(one: Handset) {
   await goTo(one, 'startover')
   await tap(one, 'Continue without a backup')
-  await tap(one, 'Use a tap instead')
+  await tap(one, 'Tap instead')
   await one.page.waitForTimeout(900) // Until then it's deaf, so that two quick taps erase nothing.
-  await tap(one, 'Erase everything')
+  await tap(one, 'Erase all data')
   await sees(one, /Clover was reset All data/, 30_000)
 }
 
@@ -111,7 +111,7 @@ check('started over by mistake: the file brings everything back, and the other p
   assert.equal(later.length, 1)
   await tap(robin, 'Continue')
   await sees(robin, /Erase all data/)
-  await hold(robin, 'Hold to erase everything')
+  await hold(robin, 'Hold to erase all data')
   await sees(robin, /Clover was reset All data/, 30_000)
   await until(async () => (await book(api)).length > 0, 'it knows who began again')
   assert.deepEqual(await book(api), ['person Robin, marigold, round'])
@@ -168,7 +168,7 @@ check('started over without a file: what the other phone still has brings it bac
   await tap(robin, 'Back')
   await sees(robin, /Clover was reset.*copies on other phones aren’t affected/)
 
-  await sees(ash, /This phone still has 3 entries To restore entries from this phone, join again\./, 30_000)
+  await sees(ash, /This phone still has 3 entries\. To restore entries from this phone, join again\./, 30_000)
   await tap(ash, 'Join again')
   await tap(ash, 'Ask to join')
   await tap(robin, 'Approve')
@@ -206,15 +206,15 @@ check('another Clover: the file on its first page, and then the other phone with
 
     // What isn't a whole file says so, in words that help, and adds nothing.
     await choose(jo, Buffer.from('%PDF-1.7 Leaflet'), 'Leaflet.pdf')
-    await sees(jo, /Not a Clover backup Backup files start with “clover-” and end with “\.jsonl”\./)
+    await sees(jo, /Not a Clover backup Backup files start with “clover-” and end with “\.jsonl”/)
     await choose(jo, file.buffer.subarray(0, file.buffer.indexOf('First bath')), file.name)
-    await sees(jo, /Which of these is you\?/)
+    await sees(jo, /Choose your name/)
     await tap(jo, 'Ash')
     await sees(jo, /This file is incomplete 3 entries can be restored\. If you have another copy, use that\./)
     assert.deepEqual(await everything(newApi), [])
 
     await choose(jo, file.buffer, file.name)
-    await sees(jo, /Which of these is you\? Names from the backup Robin Ash None of these/)
+    await sees(jo, /Choose your name Names from the backup Robin Ash Not listed/)
     await tap(jo, 'Ash')
     await sees(jo, /4 entries to restore/)
     await tap(jo, 'Restore')
@@ -266,8 +266,8 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   const file = fileOf(versions)
   await tap(robin, 'Restore from a backup')
   await choose(robin, file)
-  await sees(robin, /Which of these is you/)
-  await tap(robin, 'None of these') // Too quickly
+  await sees(robin, /Choose your name/)
+  await tap(robin, 'Not listed') // Too quickly
   await robin.page.context().route(/\/restore$/, (route) => void setTimeout(() => void route.continue().catch(() => {}), 300)) // A real one takes longer than the simulator.
   await sees(robin, /[\d,]+ entries to restore.*Wren, Lark, Robin, Ash and Jo will be added/)
   const [, n] = /([\d,]+) entries to restore/.exec(await words(robin))!
@@ -283,7 +283,7 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   await until(async () => (await back()) > then, 'it goes on', 30_000)
 
   await robin.reopen()
-  await sees(robin, /This is Wren and Lark’s Clover.*What’s your name\?/)
+  await sees(robin, /This is Wren and Lark’s Clover.*Choose your name/)
   await moment(robin)
   await tap(robin, 'Robin')
   await sees(robin, /Choose a look/)
@@ -371,13 +371,13 @@ check('a full Clover says how much is back, and the rest waits', async (kit) => 
   await choose(robin, file)
   await sees(robin, /\d+ entries to restore/)
   await tap(robin, 'Restore')
-  await sees(robin, /Clover’s storage is full .*Finish without the rest Continue/, 30_000)
+  await sees(robin, /Clover’s storage is full .*End restore Continue/, 30_000)
   const before = (await everything(api)).length
   await tap(robin, 'Continue')
   await moment(robin)
   await sees(robin, /Clover’s storage is full/, 30_000)
   assert.ok((await everything(api)).length >= before)
-  await tap(robin, 'Finish without the rest')
+  await tap(robin, 'End restore')
   await sees(robin, /Choose a file|Wren.*Today Days Book/)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^507 /.test(it)))
 })
@@ -390,7 +390,7 @@ check('when Clover can’t read its storage, a download is this phone’s copy, 
   await kit.board.kill()
   await kit.board.boot()
   await goTo(robin, 'data')
-  await sees(robin, /Clover can’t read its storage Download the copy on this phone, then restart Clover\./, 40_000)
+  await sees(robin, /Clover can’t read its storage Download the copy on this phone, then restart Clover/, 40_000)
   const { buffer } = await download(robin, 'Download this phone’s copy')
   assert.match(String(buffer), /"kind":"bottle"/)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^503 /.test(it)))
@@ -418,7 +418,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await sees(robin, /Jo wants to join/)
   await tap(robin, 'Review')
   await tap(robin, /^Helper/)
-  await sees(robin, /Can log/)
+  await sees(robin, /Permissions/)
   await tap(robin, 'Back')
   await tap(robin, 'Decline')
   await sees(jo, /Request declined/)
@@ -431,7 +431,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await typed(jo).fill('Ash')
   await tap(jo, 'Ask to join')
   await tap(robin, 'Review')
-  await tap(robin, 'Not Ash?')
+  await tap(robin, 'Approve as someone else')
   await sees(robin, /Parent Full access/)
   await tap(robin, 'Back')
   await sees(robin, /Approve/)
@@ -445,12 +445,12 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   const { code } = (await setup.handover()) as { code: string }
   await jo.page.goto('about:blank')
   await jo.page.goto(`${home}#join=${code}`)
-  await sees(jo, /What’s your name\? Robin Ash Someone else/)
+  await sees(jo, /Choose your name Robin Ash Not listed/)
   await moment(jo)
-  await tap(jo, 'Someone else')
+  await tap(jo, 'Not listed')
   await sees(jo, /Back .*What’s your name\? Continue/)
   await moment(jo)
   await tap(jo, 'Back')
-  await sees(jo, /Robin Ash Someone else/)
+  await sees(jo, /Robin Ash Not listed/)
   for (const one of [ash, jo]) one.wrong.length = 0 // Their codes and tokens were wrong on purpose.
 })

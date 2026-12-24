@@ -31,16 +31,16 @@ check('from the first question to two parents in Today', async (kit) => {
   assert.equal(new Set(shown).size, 6, shown.join())
   await answer(/Choose your flower/, 'Continue')
   await answer(/Choose a look/, /^Use /)
-  await answer(/About your baby/, 'Born', 'Wren')
+  await answer(/About your baby/, 'Already born', 'Wren')
   await answer(/Wren’s birth date/, 'Yesterday')
   await answer(/1 day old/, 'Continue')
-  await answer(/Who else cares for your baby/, /^Add/, 'Ash')
+  await answer(/Other caregivers/, /^Add/, 'Ash')
   await answer(/How is Wren fed/, 'Both')
   await answer(/Location and units/, 'Continue')
   await answer(/Doctor’s phone numbers/, 'Not now')
-  await answer(/Light up during feeds/, 'Preview')
+  await answer(/Light during feeds/, 'Preview')
   await kit.board.said(/flowers: plate 1 (rgbw\(12, 2, 0, 0\)), plate 2 \1, plate 3 \1, plate 4 \1/)
-  await answer(/Light up during feeds/, 'Turn on')
+  await answer(/Light during feeds/, 'Turn on')
   await answer(/Before you start/, 'Get started')
   await sees(robin, /No feeds yet/)
 
@@ -79,7 +79,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'] })
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${code}`)
-  await sees(jo, /Hello, Jo Fed .*, 3 oz bottle/)
+  await sees(jo, /Today Fed .*, 3 oz bottle/)
 
   // What Jo logs is there for the parents, with Jo's name on it.
   await tap(jo, 'Wet diaper')
@@ -89,7 +89,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   // Nothing of the family's opens, not even from an old link.
   for (const address of ['settings', 'growth', 'us', 'days', 'entry/00000000000b0001']) {
     await jo.page.evaluate((to) => { location.hash = `#/${to}` }, address)
-    await sees(jo, /^Hello, Jo /)
+    await sees(jo, /^Today /)
     assert.doesNotMatch(await words(jo), /Settings|Growth|Letter/)
   }
 
@@ -115,19 +115,19 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   await sees(safari, /Robin wants to join/)
   await tap(safari, 'Approve')
   await sees(app, /Choose your flower/)
-  await sees(safari, /^Back Open Clover from your Home Screen\. Clover Continue in Safari$/)
+  await sees(safari, /^Back Open Clover from your Home Screen Clover Continue in Safari$/)
 })
 
 check('a helper whose phone was taken off comes back as a helper', async (kit) => {
   const { robin, api } = await family(kit)
   await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })
-  await sees(robin, /Can log/)
+  await sees(robin, /Permissions/)
   await robin.page.getByRole('dialog').getByRole('textbox').fill('Jo')
   await tap(robin, 'Create code')
   await sees(robin, /Jo’s code/)
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${(await robin.page.locator('.letin .code').innerText()).replace(/\D/g, '')}`)
-  await sees(jo, /Hello, Jo /)
+  await sees(jo, /Today /)
   await sees(robin, /Jo joined/)
   await sees(robin, /^(?!.*Jo joined)/)
   const helper = async () => (await api.access()).phones.find((one) => one.role === 'helper')
@@ -142,9 +142,9 @@ check('a helper whose phone was taken off comes back as a helper', async (kit) =
   await sees(robin, /Jo wants to join/)
   await tap(robin, 'Review')
   await tap(robin, 'Approve')
-  await sees(robin, /Can log/) // It isn't a parent's phone that comes in with one tap.
+  await sees(robin, /Permissions/) // It isn't a parent's phone that comes in with one tap.
   await tap(robin, 'Approve')
-  await sees(jo, /Hello, Jo /)
+  await sees(jo, /Today /)
   assert.equal((await helper())?.person, person) // Jo is still the same person.
   jo.wrong.length = 0 // Clover said that this phone was taken off.
 })
@@ -162,7 +162,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
     await sees(one, /Jo wants to join/)
   }
   await tap(ash, 'Decline')
-  await sees(ash, /clover\.local or 192\.168\.1\.50 On the other phone, open one of these addresses and tap “Ask to join”\. The request appears here\. A phone that changes to the other address has to join again\./)
+  await sees(ash, /clover\.local or 192\.168\.1\.50 On the other phone, scan the code or open one of these addresses, then tap “Ask to join”\. The request appears here\. Always use the same address on that phone\./)
   await sees(jo, /Request declined/)
   await sees(robin, /This request has expired/)
 

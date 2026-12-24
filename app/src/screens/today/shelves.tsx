@@ -1,20 +1,18 @@
 // With more than one child: a shelf for each, with every button for them. Whatever somebody taps there is about that
 // child, whoever is in the picture, and the shelves never trade places. An older one stands on a line.
 import { batch, computed } from '@preact/signals'
-import type { ComponentChildren } from 'preact'
 import type { Child } from '../../core/index.ts'
 import { forThem, numberInView, onLines, shelved, shelves, turnTo } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { family, hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
 import { feedKey, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
 import { keys } from '../../words/today.ts'
 import { Over } from './corners.tsx'
 import { type Below, below, belowOf, feedsOf, press, Sign } from './dock.tsx'
-
-export const Unseen = ({ children }: { children: ComponentChildren }) => <span class="unseen">{children}</span>
 
 // The whole of it turns the picture to them. For whoever is there already, each fact opens its entry instead.
 function Head({ one, inView, rows }: { one: Child; inView: boolean; rows: readonly Below[] }) {

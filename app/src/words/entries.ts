@@ -40,18 +40,18 @@ function milkWords(one: Entry<'bottle' | 'tube'>, local: Local): string {
   return one.kind === 'tube' ? (how ? `${how} by tube` : 'Tube') : how ? `${how} bottle` : 'Bottle'
 }
 
-// "Right side, 14 min", "4 oz bottle, given by Ash"
+// "Right side, 14 min", "4 oz bottle, by Ash"
 export function feedWords(one: Feed, now: number, local: Local, from = ''): string {
   if (one.kind === 'breast') {
     const time = lasted(one, now)
     return time ? `${whereWords(one)}, ${time}` : whereWords(one)
   }
-  return from ? `${milkWords(one, local)}, given by ${from}` : milkWords(one, local)
+  return from ? `${milkWords(one, local)}, by ${from}` : milkWords(one, local)
 }
-// "12:54 to 1:14 pm, right side", "4 oz bottle at 12:54 pm, given by Ash"
+// "12:54 to 1:14 pm, right side", "4 oz bottle at 12:54 pm, by Ash"
 export function feedTimes(one: Feed, local: Local, from = ''): string {
   if (one.kind === 'breast') return `${one.end && one.end - one.at >= 60 ? spanWords(one.at, one.end, local) : clockTime(one.at, local)}, ${lower(whereWords(one))}`
-  return `${milkWords(one, local)} at ${clockTime(one.at, local)}${from && `, given by ${from}`}`
+  return `${milkWords(one, local)} at ${clockTime(one.at, local)}${from && `, by ${from}`}`
 }
 
 const names: Partial<Record<Kind, string>> = {

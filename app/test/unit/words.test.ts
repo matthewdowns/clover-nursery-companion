@@ -270,7 +270,7 @@ test('after a feed, it says how long ago it began and what it was', () => {
     lead: 'Fed', pieces: [{ n: '49', unit: 'min' }], ago: true, big: '49 min ago', more: '2:11 to 2:25 pm, right side', brief: 'Right side, 14 min', time: false,
   })
   assert.deepEqual(fed(entry('bottle', now - 20, { ml: 118.3 }, { by: 1 })), ['Fed', 'Just now', '4 oz bottle at 2:59 pm'])
-  assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle at 1:30 pm, given by Ash'])
+  assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle at 1:30 pm, by Ash'])
   assert.deepEqual(fed(entry('bottle', now - 60, {}, { by: 7 })), ['Fed', '1 min ago', 'Bottle at 2:59 pm'])
   assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', '2 oz by tube at 2:59 pm'])
   assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'Tube at 2:59 pm'])
@@ -314,7 +314,7 @@ test('looking back says what was going on then', () => {
   assert.deepEqual(lookedBack('01:10'), ['Last night', '1:10 am', 'Right side, 12 min'])
   assert.deepEqual(lookedBack('00:59'), ['Last night', '12:59 am', 'Right side, 12 min'])
   assert.deepEqual(lookedBack('03:00'), ['Last night', '3:00 am', 'Asleep since 1:30 am'])
-  assert.deepEqual(lookedBack('04:30'), ['Last night', '4:30 am', '4 oz bottle, given by Ash'])
+  assert.deepEqual(lookedBack('04:30'), ['Last night', '4:30 am', '4 oz bottle, by Ash'])
   assert.deepEqual(lookedBack('05:30'), ['Last night', '5:30 am', 'Awake since 4:20 am'])
   assert.deepEqual(lookedBack('06:02'), ['Earlier today', '6:02 am', 'Wet diaper'])
   assert.deepEqual(lookedBack('08:00'), ['Earlier today', '8:00 am', 'Question for the doctor'])
