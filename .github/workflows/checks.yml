@@ -301,3 +301,5 @@ jobs:
         run: python hardware/v2/check.py
       - name: Wiring tables and nets
         run: python tools/v2_wiring.py --check
+      - name: Building guide
+        run: python docs/v2/guide/guide.py --check

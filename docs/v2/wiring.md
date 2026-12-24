@@ -2,7 +2,9 @@
 
 # v2 wiring
 
-This guide builds Clover v2's main board on a ready-made perfboard, then adds the lights and sensors. You need to be able to solder neatly and use a multimeter. Work through it in order.
+**To build one, use the [building guide](Clover-building-guide.pdf) (PDF).** It shows every step with a picture, from the parts to the first logged feed, and explains how to solder and measure. It's made from the tables on this page.
+
+This page is the reference: the parts and prices, the circuit, every hole and wire, and the checks.
 
 > [!WARNING]
 > **Nobody has built this yet.** The design was checked on paper, against data sheets and photos. Nothing has been soldered, powered or measured.
@@ -13,7 +15,7 @@ This guide builds Clover v2's main board on a ready-made perfboard, then adds th
 >
 > **Keep Clover and its whole cable at least 1 m (3 ft) from the crib,** with the cable in a cord cover.
 
-**Contents:** [Rules](#four-rules) · [Parts](#parts) · [Start small](#start-small) · [Circuit](#circuit) · [Pin map](#pin-map) · [The board](#the-board) · [Build](#build) · [Bench checks](#bench-checks) · [If something is wrong](#if-something-is-wrong)
+**Contents:** [Rules](#four-rules) · [Parts](#parts) · [Start small](#start-small) · [Circuit](#circuit) · [Pin map](#pin-map) · [The board](#the-board) · [Build tables](#build) · [Bench checks](#bench-checks) · [If something is wrong](#if-something-is-wrong)
 
 ## Four rules
 
@@ -39,6 +41,8 @@ Prices are in US dollars, read from the shops' pages on 22 December 2026. Packs 
 ### Start small
 
 The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to solder anything for that: do [step 1](#1-test-the-xiao-on-its-own), then stand it out of a child's reach, on something that doesn't conduct. Clover has no lights and no room readings then, and the app leaves them out. The records stay when you add the rest later.
+
+**The flowers and the clock need the housing.** The fuse can pass 100 °C and lies open without it, and nothing covers the coin cell. So don't use an open board with either of them in a nursery. An open board without them stays 1 m from the crib with its whole cable, out of reach, on something that doesn't conduct.
 
 | Step | Adds | Total |
 | --- | ---: | ---: |
@@ -97,7 +101,7 @@ This is what you save by leaving it out.
 
 | Part | Use instead | Take care |
 | --- | --- | --- |
-| RGBW Jewel | [2226](https://www.adafruit.com/product/2226), or a generic 23 mm board with 7 WS2812B LEDs | RGB only, so white is mixed. Set `"byteOrder": "GRB"`. A generic board needs two holes 19 mm apart to fit the housing. |
+| RGBW Jewel | [2226](https://www.adafruit.com/product/2226), or a generic 23 mm board with 7 WS2812B LEDs | RGB only, so white is mixed. Set `"byteOrder": "GRB"` in `device.local.json`. A generic board needs two holes 19 mm apart to fit the housing. |
 | XIAO ESP32-C5 | Nothing else | Its metal lid must say **XIAO-ESP32-C5**. Other XIAO boards have other pins. |
 | SEN0678 | [Adafruit 6478](https://www.adafruit.com/product/6478), 27.50, for the electronics only | It doesn't fit the housing. Boards sold for "eCO₂" don't measure CO₂. |
 | GY-SGP41 | Nothing cheaper | An **SGP40** looks the same and answers at the same address, but it won't work: `sensors` calls it faulty. |
@@ -106,7 +110,9 @@ This is what you save by leaving it out.
 
 ### Tools
 
-Soldering iron with a fine tip, thin solder, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe and, for one of them, an oscilloscope. A makerspace may lend you those.
+Soldering iron with a fine tip, thin solder, solder wick, tweezers or small pliers for the hot links, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe.
+
+**For the housing:** a 3D printer or a printing service, a small cross-head screwdriver for the M2 screws, and a drill and a screwdriver for the two wall screws.
 
 ## Circuit
 
@@ -172,18 +178,17 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 
 ## Build
 
-**How to make the joints**
+**The [building guide](Clover-building-guide.pdf) has the steps in order, with pictures.** These are its tables, for looking things up. The guide is made from them, and a check stops if the two differ.
 
-- The perfboard has no tracks. Its holes only connect where you add a wire.
-- Solder the part's pin first. Then lay the stripped end of the wire against the pin on the back and solder it there.
-- **Some holes stay empty for now:** A12 to A14, and Q4 to T7. Lay the link or wire flat across them and fill the hole with solder. Later, coat the new wire's bare end with solder, melt the hole's solder from the back and push the end in from the front.
-- Strip only about 2 mm. Bare wire that sticks out can touch the next joint.
-- A **link** is bare wire. Use the legs you cut off the resistors.
-- The lengths in the tables follow the drawn route, with a little spare. The route can differ. The two ends must match.
-- Keep everything at least 3 mm away from the four corner holes. The board is screwed down there.
-- The board's side edges have bare silver pads. Keep solder off them.
-- Trim every joint on the back to 2 mm or less.
-- After each wire, check that its two **pins** beep together.
+**Joints**
+
+- **Some holes hold no part at first:** A12 to A14, and Q4 to T7. The link or wire lies flat across them, and the hole is filled with solder. Later the new wire's tinned end goes in from the front.
+- **Bare ends** are about 2 mm long. Joints on the back are 2 mm high or less.
+- A **link** is bare wire: a leg cut off a resistor.
+- **Lengths** follow the drawn route, with a little spare. The route can differ. The two ends must match.
+- **Keep clear:** 3 mm round each corner hole, for the screws, and the bare silver pads at the side edges.
+- **Two parts can be the wrong way round.** The chip's notch points left, with pin 1 in E10. The 100 µF capacitor has its long leg in N9 and its stripe at O9. It can burst if it's reversed.
+- **The fuse** lies flat, pointing up the board, about half a millimetre above it. Nothing may touch it.
 
 <!-- later: from tools/v2_wiring.py -->
 **Lights later?** Leave out the fuse, the 74AHCT14, the 10 kΩ and 330 Ω resistors, the 100 µF capacitor and the 100 nF one at C11. Skip links a, b and d to h, wires 2 to 9 and 16, and their holes in the checks. They all fit later with the XIAO in place.
@@ -191,37 +196,19 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 
 ### 1. Test the XIAO on its own
 
-1. Click the antenna onto the small round socket. Press straight down, once. The socket wears out quickly.
-2. Plug the XIAO into a computer, open Clover's [install page](firmware.md#the-install-page) there in Chrome or Edge, and follow it. **It isn't published yet,** so use the commands below until it is. When it asks for the lights, choose *Not connected yet*.
-3. "Clover is ready" means that the XIAO works. Print the setup card, then unplug it.
+Before anything is soldered, the XIAO gets Clover's program.
 
-**The commands.** Steps 8 and 9 and the bench checks use them too, so set them up even if you used the page.
-
-1. Install [Python](https://www.python.org/downloads/) 3.10 or newer, [Node 24](https://nodejs.org), and the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or Arduino IDE 2. On Windows, type `py` instead of `python3`.
-2. [Download this project](https://github.com/matthewdowns/clover-nursery-companion/archive/refs/heads/main.zip), unpack it and open a terminal in its folder.
-3. Plug in the XIAO. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload --erase`. That clears the program a new XIAO comes with. **Leave `--erase` out from then on:** it erases Clover's records too.
-4. Print the card for Clover's setup hotspot, `build/hotspot-card.html`. It has the password.
-5. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works. Unplug it.
+- **In a browser:** plug the XIAO into a computer, open Clover's [install page](firmware.md#the-install-page) there in Chrome or Edge, and follow it. **It isn't published yet,** so use the commands until it is. When it asks for the lights, choose *Not connected yet*.
+- **With the commands,** which the sensors, the lights and the bench checks need too:
+  1. Install [Python](https://www.python.org/downloads/) 3.10 or newer, [Node 24](https://nodejs.org), and the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or Arduino IDE 2. On Windows, type `py` instead of `python3`.
+  2. [Download this project](https://github.com/matthewdowns/clover-nursery-companion/archive/refs/heads/v2.zip), unpack it and open a terminal in its folder.
+  3. Plug in the XIAO. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload --erase`. That clears the program a new XIAO comes with. **Leave `--erase` out from then on:** it erases Clover's records too.
+  4. Print the card for Clover's setup hotspot, `build/hotspot-card.html`. It has the password.
+  5. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works.
 
 The settings fit the listed parts. To change one, copy `device.example.json` to `device.local.json`, edit that and upload again. `"plates": []` means no lights. (If you keep a separate family folder, use its `device.json`.)
 
-### 2. Prepare the board
-
-1. Turn the board so its printed A is at the top left. That face is the front. Mark **A, T, 1 and 14** on the back with the pen. From the back, A is on the right.
-2. **Dry fit.** Place every part without solder and compare it with the front picture.
-
-### 3. Solder the parts, but not the XIAO
-
-Push each part in from the front and solder it on the back.
-
-1. **The XIAO's two headers.** Put the long ends down through **E1 to E7** and **K1 to K7**, with the black plastic on the front. Rest the XIAO on the short ends to hold them straight, and solder the pins **on the back only**. Then lift the XIAO off. It goes back on in step 6.
-2. **Resistors.** Check each value with the meter first: 100 kΩ in L1 and P1, 47 kΩ in L2 and Q2, 10 kΩ in A9 and E9, 330 or 470 Ω in H9 and L9. Save the cut-off legs.
-3. **74AHCT14.** The notch points **left**, to column A. Pin 1 is in **E10**. If its legs stand too wide, press each row against the table until it's straight.
-4. **Two 100 nF capacitors,** in L3 and N3, and in C11 and C13. Spread their legs to reach.
-5. **100 µF capacitor.** The long leg (+) goes in **N9** and the striped side (−) in **O9**. Lay it down, towards the bottom of the board. The wrong way round, it can burst.
-6. **Fuse,** in A1 and C1. Bend its legs so it lies flat, pointing up the board, with a gap of about half a millimetre under it. Nothing may touch it.
-
-### 4. Wire 5 V and ground
+### 5 V and ground
 
 ![Back, wiring step 1](images/wiring/back-1.svg)
 
@@ -249,7 +236,7 @@ Push each part in from the front and solder it on the back.
 | 12 | Q2 | Q7 | Black | 30 mm | Ground |
 <!-- /wires-1 -->
 
-### 5. Wire the signals and sensor places
+### Signals and sensor places
 
 ![Back, wiring step 2](images/wiring/back-2.svg)
 
@@ -277,11 +264,11 @@ Push each part in from the front and solder it on the back.
 | 16 | L9 | A13 | Blue | 55 mm | Light data, to the lights |
 <!-- /wires-2 -->
 
-#### Meter checks before power
+### Meter checks before power
 
-The XIAO is still off, and nothing is plugged in. Set the meter to beep, and probe the joints on the back.
+The XIAO is still off, and nothing is plugged in. **If anything is wrong, fix it and start again.**
 
-1. **None of these may beep.** A short chirp from a capacitor is fine.
+**None of these may beep.** A short chirp from a capacitor is fine.
 
 <!-- bridges: from tools/v2_wiring.py -->
 | Holes | If they're joined |
@@ -295,7 +282,7 @@ The XIAO is still off, and nothing is plugged in. Set the meter to beep, and pro
 | Q4 and Q5, Q5 and Q6, Q6 and Q7 | No sensor answers |
 <!-- /bridges -->
 
-2. **All of these should beep:**
+**All of these should beep:**
 
 <!-- beeps: from tools/v2_wiring.py -->
 | From | To |
@@ -315,33 +302,19 @@ The XIAO is still off, and nothing is plugged in. Set the meter to beep, and pro
 | J13 | I13 |
 <!-- /beeps -->
 
-3. **Now set the meter to ohms:**
+**In ohms,** with the red probe on the first hole and the black one on the second:
 
-   | Between | Reading |
-   | --- | --- |
-   | A1 and C1, the fuse | about 1 to 3 Ω |
-   | E7 and E2 | about 10 kΩ |
-   | H9 and L9 | the resistor you used, 220 to 470 Ω |
-   | E1 and K1 | about 100 kΩ after a minute. It climbs while the 100 µF capacitor fills. |
-   | K1 and E2 | about 47 kΩ after a minute, the same way |
+| Between | Reading |
+| --- | --- |
+| A1 and C1, the fuse | about 1 to 3 Ω |
+| E7 and E2 | about 10 kΩ |
+| H9 and L9 | the resistor you used, 220 to 470 Ω |
+| E1 and K1 | about 100 kΩ after a minute. It climbs while the 100 µF capacitor fills. |
+| K1 and E2 | about 47 kΩ after a minute, the same way |
 
-4. **Look** at every joint under a bright light. Reheat any that look dull or cracked. Then look once more at the two parts that can be the wrong way round: the chip's notch is on the left, and the 100 µF capacitor's stripe is at O9.
+### First power
 
-If anything is wrong, fix it and start this list again.
-
-### 6. Fit the XIAO
-
-1. Put it on its headers, **with its parts facing you and the USB-C jack pointing down**, off the bottom edge. The button marked **B** is then at the top left, and **R** at the top right.
-2. Check the direction again: unsoldering 14 pins is hard. The pin names are on the XIAO's underside, where 5V is called **VBUS**. That pin goes on **E1**, at the bottom left.
-3. Solder the 14 short ends from the front. Keep solder off the buttons and the antenna socket.
-4. No two neighbouring pins of the XIAO may beep, and neither may E1 and E3.
-
-### 7. First power
-
-The lights and sensors aren't connected yet.
-
-1. Rest the board on something dry that doesn't conduct, with the XIAO on top. Plug in the charger. If you smell anything odd, or a part gets hot, unplug it at once.
-2. Set the meter to DC volts. Hold the black probe on **E2**, and don't let the red one slip onto it: that shorts the charger.
+The XIAO is on its pins, with its jack pointing down and the pin called **VBUS** in E1. The lights and sensors aren't connected yet. The black probe is on **T7**: it's ground too, and 18 mm from the nearest 5 V. E2, beside E1 and E3, is where a slip shorts the charger.
 
 | Red probe on | Reading |
 | --- | --- |
@@ -351,11 +324,9 @@ The lights and sensors aren't connected yet.
 | K1, supply sense | about 1.6 V |
 | A13, light data | near 0 V |
 
-3. **Don't go on unless every reading matches.** [If something is wrong](#if-something-is-wrong) says where to look. Then **unplug the charger.**
+**Don't go on unless every reading matches.** [If something is wrong](#if-something-is-wrong) says where to look.
 
-### 8. Add the sensors
-
-Each sensor has its own column, with 3.3 V at the bottom and ground at the top. Heat each hole from the back and push the wire in from the front.
+### Sensors
 
 <!-- sensors: from tools/v2_wiring.py -->
 | Column | For | Row 4: 3V3 | Row 5: SDA | Row 6: SCL | Row 7: GND |
@@ -375,17 +346,11 @@ The order of the wires is **not the same on each board.** Read the name printed 
 | Air, GY-SGP41 | Solder wires straight to the board. Its holes are marked on the chip's side: VIN, GND, SCL, SDA. | white, to VIN | blue | blue | black | 90 mm |
 | Clock, DFR0641 | Solder wires straight to the board. Don't fit its header. The first four holes are VCC, GND, SCL, SDA. | white, to VCC | blue | blue | black | 90 mm |
 
-- **SDA and SCL are both blue** on the last two. Finish both ends of one before you start the other.
 - **Cable colours can change between batches.** Check each one against the name on its board with the meter.
-- Solder wires so their tails stick out no more than 1.5 mm behind the sensor boards.
-- Any light on a sensor board that stays on needs a dot of black tape.
-
-Add them **one at a time**. After each one:
-
-1. With no power, measure in ohms with the red probe on **Q4** and the black one on **Q5**, then on **Q6**. In the order above, both should read about **4.7 kΩ**, then **2.4 kΩ**, **1.9 kΩ** and **1.6 kΩ**, as each board adds its own resistors. If one doesn't change, its new wire isn't connected.
-2. Check that Q4, Q5, Q6 and Q7 don't beep with each other.
-3. Plug into the computer, run `python3 tools/v2.py monitor` and type `i2c scan`. The new address should appear.
-4. Unplug before you solder again.
+- **SDA and SCL are both blue** on the last two. Finish both ends of one before you start the other.
+- **In ohms,** from Q4 to Q5 and from Q4 to Q6: about **4.7 kΩ** with the first sensor, then **2.4 kΩ**, **1.9 kΩ** and **1.6 kΩ**, as each board adds its own resistors.
+- **Without the light sensor** they are about 3.1 kΩ with the first extra and 2.4 kΩ with both.
+- **On the bus,** `i2c scan` in the monitor lists each one:
 
 | Address | Part |
 | --- | --- |
@@ -394,11 +359,11 @@ Add them **one at a time**. After each one:
 | `0x59` | Air quality |
 | `0x68` | Clock |
 
-**Coin cell:** put it in just before you screw the clock down, with its + side showing. **A child who swallows one can die within hours.** In the housing it is trapped behind the clock board: a screw holds the planter, and two more hold the board. Keep spares locked away.
+**Coin cell:** it goes in just before the clock is screwed down, with its + side showing. **A child who swallows one can die within hours.** In the housing it is trapped behind the clock board: a screw holds the planter, and two more hold the board. Keep spares locked away.
 
-### 9. Add the lights
+### Lights
 
-Left and right are as seen from the front. Push each bare end in from the **back** of the Jewel and solder it there. Trim what comes out at the front.
+Left and right are as seen from the front.
 
 | From | To | Wire | Cut to about |
 | --- | --- | --- | --- |
@@ -409,28 +374,15 @@ Left and right are as seen from the front. Push each bare end in from the **back
 | Left Jewel **OUT** | Right Jewel **IN** | Blue | 60 mm |
 | Left Jewel **GND** | Right Jewel **GND** | Black | 60 mm |
 
-- **A Jewel's back has longer names:** PWR is **5V DC Power**, IN is **Data Input** and OUT is **Data Out**.
-- **Both orange wires share the left Jewel's PWR hole.** Twist their ends together before you push them in.
-- **It has two GND holes,** one for each black wire. One of them is right beside Data Out.
+- **A Jewel's back has longer names:** PWR is **5V DC Power**, IN is **Data Input** and OUT is **Data Out**. The guide's picture has them where Adafruit's [board files](https://github.com/adafruit/Adafruit-NeoPixel-Jewel-7) put them.
+- **Both orange wires share the left Jewel's PWR hole.** It has two GND holes, one for each black wire. One of them is right beside Data Out.
+- **`lights test`** in the monitor shows the left flower's middle light in red, green, blue and white, then its ring, then the same on the right. If the colours are in the wrong order, change `byteOrder` in the settings.
 
-With no power, check that:
+### Housing
 
-- A14 beeps with PWR on both Jewels
-- A12 beeps with GND on both Jewels
-- A13 beeps with IN on the left Jewel only
-- OUT on the left Jewel beeps with IN on the right one, and not with GND
-- A14, A13 and A12 don't beep with each other
+[Put it together](../../hardware/v2/README.md#put-it-together) says where each part goes.
 
-Then plug into the computer. **The lights should stay dark**, because the firmware starts with them off.
-
-- **On the install page:** select the type of lights you used. It lights the left flower, then the right one.
-- **In the monitor:** type `lights test`. The left flower's middle light shows red, green, blue and white, then its ring, then the same on the right. At the end all of them light up. If the colours are in the wrong order, change `byteOrder` in the settings from step 1. Type `lights off`.
-
-### 10. Fit it in the housing
-
-Follow [Put it together](../../hardware/v2/README.md#put-it-together). The board, sensors and lights go in as one piece, with their wires attached.
-
-**Antenna:** use the small one that comes with the XIAO. It's marked 2.4G, but [covers 5 GHz too](https://files.seeedstudio.com/Bazaar/product_pdf/318020748.pdf). It sticks to the pad at the top of the base, away from the wall screws and the light wires.
+**Antenna:** use the small one that comes with the XIAO. It's marked 2.4G, but [covers 5 GHz too](https://files.seeedstudio.com/Bazaar/product_pdf/318020748.pdf).
 
 ## The Boot button
 
@@ -486,14 +438,14 @@ Three of them use a separate program, the **bench test**. It can force the light
 - **To stop a run,** press Enter, press the Boot button, or unplug.
 - **Over Wi-Fi, a run also stops** if the console closes or the computer sleeps. Keep the computer awake. Over USB, closing the console doesn't stop it.
 - **The voltage is printed every second,** and the lowest one at the end. It is only a guide: it misses short dips.
-- **After any restart the lights stay dark.** If the last reset was `brownout`, the supply fell too low, and that check has failed.
+- **After any restart the lights stay dark.** A run that ends early because Clover restarted has failed, whatever `status` gives as the last reset: `brownout` if the 3.3 V sagged, or `power on` if the 5 V was gone for a moment.
 
 ### The checks
 
 | Check | How | Pass |
 | --- | --- | --- |
 | **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
-| **Supply at full load** | Bench test on the wall charger: `band 5`, open the console again, then `supply` and `yes`. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V**. `status` said 5 GHz, and the Wi-Fi traffic never stopped. |
+| **Supply at full load** | Bench test on the wall charger: `supply`, then `yes`. If the router has 5 GHz and `status` says 2.4, type `band 5` first and open the console again. | It runs for all 600 seconds and stops with `time limit`. The lowest supply is **4.75 V** or more. |
 | **One hour at the cap** | Bench test, in the finished housing, with the arch and the planter on: `cap`, then `yes`. Tape the probe where the outside feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
 | **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
@@ -501,7 +453,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
 | **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It can tell them apart, with the flowers on too |
 
-**If the lights are still bright when `fuse` stops by itself, the fuse has failed.** Don't use the build. A tripped fuse lets a little current through, so they may glow faintly. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
+**If the lights are still bright when `fuse` stops by itself, the fuse has failed.** Look for a bridge from A1 to C1, check that the fuse says XF025, and test another one from the pack. If that fails too, don't use the build. A tripped fuse lets a little current through, so they may glow faintly. If the console stops too, the charger gave up before the fuse did: that isn't a pass either.
 
 **To go back to the normal firmware,** plug the XIAO into the computer and run `python3 tools/v2.py upload`. Then `python3 tools/v2.py monitor` and `status` must show Clover's version, not the bench test.
 
@@ -511,7 +463,15 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 **What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
-Unplug at once if anything smells, softens or changes shape, or if the outside reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
+Unplug at once if anything smells, softens or changes shape, or if the outside gets warmer than 45 °C. That limit is our own margin, not a safety standard.
+
+### A check for the project itself
+
+**The supply, with an oscilloscope.** The supply check above notices a dip only if Clover restarts, or if it lasts long enough for a reading ten times a second. Nobody who builds one Clover needs more: a dip makes Clover restart, and it isn't a hazard. The records are saved, the lights start dark, and the app says that the power is low. The project still wants to know how close a good charger comes to the limit.
+
+- Bench test on the wall charger, on 5 GHz: `band 5`, open the console again, then `supply` and `yes`.
+- Probe tip on E1, its ground clip on a wire in T7. DC, 1 V a division, single trigger on a falling edge at 4.75 V, for the 10 minutes.
+- **Pass:** it never triggers.
 
 ## If something is wrong
 

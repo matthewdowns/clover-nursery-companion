@@ -1,0 +1,151 @@
+/* One page is 210 x 279 mm: as wide as A4 and as tall as US Letter, so it prints at full size on either. */
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2); font-weight: 200 1000 }
+@font-face { font-family: Mono; src: url(fonts/jetbrains-mono.woff2); font-weight: 100 800 }
+@page { size: 210mm 279mm; margin: 0 }
+:root { --ink: #1f2a26; --soft: #5b655f; --line: #cfd4cf; --tint: #ffcda0; --accent: #c8551b; --paper: #f4f5f1 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+body { font: 550 12.6pt/1.4 Nunito; color: var(--ink); font-feature-settings: 'lnum'; background: #fff }
+b, strong { font-weight: 800 }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: .2mm; text-underline-offset: .6mm }
+svg { display: block; font-family: Nunito; overflow: visible }
+code { font: 600 .88em/1.35 Mono; background: var(--paper); border-radius: 1mm; padding: .2mm 1.1mm; white-space: nowrap }
+.page { position: relative; width: 210mm; height: 279mm; padding: 13mm 14mm 15mm; overflow: hidden; break-after: page; display: flex; flex-direction: column }
+.page > header { display: flex; align-items: center; gap: 3.5mm; font-size: 11pt; font-weight: 700; color: var(--soft); margin-bottom: 4mm; min-height: 7mm }
+.page > header i { font-style: normal; font-weight: 900; font-size: 13pt; color: #fff; background: var(--ink); min-width: 8mm; height: 7mm; padding: 0 1.6mm; border-radius: 1.8mm; display: grid; place-items: center }
+.page > header .skip { margin-left: auto; border: .3mm solid var(--soft); border-radius: 1.8mm; padding: .5mm 2.4mm; font-size: 10.5pt }
+.page > footer { position: absolute; left: 14mm; right: 14mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 10pt; font-weight: 700; color: var(--soft) }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5mm }
+h1 { font-size: 27pt; line-height: 1.1; font-weight: 850; letter-spacing: -.01em }
+h2 { font-size: 16pt; line-height: 1.2; font-weight: 850 }
+h3 { font-size: 13pt; line-height: 1.25; font-weight: 850 }
+p + p { margin-top: 1.6mm }
+ul, ol { padding-left: 5.5mm }
+li + li { margin-top: 1.2mm }
+.small { font-size: 11pt }
+.soft { color: var(--soft) }
+.row { display: flex; gap: 6mm; align-items: flex-start }
+.row > * { min-width: 0 }
+.grow { flex: 1 }
+.mid { align-items: center }
+.space { justify-content: space-between }
+.middle { display: grid; place-items: center }
+
+/* One step */
+.step { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative }
+.step + .step { border-top: .3mm solid var(--line); padding-top: 5mm }
+.step > .top { display: flex; align-items: flex-start; gap: 4mm }
+.step .n { font-size: 34pt; font-weight: 900; line-height: .95; letter-spacing: -.03em; min-width: 21mm }
+.step .do { flex: 1; padding-top: .8mm }
+.step .do p:first-child { font-size: 14pt; line-height: 1.3; font-weight: 700 }
+.step .pic { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-evenly; gap: 5mm; padding: 2mm 0 }
+.need { border: .4mm solid var(--ink); border-radius: 2.4mm; padding: 1.6mm 2.4mm; display: flex; gap: 4mm; align-items: flex-end; background: #fff }
+.need > div { text-align: center; font-size: 10.5pt; line-height: 1.2; font-weight: 800 }
+.need svg { margin: 0 auto 1mm }
+.no { display: inline-grid; place-items: center; min-width: 5.6mm; height: 5.6mm; padding: 0 .9mm; border-radius: 3mm; background: var(--ink); color: #fff; font-size: 9.6pt; font-weight: 800; line-height: 1; vertical-align: -.6mm }
+
+/* Boxes */
+.check, .warn, .open, .info { border-radius: 2.6mm; padding: 3mm 4mm; font-size: 12pt; line-height: 1.38 }
+.check { border: .5mm solid var(--ink); background: #fff }
+.check > h3, .warn > h3, .open > h3 { margin-bottom: 1.2mm }
+.warn { border: .5mm solid var(--accent); background: #fff4ec; padding-left: 16mm; position: relative; min-height: 14mm }
+.warn::before { content: ''; position: absolute; left: 4mm; top: 3.4mm; width: 8.4mm; height: 7.6mm; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 1.6 23 20.6H1z' fill='%23fff' stroke='%23c8551b' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 8v6' stroke='%23c8551b' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.3' r='1.4' fill='%23c8551b'/%3E%3C/svg%3E") }
+.open { border: .4mm dashed var(--soft); background: #fff }
+.info { background: var(--paper) }
+.tick { display: inline-block; width: 4.6mm; height: 4.6mm; border: .45mm solid var(--ink); border-radius: 1mm; background: #fff; vertical-align: -.8mm }
+.ticks { list-style: none; padding: 0 }
+.ticks li { display: flex; gap: 3mm }
+.ticks li > .tick { flex: none; margin-top: .7mm }
+
+table { border-collapse: collapse; width: 100%; font-size: 11.6pt; line-height: 1.3 }
+th { text-align: left; font-weight: 800; font-size: 10.8pt; color: var(--soft); padding: 0 2mm 1mm; vertical-align: bottom }
+td { padding: 1.35mm 2mm; border-top: .25mm solid var(--line); vertical-align: middle }
+td.num, th.num { text-align: right; font-feature-settings: 'tnum', 'lnum' }
+.wires td { font-size: 12.4pt; padding: 1.7mm 2mm }
+.narrow .wires td { font-size: 11.6pt; padding: 1.7mm 1mm } .narrow .wires th { padding: 0 1mm 1mm }
+.wires .id { display: inline-grid; place-items: center; min-width: 7mm; height: 6mm; border: .5mm solid var(--ink); border-radius: 1.6mm; font-weight: 900; background: #fff }
+.wires .id.link { border-radius: 3mm; min-width: 6mm }
+.hole { font-weight: 900; font-size: 1.12em }
+.say { display: block; font-size: 10.4pt; color: var(--soft); font-weight: 650; line-height: 1.15 }
+.swatch { display: inline-block; width: 11mm; height: 2.6mm; border: .3mm solid var(--ink); border-radius: 1.3mm; margin-right: 1.6mm; vertical-align: .2mm }
+
+.tag { display: inline-block; font-size: 10.4pt; line-height: 1.25; font-weight: 750; border: .35mm solid var(--soft); border-radius: 1.6mm; padding: 0 1.6mm; background: #fff; color: var(--ink); white-space: nowrap; vertical-align: .3mm }
+td .tag { font-size: 9.6pt; line-height: 1.15; padding: 0 1.2mm }
+
+/* A window of the computer, drawn */
+.window { border: .5mm solid var(--ink); border-radius: 2.4mm; overflow: hidden; font: 600 9.6pt/1.5 Mono; background: #fff }
+.window .bar { font: 750 10.4pt/1.3 Nunito; background: #e4e7e2; border-bottom: .4mm solid var(--ink); padding: 1.2mm 3mm; display: flex; align-items: center; gap: 1.4mm }
+.window .bar i { width: 3mm; height: 3mm; border-radius: 2mm; border: .35mm solid var(--ink); background: #fff }
+.window .bar b { margin-left: auto; letter-spacing: 1.6mm }
+.window .in { padding: 2.4mm 3mm; white-space: pre-wrap; overflow-wrap: anywhere }
+.window .you { background: var(--tint); padding: .3mm .8mm; border-radius: .8mm; font-weight: 750 }
+.window.dark .in { background: var(--ink); color: #fff } .window.dark .you { color: var(--ink) }
+/* Pages with few words have bigger ones */
+.large { font-size: 13.8pt } .large .open, .large .warn, .large .info { font-size: 13.4pt; padding-top: 4mm; padding-bottom: 4mm } .large .small { font-size: 12.4pt }
+.large h3 { font-size: 14.4pt }
+
+/* The front */
+.cover { padding: 0; background: #f3f0e8 }
+.cover img { position: absolute; left: 0; top: 0; height: 168mm; width: 210mm !important; object-fit: cover }
+.cover .title { position: absolute; left: 14mm; right: 14mm; top: 183mm }
+.cover h1 { font-size: 54pt; font-weight: 900 }
+.cover .big { font-size: 28pt; font-weight: 750; line-height: 1.2 }
+.cover .title p:last-child { font-size: 15pt; margin-top: 3mm }
+.cover .foot { position: absolute; left: 14mm; bottom: 12mm; font-size: 11pt; color: var(--soft) }
+.tight { gap: 3.6mm }
+.three { gap: 5mm } .three > .grow, .two > .grow, .five > .grow { flex: 1 1 0 }
+.five { gap: 3mm } .five .small { font-size: 10.4pt; line-height: 1.28; margin-top: 1mm }
+.three > .grow > svg, .five > .grow > svg, .two > .grow > svg { max-width: 100%; height: auto }
+.three.space svg { max-width: none }
+.legend td { border: 0; padding: 1.6mm 2mm } .legend td:first-child { width: 60mm }
+.legend td svg { margin: 0 auto }
+.cards { display: grid; gap: 4.5mm 4mm }
+.card { min-width: 0; font-size: 12.2pt; line-height: 1.3 }
+.card .art { background: var(--paper); border-radius: 2.4mm; padding: 2mm; margin-bottom: 1.4mm }
+.card h3 { font-size: 13.6pt; line-height: 1.18; margin-top: 1mm }
+.card .line b { white-space: nowrap }
+.card .line { display: flex; align-items: center; gap: 1.6mm; font-size: 13pt }
+.card .price { margin-left: auto; font-size: 11.8pt; color: var(--soft); font-weight: 700 }
+.card p { margin-top: .6mm }
+.card .buy { font-size: 11pt; line-height: 1.25; font-weight: 650 }
+.mini { grid-template-columns: repeat(4, 1fr); gap: 3mm }
+.mini .card .art { padding: 1mm }
+.wide { grid-column: span 3; background: var(--paper); border-radius: 2.4mm; padding: 3mm 4mm; font-size: 11.6pt }
+.wide p + p { margin-top: 1.6mm }
+.ways .card { background: var(--paper); border-radius: 2.4mm; padding: 3mm 4mm; font-size: 12pt; line-height: 1.35 }
+.ways .card svg { margin: 0 auto 2mm }
+.ways h3 { font-size: 13.4pt }
+table.small { font-size: 11.4pt }
+.stages { columns: 3; list-style: none; padding: 0; font-weight: 700; font-size: 12pt; column-gap: 5mm }
+.stages li { margin: 0 0 1.4mm; display: flex; gap: 2mm; align-items: flex-start; break-inside: avoid; line-height: 1.25 }
+.stages i { font-style: normal; font-weight: 900; font-size: 10.6pt; color: #fff; background: var(--ink); min-width: 6.6mm; height: 5.6mm; border-radius: 1.5mm; display: grid; place-items: center; flex: none }
+.stages em { margin-left: auto; font-style: normal; color: var(--soft); font-weight: 650 }
+.shots { display: flex; gap: 6mm; justify-content: center }
+.shots figure { flex: 0 1 56mm; min-width: 0 } .shots img { width: 100%; border: .5mm solid var(--ink); border-radius: 4mm; display: block }
+.shots figcaption { font-size: 11.6pt; line-height: 1.3; margin-top: 2mm }
+.lines { font-size: 11.4pt } .lines td { vertical-align: top; padding: 1.2mm 2mm }
+pre { font: 600 11pt/1.5 Mono; background: var(--ink); color: #fff; border-radius: 2mm; padding: 2.4mm 4mm; white-space: pre-wrap }
+pre span { color: #ffcda0 }
+.sees { background: var(--paper); color: var(--ink); border: .3mm solid var(--line) }
+.final { columns: 2; column-gap: 8mm; font-size: 11.6pt } .final h3 { margin: 2.4mm 0 1mm; break-after: avoid } .final li { break-inside: avoid; margin-top: .9mm }
+.stages i.end { background: none }
+.body > * { flex-shrink: 0 }
+
+.start { display: flex; gap: 5mm; align-items: flex-start }
+.start > i { font-style: normal; font-weight: 900; font-size: 30pt; line-height: 1; color: #fff; background: var(--ink); border-radius: 3mm; min-width: 17mm; height: 17mm; display: grid; place-items: center; flex: none }
+.start p { margin-top: 1mm }
+.tools-strip { display: flex; gap: 3mm 6mm; align-items: center; flex-wrap: wrap; border-top: .3mm solid var(--line); border-bottom: .3mm solid var(--line); padding: 1.6mm 0; font-size: 10.8pt }
+.tools-strip div { display: flex; align-items: center; gap: 1.6mm; font-weight: 650 }
+.steps { margin: 0; padding: 0; list-style: none } 
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm }
+.help td:first-child { width: 48mm; font-weight: 750 } .help { font-size: 11.4pt } .help td { vertical-align: top }
+.smaller .shots { gap: 12mm } .smaller .shots figure { flex-basis: 47mm } .smaller .shots figcaption { font-size: 10.8pt }
+.step .top { min-height: 11mm; align-items: flex-start }
+.tools-strip { gap: 2mm 3.4mm; font-size: 9.8pt } .tools-strip div { gap: 1mm; white-space: nowrap }
+.ways .card svg { max-width: 100%; height: auto }
+.final { column-fill: balance } .final h3 + .ticks { break-before: avoid }
+.step:not(:has(.pic)) { flex: 0 0 auto }
+.step .n { line-height: 1 } .step .top { min-height: 12mm }
+.body > svg { display: block; margin-left: auto; margin-right: auto }
+.pairs { align-items: start }
+.final .part { break-inside: avoid }
