@@ -694,7 +694,7 @@ A day without entries is left out. At the end of the Book a line says how to rea
 | **Letters** | [To Wren or to each other](#us), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. Says "It isn't locked. It's only waiting." |
 | **Hearts** | One tap in Us, with an optional 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
 | **Kept days** | Any day's picture, kept in the Book with one line |
-| **On this day** | At most one note a day, from firsts, kept days and letters. Never from care entries |
+| **On this day** | At most one note a day, one, two, three or six months later and every year: a first, a kept day or a letter to a child. Never a care entry |
 | **The first year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 

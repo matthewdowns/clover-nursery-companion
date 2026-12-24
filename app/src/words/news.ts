@@ -1,5 +1,5 @@
 // The one line that may stand in the slot when nothing else does
-import { childrenOf, isFeed, type Entry, type Kind } from '../core/index.ts'
+import { childrenOf, dayAt, isFeed, type Entry, type Kind } from '../core/index.ts'
 import { countFeeds } from '../day/log.ts'
 import type { News } from '../day/news.ts'
 import { forOne } from './children.ts'
@@ -115,7 +115,11 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose =
     case 'month': return { words: `${both ? `${both} are` : `${baby} is`} ${many(news.months, 'month')} old today. It’s all in the Book.`, book: true }
     case 'firstDay': return { words: news.day ? `Day ${news.day}. What to expect.` : 'The very first day. What to expect.', open: 'expect' }
     case 'settled': return { words: 'Is feeding settled? You can stop counting whenever you like.' }
-    case 'thisDay': return { words: `${spanWords(news.months)}: ${lower(news.first.d.title ?? '')}.`, open: `first/${news.first.id}` }
+    case 'thisDay': {
+      const [then, one] = [spanWords(news.months), news.kept]
+      if (one.kind === 'pressed') return { words: `${then}: ${one.d.text ? `“${one.d.text}”` : 'a day to remember.'}`, open: `keep/${dayAt(one.at, local.zone, 0).date}` }
+      return one.kind === 'letter' ? { words: `${then}: a letter to ${one.d.to || baby}.`, open: `letter/${one.id}` } : { words: `${then}: ${lower(one.d.title ?? '')}.`, open: `first/${one.id}` }
+    }
     case 'kind': return { words: kindWords[(news.day * 7) % kindWords.length]! }
   }
 }
