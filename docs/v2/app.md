@@ -146,7 +146,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
 | **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash would like to join.", and *Look* opens the request. Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
-| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one. |
+| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
@@ -894,7 +894,7 @@ WCAG 2.2 AA is the least the app must reach.
 
 Clover is the record, and each phone holds a copy.
 
-**On the phone:** IndexedDB holds the entries, the queue and the photos (as an `ArrayBuffer` and a type). `localStorage` holds this phone's choices, words half typed, and each new entry until IndexedDB has it. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
+**On the phone:** IndexedDB holds the entries, the queue, Clover's settings, the photos (as an `ArrayBuffer` and a type), and what a restore still has to send. `localStorage` holds this phone's choices, words half typed, and each new entry until IndexedDB has it. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
 
 **Opening:**
 
@@ -913,7 +913,8 @@ Clover is the record, and each phone holds a copy.
 - Always send `base`. Combine a waiting `create` and `stop`, and waiting edits to one entry. Send `sides` whenever `at` changes.
 - Act on each [result](api.md#saving). Set aside a `refused` or `unknown` change with a plain reason; the rest carry on.
 - After 409 `full`, 500 or 507, keep every change and send the same batch again.
-- Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` and the settings every 5 s.
+- Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, and a power cut ends it without a word, so reopen it 2 s after an error or 35 s of silence. If it said nothing at all, for 8 s, all four streams are taken: ask for `now` and the settings every 5 s, and try it again after 15 s.
+- Of several tabs only one sends, and each hears what another one changed. A duplicated tab takes a new ID for its stream.
 - If a file of the app doesn't come, because Clover was updated or has no connection free, load the page again: up to six times, a little later each time, and never while Clover is out of reach.
 - **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page whenever Clover answers again, as after an update, but not twice in ten minutes. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. In setup and while entries are put back, that's ten minutes. It never happens over an open sheet, and Clover has to answer first: away from home, the browser's own error would take the place of the app.
 
@@ -925,6 +926,7 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the slot: "This is from 2:14 pm, and 3 entries wait here." |
 | Clover comes back | The receipt changes to "saved" quietly |
 | Clover restarting | "Clover is waking up." |
+| The app doesn't load | After 10 s: "Clover is slow to open", and which browsers it needs if this one is too old |
 | **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
 
@@ -949,7 +951,7 @@ A part that was never fitted isn't a fault.
 
 **Look inside** takes the front off, for whoever built it. Each part has a number, and beside the same number below is what it reads right now. Then come the address, how long it's been on and why it started, storage and memory, a button that copies it all, and the two commands that update Clover.
 
-**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now. After 40 s without an answer it asks: "Is this phone on Blackbird too?"
+**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now. After 40 s without an answer it asks: "Is this phone on Blackbird too?" Clover may use both bands, or only the one picked here.
 
 **With a new router** Clover can't be reached, so somebody has to hold its button. Three small pictures show where it is.
 
@@ -965,7 +967,7 @@ A part that was never fitted isn't a fault.
 - **While a restore goes on** behind Today, the slot says "Entries are still coming back.", since what the sentence says may be old. It goes on after the app was closed, a power cut or a time without Wi-Fi.
 - **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing." After a start over it's "If that was a mistake, join again and put back what's missing.", because this phone may be the only one that still has it all. *Join again* costs it nothing. Once a parent has let it in, it shows what it would add: everything, or what a file didn't have. *Start fresh here* takes them off the phone.
 - **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one, which two quick taps can't set off. No question whether they're sure, and no goodbye: some do this in grief.
-- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
+- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. For whoever gives Clover away, it has the command that clears its Wi-Fi too. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
 - **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
 - **At 80 % full,** a note on Today says so, and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
 
