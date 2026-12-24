@@ -109,6 +109,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const all = await kept(api, 'sleep')
     assert.deepEqual(all.map((one) => [childrenOf(one), !!one.running, one.at]).sort(), [[[1], false, now - 40 * minute], [[2], true, now - 40 * minute]])
     // And if that was the wrong button
+    await ash.page.waitForTimeout(600) // A second tap within a moment is the same one.
     await tap(ash, /^Resume/)
     await sees(robin, /Wren .*asleep 4\d min .*Lark .*asleep 4\d min/)
   })
