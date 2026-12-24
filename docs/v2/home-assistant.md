@@ -1,4 +1,4 @@
-[Clover](../../README.md) / [v2](README.md) / [Integrations](connect.md) / Home Assistant
+[Clover](../../README.md) / [v2](README.md) / [Connect other apps and devices](connect.md) / Home Assistant
 
 # Clover in Home Assistant
 

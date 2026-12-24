@@ -136,7 +136,7 @@ function Today() {
         {!noFeeds.value && (
           <div class="buttons">
             <button class="main" onClick={() => press(main.act, true)}>{main.line ?? main.name}</button>
-            {beside.map((one) => <button key={one.act} aria-label={inFull(one)} onClick={() => press(one.act)}><span>{one.name}</span>{one.small && <small>{one.small}</small>}</button>)}
+            {beside.map((one) => <button key={one.act} aria-label={inFull(one, true)} onClick={() => press(one.act)}><span>{one.name}</span> {one.small && <small>{one.small}</small>}</button>)}
           </div>
         )}
       </section>

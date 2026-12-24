@@ -419,7 +419,7 @@ test('why it’s that side is left out where another child settled it', () => {
 })
 
 test('a small button says all of it to somebody who can’t see what’s around it', () => {
-  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map(inFull)
+  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map((one) => inFull(one))
   const right = breast(now - 3 * hour, ['left', 10])
   assert.deepEqual(heard('both', right), ['Start feed, left side', 'Log bottle'])
   assert.deepEqual(heard('both', entry('bottle', now - 5 * hour, { ml: 118.3 }), right), ['Start feed, left side', 'Log 4 oz bottle'])

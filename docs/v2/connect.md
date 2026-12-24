@@ -1,6 +1,6 @@
-[Clover](../../README.md) / [v2](README.md) / Integrations
+[Clover](../../README.md) / [v2](README.md) / Connect other apps and devices
 
-# Integrations
+# Connect other apps and devices
 
 Clover works on its own. You can also connect it to Siri, NFC stickers, Home Assistant or a script. Each one is optional and takes a few minutes. The baby on this page is called Wren.
 
