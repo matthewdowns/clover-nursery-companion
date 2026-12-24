@@ -7,6 +7,7 @@ import { phoneZoneSetting, type Clover } from './core/index.ts'
 import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
 import { announced, forgetReceipts } from './screens/today/acts.ts'
+import { asked, troubled } from './screens/today/slot.tsx'
 import { BlocksToday } from './screens/today/blocks.tsx'
 import { BloomToday } from './screens/today/bloom.tsx'
 import { HillsToday } from './screens/today/hills.tsx'
@@ -16,6 +17,7 @@ import { answering, begin, clover, emptied, line, look, stage } from './state.ts
 import { showChoices } from './ui/choices.ts'
 import { columns, followColumns } from './ui/columns.ts'
 import { colourEdges } from './ui/edges.ts'
+import { keepFocus } from './ui/focus.ts'
 import { arrived, followPage } from './ui/fresh.ts'
 import { followFingers } from './ui/press.ts'
 import { followRest, rest, whenIdle } from './ui/rest.ts'
@@ -61,6 +63,8 @@ function App() {
       <Page />
       {(!outside.value || letsIn.value) && <Sheets Sheet={SheetNamed} Passing={Passing} />}
       <p class="unseen" role="status">{announced}</p>
+      <p class="unseen" role="status">{asked}</p>
+      <p class="unseen" role="status">{!outside.value && troubled.value}</p>
     </div>
   )
 }
@@ -108,6 +112,7 @@ export function start(clover: Clover, where: Element) {
   followRest()
   followPage()
   followFingers()
+  keepFocus()
   tidyPhotos(clover)
   giveZone(clover)
 }

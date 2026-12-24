@@ -1,5 +1,5 @@
 /* The frame of Days, the Book and the pages that take the whole screen */
-.place { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: var(--top) 0 calc(var(--tabs) + var(--bottom)); background: var(--page); color: var(--ink); }
+.place { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: var(--top) 0 calc(var(--tabs) + var(--bottom)); scroll-padding: calc(var(--top) + 8px) 0 calc(var(--tabs) + var(--bottom) + 30px); background: var(--page); color: var(--ink); }
 .place > header { display: flex; align-items: center; min-height: 62px; padding: 10px 12px 0 24px; }
 .place h1 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 [data-look=hills] .place h1 { font-size: calc(46 * var(--px)); line-height: calc(50 * var(--px)); }
@@ -13,7 +13,8 @@
 [data-look=blocks] .passing { left: 8px; right: 8px; border-radius: 34px; }
 [data-look=hills] .passing .receipt { background: var(--receipt); } /* It's white on a film, and the ground below the Book is as light as its paper. */
 
-.opening { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; background: var(--page); color: var(--ink); }
+.opening, .opening > div { display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
+.opening { position: absolute; inset: 0; padding: 32px; background: var(--page); color: var(--ink); }
 .opening h1 { font: var(--title); letter-spacing: var(--title-space); }
 .opening p { max-width: 21em; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--soft); text-wrap: balance; }
 .opening :is(button, a) { width: auto; min-width: 180px; margin-top: 8px; display: grid; place-items: center; text-decoration: none; }

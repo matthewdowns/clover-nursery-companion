@@ -23,7 +23,7 @@ export function AirList() {
   const title = listTitle(which, local.value, firstDay.value)
   return (
     <Sheet title={title} kind="airlist">
-      <table tabIndex={0} aria-label={title}>
+      <table aria-label={title}>
         <thead>
           <tr><th scope="col">{onAverage[which]}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one]}</th>)}</tr>
         </thead>

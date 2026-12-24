@@ -233,7 +233,7 @@ function useProgress(job: Restoring | null, onLeave?: () => void): Told | undefi
       children: (
         <>
           {picture}
-          {(took || lacking > 0) && <p class="tells" role="status">{took || lackingSay(lacking)}</p>}
+          <p class="tells" role="status">{took || (lacking > 0 && lackingSay(lacking))}</p>
           {lines.length > 0 && <ul class="tells">{lines.map((one) => <li key={one}>{one}</li>)}</ul>}
           {refused.length > 0 && <ul class="others">{refused.map(({ id, versions }) => { const one = versions[versions.length - 1]!; return <li key={id}>{title(one)}, {when(one.at, now.value, local.value)}</li> })}</ul>}
         </>

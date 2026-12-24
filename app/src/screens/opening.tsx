@@ -29,13 +29,8 @@ export function Opening() {
   }
   return (
     <main class="opening" aria-busy={!lost}>
-      {lost ? (
-        <>
-          <h1>{notFound.title}</h1>
-          <p>{notFound.why}</p>
-          <button class="wide chief" onClick={() => void again()}>{notFound.again}</button>
-        </>
-      ) : late && <p role="status">{looking}</p>}
+      <div role="status">{lost ? <><h1>{notFound.title}</h1><p>{notFound.why}</p></> : late && <p>{looking}</p>}</div>
+      {lost && <button class="wide chief" onClick={() => void again()}>{notFound.again}</button>}
     </main>
   )
 }

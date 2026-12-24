@@ -19,10 +19,11 @@
 [data-time=night] .band { font-size: calc(17.6 * var(--px)); }
 .band .byname { height: 44px; gap: 12px; padding: 0 12px 0 16px; }
 .band .byname h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
-.band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: calc(100% + 12px); margin: 0 -6px; padding: 0 6px; border-radius: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .band .hat { flex: 0 1 auto; color: var(--soft); font-size: calc(14 * var(--px)); line-height: 20px; }
 @container band (max-width: 21em) { .band .hat { display: none; } }
 .band .lookback { position: relative; inset: auto; flex: 1; min-width: 60px; height: 44px; display: grid; align-content: center; }
+.band .byname .turn:focus-visible { outline-offset: -3px; }
 .band .byname .ago { margin: 0; }
 .band .byname .strip .track { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .band .byname .strip .slept { background: var(--naps); }
@@ -125,7 +126,7 @@
 }
 /* And then the page scrolls. What was just written down stays in sight. */
 @media (max-height: 640px) {
-  [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; overscroll-behavior: contain; }
+  [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; scroll-padding: 8px 0 calc(var(--slot) + 13px); overscroll-behavior: contain; }
   .shelved:has(.band ~ .band ~ .band) .band { min-height: 10em; }
   :root:not([data-size=large]) .band ~ .slot { position: sticky; bottom: 0; z-index: 4; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
 }

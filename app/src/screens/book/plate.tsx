@@ -10,9 +10,11 @@ import { drawWeave, numberFont, type WeaveInk } from '../../look/weave.ts'
 import { local, look, night, time, untouched } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
 import { Means } from '../../ui/means.tsx'
-import { open } from '../../ui/route.ts'
+import { goBeyond, open } from '../../ui/route.ts'
 import { book } from '../../words/book.ts'
 import { hourSay } from '../../words/time.ts'
+import { dateOf } from '../days/calendar.ts'
+import { today } from '../days/model.ts'
 
 // The days in one picture, and what it says besides
 export interface Plated {
@@ -147,3 +149,12 @@ export const Proof = ({ of, what, each, span }: { of: Plated | undefined; what: 
     <span>{book.takeOut}</span>
   </button>
 )
+
+// What a picture shows is in Days too, in words. `to` is the day after its last one.
+export function InDays({ show, to }: { show: keyof typeof book.inDays; to: number }) {
+  const go = () => {
+    goBeyond(dateOf(Math.min(today.value, to - 1)))
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.day[aria-pressed=true]')?.focus({ preventScroll: true })) // The sheet has shut by then.
+  }
+  return <button class="quiet" onClick={go}>{book.inDays[show]}</button>
+}

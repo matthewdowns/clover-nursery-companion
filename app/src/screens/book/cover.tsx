@@ -14,6 +14,7 @@ import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
 import { isNew, months } from './months.ts'
 import { useStretches } from './read.ts'
+import type { Numbered } from './stretch.ts'
 
 interface Cloth { spine: number; w: number; top: number; h: number; foil: string; cloth: string; fed: string } // The room between the name and the date
 export const stamps: Record<LookName, (ctx: Ctx, day: PlateDay, cloth: Cloth) => void> = {
@@ -23,7 +24,7 @@ export const stamps: Record<LookName, (ctx: Ctx, day: PlateDay, cloth: Cloth) =>
 }
 
 // The first day that was logged from morning to morning. It's in the oldest month, unless Clover came later.
-export function useFirstDay(): PlateDay | undefined {
+export function useFirstDay(): Numbered | undefined {
   const [at, setAt] = useState(1)
   const month = months.value.at(-at)
   const [stretch] = useStretches(month ? [month] : [])

@@ -37,7 +37,7 @@ export function From({ from }: { from: readonly Source[] }) {
   const old = gettingOld(from, now.value, local.value)
   return (
     <details class="from">
-      <summary>{saidBy(from)}{old && `. ${old}`}</summary>
+      <summary>{saidBy(from)}{old && `. ${old}`}<span class="unseen">: {from.map((one) => one.page).join(', ')}</span></summary>
       <ul>
         {from.map((one) => <li key={one.url}><a href={one.url} target="_blank" rel="noreferrer">{one.page}<small>{checkedOn(one.checked, local.value)}</small></a></li>)}
       </ul>

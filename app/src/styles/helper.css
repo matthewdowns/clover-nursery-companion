@@ -8,7 +8,7 @@
 @media (max-height: 700px) { [data-look=hills] .helper { --peek: calc(42 * var(--px)); } }
 @media (max-height: 600px) and (max-width: 539px) { .helper .hero:not(.several) h1 { position: absolute; clip-path: inset(50%); } } /* What there is to read shows in its place. */
 .helper:not(:has(.callbar)) { --bar: var(--bottom); }
-.helper .scroll { position: absolute; inset: 0 0 var(--bar); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; background: linear-gradient(var(--sky) 50%, var(--sheet) 50%); }
+.helper .scroll { position: absolute; inset: 0 0 var(--bar); overflow: hidden auto; scroll-padding: 8px 0; overscroll-behavior: contain; scrollbar-width: none; background: linear-gradient(var(--sky) 50%, var(--sheet) 50%); }
 
 .helper .hero { position: relative; display: flex; flex-direction: column; min-height: var(--tall); padding: var(--top) 0 calc(10px + var(--curve)); background: var(--ground); }
 .helper .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -72,6 +72,7 @@
 .helper .options legend { padding: 0 0 8px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); color: var(--sheet-soft); }
 .helper .options .chips label:has(:checked) { background: var(--sheet-ink); color: var(--sheet); }
 .helper .options .row { padding: 9px 0; }
+.helper :is(.wrote button:focus-visible, .options .row:has(:focus-visible)) { outline-offset: 2px; border-radius: 6px; }
 
 /* Hills */
 [data-look=hills] .helper .hero h1 { padding: 10px 24px 0; font-size: calc(46 * var(--px)); line-height: 1.045; }

@@ -128,7 +128,7 @@ export const announced = computed(() => {
   if (refusal.value) return refusal.value.words
   const words = receiptWords.value
   const one = receipt.value
-  if (!words || !one || (several.value && running() - one.made > 10000)) return ''
+  if (!words || !one || fixing.value || (several.value && running() - one.made > 10000)) return ''
   const known = one.removed || settled.value >= one.made || clover.entries.value.get(one.id)?.save === 'saved'
   return known ? `${words.title}, ${words.small}.` : ''
 })

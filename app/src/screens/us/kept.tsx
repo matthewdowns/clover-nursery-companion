@@ -52,14 +52,18 @@ interface EndingProps {
 export const Ending = ({ of, gone, only = false, change }: EndingProps) => {
   const who = writerOf(of)
   const save = clover.entries.value.get(of.id)?.save
+  // Safari doesn't read out a line that comes in together with its words.
+  const [here, setHere] = useState(false)
+  useEffect(() => setHere(true), [])
   return (
     <div class="ending">
       <p>{who && others.value.length > 0 && <><Blossom of={who} />{say.by(who.name)}</>}</p>
-      {save && save !== 'saved' && <small role="status">{upper(saveWords(save))}</small>}
+      <small role="status">{here && save && save !== 'saved' && upper(saveWords(save))}</small>
       {!only && (
         <div>
+          <span role="status">{gone && say.removed}</span>
           {gone
-            ? <><span role="status">{say.removed}</span><button onClick={(e) => { rest(e.currentTarget); void clover.putBack(of.id) }}>{say.putBack}</button></>
+            ? <button onClick={(e) => { rest(e.currentTarget); void clover.putBack(of.id) }}>{say.putBack}</button>
             : <>{change && <button onClick={(e) => { change(); atTop(e.currentTarget.closest('dialog')!) }}>{say.change}</button>}<button onClick={(e) => { rest(e.currentTarget); void clover.remove(of.id) }}>{say.remove}</button></>}
         </div>
       )}

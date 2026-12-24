@@ -103,6 +103,7 @@
   .sheet > .body:has(> .digits-pad) { grid-template-rows: repeat(4, max-content) minmax(calc(50 * var(--px) + 14px), 1fr); }
   .sheet > .body:has(+ .foot) > .digits-pad { grid-area: 1 / 2 / -1 / 3; position: sticky; top: 0; align-self: start; margin: 0; }
   .sheet > .body:has(+ .foot) > .ofwhom ~ .digits-pad { grid-row: 2; }
+  .sheet > .body:has(+ .foot) > .sizes ~ .digits-pad { position: static; } /* Or it would lie over what comes below it. */
   .lately .chips { gap: 4px; }
   .lately .chips button { flex: 1 1 auto; max-width: calc(110 * var(--px)); padding-inline: 2px; } /* Three amounts still stand in one row. */
   :root:not([data-size^=large]) .lately .chips button { font-size: min(calc(16 * var(--px)), 2.45vw); }
@@ -125,8 +126,8 @@
 /* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
 @media (min-width: 744px) and (min-height: 501px) {
   :root { --first: clamp(320px, 46vw - 36px, 460px); --third: 0px; }
-  .first { right: auto; width: var(--first); }
-  .second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
+  .pane.first { right: auto; width: var(--first); }
+  .pane.second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
   .over:is([open], .leaving) { align-items: center; }
   .sheet { border-radius: var(--curve); max-height: calc(100% - 48px); }
   .sheet > .body:last-child { border-radius: 0 0 var(--curve) var(--curve); } /* What goes on below keeps to the round corners. */
@@ -142,16 +143,25 @@
 
 @media (prefers-contrast: more) {
   :root[data-look][data-time] { --soft: var(--ink); --card-soft: var(--card-ink); --tile-soft: var(--tile-ink); --tab: var(--tab-on); --sheet-soft: var(--sheet-ink); --receipt-soft: var(--receipt-ink); --side-ink: var(--card-ink); --faint: var(--front); --number: var(--front); }
-  .tabs [aria-current] { text-decoration: underline 2px; text-underline-offset: 4px; }
+  /* Whatever has a ground of its own, but no bare words */
+  :is(.tile, .feed, .receipt, .block, .pair, .kinds, .also, .doors, .adds, .three, .sides, .sentence, .turns, .digits-pad, .palette, .helps, .buttons, .answers) button:not(.feed .main, .opens, .turn, .baby, .mail, .about, .erase, .spoken button),
+  :is(.ending, .removed li, .pumped, .sure, .whole, [data-look=blocks] .slot) button, .settings .body .quiet, :is(.callbar, .numbers) a, .day .turn,
+  .tile, .feed, .receipt, .row.at, .fact, .wide, .shut, .cell, .half, .round, .takes-off, .told, .older, .us .second { border: 1px solid; }
+}
+
+/* The chosen one of several has a thick edge, and each of them a thin one. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .chips :is(button, label), .field :is(input, textarea) { border: 1px solid; }
+  :is([aria-pressed=true], label:has(input:checked)):not(.toggle) { border: 3px solid; }
 }
 
 /* The phone's own colours, for those who need them. The drawing goes, and the words stay. */
 @media (forced-colors: active) {
   .page canvas { visibility: hidden; }
   button, .tile, .feed, .block, .receipt, .sheet, .slot .room { border: 1px solid; }
-  .feed .main, .receipt .about, .today header button, .tabs button:not([aria-current]) { border: 0; }
+  .feed .main, .receipt .about, .today header button, .tabs button, .opens { border: 0; }
   .digits p, .strip i { forced-color-adjust: none; }
   .digits p { color: CanvasText; --faint: CanvasText; }
-  .tabs [aria-current] { border-color: Highlight; }
-  .chips :is(button[aria-pressed=true], label:has(:checked)) { outline: 3px solid Highlight; }
+  .tabs [aria-current] { border: 1px solid Highlight; }
+  :is([aria-pressed=true], label:has(input:checked)):not(.toggle) { border: 3px solid Highlight; }
 }

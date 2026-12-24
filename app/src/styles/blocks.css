@@ -73,7 +73,9 @@
 :is(.nap, .diaper, .thing) .digits { margin: 8px 7px 14px; }
 .digits { position: relative; flex: 1; min-height: 0; min-width: 0; }
 .digits .opens { inset: -34px -14px -10px; z-index: 1; }
+.digits .opens:focus-visible { top: calc(-44 * var(--px)); }
 .fed > .opens { position: static; grid-area: look; margin-bottom: 42px; }
+.fed > .opens:focus-visible { margin-bottom: 28px; }
 .digits p { color: var(--number, var(--front)); transition: color var(--fade); position: absolute; left: 0; bottom: 0; display: flex; align-items: last baseline; font-weight: 700; font-stretch: 84%; font-size: var(--size, 100px); line-height: .74; letter-spacing: -.006em; white-space: nowrap; }
 .digits p span { display: flex; align-items: last baseline; }
 .digits .model { visibility: hidden; font-size: 100px; }
@@ -101,6 +103,7 @@
 [data-look=blocks] .slot > * { flex: 1; min-width: 0; }
 [data-look=blocks] .receipt { border-radius: 34px; padding: 0 12px 0 18px; }
 [data-look=blocks] .line { text-wrap: balance; display: flex; align-items: center; padding: 6px 18px; border-radius: 34px; background: var(--receipt); color: var(--receipt-ink); text-align: left; font-weight: 650; font-size: calc(20 * var(--px)); line-height: calc(25 * var(--px)); letter-spacing: -.3px; }
+[data-look=blocks] .line:focus-visible { outline-offset: -5px; }
 [data-look=blocks] .line.long { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
 .slot .room { position: relative; display: flex; align-items: baseline; align-content: center; flex-wrap: wrap; gap: 0 10px; padding: 0 20px; border-radius: 34px; background: var(--air); color: var(--air-ink); text-align: left; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 [data-look=blocks] .slot .line + .room { flex: none; width: 104px; padding: 0 16px; }

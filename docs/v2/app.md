@@ -47,7 +47,7 @@ There are three places. Everything else is a sheet over one of them.
 | **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
 | **Settings** | More | Family, people and phones, tracking, lights and quiet hours, room sensor, units, look, Clover box, data |
 
-- There are four tabs, each with a name: Today, Days, Baby book, More. Only very large text shortens the third to "Book", which alone was read as reserving something. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
+- There are four tabs, each with a name: Today, Days, Baby book, More. The one that's open is underlined. Only very large text shortens the third to "Book", which alone was read as reserving something. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
 - A sheet rises no higher than it needs. It closes with the Close button in its header, a swipe down, or a tap outside it.
 - The phone's Back gesture closes the top sheet. Places and open days have addresses (`#/days/2026-12-22`), so Back and reload work.
@@ -334,7 +334,7 @@ Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-t
 - What was logged later has both its times: "Fed 20 min / 1:50 to 2:10 pm · Saved".
 - Tapping its text opens Entry, or after a bottle the number pad.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
-- It stays while someone looks at it, and follows what the other parent corrects. It leaves if they delete, stop or resume that entry.
+- It stays while someone looks at it, has the keyboard's focus in it or a mouse on it, and follows what the other parent corrects. It leaves if they delete, stop or resume that entry.
 
 ### The feed button
 
@@ -756,7 +756,7 @@ A page for each month, newest first, in the large letters of the phone's look. I
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add note, photo or milestone*. A letter is dated today, so only this month has it.
+A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add note, photo or milestone*. A letter is dated today, so only this month has it. On the sheet of a month, of the first year or of a saved day, *Show this month in Days* leads to the same days in words. For the day on the cover, *Edit cover or print book* has *Show the first full day in Days*.
 
 | Keepsake | What it is |
 | --- | --- |
@@ -894,6 +894,7 @@ The look of everything is a set of CSS variables: for each look one set by day, 
 | **Changed** | `#55968d` | `#7f9f76` | `#58a96a` | `#b56c31` |
 
 - **Contrast:** at least 4.5:1 for text and 3:1 for marks, edges and the large time. The sky behind the words changes all day, so a test reads the pixels under every word at each half hour.
+- **The chosen one of several** differs from the rest in 3:1, so for that Hills has a deeper orange and Bloom a deeper green.
 - **Night:** at most 6 % of the light a white page would give, averaged over the screen. Today is at 2 % in Hills and Bloom, and at 5 % in Blocks.
 - There's no colour for a problem. Clover's own faults and entries not saved have a warning sign beside the words, never the baby, the room or a parent.
 - A deep red night uses `color(display-p3 1 0 0)`, with `#FF0000` as the fallback.
@@ -967,13 +968,13 @@ All of it is in one folder, `src/words`, ready for translation. A test keeps exc
 WCAG 2.2 AA is the least the app must reach.
 
 - The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs. In Blocks the slot comes after the buttons, as it does on the screen.
-- A button is called what stands on it, "Feed, left side", so that voice control finds it too. The sentence above it has said when the last feed was.
-- A save is announced once, politely: "Wet diaper, 3:42 am · Saved". Timers aren't read out as they tick.
-- Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
+- A button is called what stands on it, "Breastfeed, start left side", so that voice control finds it too. The sentence above it has said when the last feed was.
+- A save is announced once, politely: "Wet diaper, 3:42 am · Saved". So is whatever else comes up by itself: a question, a handoff, what went wrong, or that Clover is offline. Timers aren't read out as they tick.
+- Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list. The Book's pictures lead there.
 - Every drag has a button, a slider or a key that does the same.
 - It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
-- It honours reduced motion, higher contrast, reduced transparency and forced colours.
-- Focus is always visible (3 px, 3:1) and never hidden by the dock.
+- It honours reduced motion, higher contrast, reduced transparency and forced colours. With higher contrast every filled button has an edge, and the chosen one a thicker one.
+- Focus is always visible (3 px, 3:1) and never hidden by the dock. If what has it goes away, it goes on from there: to what took its place, and after a sheet to what opened it.
 - There are no time limits.
 
 ## Sync and offline
@@ -1107,6 +1108,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 - **Unit tests** (`npm test`) for the queue, sync, time, units, the texts, and what each screen works out. `npm run test:sim` tries the core on the real firmware code, power cuts included.
 - **Browser tests** (`npm run test:browser`). `phones-…` are phones at the real firmware in the simulator, in Chromium, WebKit and Firefox. A proxy leads them there from `http://clover.local/`, because `localhost` counts as secure and would hide every limit of plain HTTP. `screens-…` open the demo page, with a pretend Clover, in Chromium and WebKit. Sizes: 320×568 to 1100×820, also sideways, and text up to 200 %.
 - **axe** on every screen in every look, by day, in the evening and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
+- **By keyboard and by ear:** one test goes through every screen with Tab and the arrow keys, looks at each focus ring, at each name and at what's chosen, and another writes down what a screen reader says by itself.
 - **Pictures** of every look around the clock, compared by eye after a change. The demo page shows any time, and days that are hard to draw: `?state=empty`, `nosleep` (a day without sleep) or `busy` (14 feeds). A test also reads the contrast of every word over the sky, every half hour.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;

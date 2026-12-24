@@ -56,6 +56,9 @@ export function Sizes({ typed, onType, last }: { typed: Typed; onType: (typed: T
   }
   const pounds = units.value.weight === 'lb'
   const press = useCallback((key: string) => {
+    // A real keyboard writes where the focus is. On its way to the digits here, the focus passes the others without choosing them.
+    const here = (Object.keys(buttons.current) as Part[]).find((one) => buttons.current[one] === document.activeElement)
+    if (here) move(here)
     const { typed: was, on: part } = latest.current
     const put = (into: Part): boolean => {
       const had = was[into]
@@ -70,7 +73,7 @@ export function Sizes({ typed, onType, last }: { typed: Typed; onType: (typed: T
   }, [])
 
   const part = (which: Part, unit: string, name: string) => (
-    <button ref={(el) => { buttons.current[which] = el }} aria-pressed={on === which} aria-label={`${name}, ${typed[which] || '0'} ${unit}`} onClick={() => move(which)} onFocus={() => move(which)}>
+    <button ref={(el) => { buttons.current[which] = el }} aria-pressed={on === which} aria-label={`${name}, ${typed[which] || '0'} ${unit}`} onClick={() => move(which)}>
       <b>{typed[which] || <i>0</i>}</b> <small>{unit}</small>
     </button>
   )
@@ -79,7 +82,7 @@ export function Sizes({ typed, onType, last }: { typed: Typed; onType: (typed: T
   const across = (which: 'length' | 'head') => {
     const read = readLength(typed[which], units.value, most[which])
     const over = 'why' in read && read.why === 'too big'
-    return <div><span>{words.sizeWords[which]}{over ? <small role="status">{words.upTo(most[which], local.value)}</small> : <small>{last?.(which)}</small>}</span>{part(which, length, words.sizeWords[which])}</div>
+    return <div><span>{words.sizeWords[which]}<small role="status">{over && words.upTo(most[which], local.value)}</small>{!over && <small>{last?.(which)}</small>}</span>{part(which, length, words.sizeWords[which])}</div>
   }
   return (
     <>
@@ -88,6 +91,7 @@ export function Sizes({ typed, onType, last }: { typed: Typed; onType: (typed: T
         {across('length')}
         {across('head')}
       </div>
+      <p class="unseen" role="status">{typed[on] && `${typed[on]} ${on === 'ounces' ? 'oz' : on === 'first' ? weight : length}`}</p>
       <Pad press={press} point={on !== 'first' || !pounds} />
     </>
   )

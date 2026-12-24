@@ -9,7 +9,7 @@ import { clover, items, local, me, now, personAt } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { diaryDate, findAll, findElsewhere, findEmpty, findHint, findNothing, findOffline, inList, kindChips, letterTo, monthName, moreLike, search, tied } from '../../words/days.ts'
+import { diaryDate, findAll, findElsewhere, findEmpty, findHint, findNothing, findOffline, found as foundWords, inList, kindChips, letterTo, monthName, moreLike, search, tied } from '../../words/days.ts'
 import { lower, title, upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
 import { clockTime } from '../../words/time.ts'
@@ -189,7 +189,12 @@ export function Search() {
           </label>
           {chips.value.length > 1 && (
             <div class="chips">
-              {chips.value.map(([id, name]) => <button key={id} aria-pressed={chip.value === id} onClick={() => { chip.value = chip.value === id ? undefined : id; fresh(); top() }}>{name}</button>)}
+              {chips.value.map(([id, name]) => (
+                <button
+                  key={id} aria-pressed={chip.value === id} onClick={() => { chip.value = chip.value === id ? undefined : id; fresh(); top() }}
+                  onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })} // Browsers leave one that's half in sight.
+                >{name}</button>
+              ))}
             </div>
           )}
         </>
@@ -208,6 +213,7 @@ export function Search() {
         <i ref={end} />
       </div>
       {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>}
+      <p class="unseen" role="status">{(words.value.length > 0 || chip.value) && foundWords(results.value.length)}</p>
     </Sheet>
   )
 }

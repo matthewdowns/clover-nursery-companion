@@ -1,6 +1,9 @@
 // The demo page, with a pretend Clover inside, on a phone of any size and with any choices
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Page } from 'playwright-core'
+import type { State } from '../../demo/family.ts'
+import type { Demo } from '../../demo/open.ts'
+import type { Kind } from '../../src/core/types.ts'
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { type Engine, browser, patience, readAlready } from './phone.ts'
 
@@ -32,4 +35,45 @@ export async function visit({ width, height, fresh = false, margins = {}, ...wan
   } finally {
     await context.close()
   }
+}
+
+// The demo's families (see demo/family.ts) and the addresses to visit in each. {bottle} is the newest bottle.
+const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'temperature', 'note', 'bath', 'tummy', 'custom']
+export const screens: Partial<Record<State, string[]>> = {
+  usual: [
+    '', 'more', 'feed',
+    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
+    ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
+    'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
+    'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'signs', 'expect/3',
+    'days', 'days/2026-12-19', 'search', 'join',
+    'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
+    'us', 'us/letters', 'us/helplines', 'pinned', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
+    'book', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
+  ],
+  feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
+  asleep: ['', 'entry/{sleep}'],
+  helper: ['', 'lights', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note', 'signs'],
+  nosleep: [''], busy: [''], empty: ['', 'book'], waiting: ['', 'born', 'book', 'cover', 'printed'], day4: ['', 'book', 'month/1'], new: [''], join: [''],
+  away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'],
+  // More than one child
+  twins: [
+    '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
+    'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book', 'settings/family', 'data', 'clover',
+    'us', 'turn', 'away/1797904800', 'letter', 'first', 'first/{first}', 'photo',
+  ],
+  twinshelper: ['', 'entry/{bottle}', 'medicine'],
+  siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11', 'settings/family', 'us'],
+}
+export const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
+
+// Goes there as a link does. False if the demo family has no such entry.
+export async function open(address: string) {
+  const { clover, ready } = window.demo as unknown as Demo
+  await ready
+  const newest = (kind: Kind) => [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === kind && !one.removed).sort((a, b) => b.at - a.at)[0]
+  let there = true
+  location.hash = `#/${address.replace(/{(\w+)}/, (_, kind: Kind) => newest(kind)?.id ?? (there = false, ''))}`
+  dispatchEvent(new PopStateEvent('popstate'))
+  return there
 }

@@ -44,6 +44,8 @@
 .plate canvas { display: block; }
 .spread h2 { font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 .spread h2 button { min-height: 44px; text-align: inherit; }
+:is(.book :is(h1, h2) button, .proof, .shots button):focus-visible { outline-offset: 2px; } /* On the ground, which is never a picture */
+.shots button:focus-visible { scale: .94; } /* Safari cuts off what's outside in columns. */
 .spread h2 .icon { display: inline-block; margin-left: .1em; vertical-align: -.02em; opacity: .7; }
 .spread header { padding: 0 var(--gutter); }
 .spread header p { margin-top: 4px; text-wrap: balance; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--sheet-soft); }

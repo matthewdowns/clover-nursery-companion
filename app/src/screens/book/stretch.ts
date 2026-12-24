@@ -8,8 +8,10 @@ import { clockHour, hourOn } from '../days/calendar.ts'
 
 const [HOUR, DAY] = [3600, 86400]
 
+export type Numbered = PlateDay & { n: number }
+
 export interface Stretch {
-  days: readonly PlateDay[] // Oldest first. A day with nothing on it isn't here, so nothing in the Book looks like a gap.
+  days: readonly Numbered[] // Oldest first. A day with nothing on it isn't here, so nothing in the Book looks like a gap.
   glad: Record<string, number> // How many baths there were, as 'bath', and how often each of the family's own things was logged, by its ID
   all: boolean // False if Clover has more of it, and can't be asked right now
 }
@@ -46,7 +48,7 @@ const joyful = (one: Entry) => (one.kind === 'bath' ? one.kind : one.kind === 'c
 // The entries are newest first.
 export function stretchOf(entries: readonly Entry[], { from, to }: Days, whose: Whose): Omit<Stretch, 'all'> {
   const log = entries.filter((one) => isDaily(one, whose.child))
-  const days: PlateDay[] = []
+  const days: Numbered[] = []
   // Each day looks only at what's near it.
   let low = log.length
   for (let n = from; n < to; n++) {
@@ -55,7 +57,7 @@ export function stretchOf(entries: readonly Entry[], { from, to }: Days, whose: 
     let high = low
     while (high > 0 && log[high - 1]!.at < day.to + 4 * HOUR) high--
     const one = plateDay(day, log.slice(high, low), whose)
-    if (one) days.push(one)
+    if (one) days.push({ ...one, n })
   }
   const glad: Stretch['glad'] = {}
   const [first, last] = [whose.dayOf(from).from, whose.dayOf(to).from]

@@ -14,7 +14,7 @@ import { today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
 import { keptOn, whose } from './months.ts'
 import { isDay } from './pages.ts'
-import { Proof } from './plate.tsx'
+import { InDays, Proof } from './plate.tsx'
 import { Written, Wrong } from './saved.tsx'
 import { middle, useShown } from './shown.ts'
 
@@ -50,6 +50,7 @@ export function KeepSheet({ id }: { id: string }) {
       {shown.plated?.days.length === 0
         ? <p class="aside">{shown.all ? noPicture('day') : book.away}</p>
         : <><p class="aside">{book.drawnFrom}</p><Proof of={shown.plated} what={dateOf(n)} span={shown.hours} /></>}
+      <InDays show="day" to={n + 1} />
       {entry
         ? <Written key={entry.id} id={entry.id} long name={book.oneLine} value={entry.d.text ?? ''} most={100} onSave={(words) => void rewrite(entry, { d: { text: words || null } })} />
         : <Field key={n} long name={book.oneLine} value={halfway.get(n) ?? ''} most={100} onType={(words) => halfway.set(n, words)} onSave={() => {}} />}

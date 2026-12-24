@@ -61,13 +61,13 @@ export function Ask({ title, lead, why, children, answers }: AskProps) {
         </div>
         {children}
       </section>
-      <div class="answers" ref={below}>{(lacks.value || note) && <p class="aside" role="status">{lacks.value || note}</p>}{answers}</div>
+      <div class="answers" ref={below}><p class="aside" role="status">{lacks.value || note}</p>{answers}</div>
     </>
   )
 }
 
 // While Clover is being asked, and there's nothing to ask anyone. The words only come if it takes a while.
-export const Moment = () => <Ask title={oneMoment} answers={undefined}>{clover.state.value.link === 'away' && <p class="aside" role="status">{stillTrying}</p>}</Ask>
+export const Moment = () => <Ask title={oneMoment} answers={undefined}><p class="aside" role="status">{clover.state.value.link === 'away' && stillTrying}</p></Ask>
 
 interface Typing {
   name: string // For those who can't see the question

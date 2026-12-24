@@ -155,6 +155,7 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   await app.page.getByRole('textbox').fill('Robin')
   await tap(app, 'Ask for access')
   await sees(safari, /Robin asks for access/)
+  await safari.page.waitForTimeout(450) // This sheet opens by itself, with Approve where Done was. A tap there right then isn't meant for it.
   await tap(safari, 'Approve')
   await sees(app, /Choose your flower/)
   await sees(safari, /^Back Open Clover from your Home Screen Setup continues there\. If you have to ask for access there, come back here to approve it\. Clover Continue in Safari$/)

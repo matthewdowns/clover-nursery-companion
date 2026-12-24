@@ -1,0 +1,79 @@
+// What a screen reader says by itself: each save once, what went wrong, a question that comes up and what a tap changed. It
+// doesn't say anything as time passes.
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import type { Page } from 'playwright-core'
+import type { Demo } from '../../demo/open.ts'
+import { demo, open, tested, times, visit } from './demo.ts'
+import { patience } from './phone.ts'
+
+// Safari leaves out a line that comes in together with its words, and nobody hears what's under an open sheet.
+const listen = (page: Page) => page.evaluate(() => {
+  const [known, said] = [new Map<Element, string>(), [] as string[]]
+  const hear = (aloud = true) => {
+    const sheet = [...document.querySelectorAll('dialog:modal')].at(-1)
+    for (const el of document.querySelectorAll('[role=status], [role=alert], [aria-live=polite]')) {
+      const [before, words] = [known.get(el), el.textContent.replace(/\s+/g, ' ').trim()]
+      known.set(el, words)
+      if (aloud && words && words !== before && (before !== undefined || el.role === 'alert') && (!sheet || sheet.contains(el))) said.push(words)
+    }
+  }
+  hear(false)
+  new MutationObserver(() => hear()).observe(document.body, { subtree: true, childList: true, characterData: true })
+  Object.assign(window, { said })
+})
+const heard = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said.splice(0))
+
+type Step = (page: Page) => Promise<unknown>
+const tap = (name: string): Step => (page) => page.locator('.app, dialog[open]').last().getByRole('button', { name, exact: true }).first().press('Enter')
+const tell = (what: (demo: Demo) => unknown): Step => (page) => page.evaluate(`(${what})(window.demo)`)
+const minutes: Step = async (page) => { for (let i = 0; i < 6; i++) await page.evaluate(() => (window.demo as unknown as Demo).move(60)) }
+
+const offline = 'The Clover box is offline. Last updated 2:20 pm.'
+const stories: { state?: string; address?: string; steps: [Step, ...(string | RegExp)[]][] }[] = [
+  { steps: [[tap('Wet'), 'Wet diaper, 2:20 pm · Saved.'], [minutes]] },
+  { steps: [[tell((demo) => demo.away(true)), offline], [tap('Wet'), 'Wet diaper, 2:20 pm · Not synced.'], [tap('Dirty'), 'Wet and dirty diaper, 2:20 pm · Not synced.'], [tell((demo) => demo.away(false)), 'Wet and dirty diaper, 2:20 pm · Saved.']] },
+  { steps: [[tell((demo) => demo.fault('full', 1))], [tap('Wet'), /storage is full/, 'Wet diaper, 2:20 pm · Not synced.']] },
+  { steps: [[tell((demo) => demo.ash.log({ kind: 'diaper', d: { what: 'wet' } }))], [tap('Wet'), /Ash also logged a wet diaper at 2:20 pm/, 'Another wet diaper, 2:20 pm, last one 2:20 pm · Saved.']] },
+  { steps: [[tell((demo) => demo.ash.log({ kind: 'turn', d: { text: 'Bottle is in the fridge' } })), 'Ash handed off to you at 2:20 pm: “Bottle is in the fridge”']] },
+  { state: 'feeding', steps: [[tell((demo) => demo.move(9000)), 'Still feeding?'], [minutes]] },
+  { state: 'empty', steps: [[(page) => page.getByRole('button', { name: /feed/i }).first().press('Enter'), /side/], [tap('Right'), /2:20 pm · Saved/]] },
+  { address: 'entry/{breast}', steps: [[tap('Swap left and right'), 'Fed 21 min, both sides'], [tap('Delete'), 'Deleted'], [tap('Restore'), 'Fed 21 min, both sides']] },
+  { address: 'first/{first}', steps: [[tap('Delete'), 'Deleted']] },
+  { address: 'first/{first}', steps: [[tell((demo) => demo.away(true))], [tap('Edit')], [tap('Save'), 'Not synced']] },
+  { address: 'entry/{diaper}', steps: [[tell((demo) => demo.away(true))], [tap('Dirty'), 'Dirty diaper', 'Not synced']] },
+  { address: 'when/{diaper}/at', steps: [[tap('Previous day'), 'Monday, December 21']] },
+  { address: 'growth/new', steps: [[tap('1'), '1 lb']] },
+  { address: 'turn', steps: [[tap('Hand off to Ash'), 'Sending…', /Ash will see it/]] },
+  { address: 'settings/own/{item}', steps: [[(page) => page.getByRole('button', { name: /^Remove/ }).press('Enter'), 'Removed. Its entries are kept.']] },
+  { address: 'catchup', steps: [[tap('Show earlier hours'), '8:00 am']] },
+  { address: 'search', steps: [[(page) => page.getByRole('searchbox').fill('nap'), '1 result'], [(page) => page.getByRole('searchbox').fill('nap xx'), 'No results']] },
+  { address: 'days', steps: [[tap('Earlier days'), /^(Tuesday, December 15|Tuesday, November 17)$/], [tap('Later days'), 'Tuesday, December 22']] },
+  ...['', 'entry/{breast}', 'when/{breast}/long'].map((address) => ({ state: 'feeding', address, steps: [[minutes]] satisfies [Step][] })),
+  ...['asleep', 'twins', 'helper'].map((state) => ({ state, steps: [[minutes]] satisfies [Step][] })),
+]
+
+describe('a screen reader', { concurrency: 3 }, () => {
+  for (const look of tested) test(`says each thing once in ${look}, and nothing as time passes`, { timeout: 120_000 * patience }, async () => {
+    const wrong: string[] = []
+    const left = [...stories.entries()]
+    await Promise.all(Array.from({ length: 6 }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+      page.setDefaultTimeout(6000 * patience)
+      for (let next = left.shift(); next; next = left.shift()) {
+        const [n, { state = 'usual', address = '', steps }] = next
+        await page.goto(`${demo}?state=${state}&at=${times.day}`)
+        await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+        if (address) await page.evaluate(open, address)
+        await page.waitForTimeout(1500)
+        await listen(page)
+        for (const [step, ...words] of steps) {
+          await step(page).catch((e: Error) => wrong.push(`${n + 1}, ${address || state}: ${e.message.split('\n').filter((line) => /waiting for|Timeout/.test(line)).join(' ')}`))
+          await page.waitForTimeout(1900) // Clover has 1.2 s to answer.
+          const said = await heard(page)
+          if (said.length !== words.length || !words.every((one, i) => (typeof one === 'string' ? one === said[i] : one.test(said[i]!)))) wrong.push(`${n + 1}, ${address || state}: "${said.join('" "')}" instead of "${words.join('" "')}"`)
+        }
+      }
+    })))
+    assert.ok(!wrong.length, wrong.join('\n'))
+  })
+})

@@ -5,9 +5,9 @@ import { child, family, look } from '../../state.ts'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { book, drawingOf, fileName, noPicture, ofWhom, posterOf } from '../../words/book.ts'
-import { whose } from './months.ts'
+import { firstYear, whose } from './months.ts'
 import { paperFor } from './paper.ts'
-import { slowly } from './plate.tsx'
+import { InDays, slowly } from './plate.tsx'
 import { useShown, type Shown } from './shown.ts'
 import { posterFonts, typeset, type Poster } from './typeset.ts'
 
@@ -92,10 +92,11 @@ export function PosterSheet({ id }: { id: string }) {
         </div>
       )}
     >
-      <div class="sleeve" style={{ aspectRatio: 1 / ratio }} tabIndex={0}>
+      <div class="sleeve" style={{ aspectRatio: 1 / ratio }}>
         {made && <img src={made.url} alt={posterOf(name, shown.title, shown.printed)} />}
         {shown.plated?.days.length === 0 && <p>{noPicture()}</p>}
       </div>
+      {id === 'year' && <InDays show="year" to={firstYear.value.to} />}
       {!shown.all && <p class="note">{book.away}</p>}
       {standalone !== undefined && <p class="note">{book.hold}</p>}
       {made && <OnPaper kind="sleeve"><img src={made.url} alt="" /></OnPaper>}

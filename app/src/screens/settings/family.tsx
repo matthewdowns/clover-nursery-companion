@@ -7,7 +7,7 @@ import { children, clover, family, local, now } from '../../state.ts'
 import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { another, tellApart } from '../../words/children.ts'
+import { another, nameFor, tellApart } from '../../words/children.ts'
 import { addBirth, country as countryName, early } from '../../words/join.ts'
 import { cardsSay, contactsSay, daySay, family as words, pages, pause } from '../../words/settings.ts'
 import { hourSay } from '../../words/time.ts'
@@ -24,26 +24,28 @@ function OnTheCard({ child, onRemove }: { child: Child; onRemove: () => void }) 
   const line = `child${number}`
   const put = (members: Members) => void edit(line, id, members)
   const say = (day: string) => daySay(day, now.value, local.value)
+  const whose = several.value ? nameFor(child) : undefined
+  const called = (what: string) => (whose ? `${whose}: ${what}` : what)
   // What isn't known yet is a button that says what it adds. After that it's part of the sentence.
   const time = (
     <Blank
-      name={words.bornAt} type="time" value={bornAt === null ? '' : clockOf(bornAt)} say={(at) => (at ? hourSay(minutesOf(at), local.value) : <small>{words.addTime}</small>)}
+      name={called(bornAt === null ? words.addTime : words.bornAt)} type="time" value={bornAt === null ? '' : clockOf(bornAt)} say={(at) => (at ? hourSay(minutesOf(at), local.value) : <small>{words.addTime}</small>)}
       onPick={(at) => put({ bornAt: at ? minutesOf(at) : null })}
     />
   )
   const dueOn = (
     <Blank
-      name={words.dueOn} type="date" value={due ?? ''} least={due ? undefined : born ?? undefined} say={(day) => (day ? say(day) : <small>{born ? early : words.addDue}</small>)}
+      name={called(due ? words.dueOn : born ? early : words.addDue)} type="date" value={due ?? ''} least={due ? undefined : born ?? undefined} say={(day) => (day ? say(day) : <small>{born ? early : words.addDue}</small>)}
       onPick={(day) => put({ due: day || null })}
     />
   )
   return (
     <>
       <section class="birth-card">
-        <Fitted name={words.name} value={name} onSave={(is) => put({ name: is })} />
+        <Fitted name={words.name} whose={whose} value={name} onSave={(is) => put({ name: is })} />
         {born && (
           <p>
-            <span>{words.born} <Blank name={words.bornOn} type="date" value={born} most={dayOf(now.value)} say={say} onPick={(day) => { if (day) put({ born: day }) }} /></span>{' '}
+            <span>{words.born} <Blank name={called(words.bornOn)} type="date" value={born} most={dayOf(now.value)} say={say} onPick={(day) => { if (day) put({ born: day }) }} /></span>{' '}
             {bornAt !== null && <span class="at">{words.at} {time}</span>}
           </p>
         )}
@@ -51,7 +53,7 @@ function OnTheCard({ child, onRemove }: { child: Child; onRemove: () => void }) 
         {born && bornAt === null && time}
         {!due && dueOn}
         <Kept of={line} />
-        {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
+        {!born && <button class="wide" aria-label={called(addBirth)} onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
       </section>
       {canTakeBack(child) && <Sure class="quiet" name={words.mistake(name)} says={words.mistakeWhy(name)} not={words.notRemoved(name)} onDo={onRemove} />}
       {born && born > dayOf(now.value - 28 * 86400) && <Sure class="quiet" name={words.notBorn(name)} says={words.notBornWhy} does={words.deleteBirth} onDo={() => put({ born: null, bornAt: null })} />}

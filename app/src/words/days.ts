@@ -178,6 +178,7 @@ export const findEmpty = 'No notes, letters or milestones yet'
 export const findNothing = (chip = '') => (chip ? `No results in “${chip}”` : 'No results')
 export const findAll = 'Search everything'
 export const findElsewhere = 'The search finds notes, milestones, letters, photos, hearts, handoffs, visits, foods, medicine, temperatures and weights. To see feeds, diapers and sleep, close the search and tap a day.'
+export const found = (count: number) => (!count ? findNothing : count > 50 ? 'More than 50 results' : many(count, 'result')) // Only for screen readers. More may come as someone scrolls.
 export const findOffline = 'The Clover box is offline. Some entries may be missing.'
 export const kindChips: Partial<Record<Kind, string>> = {
   note: 'Notes', first: 'Milestones', letter: 'Letters', photo: 'Photos', medicine: 'Medicine', visit: 'Doctor’s visits', solids: 'Foods', temperature: 'Temperature', growth: 'Weight and length', bath: 'Baths', tummy: 'Tummy time', heart: 'Hearts', turn: 'Handoffs',

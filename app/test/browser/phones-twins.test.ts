@@ -38,7 +38,7 @@ const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => 
 describe('Twins, on two phones', { concurrency: true }, () => {
   check('both are fed at once from two phones, and two that were mixed up trade', async (kit) => {
     const { robin, ash, api } = await twins(kit)
-    await Promise.all([tap(robin, /^Wren: Breastfeed/), tap(ash, /^Lark: Breastfeed/)])
+    await Promise.all([tap(robin, /^Wren: Breastfeed, start/i), tap(ash, /^Lark: Breastfeed, start/i)])
     await Promise.all([sees(robin, /Wren: feeding .*Right side/), sees(ash, /Lark: feeding .*Left side/)])
     for (const one of [robin, ash]) await sees(one, /Wren feeding .* End feed Right side.*Lark feeding .* End feed Left side/)
     assert.deepEqual(await runs(api), ['1 right runs', '2 left runs'])
@@ -60,7 +60,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
   check('a feed that isn’t on Clover yet says so for as long as it runs', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     ash.away(true)
-    await tap(ash, /^Lark: Breastfeed/)
+    await tap(ash, /^Lark: Breastfeed, start/i)
     await sees(ash, /Not synced/)
     await sees(ash, /Clover box is offline.*1\s+entry is only on this phone/s, 60_000) // Once the receipt has gone
     assert.deepEqual(await runs(api), [])

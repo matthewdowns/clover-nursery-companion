@@ -27,7 +27,7 @@ function OneNumber({ of, one, line, ask, onChange }: NumberProps) {
   return (
     <div class="number">
       <Fitted name={of} type="tel" value={phone} hint={words.number} onSave={(is) => onChange({ name, phone: is })} />
-      {ask && <Fitted name={ask} value={name} onSave={(is) => onChange({ name: is, phone })} />}
+      {ask && <Fitted name={ask} whose={of} value={name} onSave={(is) => onChange({ name: is, phone })} />}
       <Kept of={line} />
     </div>
   )
@@ -55,8 +55,8 @@ export function Contacts() {
       >
         {(one, change) => (
           <>
-            <Fitted name={words.theirName} value={one.name} first={one === blank} onSave={(name) => change({ name })} />
-            <Fitted name={words.number} type="tel" value={one.phone} hint={words.number} onSave={(phone) => change({ phone })} />
+            <Fitted name={words.theirName} whose={one.name} value={one.name} first={one === blank} onSave={(name) => change({ name })} />
+            <Fitted name={words.number} whose={one.name} type="tel" value={one.phone} hint={words.number} onSave={(phone) => change({ phone })} />
           </>
         )}
       </List>

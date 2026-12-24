@@ -33,9 +33,21 @@ type Shown =
 const icons: Partial<Record<Kind, IconName>> = { pump: 'pump', bath: 'bath', tummy: 'tummy' }
 
 const younger = (made: number, seconds: number) => performance.now() - made < seconds * 1000
+// What was just saved gives way to something else after a while, but not while someone is at it with the keyboard or a mouse.
+const isAt = () => !!document.querySelector(`[data-own]:is(:has(:focus-visible)${matchMedia('(hover: hover)').matches ? ', :hover' : ''})`)
+const stays = (one: { made: number }) => younger(one.made, 10) || isAt()
 // Whose it is, as long as that isn't clear by itself
 const itsName = () => (several.value ? nameInView.value : '')
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
+const twice = (theirs: Entry) => sameQuestion(theirs, nameOf(theirs.by), local.value, items.value.find(({ id }) => theirs.kind === 'custom' && id === theirs.d.what)?.name, whose(theirs))
+
+function troubleWith(waiting: number): Trouble | undefined {
+  const held = clover.held.value[0]
+  const job = clover.restorer.state.value
+  const seen = held && clover.entries.value.get(held.id)
+  if (held) return notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry), seen && when(seen.entry.at, now.value, local.value))
+  return wrong(clover.state.value, clover.storage.value, now.value, local.value, waiting) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
+}
 
 export const shown = computed((): Shown | undefined => {
   void now.value
@@ -45,12 +57,9 @@ export const shown = computed((): Shown | undefined => {
   // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
   if (theirs) return { is: 'same', theirs }
-  if (mine && isNew.value && younger(mine.made, 10)) return { is: 'receipt' }
+  if (mine && (isNew.value ? stays(mine) : isAt())) return { is: 'receipt' }
 
-  const held = clover.held.value[0]
-  const job = clover.restorer.state.value
-  const seen = held && clover.entries.value.get(held.id)
-  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry), seen && when(seen.entry.at, now.value, local.value)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
+  const trouble = troubleWith(clover.waiting.value)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
 
   // Someone stands there with a phone in their hand, and their request lasts ten minutes.
@@ -71,6 +80,21 @@ export const shown = computed((): Shown | undefined => {
   if (trouble) return { is: 'trouble', one: trouble }
   return note.value && { is: 'note', one: note.value }
 })
+// What comes up without a tap, or in place of what was tapped, is said once by a screen reader. How many entries wait and how
+// long something has been on aren't part of it, or it would be said again and again.
+export const asked = computed(() => {
+  const what = shown.value
+  switch (what?.is) {
+    case 'side': return sideQuestion(itsName())
+    case 'door': return atTheDoor(what.name)
+    case 'same': return twice(what.theirs)
+    case 'still': return stillQuestion(what.one, Infinity, whose(what.one))
+    case 'note': return /^(turn|taken):/.test(what.one.id) ? what.one.words : '' // The other parent waits for it.
+    default: return ''
+  }
+})
+export const troubled = computed(() => troubleWith(clover.storage.value === 'kept' ? 0 : clover.waiting.value)?.words)
+
 // As the app opens, it takes a moment until it's known what there is to say. The picture doesn't fill that place before.
 const opening = signal(true)
 setTimeout(() => { opening.value = false }, 900)
@@ -79,7 +103,7 @@ export const empty = computed(() => !opening.value && !shown.value)
 // Away from Today, only what someone just did shows, above the tabs and for a while.
 const passing = computed(() => {
   const what = shown.value
-  const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && younger(receipt.value!.made, 10))
+  const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && stays(receipt.value!))
   return now ? what : undefined
 })
 // On a sheet, only what came from another one above it: `since` that covered this one.
@@ -210,7 +234,7 @@ function Row({ what }: { what: Shown }) {
     )
     case 'same': return (
       <div class="receipt asks">
-        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value, items.value.find(({ id }) => what.theirs.kind === 'custom' && id === what.theirs.d.what)?.name, whose(what.theirs))}</p>
+        <p>{twice(what.theirs)}</p>
         <button onClick={() => sameOne(what.theirs)}>{asks.same}</button>
         <button onClick={() => answer(receipt.value!.id)}>{asks.both}</button>
       </div>
@@ -274,7 +298,7 @@ function Receipt() {
   const opens = !receipt.value?.removed && canChange(entry)
   const text = <><b>{title}{opens && <More />}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
   return (
-    <div class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
+    <div data-own class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
       {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button> : <p>{text}</p>}
       {fixes.map((one) => (

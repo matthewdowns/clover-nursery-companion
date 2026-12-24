@@ -41,13 +41,11 @@ export function Foot({ entry, seen, act, undo }: Props) {
     copied.value = { id: done.id, of: id, receipt: done.receipt }
     swap(`entry/${done.id}`)
   }
+  const who = <span>{foot.logged(nameOf(by), time(loggedAt ?? entry.at))}<span role="status">{here && <><br />{foot.here}</>}</span>{!here && last && <><br />{(last === 'ended' ? foot.ended : foot.changed)(nameOf(editedBy), time(editedAt!))}</>}</span>
   return (
     <footer class="who">
       <div>
-        <button aria-expanded={all} disabled={!changes} onClick={() => show(!all)}>
-          <span>{foot.logged(nameOf(by), time(loggedAt ?? entry.at))}{here ? <><br />{foot.here}</> : last && <><br />{(last === 'ended' ? foot.ended : foot.changed)(nameOf(editedBy), time(editedAt!))}</>}</span>
-          {changes && <Icon name="later" size={18} width={2.4} />}
-        </button>
+        {changes ? <button class="logged" aria-expanded={all} onClick={() => show(!all)}>{who}<Icon name="later" size={18} width={2.4} /></button> : <div class="logged">{who}</div>}
         {seen && undo && <button class="undo" onClick={undo.act}>{undo.does}</button>}
       </div>
       {all && <History id={id} rev={rev} />}

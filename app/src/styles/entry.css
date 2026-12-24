@@ -3,11 +3,12 @@
 .entry.fed { --tone: var(--fed); }
 .entry.slept { --tone: var(--slept); --on: var(--sheet); }
 .entry.changed { --tone: var(--changed); }
+[data-look=bloom][data-time=day] .entry.changed { --tone: #76966e; }
 :is([data-time=evening], [data-time=night]) .entry:is(.fed, .changed) { --on: var(--sheet); --on-other: var(--sheet-ink); }
 [data-time=night] .entry.slept { --on: var(--sheet-ink); }
 
 /* In Blocks the whole sheet has the color of what it's about, as the blocks in Today do. */
-[data-look=blocks] .entry:is(.fed, .slept, .changed, .written) { --sheet-soft: color-mix(in srgb, var(--sheet-ink) 80%, var(--sheet)); --line: color-mix(in srgb, var(--sheet-ink) 13%, var(--sheet)); --chief: var(--sheet-ink); --chief-ink: var(--sheet); --focus: var(--sheet-ink); --tone: var(--sheet-ink); --on: var(--sheet); }
+[data-look=blocks] .entry:is(.fed, .slept, .changed, .written) { --sheet-soft: color-mix(in srgb, var(--sheet-ink) 80%, var(--sheet)); --line: color-mix(in srgb, var(--sheet-ink) 13%, var(--sheet)); --chief: var(--sheet-ink); --chief-ink: var(--sheet); --tone: var(--sheet-ink); --on: var(--sheet); }
 [data-look=blocks] .entry.fed { --sheet: var(--feeds); --sheet-ink: var(--feeds-ink); --other: var(--hand); --on-other: #1f1410; }
 [data-look=blocks] .entry.slept { --sheet: var(--naps); --sheet-ink: var(--naps-ink); }
 [data-look=blocks] .entry.changed { --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); }
@@ -88,7 +89,7 @@
 [data-look=blocks] .knob i { left: -4px; top: -26px; width: 8px; height: 52px; border-radius: 4px; }
 [data-look=blocks] .slim .knob i { top: -20px; height: 40px; }
 .knob input { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; margin: 0; opacity: 0; pointer-events: none; }
-.knob input:focus-visible + i { outline: 3px solid var(--focus); outline-offset: 6px; }
+.knob input:focus-visible + i { outline: 3px solid currentColor; outline-offset: 3px; box-shadow: 0 0 0 9px var(--sheet) !important; }
 
 .each { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(58 * var(--px)), 1fr)); gap: 6px; }
 .each button { min-height: 50px; border-radius: 18px; background: var(--line); font-size: calc(14 * var(--px)); line-height: 1.2; font-weight: 600; }
@@ -137,8 +138,8 @@
 
 .who { padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 13%, transparent); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 .who > div:first-child { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
-.who [aria-expanded] { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; text-align: left; color: var(--sheet-soft); opacity: 1; }
-.who [aria-expanded] .icon { flex: none; transition: rotate .2s; }
+.who .logged { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; text-align: left; color: var(--sheet-soft); opacity: 1; }
+.who .logged .icon { flex: none; transition: rotate .2s; }
 .who [aria-expanded=true] .icon { rotate: 90deg; }
 .undo { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); animation: appear .2s; }
 .who .aside { padding: 8px 10px; color: var(--sheet-soft); text-wrap: balance; }
@@ -169,7 +170,6 @@
 .trio b { display: block; color: var(--sheet-ink); font-weight: 600; font-size: calc(18 * var(--px)); line-height: calc(23 * var(--px)); white-space: nowrap; }
 .trio [aria-pressed=true] { background: var(--line); }
 .clock .typed { font-size: min(calc(80 * var(--px)), 25vw); }
-.clock .aside:empty { display: none; }
 .clock .chips { min-height: 44px; }
 
 /* What it was, in its own color */
@@ -206,8 +206,8 @@
 .paper label { position: absolute; opacity: 0; }
 .entry .tall > button { min-height: 56px; padding: 7px 20px 9px 15px; gap: 11px; border-radius: 28px; text-align: left; }
 .entry .tall small { display: block; text-wrap: balance; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
-.paper .field textarea { padding: 4px 10px; background: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
-.paper .field textarea:focus { outline: none; }
+.paper .field textarea { padding: 4px 10px; border-radius: 0; background: none; box-shadow: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
+.paper .field textarea:focus { outline-color: transparent; box-shadow: 0 3px; }
 .paper.small .field textarea { font: 500 calc(20 * var(--px))/1.4 var(--font); letter-spacing: 0; }
 
 /* The hours of a day to fill in */
@@ -231,7 +231,8 @@
 .cell.slept { background: var(--slept); }
 .cell.slept:has(+ .slept) { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -4px; }
 .cell.slept + .slept { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.cell[aria-pressed=true] { outline: 3px solid var(--sheet-ink); outline-offset: -1px; z-index: 1; }
+.cell[aria-pressed=true] { box-shadow: 0 0 0 2px var(--sheet-ink), inset 0 0 0 1px var(--sheet-ink); z-index: 1; }
+.cell:focus-visible { outline-offset: 2px; box-shadow: 0 0 0 2px var(--sheet); z-index: 2; }
 .cell i { display: grid; place-items: center; border-radius: 10px; font-style: normal; font-weight: 600; font-size: min(calc(14 * var(--px)), 24px); line-height: calc(20 * var(--px)); background: color-mix(in srgb, var(--sheet-ink) 18%, var(--sheet)); color: var(--sheet-ink); }
 .cell i.fed { background: var(--fed); }
 .cell i.changed { background: var(--changed); }
@@ -272,6 +273,7 @@
   .hold :is(.was, i.spell), .cell.slept, :is(.entry, .clock) [aria-pressed=true]:not(.colours button) { background: Highlight !important; color: HighlightText !important; }
   .timeline .spell[aria-pressed=false] { background: Canvas !important; color: CanvasText !important; }
   .hold .grade.in { background: HighlightText !important; color: HighlightText; }
+  .cell.slept[aria-pressed=true] { border-color: HighlightText; }
 }
 @media (min-height: 750px) {
   [data-time=night] :where(.entry) .ways button, [data-time=night] .palette button { min-height: 70px; }

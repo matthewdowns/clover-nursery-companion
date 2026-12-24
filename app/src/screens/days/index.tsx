@@ -6,6 +6,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { Means } from '../../ui/means.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { earlier, goToDay, later, pageName, search, spanName, topName } from '../../words/days.ts'
+import { longDate } from '../../words/time.ts'
 import { BlocksDays } from './blocks.tsx'
 import { BloomDays } from './bloom.tsx'
 import { dateOf, numberOf } from './calendar.ts'
@@ -69,15 +70,22 @@ export function Days() {
     fit(el)
     return () => sized.disconnect()
   }, [look.value])
+  const [told, tell] = useState('')
   const Picture = pictures[look.value]
+  const go = (by: number) => {
+    turn(by)
+    tell(longDate(dayOf(picked.value).from, local.value))
+  }
   return (
     <section class="place days" aria-label={pageName} ref={box}>
-      <div class="picture" key={look.value}>
+      {/* The picked day may have slid over what a key leads to. */}
+      <div class="picture" key={look.value} onKeyUp={(e) => { if (e.key === 'Tab') box.current!.scrollTop = 0 }}>
         <header>
           <Month />
-          <button aria-label={earlier} disabled={page.value >= pages.value - 1} onClick={() => turn(1)}><Icon name="earlier" /></button>
-          <button aria-label={later} disabled={!page.value} onClick={() => turn(-1)}><Icon name="later" /></button>
+          <button aria-label={earlier} disabled={page.value >= pages.value - 1} onClick={() => go(1)}><Icon name="earlier" /></button>
+          <button aria-label={later} disabled={!page.value} onClick={() => go(-1)}><Icon name="later" /></button>
           <button aria-label={search} aria-haspopup="dialog" onClick={startSearch}><Icon name="search" /></button>
+          <p class="unseen" role="status">{told}</p>
         </header>
         <InView />
         <Means span={span()} />

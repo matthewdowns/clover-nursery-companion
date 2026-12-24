@@ -17,7 +17,7 @@ import { dayNumber, today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
 import { gladOf, insideOf, loadKept, monthAt, whose } from './months.ts'
 import { keyOf, type Month } from './pages.ts'
-import { Proof } from './plate.tsx'
+import { InDays, Proof } from './plate.tsx'
 import { useStretches } from './read.ts'
 import { Written, Wrong } from './saved.tsx'
 import { useShown } from './shown.ts'
@@ -68,7 +68,7 @@ export function MonthSheet({ id }: { id: string }) {
   const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
   return (
     <Sheet title={words.ofWhom(whose.value, words.monthTitle(month.n))}>
-      {!!shown?.plated?.days.length && <Proof of={shown.plated} what={n} each={words.each[look.value]} />}
+      {!!shown?.plated?.days.length && <><Proof of={shown.plated} what={n} each={words.each[look.value]} /><InDays show="month" to={month.to} /></>}
       {shown?.plated?.days.length === 0 && <p class="note">{shown.all ? words.noPicture(month.n) : book.away}</p>}
       {month.n > 0 && <Lines month={month} first={how === 'line'} />}
       <fieldset class="choice">
@@ -89,7 +89,7 @@ export function MonthSheet({ id }: { id: string }) {
       )}
       {photos.length > 0 && (
         <div class="shots">
-          {photos.map((one) => <button key={one.id} aria-label={one.d.text || photoWords.alt} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
+          {photos.map((one) => <button key={one.id} aria-label={one.d.text || `${photoWords.alt}, ${on(one.at)}`} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
         </div>
       )}
     </Sheet>

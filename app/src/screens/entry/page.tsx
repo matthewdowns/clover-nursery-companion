@@ -69,6 +69,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const [draft, setDraft] = useState<Entry>()
   const [wrong, setWrong] = useState('')
   const [last, setLast] = useState<Receipt>() // The last change made here, to take back
+  const [told, tell] = useState('') // What the last change made of it, for a screen reader
   const [first] = useState(copied.value?.id === id ? copied.value : undefined) // If this one is its copy
   useEffect(() => { copied.value = undefined }, [])
   const was = useRef<number>(undefined) // As the page found it
@@ -87,7 +88,10 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     const done = await work
     if (mine === turn.current) setDraft(undefined) // Or the next tap is on its way, and what it shows stays.
     setWrong(done.ok ? '' : refused(done))
-    if (done.ok) setLast(done.receipt)
+    if (done.ok) {
+      setLast(done.receipt)
+      tell(done.receipt.after.removed ? foot.removed : plain(headline(done.receipt.after, time, local.value, item)))
+    }
     return done
   }
   const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
@@ -120,7 +124,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
           {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
           {removed ? (
             <>
-              <p class="deleted" role="status">{foot.removed}</p>
+              <p class="deleted">{foot.removed}</p>
               <div class="both"><button class="wide" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button><button class="wide chief" onClick={shut}>{foot.done}</button></div>
             </>
           ) : <button class="wide chief call" onClick={shut}><span>{foot.done}{saved && <small>{foot.saved}</small>}</span></button>}
@@ -151,6 +155,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
         <Details entry={entry} edit={edit} draft={setDraft} />
       </div>
       <Foot entry={is} seen={seen} act={act} undo={undo} />
+      <p class="unseen" role="status">{told}</p>
     </Sheet>
   )
 }

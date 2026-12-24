@@ -36,6 +36,7 @@
 .shelf .byname p > span { position: relative; }
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
+.shelf .byname .opens:focus-visible { inset: -5px -2px -2px -5px; z-index: 1; min-height: 0; border-radius: 10px; outline-offset: -3px; }
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf > :is(.feed, .pair) { position: relative; } /* So the buttons lie over its last bit. */
 .shelf .byname > .show { position: absolute; right: 11px; top: 4px; font-weight: 600; font-size: 13px; line-height: calc(23 * var(--px)); pointer-events: none; }
@@ -101,7 +102,7 @@
 .shelved.plain .line { padding-bottom: 12px; }
 @media (min-height: 780px) { .shelved { --slot: 90px; } }
 .receipt.fixable { overflow: clip; gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
-.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0; white-space: normal; }
+.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0 -6px; white-space: normal; }
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
 .fixable .about b { display: inline; }
 /* One line of words where it can be, and always one row of buttons */

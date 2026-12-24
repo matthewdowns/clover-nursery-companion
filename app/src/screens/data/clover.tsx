@@ -74,7 +74,6 @@ function Doing() {
         </Box>
       </div>
       {here && others.length > 0 && <ul class="others">{others.map((one) => <li key={one}>{illSay(one, about).say}</li>)}</ul>}
-      {here && inside && <Inside health={here} />}
       {here && !inside && first !== 'wifi' && <div class="rows"><Row name={cloverWords.wifi} value={strength(here.wifi.signalDbm)} onClick={() => open('wifi')} /></div>}
       {here && (
         <div class="halves">
@@ -83,6 +82,7 @@ function Doing() {
         </div>
       )}
       {here && <p class="tells">{cloverWords.restartKeeps}</p>}
+      {here && inside && <Inside health={here} />}
     </Telling>
   )
 }

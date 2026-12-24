@@ -1,6 +1,6 @@
 // Who this is about, the room, and whatever else Today says. Each opens its sheet.
 import { useRef } from 'preact/hooks'
-import { nameInView, shelved } from '../../children.ts'
+import { nameInView, shelved, whose } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { baby, clover, family, flowers, lit, local, look, night, now, said, say } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
@@ -52,5 +52,5 @@ export function useTurned(): { key?: number; class?: string; style?: Record<stri
 
 // Lies over a fact, unseen, and opens the entry behind it.
 export const Over = ({ of }: { of: Entry | undefined }) => of
-  ? <button class="opens" aria-haspopup="dialog" aria-label={`${title(of)}, ${when(of.at, now.value, local.value)}`} onClick={() => open(`entry/${of.id}`)} />
+  ? <button class="opens" aria-haspopup="dialog" aria-label={`${whose(of) && `${whose(of)}: `}${title(of)}, ${when(of.at, now.value, local.value)}`} onClick={() => open(`entry/${of.id}`)} />
   : null
