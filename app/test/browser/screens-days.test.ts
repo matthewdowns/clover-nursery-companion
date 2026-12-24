@@ -71,10 +71,10 @@ describe('Days and Family', { concurrency: 4 }, () => {
   test('last night is found from the end of today’s list, under the date it had', () => visit(phone, async (page) => {
     await open(page, 'days')
     const days = page.getByRole('region', { name: 'Days' })
-    await days.getByRole('button', { name: 'Before 6 am: show last night' }).tap()
+    await days.getByRole('button', { name: 'Show last night, until 6 am' }).tap()
     await days.getByRole('heading', { name: 'Yesterday' }).waitFor()
     await days.getByText('Dec 21, 6 am to Dec 22, 6 am').waitFor()
-    assert.deepEqual(await days.getByRole('heading', { level: 3 }).allTextContents(), ['After midnight, Tuesday, Dec 22', 'Before midnight, Monday, Dec 21'])
+    assert.deepEqual((await days.getByRole('heading', { level: 3 }).allTextContents()).map((text) => text.replaceAll('\u00a0', ' ')), ['Tuesday, Dec 22, midnight to 6 am', 'Monday, Dec 21, 6 am to midnight'])
     const hours = await days.locator('.log').first().locator('time').allTextContents()
     assert.ok(hours.length > 0 && hours.every((one) => / am$/.test(one.replace('\u00a0', ' '))), hours.join())
   }))
@@ -83,7 +83,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'days', 'usual', '03:00')
     const days = page.getByRole('region', { name: 'Days' })
     await days.getByRole('heading', { name: 'Since Monday 6 am' }).waitFor()
-    await days.getByRole('button', { name: 'Before Monday 6 am: show the night before' }).tap()
+    await days.getByRole('button', { name: 'Show the night before, until Monday 6 am' }).tap()
     await days.getByRole('heading', { name: 'Sunday', exact: true }).waitFor()
     await days.getByText('Dec 20, 6 am to Dec 21, 6 am').waitFor()
     assert.doesNotMatch(await days.innerText(), /today|yesterday/i)
@@ -219,7 +219,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'days/2026-12-21', 'twins')
     const totals = (await page.locator('.picked .sums').allTextContents()).map((one) => one.replaceAll('\u00a0', ' '))
     assert.equal(totals.length, 2)
-    for (const one of totals) assert.match(one, /\d feeds: [\d¼½¾]+ oz in \d bottles and [\d hmin]+ in \d breastfeeds.*diapers.*Slept .* in all, longest/, totals.join('\n'))
+    for (const one of totals) assert.match(one, /\d feeds: [\d¼½¾]+ oz in \d bottles and [\d hmin]+ in \d breastfeeds.*diapers.*Slept .* in total, longest sleep/, totals.join('\n'))
   }))
 
   test('two bottles in the same minute are both there, and so is what the parents sent each other', () => visit(phone, async (page) => {
@@ -236,6 +236,14 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await page.getByText('Feeds less than 30 min apart count as one').waitFor()
     await line(/Heart to Ash/).tap()
     await sheet(page).getByText('Heart sent to Ash').waitFor()
+  }))
+
+  test('an empty day says that nothing was logged on it, and has nothing to draw for the baby book', () => visit(phone, async (page) => {
+    await open(page, 'days/2026-09-20')
+    await page.locator('.days').getByText('Nothing logged on this day').waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Add a drawing of this day to the baby book' }).count(), 0)
+    await go(page, 'days/2026-12-20')
+    await page.getByRole('button', { name: 'Add a drawing of this day to the baby book' }).waitFor()
   }))
 
   test('the search says what it leaves out, and what was deleted is at the end of each day', () => visit(phone, async (page) => {

@@ -142,7 +142,7 @@ test('an amount is in ml, or in ounces with quarters', () => {
 test('every kind has a name, and says nothing about what nobody noted, except whether a diaper was wet', () => {
   const bare: Record<Kind, [string, string]> = {
     breast: ['Breastfeed', 'breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
-    diaper: ['Diaper', 'wet or dirty not noted'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
+    diaper: ['Diaper', 'not marked wet or dirty'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
     tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Weight and length', ''], letter: ['Letter', ''],
     first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Drawing of a day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
     visit: ['Doctor’s visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],

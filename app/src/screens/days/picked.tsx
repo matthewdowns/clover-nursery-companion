@@ -78,7 +78,7 @@ export function Picked() {
         <List n={n} />
         {!ago && n > first.value && <button class="quiet" onClick={() => pick(n - 1)}>{nightBefore(day, ahead.value, local.value)}</button>}
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
-        <KeepThis n={n} />
+        <KeepThis n={n} empty={!countOn(n)} />
         <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>
       </div>
     </section>

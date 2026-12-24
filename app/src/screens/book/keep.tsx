@@ -18,9 +18,9 @@ import { Proof } from './plate.tsx'
 import { Unsent, Wrong } from './saved.tsx'
 import { middle, useShown } from './shown.ts'
 
-// At the end of a day in Days
-export function KeepThis({ n }: { n: number }) {
-  if (family.value.paused) return null
+// At the end of a day in Days. Of an empty one there's nothing to draw.
+export function KeepThis({ n, empty }: { n: number; empty: boolean }) {
+  if (family.value.paused || (empty && !keptOn(n))) return null
   return <button class="quiet keep" onClick={() => open(`keep/${dateOf(n)}`)}>{keptOn(n) ? book.editIt : book.keepIt}</button>
 }
 

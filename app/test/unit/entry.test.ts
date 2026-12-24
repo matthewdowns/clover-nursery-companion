@@ -287,7 +287,7 @@ test('a choice is clear without the page around it', () => {
   assert.deepEqual(diaper.kinds.map(([, words]) => words), ['Wet', 'Dirty', 'Wet and dirty'])
   assert.deepEqual(diaper.sizes.map(([, words]) => words), ['A little', 'Medium', 'A lot'])
   assert.equal(details(entry('diaper', now, { what: 'dirty', size: 'large', colour: 'grey', rash: true }), now, us), 'a lot, gray, rash or red skin')
-  assert.equal(details(entry('diaper', now), now, us), 'wet or dirty not noted')
+  assert.equal(details(entry('diaper', now), now, us), 'not marked wet or dirty')
   assert.equal(foot.again('wet diaper', '2:10 pm'), 'Added: wet diaper, 2:10 pm')
 })
 

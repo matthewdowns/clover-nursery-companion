@@ -91,7 +91,7 @@ test('a day in one line: how much by bottle, and how long at the breast', () => 
   const plain = (words: string) => words.replaceAll('\u00a0', ' ')
   const [bottles, nursed, tubes] = [{ of: 'bottle', count: 5, much: 524.9 }, { of: 'breast', count: 4, much: 58 }, { of: 'tube', count: 1, much: 60 }] as const
   const sums = { feeds: 9, shares: [bottles, nursed], diapers: 8, slept: 871, longest: 215 }
-  assert.deepEqual(totals(sums, us).map(([one]) => plain(one)), ['9 feeds: 17¾ oz in 5 bottles and 58 min in 4 breastfeeds', '8 diapers', 'Slept 14 h 31 min in all, longest 3 h 35 min'])
+  assert.deepEqual(totals(sums, us).map(([one]) => plain(one)), ['9 feeds: 17¾ oz in 5 bottles and 58 min in 4 breastfeeds', '8 diapers', 'Slept 14 h 31 min in total, longest sleep 3 h 35 min'])
   assert.equal(plain(totals({ ...sums, slept: 215 }, us)[2]![0]), 'Slept 3 h 35 min', 'only once')
   const fed = (feeds: number, ...shares: Share[]) => plain(totals({ feeds, shares, diapers: 0, slept: 0, longest: 0 }, us)[0]?.[0] ?? '')
   assert.equal(fed(10, bottles, tubes, nursed), '10 feeds: 17¾ oz in 5 bottles, 2 oz in 1 tube feed and 58 min in 4 breastfeeds')
@@ -103,7 +103,7 @@ test('a day in one line: how much by bottle, and how long at the breast', () => 
   assert.deepEqual(totals({ feeds: 1, shares: [{ of: 'bottle', count: 1, much: 105 }], diapers: 1, slept: 0, longest: 0 }, uk), [['1\u00a0bottle, 105\u00a0ml', 'fed'], ['1 diaper', 'changed']], 'each with its mark in the strip')
   assert.deepEqual(totals({ feeds: 0, shares: [], diapers: 0, slept: 0, longest: 0 }, us), [])
   assert.equal(dayLabel(now, 0, ['9 feeds'], 9, false, us), 'Today, December 22, 9 feeds')
-  assert.equal(dayLabel(now - 3 * day, 3, [], 0, false, us), 'Saturday, December 19, no entries')
+  assert.equal(dayLabel(now - 3 * day, 3, [], 0, false, us), 'Saturday, December 19, nothing logged')
   assert.equal(dayLabel(now - 3 * day, 3, [], 1, false, us), 'Saturday, December 19, 1 entry')
 })
 
@@ -134,7 +134,7 @@ test('between midnight and the hour when the day begins, no day is called today 
   assert.equal(plain(dateLine(on('2026-12-20'), 1, true, night, us)), 'Dec 20, 6 am to Dec 21, 6 am')
   assert.equal(plain(dayLabel(on('2026-12-21').from, 0, ['9 feeds'], 9, true, us)), 'Since Monday 6 am, December 21, 9 feeds')
   assert.equal(plain(dayLabel(on('2026-12-20').from, 1, ['9 feeds'], 9, true, us)), 'Sunday, December 20, 9 feeds')
-  assert.equal(plain(nightBefore(on('2026-12-21'), true, us)), 'Before Monday 6 am: show the night before')
+  assert.equal(plain(nightBefore(on('2026-12-21'), true, us)), 'Show the night before, until Monday 6 am')
 })
 
 test('a day says from when to when it goes, and its list where the date changes', () => {
@@ -147,8 +147,8 @@ test('a day says from when to when it goes, and its list where the date changes'
   assert.equal(plain(dateLine(on('2026-12-21', 0), 1, false, now, us)), 'Dec 21', 'a day from midnight needs no more')
   const late = at('2026-12-22T02:57-05:00')
   assert.deepEqual([late, late - 4 * hour].map((utc) => isAfterMidnight(utc, on('2026-12-21'), us)), [true, false])
-  assert.deepEqual([true, false].map((after) => halfName(after, on('2026-12-21'), us)), ['After midnight, Tuesday, Dec 22', 'Before midnight, Monday, Dec 21'])
-  assert.equal(plain(nightBefore(on('2026-12-22'), false, us)), 'Before 6 am: show last night')
+  assert.deepEqual([true, false].map((after) => plain(halfName(after, on('2026-12-21'), us))), ['Tuesday, Dec 22, midnight to 6 am', 'Monday, Dec 21, 6 am to midnight'])
+  assert.equal(plain(nightBefore(on('2026-12-22'), false, us)), 'Show last night, until 6 am')
   assert.equal(spanName(on('2026-11-28').from, on('2026-12-05').from, us), 'Nov 28 to Dec 5')
 })
 
@@ -169,7 +169,7 @@ test('every kind of entry is a line of its own', () => {
     if (kind !== 'note') assert.match(line, /^[A-Z\d]/, kind)
   }
   assert.deepEqual(inList(entry('note', now, { question: true }), now, us), ['', 'Question for the doctor'])
-  assert.deepEqual(inList(entry('diaper', now), now, us), ['Diaper', 'wet or dirty not noted'])
+  assert.deepEqual(inList(entry('diaper', now), now, us), ['Diaper', 'not marked wet or dirty'])
   assert.equal(inList(entry('sleep', now - 80 * minute, {}, { running: true }), now, us)[0], 'Asleep, 1 h 20 min so far')
   assert.deepEqual(inList(entry('bottle', now, { ml: 74, contents: 'formula' }), now, us).map((one) => one.replaceAll('\u00a0', ' ')), ['2½ oz bottle', 'formula'])
   assert.deepEqual(inList(entry('custom', now - minute, {}, { running: true }), now, us, { name: 'Crying' }), ['Crying', '1 min so far'], 'a timer that still runs says so')

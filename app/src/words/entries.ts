@@ -115,7 +115,7 @@ export function details(one: Entry, now: number, local: Local, unit = ''): strin
       return some(one.d.foods)
     case 'diaper': {
       const { what = 'unknown', size = '', colour, rash } = one.d
-      return some(what === 'unknown' && 'wet or dirty not noted', muchWords[size], colour === 'grey' ? 'gray' : colour !== 'unknown' && colour, rash && 'rash or red skin')
+      return some(what === 'unknown' && 'not marked wet or dirty', muchWords[size], colour === 'grey' ? 'gray' : colour !== 'unknown' && colour, rash && 'rash or red skin')
     }
     case 'medicine': {
       const reason = one.d.reason?.trim()

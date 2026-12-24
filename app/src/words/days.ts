@@ -10,7 +10,7 @@ import { clockTime, hourSay, long, longDate, longWeekday, many, month, monthDay,
 
 export const pageName = 'Days'
 export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
-export const nothing = 'No entries'
+export const nothing = 'Nothing logged on this day'
 export const notHere = 'This day isn\u2019t available offline'
 export const fetching = 'Loading…'
 export const addTo = 'Add entry'
@@ -63,10 +63,10 @@ export function dateLine({ from, to }: From, ago: number, ahead: boolean, now: n
 // The list begins with the end of the night, which has the next day's date.
 export const isAfterMidnight = (utc: number, { from }: From, local: Local) => dateIn(utc, local) !== dateIn(from, local)
 export const halfName = (after: boolean, { from, to }: From, local: Local) =>
-  `${after ? 'After' : 'Before'} midnight, ${longWeekday(after ? to : from, local)}, ${shortDate(after ? to : from, local)}`
+  `${longWeekday(after ? to : from, local)}, ${shortDate(after ? to : from, local)}, ${after ? `midnight to ${hourAt(to, local)}` : `${hourAt(from, local)} to midnight`}`
 // In the morning, last night's entries are on the page of the day before.
 export const nightBefore = ({ from }: From, ahead: boolean, local: Local) =>
-  `Before ${ahead ? `${longWeekday(from, local)} ${hourAt(from, local)}: show the night before` : `${hourAt(from, local)}: show last night`}`
+  `Show ${ahead ? `the night before, until ${longWeekday(from, local)}` : 'last night, until'} ${hourAt(from, local)}`
 // The days that a page of the picture has
 export const spanName = (from: number, to: number, local: Local) => `${shortDate(from, local)} to ${shortDate(to, local)}`
 export const ridgeName = (from: number, ago: number, ahead: boolean, local: Local) => (ago || ahead ? `${weekday(from, local)} ${dateIn(from, local)}` : 'Today')
@@ -91,12 +91,12 @@ function fedWords(feeds: number, shares: readonly Share[], local: Local): string
 // Each sum names its mark in the strip below.
 export type Sum = readonly [words: string, mark: 'fed' | 'changed' | 'slept']
 export function totals({ feeds, shares, diapers, slept, longest }: Sums, local: Local): Sum[] {
-  const all: Sum[] = [[fedWords(feeds, shares, local), 'fed'], [diapers ? many(diapers, 'diaper') : '', 'changed'], [slept ? `Slept ${tied(long(slept))}${slept > longest ? ` in\u00a0all, longest\u00a0${tied(long(longest))}` : ''}` : '', 'slept']]
+  const all: Sum[] = [[fedWords(feeds, shares, local), 'fed'], [diapers ? many(diapers, 'diaper') : '', 'changed'], [slept ? `Slept ${tied(long(slept))}${slept > longest ? ` in\u00a0total, longest sleep\u00a0${tied(long(longest))}` : ''}` : '', 'slept']]
   return all.filter(([words]) => words)
 }
 // `count` is for a day without any of these.
 export const dayLabel = (from: number, ago: number, all: string[], count: number, ahead: boolean, local: Local) =>
-  [!ago || (ago === 1 && !ahead) ? `${dayName(from, ago, ahead, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
+  [!ago || (ago === 1 && !ahead) ? `${dayName(from, ago, ahead, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : 'nothing logged'])].join(', ')
 
 export const oneFeed = 'Feeds less than 30\u00a0min apart count as one'
 export const lately = (minutes: number) => `Fed about every ${tied(long(minutes))} in the last 24\u00a0hours`
