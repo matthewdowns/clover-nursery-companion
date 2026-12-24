@@ -4,6 +4,7 @@ import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
 import { of } from './children.ts'
 import { lengthWords, weight } from './entries.ts'
+import { openNames } from './more.ts'
 import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
 
 // ---- Calling somebody ----
@@ -95,7 +96,7 @@ export const atVisit = 'At a visit'
 export const atHome = 'At home'
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
-export const newSizes = 'Add weight and length'
+export const newSizes = openNames.growth
 export const sizesOn = (at: number, local: Local) => `Weight and length on ${shortDate(at, local)}`
 export const showList = 'Show list'
 export const hideList = 'Hide list'

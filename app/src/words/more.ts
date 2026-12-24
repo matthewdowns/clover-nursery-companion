@@ -18,7 +18,12 @@ export const tapNames = { pump: 'Start pumping', bath: 'Log bath', tummy: 'Start
 export const endNames = { pump: 'End pumping', bath: 'End bath', tummy: 'End tummy time' } as const satisfies Record<keyof typeof tapNames, string>
 export const openNames = {
   solids: 'Add solids', medicine: 'Add medicine', temperature: 'Add temperature', note: 'Add note', photo: 'Add photo', heart: 'Send a heart',
+  growth: 'Add weight and length',
 } as const satisfies Partial<Record<Kind, string>>
+// Today and More come first and everything else later, so what the family's pages say too stands here.
+export const handOff = (to: string) => (to ? `Hand off to ${to}` : 'Hand off')
+// A long name would push the button beside it away.
+export const heartFor = ([name, ...more]: readonly string[]) => (name && name.length <= 10 && !more.length ? `Send ${name} a heart` : 'Send a heart')
 export const ownTap = (name: string, timed: boolean, running: boolean) => (timed ? `${running ? 'End' : 'Start'} ${lower(name)}\u00a0timer` : `Log ${lower(name)}`)
 export const ownOpen = (name: string) => `Add ${lower(name)}`
 

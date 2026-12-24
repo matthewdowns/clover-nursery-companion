@@ -8,9 +8,8 @@ import { turnNight } from '../ui/looks.ts'
 import { shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { InView } from '../ui/whose.tsx'
-import { newSizes } from '../words/care.ts'
-import { crying, doorWords, more, ownTap } from '../words/more.ts'
-import { heartFor, together, turn } from '../words/us.ts'
+import { together } from '../words/children.ts'
+import { crying, doorWords, handOff, heartFor, more, openNames, ownTap } from '../words/more.ts'
 import { ofBabies, ownTapOf, tapOf, things, type Tap, type Thing } from './things.ts'
 import { cry, diaper, fallAsleep } from './today/acts.ts'
 import { askWho, known, others } from './us/who.ts'
@@ -54,7 +53,7 @@ export function More() {
       <InView />
       <div class="also kinds">
         {shown.map((one) => <Tile key={one.kind} {...one} tap={tapOf(one)} />)}
-        {!expecting.value && !off.value.has('growth') && <Tile icon="growth" tone="changed" tap={{ name: newSizes, sheet: 'growth/new' }} />}
+        {!expecting.value && !off.value.has('growth') && <Tile icon="growth" tone="changed" tap={{ name: openNames.growth, sheet: 'growth/new' }} />}
         {older && daily.map(({ kind, icon, tone, name, act }) => !off.value.has(kind) && <button key={name} class={tone} onClick={act}><Icon name={icon} size={26} />{name}</button>)}
         {!expecting.value && !older && cries.value && <Tile icon="cry" tone="slept" tap={cried ? ownTapOf(cried) : { name: ownTap(crying, true, false), act: () => void cry() }} />}
         {own.map((one) => <Tile key={one.id} icon="own" tone="slept" tap={ownTapOf(one)} />)}
@@ -62,7 +61,7 @@ export function More() {
       <div class="also">
         {!expecting.value && <button onClick={() => swap('past')}><Icon name="past" size={24} />{more.earlier}</button>}
         <button onClick={() => swap('hard')}><Icon name="help" size={24} />{more.hard}</button>
-        {!!others.value.length && !expecting.value && <button onClick={() => swap('turn')}><Icon name="switch" size={24} />{turn.tell(together(to))}</button>}
+        {!!others.value.length && !expecting.value && <button onClick={() => swap('turn')}><Icon name="switch" size={24} />{handOff(together(to))}</button>}
         {!off.value.has('heart') && <button onClick={() => swap('heart')}><Icon name="heart" size={24} />{heartFor(to)}</button>}
       </div>
       <div class="doors" role="group" aria-label={more.places}>

@@ -6,6 +6,7 @@ import { isQuiet, type Quiet } from '../day/night.ts'
 import type { Between, Ready } from '../day/us.ts'
 import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
+import { handOff, heartFor } from './more.ts'
 import { age, ageAt, clockTime, fullDate, many, when, type Local, type Piece } from './time.ts'
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
@@ -17,8 +18,7 @@ export const us = {
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
 export { together }
 
-// A long name would push the button beside it away.
-export const heartFor = ([name, ...more]: readonly string[]) => (name && name.length <= 10 && !more.length ? `Send ${name} a heart` : 'Send a heart')
+export { heartFor }
 
 export interface Lines {
   big: string
@@ -85,7 +85,7 @@ export function whoIsIn(helpers: readonly { name: string; ends?: number | null |
 const atTime = (time: string) => (/^\d/.test(time) ? `at ${time}` : time) // Not before a day: "Mon 2:40 am"
 export const turn = {
   known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept handoff', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
-  tell: (to: string) => (to ? `Hand off to ${to}` : 'Hand off'),
+  tell: handOff,
   told: (to: string) => (to ? `Handed off to ${to}` : 'Handed off'),
   // Before that tap, and after it. `here`: somebody has the app open.
   gets: (to: string, here: boolean) => `${to} will see it ${here ? 'right away' : 'when they open the app'}, with the last feed, diaper and sleep`,
