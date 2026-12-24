@@ -42,6 +42,7 @@ export function CatchUp({ id }: { id: string }) {
   const { zone } = local.value
   // The table stays as it opened, while what's added to it moves the last entry.
   const hours = useRef(day ? hoursOf(day, time, zone) : hoursSince(entries.value.filter((one) => one.at <= time), time, zone))
+  const [first] = useState(hours.current[0])
   if (more) hours.current = hoursSince([{ at: hours.current[0]! } as Entry], time, zone, more)
   if (more) setMore(0)
   const end = useRef<HTMLDivElement>(null)
@@ -134,6 +135,7 @@ export function CatchUp({ id }: { id: string }) {
           )
         })}
       </div>
+      <p class="unseen" role="status">{hours.current[0] !== first && clockTime(hours.current[0]!, local.value)}</p>
     </Sheet>
   )
 }
