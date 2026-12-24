@@ -8,7 +8,7 @@ import { american, metric } from '../../src/core/units.ts'
 import { random } from '../../src/look/day.ts'
 import { firsts, foodsOf, joined, known } from '../../src/screens/entry/foods.ts'
 import {
-  again, repeats, between, flipped, knobsOf, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
+  again, repeats, between, flipped, knobsOf, lastTouch, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
@@ -194,6 +194,23 @@ test('a change reads as what it is now, and what it was', () => {
   assert.equal(facts('colour', entry('diaper', now, { colour: 'green' }), entry('diaper', now, { colour: 'unknown' })), 'Green, removed')
   assert.equal(facts('what', entry('diaper', now, { what: 'wet' }), entry('diaper', now, { what: 'both' })), 'Wet and dirty (was wet)')
   assert.equal(facts('when', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), '1:00 to 3:00 pm (was 2:00 to 3:00 pm)')
+  const named = (of: string, a: Entry, b: Entry) => changeWords(factWords(of, b, now, us), factWords(of, a, now, us), of)
+  assert.equal(named('start', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), 'Start 1:00 pm (was 2:00 pm)')
+  assert.equal(named('end', entry('sleep', now - hour, {}, { running: true }), entry('sleep', now - hour, {}, { end: now })), 'End 3:00 pm, added')
+  assert.equal(named('time', entry('bottle', now - hour, { ml: 90 }), entry('bottle', now, { ml: 90 })), 'Time 3:00 pm (was 2:00 pm)')
+})
+
+test('ending is not an edit, unless somebody else ended it', () => {
+  const touched = (more: Partial<Entry>, d = {}) => lastTouch({ ...entry(d && 'sides' in d ? 'breast' : 'sleep', now - hour, d), loggedAt: now - hour, by: 1, editedBy: 1, ...more } as Entry)
+  assert.equal(touched({ rev: 1, running: true }), undefined)
+  assert.equal(touched({ rev: 2, end: now, editedAt: now }), undefined)
+  assert.equal(touched({ rev: 2, end: now - 15 * minute, editedAt: now }), undefined) // It ended 15 minutes ago.
+  assert.equal(touched({ rev: 4, end: now, editedAt: now + 5 }), undefined) // A place was noted while it ran.
+  assert.equal(touched({ rev: 3, end: now, editedAt: now + 600 }), 'edited')
+  assert.equal(touched({ rev: 2, end: now, editedAt: now, editedBy: 2 }), 'ended')
+  assert.equal(touched({ rev: 2, running: true, editedAt: now, editedBy: 2 }), 'edited')
+  assert.equal(touched({ rev: 3, end: now - 300, editedAt: now }, { sides: [{ side: 'left', at: now - hour }, { side: 'right', at: now - 600 }] }), undefined)
+  assert.equal(touched({ rev: 2, end: now - 2 * hour, editedAt: now }), 'edited') // Logged after it was over
 })
 
 test('the table shows the hours since the last entry, four at least and a day at most', () => {

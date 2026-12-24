@@ -152,8 +152,9 @@
 :where(.entry) .apart button b { display: block; padding-bottom: 6px; font: var(--title); letter-spacing: var(--title-space); overflow-wrap: anywhere; }
 :where(.entry) .apart button b.long { font: 600 calc(17 * var(--px))/calc(23 * var(--px)) var(--font); letter-spacing: 0; }
 .gone .its { opacity: .4; }
-.foot .both { display: flex; gap: 8px; }
-.both .wide { flex: 1 1 auto; width: auto; }
+:is(.foot .both, .ends) { display: flex; gap: 8px; }
+:is(.both, .ends) .wide { flex: 1 1 auto; width: auto; }
+.foot .deleted { padding: 0 10px 10px; text-align: center; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 
 /* One of a few numbers, and digits to type over it */
 .trio { display: flex; flex-wrap: wrap; gap: 4px; }

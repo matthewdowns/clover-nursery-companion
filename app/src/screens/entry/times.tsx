@@ -22,7 +22,7 @@ const fresh = 15 * 60 // How long the quick ways stay, in seconds
 interface Props {
   entry: Entry
   edit: (set: EntrySet) => void
-  stop: (end: number) => void
+  stop: (e: Event, end: number) => void
 }
 
 export function When({ entry, edit }: Omit<Props, 'stop'>) {
@@ -53,13 +53,16 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
 }
 
 const soon = [5, 10, 15]
-// The timer was started too late, or left running.
-export const Late = ({ entry: { at }, ends, edit, stop }: Props & { ends: string }) => (
-  <>
-    <Ways name={times.sooner}>{soon.map((one) => <button key={one} onClick={() => edit({ at: at - one * 60 })}>{long(one)}</button>)}</Ways>
-    <Ways name={ends}>{soon.map((one) => <button key={one} disabled={now.value - one * 60 < at + 60} onClick={() => stop(now.value - one * 60)}>{times.ago(one)}</button>)}</Ways>
-  </>
-)
+// The timer was left running, or started too late.
+export function Late({ entry: { at }, edit, stop }: Props) {
+  const [able] = useState(() => soon.filter((one) => now.value - one * 60 >= at + 60)) // Those there are when the page opens. None comes later, under the thumb.
+  return (
+    <>
+      {able.length > 0 && <Ways name={times.ended}>{able.map((one) => <button key={one} onClick={(e) => stop(e, now.value - one * 60)}>{times.ago(one)}</button>)}</Ways>}
+      <Ways name={times.sooner}>{soon.map((one) => <button key={one} onClick={() => edit({ at: at - one * 60 })}>{long(one)}</button>)}</Ways>
+    </>
+  )
+}
 
 // So long, from when it was noted. If that would end later than now, it began earlier.
 function lasting(one: Entry, long: number, now: number): EntrySet {

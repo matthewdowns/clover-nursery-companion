@@ -78,12 +78,13 @@ export function agoWords(utc: number, now: number, local: Local): string {
 }
 
 export const times = {
-  now: 'now', start: 'Started', end: 'Ended',
+  now: 'now', start: 'Start', end: 'End',
+  still: ({ kind }: Entry) => (kind === 'sleep' ? 'Still asleep' : isFeed(kind) ? 'Still feeding' : kind === 'pump' ? 'Still pumping' : 'Still running'),
   changed: (to: Side) => `Switched to ${to}`,
   to: 'to',
-  was: 'Change time to', ago: (minutes: number) => `${long(minutes)} ago`, sooner: 'Move start earlier by', took: 'How long it lasted',
+  was: 'Change time to', ago: (minutes: number) => `${long(minutes)} ago`, sooner: 'Move start earlier by', ended: 'Ended earlier', took: 'How long it lasted',
   when: 'Time', whenStart: 'Start time', whenEnd: 'End time',
-  howLong: 'Duration', long: 'Duration', save: (time = '') => `Save ${time}`.trim(), done: 'Done',
+  howLong: 'Duration', long: 'Duration', save: (time = '') => `Save ${time}`.trim(), saveStart: (time: string) => `Save start time ${time}`, done: 'Done',
   length: (minutes: number) => (minutes === 90 ? '1½ h' : long(minutes)),
   toCome: 'This time is in the future', tooEarly: 'This is before the start time',
 }
@@ -195,6 +196,7 @@ export function guessWords(one: Entry, local: Local): { words: string; yes: stri
 export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
+  ended: (by: string, time: string) => (by ? `Ended by ${by}, ${time}` : `Ended ${time}`),
   another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
   kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries”.',
   here: 'Not synced',
@@ -211,11 +213,16 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
   const known = words === 'unknown' ? '' : words
   switch (of) {
     case 'when': {
-      const time = one.end === undefined ? clockTime(one.at, local) : spanWords(one.at, one.end, local)
-      if (one.kind !== 'breast' || !one.d.sides?.length) return time
+      const sides = factWords('sides', one, now, local)
+      return `${one.end === undefined ? clockTime(one.at, local) : spanWords(one.at, one.end, local)}${sides && `, ${sides}`}`
+    }
+    case 'time':
+    case 'start': return when(one.at, now, local)
+    case 'end': return one.end === undefined ? '' : when(one.end, now, local)
+    case 'sides': {
+      if (one.kind !== 'breast' || !one.d.sides?.length) return ''
       const { left, right } = sideMinutes(one, now)
-      const on = [left && `left ${long(left)}`, right && `right ${long(right)}`].filter(Boolean).join(', ')
-      return `${time}, ${on}`
+      return [left && `left ${long(left)}`, right && `right ${long(right)}`].filter(Boolean).join(', ')
     }
     case 'note': return one.note ? quoted(one.note) : ''
     case 'ml': return typeof d.ml === 'number' ? amount(d.ml, local) : ''
@@ -237,7 +244,9 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
   }
 }
 export const nothing = 'none'
-export const changeWords = (is: string, was: string) => upper(was && is ? `${is} (was ${was})` : is ? `${is}, added` : `${was}, removed`)
+// Two times in one entry need their names. `of` is the field.
+export const changeWords = (is: string, was: string, of = '') =>
+  upper((['time', 'start', 'end'].includes(of) ? `${of} ` : '') + (was && is ? `${is} (was ${was})` : is ? `${is}, added` : `${was}, removed`))
 
 export const versions = {
   logged: 'Logged', removed: 'Deleted', putBack: 'Restored', stopped: 'Ended',

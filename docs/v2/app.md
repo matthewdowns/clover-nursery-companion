@@ -424,7 +424,7 @@ All health texts sit in one file, `src/words/health.ts`, with their source, coun
 
 ### Time
 
-- For 15 minutes after a tap, its entry has a row for an earlier time: "Change time to", then *10 min ago*, *30 min ago*, *1 h ago*. One that can last also has "How long it lasted" with *5 min* to *30 min*. One that still runs has "Move start earlier by" with *5 min*, *10 min*, *15 min*, and "End sleep" with *5 min ago* to *15 min ago*.
+- For 15 minutes after a tap, its entry has a row for an earlier time: "Change time to", then *10 min ago*, *30 min ago*, *1 h ago*. One that can last also has "How long it lasted" with *5 min* to *30 min*. One that still runs has *End sleep*, or whatever it is, right below its times, with *Switch to right* for a breast feed. Below its line are "Ended earlier" with *5 min ago* to *15 min ago*, and "Move start earlier by" with *5 min*, *10 min*, *15 min*. Until it ends, the page for its times says "Still asleep" under "End".
 - Every time is a button. It opens large digits to type over it: "215" becomes 2:15, am or pm, whichever is nearest to the time that was there and isn't still to come. The first two digits stay as they are, until there's a whole time. A button flips it, and the day has a step to either side.
 - **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
 - Never a spinning dial. A future time is refused where it's typed: "This time is in the future".
@@ -441,8 +441,8 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **What was assumed** is said, and that it's saved: "Saved with 4 oz of breast milk, as in the previous bottle. Is that right?" with *Yes, 4 oz of breast milk*. Changing it confirms it as well.
 - **Each choice has its name above it:** "Change time to" for *10 min ago*, "Type" for *Wet*, *Dirty* and *Wet and dirty*, then "Poop color", "How much", "Contents" and "Place". A wet diaper has no color.
 - What nobody noted takes no room. It's in one row of buttons, each with a plus: *Rash or red skin*, *How much*, *Note*. *Rash or red skin* and *Stored for later* are noted by that tap, and the others open what there is to choose.
-- **At the foot:** who logged it and when, its edit history, *Log again now* and *Delete*. *Log again now* opens the new one's page, which says "Added: wet diaper, 2:10 pm" with *Undo*. What has a length doesn't offer it, because nobody has said when the second one was. A deleted one says "Deleted" with *Restore* below its title, for 30 days.
-- **Done** closes the page, and says "Changes saved" once Clover has them.
+- **At the foot:** who logged it and when, its edit history, *Log again now* and *Delete*. *Log again now* opens the new one's page, which says "Added: wet diaper, 2:10 pm" with *Undo*. What has a length doesn't offer it, because nobody has said when the second one was.
+- **Done** is the main button on every entry's page, also while it still runs. It closes the page, and says "Changes saved" once Clover has them. A deleted entry has "Deleted" and *Restore* there, next to *Done*, whatever part of the page is in view. It can be restored for 30 days.
 - In Blocks, the sheet has the colour of the block it belongs to.
 
 ### Two parents at once
@@ -451,7 +451,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - The receipt belongs to this phone. The other parent's entries appear in the picture, the tiles and the list only.
 - **The same kind within 15 minutes from two phones:** keep both, and ask the second person once, in place of the receipt: "Ash also logged a wet diaper at 3:42 pm". *Merge* keeps the first and adds the details of the second. *Keep both*, or no answer, keeps both.
 - **`conflict`:** in the slot "Ash also edited the wet diaper", and in Entry "Ash also edited this" shows both versions of what differs, with *Keep Ash's version* and *Keep my version*.
-- Any parent can edit any entry. It then shows "Edited by Ash, 3:50 pm".
+- Any parent can edit any entry. It then shows "Edited by Ash, 3:50 pm". Ending a sleep or a feed isn't an edit. If it wasn't whoever started it, the page says "Ended by Ash, 3:50 pm". The edit history says what changed: "Start 3:13 pm (was 3:10 pm)".
 
 ## Timers and handoff
 

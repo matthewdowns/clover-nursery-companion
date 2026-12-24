@@ -9,13 +9,18 @@ import type { Kind } from '../../src/core/types.ts'
 import { demo, tested, visit } from './demo.ts'
 
 const phone = { look: 'hills', width: 390, height: 844 } as const
+// A page that has just opened takes no taps for a moment. On a busy computer that's a long one.
+async function calm(page: Page) {
+  await page.waitForTimeout(200)
+  await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect?.getComputedTiming().iterations === Infinity))
+}
 async function open(page: Page, address: string, state: State = 'usual') {
   page.setDefaultTimeout(5000)
   await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
   await page.evaluate(() => (window.demo as Demo).ready)
   await page.evaluate((to) => { location.hash = `#/${to}` }, address)
-  await page.waitForTimeout(400)
+  await calm(page)
 }
 const sheet = (page: Page) => page.locator('dialog[open]').last()
 const title = (page: Page) => sheet(page).getByRole('heading', { level: 2 })
@@ -139,12 +144,109 @@ describe('How much was in the bottle', { concurrency: 4 }, () => {
       return Math.round(ml / 29.5735295625 * 4) / 4
     }, id)
     await page.evaluate((id) => { location.hash = `#/amount/${id}` }, id)
-    await page.waitForTimeout(400)
+    await calm(page)
     assert.match(await title(page).innerText(), /^Change the .* bottle for (Wren|Lark)$/)
     const shown = async () => (await sheet(page).locator('.typed').innerText()).replace('¼', '.25').replace('½', '.5').replace('¾', '.75').replace(/\s+/g, ' ').trim()
     assert.equal(await shown(), `${its} oz`)
     await type(page, '4')
     assert.equal(await shown(), '4 oz')
+  }))
+})
+
+// By whoever holds the phone, at 2:20 pm. Then half an hour goes by.
+async function start(page: Page, kind: 'breast' | 'sleep' | 'tummy') {
+  const id = await page.evaluate(async (kind) => {
+    const { clover } = window.demo as Demo
+    const at = clover.now()
+    const done = await clover.log({ kind, at, running: true, d: kind === 'breast' ? { sides: [{ side: 'left', at }] } : {} } as Parameters<typeof clover.log>[0])
+    if (!done.ok) throw new Error(done.why)
+    return done.id
+  }, kind)
+  await page.waitForTimeout(200)
+  await page.evaluate((id) => {
+    ;(window.demo as Demo).move(1800)
+    location.hash = `#/entry/${id}`
+  }, id)
+  await calm(page)
+  return id
+}
+const entry = (page: Page, id: string) => page.evaluate((id) => (window.demo as Demo).clover.entries.value.get(id)?.entry, id)
+// Nothing lies over it, and it isn't scrolled away.
+const inSight = (one: Locator) => one.evaluate((el) => {
+  const { x, y, width, height } = el.getBoundingClientRect()
+  const there = document.elementFromPoint(x + width / 2, y + height / 2)
+  return !!there && (el === there || el.contains(there) || there.contains(el))
+})
+
+describe('An entry’s page', { concurrency: 4 }, () => {
+  for (const look of tested) test(`has Done where Save was, and what ends it further up, in ${look}`, () => visit({ ...phone, look }, async (page) => {
+    for (const [kind, ends] of [['sleep', 'End sleep'], ['breast', 'End feed'], ['tummy', 'End tummy time']] as const) {
+      await open(page, '')
+      const id = await start(page, kind)
+      await button(page, /^Start time /).tap()
+      await calm(page)
+      await type(page, '215')
+      const { x, y, width, height } = (await button(page, /^Save /).boundingBox())!
+      for (const wait of [500, 500]) {
+        await page.touchscreen.tap(x + width / 2, y + height / 2)
+        await page.waitForTimeout(wait)
+      }
+      assert.equal((await entry(page, id))!.running, true, `${kind} goes on`)
+      assert.equal(await page.locator('dialog[open]').count(), 0) // The second tap was on Done.
+      await page.evaluate((id) => { location.hash = `#/entry/${id}` }, id)
+      await calm(page)
+      const [end, done] = [(await button(page, ends).boundingBox())!, (await button(page, 'Done').boundingBox())!]
+      assert.ok(end.y + end.height < done.y - 60 && end.height >= 56)
+      await button(page, ends).tap()
+      await page.waitForTimeout(500)
+      assert.ok(!(await entry(page, id))!.running)
+      await button(page, 'Done Changes saved').waitFor()
+    }
+  }))
+
+  for (const look of tested) for (const [width, height, text] of [[390, 844, 'phone'], [320, 568, 'phone'], [390, 844, 'largest']] as const) {
+    test(`says Deleted and offers Restore right where Delete was tapped, in ${look} at ${width}×${height}, ${text}`, () => visit({ look, width, height, text }, async (page) => {
+      await open(page, '')
+      await page.evaluate(() => {
+        const all = [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
+        location.hash = `#/entry/${all.filter((one) => one.kind === 'bottle').sort((a, b) => b.at - a.at)[0]!.id}`
+      })
+      await calm(page)
+      await button(page, 'Delete').tap()
+      const [said, back] = [sheet(page).getByRole('status').getByText('Deleted', { exact: true }), button(page, 'Restore')]
+      await said.waitFor()
+      await calm(page)
+      assert.deepEqual([await inSight(said), await inSight(back)], [true, true])
+      await back.tap()
+      await button(page, 'Delete').waitFor()
+    }))
+  }
+
+  test('ending a timer isn’t an edit, and a later start is one that says what it changed', () => visit(phone, async (page) => {
+    await open(page, '')
+    await start(page, 'sleep')
+    await button(page, 'End sleep').tap()
+    await button(page, 'Done Changes saved').waitFor()
+    await sheet(page).getByText('Logged by Robin, 2:20 pm').waitFor()
+    assert.equal(await sheet(page).getByText(/Edited|Ended by/).count(), 0)
+    await page.evaluate(() => (window.demo as Demo).move(300))
+    await button(page, /^Start time /).tap()
+    await calm(page)
+    await type(page, '215')
+    await button(page, 'Save 2:15 to 2:50 pm').tap()
+    await page.waitForTimeout(500)
+    await sheet(page).getByText('Edited by Robin, 2:55 pm').tap()
+    await sheet(page).getByText('Start 2:15 pm (was 2:20 pm)').waitFor()
+  }))
+
+  test('whoever else ended it is named', () => visit(phone, async (page) => {
+    await open(page, '')
+    const id = await start(page, 'sleep')
+    await page.evaluate((id) => {
+      const { ash, clover } = window.demo as Demo
+      return ash!.change({ op: 'stop', id, base: clover.entries.value.get(id)!.entry.rev, end: clover.now() })
+    }, id)
+    await sheet(page).getByText('Ended by Ash, 2:50 pm').waitFor()
   }))
 })
 

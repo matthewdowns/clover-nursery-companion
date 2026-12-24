@@ -117,6 +117,18 @@ export function around({ at, end }: Span, now: number): [number, number] {
   return [at - room, Math.max(end, Math.min(now, end + room))]
 }
 
+// ---- Who had a hand in it ----
+
+// Whether the last change was one, or simply how it ended. A timer that one person starts, switches and ends isn't edited.
+export function lastTouch(one: Entry): 'edited' | 'ended' | undefined {
+  const { rev, at, by, loggedAt = at, editedAt, editedBy = by, end, running } = one
+  if (rev < 2 || editedAt === undefined) return undefined
+  const others = editedBy !== by
+  if (running) return others ? 'edited' : undefined
+  const ended = end !== undefined && loggedAt < end && (Math.abs(editedAt - end) <= 60 || rev <= 1 + Math.max(1, (one.kind === 'breast' && one.d.sides?.length) || 0))
+  return ended ? (others ? 'ended' : undefined) : 'edited'
+}
+
 // ---- Once more ----
 
 const some: ReadonlySet<Kind> = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'bath', 'tummy', 'custom'])
