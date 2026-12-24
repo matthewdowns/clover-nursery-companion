@@ -135,10 +135,12 @@
 .tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; background: var(--tile); color: var(--tile-ink); }
 .shows { flex: 1; position: relative; }
 .shows .opens { inset: -19px -7px -5px; } /* Tall enough for a thumb. The buttons below lie over its last bit. */
-.shows h2 { height: calc(20 * var(--px)); overflow: hidden; box-sizing: content-box; font-weight: 600; font-size: clamp(13px, min(9.2cqw, (100cqw - 12px) / var(--letters) * 1.9), calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; padding: 0 clamp(5px, 5cqw, 9px) 5px; }
+.shows h2 { height: calc(20 * var(--px)); display: flex; flex-wrap: wrap; column-gap: .27em; overflow: hidden; box-sizing: content-box; font-weight: 600; font-size: clamp(13px, min(var(--wide, 9.2cqw), (100cqw - 12px) / var(--letters) * 1.9), calc(16 * var(--px))); line-height: calc(20 * var(--px)); letter-spacing: -.25px; margin-bottom: 5px; padding: 0 clamp(5px, 5cqw, 9px); }
 :is([data-size=larger], [data-size=large]) h2 .after { display: none; }
+.tile:not(:has(button + button)) .shows { --wide: 10.5cqw; } /* With "Asleep 1 h 30 min" in one line */
 @container tile (max-width: 118px) { .pair .icon { display: none; } }
 @container tile (max-width: 145px) { [data-size=larger] .pair .icon { display: none; } }
+.shows h2 > * { white-space: nowrap; }
 .tile h2 small { color: var(--tile-soft); font-weight: 500; letter-spacing: -.1px; }
 .shows .apart { height: calc(40 * var(--px)); font-size: clamp(13px, 9.2cqw, calc(16 * var(--px))); } /* A longer name, such as "Temperature" */
 .shows .apart small { display: block; height: calc(20 * var(--px)); }
@@ -147,7 +149,7 @@
 .beneath::before { content: '\200b'; } /* As high while it's empty */
 @media (min-height: 740px) {
   :root:not([data-size^=large]) .beneath { display: block; }
-  .tile h2:has(+ .beneath) { padding-bottom: 0; }
+  .tile h2:has(+ .beneath) { margin-bottom: 0; }
   .tile .beneath { color: var(--tile-soft); font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.1px; padding: 0 clamp(5px, 5cqw, 9px) 6px; }
   @container tile (max-width: 150px) { .tile .beneath span { display: none; } }
 }

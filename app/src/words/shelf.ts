@@ -16,13 +16,14 @@ export const tight = (words: string) => words.split(',')[0]!
 
 // ---- A shelf ----
 
-// "fed 1 h 15 min ago", beside the name
+// "fed 1 h 15 min ago", beside the name. Right after a breastfeed that would sound like its end, and the time counts from its start.
 export function fedLine(here: Here): string {
   const one = feedToTell(here)
   if (!one) return ''
   if (endOf(one) > here.now) return `feeding ${long(minutesBetween(one.at, here.now))}`
   const minutes = since(one.at, here.now)
-  return `fed ${minutes === undefined ? whenPiece(one.at, here.now, here.local).n.replace(time, '') : inside(ago(minutes))}`
+  const began = one.kind === 'breast' && one.end !== undefined && one.end - one.at >= 60 && minutes !== undefined && minutes > 0 && minutes < 60
+  return `${began ? 'feed started' : 'fed'} ${minutes === undefined ? whenPiece(one.at, here.now, here.local).n.replace(time, '') : inside(ago(minutes))}`
 }
 // "Start feed" and below it "Right side", as on the one button of a family with one child
 export interface Key {
@@ -72,6 +73,7 @@ export function onLine(one: Child, { others }: Log, now: number, local: Local, p
 
 // ---- Over the picture ----
 
+export const showInPicture = 'Show' // Beside the name of whoever isn't in the picture
 export const lookBackOf = (name: string) => `${of(name)} timeline`
 
 // "Wren: last feed started", "Wren: feeding", "Wren: fed yesterday at"

@@ -2,7 +2,7 @@
 // Nothing has to turn, so it all works for everyone at any time.
 import { useRef } from 'preact/hooks'
 import type { Child } from '../../core/index.ts'
-import { forThem, numberInView, shelves, turnTo, twoRows } from '../../children.ts'
+import { forThem, markOf, numberInView, shelves, turnTo, twoRows } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { atHours, drawingOf, furthest, hereOf, hours as today, noFeeds, say, sentence } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
@@ -15,6 +15,7 @@ import { aTime, Digits, kindOf, MainWords, markAt, short, Words } from './blocks
 import { Over } from './corners.tsx'
 import { belowOf, feedsOf, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
+import { Hat } from './shelves.tsx'
 
 const Pieces = ({ pieces }: { pieces: Piece[] }) => <>{pieces.map(({ n, unit }) => <span key={unit}>{n}{unit && <small>{unit}</small>}</span>)}</>
 
@@ -44,6 +45,7 @@ function Band({ one }: { one: Child }) {
     <section class={`band ${inView ? 'inview' : ''}`} aria-label={name}>
       <div class="byname">
         <h1><button class="turn" aria-pressed={inView} onClick={() => turnTo(number)}>{name}</button></h1>
+        <Hat mark={markOf(number)} />
         <LookBack number={number} hours={(dx) => (-dx / wide()) * furthest} near={(x) => markAt(drawingOf(number), x, wide())}>
           <div class="ago" ref={strip}><Strip day={drawingOf(number)} from={shown - furthest} to={shown} until={shown} mark={at} /></div>
         </LookBack>

@@ -195,10 +195,8 @@ describe('the tiles stay as high, however long it was', { concurrency: 6 }, () =
       const read = () => page.locator('.tiles').evaluate((all) => ({
         high: [...all.querySelectorAll<HTMLElement>('.shows')].map((one) => one.offsetHeight),
         cut: [...all.querySelectorAll('h2')].filter((one) => {
-          const words = document.createRange()
-          words.setStart(one, 0)
-          words.setEndAfter(one.querySelector('small')!.firstChild!)
-          return words.getBoundingClientRect().bottom > one.getBoundingClientRect().bottom + 3
+          const [words, box] = [one.firstElementChild!.getBoundingClientRect(), one.getBoundingClientRect()] // Without "ago"
+          return words.bottom > box.bottom + 3 || words.right > box.right + 1
         }).map((one) => one.textContent),
         words: [...all.querySelectorAll('h2')].map((one) => one.textContent!.replaceAll('\u00a0', ' ')),
       }))
@@ -235,3 +233,21 @@ test('today’s hill ends now', { skip: !tested.includes('hills'), timeout: 60_0
   })
   assert.deepEqual(bright, [true, false, false])
 }))
+
+describe('with twins, each name has what tells them apart, and "Show" for who isn’t in the picture', () => {
+  for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+    await page.goto(`${demo}?state=twins&at=2026-12-22T14:10`)
+    await page.locator('.byname').first().waitFor()
+    // Only what can be read counts: without room for all of it, the hat wraps out of sight.
+    const heads = () => page.locator('.byname').evaluateAll((all) => all.map((one) => [...one.querySelectorAll<HTMLElement>('h1, h2, .hat span, .show')].filter((part) => {
+      const box = part.getBoundingClientRect(), within = (part.closest('.hat') ?? part).getBoundingClientRect()
+      return box.width > 0 && box.top < within.bottom - 5
+    }).map((part) => part.textContent).join(', ')))
+    if (look === 'blocks') return assert.deepEqual(await heads(), ['Wren, Green hat', 'Lark, Yellow hat'])
+    assert.deepEqual(await heads(), ['Wren, Green hat, Show', 'Lark, Yellow hat'])
+    await page.getByText('Show', { exact: true }).click({ force: true })
+    await page.waitForTimeout(400)
+    assert.deepEqual(await heads(), ['Wren, Green hat', 'Lark, Yellow hat, Show'])
+    assert.match(await page.locator('.words').innerText(), /^Wren/)
+  }))
+})

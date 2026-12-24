@@ -505,7 +505,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 | Look | How it holds two |
 | --- | --- |
-| **Hills, Bloom** | The picture and the sentence are about one of them. A tap on the head of a shelf, its name and facts, turns the picture to them in a third of a second, and so does anything logged there |
+| **Hills, Bloom** | The picture and the sentence are about one of them. A tap on the head of a shelf, its name and facts, turns the picture to them in a third of a second, and so does anything logged there. *Show* stands on the shelf of whoever isn't in the picture |
 | **Blocks** | Everything about each of them stands under their name, with their day beside it as a strip that also looks back. Nothing turns |
 
 - **The shelves never trade places.** Child 1 is always on top, whoever is in the picture, because hands learn places.

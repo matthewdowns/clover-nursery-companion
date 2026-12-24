@@ -110,7 +110,7 @@ function Heading({ name, words, ago }: Tile) {
   const [, first = '', rest = ''] = /^(.+?)(,? \d+:\d\d.*)?$/.exec(words.replace(/ ago$/, '').replace(/^Just/, 'just')) ?? []
   return (
     <h2 class={name.length > 7 ? 'apart' : undefined} style={{ '--letters': name.length + 1 + first.length }}>
-      {name}{first && '\u00a0'}<small>{first.replaceAll(' ', '\u00a0')}{rest}{ago && <span class="after"> ago</span>}</small>
+      <span>{name} <small>{first}</small></span>{rest && <small>{rest}</small>}{ago && <small class="after"> ago</small>}
     </h2>
   )
 }

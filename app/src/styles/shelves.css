@@ -23,17 +23,22 @@
 .shelf .feed .full { display: none; }
 @container shelf (max-width: 19.5em) { .shelf .feed .disc { display: none; } } /* Its words say the side, too. */
 .shelf { container: shelf / inline-size; font-size: calc(16 * var(--px)); padding: 0 7px 7px; border-radius: 32px; background: var(--tile); color: var(--tile-ink); }
-.shelf .byname { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
+.shelf .byname { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 11px 3px; border-radius: 26px; }
 .shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* How long ago the last feed was stands beside the name. It's as wide as it ever gets, so the length of the name alone says whether it goes below. */
 .shelf .byname p { flex: 1 0 100%; font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
-.shelf .byname .fed { flex: 1 1 calc(138 * var(--px)); color: var(--tile-ink); white-space: nowrap; }
+.shelf .byname .fed { flex: 1 1 10.5em; min-width: 0; display: flex; padding-right: 46px; font-size: min(calc(15 * var(--px)), 5.2cqi); color: var(--tile-ink); white-space: nowrap; }
+/* It wraps out of sight where there isn't room for all of it. */
+.hat { flex: 1 1 0; min-width: 0; height: 1lh; display: flex; flex-wrap: wrap; justify-content: flex-end; overflow: hidden; pointer-events: none; }
+.hat i { width: 0; height: 1lh; }
+.hat span { padding-left: 10px; white-space: nowrap; }
+.shelf .hat { color: var(--tile-soft); font-size: calc(13 * var(--px)); }
 .shelf .byname p > span { position: relative; }
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf > :is(.feed, .pair) { position: relative; } /* So the buttons lie over its last bit. */
-.shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
+.shelf .byname > .show { position: absolute; right: 11px; top: 4px; font-weight: 600; font-size: 13px; line-height: calc(23 * var(--px)); pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: min(calc(16 * var(--px)), max(16px, 9cqi)); }
 .shelf .pair .nod { flex: 1.36; gap: 5px; line-height: calc(18 * var(--px)); text-align: left; }
 .shelf .pair .odd { flex: 1.4; flex-direction: column; gap: 1px; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); text-align: center; }
@@ -54,11 +59,9 @@
   .eat .disc { width: 34px; height: 34px; }
 }
 @container shelf (max-width: 21em) {
-  .shelf .byname { padding-right: 11px; }
   .shelf .byname p { letter-spacing: -.3px; }
-  .shelf .byname .fed { flex-basis: calc(138 * var(--px) + 24px); padding-right: 24px; }
+  .shelf .byname .fed { flex-basis: 9.2em; padding-right: 40px; }
   .shelf .byname .after { display: none; }
-  .shelf .byname > .icon { top: calc(4px + 11.5 * var(--px)); } /* On the line of the name, so that the rest gets all of the next one */
 }
 @container shelf (max-width: 16.5em) { .shelf .byname p:not(.fed) { min-height: 2lh; } } /* There it can need two, and then it always has them. */
 @container shelf (max-width: 20.6em) {

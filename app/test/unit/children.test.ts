@@ -158,6 +158,7 @@ test('a key says what it does and whose it is, and beside the name stands how lo
     return `${before}[${name}]${after} (${small}) ${fedLine(here(...entries))}`
   }
   assert.equal(key('breast', breast('left', 95, 75)), 'Wren: [Breastfeed] (Start right side) fed 1 h 35 min ago')
+  assert.equal(key('breast', breast('left', 31, 1)), 'Wren: [Breastfeed] (Start right side) feed started 31 min ago') // It ended just now.
   assert.equal(key('breast', breast('left', 0.4, 0)), 'Wren: [Breastfeed] (Start right side) fed just now')
   assert.equal(key('breast', breast('left', 12)), 'Wren: [End feed] (Left side) feeding 12 min')
   assert.equal(key('breast'), 'Wren: [Breastfeed] (Start right side) ')

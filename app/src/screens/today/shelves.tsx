@@ -2,17 +2,20 @@
 // child, whoever is in the picture, and the shelves never trade places. An older one stands on a line.
 import { batch, computed } from '@preact/signals'
 import type { Child } from '../../core/index.ts'
-import { forThem, numberInView, onLines, shelved, shelves, turnTo, twoRows } from '../../children.ts'
+import { forThem, markOf, numberInView, onLines, shelved, shelves, turnTo, twoRows } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { family, hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
-import { fedLine, feedKey, isAgo, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
+import { fedLine, feedKey, isAgo, keyInFull, keyName, lately, latelyInFull, onLine, showInPicture } from '../../words/shelf.ts'
 import { feedToTell, keys, type Here } from '../../words/today.ts'
 import { Over } from './corners.tsx'
 import { type Below, below, belowOf, FeedButtons, feedsOf, press, Sign } from './dock.tsx'
+
+// "Green hat", where there's room for all of it
+export const Hat = ({ mark }: { mark: string | undefined }) => (mark ? <span class="hat"><i /><span>{mark}</span></span> : null)
 
 // The whole of it turns the picture to them. For whoever is there already, each fact opens its entry instead.
 function Head({ one, inView, here, rows }: { one: Child; inView: boolean; here: Here; rows: readonly Below[] }) {
@@ -22,13 +25,13 @@ function Head({ one, inView, here, rows }: { one: Child; inView: boolean; here: 
     <div class="byname">
       <button class="turn" aria-pressed={inView} aria-label={[nameFor(one), ...(fed ? [fed] : []), ...known.map(({ tile }) => latelyInFull(tile))].join(', ')} onClick={() => turnTo(one.number)} />
       <h2>{nameFor(one)}</h2>
-      {fed && <p class="fed"><span><span aria-hidden="true">{fed}</span>{inView && <Over of={feedToTell(here)} />}</span></p>}
+      <p class="fed">{fed && <span><span aria-hidden="true">{fed.replace(/( started .*) ago$/, '$1')}{/ started .* ago$/.test(fed) && <span class="after"> ago</span>}</span>{inView && <Over of={feedToTell(here)} />}</span>}<Hat mark={markOf(one.number)} /></p>
       <p>
         {known.map(({ kind, tile, of }, i) => (
           <span key={kind}><span aria-hidden="true">{lately(tile)}{isAgo(tile) && <span class="after"> ago</span>}{i < known.length - 1 && ','}</span>{inView && <Over of={of} />}{' '}</span>
         ))}
       </p>
-      {!inView && <Icon name="later" size={20} />}
+      {!inView && <span class="show" aria-hidden="true">{showInPicture}</span>}
     </div>
   )
 }
