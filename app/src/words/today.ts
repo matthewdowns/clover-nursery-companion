@@ -268,5 +268,5 @@ export function room(heard: Now | null, now: number, local: Local, atNight = fal
   const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
   const [is, low, high] = [temperatureC.value, ...(chosen ?? [-99, 99])].map((one) => Number.parseInt(degrees(one, local))) as [number, number, number]
-  return { before: 'Room', bold, rest: is > high ? 'too warm' : is < low ? 'too cold' : stuffy && !atNight ? 'stuffy' : '' }
+  return { before: 'Room', bold: bold.replace('About', 'about'), rest: is > high ? 'too warm' : is < low ? 'too cold' : stuffy && !atNight ? 'stuffy' : '' }
 }

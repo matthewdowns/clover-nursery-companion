@@ -465,7 +465,7 @@ test('the room says how old its reading is, and nothing where there is no sensor
   const inRange = (celsius: number, chosen?: [number, number]) => words(reading(celsius, 'good', 10), chosen && { chosen })
   assert.deepEqual([inRange(26), inRange(26, [20, 22]), inRange(18, [20, 22]), inRange(22.2, [20, 22])], ['79°|', '79°|too warm', '64°|too cold', '72°|'])
   assert.equal(words(good, { co2: 'warming' }), '71°|')
-  assert.equal(words(reading(21.6, 'reduced', 10)), 'About 71°|')
+  assert.equal(words(reading(21.6, 'reduced', 10)), 'about 71°|')
   assert.equal(words(good, { silent: 46 * minute - 10 }), '|No room data')
   assert.equal(words(good, { silent: 20 * minute - 10 }), '71°|at 2:40 pm')
   assert.equal(words(reading(21.6, 'good', 20 * minute)), '71°|at 2:40 pm')
