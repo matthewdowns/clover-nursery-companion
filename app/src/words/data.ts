@@ -177,7 +177,7 @@ export const startWords = {
 } as const
 export const holdTo = (name: string) => `Hold to ${lower(name)}`
 export const goesSay = (n: number, photos: number, local: Local) => [
-  `${n ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
+  `${n > 1 ? `All ${count(n, 'entry', local)}` : 'All entries'}, including letters and milestones`, 'Room history', 'Access for all other phones, which then have to join again', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
 ]
 export const staysSay = (made: boolean, lit: boolean) => [made ? 'Your backup' : 'Downloaded backups', `Wi-Fi${lit ? ', light' : ''} and quiet hours settings`, 'Access for this phone']
 export const photosToo = (n: number) => `Also download ${many(n, 'photo')}`

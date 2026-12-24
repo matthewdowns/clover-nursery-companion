@@ -407,7 +407,7 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 
 test('what somebody reads before and after everything is erased', () => {
   assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, including letters and milestones | Room history | Access for all other phones, which then have to join again | This phone’s copy and 1 photo')
-  assert.match(words.goesSay(0, 0, us)[0]!, /^All entries/)
+  for (const n of [0, 1]) assert.match(words.goesSay(n, 0, us)[0]!, /^All entries,/)
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)
     // Whether anything is erased is never left open, unless nobody can know.
