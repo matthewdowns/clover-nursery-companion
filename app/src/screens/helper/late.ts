@@ -12,6 +12,7 @@ export interface Call {
 }
 export interface Late {
   ends: number | null
+  off?: number // How far this phone's clock was ahead of Clover's, for when Clover can't be asked
   name: string // The helper's own
   parents: readonly string[]
   calls: readonly Call[]
@@ -30,7 +31,7 @@ export function dropCalls(): undefined {
 }
 // The copy is cleared while the page is still open. Then `told` is false, as there are no children, and what was kept stays.
 export function keepCalls(late: Late, told: boolean) {
-  if (told) keep(place, late)
+  if (told) keep(place, { ...late, off: clover.phoneClockOff })
 }
 // `ends` is what Clover said last. A parent may have moved it while this phone slept.
 export function lateCalls(now: number, ends = recall<Late>(place)?.ends): Late | undefined {
@@ -39,4 +40,11 @@ export function lateCalls(now: number, ends = recall<Late>(place)?.ends): Late |
   dropCalls()
   return undefined
 }
-export const late = computed(() => (clover.state.value.access === 'ended' ? lateCalls(now.value, clover.state.value.you?.ends) : undefined))
+export const late = computed(() => {
+  const { access, you } = clover.state.value
+  void now.value
+  if (access !== 'ended') return
+  // Until Clover answers, only the phone's own clock can say how long it's been.
+  const time = clover.now()
+  return lateCalls(Math.min(time, time + clover.phoneClockOff - (recall<Late>(place)?.off ?? clover.phoneClockOff)), you?.ends)
+})

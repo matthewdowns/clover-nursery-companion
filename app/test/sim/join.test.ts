@@ -134,6 +134,17 @@ check('a helper takes an entry back and puts it back, and hears at once when a p
   const over = page.now() + 2
   await page.api.changePhone(phone, { ends: over })
   await until(() => jo.state.value.access === 'ended' && jo.state.value.you?.ends === over, 'Jo hears that it ended, and when', 15_000)
+
+  // Opened again where Clover can't be reached, the phone still knows.
+  jo.kill()
+  theirs.loss = () => 'before'
+  const again = await open(theirs, { openStream: theirs.stream, tab: 'jo again' })
+  await until(() => again.state.value.link === 'away', 'Clover is out of reach')
+  assert.deepEqual([again.state.value.access, again.state.value.you?.ends], ['ended', over])
+  theirs.loss = () => 'none'
+  await page.api.changePhone(phone, { ends: page.now() + 3600 })
+  await again.sync.poke('hello')
+  await until(() => again.state.value.access === 'joined', 'Jo is in again', 15_000)
 })
 
 check('text that Clover erased goes from the phone, and an older backup of it stays out', async ({ board, page }) => {

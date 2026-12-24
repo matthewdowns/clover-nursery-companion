@@ -18,6 +18,7 @@ export interface Meta {
   // the copy last had everything.
   store: { storeId: string; next: number; whole: boolean; trimmed?: boolean; you?: You; at?: number }
   you: You
+  out: 'ended' | 'removed' // A helper's phone whose copy went with their access. `you` is still who it was.
   // Set just before asking Clover to erase everything, and kept until it's known whether it did. `entry` is
   // the first thing the new records get, and `until` is when Clover stops taking the request.
   startOver: { storeId: string; entry: Extract<Change, { op: 'create' }>['entry']; until: number }

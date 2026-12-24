@@ -91,13 +91,14 @@ export class Sync {
 
   // Reads what was kept, so there's something to show before Clover answers.
   async start() {
-    const { you, settings, told, zone } = await this.#at.db.run(false, async (tx) => ({
+    const { you, out, settings, told, zone } = await this.#at.db.run(false, async (tx) => ({
       you: await tx.meta('you'),
+      out: await tx.meta('out'),
       settings: await tx.meta('settings'),
       told: await tx.meta('told'),
       zone: await tx.meta('zone'),
     }))
-    this.#say({ ...(you ? { you, access: 'joined' as const } : {}), settings: settings ?? null, told: told ?? null, zone: zone ?? null })
+    this.#say({ ...(you ? { you, access: out ?? ('joined' as const) } : {}), settings: settings ?? null, told: told ?? null, zone: zone ?? null })
     this.poke()
   }
 
@@ -272,6 +273,12 @@ export class Sync {
       if (store && was) tx.setMeta('store', { ...store, you: was })
       // A helper's copy is a parent's to give. Another role sees other things, so it starts its copy again.
       const over = !hello.you && you?.role === 'helper' && known
+      if (hello.you) tx.dropMeta('out')
+      else if (over || (await tx.meta('out'))) {
+        // The phone may be opened again where Clover can't be asked.
+        tx.setMeta('out', hello.ended ? 'ended' : 'removed')
+        if (you && hello.ended) tx.setMeta('you', { ...you, ends: hello.ends ?? null })
+      }
       const changed = hello.you && you && hello.you.role !== you.role && (known || !store)
       if (over || changed) {
         tx.clearEntries()
@@ -330,7 +337,7 @@ export class Sync {
     if (!done) return false
     for (const one of await tx.queue()) tx.removeWaiting(one.n)
     tx.clearEntries()
-    for (const name of ['store', 'sender', 'settings', 'told', 'zone', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
+    for (const name of ['store', 'out', 'sender', 'settings', 'told', 'zone', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
     tx.setMeta('you', hello.you!)
     await addChange(tx, { op: 'create', entry: asked.entry }, this.#at.clock.now())
     return true
@@ -628,7 +635,7 @@ export class Sync {
     await this.#at.db.run(true, async (tx) => {
       for (const one of await tx.queue()) tx.removeWaiting(one.n)
       tx.clearEntries()
-      for (const name of ['store', 'you', 'sender', 'settings', 'told', 'zone', 'startOver', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
+      for (const name of ['store', 'you', 'out', 'sender', 'settings', 'told', 'zone', 'startOver', 'asksWho', 'dropped'] as const) tx.dropMeta(name)
     })
     this.#seq = -1
     this.#say({ access: 'unknown', you: null, now: null, settings: null, told: null, zone: null, caughtUp: false, records: 'fine', other: null })

@@ -118,7 +118,7 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   const person = (await kept(api, 'person')).map((one) => personOf(one as Entry<'person'>)).find(({ name }) => name === 'Jo')!.number
   const now = async () => (await api.now()).utc!
   const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'], ends: (await now()) + 4 * 3600 })
-  const jo = await kit.phone()
+  const jo = await kit.phone({ disk: true })
   await jo.page.goto(`${home}#join=${code}`)
   await sees(jo, /You can use this app until/)
   await tap(jo, 'Log wet diaper')
@@ -144,6 +144,20 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   await tap(jo, 'Notes from Robin and Ash')
   await sees(jo, /Bottles\s*Warm it in a bowl of water/)
   await tap(jo, 'Close')
+  // Also on a walk with the baby, where the phone can't ask Clover
+  jo.away(true)
+  await jo.reopen()
+  await sees(jo, /Your access to Clover ended .*at \d/) // With the date, as this phone's own clock is on another day here
+  assert.deepEqual(await calls(), numbers)
+  await tap(jo, 'Notes from Robin and Ash')
+  await sees(jo, /Bottles\s*Warm it in a bowl of water/)
+  await tap(jo, 'Close')
+  await tap(jo, 'When to call the doctor')
+  await sees(jo, /Wren can\u2019t be woken up/)
+  await tap(jo, 'Close')
+  jo.away(false)
+  await jo.reopen()
+  await sees(jo, /Your access to Clover ended at \d/)
   const asks = await jo.page.evaluate(() => Promise.all(['now', 'shift', 'doses', 'log', 'changes?since=0'].map(async (path) => (await fetch(`/api/v2/${path}`)).status)))
   assert.deepEqual(asks, [401, 401, 401, 401, 401])
   for (const address of ['note', 'entry/00000000000b0001', 'settings', 'medicine']) {
