@@ -198,7 +198,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
     await sees(one, /Jo asks for access/)
   }
   await tap(ash, 'Decline')
-  await sees(ash, /clover\.local or 192\.168\.1\.50 Connect the other phone to your home Wi-Fi\. Scan this QR code with its camera, or open one of these addresses in its browser\. There, tap “Ask for access”\. Here, approve it and choose what they can do\. Save one of these two addresses on that phone and always open that one\./)
+  await sees(ash, /Jo’s request was declined The phone that asked has no access/)
   await sees(jo, /Request declined/)
   await sees(robin, /This request has expired/)
 

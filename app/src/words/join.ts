@@ -216,6 +216,8 @@ export const invite = 'Invite a helper'
 export const helperCan = 'Can log what you choose next'
 export const asHelper = (name: string) => `Approve ${name} as a helper`
 export const isIn = (name: string) => `${name} has access now`
+export const isOut = (name: string) => `${of(name)} request was declined`
+export const afterAll = 'The phone that asked has no access. If you want to let it in after all, tap “Ask again” on it.'
 
 export const canLog = (name: string) => `${name || 'The helper'} can log and change`
 export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }

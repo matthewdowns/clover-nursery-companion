@@ -1,7 +1,7 @@
 // The sheet `join`, on a parent's phone: someone asks to join, or needs a way in
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { ApiError, type Person } from '../../core/index.ts'
+import { ApiError, type AccessList, type Person } from '../../core/index.ts'
 import { lineAt } from '../../day/line.ts'
 import { address, clover, flowers, local, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
@@ -70,7 +70,7 @@ export function LetIn({ id }: { id: string }) {
   const [who, setWho] = useState<Person>() // The helper, if it's someone that Clover knows
   const [other, setOther] = useState(false) // The name isn't who it seems to be.
   const [made, setMade] = useState<Code | undefined>(() => codes.value.find((one) => String(one.phone) === id))
-  const [came, setCame] = useState<{ name: string; is?: Person | undefined }>()
+  const [came, setCame] = useState<{ name: string; is?: Person | undefined; no?: boolean }>() // `no`: it was declined.
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [full, setFull] = useState(false)
@@ -85,10 +85,11 @@ export function LetIn({ id }: { id: string }) {
   const [passed, setPassed] = useState(0) // Up to this one they were waiting when the page's own was gone.
   const first = about ?? (helper || made ? undefined : requests.find((one) => one.request > passed)?.request)
   useEffect(() => setAbout(first), [first])
-  const request = requests.find((one) => one.request === first)
+  // While Clover answers, the page stays what it was: the request may be gone from the list already.
+  const open = useRef<AccessList['requests'][number] & { phones: number[] } | undefined>(undefined)
+  const request = requests.find((one) => one.request === first) ?? (busy ? open.current : undefined)
   const next = requests.find((one) => one.request !== first)
   // The other parent may answer first, or the phone gives up. A phone that was let in is on the list a moment later.
-  const open = useRef<{ request: number; name: string; phones: number[] } | undefined>(undefined)
   useEffect(() => {
     const last = open.current
     if (request) {
@@ -143,10 +144,9 @@ export function LetIn({ id }: { id: string }) {
     access.value = await clover.api.allow(request!.request, is?.number ?? (await someoneNew(name)), more)
     setCame({ name, is })
   })
-  const refuse = () => act(async () => {
-    open.current = undefined
+  const refuse = (name: string) => act(async () => {
     access.value = await clover.api.refuse(request!.request)
-    shut()
+    setCame({ name, no: true })
   })
   // Someone who came as a helper before comes as one again.
   const helps = (one: Person) => one.helps || phones.some((phone) => phone.person === one.number && phone.role === 'helper')
@@ -172,7 +172,7 @@ export function LetIn({ id }: { id: string }) {
   const used = made && phones.some((one) => one.phone === made.phone && !one.waiting) ? made.name : came?.name
   useEffect(() => {
     if (!used) return
-    const timer = setTimeout(shut, 2400)
+    const timer = setTimeout(shut, came?.no ? 5000 : 2400)
     return () => clearTimeout(timer)
   }, [used])
 
@@ -188,6 +188,7 @@ export function LetIn({ id }: { id: string }) {
   )
 
   if (used) {
+    if (came?.no) return show('in', words.isOut(used), <p class="aside">{words.afterAll}</p>)
     const is = came?.is ?? people.value.find((one) => sameName(one.name, used))
     return show('in', words.isIn(used), <div class="came" data-flower={is?.colour ?? 'amber'}><Lamp shape={is?.shape ?? 'round'} /></div>)
   }
@@ -216,7 +217,7 @@ export function LetIn({ id }: { id: string }) {
   // Before anyone has said who they are, it can only be this phone's own app on the Home Screen.
   const own = !people.value.some((one) => one.number > 0)
   const yes = is ? () => pick(is) : own ? () => void letIn(name) : undefined
-  const no = <button class="wide" onClick={() => void refuse()}>{yes ? words.dont : words.dontLet}</button>
+  const no = <button class="wide" onClick={() => void refuse(name)}>{yes ? words.dont : words.dontLet}</button>
   return show(`asks${request.request}`, words.wantsIn(name), (
     <>
       <p class="same"><Phrase words={request.phrase} /></p>

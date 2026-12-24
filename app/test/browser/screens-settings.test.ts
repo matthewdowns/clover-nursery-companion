@@ -419,6 +419,8 @@ describe('Settings', { concurrency: 4 }, () => {
     await says(page, 'Approve if the other phone shows the same two words')
     assert.equal(await sheet(page).locator('.same').count(), 1)
     await tap(page, 'Decline')
+    await says(page, 'Sam’s request was declined')
+    await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('dialog[open]'))
     // Kim's request runs out while the parent chooses what Jo can do. Lark, who asked later, isn't Jo.
     await asks('Kim')
