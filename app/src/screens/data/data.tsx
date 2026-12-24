@@ -38,7 +38,7 @@ export function Data() {
     : filled >= nearly ? fullSay(filled, daysLeft({ used, total }, (now.value - first) / 86400))
     : copy === undefined ? { say: dataWords.title, more: '' }
     : copy || !n ? copySay({ whole: true, copiedAt: null, unsent: 0, ...copy?.backup, n: all.length, from: first, of: heard?.entries }, now.value, local.value)
-    : { say: `${count(n, 'entry', local.value)}.`, more: noCopy }
+    : { say: count(n, 'entry', local.value), more: noCopy }
   const sign = (part: number | undefined) => (part === undefined ? <Icon name="save" size={22} /> : percent(part))
   return (
     <Telling
@@ -49,7 +49,7 @@ export function Data() {
       <p class="tells" role="status">{last.say || dataWords.open}</p>
       <div class="rows files">
         <Row name={dataWords.sheet} note={dataWords.sheetNote} value={sign(table.part)} onClick={() => void table.start()} />
-        {photos.n > 0 && <Row name={many(photos.n, 'photo')} note={dataWords.photosNote} value={sign(photos.part)} onClick={() => void photos.start()} />}
+        {photos.n > 0 && <Row name={`Download ${many(photos.n, 'photo')}`} note={dataWords.photosNote} value={sign(photos.part)} onClick={() => void photos.start()} />}
       </div>
       <div class="rows">
         <Row name={dataWords.restore} value={job && job.state !== 'over' ? percent(job.part) : ''} onClick={() => open('restore')} />

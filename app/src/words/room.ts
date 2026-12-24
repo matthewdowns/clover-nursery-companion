@@ -51,7 +51,7 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
   if (!temperatureC || !co2Ppm) return { big: unreached }
   const about = temperatureC.value === null ? '' : `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (!reached && is !== 'now') return { big: unreached, ...(about ? { more: `Last reading: ${about} at ${clockTime(at, local)}` } : {}) }
-  if (is === 'waking') return { big: 'Air sensor warming up', more: 'This takes less than a minute.' }
+  if (is === 'waking') return { big: 'Air sensor warming up', more: 'This takes less than a minute' }
   if (is === 'silent' || is === 'never') return silent
   if (is === 'old') return { big: `${about} at ${clockTime(at, local)}` }
   const [value, low, high] = [temperatureC.value!, ...band].map((one) => warmth(one, local)) as [number, number, number]
@@ -61,12 +61,12 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
     return { big, more: 'CO₂ is high. Open a window or a door.', outside }
   }
   if (outside) return { big: `${value > high ? 'Above' : 'Below'} ${own ? 'your' : 'the suggested'} range\n${about}`, outside }
-  const more = temperatureC.quality === 'reduced' ? { more: 'Readings may be less accurate right now.' } : {}
+  const more = temperatureC.quality === 'reduced' ? { more: 'Readings may be less accurate right now' } : {}
   return { big: `${co2Ppm.quality === 'good' ? 'Fresh air\n' : ''}${about}`, ...more }
 }
 
 export const changedAt = (utc: number, local: Local) => `Air quality changed at ${clockTime(utc, local)}. Paint, cleaning or cooking can cause this.`
-export const notDetected = 'Clover doesn’t detect smoke, carbon monoxide or gas.'
+export const notDetected = 'Clover doesn’t detect smoke, carbon monoxide or gas'
 
 export function bandSay(measure: Measure, [low, high]: Band, local: Local, own = true) {
   if (measure === 'co2Ppm') return `Stuffy above ${inWords([figure(measure, high, local)])}`
@@ -78,12 +78,12 @@ export const ranges = ['day', 'week', 'year'] as const
 export type Range = (typeof ranges)[number]
 export const rangeWords: Record<Range, string> = { day: 'Day', week: 'Week', year: 'Year' }
 export const lastWords: Record<Range, string> = { day: 'Last 24 hours', week: 'Last 7 days', year: 'Last 12 months' }
-export const longer = 'More time'
-export const asList = 'Show as list'
+export const longer = 'Show week'
+export const asList = 'Show list'
 export const waking = 'Warming up'
 export const noReading = 'No reading'
 export const noHistory = (reached: boolean) =>
-  reached ? 'Couldn’t load the history. Trying again…' : 'History isn’t available offline.'
+  reached ? 'Can’t load history. Retrying…' : 'Not available offline'
 
 // A minute of the last day, a quarter of an hour in the week, or a day in the year
 export const readingAt = (utc: number, range: Range, now: number, local: Local) =>
@@ -110,16 +110,16 @@ export const noLights = 'No lights connected'
 export const lightsTitle = 'Lights'
 export type Which = FlowerName | 'both'
 export const whichWords: Record<Which, string> = { left: 'Left', both: 'Both', right: 'Right' }
-export const flowerName = (name: FlowerName, only: boolean) => (only ? 'Flower' : `${whichWords[name]} flower`)
-export const which = 'Flower'
+export const flowerName = (name: FlowerName, only: boolean) => (only ? 'Light' : `${whichWords[name]} light`)
+export const which = 'Light'
 export const brightness = 'Brightness'
 export const scene = 'Mode'
 export const sceneWords: Record<Flower['scene'], string> = { off: 'Off', night: 'Night light', steady: 'Steady', breathing: 'Breathing' }
 export const lightColor = 'Color'
-export const warmWords = { candle: 'Candle', honey: 'Honey', amber: 'Amber' }
+export const warmWords = { candle: 'Warm white', honey: 'Light amber', amber: 'Amber' }
 export const offIn = 'Turn off in'
 export const offTimes = [15, 30, 60] as const
-export const timeSay = (minutes: number) => (minutes === 60 ? '1 hour' : long(minutes))
+export const timeSay = (minutes: number) => (minutes === 60 ? '1 h' : long(minutes))
 
 export const percent = (level: number) => `${level}%`
 export const levelSay = ({ scene, level }: Flower) => (scene === 'off' ? sceneWords.off : percent(level))
@@ -138,14 +138,14 @@ export function litByFeed({ left, right }: Lights['flowers']): string {
   return `${!right ? 'On' : isLeft && isRight ? 'Both on' : isLeft ? 'Left on' : 'Right on'} during the feed`
 }
 
-const kept = { night: 'Dimmed for the night to', cap: 'Maximum brightness', supply: 'Limited by the charger' }
+const kept = { cap: 'Maximum brightness', supply: 'Limited by the charger' }
 // Why the flowers don't show what they're set to
 export function limitSay({ flowers, limitedBy }: Lights): string {
   const feed = litByFeed(flowers)
   if (feed) return feed
   const held = Object.values(flowers).filter((one) => one.scene !== 'off' && one.showing && one.showing < one.level).map((one) => one.showing)
   if (!limitedBy || !held.length) return ''
-  return limitedBy === 'night' ? `${kept.night} ${percent(Math.max(...held))}` : kept[limitedBy]
+  return limitedBy === 'night' ? `Dimmed to ${percent(Math.max(...held))} for quiet hours` : kept[limitedBy]
 }
 export const waitingFor = 'Connecting to Clover…'
 export const lampAway = 'Clover is offline'

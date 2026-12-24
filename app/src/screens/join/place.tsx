@@ -19,12 +19,12 @@ export function countries() {
 }
 
 // "ounces, pounds, inches and °F". A tap on one turns it into the other.
-export function Counting({ units, onChange, end = '' }: { units: Units; onChange: (units: Units) => void; end?: string }) {
+export function Counting({ units, onChange }: { units: Units; onChange: (units: Units) => void }) {
   const unit = <K extends keyof Units>(name: K) => {
     const other = units[name] === metric[name] ? american[name] : metric[name]
     return <button class="word" aria-label={turnInto(unitWords[units[name]], unitWords[other])} onClick={() => onChange({ ...units, [name]: other })}>{unitWords[units[name]]}</button>
   }
-  return <><span>{unit('volume')},</span> <span>{unit('weight')},</span> {unit('length')} {and} <span>{unit('temperature')}{end}</span></>
+  return <><span>{unit('volume')},</span> <span>{unit('weight')},</span> {unit('length')} {and} {unit('temperature')}</>
 }
 
 export function Place({ done }: Step) {
@@ -47,7 +47,7 @@ export function Place({ done }: Step) {
           <span>{nameOf(home)}</span>
           <select aria-label={country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select>
         </label>
-        <p class="counting">{countIn} <Counting units={units} onChange={setUnits} end="." /></p>
+        <p class="counting">{countIn} <Counting units={units} onChange={setUnits} /></p>
       </div>
     </Ask>
   )

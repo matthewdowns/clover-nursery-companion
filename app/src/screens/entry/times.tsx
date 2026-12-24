@@ -13,8 +13,8 @@ import { Hold, type Knob } from './hold.tsx'
 import { around, flipped, knobsOf, minutesOn, moved, onSide, shifted, sideToo, stepOf, type Span } from './spells.ts'
 
 // "It was [10 min] [30 min] ago": chips that finish a sentence. The `last` ones stay on one line with its tail.
-export const Sentence = ({ lead, tail, last, children }: { lead: string; tail?: string; last?: ComponentChildren; children: ComponentChildren }) => (
-  <div class="sentence" role="group" aria-label={[lead, tail].filter(Boolean).join(' … ')}>{lead} {children} {last ? <span>{last} {tail}</span> : tail}</div>
+export const Sentence = ({ name, lead, tail, last, children }: { name?: string; lead?: string; tail?: string; last?: ComponentChildren; children: ComponentChildren }) => (
+  <div class="sentence" role="group" aria-label={name ?? [lead, tail].filter(Boolean).join(' … ')}>{lead} {children} {last ? <span>{last} {tail}</span> : tail}</div>
 )
 
 // Whether it may have gone on for a while. For a bottle, only what was in it matters.
@@ -44,7 +44,7 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
           : end === undefined ? <>{from} {agoWords(at, time, local.value)}</>
           : <>{dayWords(at, time, local.value)}, <span>{from} {times.to} {at0(end, 'end', times.whenEnd)}</span></>}
       </p>
-      {!running && end === undefined && offer && <Sentence lead={times.was} tail={times.ago} last={quick([60, 120, 180])}>{quick([10, 30])}</Sentence>}
+      {!running && end === undefined && offer && <Sentence name={times.was} tail={times.ago} last={quick([60, 120, 180])}>{quick([10, 30])}</Sentence>}
       {!running && end === undefined && lasts(entry) && (
         <Sentence lead={times.took} tail={times.min}>
           {[5, 10, 20, 30].map((one) => <button key={one} onClick={() => edit(lasting(entry, one * 60, time))}>{one}</button>)}

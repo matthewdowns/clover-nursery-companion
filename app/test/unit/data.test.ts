@@ -126,7 +126,7 @@ test('inside, every part says what it reads, in the family’s units', () => {
   assert.equal(shown['CO₂ and climate'], '678 ppm, 70.9 °F, 48%')
   assert.equal(shown.Light, '6.2 lux')
   assert.equal(shown.Antenna, '−55 dBm, Strong. Below −75 is weak.')
-  assert.equal(shown.Charger, '5.04 V, Below 4.6 is weak.')
+  assert.equal(shown.Charger, '5.04 V, Below 4.6 V is low')
   assert.equal(shown.Clock, '3:00 pm, Set from the internet')
   assert.match(partsInside(well, room, now, uk)[3]!.note!, /^21\.6 °C/)
   // In its first minute the air sensor says 0 for everything.
@@ -160,7 +160,7 @@ test('how well it hears the Wi-Fi, and why it couldn’t join one', () => {
       const { say, more } = notJoined(result, 'Blackbird', was, band)
       fine(say)
       if (more) fine(more)
-      assert.equal(more.includes('Clover is still on Oak House.'), was !== '')
+      assert.equal(more.includes('Clover is still on Oak House'), was !== '')
     }
   }
   fine(maybeThere('Blackbird').more)
@@ -386,9 +386,9 @@ test('a plan and what came of it are said right for none, for one and for many',
 
 test('how much there is, where it is, and how old this phone’s copy is', () => {
   const copy = { whole: true, n: 1204, from: at('2026-10-05T09:00-04:00'), of: 1215, copiedAt: now - 30, unsent: 0 }
-  assert.deepEqual(words.copySay(copy, now, us), { say: '1,204 entries since October 5', more: 'Stored on Clover and on this phone.' })
+  assert.deepEqual(words.copySay(copy, now, us), { say: '1,204 entries since October 5', more: 'Stored on Clover and on this phone' })
   assert.deepEqual(words.copySay({ ...copy, whole: false, n: 860, copiedAt: now - 5 * hour, unsent: 1 }, now, us), {
-    say: 'About 1,215 entries', more: 'Stored on Clover. This phone has 860, since October 5. Last synced 10:00 am. 1 not synced.',
+    say: 'About 1,215 entries', more: 'Stored on Clover. This phone has 860 entries since October 5. Last synced 10:00 am. 1 not synced.',
   })
   assert.equal(words.copySay({ ...copy, n: 1, from: at('2025-12-30T09:00-05:00') }, now, us).say, '1 entry since December 30, 2025')
   assert.equal(words.copySay({ ...copy, n: 0 }, now, us).say, 'No entries')
@@ -411,7 +411,7 @@ test('what somebody reads before and after everything is erased', () => {
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)
     // Whether anything is erased is never left open, unless nobody can know.
-    assert.match(words.notErased(why).more, why === 'unsure' ? /may have started/ : /Nothing was erased\./)
+    assert.match(words.notErased(why).more, why === 'unsure' ? /may have started/ : /Nothing was erased/)
   }
   assert.equal(words.holdTo('Erase everything'), 'Hold to erase everything')
   for (const [added, known, strange] of [[1, 0, 0], [3, 1, 0], [0, 2, 1], [0, 0, 4]] as const) {

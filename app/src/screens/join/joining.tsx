@@ -18,7 +18,7 @@ const every = 2500 // Milliseconds between two looks for an answer
 function Who({ name, onType }: { name: string; onType: (words: string) => void }) {
   const ask = () => (name.trim() ? void askToJoin(name.trim()) : startTyping())
   return (
-    <Ask lead={words.hello} title={words.whoIsThere} answers={<><button class="main" aria-busy={busy.value} onClick={ask}>{words.askToJoin}</button><button class="other" onClick={() => goTo('code')}>{words.haveCode}</button></>}>
+    <Ask title={words.whoIsThere} answers={<><button class="main" aria-busy={busy.value} onClick={ask}>{words.askToJoin}</button><button class="other" onClick={() => goTo('code')}>{words.haveCode}</button></>}>
       <TypedName name={words.yourName} value={name} onType={onType} onDone={ask} own />
     </Ask>
   )
@@ -127,7 +127,7 @@ export function Which() {
   }
   return (
     <Ask
-      lead={words.lookingAfter(names.value)} title={words.whoIsThis}
+      lead={words.lookingAfter(names.value)} title={words.chooseName}
       answers={
         <>
           <div class="pick many people">

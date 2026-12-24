@@ -6,7 +6,7 @@ import { choices } from '../../ui/choices.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { dataSay, familySay, lookSay, nobody, onlyHere, pages, quietSay, title, together, trackSay } from '../../words/settings.ts'
+import { dataHas, familySay, lookSay, nobody, onlyHere, pages, quietSay, title, together, trackSay } from '../../words/settings.ts'
 import { cloverWords, illSay } from '../../words/clover.ts'
 import { useAsked } from '../data/asked.ts'
 import { ills, type Health } from '../data/health.ts'
@@ -38,7 +38,7 @@ export function First() {
       </section>
       <section class="beside">
         <Line name={pages.clover} onClick={() => open('clover')}>{itself}</Line>
-        <Line name={pages.data} onClick={() => open('data')}>{dataSay(state.now?.entries, local.value)}</Line>
+        <Line name={pages.data} onClick={() => open('data')}>{dataHas}</Line>
       </section>
     </Sheet>
   )

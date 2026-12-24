@@ -7,6 +7,11 @@ export const sideWords: Record<Side, string> = { left: 'Left side', right: 'Righ
 
 // "RSV" and "B12" stay as they are.
 export const lower = (words: string) => (/^.[\p{Ll}\s]/u.test(words) ? words.charAt(0).toLowerCase() + words.slice(1) : words)
+// Two sentences have their periods, and one alone has none.
+export function sentences(...all: readonly (string | false | null | undefined)[]): string {
+  const words = all.filter(Boolean).join(' ')
+  return /[.?…] /.test(words) ? words : words.replace(/\.$/, '')
+}
 export const upper = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
 
 const parts: Record<string, string> = { '25': '¼', '5': '½', '75': '¾' }
@@ -35,18 +40,18 @@ function milkWords(one: Entry<'bottle' | 'tube'>, local: Local): string {
   return one.kind === 'tube' ? (how ? `${how} by tube` : 'Tube') : how ? `${how} bottle` : 'Bottle'
 }
 
-// "Right side, 14 min", "4 oz bottle, from Ash"
+// "Right side, 14 min", "4 oz bottle, given by Ash"
 export function feedWords(one: Feed, now: number, local: Local, from = ''): string {
   if (one.kind === 'breast') {
     const time = lasted(one, now)
     return time ? `${whereWords(one)}, ${time}` : whereWords(one)
   }
-  return from ? `${milkWords(one, local)}, from ${from}` : milkWords(one, local)
+  return from ? `${milkWords(one, local)}, given by ${from}` : milkWords(one, local)
 }
-// "12:54 to 1:14 pm, right side", "4 oz bottle at 12:54 pm, from Ash"
+// "12:54 to 1:14 pm, right side", "4 oz bottle at 12:54 pm, given by Ash"
 export function feedTimes(one: Feed, local: Local, from = ''): string {
   if (one.kind === 'breast') return `${one.end && one.end - one.at >= 60 ? spanWords(one.at, one.end, local) : clockTime(one.at, local)}, ${lower(whereWords(one))}`
-  return `${milkWords(one, local)} at ${clockTime(one.at, local)}${from && `, from ${from}`}`
+  return `${milkWords(one, local)} at ${clockTime(one.at, local)}${from && `, given by ${from}`}`
 }
 
 const names: Partial<Record<Kind, string>> = {

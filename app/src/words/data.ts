@@ -3,7 +3,7 @@
 import type { Match, Pausing, Row, Unready } from '../core/index.ts'
 import type { Came, Sums } from '../screens/data/sums.ts'
 import { number, percent, size } from './clover.ts'
-import { lower, titleInside } from './entries.ts'
+import { lower, sentences, titleInside } from './entries.ts'
 import { fullDate, many, when, type Local } from './time.ts'
 
 export const count = (n: number, one: string, local: Local) => `${number(n, local)} ${n === 1 ? one : one.replace(/y$/, 'ie') + 's'}`
@@ -22,14 +22,14 @@ export const dataWords = {
   title: 'Your data', today: 'Today',
   download: 'Download backup', fromHere: 'Download this phone’s copy', again: 'Download again', failed: 'Download failed. Clover stopped responding. Try again.',
   open: 'Backups aren’t encrypted. Entries you delete later stay in them.',
-  onlyCopy: 'Contains the entries on this phone.',
-  photosNote: 'Stored on this phone', noPhotos: 'Couldn’t read the photos on this phone.',
+  onlyCopy: 'Contains the entries on this phone',
+  photosNote: 'Stored on this phone', noPhotos: 'Couldn’t read the photos on this phone',
   sheet: 'Download spreadsheet', sheetNote: 'One row per entry', restore: 'Restore from a backup', startOver: 'Reset Clover',
 } as const
-export const columns = ['Date', 'Start', 'End', 'Minutes', 'What', 'Details', 'Amount', 'Unit', 'Note', 'Logged by', 'For']
+export const columns = ['Date', 'Start', 'End', 'Minutes', 'Type', 'Details', 'Amount', 'Unit', 'Note', 'Logged by', 'Baby']
 
 export const downloading = (part: number) => `Downloading… ${percent(part)}`
-export const handed = (name: string, bytes: number, note = '') => `Saved to this phone’s downloads as ${name}, ${size(bytes)}. ${note}`.trim()
+export const handed = (name: string, bytes: number, note = '') => sentences(`Saved to this phone’s downloads as ${name}, ${size(bytes)}.`, note)
 export const lostBefore = (n: number, local: Local) => `Not included: about ${count(n, 'change', local)} lost to storage damage.`
 
 export interface Copied {
@@ -44,14 +44,14 @@ export function copySay({ whole, n, from, of, copiedAt, unsent }: Copied, now: n
   if (!n) return { say: 'No entries', more: '' }
   const since = `since ${dateOf(from, now, local)}`
   const about = !whole && of !== undefined && of > n
-  const where = whole ? 'Stored on Clover and on this phone.' : about ? `Stored on Clover. This phone has ${number(n, local)}, ${since}.` : 'Stored on this phone. Older entries are on Clover.'
+  const where = whole ? 'Stored on Clover and on this phone.' : about ? `Stored on Clover. This phone has ${count(n, 'entry', local)} ${since}.` : 'Stored on this phone. Older entries are on Clover.'
   const old = copiedAt !== null && now - copiedAt > 120 && `Last synced ${when(copiedAt, now, local)}.`
   return {
     say: about ? `About ${count(of, 'entry', local)}` : `${count(n, 'entry', local)} ${since}`,
-    more: lines(where, old, some(unsent, 'not synced.', 'not synced.', local)).join(' '),
+    more: sentences(...lines(where, old, some(unsent, 'not synced.', 'not synced.', local))),
   }
 }
-export const noCopy = 'This browser doesn’t store a copy.'
+export const noCopy = 'This browser doesn’t store a copy'
 
 // `days` is how long it may still take.
 export function fullSay(part: number, days: number | undefined): { say: string; more: string } {
@@ -63,28 +63,28 @@ export const isFull = { say: 'Clover’s storage is full', more: 'New entries st
 // ---- Putting a backup back ----
 
 export const restoreWords = {
-  pick: 'Restore from a backup', pickMore: 'Choose a backup file. You can check what will be added first. Entries on Clover aren’t replaced.', choose: 'Choose file',
+  pick: 'Restore from a backup', pickMore: 'Choose a backup file. You can review the changes before they’re made.', choose: 'Choose file',
   noFile: 'No backup file? Other phones in your family may still have a copy. Open Clover there.',
-  reading: 'Reading file…', comparing: 'Comparing with Clover…', inFile: 'In the file', onPhone: 'On this phone', onClover: 'On Clover already',
-  add: 'Restore', addAnyway: 'Restore anyway', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Stop', goOn: 'Continue', leave: 'Finish without the rest', notNow: 'Not now',
-  goes: 'You can close this page. The restore continues.', waits: 'Clover is offline. The restore continues when it reconnects.', compares: 'Comparing…', file: 'The file', copy: 'This phone’s copy', stay: 'Keep this page open until the restore is finished.',
-  nobody: 'Someone else', notMe: 'None of these', whoAreYou: 'Which of these is you?', whoMore: 'Names from the backup', inIt: 'Person in the backup', onIt: 'Person on this phone', leaveOut: 'Skip',
+  reading: 'Reading file…', comparing: 'Comparing with Clover…', inFile: 'In the file', onPhone: 'On this phone', onClover: 'Already on Clover',
+  add: 'Restore', addAnyway: 'Restore anyway', other: 'Choose another file', retry: 'Try again', done: 'Done', stop: 'Pause', goOn: 'Continue', leave: 'End restore', notNow: 'Not now',
+  goes: 'You can close this page. The restore continues.', waits: 'Clover is offline. The restore continues when it reconnects.', compares: 'Comparing…', file: 'Backup file', copy: 'This phone’s copy', stay: 'Keep this page open until the restore is finished',
+  nobody: 'Add as new', notMe: 'Not listed', whoAreYou: 'Choose your name', whoMore: 'Names from the backup', inIt: 'Person in the backup', onIt: 'Person on this phone', leaveOut: 'Skip',
   photos: 'Choose photos',
 } as const
 
 export const notAFile = {
-  notBackup: { say: 'Not a Clover backup', more: 'Backup files start with “clover-” and end with “.jsonl”.' },
-  unreadable: { say: 'Couldn’t read this file', more: 'If it’s in the cloud, save it to this phone first.' },
-  newer: { say: 'This backup is from a newer version', more: 'Update Clover, then try again.' },
-  tooLarge: { say: 'This file is too large', more: 'Backup files start with “clover-” and end with “.jsonl”.' },
+  notBackup: { say: 'Not a Clover backup', more: 'Backup files start with “clover-” and end with “.jsonl”' },
+  unreadable: { say: 'Couldn’t read this file', more: 'If it’s in the cloud, save it to this phone first' },
+  newer: { say: 'This backup is from a newer version', more: 'Update Clover, then try again' },
+  tooLarge: { say: 'This file is too large', more: 'Backup files start with “clover-” and end with “.jsonl”' },
 }
 export function unready(why: Exclude<Unready['why'], 'trouble' | 'changed'>): { say: string; more: string } {
   switch (why) {
-    case 'notAllowed': return { say: 'This needs a parent’s phone', more: '' }
+    case 'notAllowed': return { say: 'Only a parent can restore a backup', more: '' }
     case 'otherClover': return { say: 'This is a different Clover', more: '' }
     case 'nothing': return { say: 'Nothing to restore on this phone', more: '' }
-    case 'erasing': return { say: 'Clover is being reset', more: 'Try again in a few minutes.' }
-    case 'restoring': return { say: 'A restore is already running', more: '' }
+    case 'erasing': return { say: 'Clover is being reset', more: 'Try again in a few minutes' }
+    case 'restoring': return { say: 'A restore is already in progress', more: '' }
   }
 }
 export const cantAsk = { say: 'Clover isn’t responding', more: 'Nothing was changed. Try again later.' }
@@ -121,7 +121,7 @@ export function matchesSay(all: readonly Match[]): string[] {
     last !== undefined && (fresh.length ? `${fresh.join(', ')} and ${last} will be added` : `${last} will be added`),
   )
 }
-export const whoIs = (name: string) => `Is ${name} one of these?`
+export const whoIs = (name: string) => `Choose a match for ${name}`
 
 export const addingSay = (n: number, sums: Sums | undefined, local: Local) =>
   (!sums ? `${count(n, 'entry', local)} restored`
@@ -135,8 +135,8 @@ export function pausedSay(why: Pausing, sofar: string): { say: string; more: str
     case 'damaged': return { say: 'Clover’s storage is damaged', more: sofar }
     case 'notSaving': return { say: 'Clover can’t save right now', more: `${sofar}. Restart Clover, then continue.` }
     case 'notAllowed': return { say: 'This phone no longer has full access', more: sofar }
-    case 'otherClover': return { say: 'This is a different Clover', more: 'The restore was started on another one and can’t continue here.' }
-    case 'failed': return { say: 'Something went wrong', more: `${sofar}. Try to continue.` }
+    case 'otherClover': return { say: 'This is a different Clover', more: 'The restore was started on another one and can’t continue here' }
+    case 'failed': return { say: 'Restore interrupted', more: `${sofar}. Tap Continue to try again.` }
   }
 }
 // One that was still going in the file, while another one runs here
@@ -159,17 +159,17 @@ export const lackingSay = (n: number) => `${many(n, 'photo')} ${n === 1 ? 'isn�
 export function photosSay({ added, known, strange }: { added: number; known: number; strange: number }): { say: string; more: string } {
   return {
     say: added ? `${many(added, 'photo')} added to this phone` : known ? 'Already on this phone' : 'No Clover photos in this file',
-    more: added && known ? `${many(known, 'photo')} already on this phone` : strange && !added && !known ? 'Restore the entries first, then the photos that belong to them.' : '',
+    more: added && known ? `${many(known, 'photo')} already on this phone` : strange && !added && !known ? 'If these photos are from Clover, restore the entries first' : '',
   }
 }
 
 // ---- Starting over ----
 
 export const startWords = {
-  say: 'Reset Clover?', more: 'This erases all data on Clover for everyone. It can’t be undone.', away: 'Clover is offline. Connect to reset it.',
+  say: 'Reset Clover?', more: 'This erases all data on Clover for everyone. It can’t be undone.', away: 'Check that Clover is plugged in and this phone is on your home Wi-Fi',
   goes: 'Erased', stays: 'Kept',
   download: 'Download backup first', goOn: 'Continue', without: 'Continue without a backup',
-  hold: 'Erase all data', holdMore: 'Hold the button for 2 seconds to erase.', tapMore: 'Tapping the button erases all data for everyone.', erase: 'Erase everything', cant: 'Use a tap instead',
+  hold: 'Erase all data', holdMore: 'Hold the button for 2 seconds to erase', tapMore: 'Tapping the button erases all data for everyone', erase: 'Erase all data', cant: 'Tap instead',
   erasing: 'Erasing…', erasingMore: 'This takes a few minutes. You can close this page.', wait: 'Connecting…',
   done: 'Clover was reset', doneMore: 'All data on Clover and on this phone was erased. Downloaded files and copies on other phones aren’t affected.', again: 'Set up again',
   handOn: 'To also erase the Wi-Fi settings, for example before giving Clover away, run this on the computer you used to set it up:', command: 'python3 tools/v2.py upload --erase',
@@ -184,9 +184,9 @@ export const photosToo = (n: number) => `Also download ${many(n, 'photo')}`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
     case 'late': return { say: 'Timed out', more: 'Nothing was erased. Try again.' }
-    case 'restoring': return { say: 'A restore is running', more: 'Nothing was erased. Stop the restore first.' }
+    case 'restoring': return { say: 'A restore is in progress', more: 'Nothing was erased. End the restore first.' }
     case 'unsure': return { say: 'Clover didn’t respond', more: 'The reset may have started. Check again in a minute.' }
-    case 'damaged': return { say: 'Clover can’t read its storage', more: 'Nothing was erased.' }
+    case 'damaged': return { say: 'Clover can’t read its storage', more: 'Nothing was erased' }
     case 'no': return { say: 'Clover didn’t respond', more: 'Nothing was erased. Try again.' }
   }
 }
@@ -196,10 +196,10 @@ export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no
 export const otherWords = {
   erased: 'Clover was reset', different: 'This is a different Clover',
   erasedMore: 'A parent erased all data on it.', againMore: 'To restore entries from this phone, join again.', again: 'Join again',
-  differentMore: 'If this is your family’s new Clover, restore your entries. If you’re visiting, no action is needed.',
+  differentMore: 'If this is your family’s new Clover, restore your entries. If you’re visiting, you can ignore this.',
   back: 'Restore entries', download: 'Download backup', fresh: 'Remove data from this phone',
-  freshSay: 'Remove data from this phone?', freshMore: 'This deletes the entries and photos stored here and loads the data from this Clover.', freshHold: 'Remove from this phone', keep: 'Cancel',
-  helper: 'Ask a parent for access.', visiting: 'Your own Clover isn’t affected. To use this one, ask to join.', join: 'Join this Clover',
+  freshSay: 'Remove data from this phone?', freshMore: 'This deletes the entries and photos stored here and loads the data from this Clover', freshHold: 'Remove from this phone', keep: 'Cancel',
+  helper: 'Ask a parent for access', visiting: 'Your own Clover isn’t affected. To use this one, ask to join.', join: 'Join this Clover',
 } as const
-export const stillHas = (n: number, local: Local) => `This phone still has ${count(n, 'entry', local)}`
+export const stillHas = (n: number, local: Local) => `This phone still has ${count(n, 'entry', local)}.`
 export const stillWaiting = (n: number, local: Local) => `${count(n, 'entry', local)} not synced. The backup includes ${n === 1 ? 'it' : 'them'}.`

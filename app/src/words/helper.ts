@@ -4,17 +4,16 @@ import { sleepCard } from './health.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
 import { details, lower, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
-import { feedSentence, noSleep, sleepSentence, type Here, type Say } from './today.ts'
-
-export const greeting = (name: string) => (name ? `Hello, ${name}` : 'Hello')
+import { feedSentence, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
 
 export const helper = {
+  title: 'Today',
   call: 'Call', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Start sleep', awake: 'End sleep',
   howTo: 'Care notes', numbers: 'Contacts',
-  medicine: 'Medicine', noDose: 'None in the last 24 hours', mayMiss: 'Offline. Other people’s entries may not show.', dose: 'Log a dose',
+  medicine: 'Medicine', noDose: 'None in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'Your entries', rest: 'Show all',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', stop: 'Stop', bottle: 'Bottle', undo: 'Undo', putBack: 'Restore',
-  looks: 'Look', text: 'Text', usual: 'Usual', larger: 'Larger', largest: 'Largest', dark: 'Dark colors', lights: 'Lights',
+  looks: 'Look', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Night mode', lights: 'Lights',
 } as const
 
 // ---- The three facts ----
@@ -47,7 +46,7 @@ function changed({ log, now, local }: Here): Fact {
     return { is: 'changed', lead: 'Diaper', pieces: [piece], ago: false, big: inWords([piece]), at: '', more: what, time: true }
   }
   return {
-    is: 'changed', lead: 'Diaper', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, big: ago(minutes),
+    is: 'changed', lead: 'Diaper', pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes),
     at: clockTime(one.at, local), more: what, time: false,
   }
 }
@@ -63,7 +62,7 @@ const kindsOf: Record<Fact['is'], readonly Kind[]> = { fed: ['breast', 'bottle',
 export const factsOf = (here: Here, off: ReadonlySet<Kind>): Fact[] =>
   [fed(here), changed(here), slept(here)]
     .filter((one) => one.pieces.length || kindsOf[one.is].some((kind) => !off.has(kind)))
-    .map((one) => (one.pieces.length === 1 && one.pieces[0]!.n === '0' ? { ...one, pieces: [{ n: 'Now', unit: '' }] } : one))
+    .map((one) => (one.pieces.length === 1 && one.pieces[0]!.n === '0' ? { ...one, pieces: [rightNow] } : one))
 
 // ---- How we do things ----
 

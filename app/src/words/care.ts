@@ -7,10 +7,10 @@ import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, s
 
 // ---- Calling somebody ----
 
-export const callDoctor = 'Call our doctor'
+export const callDoctor = 'Call your doctor'
 export const callOutOfHours = 'Call the after-\u2060hours line' // It never breaks at the hyphen.
 export const addDoctor = 'Add your doctor’s number'
-export const whereAreYou = 'Choose your country to see phone numbers.'
+export const whereAreYou = 'Choose your country to see phone numbers'
 export const inUs = 'United States'
 export const inUk = 'United Kingdom'
 
@@ -23,7 +23,7 @@ export const dayNumber = (day: number) => `Day ${day}`
 export const dayNumberOf = (name: string, day: number) => `${name}, day\u00a0${day}`
 export const thatDay = 'Logged that day'
 export const noneLogged = 'None logged'
-export const hard = 'Help and support'
+export const hard = 'Parent support'
 export const sleepy = 'Safe sleep'
 export const addNumbers = 'Add phone numbers'
 
@@ -42,12 +42,12 @@ export const nothingHere = 'None on this phone in the last 24 hours'
 export const asking = 'Loading…'
 export const unnamed = 'Medicine'
 export const givenBefore = 'Recent'
-export const another = 'Other'
+export const another = 'Other medicine'
 export const whatItWas = 'Name'
 export const howMuch = 'Dose'
 export const reason = 'Reason'
 export const whoGave = 'Given by'
-export const moreAboutIt = 'Add reason or person'
+export const moreAboutIt = 'Add details'
 export const changeDose = 'Edit medicine'
 export const changeReading = 'Edit temperature'
 export const nothingFor = (name: string) => (name ? `None for ${name} in the last 24 hours` : nothingGiven)
@@ -55,7 +55,7 @@ export const nothingHereFor = (name: string) => (name ? `None for ${name} on thi
 // Twins may well share a bottle, so what the other one just had is said in full.
 export const hadToo = (what: string, minutes: number | undefined) =>
   ` had ${what}, ${minutes === undefined ? 'time unknown' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}.`
-export const typeTheTime = 'Unknown. Enter the time'
+export const typeTheTime = 'Enter time'
 
 const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')
 
@@ -67,7 +67,7 @@ export const same = 'Same dose'
 export const different = 'New dose'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
-  `Clover is offline. Entries from other phones${heardAt === null ? '' : ` since ${when(heardAt, now, local)}`} may not show.`
+  `Clover is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
 
 // ---- Temperature ----
 
@@ -85,13 +85,10 @@ export const growth = 'Growth'
 export const sizeWords: Record<Measure, string> = { weight: 'Weight', length: 'Length', head: 'Head' }
 export const atVisit = 'At a visit'
 export const atHome = 'At home'
-// A weight from home stands apart, and this says why.
-export const apartFrom = (visits: number, homes: number) =>
-  (visits < 2 ? 'The line connects home measurements.' : homes < 2 ? 'The line connects visit measurements.' : 'Home and visit measurements have separate lines.')
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
 export const measurements = 'Measurements'
-export const newSizes = 'New measurements'
+export const newSizes = 'Add measurements'
 export const showList = 'Show list'
 export const hideList = 'Hide list'
 export const percentile = 'Percentile from your doctor'
@@ -104,7 +101,7 @@ function oldAt(whose: Whose, at: number, local: Local): string {
   if (!whose?.born) return ''
   const { born, due } = whose
   const { days } = ageAt(born, at, local)
-  return days < 0 ? '' : days ? `At ${fullAge({ born, due }, at, local)}` : 'At birth'
+  return days < 0 ? '' : days ? fullAge({ born, due }, at, local) : 'At birth'
 }
 const whole = (words: string) => words.replaceAll(' ', '\u00a0') // On one line
 export const dateNear = (at: number, now: number, local: Local) => (Math.abs(now - at) < 300 * 86400 ? shortDate(at, local) : fullDate(at, local))
@@ -121,14 +118,14 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 // ---- For the doctor ----
 
 export const forDoctor = 'Doctor report'
-export const nextOn = (at: number, local: Local) => `Next visit ${longDate(at, local)}`
+export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions'
 export const newQuestion = 'Add a question'
-export const average = 'Daily average, last' // And above each column, how many
+export const average = 'Daily average' // And above each column, how many
 export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
 export const overDays = (days: number) => `${days}\u00a0logged`
-export const noAverage = 'Averages appear after the first full day.'
+export const noAverage = 'Averages appear after the first full day'
 export const rows = { feeds: 'Feeds', wet: 'Wet', dirty: 'Dirty', longest: 'Longest sleep, h' } as const
 export const milkBy = (way: 'bottle' | 'tube', { units }: Local) => `By ${way}, ${units.volume}`
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
@@ -143,17 +140,17 @@ export function footnotes({ milk, noKind, joined, left }: Notes): string[] {
   return [
     ...milk.flatMap(({ way, carried, noAmount }) => {
       const one = way === 'tube' ? 'tube feed' : way
-      const from = `copied from the previous ${one}.`
-      return [...was(carried, `${one} amount`, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, ['has no amount.', 'have no amount.'])]
+      const from = `copied from the previous ${one}`
+      return [...was(carried, `${one} amount`, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, ['has no amount', 'have no amount'])]
     }),
-    ...was(noKind, 'diaper', ['has no type.', 'have no type.']),
-    ...was(joined, 'feed', ['began within half an hour of the one before and counts as part of it.', 'began within half an hour of the one before and count as part of it.']),
-    ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted.`, `have ${lacks[why]} logged, so they aren’t counted.`])),
+    ...was(noKind, 'diaper', ['has no type', 'have no type']),
+    ...was(joined, 'feed', ['started within 30 minutes of the previous feed and counts as part of it', 'started within 30 minutes of the previous feed and count as part of it']),
+    ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted`, `have ${lacks[why]} logged, so they aren’t counted`])),
   ]
 }
 
 export const since = 'Since'
-export const lastVisit = (at: number, local: Local) => `Last visit, ${shortDate(at, local)}`
+export const lastVisit = (at: number, local: Local) => `Last visit: ${shortDate(at, local)}`
 export const oneWeek = '7 days ago'
 export const crying = 'Crying'
 // "Dec 21, 5:10 to 7:20 pm, 8 to 8:30 pm"
@@ -177,7 +174,7 @@ export const paperFoot = (at: number, local: Local) => `Logged by the family in 
 
 // ---- After the visit ----
 
-export const afterVisit = 'Visit notes'
+export const afterVisit = 'Add visit notes'
 export const whatTheySaid = 'Notes'
 export const nextVisit = 'Next visit'
 export const whoYouSaw = 'Doctor'

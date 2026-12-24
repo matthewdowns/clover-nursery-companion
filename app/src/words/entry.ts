@@ -79,10 +79,10 @@ export const times = {
   now: 'now', start: 'Started', end: 'Ended',
   changed: (to: Side) => `Switched to ${to}`,
   to: 'to',
-  was: 'Happened', started: 'Started', earlier: 'min earlier', ended: 'Ended', minAgo: 'min ago', ago: 'ago', took: 'Lasted', min: 'min',
+  was: 'Time', started: 'Started', earlier: 'min earlier', ended: 'Ended', minAgo: 'min ago', ago: 'ago', took: 'For', min: 'min',
   when: 'Time', whenStart: 'Start time', whenEnd: 'End time',
   howLong: 'Duration', long: 'Duration', save: (time: string) => `Save ${time}`, done: 'Done',
-  toCome: 'This time is in the future.', tooEarly: 'This is before the start time.',
+  toCome: 'This time is in the future', tooEarly: 'This is before the start time',
 }
 
 // ---- One that already happened ----
@@ -107,12 +107,12 @@ export const sides = {
   was: (side: Side) => `Change to ${side}`,
   swap: 'Swap sides',
   minutes: (side: Side, minutes: number) => `${sideName[side]}, ${long(minutes)}`,
-  which: 'Which side?', less: '1 minute less', more: '1 minute more', unit: 'min',
+  which: 'Choose a side', less: '1 minute less', more: '1 minute more', unit: 'min',
 }
 
 export const milk = {
   what: 'Contents', less: 'Less', more: 'More', level: 'Amount',
-  contents: [['milk', 'Breast milk'], ['formula', 'Formula'], ['mixed', 'Mixed'], ['donor', 'Donor milk']] as const,
+  contents: [['milk', 'Breast milk'], ['formula', 'Formula'], ['mixed', 'Milk and formula'], ['donor', 'Donor milk']] as const,
 }
 
 // ---- After pumping ----
@@ -134,29 +134,29 @@ export const diaper = {
 
 export const rest = {
   note: 'Note', latch: 'Latch', place: 'Place',
-  stop: 'Stop', switch: 'Switch', change: 'Edit', kept: 'Stored', given: (by: string) => `Given by ${by}`,
+  stop: 'Stop', switch: 'Switch', change: 'Edit', kept: 'Milk stored', given: (by: string) => `Given by ${by}`,
 }
 
 // ---- Solids ----
 
 export const solids = {
   title: (name?: string) => (name ? `Solids for ${name}` : 'Solids'), lately: 'Recent', add: 'New food',
-  how: 'Response', liked: [['liked', 'Liked it'], ['unsure', 'Not sure'], ['not today', 'Didn’t want it']] as const,
+  how: 'Preference', liked: [['liked', 'Liked it'], ['unsure', 'Not sure'], ['not today', 'Didn’t want it']] as const,
   first: (foods: string[], all: number) => (foods.length === all ? 'First time' : `First time: ${foods.join(', ')}`),
-  reaction: 'Reaction', more: 'Add food',
+  reaction: 'Reaction to this food', more: 'Add food',
 }
 
 // ---- A note, and a number of one's own ----
 
 export const note = {
-  title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: (name: string) => (name ? `Pin for ${name}` : 'Pin to Today'), save: 'Save',
+  title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: 'Pin to Today', save: 'Save',
 }
 
 // ---- Several at once ----
 
 export const catchUp = {
-  title: 'Add past entries', to: (date: string) => `Add to ${date}`, earlier: 'Earlier', when: 'Choose a time', until: 'End time', still: 'Still asleep', back: 'Cancel',
-  put: { left: 'Left', right: 'Right', bottle: 'Bottle', tube: 'Tube', sleep: 'Sleep', wet: 'Wet', dirty: 'Dirty', both: 'Both' },
+  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Earlier', when: 'Choose a time', until: 'End time', still: 'Still asleep', back: 'Cancel',
+  put: { left: 'Left', right: 'Right', bottle: 'Bottle', tube: 'Tube', sleep: 'Sleep', wet: 'Wet', dirty: 'Dirty', both: 'Wet + dirty' },
   sides: 'L + R', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
 }
 
@@ -165,7 +165,7 @@ export const catchUp = {
 export const gone = {
   title: 'Recently deleted', none: 'No deleted entries', away: 'Not available offline',
   removed: (by: string) => (by ? `Deleted by ${by}` : 'Deleted'),
-  after: 'Deleted entries are erased after 30 days. Copies you’ve downloaded still have them.', back: 'Restored',
+  after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
 }
 
 // ---- What the app filled in ----
@@ -187,7 +187,7 @@ export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
   another: 'Duplicate', remove: 'Delete', putBack: 'Restore',
-  kept: 'You can restore it from Recently deleted for 30 days.',
+  kept: 'You can restore it from Recently deleted for 30 days',
   here: 'Not synced',
   history: 'Edit history', noHistory: 'Not available offline', undo: 'Undo',
 }
@@ -241,7 +241,7 @@ export const apart = {
   theirs: (by: string) => (by ? `Keep ${by}’s` : 'Keep theirs'), mine: 'Keep mine',
 }
 
-export const lost = { title: 'Entry not available', why: 'This entry isn’t on this phone, and Clover is offline.', gone: 'This entry no longer exists.' }
+export const lost = { title: 'Entry not available', why: 'This entry isn’t on this phone, and Clover is offline', gone: 'This entry no longer exists' }
 
 // What the headline of a kind with a form of its own leaves out. A letter stays closed here.
 export function told(one: Entry, local: Local): string {

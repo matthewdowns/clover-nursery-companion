@@ -5,7 +5,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect } from 'preact/hooks'
 import { ApiError, type RoomHistory } from '../../core/index.ts'
 import { clover, local, now, unmeasured } from '../../state.ts'
-import { caption, noRoom, roomRanges } from '../../words/days.ts'
+import { noRoom, roomRanges } from '../../words/days.ts'
 import { hourOn } from './calendar.ts'
 import { dayOf, today } from './model.ts'
 
@@ -53,7 +53,7 @@ export function RoomLane({ n, children }: { n: number; children: ComponentChildr
       </svg>
       {children}
       <p class={`room-words ${history ? '' : 'to-come'}`}>
-        {known || !history ? caption : noRoom}<br />{known ? words.map((one, i) => one && <span key={i} class={i ? 'air' : ''}>{one}</span>) : '\u00a0'}
+        {known ? words.map((one, i) => one && <span key={i} class={i ? 'air' : ''}>{one}</span>) : history ? noRoom : '\u00a0'}
       </p>
     </>
   )

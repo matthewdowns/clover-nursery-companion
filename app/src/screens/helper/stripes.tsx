@@ -4,7 +4,7 @@ import type { Fact } from '../../words/helper.ts'
 import { mainName } from '../../words/today.ts'
 import { Digits, short, Words } from '../today/blocks.tsx'
 import { feeds, press } from '../today/dock.tsx'
-import { facts, Greeting, Keys, Resting } from './hero.tsx'
+import { facts, Keys, Resting, Title } from './hero.tsx'
 import { changes, naps, others, type Key } from './keys.ts'
 
 const colours: Record<Fact['is'], string> = { fed: 'fed', changed: 'diaper', slept: 'nap' }
@@ -22,7 +22,7 @@ export function Stripes() {
   const alike = facts.value.map((one) => short(one.pieces))
   return (
     <section class="hero">
-      <Greeting />
+      <Title />
       <ul class="glance">
         {facts.value.map((one) => (
           <li key={one.is} class={`block ${colours[one.is]}`}>

@@ -125,13 +125,13 @@ test('everything reads well, with a name and without one', () => {
       words.whenBorn(name), words.whenDue(name), words.add(name), words.howFed(name, true), words.howFed(name, false),
       words.lookingAfter(name), words.old('1 day'), words.old('Born today'), words.dueOn('January 9'),
       words.counted(2, 9), words.waitFor(1), words.waitFor(59), words.stillHolds(1), words.stillHolds(12), words.flowerName('iris', 'round'), words.flowerName('sage', 'pointed', 'Ash'),
-      words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'), words.notThem('Ash'), words.use('Hills'),
+      words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'), words.use('Hills'),
     ]
     for (const one of said) fine(one)
   }
   for (const [is, one] of Object.entries(words)) if (typeof one === 'string') fine(one, is)
   assert.equal(words.whenBorn(''), 'Birth date')
-  assert.equal(words.waitFor(1), 'Try again in 1 second.')
+  assert.equal(words.waitFor(1), 'Try again in 1 second')
   assert.equal(words.old('1 day'), '1 day old')
   assert.equal(words.old('Born today'), 'Born today')
   for (const one of waysToFeed) fine(words.ways[one])

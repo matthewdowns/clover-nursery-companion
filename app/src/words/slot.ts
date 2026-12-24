@@ -4,14 +4,14 @@ import { lower, minutesOf, oneOf, sideWords, title } from './entries.ts'
 import { ago, clockTime, long, since, type Local } from './time.ts'
 
 export const asks = {
-  side: 'Which side?', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Neither', same: 'Yes', both: 'No', still: 'Yes', ended: 'No', stop: 'Stop', look: 'Review',
+  side: 'Choose a side', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Close', same: 'Merge', both: 'Keep both', still: 'Yes', ended: 'Edit end', stop: 'Stop', look: 'Review',
 } as const
 
 // `whose` is only said where it could be somebody else’s.
-export const sideQuestion = (whose: string) => (whose ? `Which side for ${whose}?` : asks.side)
+export const sideQuestion = (whose: string) => (whose ? `Choose a side for ${whose}` : asks.side)
 
 export const sameQuestion = (theirs: Entry, by: string, local: Local, itemName = '', whose = '') =>
-  `${by || 'Someone'} also logged ${oneOf(theirs, itemName)}${whose && ` for ${whose}`} at ${clockTime(theirs.at, local)}. Duplicate?`
+  `${by || 'Someone'} also logged ${oneOf(theirs, itemName)}${whose && ` for ${whose}`} at ${clockTime(theirs.at, local)}`
 
 export function stillQuestion(entry: Entry, now: number, whose = ''): string {
   const still = `till ${entry.kind === 'sleep' ? 'asleep' : entry.kind === 'pump' ? 'pumping' : 'feeding'}?`

@@ -5,12 +5,12 @@ import { during, endOf, lastOf } from '../day/log.ts'
 import { isQuiet, type Quiet } from '../day/night.ts'
 import type { Between, Ready } from '../day/us.ts'
 import { forOne, together } from './children.ts'
-import { amount, details, feedWords, lower, title } from './entries.ts'
+import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
 import { age, ageAt, clockTime, fullDate, many, when, type Local, type Piece } from './time.ts'
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
 export const us = {
-  title: 'Family', turn: 'Handoff', letter: 'Letter', first: 'Milestone', photo: 'Photo', note: 'Note', heart: 'Heart', help: 'Support',
+  title: 'Family', turn: 'Handoff', letter: 'Letter', first: 'Milestone', photo: 'Photo', note: 'Note', heart: 'Heart', help: 'Helplines',
   write: 'Write a letter', words: 'Add a message', send: 'Send message', here: 'online', baby: 'Baby',
 } as const
 
@@ -58,7 +58,7 @@ export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | und
   if (wrong) return wrong
   if (save === 'notSaved') return 'Not saved. Try again.'
   if (save === 'waiting' && late) return 'Not synced yet'
-  return !to ? '' : glows ? (to.includes(' and ') ? `The lights are on for ${to}` : `${to}’s light is on`) : save === 'saved' ? `Sent to ${to}` : ''
+  return !to ? '' : glows ? `Sent to ${to}. Their ${to.includes(' and ') ? 'lights are' : 'light is'} on.` : save === 'saved' ? `Sent to ${to}` : ''
 }
 export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
   ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: us.words }) })
@@ -71,8 +71,6 @@ export function livedWith(children: readonly Child[], now: number, local: Local)
   const old = age(here.map((one) => one.born!).sort().at(-1)!, now, local)
   return !names ? old : old.startsWith('Born') ? `${names}, ${lower(old)}` : `${names}, ${old}`
 }
-
-export const help = { big: 'Support lines for parents' } as const
 
 // "Jo is helping until 6:00 pm"
 export function whoIsIn(helpers: readonly { name: string; ends?: number | null | undefined }[], now: number, local: Local): string {
@@ -88,9 +86,9 @@ export const turn = {
   known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept', passed: 'Sent', back: 'Cancel handoff',
   tell: (to: string) => (to ? `Hand off to ${to}` : 'Hand off'),
   open: (to: string) => `${to} is online`,
-  later: (to: string) => `${to} sees this in the app`,
+  later: (to: string) => `${to} will see this in the app`,
   taken: (by: string) => `${by} accepted`,
-  over: (by: string) => `${by || 'Someone'} canceled this`,
+  over: (by: string) => `${by || 'Someone'} canceled the handoff`,
   from: (name: string) => (name ? `From ${name}` : ''),
 } as const
 
@@ -137,17 +135,17 @@ export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Rea
 // ---- While you were away ----
 
 export const away = {
-  title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add entry', more: (n: number) => `+${n} more`,
-  since: (at: string, names: readonly string[]) => (names.length ? `Since ${at}, by ${together(names)}` : `Since ${at}`),
+  title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add several entries', more: (n: number) => `+${n} more`,
+  since: (at: string, names: readonly string[]) => (names.length ? `Logged by ${together(names)} since ${at}` : `Since ${at}`),
 } as const
 
 // ---- Letters ----
 
 export const letter = {
-  title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Next', toWhom: 'To',
+  title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Continue', toWhom: 'To',
   opens: 'Opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
-  past: 'Choose a date in the future.', unfold: 'Open', read: 'Read now', open: 'Open',
-  dear: (name: string) => `Dear ${name || 'you'},`,
+  past: 'Choose a date in the future', unfold: 'Edit letter', read: 'Read now', open: 'Open',
+  dear: (name: string) => `Dear ${name || 'baby'},`,
   to: (name: string) => `To ${name || 'baby'}`,
   from: (name: string) => (name ? `Letter from ${name}` : 'Letter'),
   forName: (name: string) => `Letter for ${name || 'baby'}`,
@@ -166,7 +164,7 @@ interface Opening {
 export function opensWords({ way, opens, to, child, paused }: Opening, { local, now, quiet }: { local: Local; now: number; quiet: Quiet }): Lines {
   if (way === 'date' && opens <= now) return { big: letter.past }
   if (opens <= now && way && to && !child) return { big: `${to} can read it now`, small: turn.later(to) }
-  if (opens <= now) return { big: 'Open now', small: 'Everyone in the family can read it' }
+  if (opens <= now) return { big: 'Ready to open', small: 'Everyone in the family can read it' }
   const day = fullDate(opens, local)
   const early = to && !child ? `Hidden from ${to} until then` : 'Anyone in the family can open it early'
   const years = child && !paused ? yearsAt(child, opens, local.zone) : 0
@@ -174,13 +172,13 @@ export function opensWords({ way, opens, to, child, paused }: Opening, { local, 
     const big = years > 1 ? `Opens when ${to || 'the baby'} turns ${years}` : `Opens on ${to ? `${to}’s` : 'the'} first birthday`
     return { big, small: `${day}\n${early}` }
   }
-  if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens at the next night feed', small: `From ${clockTime(opens, local)}\n${early}` }
+  if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens tonight', small: `After ${clockTime(opens, local)}\n${early}` }
   return { big: `Opens on ${day}`, small: early }
 }
 
 // How a letter is listed: by whom it's for while it waits, and by how it begins once it's read
 export function letterRow({ at, d: { text = '', to, opens = 0 } }: Entry<'letter'>, folded: boolean, by: string, now: number, local: Local): Lines {
-  if (folded) return { big: letter.to(to ?? ''), small: opens <= now ? 'Open now' : `Opens ${opens - now < 86_400 ? `at ${clockTime(opens, local)}` : fullDate(opens, local)}` }
+  if (folded) return { big: letter.to(to ?? ''), small: opens <= now ? 'Ready to open' : `Opens ${opens - now < 86_400 ? `at ${clockTime(opens, local)}` : fullDate(opens, local)}` }
   const begins = text.trim().replace(/\s+/g, ' ')
   const whose = by && to ? `${by} to ${to}` : by || to
   return { big: begins.length > 72 ? `${begins.slice(0, 70).trim()}…` : begins, small: [whose, fullDate(at, local)].filter(Boolean).join(', ') }
@@ -203,7 +201,7 @@ export const first = {
 // Where a title can start, by the months from which it isn't strange to read. Nothing here is ever counted or ticked off.
 const firsts: readonly (readonly [number, string])[] = [
   [0, 'First night at home'], [0, 'Held my finger'], [0, 'First bath'], [0, 'First walk'], [0, 'Met the grandparents'],
-  [1, 'First smile'], [1, 'First laugh'], [2, 'First trip'], [4, 'First taste'], [4, 'Rolled over'], [5, 'First tooth'],
+  [1, 'First smile'], [1, 'First laugh'], [2, 'First trip'], [4, 'First solid food'], [4, 'Rolled over'], [5, 'First tooth'],
   [6, 'First swim'], [8, 'First word'], [9, 'First steps'], [11, 'First haircut'],
 ]
 // Six of them, the latest first, without the ones they have
@@ -219,7 +217,7 @@ export const photo = {
   // Handing them over
   send: (to: string) => `Send photos to ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} on this phone` : 'No photos on this phone'),
-  how: (to: string) => `Export a file, send it to ${to}, and import it on this page on their phone.`,
+  how: (to: string) => `Export a file and send it to ${to}. On their phone, open this page and tap Import.`,
   all: (n: number) => `All ${n}`,
   fresh: (n: number) => `${n} new`,
   make: 'Export', making: 'Exporting…', made: 'Saved to this phone’s downloads',
@@ -229,8 +227,8 @@ export const photo = {
 } as const
 // What came of a file that was chosen
 export function tookIn({ added, known, strange }: { added: number; known: number; strange: number }) {
-  const rest = strange ? ` ${strange} couldn’t be added.` : ''
-  if (added) return `${many(added, 'photo')} added.${rest}`
-  if (known) return `Already on this phone.${rest}`
-  return strange ? 'Couldn’t add the photos. They may belong to another family, or this phone may be full.' : 'This file has no photos.'
+  const rest = strange ? `${strange} couldn’t be added.` : ''
+  if (added) return sentences(`${many(added, 'photo')} added.`, rest)
+  if (known) return sentences('Already on this phone.', rest)
+  return strange ? 'Couldn’t add the photos. They may be from a different Clover, or this phone may be full.' : 'This file has no photos'
 }

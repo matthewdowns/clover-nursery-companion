@@ -7,7 +7,7 @@ import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { another, tellApart } from '../../words/children.ts'
-import { country as countryName, early, here } from '../../words/join.ts'
+import { addBirth, country as countryName, early } from '../../words/join.ts'
 import { cardsSay, contactsSay, daySay, family as words, pages, pause } from '../../words/settings.ts'
 import { hourSay } from '../../words/time.ts'
 import { dayOf } from '../join/day.tsx'
@@ -40,7 +40,7 @@ function OnTheCard(child: Child) {
       {(due || !born) && <p>{words.due} {dueOn}</p>}
       {born && !due && <Blank name={early} type="date" value="" least={born} say={() => <small>{early}</small>} onPick={(day) => put({ due: day })} />}
       <Kept of={line} />
-      {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{here}</button>}
+      {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
       {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
     </section>
   )
@@ -67,7 +67,7 @@ export function Family() {
         <button class="quiet" onClick={() => open('sibling')}>{another}</button>
       </section>
       <section>
-        <OneOf name={countryName} line of="country" value={country ?? ''} options={options} onPick={move}>{country ? nameOf(country) : '?'}</OneOf>
+        <OneOf name={countryName} line of="country" value={country ?? ''} options={options} onPick={move}>{country ? nameOf(country) : words.noCountry}</OneOf>
         <Line name={words.counts} of="units"><Counting units={units} onChange={(is) => void share('units', 'units', { ...is })} /></Line>
         <Blank
           name={words.starts} line of="starts" note={words.startsWhy} type="time" value={clockOf(clover.dayStart.value)} say={(at) => hourSay(minutesOf(at), local.value)}

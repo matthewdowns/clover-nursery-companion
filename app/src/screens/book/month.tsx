@@ -1,7 +1,7 @@
 // A page of the Book to work on: the line, the picture to print, and everything that was put on it
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
-import { child, local, nameOf, now } from '../../state.ts'
+import { local, nameOf, now } from '../../state.ts'
 import { Group, Field, Row } from '../../ui/kit.tsx'
 import { Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
@@ -65,7 +65,7 @@ export function MonthSheet({ id }: { id: string }) {
   const on = (utc: number) => monthDay(utc, local.value)
   const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
   return (
-    <Sheet title={words.monthTitle(month.n, child.value?.name ?? '')}>
+    <Sheet title={words.monthTitle(month.n)}>
       {!!shown?.plated?.days.length && (
         <button class="proof" onClick={() => open(`poster/${n}`)}>
           <Plate of={shown.plated} />

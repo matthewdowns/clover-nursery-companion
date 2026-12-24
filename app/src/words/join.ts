@@ -14,24 +14,25 @@ export const waitsForClover = 'Connecting to Clover…'
 
 export const putHome = 'Add Clover to your Home Screen'
 export const tapThese = 'Tap these in Safari’s toolbar:'
-export const onlyPictures = 'These are pictures. Use the buttons in Safari’s toolbar.'
+export const onlyPictures = 'Use the buttons in Safari’s toolbar'
 export const apples = { share: 'Share', add: 'Add to Home Screen' } // As the phone itself says it
 export const appName = 'Clover'
 export const itsThere = 'Done'
-export const openThere = 'Open Clover from your Home Screen.'
+export const openThere = 'Open Clover from your Home Screen'
 export const stayHere = 'Continue in Safari'
 
 // ---- Who's this phone? ----
 
 export const hello = 'Welcome to Clover'
 export const whoIsThis = 'What’s your name?'
+export const chooseName = 'Choose your name'
 export const yourName = 'Your name'
 export const thatsMe = 'Continue'
 export const hadOne = 'Restore from a backup'
 
 export const pickFlower = 'Choose your flower'
 export const thisOne = 'Continue'
-export const lookUp = 'Clover’s lights show this color now.'
+export const lookUp = 'Clover’s lights show this color now'
 export const noLights = 'I don’t have lights'
 export const withLights = 'I have lights'
 export const colourNames: Record<FlowerColour, string> = {
@@ -46,14 +47,16 @@ export const use = (look: string) => `Use ${look}`
 
 // ---- The family ----
 
-export const whoFor = 'About your baby'
+export const whoFor = (two: boolean) => (two ? 'About your babies' : 'About your baby')
 export const babysName = 'Baby’s name'
-export const here = 'Born'
+export const here = 'Already born'
+export const addBirth = 'Add birth date'
+export const birth = 'Birth details'
 export const waiting = 'Expecting'
-export const twins = 'Add a twin'
-export const justOne = 'One baby'
+export const twins = 'Add twin'
+export const justOne = 'Remove twin'
 export const twinsNames = ['First baby’s name', 'Second baby’s name'] as const
-export const firstBorn = 'Enter the firstborn first.'
+export const firstBorn = 'Enter the older twin first'
 
 // Two are "they" in every question. Both of their names would be too long for some, and it's plain who's meant.
 const them = (name: string, two = false) => (two ? 'them' : name || 'the baby')
@@ -70,12 +73,12 @@ export const anotherDay = 'Another day'
 export const pickDay = 'Choose a date'
 export const notSure = 'Not sure'
 export const goOn = 'Continue'
-export const early = 'Born early? Add due date'
+export const early = 'Add due date (if born early)'
 export const dueOn = (day: string) => `Due ${day}`
 // `age` as the rest of the app says it, such as '1 day' or 'Born today'
 export const old = (age: string) => (/^\d/.test(age) ? `${age} old` : age)
 
-export const whoElse = 'Who else cares for your baby?'
+export const whoElse = 'Other caregivers'
 export const add = (name: string) => `Add ${name || 'person'}`
 export const theirName = 'Name'
 export const justMe = 'Skip'
@@ -86,7 +89,7 @@ export const howFed = (name: string, waits: boolean, two = false) =>
 export const ways: Record<WayToFeed, string> = { breast: 'Breast', bottle: 'Bottle', both: 'Both', tube: 'Tube', see: 'Not sure yet' }
 
 export const isHome = 'Location and units'
-export const countIn = 'Units'
+export const countIn = 'Units:'
 export const and = 'and'
 export const country = 'Country'
 export const unitWords = { ml: 'milliliters', oz: 'ounces', C: '°C', F: '°F', kg: 'kilograms', lb: 'pounds', cm: 'centimeters', in: 'inches' }
@@ -99,17 +102,17 @@ export const closed = 'After-hours line'
 export const number = 'Phone number'
 export const keep = 'Save'
 
-export const shouldGlow = 'Light up during feeds?'
-export const glowNote = 'The flower on the feeding side glows a dim amber.'
+export const shouldGlow = 'Light during feeds'
+export const glowNote = 'The light on the feeding side turns dim amber'
 export const yesGlow = 'Turn on'
-export const stayDark = 'Keep off'
+export const stayDark = 'Not now'
 export const showMe = 'Preview'
 
 export const truths = 'Before you start'
 export const theTruths: [truth: string, more: string][] = [
   ['Your data stays at home', 'It’s stored on Clover and on the phones you add. There’s no cloud.'],
-  ['Not a baby monitor', 'Clover doesn’t monitor breathing, sleep or health.'],
-  ['Not a smoke or CO alarm', 'Clover doesn’t detect smoke, carbon monoxide or gas.'],
+  ['Not a baby monitor', 'Clover doesn’t monitor breathing, sleep or health'],
+  ['Not a smoke or CO alarm', 'Clover doesn’t detect smoke, carbon monoxide or gas'],
 ]
 export const begin = 'Get started'
 
@@ -124,50 +127,50 @@ export const haveCode = 'I have a code'
 export const typeCode = 'Enter the code'
 export const code = 'Code'
 export const eightDigits = '0000 0000'
-export const newCode = 'The code is on the page where you set up Clover’s Wi-Fi.'
-export const helperCode = 'A parent can create a code in Settings.'
+export const newCode = 'The code is on the page where you set up Clover’s Wi-Fi'
+export const helperCode = 'A parent can create a code in Settings'
 export const wrongCode = 'Wrong code, or it was already used. Each code works once.'
 export const letMeIn = 'Join'
 
 export const oneMoment = 'Loading…'
 export const stillTrying = 'Can’t connect to Clover. Retrying…'
 
-export const bothShow = 'Check that both phones show the same two words.'
-export const letIn = (name: string) => `Open Clover on a parent’s phone and approve ${name}.`
+export const bothShow = 'Check that both phones show the same two words'
+export const letIn = (name: string) => `Open Clover on a parent’s phone and approve ${name}`
 export const stopAsking = 'Cancel'
 
 // What came in the way: the words, what to do about it, and the button
 export const stops: Record<Stop, [title: string, more: string, button: string]> = {
-  refused: ['Request declined', 'Your request was declined on another phone.', 'Ask again'],
-  nobody: ['No answer', 'Open Clover on a parent’s phone, then ask again.', 'Ask again'],
+  refused: ['Request declined', 'Check with a parent, then ask again', 'Ask again'],
+  nobody: ['No answer', 'Open Clover on a parent’s phone, then ask again', 'Ask again'],
   wait: ['Too many attempts', '', ''],
-  full: ['Phone limit reached', 'Clover supports 16 phones. A parent can remove one in Settings, under People and phones.', 'Try again'],
-  away: ['Can’t connect to Clover', 'Check that this phone is on your home Wi-Fi.', 'Try again'],
+  full: ['Phone limit reached', 'Clover supports up to 16 phones. Ask a parent to remove one.', 'Try again'],
+  away: ['Can’t connect to Clover', 'Check that Clover is plugged in and this phone is on your home Wi-Fi', 'Try again'],
 }
-export const waitFor = (seconds: number) => `Try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`
+export const waitFor = (seconds: number) => `Try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
 
-export const offClover = 'This phone was removed from Clover.'
-export const over = 'Your access to Clover has ended.'
+export const offClover = 'This phone was removed from Clover'
+export const over = 'Your access to Clover has ended'
 export const stillHolds = (count: number) => `${count} ${count === 1 ? 'entry isn’t' : 'entries aren’t'} synced. Join again to sync ${count === 1 ? 'it' : 'them'}.`
-export const saveCopy = 'Save a copy'
+export const saveCopy = 'Download backup'
 
 export const lookingAfter = (name: string) => (name ? `This is ${name}’s Clover` : 'This Clover is already set up')
-export const someoneElse = 'Someone else'
+export const someoneElse = 'Not listed'
 
 // ---- On a parent's phone ----
 
 export const letSomeoneIn = 'Add a phone'
-export const onTheirPhone = (either: boolean) => `On the other phone, open ${either ? 'one of these addresses' : 'this address'} and tap “Ask to join”. The request appears here.${either ? ' A phone that changes to the other address has to join again.' : ''}`
+export const onTheirPhone = (either: boolean) => `On the other phone, scan the code or open ${either ? 'one of these addresses' : 'this address'}, then tap “Ask to join”. The request appears here.${either ? ' Always use the same address on that phone.' : ''}`
 export const orAddress = (address: string) => `or ${address}`
 export const helperNeeds = 'Create a helper code'
 
 export const wantsIn = (name: string) => `${name} wants to join`
-export const theseWords = 'Approve if the other phone shows the same two words.'
+export const theseWords = 'Approve if the other phone shows the same two words'
 export const letThemIn = 'Approve'
 export const dont = 'Decline'
 export const dontLet = 'Decline'
-export const notThem = (name: string) => `Not ${name}?`
-export const whoIsIt = 'Who is this?'
+export const notThem = 'Approve as someone else'
+export const whoIsIt = 'Approve as'
 export const thatsYou = 'Your other phone'
 export const anotherParent = 'Parent'
 export const parentCan = 'Full access'
@@ -175,9 +178,9 @@ export const aHelper = 'Helper'
 export const helperCan = 'Limited access'
 export const isIn = (name: string) => `${name} joined`
 
-export const canLog = 'Can log'
+export const canLog = 'Permissions'
 export const mayWords: Record<May, string> = { feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep', medicine: 'Medicine', baths: 'Baths and tummy time', notes: 'Notes', lights: 'Lights' }
-export const helperSees = 'Helpers see room readings, contacts, and the last feed, diaper, sleep and medicine. They don’t see notes or letters.'
+export const helperSees = 'Helpers see room readings, contacts, and the last feed, diaper, sleep and medicine. They don’t see letters, photos or your notes.'
 export const howLong = 'Access'
 export const lengths: Record<Length, string> = { day: 'Today', week: '1 week', open: 'No end date' }
 export const makeCode = 'Create code'
@@ -186,8 +189,8 @@ export const howToUse = (name: string, address: string) => `Scan this with ${nam
 export const leadsTo = (address: string) => `QR code for ${address}`
 export const done = 'Done'
 
-export const gaveUp = 'This request has expired.'
-export const noRoom = 'Clover supports 16 phones. Remove one to add another.'
+export const gaveUp = 'This request has expired'
+export const noRoom = 'Clover supports up to 16 phones and keys. Remove one first.'
 export const noAnswer = 'Can’t connect to Clover. Try again.'
 
 // ---- They're here ----
@@ -195,11 +198,11 @@ export const noAnswer = 'Can’t connect to Clover. Try again.'
 export const theirDay = { today: 'today', yesterday: 'yesterday' }
 export const born = 'born'
 export const due = 'due'
-export const whatDay = 'add date'
+export const whatDay = 'date'
 export const at = 'at'
-export const whatTime = 'add time'
+export const whatTime = 'time'
 export const weightIn = { lb: 'Weight in pounds', oz: 'and ounces', kg: 'Weight in kilograms' }
 export const lengthIn = { in: 'Length in inches', cm: 'Length in centimeters' }
-export const dayIsEnough = 'Time, weight and length are optional.'
-export const toCome = 'This date is in the future.'
-export const cantRead = 'Enter a valid weight or length.'
+export const dayIsEnough = 'Time, weight and length are optional'
+export const toCome = 'This date is in the future'
+export const cantRead = 'Enter a valid weight or length'

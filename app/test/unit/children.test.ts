@@ -181,13 +181,13 @@ test('over the picture, the name begins the sentence', () => {
 })
 
 test('every question says whom it means', () => {
-  assert.equal(sideQuestion('Wren'), 'Which side for Wren?')
-  assert.equal(sideQuestion(''), 'Which side?')
+  assert.equal(sideQuestion('Wren'), 'Choose a side for Wren')
+  assert.equal(sideQuestion(''), 'Choose a side')
   const asleep = entry('sleep', { at: minutes(200), running: true })
   assert.match(stillQuestion(asleep, now, 'Wren'), /^Is Wren still asleep\?/)
   assert.match(stillQuestion(asleep, now, 'Wren and Lark'), /^Are Wren and Lark still asleep\?/)
   assert.match(stillQuestion(asleep, now), /^Still asleep\?/)
-  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Ash also logged a diaper for Lark at .*Duplicate\?$/)
+  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Ash also logged a diaper for Lark at 2:05 pm$/)
   assert.equal(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark').name, 'Lark, tummy time')
 })
 

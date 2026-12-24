@@ -170,7 +170,7 @@ export function LetIn({ id }: { id: string }) {
     <>
       <p class="same"><Phrase words={request.phrase} /></p>
       {say(words.theseWords)}
-      {is ? <button class="quiet" onClick={() => setOther(true)}>{words.notThem(name)}</button> : !own && (
+      {is ? <button class="quiet" onClick={() => setOther(true)}>{words.notThem}</button> : !own && (
         <Group title={words.whoIsIt}>
           {people.value.filter((one) => one.number > 0).sort((a, b) => a.number - b.number).map((one) => (
             <Row key={one.id} name={one.name} note={one.number === me.value ? words.thatsYou : undefined} sign={<span data-flower={one.colour}><Flower shape={one.shape} /></span>} onClick={() => pick(one)} />

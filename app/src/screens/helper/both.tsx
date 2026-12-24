@@ -14,7 +14,7 @@ import { diaper, fallAsleep, fix, receipts, wakeUp, wordsFor } from '../today/ac
 import { short } from '../today/blocks.tsx'
 import { feedsOf, press } from '../today/dock.tsx'
 import { shown } from '../today/slot.tsx'
-import { Greeting, Keys, Resting, sayings } from './hero.tsx'
+import { Keys, Resting, sayings, Title } from './hero.tsx'
 import { others } from './keys.ts'
 import { besides, drawRidges } from './ridges.ts'
 
@@ -105,7 +105,7 @@ export function Both() {
   return (
     <section class="hero several">
       {look.value === 'hills' && <Land />}
-      <Greeting />
+      <Title />
       <Resting apart />
       {(shelves.value.length ? shelves.value : children.value).map(({ number }) => <Child key={number} number={number} />)}
       {others.value.length > 0 && <div class="further"><h2>{helper.also}</h2><InView /><Keys keys={others.value} /></div>}

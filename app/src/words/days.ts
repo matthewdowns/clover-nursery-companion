@@ -1,15 +1,15 @@
 // What the page with many days says
 import { civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
 import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title } from './entries.ts'
+import { headline, plain } from './entry.ts'
 import { hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
 
 export const pageName = 'Days'
 export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
 export const nothing = 'No entries'
-export const notHere = 'This day isn\u2019t available offline.'
+export const notHere = 'This day isn\u2019t available offline'
 export const fetching = 'Loading…'
 export const addTo = 'Add entry'
-export const caption = 'Entries and room\u00a0readings'
 export const noRoom = 'No room data'
 
 // The day of the week that a calendar starts with: 0 is Sunday.
@@ -46,7 +46,7 @@ export interface Sums { feeds: number; milk: number | undefined; by: readonly ('
 export function totals({ feeds, milk, by, diapers, longest }: Sums, local: Local): string[] {
   return [
     feeds && many(feeds, 'feed'), milk && amount(milk, local) + (by.length ? ` by ${by.join(' and ')}` : ''), diapers && many(diapers, 'diaper'),
-    longest && `longest sleep ${tied(long(longest))}`,
+    longest && `Longest sleep ${tied(long(longest))}`,
   ].filter((one) => typeof one === 'string')
 }
 // `count` is for a day without any of these.
@@ -61,12 +61,12 @@ export const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 
 export function inList(one: Entry, now: number, local: Local, item: { name?: string; unit?: string } = {}): [words: string, more: string] {
   const more = details(one, now, local, item.unit)
   switch (one.kind) {
-    case 'breast': return [feedWords(one, now, local), '']
+    case 'breast': return [plain(headline(one, now, local)), '']
     case 'bottle':
     case 'tube': return [feedWords(one, now, local), milkWords(one)]
     case 'sleep': {
       const time = one.running || one.end !== undefined ? long(minutesOf(one, now)) : ''
-      return [one.running ? `Asleep for ${time}` : `Slept ${time}`.trim(), one.d.place ?? '']
+      return [one.running ? `Asleep ${time}` : `Slept ${time}`.trim(), one.d.place ?? '']
     }
     case 'diaper': return [diaperWords(one), more]
     case 'note': return ['', one.d.question ? title(one) : '']
@@ -75,8 +75,8 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
   }
 }
 // A feed that began within half an hour of the end of the one before
-export const sameFeed = 'same feed'
-export const byName = (one: Entry, name: string) => name && (one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'medicine' ? `from ${name}` : name)
+export const sameFeed = 'part of previous feed'
+export const byName = (one: Entry, name: string) => name && (one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'medicine' ? `given by ${name}` : name)
 
 // Nothing about an entry that Clover has
 export const saveWords = (save?: string) => (save === 'waiting' ? 'not synced' : save === 'notSaved' ? 'not saved' : '')
@@ -101,7 +101,7 @@ export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Loc
 export const findHint = 'Notes, milestones, foods'
 export const findEmpty = 'No notes, milestones or visits yet'
 export const findNothing = 'No results'
-export const findOffline = 'Clover is offline. Some results may not show.'
+export const findOffline = 'Clover is offline. Some entries may be missing.'
 export const kindChips: Partial<Record<Kind, string>> = {
   note: 'Notes', first: 'Milestones', medicine: 'Medicine', visit: 'Visits', solids: 'Foods', temperature: 'Temperature', growth: 'Growth', bath: 'Baths', tummy: 'Tummy time',
 }

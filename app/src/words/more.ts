@@ -1,7 +1,7 @@
 import type { Kind } from '../core/index.ts'
 
 export const more = {
-  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Help and support', night: 'Night mode', leaveNight: 'Turn off night mode',
+  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Parent support', night: 'Night mode', leaveNight: 'Turn off night mode',
   feed: 'Feed', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Start sleep',
 } as const
 
@@ -16,5 +16,5 @@ export const doorWords = {
   room: { name: 'Room', small: '' },
   us: { name: 'Family', small: '' },
   doctor: { name: 'Doctor report', small: 'One-page summary' },
-  settings: { name: 'Settings', small: 'Look, family, phones' },
+  settings: { name: 'Settings', small: 'Look, units, phones' },
 } as const

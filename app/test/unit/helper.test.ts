@@ -8,7 +8,7 @@ import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { logOf } from '../../src/day/log.ts'
 import { random } from '../../src/look/day.ts'
-import { about, callWords, cardsFor, closing, doseWords, factsOf, greeting, helper, openUntil, saveWords, type Fact } from '../../src/words/helper.ts'
+import { about, callWords, cardsFor, closing, doseWords, factsOf, helper, openUntil, saveWords, type Fact } from '../../src/words/helper.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 
@@ -52,7 +52,7 @@ test('what just happened is now, and a feed that runs says since when', () => {
     entry('breast', now - 10 * minute, { sides: [{ side: 'left', at: now - 10 * minute }] }, { running: true }), entry('diaper', now - 5, { what: 'wet' }),
     entry('sleep', now - 20, {}, { running: true }),
   ]), all)
-  assert.deepEqual(facts.map(({ lead, pieces, at: time }) => [lead, pieces[0]!.n, time]), [['Feeding', '10', 'since 2:50 pm'], ['Diaper', 'Now', '2:59 pm'], ['Asleep', 'Now', 'since 2:59 pm']])
+  assert.deepEqual(facts.map(({ lead, pieces, at: time }) => [lead, pieces[0]!.n, time]), [['Feeding', '10', 'since 2:50 pm'], ['Diaper', 'Just now', '2:59 pm'], ['Asleep', 'Just now', 'since 2:59 pm']])
   assert.ok(facts.every((one) => !one.pieces.some(({ n }) => n === '0')))
 })
 
@@ -139,8 +139,6 @@ test('the page says when access ends in its last half hour', () => {
   assert.match(openUntil(now + 4 * day, now, us), /until Sat\w* 3:00 pm$/)
 })
 
-test('it greets by name if it knows one, and nothing on the page is loud', () => {
-  assert.equal(greeting('Jo'), 'Hello, Jo')
-  assert.equal(greeting(''), 'Hello')
+test('nothing on the page is loud', () => {
   for (const words of [...Object.values(helper), ...Object.values(saveWords), callWords('Robin')]) fine(words)
 })

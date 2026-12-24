@@ -123,7 +123,7 @@ function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
   const few = isFew(inside)
   return (
     <section>
-      {url ? <img src={url} alt={shows!.title} /> : <><h1>{shows?.title ?? words.monthTitle(0, child.value?.name ?? '')}</h1><p>{shows?.dates}</p></>}
+      {url ? <img src={url} alt={shows!.title} /> : <><h1>{shows?.title ?? words.monthTitle(0)}</h1><p>{shows?.dates}</p></>}
       {few && <div class={`few of-${others.length}`}>{others}</div>}
       {lines.map((one) => <p key={one.id} class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>)}
       {!lines.length && <Lines n={isEmpty(inside) ? 4 : 2} />}

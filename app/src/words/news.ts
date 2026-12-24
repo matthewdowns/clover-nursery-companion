@@ -22,7 +22,7 @@ export const meanwhile = (entry: Entry, by: string, local: Local, itemName = '',
 
 const counted = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
-// "2 feeds, 1 diaper, 1 nap and Vitamin D"
+// "2 feeds, 1 diaper, 1 sleep and Vitamin D"
 export function counts(entries: readonly Entry[], itemOf: Told['itemOf'] = () => ''): string {
   // What two of them had at once, each of them had.
   const each = [...new Set(entries.flatMap(childrenOf))].map((child) => entries.filter((one) => childrenOf(one).includes(child)))
@@ -36,10 +36,10 @@ export function counts(entries: readonly Entry[], itemOf: Told['itemOf'] = () =>
     named.set(words, (named.get(words) ?? 0) + 1)
   }
   const all = [
-    ...([[feeds, 'feed'], [of('diaper'), 'diaper'], [of('sleep'), 'nap']] as const).flatMap(([n, one]) => (n ? [counted(n, one)] : [])),
+    ...([[feeds, 'feed'], [of('diaper'), 'diaper'], [of('sleep'), 'sleep']] as const).flatMap(([n, one]) => (n ? [counted(n, one)] : [])),
     ...[...named].map(([words, n]) => (n > 1 ? `${words} (${n} times)` : words)),
   ]
-  const shown = all.length > 4 ? [...all.slice(0, 3), `${all.length - 3} more`] : all
+  const shown = all.length > 4 ? [...all.slice(0, 3), 'other entries'] : all
   return upper(shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown[0] ?? '')
 }
 
@@ -56,7 +56,7 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose =
   switch (news.is) {
     case 'turn': return { words: news.turn.d.text ? `${by(news.turn)}: “${news.turn.d.text}”` : `${by(news.turn)} handed off to you`, open: `turn/${news.turn.id}` }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
-    case 'sleepy': return { words: `Tired? Avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair.`, open: 'sleepy' }
+    case 'sleepy': return { words: `If you’re tired, avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair`, open: 'sleepy' }
     case 'latest': return { words: meanwhile(news.entry, by(news.entry), local, itemOf(news.entry), whose(news.entry)), open: `entry/${news.entry.id}` }
     case 'slept': {
       const name = nameOf(news.by)
@@ -72,14 +72,14 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose =
     case 'out': return { words: 'Add past entries', open: 'catchup' }
     case 'filling': return { words: `Clover’s storage is ${Math.floor(news.filled * 100)}% full`, open: 'data' }
     case 'pinned': return { words: news.note.note ?? '', open: `entry/${news.note.id}` }
-    case 'letter': return { words: news.toYou ? `Letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is open`, open: `letter/${news.letter.id}` }
+    case 'letter': return { words: news.toYou ? `Letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is ready to open`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: news.heart.d.text ? `${by(news.heart)}: “${news.heart.d.text}”` : `Heart from ${by(news.heart)}`, open: `heart/${news.heart.id}` }
     case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} accepted the handoff`, open: `turn/${news.turn.id}` }
     case 'month': return { words: `${both ? `${both} are` : `${baby} is`} ${many(news.months, 'month')} old today`, book: true }
     case 'firstDay': return { words: news.day ? `Day ${news.day}: what to expect` : 'First day: what to expect', open: 'expect' }
     case 'thisDay': {
       const [then, one] = [spanWords(news.months), news.kept]
-      if (one.kind === 'pressed') return { words: `${then}: ${one.d.text ? `“${one.d.text}”` : 'saved day'}`, open: `keep/${dayAt(one.at, local.zone, 0).date}` }
+      if (one.kind === 'pressed') return { words: `${then}: ${one.d.text ? `“${one.d.text}”` : 'a day you saved'}`, open: `keep/${dayAt(one.at, local.zone, 0).date}` }
       return one.kind === 'letter' ? { words: `${then}: letter to ${one.d.to || baby}`, open: `letter/${one.id}` } : { words: `${then}: ${lower(one.d.title ?? '')}`, open: `first/${one.id}` }
     }
   }

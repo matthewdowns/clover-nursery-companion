@@ -8,7 +8,7 @@ import { usePicture, type Paint } from '../../ui/picture.ts'
 import type { Fact } from '../../words/helper.ts'
 import { breathAt, breathes } from '../today/picture.tsx'
 import { drawClover, type Leaf } from './clover.ts'
-import { facts, name } from './hero.tsx'
+import { facts } from './hero.tsx'
 import { drawRidges, type Ridge } from './ridges.ts'
 
 // How many hours ago each of them was
@@ -25,13 +25,13 @@ const hourNow = () => {
 export function ridges(canvas: HTMLCanvasElement): Paint {
   const hero = canvas.parentElement!
   const [title, list] = ['h1', '.glance'].map((one) => hero.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
-  const greeting = title.firstElementChild as HTMLElement
+  const words = title.firstElementChild as HTMLElement
   const moves = new Moves()
   moves.go('rise', 0, 1, 1300, ease.out, 150)
   return (ctx, w, h, time) => {
     const breathing = !!feeding.value && breathes()
     drawRidges(ctx, {
-      w, h, words: { right: title.offsetLeft + greeting.offsetLeft + greeting.offsetWidth, bottom: title.offsetTop + title.offsetHeight }, ground: list.offsetTop + list.offsetHeight, hour: hourNow(),
+      w, h, words: { right: title.offsetLeft + words.offsetLeft + words.offsetWidth, bottom: title.offsetTop + title.offsetHeight }, ground: list.offsetTop + list.offsetHeight, hour: hourNow(),
       night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1),
       ridges: facts.value.map(({ is }, i): Ridge => {
         const ago = agoOf(is)
@@ -91,4 +91,4 @@ export function clover(canvas: HTMLCanvasElement): Paint {
 }
 
 export const useFacts = (make: (canvas: HTMLCanvasElement) => Paint) =>
-  usePicture(make, { watch: () => [name.value, facts.value, asleep.value, Math.floor(now.value / 60)], beside: 'h1, .glance, .glance li' })
+  usePicture(make, { watch: () => [facts.value, asleep.value, Math.floor(now.value / 60)], beside: 'h1, .glance, .glance li' })

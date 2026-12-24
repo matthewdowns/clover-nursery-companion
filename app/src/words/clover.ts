@@ -2,6 +2,7 @@
 // says what's true now, and then what to do.
 import { showTemperature, type Room, type WifiResult } from '../core/index.ts'
 import { stopped, waves, weakBelow, type Health, type Ill, type PartName } from '../screens/data/health.ts'
+import { sentences } from './entries.ts'
 import { clockTime, fullDate, long, many, when, type Local } from './time.ts'
 
 export const number = (n: number, { language }: Pick<Local, 'language'>) => n.toLocaleString(/^en\b/.test(language) ? language : 'en-GB')
@@ -14,7 +15,7 @@ export const percent = (part: number) => `${Math.min(100, Math.floor(part * 100)
 
 export const cloverWords = {
   title: 'Device', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Diagnostics', front: 'Hide diagnostics',
-  restart: 'Restart Clover', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds.',
+  restart: 'Restart Clover', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds',
   deaf: 'Clover didn’t respond. Try again.', copy: 'Copy', copied: 'Copied', update: 'Update Clover',
 } as const
 
@@ -36,7 +37,7 @@ interface About {
   local: Local
   lit?: boolean // Not if it was built without lights
 }
-export const startingOver = { say: 'Clover is being reset', more: 'This takes a few minutes.' }
+export const startingOver = { say: 'Clover is being reset', more: 'This takes a few minutes' }
 export const cantRead = { say: 'Clover can’t save', more: 'Some records are damaged. Download your data, then reset Clover. Until then, new entries stay on this phone.' }
 
 // `more` is what helps to know. `act` is what this phone can do about it.
@@ -46,27 +47,27 @@ export function illSay(ill: Ill, { health, heardAt, now, local, lit = true }: Ab
       say: 'Can’t connect to Clover', act: wifiWords.router,
       more: `Check that Clover is plugged in and this phone is on your home Wi-Fi.${heardAt ? ` Last connected ${when(heardAt, now, local)}.` : ''}`,
     }
-    case 'waking': return { say: 'Clover is starting up', more: 'This takes a few seconds.' }
+    case 'waking': return { say: 'Clover is starting up', more: 'This takes a few seconds' }
     case 'erasing': return startingOver
-    case 'older': return { say: 'Update Clover', more: 'Its software is older than its log, so it can’t save new entries.', act: 'How to update' }
+    case 'older': return { say: 'Update Clover', more: 'This version can’t save entries because the data on Clover is from a newer one', act: 'How to update' }
     case 'unreadable': return { ...cantRead, act: 'Your data' }
-    case 'damaged': return { say: 'Clover can’t read its storage', more: 'Download the copy on this phone, then restart Clover.', act: 'Your data' }
-    case 'full': return { say: 'Clover’s storage is full', more: 'New entries stay on this phone.', act: 'Manage storage' }
+    case 'damaged': return { say: 'Clover can’t read its storage', more: 'Download the copy on this phone, then restart Clover', act: 'Your data' }
+    case 'full': return { say: 'Clover’s storage is full', more: 'New entries stay on this phone', act: 'Manage storage' }
     case 'notSaving': return { say: 'Clover can’t save right now', more: 'Restart Clover. Entries on this phone will sync after that.', act: cloverWords.restart }
     case 'power': return {
       say: 'Low power',
-      more: `Try another charger or cable.${health && health.power.millivolts >= weakBelow ? ' The power drops now and then.' : ''}${lit ? ' Until then, the lights are dimmed.' : ''}`,
+      more: sentences('Try another charger or cable.', health && health.power.millivolts >= weakBelow && 'The power is dropping at times.', lit && 'Until then, the lights are dimmed.'),
     }
     case 'parts': {
       const [one, ...others] = health ? stopped(health) : []
       return {
         say: one && !others.length ? `${partCalled[one]} not responding` : 'Some sensors aren’t responding',
-        more: 'Restart Clover. If this happens again, check the plug and the wires.', act: cloverWords.restart,
+        more: 'Restart Clover. If this happens again, check the sensor’s plug and wires inside Clover.', act: cloverWords.restart,
       }
     }
     case 'wifi': return { say: 'Weak Wi-Fi signal', more: 'Syncing may be slow. Move the router closer to Clover.', act: 'Wi-Fi' }
-    case 'time': return { say: 'Clover’s clock isn’t set', more: 'New entries from Clover have no time until it’s set.', act: 'Set from this phone' }
-    case 'nearlyFull': return { say: `Clover’s storage is ${percent(health!.storage.used / health!.storage.total)} full`, more: 'New entries are still saved.', act: 'Manage storage' }
+    case 'time': return { say: 'Clover’s clock isn’t set', more: 'Siri and stickers can’t log entries until it’s set', act: 'Set from this phone' }
+    case 'nearlyFull': return { say: `Clover’s storage is ${percent(health!.storage.used / health!.storage.total)} full`, more: 'New entries are still saved', act: 'Manage storage' }
     case 'lost': return { say: 'Some records were lost', more: 'Clover’s storage had a fault. This phone may still have copies.', act: 'Restore' }
   }
 }
@@ -75,7 +76,7 @@ export function illSay(ill: Ill, { health, heardAt, now, local, lit = true }: Ab
 
 export const strength = (signal: number | null) => ['Not connected', 'Weak', 'Fair', 'Strong'][waves(signal)]!
 
-const fitted = { ok: 'Working', starting: 'Starting', faulty: 'Stopped', absent: 'Not connected' } as const
+const fitted = { ok: 'Working', starting: 'Starting', faulty: 'Not responding', absent: 'Not connected' } as const
 const startedBy: Record<string, string> = {
   'power on': 'powered on', 'reset pin': 'reset button', restart: 'restarted', crash: 'crashed',
   watchdog: 'stopped responding', brownout: 'power dropped', USB: 'USB', 'deep sleep': 'deep sleep',
@@ -108,7 +109,7 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
     { name: 'Air quality', part: 'SGP41', ...sensor('voc', !!voc && `VOC ${Math.round(voc)}`, nox ? `NOx ${Math.round(nox)}` : undefined) }, // Both begin at 1.
     power.millivolts < 1000
       ? { name: 'Charger', value: 'Not measured', ...(lit ? { note: 'Lights limited to 50%' } : {}) }
-      : { name: 'Charger', value: `${(power.millivolts / 1000).toFixed(2)} V`, note: `Below 4.6 is weak.${lit && power.lightCapPercent < 100 ? ` Lights limited to ${power.lightCapPercent}%.` : ''}` },
+      : { name: 'Charger', value: `${(power.millivolts / 1000).toFixed(2)} V`, note: sentences('Below 4.6 V is low.', lit && power.lightCapPercent < 100 && `Lights limited to ${power.lightCapPercent}%.`) },
   ]
 }
 
@@ -122,7 +123,7 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
     { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries` },
     ...(missing || badBytes || lostFiles ? [{ name: 'Damaged', value: missing ? `About ${number(missing, local)}` : size(badBytes), note: `${number(badBytes, local)} bytes, ${many(lostFiles, 'file')}` }] : []),
     { name: 'Flash', value: `${size(storage.flashUsed)} of ${size(storage.flashTotal)}` },
-    { name: 'Memory free', value: size(memory.free), note: `And ${size(memory.freePsram)} of PSRAM` },
+    { name: 'Memory free', value: size(memory.free), note: `Plus ${size(memory.freePsram)} of PSRAM` },
     { name: 'Slowest loop', value: `${(slowestLoopMicros / 1000).toFixed(1)} ms` },
   ]
 }
@@ -130,12 +131,12 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
 // ---- Its Wi-Fi ----
 
 export const wifiWords = {
-  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Set up a new router', change: 'Change network', here: 'Connected', open: 'No password',
+  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect to new Wi-Fi', change: 'Change network', here: 'Connected', open: 'No password',
   looking: 'Searching for networks…', nothing: 'No networks found', again: 'Search again', other: 'Other network',
-  name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters.',
+  name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
   join: 'Join', retry: 'Try again', done: 'Done', bands: 'Band', band: { auto: 'Both bands', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'This can take 30 seconds. The app may disconnect during that time.',
-  heard: 'The connection between Clover and your phones isn’t encrypted. Someone on this Wi-Fi could read it.',
+  heard: 'Data between Clover and your phones isn’t encrypted. Others on this Wi-Fi could read it.',
 } as const
 export const isOn = (ssid: string) => `Connected to ${ssid}`
 export const isTrying = (ssid: string) => `Connecting to ${ssid}…`
@@ -146,25 +147,25 @@ export const signalSay = (signal: number | null) => ['', 'Weak signal. Move the 
 // It doesn't answer, so it may be on the new network, where this phone isn't.
 export const maybeThere = (ssid: string, was = '') => ({
   say: `Connect this phone to ${ssid}`,
-  more: `Clover is moving to this network. If it can’t connect, it returns to ${was || 'the old network'}.`,
+  more: `Clover is switching to this network. If it can’t connect, it goes back to ${was || 'the old network'}.`,
 })
 
 // Why it couldn't join. It has gone back to the network it was on by then.
 export function notJoined(result: Exclude<WifiResult, 'joining' | 'joined'>, ssid: string, was = '', band = 'auto'): { say: string; more: string } {
-  const still = was ? ` Clover is still on ${was}.` : ''
+  const still = was && `Clover is still on ${was}.`
   switch (result) {
-    case 'wrong_password': return { say: 'Wrong password', more: `Passwords are case-sensitive.${still}` }
-    case 'not_found': return { say: `Clover can’t find ${ssid}`, more: `${band === 'auto' ? 'It may be out of range.' : `Clover is set to ${band} GHz.`}${still}` }
-    case 'no_address': return { say: `No IP address from ${ssid}`, more: `Restart the router, then try again.${still}` }
-    case 'refused': return { say: `${ssid} refused the connection`, more: `If your router uses a list of allowed devices, add Clover to it.${still}` }
-    case 'not_saved': return { say: 'Connected, but the network couldn’t be saved', more: still.trim() }
+    case 'wrong_password': return { say: 'Wrong password', more: sentences('Passwords are case-sensitive.', still) }
+    case 'not_found': return { say: `Clover can’t find ${ssid}`, more: sentences(band === 'auto' ? 'It may be out of range.' : `Clover is set to ${band} GHz.`, still) }
+    case 'no_address': return { say: `No IP address from ${ssid}`, more: sentences('Restart the router, then try again.', still) }
+    case 'refused': return { say: `${ssid} refused the connection`, more: sentences('If your router uses a list of allowed devices, add Clover to it.', still) }
+    case 'not_saved': return { say: 'Connected, but the network couldn’t be saved', more: sentences(still) }
   }
 }
 
 export const buttonWords = {
-  title: 'Set up a new router',
+  title: 'Connect to new Wi-Fi',
   steps: [
-    'Loosen the small screw underneath, left of the cable. The planter slides down.',
+    'Loosen the small screw underneath, left of the cable. The base slides down.',
     'Hold the BOOT pad for 10 seconds.',
     'Release it when the light turns blue.',
   ],

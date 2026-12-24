@@ -30,7 +30,7 @@ export function Baby({ go }: { go: (step: 'born' | 'due') => void }) {
   const leave = () => (document.activeElement as HTMLElement).blur()
   return (
     <Ask
-      title={whoFor}
+      title={whoFor(two)}
       answers={(
         <>
           <button class="other" onClick={() => setTwo(!two)}>{two ? justOne : twins}</button>

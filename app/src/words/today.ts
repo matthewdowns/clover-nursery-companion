@@ -27,6 +27,7 @@ export interface Say {
 }
 const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces: [piece], ago: false, big: inWords([piece]), more, time: true })
 
+export const rightNow: Piece = { n: 'Just now', unit: '' }
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
@@ -66,7 +67,7 @@ export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
   if (minutes === undefined) return timed('Fed', whenPiece(one.at, now, local), brief)
   // It counts from the start, so the times say so.
   return {
-    lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
+    lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
   }
 }
 
@@ -84,7 +85,7 @@ export function sleepSentence({ log, now, local }: Here): Say {
   if (from !== undefined) {
     const minutes = minutesBetween(from, now)
     return {
-      lead: one ? 'Asleep' : 'Awake', pieces: lengthPieces(minutes), ago: false, big: minutes ? long(minutes) : 'Just now', more: `Since ${when(from, now, local)}`, time: false,
+      lead: one ? 'Asleep' : 'Awake', pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: false, big: minutes ? long(minutes) : 'Just now', more: `Since ${when(from, now, local)}`, time: false,
     }
   }
   const woke = awakeSince(log, now)
@@ -138,9 +139,9 @@ function lastTile(name: string, one: Entry | undefined, { now, local }: Here): T
     const piece = whenPiece(one.at, now, local)
     return { name, pieces: [piece], ago: false, words: inWords([piece]) }
   }
-  return { name, pieces: minutes ? lengthPieces(minutes) : [{ n: 'Now', unit: '' }], ago: minutes > 0, words: ago(minutes) }
+  return { name, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, words: ago(minutes) }
 }
-const goingOn = (name: string, minutes: number): Tile => ({ name, pieces: lengthPieces(minutes), ago: false, words: long(minutes) })
+const goingOn = (name: string, minutes: number): Tile => ({ name, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: false, words: minutes ? long(minutes) : 'Just now' })
 
 export const diaperTile = (here: Here) => lastTile('Diaper', diaperToTell(here), here)
 
@@ -205,7 +206,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const last = otherSide(next)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last: ${last}`, short: `Feed ${next}`, brief: `Feed ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last: ${last}`, short: sideWords[next], brief: sideWords[next] },
     beside: [last === 'left' ? left : right, bottle],
   }
 }
@@ -224,7 +225,7 @@ export const who = (child: Child | undefined, now: number, local: Local, paused 
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
 
-export const flowersOn = 'flowers on'
+export const flowersOn = 'lights on'
 // Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
 export function room(heard: Now | null, now: number, local: Local, atNight = false): Corner | undefined {
   if (!heard?.room) return undefined

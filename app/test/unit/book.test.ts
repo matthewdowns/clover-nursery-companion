@@ -245,8 +245,8 @@ test('each month of a year has a sky of its own, and the next year begins again'
 // ---- Words ----
 
 test('months have a number', () => {
-  assert.equal(monthTitle(3, 'Wren'), 'Month 3')
-  assert.deepEqual([monthTitle(0, 'Wren'), monthTitle(0, '')], ['Before Wren', 'Before birth'])
+  assert.equal(monthTitle(3), 'Month 3')
+  assert.equal(monthTitle(0), 'Before birth')
 })
 
 test('from when to when', () => {
@@ -280,7 +280,7 @@ test('the first page, the cover and the names of files', () => {
   assert.equal(came('', 'Monday, October 5, 2026', ''), 'Born on Monday, October 5, 2026')
   assert.equal(dedicationHint('Wren', 'Ash'), 'For Wren, from Ash')
   assert.equal(dedicationHint('', 'Ash'), '')
-  assert.equal(stamped(''), 'Cover: the first full day')
+  assert.equal(stamped(''), 'The cover shows the first full day.')
   assert.equal(posterOf('Wren', 'The third month', 'Since December 5, 2026'), 'Wren, The third month, Since December 5, 2026, as a picture')
   assert.equal(fileName('Wren', 'The third month'), 'Wren, the third month.jpg')
   assert.equal(fileName('', 'Rain / no: rain?'), 'rain no rain.jpg')

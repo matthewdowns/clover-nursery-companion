@@ -13,7 +13,7 @@ export const forAll = (count: number) => (count > 2 ? 'All' : 'Both')
 export const forOne = (what: string, name: string) => (name ? `${what} for ${name}` : what)
 export const aBaby = 'a baby' // Where it could be either of them
 export const whoseIsIt = 'Baby'
-export const whomToSee = 'Child'
+export const whomToSee = 'Baby'
 
 // Each had a feed or a sleep going, and they had been mixed up.
 export const theyTraded = (one: string, other: string, asleep: boolean) => `Swapped ${asleep ? 'sleeps' : 'feeds'}: ${one} and ${other}`
@@ -21,7 +21,7 @@ export const eachHad = (amount: string) => `${amount} each`
 
 // ---- Another child ----
 
-export const another = 'Add a child'
+export const another = 'Add child'
 export const addThem = (name: string) => `Add ${name || 'child'}`
 export const nameIs = 'Name'
 export const theyAre = { here: 'Born', waiting: 'Expecting' }
@@ -32,4 +32,4 @@ export const noDayYet = 'Choose a date'
 export const tellApart = 'How to tell them apart'
 export const markOf = (name: string) => `${name}`
 export const markHints = ['Green hat', 'Yellow hat']
-export const markNote = 'Helpers see this next to the name.'
+export const markNote = 'Helpers see this next to the name'

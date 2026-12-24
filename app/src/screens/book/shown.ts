@@ -1,6 +1,6 @@
 // What a picture can show: a month by its number, the first year, or a single day by its date
 import { useMemo } from 'preact/hooks'
-import { child, local } from '../../state.ts'
+import { local } from '../../state.ts'
 import { book, dates, monthTitle } from '../../words/book.ts'
 import { fullDate, monthDay } from '../../words/time.ts'
 import { numberOf } from '../days/calendar.ts'
@@ -36,7 +36,7 @@ export function showing(what: string): Shows | undefined {
   }
   const month = monthAt(Number(what))
   if (!month?.n) return undefined
-  return { title: monthTitle(month.n, child.value?.name ?? ''), dates: datesOf(month), parts: [month], number: what, rows: month.over ? 0 : month.to - month.from, month: month.n }
+  return { title: monthTitle(month.n), dates: datesOf(month), parts: [month], number: what, rows: month.over ? 0 : month.to - month.from, month: month.n }
 }
 
 export function platedOf({ number, rows, month }: Omit<Shows, 'title' | 'dates' | 'parts'>, found: readonly Stretch[]): Plated {

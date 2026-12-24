@@ -171,7 +171,7 @@ test('nothing about medicine gives advice', () => {
   for (const words of said) assert.doesNotMatch(words, never)
   assert.equal(plain(care.sameDose({ at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged this at 2:10 pm. Is this the same dose?')
   assert.equal(care.sameDose({ at: now, sure: false }, 'you', us), 'You logged this. Is this the same dose?')
-  assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'Clover is offline. Entries from other phones since 1:15 pm may not show.')
+  assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'Clover is offline. Some entries after 1:15 pm may be missing.')
 })
 
 // ---- Temperature ----
@@ -212,7 +212,7 @@ test('a day nobody wrote down is left out and said, never counted as zero', () =
   assert.deepEqual([three!.days, seven!.days], [2, 5])
   assert.deepEqual([three!.feeds, three!.wet, seven!.feeds, seven!.wet], [8, 5, 8, 5])
   assert.deepEqual(notes.left, [{ of: 1, why: 'both' }, { of: 1, why: 'diapers' }])
-  assert.deepEqual(care.footnotes(notes), ['1 day has no feeds or diapers logged, so it isn’t counted.', '1 day has no diapers logged, so it isn’t counted.'])
+  assert.deepEqual(care.footnotes(notes), ['1 day has no feeds or diapers logged, so it isn’t counted', '1 day has no diapers logged, so it isn’t counted'])
   // A family that never logs diapers doesn't lose its days for that.
   assert.equal(count(household(10, (_, what) => what === 'diapers')).counted[1]!.days, 7)
 })
@@ -243,8 +243,8 @@ test('what the numbers can’t say by themselves is said below them', () => {
   assert.deepEqual(notes, { milk: [{ way: 'bottle', carried: 1, noAmount: 1 }, { way: 'tube', carried: 0, noAmount: 0 }], noKind: 2, joined: 1, left: [] })
   assert.equal(counted[0]!.feeds, (24 + 2) / 3)
   assert.deepEqual(care.footnotes(notes), [
-    '1 bottle amount was copied from the previous bottle.', '1 bottle has no amount.', '2 diapers have no type.',
-    '1 feed began within half an hour of the one before and counts as part of it.',
+    '1 bottle amount was copied from the previous bottle', '1 bottle has no amount', '2 diapers have no type',
+    '1 feed started within 30 minutes of the previous feed and counts as part of it',
   ])
 })
 
@@ -253,7 +253,7 @@ test('milk by tube is never called a bottle', () => {
   const more = [entry('tube', back, { ml: 60 }, { assumed: ['ml'] } as never), entry('tube', back + 4 * hour, {})]
   const { counted: [three], notes } = count([...household(10), ...more].sort((a, b) => a.at - b.at))
   assert.deepEqual([three!.bottle, three!.tube], [800, 20])
-  assert.deepEqual(care.footnotes(notes), ['1 tube feed amount was copied from the previous tube feed.', '1 tube feed has no amount.'])
+  assert.deepEqual(care.footnotes(notes), ['1 tube feed amount was copied from the previous tube feed', '1 tube feed has no amount'])
 })
 
 test('medicines are written out with their times, and never added up', () => {

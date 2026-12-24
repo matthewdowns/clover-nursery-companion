@@ -1,7 +1,7 @@
-// What someone sees first: the greeting, the three facts and the buttons
+// What someone sees first: the three facts and the buttons
 import { computed } from '@preact/signals'
-import { baby, clover, here, local, look, me, nameOf, noFeeds, now, off, roomNow, said } from '../../state.ts'
-import { closing, factsOf, greeting, type Fact } from '../../words/helper.ts'
+import { baby, clover, here, local, look, noFeeds, now, off, roomNow, said } from '../../state.ts'
+import { closing, factsOf, helper, type Fact } from '../../words/helper.ts'
 import type { Corner } from '../../words/today.ts'
 import { FeedButtons } from '../today/dock.tsx'
 import { Slot } from '../today/slot.tsx'
@@ -9,13 +9,8 @@ import { changes, naps, others, type Key } from './keys.ts'
 import { clover as leaves, ridges, useFacts } from './pictures.ts'
 
 export const facts = said(() => factsOf(here.value, off.value))
-export const name = computed(() => nameOf(me.value))
 
-// A long name gets smaller letters, so that everything under it stays where it is.
-export function Greeting() {
-  const words = greeting(name.value)
-  return <h1 style={{ '--letters': words.length }}><span>{words}</span></h1>
-}
+export const Title = () => <h1><span>{helper.title}</span></h1>
 
 const Side = ({ bold, rest }: Corner) => <span>{bold && <b>{bold}</b>} {rest}</span>
 
@@ -55,7 +50,7 @@ export function Hero() {
   return (
     <section class="hero">
       <canvas ref={canvas} aria-hidden="true" />
-      <Greeting />
+      <Title />
       <ul class="glance">
         {facts.value.map((one) => (
           <li key={one.is} class={one.is}>

@@ -14,7 +14,7 @@ export interface Ridge {
 interface RidgesScene {
   w: number
   h: number
-  words: { right: number; bottom: number } // The greeting, which the sun stays clear of
+  words: { right: number; bottom: number } // The page's title, which the sun stays clear of
   ground: number // where the land ends
   hour: number
   night: number
@@ -39,7 +39,7 @@ const lands = [
 ] as const
 const crestOf = (s: RidgesScene, i: number) => {
   const one = s.ridges[i]!
-  // After a long greeting, the first hill stays below it.
+  // The first hill stays below the title.
   const most = !i && s.words.right > s.w * edge ? Math.max(0, one.y - s.words.bottom) / 44 : 2
   const k = Math.min(most, clamp((s.ridges[1]?.y ?? s.ground) - s.ridges[0]!.y, 60, 170) / 100) * smooth(s.rise * 1.5 - i * 0.2) * one.high
   return (x: number) => one.y - lands[i % 3]!.reduce((all, [middle, wide, high]) => all + high * Math.exp(-0.5 * ((x / s.w - middle) / wide) ** 2), 0) * k
@@ -92,7 +92,7 @@ function lights(ctx: Ctx, s: RidgesScene, i: number, bright: string, core: strin
   ctx.globalAlpha = 1
 }
 
-// Between the greeting and the lights, if there's room
+// Between the title and the lights, if there's room
 function moon(ctx: Ctx, s: RidgesScene, tone: string, halo = 0) {
   const x = Math.max(s.words.right + 46, s.w * 0.55)
   if (x > s.w * edge) return
@@ -106,7 +106,7 @@ function byDay(ctx: Ctx, s: RidgesScene) {
   skyOf(ctx, { w: s.w, h: s.h, words: s.words.bottom, base: s.full ? Math.max(first, s.words.bottom / 0.74) : first }, p.sky)
   const most = s.full ? 0.12 : undefined
 
-  // The sun rises from the valley. After a long greeting it stays low, and shows half.
+  // The sun rises from the valley. Below a tall title it stays low, and shows half.
   const up = clamp((s.hour - sunUp) / (sunDown - sunUp), -0.1, 1.1)
   const r = 23
   const beside = Math.max(s.w * lerp(0.42, 0.56, up), s.words.right + r + 14)

@@ -1,7 +1,7 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
 import { nameWith, several } from '../../children.ts'
-import { clover, items, may, me, people } from '../../state.ts'
+import { clover, items, may } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
@@ -18,13 +18,12 @@ interface Marked {
   set: (mark: 'question' | 'pinned', on: boolean) => void
 }
 export function Marks({ question = false, pinned = false, set }: Marked) {
-  const others = people.value.filter((one) => one.number !== me.value)
   return (
     <div class="chips">
       <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="star" size={20} />{note.doctor}</button>
       {/* A helper has no Today to pin it to. */}
       {!may.value && (
-        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{note.pin(others.length === 1 ? others[0]!.name : '')}</button>
+        <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={20} />{note.pin}</button>
       )}
     </div>
   )

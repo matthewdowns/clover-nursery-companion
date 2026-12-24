@@ -131,7 +131,7 @@ export function OnDay({ at, onChange, birth = false }: { at: number | undefined;
   ]
   return (
     <>
-      <Choice<Which> title={words.whenTitle} value={which} options={options} onChange={pick} />
+      <Choice<Which> title={words.whichDay} value={which} options={options} onChange={pick} />
       {which === 'other' && <Field name={words.whichDay} type="date" value={dateOf(at ?? now.value)} onSave={choose} />}
     </>
   )

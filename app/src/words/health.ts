@@ -101,7 +101,7 @@ const everywhere = {
 // ---- Numbers ----
 
 const emergencyUs: Line = { name: 'Call 911', number: '911', from: us.fever }
-const poisonHelp: Line = { name: 'Poison Help', number: '1-800-222-1222', note: 'Free, day and night', from: us.poison }
+const poisonHelp: Line = { name: 'Poison Help', number: '1-800-222-1222', note: 'Free, 24/7', from: us.poison }
 const emergencyUk: Line = { name: 'Call 999', number: '999', from: uk.urgent }
 // The same country code, but NHS 111 doesn't answer in Northern Ireland.
 const nhs111: Line = { name: 'Call 111', number: '111', note: 'In Northern Ireland, your GP out of hours', from: uk.outOfHours }
@@ -110,16 +110,16 @@ const nhs111: Line = { name: 'Call 111', number: '111', note: 'In Northern Irela
 export function helplines(country: Country): readonly Line[] {
   if (country === 'US') {
     return [
-      { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Call or text, free, day and night', from: us.depression },
-      { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Call or text, free, day and night', from: us.lifeline },
+      { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Call or text, free, 24/7', from: us.depression },
+      { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Call or text, free, 24/7', from: us.lifeline },
       { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Call, or text “Help”, 8 am to 11 pm Eastern', from: us.psi },
     ]
   }
   if (country === 'GB') {
     return [
-      { name: 'Samaritans', number: '116 123', note: 'Free, day and night', from: uk.samaritans },
+      { name: 'Samaritans', number: '116 123', note: 'Free, 24/7', from: uk.samaritans },
       { name: 'Cry-sis', number: '0800 448 0737', note: 'For crying babies, free, 9 am to 10 pm', from: uk.crying },
-      { name: 'NHS 111', number: '111', note: 'Free, day and night. Choose the mental health option', from: uk.urgentMind },
+      { name: 'NHS 111', number: '111', note: 'Free, 24/7. Choose the mental health option.', from: uk.urgentMind },
     ]
   }
   return [{ name: 'Find a helpline in your country', url: 'https://findahelpline.com', note: 'findahelpline.com', from: everywhere.helplines }]
@@ -281,7 +281,7 @@ export function hardNow(country: Country, name: string, two = false): Hard {
   }
   return {
     steps: [`Put ${baby} down on their back in ${two ? 'their own' : 'the'} crib, with nothing else in it.`, 'Leave the room.', 'Take 10 or 15 minutes.'],
-    after: ['It’s normal to feel upset, frustrated or even angry.', `Not calm yet? Look in on ${them}, and take a little longer.`, 'However hard it gets, never shake a baby.'],
+    after: ['It’s normal to feel upset, frustrated or even angry.', `If you’re still upset, check on ${them}, then take another break.`, 'However hard it gets, never shake a baby.'],
     danger: tie(`If you might hurt yourself or ${one}, call ${emergencies} now.`),
     from: country === 'US' ? [us.calming, us.mood, us.lifeline] : [us.calming, us.mood],
   }
@@ -353,7 +353,7 @@ const factsUk = (baby: string): readonly Fact[] => [
 
 const titles: Record<About, readonly [us: string, uk: string]> = {
   milk: ['Milk', 'Milk'], diapers: ['Diapers', 'Nappies'], weight: ['Weight', 'Weight'], skin: ['Skin', 'Skin'],
-  cord: ['The cord', 'The cord'], test: ['The first checkup', 'The heel prick test'], you: ['You', 'You'],
+  cord: ['Umbilical cord', 'Umbilical cord'], test: ['First checkup', 'Heel prick test'], you: ['Your health', 'Your health'],
 }
 
 export interface Expected {
@@ -379,7 +379,7 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
     day >= from && day <= to && (!way || feeds === way || feeds === 'both' || feeds === 'see') && (about !== 'test' || inUk || country === 'US')
   const facts = (inUk ? factsUk : factsUs)(baby).filter(fits)
   const call = inUk
-    ? told('Worried, or not sure? Call your midwife or 111, day or night.', [uk.newborn, uk.urgent], [
+    ? told('If you’re worried or not sure, call your midwife or 111, day or night.', [uk.newborn, uk.urgent], [
       'Call 999 or go to A&E for 38 °C or higher, under 36 °C, trouble breathing or grunting, blue, grey or blotchy skin, a weak or high-pitched cry, no pee in the past 12 hours, or if they’re hard to wake.',
     ], [nhs111, emergencyUk])
     : told(`If how ${baby} looks or acts isn’t normal, call the doctor now, day or night.`, [us.newborn, us.firstWeek], [
@@ -387,7 +387,7 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
       `Can’t be woken, not moving or very weak, grunting with each breath, or bluish lips, tongue or face: ${emergency(country)}.`,
     ], country === 'US' ? [emergencyUs] : [])
   return {
-    ...(early ? { early: `This is about babies born on time. For ${baby}, what your care team says comes first.` } : {}),
+    ...(early ? { early: `This applies to babies born at term. For ${baby}, follow your care team’s advice.` } : {}),
     parts: [...new Set(facts.map((one) => one.about))].map((about) => ({
       title: titles[about][inUk ? 1 : 0], words: tie(facts.filter((one) => one.about === about).map((one) => one.words).join(' ')),
     })),

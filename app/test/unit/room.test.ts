@@ -48,7 +48,7 @@ test('what people read decides whether it’s outside their band, not what’s b
 test('it never says that the air is fresh without knowing', () => {
   assert.equal(say({ co2Ppm: warming }).big, '71 °F')
   assert.equal(say({ co2Ppm: { value: 700, quality: 'reduced', age: 3 } }).big, '71 °F')
-  assert.deepEqual(say({ temperatureC: { value: 21.6, quality: 'reduced', age: 3 } }), { big: 'Fresh air\nAbout 71 °F', more: 'Readings may be less accurate right now.' })
+  assert.deepEqual(say({ temperatureC: { value: 21.6, quality: 'reduced', age: 3 } }), { big: 'Fresh air\nAbout 71 °F', more: 'Readings may be less accurate right now' })
 })
 
 test('a sensor that wakes up, stops or was never there each has its own sentence', () => {
@@ -169,12 +169,12 @@ test('the title is what the flowers are set to', () => {
   assert.equal(lampSay({ left: flower({ scene: 'night', level: 16 }), right: flower({ scene: 'night', level: 16 }) }), 'Night light at 16%')
   assert.equal(lampSay({ left: flower(), right: off }), 'Left 40%, right off')
   assert.deepEqual([lampSay({ left: off }), lampSay({ left: flower() })], ['Off', 'On at 40%'])
-  assert.deepEqual([15, 60].map(timeSay), ['15 min', '1 hour'])
+  assert.deepEqual([15, 60].map(timeSay), ['15 min', '1 h'])
 })
 
 test('it says why a flower shows less than it’s set to, and nothing when it doesn’t', () => {
   assert.equal(limitSay(lights(flower(), flower())), '')
-  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Dimmed for the night to 18%')
+  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Dimmed to 18% for quiet hours')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'Maximum brightness')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'Limited by the charger')
   assert.equal(limitSay(lights(off, off, 'night')), '')

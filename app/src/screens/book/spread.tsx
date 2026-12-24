@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { skyBehind } from '../../look/range.ts'
-import { child, clover, local, nameOf } from '../../state.ts'
+import { clover, local, nameOf } from '../../state.ts'
 import { holder, Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import * as words from '../../words/book.ts'
@@ -101,7 +101,7 @@ export function EarlySpread({ month }: { month: Month }) {
   if (isEmpty(insideOf(month))) return null
   return (
     <section class="spread">
-      <div class="plate"><header><h2><button onClick={() => open('month/0')}>{words.monthTitle(0, child.value?.name ?? '')}</button></h2></header></div>
+      <div class="plate"><header><h2><button onClick={() => open('month/0')}>{words.monthTitle(0)}</button></h2></header></div>
       <Keeps month={month} />
     </section>
   )

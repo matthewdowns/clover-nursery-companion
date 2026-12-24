@@ -4,7 +4,7 @@ import { lower, upper } from './entries.ts'
 import { fullDate, monthDay, type Local } from './time.ts'
 
 // 0 is everything from before they came.
-export const monthTitle = (n: number, name: string) => (n ? `Month ${n}` : `Before ${name || 'birth'}`)
+export const monthTitle = (n: number) => (n ? `Month ${n}` : 'Before birth')
 
 // "October 5 to November 4, 2026", from the first moment to the last one
 export function dates(from: number, to: number | undefined, local: Local): string {
@@ -37,41 +37,41 @@ export function gladly({ baths, own, foods }: Glad): string {
 export const photosElsewhere = (n: number, name: string) => `${n} more ${n > 1 ? 'photos' : 'photo'} on ${name ? `${name}\u2019s phone` : 'another phone'}`
 
 export const lineFor = (n: number) => (n ? `Note for month ${n}` : '')
-export const closingLine = (n: number) => `Add a note for month ${n}?`
+export const closingLine = (n: number) => `Add a note for month ${n}`
 export const came = (name: string, day: string, time: string) => `${name ? `${name} was born` : 'Born'} on ${day}${time && ` at ${time}`}`
 export const drawing = (n: number, all: number) => `Preparing page ${n} of ${all}`
 export const posterOf = (name: string, title: string, when: string) => `${[name, title, when].filter(Boolean).join(', ')}, as a picture`
 export const fileName = (name: string, title: string) => `${[name, lower(title)].filter(Boolean).join(', ').replace(/[^\p{L}\p{N},'\u2019-]+/gu, ' ').slice(0, 80).trim()}.jpg`
 export const dedicationHint = (name: string, from: string) => (name && from ? `For ${name}, from ${from}` : '')
-export const stamped = (name: string) => `Cover: ${name ? `${name}\u2019s` : 'the'} first full day`
+export const stamped = (name: string) => `The cover shows ${name ? `${name}\u2019s` : 'the'} first full day.`
 
 export const book = {
-  of: (name: string) => (name ? `${name}\u2019s Book` : 'The Book'),
+  of: (name: string) => (name ? `${name}\u2019s baby book` : 'Baby book'),
   baby: 'Baby',
   dedicate: 'Add a dedication',
   dedication: 'Dedication',
-  resting: 'The Book is hidden while Clover is paused.',
-  waiting: 'The Book starts on the birth date.',
-  away: 'Clover is offline. Some of this isn\u2019t on this phone.',
+  resting: 'The baby book is hidden while Clover is paused',
+  waiting: 'The baby book starts on the birth date',
+  away: 'Clover is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
   year: 'First year',
   yearNote: 'All days on one page',
-  printed: 'Printed Book',
+  printed: 'Printed baby book',
   printedNote: 'All pages, with space for photos',
 
   write: 'Add note',
   notNow: 'Not now',
 
-  printAll: 'Print the Book',
+  printAll: 'Print baby book',
   printedAbout: 'Title page, birth details, every month, growth, and blank pages for notes. A4 or US Letter.',
-  noPrinter: 'No printer listed? Open Clover in Safari and print from there.',
-  blanks: ['Where', 'Who was there', 'The weather', 'How the name was found'],
+  noPrinter: 'If no printer is listed, open Clover in Safari and print from there',
+  blanks: ['Where', 'People present', 'Weather', 'How we chose the name'],
   grown: 'Growth',
   signed: 'With love from',
 
   another: 'Add another',
   onIt: 'On this page',
-  add: 'Add to Book',
+  add: 'Add to baby book',
   aFirst: 'Milestone',
   aPhoto: 'Photo',
   aDay: 'Day',
@@ -81,14 +81,14 @@ export const book = {
 
   save: 'Save picture',
   printIt: 'Print',
-  hold: 'To save it to your photos, press and hold the picture.',
+  hold: 'To save it to your photos, press and hold the picture',
   nothing: 'No entries',
 
-  keepDay: 'Save a day',
-  keep: 'Add this day to the Book',
-  inIt: 'In the Book',
+  keepDay: 'Add day',
+  keep: 'Add to baby book',
+  inIt: 'In baby book',
   oneLine: 'Caption',
-  takeAway: 'Remove from the Book',
+  takeAway: 'Remove from baby book',
 }
 
 // How to read the pictures, for whoever wasn't there
