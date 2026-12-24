@@ -5,16 +5,15 @@ import type { Entry } from '../../core/index.ts'
 import type { Drawn } from '../../day/drawn.ts'
 import { clamp } from '../../look/day.ts'
 import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, told } from '../../state.ts'
-import { Unseen } from '../../ui/kit.tsx'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { keys, mainName, type Tile } from '../../words/today.ts'
+import { keys, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
-import { Baby, Over, Room } from './corners.tsx'
-import { below, feeds, press } from './dock.tsx'
-import { LookBack } from './picture.tsx'
+import { Baby, Began, Over, Room } from './corners.tsx'
+import { Around, below, feeds, press } from './dock.tsx'
+import { Key, LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
 import { WaitingButtons } from './waiting.tsx'
@@ -42,7 +41,7 @@ function useFit(shape: string) {
 }
 
 // The widest of these, and never less than an hour and some minutes
-const hourly: Piece[] = [{ n: '0', unit: 'h' }, { n: '00', unit: '' }]
+const hourly: Piece[] = [{ n: '0', unit: 'h' }, { n: '00', unit: 'min' }]
 const many = (all: Piece[]) => all.reduce((sum, one) => sum + one.n.length, all.length)
 const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one) > many(most) ? one : most), hourly)
 
@@ -65,8 +64,8 @@ export function Words({ words }: { words: string }) {
   return <div class="digits words" ref={box} aria-hidden="true"><p>{lines()}</p><p class="model">{lines()}</p></div>
 }
 
-// "1 h 02", without the last unit
-export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
+// "1 h 02 min", so that the digits don't move from one minute to the next
+export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { ...then, n: then.n.padStart(2, '0') }] : [first])
 
 // What a finger on the strip means: the feed whose mark is nearest, or that moment. `x` counts from where the strip begins.
 export function markAt({ feeds }: Drawn, x: number, wide: number) {
@@ -118,9 +117,10 @@ function Today() {
     <section aria-label={places.today} class={`page today ${['none', 'fewer'][below.value.length] ?? ''}`}>
       <Others />
       <section class={`block fed ${noFeeds.value ? 'none' : ''}`}>
-        <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h1>
+        <h1 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}><Began words={s.lead} /></h1>
         {s.pieces.length > 0 && <p class="detail">{s.brief ?? s.more}</p>}
         {!s.time && <Baby />}
+        <Key />
         <Over of={told.value} />
         <LookBack hours={(dx) => (-dx / wide()) * furthest} near={near}>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
@@ -128,8 +128,8 @@ function Today() {
         </LookBack>
         {!noFeeds.value && (
           <div class="buttons">
-            <button class="main" onClick={() => press(main.act, true)}>{main.short ? <><Unseen>{main.name}, </Unseen>{main.short}</> : mainName(main)}</button>
-            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}>{one.short ?? one.name}</button>)}
+            <button class="main" onClick={() => press(main.act, true)}>{main.line ?? main.name}</button>
+            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}><Around of={one} />{one.small && <small aria-hidden="true">{one.small}</small>}</button>)}
           </div>
         )}
       </section>

@@ -9,6 +9,9 @@
 .health .calls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .health .calls:first-child { margin-top: 0; }
 .health .calls > * { flex: 1 1 auto; width: auto; padding-inline: 14px; background: var(--sheet); }
+.any { display: grid; gap: 7px; }
+.any li { position: relative; padding-left: 1.15em; }
+.any li::before { content: ''; position: absolute; left: .2em; top: calc(11.5 * var(--px) - 3px); width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
 .calls .call { text-wrap: balance; } /* With "pretty", as around it, Safari would break a phone number that just fits. */
 .calls small { white-space: pre-line; }
 .sleepy .calls > * { flex-basis: 100%; }
@@ -41,7 +44,7 @@
   --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); --sheet-soft: color-mix(in srgb, var(--diapers-ink) 88%, var(--diapers)); --line: color-mix(in srgb, var(--diapers-ink) 13%, var(--diapers));
   --chief: var(--diapers-ink); --chief-ink: var(--diapers); --focus: var(--diapers-ink);
 }
-[data-look=blocks]:not([data-time=night]) .sheet:not(.expect, .sleepy) .health {
+[data-look=blocks]:not([data-time=night]) .sheet:not(.expect, .sleepy, .urgent) .health {
   --sheet-ink: var(--air-ink); --line: color-mix(in srgb, var(--air-ink) 9%, var(--air)); background: var(--air); color: var(--air-ink);
 }
 :is([data-look=bloom], [data-look=blocks]) .care .given { --little: .52em; --little-space: 0; }
@@ -269,6 +272,17 @@
 .sheet:is(.hard, .helplines) .calls .call { justify-content: flex-start; padding-left: 24px; gap: 14px; text-align: left; }
 .care.hard .danger { padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .care.hard .calm, .care.hard > .body > .from { padding: 0 10px; }
+/* When to call: the signs that can't wait come first, and stand out the most. */
+.care.urgent .body > * + .health, .care.urgent .body > .calls { margin-top: 12px; }
+.care.urgent .health:first-of-type { background: var(--chief); color: var(--chief-ink); }
+.care.urgent .health:first-of-type .calls > * { background: var(--chief-ink); color: var(--chief); }
+[data-look=blocks]:not([data-time=night]) .care.urgent { --chief: var(--feeds); --chief-ink: var(--feeds-ink); }
+/* At night the button alone is bright. */
+[data-time=night] .care.urgent .health:first-of-type { background: color-mix(in srgb, var(--chief) 24%, var(--sheet)); color: var(--sheet-ink); }
+[data-time=night] .care.urgent .health:first-of-type .calls > * { background: var(--chief); color: var(--chief-ink); }
+.care.urgent .body > .calls { display: flex; flex-wrap: wrap; gap: 8px; }
+.care.urgent .body > .calls > * { flex: 1 1 auto; width: auto; }
+.care.urgent .body > .from { margin-top: 6px; padding: 0 10px; }
 /* What it's called matters less than what to do. */
 .sheet.hard h2 { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .care.hard .calm { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }

@@ -5,8 +5,19 @@
 .today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
 .today header .baby b + span { white-space: nowrap; }
-button.room:not(.lit) .flower { visibility: hidden; }
-button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
+.lighted { white-space: nowrap; }
+.lighted .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
+/* It stands where nothing else does, so it moves nothing as it comes. */
+.today header .lighted { position: absolute; right: 0; top: 100%; }
+:is([data-size=larger], [data-size=large]) .today { --lead: 91; }
+:is([data-size=larger], [data-size=large]) .began { display: none; } /* "Last feed" always fits on one line. */
+/* What's in the picture, where the names are as long as nobody touches it */
+.key { position: absolute; z-index: 1; display: flex; justify-content: center; gap: 0 1.2em; opacity: 0; transition: opacity .2s; pointer-events: none; font-weight: 600; font-size: clamp(13px, 4.2cqw, calc(16 * var(--px))); line-height: 1.4; white-space: nowrap; }
+.key.on { opacity: 1; }
+.key svg { width: 1em; height: 1em; margin-right: .4em; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.key :is([data-mark=dot], [data-mark=petal], [data-mark=bar]) { fill: currentColor; stroke: none; }
+.today .picture > header, .fed .baby { transition: opacity .2s; }
+:is(.picture, .fed):has(> .key.on) > :is(header, .baby) { opacity: 0; pointer-events: none; }
 .today header button::before { content: ''; position: absolute; inset: -13px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
@@ -29,7 +40,14 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .receipt b, .receipt small { display: block; text-wrap: balance; }
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
 .receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
+/* The dot between two of these is only there if they stand on one line: at the beginning of a line it's cut off. */
+.receipt small { margin-left: -.8em; clip-path: inset(0 0 0 .8em); }
+.receipt small > span { position: relative; display: inline-block; padding-left: .8em; }
+.receipt small i { position: absolute; left: 0; font-style: normal; white-space: pre; }
+@container slot (max-width: 345px) { .receipt .began-at { display: none; } }
+@container slot (max-width: 400px) { .receipt [data-act=less] .full, .receipt [data-act=more] .full { display: none; } .receipt [data-act=less] .tiny, .receipt [data-act=more] .tiny { display: inline; } }
 .receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
+.receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
 .receipt .round .icon { display: block; margin: auto; }
 .receipt > .icon { flex: none; }
@@ -45,7 +63,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 @container pane (max-width: 345px) and (min-height: 700px) { :is([data-time=night], [data-size=larger]) .feed small { display: none; } } /* On an upright tablet */
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
-[data-size=larger] :is(.receipt, .feed) .full { display: none; }
+:is([data-size=larger] .receipt, [data-size=larger] .feed, [data-size=large] .feed) .full { display: none; }
 [data-size=larger] :is(.receipt, .feed) .tiny { display: inline; }
 [data-size=larger] .receipt { gap: 4px; }
 [data-size=larger] .receipt:not(.fixable) :is(p, .about) { flex-basis: 25cqw; }
@@ -63,6 +81,8 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
   .today:has(> .olders) .receipt .tiny { display: inline; }
 }
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
+.most { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--most, 3); overflow: hidden; } /* All of a long note is one tap further. */
+.most .icon { display: inline; vertical-align: -.16em; margin-left: -1px; opacity: .8; }
 
 .dock { flex: none; display: grid; gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; }
 .feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
@@ -72,10 +92,13 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .text { min-width: 0; }
 .text b { display: block; font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.35px; }
 .text small { display: block; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); }
+.text .full > span { display: inline-block; } /* Why it's that one goes on a line of its own, unless there's room for all. */
 .side { position: relative; flex: none; min-width: 60px; min-height: max(var(--round), 50px); padding: 0 6px; display: grid; justify-items: center; align-content: center; gap: 2px; background: var(--side); color: var(--side-ink); font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); }
+.side > span:only-child { width: min-content; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); }
 .side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
 .running .side { min-width: 84px; }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
+.much { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); white-space: nowrap; }
 /* Two buttons get a little more room than one. */
 .tiles { display: grid; grid-template-columns: var(--left-tile, 1fr) var(--right-tile, 1fr); gap: var(--gap); --two: 1.22fr; }
 .tiles:has(> :first-child button + button) { --left-tile: var(--two); }

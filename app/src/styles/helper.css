@@ -49,6 +49,7 @@
 .helper .numbers .chief { background: var(--chief); color: var(--chief-ink); }
 .helper .numbers :is(b, small) { display: block; }
 .helper .numbers b { font-weight: 650; font-size: calc(23 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
+.helper .numbers .wide { min-height: 64px; border-radius: 32px; font-size: calc(19 * var(--px)); }
 .helper .numbers small { font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); font-variant-numeric: tabular-nums; }
 .helper .wrote > p { color: var(--sheet-soft); font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
 .helper .wrote ul { margin: 12px 0 0; }

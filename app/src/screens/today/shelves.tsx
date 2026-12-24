@@ -5,25 +5,28 @@ import type { Child } from '../../core/index.ts'
 import { forThem, numberInView, onLines, shelved, shelves, turnTo } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { family, hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
+import { choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
-import { feedKey, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
-import { keys } from '../../words/today.ts'
+import { fedLine, feedKey, isAgo, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
+import { feedToTell, keys, type Here } from '../../words/today.ts'
 import { Over } from './corners.tsx'
 import { type Below, below, belowOf, feedsOf, press, Sign } from './dock.tsx'
 
 // The whole of it turns the picture to them. For whoever is there already, each fact opens its entry instead.
-function Head({ one, inView, rows }: { one: Child; inView: boolean; rows: readonly Below[] }) {
+function Head({ one, inView, here, rows }: { one: Child; inView: boolean; here: Here; rows: readonly Below[] }) {
   const known = rows.filter(({ tile }) => tile.words)
+  const fed = noFeeds.value ? '' : fedLine(here)
   return (
     <div class="byname">
-      <button class="turn" aria-pressed={inView} aria-label={[nameFor(one), ...known.map(({ tile }) => latelyInFull(tile))].join(', ')} onClick={() => turnTo(one.number)} />
+      <button class="turn" aria-pressed={inView} aria-label={[nameFor(one), ...(fed ? [fed] : []), ...known.map(({ tile }) => latelyInFull(tile))].join(', ')} onClick={() => turnTo(one.number)} />
       <h2>{nameFor(one)}</h2>
+      {fed && <p class="fed"><span><span aria-hidden="true">{fed}</span>{inView && <Over of={feedToTell(here)} />}</span></p>}
       <p>
         {known.map(({ kind, tile, of }, i) => (
-          <span key={kind}><span aria-hidden="true">{lately(tile)}{i < known.length - 1 && ','}</span>{inView && <Over of={of} />}{' '}</span>
+          <span key={kind}><span aria-hidden="true">{lately(tile)}{isAgo(tile) && <span class="after"> ago</span>}{i < known.length - 1 && ','}</span>{inView && <Over of={of} />}{' '}</span>
         ))}
       </p>
       {!inView && <Icon name="later" size={20} />}
@@ -41,12 +44,12 @@ function Shelf({ one }: { one: Child }) {
   const rows = belowOf(here).filter(({ kind }) => !ofUsAll.has(kind))
   return (
     <section class={`shelf ${running ? 'lit' : ''}`} aria-label={name}>
-      <Head one={one} inView={number === numberInView.value} rows={rows} />
+      <Head one={one} inView={number === numberInView.value} here={here} rows={rows} />
       <div class="pair">
         {!noFeeds.value && (
           <button class="eat" onClick={forThem(number, () => press(main.act, true))}>
             <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}{key.small && ','}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && <Unseen> ago</Unseen>}</small></span>
+            <span class="does"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}{key.small && ','}</Unseen></b> <small>{key.small}</small></span>
           </button>
         )}
         {rows.flatMap(({ kind, tile, buttons }) => buttons.map(({ act, icon, press }) => (
@@ -84,8 +87,10 @@ const Ours = ({ one: { tile, buttons: [button] } }: { one: Below }) => (
 export const ours = computed(() => (shelved.value ? below.value.filter(({ kind }) => ofUsAll.has(kind)) : []))
 export const Lines = () => <>{onLines.value.map((one) => <Line key={one.id} one={one} />)}{ours.value.map((one) => <Ours key={one.kind} one={one} />)}</>
 
+// With a longer name, how long ago the feed was goes below it. In larger text, that's more than a small phone has room for.
+const high = () => choices.value.text === 'larger' && shelves.value.some((one) => nameFor(one).length > 9)
 export const Shelves = () => (
-  <div class="dock shelves">
+  <div class={`dock shelves ${high() ? 'high' : ''}`}>
     <Lines />
     {shelves.value.map((one) => <Shelf key={one.id} one={one} />)}
   </div>

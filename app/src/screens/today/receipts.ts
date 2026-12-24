@@ -1,10 +1,10 @@
 // What was just written down for each child, until the next entry. The slot shows it with its quick fixes.
-import { computed, effect, signal } from '@preact/signals'
-import { childrenOf, type Entry, type Receipt as Undoing, type WayToFeed } from '../../core/index.ts'
+import { computed, effect, signal, untracked } from '@preact/signals'
+import { childrenOf, partsBetween, type Entry, type Receipt as Undoing, type WayToFeed } from '../../core/index.ts'
 import { nameOfChild, numberInView, several, shelves } from '../../children.ts'
 import { canJoin } from '../../day/children.ts'
 import { isFamilys } from '../../day/log.ts'
-import { clover, local, logFor, now } from '../../state.ts'
+import { clover, local, logFor, me, now, people } from '../../state.ts'
 import { together } from '../../words/children.ts'
 import { receiptSay, type Did } from '../../words/receipt.ts'
 
@@ -17,6 +17,13 @@ export interface Receipt {
   asleep: boolean
   removed?: boolean
   taught?: Taught | undefined
+  steps?: readonly Step[] // What its buttons changed since. Undo takes back the last one.
+}
+// Three taps on "+½ oz" are one step.
+export interface Step {
+  what: string
+  undo: Undoing
+  asleep: boolean // As it was before
 }
 export interface Taught {
   was: WayToFeed
@@ -48,6 +55,7 @@ export const refusal = signal<{ words: string; made: number } | undefined>()
 export const asking = signal<{ at: number; of: number } | undefined>()
 
 export const running = () => performance.now()
+const older = (one: Receipt, seconds: number) => running() - one.made > seconds * 1000
 
 // Clover usually answers within a moment, so where an entry is kept is only said after that.
 const settled = signal(0)
@@ -65,6 +73,12 @@ export function tooFor(number: number): number | undefined {
   return shelves.value.find((other) => other.number !== number && canJoin(one.did, entry, logFor(other.number), now.value))?.number
 }
 
+// Just like it, a few minutes before, by the same person: a second one, or one tap too many
+const sameAgo = 600
+const hasTwin = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'diaper') && [...clover.entries.value.values()].some(({ entry: two }) =>
+  two.id !== one.id && two.kind === one.kind && !two.removed && two.at <= one.at && one.at - two.at < sameAgo && (two.by ?? me.value) === (one.by ?? me.value)
+  && childrenOf(two).some((n) => childrenOf(one).includes(n)) && (one.kind !== 'diaper' || two.kind !== 'diaper' || one.d.what === two.d.what))
+
 // `beside` where their name already stands right beside it
 export function wordsFor(number: number, beside = false) {
   const one = receipts.value.get(number)
@@ -74,11 +88,12 @@ export function wordsFor(number: number, beside = false) {
   const save = clover.entries.value.get(one.id)?.save
   const item = entry.kind === 'custom' ? clover.entries.value.get(entry.d.what ?? '')?.entry : undefined
   return receiptSay({
-    did: one.did, entry, removed: one.removed, asleep: one.asleep,
+    did: one.did, entry, removed: one.removed, asleep: one.asleep, undoes: one.steps?.length ? 'step' : !one.removed && partsBetween(one.undo.after, entry).length ? 'all' : undefined,
+    ...(hasTwin(entry) ? { another: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(people.value.flatMap(({ number, name }) => (number === me.value ? [] : name))) } : {}),
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 } : {}),
     ...(too ? { too: nameOfChild(too) } : {}),
-  }, local.value)
+  }, local.value, now.value)
 }
 export const receiptWords = computed(() => wordsFor(numberInSlot.value))
 
@@ -95,9 +110,28 @@ export const announced = computed(() => {
 // While one of its buttons is at work, a receipt stays.
 export const fixing = signal(false)
 
-// The receipt stays until the next entry, or until nobody has looked for ten minutes. It also goes when the other parent
-// stopped, went on with, took or removed what it's about, because then its buttons no longer fit.
+// After a minute it makes room for whatever else there is to say. A pinned note is there itself, a moment later.
+export const isNew = computed(() => {
+  void now.value
+  const one = receipt.value
+  const entry = receiptEntry.value
+  return !!one && !older(one, entry?.kind === 'note' && entry.d.pinned && !one.removed ? 6 : 60)
+})
+
+// The receipt stays until the next entry, and for ten minutes at most. It also goes when the other parent stopped, went on
+// with, took or removed what it's about, because then its buttons no longer fit.
 export function forgetReceipts() {
+  effect(() => {
+    void now.value
+    for (const [number, one] of receipts.peek()) if (older(one, 600)) leaveReceipt(number, undefined)
+  })
+  // Whoever turns to another child shouldn't find an old one there that looks as if it was just saved.
+  effect(() => {
+    void numberInView.value
+    untracked(() => {
+      for (const [number, one] of receipts.value) if (older(one, 60)) leaveReceipt(number, undefined)
+    })
+  })
   effect(() => {
     if (fixing.value) return
     for (const [number, one] of receipts.value) {

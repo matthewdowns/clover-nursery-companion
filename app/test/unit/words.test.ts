@@ -20,7 +20,7 @@ import {
   age, ago, clock, clockTime, correctedAge, fullAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
-  diaperTile, otherTile, feedSay, feedSentence, lookingBack, mainName, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
+  diaperTile, otherTile, feedSay, feedSentence, lookingBack, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { comingBack, notSaved, refused, wrong } from '../../src/words/trouble.ts'
 import { whole } from '../../src/ui/whole.ts'
@@ -265,9 +265,9 @@ test('while a feed runs, it says for how long and on which side', () => {
 test('after a feed, it says how long ago it began and what it was', () => {
   const fed = (one: Entry) => said(feedSentence(here([one])))
   const say = feedSentence(here([breast(now - 49 * minute, ['right', 14])]))
-  // It counts from the start, so the times come with it.
+  // It counts from the start, and says so.
   assert.deepEqual(say, {
-    lead: 'Fed', pieces: [{ n: '49', unit: 'min' }], ago: true, big: '49 min ago', more: '2:11 to 2:25 pm, right side', brief: 'Right side, 14 min', time: false,
+    lead: 'Last feed started', pieces: [{ n: '49', unit: 'min' }], ago: true, big: '49 min ago', more: '2:11 to 2:25 pm, right side', brief: 'Right side, 14 min', time: false,
   })
   assert.deepEqual(fed(entry('bottle', now - 20, { ml: 118.3 }, { by: 1 })), ['Fed', 'Just now', '4 oz bottle at 2:59 pm'])
   assert.deepEqual(fed(entry('bottle', now - 90 * minute, { ml: 118.3 }, { by: 2 })), ['Fed', '1 h 30 min ago', '4 oz bottle at 1:30 pm, by Ash'])
@@ -275,7 +275,7 @@ test('after a feed, it says how long ago it began and what it was', () => {
   assert.deepEqual(fed(entry('tube', now - 60, { ml: 59.1 })), ['Fed', '1 min ago', 'Tube, 2 oz at 2:59 pm'])
   assert.deepEqual(fed(entry('tube', now - 60)), ['Fed', '1 min ago', 'Tube at 2:59 pm'])
   assert.deepEqual(fed(entry('breast', now - 60)), ['Fed', '1 min ago', '2:59 pm, breast'])
-  assert.deepEqual(fed(breast(now - hour, ['left', 10], ['right', 12])), ['Fed', '1 h ago', '2:00 to 2:22 pm, left then right'])
+  assert.deepEqual(fed(breast(now - hour, ['left', 10], ['right', 12])), ['Last feed started', '1 h ago', '2:00 to 2:22 pm, left then right'])
   assert.equal(feedWords(breast(now - hour, ['left', 10], ['right', 12]), now, us), 'Left then right, 22 min')
   assert.equal(feedWords(breast(now - hour, ['right', 10], ['left', 4], ['right', 2]), now, us), 'Both sides, 16 min')
   assert.equal(feedWords(breast(now, ['left', 0]), now, us), 'Left side, 1 min')
@@ -283,7 +283,7 @@ test('after a feed, it says how long ago it began and what it was', () => {
 
 test('a feed more than a day ago has its day, and not how long ago it was', () => {
   const say = feedSentence(here([breast(now - 25 * hour, ['right', 14])]))
-  assert.deepEqual(say, { lead: 'Fed', pieces: [{ n: 'Mon 2:00', unit: 'pm' }], ago: false, big: 'Mon 2:00 pm', more: 'Right side, 14 min', time: true })
+  assert.deepEqual(say, { lead: 'Last feed started', pieces: [{ n: 'Mon 2:00', unit: 'pm' }], ago: false, big: 'Mon 2:00 pm', more: 'Right side, 14 min', time: true })
   assert.equal(feedSentence(here([entry('bottle', now - day + minute)])).big, '23 h 59 min ago')
 })
 
@@ -389,41 +389,54 @@ test('the sleep tile counts while they sleep and while they are awake, unless no
 test('the feed button says what one tap does, for each way of feeding', () => {
   const button = (feeds: WayToFeed, ...entries: Entry[]) => {
     const { main, beside, running } = feedSay(here(entries), { feeds })
-    return [main.act, mainName(main), main.small, beside.map((one) => one.name).join(' '), running]
+    return [main.act, main.name, [main.small, main.why].filter(Boolean).join(', '), beside.map((one) => [one.small, one.name].filter(Boolean).join(' ')).join(', '), running]
   }
   const right = breast(now - 3 * hour, ['left', 10], ['right', 12])
   for (const feeds of ['breast', 'both'] as const) {
-    assert.deepEqual(button(feeds), ['side', 'Feed', 'Left or right', 'Bottle', false])
-    assert.deepEqual(button(feeds, right), ['right', 'Feed, right side', 'Last: left', 'Left Bottle', false])
-    assert.deepEqual(button(feeds, breast(now - 3 * hour, ['left', 10])), ['right', 'Feed, right side', 'Last: left', 'Left Bottle', false])
-    assert.deepEqual(button(feeds, breast(now - 13 * hour, ['left', 10])), ['side', 'Feed', 'Left or right', 'Bottle', false])
+    assert.deepEqual(button(feeds), ['side', 'Start feed', 'Left or right', 'Bottle', false])
+    assert.deepEqual(button(feeds, right), ['right', 'Start feed', 'Right side, last started left', 'Left, Bottle', false])
+    assert.deepEqual(button(feeds, breast(now - 3 * hour, ['left', 10])), ['right', 'Start feed', 'Right side, last was left', 'Left, Bottle', false])
+    assert.deepEqual(button(feeds, breast(now - 13 * hour, ['left', 10])), ['side', 'Start feed', 'Left or right', 'Bottle', false])
   }
-  assert.deepEqual(button('bottle'), ['bottle', 'Bottle', undefined, '', false])
-  assert.deepEqual(button('bottle', entry('bottle', now - 3 * hour, { ml: 118.3 })), ['bottle', 'Bottle, 4 oz', 'Same as last', 'Amount', false])
-  assert.deepEqual(button('bottle', entry('bottle', now - 3 * hour)), ['bottle', 'Bottle', undefined, '', false])
-  assert.deepEqual(button('tube'), ['tube', 'Tube', undefined, 'Bottle', false])
-  assert.deepEqual(button('tube', entry('tube', now - 3 * hour, { ml: 59.1 })), ['tube', 'Tube, 2 oz', 'Same as last', 'Amount Bottle', false])
-  assert.deepEqual(button('see'), ['ask', 'Feed', undefined, '', false])
-  assert.deepEqual(button('see', right), ['ask', 'Feed', undefined, '', false])
-  // Blocks has less room.
-  const short = (one: Entry) => {
-    const { main, beside } = feedSay(here([one]), { feeds: 'both' })
-    return [main, ...beside].map((two) => two.short ?? two.name)
-  }
-  assert.deepEqual([short(right), short(running('left', 12))], [['Right side', 'Left', 'Bottle'], ['Stop', 'Switch side']])
+  const [bottle, tube] = [entry('bottle', now - 3 * hour, { ml: 118.3 }), entry('tube', now - 3 * hour, { ml: 59.1 })]
+  assert.deepEqual(button('bottle'), ['bottle', 'Log bottle', '', '', false])
+  assert.deepEqual(button('bottle', bottle), ['bottle', 'Log bottle', '4 oz, same as last', 'Other amount', false])
+  assert.deepEqual(button('bottle', entry('bottle', now - 3 * hour)), ['bottle', 'Log bottle', '', '', false])
+  assert.deepEqual(button('tube'), ['tube', 'Log tube feed', '', 'Bottle', false])
+  assert.deepEqual(button('tube', bottle, tube), ['tube', 'Log tube feed', '2 oz, same as last', 'Other amount, 4 oz Bottle', false])
+  assert.deepEqual(button('see'), ['ask', 'Log feed', 'Breast, bottle or tube', '', false])
+  assert.deepEqual(button('see', right), ['ask', 'Log feed', 'Breast, bottle or tube', '', false])
+  // A small button for a bottle saves what the last one had, so it says that.
+  assert.deepEqual(button('both', bottle, right), ['right', 'Start feed', 'Right side, last started left', 'Left, 4 oz Bottle', false])
+  // Blocks says it in one.
+  const line = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).main.line
+  assert.deepEqual([line('both', right), line('bottle', bottle), line('tube', tube), line('tube')], ['Start right side', 'Log 4 oz bottle', 'Log 2 oz by tube', undefined])
+})
+
+test('why it’s that side is left out where another child settled it', () => {
+  const { main } = feedSay(here([breast(now - 3 * hour, ['left', 10])]), { feeds: 'breast' }, 'left')
+  assert.deepEqual([main.act, main.small, main.why], ['left', 'Left side', undefined])
+})
+
+test('a small button says all of it to somebody who can’t see what’s around it', () => {
+  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map(({ name, around }) => [around?.[0], name, around?.[1]].join(''))
+  const right = breast(now - 3 * hour, ['left', 10])
+  assert.deepEqual(heard('both', right), ['Start feed, Left side', 'Log Bottle'])
+  assert.deepEqual(heard('both', entry('bottle', now - 5 * hour, { ml: 118.3 }), right), ['Start feed, Left side', 'Log 4 oz Bottle'])
+  assert.deepEqual(heard('bottle', entry('bottle', now - 5 * hour, { ml: 118.3 })), ['Other amount'])
 })
 
 test('while a feed runs, the button stops it, whatever the family is used to', () => {
   const button = (feeds: WayToFeed, one: Entry) => {
     const { main, beside, running } = feedSay(here([one, entry('bottle', now - 60)]), { feeds })
     assert.deepEqual([main.act, running], ['stop', true])
-    return [mainName(main), main.small, beside.map((two) => two.name).join(' ')]
+    return [main.name, main.small, beside.map((two) => two.name).join(' ')]
   }
   for (const feeds of waysToFeed) {
-    assert.deepEqual(button(feeds, running('left', 12)), ['Stop', 'Left side, 12 min', 'Switch'])
-    assert.deepEqual(button(feeds, entry('breast', now - 720, {}, { running: true })), ['Stop', 'Feeding, 12 min', 'Switch'])
-    assert.deepEqual(button(feeds, entry('bottle', now - 720, {}, { running: true })), ['Stop', 'Bottle, 12 min', ''])
-    assert.deepEqual(button(feeds, entry('tube', now - 720, {}, { running: true })), ['Stop', 'Tube, 12 min', ''])
+    assert.deepEqual(button(feeds, running('left', 12)), ['End feed', 'Left side, 12 min', 'Switch side'])
+    assert.deepEqual(button(feeds, entry('breast', now - 720, {}, { running: true })), ['End feed', 'Feeding, 12 min', 'Switch side'])
+    assert.deepEqual(button(feeds, entry('bottle', now - 720, {}, { running: true })), ['End feed', 'Bottle, 12 min', ''])
+    assert.deepEqual(button(feeds, entry('tube', now - 720, {}, { running: true })), ['End feed', 'Tube, 12 min', ''])
   }
 })
 
@@ -439,18 +452,21 @@ test('the corner has the name and the age, as far as they are known', () => {
 
 test('the room says how old its reading is, and nothing where there is no sensor', () => {
   const reading = (value: number | null, quality: Reading['quality'], age: number | null): Reading => ({ value, quality, age })
-  interface More { co2?: Reading['quality']; stuffy?: boolean; silent?: number; local?: Local }
-  const words = (temperatureC: Reading, { co2 = 'good', stuffy = false, silent = 0, local = us }: More = {}) => {
+  interface More { co2?: Reading['quality']; stuffy?: boolean; silent?: number; local?: Local; chosen?: [number, number] }
+  const words = (temperatureC: Reading, { co2 = 'good', stuffy = false, silent = 0, local = us, chosen }: More = {}) => {
     const heard = { seq: 1, utc: now - silent, night: { on: false }, room: { temperatureC, co2Ppm: reading(600, co2, 5), stuffy } } as unknown as Now
-    const corner = room(heard, now, local)
+    const corner = room(heard, now, local, false, chosen)
     return corner && `${corner.bold}|${corner.rest}`
   }
   const good = reading(21.6, 'good', 10)
-  assert.equal(words(good), '71°|Fresh')
-  assert.equal(words(good, { local: uk }), '22°|Fresh')
-  assert.equal(words(good, { stuffy: true }), '71°|Stuffy')
+  assert.equal(words(good), '71°|')
+  assert.equal(words(good, { local: uk }), '22°|')
+  assert.equal(words(good, { stuffy: true }), '71°|stuffy')
+  // Only a range that the family chose makes it too warm or too cold. It counts in whole degrees, as it's shown.
+  const inRange = (celsius: number, chosen?: [number, number]) => words(reading(celsius, 'good', 10), chosen && { chosen })
+  assert.deepEqual([inRange(26), inRange(26, [20, 22]), inRange(18, [20, 22]), inRange(22.2, [20, 22])], ['79°|', '79°|too warm', '64°|too cold', '72°|'])
   assert.equal(words(good, { co2: 'warming' }), '71°|')
-  assert.equal(words(reading(21.6, 'reduced', 10)), 'About 71°|Fresh')
+  assert.equal(words(reading(21.6, 'reduced', 10)), 'About 71°|')
   assert.equal(words(good, { silent: 46 * minute - 10 }), '|No room data')
   assert.equal(words(good, { silent: 20 * minute - 10 }), '71°|at 2:40 pm')
   assert.equal(words(reading(21.6, 'good', 20 * minute)), '71°|at 2:40 pm')
@@ -465,26 +481,46 @@ test('the room says how old its reading is, and nothing where there is no sensor
 
 // ---- Receipts ----
 
-const receipt = (did: Did, one: Entry, more: Partial<Done> = {}, local = us) => {
-  const { title: name, small, fixes } = receiptSay({ did, entry: one, ...more }, local)
-  return [name, small, fixes.map((fix) => fix.name).join(' | ')]
+const receipt = (did: Did, one: Entry, more: Partial<Done> = {}, local = us, at?: number) => {
+  const { title: name, small, fixes } = receiptSay({ did, entry: one, ...more }, local, at)
+  return [name, small, fixes.map((fix) => fix.name.replaceAll('\u00a0', ' ')).join(' | ')]
 }
 
 test('a receipt says what was saved, and offers the likely fixes', () => {
   const diaper = (what?: Details['diaper']['what']) => receipt('diaper', entry('diaper', now, what ? { what } : {}))
-  assert.deepEqual(diaper('wet'), ['Wet diaper', '3:00 pm', '+ Dirty | Undo'])
-  assert.deepEqual(diaper('dirty'), ['Dirty diaper', '3:00 pm', '+ Wet | Undo'])
+  assert.deepEqual(diaper('wet'), ['Wet diaper', '3:00 pm', 'Also dirty | Undo'])
+  assert.deepEqual(diaper('dirty'), ['Dirty diaper', '3:00 pm', 'Also wet | Undo'])
   assert.deepEqual(diaper('both'), ['Wet and dirty diaper', '3:00 pm', 'Undo'])
   assert.deepEqual(diaper(), ['Diaper', '3:00 pm', 'Undo'])
 
-  assert.deepEqual(receipt('bottle', entry('bottle', now, { ml: 118.3 })), ['Bottle, 4 oz', '3:00 pm', '− | + | Undo'])
-  assert.deepEqual(receipt('bottle', entry('tube', now, { ml: 60 }), {}, uk), ['Tube, 60 ml', '20:00', '− | + | Undo'])
+  assert.deepEqual(receipt('bottle', entry('bottle', now, { ml: 118.3 })), ['Bottle, 4 oz', '3:00 pm', '−½ oz | +½ oz | Undo'])
+  assert.deepEqual(receipt('bottle', entry('tube', now, { ml: 60 }), {}, uk), ['Tube feed, 60 ml', '20:00', '−5 ml | +5 ml | Undo'])
   assert.deepEqual(receipt('bottle', entry('bottle', now)), ['Bottle', '3:00 pm', 'Add amount | Undo'])
-  const labels = (local: Local) => receiptSay({ did: 'bottle', entry: entry('bottle', now, { ml: 60 }) }, local).fixes.map((fix) => fix.label)
-  assert.deepEqual([labels(us), labels(uk)], [['0.5 oz less', '0.5 oz more', undefined], ['5 ml less', '5 ml more', undefined]])
+  // A step ends on a half ounce, and the button says how far that is.
+  const steps = (ml: number, local: Local) => receiptSay({ did: 'bottle', entry: entry('bottle', now, { ml }) }, local).fixes.slice(0, -1).map(({ name, tiny, label }) => [name, tiny, label].join('/'))
+  assert.deepEqual(steps(96.1, us), ['−¼ oz/−¼/¼ oz less', '+¼ oz/+¼/¼ oz more'])
+  for (let i = 5; i <= 32; i++) for (const { name } of receiptSay({ did: 'bottle', entry: entry('bottle', now, { ml: Math.round(i * 73.934) / 10 }) }, us).fixes.slice(0, -1)) assert.match(name, /^[−+][¼½] oz$/)
+  assert.deepEqual(steps(155, uk), ['−5 ml/−5/5 ml less', '+5 ml/+5/5 ml more'])
+  assert.deepEqual(steps(14.8, us), ['+½ oz/+½/½ oz more']) // Half an ounce has no less.
+  // Two in a few minutes may be one tap too many.
+  assert.deepEqual(receipt('bottle', entry('bottle', now, { ml: 118.3 }), { another: true })[0], 'Another bottle, 4 oz')
+  assert.deepEqual(receipt('bottle', entry('bottle', now, { ml: 118.3 }), { another: true, name: 'Lark' })[0], 'Lark, another 4 oz bottle')
+  assert.deepEqual(receipt('diaper', entry('diaper', now, { what: 'wet' }), { another: true, name: 'Lark' })[0], 'Lark, another wet diaper')
 
   assert.deepEqual(receipt('other', entry('medicine', now, { name: 'Tylenol' })), ['Tylenol', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('custom', now), { itemName: 'Vitamin K' }), ['Vitamin K', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('custom', now, {}, { running: true }), { itemName: 'Walk' }), ['Walk started', '3:00 pm', 'Started 5 min ago | Undo'])
+  assert.deepEqual(receipt('other', entry('heart', now), { to: 'Ash' }), ['Heart sent to Ash', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('turn', now), { to: 'Ash', name: 'Wren' }), ['Handed off to Ash', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to Today', '3:00 pm', 'Undo'])
+})
+
+test('Undo takes back the last tap, and where it would take more it says Delete', () => {
+  const [bottle, slept] = [entry('bottle', now, { ml: 118.3 }), entry('sleep', now, {}, { end: now + 38 * minute })]
+  const last = (did: Did, one: Entry, undoes: Done['undoes']) => receipt(did, one, { undoes })[2]
+  assert.deepEqual([last('bottle', bottle, undefined), last('bottle', bottle, 'step'), last('bottle', bottle, 'all')], ['−½ oz | +½ oz | Undo', '−½ oz | +½ oz | Undo', '−½ oz | +½ oz | Delete'])
+  // To take an end back is to go on.
+  assert.deepEqual([last('woke', slept, undefined), last('woke', slept, 'step'), last('woke', slept, 'all')], ['Ended 5 min ago | Resume', 'Ended 5 min ago | Undo', 'Ended 5 min ago | Resume'])
 })
 
 test('a receipt shows the dose and the temperature, so that a wrong one is seen at once', () => {
@@ -493,42 +529,48 @@ test('a receipt shows the dose and the temperature, so that a wrong one is seen 
   assert.deepEqual(receipt('other', drops, { name: 'Lark' }), ['Lark, Vitamin D', '400\u00a0IU, 3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('medicine', now, { name: 'Tylenol', unit: 'mL' })), ['Tylenol', '3:00 pm', 'Undo'])
   const fever = entry('temperature', now, { value: 100.4, unit: 'F' })
-  assert.deepEqual(receipt('other', fever), ['100.4 °F', '3:00 pm', 'Undo'])
-  assert.deepEqual(receipt('other', fever, { name: 'Lark' }), ['Lark, 100.4 °F', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', fever), ['100.4 °F', '3:00 pm', 'When to call the doctor | Undo'])
+  assert.deepEqual(receipt('other', fever, { name: 'Lark' }), ['Lark, 100.4 °F', '3:00 pm', 'When to call the doctor | Undo'])
 })
 
 test('what was logged later says how long and from when to when, as one tap would have', () => {
   const past = (minutes: number) => ({ end: now + minutes * minute })
-  assert.deepEqual(receipt('other', breast(now, ['left', 12], ['right', 8])), ['Fed 20 min', '3:00 to 3:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', breast(now, ['left', 12], ['right', 8])), ['Fed for 20 min', '3:00 to 3:20 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('sleep', now, {}, past(80))), ['Slept 1 h 20 min', '3:00 to 4:20 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('bath', now, {}, past(15))), ['Bath', '3:00 to 3:15 pm', 'Undo'])
-  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 })), ['Bottle, 4 oz', '3:00 pm', '− | + | Undo'])
+  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 })), ['Bottle, 4 oz', '3:00 pm', '−½ oz | +½ oz | Undo'])
   assert.deepEqual(receipt('other', entry('sleep', now, {}, past(80)), { name: 'Lark' }), ['Lark slept 1 h 20 min', '3:00 to 4:20 pm', 'Undo'])
-  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 }), { name: 'Lark' }), ['Lark, 4 oz bottle', '3:00 pm', '− | + | Undo'])
+  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 }), { name: 'Lark' }), ['Lark, 4 oz bottle', '3:00 pm', '−½ oz | +½ oz | Undo'])
 })
 
 test('a receipt for a timer says when it began or how long it was', () => {
   const both = breast(now, ['left', 5], ['right', 9])
-  assert.deepEqual(receipt('started', running('left', 0)), ['Left side', '3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('started', running('left', 0), { asleep: true }), ['Left side', '3:00 pm', 'End sleep | Undo'])
-  assert.deepEqual(receipt('started', entry('breast', now, {}, { running: true })), ['Feeding', '3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('switched', both), ['Right side', '3:05 pm', 'Undo'])
-  assert.deepEqual(receipt('asleep', entry('sleep', now, {}, { running: true })), ['Asleep', '3:00 pm', '5 min earlier | Undo'])
-  assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 38 * minute })), ['Slept 38 min', '3:38 pm', '−5 min | Resume'])
-  assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 13 * hour })), ['Slept 13 h', '4:00 am', 'Edit end | Resume'])
+  assert.deepEqual(receipt('started', running('left', 0)), ['Feed started', '3:00 pm', 'Started 5 min ago | Undo'])
+  assert.deepEqual(receipt('started', running('left', 0), { asleep: true }), ['Feed started', '3:00 pm', 'End sleep | Undo'])
+  assert.deepEqual(receipt('started', entry('breast', now, {}, { running: true })), ['Feed started', '3:00 pm', 'Started 5 min ago | Undo'])
+  assert.deepEqual(receipt('switched', both), ['Switched to right side', '3:05 pm', 'Undo'])
+  assert.deepEqual(receipt('asleep', entry('sleep', now, {}, { running: true })), ['Sleep started', '3:00 pm', 'Started 5 min ago | Undo'])
+  assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 38 * minute })), ['Slept 38 min', '3:00 to 3:38 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(receipt('woke', entry('sleep', now, {}, { end: now + 13 * hour })), ['Slept 13 h', '3:00 pm to 4:00 am', 'Set end time | Resume'])
 
   const stopped = (one: Entry, more?: Partial<Done>) => receipt('stopped', one, more)
   const end = { end: now + 12 * minute }
-  assert.deepEqual(stopped(both), ['Fed 14 min', 'Both sides', '−5 min | Resume'])
-  assert.deepEqual(stopped(breast(now, ['right', 184])), ['Fed 3 h 4 min', 'Right side', 'Edit end | Resume'])
-  assert.deepEqual(stopped(breast(now, ['right', 12])), ['Fed 12 min', 'Right side', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('breast', now, {}, end)), ['Fed 12 min', '3:00 pm', '−5 min | Resume']) // Nobody noted a side.
-  assert.deepEqual(stopped(entry('tube', now, {}, end)), ['Fed 12 min', '3:00 pm', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped', '12 min', 'Add amount | Resume'])
-  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped', '12 min', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('bath', now, {}, end)), ['Bath, 12 min', '3:00 pm', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('tummy', now, {}, end)), ['Tummy time, 12 min', '3:00 pm', '−5 min | Resume'])
-  assert.deepEqual(stopped(entry('custom', now, {}, end), { itemName: 'Walk' }), ['Walk, 12 min', '3:00 pm', '−5 min | Resume'])
+  assert.deepEqual(stopped(both), ['Fed for 14 min', '3:00 to 3:14 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(breast(now, ['right', 184])), ['Fed for 3 h 4 min', '3:00 to 6:04 pm', 'Set end time | Resume'])
+  assert.deepEqual(stopped(entry('breast', now, {}, end)), ['Fed for 12 min', '3:00 to 3:12 pm', 'Ended 5 min ago | Resume']) // Nobody noted a side.
+  assert.deepEqual(stopped(entry('tube', now, {}, end)), ['Fed for 12 min', '3:00 to 3:12 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('pump', now, {}, end)), ['Pumped for 12 min', '3:00 to 3:12 pm', 'Add amount | Resume'])
+  assert.deepEqual(stopped(entry('pump', now, { leftMl: 60 }, end)), ['Pumped for 12 min', '3:00 to 3:12 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('bath', now, {}, end)), ['Bath, 12 min', '3:00 to 3:12 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('tummy', now, {}, end)), ['Tummy time, 12 min', '3:00 to 3:12 pm', 'Ended 5 min ago | Resume'])
+  assert.deepEqual(stopped(entry('custom', now, {}, end), { itemName: 'Walk' }), ['Walk, 12 min', '3:00 to 3:12 pm', 'Ended 5 min ago | Resume'])
+})
+
+test('a start or an end goes back to 5 minutes ago, then to 10, and never says what it can’t do', () => {
+  const began = (minutes: number, seconds = 0) => receipt('started', running('left', minutes + seconds / 60), {}, us, now)[2]
+  assert.deepEqual([began(0), began(4, 59), began(5), began(7), began(10)], ['Started 5 min ago | Undo', 'Started 5 min ago | Undo', 'Started 10 min ago | Undo', 'Started 10 min ago | Undo', 'Started 15 min ago | Undo'])
+  const ended = (long: number, ago: number) => receipt('stopped', entry('breast', now - (long + ago) * minute, {}, { end: now - ago * minute }), {}, us, now)[2]
+  assert.deepEqual([ended(13, 0), ended(8, 5), ended(3, 10), ended(5, 0)], ['Ended 5 min ago | Resume', 'Ended 10 min ago | Resume', 'Set end time | Resume', 'Set end time | Resume'])
 })
 
 test('a receipt says where the entry is, once that is known', () => {
@@ -544,12 +586,13 @@ test('a receipt says where the entry is, once that is known', () => {
 
 test('a removed entry can be put back, and keeps the name the family gave it', () => {
   const removed = (one: Entry, itemName?: string) => receipt('other', one, { removed: true, save: 'waiting', ...(itemName ? { itemName } : {}) })
-  assert.deepEqual(removed(entry('diaper', now, { what: 'wet' })), ['Deleted', 'Wet diaper, 3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('medicine', now, { name: 'Tylenol' })), ['Deleted', 'Tylenol, 3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('medicine', now)), ['Deleted', 'Medicine, 3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('first', now, { title: 'First smile' })), ['Deleted', 'First smile, 3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('custom', now), 'Vitamin K'), ['Deleted', 'Vitamin K, 3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('pressed', now)), ['Deleted', 'Saved day', 'Restore'])
+  assert.deepEqual(removed(entry('diaper', now, { what: 'wet' })), ['Wet diaper deleted', '3:00 pm', 'Restore'])
+  assert.deepEqual(removed(entry('medicine', now, { name: 'Tylenol' })), ['Tylenol deleted', '3:00 pm', 'Restore'])
+  assert.deepEqual(removed(entry('medicine', now)), ['Medicine deleted', '3:00 pm', 'Restore'])
+  assert.deepEqual(removed(entry('first', now, { title: 'First smile' })), ['First smile deleted', '3:00 pm', 'Restore'])
+  assert.deepEqual(removed(entry('custom', now), 'Vitamin K'), ['Vitamin K deleted', '3:00 pm', 'Restore'])
+  assert.deepEqual(removed(entry('pressed', now)), ['Saved day deleted', 'Baby book', 'Restore'])
+  assert.deepEqual(removed(entry('bottle', now, { ml: 118.3 })), ['4 oz bottle deleted', '3:00 pm', 'Restore'])
 })
 
 test('what was kept for a day has a receipt without an hour, for nobody gave one', () => {
@@ -669,11 +712,11 @@ test('the trouble that matters most is the one it says', () => {
 
 test('the questions in the slot, and what someone did meanwhile', () => {
   const ask = (one: Entry, by = 'Ash', item = '') => sameQuestion(one, by, us, item)
-  assert.equal(ask(entry('diaper', now, { what: 'wet' })), 'Ash also logged a wet diaper at 3:00 pm')
-  assert.equal(ask(entry('medicine', now, { name: 'Tylenol' }), ''), 'Someone also logged Tylenol at 3:00 pm')
-  assert.equal(ask(entry('custom', now), 'Ash', 'Walk'), 'Ash also logged Walk at 3:00 pm')
-  assert.equal(ask(entry('first', now)), 'Ash also logged a milestone at 3:00 pm')
-  assert.equal(ask(entry('tummy', now)), 'Ash also logged tummy time at 3:00 pm')
+  assert.equal(ask(entry('diaper', now, { what: 'wet' })), 'Logged twice? Ash also logged a wet diaper at 3:00 pm.')
+  assert.equal(ask(entry('medicine', now, { name: 'Tylenol' }), ''), 'Logged twice? Someone also logged Tylenol at 3:00 pm.')
+  assert.equal(ask(entry('custom', now), 'Ash', 'Walk'), 'Logged twice? Ash also logged Walk at 3:00 pm.')
+  assert.equal(ask(entry('first', now)), 'Logged twice? Ash also logged a milestone at 3:00 pm.')
+  assert.equal(ask(entry('tummy', now)), 'Logged twice? Ash also logged tummy time at 3:00 pm.')
   for (const kind of Object.keys(kinds) as Kind[]) {
     for (const words of [ask(entry(kind, now)), meanwhile(entry(kind, now), 'Ash', us)]) {
       assert.match(words, sentence)
@@ -681,8 +724,8 @@ test('the questions in the slot, and what someone did meanwhile', () => {
       fine(words)
     }
   }
-  assert.equal(stillQuestion(running('left', 150), now), 'Still feeding? Started 2 h 30 min ago')
-  assert.equal(stillQuestion(entry('sleep', now - 15 * hour, {}, { running: true }), now), 'Still asleep? Started 15 h ago')
+  assert.equal(stillQuestion(running('left', 150), now), 'Still feeding? Started 2 h 30 min ago.')
+  assert.equal(stillQuestion(entry('sleep', now - 15 * hour, {}, { running: true }), now), 'Still asleep? Started 15 h ago.')
   assert.equal(stillQuestion(entry('pump', now - 3 * day, {}, { running: true }), now), 'Still pumping?')
   assert.equal(meanwhile(entry('sleep', now), 'Ash', us), 'Ash logged a sleep at 3:00 pm')
   assert.equal(meanwhile(entry('bottle', now), 'Ash', us, '', 'Lark'), 'Ash logged a bottle for Lark at 3:00 pm')
@@ -750,7 +793,7 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
     const words = [
       ...sentences.flatMap((say) => [say.lead, say.big, say.more, inWords(say.pieces)]),
       ...tiles.flatMap((tile) => [tile.name, tile.words, inWords(tile.pieces)]),
-      ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [mainName(button), button.small ?? '', button.short ?? '']),
+      ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [button.name, button.small ?? '', button.why ?? '', button.line ?? '', button.around?.join(button.name) ?? '']),
       ...all.flatMap((entry) => [title(entry), details(entry, then, local)]),
       ...receipts.flatMap((say) => [say.title, say.small, ...say.fixes.flatMap((fix) => [fix.name, fix.label ?? ''])]),
     ]
@@ -770,7 +813,7 @@ test('any amount reads the same on the button, in the sentence and in the list',
       const words = amount(one.d.ml, local)
       fine(words)
       assert.equal(words.split(' ')[1], showVolume(one.d.ml!, local.units).unit)
-      assert.equal(mainName(feedSay(here([one], now, local), { feeds: 'bottle' }).main), `Bottle, ${words}`)
+      assert.equal(feedSay(here([one], now, local), { feeds: 'bottle' }).main.small, words)
       assert.equal(feedSentence(here([one], now, local)).brief, `${words} bottle`)
       assert.equal(details(one, now, local), words)
     }

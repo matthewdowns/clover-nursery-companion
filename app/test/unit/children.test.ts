@@ -9,7 +9,7 @@ import { posixZone } from '../../src/core/time.ts'
 import { forAll, forOne, nameFor, of, together } from '../../src/words/children.ts'
 import { newsWords } from '../../src/words/news.ts'
 import { receiptSay, type Did } from '../../src/words/receipt.ts'
-import { afterName, feedKey, keyInFull, keyName, lately, onLine } from '../../src/words/shelf.ts'
+import { afterName, fedLine, feedKey, keyInFull, keyName, lately, onLine } from '../../src/words/shelf.ts'
 import { goingOn, sameQuestion, sideQuestion, stillQuestion } from '../../src/words/slot.ts'
 import { type BelowAct, diaperTile, feedSay, type Here, type Say, sleepTile, waitingFor } from '../../src/words/today.ts'
 import type { Local } from '../../src/words/time.ts'
@@ -118,49 +118,53 @@ const say = (did: Did, one: Entry, more: object = {}) => receiptSay({ did, entry
 const fixes = (did: Did, one: Entry, more: object = {}) => say(did, one, more).fixes.map((fix) => fix.name)
 
 test('every receipt says whose it is', () => {
-  assert.equal(say('started', breast('left', 0)).title, 'Wren, left side')
+  assert.equal(say('started', breast('left', 0)).title, 'Wren, feed started')
   assert.equal(say('diaper', entry('diaper', { d: { what: 'wet' } })).title, 'Wren, wet diaper')
   assert.equal(say('bottle', entry('bottle', { d: { ml: 88.72 } })).title, 'Wren, 3 oz bottle')
-  assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren asleep')
+  assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren, sleep started')
   assert.equal(say('woke', entry('sleep', { at: minutes(45), end: now })).title, 'Wren slept 45 min')
-  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren fed 20 min')
+  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren fed for 20 min')
   assert.equal(say('other', entry('bath')).title, 'Wren, bath')
-  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).small, /^Wren, wet diaper/)
+  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).title, /^Wren, wet diaper deleted$/)
   // With one child there's no name anywhere.
-  assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Left side')
+  assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Feed started')
 })
 
 test('on a shelf, the receipt first offers what the shelf has no button for', () => {
-  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Right', 'Bottle', '+ Lark', 'Undo'])
+  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Right', 'Bottle', 'Also Lark', 'Undo'])
   assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['Left', 'Bottle', 'Undo'])
-  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['+ Dirty', '+ Lark', 'Undo'])
+  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Also dirty', 'Also Lark', 'Undo'])
   // A name that's too long for a small phone has a short form, a longer one has nothing else, and whoever hears it gets both.
   const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!
-  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['+ Maxwell', 'Both', 'Also for Maxwell'])
+  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Also Maxwell', 'Both', 'Also for Maxwell'])
   assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Both', undefined, 'Also for Nightingale'])
 })
 
-test('a key says what it does, whose it is, and why now', () => {
-  const key = (...entries: Entry[]) => {
-    const { before, name, after, small, fed } = feedKey('Wren', feedSay(here(...entries), { feeds: 'breast' }, 'right'), here(...entries))
-    return `${before}[${name}]${after} (${fed ? 'fed ' : ''}${small})`
+test('a key says what it does and whose it is, and beside the name stands how long ago they were fed', () => {
+  const key = (feeds: 'breast' | 'bottle' | 'tube', ...entries: Entry[]) => {
+    const { before, name, after, small } = feedKey('Wren', feedSay(here(...entries), { feeds }, 'right'), here(...entries))
+    return `${before}[${name}]${after} (${small}) ${fedLine(here(...entries))}`
   }
-  assert.equal(key(breast('left', 95, 75)), 'Feed Wren, [Right] side (fed 1 h 35)')
-  assert.equal(key(breast('left', 0.4, 0)), 'Feed Wren, [Right] side (just now)')
-  assert.equal(key(breast('left', 12)), '[Stop] Wren’s feed (12 min)')
-  assert.equal(key(), 'Feed Wren, [Right] side ()')
+  assert.equal(key('breast', breast('left', 95, 75)), 'Wren: [Start feed] (Right side) fed 1 h 35 min ago')
+  assert.equal(key('breast', breast('left', 0.4, 0)), 'Wren: [Start feed] (Right side) fed just now')
+  assert.equal(key('breast', breast('left', 12)), 'Wren: [End feed] (Left side) feeding 12 min')
+  assert.equal(key('breast'), 'Wren: [Start feed] (Right side) ')
+  const milk = (kind: 'bottle' | 'tube', ml?: number) => entry(kind, { at: minutes(70), d: { what: 'formula', ...(ml && { ml }) } })
+  assert.equal(key('bottle', milk('bottle', 90)), 'Wren: [Log bottle] (3 oz) fed 1 h 10 min ago')
+  assert.equal(key('bottle', milk('bottle')), 'Wren: [Log bottle] () fed 1 h 10 min ago')
+  assert.equal(key('tube', milk('tube', 45)), 'Wren: [Log tube] feed (1½ oz) fed 1 h 10 min ago')
 })
 
 test('a shelf says the diaper and the sleep in one breath', () => {
   const words = (...entries: Entry[]) => [diaperTile(here(...entries)), sleepTile(here(...entries))].map(lately).join(', ')
-  assert.equal(words(entry('diaper', { at: minutes(55) }), entry('sleep', { at: minutes(200), end: minutes(86) })), 'diaper 55 min, awake 1 h 26')
+  assert.equal(words(entry('diaper', { at: minutes(55) }), entry('sleep', { at: minutes(200), end: minutes(86) })), 'diaper 55 min, awake 1 h 26 min')
   assert.equal(words(entry('diaper', { at: now }), entry('sleep', { at: minutes(27), running: true })), 'diaper just now, asleep 27 min')
 })
 
 test('a button on a shelf names what it logs, and says for whom to somebody who can’t see it', () => {
   const said = (act: BelowAct, thing: string) => `${keyName(act, thing)}: ${keyInFull('Wren', act, thing)}`
-  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Sleep')], ['Wet: Wren, wet diaper', 'Sleep: Wren, start sleep', 'End sleep: Wren, end sleep'])
-  assert.deepEqual([said('add', 'Medicine'), said('stop', 'Tummy time')], ['Medicine: Wren, add medicine', 'Stop: Wren, stop tummy time'])
+  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Sleep')], ['Wet: Wren, wet diaper', 'Start sleep: Wren, start sleep', 'End sleep: Wren, end sleep'])
+  assert.deepEqual([said('add', 'Medicine'), said('stop', 'Tummy time')], ['Medicine: Wren, add medicine', 'End: Wren, end tummy time'])
 })
 
 test('an older one’s line says how old they are, and that they’re ill as long as it matters', () => {
@@ -176,23 +180,23 @@ test('an older one’s line says how old they are, and that they’re ill as lon
 })
 
 test('over the picture, the name begins the sentence', () => {
-  const after = (lead: string, looking = false) => `Wren${afterName({ lead } as Say, looking)}`
+  const after = (lead: string, looking = false) => `Wren${afterName('Wren', { lead } as Say, looking)}`
   assert.deepEqual([after('Fed'), after('Feeding'), after('Asleep'), after('Last night', true), after('')], ['Wren fed', 'Wren is feeding', 'Wren asleep', 'Wren, last night', 'Wren'])
 })
 
 test('every question says whom it means', () => {
-  assert.equal(sideQuestion('Wren'), 'Choose a side for Wren')
-  assert.equal(sideQuestion(''), 'Choose a side')
+  assert.equal(sideQuestion('Wren'), 'Choose a side to start for Wren')
+  assert.equal(sideQuestion(''), 'Choose a side to start')
   const asleep = entry('sleep', { at: minutes(200), running: true })
   assert.match(stillQuestion(asleep, now, 'Wren'), /^Is Wren still asleep\?/)
   assert.match(stillQuestion(asleep, now, 'Wren and Lark'), /^Are Wren and Lark still asleep\?/)
   assert.match(stillQuestion(asleep, now), /^Still asleep\?/)
-  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Ash also logged a diaper for Lark at 2:05 pm$/)
+  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Logged twice\? Ash also logged a diaper for Lark at 2:05 pm\.$/)
   assert.equal(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark').name, 'Lark, tummy time')
 })
 
 test('what happened meanwhile says whom it happened to', () => {
-  const words = (is: string, more: object, whose = '') => newsWords({ id: '', is, ...more } as never, { nameOf: () => 'Ash', baby: 'Wren', whose: () => whose, local: us, both: 'Wren and Lark' }).words
+  const words = (is: string, more: object, whose = '') => newsWords({ id: '', is, ...more } as never, { nameOf: () => 'Ash', baby: 'Wren', whose: () => whose, now, local: us, both: 'Wren and Lark' }).words
   assert.match(words('latest', { entry: entry('diaper') }, 'Lark'), /^Ash logged a diaper for Lark at /)
   assert.match(words('latest', { entry: entry('sleep') }, 'Wren and Lark'), /^Ash logged a sleep for Wren and Lark at /)
   assert.match(words('latest', { entry: entry('bath') }, 'Lark'), /^Ash logged a bath for Lark at /)

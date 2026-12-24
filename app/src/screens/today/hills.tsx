@@ -13,7 +13,7 @@ import { places } from '../../words/frame.ts'
 import type { Say } from '../../words/today.ts'
 import { Corners, Lead, Over, Room, useTurned } from './corners.tsx'
 import { Dock } from './dock.tsx'
-import { floorOf, inPicture, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
+import { floorOf, inPicture, Key, LookBack, pictureOf, turning, useTodayPicture } from './picture.tsx'
 import { Shelves } from './shelves.tsx'
 import { empty, Slot } from './slot.tsx'
 import { between, Valley } from './valley.ts'
@@ -95,6 +95,7 @@ export function HillsToday() {
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
         {shelved.value ? <header><Room /></header> : <Corners />}
+        <Key />
         <div class="words">
           <h1 key={key} {...turned}><Lead /> <Figures {...s} key={s.time ? 'time' : s.lead} /></h1>
           {!expecting.value && <p class="detail">{s.more}</p>}

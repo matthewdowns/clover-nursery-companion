@@ -31,7 +31,7 @@ export const rightNow: Piece = { n: 'Just now', unit: '' }
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'Room', born: 'Birth date',
+  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: 'Write a letter', room: 'Room', born: 'Enter birth date',
 } as const
 export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
@@ -51,6 +51,7 @@ function onSides(one: Feed, side: Side, now: number) {
   return { here, there: Math.max(0, minutesBetween(one.at, now) - here) }
 }
 
+export const lastBegan = 'Last feed started'
 export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
   const one = feedToTell({ log, now })
   if (!one) return ready
@@ -64,10 +65,11 @@ export function feedSentence({ log, now, local, me, nameOf }: Here): Say {
   const from = one.by !== me ? nameOf(one.by) : ''
   const brief = feedWords(one, now, local, from)
   const minutes = since(one.at, now)
-  if (minutes === undefined) return timed('Fed', whenPiece(one.at, now, local), brief)
-  // It counts from the start, so the times say so.
+  // It counts from the start, and with a feed whose end is told too that has to be said.
+  const lead = one.kind === 'breast' && one.end !== undefined && one.end - one.at >= 60 ? lastBegan : 'Fed'
+  if (minutes === undefined) return timed(lead, whenPiece(one.at, now, local), brief)
   return {
-    lead: 'Fed', pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
+    lead, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, big: ago(minutes), more: feedTimes(one, local, from), brief, time: false,
   }
 }
 
@@ -106,8 +108,8 @@ function thatTime(at: number, now: number, { zone }: Local) {
 export function entryAt(at: number, { log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined {
   const off = (one: Entry) => Math.abs(one.at - at)
   const near = (list: readonly Entry[], within: number) => list.filter((one) => one.at <= now && off(one) < within).sort((a, b) => off(a) - off(b))[0]
-  // A tap on a feed goes right to its start. It tells about that one, also if it's a bottle given during another feed.
-  return near(log.feeds, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420) ?? near(log.diapers, 300) ?? near(log.others, 300) ?? during(log.sleeps, at)
+  // A tap on a feed or a diaper goes right to it. It tells about that one, also if it's a bottle given during another feed.
+  return near(log.feeds, 30) ?? near(log.diapers, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420) ?? near(log.diapers, 300) ?? near(log.others, 300) ?? during(log.sleeps, at)
 }
 // While someone looks back in the picture, it says so.
 export function lookingBack(at: number, here: Here): Say {
@@ -163,11 +165,11 @@ export function sleepTile({ log, now }: Here): Tile & { asleep: boolean } {
 export type FeedAct = Side | 'bottle' | 'tube' | 'amount' | 'switch' | 'stop' | 'side' | 'ask'
 export interface FeedButton {
   act: FeedAct
-  name: string
-  rest?: string // After the name, on the large button
-  small?: string
-  short?: string // For Blocks
-  brief?: string // Where there's hardly any room
+  name: string // What a tap does
+  small?: string // Which side, or how much
+  why?: string // Why that, where there's room for it
+  line?: string // Name and side or amount in one, for Blocks
+  around?: readonly [before: string, after: string] // What a small key leaves out, for a screen reader
 }
 export interface FeedSay {
   main: FeedButton
@@ -175,46 +177,53 @@ export interface FeedSay {
   running: boolean
 }
 
-const right: FeedButton = { act: 'right', name: 'Right' }
-const left: FeedButton = { act: 'left', name: 'Left' }
-const bottle: FeedButton = { act: 'bottle', name: 'Bottle' }
+const start = 'Start feed'
+const right: FeedButton = { act: 'right', name: 'Right', around: [`${start}, `, ' side'] }
+const left: FeedButton = { act: 'left', name: 'Left', around: [`${start}, `, ' side'] }
 
 // `next` where it depends on more than their own log
 export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>, next = nextSide(log, now)): FeedSay {
   const one = during(log.feeds, now)
+  const much = (kind: 'bottle' | 'tube') => amount(lastMilk(log, kind, now).ml, local)
+  // It's saved with the amount of the last one, so that's on the button.
+  const usual = much('bottle')
+  const bottle: FeedButton = { act: 'bottle', name: 'Bottle', ...(usual && { small: usual }), around: [`Log ${usual ? `${usual} ` : ''}`, ''] }
   if (one) {
     const side = sideOf(one)
     const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'
     const { here, there } = side && bothSides(one) ? onSides(one, side, now) : { here: 0, there: 0 }
     return {
       running: true,
-      main: { act: 'stop', name: 'Stop', small: there && side ? `${side === 'left' ? 'Left' : 'Right'} ${long(here)}, ${otherSide(side)} ${long(there)}` : `${what}, ${long(minutesBetween(one.at, now))}` },
-      beside: one.kind === 'breast' ? [{ act: 'switch', name: 'Switch', short: 'Switch side' }] : [],
+      main: { act: 'stop', name: 'End feed', small: there && side ? `${side === 'left' ? 'Left' : 'Right'} ${long(here)}, ${otherSide(side)} ${long(there)}` : `${what}, ${long(minutesBetween(one.at, now))}` },
+      beside: one.kind === 'breast' ? [{ act: 'switch', name: 'Switch side' }] : [],
     }
   }
-  if (feeds === 'see') return { running: false, main: { act: 'ask', name: 'Feed' }, beside: [] }
+  if (feeds === 'see') return { running: false, main: { act: 'ask', name: 'Log feed', small: 'Breast, bottle or tube' }, beside: [] }
   if (feeds === 'bottle' || feeds === 'tube') {
-    const much = amount(lastMilk(log, feeds, now).ml, local)
-    const name = feeds === 'tube' ? 'Tube' : 'Bottle'
+    const [same, name] = [much(feeds), feeds === 'tube' ? 'Log tube feed' : 'Log bottle']
     return {
       running: false,
-      main: { act: feeds, name, ...(much ? { rest: much, small: 'Same as last' } : {}) },
-      beside: [...(much ? [{ act: 'amount', name: 'Amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
+      main: { act: feeds, name, ...(same ? { small: same, why: 'same as last', line: `Log ${same} ${feeds === 'tube' ? 'by tube' : 'bottle'}` } : {}) },
+      beside: [...(same ? [{ act: 'amount', name: 'Other amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
     }
   }
-  if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
-  const last = otherSide(next)
+  if (!next) return { running: false, main: { act: 'side', name: start, small: 'Left or right' }, beside: [bottle] }
+  // A twin's feed can have settled it, and then there's no more to say.
+  const last = nextSide(log, now) === next ? lastOf(log.feeds.filter(({ kind }) => kind === 'breast'), now) : undefined
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last: ${last}`, short: sideWords[next], brief: sideWords[next] },
-    beside: [last === 'left' ? left : right, bottle],
+    main: {
+      act: next, name: start, small: sideWords[next], line: `Start ${next} side`,
+      ...(last && { why: `last ${bothSides(last) ? 'started' : 'was'} ${otherSide(next)}` }),
+    },
+    beside: [next === 'left' ? right : left, bottle],
   }
 }
-export const mainName = ({ name, rest }: FeedButton) => (rest ? `${name}, ${rest}` : name)
 
 // ---- The corners ----
 
 export interface Corner {
+  before?: string
   bold: string
   rest: string
 }
@@ -225,11 +234,13 @@ export const who = (child: Child | undefined, now: number, local: Local, paused 
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
 
-export const lightsOn = 'lights on'
-// Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
-export function room(heard: Now | null, now: number, local: Local, atNight = false): Corner | undefined {
+// The flowers on the wall that give light at the moment
+export const lightsOn = (many: number) => (many > 1 ? 'Lights on' : 'Light on')
+// Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached. `chosen` is
+// the range that the family wants. The one that Clover suggests makes nothing too warm.
+export function room(heard: Now | null, now: number, local: Local, atNight = false, chosen?: readonly [number, number]): Corner | undefined {
   if (!heard?.room) return undefined
-  const { temperatureC, co2Ppm, stuffy } = heard.room
+  const { temperatureC, stuffy } = heard.room
   if (temperatureC.quality === 'missing' && temperatureC.age === null) return undefined
   const silent = Math.max(0, now - (heard.utc ?? now))
   if (temperatureC.quality === 'warming' && silent <= 1800) return { bold: '', rest: 'Sensor warming up' }
@@ -237,5 +248,6 @@ export function room(heard: Now | null, now: number, local: Local, atNight = fal
   if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room data' }
   const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
-  return { bold, rest: stuffy ? (atNight ? '' : 'Stuffy') : co2Ppm.quality === 'good' ? 'Fresh' : '' }
+  const [is, low, high] = [temperatureC.value, ...(chosen ?? [-99, 99])].map((one) => Number.parseInt(degrees(one, local))) as [number, number, number]
+  return { before: 'Room', bold, rest: is > high ? 'too warm' : is < low ? 'too cold' : stuffy && !atNight ? 'stuffy' : '' }
 }

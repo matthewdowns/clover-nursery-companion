@@ -65,6 +65,7 @@
 /* In rows of about the same length, so that no answer is left alone in the last one */
 .sheet:is(.settings, .letin) .chips { display: block; margin: -4px; text-wrap: balance; }
 .sheet:is(.settings, .letin) .chips > * { margin: 4px; vertical-align: top; }
+.chips.gone { visibility: hidden; } /* Its place stays, so that the number keys below don't move under the thumb. */
 .body > .typed + .chips { gap: 6px; }
 .body > .typed + .chips button { padding-inline: min(16px, 3.1vw); } /* Four amounts stand in one row. */
 .chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }

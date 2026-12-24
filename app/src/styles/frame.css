@@ -21,12 +21,14 @@
   [data-size=large]:not([data-look=blocks]) .page.today { grid-template-rows: minmax(0, 1fr) minmax(calc(40 * var(--px) + 12px + var(--gap)), max-content) auto; }
   [data-size=large] .today .slot { height: auto; }
   [data-size=large] .today .line { font-size: min(calc(15 * var(--px)), 7.6cqw); line-height: 1.28; }
+  [data-size=large] .shelved .slot { --most: 2; }
   [data-size=large]:not([data-look=blocks]) .today .slot:has(> .receipt) { grid-area: picture; align-self: end; position: sticky; bottom: calc(10px + var(--bottom)); height: 0; margin: 0 14px calc(10px + var(--bottom)) 10px; }
   [data-size=large]:not([data-look=blocks]) .today .receipt { max-height: calc(100cqh - 20px - var(--bottom)); overflow: hidden auto; }
   .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
   .today .picture { grid-area: picture; }
   .today .slot { grid-area: slot; }
   .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
+  [data-look=bloom] .plain .words .lead { font-size: min(calc(16 * var(--px)), var(--wide) * .11); }
   :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big { font-size: min(calc(20 * var(--px)), var(--wide) * .1); }
   :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big b { font-size: min(calc(56 * var(--px)), var(--wide) * .24); }
   [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), var(--wide) * .17); }
@@ -39,7 +41,7 @@
   [data-look] .block .buttons button { font-size: min(calc(17 * var(--px)), 26px, 3.5vw); }
   [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
   [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(45px + 52 * var(--px)); }
-  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / auto minmax(0, 1fr); }
+  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(calc(19px + var(--lead) * var(--px)), auto) minmax(0, 1fr); }
   .fed .detail { margin: 0 11px; padding: 0 0 10px; }
   [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 6vw); }
   [data-size=large] .fed .digits small { font-size: max(.115em, min(calc(13 * var(--px)), 3.1vw)); }
@@ -47,10 +49,11 @@
   .fed .baby { max-width: calc(100% - 11px); }
   .fed .baby span { display: none; }
   .ago { margin-bottom: 8px; }
-  .block.fed .buttons button { padding-inline: 8px; font-size: min(calc(17 * var(--px)), 26px, 3.9vw); white-space: normal; }
+  .block.fed .buttons button { padding-inline: 8px; font-size: min(calc(17 * var(--px)), 26px, 3.6vw); white-space: normal; }
+  .quilt .block.fed .buttons .main { padding-inline: 4px; font-size: min(calc(17 * var(--px)), 26px, 3.1vw); }
   .fed .buttons.buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
   .fed .buttons :is(.main, .main + :last-child) { grid-column: 1 / -1; }
-  [data-size=large] .fed .baby { display: none; }
+  [data-size=large] .fed .baby, [data-size=large] .fed .buttons small { display: none; }
   [data-size=large] .fed .detail { font-size: min(calc(16 * var(--px)), 3cqw); line-height: 1.3; }
 }
 /* In Blocks on a small phone, a note or what was just written down can need more lines. The room for them is there from the start. */

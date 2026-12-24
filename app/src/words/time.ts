@@ -45,6 +45,8 @@ export function lengthPieces(minutes: number): Piece[] {
   return [...(h ? [{ n: String(h), unit: 'h' }] : []), ...(m || !h ? [{ n: String(m), unit: 'min' }] : [])]
 }
 export const long = (minutes: number) => inWords(lengthPieces(minutes))
+// Where a line breaks, these stay together.
+export const tied = (words: string) => words.replaceAll(' ', '\u00a0')
 export const ago = (minutes: number) => (minutes ? `${long(minutes)} ago` : 'Just now')
 
 // How long ago something was, in minutes. After a day a date says more, so there's no answer.

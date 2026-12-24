@@ -17,10 +17,10 @@ async function open(page: Page, at: string) {
 
 describe('Room', { concurrency: 4 }, () => {
   for (const look of ['bloom', 'blocks'] as const) test(`Today doesn't mention stuffy air at night in ${look}`, () => visit({ ...phone, look }, async (page) => {
-    for (const [at, words] of [['2026-12-22T14:20', /^71°\s+Stuffy$/], ['2026-12-23T02:40', /^71°\s*$/]] as const) {
+    for (const [at, words] of [['2026-12-22T14:20', /^Room\s+71°\s+stuffy$/], ['2026-12-23T02:40', /^Room\s+71°$/]] as const) {
       await open(page, at)
       await page.evaluate(() => (window.demo as Demo).reading({ co2Ppm: 1400, stuffy: true }))
-      await page.waitForFunction(() => !/Fresh/.test(document.querySelector<HTMLElement>('.app .room')!.innerText))
+      await page.waitForTimeout(300)
       assert.match(await page.locator('.app .room').innerText(), words)
     }
   }))

@@ -8,7 +8,7 @@ import { singleIds } from '../../src/core/kinds.ts'
 import { creation, makeCreated } from '../../src/core/model.ts'
 import type { Entry, NewEntry } from '../../src/core/types.ts'
 import type { LookName } from '../../src/ui/choices.ts'
-import { patience, type Kit } from './phone.ts'
+import { patience, readAlready, type Kit } from './phone.ts'
 
 type Handset = Awaited<ReturnType<Kit['phone']>>
 export const home = 'http://clover.local/'
@@ -78,7 +78,10 @@ export async function family({ board, phone }: Kit, look: LookName = 'hills', sh
   await first.allow(asked.request, 2)
   await second.checkJoin(asked.request, asked.secret)
   await Promise.all([robin, ash].map(async (one) => {
-    await one.page.evaluate((look) => localStorage.setItem('clover.choices', JSON.stringify({ look })), look)
+    await one.page.evaluate(({ look, told }) => {
+      localStorage.setItem('clover.choices', JSON.stringify({ look }))
+      localStorage.setItem('clover.told', told)
+    }, { look, told: JSON.stringify(readAlready) })
     await one.page.goto(home)
     await sees(one, /2 h 1\d min ago/)
     await whole(one)
