@@ -16,6 +16,7 @@
 [data-size=large] .receipt b { font-size: clamp(13px, 7.4cqw, calc(17 * var(--px))); line-height: 1.24; }
 [data-size=large] .receipt small { font-size: clamp(13px, 6.4cqw, calc(14 * var(--px))); line-height: 1.25; }
 [data-size=large] .receipt button:not(.about) { flex: 1 0 auto; min-height: 44px; font-size: clamp(13px, 5cqw, min(calc(15 * var(--px)), 26px)); }
+[data-size=large] .timers .about { min-height: 32px; }
 [data-size=large] .timers .receipt:not(:only-child) > button:last-child { flex: none; min-width: calc(76 * var(--px)); }
 [data-size=large] .receipt:not(.fixable) .two.two { flex: 100 1 0; width: auto; min-width: min-content; font-size: min(calc(15 * var(--px)), 6cqw); } /* The buttons have a row of their own, so one line is mostly enough. */
 [data-size=large] .feed { flex-wrap: wrap; padding: 8px; border-radius: 32px; }
