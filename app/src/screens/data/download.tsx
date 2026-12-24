@@ -22,7 +22,7 @@ interface Download {
   start: () => Promise<void> // Once it's made, it's only handed over again.
 }
 
-function useFile(make: (onProgress: (part: number) => void) => Promise<File | null>, sorry: string): Download {
+function useFile(what: string, make: (onProgress: (part: number) => void) => Promise<File | null>, sorry: string): Download {
   const [part, setPart] = useState<number>()
   const [made, setMade] = useState<File>()
   const [failed, setFailed] = useState(false)
@@ -43,7 +43,7 @@ function useFile(make: (onProgress: (part: number) => void) => Promise<File | nu
     }
     setPart(undefined)
   }
-  return { part, made, at, say: failed ? sorry : made ? handed(made.name, made.file.size, made.note) : '', start }
+  return { part, made, at, say: failed ? sorry : made ? handed(what, made.name, made.file.size, made.note) : '', start }
 }
 
 // From Clover. Or from this phone's copy, if `own` says so or Clover can't read its records any more.
@@ -64,12 +64,12 @@ const isApart = () => {
   return link === 'away' || records === 'other' || records === 'erasing'
 }
 
-export const useEverything = () => ({ own: isApart(), ...useFile((onProgress) => everything(isApart(), onProgress), dataWords.failed) })
+export const useEverything = () => ({ own: isApart(), ...useFile(dataWords.backup, (onProgress) => everything(isApart(), onProgress), dataWords.failed) })
 
 const today = () => new Date((clover.now() + clover.zone.value.offsetAt(clover.now())) * 1000).toISOString().slice(0, 10)
 
 export function useTable() {
-  return useFile(async (onProgress) => {
+  return useFile(dataWords.table, async (onProgress) => {
     const it = await everything(isApart(), onProgress)
     const read = it && (await readBackup(it.file))
     if (!read?.ok) return null
@@ -82,7 +82,7 @@ export function useTable() {
 export function usePhotos() {
   useEffect(() => void clover.photos.open(), [])
   const names = [...(clover.photos.names.value ?? [])]
-  return { n: names.length, ...useFile(async () => ({ file: await packPhotos(names), name: `clover-photos-${today()}.zip` }), dataWords.noPhotos) }
+  return { n: names.length, ...useFile(dataWords.photos, async () => ({ file: await packPhotos(names), name: `clover-photos-${today()}.zip` }), dataWords.noPhotos) }
 }
 
 interface Props {

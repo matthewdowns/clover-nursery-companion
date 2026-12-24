@@ -407,7 +407,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await tap(jo, 'Back')
   await sees(jo, /Use Clover on this phone/)
   await moment(jo)
-  await tap(jo, 'I have a code')
+  await tap(jo, 'I have an 8-digit code')
   await sees(jo, /Enter the code/)
   await moment(jo)
   await tap(jo, 'Back')

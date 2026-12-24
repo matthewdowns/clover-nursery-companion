@@ -6,6 +6,7 @@ import { clover, local, setEmptied } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { illSay } from '../../words/clover.ts'
 import { goesSay, notErased, photosToo, startWords, staysSay } from '../../words/data.ts'
+import { sentences } from '../../words/entries.ts'
 import { lamps, Unlit } from './box.tsx'
 import { Filling, useEverything, usePhotos } from './download.tsx'
 import { Hold } from './hold.tsx'
@@ -79,10 +80,9 @@ export function StartOver() {
     : undefined
   return (
     <Telling
-      say={startWords.say} more={startWords.more}
+      say={startWords.say} more={sentences(startWords.more, photos.say || file.say)}
       foot={<>{next}<button class={next ? 'quiet' : 'wide chief'} onClick={() => setStep('hold')}>{file.made ? startWords.goOn : startWords.without}</button></>}
     >
-      {(photos.say || file.say) && <p class="tells" role="status">{photos.say || file.say}</p>}
       <div class="scales">
         <List name={startWords.goes} all={goesSay(copy?.entries.length ?? 0, photos.n, local.value)} />
         <List name={startWords.stays} all={staysSay(!!file.made, lamps().length > 0)} />

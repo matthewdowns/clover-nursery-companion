@@ -20,16 +20,17 @@ export const dateOf = (utc: number, now: number, local: Local) => {
 
 export const dataWords = {
   title: 'Your data', perDay: 'Entries per day', perWeek: 'Entries per week', today: 'Today',
-  download: 'Download backup', fromHere: 'Download this phone’s copy', again: 'Download again', failed: 'Download failed. The Clover box stopped responding. Try again.',
-  open: 'A backup is a file with all entries. It isn’t encrypted, so anyone with the file can read it.',
+  download: 'Download backup', fromHere: 'Download this phone’s copy', backup: 'Backup', table: 'Spreadsheet', photos: 'Photos', failed: 'Download failed. The Clover box stopped responding. Try again.',
+  open: 'A backup is a file with all entries. If the box breaks, you can restore them on a new one. Keep a copy outside this phone, too. The file isn’t encrypted, so anyone who has it can read it.',
   onlyCopy: 'Contains the entries on this phone',
   photosNote: 'Only on this phone, not in the backup', noPhotos: 'Couldn’t read the photos on this phone',
-  sheet: 'Download spreadsheet', sheetNote: 'One row per entry. It can’t be restored.', goneNote: 'Entries can be restored for 30 days', restore: 'Restore from a backup', startOver: 'Reset the Clover box', startOverNote: 'Erases all entries for everyone',
+  sheet: 'Download spreadsheet', sheetNote: 'One row per entry, for reading only. Clover can’t load it back.', goneNote: 'Entries can be restored for 30 days', restore: 'Restore from a backup', startOver: 'Reset the Clover box', startOverNote: 'Erases all entries for everyone',
 } as const
 export const columns = ['Date', 'Start', 'End', 'Minutes', 'Type', 'Details', 'Amount', 'Unit', 'Note', 'Logged by', 'Baby']
 
 export const downloading = (part: number) => `Downloading… ${percent(part)}`
-export const handed = (name: string, bytes: number, note = '') => sentences(`Saved to this phone’s downloads as ${unbroken(name)}, ${size(bytes)}.`, note)
+export const again = (name: string) => `${name} again`
+export const handed = (what: string, name: string, bytes: number, note = '') => sentences(`${what} saved to this phone’s downloads as ${unbroken(name)}, ${size(bytes)}.`, note)
 export const lostBefore = (n: number, local: Local) => `Not included: about ${count(n, 'change', local)} lost to storage damage.`
 
 export interface Copied {

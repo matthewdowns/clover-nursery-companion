@@ -4,13 +4,13 @@ import { contactsOf, type Contact } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { closed, doctor } from '../../words/join.ts'
-import { contacts as words, pages } from '../../words/settings.ts'
+import { contacts as words, numberOf, pages, stillIn } from '../../words/settings.ts'
 import { sameName } from '../join/rules.ts'
 import { share } from './keep.ts'
 import { Fitted, Kept } from './line.tsx'
 import { List } from './list.tsx'
 import { swapped } from './sums.ts'
-import { parents } from './who.ts'
+import { inHere, parents } from './who.ts'
 
 const nobody: Contact = { name: '', phone: '' }
 const now = () => contactsOf(clover.single('contacts'))
@@ -49,7 +49,8 @@ export function Contacts() {
       <OneNumber of={closed} one={has.outOfHours} line="closed" ask={words.theirName} onChange={(one) => void share('closed', 'contacts', { outOfHours: one })} />
       {[...known, ...more].map((one) => <OneNumber key={one.name} of={one.name} one={one} line={`parent ${one.name}`} onChange={(is) => putParent(`parent ${one.name}`, is)} />)}
       <List
-        line="other" list={has.others} blank={blank} name={(one) => one.name} onBlank={setBlank}
+        line="other" list={has.others} blank={blank} onBlank={setBlank} name={(one) => numberOf(one.name)}
+        note={(one) => (inHere.value.some(({ name }) => sameName(name, one.name)) ? stillIn(one.name) : '')}
         put={(line, change) => share(line, 'contacts', () => ({ others: change(now().others) }))}
       >
         {(one, change) => (

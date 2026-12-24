@@ -320,7 +320,7 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('Clover’s Wi-Fi page says that whoever is on it could read along', () => visit(phone, async (page) => {
     await open(page, 'wifi')
-    await says(page, /isn’t encrypted, so everyone on it could read your entries\./)
+    await says(page, /without encryption, so anyone who has the password could read them\./)
   }))
 
   test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {
@@ -408,7 +408,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, 'startover')
     for (const file of ['Download backup first', /^Also download \d photos/]) {
       await tap(page, file)
-      await says(page, /^Saved to this phone’s downloads/)
+      await says(page, /(Backup|Photos) saved to this phone’s downloads as clover-/)
     }
     await sheet(page).getByRole('button', { name: 'Continue to erase', exact: true }).waitFor()
     assert.ok(await sheet(page).getByText('This erases all data on it for everyone. It can’t be undone.').isVisible())

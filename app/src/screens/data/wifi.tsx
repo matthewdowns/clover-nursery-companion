@@ -9,6 +9,7 @@ import { open, shut, swap } from '../../ui/route.ts'
 import {
   canSee, cloverWords, illSay, isOn, isTrying, maybeThere, notJoined, putOn, signalSay, strength, unbroken, wifiWords,
 } from '../../words/clover.ts'
+import { sentences } from '../../words/entries.ts'
 import { useAsked } from './asked.ts'
 import { Box, Waves } from './box.tsx'
 import { HoldButton } from './button.tsx'
@@ -53,7 +54,7 @@ function Now() {
       )}
       {settings && link !== 'away' && <p class="tells">{wifiWords.bandsWhy}</p>}
       {link !== 'away' && network && !going && <p class="tells">{unbroken(wifiWords.heard)}</p>}
-      {link !== 'away' && <div class="rows"><Row name={wifiWords.moving} onClick={() => open('wifi/button')} /></div>}
+      {link !== 'away' && <div class="rows"><Row name={wifiWords.gone} note={wifiWords.goneNote} onClick={() => open('wifi/button')} /></div>}
     </Telling>
   )
 }
@@ -137,6 +138,7 @@ function Join() {
           {!one?.open && <label class="hides"><input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.currentTarget.checked)} />{wifiWords.hide}</label>}
         </>
       )}
+      {!going && <p class="tells">{unbroken(sentences(wifiWords.phonesToo, !!one?.open && wifiWords.anyone))}</p>}
     </Telling>
   )
 }

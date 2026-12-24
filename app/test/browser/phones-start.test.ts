@@ -248,7 +248,7 @@ check('who hasn’t got the code reads who has it, for how long it works, and wh
   await sees(one, /Wrong code, or it’s more than 10 minutes old\. .* or get a new one\./)
   assert.deepEqual(one.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
   await tap(one, 'I don’t have the code')
-  await sees(one, /Get a new code A code works once, for 10 minutes\. The Clover box can make a new one\. Plug it in, then:/)
+  await sees(one, /Get a new code A code works once, for 10 minutes\. The Clover box can make a new one, and everything on it stays\. Plug it in, then:/)
 })
 
 check('a page whose files get lost on the way opens all the same', async (kit) => {

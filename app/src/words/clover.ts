@@ -137,12 +137,13 @@ export function numbersInside({ version, upSeconds, restartReason, slowestLoopMi
 // ---- Its Wi-Fi ----
 
 export const wifiWords = {
-  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Change network', moving: 'Moving, or new router or password', here: 'Connected', open: 'No password',
+  title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Choose another Wi-Fi now', gone: 'The old Wi-Fi is gone', goneNote: 'After a move, or with a new router or password', here: 'Connected', open: 'No password',
   looking: 'Searching for networks…', nothing: 'No networks found', again: 'Search again', other: 'Other network',
   name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
   join: 'Connect', retry: 'Try again', done: 'Done', bands: 'Wi-Fi band', bandsWhy: 'Keep both if the connection works. 2.4 GHz reaches farther.', band: { auto: 'Both', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'This can take 30 seconds. The app may disconnect during that time.',
-  heard: 'Data on this Wi-Fi isn’t encrypted, so everyone on it could read your entries. Give the password only to people you trust.',
+  heard: 'Clover sends your entries over this Wi-Fi without encryption, so anyone who has the password could read them. Give it only to people you trust.',
+  phonesToo: 'Your phones have to use this Wi-Fi, too, to connect to Clover.', anyone: 'It has no password, so anyone nearby could read your entries.',
 } as const
 export const isOn = (ssid: string) => `Connected to ${ssid}`
 export const isTrying = (ssid: string) => `Connecting to ${ssid}…`
@@ -169,13 +170,13 @@ export function notJoined(result: Exclude<WifiResult, 'joining' | 'joined'>, ssi
 }
 
 export const buttonWords = {
-  title: 'Connect the box to new Wi-Fi', why: 'After a move, or when the name or password of your Wi-Fi has changed, the box can’t connect by itself. Plug it in, then:',
+  title: 'Connect the box to new Wi-Fi', why: 'After a move, or when the name or password of your Wi-Fi has changed, the box can’t connect by itself. Your entries stay on it. Plug it in, then:',
   steps: [
     'Loosen the small screw underneath, left of the cable. The base slides down.',
     'Hold the BOOT pad for 10\u00a0seconds.',
     'Release it when the light turns blue.',
   ],
-  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. The setup page then opens by itself. If\u00a0it\u00a0doesn’t:',
+  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. If you don’t have it, ask the person who built the box. The setup page opens by itself. If\u00a0it\u00a0doesn’t:',
   same: 'Then connect your phones to the same Wi-Fi as the box',
   page: '192.168.71.1', open: 'Open 192.168.71.1', pad: 'BOOT',
 } as const

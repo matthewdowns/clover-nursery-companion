@@ -39,12 +39,12 @@ check('another Wi-Fi, from the app', async (kit) => {
   const { robin } = await family(kit)
   kit.board.type('!network Blackbird under-the-eaves -70 2.4')
   await robin.page.evaluate(() => { location.hash = '#/wifi'; dispatchEvent(new PopStateEvent('popstate')) })
-  await sees(robin, /Connected to Home.* isn’t encrypted, so everyone on it could read your entries\./)
+  await sees(robin, /Connected to Home.* without encryption, so anyone who has the password could read them\./)
   const join = async (password: string) => {
     await robin.page.getByRole('textbox', { name: 'Password' }).fill(password)
     await tap(robin, /^(Connect|Try again)$/)
   }
-  await tap(robin, 'Change network')
+  await tap(robin, 'Choose another Wi-Fi now')
   await sees(robin, /2 networks found/)
   await tap(robin, /^Blackbird/)
   await join('under-the-leaves')

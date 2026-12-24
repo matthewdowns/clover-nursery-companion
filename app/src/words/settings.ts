@@ -1,7 +1,7 @@
 // What Settings says. Its first page answers before anyone asks, so most of it is what the family chose, in their own words.
 import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList } from '../core/index.ts'
 import type { Choices } from '../ui/choices.ts'
-import { nameFor } from './children.ts'
+import { nameFor, of } from './children.ts'
 import { lookWords } from './looks.ts'
 import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts'
 
@@ -28,7 +28,7 @@ export const turnedDownSay = (isFull: boolean) => (isFull ? 'Not saved. Clover b
 export const again = 'Try again'
 export const notThis = 'Cancel'
 export const removeSay = (name: string) => `Remove ${name || 'this'}`
-export const removedSay = (name: string) => `Removed${name && ` ${name}`}`
+export const removedSay = (name: string, note = '') => `Removed${name && ` ${name}`}${note && `. ${note}`}`
 export const putBack = 'Undo'
 export const odd = 'Not saved. Check the number and enter it again.'
 export const needsClover = 'The Clover box is offline. You can change this when it’s back online.'
@@ -112,6 +112,8 @@ export function contactsSay({ doctor, outOfHours, parents, others }: Contacts): 
 export const cardsSay = (cards: readonly Card[]) => together(cards.map((one, i) => (i ? lower(one.title) : one.title)).filter(Boolean)) || noneYet
 
 export const contacts = { number: 'Phone number', theirName: 'Name', doctorsName: 'Doctor’s name', add: 'Add contact', why: 'Tap a number to change it. Helpers see these numbers on their phones and can call them.' } as const
+export const numberOf = (name: string) => name && `${of(name)} number`
+export const stillIn = (name: string) => `${name} still has access to Clover.`
 
 export const how = {
   why: 'Helpers see these notes on their phones. Changes are saved automatically.', about: 'Topic', words: 'Note', add: 'Add a note about', other: 'Something else', first: 'Helpers see this until you write your own:',

@@ -138,7 +138,7 @@ export const notKept = 'Not saved. The Clover box is offline. Try again.'
 export const whoIsThere = 'Use Clover on this phone'
 export const joinWhy = 'Type your name. A parent then approves this phone.'
 export const askToJoin = 'Ask for access'
-export const haveCode = 'I have a code'
+export const haveCode = 'I have an 8-digit code'
 
 export const typeCode = 'Enter the code'
 export const code = 'Code'
@@ -148,7 +148,7 @@ export const helperCode = 'A parent can create one in Clover’s Settings, under
 export const wrongCode = (isNew: boolean) => (isNew ? 'Wrong code, or it’s more than 10\u00a0minutes old. Check it with the person who connected the Clover box to your home Wi-Fi, or get a new one.' : 'Wrong code, or it was already used. Check the digits, or ask a parent for a new code.')
 export const noCode = 'I don’t have the code'
 export const getCode = 'Get a new code'
-export const getCodeWhy = 'A code works once, for 10\u00a0minutes. The Clover box can make a new one. Plug it in, then:'
+export const getCodeWhy = 'A code works once, for 10\u00a0minutes. The Clover box can make a new one, and everything on it stays. Plug it in, then:'
 export const codeThere = 'The page shows a new code. Then connect this phone to your home Wi-Fi again.'
 export const nameFirst = 'Type your name first'
 export const theirsFirst = 'Type their name first'
