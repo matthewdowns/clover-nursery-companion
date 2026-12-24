@@ -55,8 +55,8 @@ export function Amount({ id }: { id: string }) {
       foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? amountAsk.done : amountAsk.save(`${showVolume(ml, units).text} ${units.volume}`)}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{hint}</span>} <small>{units.volume}</small></p>
-      {!typed && lately().length > 0 && (
-        <div class="chips" role="group" aria-label={amountAsk.lately}>
+      {lately().length > 0 && (
+        <div class={typed ? 'chips gone' : 'chips'} role="group" aria-label={amountAsk.lately}>
           {lately().map((one) => <button key={one.words} onClick={() => save(one.ml)}>{one.words}</button>)}
         </div>
       )}
