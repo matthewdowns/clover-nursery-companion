@@ -32,4 +32,20 @@ describe('Moments', { concurrency: 4 }, () => {
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
     assert.equal(await page.evaluate(() => (window.demo as Demo).clover.state.value.link), 'live')
   }))
+
+  test('a tap ends what moves by itself, like the sun on the first day', () => visit(phone, async (page) => {
+    page.setDefaultTimeout(5000)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(`${demo}?at=2026-12-22T14:20&state=waiting`)
+    await page.waitForSelector('.page.today')
+    await page.evaluate(() => { location.hash = '#/born/1' })
+    await page.getByRole('button', { name: 'Hello, Wren' }).tap()
+    await page.waitForTimeout(400)
+    await page.touchscreen.tap(195, 330)
+    const picture = () => page.locator('.today canvas').evaluate((it: HTMLCanvasElement) => it.toDataURL())
+    await page.waitForTimeout(600)
+    const then = await picture()
+    await page.waitForTimeout(600)
+    assert.ok(await picture() === then) // Left alone, it takes three seconds.
+  }))
 })

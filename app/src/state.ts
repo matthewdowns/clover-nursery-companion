@@ -6,7 +6,7 @@ import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf, nothing } from './day/log.ts'
 import { isEvening, isNight, nextTurn } from './day/night.ts'
-import { still } from './look/canvas.ts'
+import { endAll, still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
@@ -280,7 +280,9 @@ export function begin(one: Clover) {
     touched = performance.now()
     touching.value = on
     // Whoever touches the phone at dusk has waited long enough.
-    if (on) for (const one of [page, document.body].flatMap((it) => it.getAnimations())) one.finish()
+    if (!on) return
+    endAll()
+    for (const one of [page, document.body].flatMap((it) => it.getAnimations())) one.finish()
   }
   window.addEventListener('pointerdown', touch(true), true)
   for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, touch(false), true)

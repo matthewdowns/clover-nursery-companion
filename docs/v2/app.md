@@ -773,13 +773,13 @@ With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms
 
 1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it at 15 %. On *This one*, both rise to 25 % for 3 s.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
-3. **They're here.** *Once for each child.* The sun comes up over the land, the first petal opens, or the first block unfolds, over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours.
+3. **They're here.** *Once for each child.* The birth card ends with *Hello, Wren*. Then the sun comes up over the land in 3.2 s, or the bud on the dial opens in 2.6 s and makes room for the day. Blocks shows the day's blocks at once. The real flowers rise to 25 % for 8 s, unless it's quiet hours.
 4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
 5. **Looking back.** *A drag across the picture.* The day follows the finger, light and all. On letting go it lands on now in half a second.
-6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in at most 1.2 s. The buttons work from the first moment.
-7. **While you slept.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Two feeds and a change. The room stayed comfortable." The second part needs readings for 90 % of the night. If only one parent was up: "Ash had this one.", said only to the other parent, at most once a week. Then *Send a heart*.
+6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. The buttons work from the first moment.
+7. **While you slept.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Two feeds and a diaper in the night. The room stayed comfortable." The second part needs readings for 90 % of the night. If only the other parent was up, it's "Ash had this one. Two feeds and a diaper.", at most once a week. The page behind it then ends with *Send a heart*.
 8. **Dusk and first light.** *The day's two edges.* When night begins with the app open and idle for 10 s, the colours sink to black over 4 s and the buttons grow. A touch finishes it, and an app opened at night opens already dark. On the first open after quiet hours, the colours come back over 1.2 s.
-9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a blank line: "One line to remember March by?" *Not now* is equal in size, and it's never asked again.
+9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "One line to remember the third month by?" *Not now* is equal in size, and it's never asked again.
 
 ## Design
 
