@@ -174,10 +174,16 @@ const Going = ({ one, sign, name, long, children }: { one: Entry; sign: IconName
   </div>
 )
 
+// The first of two sentences stands above the other, as in a receipt.
+function Told({ words }: { words: string }) {
+  const [, first, end, rest = ''] = /^(.+?)([.?]) (.+)$/.exec(words) ?? []
+  return first ? <p><b>{first}{end === '?' && end}</b> <small>{/\. /.test(rest) ? rest : rest.replace(/\.$/, '')}</small></p> : <p>{words}</p>
+}
+
 function Row({ what }: { what: Shown }) {
   switch (what.is) {
     case 'receipt': return <Receipt />
-    case 'refusal': return <div class="receipt"><Icon name="close" size={26} width={2.4} /><p>{what.words}</p></div>
+    case 'refusal': return <div class="receipt"><Icon name="close" size={26} width={2.4} /><Told words={what.words} /></div>
     case 'side': return (
       <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
         <p><b>{sideQuestion(itsName())}</b></p>
@@ -202,7 +208,7 @@ function Row({ what }: { what: Shown }) {
     )
     case 'still': return (
       <div class="receipt asks">
-        <p>{stillQuestion(what.one, now.value, whose(what.one))}</p>
+        <Told words={stillQuestion(what.one, now.value, whose(what.one))} />
         <button onClick={() => answer(what.one.id, now.value + 7200)}>{asks.still}</button>
         <button onClick={() => open(`entry/${what.one.id}`)}>{asks.ended}</button>
       </div>
@@ -215,13 +221,16 @@ function Row({ what }: { what: Shown }) {
       const words = onSide(what.one, what.side, now.value, itsName(), waits(what.one))
       return <Going one={what.one} sign="switch" {...words}><button onClick={() => switchSide()}>{switchTo(otherSide(what.side))}</button></Going>
     }
-    case 'trouble': return (
-      <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
-        <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
-        <p>{what.one.words}</p>
-        {what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act)).map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
-      </div>
-    )
+    case 'trouble': {
+      const remedies = what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act))
+      return (
+        <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'} ${remedies.length > 1 ? 'fixable' : ''}`}>
+          <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
+          <Told words={what.one.words} />
+          {remedies.map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
+        </div>
+      )
+    }
     case 'note': {
       const { words, open: sheet, book } = what.one
       const line = words.length > 52 ? 'line long' : 'line'
