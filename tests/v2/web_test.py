@@ -305,6 +305,9 @@ def pages(clover):
     # The server for working on the app has the same, so what works there works here.
     assert POLICY in (Path(__file__).resolve().parents[2] / "app/tools/dev.ts").read_text(encoding="utf-8")
     assert clover.ask("GET", "/", {"If-None-Match": fields["etag"]})[::2] == (304, b"")
+    # No other site's page may load any of it, not even a picture. It would tell that there's a Clover at home.
+    for path in ("/", "/clover.webmanifest", "/a/app-gone.js", "/nothing", "/api/v2/hello", "/api/v2/now", "/api/update"):
+        assert clover.ask("GET", path)[1]["cross-origin-resource-policy"] == "same-origin", path
 
 
 def crowd(clover):
@@ -323,7 +326,8 @@ def streams(clover, token):
     cookie = {"Cookie": f"clover={token}"}
     listening = [Stream(clover, cookie, f"tab{i}") for i in range(4)]
     for stream in listening:
-        assert "text/event-stream" in stream.until("event: change")
+        head = stream.until("event: change")
+        assert "text/event-stream" in head and "Cross-Origin-Resource-Policy: same-origin" in head, head
     fields = clover.refused(503, "live_full", "GET", "/api/v2/live?tab=tab4", cookie)
     assert fields["retry-after"] == "10", fields
 

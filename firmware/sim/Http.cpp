@@ -77,6 +77,7 @@ struct Aux {
   size_t read = 0;
   std::string status = "200 OK";
   std::string type = "text/html";
+  std::string more;  // Other headers
 };
 
 httpd_config_t config;
@@ -462,10 +463,16 @@ esp_err_t httpd_resp_set_type(httpd_req_t* r, const char* type) {
   return ESP_OK;
 }
 
+esp_err_t httpd_resp_set_hdr(httpd_req_t* r, const char* field, const char* value) {
+  auxOf(r).more += std::string(field) + ": " + value + "\r\n";
+  return ESP_OK;
+}
+
 esp_err_t httpd_resp_send(httpd_req_t* r, const char* buf, ssize_t len) {
   const size_t size = len < 0 ? strlen(buf) : size_t(len);
   const std::string whole = "HTTP/1.1 " + auxOf(r).status + "\r\nContent-Type: " + auxOf(r).type +
-                            "\r\nContent-Length: " + std::to_string(size) + "\r\n\r\n" + std::string(buf, size);
+                            "\r\nContent-Length: " + std::to_string(size) + "\r\n" + auxOf(r).more + "\r\n" +
+                            std::string(buf, size);
   return httpd_send(r, whole.data(), whole.size()) < 0 ? ESP_FAIL : ESP_OK;
 }
 

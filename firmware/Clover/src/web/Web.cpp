@@ -16,6 +16,8 @@ namespace {
 
 constexpr size_t headRoom = 640;  // Kept free in front of each reply for its status line and headers
 constexpr const char* wrongName = "Open Clover by its own name or address.";
+// On every answer. Without the second, any web page could load Clover's icon, and so tell that there's a baby at home.
+#define CLOVER_GUARDS "X-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\n"
 
 const char* statusText(int status) {
   switch (status) {
@@ -193,7 +195,7 @@ esp_err_t Web::send(httpd_req_t* request, int status, const char* headers, JsonO
   const size_t size = reply_.size() - headRoom;
   const int n = snprintf(head, sizeof head,
                          "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %u\r\n"
-                         "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n%s%s\r\n",
+                         "Cache-Control: no-store\r\n" CLOVER_GUARDS "%s%s\r\n",
                          statusText(status), out.plain ? "text/plain; charset=utf-8" : "application/json", unsigned(size),
                          retry, headers);
   if (n < 0 || size_t(n) >= sizeof head) return ESP_FAIL;
@@ -249,7 +251,10 @@ Who Web::caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool&
 
 bool Web::meant(httpd_req_t* request) {
   char host[80];
-  if (ours(request, overHotspot(httpd_req_to_sockfd(request)), host, sizeof host)) return true;
+  if (ours(request, overHotspot(httpd_req_to_sockfd(request)), host, sizeof host)) {
+    httpd_resp_set_hdr(request, "Cross-Origin-Resource-Policy", "same-origin");
+    return true;
+  }
   refuse(request, 421, "wrong_name", wrongName, true);
   return false;
 }
@@ -364,7 +369,7 @@ esp_err_t Web::newPage(httpd_req_t* request) {
   char head[headRoom];
   const int n = snprintf(head, sizeof head,
                          "HTTP/1.1 200 OK\r\nContent-Type: text/javascript\r\nCache-Control: no-store\r\n"
-                         "X-Content-Type-Options: nosniff\r\nContent-Length: %u\r\n\r\n",
+                         CLOVER_GUARDS "Content-Length: %u\r\n\r\n",
                          unsigned(sizeof script - 1));
   return sendAll(request, head, size_t(n)) && sendAll(request, script, sizeof script - 1) ? ESP_OK : ESP_FAIL;
 }
@@ -379,7 +384,7 @@ esp_err_t Web::file(httpd_req_t* request, const char* path) {
   const int n = snprintf(
       head, sizeof head,
       "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Encoding: gzip\r\nETag: %s\r\nCache-Control: %s\r\n"
-      "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n"
+      CLOVER_GUARDS "Referrer-Policy: no-referrer\r\n"
       "Content-Security-Policy: default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; "
       "form-action 'self'%s%s\r\n"
       "Content-Length: %u\r\n\r\n",
@@ -421,7 +426,7 @@ esp_err_t Web::live(httpd_req_t* request, const char* query, const Who& who) {
   if (!free) return refuse(request, 503, "live_full", "Ask again every few seconds instead.", false);
   static const char head[] =
       "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n"
-      "X-Content-Type-Options: nosniff\r\n\r\nretry: 2000\n\n";
+      CLOVER_GUARDS "\r\nretry: 2000\n\n";
   if (!sendAll(request, head, sizeof head - 1)) return ESP_FAIL;
   httpd_req_t* copy = nullptr;
   if (httpd_req_async_handler_begin(request, &copy) != ESP_OK) return ESP_FAIL;
