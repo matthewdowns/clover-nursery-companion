@@ -180,7 +180,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
       const offers = async () => (await receipt(page).getByRole('button').allInnerTexts()).map((one) => one.replaceAll('\u00a0', ' '))
       await press(look === 'blocks' ? 'Lark: Log bottle, 3½ oz' : 'Lark: Log 3½ oz bottle') // In the order in which the words stand there
       await says(page, 'Lark: 3½ oz breast milk')
-      assert.deepEqual((await offers()).slice(-4), ['−½', '+½', 'Same for Wren', 'Undo'])
+      assert.deepEqual((await offers()).slice(-4), ['−½ oz', '+½ oz', 'Same for Wren', 'Undo'])
       await press('Wren: Breastfeed, start left side')
       await says(page, 'Wren: Breastfeed started')
       assert.deepEqual((await offers()).slice(-2), ['Start 5 min earlier', 'Undo'], 'Lark was fed just now, so there is no “Same for Lark”.')

@@ -60,6 +60,7 @@
 .receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
 /* With four buttons only the ones stay that its page doesn't have. */
 .receipt.packed button { padding-inline: 10px; }
+@container slot (max-width: 400px) { .receipt:not(.fixable):has([data-act=more]) { gap: 5px; & button:not(.about) { padding-inline: 7px; } } } /* The time and "Saved" stay on one line. */
 /* On a phone there's room for what can't wait and for Undo. The rest is on its page, one tap away. */
 @container slot (max-width: 440px) { :root:not([data-size=large]) .packed:not(.fixable) :is([data-act=less], [data-act=more], [data-act=earlier]) { display: none; } }
 [data-size=larger] .packed:not(.fixable) :is([data-act=less], [data-act=more], [data-act=earlier]) { display: none; }
