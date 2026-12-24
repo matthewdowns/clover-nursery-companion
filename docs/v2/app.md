@@ -383,7 +383,7 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | **Pump** | Left and right amounts, or the total on one side if both went into one bottle, and whether the milk was stored for later |
 | **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows which colours are worth a call to the doctor, a line for each: white or light gray, and red or black like tar (`coloursWorthACall`). Picking one of them opens the phone numbers below `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
-| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. A new one says who else sees it: "Ash sees this too". Up to 240 characters, as on every kind. What's written waits there if the sheet is closed halfway |
+| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. A line under the two says where questions go: "Questions for the doctor are listed in More". It's there before the tap, so nothing moves under a finger. A new one says who else sees it: "Ash sees this too". Up to 240 characters, as on every kind. What's written waits there if the sheet is closed halfway |
 | **Custom** | A name the family gives, logged with a tap, a timer or a number and its unit. Up to 6, and crying, the one with a `symbol` |
 
 An entry can name [more than one child](#more-than-one-child).
@@ -561,7 +561,7 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 
 It opens from More. It's one screen and one printed page (A4 or US Letter).
 
-1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. The field *New question* is below them, with *Add question* under it as soon as something is typed, and any note can be marked as a *Question for the doctor*.
+1. **"Questions to ask",** large, the oldest first, under a line that says what the circle before each is for: "Tap a question once you've asked it. It leaves this list and stays in Days as a note." A tap crosses it out, with "Asked. Tap again to put it back." under it, and from then on it's an ordinary note. It leaves the list when the page is closed. The field *New question* is below them, with *Add question* under it as soon as something is typed, and any note can be marked as a *Question for the doctor*.
 2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty diapers, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
    - A feed that began within 30 minutes of the end of the one before, such as a top-up, is part of it, with a footnote.

@@ -42,12 +42,12 @@ function ForDoctor() {
   ] as const).filter(([, all, sheet]) => all.length || sheet === 'growth') // There's always a way to add those.
   const unasked = questionsNow()
   const [asked, setAsked] = useState<readonly Entry<'note'>[]>([])
-  const tickOff = (one: Entry<'note'>, was: boolean) => {
-    void change(one.id, { d: { question: was || null } })
-    setAsked(was ? asked.filter((each) => each.id !== one.id) : [...asked, one])
+  const isAsked = (one: Entry) => !unasked.some((each) => each.id === one.id)
+  const tickOff = (one: Entry<'note'>) => {
+    setAsked([...asked.filter((each) => each.id !== one.id), one]) // It stays in sight until the page is closed.
+    void change(one.id, { d: { question: isAsked(one) || null } })
   }
-  const questions = [...unasked, ...asked.filter((one) => !unasked.some((each) => each.id === one.id))].sort((a, b) => a.at - b.at)
-  const isAsked = (one: Entry) => asked.some((each) => each.id === one.id)
+  const questions = [...unasked, ...asked.filter(isAsked)].sort((a, b) => a.at - b.at)
 
   return (
     <Sheet
@@ -61,12 +61,15 @@ function ForDoctor() {
         {next && <><br />{words.nextOn(next, local.value)}</>}
       </p>
       <section class="ask">
+        <h3>{words.questions}</h3>
+        {questions.length > 0 && <p class="note">{words.onceAsked}</p>}
         {questions.length > 0 && (
           <ol>
             {questions.map((one) => (
               <li key={one.id}>
-                <button role="checkbox" aria-checked={isAsked(one)} onClick={() => tickOff(one, isAsked(one))}>
-                  <span class="tick"><Icon name="check" size={18} width={3} /></span><span class="question">{one.note}</span>
+                <button role="checkbox" aria-checked={isAsked(one)} onClick={() => tickOff(one)}>
+                  <span class="tick"><Icon name="check" size={18} width={3} /></span>
+                  <span><span class="question">{one.note}</span>{isAsked(one) && <small>{words.asked}</small>}</span>
                 </button>
               </li>
             ))}
