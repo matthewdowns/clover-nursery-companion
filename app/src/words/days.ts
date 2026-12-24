@@ -69,7 +69,7 @@ export const tied = (words: string) => words.replace(/(\d) (h|min)\b/g, '$1\u00a
 export interface Sums { feeds: number; milk: number | undefined; by: readonly ('bottle' | 'tube')[]; diapers: number; slept: number; longest: number }
 export type Sum = readonly [words: string, mark: 'fed' | 'changed' | 'slept']
 export function totals({ feeds, milk, by, diapers, slept, longest }: Sums, local: Local): Sum[] {
-  const fed = [feeds ? many(feeds, 'feed') : '', milk ? amount(milk, local) + (by.length ? ` by ${by.join(' and ')}` : '') : ''].filter(Boolean).join(', ')
+  const fed = [feeds ? many(feeds, 'feed') : '', milk ? amount(milk, local).replace(' ', '\u00a0') + (by.length ? ` by ${by.join(' and ')}` : '') : ''].filter(Boolean).join(', ')
   const all: Sum[] = [[fed, 'fed'], [diapers ? many(diapers, 'diaper') : '', 'changed'], [slept ? `Slept ${tied(long(slept))}${slept > longest ? ` in all, longest\u00a0${tied(long(longest))}` : ''}` : '', 'slept']]
   return all.filter(([words]) => words)
 }

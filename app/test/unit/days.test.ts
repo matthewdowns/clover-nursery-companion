@@ -89,7 +89,7 @@ test('a day in one line', () => {
   assert.deepEqual(totals(sums, us).map(([one]) => one.replaceAll('\u00a0', ' ')), ['9 feeds, 3½ oz by bottle', '8 diapers', 'Slept 14 h 31 min in all, longest 3 h 35 min'])
   assert.equal(totals({ ...sums, slept: 215 }, us)[2]![0].replaceAll('\u00a0', ' '), 'Slept 3 h 35 min', 'only once')
   assert.equal(totals({ ...sums, by: ['bottle', 'tube'] }, us)[0]![0].replaceAll('\u00a0', ' '), '9 feeds, 3½ oz by bottle and tube')
-  assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, slept: 0, longest: 0 }, uk), [['1 feed, 105 ml', 'fed'], ['1 diaper', 'changed']], 'each with its mark in the strip')
+  assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, slept: 0, longest: 0 }, uk), [['1 feed, 105\u00a0ml', 'fed'], ['1 diaper', 'changed']], 'each with its mark in the strip')
   assert.deepEqual(totals({ feeds: 0, milk: undefined, by: [], diapers: 0, slept: 0, longest: 0 }, us), [])
   assert.equal(dayLabel(now, 0, ['9 feeds'], 9, us), 'Today, December 22, 9 feeds')
   assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, no entries')

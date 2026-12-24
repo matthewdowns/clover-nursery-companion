@@ -58,6 +58,20 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.ok(hours.length > 0 && hours.every((one) => / am$/.test(one.replace('\u00a0', ' '))), hours.join())
   }))
 
+  test('with twins, the name stays beside the date, and an entry that was moved says where it went', () => visit(phone, async (page) => {
+    await open(page, 'days', 'twins')
+    const about = page.locator('.picked > header')
+    const from = (await about.locator('b').textContent())!
+    await page.locator('.log .fed button').first().tap()
+    await page.waitForTimeout(400)
+    await sheet(page).getByRole('radio', { checked: false }).first().check({ force: true })
+    const words = (await sheet(page).getByText(/^Moved to \w+ · Saved$/).textContent())!
+    await tap(page, 'Close')
+    const to = (await about.locator('b').textContent())!
+    assert.notEqual(to, from)
+    assert.equal(words, `Moved to ${to} · Saved`)
+  }))
+
   test('the search says what it leaves out, and what was deleted is at the end of each day', () => visit(phone, async (page) => {
     await open(page, 'search')
     const box = sheet(page).getByRole('searchbox', { name: 'Search' })

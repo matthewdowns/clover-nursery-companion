@@ -17,6 +17,8 @@ export const whomToSee = 'Baby'
 
 // Each had a feed or a sleep going, and they had been mixed up.
 export const theyTraded = (one: string, other: string, asleep: boolean) => `Swapped ${asleep ? 'sleeps' : 'feeds'}: ${one} and ${other}`
+export const movedTo = (names: readonly string[]) => `${names.length > 1 ? 'Now for' : 'Moved to'} ${together(names)}`
+export const andSaved = (words: string) => `${words} · Saved`
 export const eachHad = (amount: string) => `${amount} each`
 
 // ---- Another child ----
