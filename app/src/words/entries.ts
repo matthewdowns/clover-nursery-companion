@@ -27,12 +27,12 @@ const lasted = (one: Entry, now: number) => (one.running || one.end !== undefine
 
 function whereWords(one: Entry<'breast'>): string {
   const side = sideOf(one)
-  if (!side) return 'At the breast'
+  if (!side) return 'Breast'
   return !bothSides(one) ? sideWords[side] : one.d.sides!.length > 2 ? 'Both sides' : side === 'right' ? 'Left then right' : 'Right then left'
 }
 function milkWords(one: Entry<'bottle' | 'tube'>, local: Local): string {
   const how = amount(one.d.ml, local)
-  return one.kind === 'tube' ? (how ? `${how} by tube` : 'By tube') : how ? `${how} bottle` : 'A bottle'
+  return one.kind === 'tube' ? (how ? `${how} by tube` : 'Tube') : how ? `${how} bottle` : 'Bottle'
 }
 
 // "Right side, 14 min", "4 oz bottle, from Ash"
@@ -51,8 +51,8 @@ export function feedTimes(one: Feed, local: Local, from = ''): string {
 
 const names: Partial<Record<Kind, string>> = {
   breast: 'Breast feed', bottle: 'Bottle', tube: 'Tube feed', solids: 'Solids', pump: 'Pump', diaper: 'Diaper', sleep: 'Sleep', medicine: 'Medicine',
-  temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', custom: 'Something else', growth: 'Growth', first: 'A first', visit: 'Visit',
-  letter: 'Letter', heart: 'A heart', pressed: 'Kept day', month: 'Line in the Book', turn: 'Your turn', photo: 'Photo', milk: 'Milk',
+  temperature: 'Temperature', bath: 'Bath', tummy: 'Tummy time', note: 'Note', custom: 'Other', growth: 'Growth', first: 'Milestone', visit: 'Visit',
+  letter: 'Letter', heart: 'Heart', pressed: 'Saved day', month: 'Month note', turn: 'Handoff', photo: 'Photo', milk: 'Milk',
 }
 export const kindWords = (kind: Kind) => names[kind] ?? 'Entry'
 
@@ -78,7 +78,7 @@ export function oneOf(one: Entry, itemName = ''): string {
   return `${/^[aeiou]/.test(words) ? 'an' : 'a'} ${words}`
 }
 
-const heads = { underarm: 'under the arm', ear: 'in the ear', forehead: 'on the forehead', rectal: 'rectal', mouth: 'in the mouth', unknown: '' }
+const heads = { underarm: 'underarm', ear: 'ear', forehead: 'forehead', rectal: 'rectal', mouth: 'oral', unknown: '' }
 const some = (...words: (string | undefined | false)[]) => words.map((one) => one && one.trim()).filter(Boolean).join(', ')
 
 export function weight(grams: number, { units }: Local) {
@@ -108,7 +108,7 @@ export function details(one: Entry, now: number, local: Local, unit = ''): strin
     case 'solids':
       return some(one.d.foods)
     case 'diaper':
-      return some(one.d.size !== 'unknown' && one.d.size, one.d.colour !== 'unknown' && one.d.colour, one.d.rash && 'a rash')
+      return some(one.d.size !== 'unknown' && one.d.size, one.d.colour !== 'unknown' && one.d.colour, one.d.rash && 'rash')
     case 'medicine': {
       const reason = one.d.reason?.trim()
       return some(amountOf(one), reason && `for ${lower(reason)}`)

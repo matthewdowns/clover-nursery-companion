@@ -7,9 +7,9 @@ export interface Step {
   paste?: string // What's copied here and pasted there
 }
 export const stepWords = {
-  again: 'How to set it up', copy: 'Copy', copied: 'Copied', phones: ['iPhone', 'Android phone'],
-  stay: 'Leave this page open until it works. The key in it is shown this once, but you can make a new one at any time.',
-  cantCopy: 'This browser can’t copy. Press on the words to select them.',
+  again: 'Setup instructions', copy: 'Copy', copied: 'Copied', phones: ['iPhone', 'Android phone'],
+  stay: 'Keep this page open until setup is finished. The key is shown only here, once.',
+  cantCopy: 'This browser can’t copy. Select the text instead.',
 } as const
 
 export const forShortcuts = (url: string, key: string, sticker: boolean): Step[] => [
@@ -19,7 +19,7 @@ export const forShortcuts = (url: string, key: string, sticker: boolean): Step[]
   { say: `Add a header. On the left, type *Authorization*. On the right goes ${key ? 'the key:' : 'the key, which your first shortcut has.'}`, ...(key ? { paste: key } : {}) },
   { say: 'As the request body, choose *JSON*. Add a text with *what* on the left and *wet* on the right.' },
   { say: `Add the action *Show Content*, so that ${sticker ? 'you see' : 'Siri reads out'} what Clover answers.` },
-  { say: 'Tap the play button and allow both things the iPhone asks. Now a wet diaper is in the log.' },
+  { say: 'Tap the play button and allow both things the iPhone asks. This logs a wet diaper.' },
 ]
 export const forStickers: Step[] = [
   { say: 'For a sticker, tap *Edit* in the shortcut, then *Automation*, and choose *NFC*. Tap *Scan* and hold the top of the iPhone to the sticker.' },
@@ -30,10 +30,10 @@ export const forAndroid = (command: string): Step[] => [
   { say: 'Get the free app *HTTP Shortcuts*. There, tap *+*, then *Import from cURL command*, and paste this:', paste: command },
   { say: 'Tap *Import* and name it *clover*, in small letters. Under *Response Handling*, choose *Toast Popup*, so that Clover’s answer shows for a moment.' },
   { say: 'With a free app such as *NFC Tools*, write this to a sticker, as a custom URL:', paste: 'http-shortcuts://clover?what=wet' },
-  { say: 'Unlock the phone, tap the sticker, and let the app reach your network. Now a wet diaper is in the log.' },
+  { say: 'Unlock the phone, tap the sticker, and let the app reach your network. This logs a wet diaper.' },
 ]
 export const forScripts = (command: string): Step[] => [{ say: 'A script sends the key along. This logs a wet diaper:', paste: command }]
-export const more = 'docs/v2/connect.md in Clover’s folder has more to say, and docs/v2/api.md has all of it.'
+export const more = 'More in docs/v2/connect.md and docs/v2/api.md'
 
 // The words that a key with these ticks may send
 const known: readonly (readonly [Kind[], string])[] = [

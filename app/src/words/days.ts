@@ -5,12 +5,12 @@ import { hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate,
 
 export const pageName = 'Days'
 export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
-export const nothing = 'Nothing written'
-export const notHere = 'This day isn\u2019t on this phone yet. It comes as soon as Clover is back.'
-export const fetching = 'Asking Clover for this day.'
-export const addTo = 'Add to this day'
-export const caption = 'What was logged, and how the room\u00a0was.'
-export const noRoom = 'No readings of the room that day.'
+export const nothing = 'No entries'
+export const notHere = 'This day isn\u2019t available offline.'
+export const fetching = 'Loading…'
+export const addTo = 'Add entry'
+export const caption = 'Entries and room\u00a0readings'
+export const noRoom = 'No room data'
 
 // The day of the week that a calendar starts with: 0 is Sunday.
 export function weekStart(language: string): number {
@@ -53,7 +53,7 @@ export function totals({ feeds, milk, by, diapers, longest }: Sums, local: Local
 export const dayLabel = (utc: number, ago: number, all: string[], count: number, local: Local) =>
   [ago < 2 ? `${dayName(utc, ago, local)}, ${monthDay(utc, local)}` : longDate(utc, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : nothing.toLowerCase()])].join(', ')
 
-export const lately = (minutes: number) => `Lately, a feed about every ${tied(long(minutes))}.`
+export const lately = (minutes: number) => `Average time between feeds: ${tied(long(minutes))}`
 
 export const milkWords = (one: Entry) => (one.kind === 'bottle' || one.kind === 'tube' ? lower(contentsWords[one.d.contents ?? ''] ?? '') : '')
 
@@ -79,7 +79,7 @@ export const sameFeed = 'same feed'
 export const byName = (one: Entry, name: string) => name && (one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'medicine' ? `from ${name}` : name)
 
 // Nothing about an entry that Clover has
-export const saveWords = (save?: string) => (save === 'waiting' ? 'on this phone' : save === 'notSaved' ? 'not saved' : '')
+export const saveWords = (save?: string) => (save === 'waiting' ? 'not synced' : save === 'notSaved' ? 'not saved' : '')
 
 // From the lowest to the highest reading of a day
 const range = (all: readonly (number | null)[], show: (value: number) => string, unit: string) => {
@@ -98,12 +98,12 @@ export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Loc
 
 // ---- Search ----
 
-export const findHint = 'Notes, firsts, foods'
-export const findEmpty = 'Notes, firsts and visits gather here.'
-export const findNothing = 'Nothing written down like that.'
-export const findOffline = 'Clover is out of reach, so this may not be everything.'
+export const findHint = 'Notes, milestones, foods'
+export const findEmpty = 'No notes, milestones or visits yet'
+export const findNothing = 'No results'
+export const findOffline = 'Clover is offline. Some results may not show.'
 export const kindChips: Partial<Record<Kind, string>> = {
-  note: 'Notes', first: 'Firsts', medicine: 'Medicine', visit: 'Visits', solids: 'Foods', temperature: 'Temperature', growth: 'Growth', bath: 'Baths', tummy: 'Tummy time',
+  note: 'Notes', first: 'Milestones', medicine: 'Medicine', visit: 'Visits', solids: 'Foods', temperature: 'Temperature', growth: 'Growth', bath: 'Baths', tummy: 'Tummy time',
 }
 export const diaryDate = stripName
-export const moreLike = (count: number) => `${count} more like this`
+export const moreLike = (count: number) => `${count} more`

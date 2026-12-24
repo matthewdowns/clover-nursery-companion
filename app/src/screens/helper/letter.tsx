@@ -78,7 +78,6 @@ function Own() {
   return (
     <section class="wrote">
       <h2>{helper.own}</h2>
-      <p>{helper.change}</p>
       <ul>
         {own.slice(0, all ? undefined : 6).map((one) => {
           const more = details(one, now.value, local.value)

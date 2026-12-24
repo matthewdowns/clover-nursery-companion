@@ -1,8 +1,8 @@
 import type { Kind } from '../core/index.ts'
 
 export const more = {
-  title: 'Something else', earlier: 'Add something earlier', places: 'More places', hard: 'This is hard right now', night: 'Night colors', leaveNight: 'Leave night colors',
-  feed: 'Feed', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Asleep now',
+  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Help and support', night: 'Night mode', leaveNight: 'Turn off night mode',
+  feed: 'Feed', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Start sleep',
 } as const
 
 // Kept by Clover as one of the family's own kinds, so the family can rename it.
@@ -14,7 +14,7 @@ export const thingNames = {
 
 export const doorWords = {
   room: { name: 'Room', small: '' },
-  us: { name: 'Us', small: '' },
-  doctor: { name: 'For the doctor', small: 'All on one page' },
-  settings: { name: 'Settings', small: 'Looks, family, phones' },
+  us: { name: 'Family', small: '' },
+  doctor: { name: 'Doctor report', small: 'One-page summary' },
+  settings: { name: 'Settings', small: 'Look, family, phones' },
 } as const

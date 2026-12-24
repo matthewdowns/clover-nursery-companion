@@ -53,7 +53,7 @@ export function StartOver() {
   if (link === 'away') return <Telling say={illSay('away', { health: undefined, heardAt: null, now: 0, local: local.value }).say} more={startWords.away} />
   if (step === 'name') {
     return (
-      <Telling say={startWords.nameSay} more={startWords.nameMore} foot={<button class="wide chief" disabled={!name.trim()} onClick={() => setStep('hold')}>{startWords.goOn}</button>}>
+      <Telling say={startWords.nameSay} foot={<button class="wide chief" disabled={!name.trim()} onClick={() => setStep('hold')}>{startWords.goOn}</button>}>
         <Field name={startWords.name} value={name} onSave={setName} onType={setName} most={40} first />
       </Telling>
     )

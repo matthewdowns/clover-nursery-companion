@@ -35,7 +35,7 @@ const undo: Fix = { act: 'undo', name: 'Undo' }
 const earlier: Fix = { act: 'earlier', name: '5 min earlier', tiny: '−5 min' }
 // After a feed of an hour nobody knows how long ago it really ended, so then its page asks.
 const ended = (minutes: number, most: number): Fix =>
-  minutes < most ? { act: 'endedEarlier', name: '−5 min', label: 'It ended 5 min earlier' } : { act: 'change', name: 'Earlier', label: 'It ended earlier' }
+  minutes < most ? { act: 'endedEarlier', name: '−5 min', label: 'End 5 min earlier' } : { act: 'change', name: 'Edit end', label: 'Edit end time' }
 
 // Nobody gave these an hour, only a day.
 const isOfDay = (entry: Entry) => entry.kind === 'pressed' || (entry.kind === 'first' && !!entry.d.timeUnknown)
@@ -47,13 +47,13 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
   const length = long(minutes)
   if (did === 'diaper' && entry.kind === 'diaper') {
     const what = entry.d.what
-    const fixes: Fix[] = what === 'wet' ? [{ act: 'dirtyToo', name: 'Dirty too' }] : what === 'dirty' ? [{ act: 'wetToo', name: 'Wet too' }] : []
+    const fixes: Fix[] = what === 'wet' ? [{ act: 'dirtyToo', name: '+ Dirty', label: 'Add dirty' }] : what === 'dirty' ? [{ act: 'wetToo', name: '+ Wet', label: 'Add wet' }] : []
     return { title: diaperWords(entry), small: at, fixes: [...fixes, undo] }
   }
   if ((did === 'bottle' || did === 'other') && (entry.kind === 'bottle' || entry.kind === 'tube')) {
     const name = entry.kind === 'tube' ? 'Tube' : 'Bottle'
-    if (entry.d.ml === undefined) return { title: name, small: at, fixes: [{ act: 'amount', name: 'How much?' }, undo] }
-    const step = (by: number) => (local.units.volume === 'oz' ? 'Half an ounce' : `${Math.abs(stepVolume(entry.d.ml!, by, local.units) - entry.d.ml!) || 5} ml`)
+    if (entry.d.ml === undefined) return { title: name, small: at, fixes: [{ act: 'amount', name: 'Add amount', tiny: 'Amount' }, undo] }
+    const step = (by: number) => (local.units.volume === 'oz' ? '0.5 oz' : `${Math.abs(stepVolume(entry.d.ml!, by, local.units) - entry.d.ml!) || 5} ml`)
     return {
       title: `${name}, ${amount(entry.d.ml, local)}`,
       small: at,
@@ -70,15 +70,15 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
     const what = isFeed(entry.kind) ? 'Fed' : `${title(entry, itemName)},`
     const side = entry.kind === 'breast' ? sideOf(entry) : undefined
     const where = entry.kind === 'breast' && bothSides(entry) ? 'both sides' : side ? lower(sideWords[side]) : at
-    const first: Fix = entry.kind === 'pump' && entry.d.leftMl === undefined && entry.d.rightMl === undefined ? { act: 'amount', name: 'How much?' } : ended(minutes, 60)
-    const fixes: Fix[] = [first, { act: 'keepGoing', name: 'Keep going', tiny: 'Undo' }]
+    const first: Fix = entry.kind === 'pump' && entry.d.leftMl === undefined && entry.d.rightMl === undefined ? { act: 'amount', name: 'Add amount', tiny: 'Amount' } : ended(minutes, 60)
+    const fixes: Fix[] = [first, { act: 'keepGoing', name: 'Resume' }]
     // Its two buttons are the longest, and in Blocks there's no more room than for three lines.
     return entry.kind === 'pump' ? { title: 'Pumped', small: length, fixes } : { title: `${what} ${length}`, small: where, fixes }
   }
   if (past && (entry.kind === 'breast' || entry.kind === 'sleep')) return { title: `${entry.kind === 'sleep' ? 'Slept' : 'Fed'} ${length}`, small: at, fixes: [undo] }
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
-  if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Still asleep', tiny: 'Undo' }] }
-  if (isOfDay(entry)) return { title: title(entry, itemName), small: 'in the Book', fixes: [undo] }
+  if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Resume' }] }
+  if (isOfDay(entry)) return { title: title(entry, itemName), small: 'Book', fixes: [undo] }
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small: at, fixes: [undo] }
   // A wrong dose should be seen at once. In front, nothing cuts it off.
   const dose = entry.kind === 'medicine' ? amountOf(entry) : ''
@@ -95,23 +95,23 @@ function titleOf({ did, entry, itemName }: Done, name: string, plain: string, lo
 }
 // A long name would push the last button into a row of its own.
 function alsoFor(name: string): Fix {
-  const [words, label] = [`${name} too`, `Both, ${name} too`]
+  const [words, label] = [`+ ${name}`, `Also for ${name}`]
   return { act: 'too', ...(name.length > 7 ? { name: 'Both', label } : name.length > 6 ? { name: words, tiny: 'Both', label } : { name: words }) }
 }
 function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix[] {
   const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
   const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
-    ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'It’s the right', tiny: 'Right' } : { name: 'It’s the left', tiny: 'Left' }) }] : []), { act: 'aBottle', name: 'A bottle', tiny: 'Bottle' }]
+    ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'Change to right', tiny: 'Right' } : { name: 'Change to left', tiny: 'Left' }) }] : []), { act: 'aBottle', name: 'Change to bottle', tiny: 'Bottle' }]
     : plain.filter((one) => one !== undo)
   return [...first, ...(too ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
 }
 
 export function receiptSay(one: Done, local: Local): ReceiptSay {
-  if (one.removed) return { title: 'Removed', small: `${one.name ? `${one.name}, ` : ''}${titleInside(one.entry, one.itemName)}${isOfDay(one.entry) ? '' : `, ${clockTime(one.entry.at, local)}`}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
+  if (one.removed) return { title: 'Deleted', small: `${one.name ? `${one.name}, ` : ''}${titleInside(one.entry, one.itemName)}${isOfDay(one.entry) ? '' : `, ${clockTime(one.entry.at, local)}`}`, fixes: [{ act: 'putBack', name: 'Restore' }] }
   const plain = said(one, local)
   const { small } = plain
   const [name, fixes] = one.name ? [titleOf(one, one.name, plain.title, local), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
-  if (one.save === 'saved') return { title: name, small: `${small}, saved`, fixes }
-  if (one.save === 'notSaved') return { title: name, small: `${small}, not saved`, wrong: true, fixes }
-  return one.save === 'waiting' ? { title: name, small: `${small}, not sent yet`, waits: true, fixes } : { title: name, small, fixes }
+  if (one.save === 'saved') return { title: name, small: `${small} · Saved`, fixes }
+  if (one.save === 'notSaved') return { title: name, small: `${small} · Not saved`, wrong: true, fixes }
+  return one.save === 'waiting' ? { title: name, small: `${small} · Not synced`, waits: true, fixes } : { title: name, small, fixes }
 }

@@ -20,7 +20,7 @@ export function Greeting() {
 const Side = ({ bold, rest }: Corner) => <span>{bold && <b>{bold}</b>} {rest}</span>
 
 // While there's nothing else to say: who the baby is, and the room. In the last half hour, when this page closes
-export const sayings = computed(() => closing(clover.state.value.you?.ends, now.value, clover.waiting.value, local.value))
+export const sayings = computed(() => closing(clover.state.value.you?.ends, now.value, local.value))
 export function Resting({ apart = false }: { apart?: boolean }) {
   const say = sayings.value
   return (

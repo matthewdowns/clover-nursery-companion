@@ -74,7 +74,7 @@ export function Others({ done }: Step) {
   }
   return (
     <Ask
-      title={whoElse(child.value?.name ?? '', several.value)}
+      title={whoElse}
       answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{add(name.trim())}</button><button class="main" onClick={done}>{others.length ? justUs : justMe}</button></div>}
     >
       <TypedName name={theirName} value={name} onType={setName} onDone={save} />

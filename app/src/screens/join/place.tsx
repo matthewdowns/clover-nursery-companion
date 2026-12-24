@@ -1,8 +1,7 @@
 // Where home is, how people count there, and who to call
 import { useState } from 'preact/hooks'
-import { several } from '../../children.ts'
 import { american, contactsOf, metric, type Units } from '../../core/index.ts'
-import { child, clover, family } from '../../state.ts'
+import { clover, family } from '../../state.ts'
 import { and, closed, countIn, country, doctor, doctors, isHome, keep, later, number, thatsRight, turnInto, unitWords } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
@@ -67,7 +66,7 @@ export function Doctors({ done }: Step) {
   )
   return (
     <Ask
-      title={doctors(child.value?.name ?? '', several.value)}
+      title={doctors}
       answers={one.trim() || other.trim() ? <button class="main" onClick={save}>{keep}</button> : <button class="main" onClick={done}>{later}</button>}
     >
       <div class="body">{field(doctor, one, setOne)}{field(closed, other, setOther)}</div>

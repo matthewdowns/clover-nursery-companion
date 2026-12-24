@@ -84,7 +84,7 @@ export function PickFlower({ done }: Step) {
     if (lights) light(colour, { flower: 'both', seconds: 3, after: 0 })
     done()
   }
-  const title = pickFlower(person?.name ?? '')
+  const title = pickFlower
   return (
     <Ask
       title={title}

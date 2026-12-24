@@ -1,10 +1,9 @@
 // The flowers' own question, and what Clover is and isn't
 import { useState } from 'preact/hooks'
-import { several } from '../../children.ts'
 import { ApiError } from '../../core/index.ts'
-import { child, clover } from '../../state.ts'
+import { clover } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
-import { begin, glowNote, notKept, shouldGlow, showMe, stayDark, truths, truthsOf, yesGlow } from '../../words/join.ts'
+import { begin, glowNote, notKept, shouldGlow, showMe, stayDark, theTruths, truths, yesGlow } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { light } from './save.ts'
@@ -45,6 +44,6 @@ export function Glow({ done }: Step) {
 
 export const Truths = ({ done }: Step) => (
   <Ask lead={truths} answers={<button class="main" onClick={done}>{begin}</button>}>
-    <div class="truths">{truthsOf(child.value?.name ?? '', several.value).map(([truth, more]) => <p key={truth}><strong>{truth}</strong> {more}</p>)}</div>
+    <div class="truths">{theTruths.map(([truth, more]) => <p key={truth}><strong>{truth}</strong> {more}</p>)}</div>
   </Ask>
 )

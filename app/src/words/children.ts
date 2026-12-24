@@ -9,27 +9,27 @@ export const together = (names: readonly string[]) => (names.length > 1 ? `${nam
 // "Wren’s"
 export const of = (name: string) => `${name}’s`
 
-export const forAll = (count: number) => (count > 2 ? 'All of them' : 'Both')
+export const forAll = (count: number) => (count > 2 ? 'All' : 'Both')
 export const forOne = (what: string, name: string) => (name ? `${what} for ${name}` : what)
 export const aBaby = 'a baby' // Where it could be either of them
-export const whoseIsIt = 'Whose it is'
-export const whomToSee = 'Which child'
+export const whoseIsIt = 'Baby'
+export const whomToSee = 'Child'
 
 // Each had a feed or a sleep going, and they had been mixed up.
-export const theyTraded = (one: string, other: string, asleep: boolean) => `${one} and ${other} traded ${asleep ? 'sleeps' : 'feeds'}.`
+export const theyTraded = (one: string, other: string, asleep: boolean) => `Swapped ${asleep ? 'sleeps' : 'feeds'}: ${one} and ${other}`
 export const eachHad = (amount: string) => `${amount} each`
 
 // ---- Another child ----
 
-export const another = 'Another child'
-export const addThem = (name: string) => `Add ${name || 'them'}`
+export const another = 'Add a child'
+export const addThem = (name: string) => `Add ${name || 'child'}`
 export const nameIs = 'Name'
-export const theyAre = { here: 'They’re here', waiting: 'Still waiting' }
-export const noDayYet = 'Pick the day first.'
+export const theyAre = { here: 'Born', waiting: 'Expecting' }
+export const noDayYet = 'Choose a date'
 
 // ---- Two who look alike ----
 
-export const tellApart = 'How do you tell them apart?'
-export const markOf = (name: string) => `${name} has`
+export const tellApart = 'How to tell them apart'
+export const markOf = (name: string) => `${name}`
 export const markHints = ['Green hat', 'Yellow hat']
-export const markNote = 'Whoever helps you sees it under their names.'
+export const markNote = 'Helpers see this next to the name.'

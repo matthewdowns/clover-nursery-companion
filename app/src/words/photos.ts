@@ -1,10 +1,10 @@
 export const photoWords = {
-  alt: 'A photo',
-  elsewhere: (name = '') => (name ? `A photo on ${name}’s phone` : 'A photo on another phone'),
-  stays: 'Photos stay on this phone, without the place where they were taken.',
+  alt: 'Photo',
+  elsewhere: (name = '') => (name ? `Photo on ${name}’s phone` : 'Photo on another phone'),
+  stays: 'Photos are stored on this phone only. Location data is removed.',
   wrong: {
-    unreadable: 'This phone can’t read that photo.',
-    notKept: 'This phone didn’t keep the photo. It may be full, or this may be a private window.',
-    notSaved: 'The photo isn’t saved.',
+    unreadable: 'Can’t open this photo.',
+    notKept: 'Couldn’t store the photo. This phone may be full, or this may be a private window.',
+    notSaved: 'Photo not saved.',
   },
 } as const

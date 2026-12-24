@@ -191,12 +191,12 @@ export function temperatureCard(country: Country, months: number, name: string, 
     ], calls)
   }
   const anyone = 'Call your doctor for any temperature that worries you.'
-  return told(anyone, [], country ? ['We don’t have a card for your country.'] : [])
+  return told(anyone, [], country ? ['Health information isn’t available for your country.'] : [])
 }
 
 // ---- Medicine ----
 
-export const medicineTrouble = 'Too much, or the wrong one?'
+export const medicineTrouble = 'Overdose or wrong medicine'
 
 export function medicineFoot(country: Country, name: string): Told {
   const baby = who(name)
@@ -223,13 +223,13 @@ export const diaperCard = (country: Country): Told =>
 // Beside the colours, whichever one was picked
 export const coloursWorthACall = (country: Country): Told =>
   country === 'GB'
-    ? told('Pale, red or black poo is worth a call.', [uk.jaundice, uk.blood, uk.nappies], [
+    ? told('Pale, red or black poo: get medical advice.', [uk.jaundice, uk.blood, uk.nappies], [
       'Pale or creamy: ask for an urgent GP or midwife appointment, or call 111. Keep a sample.',
       'Dark red or black: ask for an urgent GP appointment, or call 111. Any other blood: see a GP.',
       'A lot of blood: call 999 or go to A&E.',
       'The first poos after birth are sticky and greenish-black. Those are expected.',
     ], [nhs111, emergencyUk])
-    : told('White, red or black poop is worth a call.', [us.poop, us.poopColour, us.poopBlood], [
+    : told('White, red or black poop: call the doctor.', [us.poop, us.poopColour, us.poopBlood], [
       'White or light gray: as soon as you can.',
       `Red, or black like tar: now. With a lot of blood, ${country === 'US' ? 'go to the ER' : emergency(country)}.`,
       'The first poops after birth are black and sticky. Those are expected.',

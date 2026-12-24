@@ -147,14 +147,14 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
 }
 
 // Which sign is which, once there are both
-export function Signs({ measure, points }: { measure: Measure; points: readonly Point[] }) {
+export function Signs({ points }: { points: readonly Point[] }) {
   const visits = points.filter((one) => !one.home).length
   const homes = points.length - visits
   if (!visits || !homes) return null
   return (
     <p class="signs">
       <span><Mark home={false} />{atVisit}</span><span><Mark home />{atHome}</span>
-      {points.length > 2 && <small>{apartFrom(measure, visits, homes)}</small>}
+      {points.length > 2 && <small>{apartFrom(visits, homes)}</small>}
     </p>
   )
 }

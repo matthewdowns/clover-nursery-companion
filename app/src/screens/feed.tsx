@@ -16,7 +16,6 @@ export const FirstFeed = () => (
     <div class="ways">
       {ways.map((how) => <button class="wide" key={how} onClick={() => { void feed(how); shut() }}>{feedAsk[how]}</button>)}
     </div>
-    <p class="aside">{feedAsk.remembers}</p>
   </Sheet>
 )
 

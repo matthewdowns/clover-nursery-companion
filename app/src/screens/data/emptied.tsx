@@ -15,7 +15,7 @@ export const left = signal(false) // To set it up again, so its first question l
 // Clover would take the other one for them.
 export function LetIn({ chief = false }: { chief?: boolean }) {
   const [one] = asking.value
-  return one ? <button class={`wide ${chief ? 'chief' : ''}`} onClick={() => (personAt(me.value) ? open('join') : shut())}>{one.name ? letThemIn(one.name) : letSomeoneIn}</button> : null
+  return one ? <button class={`wide ${chief ? 'chief' : ''}`} onClick={() => (personAt(me.value) ? open('join') : shut())}>{one.name ? letThemIn : letSomeoneIn}</button> : null
 }
 
 export function Emptied({ onPut }: { onPut: () => void }) {
