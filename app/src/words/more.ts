@@ -25,6 +25,6 @@ export const ownOpen = (name: string) => `Add ${lower(name)}`
 export const doorWords = {
   room: { name: 'Room', small: '' },
   us: { name: 'Family', small: '' },
-  doctor: { name: 'Report for the doctor', small: 'One-page summary' },
+  doctor: { name: 'For the doctor', small: 'One-page report' },
   settings: { name: 'Settings', small: 'Appearance, phones, backup' },
 } as const

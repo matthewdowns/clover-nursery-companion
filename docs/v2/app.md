@@ -40,10 +40,10 @@ There are three places. Everything else is a sheet over one of them.
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
-| **More** | The last tab | The other things to log. What saves at once says so, such as *Log bath* and *Start tummy time*, and what opens a page says *Add medicine*, *Add weight and length*. Then *Add past entry*, *Parent support*, *Hand off to Ash* and *Send Ash a heart*, and Room, Family, Report for the doctor and Settings. *Turn on dark screen* is beside its Close button |
+| **More** | The last tab | The other things to log. What saves at once says so, such as *Log bath* and *Start tummy time*, and what opens a page says *Add medicine*, *Add weight and length*. Then *Add past entry*, *Parent support*, *Hand off to Ash* and *Send Ash a heart*, and Room, Family, *For the doctor* and Settings. *Turn on dark screen* is beside its Close button |
 | **Room** | The temperature in Today, or More | The air, its history, the lights |
 | **Family** | The child's name in Today, or More | Heart, Handoff, letters, milestones, photos, a note, who has access, Support |
-| **Report for the doctor** | More | [The facts for a visit](#report-for-the-doctor) |
+| **For the doctor** | More | [The facts for a visit](#for-the-doctor) |
 | **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
 | **Settings** | More | Family, people and phones, tracking, lights and quiet hours, look, Device, data |
 
@@ -295,7 +295,7 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 
 1. **A tap on a button in Today saves at once.** Only what needs words or a number opens a form first: medicine, temperature, solids, a note, a photo and a heart. In More and on the helper's page, a button that saves at once starts with a verb, such as *Log bath*, *Start pumping* and *Start walk timer*, and the others are called like the page they open. What's running is ended with the same button.
 2. **The receipt fixes it.** It shows what was saved, up to three quick fixes, the time, and Undo.
-3. **What was assumed is stored as assumed.** A carried-over amount and a suggested side go in `assumed`. *Yes, 4 oz* in Entry confirms an amount, and so does setting another. The report for the doctor says how many amounts were carried over, and how many diapers have no type.
+3. **What was assumed is stored as assumed.** A carried-over amount and a suggested side go in `assumed`. *Yes, 4 oz* in Entry confirms an amount, and so does setting another. The page for the doctor says how many amounts were carried over, and how many diapers have no type.
 4. **Unknown is its own value,** never a zero. Leave the field out.
 5. **Undo stays until the next entry.** "Deleted" with *Restore* then takes its place. There is no countdown. Afterwards, *Delete* is in Entry, and "Recently deleted" lists entries for 30 days.
 6. **Saved means stored.** The receipt reads "Not synced" until Clover answers, then "Saved". If Clover turns it down, it reads "Not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Discard*.
@@ -513,7 +513,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago".
 
-**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the report for the doctor. Each has the same switch on top, and the name wherever somebody might print or show it. *What to expect* is about whoever is new, and *Parent support* about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and a helper's own entries, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
+**Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the page for the doctor. Each has the same switch on top, and the name wherever somebody might print or show it. *What to expect* is about whoever is new, and *Parent support* about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and a helper's own entries, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 
 **The family's own** stays the same whoever is chosen: the lights, the room, pumping, hearts, notes between parents, people and settings. The drawing of Clover has both names on its planter, if they fit.
 
@@ -547,7 +547,7 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 - **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "No entries". There's no average line and no best day.
 - **On its side,** a phone has the picture on the left and the picked day on the right.
 
-### Report for the doctor
+### For the doctor
 
 It opens from More. It's one screen and one printed page (A4 or US Letter).
 
@@ -653,8 +653,8 @@ An insight is a fact from this family's own log, with how much it rests on.
 | Insight | Where | Rule |
 | --- | --- | --- |
 | Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Typical time between feeds: 2 h 40 min" |
-| Longest sleep | Days, in the totals, and the report for the doctor | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
-| 3- and 7-day averages | Report for the doctor only | With the number of logged days |
+| Longest sleep | Days, in the totals, and the page for the doctor | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
+| 3- and 7-day averages | The page for the doctor | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "No entries", never "missed".
@@ -690,10 +690,10 @@ An insight is a fact from this family's own log, with how much it rests on.
 ## Growth
 
 - Weight, length and head, entered with a number pad in the family's units. Pounds and ounces are two fields. A length or head beyond what Clover keeps, as when the point was left out, says how far it goes: "Up to 78.7 in".
-- "Measured *At a visit*, *At home*" is one row, and *Today*, *Yesterday* and *Another day* the next. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above *Save measurements*.
+- "Measured *At a visit*, *At home*" is one row, and *Today*, *Yesterday* and *Another day* the next. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above *Save*.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
-- A tap on a point, or the arrow keys, puts its number above the graph. *Show all measurements* opens any of them, to edit or delete it.
+- A tap on a point, or the arrow keys, puts its number above the graph. *Show list* opens any of them, to edit or delete it.
 - "Percentile from your doctor" is optional text beside the point.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
@@ -796,9 +796,9 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
-**Pause Clover:** "Hides ages, milestones and memories on all phones. Your data is kept." One tap, no question, and *Resume* ends it. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the report for the doctor and the helper's page still say how old, in case a doctor asks. Logging still works.
+**Pause Clover:** "Hides ages, milestones and memories on all phones. Your data is kept." One tap, no question, and *Resume* ends it. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the page for the doctor and the helper's page still say how old, in case a doctor asks. Logging still works.
 
-For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: in the report for the doctor, in Growth, and with the contacts a helper may need.
+For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: in the page for the doctor, in Growth, and with the contacts a helper may need.
 
 ## Signature moments
 
@@ -912,7 +912,7 @@ The app reads like any other app on the phone: short, plain and factual.
 | A handoff | "Ash handed off to you", and *Accept handoff* on its page |
 | A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
-**One thing has one name.** *Family* is the people and the babies, and *Device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Report for the doctor*, *Parent support*, *Helplines*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Pause Clover*, *Backup*, *Restore* and *Reset Clover*.
+**One thing has one name.** *Family* is the people and the babies, and *Device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *For the doctor*, *Parent support*, *Helplines*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Pause Clover*, *Backup*, *Restore* and *Reset Clover*.
 
 **After a medicine, a temperature or red in a diaper,** the slot has no letter, no month and no memory for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
