@@ -174,7 +174,7 @@ const stars = (() => {
 
 export function skyOf(ctx: Ctx, s: Pick<HillsScene, 'w' | 'h' | 'words' | 'base'>, sky: readonly string[]) {
   // It stays deep as far down as the words go, so they're easy to read at noon too.
-  const w = clamp(s.words / s.base, 0.3, 0.74)
+  const w = clamp(s.words / s.base, 0.3, 0.84)
   const down = ctx.createLinearGradient(0, 0, 0, s.base)
   const stops = [0, 0.48 * w, w, lerp(w, 1, 0.352), lerp(w, 1, 0.587), lerp(w, 1, 0.794), 1]
   stops.forEach((at, i) => down.addColorStop(at, sky[i]!))
@@ -434,10 +434,7 @@ function week(ctx: Ctx, s: WeekScene, dark: boolean) {
     const moon = moonAt(sky, 0.72)
     if (moon) crescent(ctx, moon.x, moon.y, 13, '#c67631')
   } else {
-    const down = ctx.createLinearGradient(0, 0, 0, horizon + s.gap * 0.6)
-    ;[0, 0.2, 0.4, 0.6, 0.78, 0.9, 1].forEach((at, i) => down.addColorStop(at, p.sky[i]!))
-    ctx.fillStyle = down
-    ctx.fillRect(0, 0, s.w, s.h)
+    skyOf(ctx, { ...s, base: horizon + s.gap * 0.6 }, p.sky)
     heaven(ctx, sky, 0.72)
   }
 
