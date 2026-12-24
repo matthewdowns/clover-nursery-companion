@@ -894,14 +894,15 @@ WCAG 2.2 AA is the least the app must reach.
 
 Clover is the record, and each phone holds a copy.
 
-**On the phone:** IndexedDB holds the entries, the queue and the photos (as an `ArrayBuffer` and a type). `localStorage` holds only this phone's small choices. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
+**On the phone:** IndexedDB holds the entries, the queue and the photos (as an `ArrayBuffer` and a type). `localStorage` holds this phone's choices, words half typed, and each new entry until IndexedDB has it. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
 
 **Opening:**
 
-1. Draw from the copy, then from `now` and today's `entries`. Load 14 days from IndexedDB at start, not everything.
-2. Send the queue.
-3. Ask for `changes?since=<next>` until `more` is false, 200 at a time. The first time, this fills in the rest in the background.
-4. Open `live?tab=<id>`. Each event is only a hint to fetch. After its first one, ask for `settings` too: nobody told this phone about those while it wasn't listening.
+1. Draw from the copy: 14 days of it, not everything.
+2. Ask `hello` who this phone is and which records these are. A phone without a copy asks for today's `entries` next.
+3. Send the queue.
+4. Ask for `now` and the settings, then for `changes?since=<next>` until `more` is false, 200 at a time. The first time, this fills in the rest in the background.
+5. Open `live?tab=<id>`. Each event is only a hint to fetch. After its first one, ask for `settings` too: nobody told this phone about those while it wasn't listening.
 
 **Rules:**
 
@@ -913,23 +914,23 @@ Clover is the record, and each phone holds a copy.
 - Act on each [result](api.md#saving). Set aside a `refused` or `unknown` change with a plain reason; the rest carry on.
 - After 409 `full`, 500 or 507, keep every change and send the same batch again.
 - Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` and the settings every 5 s.
-- If a script file is missing because Clover was updated, reload once.
-- **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page as soon as Clover answers, and every ten minutes while it's in use. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. It never happens over an open sheet, and Clover has to answer first: away from home, the browser's own error would take the place of the app.
+- If a file of the app doesn't come, because Clover was updated or has no connection free, load the page again: up to six times, a little later each time, and never while Clover is out of reach.
+- **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page whenever Clover answers again, as after an update, but not twice in ten minutes. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. In setup and while entries are put back, that's ten minutes. It never happens over an open sheet, and Clover has to answer first: away from home, the browser's own error would take the place of the app.
 
 **What people see:**
 
 | Situation | What happens |
 | --- | --- |
-| App open, Clover out of reach | Logging works as usual. The receipt says "On this phone". The slot says "Can't reach Clover. This is from 2:14." Elapsed times go on, marked "as far as this phone knows" |
-| Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
-| Clover comes back | The receipt changes to "Saved" quietly |
+| App open, Clover out of reach | Logging works as usual. The receipt says "Wet diaper, 2:20 pm, not sent yet". The slot says "Can't reach Clover. This is from 2:14 pm." Elapsed times go on |
+| Several entries waiting | Said in one place, the slot: "This is from 2:14 pm, and 3 entries wait here." |
+| Clover comes back | The receipt changes to "saved" quietly |
 | Clover restarting | "Clover is waking up." |
-| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
+| **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
 
-**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows `http://clover.local` everywhere, with the IP beside it as a fallback, and says that using the other address means joining again.
+**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Let someone in* has the IP beside it as a fallback, and says that using the other address means joining again.
 
 ## Clover itself and its Wi-Fi
 

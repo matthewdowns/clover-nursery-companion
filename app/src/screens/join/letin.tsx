@@ -157,7 +157,7 @@ export function LetIn({ id }: { id: string }) {
       <>{name ? main(words.letThemIn(name), () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
-    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone)}</>,
+    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone(!!also))}</>,
       <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
   }
   const is = other ? undefined : likely(request.name, people.value, phones)

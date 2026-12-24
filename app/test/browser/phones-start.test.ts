@@ -162,6 +162,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
     await sees(one, /Jo wants to join/)
   }
   await tap(ash, 'Don’t let them in')
+  await sees(ash, /clover\.local or 192\.168\.1\.50 Open one of these on their phone and tap “Ask to join”\. You’ll see it here\. Under the other one, it would have to join again\./)
   await sees(jo, /Not this time/)
   await sees(robin, /That phone isn’t waiting anymore/)
 
