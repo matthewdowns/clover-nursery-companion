@@ -945,12 +945,12 @@ All of it is in one folder, `src/words`, ready for translation. A test keeps exc
 WCAG 2.2 AA is the least the app must reach.
 
 - The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs. In Blocks the slot comes after the buttons, as it does on the screen.
-- A button is called what stands on it, "Feed, left side", so that voice control finds it too. The sentence above it has said when the last feed was.
-- A save is announced once, politely: "Wet diaper, 3:42 am · Saved". So is whatever else comes up by itself: a question, what went wrong, or that Clover is offline. Timers aren't read out as they tick.
+- A button is called what stands on it, "Breastfeed, start left side", so that voice control finds it too. The sentence above it has said when the last feed was.
+- A save is announced once, politely: "Wet diaper, 3:42 am · Saved". So is whatever else comes up by itself: a question, a handoff, what went wrong, or that Clover is offline. Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list. The Book's pictures lead there.
 - Every drag has a button, a slider or a key that does the same.
 - It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
-- It honours reduced motion, higher contrast, reduced transparency and forced colours. With higher contrast every button has an edge, and the chosen one a thicker one.
+- It honours reduced motion, higher contrast, reduced transparency and forced colours. With higher contrast every filled button has an edge, and the chosen one a thicker one.
 - Focus is always visible (3 px, 3:1) and never hidden by the dock. If what has it goes away, it goes on from there: to what took its place, and after a sheet to what opened it.
 - There are no time limits.
 
