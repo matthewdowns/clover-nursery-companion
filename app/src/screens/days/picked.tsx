@@ -8,6 +8,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { addTo, dateLine, dayName, fetching, nightBefore, notHere, nothing } from '../../words/days.ts'
+import { gone } from '../../words/entry.ts'
 import { age } from '../../words/time.ts'
 import { KeepThis } from '../book/keep.tsx'
 import { dateOf } from './calendar.ts'
@@ -74,6 +75,7 @@ export function Picked() {
         {!ago && n > first.value && <button class="quiet" onClick={() => pick(n - 1)}>{nightBefore(day, now.value, local.value)}</button>}
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>
         <KeepThis n={n} />
+        <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>
       </div>
     </section>
   )

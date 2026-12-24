@@ -168,6 +168,8 @@ test('the search knows notes, names, foods, medicine and firsts, however they ar
   assert.ok(find(entry('custom', now, { what: 'x' }), 'walk', 'Walk') && find(entry('note', now, {}, { note: 'Slept through' }), 'ash', '', 'Ash'))
   assert.ok(find(entry('bottle', now, { ml: 90 }, { note: 'Half of it came back' }), 'came'))
   assert.ok(!find(entry('bottle', now, { ml: 90 }), 'bottle') && !find(entry('bottle', now, { ml: 90 }), 'ash', '', 'Ash'), 'not each of a thousand bottles')
+  const visit = entry('visit', now, { with: 'Dr. Osei' })
+  assert.ok(['doctor', 'Pediatrician', 'paediatr', 'osei'].every((typed) => find(visit, typed)) && !find(visit, 'pedal'), 'under each name for the doctor')
   assert.ok(find(puree, '  '), 'and nothing typed finds everything')
   assert.deepEqual(textsOf(entry('note', now, { question: true }, { note: 'When?' })), ['Question for the doctor', 'When?'])
 })

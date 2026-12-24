@@ -162,8 +162,9 @@ export const catchUp = {
 // ---- What was removed ----
 
 export const gone = {
-  title: 'Recently deleted', none: 'No deleted entries', away: 'Not available offline',
+  title: 'Recently deleted', show: 'Show deleted entries', none: 'No deleted entries', away: 'Not available offline',
   removed: (by: string) => (by ? `Deleted by ${by}` : 'Deleted'),
+  started: (when: string) => `Started ${when}`,
   after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
 }
 

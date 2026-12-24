@@ -58,6 +58,18 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.ok(hours.length > 0 && hours.every((one) => / am$/.test(one.replace('\u00a0', ' '))), hours.join())
   }))
 
+  test('the search says what it leaves out, and what was deleted is at the end of each day', () => visit(phone, async (page) => {
+    await open(page, 'search')
+    const box = sheet(page).getByRole('searchbox', { name: 'Search' })
+    await box.fill('formula')
+    await sheet(page).getByText('Feeds, diapers and sleep are in Days.').waitFor()
+    await box.fill('pediatrician')
+    await sheet(page).getByRole('button', { name: /^4\s*Fri\s*Doctor’s visit/ }).waitFor()
+    await go(page, 'days')
+    await page.getByRole('button', { name: 'Show deleted entries' }).tap()
+    await sheet(page).getByRole('heading', { name: 'Recently deleted' }).waitFor()
+  }))
+
   test('a doctor’s visit says that the report begins there now, and Undo gives it back its old beginning', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     await sheet(page).getByText('Last visit: Dec 4').first().waitFor()

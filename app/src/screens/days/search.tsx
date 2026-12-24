@@ -8,9 +8,10 @@ import { clover, items, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { diaryDate, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search } from '../../words/days.ts'
+import { diaryDate, findElsewhere, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search } from '../../words/days.ts'
 import { upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
+import { clockTime } from '../../words/time.ts'
 import { dateOf } from './calendar.ts'
 import { itemOf, whoOf } from './day.ts'
 import { marked, matches, sentencesOf, wordsIn } from './find.ts'
@@ -96,6 +97,8 @@ async function ask(before?: string | number) {
 const Marked = ({ text }: { text: string }) => <>{marked(text, words.value).map(({ text: part, hit }, i) => (hit ? <mark key={i}>{part}</mark> : part))}</>
 const Small = ({ all, below = false }: { all: string[]; below?: boolean }) => <>{all.filter(Boolean).map((text, i) => <small key={text}><Marked text={below && !i ? upper(text) : text} /></small>)}</>
 
+const timed = new Set<Kind>(['medicine', 'temperature']) // It matters at what time these were.
+
 type Written = (typeof lines.value)[number]
 function Line({ line: { one, month, said: [name, more], key, more: same }, before }: { line: Written; before: Written | undefined }) {
   const n = dayNumber(one.at)
@@ -117,7 +120,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
       <button class={one.kind === 'first' ? 'first' : ''} onClick={go}>
         <time>{(!before || before.month !== month || dayNumber(before.one.at) !== n) && <><b>{date}</b>{weekday}</>}</time>
         <span>
-          {name && <><b><Marked text={name} /></b><Small all={[more]} /></>}
+          {name && <><b><Marked text={name} /></b><Small all={[more, timed.has(one.kind) ? clockTime(one.at, local.value) : '']} /></>}
           {said.map((text) => <q key={text}><Marked text={text} /></q>)}
           <Small below={one.kind === 'first' || said.length > 0} all={[whose(one), name ? '' : more, whoOf(one)]} />
         </span>
@@ -177,10 +180,11 @@ export function Search() {
       <div class="diary" ref={box}>
         {all.slice(0, shown.value).map((line, i) => <Line key={line.one.id} line={line} before={all[i - 1]} />)}
         {!all.length && <p class="aside">{words.value.length ? findNothing : findEmpty}</p>}
+        {words.value.length > 0 && all.length <= shown.value && <p class="aside">{findElsewhere}</p>}
         {offline.value && <p class="aside">{findOffline}</p>}
         <i ref={end} />
       </div>
-      {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.title}</button>}
+      {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>}
     </Sheet>
   )
 }

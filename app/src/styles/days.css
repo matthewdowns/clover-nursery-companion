@@ -209,4 +209,5 @@
   .diary time { display: flex; align-items: baseline; gap: 8px; }
   .diary > .same { padding-left: 10px; }
 }
-.diary .aside { padding: 28px 10px; text-align: center; color: var(--sheet-soft); }
+.diary .aside { padding: 28px 10px; text-align: center; text-wrap: balance; color: var(--sheet-soft); }
+.diary .aside + .aside { padding-top: 0; }
