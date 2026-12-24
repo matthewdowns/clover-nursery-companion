@@ -165,9 +165,9 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
   const passing = top && <Passing since={covered.current} />
   // Long words with nothing to press can only be scrolled by keyboard if they can have the focus.
   useLayoutEffect(() => {
-    const { scrollHeight, clientHeight } = body.current!
-    if (scrollHeight > clientHeight && !body.current!.querySelector('a, button, input:not([hidden]), select, textarea, [tabindex]')) body.current!.tabIndex = 0
-    else body.current!.removeAttribute('tabindex')
+    const el = body.current!
+    const alone = el.scrollHeight > el.clientHeight && !el.querySelector('a, button, input:not([hidden]), select, textarea, [tabindex]')
+    for (const [name, value] of [['tabindex', '0'], ['role', 'group'], ['aria-labelledby', id]] as const) if (alone) el.setAttribute(name, value); else el.removeAttribute(name)
   })
   return (
     <dialog

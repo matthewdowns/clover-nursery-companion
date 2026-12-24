@@ -5,7 +5,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
 import { demo, open, screens, tested, times, visit } from './demo.ts'
-import { unmarked, unnamed, unseen } from './faults.ts'
+import { tab, unmarked, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
 const start = async (page: Page, state: string, at = times.day) => {
@@ -13,10 +13,8 @@ const start = async (page: Page, state: string, at = times.day) => {
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
 }
 
-type Media = Parameters<Page['emulateMedia']>[0]
-
 // Every page and sheet of every family. Kinds of things in `known` were looked at before.
-const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof times, look: (page: Page, known: Set<string>) => Promise<string[]>, known = new Set<string>(), media: Media = {}) => {
+const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof times, look: (page: Page, known: Set<string>) => Promise<string[]>, known = new Set<string>(), media: Parameters<Page['emulateMedia']>[0] = {}) => {
   const wrong = new Set<string>()
   const parts = Object.entries(screens).flatMap(([state, all]) => Array.from({ length: Math.ceil(all.length / 12) }, (_, i) => ({ state, some: all.slice(i * 12, i * 12 + 12) })))
   await Promise.all(Array.from({ length: 5 }, () => visit(phone, async (page) => {
@@ -110,6 +108,15 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(!wrong.length, wrong.join('\n'))
   }))
 
+  test('passes numbers on the way to the digits without choosing them', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
+    await start(page, 'usual')
+    await page.evaluate(open, 'growth/new')
+    await page.getByRole('button', { name: 'Weight, 0 lb' }).press('Enter')
+    while (await page.evaluate(() => document.activeElement!.textContent !== '1')) await page.keyboard.press(tab)
+    await page.keyboard.press('Enter')
+    assert.deepEqual(await page.locator('.sizes button').evaluateAll((all) => all.map((one) => one.ariaLabel)), ['Weight, 1 lb', 'Weight, 0 oz', 'Length, 0 in', 'Head, 0 in'])
+  }))
+
   test('keeps what was just saved in its place', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, 'busy')
     await page.getByRole('button', { name: /^Wet/ }).first().press('Enter')
@@ -134,6 +141,6 @@ describe('the chosen one of several', { concurrency: 3 }, () => {
   for (const look of tested) test(`looks it in ${look}, by day, at night, with more contrast and in a phone's own colours`, { timeout: 300_000 * patience }, async () => {
     const phone = { look, width: 390, height: 844 }
     for (const time of ['day', 'night'] as const) await everywhere(phone, time, unmarked, new Set(said))
-    for (const media of [{ contrast: 'more' }, { forcedColors: 'active' }] satisfies Media[]) await everywhere(phone, 'day', unmarked, new Set(), media)
+    for (const media of [{ contrast: 'more' }, { forcedColors: 'active' }] as const) await everywhere(phone, 'day', unmarked, new Set(), media)
   })
 })

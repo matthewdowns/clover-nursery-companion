@@ -55,6 +55,9 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
   }
   const pounds = units.value.weight === 'lb'
   const press = useCallback((key: string) => {
+    // A real keyboard writes where the focus is. On its way to the digits here, the focus passes the others without choosing them.
+    const here = (Object.keys(buttons.current) as Part[]).find((one) => buttons.current[one] === document.activeElement)
+    if (here) move(here)
     const { typed: was, on: part } = latest.current
     if (!part) return
     const put = (into: Part): boolean => {
@@ -70,7 +73,7 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
   }, [])
 
   const part = (which: Part, unit: string, name: string) => (
-    <button ref={(el) => { buttons.current[which] = el }} aria-pressed={on === which} aria-label={`${name}, ${typed[which] || '0'} ${unit}`} onClick={() => move(which)} onFocus={() => move(which)}>
+    <button ref={(el) => { buttons.current[which] = el }} aria-pressed={on === which} aria-label={`${name}, ${typed[which] || '0'} ${unit}`} onClick={() => move(which)}>
       <b>{typed[which] || <i>0</i>}</b> <small>{unit}</small>
     </button>
   )

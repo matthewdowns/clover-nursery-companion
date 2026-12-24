@@ -41,6 +41,7 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
   { address: 'when/{diaper}/at', steps: [[tap('Previous day'), 'Monday, December 21']] },
   { address: 'growth/new', steps: [[tap('1'), '1 lb']] },
   { address: 'turn', steps: [[tap('Hand off to Ash'), 'Ash sees this in the app']] },
+  { address: 'settings/own/{item}', steps: [[tap('Remove'), 'Removed. Its entries are kept.']] },
   { address: 'search', steps: [[(page) => page.getByRole('searchbox').fill('nap'), '1 result'], [(page) => page.getByRole('searchbox').fill('nap xx'), 'No results']] },
   { address: 'days', steps: [[tap('Earlier days'), /^(Monday, December 14|Tuesday, November 17)$/], [tap('Later days'), 'Tuesday, December 22']] },
   ...['', 'entry/{breast}', 'when/{breast}/long'].map((address) => ({ state: 'feeding', address, steps: [[minutes]] satisfies [Step][] })),

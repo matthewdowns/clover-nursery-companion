@@ -92,7 +92,7 @@ export function PosterSheet({ id }: { id: string }) {
         </div>
       )}
     >
-      <div class="sleeve" style={{ aspectRatio: 1 / ratio }} tabIndex={0}>
+      <div class="sleeve" style={{ aspectRatio: 1 / ratio }}>
         {made && <img src={made.url} alt={posterOf(name, shown.title, shown.printed)} />}
         {shown.plated?.days.length === 0 && <p>{noPicture()}</p>}
       </div>

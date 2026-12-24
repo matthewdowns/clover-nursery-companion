@@ -67,7 +67,8 @@ function Known({ id }: { id: string }) {
   return (
     <Sheet title={out ? name : <Fitted name={words.name} hint={words.hint} value={name} onSave={(is) => { if (is) void change('own', id, { name: is }) }} />} kind="settings">
       <Kept of="own" />
-      {out ? <p class="what">{words.isOut}</p> : (
+      <p class="what" role="status">{out && words.isOut}</p>
+      {!out && (
         <What how={wish ?? (unit ? 'number' : timed ? 'timer' : 'tap')} onPick={pick}>
           <Field name={words.unit} value={unit} most={20} hint={words.such} onSave={(is) => void change('own', id, { unit: is || null })} />
         </What>
