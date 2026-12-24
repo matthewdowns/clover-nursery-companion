@@ -126,7 +126,7 @@ void printTimeLine(Print& out, const char* label) {
 
 void printStorage(Print& out) {
   if (care.state() == CareLog::State::Erasing) {
-    out.println("Records: starting over. Everything is being erased, which takes up to a few minutes.");
+    out.println("Records: being reset. This takes a few minutes.");
     return;
   }
   switch (files.state()) {
@@ -309,7 +309,7 @@ void cmdLights(Print& out, const char* args) {
   lights::Scenes& scenes = flowers.scenes();
   if (!scenes.plates()) {
     out.println(fittings.values().lightsTold ? "This Clover has no lights."
-                                             : "This Clover was never told of any lights. docs/v2/firmware.md says how.");
+                                             : "No lights are set up. See docs/v2/firmware.md.");
   } else if (!*word) {
     printLights(out);
   } else if (strcmp(word, "off") == 0) {
@@ -360,7 +360,7 @@ void cmdTime(Print& out, const char* args) {
     if (timeService.fromPhone(utc, now)) {
       out.println("Time set, as a phone would set it.");
     } else {
-      out.printf("Kept the time %s: a phone's time doesn't replace it.\n", timeQualityName(timeService.keeper().quality()));
+      out.printf("Time not changed. Clover uses a better source: %s.\n", timeQualityName(timeService.keeper().quality()));
     }
     return;
   }
@@ -386,7 +386,7 @@ void cmdTime(Print& out, const char* args) {
   const ClockReading reading = store.snapshot().clock;
   out.print("Clock:  ");
   if (!sensors.clockOk() || !reading.read) {
-    out.println("not answering");
+    out.println("not responding");
   } else if (!reading.valid) {
     out.println("lost its time");
   } else {
@@ -486,7 +486,7 @@ void cmdReboot(Print& out, const char*) {
 void cmdStorage(Print& out, const char* args) {
   if (strcmp(args, "format") == 0) {
     if (care.state() == CareLog::State::Erasing) {
-      out.println("Not needed: Clover is starting over, and erases it already.");
+      out.println("Not needed: Clover is being reset, which erases it.");
       return;
     }
     if (files.state() != Flash::State::Damaged) {
@@ -514,23 +514,23 @@ void cmdStorage(Print& out, const char* args) {
 void cmdJoin(Print& out, const char* args) {
   char code[Access::codeDigits + 1];
   if (care.state() == CareLog::State::Loading) {
-    out.println("Still loading. Try again in a moment.");
+    out.println("Still loading. Try again in a few seconds.");
   } else if (care.state() == CareLog::State::Erasing) {
-    out.println("No setup code: Clover is starting over. The phone that asked for it is still in.");
+    out.println("No setup code: Clover is being reset. The phone that reset it keeps its access.");
   } else if (strcmp(args, "reset") == 0) {
     // Nothing is private yet, and whoever is at the USB port could erase the board anyway.
-    if (api.hasEntries()) out.println("Not reset: this Clover holds a family's records.");
-    else if (phones.forget()) out.println("Every phone is forgotten. Type join for the setup code.");
-    else out.println("That couldn't be saved. Try again.");
+    if (api.hasEntries()) out.println("Not reset: this Clover has entries.");
+    else if (phones.forget()) out.println("All phones removed. Type join for the setup code.");
+    else out.println("Not saved. Try again.");
   } else if (*args) {
     out.println("Use: join, or join reset");
   } else if (phones.setupCode(api.hasEntries(), code)) {
-    out.printf("Setup code: %s. It lets in the first phone, until the next restart.\n", code);
+    out.printf("Setup code: %s. It's for the first phone, and valid until the next restart.\n", code);
   } else if (phones.state(api.hasEntries()) == Access::State::Recovery) {
-    out.println("No setup code: this Clover holds a family's records, but knows no parent's phone. "
-                "Hold the button for 10 seconds and join the setup hotspot.");
+    out.println("No setup code: this Clover has entries, but no parent's phone has access. "
+                "Hold the button for 10 seconds, then connect to the setup hotspot.");
   } else {
-    out.println("No setup code: a phone has already joined. A parent's phone can let in others.");
+    out.println("No setup code: a phone has already joined. A parent's phone can add others.");
   }
 }
 
@@ -540,7 +540,7 @@ const Console::Command commands[] = {
     {"power", "power                supply voltage and LED cap", cmdPower},
     {"button", "button               service button state", cmdButton},
     {"i2c", "i2c scan             list the addresses that answer on the sensor bus", cmdI2c},
-    {"sensors", "sensors              latest readings, with how far to trust them", cmdSensors},
+    {"sensors", "sensors              latest readings and their quality", cmdSensors},
     {"lights", "lights               what the flowers show; also off, night, test,\n"
                "                       colour <r> <g> <b> <w>, breathe <r> <g> <b> <w>,\n"
                "                       set <plate> <r> <g> <b> <w>",
@@ -620,7 +620,7 @@ void webTurn(uint32_t now) {
   uint32_t utc, at;
   if (api.takeClock(utc, at)) timeService.fromPhone(utc, at);
   if (api.takeRestart(now)) {
-    usb.println("Asked to restart.");
+    usb.println("Restart requested.");
     restartSoon();
   }
   if (vocSave.state.usable && timeService.keeper().quality() >= TimeQuality::Clock) {
@@ -695,7 +695,7 @@ void setup() {
   supply.sample(board::supplyPinMillivolts(), now, false);
   lastSupplySample = now;
   fittings.begin(usb);
-  if (!flowers.begin(pins::ledData, fittings.values().lights)) usb.println("The LED output didn't start. The flowers stay dark.");
+  if (!flowers.begin(pins::ledData, fittings.values().lights)) usb.println("The LED output didn't start. The flowers stay off.");
   bus.begin(usb);
   sensors.begin(usb);
   timeService.begin(usb);
@@ -717,7 +717,7 @@ void setup() {
   } else {
     usb.println("The web server didn't start.");
   }
-  if (!storeTask.start()) usb.println("The store task didn't start. Records stay closed.");
+  if (!storeTask.start()) usb.println("The store task didn't start. Entries can't be read or saved.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
   usb.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());
 }

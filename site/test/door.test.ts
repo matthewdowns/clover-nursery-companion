@@ -195,7 +195,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       places.push(place)
       assert.ok(line >= 3 || place === 'IFRAME', `${place} doesn’t show that it’s there`)
     }
-    assert.deepEqual(places, ['Hills', '2:10 pm', 'Build one', 'Put Clover on a board', 'IFRAME'])
+    assert.deepEqual(places, ['Hills', '2:10 pm', 'Build one', 'Install Clover', 'IFRAME'])
     assert.notEqual(await inside(page).evaluate(() => document.activeElement?.tagName), 'BODY')
     // The arrows choose, and stay where they are, whatever the phone does.
     for (const [from, look, hour, to] of [['Hills', 'bloom', 'day', 'Bloom'], ['2:10 pm', 'bloom', 'night', '3:10 am'], ['Bloom', 'blocks', 'night', 'Blocks']] as const) {
@@ -258,8 +258,8 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   })
 
   check('the words and the ways on are there without JavaScript', { ...laptop, javaScriptEnabled: false }, async (page) => {
-    await page.getByRole('heading', { name: 'Clover remembers the day, so you can look at your baby.' }).waitFor()
-    for (const [name, href] of [['Build one', 'https://example.com/docs/v2/README.md'], ['Put Clover on a board', 'install/']] as const) {
+    await page.getByRole('heading', { name: 'A baby tracker and nursery light you build yourself' }).waitFor()
+    for (const [name, href] of [['Build one', 'https://example.com/docs/v2/README.md'], ['Install Clover', 'install/']] as const) {
       assert.equal(await page.getByRole('link', { name }).getAttribute('href'), href)
     }
     for (const gone of ['.phone', '.pick', '.try']) assert.equal(await page.locator(gone).isVisible(), false, gone)

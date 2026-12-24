@@ -24,7 +24,7 @@ time
 
 # A phone's time doesn't replace internet time.
 time set 2026-01-01T15:00:00Z
-!expect said Kept the time internet time: a phone's time doesn't replace it.
+!expect said Time not changed. Clover uses a better source: internet time.
 
 # Quiet hours hold the flowers to the night limit, even in a light room, and let go at their end.
 !ntp 2026-01-01T19:00:00Z

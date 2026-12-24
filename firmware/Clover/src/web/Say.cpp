@@ -1,6 +1,6 @@
-// A word in, a sentence out: what a sticker, a button or Siri tells Clover, and the questions that somebody would call
-// into the next room. Each change is written as a phone would send it and goes through apply(), so its rules and
-// rights are those of `changes`.
+// A word in, a sentence out: what a sticker, a button or Siri tells Clover, and the questions that they ask it. Siri
+// reads the sentences aloud. Each change is written as a phone would send it and goes through apply(), so its rules
+// and rights are those of `changes`.
 #include <esp_random.h>
 #include <math.h>
 #include <stdio.h>
@@ -37,7 +37,8 @@ constexpr int mostTenths = 9999;           // Of a milliliter
 constexpr size_t noteMost = 960;
 
 constexpr uint8_t fieldMl = 16, fieldContents = 17, fieldWhat = 16, fieldName = 16, fieldAmount = 17, fieldUnit = 18;
-constexpr const char* diaperWords[] = {"fresh", "wet", "dirty", "wet and dirty"};
+constexpr const char* diaperTitles[] = {"Diaper", "Wet diaper", "Dirty diaper", "Wet and dirty diaper"};
+constexpr const char* diaperWords[] = {"", "wet, ", "dirty, ", "wet and dirty, "};
 // By kind, for what a key can't log
 constexpr const char* plurals[] = {"", "breast feeds", "bottles", "tube feeds", "solids", "pumping", "diapers", "sleep",
                                    "medicine", "temperatures", "baths", "tummy time", "notes"};
@@ -51,7 +52,7 @@ constexpr uint32_t maskOf(uint8_t kind) { return 1u << kind; }
 constexpr uint32_t feeds = maskOf(kinds::kindBreast) | maskOf(kinds::kindBottle) | maskOf(kinds::kindTube);
 constexpr uint32_t sleeps = maskOf(kinds::kindSleep), pumps = maskOf(kinds::kindPump);
 
-constexpr const char* noTimeSay = "Clover doesn't know the time yet. Open its app on a phone, then try again.";
+constexpr const char* noTimeSay = "Clover's clock isn't set. Open the Clover app on a phone, then try again.";
 
 // A phone's keyboard likes to end a word with a space.
 void trim(char* text) {
@@ -209,6 +210,7 @@ struct Api::Talk {
   int tenths = nobodyKnows;  // Of a milliliter
   Json text;
   char source[16] = "";
+  bool several = false;  // Children. Only then do the answers name one, as in the app.
   uint8_t child = 1;
   char name[128] = "";
   Record done;  // What was saved
@@ -225,7 +227,9 @@ Api::Talk::Talk(Api& api, const ApiRequest& request, JsonOut& out)
     : api(api), request(request), who(request.who), out(out), json(api.scratch_->held), utc(api.utc(request.now)) {
   api.scratch_->held.clear();
   api.digest(request.now);
-  is.who = name;
+  const Record first = nextChild(0);
+  several = first.present() && nextChild(first.value(kinds::fieldNumber)).present();
+  if (several) is.who = name;
   speech.now = utc;
   speech.zone.parse(api.settings_.values().zoneRule);
   char country[3] = "";
@@ -268,6 +272,7 @@ void Api::Talk::take(const Record& entry) {
     name[0] = '\0';
   }
   trim(name);
+  if (several && !*name) snprintf(name, sizeof name, "Baby %u", unsigned(child));
 }
 
 // By name, by number, or the first one if it's empty
@@ -284,14 +289,17 @@ bool Api::Talk::pick(const char* wanted) {
 
 int Api::Talk::stranger(const char* wanted) {
   is.what = wanted;
-  tell("Clover doesn't know a child called {what}.");
-  const char* next = " It knows {who}";
-  for (Record entry = nextChild(0); entry.present(); entry = nextChild(child)) {
+  tell("No child named {what}.");
+  const char* before = " Use ";
+  for (Record entry = nextChild(0); entry.present();) {
     take(entry);
-    tell(next);
-    next = " and {who}";
+    if (!*name) break;  // The only child, and without a name
+    out.append(before, strlen(before));
+    out.append(name, strlen(name));
+    entry = nextChild(child);
+    before = entry.present() && nextChild(entry.value(kinds::fieldNumber)).present() ? ", " : " or ";
+    if (!entry.present()) tell(".");
   }
-  if (*is.who || nextChild(0).present()) tell(".");
   return 400;
 }
 
@@ -369,30 +377,29 @@ int Api::Talk::read() {
   is.what = word;
   for (Json member = request.body.first(); member.present(); member = member.next()) {
     const int field = member.key(word, sizeof word) ? wordOf(word, fields) : -1;
-    if (field < 0) return tell("Clover doesn't know a field called {what} here.", 400);
+    if (field < 0) return tell("Unknown field: {what}.", 400);
     if (!member.is("") && !member.isNull()) given[field] = member;
   }
   word[0] = '\0';
   what = given[GivenWhat].text(word, sizeof word) ? wordOf(word, whats) : -1;
   if (strcmp(word, "medicine") == 0) {
-    return tell("Nothing is written down: a dose needs eyes. Log medicine in Clover, on your phone.", 400);
+    return tell("Not saved. Log medicine in the Clover app.", 400);
   }
   if (what < 0) {
-    if (*word) tell("Clover doesn't know {what}. ");
-    tell("Say ");
+    tell(*word ? "Unknown word: {what}. Use " : "Choose what to log: ");
     list(whats);
     return tell(".", 400);
   }
   text = given[GivenText];
-  if (text.present() && what != Note) return tell("A text goes with a note. Leave it out here.", 400);
+  if (text.present() && what != Note) return tell("The text field is for notes. Remove it.", 400);
   const Json ml = given[GivenMl], oz = given[GivenOz];
   if (ml.present() || oz.present()) {
-    if (what != Bottle) return tell("An amount goes with a bottle. Leave it out here.", 400);
+    if (what != Bottle) return tell("The amount is for bottles. Remove it.", 400);
     int64_t hundredths;
-    if (!hundredthsOf(ml.present() ? ml : oz, hundredths)) return tell("Clover can't read that amount. Send a number.", 400);
+    if (!hundredthsOf(ml.present() ? ml : oz, hundredths)) return tell("Invalid amount. Use a number.", 400);
     // A hundredth of a US fluid ounce is 2.95735295625 tenths of a milliliter.
     const int64_t all = ml.present() ? (hundredths + 5) / 10 : (std::min(hundredths, int64_t(mostTenths)) * 295735296 + 50000000) / 100000000;
-    if (all > mostTenths) return tell("That's more than Clover can write down for one bottle.", 400);
+    if (all > mostTenths) return tell("This amount is too large.", 400);
     tenths = int(all);
   }
   if (given[GivenSource].present() && !given[GivenSource].text(source, sizeof source)) source[0] = '?';
@@ -401,7 +408,7 @@ int Api::Talk::read() {
   const Json wanted = given[GivenChild];
   word[0] = '\0';
   if (wanted.number(number)) snprintf(word, sizeof word, "%lld", static_cast<long long>(number));
-  else if (wanted.present() && !wanted.text(word, sizeof word)) return tell("Name one child, or send a number.", 400);
+  else if (wanted.present() && !wanted.text(word, sizeof word)) return tell("Invalid child. Use one name or number.", 400);
   nameOf(word);
   return pick(word) ? 200 : stranger(word);
 }
@@ -410,7 +417,7 @@ int Api::Talk::may(uint32_t wanted, const char* what) {
   if (who.uses(wanted)) return 200;
   is.what = what;
   tell(who.role == Role::Key ? "This key" : "This phone");
-  return tell(" can't log {what}. Tick it in Clover, under People and phones.", 403);
+  return tell(" can't log {what}. Change this in Clover, under People and phones.", 403);
 }
 
 // A new entry, open for its own fields
@@ -447,10 +454,10 @@ int Api::Talk::send(int open) {
   api.apply(Json::parse(held.data(), held.size()), request, result);
   if (result.word == Result::Full) return tell(fullSay, 409);
   if (result.word == Result::Refused && strcmp(result.field, "source") == 0) {
-    return tell("Clover doesn't know that source. Leave it out.", 400);
+    return tell("Unknown source. Remove it.", 400);
   }
   if (result.word != Result::Saved && result.word != Result::Same) {
-    return tell("Not saved. Open Clover to see what's written there.", 409);
+    return tell("Not saved. Check the last entry in Clover.", 409);
   }
   const int saved = api.commit(request, out);
   if (saved == 200) done = api.log_.latest(result.id);
@@ -463,13 +470,13 @@ int Api::Talk::save(int open) {
 }
 
 int Api::Talk::confirm() {
-  if (!done.running() && !done.value(fieldLength)) tell("Got it. ");
+  if (!done.running() && !done.value(fieldLength)) tell("Saved. ");
   recite(done);
   return 200;
 }
 
 int Api::Talk::already(const Record& entry) {
-  tell("Already written down. ");
+  tell("Already saved. ");
   recite(entry);
   return 200;
 }
@@ -481,32 +488,32 @@ void Api::Talk::recite(const Record& entry) {
   is.tenths = entry.value(fieldMl);
   switch (entry.kind()) {
     case kinds::kindDiaper:
-      is.what = diaperWords[entry.value(fieldWhat) & 3];
-      tell("A {what} diaper for {who}, at {time}.");
+      is.what = diaperTitles[entry.value(fieldWhat) & 3];
+      tell("{what}{for}, {time}.");
       return;
-    case kinds::kindBath: tell("A bath for {who}, at {time}."); return;
-    case kinds::kindTummy: tell("Tummy time for {who}, at {time}."); return;
+    case kinds::kindBath: tell("Bath{for}, {time}."); return;
+    case kinds::kindTummy: tell("Tummy time{for}, {time}."); return;
     case kinds::kindPump:
-      tell(runs ? "Pumping, since {time}." : "That was {long} of pumping. The amount can wait.");
+      tell(runs ? "Pumping started, {time}." : "Pumping ended after {long}. No amount logged.");
       return;
     case kinds::kindSleep:
       if (runs) {
-        tell("{who}'s asleep, since {time}.");
+        tell("Sleep started{for}, {time}.");
       } else if (told) {
-        tell("{who}'s awake, after {long} of sleep.");
+        tell("Sleep ended{for} after {long}.");
       } else {
         is.at = endOf(entry);
-        tell("{who}'s awake, at {time}.");
+        tell("Sleep ended{for}, {time}.");
       }
       return;
     case kinds::kindBottle:
     case kinds::kindTube:
       if (runs || entry.value(fieldLength)) break;
-      is.what = entry.kind() == kinds::kindTube ? "tube feed" : "bottle";
-      if (Field ml; !entry.find(fieldMl, ml)) tell("A {what} for {who}, at {time}. The amount can wait.");
-      else if (!assumes(entry, fieldMl)) tell("A {what} for {who}, {much}, at {time}.");
-      else if (who.sees(mayCare)) tell("A {what} for {who}, {much} like last time, at {time}.");
-      else tell("A {what} for {who}, as large as the last one, at {time}.");  // That one may be somebody else's.
+      is.what = entry.kind() == kinds::kindTube ? "Tube feed" : "Bottle";
+      if (Field ml; !entry.find(fieldMl, ml)) tell("{what}{for}, {time}. No amount logged.");
+      else if (!assumes(entry, fieldMl)) tell("{what}{for}, {much}, {time}.");
+      else if (who.sees(mayCare)) tell("{what}{for}, {much}, {time}. Same amount as last time.");
+      else tell("{what}{for}, {time}. Same amount as last time.");  // That one may be somebody else's.
       return;
   }
   recite(Nursing(entry, utc), entry);
@@ -515,18 +522,19 @@ void Api::Talk::recite(const Record& entry) {
 void Api::Talk::recite(const Nursing& feed, const Record& entry) {
   is.right = feed.any() && feed.last().right;
   if (entry.running()) {
-    tell(feed.any() ? "{who}'s eating on the {side} side, since {time}." : "{who}'s eating, since {time}.");
-    if (assumes(entry, fieldSides) && who.sees(mayCare)) tell(" The last feed began on the {other}.");
-    else if (!feed.any() && entry.kind() == kinds::kindBreast) tell(" Say left or right, and Clover adds the side.");
+    tell(!feed.any() ? "Feed started{for}, {time}." : feed.both() ? "Feed started{for}, {time}. Now on the {side} side."
+                                                                 : "Feed started{for}, {side} side, {time}.");
+    if (assumes(entry, fieldSides) && who.sees(mayCare)) tell(" The last feed started on the {other} side.");
+    else if (!feed.any() && entry.kind() == kinds::kindBreast) tell(" No side logged.");
   } else if (!told(entry)) {
     is.at = endOf(entry);
-    tell("{who} has finished eating, at {time}.");
+    tell("Feed ended{for}, {time}.");
   } else if (feed.both()) {
     is.seconds = std::max(minute, feed.seconds[is.right]);
     is.others = std::max(minute, feed.seconds[!is.right]);
-    tell("{who} ate for {also} on the {other} and {long} on the {side}.");
+    tell("Feed ended{for}: {also} on the {other}, {long} on the {side}.");
   } else {
-    tell(feed.any() ? "{who} ate for {long}, on the {side} side." : "{who} ate for {long}.");
+    tell(feed.any() ? "Feed ended{for}: {long} on the {side}." : "Feed ended{for} after {long}.");
   }
 }
 
@@ -588,8 +596,8 @@ int Api::Talk::note() {
   char* words = api.scratch_->text;
   static_assert(sizeof api.scratch_->text > noteMost, "A whole note fits");
   size_t size = 0;
-  if (!text.isString()) return tell("Say the note in a field called text.", 400);
-  if (!text.text(words, sizeof api.scratch_->text, &size) || size > noteMost) return tell("That's too long for one note.", 400);
+  if (!text.isString()) return tell("Add a field named text with the note.", 400);
+  if (!text.text(words, sizeof api.scratch_->text, &size) || size > noteMost) return tell("This note is too long.", 400);
   Field had;
   const Record mine = justNow(kinds::kindNote);
   const bool again = mine.present() && mine.find(fieldNote, had) && had.value == size && memcmp(had.data, words, size) == 0;
@@ -601,9 +609,9 @@ int Api::Talk::note() {
   }
   if (saved != 200) return saved;
   // Reading it back shows what Siri understood. A long one would take too long.
-  tell(again ? "Already written down" : "Written down");
-  tell(size > 160 ? ", word for word." : ": ");
-  if (size <= 160) out.append(words, size);
+  if (size > 160) return tell(again ? "Note already saved." : "Note saved.");
+  tell(again ? "Already saved: " : "Saved: ");
+  out.append(words, size);
   return 200;
 }
 
@@ -638,7 +646,7 @@ int Api::Talk::side(bool right) {
   is.seconds = first ? 0 : clockSpan(so.last().at, utc);
   if (same && so.sides.open()) {
     if (is.seconds < oneTap) return already(feed);
-    return tell(told ? "{who}'s still on the {side}, for {long} so far." : "{who}'s on the {side} already.");
+    return tell(told ? "The {side} side already started{for} {long} ago." : "The {side} side already started{for}.");
   }
   // Right after it began, this puts the side right. A feed without one began on this side.
   const bool wrong = so.sides.count == 1 && feed.phone() == who.phone && is.seconds < oneTap;
@@ -663,7 +671,7 @@ int Api::Talk::side(bool right) {
   if (saved != 200) return saved;
   if (first || wrong || same) return confirm();
   is.at = utc;
-  return tell(told ? "{who}'s on the {side} now, after {long} on the {other}." : "{who}'s on the {side} now, since {time}.");
+  return tell(told ? "Switched to the {side} side{for} after {long} on the {other}." : "Switched to the {side} side{for}, {time}.");
 }
 
 // As the large button in the app: a bottle for a baby who has those, or the side that didn't begin the last feed, so
@@ -689,7 +697,7 @@ int Api::Talk::stopFeed() {
   if (feed.present()) return end(feed);
   const Record last = newest(feeds);
   if (last.present() && last.value(fieldLength) && utc - std::min(utc, endOf(last)) < oneTap) return already(last);
-  return tell("No feed is running for {who}, so there's nothing to stop.");
+  return tell("No feed is running{for}.");
 }
 
 int Api::Talk::asleep() {
@@ -697,7 +705,7 @@ int Api::Talk::asleep() {
   if (!sleep.present()) return begin(sleeps);
   if (forgotten(sleep, utc)) return busy(sleep);
   is.at = sleep.at();
-  return tell(told(sleep) ? "{who}'s asleep already, since {time}." : "{who}'s asleep already.");
+  return tell(told(sleep) ? "Sleep already started{for}, {time}." : "Sleep already started{for}.");
 }
 
 int Api::Talk::awake() {
@@ -707,7 +715,7 @@ int Api::Talk::awake() {
   const uint32_t since = last.present() ? utc - std::min(utc, endOf(last)) : day;
   if (since < oneTap) return already(last);
   is.at = utc - since;
-  return tell(since < mostAwake && told(last) ? "{who}'s awake already, since {time}." : "{who}'s awake already.");
+  return tell(since < mostAwake && told(last) ? "Sleep already ended{for}, {time}." : "No sleep is running{for}.");
 }
 
 int Api::Talk::begin(uint32_t wanted) {
@@ -727,7 +735,7 @@ int Api::Talk::end(const Record& entry) {
   const int saved = send(1);
   if (saved != 200) return saved;
   confirm();
-  return late ? tell(" If that's not right, change it in Clover.") : 200;
+  return late ? tell(" You can edit the end time in Clover.") : 200;
 }
 
 // Whether this phone began it a moment ago, or ended it. A sticker that's read twice does that.
@@ -747,14 +755,14 @@ int Api::Talk::toggle(uint32_t wanted) {
 // Another one can't begin beside it, and only a person knows when it ended.
 int Api::Talk::busy(const Record& entry) {
   unended(entry);
-  return tell(" Say in Clover when it ended, then try again.", 409);
+  return tell(" Add the end time in Clover, then try again.", 409);
 }
 
 void Api::Talk::unended(const Record& entry) {
   is.at = entry.at();
   is.what = entry.kind() == kinds::kindSleep ? "sleep" : "feed";
-  tell(entry.kind() == kinds::kindPump ? "The last pumping" : "{who}'s last {what}");
-  tell(told(entry) ? " began {ago}, at {time}, and has no end yet." : " has no end yet.");
+  tell(entry.kind() == kinds::kindPump ? "Last pumping" : "{last} {what}");
+  tell(told(entry) ? " started {time}, {ago}, and has no end time." : " has no end time.");
 }
 
 // ---- One question ----
@@ -772,17 +780,16 @@ int Api::Talk::say() {
     return tell(".", 400);
   }
   if (about == AboutRoom) return room();
-  if (!who.sees(mayCare)) return tell("This key can't see feeds, diapers or sleep. Tick Care in Clover, under People and phones.", 403);
+  if (!who.sees(mayCare)) return tell("This key has no access to care. Turn on Care in Clover, under People and phones.", 403);
   if (!utc) return tell(noTimeSay, 409);
-  const Record first = nextChild(0);
-  const bool several = !*wanted && first.present() && nextChild(first.value(kinds::fieldNumber)).present();
-  if (!several) {
+  if (*wanted || !several) {
     if (!pick(wanted)) return stranger(wanted);
     answer(about, false);
     return 200;
   }
-  for (Record entry = first; entry.present(); entry = nextChild(child)) {
-    if (entry.id() != first.id()) tell(" ");
+  uint8_t n = 0;
+  for (Record entry = nextChild(0); entry.present(); entry = nextChild(child)) {
+    if (n++) tell(" ");
     take(entry);
     answer(about, true);
   }
@@ -803,7 +810,7 @@ void Api::Talk::answer(int about, bool brief) {
 // Says so if there's nothing to tell, or if somebody may have forgotten to end it.
 bool Api::Talk::nothing(const Record& entry, const char* what) {
   is.what = what;
-  if (!entry.present()) return tell("No {what} is written down for {who} yet.");
+  if (!entry.present()) return tell("No {what}{for} yet.");
   is.at = entry.at();
   is.seconds = clockSpan(is.at, utc);
   if (!forgotten(entry, utc)) return false;
@@ -814,57 +821,61 @@ bool Api::Talk::nothing(const Record& entry, const char* what) {
 void Api::Talk::aboutFeed(bool brief) {
   // A bottle given during a breast feed doesn't end it.
   const Record now = running(feeds), feed = now.present() ? now : newest(feeds);
-  if (nothing(feed, "feed")) return;
+  if (nothing(feed, "feeds")) return;
   const Nursing so(feed, utc);
   is.right = so.any() && so.last().right;
   if (now.present()) {
-    tell("{who} has been eating since {time}{so}.");
+    tell(several ? "{who}'s current feed started {time}, " : "Current feed started {time}, ");
+    if (!brief && so.any() && !so.both()) tell("{side} side, ");
+    tell("{ago}.");
     // How long it has been on this side tells a parent more than the whole.
     is.seconds = std::max(minute, so.seconds[is.right]);
-    if (!brief && so.any()) tell(so.both() ? " The {side} side for {long} now, after the {other}." : " The {side} side.");
+    if (!brief && so.both()) tell(" On the {side} side for {long}.");
     return;
   }
-  tell("{who} ate {ago}, at {time}.");
-  if (brief) return;
-  const bool lasted = feed.value(fieldLength);
-  is.seconds = std::max(minute, clockSpan(is.at, endOf(feed)));
-  if (feed.kind() == kinds::kindBreast) {
-    if (so.both()) tell(lasted ? " Both sides, the {side} one last, for {long}." : " Both sides, the {side} one last.");
-    else if (so.any()) tell(lasted ? " The {side} side, for {long}." : " The {side} side.");
-    else if (lasted) tell(" It took {long}.");
+  tell("{last} feed {time}, ");
+  if (brief) {
+    tell("{ago}.");
     return;
   }
   Field ml;
-  const bool much = feed.find(fieldMl, ml), tube = feed.kind() == kinds::kindTube;
-  is.tenths = ml.value;
-  tell(tube ? " By tube" : " A bottle");
-  tell(much ? ", {much}." : ".");
+  if (feed.kind() == kinds::kindBreast) {
+    if (so.any()) tell(so.both() ? "both sides, {side} side last, " : "{side} side, ");
+  } else {
+    tell(feed.kind() == kinds::kindTube ? "tube, " : "bottle, ");
+    const bool much = feed.find(fieldMl, ml);
+    is.tenths = ml.value;
+    if (much) tell("{much}, ");
+  }
+  tell("{ago}.");
+  is.seconds = std::max(minute, clockSpan(is.at, endOf(feed)));
+  if (feed.kind() == kinds::kindBreast && feed.value(fieldLength)) tell(" It lasted {long}.");
 }
 
 void Api::Talk::aboutDiaper() {
   const Record diaper = newest(maskOf(kinds::kindDiaper));
-  if (nothing(diaper, "diaper")) return;
+  if (nothing(diaper, "diapers")) return;
   is.what = diaperWords[diaper.value(fieldWhat) & 3];
-  tell("{who} had a {what} diaper {ago}, at {time}.");
+  tell("{last} diaper {time}, {what}{ago}.");
 }
 
 void Api::Talk::aboutSleep(bool brief) {
   const Record now = running(sleeps), sleep = now.present() ? now : newest(sleeps, fieldLength);
   if (nothing(sleep, "sleep")) return;
   if (now.present()) {
-    tell("{who} has been asleep since {time}{so}.");
+    tell(several ? "{who} has been asleep for {long}, since {time}." : "Asleep for {long}, since {time}.");
     return;
   }
   const uint32_t slept = std::max(minute, clockSpan(sleep.at(), endOf(sleep)));
   is.at = endOf(sleep);
   is.seconds = clockSpan(is.at, utc);
   if (is.seconds >= mostAwake) {
-    tell("{who}'s last sleep ended {ago}, at {time}.");
+    tell("{last} sleep ended {time}, {ago}.");
     return;
   }
-  tell("{who} has been awake since {time}{so}.");
+  tell(several ? "{who} has been awake for {long}, since {time}." : "Awake for {long}, since {time}.");
   is.seconds = slept;
-  if (!brief) tell(" The last sleep took {long}.");
+  if (!brief) tell(" The last sleep was {long}.");
 }
 
 // As the family wrote it. Nothing is counted or worked out.
@@ -884,14 +895,20 @@ void Api::Talk::aboutMedicine() {
     if (!isTheirs(dose) || dose.at() > utc + aheadSeconds) continue;
     is.at = dose.at();
     if (++told > most) break;
-    tell(told == 1 ? "{who} had " : told == 2 ? ". Before that, " : ", and ");
-    if (!words(dose, fieldName, "")) tell("medicine");
-    const bool amount = told == 1 && words(dose, fieldAmount, ", ");
-    if (amount) words(dose, fieldUnit, " ");
-    tell(told > 1 ? " at {time}" : amount ? ", {ago}, at {time}" : " {ago}, at {time}");
+    if (told == 1) {
+      tell("{last} medicine: ");
+      const bool named = words(dose, fieldName, ""), amount = words(dose, fieldAmount, named ? ", " : "");
+      if (amount) words(dose, fieldUnit, " ");
+      tell(named || amount ? ", {time}, {ago}." : "{time}, {ago}.");
+    } else {
+      tell(told == 2 ? " Before that: " : ", ");
+      if (!words(dose, fieldName, "")) tell("medicine");
+      tell(" at {time}");
+    }
   }
-  if (told > most) tell(", and more that's in Clover");
-  tell(told ? "." : "No medicine is written down for {who} in the past 24 hours.");
+  if (told > 1) tell(".");
+  if (told > most) tell(" See all in Clover.");
+  if (!told) tell("No medicine{for} in the last 24 hours.");
 }
 
 // The family's day begins at its own hour, such as six in the morning.
@@ -907,7 +924,7 @@ uint32_t Api::Talk::dayStart() const {
 // What the app's page about a day adds up, no more
 void Api::Talk::aboutDay(bool brief) {
   uint32_t fed = 0, fedUntil = 0, diapers = 0, milk = 0, longest = 0;
-  bool breast = false, bottles = false, tubes = false, unknown = false;
+  bool bottles = false, tubes = false, unknown = false;
   // Oldest first
   for (uint32_t i = api.newestSince(feeds | sleeps | maskOf(kinds::kindDiaper), dayStart()); i--;) {
     const Record& entry = api.scratch_->found[i].record;
@@ -922,7 +939,6 @@ void Api::Talk::aboutDay(bool brief) {
       // What begins within half an hour of the end of the one before is still the same feed: a top-up, or the other side.
       fed += !fedUntil || entry.at() >= fedUntil + hour / 2;
       fedUntil = std::max(fedUntil, end);
-      breast |= kind == kinds::kindBreast;
       if (kind == kinds::kindBreast || entry.running()) continue;
       Field ml;
       (kind == kinds::kindTube ? tubes : bottles) = true;
@@ -930,40 +946,41 @@ void Api::Talk::aboutDay(bool brief) {
       milk += ml.value;
     }
   }
-  is.seconds = std::max(minute, longest);
-  if (!fed && !diapers) {
-    tell(longest ? "Today {who}'s longest sleep was {long}." : "No feed, diaper or sleep is written down for {who} today yet.");
+  if (!fed && !diapers && !longest) {
+    tell("No feeds, diapers or sleep{for} today.");
     return;
   }
-  tell("Today {who}");
+  tell(several ? "{who} today: " : "Today: ");
   is.count = fed;
   is.tenths = milk;
+  is.seconds = std::max(minute, longest);
+  if (fed) tell(fed == 1 ? "1 feed" : "{count} feeds");
   // A sum that leaves some out would mislead.
-  const bool much = (bottles || tubes) && !unknown && !brief;
-  if (fed) tell(" ate {times}");
-  const char* const by = !tubes ? ", {much} of it by bottle" : bottles ? ", {much} of it by bottle and tube" : ", {much} of it by tube";
-  if (much) tell(breast ? by : ", {much} in all");
-  if (fed && diapers) tell(much ? ", and" : " and");
+  if ((bottles || tubes) && !unknown && !brief) {
+    tell(!tubes ? ", {much} by bottle" : bottles ? ", {much} by bottle and tube" : ", {much} by tube");
+  }
+  if (fed && diapers) tell(", ");
   is.count = diapers;
-  if (diapers) tell(diapers == 1 ? " had one diaper" : " had {count} diapers");
-  tell(longest && !brief ? ". The longest sleep was {long}." : ".");
+  if (diapers) tell(diapers == 1 ? "1 diaper" : "{count} diapers");
+  if (!fed && !diapers) tell("longest sleep {long}.");
+  else tell(longest && !brief ? ". Longest sleep {long}." : ".");
 }
 
 int Api::Talk::room() {
-  if (!who.sees(mayRoom)) return tell("This key can't see the room. Tick it in Clover, under People and phones.", 403);
+  if (!who.sees(mayRoom)) return tell("This key has no access to the room. Turn on Room in Clover, under People and phones.", 403);
   const Readings now = api.state_.snapshot();
   const Reading& warmth = now.temperature;
   const bool missing = warmth.quality == Quality::Missing;
   if (warmth.quality == Quality::Warming || (missing && now.co2.quality == Quality::Warming)) {
-    return tell("The air sensor is waking up. That takes less than a minute.");
+    return tell("The air sensor is warming up. This takes less than a minute.");
   }
-  if (missing) return tell("Clover can't hear from its air sensor. Everything else works.");
+  if (missing) return tell("The air sensor isn't responding.");
   char degrees[12];
   snprintf(degrees, sizeof degrees, "%ld", lroundf(fahrenheit ? warmth.value * 1.8f + 32 : warmth.value));
   is.what = degrees;
   tell(warmth.quality == Quality::Reduced ? "About {what} degrees" : "{what} degrees");
-  if (api.state_.board().stuffy) return tell(", and the air is getting stuffy.");
-  return tell(now.co2.quality == Quality::Good ? ", and the air is fresh." : ".");
+  if (api.state_.board().stuffy) return tell(", stuffy air.");
+  return tell(now.co2.quality == Quality::Good ? ", fresh air." : ".");
 }
 
 }  // namespace clover

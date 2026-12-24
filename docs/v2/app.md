@@ -96,18 +96,18 @@ Dragging across the picture goes back in time, and the whole screen goes with it
 
 ### Part A: Clover's hotspot
 
-This part belongs to the setup page, a separate small page with no storage or framework, because a phone shows it in its sign-in window. It looks like Hills just before sunrise: the sun shows between the ridges while Clover joins, and rises once it's home. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
+This part belongs to the setup page, a separate small page with no storage or framework, because a phone shows it in its sign-in window. It looks like Hills just before sunrise: the sun shows between the ridges while Clover joins, and rises once it's connected. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
 
-1. Scan code 1. The page opens by itself: "Hello. Let's put Clover on your Wi-Fi." If it doesn't, the card gives `192.168.71.1`.
-2. Pick a network, strongest first, or "My network isn't here".
+1. Scan code 1. The page opens by itself: "Connect Clover to Wi-Fi". If it doesn't, the card gives `192.168.71.1`.
+2. Choose a network, strongest first, or "Other network".
 3. Type the password, visible by default. The phone's time and time zone go along with it.
-4. "Joining…", then "Clover is home." with the address, the IP address and a QR code. "Go back to your Wi-Fi, then scan this code."
+4. "Connecting…", then "Clover is connected" with the address, the IP address, a code and a QR code. "To use another phone, connect it to your home Wi-Fi, then scan this code."
 
 When it fails, say which, and keep the chosen network:
 
-- "That password didn't work. Try it again."
-- "Clover can't see Oak House anymore. Move it closer, or pick another."
-- "Clover joined, but your router gave it no address. Restart the router and try again."
+- "Wrong password. Passwords are case-sensitive."
+- "Clover can't find Oak House. It may be out of range."
+- "No IP address from Oak House. Restart the router, then try again."
 
 ### Part B: on the home network
 

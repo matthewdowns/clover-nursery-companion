@@ -6,7 +6,7 @@
 
 **Two flowers for the nursery wall, and an app for everyone who looks after the baby.**
 
-[Start with one board](#start-with-one-board) · [Wire it](wiring.md) · [Print the case](../../hardware/v2/README.md) · [Connect your things](connect.md) · [All guides](#guides)
+[Start with one board](#start-with-one-board) · [Wire it](wiring.md) · [Print the case](../../hardware/v2/README.md) · [Integrations](connect.md) · [All guides](#guides)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/home-night.webp">
@@ -17,74 +17,74 @@
 
 <br>
 
-Clover remembers the feeds, the diapers, the sleep and the firsts, so you can look at your baby. It runs on a small board in your home. There is no account, no subscription and no cloud, and it works when the internet doesn't.
+Clover keeps a log of feeds, diapers, sleep and milestones, and shows the air in the nursery. It runs on a small board in your home. There is no account, no subscription and no cloud, and it works without the internet.
 
 You build it yourself, from parts that anyone can buy.
 
 > [!IMPORTANT]
-> **Nobody has built one yet.** v2 is designed, programmed and tested on a simulator. The phones on this page show the real app with an invented family. The pictures of Clover on a wall are renders. [The plan](plan.md) says what is left.
+> **Nobody has built one yet.** v2 is designed, programmed and tested on a simulator. The phones on this page show the real app with sample data. The pictures of Clover on a wall are renders. [The plan](plan.md) says what is left.
 
-## One tap is enough
+## Log with one tap
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/tap-night.webp">
-  <img src="images/tap-day.webp" width="100%" alt="A finger taps Wet, and a line says: Wet diaper, saved, with Dirty too and Undo beside it. Then a tap starts a feed.">
+  <img src="images/tap-day.webp" width="100%" alt="A finger taps Wet. The app shows the wet diaper as saved, with buttons to add dirty or to undo. Then a tap starts a feed.">
 </picture>
 
-Tap *Wet* and it's saved, with the time. Color, size and a note can come later, or never. *Undo* stays next to it.
+Tap *Wet* to log a wet diaper with the time. You can add the color, the size and a note later. *Undo* is next to it.
 
-- **Every phone shows the same day.** What one parent taps appears on the other's phone.
-- **It works at the park too.** The phone keeps what you log, and Clover gets it when you're home.
-- **At night it's dim amber on black,** and the buttons grow where there's room. Switch GitHub to its dark theme and this page shows you.
-- **It comes in three looks:** Hills, Bloom and Blocks. Each phone picks its own.
+- **All phones show the same log.** An entry from one parent appears on the other's phone.
+- **It works away from home.** The phone keeps your entries and syncs them when you're back.
+- **At night it's dim amber on black,** and the buttons are larger where there's room. With GitHub's dark theme, the pictures on this page show it.
+- **There are three looks:** Hills, Bloom and Blocks. You choose one on each phone.
 
 ## Start with one board
 
-A [XIAO ESP32-C5](wiring.md#base-build) for about $13 and a phone charger run the whole app. There is nothing to solder. It can stand on any shelf that your Wi-Fi reaches, out of a child's reach. Add the rest when you feel like it:
+A [XIAO ESP32-C5](wiring.md#base-build) for about $13 and a phone charger run the whole app. There is nothing to solder. It can stand on any shelf that your Wi-Fi reaches, out of a child's reach. You can add the rest later:
 
 | You add | You get | Parts so far |
 | --- | --- | ---: |
 | **The board** | The whole app, on every phone in the home | $13 |
-| **The air sensor,** on a small perfboard | CO₂, temperature and humidity, said in one sentence | $46 |
+| **The air sensor,** on a small perfboard | CO₂, temperature and humidity | $46 |
 | **The lights** and a light sensor | Two flowers that dim with the room: a night light, and a glow while you feed | $76 |
 | **The case** | What the picture shows | $106 |
 
 With a charger and shipping it comes to [about $122](wiring.md#parts), or $97 if you already own a charger, wire and filament. Air quality ($16) and a clock that runs through a power cut ($8) are extras.
 
-**Want to try the app first?** `npm ci` and `npm run demo` in [app/](../../app/README.md) make one page with an invented family, `app/build/demo.html`. It opens in any browser and needs no Clover.
+**Want to try the app first?** `npm ci` and `npm run demo` in [app/](../../app/README.md) make one page with sample data, `app/build/demo.html`. It opens in any browser and needs no Clover.
 
-## Every day has a shape
+## See the whole day
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/days-night.webp">
   <img src="images/days-day.webp" width="100%" alt="Days in the three looks: a row of mountains for each day, a calendar of small flowers, and strips of color.">
 </picture>
 
-Feeds, sleep and diapers draw each day by themselves, as mountains, a flower or a strip of color. Drag across today's picture to look back through it. In Days, open any day to read it, or search for the one you mean.
+The app draws each day from its feeds, sleep and diapers, as mountains, a flower or a strip of color. Drag across today's picture to look back through the day. In *Days*, you can open any day or search for an entry.
 
-There are no scores, targets or streaks. Clover records and never judges.
+There are no scores, targets or streaks.
 
-## Take over without asking
+## Share the log
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/family-night.webp">
-  <img src="images/family-day.webp" width="100%" alt="Three pages: what happened while you were away, the page for the two parents with a heart to send, and the page for a helper.">
+  <img src="images/family-day.webp" width="100%" alt="Three pages: the entries since you last opened the app, the Family page with a heart to send, and the page for a helper.">
 </picture>
 
-- **While you were away** says what happened since you last looked.
-- **Us** is for the two of you: a heart that lights the flowers in the other's color, a note, and *Your turn*.
-- **A helper gets a page of their own.** A grandparent or a sitter sees the last feed, the last diaper, how you do things, and who to call. They never see your letters or notes, and the page closes when you said it would.
+- **While you were away** lists what others logged since you last opened the app.
+- **Family** is the parents' page. You can send a heart, which lights the flowers in the other parent's color, leave a note, or use *Handoff* when it's the other parent's turn.
+- **Helpers have their own page.** A grandparent or a sitter sees the last feed, the last diaper, your care notes and who to call. They don't see your letters or notes, and you choose when their access ends.
 
-## Twins fit on one page
+## Twins on one page
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/twins-night.webp">
   <img src="images/twins-day.webp" width="100%" alt="Today with two babies, Wren and Lark, each with their own row of buttons, in the three looks.">
 </picture>
 
-Each baby has their own buttons, so nobody has to switch at 3 am. If something went to the wrong one, give it to the other.
+Each baby has their own buttons, so you don't have to switch between them. If you log something for the wrong baby, you can move it to the other.
 
-## For the doctor, and for a worried night
+## Medicine, growth and doctor visits
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/doctor-night.webp">
@@ -92,19 +92,19 @@ Each baby has their own buttons, so nobody has to switch at 3 am. If something w
 </picture>
 
 - **Medicine** shows what was given and when, and who to call if it was too much.
-- **Growth** is your baby's own curve. There are no percentiles and no comparisons.
-- **For the doctor** puts your questions and the last days on one page that you can print.
+- **Growth** shows your baby's own curve. There are no percentiles and no comparisons.
+- **Doctor report** puts your questions and the last days on one page that you can print.
 
 The advice in the app comes from public sources such as the American Academy of Pediatrics and the NHS, and each card names its source. **No pediatrician has read it yet.** That has to happen before v2 ships.
 
-## Something to keep
+## The Book
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/book-night.webp">
-  <img src="images/book-day.webp" width="100%" alt="The Book's cover, a month's page with a line to remember it by, and a month's poster.">
+  <img src="images/book-day.webp" width="100%" alt="The Book's cover, a month's page with a note, and a month's poster.">
 </picture>
 
-Each month becomes a page and a poster, drawn from your own days. Firsts, letters and photos go with it. You can print a poster for the wall, or the whole Book.
+Each month has a page and a poster, drawn from your own days. Milestones, letters and photos are in it too. You can print a poster or the whole Book.
 
 ## On the wall
 
@@ -115,21 +115,21 @@ Each month becomes a page and a poster, drawn from your own days. Firsts, letter
 
 The case is smaller than a paperback: 96 × 152 × 19 mm. It hangs on two screws, and none show from the front. It prints without supports in about 13 hours, from 100 g of filament. Choose from six flowers, and put your baby's name on the planter.
 
-## It works with what you have
+## Siri, stickers and smart home
 
-Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each of them gets [a key](connect.md#a-key-for-each-thing) that can do only what you ticked. The app shows you the steps for Siri and stickers.
+Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each one uses [a key](connect.md#a-key-for-each-thing) that can only do what you select. The app shows the steps for Siri and stickers.
 
-## It's yours
+## Your data
 
 - **Everything stays in your home,** on Clover and on your phones. Clover asks an internet server for the time, and nothing else.
-- **It belongs on a Wi-Fi you trust,** because nothing in it is encrypted. Someone on your Wi-Fi who knows how could read along, or pass for Clover. Someone who takes the board and a cable can read all that's on it, your Wi-Fi password too.
-- **Photos never leave the phones** you put them on, unless you send them somewhere.
-- **You can take it all with you:** a backup to restore, or a spreadsheet to read.
+- **Use it on a Wi-Fi you trust,** because nothing is encrypted. Someone on your Wi-Fi could read the traffic, or pretend to be Clover. Someone who has the board and a cable can read everything on it, including your Wi-Fi password.
+- **Photos stay on the phone** where you add them, unless you send them somewhere.
+- **You can download everything** as a backup or as a spreadsheet.
 - **It's open source,** under the [MIT license](../../LICENSE). Change whatever you like.
 
 ## What it isn't
 
-Clover is a notebook and a night light. **It isn't a medical device or a baby monitor,** and it doesn't detect smoke, gas or carbon monoxide. It never watches your baby. Keep your normal alarms, and call your doctor when you're worried.
+Clover is a log and a night light. **It isn't a medical device or a baby monitor,** and it doesn't detect smoke, gas or carbon monoxide. It doesn't monitor your baby. Keep your normal alarms, and call your doctor when you're worried.
 
 ## Guides
 
@@ -137,9 +137,9 @@ Clover is a notebook and a night light. **It isn't a medical device or a baby mo
 | --- | --- |
 | Buy the parts and solder the board | [Wiring](wiring.md) |
 | Print the case and put it together | [Housing](../../hardware/v2/README.md) |
-| Use Siri, stickers or scripts | [Your other things](connect.md) |
-| Bring it into a smart home | [Home Assistant](home-assistant.md) |
-| Know what the app does, and why | [The app](app.md) |
+| Use Siri, stickers or scripts | [Integrations](connect.md) |
+| Use it in a smart home | [Home Assistant](home-assistant.md) |
+| Read what the app does, and why | [The app](app.md) |
 | Work on the app | [app/](../../app/README.md) |
 | Work on the firmware | [Firmware](firmware.md) |
 | Write a program that talks to Clover | [API](api.md) |

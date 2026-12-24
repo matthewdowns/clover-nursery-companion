@@ -43,9 +43,9 @@ FEEDS = {
 }
 DIAPERS = {"button.clover_dirty_diaper", "button.clover_wet_diaper"}
 SLEEP = {
-    "button.clover_asleep",
-    "button.clover_asleep_or_awake",
-    "button.clover_awake",
+    "button.clover_end_sleep",
+    "button.clover_start_or_end_sleep",
+    "button.clover_start_sleep",
 }
 
 HOUR = 3600
@@ -269,10 +269,10 @@ async def test_flower_that_clover_refuses(hass: HomeAssistant, family, connect) 
     await connect("lights")
     phone = family.phones()["Home Assistant"]
     family.ask("POST", "access/change", {"phone": phone, "may": ["room"]})
-    with pytest.raises(HomeAssistantError, match="Only a parent's phone can do that"):
+    with pytest.raises(HomeAssistantError, match="This needs a parent's phone"):
         await light(hass, SERVICE_TURN_ON)
     family.unplug()
-    with pytest.raises(HomeAssistantError, match="Can't reach Clover"):
+    with pytest.raises(HomeAssistantError, match="Can't connect to Clover"):
         await light(hass, SERVICE_TURN_ON)
 
 

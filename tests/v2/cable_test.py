@@ -69,7 +69,7 @@ class Board:
 def first_start(program, folder):
     """From a board nobody told anything to one that's at home, as the page takes it there."""
     board = Board(program, folder / "first")
-    password = board.hears(f"Made a password for the setup hotspot: ({MADE})\\. ")[1]
+    password = board.hears(f"Created a password for the setup hotspot: ({MADE})\\. ")[1]
     board.type("wifi forget", "!network Attic attic-password -48", "!network Cottage cottage-pass -71 2.4", "!wait 1")
     hello, device = board.ask("hello"), board.ask("device")
     assert hello["state"] == "ready" and not hello["claimed"] and board.ask("wifi")["network"] is None
@@ -117,7 +117,7 @@ def cut(program, folder):
     own = {"network": {"hotspotPassword": "fern-and-wren"}}
     for write, stored in ((1, 0), (2, 1), (None, 2)):
         board = Board(program, folder / f"cut-{write}")
-        made = board.hears(f"Made a password for the setup hotspot: ({MADE})")[1]
+        made = board.hears(f"Created a password for the setup hotspot: ({MADE})")[1]
         board.hears("started after")
         board.type(*([f"!cut {write}"] if write else []), "api device " + json.dumps(own),
                    "api device " + json.dumps({"lights": JEWELS}), "!reset power")

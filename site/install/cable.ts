@@ -20,7 +20,7 @@ export class Cable {
     try {
       await port.open({ baudRate: 115200, bufferSize: 8192 })
     } catch {
-      throw new Busy('Another program has the port')
+      throw new Busy('Another program is using the port')
     }
     const cable = new Cable(port, heard)
     void cable.#listen()

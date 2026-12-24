@@ -15,10 +15,10 @@ Everything here is tested on a simulator, and the firmware compiles for the C5. 
 | **[Wiring](wiring.md)** | Parts and prices, soldering step by step, and the bench checks |
 | **[Housing](../../hardware/v2/README.md)** | A printed case with a place for every part. A program checks that it all fits |
 | **[Firmware](firmware.md)** | Sensors, lights, clock, Wi-Fi, signed updates, the family's records and the web server. Power cuts, broken flash and lost connections are tried in the simulator |
-| **[API](api.md)** | Parents' phones, helpers, keys for other things, live events, [backup and restore](api.md#backup-and-restore), and [starting over](api.md#start-over) |
+| **[API](api.md)** | Parents' phones, helpers, keys for integrations, live events, [backup and restore](api.md#backup-and-restore), and [reset](api.md#reset) |
 | **[The app](app.md)** | All of it, in three looks, by day and at night. Tested in Chromium, WebKit and Firefox on the real firmware code |
-| **[Other things](connect.md)** | Siri, stickers, scripts and [Home Assistant](home-assistant.md). Every recipe on those pages runs in the tests |
-| **[The site](firmware.md#the-install-page)** | A first page where anyone can try the app, and a page that puts Clover on a board from a browser. Tested with a pretend board, and not published anywhere yet |
+| **[Integrations](connect.md)** | Siri, stickers, scripts and [Home Assistant](home-assistant.md). Every recipe on those pages runs in the tests |
+| **[The site](firmware.md#the-install-page)** | A first page where anyone can try the app, and a page that installs Clover on a board from a browser. Tested with a pretend board, and not published anywhere yet |
 
 `tools/v2.py` builds, simulates, tests and updates. GitHub runs every test, and compiles the firmware with the app inside.
 
@@ -63,10 +63,10 @@ Also the [wiring guide's checks](wiring.md#bench-checks) and the firmware page's
 
 ## Needs a person or real hardware
 
-- **A pediatrician** to approve every `[REVIEW]` line in [the app's spec](app.md): the temperature, diaper, sleep, reaction and first-days text, and "This is hard right now".
+- **A pediatrician** to approve every `[REVIEW]` line in [the app's spec](app.md): the temperature, diaper, sleep, reaction and first-days text, and the page "Help and support".
 - **Someone to call every helpline and poison number** before each release.
 - **A real board** for all the checks above, including the LED current for each channel.
-- **Eyes in a dark room:** the night light's level, the 7 % night limit, and an LED colour to match each of the six flower colours.
+- **A look in a dark room:** the night light's level, the 7 % night limit, and an LED colour to match each of the six flower colours.
 - **A real iPhone and Android phone,** with VoiceOver and TalkBack.
 - **Two parents** for 14 days, and five new parents who each try to log a feed in under 5 seconds.
 

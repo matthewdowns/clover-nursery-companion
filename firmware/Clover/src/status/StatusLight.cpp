@@ -18,7 +18,7 @@ const char* describe(Status status) {
     case Status::SensorFault: return "one red flower, a sensor needs attention";
     case Status::Wifi: return "amber, Wi-Fi is weak or disconnected";
     case Status::Clock: return "purple, the clock lost its time";
-    case Status::Good: return "green, all good";
+    case Status::Good: return "green, no problems found";
   }
   return "unknown";
 }

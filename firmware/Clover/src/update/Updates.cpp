@@ -87,7 +87,7 @@ void Updates::begin(Print& log, uint32_t now) {
   }
   if (fromHex(hex, key, sizeof key)) engine_.setKey(key);
   trial_.begin(slot_.onTrial(), now);
-  if (trial_.onTrial()) log.println("This firmware is new and on trial. It keeps itself after 2 minutes of health.");
+  if (trial_.onTrial()) log.println("New firmware on trial. It's kept after 2 minutes without problems.");
 }
 
 void Updates::serve(httpd_handle_t server, Ours ours) {
@@ -118,7 +118,7 @@ void Updates::tick(uint32_t now, bool healthy) {
       log_->println("The new firmware passed its trial and is kept.");
       break;
     case TrialBoot::Verdict::RollBack:
-      log_->println("The new firmware never got healthy. Going back to the last one.");
+      log_->println("The new firmware failed its trial. Going back to the previous version.");
       Serial.flush();
       esp_ota_mark_app_invalid_rollback_and_reboot();
       break;

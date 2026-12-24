@@ -5,7 +5,7 @@ namespace clover {
 
 const char* updateResultText(UpdateResult result) {
   switch (result) {
-    case UpdateResult::Ok: return "the update is in; restarting into it";
+    case UpdateResult::Ok: return "the update is installed; restarting";
     case UpdateResult::NoKey: return "no update key is stored: upload over USB once to set it";
     case UpdateResult::Busy: return "another update is running";
     case UpdateResult::OnTrial: return "the running firmware is still on trial; try again in a few minutes";
@@ -14,8 +14,8 @@ const char* updateResultText(UpdateResult result) {
     case UpdateResult::TooBig: return "the image is empty or doesn't fit in the app slot";
     case UpdateResult::WriteFailed: return "writing to flash failed";
     case UpdateResult::BadDigest: return "the image doesn't match its SHA-256 and size";
-    case UpdateResult::BadImage: return "that isn't a valid firmware image for this board";
-    case UpdateResult::Stalled: return "the sender stopped partway through";
+    case UpdateResult::BadImage: return "this isn't a valid firmware image for this board";
+    case UpdateResult::Stalled: return "the upload stopped partway through";
   }
   return "unknown";
 }

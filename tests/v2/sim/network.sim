@@ -25,7 +25,7 @@ wifi
 !expect said Wi-Fi: joined Home
 status
 !expect said last reset: power on
-!expect said Status: green, all good
+!expect said Status: green, no problems found
 
 # A weak signal is amber too.
 !rssi -80

@@ -4,7 +4,7 @@
 !wait 3
 !expect said Sensor bus: a part was holding SDA low. Freed it after 3 clocks.
 status
-!expect said Status: green, all good
+!expect said Status: green, no problems found
 !wait 15
 sensors
 !expect said Pod (STCC4 + SHT41 at 0x64): ok
@@ -32,4 +32,4 @@ status
 !expect said Parts: pod ok
 !expect said VOC ok
 !expect said light ok
-!expect said Status: green, all good
+!expect said Status: green, no problems found

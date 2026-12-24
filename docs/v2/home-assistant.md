@@ -1,33 +1,33 @@
-[Clover](../../README.md) / [v2](README.md) / [Your other things](connect.md) / Home Assistant
+[Clover](../../README.md) / [v2](README.md) / [Integrations](connect.md) / Home Assistant
 
 # Clover in Home Assistant
 
-[Home Assistant](https://www.home-assistant.io) is free software that runs a smart home on a small computer in your house. It finds Clover by itself, and the two talk on your home network.
+[Home Assistant](https://www.home-assistant.io) is free software that runs a smart home on a small computer in your house. It finds Clover automatically and connects to it on your home network.
 
-Together they can tell you in the kitchen when Wren last ate, take a wet diaper from a wireless button, and run the humidifier while the air is dry.
+You can then ask a speaker in the kitchen when Wren last ate, log a wet diaper with a wireless button, and run the humidifier while the air is dry.
 
 ## What you get
 
-What you tick for Home Assistant's [key](connect.md#a-key-for-each-thing) decides what appears. What your Clover was built without isn't there either.
+What appears depends on what you select for Home Assistant's [key](connect.md#a-key-for-each-thing), and on what your Clover was built with.
 
-| Ticked for the key | In Home Assistant |
+| Selected for the key | In Home Assistant |
 | --- | --- |
-| **The room** | Temperature, humidity, carbon dioxide, air index and light |
-| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and that feed's side, unless it was a bottle |
-| **The lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Breathing |
+| **Room** | Temperature, humidity, carbon dioxide, air index and light |
+| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of a breast feed |
+| **Lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Breathing |
 | **Breast feed** | Buttons: Feed left, Feed right, Stop feed, Start or stop feed |
 | **Bottle** | Button: Bottle |
 | **Diaper** | Buttons: Wet diaper, Dirty diaper |
-| **Sleep** | Buttons: Asleep, Awake, Asleep or awake |
-| Any kind | The action [Clover: Log](#two-actions), for what has no button |
+| **Sleep** | Buttons: Start sleep, End sleep, Start or end sleep |
+| Any type | The action [Clover: Log](#two-actions), for types without a button |
 
-- **Start or stop feed** begins on the side whose turn it is, and ends the feed the next time. **Asleep or awake** goes back and forth the same way.
-- **Feed left** changes sides if a feed is running on the right.
-- **Bottle** is as large as the last one.
-- **Pressed twice, it's logged once.** Wet and dirty within a minute are one diaper with both.
-- There are no counts, averages or scores. A value that Clover doesn't have, or that's old, says Unknown.
+- **Start or stop feed** starts a feed on the next side, or ends the feed that's running. **Start or end sleep** works the same way.
+- **Feed left** switches sides if a feed is running on the right.
+- **Bottle** logs the same amount as last time.
+- **A button pressed twice within a minute** logs once. Wet and dirty within a minute are one diaper with both.
+- There are no counts, averages or scores. A missing or old value is shown as Unknown.
 
-## Install it
+## Install
 
 You need Home Assistant 2026.10 or later, and Clover v2 on the same home network.
 
@@ -44,45 +44,45 @@ You need Home Assistant 2026.10 or later, and Clover v2 on the same home network
 
 **Without either,** copy the folder `custom_components/clover` from this repository into the folder `custom_components` beside Home Assistant's `configuration.yaml`, and restart.
 
-## Connect it
+## Connect
 
-1. In Clover's app, open **Settings**, then **People and phones**, and tap **Let something else log for you**. Tap **Home Assistant**, which ticks what most families want, and change the ticks as you like. Tap **Make a key**, then **Copy the key**.
-2. In Home Assistant, open **Settings**, then **Devices & services**. **Clover** is under **Discovered**. Choose **Add** and paste the key. Home Assistant's phone app can do this too, so one phone is enough for both steps.
+1. In the Clover app, open **Settings**, then **People and phones**, then **Integrations**. Tap **Home Assistant**. This selects what most families use, and you can change it. Tap **Create key**, then **Copy key**.
+2. In Home Assistant, open **Settings**, then **Devices & services**. **Clover** is under **Discovered**. Choose **Add** and paste the key. With Home Assistant's phone app, you can do both steps on one phone.
 
-If Clover isn't there, choose **Add integration**, search for Clover, and give both:
+If Clover isn't listed, choose **Add integration**, search for Clover, and enter both:
 
-- **Address:** `clover.local`, or its address in numbers
-- **Key:** the 32 letters and digits. Spaces don't matter.
+- **Address:** `clover.local`, or its IP address
+- **Key:** 32 letters and numbers. Spaces are ignored.
 
-To change later what Home Assistant may do, open its key under **People and phones** and change the ticks. Home Assistant follows within half a minute.
+To change later what Home Assistant can do, open its key under **People and phones** and change the selection. Home Assistant updates within 30 seconds.
 
-## Say it to Assist
+## Ask Assist
 
-Assist is Home Assistant's own voice assistant, on a speaker, in its phone app and in the browser. It knows these as soon as Clover is connected:
+Assist is Home Assistant's own voice assistant, on a speaker, in its phone app and in the browser. It understands these as soon as Clover is connected:
 
 | Say | Assist answers |
 | --- | --- |
-| "When did Wren last eat?" | Wren ate 40 minutes ago, at 1:30. The left side, for 14 minutes. |
-| "When was Wren last changed?" | Wren had a wet diaper 25 minutes ago, at 1:45. |
-| "Is Wren asleep?" | Wren has been asleep since 1:50, so 20 minutes. |
-| "What medicine has Wren had?" | Wren had vitamin D 3 hours ago, at 11:10. |
-| "How was the day?" | Today Wren ate 3 times, 6 ounces of it by bottle, and had 2 diapers. The longest sleep was an hour and 10 minutes. |
-| "How's the nursery?" | 72 degrees, and the air is fresh. |
-| "The baby woke up" | Wren's awake, after 20 minutes of sleep. |
-| "Wet diaper" | Got it. A wet diaper for Wren, at 2:10. |
-| "Feed right" | Wren's eating on the right side, since 2:10. |
-| "Log a bottle" | Got it. A bottle for Wren, 3 ounces like last time, at 2:10. |
-| "Clover note smiled at the cat" | Written down: smiled at the cat |
+| "When did Wren last eat?" | Last feed 1:30 pm, left side, 40 minutes ago. It lasted 14 minutes. |
+| "When was Wren last changed?" | Last diaper 1:45 pm, wet, 25 minutes ago. |
+| "Is Wren asleep?" | Asleep for 20 minutes, since 1:50 pm. |
+| "What medicine has Wren had?" | Last medicine: vitamin D, 11:10 am, 3 hours ago. |
+| "How was the day?" | Today: 3 feeds, 6 ounces by bottle, 2 diapers. Longest sleep 1 hour 10 minutes. |
+| "How's the nursery?" | 72 degrees, fresh air. |
+| "The baby woke up" | Sleep ended after 20 minutes. |
+| "Wet diaper" | Saved. Wet diaper, 2:10 pm. |
+| "Feed right" | Feed started, right side, 2:10 pm. |
+| "Log a bottle" | Saved. Bottle, 3 ounces, 2:10 pm. Same amount as last time. |
+| "Clover note smiled at the cat" | Saved: smiled at the cat |
 
 "Dirty diaper", "Stop the feed" and "The baby fell asleep" work too. With a second child, add the name: "Wet diaper for Robin" or "Robin fell asleep".
 
-Home Assistant answers these itself and asks no AI model, even if you use one for everything else. Two things can still hear them: a cloud that you've chosen for listening and speaking, and that AI model, if you go on talking to it in the same conversation.
+Home Assistant answers these without an AI model, even if you use one for other questions. What you say can still reach two services. One is the cloud service for speech, if you chose one. The other is that AI model, if you go on with the same conversation.
 
 ## Four automations
 
-For each one: open **Settings**, then **Automations & scenes**. Choose **Create automation**, then **Create new automation**. In the menu with the three dots, choose **Edit in YAML**. Paste the text over what's there, change the names to yours, and save.
+For each one: open **Settings**, then **Automations & scenes**. Choose **Create automation**, then **Create new automation**. In the menu with the three dots, choose **Edit in YAML**. Replace the text there with one of these, change the names to yours, and save.
 
-**A button by the changing table.** Any wireless button that Home Assistant knows will do, here `event.changing_table_button`. Press once for a wet diaper, twice for a dirty one.
+**A button by the changing table.** Use any wireless button that works with Home Assistant, here `event.changing_table_button`. Press once for a wet diaper, twice for a dirty one.
 
 ```yaml
 alias: Diaper button by the changing table
@@ -110,11 +110,11 @@ actions:
       entity_id: "button.clover_{{ trigger.id }}_diaper"
 ```
 
-If nothing happens, press the button and look at its page in Home Assistant. It says what it calls a press. Put that word in the list.
+If nothing happens, press the button and open its page in Home Assistant. It shows the name of this press. Add that name to the list.
 
-A ten-cent [NFC sticker](connect.md#stickers) can do the same: write it in Home Assistant's phone app, under **Settings**, then **Tags**, and use that tag as the trigger. On an iPhone, a notification appears first, and you tap it.
+An [NFC sticker](connect.md#stickers) can do the same: write it in Home Assistant's phone app, under **Settings**, then **Tags**, and use that tag as the trigger. On an iPhone, a notification appears first, and you tap it.
 
-**The day in one message.** Every evening at eight, one phone gets what you'd ask at the end of a day, here `notify.robins_phone`.
+**The day in one message.** Every evening at 8 pm, one phone gets a summary of the day, here `notify.robins_phone`.
 
 ```yaml
 alias: The day in one message
@@ -133,7 +133,7 @@ actions:
       message: "{{ clover.answer }}"
 ```
 
-**A humidifier when the air is dry.** It needs a smart plug, here `switch.humidifier`, and a humidifier that starts by itself when it gets power. One with a knob does. One with a touch button often doesn't. It starts below 35 % and stops above 45 %. It also stops when Clover can't tell.
+**A humidifier when the air is dry.** It needs a smart plug, here `switch.humidifier`, and a humidifier that starts when it gets power. One with a knob does. One with a touch button often doesn't. It starts below 35 % and stops above 45 %. It also stops when there's no reading.
 
 ```yaml
 alias: Humidifier when the nursery is dry
@@ -167,7 +167,7 @@ actions:
               entity_id: switch.humidifier
 ```
 
-**The hallway stays dim while the baby sleeps.** Whoever switches on the hallway lamp, here `light.hallway`, gets 10 %. It also dims when the baby falls asleep.
+**The hallway stays dim while the baby sleeps.** If someone turns on the hallway lamp, here `light.hallway`, it's set to 10 %. It also dims when the baby falls asleep.
 
 ```yaml
 alias: Dim hallway while the baby sleeps
@@ -195,9 +195,9 @@ actions:
 
 ## Two actions
 
-**Clover: Ask** gives Clover's answer in plain words, for a message or a speaker, as in the second automation above. `about` is `feed`, `diaper`, `sleep`, `medicine`, `day` or `room`. The answer is in `answer`. With a `child`'s name it's about that one, and otherwise about each.
+**Clover: Ask** returns an answer as a sentence, for a message or a speaker, as in the second automation above. `about` is `feed`, `diaper`, `sleep`, `medicine`, `day` or `room`. The answer is in `answer`. With a `child`'s name, it's about that child, and otherwise about all of them.
 
-**Clover: Log** writes down any kind that's ticked, with everything that belongs to it. This one is a bottle that ended just now:
+**Clover: Log** logs any type that the key allows, with all its details. This one is a bottle that ended just now:
 
 ```yaml
 action: clover.log
@@ -213,48 +213,48 @@ data:
 | Field | What it is |
 | --- | --- |
 | `kind` | `breast`, `bottle`, `tube`, `solids`, `pump`, `diaper`, `sleep`, `medicine`, `temperature`, `bath`, `tummy`, `note` or `custom` |
-| `details` | What belongs to the kind, such as `what: both` for a diaper. The [table of kinds](api.md#kinds) has them all. |
-| `at` | When it was, or when it began. Left out, it's now. |
-| `duration` | How long it took. Without `at`, it ended just now. |
-| `note` | A few words |
-| `child` | `2` for the second child. Left out, it's the first. |
+| `details` | Details for this type, such as `what: both` for a diaper. The [table of kinds](api.md#kinds) lists them all. |
+| `at` | When it started. The default is now. |
+| `duration` | How long it lasted. Without `at`, the entry ends now. |
+| `note` | A note for the entry |
+| `child` | `2` for the second child. The default is the first. |
 
 Both take `config_entry_id` if you have two Clovers.
 
 ## Apple Home, Google Home and Alexa
 
-Home Assistant can pass Clover on to them.
+Home Assistant can add Clover to these.
 
-**Apple Home** is free and stays at home. In Home Assistant, open **Settings**, then **Devices & services**. Choose **Add integration**, then **HomeKit Bridge**, and pick lights, sensors, binary sensors and buttons. A code appears under **Notifications**. In the Home app on the iPhone, tap **+**, then **Add Accessory**, and scan it. You get the flowers, the temperature, humidity and light, and the buttons as switches. Asleep or awake shows as a sensor for someone in the room. In the bridge's options, leave carbon dioxide out: Apple Home would turn it into a warning, and [Clover isn't an alarm](README.md).
+**Apple Home** is free, and the data stays at home. In Home Assistant, open **Settings**, then **Devices & services**. Choose **Add integration**, then **HomeKit Bridge**, and pick lights, sensors, binary sensors and buttons. A code appears under **Notifications**. In the Home app on the iPhone, tap **+**, then **Add Accessory**, and scan it. You get the flowers, the temperature, humidity and light, and the buttons as switches. Sleep is shown as an occupancy sensor. In the bridge's options, leave out carbon dioxide. Apple Home would show it as a warning, and [Clover isn't an alarm](README.md).
 
-**Google Home and Alexa** go through their clouds. The easy way is Home Assistant Link, a paid service that was called Home Assistant Cloud before: open **Settings**, then **Home Assistant Link**, connect one of them, and choose what it may see. Both get the flowers, the temperature and the buttons, which appear as scenes: "Alexa, turn on Wet diaper". Google Home also gets humidity and carbon dioxide.
+**Google Home and Alexa** use their own clouds. The easiest way is Home Assistant Link, a paid service that was called Home Assistant Cloud before: open **Settings**, then **Home Assistant Link**, connect one of them, and choose what it may see. Both get the flowers, the temperature and the buttons, which appear as scenes: "Alexa, turn on Wet diaper". Google Home also gets humidity and carbon dioxide.
 
 ## Good to know
 
-- **How fresh it is.** Home Assistant asks Clover every 30 seconds, and at once after a button. What a phone logs can take that long to appear.
-- **At night** Clover keeps the flowers low, so one can be darker than you asked.
-- **With twins,** Asleep means that at least one of them is. The buttons are for the first child. Assist and both actions can pick the other one.
-- **A timer that someone forgot,** such as a feed that began three hours ago, isn't taken for a new one. Clover says when it began, and leaves its end to you.
-- **Clover isn't a baby monitor or an alarm.** Automations are for comfort.
+- **Updates.** Home Assistant asks Clover every 30 seconds, and right after you press a button. An entry from a phone can take that long to appear.
+- **At night,** Clover keeps the flowers dim, so they can be darker than you set them.
+- **With twins,** Asleep means that at least one of them is asleep. The buttons are for the first child. Assist and both actions work for each child.
+- **A forgotten timer,** such as a feed that started 3 hours ago, has to be ended before you can start a new one. Clover says when it started, and you add the end time in the app.
+- **Clover isn't a baby monitor or an alarm.** Don't rely on an automation for safety.
 
-## When something's wrong
+## Troubleshooting
 
 | What you see | What to do |
 | --- | --- |
-| Clover isn't under Discovered | Choose **Add integration** and type its address. Some routers keep devices from finding each other. |
-| "Clover didn't answer at this address" | Open the same address in a browser on the same network. If that works, try the address in numbers. |
-| "Clover doesn't know this key" | Copy it again without a word before or behind it, or make a new one. |
-| Home Assistant asks you to sign in to Clover again | The key was removed, or Clover was started over. Make a new key and paste it. Everything else stays as it was. |
-| Everything is Unavailable | Clover is unplugged, restarting or off the Wi-Fi. It comes back by itself, also at another address. |
-| One value is Unknown | Clover doesn't have it right now. After a restart, the air sensor takes up to a minute. |
-| Assist doesn't understand "When did Wren last eat?" | Tick **Care** for the key in Clover's app. |
+| Clover isn't under Discovered | Choose **Add integration** and enter its address. Some routers keep devices from finding each other. |
+| "Can't connect to Clover at this address" | Open the same address in a browser on the same network. If that works, try the IP address. |
+| "Invalid key" | Copy only the key, without any words around it, or create a new one. |
+| Home Assistant asks you to sign in to Clover again | The key was revoked, or Clover was reset. Create a new key and paste it. Everything else stays the same. |
+| Everything is Unavailable | Clover is unplugged, restarting or off the Wi-Fi. It reconnects automatically, also at another address. |
+| One value is Unknown | There's no current reading. After a restart, the air sensor takes up to a minute. |
+| Assist doesn't understand "When did Wren last eat?" | Select **Care** for the key in the Clover app. |
 
 If you ask for help, add the file from **Download diagnostics**, in the menu with the three dots on Clover's page. It has no key, no names and nothing from the log.
 
-## Take it out again
+## Remove it
 
 1. In Home Assistant, open **Settings**, then **Devices & services**, then **Clover**. In the menu with the three dots, choose **Delete**.
-2. In Clover's app, open the key under **People and phones** and take it back.
+2. In the Clover app, open the key under **People and phones** and tap **Revoke key**.
 3. In the Marketplace or in HACS, open Clover and uninstall it.
 
-What Home Assistant logged stays in Clover.
+The entries that Home Assistant logged stay in Clover.

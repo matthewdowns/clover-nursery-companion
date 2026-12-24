@@ -162,7 +162,7 @@ void phoneTests() {
   assert(clover.save(create(a, R"("kind":"note","note":"private")")) == "saved");
   assert(clover.api.hasEntries() && clover.access.state(true) == Access::State::Recovery);
   assert(!clover.access.setupCode(true, code) && clover.access.setupCode(false, code));
-  assert(clover.post("join", string("{\"code\":\"") + code + "\"}", Who()) == 403 && clover.says("knows no parent's phone"));
+  assert(clover.post("join", string("{\"code\":\"") + code + "\"}", Who()) == 403 && clover.says("No parent's phone has access"));
   assert(clover.get("hello", Who()) == 200 && clover.says("\"claimed\":true"));
 }
 
@@ -206,7 +206,7 @@ void approvalTests() {
 
   const string yes = "{\"request\":" + request + ",\"person\":2}";
   assert(clover.post("access/allow", "{\"request\":" + request + "}") == 400);
-  assert(clover.post("access/allow", "{\"request\":" + request + ",\"person\":3}") == 400 && clover.says("no such person"));
+  assert(clover.post("access/allow", "{\"request\":" + request + ",\"person\":3}") == 400 && clover.says("Person not found"));
   assert(clover.post("access/allow", "{\"request\":" + request + ",\"person\":2,\"role\":\"key\"}") == 400);
   assert(clover.post("access/allow", R"({"request":99,"person":2})") == 404);
   assert(clover.post("access/allow", yes) == 200 && !clover.says(phrase.c_str()));
@@ -975,12 +975,12 @@ void floodTests() {
     uint32_t count = 0;
     string word;
     while ((word = clover.save(create(idOf(from + count).c_str(), note.c_str()), lost)) == "saved") ++count;
-    assert(word == "429" && clover.retryAfter == 60 && clover.says("Too much was logged this way"));
+    assert(word == "429" && clover.retryAfter == 60 && clover.says("daily limit"));
     return count;
   };
   const uint32_t first = floods(0);
   assert(first > 60 && first < 75);
-  assert(clover.post("log", R"({"what":"note","text":"More"})", lost) == 429 && clover.says("Use the app"));
+  assert(clover.post("log", R"({"what":"note","text":"More"})", lost) == 429 && clover.says("daily limit"));
   // Everybody else goes on.
   assert(clover.save(create(a, R"("kind":"diaper")"), other) == "saved" && clover.save(create(b, note.c_str())) == "saved");
   clover.now += 86400000;
@@ -2455,7 +2455,7 @@ void handoverTests() {
     assert(clover.get("entries", clover.known(second.c_str())) == 200 && clover.says("hello"));
     // That hold is used up. The next one isn't.
     assert(clover.post("join", body(next), nobody) == 403);
-    assert(ask(clover) == 403 && clover.says("used this code already"));
+    assert(ask(clover) == 403 && clover.says("already used"));
     clover.hold(2);
     assert(ask(clover) == 200 && clover.member("code") != next);
     // The time runs out.

@@ -3,54 +3,54 @@
     "step": {
       "user": {
         "title": "Connect Clover",
-        "description": "Make a key for Home Assistant in Clover, under People and phones. Then put it here.",
+        "description": "In the Clover app, open Settings, People and phones, Integrations. Create a key for Home Assistant, then enter it here.",
         "data": {
           "host": "Address",
           "api_key": "Key"
         },
         "data_description": {
-          "host": "What opens Clover in a browser: its name or its address.",
-          "api_key": "32 letters and digits. Spaces don't matter."
+          "host": "The name or IP address that opens Clover in a browser, such as clover.local.",
+          "api_key": "32 letters and numbers. Spaces are ignored."
         }
       },
       "key": {
         "title": "Connect Clover",
-        "description": "Clover is at {host}. Make a key for Home Assistant in its app, under People and phones. Then put it here.",
+        "description": "Clover was found at {host}. In the Clover app, open Settings, People and phones, Integrations. Create a key for Home Assistant, then enter it here.",
         "data": {
           "api_key": "Key"
         },
         "data_description": {
-          "api_key": "32 letters and digits. Spaces don't matter."
+          "api_key": "32 letters and numbers. Spaces are ignored."
         }
       },
       "reauth_confirm": {
-        "title": "Clover needs a new key",
-        "description": "The key doesn't open Clover anymore. Someone removed it, or started Clover over. Make a new one in Clover, under People and phones. Then put it here.",
+        "title": "Enter a new key",
+        "description": "The key no longer works. It was revoked, or Clover was reset. In the Clover app, open Settings, People and phones, Integrations. Create a key for Home Assistant, then enter it here.",
         "data": {
           "api_key": "Key"
         },
         "data_description": {
-          "api_key": "32 letters and digits. Spaces don't matter."
+          "api_key": "32 letters and numbers. Spaces are ignored."
         }
       },
       "reconfigure": {
-        "title": "Clover's address",
-        "description": "Home Assistant looks for Clover at {host}. The key stays the same.",
+        "title": "Change Clover's address",
+        "description": "The current address is {host}. The key stays the same.",
         "data": {
           "host": "Address"
         },
         "data_description": {
-          "host": "What opens Clover in a browser: its name or its address."
+          "host": "The name or IP address that opens Clover in a browser, such as clover.local."
         }
       }
     },
     "error": {
-      "cannot_connect": "Clover didn't answer at this address. Is it plugged in, and on the same network?",
-      "invalid_auth": "Clover doesn't know this key. Copy it again, or make a new one."
+      "cannot_connect": "Can't connect to Clover at this address. Check that Clover is plugged in and on the same network.",
+      "invalid_auth": "Invalid key. Copy it again, or create a new one."
     },
     "abort": {
-      "already_configured": "This Clover is connected.",
-      "cannot_connect": "Clover didn't answer."
+      "already_configured": "This Clover is already set up.",
+      "cannot_connect": "Can't connect to Clover."
     }
   },
   "entity": {
@@ -65,10 +65,10 @@
     },
     "button": {
       "asleep": {
-        "name": "Asleep"
+        "name": "Start sleep"
       },
       "awake": {
-        "name": "Awake"
+        "name": "End sleep"
       },
       "bottle": {
         "name": "Bottle"
@@ -86,7 +86,7 @@
         "name": "Feed right"
       },
       "sleep": {
-        "name": "Asleep or awake"
+        "name": "Start or end sleep"
       },
       "stop_feed": {
         "name": "Stop feed"
@@ -145,33 +145,33 @@
   },
   "exceptions": {
     "full": {
-      "message": "Clover's storage is full."
+      "message": "Not saved. Clover's storage is full."
     },
     "not_ticked": {
-      "message": "Home Assistant's key can't log this. A parent can tick it in Clover, under People and phones."
+      "message": "This key can't log entries of this type. Change this in Clover, under People and phones."
     },
     "out_of_reach": {
-      "message": "Can't reach Clover. Try again in a moment."
+      "message": "Can't connect to Clover. Try again."
     },
     "refused": {
-      "message": "Clover can't use this value for {field}."
+      "message": "Invalid value for {field}."
     },
     "said_no": {
       "message": "{say}"
     },
     "signed_out": {
-      "message": "Clover doesn't know Home Assistant's key anymore."
+      "message": "The key no longer works."
     }
   },
   "selector": {
     "about": {
       "options": {
-        "day": "The day so far",
+        "day": "Today",
         "diaper": "Last diaper",
         "feed": "Last feed",
-        "medicine": "Medicine in the past 24 hours",
-        "room": "The nursery's air",
-        "sleep": "Asleep or awake"
+        "medicine": "Medicine in the last 24 hours",
+        "room": "Room",
+        "sleep": "Sleep"
       }
     },
     "kind": {
@@ -179,7 +179,7 @@
         "bath": "Bath",
         "bottle": "Bottle",
         "breast": "Breast feed",
-        "custom": "Something else",
+        "custom": "Other",
         "diaper": "Diaper",
         "medicine": "Medicine",
         "note": "Note",
@@ -195,53 +195,53 @@
   "services": {
     "ask": {
       "name": "Ask",
-      "description": "Answers a question in plain words, to show or to speak.",
+      "description": "Returns an answer as a sentence, to show or to read aloud.",
       "fields": {
         "about": {
           "name": "About",
-          "description": "What you'd like to know. The key has to be ticked for it."
+          "description": "The topic. The key needs access to it."
         },
         "child": {
           "name": "Child",
-          "description": "Whom it's about, by name. Left out, it's everyone."
+          "description": "The child's name. Leave it empty for all children."
         },
         "config_entry_id": {
           "name": "Clover",
-          "description": "Which Clover, if there's more than one."
+          "description": "The Clover to use, if you have more than one."
         }
       }
     },
     "log": {
       "name": "Log",
-      "description": "Writes something that has happened in Clover's log.",
+      "description": "Adds an entry to Clover.",
       "fields": {
         "kind": {
-          "name": "Kind",
-          "description": "What happened. The key has to be ticked for it."
+          "name": "Type",
+          "description": "The type of entry. The key needs permission to log it."
         },
         "details": {
           "name": "Details",
-          "description": "More about it, such as ml: 90 for a bottle, or what: both for a diaper."
+          "description": "Details for this type, such as ml: 90 for a bottle or what: both for a diaper."
         },
         "at": {
-          "name": "Time",
-          "description": "When it was, or when it began. If it's left out, it's now."
+          "name": "Start time",
+          "description": "When it started. The default is now."
         },
         "duration": {
           "name": "Duration",
-          "description": "How long it took. Without a time, it ended just now."
+          "description": "How long it lasted. Without a start time, the entry ends now."
         },
         "note": {
           "name": "Note",
-          "description": "A few words about it."
+          "description": "A note for the entry."
         },
         "child": {
           "name": "Child",
-          "description": "Which child, if there's more than one: 1 is the first."
+          "description": "The child's number, if you have more than one. 1 is the first child."
         },
         "config_entry_id": {
           "name": "Clover",
-          "description": "Which Clover, if there's more than one."
+          "description": "The Clover to use, if you have more than one."
         }
       }
     }

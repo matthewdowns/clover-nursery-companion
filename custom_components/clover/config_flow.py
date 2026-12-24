@@ -75,7 +75,7 @@ class CloverConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
     ) -> ConfigFlowResult:
-        """Begin again after the key was removed, or the family started over."""
+        """Begin again after the key was revoked, or Clover was reset."""
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(

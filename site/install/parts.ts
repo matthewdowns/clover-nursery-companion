@@ -7,7 +7,7 @@ export class Damaged extends Error {}
 
 async function load(file: string) {
   const reply = await fetch(`firmware/${file}`, { cache: file.endsWith('.json') ? 'no-cache' : 'default' }).catch(() => undefined)
-  if (!reply?.ok) throw new Damaged(`${file} didn't come`)
+  if (!reply?.ok) throw new Damaged(`${file} wasn’t downloaded`)
   return reply
 }
 
@@ -18,7 +18,7 @@ export async function parts({ parts }: Manifest): Promise<Parts> {
   const all = await Promise.all(Object.entries(parts).map(async ([name, { file, size, sha256 }]) => {
     const bytes = await (await load(file)).arrayBuffer()
     const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
-    if (bytes.byteLength !== size || Array.from(sum, (byte) => byte.toString(16).padStart(2, '0')).join('') !== sha256) throw new Damaged(`${file} came damaged`)
+    if (bytes.byteLength !== size || Array.from(sum, (byte) => byte.toString(16).padStart(2, '0')).join('') !== sha256) throw new Damaged(`${file} is damaged`)
     return [name, new Uint8Array(bytes)]
   }))
   return Object.fromEntries(all)

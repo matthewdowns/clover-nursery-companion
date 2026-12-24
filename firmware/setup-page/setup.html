@@ -28,23 +28,23 @@
 </div>
 <main>
 <section id="wait">
-<h1 tabindex="-1">Looking for Clover…</h1>
-<p id="wait-say">This takes a moment.</p>
-<noscript><p>This page needs JavaScript. Allow it for this page, or open 192.168.71.1 in another browser.</p></noscript>
+<h1 tabindex="-1">Connecting to Clover…</h1>
+<p id="wait-say" role="status"></p>
+<noscript><p>This page needs JavaScript. Turn it on, or open 192.168.71.1 in another browser.</p></noscript>
 </section>
 
 <section id="hello" hidden>
-<h1 tabindex="-1">Hello. Let’s put Clover on your <i>Wi-Fi</i>.</h1>
-<p>You’ll pick your home network and type its password. It takes about a minute.</p>
-<button type="button" class="main" id="start">Pick a network</button>
+<h1 tabindex="-1">Connect Clover to <i>Wi-Fi</i></h1>
+<p>Choose your home network, then enter its password.</p>
+<button type="button" class="main" id="start">Choose a network</button>
 </section>
 
 <section id="pick" hidden>
-<h1 tabindex="-1">Which network is yours?</h1>
+<h1 tabindex="-1">Choose a network</h1>
 <p id="found" role="status"></p>
 <ul id="networks"></ul>
-<button type="button" id="unlisted">My network isn’t here</button>
-<button type="button" class="quiet" id="again">Look again</button>
+<button type="button" id="unlisted">Other network</button>
+<button type="button" class="quiet" id="again">Search again</button>
 </section>
 
 <section id="type" hidden>
@@ -52,45 +52,44 @@
 <p id="problem" class="problem" role="alert"></p>
 <form id="form" novalidate>
 <div id="name-part">
-<label for="name">The network’s name, exactly as your router has it</label>
+<label for="name">Network name</label>
 <input id="name" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 </div>
 <div id="password-part">
-<label for="password">Its password</label>
+<label for="password">Password</label>
 <input id="password" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-<label class="check"><input id="hide" type="checkbox"> <span>Hide it while I type</span></label>
+<label class="check"><input id="hide" type="checkbox"> <span>Hide password</span></label>
 </div>
 <button type="submit" class="main" id="join">Join</button>
-<button type="button" id="other">Pick another network</button>
+<button type="button" id="other">Choose another network</button>
 </form>
 </section>
 
 <section id="joining" hidden>
-<h1 tabindex="-1">Joining…</h1>
+<h1 tabindex="-1">Connecting…</h1>
 <p id="joining-say" role="status"></p>
 </section>
 
 <section id="home" hidden>
-<h1 tabindex="-1">Clover is home.</h1>
+<h1 tabindex="-1">Clover is connected</h1>
 <div id="code-part">
-<p>Go back to your <i>Wi-Fi</i>, then scan this code.</p>
+<p>To use another phone, connect it to your home <i>Wi-Fi</i>, then scan this code.</p>
 <div id="qr"></div>
-<p>Using this phone? Go back to your <i>Wi-Fi</i>, open <b class="address" id="address"></b> and type this code:</p>
+<p>To use this phone, connect it to your home <i>Wi-Fi</i>, open <b class="address" id="address"></b> and enter this code:</p>
 <p class="code" id="code"></p>
-<button type="button" id="copy">Copy the link instead</button>
+<button type="button" id="copy">Copy link</button>
 <p id="copied" role="status"></p>
-<p class="small" id="life">The code lets in one phone, and works for 10 minutes.</p>
+<p class="small" id="life">The code works once and expires in 10 minutes.</p>
 </div>
 <p id="no-code" hidden></p>
-<p class="small" id="ip-part">If that address doesn’t open, use <b class="address" id="ip"></b>.</p>
-<button type="button" class="quiet" id="move">Use a different network</button>
+<p class="small" id="ip-part">If the address doesn’t open, use <b class="address" id="ip"></b>.</p>
+<button type="button" class="quiet" id="move">Change network</button>
 </section>
 
 <section id="hold" hidden>
-<h1 tabindex="-1">Hold Clover’s button.</h1>
-<p>This Clover has a family already. To change its <i>Wi-Fi</i> or let in a new parent’s phone from here, hold the button for 10 seconds, until both flowers turn blue.</p>
-<p>Nothing is deleted.</p>
-<button type="button" class="main" id="held">Try again</button>
+<h1 tabindex="-1">Hold Clover’s button</h1>
+<p>This Clover is already set up. To change its <i>Wi-Fi</i> or add a parent’s phone here, hold the button for 10 seconds, until both flowers turn blue. Your data is kept.</p>
+<button type="button" class="main" id="held">Continue</button>
 </section>
 </main>
 </body>

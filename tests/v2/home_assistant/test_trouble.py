@@ -39,7 +39,7 @@ async def test_restart(hass: HomeAssistant, family, connect, later, caplog) -> N
         for one in caplog.records
         if one.levelno >= logging.WARNING and one.name == LOGGER.name
     ]
-    assert "Can't reach Clover" in complaint.message
+    assert "Can't connect to Clover" in complaint.message
 
     family.plug_in()
     await later()

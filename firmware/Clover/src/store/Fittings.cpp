@@ -135,7 +135,7 @@ void Fittings::begin(Print& log) {
   }
   const Json device = Json::parse(told, strlen(told));
   if (told[0] && !device.isObject()) {
-    log.println("What this Clover was told about itself can't be read. It uses the build's values.");
+    log.println("The saved hardware settings can't be read. Using the build's values.");
   }
   // Each is checked by itself, so one bad value costs only itself.
   for (Json section = device.first(); section.present(); section = section.next()) {
@@ -144,7 +144,7 @@ void Fittings::begin(Print& log) {
     for (Json value = section.first(); value.present(); value = value.next()) {
       value.key(name, sizeof name);
       if (!take(in, name, value, values_)) {
-        log.printf("The %s.%s in flash can't be right. Clover uses the build's.\n", in, name);
+        log.printf("The saved %s.%s is invalid. Using the build's value.\n", in, name);
       }
     }
   }
@@ -156,7 +156,7 @@ void Fittings::begin(Print& log) {
     log.printf("Lights: %u plates, %s, %u mA for each channel, held to %u mA.\n", lights.plateCount, lights.byteOrder,
                lights.milliampsPerChannel, lights.capMilliamps);
   } else {
-    log.println(values_.lightsTold ? "Lights: none." : "Lights: none. This Clover was never told of any.");
+    log.println(values_.lightsTold ? "Lights: none." : "Lights: not set up.");
   }
 }
 
@@ -174,8 +174,8 @@ void Fittings::makePassword(Print& log, uint32_t (*random)()) {
   Preferences flash;
   const bool kept = flash.begin(space, false) && flash.putString(madeKey, made_) == strlen(made_);
   flash.end();
-  log.printf("Made a password for the setup hotspot: %s. %s\n", made_,
-             kept ? "Type hotspot to see it again." : "It couldn't be saved, so the next start makes another.");
+  log.printf("Created a password for the setup hotspot: %s. %s\n", made_,
+             kept ? "Type hotspot to see it again." : "It couldn't be saved. The next start creates another.");
 }
 
 bool Fittings::save(const Values& wanted) {

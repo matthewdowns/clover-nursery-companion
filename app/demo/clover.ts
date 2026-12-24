@@ -348,7 +348,7 @@ export class DemoClover extends FakeClover {
   }
 
   #versionsOf(id: string, since: number): Response {
-    if (!this.latest(id)) return no('not_found', "That entry isn't on Clover.")
+    if (!this.latest(id)) return no('not_found', 'Entry not found.')
     const versions = this.versions.map((one, i) => ({ ...one, seq: i + 1 })).filter((one) => one.id === id && one.seq > since)
     return yes({ versions, next: versions.at(-1)?.seq ?? since, more: false })
   }
@@ -358,9 +358,9 @@ export class DemoClover extends FakeClover {
     const child = numberIn(query, 'child', 0)
     const text = query.get('text') ?? ''
     const [, beforeAt, beforeId] = /^(\d+)-([0-9a-f]{16})$/.exec(query.get('before') ?? '') ?? []
-    if (kind !== null && !(kind in kinds)) return no('bad_request', "There's no such kind of entry.")
-    if (query.has('child') && (child < 1 || child > 8)) return no('bad_request', "There's no such child.")
-    if (query.has('before') && !beforeId) return no('bad_request', "That page isn't there.")
+    if (kind !== null && !(kind in kinds)) return no('bad_request', 'Unknown entry type.')
+    if (query.has('child') && (child < 1 || child > 8)) return no('bad_request', 'Child not found.')
+    if (query.has('before') && !beforeId) return no('bad_request', 'Page not found.')
     const [from, to, limit] = [numberIn(query, 'from', 0), numberIn(query, 'to', Infinity), limitIn(query, 50, 200)]
     const seqs = new Map(this.versions.map((one, i) => [one.id, i + 1]))
     const found = this.all()
@@ -377,7 +377,7 @@ export class DemoClover extends FakeClover {
   // ---- Saving ----
 
   #save(changes: unknown, who: Place): Response {
-    if (!Array.isArray(changes)) return no('bad_request', "That wasn't a list of changes.")
+    if (!Array.isArray(changes)) return no('bad_request', 'Invalid list of changes.')
     if (this.state === 'damaged') return no('damaged')
     if (changes.length > 50) return no('too_many')
     const mishap = this.mishaps.shift()
@@ -492,7 +492,7 @@ export class DemoClover extends FakeClover {
   #history(query: URLSearchParams): Response {
     const { utc } = this
     const step = numberIn(query, 'step', 60)
-    if (step !== 60 && step !== 900) return no('bad_request', 'A step is 60 or 900 seconds.')
+    if (step !== 60 && step !== 900) return no('bad_request', 'The step must be 60 or 900 seconds.')
     const to = Math.min(numberIn(query, 'to', utc), utc)
     const from = Math.floor(numberIn(query, 'from', to - day) / step) * step
     const steps = Math.max(0, Math.ceil((to - from) / step))
@@ -588,7 +588,7 @@ export class DemoClover extends FakeClover {
   }
 
   #setClock({ utc, zone }: { utc?: any; zone?: unknown }): Response {
-    if (utc !== undefined && !(Number.isInteger(utc) && utc >= earliestTime && utc <= latestTime)) return no('bad_request', "That isn't a time.")
+    if (utc !== undefined && !(Number.isInteger(utc) && utc >= earliestTime && utc <= latestTime)) return no('bad_request', 'Invalid time.')
     const set = zone === undefined ? null : this.#change({ zone })
     if (set && !set.ok) return set
     const { timeQuality } = this
@@ -599,7 +599,7 @@ export class DemoClover extends FakeClover {
   #hotspotNow = () => (this.hotspot === 'off' ? null : { held: this.hotspot === 'held', left: this.hotspot === 'held' ? 900 : null })
 
   #handover(): Response {
-    if (this.hotspot === 'off') return no('not_allowed', "Only Clover's own hotspot gives that code.")
+    if (this.hotspot === 'off') return no('not_allowed', "This needs a connection to Clover's own Wi-Fi.")
     const { code, left } = this.phones.handover(this.utc)
     return yes({ code, link: `http://clover.local/#join=${code}`, left })
   }

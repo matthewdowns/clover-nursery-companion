@@ -1,5 +1,5 @@
-// Facts as somebody would call them into the next room, such as "40 minutes ago". A sentence is written with blanks,
-// as in "{who} ate {ago}, at {time}.", and filled in here. Pure logic, so host tests can check it.
+// Facts as text to read aloud, such as "1 hour 10 minutes ago". A sentence is written with blanks, as in
+// "{last} feed {time}, {ago}.", and filled in here. Pure logic, so host tests can check it.
 #pragma once
 #include "../time/TimeZone.h"
 #include "Json.h"
@@ -8,12 +8,12 @@ namespace clover {
 
 // What goes into the blanks
 struct Facts {
-  const char* who = "";    // {who}. Empty for a baby whose name nobody has written down
-  uint32_t at = 0;         // {time}, such as 2:10, and {ago}
-  uint32_t seconds = 0;    // {long}, such as an hour and 20 minutes. {so} adds it after a time, unless it's just now.
+  const char* who = "";    // {who}, {for}, such as " for Wren", and {last}, such as "Wren's last". Empty for the only child
+  uint32_t at = 0;         // {time}, such as 2:10 pm, and {ago}
+  uint32_t seconds = 0;    // {long}, such as 1 hour 20 minutes
   uint32_t others = 0;     // {also}: another length
   uint32_t tenths = 0;     // {much}: of a milliliter
-  uint32_t count = 0;      // {count}, and {times}, such as twice
+  uint32_t count = 0;      // {count}
   bool right = false;      // {side}, and {other} for the other one
   const char* what = "";   // {what}
 };
@@ -26,7 +26,7 @@ inline uint32_t clockSpan(uint32_t at, uint32_t end) { return end < at + 60 ? (e
 struct Speech {
   TimeZone zone;
   uint32_t now = 0;     // UTC
-  bool twelve = true;   // 3:12, and not 15:12
+  bool twelve = true;   // 3:12 pm, and not 15:12
   bool ounces = false;  // And not milliliters
 
   void say(JsonOut& out, const char* sentence, const Facts& facts) const;

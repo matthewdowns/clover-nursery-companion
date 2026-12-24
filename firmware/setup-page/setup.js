@@ -9,6 +9,8 @@ let turn = 0 // Goes up with each view, so an old one's answers and timers are d
 let network = null // The chosen one: {ssid, bytes, open}, or null for one that isn't listed
 let link = ''
 
+const unreachable = 'Can’t connect to Clover. Check that this phone is on Clover’s Wi-Fi.'
+
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
 function show(next) {
@@ -50,7 +52,7 @@ function shut(reply) {
 // Where things stand, which is all a fresh page knows
 async function begin() {
   const mine = show('wait')
-  $('wait-say').textContent = 'This takes a moment.'
+  $('wait-say').textContent = ''
   for (let tries = 0; mine === turn; ++tries) {
     const now = await ask('wifi')
     if (mine !== turn || shut(now)) return
@@ -60,7 +62,7 @@ async function begin() {
       if (now.network && now.network.connected) return home(now.network)
       return show('hello')
     }
-    if (tries > 1) $('wait-say').textContent = 'This phone can’t reach Clover. Check that it’s on Clover’s own Wi-Fi.'
+    if (tries > 1) $('wait-say').textContent = unreachable
     await sleep(2000)
   }
 }
@@ -90,7 +92,7 @@ function list(networks) {
 
 async function pick() {
   const mine = show('pick')
-  $('found').textContent = 'Looking for networks…'
+  $('found').textContent = 'Searching for networks…'
   $('again').hidden = true
   list([])
   let last = ''
@@ -104,13 +106,13 @@ async function pick() {
       last = text
       if (!near.scanning) {
         const n = near.networks.length
-        $('found').textContent = n ? n + (n === 1 ? ' network' : ' networks') + ' nearby, strongest first.'
-          : 'Clover sees no networks. Move it closer to your router, then look again.'
+        $('found').textContent = n ? n + (n === 1 ? ' network' : ' networks') + ' found'
+          : 'No networks found. Move Clover closer to the router, then search again.'
         $('again').hidden = false
         return
       }
     } else if (lost > 2) {
-      $('found').textContent = 'This phone can’t reach Clover. Check that it’s on Clover’s own Wi-Fi.'
+      $('found').textContent = unreachable
     }
     await sleep(1500)
   }
@@ -121,7 +123,7 @@ async function pick() {
 function choose(one, problem, keep) {
   show('type')
   network = one
-  $('type-title').textContent = one ? one.ssid : 'Your network'
+  $('type-title').textContent = one ? one.ssid : 'Other network'
   $('name-part').hidden = !!one
   $('password-part').hidden = !!one && !!one.open
   $('join').textContent = problem ? 'Try again' : 'Join'
@@ -143,10 +145,10 @@ const bytesIn = (text) => new TextEncoder().encode(text).length
 async function join(event) {
   event.preventDefault()
   const name = $('name').value, password = $('password').value
-  if (!network && !(name && bytesIn(name) <= 32)) return bad($('name'), 'Type the network’s name. It has 32 characters at most.')
+  if (!network && !(name && bytesIn(name) <= 32)) return bad($('name'), 'The network name must be 1 to 32 characters.')
   const open = network ? network.open : !password
   const size = bytesIn(password)
-  if (!open && (size < 8 || size > 63)) return bad($('password'), 'A Wi-Fi password is 8 to 63 characters.')
+  if (!open && (size < 8 || size > 63)) return bad($('password'), 'The password must be 8 to 63 characters.')
   const wanted = network && network.bytes ? { bytes: network.bytes } : { ssid: network ? network.ssid : name }
   if (!open) wanted.password = password
   const ssid = network ? network.ssid : name
@@ -156,7 +158,7 @@ async function join(event) {
   const reply = await ask('wifi', wanted)
   if (mine !== turn || shut(reply)) return
   if (reply.status !== 200) {
-    return choose(network, reply.error ? reply.error.say : 'Clover didn’t answer. Try again.', true)
+    return choose(network, reply.error ? reply.error.say : 'Can’t connect to Clover. Try again.', true)
   }
   watch(ssid, mine)
 }
@@ -164,16 +166,16 @@ async function join(event) {
 // --- Joining
 
 const reasons = {
-  wrong_password: () => 'That password didn’t work. Try it again.',
-  not_found: (ssid) => `Clover can’t see ${ssid} anymore. Move it closer, or pick another.`,
-  no_address: () => 'Clover joined, but your router gave it no address. Restart the router and try again.',
-  not_saved: () => 'Clover joined, but couldn’t save the network. Try again.',
-  refused: () => 'Your router turned Clover away. If it only lets in devices it knows, add Clover there, then try again.',
+  wrong_password: () => 'Wrong password. Passwords are case-sensitive.',
+  not_found: (ssid) => `Clover can’t find ${ssid}. It may be out of range.`,
+  no_address: (ssid) => `No IP address from ${ssid}. Restart the router, then try again.`,
+  not_saved: () => 'Connected, but the network couldn’t be saved. Try again.',
+  refused: (ssid) => `${ssid} refused the connection. If your router uses a list of allowed devices, add Clover to it.`,
 }
 
 function joining(ssid, waits) {
   const mine = show('joining')
-  $('joining-say').textContent = `Clover is trying ${ssid}. This can take half a minute.`
+  $('joining-say').textContent = `Clover is connecting to ${ssid}. This can take 30 seconds.`
   if (!waits) watch(ssid, mine)
   return mine
 }
@@ -186,7 +188,7 @@ async function watch(ssid, mine) {
     if (mine !== turn || shut(now)) return
     lost = now.status === 200 ? 0 : lost + 1
     if (lost === 3) {
-      $('joining-say').textContent = 'This phone has lost Clover. Join Clover’s own Wi-Fi again, and this page carries on.'
+      $('joining-say').textContent = 'This phone disconnected from Clover. Connect to Clover’s Wi-Fi again to continue.'
     }
     if (lost) continue
     const result = now.try && now.try.result
@@ -208,7 +210,7 @@ async function home(joined) {
   $('ip-part').hidden = !joined.address
   $('code-part').hidden = true
   $('no-code').hidden = false
-  $('no-code').textContent = 'Making a code for your phone…'
+  $('no-code').textContent = 'Creating a code…'
   for (let tries = 0; mine === turn; ++tries) {
     const code = await ask('handover', {})
     if (mine !== turn) return
@@ -228,7 +230,7 @@ async function home(joined) {
       $('code-part').hidden = true
       $('no-code').hidden = false
       $('no-code').textContent = code.status === 403 ? code.error.say
-        : 'That code has run out. Hold Clover’s button for 10 seconds, then join its Wi-Fi again for a new one.'
+        : 'This code has expired. For a new one, hold Clover’s button for 10 seconds, then connect to its Wi-Fi again.'
       return
     } else {
       await sleep(2000)
@@ -248,7 +250,7 @@ function copy() {
   try { done = document.execCommand('copy') } catch (_) { /* Said below */ }
   box.remove()
   $('copy').focus()
-  $('copied').textContent = done ? 'Copied. Go back to your Wi-Fi, then paste it in your browser.' : 'This phone won’t copy from here. Type the code instead.'
+  $('copied').textContent = done ? 'Link copied. Connect to your home Wi-Fi, then paste it in your browser.' : 'Can’t copy the link here. Enter the code instead.'
 }
 
 // --- The phone's time zone, as a POSIX rule: two changes on the same weekdays each year. If the phone

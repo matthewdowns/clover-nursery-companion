@@ -12,7 +12,7 @@ from yarl import URL
 API_VERSION = 2
 TIMEOUT = ClientTimeout(total=10)
 
-# How long to go on trying to write something down. A restart takes a few seconds.
+# How long to go on trying to save an entry. A restart takes a few seconds.
 PATIENCE = 20
 
 
@@ -30,7 +30,7 @@ class CloverAuthError(CloverError):
 
 
 class CloverConnectionError(CloverError):
-    """Clover is out of reach, or can't answer at the moment."""
+    """Clover is offline, or can't answer at the moment."""
 
 
 class CloverClient:
@@ -51,13 +51,13 @@ class CloverClient:
         """Ask who is there. Without a key, Clover answers this one too."""
         hello: Any = await self._ask("GET", "hello")
         if not isinstance(hello, dict) or hello.get("api") != API_VERSION:
-            raise CloverConnectionError("This isn't a Clover")
+            raise CloverConnectionError("Not a Clover")
         if hello["storeId"] is None:
             raise CloverConnectionError(f"Clover is {hello['state']}", retry_after=2)
         if "Authorization" in self._headers and (
             not hello["you"] or hello["you"]["role"] != "key"
         ):
-            raise CloverAuthError("Clover doesn't know this key")
+            raise CloverAuthError("Invalid key")
         return hello
 
     async def now(self) -> dict[str, Any]:
@@ -73,7 +73,7 @@ class CloverClient:
         return lights
 
     async def say(self, about: str, child: str | None = None) -> str:
-        """Ask a question, and get the answer that someone in the next room would give."""
+        """Ask a question, and get the answer as a sentence."""
         question = {"about": about, **({"child": child} if child else {})}
         answer: str = await self._ask("GET", "say", **question)
         return answer
