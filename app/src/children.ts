@@ -1,8 +1,8 @@
 // More than one child: whose something is, and who stands where. With one child, none of this shows anywhere.
 import { computed, effect, signal, untracked } from '@preact/signals'
-import { childrenOf, isFeed, membersOf, type Child, type Entry, type Kind, type NewEntry, type Outcome } from './core/index.ts'
+import { childrenOf, membersOf, type Child, type Entry, type Kind, type NewEntry, type Outcome } from './core/index.ts'
 import { alike, isOpen, sideBeside, youngest } from './day/children.ts'
-import { during, isFamilys, nextSide, ofUsAll } from './day/log.ts'
+import { isFamilys, nextSide, ofUsAll } from './day/log.ts'
 import { canChange, child, children, clover, entries, expecting, log, logFor, lookAt, may, now, recall, said, tiles } from './state.ts'
 import { columns } from './ui/columns.ts'
 import { place } from './ui/route.ts'
@@ -99,25 +99,6 @@ export const forAllOfThem = signal(false)
 const isForAll = (kind: Kind) => several.value && forAllOfThem.value && shared.has(kind)
 export const asChosen = (kind: Kind) => (isForAll(kind) ? { child: children.value.map((one) => one.number) } : {})
 export const nameChosen = (kind: Kind) => (isForAll(kind) ? names.value : nameInView.value)
-
-// It was somebody else's all along. Only one feed and one sleep can run for each child, so if theirs is running as well,
-// the two trade places.
-export async function giveTo(one: Entry, child: number[]): Promise<{ done: Outcome; traded?: boolean }> {
-  const { feeds, sleeps } = logFor(child[0]!)
-  const theirs = one.running ? during<Entry>(isFeed(one.kind) ? feeds : one.kind === 'sleep' ? sleeps : [], now.value) : undefined
-  const trade = !!theirs && theirs.id !== one.id
-  if (trade && !canChange(theirs)) return { done: { ok: false, why: 'running', other: theirs } }
-  if (trade) await clover.stop(theirs.id)
-  const done = await clover.edit(one.id, { child })
-  // The photo of a first goes with it.
-  if (done.ok && one.kind === 'first') entries.value.forEach((each) => { if (each.kind === 'photo' && each.d.on === one.id) void clover.edit(each.id, { child }) })
-  if (trade) {
-    await clover.edit(theirs.id, { child: childrenOf(one) })
-    await clover.keepGoing(theirs.id)
-  }
-  if (done.ok && child.length === 1) turnTo(child[0]!)
-  return { done, traded: trade }
-}
 
 // What was written down for both, by voice or by another app, can end for one of them. The other one's goes on.
 export async function endFor(one: Entry, number: number): Promise<Outcome> {
