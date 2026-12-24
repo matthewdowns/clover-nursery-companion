@@ -15,7 +15,7 @@ import { details } from '../../words/entries.ts'
 import { cardMonths, temperatureCard } from '../../words/health.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway } from './acts.ts'
+import { rewrite, takeAway } from './acts.ts'
 import { fits, inRange, isWhole, pointed, range, type Scale } from './reading.ts'
 import { Country, HealthCard } from './told.tsx'
 import { At } from './when.tsx'
@@ -52,7 +52,7 @@ export function Temperature({ id }: { id: string }) {
   const save = () => {
     if (value === undefined) return
     const d = { value, unit, how: how ?? ('unknown' as const) }
-    if (old) void change(old.id, { ...(at === undefined ? {} : { at }), d })
+    if (old) void rewrite(old, { ...(at === undefined ? {} : { at }), d })
     else void other({ kind: 'temperature', ...(at === undefined ? {} : { at }), d })
     shut()
   }

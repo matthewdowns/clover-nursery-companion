@@ -2,12 +2,13 @@
 import { useState } from 'preact/hooks'
 import { childOf, numberInView, several, whose } from '../../children.ts'
 import { isTheirs } from '../../day/log.ts'
-import { clover, family, local, me } from '../../state.ts'
+import { family, local, me } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { ItsChild, Whose } from '../../ui/whose.tsx'
 import { photo as say, together, us, writtenAt } from '../../words/us.ts'
+import { rewrite } from '../care/acts.ts'
 import { useOnce } from './acts.ts'
 import { HandOver } from './handover.tsx'
 import { atTop, Ending, Keep, Missing, useEntry } from './kept.tsx'
@@ -33,7 +34,7 @@ function Page({ id: known }: { id: string }) {
   if (one) {
     const day = writtenAt(one.at, family.value.paused ? undefined : childOf(one), local.value, false, whose(one))
     const mine = !isTheirs(one, me.value) && !gone
-    const change = () => { if (text.trim() !== (one.d.text ?? '')) void clover.edit(id, { d: { text: text.trim() || null } }) }
+    const change = () => { if (text.trim() !== (one.d.text ?? '')) void rewrite(one, { d: { text: text.trim() || null } }) }
     return (
       <Sheet title={say.name} kind="keepsake">
         {one.d.file && <Photo name={one.d.file} by={one.by} text={one.d.text} large />}

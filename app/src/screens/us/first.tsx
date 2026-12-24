@@ -8,6 +8,7 @@ import { InView, ItsChild } from '../../ui/whose.tsx'
 import { refused } from '../../words/trouble.ts'
 import { first as say, firstsFor, us, writtenAt } from '../../words/us.ts'
 import { clockTime, fullDate } from '../../words/time.ts'
+import { rewrite } from '../care/acts.ts'
 import { other } from '../today/acts.ts'
 import { useOnce } from './acts.ts'
 import { atTop, Ending, Keep, Missing, useEntry } from './kept.tsx'
@@ -78,8 +79,8 @@ export function First({ id: known }: { id: string }) {
     const dialog = button.closest('dialog')!
     if (!title) return dialog.querySelector('textarea')!.focus()
     const [at, note] = [when(draft), draft.note.trim()]
-    const done = id
-      ? await clover.edit(id, { at, note: note || null, d: { title, timeUnknown: draft.time ? null : true } })
+    const done = one
+      ? await rewrite(one, { at, note: note || null, d: { title, timeUnknown: draft.time ? null : true } })
       : await other({ kind: 'first', at, ...(note ? { note } : {}), d: { title, ...(draft.time ? {} : { timeUnknown: true }) } })
     if (!done.ok) return setWrong(refused(done))
     if (!id) keep(place, null)

@@ -9,7 +9,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
 import { photoWords } from '../../words/photos.ts'
 import { monthDay } from '../../words/time.ts'
-import { change, takeAway } from '../care/acts.ts'
+import { rewrite, takeAway } from '../care/acts.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber, today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
@@ -29,7 +29,7 @@ function Lines({ month, first }: { month: Month; first: boolean }) {
   const [mine, setMine] = useState('') // The one that was begun here
   const busy = useRef(false) // Leaving the field and closing the sheet come at once, and it's still only one line.
   const write = async (text: string, was?: Entry<'month'>) => {
-    if (was) return void (text ? change(was.id, { d: { text } }) : takeAway(was))
+    if (was) return void (text ? rewrite(was, { d: { text } }) : takeAway(was))
     if (busy.current) return
     busy.current = true
     const done = await other({ kind: 'month', at: now.value, d: { month: keyOf(month), text } })

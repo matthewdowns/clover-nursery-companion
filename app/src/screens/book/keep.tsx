@@ -9,7 +9,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { book } from '../../words/book.ts'
 import { controls } from '../../words/controls.ts'
 import { longDate } from '../../words/time.ts'
-import { change, takeAway } from '../care/acts.ts'
+import { rewrite, takeAway } from '../care/acts.ts'
 import { dateOf, numberOf } from '../days/calendar.ts'
 import { today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
@@ -53,7 +53,7 @@ export function KeepSheet({ id }: { id: string }) {
         : <Proof of={shown.plated} what={dateOf(n)} />}
       <Field
         long key={entry?.id ?? n} name={book.oneLine} value={(entry ? entry.d.text : halfway.get(n)) ?? ''} most={100}
-        onType={(words) => halfway.set(n, words)} onSave={(words) => { if (entry) void change(entry.id, { d: { text: words || null } }) }}
+        onType={(words) => halfway.set(n, words)} onSave={(words) => { if (entry) void rewrite(entry, { d: { text: words || null } }) }}
       />
       <Unsent id={entry?.id} />
       <Wrong />

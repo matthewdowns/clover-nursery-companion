@@ -96,6 +96,20 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByText('Last visit: Dec 4').first().waitFor()
   }))
 
+  test('a page that changed something says so when it has closed, and Undo takes back only that', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const visits = async () => (await kept(page, 'visit'))!.d.said
+    const before = await visits()
+    await sheet(page).getByRole('button', { name: /^Last visit/ }).last().tap()
+    await sheet(page).getByRole('textbox', { name: 'Notes' }).fill('Growing well. Back in February.')
+    await tap(page, 'Save visit')
+    await sheet(page).getByText('Dec 4, changed · Saved').waitFor()
+    assert.equal(await visits(), 'Growing well. Back in February.')
+    await tap(page, 'Undo')
+    await sheet(page).getByText('Dec 4, changed · Saved').waitFor({ state: 'detached' })
+    assert.equal(await visits(), before)
+  }))
+
   test('a weight goes from the report into the report, without a visit', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     await tap(page, 'Add weight and length')

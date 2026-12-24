@@ -11,14 +11,13 @@ export async function change(id: string, set: EntrySet) {
   return done.ok
 }
 
-// Something that was there already, from a page that closes on Save. The receipt takes back only that. `about` says what
-// was done, if it isn't clear from what it is.
-export async function rewrite(entry: Entry, set: EntrySet, about?: string) {
+// Something that was there already. The receipt says so once its page is closed, and takes back only that.
+export async function rewrite(entry: Entry, set: EntrySet) {
   const done = await clover.edit(entry.id, set)
-  if (done.ok) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', about, id: entry.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: false })
+  if (done.ok) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', id: entry.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: false })
   refusal.value = done.ok ? undefined : { words: refused(done), made: performance.now() }
   if (done.ok) tick()
-  return done.ok
+  return done
 }
 
 // It leaves the same receipt as Undo does, with "Put back".
