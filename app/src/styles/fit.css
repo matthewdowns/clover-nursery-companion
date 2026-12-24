@@ -56,8 +56,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* An animation is over before the first frame. One that lasts no time still paints its empty start. A transition has to last no
-     time at all: these are for everything, and the shortest one shows everything as it was for one frame more. */
-  *, ::before, ::after { animation-delay: -1ms !important; animation-duration: 1ms !important; transition-duration: 0s !important; }
+     time at all: these are for everything, and the shortest one shows everything as it was for one frame more. One that goes round
+     and round would flicker. */
+  *, ::before, ::after { animation-delay: -1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 }
 
 /* The smallest phones */
