@@ -10,7 +10,7 @@ The app talks to Clover only through the [API](api.md). If this page and the API
 - **`[UNTESTED]`** marks something nobody has tried on a real phone.
 - **Example family:** the child is Wren, the parents are Robin and Ash, and the helper is Jo. Where there are two children, the other is Lark. All are invented.
 
-**Contents:** [Promise](#promise-and-principles) · [Layout](#places-and-sheets) · [Three looks](#three-looks) · [Setup and joining](#setup-and-joining) · [Today](#today) · [Night](#night) · [Logging](#logging) · [Timers and handover](#timers-and-handover) · [More than one child](#more-than-one-child) · [Days](#days) · [Helper](#the-helpers-page) · [Room and lights](#room-and-lights) · [Insights](#insights) · [Growth](#growth) · [Book](#the-book) · [Settings](#settings) · [Moments](#signature-moments) · [Design](#design) · [Words](#words) · [Accessibility](#accessibility) · [Sync](#sync-and-offline) · [Copies](#copies-restore-and-start-over) · [Build](#building-the-app) · [Order](#order-of-work) · [Tests](#tests)
+**Contents:** [Promise](#promise-and-principles) · [Layout](#places-and-sheets) · [Three looks](#three-looks) · [Setup and joining](#setup-and-joining) · [Today](#today) · [Night](#night) · [Logging](#logging) · [Timers and handoff](#timers-and-handoff) · [More than one child](#more-than-one-child) · [Days](#days) · [Helper](#the-helpers-page) · [Room and lights](#room-and-lights) · [Insights](#insights) · [Growth](#growth) · [Book](#the-book) · [Settings](#settings) · [Moments](#signature-moments) · [Design](#design) · [Words](#words) · [Accessibility](#accessibility) · [Sync](#sync-and-offline) · [Backup](#backup-restore-and-reset) · [Build](#building-the-app) · [Order](#order-of-work) · [Tests](#tests)
 
 ## Promise and principles
 
@@ -36,16 +36,16 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **Today** | What just happened, and what do I do now? | The picture of the day, one sentence, the dock |
 | **Days** | What happened then? | Every past day, drawn and listed, with search |
-| **Book** | What do we want to keep? | A page for each month, with firsts, letters, kept days and photos |
+| **Book** | What do we want to keep? | A page for each month, with milestones, letters, saved days and photos |
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
-| **More** | The last tab | "Something else": the other things to log, "Add something earlier" and "This is hard right now". Below them Room, Us, For the doctor and Settings. Night by hand is beside its Close button |
+| **More** | The last tab | The other things to log, *Add past entry* and *Help and support*. Below them Room, Family, Doctor report and Settings. *Night mode* is beside its Close button |
 | **Room** | The temperature in Today, or More | The air, its history, the lights |
-| **Us** | The child's name in Today, or More | Heart, "Your turn", letters, firsts, photos, a note, who's helping, For you |
-| **For the doctor** | More | [The visit sheet](#the-visit-sheet) |
-| **Entry** | Any entry, anywhere | Every field of one entry, its history, and Remove |
-| **Settings** | More | Family, people and phones, tracking, lights and quiet hours, look, Clover itself, data |
+| **Family** | The child's name in Today, or More | Heart, Handoff, letters, milestones, photos, a note, who has access, Support |
+| **Doctor report** | More | [The facts for a visit](#doctor-report) |
+| **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
+| **Settings** | More | Family, people and phones, tracking, lights and quiet hours, look, Device, data |
 
 - There are four tabs, each with a name: Today, Days, Book, More. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
@@ -73,7 +73,7 @@ Each phone picks one of three looks, and can change it at any time. They do the 
 - The same entries always make the same picture. Nothing in it is random. Where nobody wrote anything for hours, the land in Hills rolls a little.
 - **A day with no sleep logged** still looks whole: each feed raises a low hill of its own, the ring stays open, and the strip stays light.
 - **A day with nothing logged** is low land under the right sky, an empty dial, or blocks with only their names.
-- Everything a picture shows is also in a list. For assistive technology the picture is a slider called "Look back", and its value is the sentence.
+- Everything a picture shows is also in a list. For assistive technology the picture is a slider called "Timeline", and its value is the sentence.
 - Sheets have one layout. They take their letters, colours and corners from the look.
 
 ### Looking back
@@ -115,28 +115,30 @@ One question on each screen, a Back button, and progress as words ("2 of 9"). Th
 
 | Step | Asks | Rules |
 | --- | --- | --- |
-| B1 | On iPhone in Safari only: "Put Clover on your Home Screen.", with pictures of what to tap in this version of Safari. Then "Now open Clover from there." | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
-| B2 | "Who's this phone?" Your name. Then "Pick your flower, Robin.": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so "Mine has no lights" is offered here, and nothing speaks of them again. On a new Clover, *We had a Clover before* opens [the page that puts entries back](#copies-restore-and-start-over) |
-| B3 | "How should your day look?" Hills, Bloom or Blocks, as three live pictures of an example day | They say it's an example. The rest of setup is in the look you pick. "Each phone picks its own." |
-| B4 | "Who is Clover for?" A name, then *They're here* (today, yesterday or another day) or *Still waiting* (due date, or "Not sure") | A born baby also gets "Born early? Add the due date". A baby without a name yet is "the baby". "Twins? Add the other one" asks for [both at once](#more-than-one-child) |
-| B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined". They get the other shape of petals |
-| B6 | "How is Wren fed?" Breast, bottle, both, tube, or "We'll see" | Sets what the feed button does |
-| B7 | "Is this home?" The country, and "You count in ounces, pounds, inches and °F." Then "Who do you call about Wren?": the doctor or midwife, and the after-hours line | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
-| B8 | "Should the flowers glow while you feed?" *Yes, glow* or *Stay dark*, and "Show me" lights the real ones | Off at first. Left out on a Clover without lights |
+| B1 | On iPhone in Safari only: "Add Clover to your Home Screen", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen." | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
+| B2 | "What's your name?" Then "Choose your flower": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so *No lights connected* is offered here, and nothing speaks of them again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
+| B3 | "Choose a look": Hills, Bloom or Blocks, as three live pictures of an example day | "Example day. You can change the look in Settings." Each phone picks its own, and the rest of setup is in the look you pick |
+| B4 | "About your baby": a name, then *Born* (today, yesterday or another day) or *Expecting* (due date, or "Not sure") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add a twin* asks for [both at once](#more-than-one-child) |
+| B5 | "Who else cares for your baby?" The other parent's name, or *Skip* | Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
+| B6 | "How is Wren fed?" Breast, bottle, both, tube, or "Not sure yet" | Sets what the feed button does |
+| B7 | "Location and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "After-hours line" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
+| B8 | "Light up during feeds?" *Turn on* or *Keep off*. *Preview* lights the real flowers | Off at first. Left out on a Clover without lights |
 
-Last comes one screen with three plain truths:
+Last comes one screen, "Before you start", with three facts:
 
-> **What you write stays home.** It's on Clover, and on the phones you let in.
-> **Clover is a notebook and a lamp.** It doesn't watch Wren, and it can't tell you if Wren is safe or well.
-> **Keep your alarms.** Clover doesn't detect carbon monoxide, smoke or gas.
+> **Your data stays at home**<br>It's stored on Clover and on the phones you add. There's no cloud.
+>
+> **Not a baby monitor**<br>Clover doesn't monitor breathing, sleep or health.
+>
+> **Not a smoke or CO alarm**<br>Clover doesn't detect smoke, carbon monoxide or gas.
 
 Then Today. In Hills the land rises once, and the other two begin with an empty day.
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
-- Everything after B4 can be skipped, always with an answer of its own beside the others, never with a small "Skip". Clover asks later, in place, only where a feature needs the answer.
-- A phone that joins later answers only B1 to B3, and its name is known by then. After an earlier Clover's entries were put back, only what they don't answer is left, such as the look, and that goes for every phone in the middle of setup. Whoever did it picks who they were, or types a name.
+- Everything after B4 can be skipped, and the button for that is as large as the others. Clover asks later, in place, only where a feature needs the answer.
+- A phone that joins later answers only B1 to B3, and its name is known by then. After a backup was restored, only what it doesn't answer is left, such as the look, and that goes for every phone in the middle of setup. Whoever restored it picks who they were, or types a name.
 - A new Clover runs on UTC, so a parent's phone sends its time zone as soon as it's in.
-- If Clover can't be reached, the answers wait on the phone and the questions go on. Only *Yes, glow* and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
+- If Clover is offline, the answers are saved on the phone and the questions go on. Only *Turn on* in B8 and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
 
 ### Letting phones in
 
@@ -145,16 +147,16 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | Who | How |
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
-| **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash would like to join.", and *Look* opens the request. Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
-| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
-| **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
+| **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash wants to join", and *Review* opens the request. Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap on *Approve* lets them in. For any other name it asks "Who is this?": someone in the family, another parent or a helper. |
+| **Helper** | A parent creates a code with a name, what they can log, and access for *Today*, *1 week* or *No end date*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
+| **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family it asks "What's your name?" with the people it knows to pick from, then fixes it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
-- Every page leads back to the one before, after a "no" or a wrong code too, and a name that was typed stays.
+- Every page leads back to the one before, after a declined request or a wrong code too, and a name that was typed stays.
 - Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. A parent's keeps it, and nobody else can clear that.
-- When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can make room, and where.
-- The page about Clover's Wi-Fi says: "What Clover and your phones tell each other isn't encrypted. Someone on this Wi-Fi who knows how could read along."
+- When all 16 places are taken, the parent who approves a phone gets a button to *People and phones*, and finds the request again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can remove one, and where.
+- The page about Clover's Wi-Fi says: "The connection between Clover and your phones isn't encrypted. Someone on this Wi-Fi could read it."
 
 ## Today
 
@@ -428,7 +430,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **`conflict`:** in the slot "Ash changed the wet diaper too.", and in Entry "Ash changed this too" shows both versions of what differs, with *Keep Ash's* and *Use mine*.
 - Any parent can edit any entry. It then shows "Changed by Ash, 3:50 pm".
 
-## Timers and handover
+## Timers and handoff
 
 **A timer is an entry with a start and no end,** stored on Clover. Phones only draw it, so closing the app, a flat battery or a restart loses nothing.
 
@@ -448,7 +450,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 **While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash changed Wren at 12:51 pm.", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
 
-## Us
+## Family
 
 A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "11 weeks of Wren".
 
@@ -524,7 +526,7 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 - **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "Nothing written". There's no average line and no best day.
 - **On its side,** a phone has the picture on the left and the picked day on the right.
 
-### The visit sheet
+### Doctor report
 
 It opens from More, "For the doctor". It's one screen and one printed page (A4 or US Letter).
 
@@ -946,7 +948,7 @@ Clover is the record, and each phone holds a copy.
 
 **One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Let someone in* has the IP beside it as a fallback, and says that using the other address means joining again.
 
-## Clover itself and its Wi-Fi
+## Device and Wi-Fi
 
 Every sheet about Clover or its records opens with one sentence in large letters that says what's true now, and has a picture under it where there's something to see. The sentence changes as things do. Only a parent's phone has these sheets.
 
@@ -967,7 +969,7 @@ A part that was never fitted isn't a fault. *Restart Clover* is there whenever C
 
 **With a new router** Clover can't be reached, so somebody has to hold its button. Three small pictures show where it is.
 
-## Copies, restore and start over
+## Backup, restore and reset
 
 **The log as a picture:** each day is one shape, as high as what's in it, and each week is one once there are 120 days. Hills draws a ridge, Bloom petals, Blocks blocks. It shows how much there is, what a backup adds, what's back so far, and it fades while somebody holds *Erase everything*.
 
