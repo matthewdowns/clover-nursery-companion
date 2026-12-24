@@ -254,6 +254,23 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal((await own()).length, before.length + 1)
   }))
 
+  test('a sheet that’s opened again while it still slides away begins anew', () => visit(phone, async (page) => {
+    await open(page, 'settings/track')
+    await tap(page, 'Add your own')
+    const name = sheet(page).getByRole('textbox', { name: 'Name' })
+    await name.fill('Songs')
+    await page.waitForTimeout(400)
+    await page.evaluate(() => new Promise<void>((done) => {
+      addEventListener('popstate', () => setTimeout(() => {
+        [...document.querySelectorAll('button')].find((one) => one.innerText.includes('Add your own'))!.click()
+        done()
+      }, 60), { once: true })
+      history.back()
+    }))
+    await page.waitForTimeout(500)
+    assert.equal(await name.inputValue(), '')
+  }))
+
   test('another thermometer puts Clover’s right, and its own can come back', () => visit(phone, async (page) => {
     await open(page, 'settings/sensor')
     const offset = () => page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC)

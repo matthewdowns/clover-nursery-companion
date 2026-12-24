@@ -22,8 +22,9 @@ const exit = 220 // Milliseconds. The styles have the same.
 interface Shown {
   name: string
   leaving: Leaving
+  nth: number // One that's asked for again while it leaves begins anew, as it does a moment later.
 }
-const same = (a: readonly Shown[], b: readonly Shown[]) => a.length === b.length && a.every((one, i) => one.name === b[i]!.name && one.leaving === b[i]!.leaving)
+const same = (a: readonly Shown[], b: readonly Shown[]) => a.length === b.length && a.every((one, i) => one.name === b[i]!.name && one.nth === b[i]!.nth && one.leaving === b[i]!.leaving)
 
 // Every open sheet, and for a moment the ones that are leaving
 export function Sheets({ Sheet: Named, Passing }: { Sheet: ComponentType<{ name: string }>; Passing: Passing }) {
@@ -32,8 +33,11 @@ export function Sheets({ Sheet: Named, Passing }: { Sheet: ComponentType<{ name:
   useKeyboard()
   const uncovers = all.some((one) => one.name === over.at(-1) && !one.leaving)
   const next: Shown[] = [
-    ...over.map((name) => ({ name, leaving: false as const })),
-    ...all.filter((one) => !over.includes(one.name)).map(({ name, leaving }) => ({ name, leaving: leaving || (uncovers ? 'slides' as const : 'shut' as const) })),
+    ...over.map((name) => {
+      const { nth = 0, leaving = false } = all.find((one) => one.name === name) ?? {}
+      return { name, leaving: false as const, nth: leaving ? nth + 1 : nth }
+    }),
+    ...all.filter((one) => !over.includes(one.name)).map(({ name, nth, leaving }) => ({ name, nth, leaving: leaving || (uncovers ? 'slides' as const : 'shut' as const) })),
   ]
   useLayoutEffect(() => { if (!same(all, next)) setAll(next) })
   const left = next.filter((one) => one.leaving).map((one) => one.name).join()
@@ -42,7 +46,7 @@ export function Sheets({ Sheet: Named, Passing }: { Sheet: ComponentType<{ name:
     const timer = setTimeout(() => setAll((now) => now.filter((one) => !one.leaving)), exit)
     return () => clearTimeout(timer)
   }, [left])
-  return <>{next.map(({ name, leaving }) => <Frame.Provider key={name} value={{ leaving, top: name === over.at(-1), Passing }}><Named name={name} /></Frame.Provider>)}</>
+  return <>{next.map(({ name, nth, leaving }) => <Frame.Provider key={`${name} ${nth}`} value={{ leaving, top: name === over.at(-1), Passing }}><Named name={name} /></Frame.Provider>)}</>
 }
 
 // A finger can pull the sheet down, from its header or from anywhere once its content is at the top.
@@ -150,12 +154,10 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
       dialog.close()
     }
   }, [])
-  // Also one that's asked for again while it leaves
   useLayoutEffect(() => {
     const dialog = box.current!
     if (leaving === 'shut') return dialog.close()
     if (leaving || dialog.open) return
-    for (const name of ['--pulled', '--clear']) dialog.style.removeProperty(name)
     dialog.showModal()
     if (!dialog.querySelector('[autofocus]')) heading.current!.focus({ preventScroll: true })
   }, [leaving])
