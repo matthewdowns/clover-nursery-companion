@@ -126,7 +126,7 @@ export const how = {
 export const people = {
   tap: 'Tap a person to change their name, phone or access', helpers: 'Helpers', noPhone: 'Without a phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
   thisPhone: 'This phone', phone: 'Phone', many: (phones: number) => `${phones} phones`, mine: (phones: number) => (phones > 1 ? `This phone and ${phones - 1} more` : 'This phone'),
-  letIn: 'Add phone', code: 'Invite a helper', itsCode: '8-digit code', unused: 'Code not used yet', back: 'Stop code', keepCode: 'Keep code', showCode: 'Show code', newCode: 'Create a new code',
+  letIn: 'Add phone', code: 'Invite a helper', itsCode: '8-digit code', unused: 'Code not used yet', codeOver: 'Code expired', back: 'Stop code', keepCode: 'Keep code', showCode: 'Show code', newCode: 'Create a new code',
   off: 'Remove phone', last: 'The last parent’s phone can’t be removed', away: 'The Clover box is offline. You can manage phones when it’s back online.',
   helps: 'Helper', over: 'Access ended. Choose a new end below, or remove the phone.', expired: 'The code has expired. Create a new one below.',
   noPhoneNow: (name: string) => `${name} has no phone in Clover now. ${name}’s entries are kept.`,
@@ -134,8 +134,8 @@ export const people = {
 
 export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role' | 'waiting' | 'ended' | 'seen'>, since: string | number | undefined = ''): string {
   const here = role === 'key' ? 'used' : 'online'
+  if (ended) return waiting ? 'Expired' : 'Access ended'
   if (waiting) return 'Not used yet'
-  if (ended) return 'Access ended'
   if (seen === null) return `Not ${here} since ${since || 'the Clover box last restarted'}`
   if (seen < 60) return role === 'key' ? 'In use' : 'Online'
   const days = Math.floor(seen / 86400)

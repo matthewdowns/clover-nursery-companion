@@ -33,7 +33,10 @@ effect(() => {
 })
 
 export const keys = computed(() => phones.value.filter((one) => one.role === 'key'))
+// The one that says best how things are comes first: one that has access, then a code nobody has used, then what's over.
+const rank = ({ ended, waiting }: PhoneInList) => (ended ? 2 : waiting ? 1 : 0)
 export const phonesOf = (person: number) => phones.value.filter((one) => one.person === person && one.role !== 'key')
+  .sort((a, b) => rank(a) - rank(b) || (a.seen ?? Infinity) - (b.seen ?? Infinity))
 const isHelper = (number: number) => phonesOf(number).length > 0 && phonesOf(number).every((one) => one.role === 'helper')
 const all = computed(() => people.value.filter((one) => one.number > 0).sort((a, b) => a.number - b.number))
 const isIn = (number: number) => !phones.value.length || phonesOf(number).length > 0

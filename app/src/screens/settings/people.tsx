@@ -16,11 +16,11 @@ const often = 30_000 // Milliseconds
 
 function One({ number, name, colour, shape }: Person) {
   const all = phonesOf(number)
-  const latest = [...all].sort((a, b) => (a.seen ?? Infinity) - (b.seen ?? Infinity))[0]
+  const [latest] = all
   const helps = latest?.role === 'helper' && !latest.ended
   const isMe = number === me.value
   const small = [
-    isMe ? words.mine(all.length) : latest && reached.value ? (latest.waiting ? words.unused : seen(latest)) : '',
+    isMe ? words.mine(all.length) : latest && reached.value ? (latest.waiting ? (latest.ended ? words.codeOver : words.unused) : seen(latest)) : '',
     helps ? untilSay(latest.ends, now.value, local.value) : all.length > 1 && !isMe ? words.many(all.length) : '',
   ].filter(Boolean)
   return (

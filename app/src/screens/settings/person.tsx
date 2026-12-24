@@ -11,7 +11,7 @@ import { access } from '../join/asking.ts'
 import { endsAt, Rights } from '../join/letin.tsx'
 import { mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
-import { ask, edit } from './keep.ts'
+import { ask, edit, useRights } from './keep.ts'
 import { Fitted, Kept, Sure, useLasting } from './line.tsx'
 import { askBegan, codes, isHere, isLast, isMine, keepCodes, phones, phonesOf, seen } from './who.ts'
 
@@ -21,12 +21,11 @@ export function TakeOff({ phone, name, button = phone.waiting ? words.back : wor
   return <Sure class="takes-off" name={button} says={offSay(phone, name, isMine(phone))} {...(phone.waiting ? { not: words.keepCode } : {})} onDo={() => void off()} />
 }
 
-function HelperMay({ phone, name }: { phone: PhoneInList; name: string }) {
+function HelperMay({ them, name }: { them: PhoneInList[]; name: string }) {
   const [picked, setPicked] = useState<Length>()
-  const length = phone.ends === null ? 'open' : picked === 'open' ? undefined : picked
-  const has = phone.may ?? []
+  const length = them[0]!.ends === null ? 'open' : picked === 'open' ? undefined : picked
+  const [has, change] = useRights('rights', them)
   const may = (Object.keys(mays) as May[]).filter((one) => mays[one].some((kind) => has.includes(kind)))
-  const change = (some: { may?: string[]; ends?: number | null }) => ask('rights', async () => { access.value = await clover.api.changePhone(phone.phone, some) })
   const wish = (is: { may: May[]; length?: Length }) => {
     if (is.length && is.length !== length) {
       setPicked(is.length)
@@ -56,18 +55,19 @@ export function PersonPage({ of }: { of: string }) {
   if (!person) return null
   const { id, number, name, colour, shape } = person
   const all = phonesOf(number)
-  const [helper] = all.filter((one) => one.role === 'helper').sort((a, b) => Number(!!a.waiting) - Number(!!b.waiting))
+  const helps = all.filter((one) => one.role === 'helper')
+  const [helper] = helps
   return (
     <Sheet title={<Fitted name={words.name} value={name} onSave={(is) => { if (is) void edit('name', id, { name: is }) }} />} kind="settings">
       <Kept of="name" />
       <div class={`portrait ${isHere(number) ? 'here' : ''}`} data-flower={colour}>
         <Lamp shape={shape} />
         {number === me.value && <button class="quiet" onClick={() => open('settings/look')}>{words.flower}</button>}
-        {helper?.ends && <p>{helper.ended ? (helper.waiting ? words.expired : words.over) : `${words.helps} ${lower(untilSay(helper.ends, now.value, local.value))}`}</p>}
+        {(helper?.ends || helper?.ended) && <p>{helper.ended ? (helper.waiting ? words.expired : words.over) : `${words.helps} ${lower(untilSay(helper.ends, now.value, local.value))}`}</p>}
       </div>
       <p class="aside">{reached.value ? itself : words.away}</p>
       <fieldset class="needs" disabled={!reached.value}>
-        {helper && <HelperMay phone={helper} name={name} />}
+        {helper && <HelperMay them={helper.ended ? [helper] : helps.filter((one) => !one.ended)} name={name} />}
         <section>
           {all.map((one) => (
             <div class="written" key={one.phone}>

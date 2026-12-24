@@ -8,6 +8,7 @@ import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
 import { drawn } from '../../ui/qr.ts'
+import { rest } from '../../ui/press.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { unbroken } from '../../words/clover.ts'
@@ -55,11 +56,17 @@ function QR({ text, name }: { text: string; name: string }) {
   return <svg class="qr" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={name} shape-rendering="crispEdges"><path d={d} /></svg>
 }
 
+// A finger that's on its way to a button doesn't hit the one that has just come in its place.
+const restFoot = () => {
+  const foot = document.querySelector('.letin > .foot')
+  if (foot) rest(foot)
+}
+
 // Opened for someone who has no phone (`for2`), for the code of a phone (`7`), or for `helper`
 export function LetIn({ id }: { id: string }) {
   const whose = people.value.find((one) => `for${one.number}` === id)
   const [wish, setWish] = useState<Wish>({ name: whose?.name ?? '', may: ['feeds', 'diapers', 'sleep'], length: 'day' })
-  const [helper, setHelper] = useState(id === 'helper')
+  const [helper, setHelper] = useState<'invited' | 'asked' | undefined>(id === 'helper' ? 'invited' : undefined)
   const [who, setWho] = useState<Person>() // The helper, if it's someone that Clover knows
   const [other, setOther] = useState(false) // The name isn't who it seems to be.
   const [made, setMade] = useState<Code | undefined>(() => codes.value.find((one) => String(one.phone) === id))
@@ -71,21 +78,42 @@ export function LetIn({ id }: { id: string }) {
   useEffect(followAsking, [])
   useEffect(() => void clover.api.hello().then(({ addresses }) => setAlso(addresses[0] ?? ''), () => undefined), [])
 
-  const { phones, requests: [request] } = access.value ?? { phones: [], requests: [] }
+  const { phones, requests } = access.value ?? { phones: [], requests: [] }
+  // Nobody gets in whose two words weren't on the screen. So this page is about one request and never slides on to another
+  // that waits, and while a parent invites a helper it isn't about any. The others are a button that says so.
+  const [about, setAbout] = useState<number>()
+  const [passed, setPassed] = useState(0) // Up to this one they were waiting when the page's own was gone.
+  const first = about ?? (helper || made ? undefined : requests.find((one) => one.request > passed)?.request)
+  useEffect(() => setAbout(first), [first])
+  const request = requests.find((one) => one.request === first)
+  const next = requests.find((one) => one.request !== first)
   // The other parent may answer first, or the phone gives up. A phone that was let in is on the list a moment later.
   const open = useRef<{ request: number; name: string; phones: number[] } | undefined>(undefined)
   useEffect(() => {
     const last = open.current
     if (request) {
-      if (request.request !== last?.request) setNote('')
+      if (request.request !== last?.request) {
+        setNote('')
+        restFoot()
+      }
       open.current = { ...request, phones: phones.map((one) => one.phone) }
     } else if (last && !came) {
-      if (phones.some((one) => !last.phones.includes(one.phone))) {
+      if (phones.some((one) => !last.phones.includes(one.phone) && one.name === last.name)) {
         know(phones)
         setCame({ name: last.name })
-      } else setNote(words.gaveUp)
+      } else if (first !== undefined) {
+        begin()
+        setAbout(undefined)
+        setPassed(Math.max(last.request, ...requests.map((one) => one.request)))
+        setNote(words.gaveUp)
+      }
     }
-  }, [access.value])
+  }, [access.value, request])
+  const begin = () => {
+    setHelper(undefined)
+    setWho(undefined)
+    setOther(false)
+  }
   const act = async (work: () => Promise<void>) => {
     if (busy) return
     setBusy(true)
@@ -103,7 +131,7 @@ export function LetIn({ id }: { id: string }) {
   // If Clover goes out of reach halfway, a second try doesn't add them twice.
   const added = useRef(new Map<string, number>())
   const someoneNew = async (name: string) => {
-    const number = added.current.get(name) ?? (await newPerson(name, helper || undefined))
+    const number = added.current.get(name) ?? (await newPerson(name, !!helper || undefined))
     added.current.set(name, number)
     return number
   }
@@ -118,14 +146,14 @@ export function LetIn({ id }: { id: string }) {
   const refuse = () => act(async () => {
     open.current = undefined
     access.value = await clover.api.refuse(request!.request)
-    if (!access.value.requests.length) shut()
+    shut()
   })
   // Someone who came as a helper before comes as one again.
   const helps = (one: Person) => one.helps || phones.some((phone) => phone.person === one.number && phone.role === 'helper')
   const pick = (one: Person) => {
     if (!helps(one)) return void letIn(one.name, one)
     setWho(one)
-    setHelper(true)
+    setHelper('asked')
   }
   const makeCode = () => act(async () => {
     const name = wish.name.trim()
@@ -154,7 +182,10 @@ export function LetIn({ id }: { id: string }) {
   }
   const say = (usual: string) => <p class="aside" role="status">{note || unbroken(usual)}</p>
   const main = (name: string, onClick: () => void) => <button class="wide chief" aria-busy={busy} onClick={onClick}>{name}</button>
-  const goBack = <button class="quiet" onClick={() => { setHelper(false); setWho(undefined); setOther(false) }}>{words.back}</button>
+  const goBack = <button class="quiet" onClick={() => { restFoot(); begin() }}>{words.back}</button>
+  const asksToo = next && (
+    <button class="wide" onClick={() => { begin(); setMade(undefined); setAbout(next.request) }}>{words.showAsk(next.name)}</button>
+  )
 
   if (used) {
     const is = came?.is ?? people.value.find((one) => sameName(one.name, used))
@@ -162,23 +193,23 @@ export function LetIn({ id }: { id: string }) {
   }
   if (made) {
     const link = `${address}/#join=${made.code}`
-    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}<p class="aside">{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p><p class="aside">{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p>{id !== String(made.phone) && <p class="aside">{words.seeAgain(made.name)}</p>}</>, main(words.done, shut))
+    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}<p class="aside">{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p><p class="aside">{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p>{id !== String(made.phone) && <p class="aside">{words.seeAgain(made.name)}</p>}</>, <>{asksToo}{main(words.done, shut)}</>)
   }
   if (full) {
     const phonesOpen = place.value.over.at(-2) === 'settings/people'
     return show('full', words.stops.full[0], <p>{words.noRoom}</p>, main(pages.people, phonesOpen ? shut : () => { setFull(false); openSheet('settings/people') }))
   }
-  if (helper) {
-    const name = request && (who?.name ?? request.name)
+  if (helper === 'invited' || (helper && request)) {
+    const name = helper === 'asked' && request ? who?.name ?? request.name : undefined
     return show('helper', name ? words.asHelper(name) : words.invite, <><Rights wish={wish} onChange={setWish} name={name} />{say('')}</>,
-      <>{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
+      <>{asksToo}{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
     const title = whose ? words.letInFor(whose.name) : words.letSomeoneIn
     const helping = !whose || helps(whose)
     if (clover.state.value.link === 'away') return show('door', title, <p class="aside">{peopleWords.away}</p>)
     return show('door', title, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p><ol class="steps">{words.waysIn(!!also, whose?.name).map((one) => <li key={one}>{unbroken(one)}</li>)}</ol>{whose && <p class="aside">{words.staysTheirs(whose.name)}</p>}<p class="aside">{words.sameAddress(!!also)}</p>{helping && <p class="aside">{words.helperWhy}</p>}{say('')}</>,
-      helping && <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
+      (helping || next) && <>{asksToo}{helping && <button class="wide" onClick={() => setHelper('invited')}>{words.helperNeeds}</button>}</>)
   }
   const is = other ? undefined : likely(request.name, people.value, phones)
   const name = is?.name ?? request.name
@@ -196,7 +227,7 @@ export function LetIn({ id }: { id: string }) {
             <Row key={one.id} name={one.name} note={one.number === me.value ? words.thatsYou : undefined} sign={<span data-flower={one.colour}><Flower shape={one.shape} /></span>} onClick={() => pick(one)} />
           ))}
           <Row name={words.anotherParent} note={words.parentCan} onClick={() => void letIn(name)} />
-          <Row name={words.aHelper} note={words.helperCan} onClick={() => setHelper(true)} />
+          <Row name={words.aHelper} note={words.helperCan} onClick={() => setHelper('asked')} />
         </Group>
       )}
     </>

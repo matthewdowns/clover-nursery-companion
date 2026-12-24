@@ -2,7 +2,7 @@
 import type { FlowerColour, FlowerShape, WayToFeed } from '../core/index.ts'
 import type { Late } from '../screens/helper/late.ts'
 import type { Length, May, Stop } from '../screens/join/rules.ts'
-import { together } from './children.ts'
+import { of, together } from './children.ts'
 
 export const back = 'Back'
 export const counted = (nth: number, of: number) => `${nth} of ${of}`
@@ -145,7 +145,7 @@ export const code = 'Code'
 export const eightDigits = '8 digits'
 export const newCode = 'The person who connected the Clover box to your home Wi-Fi saw this code at the end. It works once, for 10\u00a0minutes.'
 export const helperCode = 'A parent can create one in Clover’s Settings, under People and phones'
-export const wrongCode = (isNew: boolean) => (isNew ? 'Wrong code, or it’s more than 10\u00a0minutes old. Check it with the person who connected the Clover box to your home Wi-Fi, or get a new one.' : 'Wrong code, or it was already used. Check the digits, or ask a parent for a new code.')
+export const wrongCode = (isNew: boolean) => (isNew ? 'Wrong code, or it’s more than 10\u00a0minutes old. Check it with the person who connected the Clover box to your home Wi-Fi, or get a new one.' : 'Wrong code, or it was already used or has expired. Check the digits, or ask a parent for a new code.')
 export const noCode = 'I don’t have the code'
 export const getCode = 'Get a new code'
 export const getCodeWhy = 'A code works once, for 10\u00a0minutes. The Clover box can make a new one, and everything on it stays. Plug it in, then:'
@@ -201,6 +201,7 @@ export const helperNeeds = 'Invite a helper with an 8-digit code'
 export const helperWhy = 'With an 8-digit code, a helper’s phone doesn’t have to be approved, even when you’re not there'
 
 export const wantsIn = (name: string) => `${name} asks for access`
+export const showAsk = (name: string) => `Show ${of(name)} request for access`
 export const theseWords = 'Approve if the other phone shows the same two words'
 export const letThemIn = 'Approve'
 export const dont = 'Decline'

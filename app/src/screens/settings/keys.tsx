@@ -9,9 +9,9 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { kindWords } from '../../words/entries.ts'
 import { itself, keyWords as words, needsClover, spelled, together, ways } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
-import { access, lookWhoAsks } from '../join/asking.ts'
+import { lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
-import { ask } from './keep.ts'
+import { ask, useRights } from './keep.ts'
 import { Fitted, Kept, Line, useLasting } from './line.tsx'
 import { TakeOff } from './person.tsx'
 import { fresh, home, inSteps, Steps, thingOf } from './steps.tsx'
@@ -72,8 +72,9 @@ const usedSay = (one: PhoneInList) => (isBegun(one) ? words.begun : one.seen ===
 function Old({ of }: { of: string }) {
   const one = useLasting(keys.value.find((is) => is.phone === Number(of)))
   const [steps, setSteps] = useState(false)
+  const line = `phone${of}`
+  const [may, change] = useRights(line, one ? [one] : [])
   if (!one) return null
-  const line = `phone${one.phone}`
   if (steps) {
     return (
       <Sheet title={one.name} kind="settings">
@@ -87,7 +88,7 @@ function Old({ of }: { of: string }) {
       {inSteps(one.name) && <button class="quiet" onClick={() => setSteps(true)}>{stepWords.again}</button>}
       <p class="aside">{reached.value ? itself : needsClover}</p>
       <fieldset class="needs" disabled={!reached.value}>
-        <Can may={one.may ?? []} onChange={(may) => void ask(line, async () => { access.value = await clover.api.changePhone(one.phone, { may }) })} />
+        <Can may={may} onChange={(may) => change({ may })} />
         <Kept of={line} />
         <TakeOff phone={one} name={one.name} button={words.off} />
       </fieldset>

@@ -102,7 +102,7 @@ describe('Settings', { concurrency: 4 }, () => {
     const name = sheet(page).getByRole('textbox', { name: 'Baby’s name' })
     await name.fill('Wren Rose')
     await name.press('Enter')
-    await says(page, 'Saved')
+    await sheet(page).locator('.went.done').waitFor()
     assert.equal((await kept(page, 'child')).name, 'Wren Rose')
     await page.evaluate(() => (window.demo as Demo).fault('refused'))
     await name.fill('Rose')
@@ -110,7 +110,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await says(page, /^Not saved\./)
     assert.equal(await name.inputValue(), 'Wren Rose')
     await tap(page, 'Try again')
-    await says(page, 'Saved')
+    await sheet(page).locator('.went.done').waitFor()
     assert.deepEqual([await name.inputValue(), (await kept(page, 'child')).name], ['Rose', 'Rose'])
   }))
 
@@ -340,6 +340,98 @@ describe('Settings', { concurrency: 4 }, () => {
   test('Clover’s Wi-Fi page says that whoever is on it could read along', () => visit(phone, async (page) => {
     await open(page, 'wifi')
     await says(page, /without encryption, so anyone who has the password could read them\./)
+  }))
+
+  // Whoever asked for more time has two places on Clover's list, and the old one stays first.
+  test('a person’s page is about the phone that has access, and a change is for all of theirs', () => visit(phone, async (page) => {
+    await open(page, 'settings')
+    await page.evaluate(() => {
+      const { home } = window.demo as Demo
+      const old = home.phones.places.find((one) => one.phone === 3)!
+      Object.assign(old, { ends: home.utc - 3600, seen: home.utc - 600, may: ['diaper'] })
+      for (const add of [5, 6]) home.phones.add({ phone: add, person: 3, role: 'helper', in: true, name: 'Jo', may: ['breast', 'bottle', 'tube', 'diaper', 'sleep'], ends: home.utc + 57000, seen: null })
+      home.tell('access')
+    })
+    const may = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.person === 3).map((one) => (one.may ?? []).toSorted().join(' ')))
+    await go(page, 'settings/people')
+    await sheet(page).getByRole('button', { name: /^Jo .*Access until/ }).waitFor()
+    await go(page, 'settings/person/3')
+    assert.equal(await sheet(page).getByText('Access ended').count(), 1) // Only the old phone's own line
+    await sheet(page).locator('.chips label', { hasText: 'Feeds and bottles' }).tap()
+    await sheet(page).locator('.went.done').waitFor()
+    assert.deepEqual(await may(), ['diaper', 'diaper sleep', 'diaper sleep'])
+  }))
+
+  test('two quick changes to what somebody can log both stay', () => visit(phone, async (page) => {
+    await open(page, 'settings/person/3')
+    await page.evaluate(() => {
+      const { api } = (window.demo as Demo).clover
+      const was = api.changePhone.bind(api)
+      let n = 0
+      // The first answer takes longer than the second one.
+      api.changePhone = async (...all) => {
+        await new Promise((done) => setTimeout(done, n++ ? 50 : 500))
+        return was(...all)
+      }
+    })
+    const ticked = () => sheet(page).locator('.chips label:has(:checked)').allInnerTexts()
+    const tick = (name: string) => sheet(page).locator('.chips label', { hasText: new RegExp(`^${name}$`) }).tap()
+    const before = await ticked()
+    const both = before.filter((one) => one !== 'Feeds and bottles' && one !== 'Sleep')
+    assert.equal(both.length, before.length - 2)
+    await tick('Feeds and bottles')
+    await tick('Sleep')
+    assert.deepEqual(await ticked(), both)
+    await page.waitForTimeout(1200)
+    assert.deepEqual(await ticked(), both)
+    const may = await page.evaluate(() => (window.demo as Demo).home.phones.places.find((one) => one.phone === 3)!.may!)
+    assert.deepEqual(may.filter((one) => ['breast', 'bottle', 'tube', 'sleep'].includes(one)), [])
+  }))
+
+  test('a helper’s code that has run out doesn’t read like one that nobody has used yet', () => visit(phone, async (page) => {
+    await open(page, 'settings')
+    await page.evaluate(() => {
+      const { home } = window.demo as Demo
+      const old = home.phones.places.find((one) => one.phone === 3)!
+      Object.assign(old, { in: false, ends: null, seen: null, code: { digits: '11112222', until: home.utc - 60 } })
+      home.tell('access')
+    })
+    await go(page, 'settings/people')
+    await sheet(page).getByRole('button', { name: 'Jo Code expired' }).waitFor()
+    await go(page, 'settings/person/3')
+    await says(page, 'The code has expired. Create a new one below.')
+    await says(page, 'Expired')
+  }))
+
+  test('nobody gets in whose two words weren’t on the screen', () => visit(phone, async (page) => {
+    const asks = (name: string) => page.evaluate((name) => void (window.demo as Demo).home.ask(name), name)
+    const move = (seconds: number) => page.evaluate((seconds) => (window.demo as Demo).move(seconds), seconds)
+    const approve = sheet(page).getByRole('button', { name: 'Approve', exact: true })
+    // While a parent invites a helper, somebody else asks. The page stays what it is.
+    await open(page, 'join/helper')
+    await sheet(page).getByRole('textbox').fill('Maria')
+    await asks('Sam')
+    const sam = sheet(page).getByRole('button', { name: 'Show Sam’s request for access' })
+    await sam.waitFor()
+    await sheet(page).getByRole('button', { name: 'Create code' }).waitFor()
+    assert.equal(await approve.count(), 0)
+    await sam.tap()
+    await says(page, 'Approve if the other phone shows the same two words')
+    assert.equal(await sheet(page).locator('.same').count(), 1)
+    await tap(page, 'Decline')
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'))
+    // Kim's request runs out while the parent chooses what Jo can do. Lark, who asked later, isn't Jo.
+    await asks('Kim')
+    await move(400)
+    await asks('Lark')
+    await go(page, 'join')
+    await says(page, 'Kim asks for access')
+    await tap(page, /^Jo/)
+    await says(page, 'Approve Jo as a helper')
+    await move(230)
+    await page.evaluate(() => (window.demo as Demo).home.tell('access'))
+    await sheet(page).getByRole('button', { name: 'Show Lark’s request for access' }).waitFor()
+    assert.equal(await approve.count(), 0)
   }))
 
   test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {

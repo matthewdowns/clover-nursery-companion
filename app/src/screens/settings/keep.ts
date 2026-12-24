@@ -1,10 +1,12 @@
 // How a change is kept. What the family shares can wait on this phone until Clover is back. Clover's own settings, and
 // who may come in, need Clover itself. `line` is the place on the page that says how it went.
 import { computed, effect, signal } from '@preact/signals'
-import { ApiError, membersOf, type Members, type Outcome, type Settings, type SingleKind } from '../../core/index.ts'
+import { useRef, useState } from 'preact/hooks'
+import { ApiError, membersOf, type Members, type Outcome, type PhoneInList, type Settings, type SingleKind } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { cant } from '../../words/settings.ts'
 import { refused } from '../../words/trouble.ts'
+import { access } from '../join/asking.ts'
 
 interface Last {
   line: string
@@ -91,6 +93,19 @@ export async function ask(line: string, work: () => Promise<unknown>): Promise<b
     void clover.sync.poke('hello', 'settings')
     return false
   }
+}
+
+// What these phones or this key may do, as it was last asked for. The next change is worked out from that, because Clover's
+// answer to the one before may still be on its way. They're sent one after the other, and to all of them.
+export function useRights(line: string, them: readonly PhoneInList[]) {
+  const [asked, setAsked] = useState<string[]>()
+  const last = useRef<Promise<unknown>>(Promise.resolve())
+  const change = (some: { may?: string[]; ends?: number | null }) => {
+    if (some.may) setAsked(some.may)
+    const send = () => ask(line, async () => { for (const { phone } of them) access.value = await clover.api.changePhone(phone, some) })
+    const mine: Promise<unknown> = (last.current = last.current.then(send, send).finally(() => { if (last.current === mine) setAsked(undefined) }))
+  }
+  return [asked ?? them[0]?.may ?? [], change] as const
 }
 
 const wish = signal<Partial<Settings>>({})
