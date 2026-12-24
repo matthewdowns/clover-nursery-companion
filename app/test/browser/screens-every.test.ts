@@ -64,7 +64,7 @@ test('a main button that can’t act yet says why, also while the Clover box is 
     for (const offline of [false, true]) {
       if (offline && state !== 'usual') continue
       await page.evaluate(async (on) => { const demo = window.demo as Demo; await demo.ready; if (on) await demo.away(true) }, offline)
-      for (const address of [...addresses, ...(state === 'usual' ? ['settings/key/siri', 'settings/key/other', 'first', 'visit', 'doctor/after', 'join/helper', 'startover'] : [])]) {
+      for (const address of [...addresses, ...(state === 'usual' ? ['settings/key/siri', 'settings/key/other', 'first', 'visit', 'doctor/after', 'join/helper', 'startover', 'settings/own'] : [])]) {
         await page.evaluate(open, address)
         await page.waitForTimeout(150)
         for (const one of await silent(page)) wrong.push(`${address} (${state}${offline ? ', offline' : ''}): ${one}`)
@@ -73,5 +73,5 @@ test('a main button that can’t act yet says why, also while the Clover box is 
     }
   }
   assert.ok(!wrong.length, [...new Set(wrong)].join('\n'))
-  for (const why of ['Write something first', 'Write the letter first', 'Type an amount first', 'Type a number first', 'Add a food first', 'Type the temperature first', 'The Clover box is offline']) assert.ok(seen.has(why), `${why}: ${[...seen].join(', ')}`)
+  for (const why of ['Write something first', 'Write the letter first', 'Type an amount first', 'Type a number first', 'Add a food first', 'Type the temperature first', 'The Clover box is offline', 'Type a name first', 'Choose the birth date first', 'Type the helper’s name first']) assert.ok(seen.has(why), `${why}: ${[...seen].join(', ')}`)
 }))

@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Details } from '../../core/index.ts'
 import { clover } from '../../state.ts'
-import { Choice, Field } from '../../ui/kit.tsx'
+import { Choice, Field, Main } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -29,20 +29,15 @@ function NewOne() {
   const [how, setHow] = useState<How>('tap')
   const [name, setName] = useState('')
   const [unit, setUnit] = useState('')
-  const [lacks, setLacks] = useState('')
-  const typing = (set: (is: string) => void) => (is: string) => { set(is.trim()); setLacks('') }
+  const typing = (set: (is: string) => void) => (is: string) => set(is.trim())
   const save = async () => {
-    const [what, field] = !name ? [words.nameFirst, '.fitted'] : how === 'number' && !unit ? [words.unitFirst, '.body .field'] : ['', '']
-    setLacks(what)
-    if (what) return document.querySelector<HTMLElement>(`.sheet.settings ${field} input`)!.focus()
     const done = await make('off', { name, ...(how === 'timer' ? { timed: true } : how === 'number' ? { unit } : {}) })
     if (done.ok) shut()
   }
   return (
-    <Sheet title={<Fitted name={words.name} hint={words.hint} value="" first onType={typing(setName)} onSave={none} />} kind="settings" foot={<button class="wide chief" onClick={() => void save()}>{words.save}</button>}>
+    <Sheet title={<Fitted name={words.name} hint={words.hint} value="" first onType={typing(setName)} onSave={none} />} kind="settings" foot={<Main lacks={!name ? words.nameFirst : how === 'number' && !unit && words.unitFirst} onClick={save}>{words.save}</Main>}>
       <p class="aside">{words.add}</p>
       <What how={how} onPick={setHow}><Field name={words.unit} value="" most={20} hint={words.such} onType={typing(setUnit)} onSave={none} /></What>
-      <p class="aside" role="status">{lacks}</p>
       <Kept of="off" />
     </Sheet>
   )

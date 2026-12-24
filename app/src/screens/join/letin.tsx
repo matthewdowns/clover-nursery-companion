@@ -6,7 +6,7 @@ import { lineAt } from '../../day/line.ts'
 import { address, clover, flowers, items, local, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
-import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
+import { Choice, Field, Group, Main, Row } from '../../ui/kit.tsx'
 import { drawn } from '../../ui/qr.ts'
 import { rest } from '../../ui/press.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
@@ -161,10 +161,6 @@ export function LetIn({ id }: { id: string }) {
   }
   const makeCode = () => act(async () => {
     const name = wish.name.trim()
-    if (!name) {
-      setNote(words.helpersFirst)
-      return document.querySelector<HTMLElement>('.letin .field input')!.focus()
-    }
     const is = people.value.find((one) => sameName(one.name, name) && helps(one))
     const has = rights()
     const it = { name, at: now.value, ends: has.ends, ...(await clover.invite({ name: phoneName(name), person: is?.number ?? (await someoneNew(name)), ...has })) }
@@ -185,7 +181,7 @@ export function LetIn({ id }: { id: string }) {
     return <Sheet title={title} kind="letin" foot={foot}><Page key={page}>{children}</Page></Sheet>
   }
   const say = (usual: string) => <p class="aside" role="status">{note || unbroken(usual)}</p>
-  const main = (name: string, onClick: () => void) => <button class="wide chief" aria-busy={busy} onClick={onClick}>{name}</button>
+  const main = (name: string, onClick: () => void, lacks?: string | false) => <Main lacks={lacks} busy={busy} onClick={onClick}>{name}</Main>
   const goBack = <button class="quiet" onClick={() => { restFoot(); begin() }}>{words.back}</button>
   const asksToo = next && (
     <button class="wide" onClick={() => { begin(); setMade(undefined); setAbout(next.request) }}>{words.showAsk(next.name)}</button>
@@ -207,7 +203,7 @@ export function LetIn({ id }: { id: string }) {
   if (helper === 'invited' || (helper && request)) {
     const name = helper === 'asked' && request ? who?.name ?? request.name : undefined
     return show('helper', name ? words.asHelper(name) : words.invite, <><Rights wish={wish} onChange={setWish} name={name} />{say('')}</>,
-      <>{asksToo}{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
+      <>{asksToo}{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode(), !wish.name.trim() && words.helpersFirst)}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
     const title = whose ? words.letInFor(whose.name) : words.letSomeoneIn

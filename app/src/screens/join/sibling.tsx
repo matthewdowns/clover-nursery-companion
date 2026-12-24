@@ -4,7 +4,7 @@ import { addChild, changeChild, nameOfChild } from '../../children.ts'
 import { longestMark } from '../../core/index.ts'
 import { alike, closeTo } from '../../day/children.ts'
 import { children, now } from '../../state.ts'
-import { Choice, Field } from '../../ui/kit.tsx'
+import { Choice, Field, Main } from '../../ui/kit.tsx'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/children.ts'
@@ -18,22 +18,19 @@ export function Sibling() {
   // A twin whom nobody wrote down yet has the same day as the other one.
   const [born, setBorn] = useState(() => children.value.find((one) => closeTo(one.born, today))?.born ?? '')
   const [due, setDue] = useState('')
-  const [asks, setAsks] = useState(false)
   const save = () => {
-    if (is === 'here' && !born) return setAsks(true)
     void addChild({ name: name.trim(), born: is === 'here' ? born : null, due: is === 'here' ? null : due || null })
     if (is === 'here' && children.value.some((one) => closeTo(one.born, born))) swap('marks')
     else shut()
   }
   const day = is === 'here' ? born : due
   return (
-    <Sheet title={words.another} kind="birth" foot={<button class="wide chief" onClick={save}>{words.addThem(name.trim())}</button>}>
+    <Sheet title={words.another} kind="birth" foot={<Main lacks={is === 'here' && !born && words.noDayYet} onClick={save}>{words.addThem(name.trim())}</Main>}>
       <Choice options={[{ value: 'here', name: words.theyAre.here }, { value: 'waiting', name: words.theyAre.waiting }]} value={is} onChange={setIs} />
       <div class="announced">
         <Name hint={words.nameIs} value={name} onType={setName} />
         <p>{is === 'here' ? bornWord : dueWord} <Calendar key={is} kind={`blank ${day ? '' : 'none'}`} value={day} onPick={is === 'here' ? setBorn : setDue} {...(is === 'here' ? { most: today } : { least: today })}>{day ? dayInWords(day) : whatDay}</Calendar></p>
       </div>
-      <p class="aside" role="status">{asks && is === 'here' && !born ? words.noDayYet : ''}</p>
     </Sheet>
   )
 }

@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks'
 import { readLength, readWeight, utcOf, type Child, type Read } from '../../core/index.ts'
 import { child, childIn, children, clover, local, now, wall } from '../../state.ts'
 import { shut, swap } from '../../ui/route.ts'
+import { Main } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { noDayYet } from '../../words/children.ts'
 import * as words from '../../words/join.ts'
@@ -42,7 +43,6 @@ function BirthCard({ is }: { is: Child | undefined }) {
     setNote('')
   }
   const save = () => {
-    if (!day) return setNote(noDayYet)
     const [grams, long] = [readWeight(units, pounds, ounces), readLength(length, units)]
     const wrong = (read: Read) => 'why' in read && read.why !== 'empty'
     if (at(minutes ?? 0) > now.value) return setNote(words.toCome(day > today ? 'date' : 'time'))
@@ -58,7 +58,7 @@ function BirthCard({ is }: { is: Child | undefined }) {
     else shut()
   }
   return (
-    <Sheet title={is?.born ? words.birth : words.hasCome(is?.name ?? '')} kind="birth" foot={<button class="wide chief" onClick={save}>{words.keep}</button>}>
+    <Sheet title={is?.born ? words.birth : words.hasCome(is?.name ?? '')} kind="birth" foot={<Main lacks={!day && noDayYet} onClick={save}>{words.keep}</Main>}>
       <div class="announced">
         <Name hint={words.babysName} value={name} onType={setName} />
         <p>{words.born} <Calendar kind={`blank ${day ? '' : 'none'}`} value={day} onPick={pick} most={today}>{!day ? words.whatDay : day === today ? words.theirDay.today : day === before ? words.theirDay.yesterday : dayInWords(day)}</Calendar></p>
