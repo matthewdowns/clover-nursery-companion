@@ -54,6 +54,7 @@ export function NoteSheet() {
       <InView />
       <div class={paper(words)}><Field name={note.title} value={words} hint={note.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
+      {!may.value && <p class="aside">{note.asks}</p>}
       <p class="aside">{note.seen((may.value ? contacts.value.parents : known.value ? others.value : []).flatMap(({ name }) => name || []))}</p>
     </Sheet>
   )
