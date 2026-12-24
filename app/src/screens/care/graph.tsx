@@ -138,7 +138,7 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
       </svg>
       {onChoose && spots.length > 1 && (
         <input
-          type="range" min={0} max={spots.length - 1} value={spots.indexOf(picked)} aria-label={sizeWords[measure]} aria-valuetext={readPoint(picked, measure, child.value?.born, local.value)}
+          type="range" min={0} max={spots.length - 1} value={spots.indexOf(picked)} aria-label={sizeWords[measure]} aria-valuetext={readPoint(picked, measure, child.value, local.value)}
           onInput={(e) => onChoose(spots[Number(e.currentTarget.value)]!.id)}
         />
       )}

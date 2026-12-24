@@ -43,7 +43,7 @@ function Shown() {
       {one ? (
         <div class="size" aria-live="polite">
           <p class="big">{words.sizeOf(one.value, measure, local.value).split(' ').map((piece, i) => (i % 2 ? <small key={i}>{piece} </small> : <b key={i}>{piece}</b>))}</p>
-          <p>{words.pointWords(one, born, local.value)}</p>
+          <p>{words.pointWords(one, child.value, local.value)}</p>
           {one.percentile && <p>{words.percentileSaid(one.percentile)}</p>}
         </div>
       ) : <p class="nothing">{words.noneYet[measure]}</p>}

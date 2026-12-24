@@ -3,7 +3,7 @@ import { fixedZone, type Card, type Child, type Entry, type Kind, type SaveState
 import { sleepCard } from './health.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
 import { details, lower, title } from './entries.ts'
-import { age, ago, clockTime, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
+import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
 import { feedSentence, ready, sleepSentence, type Here, type Say } from './today.ts'
 
 export const greeting = (name: string) => (name ? `Hello, ${name}.` : 'Hello.')
@@ -86,11 +86,12 @@ export const otherName = 'Another number'
 export const phoneWords = (phone: string) => phone.replace(/ (?=\S+$)/, '\u00a0')
 
 // What a doctor asks first
-export function about({ name, born }: Child, now: number, local: Local): string {
+export function about({ name, born, due }: Child, now: number, local: Local): string {
   const is = born && age(born, now, local)
   if (!is) return ''
+  const corrected = correctedAge(born, due, now, local)
   const day = fullDate(Date.parse(`${born}T12:00Z`) / 1000, { ...local, zone: fixedZone(0) }).replace(' ', '\u00a0')
-  return `${name || 'The baby'} ${/^\d/.test(is) ? `is ${is} old, born on ${day}` : `was born today, ${day}`}.`
+  return `${name || 'The baby'} ${/^\d/.test(is) ? `is ${is} old${corrected && ` ${corrected}`}, born on ${day}` : `was born today, ${day}`}.`
 }
 
 // ---- Medicine ----

@@ -7,8 +7,9 @@ import { american, metric } from '../../src/core/units.ts'
 import { heightAt } from '../../src/screens/room/curve.ts'
 import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../../src/screens/room/light.ts'
 import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
+import { feelForWarmth } from '../../src/words/health.ts'
 import {
-  airNow, airSay, bandSay, changedAt, figure, lampSay, limitSay, markSay, neither, readingSay, sinceSay, stretchSay, timeSay, toCheck,
+  airNow, airSay, bandSay, changedAt, figure, lampSay, limitSay, markSay, neither, readingSay, sinceSay, stretchSay, timeSay,
 } from '../../src/words/room.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -77,9 +78,9 @@ test('words around the picture', () => {
   assert.equal(bandSay('temperatureC', band, uk), 'You like 20 to 22.2\u00a0°C')
   assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
   assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')
-  assert.equal(toCheck(['Wren']), 'To check Wren, feel their chest or the back of their neck.')
-  assert.equal(toCheck(['Wren', 'Baby B']), 'To check Wren or Baby B, feel their chest or the back of their neck.')
-  assert.equal(toCheck(['']), 'To check the baby, feel their chest or the back of their neck.')
+  assert.equal(feelForWarmth(['Wren']).lead, 'To check Wren, feel their chest or the back of their neck.')
+  assert.equal(feelForWarmth(['Wren', 'Baby B']).lead, 'To check Wren or Baby B, feel their chest or the back of their neck.')
+  assert.equal(feelForWarmth(['']).lead, 'To check the baby, feel their chest or the back of their neck.')
   assert.equal(changedAt(now, us), 'Something in the air changed at 3:00 pm. Paint, cleaning or cooking can do that.')
   assert.equal(readingSay('2:26 am', undefined), 'No reading, 2:26 am')
   assert.deepEqual([sinceSay(now, 'day', us), sinceSay(now, 'week', us)], ['Since 3:00 pm', 'Since Tue'])

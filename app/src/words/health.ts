@@ -256,7 +256,8 @@ export const sleepyFeed = (country: Country, name: string): Told =>
     : told('Bed is less risky than the couch or armchair, and the crib is safest.', [us.sleepPolicy, us.safeSleep])
 
 // In the room, where a number on the wall could look like the baby's own
-export const feelForWarmth = (name: string): Told => told(`To check ${who(name)}, feel their chest or the back of their neck.`, [uk.safeSleep])
+export const feelForWarmth = (names: readonly string[]): Told =>
+  told(`To check ${names.filter(Boolean).join(' or ') || 'the baby'}, feel their chest or the back of their neck.`, [uk.safeSleep])
 
 // ---- This is hard right now ----
 

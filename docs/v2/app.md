@@ -762,7 +762,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every phone. Logging still works.
 
-Ages read "10 weeks (6 weeks corrected)" until 2 years, when there's a due date.
+For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: on the page for the doctor, in Growth, and with the numbers a helper may need.
 
 ## Signature moments
 

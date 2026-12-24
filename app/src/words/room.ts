@@ -65,7 +65,6 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
 }
 
 export const changedAt = (utc: number, local: Local) => `Something in the air changed at ${clockTime(utc, local)}. Paint, cleaning or cooking can do that.`
-export const toCheck = (names: readonly string[]) => `To check ${names.filter(Boolean).join(' or ') || 'the baby'}, feel their chest or the back of their neck.`
 export const notDetected = 'Clover doesn’t detect carbon monoxide, smoke or gas. Keep your alarms.'
 
 export function bandSay(measure: Measure, [low, high]: Band, local: Local) {

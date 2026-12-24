@@ -34,7 +34,7 @@ const lines = (told: health.Told) => [told.lead, ...told.lines]
 const cards = (country: string | null): health.Told[] => [
   ...[0, 3, 6, 7].flatMap((months) => (['C', 'F'] as const).map((unit) => health.temperatureCard(country, months, 'Wren', unit))),
   health.medicineFoot(country, 'Wren'), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
-  health.sleepCard(country), health.earlyWeight(country), health.sleepyFeed(country, 'Wren'), health.feelForWarmth('Wren'),
+  health.sleepCard(country), health.earlyWeight(country), health.sleepyFeed(country, 'Wren'), health.feelForWarmth(['Wren']),
 ]
 const days = (country: string | null) => Array.from({ length: health.lastFirstDay + 1 }, (_, n) => n).flatMap((n) =>
   ways.flatMap((feeds) => [false, true].map((early) => health.whatToExpect(country, n, { name: 'Wren', feeds, early } as never))))

@@ -105,5 +105,8 @@ export const age = (born: string, utc: number, local: Local) => lived(ageAt(born
 export function correctedAge(born: string, due: string | null, utc: number, local: Local): string {
   if (!due || (Date.parse(due) - Date.parse(born)) / 1000 / DAY < 21 || ageAt(born, utc, local).months >= 24) return ''
   const corrected = ageAt(due, utc, local)
-  return corrected.days > 0 ? lived(corrected) : ''
+  return corrected.days > 0 ? `(${lived(corrected)} corrected)` : ''
 }
+// "10 weeks (6 weeks corrected)", wherever a doctor asks for it or a size is compared
+export const fullAge = ({ born, due }: { born: string; due: string | null }, utc: number, local: Local) =>
+  `${age(born, utc, local)} ${correctedAge(born, due, utc, local)}`.trim()

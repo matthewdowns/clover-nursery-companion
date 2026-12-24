@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { posixZone, utcOf } from '../../src/core/time.ts'
 import type { Details, Entry, Kind, Now } from '../../src/core/types.ts'
 import { drawnOf, landsBefore } from '../../src/day/drawn.ts'
-import { dayOfHours, daysBetween, hourOfDay, lineAt, wallDate } from '../../src/day/line.ts'
+import { daysBetween, lineAt, wallDate } from '../../src/day/line.ts'
 import {
   awakeSince, bothSides, countFeeds, during, endOf, lastMilk, lastOf, logOf, nextSide, nothing, otherSide, sideOf, type Log,
 } from '../../src/day/log.ts'
@@ -64,8 +64,6 @@ test('days are counted by the calendar on the wall, not by 24 hours', () => {
   assert.equal(days('2026-11-01T00:00-04:00', '2026-11-01T23:30-05:00'), 0) // 24 and a half
   assert.equal(days('2026-12-22T23:30Z', '2026-12-23T00:30Z', london), 1)
   assert.equal(days('2026-12-22T23:30Z', '2026-12-23T00:30Z', newYork), 0)
-  assert.deepEqual([-24, -0.5, 0, 23.75, 24].map(dayOfHours), [-1, -1, 0, 0, 1])
-  assert.deepEqual([-24, -0.5, 0, 23.75, 24].map(hourOfDay), [0, 23.5, 0, 23.75, 0])
   assert.equal(wallDate(at('2026-12-22T23:30-05:00'), newYork).toISOString(), '2026-12-22T23:30:00.000Z')
 })
 

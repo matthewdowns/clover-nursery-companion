@@ -17,7 +17,7 @@ import { meanwhile } from '../../src/words/news.ts'
 import { receiptSay, type Did, type Done } from '../../src/words/receipt.ts'
 import { goingOn, sameQuestion, stillQuestion } from '../../src/words/slot.ts'
 import {
-  age, ago, clock, clockTime, correctedAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
+  age, ago, clock, clockTime, correctedAge, fullAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
   diaperTile, otherTile, feedSay, feedSentence, lookingBack, mainName, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
@@ -119,13 +119,15 @@ test('an age is in days, then weeks, months and years, also for a birthday that 
 
 test('a baby born early also has an age from the due date, until two years', () => {
   const corrected = (due: string | null, today: string) => correctedAge('2026-10-06', due, at(`${today}T12:00Z`), uk)
-  assert.equal(corrected('2026-11-03', '2026-12-22'), '7 weeks')
-  assert.equal(corrected('2026-10-27', '2026-12-22'), '8 weeks') // Three weeks early
+  assert.equal(corrected('2026-11-03', '2026-12-22'), '(7 weeks corrected)')
+  assert.equal(corrected('2026-10-27', '2026-12-22'), '(8 weeks corrected)') // Three weeks early
   assert.equal(corrected('2026-10-26', '2026-12-22'), '')
   assert.equal(corrected('2026-09-30', '2026-12-22'), '')
   assert.equal(corrected(null, '2026-12-22'), '')
-  assert.deepEqual(['2026-11-02', '2026-11-03', '2026-11-04'].map((today) => corrected('2026-11-03', today)), ['', '', '1 day'])
-  assert.deepEqual(['2028-10-05', '2028-10-06'].map((today) => corrected('2026-11-03', today)), ['23 months', ''])
+  assert.deepEqual(['2026-11-02', '2026-11-03', '2026-11-04'].map((today) => corrected('2026-11-03', today)), ['', '', '(1 day corrected)'])
+  assert.deepEqual(['2028-10-05', '2028-10-06'].map((today) => corrected('2026-11-03', today)), ['(23 months corrected)', ''])
+  const full = (due: string | null) => fullAge({ born: '2026-10-06', due }, at('2026-12-22T12:00Z'), uk)
+  assert.deepEqual([full('2026-11-03'), full('2026-10-10'), full(null)], ['11 weeks (7 weeks corrected)', '11 weeks', '11 weeks'])
 })
 
 // ---- Entries ----

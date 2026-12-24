@@ -4,7 +4,8 @@ import { children, expecting, family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { asList, bandSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, toCheck, waking } from '../../words/room.ts'
+import { asList, bandSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
+import { feelForWarmth } from '../../words/health.ts'
 import { Graph } from './graph.tsx'
 import { ask, failed, pasts } from './history.ts'
 import { airSentence, heard, picked, pieceOf, range, reached, reading } from './reading.ts'
@@ -23,7 +24,7 @@ export function Air() {
   useEffect(() => {
     if (reached.value) void ask('day').then(() => ask('week')).then(() => (range.value === 'year' ? ask('year') : undefined))
   }, [reached.value, minute, range.value])
-  const check = toCheck(children.value.map((one) => one.name))
+  const check = feelForWarmth(children.value.map((one) => one.name)).lead
   const gone = !pasts.value[range.value] && (failed.value || !reached.value)
   return (
     <div class={`air ${reading.value === undefined ? '' : 'reading'}`}>

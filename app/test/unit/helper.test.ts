@@ -113,6 +113,7 @@ test('who the baby is, in one sentence for a doctor', () => {
   assert.equal(words('2026-10-05'), 'Wren is 11 weeks old, born on October 5, 2026.')
   assert.equal(words('2026-10-05', uk, ''), 'The baby is 11 weeks old, born on 5 October 2026.')
   assert.equal(words('2026-12-22'), 'Wren was born today, December 22, 2026.')
+  assert.equal(about({ ...child('2026-10-05'), due: '2026-11-02' }, now, us).replaceAll('\u00a0', ' '), 'Wren is 11 weeks old (7 weeks corrected), born on October 5, 2026.')
   for (let days = 0; days < 900; days += 7) fine(words(new Date((now - days * day) * 1000).toISOString().slice(0, 10)))
   assert.equal(words(''), '')
 })

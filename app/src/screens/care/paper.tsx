@@ -5,7 +5,7 @@ import { render } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
 import { child, local, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
-import { age } from '../../words/time.ts'
+import { fullAge } from '../../words/time.ts'
 import type { Fact, Facts } from './facts.ts'
 import { Numbers } from './visit.tsx'
 
@@ -36,13 +36,13 @@ const List = ({ title, all }: { title: string; all: readonly Fact[] }) => (
 )
 
 function Page({ facts, questions, since }: Props) {
-  const { born } = child.value ?? {}
+  const { born, due = null } = child.value ?? {}
   const each = Math.max(9, Math.min(17, 64 / questions.length)) // Millimetres, with room to write while there are few
   return (
     <article style={{ '--each': each }}>
       <header>
         <h1>{facts.name}</h1>
-        <p>{facts.born !== undefined && <>{words.bornOn(facts.born, local.value)}<br />{born && age(born, now.value, local.value)}</>}</p>
+        <p>{facts.born !== undefined && <>{words.bornOn(facts.born, local.value)}<br />{born && fullAge({ born, due }, now.value, local.value)}</>}</p>
       </header>
       {questions.length > 0 && <section class="ask"><h2>{words.questions}</h2><ol>{questions.map((one, i) => <li key={i}>{one}</li>)}</ol></section>}
       <Numbers {...facts} />

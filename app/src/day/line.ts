@@ -21,10 +21,6 @@ export function lineAt(now: number, zone: Zone): Line {
   }
 }
 
-// Which day an hour on the line is in: 0 is today, and -1 yesterday.
-export const dayOfHours = (hours: number) => Math.floor(hours / 24)
-export const hourOfDay = (hours: number) => ((hours % 24) + 24) % 24
-
 // The same day of the week and month as the wall shows, for writing a date with Intl in UTC
 export const wallDate = (utc: number, zone: Zone) => new Date((utc + zone.offsetAt(utc)) * 1000)
 
