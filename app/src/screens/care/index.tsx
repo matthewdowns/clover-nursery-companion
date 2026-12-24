@@ -3,6 +3,7 @@ import type { Sheets } from '../rest.ts'
 import { Expect } from './expect.tsx'
 import { Growth } from './growth.tsx'
 import { Hard } from './hard.tsx'
+import { Signs } from './signs.tsx'
 import { Sleepy } from './sleepy.tsx'
 import { Doctor } from './visit.tsx'
 import { Medicine } from './medicine.tsx'
@@ -16,4 +17,5 @@ export const careSheets: Sheets = {
   expect: Expect,
   hard: Hard,
   sleepy: Sleepy,
+  signs: Signs,
 }

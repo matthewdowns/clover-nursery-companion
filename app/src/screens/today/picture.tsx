@@ -1,15 +1,16 @@
 // Today's canvas, and the ways to look back in time on it
-import { computed } from '@preact/signals'
+import { computed, signal } from '@preact/signals'
 import { useRef } from 'preact/hooks'
 import { nameOfChild, numberInView, turnTo } from '../../children.ts'
 import { during } from '../../day/log.ts'
 import { ease, still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
-import { asleep, back, children, drawing, drawingOf, expecting, feeding, furthest, hereOf, hours as today, logFor, night, now, say, sentence } from '../../state.ts'
+import { asleep, back, children, drawing, drawingOf, expecting, feeding, furthest, hereOf, hours as today, logFor, look, night, now, say, sentence } from '../../state.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { press, release } from '../../ui/press.ts'
 import { behind } from '../../visit.ts'
 import { controls } from '../../words/controls.ts'
+import { pictureWords, type Mark } from '../../words/looks.ts'
 import { lookBackOf } from '../../words/shelf.ts'
 import { empty } from './slot.tsx'
 
@@ -44,6 +45,24 @@ export function floorOf(page: HTMLElement) {
 // A running feed breathes, unless it's night or the phone asks for stillness.
 export const breathes = () => !night.value && !still()
 export const breathAt = (time: number) => 0.5 - 0.5 * Math.cos((time / 3600) * Math.PI * 2)
+
+// Whoever touches the picture gets to know what's in it.
+const touched = signal(false)
+let untouched: ReturnType<typeof setTimeout>
+const lookAtIt = (still = false) => {
+  clearTimeout(untouched)
+  touched.value = true
+  if (!still) untouched = setTimeout(() => { touched.value = false }, 3600)
+}
+const marks: Record<Mark, string> = {
+  up: 'M1 12.5C5 12.5 5 4 8 4s3 8.5 7 8.5', down: 'M1 4C5 4 5 12.5 8 12.5S11 4 15 4', dot: 'M8 4.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8',
+  petal: 'M8 15C3.5 11 3.5 4.5 8 1c4.5 3.5 4.5 10 0 14', arc: 'M2 12.5a7 7 0 0 1 12 0', bar: 'M2 4.5h12v7H2z', line: 'M8 2.5v11',
+}
+export const Key = () => (
+  <p class={`key ${touched.value && !expecting.value ? 'on' : ''}`} aria-hidden="true">
+    {pictureWords[look.value].marks.map(([mark, words]) => <span key={mark}><svg viewBox="0 0 16 16" data-mark={mark}><path d={marks[mark]} /></svg>{words}</span>)}
+  </p>
+)
 
 // Moves the view there. Anything else that moves it wins.
 let moving = 0
@@ -85,6 +104,7 @@ export function LookBack({ hours, near, number, children }: Ways) {
   const down = (e: PointerEvent) => {
     if (held.current || e.button) return
     if (number) turnTo(number)
+    lookAtIt(true)
     cancelAnimationFrame(moving)
     // A tap on the words is about what they say.
     const words = (e.currentTarget as Element).parentElement!.querySelector<HTMLElement>('.opens')
@@ -111,6 +131,7 @@ export function LookBack({ hours, near, number, children }: Ways) {
     const one = held.current
     if (one?.id !== e.pointerId) return
     held.current = undefined
+    lookAtIt()
     const tapped = one.moved <= 6 && e.type === 'pointerup'
     if (one.words) release(one.words, tapped)
     if (tapped && one.words) {
@@ -120,13 +141,15 @@ export function LookBack({ hours, near, number, children }: Ways) {
     const box = (e.currentTarget as Element).getBoundingClientRect()
     const t = tapped ? near(e.clientX - box.left, e.clientY - box.top) : undefined
     if (t !== undefined && t <= today.value) glide(clamp(today.value - t, 0, furthest), 520, 0, () => home(2800))
-    else home()
+    // Where a finger let go, there's time to read it and to open the entry.
+    else home(back.value > 0.01 && back.value <= furthest ? 2400 : 0)
   }
   const key = (e: KeyboardEvent) => {
     const step = { ArrowLeft: 0.25, ArrowDown: 0.25, ArrowRight: -0.25, ArrowUp: -0.25, PageDown: 1, PageUp: -1, Home: Infinity, End: -Infinity, Escape: -Infinity }[e.key]
     if (step === undefined) return
     e.preventDefault()
     if (number) turnTo(number)
+    lookAtIt()
     cancelAnimationFrame(moving)
     back.value = clamp(back.value + step, 0, furthest)
   }

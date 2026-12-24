@@ -12,7 +12,7 @@ export function CallDoctor({ alone = false }: { alone?: boolean }) {
   const { doctor, outOfHours } = contactsOf(clover.single('contacts'))
   return (
     <>
-      {doctor?.phone ? <Call name={callDoctor} number={doctor.phone} note={doctor.phone} /> : <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
+      {doctor?.phone ? <Call name={callDoctor} number={doctor.phone} note={doctor.phone} /> : clover.state.value.you?.role === 'parent' && <button class="wide" onClick={() => open('settings/contacts')}>{addDoctor}</button>}
       {outOfHours?.phone && !alone && <Call name={callOutOfHours} number={outOfHours.phone} note={[outOfHours.name, outOfHours.phone].filter(Boolean).join(', ')} />}
     </>
   )
@@ -48,16 +48,17 @@ interface Props {
   told: Told
   title?: string
   doctor?: boolean // With the family's own number
+  list?: boolean // Of signs, where one is enough
   children?: ComponentChildren
 }
 // Where the first sentence stands somewhere else already, whoever there is to call comes first.
-export function HealthCard({ told: { lead, lines, calls, from }, title, doctor = false, children }: Props) {
+export function HealthCard({ told: { lead, lines, calls, from }, title, doctor = false, list = false, children }: Props) {
   const all = (doctor || calls.length > 0) && <div class="calls">{calls.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
   return (
     <section class="health">
       {title && <h3>{title}</h3>}
       {lead ? <p class="lead">{lead}</p> : all}
-      {lines.map((one) => <p key={one}>{one}</p>)}
+      {list && lines.length > 0 ? <ul class="any">{lines.map((one) => <li key={one}>{one}</li>)}</ul> : lines.map((one) => <p key={one}>{one}</p>)}
       {children}
       {lead && all}
       <From from={from} />

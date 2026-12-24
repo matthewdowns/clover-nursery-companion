@@ -6,3 +6,11 @@ export const lookWords: Record<LookName, { name: string; note: string }> = {
   bloom: { name: 'Bloom', note: 'The day as a clock face. Each petal is a feed.' },
   blocks: { name: 'Blocks', note: 'Large tiles and large text' },
 }
+
+// What Today's picture shows. It stands over the picture while a finger is on it, and is a note the first time.
+export type Mark = 'up' | 'down' | 'dot' | 'petal' | 'arc' | 'bar' | 'line'
+export const pictureWords: Record<LookName, { marks: readonly (readonly [Mark, string])[]; note: string }> = {
+  hills: { marks: [['up', 'Awake'], ['down', 'Asleep'], ['dot', 'Feed']], note: 'The hills show the last 24 hours: high is awake, low is asleep, lights are feeds' },
+  bloom: { marks: [['petal', 'Feed'], ['arc', 'Sleep'], ['dot', 'Diaper']], note: 'The flower shows the last 12 hours: petals are feeds, arcs are sleep, dots are diapers' },
+  blocks: { marks: [['bar', 'Sleep'], ['line', 'Feed']], note: 'The strip shows the last 24 hours: bars are sleep, lines are feeds' },
+}

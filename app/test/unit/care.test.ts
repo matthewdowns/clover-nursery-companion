@@ -34,6 +34,7 @@ const lines = (told: health.Told) => [told.lead, ...told.lines]
 const cards = (country: string | null): health.Told[] => [
   ...[0, 3, 6, 7].flatMap((months) => (['C', 'F'] as const).map((unit) => health.temperatureCard(country, months, 'Wren', unit))),
   health.medicineFoot(country, 'Wren'), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
+  ...health.emergencySigns(country), ...health.newbornSigns(country, 0),
   health.sleepCard(country), health.earlyWeight(country), health.sleepyFeed(country, 'Wren'), health.feelForWarmth(['Wren']),
 ]
 const days = (country: string | null) => Array.from({ length: health.lastFirstDay + 1 }, (_, n) => n).flatMap((n) =>
@@ -53,6 +54,15 @@ test('every health text says whose words they are, with a page to read and the d
     }
     if (country !== 'FR' && country !== null) for (const one of cards(country)) assert.ok(one.from.length, one.lead)
   }
+})
+
+test('when to call goes by what there is to do: an ambulance first, and the signs of a newborn up to 12 weeks', () => {
+  const leads = (country: string | null, months: number) => [...health.emergencySigns(country), ...health.newbornSigns(country, months)].map((one) => plain(one.lead))
+  assert.deepEqual(leads('US', 2), ['Call 911 for any of these:', 'Go to the ER for any of these:', 'Call the doctor right away for any of these:'])
+  assert.deepEqual(leads('US', 3), ['Call 911 for any of these:'])
+  assert.deepEqual(leads('GB', 0), ['Call 999 or go to A&E for any of these:', 'If you’re worried about any symptom, or don’t know what to do: call 111.'])
+  // Where nobody has said which country it is, there's no number that could be the wrong one.
+  for (const country of ['FR', null]) for (const one of [...health.emergencySigns(country), ...health.newbornSigns(country, 0)]) assert.doesNotMatch(lines(one).join(), /\d{3}/)
 })
 
 test('no health text has a hole in it, shouts, or promises that a baby is well', () => {

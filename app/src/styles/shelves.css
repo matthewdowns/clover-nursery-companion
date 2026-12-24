@@ -14,8 +14,9 @@
 .shelf { container: shelf / inline-size; font-size: calc(16 * var(--px)); padding: 0 7px 7px; border-radius: 32px; background: var(--tile); color: var(--tile-ink); }
 .shelf .byname { flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: .42em; padding: 4px 34px 3px 11px; border-radius: 26px; }
 .shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
-/* As wide as they ever get, so that the length of the name alone says whether there's a second line. */
-.shelf .byname p { flex: 1 1 max-content; min-width: min(calc(232 * var(--px)), 100%); font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
+/* How long ago the last feed was stands beside the name. It's as wide as it ever gets, so the length of the name alone says whether it goes below. */
+.shelf .byname p { flex: 1 0 100%; font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
+.shelf .byname .fed { flex: 1 0 calc(138 * var(--px)); color: var(--tile-ink); white-space: nowrap; }
 .shelf .byname p > span { position: relative; }
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
@@ -27,12 +28,11 @@
 .shelf .pair .eat:only-child { flex: 1; }
 .shelf .pair .eat { flex: 0 0 43%; justify-content: flex-start; gap: 7px; padding: 0 3px 0 7px; background: var(--card); color: var(--card-ink); }
 .eat .disc { width: 38px; height: 38px; font-size: 24px; }
-.eat .since { min-width: 0; text-align: left; white-space: nowrap; }
-.eat .since :is(b, small) { display: block; }
-.eat .since b { font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.3px; }
-.eat .since small { font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
-.eat .since small:empty { display: none; }
-.eat .since i { font-style: normal; }
+.eat .does { min-width: 0; text-align: left; white-space: nowrap; }
+.eat .does :is(b, small) { display: block; }
+.eat .does b { font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.3px; }
+.eat .does small { font-weight: 550; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); letter-spacing: -.2px; }
+.eat .does small:empty { display: none; }
 @container shelf (min-width: 24em) {
   .shelf .pair .eat { gap: 8px; }
   .eat .disc { width: 42px; height: 42px; font-size: 26px; }
@@ -42,37 +42,36 @@
   .eat .disc { width: 34px; height: 34px; }
 }
 @container shelf (max-width: 21em) {
-  .shelf .byname p { min-width: min(calc(204 * var(--px)), 100%); }
+  .shelf .byname { padding-right: 11px; }
+  .shelf .byname p { letter-spacing: -.3px; }
+  .shelf .byname .fed { flex-basis: calc(138 * var(--px) + 24px); padding-right: 24px; }
   .shelf .byname .after { display: none; }
+  .shelf .byname > .icon { top: calc(4px + 11.5 * var(--px)); } /* On the line of the name, so that the rest gets all of the next one */
 }
+@container shelf (max-width: 16.5em) { .shelf .byname p:not(.fed) { min-height: 2lh; } } /* There it can need two, and then it always has them. */
 @container shelf (max-width: 20.6em) {
   .shelf .pair { gap: 5px; }
   .shelf .pair .eat { flex-basis: 37%; justify-content: center; }
   .eat .disc, .shelf .pair .nod:not(.odd) .icon { display: none; } /* The words say it all. */
-  .eat .since i { position: absolute; clip-path: inset(50%); } /* Whoever hears it still gets the whole. */
   .shelf .pair .nod { flex: 1.2; text-align: center; }
   .shelf .pair .odd { font-size: calc(13 * var(--px)); }
 }
 
 @container shelf (max-width: 15.5em) {
-  .shelf .byname { padding-right: 11px; }
   .shelf .byname h2 { max-width: calc(100% - 30px); }
-  .shelf .byname p { flex-basis: 100%; }
-  .shelf .byname > .icon { top: calc(4px + 11.5 * var(--px)); } /* On the line of the name */
   .shelf .pair { flex-wrap: wrap; }
   .shelf .pair .eat { flex-basis: 100%; gap: 10px; padding: 0 12px; }
   .eat .disc { display: grid; width: 42px; height: 42px; font-size: 26px; }
   .shelf .pair .nod { font-size: min(calc(16 * var(--px)), max(16px, 8cqi)); }
   .shelf .pair .nod .icon { display: none; }
-  .eat .since i { position: static; clip-path: none; }
 }
 
-/* Three of them on a low phone: the picture keeps its room, and the page scrolls. */
+/* Three of them on a low phone, or two with long names in larger text: the picture keeps its room, and the page scrolls. */
 @media (max-height: 640px) and (max-width: 539px) {
-  .page.shelved:has(.shelf ~ .shelf ~ .shelf) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 8px; overflow: hidden auto; overscroll-behavior: contain; background: var(--ground); }
-  .shelved:has(.shelf ~ .shelf ~ .shelf) .picture { flex: 1 0 auto; }
-  [data-look=hills] .shelved:has(.shelf ~ .shelf ~ .shelf) .picture { padding-bottom: 84px; }
-  .app:has(.shelf ~ .shelf ~ .shelf) .tabs { background: var(--ground); }
+  .page.shelved:has(:is(.shelf ~ .shelf ~ .shelf, .high)) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 8px; overflow: hidden auto; overscroll-behavior: contain; background: var(--ground); }
+  .shelved:has(:is(.shelf ~ .shelf ~ .shelf, .high)) .picture { flex: 1 0 auto; }
+  [data-look=hills] .shelved:has(:is(.shelf ~ .shelf ~ .shelf, .high)) .picture { padding-bottom: 84px; }
+  .app:has(:is(.shelf ~ .shelf ~ .shelf, .high)) .tabs { background: var(--ground); }
 }
 
 /* An older one, on one line */
@@ -83,7 +82,6 @@
 
 /* What was just written down, with the fixes in a row of their own */
 [data-size=large] .shelved .line { height: auto; min-height: auto; }
-[data-size=large] .shelf .byname p { min-height: 2lh; } /* Whatever it says, or "just now" would pull up what's below. */
 .shelved.plain .line { padding-bottom: 12px; }
 @media (min-height: 780px) { .shelved { --slot: 90px; } }
 .receipt.fixable { overflow: clip; gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }

@@ -61,12 +61,13 @@ export function readVolume(words: string, units: Units): Read {
   return readPlain(words, 1, 1, 999.9)
 }
 
-// Half an ounce or 10 ml more, or less with -1. Less stops at one step, and leaves what's smaller as it is.
+// The next half ounce or 10 ml up, or down with -1: from 3¼ oz it's 3½ or 3. Less stops at one step, and leaves what's
+// smaller as it is.
 export function stepVolume(ml: number, steps: number, { volume }: Units): number {
   // Small bottles are measured in fives.
   const one = volume === 'oz' ? mlInOunce / 2 : ml < 150 || (steps < 0 && ml === 150) ? 5 : 10
   const had = Math.round((ml / one) * 100) / 100
-  return steps < 0 && had <= 1 ? ml : round(Math.max(1, had + steps) * one, 1)
+  return steps < 0 && had <= 1 ? ml : round(Math.max(1, steps > 0 ? Math.floor(had) + steps : Math.ceil(had) + steps) * one, 1)
 }
 
 // Each amount typed in ounces was rounded to be stored, so together they can be 0.1 ml off what they make.

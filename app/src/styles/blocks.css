@@ -40,19 +40,20 @@
 .block .buttons button:has(small) { flex-direction: column; line-height: calc(20 * var(--px)); }
 .block .buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .today .block .buttons { position: relative; z-index: 2; } /* Over what the time above reacts to */
-.block.fed { grid-area: fed; display: grid; grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(calc(22px + 79 * var(--px)), auto) minmax(0, 1fr); padding: 18px 11px 11px; --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
+.block.fed { grid-area: fed; display: grid; grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(calc(22px + var(--lead, 168) * var(--px)), auto) minmax(0, 1fr); padding: 18px 11px 11px; --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
 .fed h1, .fed .detail { margin: 0 11px; }
 .fed .detail { grid-area: detail; padding: 8px 0 14px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
-/* A name has as much room beside "Fed" as beside "Feeding", so it never moves. If it needs all of that, the age wraps out of sight.
+/* A name has as much room beside "Fed" as beside "Last feed started", so it never moves. If it needs all of that, the age wraps out of sight.
    The finger gets more room than the words take. */
 .fed .baby { grid-area: name; justify-self: end; box-sizing: content-box; max-width: calc(100% - 11px); height: 1lh; margin: -12px -3px -12px -14px; padding: 12px 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px .27em; overflow: hidden; font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; }
 .fed .baby > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fed [data-mark=bar] { opacity: .4; }
+.fed .key { position: static; grid-area: name; justify-self: end; font-size: clamp(13px, 4cqw, calc(16 * var(--px))); color: var(--faint, var(--front)); }
 .fed .buttons { grid-area: buttons; grid-template-columns: 1.7fr 1fr 1fr; }
 .fed .buttons:not(:has(:nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
 .fed .buttons:not(:has(:nth-child(2))) { grid-template-columns: 1fr; }
-.block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: calc(19 * var(--px)); }
-@media (max-width: 345px) { .block.fed .buttons button { font-size: calc(16.5 * var(--px)); } }
-[data-size=larger] .today > .fed .buttons button { font-size: min(calc(19 * var(--px)), 6.2cqw); }
+.block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: min(calc(19 * var(--px)), 5.05cqw); }
+[data-size=larger] .today > .fed .buttons button { padding-inline: 10px; font-size: min(calc(19 * var(--px)), 6.2cqw); line-height: 1.12; white-space: normal; text-wrap: balance; }
 [data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }
 .block.nap { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
 .block.diaper { --back: var(--diapers); --front: var(--diapers-ink); }
@@ -95,8 +96,13 @@
 [data-look=blocks] .line.long { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
 .slot .room { position: relative; display: flex; align-items: baseline; align-content: center; flex-wrap: wrap; gap: 0 10px; padding: 0 20px; border-radius: 34px; background: var(--air); color: var(--air-ink); text-align: left; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 [data-look=blocks] .slot .line + .room { flex: none; width: 104px; padding: 0 16px; }
-@container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room { display: none; } }
 .slot .room b { font-weight: 700; font-size: calc(34 * var(--px)); line-height: calc(38 * var(--px)); letter-spacing: -.03em; }
-.slot button.room .flower { position: absolute; right: 14px; top: 14px; width: calc(16 * var(--px)); margin: 0; }
-[data-look=blocks]:not([data-time=night]) button.room .flower { --lit: #e2571e; }
+.slot .lighted { position: absolute; right: 16px; top: 10px; font-size: calc(14 * var(--px)); }
+[data-look=blocks]:not([data-time=night]) .lighted { --lit: #e2571e; }
+/* Beside a note there's less room: "Room 71°" on one line, and the light below. */
+[data-look=blocks] .line + .room:has(.lighted) { display: grid; grid-template-columns: auto 1fr; width: auto; gap: 0 .35em; padding: 0 14px; }
+.line + .room:has(.lighted) b { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: 0; }
+.line + .room .lighted { position: static; order: 1; grid-column: 1 / -1; font-size: calc(13.5 * var(--px)); }
+.line + .room:has(.lighted) b + span { grid-column: 1 / -1; }
+@container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room { display: none; } }
 

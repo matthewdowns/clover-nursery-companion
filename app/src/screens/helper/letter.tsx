@@ -29,11 +29,11 @@ function Numbers() {
   const { parents, doctor, outOfHours, others } = contacts.value
   const first = callable(parents, parentName)
   const rest = [...callable([doctor], doctorName), ...callable([outOfHours], nightName), ...callable(others.filter((one) => one.name !== nameOf(me.value)), otherName)]
-  if (!first.length && !rest.length) return null
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>
       {children.value.map((one) => <p key={one.id}>{about(one, now.value, local.value)}</p>)}
+      <button class="wide" onClick={() => open('signs')}>{helper.signs}</button>
       {[...first, ...rest].map(({ name, phone }, i) => (
         <a key={phone + name} class={i < first.length ? 'chief' : undefined} href={dial(phone)} aria-label={`${callWords(name)}, ${phone}`}>
           <span><b>{name}</b><small>{phoneWords(phone)}</small></span><Icon name="call" size={30} />

@@ -14,6 +14,7 @@ export type News = { id: string } & (
   | { is: 'out'; from: number } // Nobody logged a thing for some hours of the day.
   | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
   | { is: 'pinned'; note: Entry<'note'> }
+  | { is: 'picture'; look: string } // What Today's picture shows, once on each phone and for each look
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
   | { is: 'heart'; heart: Entry<'heart'> }
   | { is: 'taken'; turn: Entry<'turn'> } // Somebody has yours.
@@ -42,6 +43,7 @@ export interface Facts {
   paused: boolean // The family asked for no ages or memories.
   filled: number // How much of Clover's storage is, from 0 to 1
   newPhone?: { phone: number; person?: number | null | undefined } | undefined
+  look?: string | undefined
 }
 type Rule = (facts: Facts) => News | undefined
 
@@ -152,8 +154,11 @@ const pinned: Rule = ({ entries, now, zone }) => {
 // What somebody just wrote for this parent comes before anything that Clover has to say.
 const written: Rule = (facts) => {
   const one = pinned(facts)
-  return one?.is === 'pinned' && one.note.by !== facts.me && one.note.at > facts.visit.from ? one : undefined
+  return one?.is === 'pinned' && one.note.by !== facts.me && one.note.at > Math.max(facts.visit.from, facts.now - 2 * DAY) ? one : undefined
 }
+
+// Without a feed or a sleep there's nothing to see in it.
+const picture: Rule = ({ entries, look }) => (look && entries.some((one) => isFeed(one.kind) || one.kind === 'sleep') ? { is: 'picture', id: `picture:${look}`, look } : undefined)
 
 // At night, only one that was to open at the night feed
 const letter: Rule = ({ entries, me, people, now, night, zone, quiet }) => {
@@ -193,7 +198,7 @@ const thisDay: Rule = ({ entries, people, now, zone }) => {
 }
 
 const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
-const byDay: readonly Rule[] = [turn, newPhone, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, thisDay]
+const byDay: readonly Rule[] = [turn, newPhone, picture, written, (facts) => slept(facts) ?? away(facts), letter, heart, (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, month, firstDay, thisDay]
 const cheerful = new Set<Rule>([letter, month, thisDay])
 
 export function newsOf(given: Facts): News[] {
