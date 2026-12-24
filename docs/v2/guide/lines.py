@@ -16,6 +16,7 @@ from PIL import Image
 
 INK, GREY, PAPER, ACCENT = '#1f2a26', '#9aa09b', '#ffffff', '#c8551b'
 CACHE = Path(__file__).resolve().parents[3] / 'build' / 'guide' / 'cache'
+PLAIN_ONLY = False   # the check needs the words, not the pictures
 DOTS = 14            # pixels for each millimetre on the page, before they're halved
 
 
@@ -195,7 +196,7 @@ class Drawing:
         cx, cy = at
         x, y = centre
         small = tail or r / 5
-        k = f'c{hashlib.md5(repr((self.w, at, r, len(self.body), other.body[0][-300:])).encode()).hexdigest()[:8]}'
+        k = f'c{hashlib.md5(repr((self.w, at, r, len(self.body), other.body[:1])).encode()).hexdigest()[:8]}'
         d = hypot(cx - x, cy - y) or 1
         ux, uy = (cx - x) / d, (cy - y) / d
         for s in (-1, 1):
@@ -252,6 +253,8 @@ def draw(things, camera=TABLE, width=None, height=None, scale=None, margin=1.0, 
             scale = min(fits)
         origin = lo[0] - margin / scale, hi[1] + margin / scale
         w, h = (hi[0] - lo[0]) * scale + 2 * margin, (hi[1] - lo[1]) * scale + 2 * margin
+    if PLAIN_ONLY:
+        return Drawing(camera, w, h, scale, origin)
     mark = hashlib.sha256(pickle.dumps((3, DOTS, camera.m.round(9).tolist(), w, h, scale, tuple(origin))))
     for t, (v, f) in zip(things, meshes):
         mark.update(np.round(v, 5).tobytes() + f.tobytes() + repr((t.style, t.crease)).encode())

@@ -9,7 +9,7 @@ NETS, PARTS, LEADS, LINKS, WIRES = wiring.NETS, wiring.PARTS, wiring.LEADS, wiri
 USED, FAULTS = wiring.check()
 ROUTES = wiring.routes(USED)
 KIND = {net: row[3] for net, row in NETS.items()}
-LINE = {'5v': (1.7, '', '#d9660a'), 'gnd': (1.05, '', '#111111'), '3v3': (1.5, '.02 2.3', '#b0126f'), 'signal': (1.1, '3.4 1.9', '#1d5fbf')}
+LINE = {'5v': (1.7, '', '#d9660a'), 'gnd': (1.05, '', '#111111'), '3v3': (1.0, 'hollow', '#ffffff'), 'signal': (1.1, '3.4 1.9', '#1d5fbf')}
 
 
 def cells(part):
@@ -118,8 +118,8 @@ class Map(Drawing):
     def names(self, *parts, new=()):
         """Words on the parts, for the whole front."""
         words = {'XIAO': (0, 57.6, 'XIAO', 0), 'Fuse': (-15.24, 57.2, 'fuse', -90), '100k': (15.24, 49.0, '100 kΩ', 0), '47k': (16.5, 51.55, '47 kΩ', 0),
-                 '100 nF, small': (12.7, 54.1, '100 nF', 0), '10k': (-12.7, 69.35, '10 kΩ', 0), '330': (5.08, 69.35, '330 Ω', 0), '100 uF': (15.6, 62, '100 µF', -90),
-                 '74AHCT14': (.6, 75.7, '74AHCT14', 0), '100 nF': (-12.4, 77.4, '100 nF', -90)}
+                 '100 nF, small': (19.4, 54.15, '100 nF', 0), '10k': (-12.7, 69.35, '10 kΩ', 0), '330': (5.08, 69.35, '330 Ω', 0), '100 uF': (15.6, 62, '100 µF', -90),
+                 '74AHCT14': (.6, 75.7, '74AHCT14', 0), '100 nF': (-15.6, 77.4, '100 nF', -90)}
         for one in parts:
             x, y, say, turn = words[one]
             px, py = self.spot(*wiring.to_grid(x, y))
@@ -145,6 +145,9 @@ class Map(Drawing):
         if new:
             width, dash, colour = LINE[KIND[USED[a][2]]]
             self.path(points, '#fff', width + 1.4)
+            if dash == 'hollow':                     # a white wire: white between two black edges
+                dash = ''
+                self.path(points, INK, width + .7)
             self.path(points, colour, width, dash=dash)
         else:
             self.path(points, '#ccd0cb', .7)
@@ -174,7 +177,8 @@ class Map(Drawing):
                 return min(near, self.p) * 2 + min(others, 5)
             x, y = max(lines[n][2:-2] or lines[n], key=room)
             placed.append((x, y))
-            colour = LINE[KIND[USED[WIRES[n][0]][2]]][2]
+            kind = KIND[USED[WIRES[n][0]][2]]
+            colour = INK if kind == '3v3' else LINE[kind][2]
             self.add(f'<rect x="{x - 3:.2f}" y="{y - 2.4:.2f}" width="6" height="4.8" rx="1.3" fill="#fff" stroke="{colour}" stroke-width=".5"/>')
             self.text(x, y + 1.35, str(n + 1), 3.9, halo=False)
         return self
