@@ -54,7 +54,7 @@ If Clover isn't listed, choose **Add integration**, search for Clover, and enter
 - **Address:** `clover.local`, or its IP address
 - **Key:** 32 letters and numbers. Spaces are ignored.
 
-To change later what Home Assistant can do, open its key under **People and phones** and change the selection. Home Assistant updates within 30 seconds.
+To change later what Home Assistant can do, open its key under **Connect other apps and devices** in the app and change the selection. Home Assistant updates within 30 seconds.
 
 ## Ask Assist
 
@@ -244,7 +244,7 @@ Home Assistant can add Clover to these.
 | Clover isn't under Discovered | Choose **Add integration** and enter its address. Some routers keep devices from finding each other. |
 | "Can't connect to Clover at this address" | Open the same address in a browser on the same network. If that works, try the IP address. |
 | "Invalid key" | Copy only the key, without any words around it, or create a new one. |
-| Home Assistant asks you to sign in to Clover again | The key was revoked, or Clover was reset. Create a new key and paste it. Everything else stays the same. |
+| Home Assistant asks you to sign in to Clover again | The key was removed, or Clover was reset. Create a new key and paste it. Everything else stays the same. |
 | Everything is Unavailable | Clover is unplugged, restarting or off the Wi-Fi. It reconnects automatically, also at another address. |
 | One value is Unknown | There's no current reading. After a restart, the air sensor takes up to a minute. |
 | Assist doesn't understand "When did Wren last eat?" | Select **Latest entries** for the key in the Clover app. |
@@ -254,7 +254,7 @@ If you ask for help, add the file from **Download diagnostics**, in the menu wit
 ## Remove it
 
 1. In Home Assistant, open **Settings**, then **Devices & services**, then **Clover**. In the menu with the three dots, choose **Delete**.
-2. In the Clover app, open the key under **People and phones** and tap **Remove key**.
+2. In the Clover app, open **Connect other apps and devices** again, tap the key and tap **Remove access**.
 3. In the Marketplace or in HACS, open Clover and uninstall it.
 
 The entries that Home Assistant logged stay in Clover.
