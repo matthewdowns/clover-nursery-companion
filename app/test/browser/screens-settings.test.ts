@@ -8,6 +8,7 @@ import type { Demo } from '../../demo/open.ts'
 import type { SingleKind } from '../../src/core/index.ts'
 import { looks } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
+import { lights, odd } from '../../src/words/settings.ts'
 import { demo, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
@@ -98,6 +99,27 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual([await name.inputValue(), (await kept(page, 'child')).name], ['Rose', 'Rose'])
   }))
 
+  test('while Clover is paused no page of a parent says how old, and logging still works', () => visit(phone, async (page) => {
+    await open(page, 'settings/family')
+    const old = /\d+ (day|week|month|year)s?\b/
+    const said = async (address: string) => {
+      await go(page, address)
+      return page.locator('dialog[open], .app').last().innerText()
+    }
+    assert.match(await said(''), old)
+    await go(page, 'settings/family')
+    await tap(page, 'Pause Clover')
+    await says(page, 'Clover is paused.')
+    for (const address of ['', 'more', 'us', 'days', 'book', 'settings']) assert.doesNotMatch(await said(address), old, address)
+    await go(page, '')
+    await page.locator('.today').getByRole('button', { name: 'Wet', exact: true }).tap()
+    await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
+    await go(page, 'settings/family')
+    await tap(page, 'Go on as before')
+    await page.waitForTimeout(300)
+    assert.match(await said(''), old)
+  }))
+
   test('what was removed comes back where it was, with all its words', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
     const before = await kept(page, 'howTo')
@@ -126,6 +148,20 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Go by Clover’s sensor')
     await says(page, /^Clover says 71\.2.°F\. If/)
     assert.equal(await offset(), 0)
+  }))
+
+  test('what’s wrong with a number stays there when Clover has saved the one before it', () => visit(phone, async (page) => {
+    await open(page, 'settings/lights')
+    await page.evaluate(() => { // As on slow Wi-Fi
+      const { api } = (window.demo as Demo).clover, send = api.setSettings.bind(api)
+      api.setSettings = async (some) => { await new Promise((later) => setTimeout(later, 500)); return send(some) }
+    })
+    const other = sheet(page).getByLabel(lights.other)
+    for (const typed of ['69.5', '20']) { await other.fill(typed); await other.press('Enter') }
+    await says(page, odd)
+    await page.waitForTimeout(1000)
+    assert.equal(await page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC), -1)
+    assert.ok(await sheet(page).getByText(odd).isVisible())
   }))
 
   // Many people tap everything twice, and by then something else may lie under the finger.

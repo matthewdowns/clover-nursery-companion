@@ -167,6 +167,7 @@ test('an older one’s line says how old they are, and that they’re ill as lon
   const line = (one: Child, ...entries: Entry[]) => onLine(one, logs(...entries), now, us)
   const wren = child(1, '2024-06-20', { name: 'Wren' })
   assert.equal(line(wren), '2 years')
+  assert.equal(onLine(wren, logs(), now, us, true), '', 'and no age while Clover is paused')
   assert.equal(line(wren, entry('bath', { at: minutes(30) })), '2 years')
   assert.match(line(wren, entry('temperature', { at: minutes(30), d: { value: 101.2, unit: 'F' } })), /101\.2.*30 min ago/)
   assert.equal(line(wren, entry('temperature', { at: minutes(25 * 60), d: { value: 101.2, unit: 'F' } })), '2 years')

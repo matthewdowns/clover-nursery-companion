@@ -683,7 +683,7 @@ A page for each month, newest first, in the large letters of the phone's look, w
 **A month's page,** starting on the day of the month Wren was born. It's called "The third month", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest.
 
 1. The picture: every day of the month in this phone's look, with the month's name and its dates
-2. One line the family writes, or a blank ruled line that opens it. If both parents write one at the same time, both stay
+2. One line the family writes. Once the month is over, a blank ruled line stands there until they do, and opens it. If both parents write one at the same time, both stay
 3. Firsts, newest first
 4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
 5. Kept days, each as its own small picture
@@ -698,7 +698,7 @@ A page for each month, newest first, in the large letters of the phone's look, w
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without entries is left out. At the end of the Book a line says how to read the picture, for whoever wasn't there.
+A day without a feed or a sleep is left out. At the end of the Book a line says how to read the picture, for whoever wasn't there.
 
 | Keepsake | What it is |
 | --- | --- |
@@ -706,7 +706,7 @@ A day without entries is left out. At the end of the Book a line says how to rea
 | **Letters** | [To Wren or to each other](#us), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. Says "It isn't locked. It's only waiting." |
 | **Hearts** | One tap in Us, with an optional 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
 | **Kept days** | Any day's picture, kept in the Book with one line |
-| **On this day** | At most one note a day, from firsts, kept days and letters. Never from care entries |
+| **On this day** | At most one note a day, one, two, three or six months later and every year: a first, a kept day or a letter to a child. Never a care entry |
 | **The first year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
@@ -753,8 +753,8 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **Family** | Names, birthdays, due date, country, units, day start, phone numbers, how we do things. Last: Pause Clover |
 | **People and phones** | Who is in, helper codes, what a helper may do and until when, remove, and [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
 | **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
-| **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
 | **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
+| **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
 | **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Look inside" |
 | **Your data** | Last copied to this phone, download everything, restore, start over |
 
@@ -772,7 +772,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
-**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every phone. Logging still works.
+**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every parent's phone. Growth, the page for the doctor and the helper's page still say how old, in case a doctor asks. Logging still works.
 
 For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: on the page for the doctor, in Growth, and with the numbers a helper may need.
 
@@ -784,32 +784,33 @@ With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms
 
 1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it. On *This one*, both do for 3 s. They're as bright as for a heart: much dimmer, and peony and marigold are the same red there.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
-3. **They're here.** *Once for each child.* The sun comes up over the land, the first petal opens, or the first block unfolds, over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours.
+3. **They're here.** *Once for each child.* The birth card ends with *Hello, Wren*. Then the sun comes up over the land in 3.2 s, or the bud on the dial opens in 2.6 s and makes room for the day. Blocks shows the day's blocks at once. The real flowers rise to 25 % for 8 s, unless it's quiet hours.
 4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
 5. **Looking back.** *A drag across the picture.* The day follows the finger, light and all. On letting go it lands on now in half a second.
-6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in at most 1.2 s. The buttons work from the first moment.
-7. **While you slept.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Two feeds and a change. The room stayed comfortable." The second part needs readings for 90 % of the night. If only one parent was up: "Ash had this one.", said only to the other parent, at most once a week. Then *Send a heart*.
+6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. The buttons work from the first moment.
+7. **While you slept.** *First open after quiet hours, if anyone logged in them.* The same movement plays the whole night in 1.6 s. Then a note: "Two feeds and a diaper in the night. The room stayed comfortable." The second part needs readings for 90 % of the night. If only the other parent was up, it's "Ash had this one. Two feeds and a diaper.", at most once a week. The page behind it then ends with *Send a heart*.
 8. **Dusk and first light.** *The day's two edges.* When night begins with the app open and idle for 10 s, the colours sink to black over 4 s and the buttons grow. A touch finishes it, and an app opened at night opens already dark. On the first open after quiet hours, the colours come back over 1.2 s.
-9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a blank line: "One line to remember March by?" *Not now* is equal in size, and it's never asked again.
+9. **The month's poster.** *The day a month closes.* Its days slide in 40 ms apart, 1.6 s in all. Then a question: "One line to remember the third month by?" *Not now* is equal in size, and it's never asked again.
 
 ## Design
 
-The look of everything is a set of CSS variables: one set for each look by day, and one for each at night. The style sheet is the source of the exact values. This page says why they are what they are.
+The look of everything is a set of CSS variables: for each look one set by day, one in the evening and one at night. The style sheet is the source of the exact values. This page says why they are what they are.
 
 ### Type
 
 | | Hills | Bloom | Blocks |
 | --- | --- | --- | --- |
-| **The time** | Instrument Serif, 58 to 84 px | Rounded, semibold, 46 to 62 px | Bricolage Grotesque, bold, as large as fits |
-| **Titles** | Instrument Serif, 48 px | Rounded, 30 px | Bricolage Grotesque, 44 px |
+| **The time** | Instrument Serif, 62 to 84 px | Rounded, semibold, 46 to 62 px, and less in a smaller dial | Bricolage Grotesque, bold, as large as fits |
+| **Titles** | Instrument Serif, 36 px | Rounded, bold, 27 px | Bricolage Grotesque, bold, 42 px |
 | **Everything else** | The phone's own font | Rounded | Bricolage Grotesque |
 
 | Role | Size / line |
 | --- | --- |
-| Names of buttons | 19 / 24 |
+| Names of the main buttons | 19 / 24 |
+| Names of the others, and lists | 16 / 20 and 17 / 22 |
 | Body | 17 / 24 |
 | Labels, time since | 15 / 20 |
-| Smallest allowed | 13 / 18, never for facts |
+| Smallest allowed | 13 / 15: the tabs, hours, units, and more on small phones |
 
 - "Rounded" is `ui-rounded` on Apple phones and Nunito on others.
 - The fonts come from Clover, never from a font service. Each is cut down to Latin letters with accents and ships with its OFL licence. A phone loads only the font its look needs.
@@ -828,12 +829,12 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 | **Changed** | `#55968d` | `#7f9f76` | `#58a96a` | `#b56c31` |
 
 - **Contrast:** at least 4.5:1 for text and 3:1 for marks, edges and the large time. The sky behind the words changes all day, so a test reads the pixels under every word at each half hour.
-- **Night:** at most 5 % of the light a white page would give, averaged over the screen. Hills and Bloom are at 2 %.
-- `problem` is only for Clover's own faults and entries not saved, never for the baby, the room or a parent. It always has an icon too.
+- **Night:** at most 6 % of the light a white page would give, averaged over the screen. Today is at 2 % in Hills and Bloom, and at 5 % in Blocks.
+- There's no colour for a problem. Clover's own faults and entries not saved have a warning sign beside the words, never the baby, the room or a parent.
 - A deep red night uses `color(display-p3 1 0 0)`, with `#FF0000` as the fallback.
 - **The colours are set before the first paint,** so there's never a white flash.
 
-**Flower colours** (day / evening) are for each parent's own small flower and the real one on the wall. Two parents can't pick the same shape and colour. Each needs a matching LED colour, tuned by eye on the real flowers.
+**Flower colours** (day / evening) are for each parent's own small flower and the real one on the wall. Two parents can't pick the same shape and colour. Each has an LED colour to match, still to be tuned by eye on the real flowers.
 
 | Marigold | Peony | Iris | Cornflower | Buttercup | Sage |
 | --- | --- | --- | --- | --- | --- |
@@ -841,18 +842,18 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 
 ### Shape and space
 
-- Steps of 4, 8, 12, 16, 24, 32 and 48 px. Words keep 24 px from the edge of the screen, and buttons 5 to 14 px.
-- Corners are 25 to 34 px, and fully round on the feed button. Only Bloom has soft shadows, and none at night.
-- Targets are at least 56 px in logging, 70 px at night and 44 px elsewhere. The quick fixes in the receipt are 44 px.
-- **Two quick taps do what one does.** A sheet that has just opened takes none for 0.4 seconds, so the second one never hits what has just come under the finger. A button that turns into its opposite makes its page rest as long (`rest` in `ui/press.ts`).
+- Most things stand 8 or 12 px apart. Words keep 20 to 24 px from the edge of the screen, and buttons 5 to 14 px.
+- Cards and sheets have corners of 28 to 34 px, and what's in them has smaller ones. The main buttons are fully round. Only Bloom has soft shadows, and none at night.
+- Targets are at least 56 px in logging and 44 px elsewhere. At night they're 70 px (66 px for digits), on phones with room for it. The quick fixes in the receipt are 44 px, and 52 px at night.
+- **Two quick taps do what one does.** A sheet that has just opened takes none for 0.4 seconds, so the second one never hits what has just come under the finger. Where a sheet has just closed, the place of the last tap rests as long. A button that turns into its opposite makes its page rest as long (`rest` in `ui/press.ts`).
 - At 390×664, the whole dock is visible with 130 % text. With 200 % text the feed buttons are, and the page scrolls to the others. The narrowest width supported is 320 px.
-- One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it.
+- One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it. The few that stand alone, such as the cross, the arrows and the moon in More, have a name for screen readers.
 
 ### Motion
 
-- Feedback starts within 100 ms, and logging motion ends within 250 ms, apart from the picture settling.
+- Feedback starts within 100 ms, and logging motion ends within 400 ms, apart from the picture settling.
 - **A picture moves only when something has changed, and then rests.** The one exception is the light or petal of a running feed, which breathes slowly by day. Nothing moves by itself at night.
-- Sheets follow the finger. Places change with a short cross-fade.
+- Sheets follow the finger. Places change at once.
 - View Transitions only for changing the look, with `::view-transition { pointer-events: none }`.
 - No sound. Android phones may give a 10 ms buzz on a save by day.
 
@@ -891,7 +892,7 @@ All text sits in one file, ready for translation. v2.0 is in English.
 
 WCAG 2.2 AA is the least the app must reach.
 
-- The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs.
+- The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs. In Blocks the slot comes after the buttons, as it does on the screen.
 - A button is called what stands on it, "Feed, left side", so that voice control finds it too. The sentence above it has said when the last feed was.
 - A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.

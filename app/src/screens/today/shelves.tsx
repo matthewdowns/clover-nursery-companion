@@ -5,7 +5,7 @@ import type { ComponentChildren } from 'preact'
 import type { Child } from '../../core/index.ts'
 import { forThem, numberInView, onLines, shelved, shelves, turnTo } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
-import { hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
+import { family, hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
@@ -74,7 +74,7 @@ const Line = ({ one }: { one: Child }) => (
       })
     }}
   >
-    <span><b>{nameFor(one)}</b> {onLine(one, logFor(one.number), now.value, local.value)}</span><Icon name="later" size={20} />
+    <span><b>{nameFor(one)}</b> {onLine(one, logFor(one.number), now.value, local.value, family.value.paused)}</span><Icon name="later" size={20} />
   </button>
 )
 // And so is something the family chose to have here that's nobody's in particular, such as pumping

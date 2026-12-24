@@ -1,7 +1,7 @@
 // What's worth telling someone who opens the app, the most important first. It's worked out from the log. What this
 // phone has told already is for whoever asks.
 import { civil, isFeed, utcOf, type Child, type Entry, type RoomHistory, type Zone } from '../core/index.ts'
-import { arrived, isFor } from './letters.ts'
+import { arrived, isFor, isOpen } from './letters.ts'
 import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
@@ -20,9 +20,11 @@ export type News = { id: string } & (
   | { is: 'month'; months: number }
   | { is: 'firstDay'; day: number }
   | { is: 'settled' }
-  | { is: 'thisDay'; first: Entry<'first'>; months: number }
+  | { is: 'thisDay'; kept: Kept; months: number }
   | { is: 'kind'; day: number }
 )
+
+export type Kept = Entry<'first'> | Entry<'pressed'> | Entry<'letter'>
 
 export interface Visit {
   from: number // When this phone last showed the app before now, and 0 if it never did
@@ -180,11 +182,15 @@ const settled: Rule = (facts) => {
   return day >= 14 && day < 21 ? { is: 'settled', id: 'settled' } : undefined
 }
 
-// A first from one, two, three or six months ago, or any number of years
-const thisDay: Rule = ({ entries, now, zone }) => {
-  for (const one of entries) {
-    const months = one.kind === 'first' && one.d.title ? monthsSince(civil(one.at, zone), now, zone) : 0
-    if (one.kind === 'first' && months > 0 && ([1, 2, 3, 6].includes(months) || months % 12 === 0)) return { is: 'thisDay', id: `first:${one.id}:${months}`, first: one, months }
+// From one, two, three or six months ago, or any number of years: a first, or else a day they kept, or a letter to a child
+const thisDay: Rule = ({ entries, people, now, zone }) => {
+  const parents = people.map((one) => one.name)
+  const open = (one: Entry<'letter'>) => isOpen(one, now) && !parents.includes(one.d.to ?? '')
+  const kept = (['first', 'pressed', 'letter'] as const).flatMap((kind) => entries.filter((one): one is Kept => one.kind === kind))
+  for (const one of kept) {
+    const months = monthsSince(civil(one.at, zone), now, zone)
+    if (months < 1 || !([1, 2, 3, 6].includes(months) || months % 12 === 0)) continue
+    if (one.kind === 'first' ? one.d.title : one.kind === 'pressed' || open(one)) return { is: 'thisDay', id: `${one.kind}:${one.id}:${months}`, kept: one, months }
   }
   return undefined
 }

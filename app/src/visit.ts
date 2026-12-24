@@ -3,7 +3,7 @@ import { effect, signal, untracked } from '@preact/signals'
 import type { Visit } from './day/news.ts'
 import { ease, still } from './look/canvas.ts'
 import { clamp } from './look/day.ts'
-import { back, clover, keep, night, recall, wanted } from './state.ts'
+import { back, clover, keep, night, recall, untouched, wanted } from './state.ts'
 
 const place = 'clover.visit' // `first.ts` reads it too.
 const sameVisit = 600 // Seconds out of sight
@@ -39,7 +39,7 @@ function play({ from, at }: Visit) {
   const start = performance.now()
   behind.value = hours
   const step = (time: number) => {
-    const k = back.peek() ? 1 : clamp((time - start) / long)
+    const k = back.peek() || untouched() < time - start ? 1 : clamp((time - start) / long)
     behind.value = hours * (1 - ease.both(k))
     if (k < 1) playing = requestAnimationFrame(step)
   }

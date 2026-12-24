@@ -53,6 +53,7 @@
 .sheet > *, .foot .quiet { animation: rest .4s !important; } /* The second of two quick taps doesn't take what has just come under the finger. */
 @keyframes rest { from, to { pointer-events: none; } }
 .foot > .quiet:only-child { min-height: 58px; } /* As tall as the main button that takes its place */
+@media (min-height: 750px) { [data-time=night] :is(.foot .wide, .foot > .quiet:only-child) { min-height: 70px; } }
 
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
 .typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; min-height: 1.1em; }

@@ -6,7 +6,7 @@ import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf, nothing } from './day/log.ts'
 import { isEvening, isNight, nextTurn } from './day/night.ts'
-import { still } from './look/canvas.ts'
+import { endAll, still } from './look/canvas.ts'
 import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
@@ -150,7 +150,7 @@ export const say = said((): Say =>
 export const told = computed((): Entry | undefined =>
   expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
 
-export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value) : who(child.value, now.value, local.value)))
+export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value) : who(child.value, now.value, local.value, family.value.paused)))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
 // The flowers on the wall give light at the moment, as far as Clover can be asked.
 export const lit = computed(() => clover.state.value.link !== 'away' && flowers.value.some((name) => clover.state.value.now!.lights!.flowers[name]?.showing))
@@ -282,7 +282,9 @@ export function begin(one: Clover) {
     touched = performance.now()
     touching.value = on
     // Whoever touches the phone at dusk has waited long enough.
-    if (on) for (const one of [page, document.body].flatMap((it) => it.getAnimations())) one.finish()
+    if (!on) return
+    endAll()
+    for (const one of [page, document.body].flatMap((it) => it.getAnimations())) one.finish()
   }
   window.addEventListener('pointerdown', touch(true), true)
   for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, touch(false), true)

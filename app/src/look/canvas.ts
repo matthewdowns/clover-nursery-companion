@@ -64,9 +64,21 @@ export const ease = {
 
 export const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// A tap ends whatever takes longer than a second. The small movements that answer a tap go on.
+let ended = -Infinity
+export const endAll = () => { ended = performance.now() }
+interface Move {
+  from: number
+  to: number
+  start: number
+  long: number
+  ease: (k: number) => number
+}
+const isOver = ({ start, long }: Move, time: number) => time >= start + long || (long > 1000 && start < ended)
+
 // Named values on their way somewhere
 export class Moves {
-  #all = new Map<string, { from: number; to: number; start: number; long: number; ease: (k: number) => number }>()
+  #all = new Map<string, Move>()
 
   go(name: string, from: number, to: number, long: number, easing = ease.out, wait = 0) {
     this.#all.set(name, { from, to, start: performance.now() + wait, long: still() ? 1 : long, ease: easing })
@@ -75,7 +87,7 @@ export class Moves {
   at(name: string, time: number, otherwise: number) {
     const one = this.#all.get(name)
     if (!one) return otherwise
-    return one.from + (one.to - one.from) * one.ease(clamp((time - one.start) / one.long))
+    return isOver(one, time) ? one.to : one.from + (one.to - one.from) * one.ease(clamp((time - one.start) / one.long))
   }
 
   // The value itself. Whenever its target changes, it sets off from where it is.
@@ -87,7 +99,7 @@ export class Moves {
   }
 
   busy(time: number) {
-    for (const one of this.#all.values()) if (time < one.start + one.long) return true
+    for (const one of this.#all.values()) if (!isOver(one, time)) return true
     return false
   }
 }

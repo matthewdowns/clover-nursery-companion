@@ -7,7 +7,7 @@ import { clamp } from '../../look/day.ts'
 import { allHere, wholly, type Come, type Drawing, type PlateDay } from '../../look/plate.ts'
 import { drawRange, skyOver } from '../../look/range.ts'
 import { drawWeave, numberFont, type WeaveInk } from '../../look/weave.ts'
-import { look, night, time } from '../../state.ts'
+import { look, night, time, untouched } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
 
 // The days in one picture, and what it says besides
@@ -101,7 +101,7 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
       }
       const start = performance.now()
       for (let t = 0; !came.current; t = performance.now() - start) {
-        came.current = t > of.days.length * apart + long
+        came.current = t > of.days.length * apart + long || untouched() < t
         wholly(draw(el, 1.5, (i) => ease.out(clamp((t - i * apart) / long))))
         await new Promise(requestAnimationFrame)
         if (!on()) return

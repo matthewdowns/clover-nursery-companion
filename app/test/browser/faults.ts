@@ -34,16 +34,16 @@ export const misfits = (page: Page, within = '.app') => page.evaluate(async (wit
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
+    const says = [...el.childNodes].map((one) => (one instanceof Text ? one.data : '')).join('').trim()
     let strip = el.parentElement // A row that scrolls sideways goes on past the edge, and shows it.
     while (strip && !(/auto|scroll/.test(getComputedStyle(strip).overflowX) && strip.scrollWidth > strip.clientWidth + 1)) strip = strip.parentElement
     if (!strip && (box.right > innerWidth + 1 || box.left < -1)) found.add(`sticks out: ${el.tagName}.${el.className} ${words}`)
     if (words && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'visible' && el.clientWidth) found.add(`cut off: ${words}`)
-    if (words && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${words}`)
+    if (says && parseFloat(style.fontSize) < 12.9) found.add(`small text, ${style.fontSize}: ${says.slice(0, 40)}`)
     const taps = el.matches('button:enabled, a, input, select, textarea, [role=button]')
     // Pictures and colours may go into the margins, and the paper of a letter too. What scrolls passes through them.
     const range = document.createRange()
     range.selectNodeContents(el)
-    const says = [...el.childNodes].some((one) => one instanceof Text && one.data.trim())
     // The letters themselves take about the middle half of a line.
     const lines = taps ? [{ top: box.top + 2, bottom: box.bottom - 2 }] : says ? [...range.getClientRects()].map(({ top, bottom, height }) => ({ top: top + height / 4, bottom: bottom - height / 4 })) : []
     if (style.opacity !== '0' && !el.closest('[inert], .leaving') && lines.some(({ top, bottom }) => cuts(el, top, bottom))) found.add(`cut by its box: ${words || el.ariaLabel || el.textContent.slice(0, 40) || el.id}`)

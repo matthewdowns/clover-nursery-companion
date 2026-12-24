@@ -118,7 +118,6 @@ export function BloomToday() {
     <section aria-label={places.today} class={shelved.value ? 'page today shelved' : 'page today'}>
       <canvas ref={canvas} aria-hidden="true" />
       <div class="picture">
-        {!expecting.value && <LookBack hours={hours} near={near} />}
         {shelved.value ? <header><span /><Room /></header> : <Corners />}
         <div class={`words ${s.pieces.length ? '' : 'ready'}`}>
           <h1 key={key} {...turned}>
@@ -131,6 +130,7 @@ export function BloomToday() {
           {!expecting.value && <p class="more">{s.more}</p>}
           <Over of={told.value} />
         </div>
+        {!expecting.value && <LookBack hours={hours} near={near} />}
       </div>
       <Slot />
       {shelved.value ? <Shelves /> : expecting.value ? <WaitingDock /> : <Dock />}

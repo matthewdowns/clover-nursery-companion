@@ -146,6 +146,20 @@ test('they come in order: your turn, the night, pinned, a letter, a heart, a mon
   assert.equal(words({ entries: entries.slice(-1), now: at('05T15:00') })[1]!.words, 'A month ago today: first smile.') // Wren is two months old that day too.
 })
 
+test('on this day: a first, or else a day they kept, or an open letter to a child, and never anything from caring', () => {
+  const ago = Date.parse('2026-11-22T17:00:00Z') / 1000 // A month, to the day
+  const memories = (...entries: Entry[]) => words({ entries }).slice(0, -1).map((one) => [one.words, one.open])
+  const [first, kept] = [entry('first', ago, { title: 'First smile' }), entry('pressed', ago + 6 * 3600, { text: 'Sun in the kitchen.' })]
+  const [toWren, toRobin] = [entry('letter', ago, { to: 'Wren' }), entry('letter', ago, { to: 'Robin' })]
+  assert.deepEqual(memories(toWren, kept, first), [['A month ago today: first smile.', `first/${first.id}`]], 'one, and no more')
+  assert.deepEqual(memories(toWren, kept), [['A month ago today: “Sun in the kitchen.”', 'keep/2026-11-22']])
+  assert.deepEqual(memories(entry('pressed', ago)), [['A month ago today: a day to remember.', 'keep/2026-11-22']])
+  assert.deepEqual(memories(toWren), [['A month ago today: a letter to Wren.', `letter/${toWren.id}`]])
+  assert.deepEqual(memories(toRobin, entry('letter', ago, { to: 'Wren', opens: at('24T08:00') })), [], 'theirs stay between the parents, and one that waits says nothing')
+  assert.deepEqual(memories(entry('bottle', ago), entry('note', ago), entry('first', ago - 86400, { title: 'First bath' }), entry('first', ago - 92 * 86400, { title: 'First laugh' })), [])
+  assert.deepEqual(kinds({ entries: [first, kept, toWren], paused: true }), [], 'nothing of it while Clover is paused')
+})
+
 test('a turn that was taken, or a day old, is over', () => {
   assert.deepEqual(kinds({ entries: [entry('turn', at('22T12:00'), { takenAt: at('22T12:30') })] }), ['kind'])
   assert.deepEqual(kinds({ entries: [entry('turn', at('21T12:00'))] }), ['kind'])

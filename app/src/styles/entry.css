@@ -255,7 +255,7 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
   .hold .grade.in { background: HighlightText !important; color: HighlightText; }
 }
 @media (min-height: 750px) {
-  [data-time=night] .entry .foot .wide, [data-time=night] :where(.entry) .ways button, [data-time=night] .palette button { min-height: 70px; }
+  [data-time=night] :where(.entry) .ways button, [data-time=night] .palette button { min-height: 70px; }
 }
 @media (max-width: 350px) {
   :where(.entry) .time :is(p, .sentence), .its .sentence { gap: 4px; padding-right: 0; font-size: calc(16 * var(--px)); }

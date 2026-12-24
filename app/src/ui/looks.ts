@@ -28,6 +28,7 @@ function reveal(turn: () => void, { x, y } = lastFinger()) {
   for (const [name, value] of Object.entries(circle)) page.style.setProperty(name, value)
   const shown = (latest = document.startViewTransition(change))
   shown.ready.catch(() => undefined) // Another one began before this one had.
+  addEventListener('pointerdown', () => shown.skipTransition(), { once: true, capture: true })
   void shown.finished.finally(() => {
     if (shown !== latest) return // The next one has begun, with a circle of its own.
     done()
