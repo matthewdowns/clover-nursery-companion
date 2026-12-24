@@ -33,7 +33,7 @@ This page is the design. Code follows it, milestone by milestone.
 
 | Partition | Size |
 | --- | --- |
-| NVS: Wi-Fi and the update key | 20 KB |
+| NVS: Wi-Fi, the update key, and what a board was told over USB | 20 KB |
 | OTA state | 8 KB |
 | Two app slots | 3 MB each |
 | Records and room history (LittleFS) | 1.8 MB |
