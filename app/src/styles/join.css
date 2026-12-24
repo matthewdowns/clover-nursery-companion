@@ -169,7 +169,6 @@
 .look b small { margin-left: .2em; }
 .look[data-look=blocks] .since { position: static; align-items: baseline; margin-bottom: 7cqw; }
 .look[data-look=blocks] small { font: 700 max(13px, 6.4cqw)/1 var(--font); letter-spacing: 0; }
-.look[data-look=blocks] :is(.two, .three) small { font-size: max(10px, 6.4cqw); } /* Beside the number, in a picture of a phone */
 .look .ago { margin: 0; }
 
 /* Hills */
