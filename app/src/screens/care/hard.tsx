@@ -1,5 +1,5 @@
 // "This is hard right now." Three steps, slowly, and people to call. Nothing here is written down anywhere.
-import { babies } from '../../children.ts'
+import { babies, onlyName } from '../../children.ts'
 import { contactsOf } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
 import { Call } from '../../ui/kit.tsx'
@@ -19,7 +19,7 @@ export function Hard() {
       <ol class="steps">{steps.map((one) => <li key={one}>{one}</li>)}</ol>
       <div class="calls">
         <CallOthers />
-        {doctor?.phone && <Call name={words.callDoctor} number={doctor.phone} />}
+        {doctor?.phone && <Call name={words.callDoctor(onlyName.value)} number={doctor.phone} />}
         {helplines(country).slice(0, 2).map((one) => <CallLine key={one.name} {...one} />)}
       </div>
       <p class="danger">{danger}</p>

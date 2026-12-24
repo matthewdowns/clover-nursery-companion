@@ -1,7 +1,7 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
 import { nameWith, several } from '../../children.ts'
-import { clover, items, may } from '../../state.ts'
+import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
@@ -11,6 +11,7 @@ import { InView } from '../../ui/whose.tsx'
 import { forOne } from '../../words/children.ts'
 import { lost, note } from '../../words/entry.ts'
 import { amountAsk } from '../../words/feed.ts'
+import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 
 interface Marked {
@@ -75,7 +76,7 @@ export function CustomSheet({ id }: { id: string }) {
   const before = lately(what)
   const saves = (one: number) => amountAsk.save(`${one} ${item.unit ?? ''}`.trim())
   return (
-    <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : saves(value)}</button>}>
+    <Sheet kind="clock" title={is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : saves(value)}</button>}>
       <p class="typed" aria-live="polite">{typed || <span class="none">0</span>} <small>{item.unit}</small></p>
       {before.length > 0 && <div class={typed ? 'chips gone' : 'chips'}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{saves(one)}</button>)}</div>}
       <Pad press={press} point />

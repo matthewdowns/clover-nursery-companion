@@ -13,6 +13,7 @@ export const numberInView = computed(() => child.value?.number || 1) // Before C
 
 // Their name, or "Baby 2". Nobody has to be named when there's only one.
 export const nameOfChild = (number: number) => nameFor(children.value.find((one) => one.number === number) ?? { name: '', number })
+export const onlyName = computed(() => (several.value ? '' : child.value?.name ?? ''))
 export const nameInView = computed(() => (several.value ? nameOfChild(numberInView.value) : child.value?.name ?? ''))
 
 export const names = computed(() => (several.value ? together(children.value.map((one) => nameFor(one))) : child.value?.name ?? ''))

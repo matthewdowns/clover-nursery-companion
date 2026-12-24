@@ -8,11 +8,12 @@ import { american, metric } from '../../src/core/units.ts'
 import { random } from '../../src/look/day.ts'
 import { firsts, foodsOf, joined, known } from '../../src/screens/entry/foods.ts'
 import {
-  again, between, flipped, knobsOf, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
+  again, repeats, between, flipped, knobsOf, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
-import { changeWords, endWords, factWords, guessWords, headline, late, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
+import { changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
+import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { ownTap, tapNames } from '../../src/words/more.ts'
 import type { Local } from '../../src/words/time.ts'
@@ -137,15 +138,12 @@ test('another start keeps the end, unless it would come first', () => {
   assert.equal(typedEnds(nap, 'at', '99', now, us.zone), null)
 })
 
-test('another like this ends now, and leaves behind what was only true once', () => {
-  const feed = again(fed('l12 r8'), now)
-  assert.deepEqual([feed.at, feed.end, feed.running], [now - 20 * minute, now, undefined])
-  assert.equal(written(spanOf(feed as Entry, now)!), 'l12 r8')
+test('the same again is now, and leaves behind what was only true once', () => {
   assert.deepEqual(again(entry('solids', now - hour, { foods: 'Oats', reaction: 'A rash' }, { note: 'At last' }), now), { kind: 'solids', at: now, d: { foods: 'Oats' } })
   assert.deepEqual(again(entry('bottle', now - hour, { ml: 90, contents: 'milk', from: 'x' }), now).d, { ml: 90, contents: 'milk' })
-  // From 12:54 to 1:14 is 20 minutes, whatever the seconds say, and so is the next one.
-  const nap = again(entry('sleep', at('2026-12-22T12:54:05-05:00'), {}, { end: at('2026-12-22T13:14:15-05:00') }), now + 5)
-  assert.deepEqual([nap.at, nap.end], [now - 20 * minute, now])
+  // Nobody has said when a second feed or sleep was, so the app doesn't make up a time.
+  assert.deepEqual([entry('diaper', now), entry('bottle', now), entry('tummy', now)].map(repeats), [true, true, true])
+  assert.deepEqual([fed('l12 r8'), entry('sleep', now - hour, {}, { end: now }), entry('tummy', now - hour, {}, { running: true }), entry('medicine', now)].map(repeats), [false, false, false, false])
 })
 
 const says = (one: Entry, local = us, item?: { name: string; unit?: string }) => plain(headline(one, now, local, item))
@@ -248,6 +246,8 @@ test('what ends a timer names it, and what changes a side says which into which'
 
 test('a button that saves says how much, or what and when', () => {
   assert.deepEqual([amountAsk.save('4 oz'), amountAsk.save()], ['Save 4 oz', 'Save'])
+  assert.deepEqual([amountAsk.change('4 oz'), amountAsk.fix('2:42 am', 'bottle')], ['Change 4 oz', 'Change the 2:42 am bottle'])
+  assert.equal(amountAsk.tooHigh('bottle'), 'This number is too high for one bottle. Check it.')
   assert.deepEqual([pump.save('4¼ oz', true), pump.save('2 oz', false), pump.save('', false)], ['Save 4¼ oz in total', 'Save 2 oz', 'Save'])
   assert.equal(late.save(entry('breast', now, {}), '1:50 to 2:10 pm'), 'Save feed, 1:50 to 2:10 pm')
   assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
@@ -259,10 +259,23 @@ test('an hour and a half is short beside the other lengths', () => {
   assert.deepEqual([10, 60, 90, 120].map(times.length), ['10 min', '1 h', '1½ h', '2 h'])
 })
 
-test('what the app filled in says where it’s from, and its button what it confirms', () => {
-  assert.deepEqual(guessWords(entry('bottle', now, { ml: 118.3 }, { assumed: ['ml', 'contents'] }), us), { words: 'Amount from the last bottle', yes: 'Confirm 4 oz' })
-  assert.deepEqual(guessWords(entry('breast', now, { sides: [{ side: 'left', at: now }] }, { assumed: ['sides'] }), us), { words: 'Suggested side', yes: 'Confirm left side' })
-  assert.equal(guessWords(entry('bottle', now, { ml: 118.3 }, { assumed: ['contents'] }), us), undefined)
+test('what the app filled in says that it’s saved and where it’s from, and its button what it confirms', () => {
+  const asks = (kind: 'bottle' | 'tube', assumed: string[]) => guessWords(entry(kind, now, { ml: 118.3, contents: 'milk' }, { assumed }), us)
+  assert.deepEqual(asks('bottle', ['ml', 'contents']), { words: 'Saved with 4 oz of breast milk, as in the previous bottle. Is that right?', yes: 'Yes, 4 oz of breast milk' })
+  assert.deepEqual(asks('tube', ['ml']), { words: 'Saved with 4 oz, as in the previous tube feed. Is that right?', yes: 'Yes, 4 oz' })
+  assert.deepEqual(asks('bottle', ['contents']), { words: 'Saved with breast milk, as in the previous bottle. Is that right?', yes: 'Yes, breast milk' })
+  assert.equal(asks('bottle', []), undefined)
+  // The button for a feed says which side before the tap.
+  assert.equal(guessWords(entry('breast', now, { sides: [{ side: 'left', at: now }] }, { assumed: ['sides'] }), us), undefined)
+})
+
+test('a choice is clear without the page around it', () => {
+  assert.deepEqual([10, 30, 60].map(times.ago), ['10 min ago', '30 min ago', '1 h ago'])
+  assert.deepEqual(diaper.kinds.map(([, words]) => words), ['Wet', 'Dirty', 'Wet and dirty'])
+  assert.deepEqual(diaper.sizes.map(([, words]) => words), ['A little', 'Medium', 'A lot'])
+  assert.equal(details(entry('diaper', now, { what: 'dirty', size: 'large', colour: 'grey', rash: true }), now, us), 'a lot, gray, rash')
+  assert.equal(details(entry('diaper', now), now, us), 'wet or dirty not noted')
+  assert.equal(foot.again('wet diaper', '2:10 pm'), 'Added: wet diaper, 2:10 pm')
 })
 
 test('a first time names the new food, as long as something else was in the bowl', () => {

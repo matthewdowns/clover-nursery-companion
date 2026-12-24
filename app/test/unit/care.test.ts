@@ -30,7 +30,7 @@ const dose = (name: string, ago: number, more: Partial<Entry> = {}, amount = '2.
 
 const countries = ['US', 'GB', 'FR', null]
 const ways = ['breast', 'bottle', 'both', 'tube', 'see', undefined] as const
-const lines = (told: health.Told) => [told.lead, ...told.lines]
+const lines = (told: health.Told) => [told.lead, ...told.signs ?? [], ...told.lines]
 const cards = (country: string | null): health.Told[] => [
   ...[0, 3, 6, 7].flatMap((months) => (['C', 'F'] as const).map((unit) => health.temperatureCard(country, months, 'Wren', unit))),
   health.medicineFoot(country, 'Wren'), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
@@ -65,6 +65,14 @@ test('no health text has a hole in it, shouts, or promises that a baby is well',
   for (const country of countries) for (const one of [health.temperatureCard(country, 0, '', 'F'), health.medicineFoot(country, '')]) for (const words of lines(one)) assert.doesNotMatch(words, /\s\s|^\s|(^|\. )[a-z]/)
 })
 
+test('the lines beside a diaper name each sign, say that one is enough, and open for each colour they name', () => {
+  assert.equal(plain(health.diaperCard('US').lead), 'When to call the doctor now: one of these signs of dehydration is enough')
+  assert.deepEqual(health.diaperCard('US').signs, ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'])
+  for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
+  assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])
+  assert.deepEqual([care.callDoctor('Wren'), care.callDoctor(''), care.callOutOfHours('Nurse line')], ['Call Wren’s doctor', 'Call the doctor', 'Call Nurse line'])
+})
+
 test('the temperature card goes by country and age, and there is no way to give it a reading', () => {
   assert.equal(health.temperatureCard.length, 4)
   const lead = (country: string | null, months: number, unit: 'C' | 'F' = 'F') => plain(health.temperatureCard(country, months, 'Wren', unit).lead)
@@ -72,8 +80,8 @@ test('the temperature card goes by country and age, and there is no way to give 
   assert.equal(lead('US', 2, 'C'), '38 °C (100.4 °F) or higher: call the doctor right away, day or night.')
   assert.match(lead('GB', 2, 'C'), /^38 °C or higher: call 999 or go to A&E\.$/)
   assert.match(lead('GB', 4, 'C'), /^39 °C or higher/)
-  assert.match(lead('FR', 0), /Call your doctor for any temperature that worries you/)
-  assert.equal(lead(null, 0), 'Call your doctor for any temperature that worries you.') // Nobody has said yet, which isn't the same
+  assert.match(lead('FR', 0), /Call the doctor for any temperature that worries you/)
+  assert.equal(lead(null, 0), 'Call the doctor for any temperature that worries you.') // Nobody has said yet, which isn't the same
   // The youngest get the strictest one, whichever way their age is counted.
   const early = { born: '2026-09-15', due: '2026-11-10' }
   assert.equal(health.cardMonths(early, now, us), 1)

@@ -1,12 +1,13 @@
 // The two small questions about a feed: how it went, the first time, and how much it was
-import { nameInView, several, whose } from '../children.ts'
+import { nameInView, several } from '../children.ts'
 import { isFeed, readVolume } from '../core/index.ts'
-import { child, clover, family, local, log } from '../state.ts'
+import { child, clover, family, local, log, now } from '../state.ts'
 import { Pad, useTyped } from '../ui/pad.tsx'
 import { shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
-import { amount } from '../words/entries.ts'
+import { amount, kindWords, lower } from '../words/entries.ts'
 import { amountAsk, feedAsk } from '../words/feed.ts'
+import { when } from '../words/time.ts'
 import { feed, setAmount } from './today/acts.ts'
 
 const ways = ['left', 'right', 'bottle', 'tube'] as const
@@ -38,7 +39,6 @@ export function Amount({ id }: { id: string }) {
   const kind = entry && isFeed(entry.kind) && entry.kind !== 'breast' ? entry.kind : family.value.feeds === 'tube' ? 'tube' : 'bottle'
   const ounces = units.volume === 'oz'
   const [typed, press] = useTyped(ounces ? /^\d{0,3}(\.\d{0,2})?$/ : /^\d{0,3}(\.\d?)?$/)
-  const was = entry?.kind === 'bottle' || entry?.kind === 'tube' ? entry.d.ml : undefined
   const read = typed ? readVolume(typed, units) : undefined
   const ml = read && 'value' in read ? read.value : undefined
   const before = lately()
@@ -48,14 +48,13 @@ export function Amount({ id }: { id: string }) {
     shut()
   }
 
+  const what = lower(kindWords(kind))
+  const why = read && 'why' in read && read.why
   return (
     <Sheet
-      title={was === undefined ? amountAsk[kind]((entry ? whose(entry) : nameInView.value) || child.value?.name, several.value) : amountAsk.change(amount(was, local.value))}
-      foot={(
-        <button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>
-          {read && 'why' in read && read.why === 'too big' ? amountAsk.tooMuch : amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}
-        </button>
-      )}
+      title={entry ? amountAsk.fix(when(entry.at, now.value, local.value), what) : amountAsk[kind](nameInView.value || child.value?.name, several.value)}
+      foot={why === 'too big' || why === 'too fine' ? <p class="wide" role="alert">{why === 'too big' ? amountAsk.tooHigh(what) : amountAsk.tooFine}</p>
+        : <button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">0</span>} <small>{units.volume}</small></p>
       {before.length > 0 && (

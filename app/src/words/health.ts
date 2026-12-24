@@ -29,6 +29,7 @@ export interface Line {
 
 export interface Told {
   lead: string // Read first, and largest
+  signs?: readonly string[] // Right below it, a line for each
   lines: readonly string[]
   calls: readonly Line[] // Beside the family's own doctor
   from: readonly Source[]
@@ -42,7 +43,7 @@ const checker = (about: string, symptom: string, checked: string) => aap(`Sympto
 const nhs = site('GB', 'the NHS', 'https://www.nhs.uk/')
 
 const us = {
-  fever: checker('Fever (0-12 Months)', 'Fever+(0-12+Months)', '2026-12-23'),
+  fever: checker('Fever (0-12 Months)', 'Fever+(0-12+Months)', '2026-12-24'),
   feverBaby: aap('Fever and Your Baby', 'health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx', '2026-12-23'),
   feverCall: aap('Fever: When to Call the Pediatrician', 'health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx', '2026-12-23'),
   newborn: checker('Newborn Illness', 'Newborn+Illness+-+How+to+Recognize', '2026-12-23'),
@@ -50,6 +51,7 @@ const us = {
   poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-23'),
   poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-23'),
   poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-23'),
+  dehydration: aap('Signs of Dehydration in Infants & Children', 'health-issues/injuries-emergencies/Pages/dehydration.aspx', '2026-12-24'),
   allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-23'),
   safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-23'),
   sleepPolicy: site('US', 'the American Academy of Pediatrics', 'https://doi.org/')('Sleep-Related Infant Deaths: Updated 2022 Recommendations', '10.1542/peds.2022-057990', '2026-12-23'),
@@ -190,7 +192,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
       instinct,
     ], calls)
   }
-  const anyone = 'Call your doctor for any temperature that worries you.'
+  const anyone = 'Call the doctor for any temperature that worries you.'
   return told(anyone, [], country ? ['Health information isn’t available for your country.'] : [])
 }
 
@@ -209,7 +211,7 @@ export function medicineFoot(country: Country, name: string): Told {
       'Don’t try to make them sick.',
     ], [emergencyUk, nhs111])
   }
-  return told('Call your doctor, your poison center or your emergency number right away.', [])
+  return told('Call the doctor, your poison center or your emergency number right away.', [])
 }
 
 // ---- Diapers and food ----
@@ -217,23 +219,31 @@ export function medicineFoot(country: Country, name: string): Told {
 // Beside every diaper, whatever was logged
 export const diaperCard = (country: Country): Told =>
   country === 'GB'
-    ? told('No pee in the past 12 hours: call 999 or go to A&E.', [uk.urgent], [], [emergencyUk])
-    : told('More than 8 hours without pee, with dark pee, a very dry mouth and no tears: call the doctor now.', [us.fever])
+    ? told('When to call 999 or go to A&E: no pee in the past 12 hours', [uk.urgent], [], [emergencyUk])
+    : {
+        ...told('When to call the doctor now: one of these signs of dehydration is enough', [us.dehydration, us.fever]),
+        signs: ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'],
+      }
 
-// Beside the colours, whichever one was picked
+// Beside the colours, whichever one was picked. `worthACall` opens the rest of it.
+export const worthACall: ReadonlySet<string> = new Set(['white', 'grey', 'red', 'black'])
 export const coloursWorthACall = (country: Country): Told =>
   country === 'GB'
-    ? told('Pale, red or black poo: get medical advice.', [uk.jaundice, uk.blood, uk.nappies], [
-      'Pale or creamy: ask for an urgent GP or midwife appointment, or call 111. Keep a sample.',
-      'Dark red or black: ask for an urgent GP appointment, or call 111. Any other blood: see a GP.',
-      'A lot of blood: call 999 or go to A&E.',
-      'The first poos after birth are sticky and greenish-black. Those are expected.',
-    ], [nhs111, emergencyUk])
-    : told('White, red or black poop: call the doctor.', [us.poop, us.poopColour, us.poopBlood], [
-      'White or light gray: as soon as you can.',
-      `Red, or black like tar: now. With a lot of blood, ${country === 'US' ? 'go to the ER' : emergency(country)}.`,
-      'The first poops after birth are black and sticky. Those are expected.',
-    ])
+    ? {
+        ...told('When to get medical advice', [uk.jaundice, uk.blood, uk.nappies], ['The first poos after birth are sticky and greenish-black. Those are expected.'], [nhs111, emergencyUk]),
+        signs: [
+          'Pale or creamy poo: ask for an urgent GP or midwife appointment, or call 111. Keep a sample.',
+          'Dark red or black poo: ask for an urgent GP appointment, or call 111. Any other blood: see a GP.',
+          'A lot of blood: call 999 or go to A&E.',
+        ],
+      }
+    : {
+        ...told('When to call the doctor', [us.poop, us.poopColour, us.poopBlood], ['The first poops after birth are black and sticky. Those are expected.']),
+        signs: [
+          'White or light gray poop: as soon as you can',
+          `Red poop, or black like tar: now. With a lot of blood, ${country === 'US' ? 'go to the ER' : emergency(country)}.`,
+        ],
+      }
 
 // Beside a reaction to food, whatever is typed
 export const reaction = (country: Country): Told =>

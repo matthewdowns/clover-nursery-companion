@@ -280,9 +280,11 @@
   .care .sizes [aria-pressed=true] b { border-color: Highlight; }
 }
 
-/* One sentence that's always there, with the rest behind it */
+/* What's always there, with the numbers to call behind it */
 .worth { margin-top: 14px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
-.worth > summary { min-height: 44px; padding: 12px 10px; cursor: pointer; list-style: none; text-wrap: balance; }
+.worth > summary { min-height: 44px; padding: 12px 10px; cursor: pointer; list-style: none; }
+.worth b { display: block; font-weight: 600; }
+.warns { margin: 2px 0 4px; padding-left: 1.2em; list-style: disc; }
 .worth > summary::-webkit-details-marker { display: none; }
 .worth > summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; rotate: 45deg; opacity: .8; }
 .worth[open] > summary::after { rotate: 225deg; margin-bottom: 0; }

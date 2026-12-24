@@ -8,7 +8,7 @@ import { rest as pause } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { amount } from '../../words/entries.ts'
 import { diaper, milk, rest, sideName, solids, told } from '../../words/entry.ts'
-import { coloursWorthACall, diaperCard, reaction } from '../../words/health.ts'
+import { coloursWorthACall, diaperCard, reaction, worthACall } from '../../words/health.ts'
 import { HealthCard, HealthLine } from '../care/told.tsx'
 import { Hold } from './hold.tsx'
 import { Marks, paper } from './note.tsx'
@@ -24,17 +24,16 @@ interface Chips<T extends string> {
   name: string
   all: readonly (readonly [T, string])[]
   value: string | undefined
-  guess?: boolean | undefined // Nobody said so. The app filled it in.
   two?: boolean // In two columns
   onChange: (value: T | null) => void
 }
 // Chips for one field. A tap on the chosen one takes it back.
-function Chips<T extends string>({ name, all, value, guess, two, onChange }: Chips<T>) {
+function Chips<T extends string>({ name, all, value, two, onChange }: Chips<T>) {
   return (
     <fieldset class="choice">
       <legend>{name}</legend>
       <div class={two ? 'chips two' : 'chips'}>
-        {all.map(([one, words]) => <button key={one} class={guess && one === value ? 'guess' : undefined} aria-pressed={one === value} onClick={() => onChange(one === value ? null : one)}>{words}</button>)}
+        {all.map(([one, words]) => <button key={one} aria-pressed={one === value} onClick={() => onChange(one === value ? null : one)}>{words}</button>)}
       </div>
     </fieldset>
   )
@@ -46,6 +45,7 @@ export function Details({ entry, edit, draft }: Its) {
   const [asked, ask] = useState<readonly string[]>([])
   const wants = (name: string) => asked.includes(name)
   const dirty = entry.kind === 'diaper' && (entry.d.what === 'dirty' || entry.d.what === 'both')
+  const coloured = entry.kind === 'diaper' && !!entry.d.colour && entry.d.colour !== 'unknown'
   const adds: [string, string][] = []
   const shows = (name: string, words: string, there: unknown) => {
     if (!there && !wants(name)) adds.push([name, words])
@@ -66,7 +66,8 @@ export function Details({ entry, edit, draft }: Its) {
               {diaper.kinds.map(([one, words]) => <button key={one} aria-pressed={one === entry.d.what} onClick={(e) => { pause(e.currentTarget); edit({ d: { what: one === entry.d.what ? 'unknown' : one } }) }}>{words}</button>)}
             </div>
           </fieldset>
-          {shows('colour', diaper.colour, dirty || (entry.d.colour && entry.d.colour !== 'unknown')) && <Colours entry={entry} edit={edit} draft={draft} />}
+          {/* A wet one has none, unless somebody picked one before it was wet. */}
+          {(dirty || coloured || entry.d.what !== 'wet') && shows('colour', diaper.colour, dirty || coloured) && <Colours entry={entry} edit={edit} draft={draft} />}
           {shows('size', diaper.size, dirty || (entry.d.size && entry.d.size !== 'unknown')) && <Chips name={diaper.size} all={diaper.sizes} value={entry.d.size} onChange={(size) => edit({ d: { size } })} />}
         </>
       )}
@@ -124,7 +125,7 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
         </Hold>
         <button class="round" aria-label={milk.more} onClick={() => stepped(1)}>+</button>
       </div>
-      <Chips two name={milk.what} all={milk.contents} value={contents} guess={entry.assumed?.includes('contents')} onChange={(value) => edit({ d: { contents: value } })} />
+      <Chips two name={milk.what} all={milk.contents} value={contents} onChange={(value) => edit({ d: { contents: value } })} />
     </>
   )
 }
@@ -151,7 +152,7 @@ function Colours({ entry: { d }, edit }: Its<'diaper'>) {
           ))}
         </div>
       </fieldset>
-      <HealthLine told={coloursWorthACall(family.value.country)} />
+      <HealthLine told={coloursWorthACall(family.value.country)} open={worthACall.has(d.colour ?? '')} />
     </>
   )
 }

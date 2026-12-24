@@ -119,16 +119,12 @@ export function around({ at, end }: Span, now: number): [number, number] {
 
 // ---- Once more ----
 
-export const repeats: ReadonlySet<Kind> = new Set<Kind>(['breast', 'bottle', 'tube', 'solids', 'diaper', 'sleep', 'bath', 'tummy', 'custom'])
+const some: ReadonlySet<Kind> = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'bath', 'tummy', 'custom'])
+// Whether the same can be logged again with one tap. Not what lasted, as nobody has said when the second one was.
+export const repeats = ({ kind, end, running }: Entry) => some.has(kind) && end === undefined && !running
 
-// The same again, now. What lasted ends now, and what was only true of the first one stays behind. In whole minutes, so
-// that by the clock it's as long as the first.
+// The same again, now. What was only true of the first one stays behind.
 export function again(one: Entry, now: number): NewEntry {
-  const { end } = one
-  const minute = (utc: number) => Math.floor(utc / 60) * 60
-  const later = end === undefined ? now - one.at : minute(now) - minute(end)
-  const moved = (utc: number) => (end === undefined ? utc : minute(utc)) + later
   const { reaction: _, from: __, ...d } = one.d as Record<string, unknown>
-  if (one.kind === 'breast') d.sides = one.d.sides?.map((side) => ({ ...side, at: moved(side.at), end: moved(side.end ?? end ?? one.at) }))
-  return { kind: one.kind, at: moved(one.at), ...(end === undefined ? {} : { end: moved(end) }), d } as NewEntry
+  return { kind: one.kind, at: now, d } as NewEntry
 }

@@ -95,7 +95,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await sees(robin, /Wren diaper just now/)
     assert.doesNotMatch(await words(robin), /Lark diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1 dirty'])
-    await pick(ash, 'Both')
+    await pick(ash, 'Wren and Lark')
     await sees(robin, /Wren diaper just now .*Lark diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1+2 dirty'])
   })

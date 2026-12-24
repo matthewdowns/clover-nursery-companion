@@ -1,7 +1,7 @@
 // What the sheet of one entry says, and the forms for what takes more than a tap
 import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
-import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, title, upper, weight } from './entries.ts'
+import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, upper, weight } from './entries.ts'
 import { endPump, ownTap } from './more.ts'
 import { ago, clockTime, long, longDate, since, spanWords, tied, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
@@ -79,7 +79,7 @@ export const times = {
   now: 'now', start: 'Started', end: 'Ended',
   changed: (to: Side) => `Switched to ${to}`,
   to: 'to',
-  was: 'Change to', started: 'Started', earlier: 'min earlier', ended: 'Ended', minAgo: 'min ago', ago: 'ago', took: 'Lasted', min: 'min',
+  was: 'Change time to', ago: (minutes: number) => `${long(minutes)} ago`, sooner: 'Move start earlier by', took: 'How long it lasted',
   when: 'Time', whenStart: 'Start time', whenEnd: 'End time',
   howLong: 'Duration', long: 'Duration', save: (time: string) => `Save ${time}`, done: 'Done',
   length: (minutes: number) => (minutes === 90 ? '1½ h' : long(minutes)),
@@ -94,10 +94,10 @@ export const late = {
     left: 'Feed, left\u00a0side', right: 'Feed, right\u00a0side', both: 'Feed, both\u00a0sides', bottle: 'Bottle', tube: 'Tube feed',
     wet: 'Wet diaper', dirty: 'Dirty diaper', mixed: 'Wet and dirty\u00a0diaper', sleep: 'Sleep',
   },
-  short: { left: 'Left', right: 'Right', both: 'Both', bottle: 'Bottle', tube: 'Tube', wet: 'Wet', dirty: 'Dirty', mixed: 'Both', sleep: 'Sleep' },
+  short: { left: 'Left side', right: 'Right side', both: 'Both sides', bottle: 'Bottle', tube: 'Tube', wet: 'Wet', dirty: 'Dirty', mixed: 'Wet and dirty', sleep: 'Sleep' },
   drag: 'Drag to set the time',
   save: ({ kind }: Entry, time: string) => `Save ${kind === 'breast' ? 'feed' : lower(kindWords(kind))}, ${time}`,
-  lengths: { feed: [[5, '5'], [10, '10'], [20, '20'], [30, '30']], sleep: [[30, '30 min'], [60, '1 h'], [90, '1½ h'], [120, '2 h']] } as const,
+  lengths: { feed: [5, 10, 20, 30], sleep: [30, 60, 90, 120] },
 }
 
 // ---- A feed ----
@@ -115,7 +115,7 @@ export const sides = {
 
 export const milk = {
   what: 'Contents', less: 'Less', more: 'More', level: 'Amount',
-  contents: [['milk', 'Breast milk'], ['formula', 'Formula'], ['mixed', 'Milk and formula'], ['donor', 'Donor milk']] as const,
+  contents: [['milk', 'Breast milk'], ['formula', 'Formula'], ['mixed', 'Breast milk and formula'], ['donor', 'Donor milk']] as const,
 }
 
 // ---- After pumping ----
@@ -125,12 +125,12 @@ export const pump = { title: 'Amount pumped', save: (much: string, both: boolean
 // ---- A diaper ----
 
 export const diaper = {
-  what: 'Type', kinds: [['wet', 'Wet'], ['dirty', 'Dirty'], ['both', 'Both']] as const,
-  colour: 'Color', colours: [
+  what: 'Type', kinds: [['wet', 'Wet'], ['dirty', 'Dirty'], ['both', 'Wet and dirty']] as const,
+  colour: 'Poop color', colours: [
     ['yellow', 'Yellow'], ['brown', 'Brown'], ['green', 'Green'], ['orange', 'Orange'], ['black', 'Black'], ['red', 'Red'], ['white', 'White'], ['grey', 'Gray'],
   ] as const,
-  size: 'Amount', sizes: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']] as const,
-  rash: 'Rash',
+  size: 'How much', sizes: [['small', 'A little'], ['medium', 'Medium'], ['large', 'A lot']] as const,
+  rash: 'Rash or red skin',
 }
 
 // ---- What else there is to say ----
@@ -177,15 +177,12 @@ export const gone = {
 
 // ---- What the app filled in ----
 
-// What to say about it, and how to agree. What was in the bottle alone isn't worth a question.
+// What to ask about it, and how to agree. A side isn't worth a question: its button says which one before the tap.
 export function guessWords(one: Entry, local: Local): { words: string; yes: string } | undefined {
-  const of = one.assumed ?? []
-  if ((one.kind === 'bottle' || one.kind === 'tube') && of.includes('ml') && one.d.ml !== undefined) {
-    return { words: one.kind === 'tube' ? 'Amount from the last tube feed' : 'Amount from the last bottle', yes: `Confirm ${amount(one.d.ml, local)}` }
-  }
-  const all = one.kind === 'breast' && of.includes('sides') ? one.d.sides ?? [] : []
-  if (all.length) return { words: 'Suggested side', yes: `Confirm ${all.length > 1 ? 'both sides' : `${all[0]!.side} side`}` }
-  return of.some((one) => one !== 'contents') ? { words: 'Filled in automatically', yes: 'Confirm entry' } : undefined
+  if (one.kind !== 'bottle' && one.kind !== 'tube') return undefined
+  const of = (name: string) => one.assumed?.includes(name)
+  const it = [of('ml') && amount(one.d.ml, local), of('contents') && lower(contentsWords[one.d.contents ?? ''] ?? '')].filter(Boolean).join(' of ')
+  return it ? { words: `Saved with ${it}, as in the previous ${lower(kindWords(one.kind))}. Is that right?`, yes: `Yes, ${it}` } : undefined
 }
 
 // ---- Who, when, and what they changed ----
@@ -193,10 +190,10 @@ export function guessWords(one: Entry, local: Local): { words: string; yes: stri
 export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
-  another: 'Log again now', again: 'Logged again as a new entry', remove: 'Delete', removed: 'Deleted', putBack: 'Restore',
+  another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
   kept: 'You can restore it for 30 days. Recently deleted is at the end of Search.',
   here: 'Not synced',
-  history: 'Edit history', noHistory: 'Not available offline', undo: 'Undo',
+  history: 'Edit history', noHistory: 'Changes can’t be shown while Clover is offline', undo: 'Undo',
 }
 
 const how: Record<string, string> = { underarm: 'underarm', ear: 'ear', forehead: 'forehead', rectal: 'rectal', mouth: 'oral' }
@@ -222,6 +219,7 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
     case 'contents': return lower(contentsWords[known] ?? '')
     case 'what': return known === 'both' ? 'wet and dirty' : known
     case 'colour': return known === 'grey' ? 'gray' : known
+    case 'size': return muchWords[known] ?? ''
     case 'how': return how[known] ?? ''
     case 'value': return typeof d.value !== 'number' ? '' : one.kind === 'temperature' ? showTemperature({ value: d.value, unit: one.d.unit ?? local.units.temperature }, local.units).text : String(d.value)
     case 'rash': return d.rash ? 'rash' : ''

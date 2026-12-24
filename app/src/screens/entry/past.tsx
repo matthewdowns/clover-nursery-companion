@@ -10,13 +10,13 @@ import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { catchUp, diaper, headline, late, times } from '../../words/entry.ts'
-import { clockTime, long, spanWords } from '../../words/time.ts'
+import { clockTime, spanWords } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { Hold } from './hold.tsx'
 import { Headline } from './page.tsx'
 import { Milk } from './parts.tsx'
 import { likeLast } from './table.ts'
-import { Sentence, When } from './times.tsx'
+import { Ways, When } from './times.tsx'
 
 export const draft = signal<Entry | undefined>(undefined)
 
@@ -85,7 +85,7 @@ export function Past() {
   }
   return (
     <Sheet
-      kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} assumed={one.assumed} />}
+      kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} />}
       foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
     >
       <div class="its">
@@ -102,9 +102,9 @@ export function Past() {
           <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />
         </div>
         {end !== undefined && (
-          <Sentence lead={times.took} tail={one.kind === 'sleep' ? '' : times.min}>
-            {late.lengths[one.kind === 'sleep' ? 'sleep' : 'feed'].map(([many, words]) => <button key={many} aria-label={long(many)} aria-pressed={Math.round((end - at) / minute) === many} onClick={() => (draft.value = timed(one, end - many * minute, end))}>{words}</button>)}
-          </Sentence>
+          <Ways name={times.took}>
+            {late.lengths[one.kind === 'sleep' ? 'sleep' : 'feed'].map((many) => <button key={many} aria-pressed={Math.round((end - at) / minute) === many} onClick={() => (draft.value = timed(one, end - many * minute, end))}>{times.length(many)}</button>)}
+          </Ways>
         )}
         {(one.kind === 'bottle' || one.kind === 'tube') && <Milk entry={one} edit={edit} draft={(next) => next && (draft.value = next)} />}
       </div>
