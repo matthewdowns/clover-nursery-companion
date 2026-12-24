@@ -24,6 +24,8 @@ export async function askWho() {
 const has = (person: number, role: PhoneInList['role']) => phones.value.some((one) => one.person === person && one.role === role)
 // Whoever has no phone here can't see anything that's sent to them.
 export const parents = computed(() => people.value.filter(({ number, helps }) => (known.value ? has(number, 'parent') || number === me.value : !helps)))
+// Whom a letter can be for, also while they have no phone here
+export const writeTo = computed(() => people.value.flatMap(({ number, helps, name }) => (helps || number === me.value ? [] : name)))
 export const others = computed(() => parents.value.filter((one) => one.number !== me.value))
 
 export const writerOf = (one: Entry) => personAt(isTheirs(one, me.value) ? one.by : me.value)

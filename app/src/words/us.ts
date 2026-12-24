@@ -66,6 +66,7 @@ export const heart = {
   will: (to: string, night: boolean) => (night ? unheard(to) : `${to} will see it in the app. The nursery lights glow for a moment.`),
   // Words that nobody has sent. The heart itself may have left before.
   draft: (sent: boolean) => (sent ? 'The heart is sent. Your message isn’t sent yet.' : 'Not sent yet'),
+  still: 'The message isn’t removed yet', unsay: 'Remove message',
   to: (name: string) => `Heart for ${name}`,
   from: (name: string) => (name ? `Heart from ${name}` : 'Heart'),
 } as const

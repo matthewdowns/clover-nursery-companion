@@ -16,7 +16,7 @@ import { begun } from './letter.tsx'
 import { Letters } from './letters.tsx'
 import { OnItsWay, Said } from './said.tsx'
 import { longest, Scene, type Act, type Cell } from './scene.tsx'
-import { askWho, helpers, isHere, others } from './who.ts'
+import { askWho, helpers, isHere, others, writeTo } from './who.ts'
 
 export const Us = ({ id }: { id: string }) => (id === 'letters' ? <Letters /> : id === 'helplines' ? <Helplines /> : <Home />)
 
@@ -26,7 +26,8 @@ function Latest({ sent, to, letter }: { sent: Sent | undefined; to: string; lett
   const { id } = one ? (one.is === 'heart' ? one.heart : one.turn) : { id: '' }
   // A heart is read here as well as on its own page.
   const isNew = useMemo(() => one?.is === 'heart' && !isGone(`heart:${id}`), [id])
-  useEffect(() => { if (isNew) leave(`heart:${id}`) }, [id])
+  const shown = !sent && !letter
+  useEffect(() => { if (isNew && shown) leave(`heart:${id}`) }, [id, shown])
   if (sent) return <OnItsWay sent={sent} to={to} />
   if (letter && one?.is !== 'turn') {
     return <Said lines={arrivedWords(letter, nameOf(letter.by), !children.value.some(({ name }) => name === letter.d.to), now.value, local.value)} sheet={`letter/${letter.id}`} />
@@ -68,7 +69,7 @@ function Home() {
   const acts = !to ? [letterFirst] : expecting.value ? [letterFirst, heart] : [heart, { name: turn.tell(to), small: us.sums(to), icon: 'switch', go: () => open('turn') } as const]
 
   const { folded, read } = lettersOf(entries.value, you, now.value)
-  const unread = folded.find((one) => arrived(one, now.value) && isFor(one, others.value.map(({ name }) => name)))
+  const unread = folded.find((one) => arrived(one, now.value) && isFor(one, writeTo.value))
   const letters = folded.length + read.length > 0 && <button class="mail" onClick={() => open('us/letters')}><Icon name="letter" size={20} />{letter.all}</button>
   const without = [writes && 'letter', (expecting.value || paused) && 'first']
   const doors = <div class="doors">{things.map((sheet) => !without.includes(sheet) && <button key={sheet} onClick={() => open(sheet)}><b>{sheet === 'letter' ? name : us[sheet][0]}</b><small>{sheet === 'letter' ? small : us[sheet][1]}</small></button>)}</div>

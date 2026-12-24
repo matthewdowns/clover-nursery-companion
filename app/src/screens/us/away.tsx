@@ -39,7 +39,7 @@ export function Away({ id }: { id: string }) {
       </p>
       {!several.value && since.entries.length > 0 && (
         <div class="passed" aria-hidden="true">
-          <Strip day={drawnOf(logOf(since.entries, child.value?.number || 1), line.value)} from={a} to={b} until={b} />
+          <Strip day={drawnOf(logOf(since.night ? entries.value : since.entries, child.value?.number || 1), line.value)} from={a} to={b} until={b} />
           <p>
             <span>{clockTime(from, local.value)}</span>
             {say.key.map(([tone, name]) => <span key={tone}><i class={tone} />{name}</span>)}

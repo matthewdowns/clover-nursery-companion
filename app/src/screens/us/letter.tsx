@@ -24,7 +24,7 @@ import { Missing, useEntry } from './kept.tsx'
 import { Reading } from './reading.tsx'
 import { Said } from './said.tsx'
 import { Scene, type Act } from './scene.tsx'
-import { others, writerOf } from './who.ts'
+import { others, writerOf, writeTo } from './who.ts'
 
 const most = 2000 // Letters of the alphabet
 
@@ -55,7 +55,7 @@ export function begun(): { to?: string | undefined } | undefined {
 // The page of the baby book for what's written today. 0 is everything from before they came.
 const monthOf = ({ born }: Child) => (born && monthsBy(born, today.value)[0]?.n) || 0
 // Whoever has no name of their own yet, or changed it, is one of the children too.
-const childNamed = (name: string) => (others.value.some((one) => one.name === name) ? undefined : children.value.find((one) => one.name === name) ?? children.value[0])
+const childNamed = (name: string) => (writeTo.value.includes(name) ? undefined : children.value.find((one) => one.name === name) ?? children.value[0])
 
 export function Letter({ id: known }: { id: string }) {
   const [id, setId] = useState(known)
@@ -94,7 +94,7 @@ export function Letter({ id: known }: { id: string }) {
       setTimeout(() => setKept('late'), 1200)
       setDraft(undefined)
     }
-    const names = [...new Set([...children.value, ...others.value].map((each) => each.name))]
+    const names = [...new Set([...[...children.value, ...others.value].map((each) => each.name), to])]
     // Whoever only puts a word right saves with one tap, and the letter opens when it did.
     const next = (button: Element) => {
       unfold(false)
@@ -120,7 +120,7 @@ export function Letter({ id: known }: { id: string }) {
   if (!one) return <Missing title={say.title} />
 
   const { to = '', opens = 0 } = one.d
-  const [mine, forYou, waits] = [!isTheirs(one, me.value), isFor(one, others.value.map((each) => each.name)), !isOpen(one, now.value)]
+  const [mine, forYou, waits] = [!isTheirs(one, me.value), isFor(one, writeTo.value), !isOpen(one, now.value)]
   const child = childNamed(to)
   const read = () => {
     if (forYou && !waits) void clover.edit(id, { d: { openedAt: clover.now() } })

@@ -623,4 +623,68 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await page.waitForTimeout(500)
     assert.equal(await page.locator('.days .picked').evaluate((one) => getComputedStyle(one).outlineStyle), 'none')
   }))
+  test('a heart counts as read once it was shown, and not behind a letter', () => visit(phone, async (page) => {
+    await open(page, 'more')
+    await page.evaluate(async () => {
+      const { ash, clover } = window.demo as Demo
+      await ash.log({ kind: 'letter', d: { text: 'Dear Robin', to: 'Robin', opens: clover.now() - 60 } })
+      await ash.log({ kind: 'heart', d: { text: 'Proud of you' } })
+    })
+    await go(page, 'us')
+    await sheet(page).getByText('Letter from Ash').waitFor()
+    await page.waitForTimeout(500)
+    const { gone } = await page.evaluate(() => JSON.parse(localStorage.getItem('clover.told') ?? '{}') as { gone?: string[] })
+    assert.deepEqual((gone ?? []).filter((one) => one.startsWith('heart:')), [])
+  }))
+  test('the message of a sent heart can be taken out', () => visit(phone, async (page) => {
+    await open(page, 'heart')
+    await sheet(page).getByRole('textbox').fill('Miss you')
+    await tap(page, 'Send heart and message')
+    await sheet(page).getByText('Message sent to Ash').waitFor()
+    await sheet(page).getByRole('textbox').fill('')
+    await sheet(page).getByText('The message isn’t removed yet').waitFor()
+    await tap(page, 'Remove message')
+    await sheet(page).getByText('Heart sent to Ash').waitFor()
+    assert.equal((await kept(page, 'heart'))!.d.text, undefined)
+  }))
+  test('a letter to Ash stays Ash’s while they have no phone here', () => visit(phone, async (page) => {
+    await open(page, 'more')
+    const id = await page.evaluate(async () => {
+      const { clover, home } = window.demo as Demo
+      const { places } = home.phones
+      places.splice(0, places.length, ...places.filter(({ person }) => person !== 2))
+      const done = await clover.log({ kind: 'letter', at: clover.now() - 86400, d: { text: 'Happy birthday', to: 'Ash', opens: clover.now() - 3600 } })
+      return done.ok ? done.id : ''
+    })
+    await go(page, 'us')
+    await sheet(page).getByRole('button', { name: /^Write a letter/ }).first().waitFor() // It knows that Ash has none.
+    await go(page, `letter/${id}`)
+    await sheet(page).getByRole('button', { name: 'Edit letter' }).waitFor()
+    assert.equal(await sheet(page).getByRole('button', { name: 'Open letter' }).count(), 0)
+  }))
+  test('last night has its sleep in the picture', () => visit(phone, async (page) => {
+    await open(page, 'away/1797912000')
+    await sheet(page).getByRole('heading', { name: 'Last night' }).waitFor()
+    assert.ok(await sheet(page).locator('.passed .slept').count() > 1) // One is in the key.
+  }))
+  test('a caption waits for the day of the child it was typed for', () => visit(phone, async (page) => {
+    await open(page, 'days', 'twins')
+    const turn = (name: string) => page.locator('.days .ofwhom label', { hasText: name }).tap()
+    await turn('Wren')
+    await go(page, 'keep/2026-12-20')
+    await sheet(page).getByRole('textbox').fill('Wren rolled over')
+    await go(page, 'days')
+    await turn('Lark')
+    await go(page, 'keep/2026-12-20')
+    assert.equal(await sheet(page).getByRole('textbox').inputValue(), '')
+  }))
+  test('each twin’s printed book has their own birth weight', () => visit(phone, async (page) => {
+    await open(page, 'book', 'twins')
+    for (const [name, weight] of [['Lark', '6 lb 15 oz'], ['Wren', '7 lb 6 oz']] as const) {
+      await page.locator('.book .ofwhom label', { hasText: name }).tap()
+      await go(page, 'printed')
+      await page.locator('.bound .filled p', { hasText: weight }).first().waitFor({ state: 'attached' })
+      await go(page, 'book')
+    }
+  }))
 })

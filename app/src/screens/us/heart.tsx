@@ -43,22 +43,22 @@ function Mine({ id: known }: { id: string }) {
   }
   const [text, you] = [typed ?? had, personAt(me.value)]
   const to = together(others.value.map((each) => each.name)) || names.value
-  const waits = !!text.trim() && text.trim() !== had
+  const waits = text.trim() !== had
   const [added, setAdded] = useState(false) // After the lights had their glow
   const add = async () => {
-    if (!(await clover.edit(sent!.id, { d: { text: text.trim() } })).ok) return
+    if (!(await clover.edit(sent!.id, { d: { text: text.trim() || null } })).ok) return
     type()
     setAdded(true)
   }
   const cells = others.value.length ? others.value.map((who) => ({ who, to: true })) : you ? [{ who: you, to: true }] : []
-  const small = sent?.wrong ? sent.wrong : waits ? say.draft(!!sent) : !sent ? others.value.length ? say.will(to, night.value) : undefined : sentSmall({ ...sent, glows: !!sent.glows && !added, night: night.value }, one?.save, others.value.length ? to : '', had ? say.message : say.name)
+  const small = sent?.wrong ? sent.wrong : waits ? (text.trim() ? say.draft(!!sent) : say.still) : !sent ? others.value.length ? say.will(to, night.value) : undefined : sentSmall({ ...sent, glows: !!sent.glows && !added, night: night.value }, one?.save, others.value.length ? to : '', had ? say.message : say.name)
   return (
     <Sheet title={say.to(to)} kind="us heart">
       <Scene
         cells={cells} lit={lit}
         words={<Write name={say.words} hint={sent?.id ? say.more : say.hint} value={text} most={most} small={small} onType={type} />}
         acts={sent?.id
-          ? [waits ? { name: us.send, icon: 'letter', go: () => void add() } : { name: say.done, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { if (one) void takeAway(one.entry); shut() } }]
+          ? [waits ? { name: text.trim() ? us.send : say.unsay, icon: 'letter', go: () => void add() } : { name: say.done, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { if (one) void takeAway(one.entry); shut() } }]
           : [{ name: waits ? say.both : heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button, text.trim()).then((ok) => { if (ok) type() }) }]}
       />
     </Sheet>

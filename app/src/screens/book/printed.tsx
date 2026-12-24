@@ -2,7 +2,7 @@
 // A4 and US Letter, and it's in the page while the sheet is open, so the browser's own Print prints it too.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import type { Entry } from '../../core/index.ts'
+import { childrenOf, type Entry } from '../../core/index.ts'
 import type { PlateDay } from '../../look/plate.ts'
 import { child, clover, entries, family, local, look, nameOf, people } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
@@ -143,7 +143,7 @@ function Pages({ pictures }: { pictures: Pictures }) {
   if (!oldest) return null
   const born = middle(oldest.from)
   const grown = (['weight', 'length', 'head'] as const).map((measure) => ({ measure, points: pointsOf(entries.value, measure, number) })).filter((one) => one.points.length > 1)
-  const atBirth = entries.value.findLast((one): one is Entry<'growth'> => one.kind === 'growth' && Math.abs(one.at - born) < 3 * 86400)
+  const atBirth = entries.value.findLast((one): one is Entry<'growth'> => one.kind === 'growth' && childrenOf(one).includes(number) && Math.abs(one.at - born) < 3 * 86400)
   const [front, year] = ['front', 'year'].map((one) => pictures.get(one)?.url)
   const { high } = paperFor(family.value.country)
   const across = Math.round((328 * 182 * 3) / (high - 58)) // So that three of them fill a page

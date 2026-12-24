@@ -1,5 +1,6 @@
 // Keeping a day: its picture goes in the Book, with one line
 import { useState } from 'preact/hooks'
+import { numberInView } from '../../children.ts'
 import { family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
@@ -24,23 +25,24 @@ export function KeepThis({ n, empty }: { n: number; empty: boolean }) {
   return <button class="quiet keep" onClick={() => open(`keep/${dateOf(n)}`)}>{keptOn(n) ? book.editIt : book.keepIt}</button>
 }
 
-const halfway = new Map<number, string>() // What was typed for a day waits here if the sheet is closed before the day is kept.
+const halfway = new Map<string, string>() // What was typed for a day waits here if the sheet is closed before the day is kept.
 
 export function KeepSheet({ id }: { id: string }) {
   // Another day takes this one's place on the same sheet, so the arrows stay under the finger.
   const [n, turnTo] = useState(isDay(id) ? Math.min(numberOf(id), today.value) : today.value)
   const shown = useShown(dateOf(n))!
   const entry = keptOn(n)
+  const day = `${numberInView.value} ${n}` // Each child has their own.
   const keep = async () => {
-    const text = halfway.get(n)?.trim()
+    const text = halfway.get(day)?.trim()
     const done = await other({ kind: 'pressed', at: Math.min(now.value, middle(n)), d: text ? { text } : {} })
     if (!done.ok) return
-    halfway.delete(n)
+    halfway.delete(day)
     shut()
   }
   return (
     <Sheet title={ofWhom(whose.value, book.aDay)} foot={entry
-      ? <button class="quiet" onClick={() => { halfway.set(n, entry.d.text ?? ''); void takeAway(entry); shut() }}>{book.takeAway}</button>
+      ? <button class="quiet" onClick={() => { halfway.set(day, entry.d.text ?? ''); void takeAway(entry); shut() }}>{book.takeAway}</button>
       : <button class="wide chief" disabled={!shown.plated?.days.length} onClick={keep}>{book.add}</button>}>
       <div class="turns which-day">
         <button aria-label={controls.dayBefore} onClick={() => turnTo(n - 1)}><Icon name="earlier" /></button>
@@ -53,7 +55,7 @@ export function KeepSheet({ id }: { id: string }) {
       <InDays show="day" to={n + 1} />
       {entry
         ? <Written key={entry.id} id={entry.id} long name={book.oneLine} value={entry.d.text ?? ''} most={100} onSave={(words) => void rewrite(entry, { d: { text: words || null } })} />
-        : <Field key={n} long name={book.oneLine} value={halfway.get(n) ?? ''} most={100} onType={(words) => halfway.set(n, words)} onSave={() => {}} />}
+        : <Field key={day} long name={book.oneLine} value={halfway.get(day) ?? ''} most={100} onType={(words) => halfway.set(day, words)} onSave={() => {}} />}
       <Wrong />
     </Sheet>
   )
