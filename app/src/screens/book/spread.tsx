@@ -32,10 +32,10 @@ const Title = ({ shown, month, near, comes = false, onClick }: { shown: Shown; m
 
 function KeptDay({ day, near }: { day: Entry<'pressed'>; near: boolean }) {
   const shown = useShown(dateOf(dayNumber(day.at)), near)
-  const plated = useMemo(() => shown?.plated && { ...shown.plated, number: '' }, [shown?.plated])
+  const plated = useMemo(() => shown?.plated && { ...shown.plated, number: '' }, [shown?.plated]) // Until it has been read, its picture's place is kept.
   return (
     <figure>
-      {!!plated?.days.length && <Plate of={plated} near={near} />}
+      {plated?.days.length !== 0 && <Plate of={plated} near={near} />}
       <figcaption>{day.d.text && <b>{day.d.text}</b>} {onDay(day.at)}</figcaption>
     </figure>
   )
