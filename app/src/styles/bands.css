@@ -131,4 +131,5 @@
   [data-look=blocks] .waiting:has(> .olders) .block.fed { grid-area: 2 / 1 / 3 / -1; }
   @media (max-width: 640px) { [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { grid-template: 205px 205px auto / minmax(0, 1fr) minmax(0, 1fr); } } /* The third one's name can be seen. */
   .band .block .buttons button { font-size: clamp(13px, 6.8cqi, calc(17 * var(--px))); }
+  [data-size=large] .band .fed h2 { font-size: min(calc(18 * var(--px)), 4.4vw); } /* "Last feed started" takes one line, as "Feeding" does, so the buttons stay where they are. */
 }
