@@ -159,7 +159,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('Today can be used after six requests, before Clover has answered anything else', async (kit) => {
     const { robin, ash } = await family(kit)
     await settled(robin, ash)
-    const others = /\/api\/|\/rest-/
+    const others = /\/api\/|\/(everyone|rest)-/
     const answer = robin.hold(others)
     await robin.reopen()
     await tap(robin, 'Wet')

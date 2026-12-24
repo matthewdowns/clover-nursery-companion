@@ -40,7 +40,8 @@ async function fetchStyle(name: Part) {
 }
 
 const asking = new Set<Part>()
-export async function fetchPart(name: Part) {
+// `isAwaited` when nothing else is going on here until it comes. Otherwise somebody may be writing something.
+export async function fetchPart(name: Part, isAwaited = name !== 'seldom') {
   if (here.peek()[name] || asking.has(name)) return
   asking.add(name)
   try {
@@ -52,7 +53,7 @@ export async function fetchPart(name: Part) {
     // It got lost on the way, and Chrome never asks for a file again on the same page. Or Clover was updated and no longer
     // has it. A new page helps with both, and an open sheet has nothing in it yet that could be lost.
     // Safari also drops it when somebody leaves this page. By then they have, and nothing brings them back.
-    setTimeout(() => void startAgain(), 1000)
+    if (isAwaited) setTimeout(() => void startAgain(), 1000)
   }
   asking.delete(name)
 }

@@ -23,7 +23,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | `npm test` | Tests the core against a small stand-in for Clover, with random failures |
 | `npm run test:sim` | Tests it against the real firmware code in the simulator, power cuts included |
 | `npm run test:browser` | Opens it in Chromium and WebKit on the real firmware code, at `http://clover.local/` as at home. `ENGINE=firefox` in front takes Firefox. A word after it runs only the files with that name: `phones` are at the simulated Clover, and `screens` in the demo |
-| `npm run size` | Shows the built size, and fails if it's over the limit |
+| `npm run size` | Shows what a parent's and a helper's phone download, and fails if it's over the limit |
 
 - `FUZZ_SEED=12 npm run test:sim` tries other random failures.
 - `CHANCE_SEED=12 CHANCE_RUNS=500 npm run test:browser chance` tries other random evenings. Somebody taps whatever is there, while the other parent logs, hours go by, and the Wi-Fi comes and goes. Nothing may throw, hang or go blank, and in the end a tap still logs.
@@ -38,14 +38,14 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | --- | --- |
 | `src/core` | The family's records: kept on the phone, sent to Clover. It never touches the page. |
 | `src/state.ts` | What screens read: the time, the family, the day, the look, night |
-| `src/screens` | A folder for each part of the app, with Today in the first file a phone loads, and the others in a second (`rest.ts`, with `styles/rest.css`) |
+| `src/screens` | A folder for each part of the app, with Today in the first file a phone loads. The others come in parts: `everyone.ts`, `rest.ts` for parents, `helper.ts`, and `seldom.ts` for what works only with Clover there and few open. A page that somebody may need away from home never goes in the last one |
 | `src/ui` | What every screen is made of: sheets, rows, switches, digits, icons, and where someone is (`route.ts`) |
 | `src/look` | The drawings of each look, on a canvas |
 | `src/day` | The day worked out: what's running, which side is next, when it's night |
 | `src/words` | Everything the app says |
-| `src/styles` | A set of colours for each look by day, in the evening and at night, and a file for each part of the app. `style.css` has what Today needs, `rest.css` the others |
+| `src/styles` | A set of colours for each look by day, in the evening and at night, and a file for each part of the app. `style.css` has what Today needs, and `everyone.css`, `rest.css` and `helper.css` go with the parts |
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
-| `tools` | Build, development server and size check |
+| `tools` | Build, compression, development server and size check |
 
 In `src/core`: `store.ts` is what screens use. `sync.ts` talks to Clover through `api.ts` and `live.ts`. `keep.ts` and `db.ts` hold the phone's copy. `queue.ts` and `model.ts` work out what waits and how it looks meanwhile. `backup.ts` writes and reads backup files. `plan.ts` works out what a restore should send, `shelf.ts` holds that on the phone, and `restore.ts` sends it. `link.ts` takes the code out of a joining link. `time.ts`, `timers.ts` and `units.ts` do the sums.
 
