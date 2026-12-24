@@ -159,11 +159,12 @@ A code or a key is shown only this once. The other routes answer as `GET access`
 
 | Request | For a helper |
 | --- | --- |
-| `GET now` | The time and `zone`, the room, and `running`, `last` and `also` without who logged them, notes or other free text. No pump, `entries` or `storage`. |
+| `GET now` | The time and `zone`, the room, and `running`, `last` and `also` without who logged them, notes or other free text, and `night`. No pump, `entries` or `storage`. |
 | `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
 | `GET shift` | `{seq, country, quietStartMinute, quietEndMinute, shared, entries}`. `country` is the family's, or null: the app shows the numbers to call there. `shared` has the `child`, `units`, `howTo` and `contacts` entries, its own `person`, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
-| `GET live` | Only `change` and `room` |
+| `GET live` | Only `change`, `room` and `store` |
 | `GET say` | Every question |
+| `lights`, `lights/cue` | All of it if `lights` is ticked. Then `now` and `live` have them too. |
 | `POST changes`, `POST log` | See below |
 
 Everything else is 403 `not_allowed`.
@@ -176,7 +177,7 @@ In `changes` and `log`, a helper can:
 
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
 
-**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `changes` and `log` if it may log any kind; and `say` about what it may see.
+**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `lights` and `lights/cue` with `lights`, which `now` then has too; `changes` and `log` if it may log any kind; and `say` about what it may see.
 
 ## Wi-Fi
 
