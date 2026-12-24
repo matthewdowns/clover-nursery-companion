@@ -76,8 +76,9 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
   }
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Still asleep', tiny: 'Undo' }] }
+  if (isOfDay(entry)) return { title: title(entry, itemName), small: 'in the Book', fixes: [undo] }
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small: at, fixes: [undo] }
-  return { title: entry.running && entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), small: isOfDay(entry) ? 'in the Book' : at, fixes: [undo] }
+  return { title: entry.running && entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), small: at, fixes: [undo] }
 }
 
 // With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
