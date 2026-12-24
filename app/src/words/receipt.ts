@@ -34,12 +34,14 @@ export interface Done {
   earliest?: number // When the one before it ended
   name?: string // Whose it is, with more than one child
   onShelf?: boolean // Their buttons are on a shelf, which has no other side and no bottle.
+  among?: number // It's the last of so many that were added together.
   too?: string // Somebody who could have had the same
 }
 
 const undo: Fix = { act: 'undo', name: 'Undo' }
 const undoChange: Fix = { act: 'undo', name: 'Undo change' }
 const remove: Fix = { act: 'undo', name: 'Delete entry' }
+const undoLast: Fix = { act: 'undo', name: 'Undo\u00a0last entry' }
 const setStart: Fix = { act: 'change', name: 'Set start\u00a0time' }
 const setEnd: Fix = { act: 'change', name: 'Set end\u00a0time' }
 const stop: Fix = { act: 'stop', name: 'End' }
@@ -151,6 +153,11 @@ function gone({ entry, itemName, name }: Done, local: Local): string {
 
 export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.entry.at): ReceiptSay {
   if (one.removed) return { title: gone(one, local), small: isOfDay(one.entry) ? 'Baby book' : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
+  const [among, saving] = [one.among ?? 1, one.save === 'saved' ? ' · Saved' : one.save === 'notSaved' ? ' · Not saved' : one.save === 'waiting' ? ' · Not synced' : '']
+  if (among > 1 && !one.steps?.length && !one.changed) {
+    const title = `${among} entries added`
+    return { title: one.name ? titleOf(one.entry, one.name, title) : title, small: `Last: ${lower(said({ ...one, last: undefined }, local, now).title)}${saving}`, ...(one.save && { is: one.save }), full: false, fixes: [undoLast] }
+  }
   const plain = said(one, local, now)
   const { small } = plain
   const [name, all] = one.name ? [titleOf(one.entry, one.name, plain.title), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
@@ -160,7 +167,5 @@ export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.e
   // A timer that just began has its End right away, where it is a moment later.
   const fixes = [...all.slice(0, -1), last, ...(one.did === 'other' && one.entry.running ? [stop] : [])]
   const full = fixes.length > 2 && (!!one.asleep || !!one.steps?.includes('sleep') || fixes.at(-1) === stop)
-  if (one.save === 'saved') return { title: name, small: `${small} · Saved`, is: one.save, full, fixes }
-  if (one.save === 'notSaved') return { title: name, small: `${small} · Not saved`, is: one.save, full, fixes }
-  return one.save === 'waiting' ? { title: name, small: `${small} · Not synced`, is: one.save, full, fixes } : { title: name, small, full, fixes }
+  return { title: name, small: small + saving, ...(one.save && { is: one.save }), full, fixes }
 }

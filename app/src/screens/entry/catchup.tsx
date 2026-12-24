@@ -17,6 +17,7 @@ import { numberOf } from '../days/calendar.ts'
 import { logOn } from '../days/model.ts'
 import { things } from '../things.ts'
 import { other } from '../today/acts.ts'
+import { leaveReceipt, made, receipts, type Receipt } from '../today/receipts.ts'
 import { hoursOf, hoursSince, likeLast, most, putAt, quarter, sleptIn, startedIn, type Put } from './table.ts'
 
 const tone = (one: Entry) => (one.kind === 'diaper' ? 'changed' : one.kind === 'breast' || one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'solids' ? 'fed' : '')
@@ -36,7 +37,7 @@ export function CatchUp({ id }: { id: string }) {
   const [more, setMore] = useState(0)
   const [on, turn] = useState<number>() // The quarter that was tapped
   const [from, setFrom] = useState<number>() // Asleep since then, and nobody said yet until when
-  const added = useRef(new Map<string, { id: string; made: number }>())
+  const added = useRef(new Map<string, { id: string; made: number; receipt?: Receipt | undefined }>())
   const [count, setCount] = useState(0)
   const [wrong, setWrong] = useState('')
   const { zone } = local.value
@@ -54,23 +55,32 @@ export function CatchUp({ id }: { id: string }) {
     ...(feeds === 'bottle' || feeds === 'tube' ? [] : ['left', 'right'] as const), ...(feeds === 'tube' ? ['tube'] as const : []), 'bottle', ...(off.value.has('sleep') ? [] : ['sleep'] as const), 'wet', 'dirty', 'both',
   ]
 
+  // Today shows one receipt for all of them, however this page is closed. It takes back the last one.
+  const tally = (number: number) => {
+    const all = [...added.current].flatMap(([key, { id, receipt }]) => (receipt && key.startsWith(`${number} `) && clover.entries.value.has(id) ? [receipt] : []))
+    const last = all.at(-1)
+    leaveReceipt(number, last && { ...last, made: made(), among: all.length })
+  }
+
   const put = async (what: Put, at: number, until?: number) => {
-    const key = `${numberInView.value} ${what} ${at}`
+    const number = numberInView.value
+    const key = `${number} ${what} ${at}`
     const had = added.current.get(key)
     if (had) {
       // The same tap again takes it back, unless a finger bounced.
       if (performance.now() - had.made < 1500) return
       added.current.delete(key)
       const gone = await clover.remove(had.id)
-      if (gone.ok) setCount((n) => n - 1)
+      if (gone.ok) setCount((n) => n - 1), tally(number)
       return
     }
     added.current.set(key, { id: '', made: performance.now() })
     const done = await other({ ...putAt(what, at, until), ...(what === 'bottle' || what === 'tube' ? likeLast(its, what, at) : {}) } as NewEntry)
     setWrong(done.ok ? '' : refused(done))
     if (!done.ok) return void added.current.delete(key)
-    added.current.set(key, { id: done.id, made: performance.now() })
+    added.current.set(key, { id: done.id, made: performance.now(), receipt: [...receipts.value.values()].find((one) => one.id === done.id) })
     setCount((n) => n + 1)
+    tally(number)
   }
   const tap = (at: number) => {
     if (from === undefined) return turn(on === at ? undefined : at)
@@ -95,7 +105,7 @@ export function CatchUp({ id }: { id: string }) {
             <div class="palette" inert={from !== undefined}>
               {kinds.map((what) => (
                 <button
-                  key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={added.current.has(`${what} ${on}`)}
+                  key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={added.current.has(`${numberInView.value} ${what} ${on}`)}
                   onClick={() => (what === 'sleep' ? setFrom(on) : void put(what, on!))}
                 >{say.put[what]}</button>
               ))}

@@ -18,6 +18,7 @@ export interface Receipt {
   removed?: boolean
   taught?: Taught | undefined
   along?: Promise<Outcome> | undefined // What the same tap saved as well: Undo takes back both.
+  among?: number // How many were added on the page for past entries. This is the last of them.
   steps?: readonly Step[] // What its buttons changed since. Undo takes back the last one.
 }
 // Three taps on "+½ oz" are one step.
@@ -112,7 +113,7 @@ export function wordsFor(number: number, beside = false) {
     ...(!one.removed && !one.steps?.length && partsBetween(one.undo.after, entry).length ? { changed: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(others.value.map((one) => one.name)) } : {}),
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 && !twoRows.value } : {}),
-    ...(too ? { too: nameOfChild(too) } : {}),
+    ...(too ? { too: nameOfChild(too) } : {}), ...(one.among ? { among: one.among } : {}),
   }, local.value, now.value)
   // A helper may stop what a parent started, and no more.
   return canChange(entry) ? words : { ...words, fixes: words.fixes.filter(({ act }) => act === 'goOn' || act === 'undo') }

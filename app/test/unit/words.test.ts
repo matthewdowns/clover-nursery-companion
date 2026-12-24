@@ -545,6 +545,15 @@ test('whoever drinks or gets a new diaper is mostly awake, so the receipt offers
   assert.deepEqual(receipt('other', entry('solids', now, { foods: 'Pear' }), { asleep: true })[2], 'End sleep | Undo')
 })
 
+test('after several past entries it says how many, which one was last, and that Undo takes back that one', () => {
+  const diaper = entry('diaper', now, { what: 'wet' })
+  const say = (more: Partial<Done>) => receipt('other', diaper, more)
+  assert.deepEqual(say({ among: 3 }), ['3 entries added', 'Last: wet diaper', 'Undo last entry'])
+  assert.deepEqual(say({ among: 3, name: 'Lark', too: 'Wren', last: now - 60 }), ['Lark: 3 entries added', 'Last: wet diaper', 'Undo last entry'])
+  assert.deepEqual(say({ among: 1 }), say({}))
+  assert.equal(say({ among: 3, removed: true })[2], 'Restore')
+})
+
 test('Undo first takes back what its buttons changed, and where it would take more it says Delete', () => {
   const [bottle, slept] = [entry('bottle', now, { ml: 118.3 }), entry('sleep', now, {}, { end: now + 38 * minute })]
   const last = (did: Did, one: Entry, more: Partial<Done> = {}) => receipt(did, one, more)[2]

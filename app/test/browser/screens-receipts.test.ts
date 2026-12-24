@@ -38,6 +38,29 @@ const has = (page: Page) => page.evaluate(() => {
 })
 
 describe('what was just logged', { concurrency: 6 }, () => {
+  for (const how of ['Done', 'Close']) test(`after several past entries Today says how many, with ${how}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+    await open(page)
+    await page.goto(`${demo}?state=usual&at=2026-12-22T14:20#/catchup`)
+    const sheet = page.getByRole('dialog')
+    await sheet.waitFor()
+    await sheet.locator('.cell:enabled').last().click()
+    for (const name of ['Wet', 'Bottle', 'Left side']) {
+      await sheet.getByRole('button', { name, exact: true }).click()
+      await sheet.locator('.palette [aria-pressed=true]', { hasText: name }).waitFor()
+    }
+    // The same tap takes one back.
+    await page.waitForTimeout(1600)
+    await sheet.getByRole('button', { name: 'Left side', exact: true }).click()
+    await sheet.getByText('2 added').waitFor()
+    await sheet.getByRole('button', { name: new RegExp(`^${how}`) }).click()
+    await says(page, '2 entries added')
+    assert.match(await receipt(page).innerText(), /Last: 3 oz breast milk/)
+    assert.deepEqual((await has(page)).sort(), ['bottle 89', 'diaper wet'])
+    await page.waitForTimeout(400)
+    await receipt(page).getByRole('button', { name: 'Undo last entry' }).click()
+    await says(page, '3 oz bottle deleted')
+    assert.deepEqual(await has(page), ['diaper wet'])
+  }))
   for (const look of tested) {
     test(`Undo takes back one tap at a time, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
       await open(page)
