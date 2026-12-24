@@ -154,7 +154,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 - Every page leads back to the one before, after a "no" or a wrong code too, and a name that was typed stays.
 - Removing a phone takes effect at once. Its entries keep its name.
 - When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. The new phone says that a parent can do that, and where.
-- Help says: "Clover uses your home Wi-Fi without encryption. Someone able to read your network's traffic could read this too."
+- The page about Clover's Wi-Fi says: "What Clover and your phones tell each other isn't encrypted. Someone on this Wi-Fi who knows how could read along."
 
 ## Today
 
