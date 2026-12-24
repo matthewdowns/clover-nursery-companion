@@ -152,9 +152,9 @@ export function crescent(ctx: Ctx, x: number, y: number, r: number, colour: stri
   ctx.fill()
 }
 
-// In a low sky, the sun and the moon stand behind the ridge rather than behind the words.
+// In a low sky, the sun and the moon stand behind the ridge rather than behind the words, or right beside one.
 const underWords = (s: Sky, x: number, y: number, r: number) =>
-  (y - r > s.words ? [] : s.clear?.() ?? []).reduce((at, box) => (x > box.left - r && x < box.right + r && at > box.top - r && at < box.bottom + r ? box.bottom + r : at), y)
+  (y - r > s.words ? [] : s.clear?.() ?? []).reduce((at, box) => (x > box.left - r - 12 && x < box.right + r + 12 && at > box.top - r && at < box.bottom + r ? box.bottom + r : at), y)
 
 // The moon goes up on the left after sunset and down on the right before the sun comes back.
 export function moonAt(s: Sky, k: number, r = 0) {

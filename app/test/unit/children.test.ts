@@ -201,7 +201,7 @@ test('what happened meanwhile says whom it happened to', () => {
 })
 
 test('before the birth it says when they are due', () => {
-  assert.equal(waitingFor('2027-01-14', us).big, 'Due January 14')
+  assert.equal(waitingFor('2027-01-14', us).big, 'Due Jan\u00a014')
   assert.equal(waitingFor(undefined, us).big, 'Not born yet')
   assert.equal(forOne('Medicine', 'Wren'), 'Medicine for Wren')
   assert.equal(forOne('Medicine', ''), 'Medicine')

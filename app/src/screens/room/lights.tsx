@@ -12,8 +12,8 @@ import { Choice } from '../../ui/kit.tsx'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import {
-  brightness, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, noLights, offIn, offTimes,
-  scene, sceneWords, shortAway, timeSay, waitingFor, warmWords, which, whichWords, type Which,
+  brightness, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, litByFeed, noLights, offIn,
+  offTimes, scene, sceneWords, shortAway, timeSay, waitingFor, warmWords, which, whichWords, type Which,
 } from '../../words/room.ts'
 import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
@@ -148,7 +148,8 @@ function Flowers() {
   )
 }
 
-export const lampSentence = computed(() => (lights.value ? lampSay(lights.value.flowers) : flowers.value.length ? lightsTitle : noLights))
+export const lampTitle = computed(() => (lights.value || flowers.value.length ? lightsTitle : noLights))
+const areNow = computed(() => (!away.value && !trouble.value && lights.value && !litByFeed(lights.value.flowers) ? lampSay(lights.value.flowers) : ''))
 const note = computed(() =>
   away.value ? lampAway
   : trouble.value === 'failed' ? lampFailed
@@ -163,7 +164,7 @@ export const Strip = () => (
   <div class="sill" {...dusk()}>
     <Flowers />
     <button class="tolights" onClick={() => open('lights')}>
-      <span><b>{lightsTitle}</b><small>{away.value ? shortAway : trouble.value ? note : lampSentence}</small></span>
+      <span><b>{lightsTitle}</b><small>{away.value ? shortAway : areNow.value || note}</small></span>
       <Icon name="later" size={22} />
     </button>
   </div>
@@ -184,7 +185,7 @@ export function Lamp() {
   const chip = left === undefined ? undefined : asked.value !== undefined && left <= asked.value ? asked.value : offTimes.find((time) => left <= time) ?? 60
   return (
     <fieldset class="lamps" disabled={away.value}>
-      <p class="note" role="status">{note}</p>
+      <p class="note">{areNow}{areNow.value && note.value && ' · '}<span role="status">{note}</span></p>
       <Flowers />
       <div class="lampwork">
         {flowers.value.length > 1 && (

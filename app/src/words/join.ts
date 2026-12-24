@@ -32,8 +32,8 @@ export const hadOne = 'Restore from a backup'
 export const pickFlower = 'Choose your flower'
 export const thisOne = 'Continue'
 export const lookUp = 'Clover’s lights show this color now.'
-export const noLights = 'No lights connected'
-export const withLights = 'Lights are connected'
+export const noLights = 'I don’t have lights'
+export const withLights = 'I have lights'
 export const colourNames: Record<FlowerColour, string> = {
   marigold: 'Marigold', peony: 'Peony', iris: 'Iris', cornflower: 'Cornflower', buttercup: 'Buttercup', sage: 'Sage',
 }

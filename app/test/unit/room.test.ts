@@ -178,7 +178,9 @@ test('it says why a flower shows less than it’s set to, and nothing when it do
   assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'Maximum brightness')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'Limited by the charger')
   assert.equal(limitSay(lights(off, off, 'night')), '')
-  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'On during the feed')
+  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'Left on during the feed')
+  assert.equal(limitSay(lights(off, flower({ why: 'feeding', showing: 5 }))), 'Right on during the feed')
+  assert.equal(limitSay(lights(flower({ why: 'feeding' }), flower({ why: 'feeding' }))), 'Both on during the feed')
 })
 
 test('the screen shows a wish as Clover will', () => {

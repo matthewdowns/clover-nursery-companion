@@ -7,13 +7,13 @@ import { Sheet } from '../../ui/sheet.tsx'
 import type { Sheets } from '../rest.ts'
 import { Air } from './air.tsx'
 import { followLights, isHeard } from './lamp.ts'
-import { dusk, Lamp, lampSentence, Strip } from './lights.tsx'
+import { dusk, Lamp, lampTitle, Strip } from './lights.tsx'
 import { AirList } from './list.tsx'
 import { airless, airSentence } from './reading.ts'
 
 function Lights() {
   useEffect(followLights, [])
-  return <div {...dusk()}><Sheet title={lampSentence.value} kind="lights"><Lamp /></Sheet></div>
+  return <div {...dusk()}><Sheet title={lampTitle.value} kind="lights"><Lamp /></Sheet></div>
 }
 
 function Room() {
@@ -35,7 +35,7 @@ export function RoomColumn() {
   const isLamp = airless.value && isHeard.value
   return (
     <section class="place aired">
-      <header><h1>{isLamp ? lampSentence : airSentence.value.big}</h1></header>
+      <header><h1>{isLamp ? lampTitle : airSentence.value.big}</h1></header>
       {isLamp && <div class="aircard lights" {...dusk()}><Lamp /></div>}
       {!airless.value && <div class="aircard"><Air />{isHeard.value && <Strip />}</div>}
     </section>

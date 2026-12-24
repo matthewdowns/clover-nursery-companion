@@ -131,12 +131,19 @@ export function lampSay({ left, right }: Lights['flowers']): string {
   return `${left.scene === 'steady' ? (right ? 'Both' : 'On') : sceneWords[left.scene]} at ${percent(left.level)}`
 }
 
+// What a feed has put on. It's set to something else, such as off.
+export function litByFeed({ left, right }: Lights['flowers']): string {
+  const [isLeft, isRight] = [left.why === 'feeding', right?.why === 'feeding']
+  if (!isLeft && !isRight) return ''
+  return `${!right ? 'On' : isLeft && isRight ? 'Both on' : isLeft ? 'Left on' : 'Right on'} during the feed`
+}
+
 const kept = { night: 'Dimmed for the night to', cap: 'Maximum brightness', supply: 'Limited by the charger' }
 // Why the flowers don't show what they're set to
 export function limitSay({ flowers, limitedBy }: Lights): string {
-  const all = Object.values(flowers)
-  if (all.some((one) => one.why === 'feeding')) return 'On during the feed'
-  const held = all.filter((one) => one.scene !== 'off' && one.showing && one.showing < one.level).map((one) => one.showing)
+  const feed = litByFeed(flowers)
+  if (feed) return feed
+  const held = Object.values(flowers).filter((one) => one.scene !== 'off' && one.showing && one.showing < one.level).map((one) => one.showing)
   if (!limitedBy || !held.length) return ''
   return limitedBy === 'night' ? `${kept.night} ${percent(Math.max(...held))}` : kept[limitedBy]
 }

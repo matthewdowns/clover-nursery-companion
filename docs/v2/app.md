@@ -116,7 +116,7 @@ One question on each screen, a Back button, and progress as words ("2 of 9"). Th
 | Step | Asks | Rules |
 | --- | --- | --- |
 | B1 | On iPhone in Safari only: "Add Clover to your Home Screen", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen." | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
-| B2 | "What's your name?" Then "Choose your flower": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so *No lights connected* is offered here, and nothing speaks of them again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
+| B2 | "What's your name?" Then "Choose your flower": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so *I don't have lights* is offered here, and nothing speaks of them again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
 | B3 | "Choose a look": Hills, Bloom or Blocks, as three live pictures of an example day | "Example day. You can change the look in Settings." Each phone picks its own, and the rest of setup is in the look you pick |
 | B4 | "About your baby": a name, then *Born* (today, yesterday or another day) or *Expecting* (due date, or "Not sure") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add a twin* asks for [both at once](#more-than-one-child) |
 | B5 | "Who else cares for your baby?" The other parent's name, or *Skip* | Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
@@ -236,8 +236,8 @@ A note never comes within 10 seconds of a save. At night there are fewer: a hand
 
 | State | What it looks like |
 | --- | --- |
-| **Not born yet** | The land before sunrise, a closed bud on the dial, or one block. "Due January 4", or "Not born yet" without a date. The buttons are *Write a letter*, *Room* and *Add birth date*. No countdown |
-| **Add birth date** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". Only the day is filled in already. "Time, weight and length are optional." |
+| **Not born yet** | The land before sunrise, a closed bud on the dial, or one block. "Due Jan 4", or "Not born yet" without a date. The buttons are *Write a letter*, *Room* and *Birth date*. No countdown |
+| **Birth date** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". Only the day is filled in already. "Time, weight and length are optional." |
 | **Empty** | The picture with nothing on it yet, and "No feeds yet". The first tap on *Feed* asks how, and remembers |
 | **Days 0 to 13** | A note, "Day 4: what to expect", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
 | **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
@@ -616,13 +616,13 @@ In the last half hour the slot says "Access ends at 6:00 pm". They can't see the
 
 ### Light controls
 
-The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Its title is what they're set to: "Both at 40%", "Left 40%, right off", "Night light at 16%". It's dusk around them at any hour, so their light can be seen, and dark at night.
+The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Below its title is what they're set to: "Both at 40%", "Left 40%, right off", "Night light at 16%". It's dusk around them at any hour, so their light can be seen, and dark at night.
 
 - Two flowers drawn large, in the colour and at the brightness of the real ones. While one is off, it's in its parent's own colour. Drag up and down on one for brightness, or tap to switch it. A slider beneath does the same for keyboards and screen readers. *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
 - **Each look lights them as its own thing.** In Hills they're lanterns above a dark ridge, and the brighter they are, the fewer stars there are. In Bloom they're lit paper in front of the wall. In Blocks they fill with light from the bottom, up to their level.
 - "Mode" is the scene: *Off*, *Night light* (`night`), *Steady* or *Breathing*. While they breathe on the wall they breathe on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
 - "Turn off in" has *15 min*, *30 min* and *1 hour*. The chosen one counts down, and a second tap cancels it.
-- When `limitedBy` is `night`, it says "Dimmed for the night to 18%", with the level the flower really comes to (`showing`). For `cap` it's "Maximum brightness", and for `supply` "Limited by the charger". When a feed turned a flower on, it's "On during the feed".
+- When `limitedBy` is `night`, it says "Dimmed for the night to 18%", with the level the flower really comes to (`showing`). For `cap` it's "Maximum brightness", and for `supply` "Limited by the charger". When a feed turned a flower on, it's "Right on during the feed".
 - The screen changes at once, then settles on what Clover reports. If they differ, Clover is right.
   - While a finger is on a flower, only the finger moves it. What the other phone does shows when it lifts.
   - One request at a time, with 150 ms of rest after each answer, and only the newest wish is sent. What Clover pushed in the meantime may be from before, so it's asked again once everything is quiet.
@@ -787,7 +787,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **Integrations** is where a key is made. *Siri*, *Stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Care* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. *Create key* shows it: "The key is shown once." Then the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. *Revoke key* ends it. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
-**Lights and quiet hours** also has "Altitude", because the CO₂ reading depends on it, "Temperature range", which is the family's own band for the room, and *No lights connected*. If the temperature seems off, put another thermometer beside Clover and enter what it shows under "Reading on another thermometer". Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
+**Lights and quiet hours** also has "Altitude", because the CO₂ reading depends on it, "Temperature range", which is the family's own band for the room, and *Hide lights*. If the temperature seems off, put another thermometer beside Clover and enter what it shows under "Reading on another thermometer". Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
@@ -803,7 +803,7 @@ With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms
 
 1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it. On *Continue*, both do for 3 s. They're as bright as for a heart: much dimmer, and peony and marigold are the same red there.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
-3. **The birth.** *Once for each child.* The birth card ends with *Hello, Wren*. Then the sun comes up over the land in 3.2 s, or the bud on the dial opens in 2.6 s and makes room for the day. Blocks shows the day's blocks at once. The real flowers rise to 25 % for 8 s, unless it's quiet hours.
+3. **The birth.** *Once for each child.* After *Save* on the birth card the sun comes up over the land in 3.2 s, or the bud on the dial opens in 2.6 s and makes room for the day. Blocks shows the day's blocks at once. The real flowers rise to 25 % for 8 s, unless it's quiet hours.
 4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* removes it the way it came.
 5. **Looking back.** *A drag across the picture.* The day follows the finger, light and all. On letting go it lands on now in half a second.
 6. **Catching up.** *Every opening.* The picture moves from what this phone last saw to now, in 1.2 s, or in 1.6 s after more than five hours. It plays at most the last 12 hours. The buttons work from the first moment.

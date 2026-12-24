@@ -163,7 +163,7 @@ export const quietWhy = (flowers: boolean, sees: boolean) => `${flowers ? 'The l
 export const lights = {
   from: 'From', to: 'to', none: 'Quiet hours off', off: 'Turn off quiet hours', on: 'Turn on quiet hours',
   night: 'Night light', nightWhy: 'On during quiet hours', level: 'Brightness', glow: 'Light during feeds', glowWhy: 'Dim amber, on the feeding side', now: 'Lights now',
-  without: 'No lights connected', with: 'Lights are connected',
+  without: 'Hide lights', with: 'Show lights',
   hangs: 'Altitude', sea: '', high: 'Altitude', highWhy: 'Used to correct the CO₂ reading.',
   likes: 'Temperature range', and: 'to', coolest: 'Minimum', warmest: 'Maximum',
   beside: 'Reading on another thermometer', other: 'Reading on another thermometer', own: 'Remove correction',

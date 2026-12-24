@@ -30,13 +30,13 @@ const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'Room', born: 'Add birth date',
+  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'Room', born: 'Birth date',
 } as const
 export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
 export const ready = plain('No feeds yet')
 export const noSleep = plain('No sleep yet')
-export const waitingFor = (due: string | undefined, local: Local) => plain(due ? `Due ${monthAndDay(due, local)}` : 'Not born yet')
+export const waitingFor = (due: string | undefined, local: Local) => plain(due ? `Due ${monthAndDay(due, local, 'short').replace(' ', '\u00a0')}` : 'Not born yet')
 
 // What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
