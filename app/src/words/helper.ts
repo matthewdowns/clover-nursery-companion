@@ -4,7 +4,7 @@ import { sleepCard } from './health.ts'
 import { during, endOf, lastOf } from '../day/log.ts'
 import { details, lower, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
-import { feedSentence, ready, sleepSentence, type Here, type Say } from './today.ts'
+import { feedSentence, noSleep, sleepSentence, type Here, type Say } from './today.ts'
 
 export const greeting = (name: string) => (name ? `Hello, ${name}` : 'Hello')
 
@@ -54,7 +54,7 @@ function changed({ log, now, local }: Here): Fact {
 
 function slept(here: Here): Fact {
   const say = sleepSentence(here)
-  return say === ready ? { is: 'slept', lead: 'Sleep', ...nothing } : { is: 'slept', ...say, at: lower(say.more), more: '' }
+  return say === noSleep ? { is: 'slept', lead: 'Sleep', ...nothing } : { is: 'slept', ...say, at: lower(say.more), more: '' }
 }
 
 const kindsOf: Record<Fact['is'], readonly Kind[]> = { fed: ['breast', 'bottle', 'tube'], changed: ['diaper'], slept: ['sleep'] }

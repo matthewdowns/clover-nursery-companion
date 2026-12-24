@@ -27,7 +27,7 @@ export interface Key {
 export function feedKey(name: string, { main, running }: FeedSay, here: Here): Key {
   const one = feedToTell(here)
   const minutes = one && since(one.at, here.now)
-  const small = minutes === undefined ? '' : running ? short(long(minutes)) : minutes ? short(ago(minutes)) : 'just fed'
+  const small = minutes === undefined ? '' : running ? short(long(minutes)) : minutes ? short(ago(minutes)) : 'just now'
   const its = { before: `Feed ${name}, `, after: '', small, fed: !running && !!minutes }
   switch (main.act) {
     case 'stop': return { ...its, before: '', name: 'Stop', after: ` ${of(name)} feed` }
@@ -46,13 +46,13 @@ export const lately = ({ name, words }: Tile) => `${lower(name)} ${inside(short(
 export const latelyInFull = ({ name, words }: Tile) => `${lower(name)} ${inside(words)}`
 
 // What else is to press for them. Above the buttons there's no heading, so one for something else has its name.
-export const keyName = (act: BelowAct, thing: string) => (act === 'asleep' ? 'Asleep' : act === 'add' || act === 'start' ? thing : keys[act])
+export const keyName = (act: BelowAct, thing: string) => (act === 'asleep' ? 'Sleep' : act === 'add' || act === 'start' ? thing : keys[act])
 export function keyInFull(name: string, act: BelowAct, thing: string): string {
   switch (act) {
     case 'wet': return `${name}, wet diaper`
     case 'dirty': return `${name}, dirty diaper`
-    case 'asleep': return `${name} is asleep now`
-    case 'awake': return `${name} woke up`
+    case 'asleep': return `${name}, start sleep`
+    case 'awake': return `${name}, end sleep`
     default: return `${name}, ${act} ${lower(thing)}`
   }
 }
@@ -61,7 +61,7 @@ export function keyInFull(name: string, act: BelowAct, thing: string): string {
 
 // How old they are, or what they had for being ill, as long as that matters
 export function onLine(one: Child, { others }: Log, now: number, local: Local, paused = false): string {
-  if (!one.born) return one.due ? `due ${monthAndDay(one.due, local)}` : 'on the way'
+  if (!one.born) return one.due ? `due ${monthAndDay(one.due, local)}` : 'not born yet'
   const had = others.findLast((two) => (two.kind === 'temperature' || two.kind === 'medicine') && two.at <= now && now - two.at < 86400)
   if (!had) return who(one, now, local, paused).rest
   return `${[lower(title(had)), details(had, now, local)].filter(Boolean).join(', ')}, ${ago(since(had.at, now) ?? 0)}`
@@ -69,7 +69,7 @@ export function onLine(one: Child, { others }: Log, now: number, local: Local, p
 
 // ---- Over the picture ----
 
-export const lookBackOf = (name: string) => `Look back in ${of(name)} day`
+export const lookBackOf = (name: string) => `${of(name)} timeline`
 
 // "Wren fed", "Wren is feeding", "Wren, last night"
 export function afterName({ lead }: Say, looking: boolean): string {

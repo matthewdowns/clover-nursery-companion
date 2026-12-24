@@ -29,14 +29,14 @@ const heard = (room: Partial<Room>, utc = now) => ({
 const say = (room: Partial<Room>, local = us, reached = true, later = 0) => airSay(heard(room), now + later, band, local, reached)
 
 test('one sentence answers how the room is', () => {
-  assert.equal(say({}).big, 'Fresh enough.\n71 °F at the wall.')
-  assert.equal(say({}, uk).big, 'Fresh enough.\n21.6 °C at the wall.')
-  assert.equal(say({ temperatureC: good(24) }).big, 'Warmer than you like it.\n75 °F at the wall.')
-  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, false).big, 'Warmer than suggested.\n75 °F at the wall.') // Nobody has said what they like yet.
-  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Cooler than you like it.\n64 °F at the wall.', outside: true })
-  assert.equal(say({ stuffy: true, co2Ppm: good(1480) }).big, 'Getting stuffy.')
-  assert.match(say({ stuffy: true, co2Ppm: good(1480) }).more!, /^A window or an open door/)
-  assert.deepEqual([say({ stuffy: true, temperatureC: good(24) }).big, say({ stuffy: true, temperatureC: good(17) }).big], ['Getting stuffy, and warm.', 'Getting stuffy, and cool.'])
+  assert.equal(say({}).big, 'Fresh air\n71 °F')
+  assert.equal(say({}, uk).big, 'Fresh air\n21.6 °C')
+  assert.equal(say({ temperatureC: good(24) }).big, 'Above your range\n75 °F')
+  assert.equal(airSay(heard({ temperatureC: good(24) }), now, band, us, true, false).big, 'Above the suggested range\n75 °F') // Nobody has said what they like yet.
+  assert.deepEqual(say({ temperatureC: good(17.8) }), { big: 'Below your range\n64 °F', outside: true })
+  assert.equal(say({ stuffy: true, co2Ppm: good(1480) }).big, 'Stuffy')
+  assert.match(say({ stuffy: true, co2Ppm: good(1480) }).more!, /Open a window or a door\.$/)
+  assert.deepEqual([say({ stuffy: true, temperatureC: good(24) }).big, say({ stuffy: true, temperatureC: good(17) }).big], ['Stuffy and warm', 'Stuffy and cool'])
 })
 
 test('what people read decides whether it’s outside their band, not what’s behind it', () => {
@@ -46,25 +46,25 @@ test('what people read decides whether it’s outside their band, not what’s b
 })
 
 test('it never says that the air is fresh without knowing', () => {
-  assert.equal(say({ co2Ppm: warming }).big, '71 °F at the wall.')
-  assert.equal(say({ co2Ppm: { value: 700, quality: 'reduced', age: 3 } }).big, '71 °F at the wall.')
-  assert.deepEqual(say({ temperatureC: { value: 21.6, quality: 'reduced', age: 3 } }), { big: 'Fresh enough.\nAbout 71 °F at the wall.', more: 'The air sensor is less sure than usual.' })
+  assert.equal(say({ co2Ppm: warming }).big, '71 °F')
+  assert.equal(say({ co2Ppm: { value: 700, quality: 'reduced', age: 3 } }).big, '71 °F')
+  assert.deepEqual(say({ temperatureC: { value: 21.6, quality: 'reduced', age: 3 } }), { big: 'Fresh air\nAbout 71 °F', more: 'Readings may be less accurate right now.' })
 })
 
 test('a sensor that wakes up, stops or was never there each has its own sentence', () => {
-  assert.equal(say({ temperatureC: warming, co2Ppm: warming }).big, 'The air sensor is waking up.')
-  assert.equal(say({ temperatureC: good(21.6, 500) }).big, '71 °F at 2:51 pm.')
-  assert.deepEqual(say({ temperatureC: good(21.6, 3600) }), { big: 'Clover can’t hear from its air sensor.', more: 'Everything else works.' })
+  assert.equal(say({ temperatureC: warming, co2Ppm: warming }).big, 'Air sensor warming up')
+  assert.equal(say({ temperatureC: good(21.6, 500) }).big, '71 °F at 2:51 pm')
+  assert.deepEqual(say({ temperatureC: good(21.6, 3600) }), { big: 'Air sensor not responding' })
   assert.equal(airNow(heard({ temperatureC: missing, co2Ppm: missing }), now).is, 'never')
   assert.equal(airNow(null, now).is, 'never')
-  assert.equal(neither.big, 'This Clover has no air sensor and no lights.')
+  assert.equal(neither.big, 'No air sensor or lights connected')
 })
 
 test('what Clover said keeps getting older while it can’t be reached', () => {
   assert.equal(airNow(heard({}), now + 60).is, 'now')
   assert.equal(airNow(heard({}), now + 600).is, 'old')
-  assert.deepEqual(say({}, us, false, 600), { big: 'Clover is out of reach.', more: 'It was 71 °F at 2:59 pm.' })
-  assert.deepEqual(airSay(null, now, band, us, false), { big: 'Clover is out of reach.' })
+  assert.deepEqual(say({}, us, false, 600), { big: 'Clover is offline', more: 'Last reading: 71 °F at 2:59 pm' })
+  assert.deepEqual(airSay(null, now, band, us, false), { big: 'Clover is offline' })
 })
 
 test('figures are as exact as their sensor', () => {
@@ -75,15 +75,15 @@ test('figures are as exact as their sensor', () => {
 })
 
 test('words around the picture', () => {
-  assert.equal(bandSay('temperatureC', band, us), 'You like 68 to 72\u00a0°F')
-  assert.equal(bandSay('temperatureC', band, uk), 'You like 20 to 22.2\u00a0°C')
+  assert.equal(bandSay('temperatureC', band, us), 'Your range: 68 to 72\u00a0°F')
+  assert.equal(bandSay('temperatureC', band, uk), 'Your range: 20 to 22.2\u00a0°C')
   assert.equal(bandSay('temperatureC', band, us, false), 'Suggested: 68 to 72\u00a0°F')
   assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
   assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')
   assert.equal(feelForWarmth(['Wren']).lead, 'To check Wren, feel their chest or the back of their neck.')
   assert.equal(feelForWarmth(['Wren', 'Baby B']).lead, 'To check Wren or Baby B, feel their chest or the back of their neck.')
   assert.equal(feelForWarmth(['']).lead, 'To check the baby, feel their chest or the back of their neck.')
-  assert.equal(changedAt(now, us), 'Something in the air changed at 3:00 pm. Paint, cleaning or cooking can do that.')
+  assert.equal(changedAt(now, us), 'Air quality changed at 3:00 pm. Paint, cleaning or cooking can cause this.')
   assert.equal(readingSay('2:26 am', undefined), 'No reading, 2:26 am')
   assert.deepEqual([sinceSay(now, 'day', us), sinceSay(now, 'week', us)], ['Since 3:00 pm', 'Since Tue'])
 })
@@ -174,11 +174,11 @@ test('the title is what the flowers are set to', () => {
 
 test('it says why a flower shows less than it’s set to, and nothing when it doesn’t', () => {
   assert.equal(limitSay(lights(flower(), flower())), '')
-  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Night keeps them low. 18% for now.')
-  assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'They’re as bright as they go.')
-  assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'The charger can’t give them more.')
+  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Dimmed for the night to 18%')
+  assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'Maximum brightness')
+  assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'Limited by the charger')
   assert.equal(limitSay(lights(off, off, 'night')), '')
-  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'The glow is for the feed.')
+  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'On during the feed')
 })
 
 test('the screen shows a wish as Clover will', () => {

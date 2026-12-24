@@ -6,7 +6,7 @@ import type { Demo } from '../../demo/open.ts'
 import { demo, tested, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
-const slider = (page: Page) => page.getByRole('slider', { name: 'Look back' })
+const slider = (page: Page) => page.getByRole('slider', { name: 'Timeline' })
 // What an eye finds on the picture. A note from the other parent stands below it.
 const seen = async (page: Page) => (await page.locator('.picture, .fed').first().innerText()).replace(/\s+/g, ' ')
 

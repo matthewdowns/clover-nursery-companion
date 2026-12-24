@@ -109,13 +109,13 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.match(await said(''), old)
     await go(page, 'settings/family')
     await tap(page, 'Pause Clover')
-    await says(page, 'Clover is paused.')
+    await says(page, 'Paused')
     for (const address of ['', 'more', 'us', 'days', 'book', 'settings']) assert.doesNotMatch(await said(address), old, address)
     await go(page, '')
     await page.locator('.today').getByRole('button', { name: 'Wet', exact: true }).tap()
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
     await go(page, 'settings/family')
-    await tap(page, 'Go on as before')
+    await tap(page, 'Resume')
     await page.waitForTimeout(300)
     assert.match(await said(''), old)
   }))
@@ -135,7 +135,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('another thermometer puts Clover’s right, and its own can come back', () => visit(phone, async (page) => {
     await open(page, 'settings/lights')
     const offset = () => page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC)
-    const other = sheet(page).getByLabel('What the other thermometer says')
+    const other = sheet(page).getByLabel('Reading on another thermometer')
     const write = async (words: string) => { await other.fill(words); await other.press('Enter') }
     await says(page, /^Clover says 71\.2.°F\. If the other one is right/)
     await write('69.5')
@@ -143,9 +143,9 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal(await offset(), -1)
     assert.equal(await other.inputValue(), '') // It isn't what Clover says, so it doesn't stay.
     await write('20') // Somebody with a thermometer in °C
-    await says(page, 'That can’t be right, so this is how it was.')
+    await says(page, 'Not saved. Check the value.')
     assert.equal(await offset(), -1)
-    await tap(page, 'Go by Clover’s sensor')
+    await tap(page, 'Remove correction')
     await says(page, /^Clover says 71\.2.°F\. If/)
     assert.equal(await offset(), 0)
   }))
@@ -181,9 +181,9 @@ describe('Settings', { concurrency: 4 }, () => {
       await open(page, 'settings')
       for (const [address, name, then] of [
         ['settings', /^Lights and quiet hours/, /^Quiet from/],
-        ['settings/person/2', 'Take it off', /What Ash wrote stays/],
+        ['settings/person/2', 'Remove', /What Ash wrote stays/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles.'],
-        ['settings/family', 'Pause Clover', 'Clover is paused.'],
+        ['settings/family', 'Pause Clover', 'Paused'],
         ['month/3', /^Sun in the kitchen/, 'This day is in the Book'],
       ] as const) {
         await go(page, address)
@@ -204,7 +204,7 @@ describe('Settings', { concurrency: 4 }, () => {
       return sheet(page).locator('[aria-pressed=true]').allInnerTexts()
     }
     for (const apart of [60, 120, 200]) {
-      assert.deepEqual(await chosen('past', 'Slept', 2, apart), await chosen('past', 'Slept', 1, apart))
+      assert.deepEqual(await chosen('past', 'Sleep', 2, apart), await chosen('past', 'Sleep', 1, apart))
       assert.deepEqual(await chosen(`entry/${wet}`, 'Both', 2, apart), ['Both'])
       assert.deepEqual(await chosen(`entry/${wet}`, 'Wet', 1, apart), ['Wet'])
     }
@@ -222,7 +222,7 @@ describe('Settings', { concurrency: 4 }, () => {
   }))
   test('quick taps on an arrow go as many days', () => visit(phone, async (page) => {
     await open(page, 'keep/2026-12-19')
-    await taps(page, 'The day before', 3)
+    await taps(page, 'Previous day', 3)
     await says(page, 'Wednesday, December 16')
   }))
 
@@ -232,7 +232,7 @@ describe('Settings', { concurrency: 4 }, () => {
     const second = sheet(page).locator('textarea').nth(1)
     await second.fill('Warm them in the sink.')
     await second.press('Tab')
-    await says(page, 'On this phone until Clover can take it.')
+    await says(page, 'Not synced yet')
     await fromAsh(page, 'howTo', 'cards', 'another')
     await fromAsh(page, 'howTo', 'cards', 'first')
     await page.evaluate(() => (window.demo as Demo).away(false))
@@ -251,15 +251,15 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, 'settings/person/2')
     const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.map((one) => one.phone))
     const before = await phones()
-    await tap(page, 'Take it off')
+    await tap(page, 'Remove')
     await says(page, /What Ash wrote stays/)
     assert.deepEqual(await phones(), before)
-    await tap(page, 'Take it off')
+    await tap(page, 'Remove')
     await page.waitForTimeout(400)
     assert.deepEqual(await phones(), before.filter((one) => one !== 2))
     await go(page, 'settings/person/1')
-    await says(page, 'The last parent’s phone always stays.')
-    assert.equal(await sheet(page).getByRole('button', { name: 'Take it off' }).count(), 0)
+    await says(page, 'The last parent’s phone can’t be removed.')
+    assert.equal(await sheet(page).getByRole('button', { name: 'Remove' }).count(), 0)
   }))
 
   for (const from of ['Today', 'People and phones']) {
@@ -271,19 +271,19 @@ describe('Settings', { concurrency: 4 }, () => {
         for (let phone = 100; phones.places.length < 16; ++phone) phones.add({ phone, person: 2, role: 'parent', in: true, name: 'Old', seen: null })
         await (window.demo as Demo).home.ask('Lark')
       })
-      if (inList) await tap(page, 'Let someone in')
+      if (inList) await tap(page, 'Add a phone')
       else await page.locator('.today').getByRole('button', { name: 'Look' }).tap()
       await tap(page, /Another parent/)
-      await says(page, 'No room for one more.')
+      await says(page, 'Phone limit reached')
       await tap(page, 'People and phones')
       await tap(page, /^Ash/)
-      await tap(page, 'Take it off')
-      await tap(page, 'Take it off')
+      await tap(page, 'Remove')
+      await tap(page, 'Remove')
       await page.waitForTimeout(400)
       await tap(page, 'Close')
       await says(page, 'People and phones')
       await page.waitForTimeout(400)
-      await tap(page, inList ? 'Let someone in' : 'Close')
+      await tap(page, inList ? 'Add a phone' : 'Close')
       await tap(page, 'Let Lark in') // By now they're in the family.
       await says(page, 'Lark is in')
     }))
@@ -303,7 +303,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
     await sheet(page).getByText('Siri', { exact: true }).tap()
-    await tap(page, 'Make a key')
+    await tap(page, 'Create key')
     await says(page, /^Leave this page open/)
     const steps = () => sheet(page).locator('.way li').count()
     const pasted = () => sheet(page).locator('.paste code').allInnerTexts()
@@ -315,7 +315,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await says(page, 'Copied')
     const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.role === 'key').map((one) => one.phone))
     await go(page, `settings/key/${(await phones())[0]}`)
-    await tap(page, 'How to set it up')
+    await tap(page, 'Setup instructions')
     assert.deepEqual([await steps(), await pasted()], [7, [address, key]]) // This phone still knows it.
     await page.reload()
     await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
@@ -324,7 +324,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('the steps for a sticker fit the phone in the hand', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
     await sheet(page).getByText('Stickers', { exact: true }).tap()
-    await tap(page, 'Make a key')
+    await tap(page, 'Create key')
     await says(page, /^Leave this page open/)
     await sheet(page).getByText('iPhone', { exact: true }).tap()
     assert.equal(await sheet(page).locator('.way li').count(), 9)
@@ -339,7 +339,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.waitForTimeout(300)
     for (const name of ['Diaper', 'Sleep']) await sheet(page).getByRole('checkbox', { name }).locator('xpath=..').tap()
     await sheet(page).getByRole('textbox').fill('Changing table')
-    await tap(page, 'Make a key')
+    await tap(page, 'Create key')
     await says(page, /only this once/)
     assert.match(await sheet(page).locator('.secret').innerText(), /^([0-9a-z]{4} ?){8}$/i)
     const key = () => page.evaluate(() => (window.demo as Demo).home.phones.places.find((one) => one.role === 'key'))

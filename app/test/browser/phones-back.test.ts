@@ -63,7 +63,7 @@ async function takePhoto(one: Handset, under: string) {
   await goTo(one, 'photo')
   await one.page.locator('input[type=file]').first().setInputFiles(picture)
   await one.page.getByPlaceholder('A few words, if you like').fill(under)
-  await tap(one, 'Keep it')
+  await tap(one, 'Save')
   await sees(one, /Remove/)
   await goTo(one, '')
 }
@@ -79,8 +79,8 @@ async function hold(one: Handset, name: string) {
 
 async function erase(one: Handset) {
   await goTo(one, 'startover')
-  await tap(one, 'Go on without a download')
-  await tap(one, 'I can’t hold a button')
+  await tap(one, 'Continue without a backup')
+  await tap(one, 'Use a tap instead')
   await one.page.waitForTimeout(900) // Until then it's deaf, so that two quick taps erase nothing.
   await tap(one, 'Erase everything')
   await sees(one, /Clover is empty\./, 30_000)
@@ -103,13 +103,13 @@ check('started over by mistake: the file brings everything back, and the other p
 
   await goTo(robin, 'startover')
   await sees(robin, /This erases everything on Clover/)
-  const file = await download(robin, 'Download everything first')
+  const file = await download(robin, 'Download backup first')
   const photos = await download(robin, /photo/)
   await tap(ash, 'Wet') // After the file was made
   await sees(robin, /Diaper Just now/)
   const later = (await book(api)).filter((one) => !before.includes(one))
   assert.equal(later.length, 1)
-  await tap(robin, 'Go on')
+  await tap(robin, 'Continue')
   await sees(robin, /Nothing is erased yet/)
   await hold(robin, 'Hold to erase everything')
   await sees(robin, /Clover is empty\./, 30_000)
@@ -119,11 +119,11 @@ check('started over by mistake: the file brings everything back, and the other p
   // The other phone says what happened, and keeps what it has until somebody there says otherwise.
   await sees(ash, /Clover was started over\. A parent erased everything on it\. This phone still has 6 entries\./, 30_000)
 
-  await tap(robin, 'Put entries back from a file')
+  await tap(robin, 'Restore from a backup')
   await choose(robin, file.buffer, file.name)
   await sees(robin, /This file adds 5 entries\./)
   assert.deepEqual(await book(api), ['person Robin, marigold, round']) // Nothing goes before somebody says so.
-  await tap(robin, 'Add them')
+  await tap(robin, 'Restore')
   await sees(robin, /(?<! of )5 entries are back\./)
   assert.deepEqual(await book(api), before)
 
@@ -141,7 +141,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await tap(ash, 'Ask to join')
   await letIn(robin, 'Ash')
   await sees(ash, /This phone adds 1 entry\./)
-  await tap(ash, 'Add them')
+  await tap(ash, 'Restore')
   await sees(ash, /(?<! of )1 entry is back\./)
   await tap(ash, 'Done')
   await sees(ash, /Wren.*Fed 2 h 1\d min ago.*Diaper \d+ min ago|Diaper Just now/)
@@ -162,7 +162,7 @@ check('started over without a file: what the other phone still has brings it bac
   const before = await book(api)
   await erase(robin)
   // Whoever looks around first gets back to where it says what to do.
-  await tap(robin, 'Set it up again')
+  await tap(robin, 'Set up again')
   await sees(robin, /Who is Clover for\?/)
   await moment(robin)
   await tap(robin, 'Back')
@@ -175,7 +175,7 @@ check('started over without a file: what the other phone still has brings it bac
   await tap(robin, /^Another parent/)
   await sees(ash, /This phone adds 3 entries\./)
   assert.deepEqual((await book(api)).map((one) => one.split(',')[0]), ['person Ash', 'person Robin']) // Nothing goes before somebody says so.
-  await tap(ash, 'Add them')
+  await tap(ash, 'Restore')
   await sees(ash, /(?<! of )3 entries are back\./)
   await sees(robin, /Wren.*Fed 2 h 1\d min ago/) // By itself
   assert.deepEqual(await book(ashApi), before)
@@ -189,7 +189,7 @@ check('another Clover: the file on its first page, and then the other phone with
   await settled(robin, ash)
   const before = await book(api)
   await goTo(robin, 'data')
-  const file = await download(robin, 'Download everything')
+  const file = await download(robin, 'Download backup')
   await kit.board.kill()
 
   const next = await Board.start()
@@ -216,7 +216,7 @@ check('another Clover: the file on its first page, and then the other phone with
     await sees(jo, /Which of these is you\? The names are from the file\. Robin Ash None of these/)
     await tap(jo, 'Ash')
     await sees(jo, /This file adds 4 entries\./)
-    await tap(jo, 'Add them')
+    await tap(jo, 'Restore')
     await sees(jo, /(?<! of )4 entries are back\./)
     await tap(jo, 'Done')
     // It asks for what's still missing: how the day looks on this phone. No name, and no birth date.
@@ -235,16 +235,16 @@ check('another Clover: the file on its first page, and then the other phone with
     robin.moveTo(next)
     await robin.page.reload()
     await sees(robin, /This is a different Clover\. This phone still has 4 entries\./)
-    await tap(robin, 'Put your entries back')
+    await tap(robin, 'Restore entries')
     await sees(robin, /Who’s there/)
     await tap(robin, 'Back')
     await sees(robin, /This is a different Clover/)
-    await tap(robin, 'Put your entries back')
+    await tap(robin, 'Restore entries')
     await robin.page.getByRole('textbox').fill('Robin')
     await tap(robin, 'Ask to join')
     await letIn(jo, 'Robin')
     await sees(robin, /Every entry on this phone is on Clover already\./)
-    await tap(robin, 'Go on')
+    await tap(robin, 'Continue')
     await sees(robin, /4 stayed as they were|Every/)
     await tap(robin, 'Done')
     await sees(robin, /Wren/)
@@ -270,7 +270,7 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   await robin.page.context().route(/\/restore$/, (route) => void setTimeout(() => void route.continue().catch(() => {}), 300)) // A real one takes longer than the simulator.
   await sees(robin, /This file adds [\d,]+ entries\..*Wren, Lark, Robin, Ash and Jo are new here\./)
   const [, n] = /adds ([\d,]+) entries/.exec(await words(robin))!
-  await tap(robin, 'Add them')
+  await tap(robin, 'Restore')
 
   const back = async () => Number((new RegExp(`([\\d,]+) of ${n} entries are back`).exec(await words(robin))?.[1] ?? '0').replace(',', ''))
   await until(async () => (await back()) > 0, 'some are back')
@@ -329,7 +329,7 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await sees(fresh, /No file\? Another phone in the family may still have everything\. Open Clover there\./)
     ash.moveTo(next)
     await ash.page.reload()
-    await tap(ash, 'Put your entries back')
+    await tap(ash, 'Restore entries')
     await tap(ash, 'Ask to join')
     // Robin says first who they are. Then their phone asks about Ash by itself.
     await tap(fresh, 'Let Ash in')
@@ -339,7 +339,7 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await tap(fresh, 'That’s me')
     await tap(fresh, /^Another parent/)
     await sees(ash, /This phone adds 2 entries\..* 1 that never got to Clover goes along too\./)
-    await tap(ash, 'Add them')
+    await tap(ash, 'Restore')
     // It was about to ask for a flower, a name for the baby and more. All of that is here by now.
     await sees(fresh, /2 of 2 .*How should your day look/)
     await moment(fresh)
@@ -369,14 +369,14 @@ check('a full Clover says how much is back, and the rest waits', async (kit) => 
   await goTo(robin, 'restore')
   await choose(robin, file)
   await sees(robin, /This file adds \d+ entries\./)
-  await tap(robin, 'Add them')
+  await tap(robin, 'Restore')
   await sees(robin, /Clover is full\. .*The rest doesn’t fit\. .*Leave it at that Go on/, 30_000)
   const before = (await everything(api)).length
-  await tap(robin, 'Go on')
+  await tap(robin, 'Continue')
   await moment(robin)
   await sees(robin, /Clover is full\./, 30_000)
   assert.ok((await everything(api)).length >= before)
-  await tap(robin, 'Leave it at that')
+  await tap(robin, 'Finish without the rest')
   await sees(robin, /Choose a file|Wren.*Today Days Book/)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^507 /.test(it)))
 })

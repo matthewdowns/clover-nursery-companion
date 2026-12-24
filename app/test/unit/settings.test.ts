@@ -39,8 +39,8 @@ test('the family is its children and their day, before and after they are here',
   const apart = [{ name: 'Wren', born: '2024-06-20', number: 1 }, { name: 'Lark', born: '2026-12-11', number: 2 }]
   assert.deepEqual([say(apart), say(apart, true)], ['Wren and Lark', 'Wren and Lark, paused'])
   assert.equal(say([{ name: 'Wren', due: '2027-01-30' }]), 'Wren, due January 30')
-  assert.equal(say([{ due: '2027-01-30' }]), 'A baby, due January 30')
-  assert.equal(say([]), 'A baby, still on the way')
+  assert.equal(say([{ due: '2027-01-30' }]), 'Baby, due January 30')
+  assert.equal(say([]), 'Baby, not born yet')
   assert.equal(say([{ name: 'Wren', born: '2026-10-05' }], true), 'Wren, paused')
   assert.equal(daySay('2025-10-05', now, us), 'October 5, 2025') // Its year, once that isn't plain
   assert.equal(daySay('2026-10-05', now, uk), '5 October')
@@ -48,11 +48,11 @@ test('the family is its children and their day, before and after they are here',
 
 test('what a family tracks is said the shorter way', () => {
   const say = (...off: Kind[]) => trackSay(new Set(off))
-  assert.equal(say(), 'Everything')
-  assert.equal(say('solids'), 'Everything but solids')
-  assert.equal(say('solids', 'pump', 'tube'), 'Everything but pumping and solids') // Breast and bottle are feeds too.
+  assert.equal(say(), 'All')
+  assert.equal(say('solids'), 'All except solids')
+  assert.equal(say('solids', 'pump', 'tube'), 'All except pumping and solids') // Breast and bottle are feeds too.
   assert.equal(say('sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Feeds and diapers')
-  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Nothing right now')
+  assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'None')
 })
 
 test('another thermometer puts Clover’s right, also a second time and in °F', () => {
@@ -64,35 +64,35 @@ test('another thermometer puts Clover’s right, also a second time and in °F',
     assert.ok(Math.abs(says * 1.8 + 32 - typed) < 0.1, `${typed} is ${says * 1.8 + 32}`)
   }
   const plain = (...one: Parameters<typeof besideSay>) => besideSay(...one).replaceAll('\u00a0', ' ')
-  assert.equal(plain(21.8, 0, { units: american }), 'Clover says 71.2 °F. If the other one is right, write down what it says.')
-  assert.equal(plain(20.8, -1, { units: american }), 'Clover says 69.4 °F. 1.8 °F is taken off what its sensor reads.')
-  assert.equal(plain(18.5, 0.4, { units: metric }), 'Clover says 18.5 °C. 0.4 °C is added to what its sensor reads.')
+  assert.equal(plain(21.8, 0, { units: american }), 'Clover reads 71.2 °F. Enter the other reading to correct it.')
+  assert.equal(plain(20.8, -1, { units: american }), 'Clover reads 69.4 °F, with a correction of −1.8 °F.')
+  assert.equal(plain(18.5, 0.4, { units: metric }), 'Clover reads 18.5 °C, with a correction of +0.4 °C.')
 })
 
 test('an hour is short when it can be', () => {
   const minutes = [0, 5, 390, 720, 750, 1140, 1439]
   assert.deepEqual(minutes.map((one) => hourSay(one, us).replace('\u00a0', ' ')), ['midnight', '12:05 am', '6:30 am', 'noon', '12:30 pm', '7 pm', '11:59 pm'])
   assert.deepEqual(minutes.map((one) => hourSay(one, uk)), ['00:00', '00:05', '06:30', '12:00', '12:30', '19:00', '23:59'])
-  assert.equal(quietSay(1140, 420, uk), 'Quiet from 19:00 to 07:00')
-  assert.equal(quietSay(1140, 1140, us), 'No quiet hours')
+  assert.equal(quietSay(1140, 420, uk), 'Quiet hours 19:00 to 07:00')
+  assert.equal(quietSay(1140, 1140, us), 'Quiet hours off')
   assert.deepEqual([[true, true], [true, false], [false, true], [false, false]].map(([flowers, sees]) => quietWhy(flowers!, sees!)), [
-    'The flowers stay dim then, and phones turn dark once the room is.', 'The flowers stay dim then, and phones turn dark.',
-    'Phones turn dark once the room is.', 'Phones turn dark then.',
+    'The lights are dimmed, and the app uses night colors once the room is dark.', 'The lights are dimmed, and the app uses night colors.',
+    'The app uses night colors once the room is dark.', 'The app uses night colors.',
   ])
 })
 
 test('numbers to call, cards and keys say who and what they are, or that there are none yet', () => {
   const contacts = (some: Partial<Contacts>): Contacts => ({ doctor: null, outOfHours: null, parents: [], others: [], ...some })
-  assert.equal(contactsSay(contacts({})), 'None yet')
-  assert.equal(contactsSay(contacts({ doctor: { name: '', phone: '1' }, outOfHours: { name: '', phone: '2' }, parents: [{ name: 'Robin', phone: '' }] })), 'The doctor and after hours')
+  assert.equal(contactsSay(contacts({})), 'None')
+  assert.equal(contactsSay(contacts({ doctor: { name: '', phone: '1' }, outOfHours: { name: '', phone: '2' }, parents: [{ name: 'Robin', phone: '' }] })), 'Doctor and after hours')
   assert.equal(contactsSay(contacts({ outOfHours: { name: '', phone: '2' }, others: [{ name: 'Jo', phone: '3' }] })), 'After hours and Jo')
-  assert.equal(cardsSay([]), 'Nothing written yet')
+  assert.equal(cardsSay([]), 'Empty')
   assert.equal(cardsSay([{ title: 'Sleep', text: '' }, { title: '', text: 'No nuts.' }, { title: 'Going out', text: '' }]), 'Sleep and going out')
   assert.equal(spelled('0123456789abcdef0123456789abcdef'), '0123 4567 89ab cdef 0123 4567 89ab cdef')
 })
 
 test('Your data says about how many entries there are', () => {
-  assert.deepEqual([undefined, 0, 19, 24, 1234].map((entries) => dataSay(entries, us)), ['Copies, and starting over', 'A few entries', 'A few entries', 'About 20 entries', 'About 1,230 entries'])
+  assert.deepEqual([undefined, 0, 19, 24, 1234].map((entries) => dataSay(entries, us)), ['Backup and reset', 'A few entries', 'A few entries', 'About 20 entries', 'About 1,230 entries'])
 })
 
 // ---- People, phones and keys ----
@@ -100,22 +100,22 @@ test('Your data says about how many entries there are', () => {
 test('a phone says when it was last here, and what stays when it goes', () => {
   const phone = (some: Partial<PhoneInList>) => ({ phone: 3, role: 'helper', person: 3, name: 'Jo', seen: 4, ...some }) as PhoneInList
   const seen = [4, 60, 3600, 86400, 3 * 86400 + 5, null].map((one) => seenSay(phone({ seen: one })))
-  assert.deepEqual(seen, ['Here now', 'Here 1 min ago', 'Here 1 h ago', 'Here a day ago', 'Here 3 days ago', 'Not here since Clover started'])
+  assert.deepEqual(seen, ['Online', 'Seen 1 min ago', 'Seen 1 h ago', 'Seen a day ago', 'Seen 3 days ago', 'Not seen since Clover started'])
   assert.deepEqual([90, 86400, null].map((one) => seenSay(phone({ role: 'key', seen: one }))), ['Used 2 min ago', 'Used a day ago', 'Not used since Clover started'])
   assert.equal(seenSay(phone({ waiting: true })), 'Not used yet')
-  assert.equal(seenSay(phone({ ended: true })), 'Their time is over')
-  assert.equal(untilSay(null, now, us), 'Until we remove them')
+  assert.equal(seenSay(phone({ ended: true })), 'Access ended')
+  assert.equal(untilSay(null, now, us), 'No end date')
   assert.match(untilSay(now + 3600, now, us), /^Until .*4:00 pm$/)
-  assert.match(offSay({ role: 'helper' }, 'Jo', false), /What Jo wrote stays\. To come back, they need a new code\.$/)
-  assert.match(offSay({ role: 'parent' }, 'Ash', false), /keeps the copy it has\. What Ash wrote stays\. To come back, they ask to join again\.$/)
-  assert.match(offSay({ role: 'parent' }, 'Robin', true), /^This phone can’t see or log anything new then\./)
+  assert.match(offSay({ role: 'helper' }, 'Jo', false), /loses access\. Entries by Jo are kept\.$/)
+  assert.match(offSay({ role: 'parent' }, 'Ash', false), /keeps the copy it already has\. Entries by Ash are kept\.$/)
+  assert.match(offSay({ role: 'parent' }, 'Robin', true), /^This phone loses access\. Your entries stay on Clover\./)
   assert.equal(offSay({ role: 'helper', waiting: true }, 'Jo', false), 'The code stops working.')
-  assert.equal(offSay({ role: 'key' }, 'Home Assistant', false), 'Home Assistant can’t do anything here from then on. What it logged stays.')
+  assert.equal(offSay({ role: 'key' }, 'Home Assistant', false), 'Home Assistant loses access. Its entries are kept.')
 })
 
 test('whatever Clover answers, there is a sentence for it', () => {
   const codes: ErrorCode[] = ['away', 'late', 'strange', 'last_parent', 'not_found', 'full', 'not_allowed', 'bad_request', 'not_saved']
-  for (const code of codes) assert.match(cant(code), /^[A-Z][^!?]+\.$/, code)
+  for (const code of codes) assert.match(cant(code), /^[A-Z][^!?]+$/, code)
 })
 
 // ---- Looks ----

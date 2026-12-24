@@ -41,15 +41,15 @@ test('the last thing one of you said stands first, and a turn that waits for you
   const turn = entry('turn', now - hour, { text: 'Bottle’s in the fridge door' })
   assert.deepEqual(said(newest(heart, turn)), { big: '“Bottle’s in the fridge door”', small: 'Ash, 1:00 pm' })
   assert.deepEqual(said(newest(heart, entry('turn', now - hour, { takenAt: now - 50 * minute, takenBy: robin }))), { big: '“Go to bed”', small: 'Ash, 1:50 pm' })
-  assert.deepEqual(said([entry('turn', now - hour)]), { big: 'It’s your turn', small: 'Ash, 1:00 pm' })
-  assert.deepEqual(said([entry('heart', now - 30 * hour)]), { big: 'A heart from Ash', small: 'Mon 8:00 am' })
+  assert.deepEqual(said([entry('turn', now - hour)]), { big: 'Handoff', small: 'Ash, 1:00 pm' })
+  assert.deepEqual(said([entry('heart', now - 30 * hour)]), { big: 'Heart from Ash', small: 'Mon 8:00 am' })
   assert.equal(said([]), undefined)
 })
 
 test('your own turn says how far it has come', () => {
   const mine = (d: Details['turn'] = {}, more: Partial<Entry> = {}) => said([entry('turn', now - hour, d, { by: robin, ...more })])
-  assert.deepEqual(mine(), { big: 'Your turn, Ash', small: 'Ash will see this when they open Clover.' })
-  assert.deepEqual(mine({ takenAt: now - 5 * minute, takenBy: ash }), { big: 'Ash has got it', small: '1:55 pm' })
+  assert.deepEqual(mine(), { big: 'Hand off to Ash', small: 'Ash sees this in the app' })
+  assert.deepEqual(mine({ takenAt: now - 5 * minute, takenBy: ash }), { big: 'Ash accepted', small: '1:55 pm' })
   // Until Clover has it, it has no name. It's still yours, and nothing to answer.
   assert.equal(between([entry('turn', now, {}, { rev: 0, by: undefined })], robin, now)?.is, 'waits')
   assert.equal(between([entry('heart', now, {}, { rev: 0, by: undefined })], robin, now), undefined)
@@ -63,14 +63,14 @@ test('a day later a turn has passed, and two days later a heart', () => {
 
 test('a heart never claims to be further than it is', () => {
   assert.equal(sentSmall({}, 'waiting', 'Ash'), '')
-  assert.match(sentSmall({ late: true }, 'waiting', 'Ash'), /^On this phone\./)
-  assert.equal(sentSmall({}, 'saved', 'Ash'), 'Ash will see it when they open Clover.')
-  assert.equal(sentSmall({ glows: true }, 'saved', 'Ash'), 'Ash’s flower is glowing.')
-  assert.equal(sentSmall({ glows: true }, 'saved', 'Sam and Ash'), 'The flowers glow for Sam and Ash.')
-  assert.match(sentSmall({ glows: true }, 'notSaved', 'Ash'), /^It isn’t saved\./)
+  assert.match(sentSmall({ late: true }, 'waiting', 'Ash'), /^Not synced yet$/)
+  assert.equal(sentSmall({}, 'saved', 'Ash'), 'Sent to Ash')
+  assert.equal(sentSmall({ glows: true }, 'saved', 'Ash'), 'Ash’s light is on')
+  assert.equal(sentSmall({ glows: true }, 'saved', 'Sam and Ash'), 'The lights are on for Sam and Ash')
+  assert.match(sentSmall({ glows: true }, 'notSaved', 'Ash'), /^Not saved\./)
   assert.equal(sentSmall({ wrong: 'Clover’s memory is full.' }, undefined, 'Ash'), 'Clover’s memory is full.')
   assert.equal(sentWords({ wrong: 'Clover’s memory is full.' }, undefined, 'Ash').more, undefined) // There's nothing to add words to.
-  assert.deepEqual(sentWords({ glows: true }, 'saved', 'Ash', 'Thank you'), { big: '“Thank you”', small: 'Ash’s flower is glowing.' })
+  assert.deepEqual(sentWords({ glows: true }, 'saved', 'Ash', 'Thank you'), { big: '“Thank you”', small: 'Ash’s light is on' })
 })
 
 test('names are put together, and a long one doesn’t push a button away', () => {
@@ -80,22 +80,22 @@ test('names are put together, and a long one doesn’t push a button away', () =
 })
 
 test('how long it has been, with or without a name, and before the birth', () => {
-  assert.equal(livedWith([wren], now, us), '11 weeks of Wren')
+  assert.equal(livedWith([wren], now, us), 'Wren, 11 weeks')
   assert.equal(livedWith([{ ...wren, name: '' }], now, us), '11 weeks')
-  assert.equal(livedWith([{ ...wren, born: '2026-12-22' }], now, us), 'Wren is here')
-  assert.equal(livedWith([wren, { ...wren, name: 'Kit', born: '2026-12-22' }].map((one) => ({ ...one, born: '2026-12-22' })), now, us), 'Wren and Kit are here')
-  assert.equal(livedWith([{ ...wren, born: null }], now, us), 'Waiting for Wren')
-  assert.equal(livedWith([], now, us), 'Waiting for the baby')
+  assert.equal(livedWith([{ ...wren, born: '2026-12-22' }], now, us), 'Wren, born today')
+  assert.equal(livedWith([wren, { ...wren, name: 'Kit', born: '2026-12-22' }].map((one) => ({ ...one, born: '2026-12-22' })), now, us), 'Wren and Kit, born today')
+  assert.equal(livedWith([{ ...wren, born: null }], now, us), 'Expecting Wren')
+  assert.equal(livedWith([], now, us), 'Expecting')
   // More than one: since they've all been here
   const older = { ...wren, name: 'Ash', born: '2024-06-20' }
-  assert.equal(livedWith([older, wren], now, us), '11 weeks of Ash and Wren')
-  assert.equal(livedWith([older, { ...wren, born: null }], now, us), 'Waiting for Wren')
+  assert.equal(livedWith([older, wren], now, us), 'Ash and Wren, 11 weeks')
+  assert.equal(livedWith([older, { ...wren, born: null }], now, us), 'Expecting Wren')
 })
 
 test('who else is in', () => {
-  assert.equal(whoIsIn([{ name: 'Jo', ends: at('2026-12-22T18:10') }], now, us), 'Jo is helping until 6:10 pm')
-  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Sam', ends: now + hour }], now, us), 'Jo and Sam are helping')
-  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Jo' }], now, us), 'Jo is helping') // On two phones
+  assert.equal(whoIsIn([{ name: 'Jo', ends: at('2026-12-22T18:10') }], now, us), 'Jo has access until 6:10 pm')
+  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Sam', ends: now + hour }], now, us), 'Jo and Sam have access')
+  assert.equal(whoIsIn([{ name: 'Jo' }, { name: 'Jo' }], now, us), 'Jo has access') // On two phones
   assert.equal(whoIsIn([], now, us), '')
 })
 
@@ -212,15 +212,15 @@ test('a letter opens when the words say it does', () => {
 test('and the words say it plainly', () => {
   const words = (way: Way | undefined, opens: number, more: Partial<Parameters<typeof opensWords>[0]> = {}) => opensWords({ way, opens, to: 'Wren', child: wren, paused: false, ...more }, { local: us, now, quiet })
   const [first, grown] = [birthdayAt(wren, 1, zone)!, birthdayAt(wren, 18, zone)!]
-  assert.deepEqual(words('age', grown), { big: 'It opens when Wren is 18', small: 'October 5, 2044\nIt isn’t locked. It’s only waiting.' })
-  assert.equal(words('age', first).big, 'It opens on Wren’s first birthday')
-  assert.equal(words('age', first, { to: '' }).big, 'It opens on their first birthday')
-  assert.equal(words('age', grown, { to: '' }).big, 'It opens when the baby is 18')
-  assert.equal(words('date', first, { paused: true }).big, 'It opens on October 5, 2027') // The same day, without the birthday
-  assert.equal(words('night', at('2026-12-22T19:00'), { to: 'Ash', child: undefined }).big, 'It opens for the next night feed')
-  assert.equal(words('date', 0).big, 'Pick a day that’s still to come.')
-  assert.equal(words('now', 0).big, 'It opens right away')
-  assert.equal(words('now', 0, { to: 'Ash', child: undefined }).big, 'Ash can read it right away')
+  assert.deepEqual(words('age', grown), { big: 'Opens when Wren turns 18', small: 'October 5, 2044\nAnyone here can open it early.' })
+  assert.equal(words('age', first).big, 'Opens on Wren’s first birthday')
+  assert.equal(words('age', first, { to: '' }).big, 'Opens on the first birthday')
+  assert.equal(words('age', grown, { to: '' }).big, 'Opens when the baby turns 18')
+  assert.equal(words('date', first, { paused: true }).big, 'Opens on October 5, 2027') // The same day, without the birthday
+  assert.equal(words('night', at('2026-12-22T19:00'), { to: 'Ash', child: undefined }).big, 'Opens at the next night feed')
+  assert.equal(words('date', 0).big, 'Choose a date in the future.')
+  assert.equal(words('now', 0).big, 'Open now')
+  assert.equal(words('now', 0, { to: 'Ash', child: undefined }).big, 'Ash can read it now')
 })
 
 test('a letter in the list has a name while it waits, and its first words once it’s read', () => {
@@ -253,13 +253,13 @@ test('a day is written with the age on it, unless there’s none to tell', () =>
 })
 
 test('a file with photos says what came of it', () => {
-  assert.equal(tookIn({ added: 1, known: 0, strange: 0 }), '1 photo is here now.')
-  assert.equal(tookIn({ added: 3, known: 2, strange: 1 }), '3 photos are here now. 1 couldn’t be added.')
-  assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'You had these already.')
-  assert.equal(tookIn({ added: 0, known: 0, strange: 2 }), 'None of them could be added. They may be another family’s, or this phone may be full.')
-  assert.equal(tookIn({ added: 0, known: 0, strange: 0 }), 'There’s nothing in that file.')
+  assert.equal(tookIn({ added: 1, known: 0, strange: 0 }), '1 photo added.')
+  assert.equal(tookIn({ added: 3, known: 2, strange: 1 }), '3 photos added. 1 couldn’t be added.')
+  assert.equal(tookIn({ added: 0, known: 2, strange: 0 }), 'Already on this phone.')
+  assert.equal(tookIn({ added: 0, known: 0, strange: 2 }), 'Couldn’t add the photos. They may belong to another family, or this phone may be full.')
+  assert.equal(tookIn({ added: 0, known: 0, strange: 0 }), 'This file has no photos.')
 })
 
 test('a helper is no parent, but their turn has a name', () => {
-  assert.equal(said([entry('turn', now - hour, { takenAt: now - minute, takenBy: jo }, { by: robin })])?.big, 'Jo has got it')
+  assert.equal(said([entry('turn', now - hour, { takenAt: now - minute, takenBy: jo }, { by: robin })])?.big, 'Jo accepted')
 })

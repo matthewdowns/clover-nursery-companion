@@ -55,7 +55,7 @@ export class Radio {
     const name = bytes ?? ssid
     if (typeof name !== 'string' || !name || (bytes === undefined && size(name) > 32)) return "A network's name is 1 to 32 bytes."
     if (password !== undefined && (typeof password !== 'string' || size(password) < 8 || size(password) > 63)) {
-      return 'A Wi-Fi password is 8 to 63 characters.'
+      return 'The password must be 8 to 63 characters.'
     }
     const found = around.find((one) => (one.bytes ?? one.ssid) === name)
     const network: WifiName = { ssid: found?.ssid ?? (bytes === undefined ? name : '?'), ...(bytes === undefined ? {} : { bytes: name }) }

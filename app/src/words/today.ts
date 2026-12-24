@@ -4,7 +4,7 @@ import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
 import { together } from './children.ts'
 import { amount, details, diaperWords, feedTimes, feedWords, kindWords, sideWords, title } from './entries.ts'
-import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, since, when, whenPiece, type Local, type Piece } from './time.ts'
+import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, monthAndDay, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
 export interface Here {
   log: Log
@@ -30,15 +30,13 @@ const timed = (lead: string, piece: Piece, more: string): Say => ({ lead, pieces
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  wet: 'Wet', dirty: 'Dirty', asleep: 'Asleep now', awake: 'Woke up', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'The room', born: 'They’re here',
+  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'Room', born: 'Add birth date',
 } as const
 export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
-export const ready = plain('Whenever you’re ready')
-const count: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four' }
-// More than one, by their names once they have them
-export const waitingFor = (names: readonly string[]) =>
-  plain(`Waiting for ${names.length < 2 ? names[0] || 'the baby' : names.every(Boolean) ? together(names) : count[names.length] ?? 'them'}`)
+export const ready = plain('No feeds yet')
+export const noSleep = plain('No sleep yet')
+export const waitingFor = (due: string | undefined, local: Local) => plain(due ? `Due ${monthAndDay(due, local)}` : 'Not born yet')
 
 // What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
@@ -90,7 +88,7 @@ export function sleepSentence({ log, now, local }: Here): Say {
     }
   }
   const woke = awakeSince(log, now)
-  return woke === undefined ? ready : timed('Slept until', whenPiece(woke, now, local), '')
+  return woke === undefined ? noSleep : timed('Slept until', whenPiece(woke, now, local), '')
 }
 
 const isNight = (hour: number) => hour >= 18 || hour < 6
@@ -199,7 +197,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
     const name = feeds === 'tube' ? 'Tube' : 'Bottle'
     return {
       running: false,
-      main: { act: feeds, name, ...(much ? { rest: much, small: 'As last time' } : {}) },
+      main: { act: feeds, name, ...(much ? { rest: much, small: 'Same as last' } : {}) },
       beside: [...(much ? [{ act: 'amount', name: 'Amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
     }
   }
@@ -207,7 +205,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const last = otherSide(next)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last began ${last}`, short: `Feed ${next}`, brief: `Feed ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last: ${last}`, short: `Feed ${next}`, brief: `Feed ${next}` },
     beside: [last === 'left' ? left : right, bottle],
   }
 }
@@ -233,10 +231,10 @@ export function room(heard: Now | null, now: number, local: Local, atNight = fal
   const { temperatureC, co2Ppm, stuffy } = heard.room
   if (temperatureC.quality === 'missing' && temperatureC.age === null) return undefined
   const silent = Math.max(0, now - (heard.utc ?? now))
-  if (temperatureC.quality === 'warming' && silent <= 1800) return { bold: '', rest: 'Air sensor is waking up' }
+  if (temperatureC.quality === 'warming' && silent <= 1800) return { bold: '', rest: 'Sensor warming up' }
   const old = (temperatureC.age ?? Infinity) + silent
-  if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room reading' }
+  if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room data' }
   const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
-  return { bold, rest: stuffy ? (atNight ? '' : 'Getting stuffy') : co2Ppm.quality === 'good' ? 'Fresh' : '' }
+  return { bold, rest: stuffy ? (atNight ? '' : 'Stuffy') : co2Ppm.quality === 'good' ? 'Fresh' : '' }
 }

@@ -25,7 +25,8 @@ const uk: Local = { zone: posixZone('GMT0BST,M3.5.0/1,M10.5.0')!, units: metric,
 const now = at('2026-12-22T15:00-05:00') // A Tuesday
 
 // Whole sentences, with nothing missing in them, and none that judges
-const sentence = /^[A-Z“\d][^.?]*(\.[^.? ][^.?]*)*[.?:]( [A-Z\d][^.?]*(\.[^.? ][^.?]*)*[.?:])*$/
+// One line without a period, or sentences
+const sentence = /^[A-Z“\d][^.?]*(\.[^.? ][^.?]*)*([.?:]( [A-Z\d][^.?]*(\.[^.? ][^.?]*)*[.?:])*)?$/
 const odd = /undefined|NaN|null|\[object|\s\s|!|\b(should|missed|overdue|1 (are|were|entries|photos|changes|lines|more days|more weeks))\b/i
 const fine = (text: string) => {
   assert.match(text, sentence)
@@ -99,13 +100,13 @@ test('every trouble has a short sentence, and says what helps', () => {
       }
     }
   }
-  assert.equal(illSay('parts', { health: part('pod', 'faulty'), heardAt: now, now, local: us }).say, 'The CO₂ sensor has stopped. Restart Clover.')
-  assert.equal(illSay('nearlyFull', { health: kept({ used: 1_250_000 }), heardAt: now, now, local: us }).say, 'Clover is 83% full.')
+  assert.equal(illSay('parts', { health: part('pod', 'faulty'), heardAt: now, now, local: us }).say, 'CO₂ sensor not responding')
+  assert.equal(illSay('nearlyFull', { health: kept({ used: 1_250_000 }), heardAt: now, now, local: us }).say, 'Storage is 83% full')
   assert.match(illSay('away', { health: undefined, heardAt: now - 3 * hour, now, local: us }).more, /12:00 pm\.$/)
 })
 
 test('on a Clover built without lights, nothing speaks of them', () => {
-  const lights = /flower|lights/i
+  const lights = /flower|\blights?\b/i
   const weak = { ...well, power: { millivolts: 4410, lightCapPercent: 50 } }
   const said = (lit: boolean) => {
     const { say, more } = illSay('power', { health: weak, heardAt: now, now, local: us, lit })
@@ -126,7 +127,7 @@ test('inside, every part says what it reads, in the family’s units', () => {
   assert.equal(shown.Light, '6.2 lux')
   assert.equal(shown.Antenna, '−55 dBm, Strong. Below −75 is weak.')
   assert.equal(shown.Charger, '5.04 V, Below 4.6 is weak.')
-  assert.equal(shown.Clock, '3:00 pm, Set by the internet')
+  assert.equal(shown.Clock, '3:00 pm, Set from the internet')
   assert.match(partsInside(well, room, now, uk)[3]!.note!, /^21\.6 °C/)
   // In its first minute the air sensor says 0 for everything.
   assert.deepEqual(partsInside(well, { ...room, vocIndex: reading(0), noxIndex: reading(0) } as unknown as Room, now, us)[5], { name: 'Air quality', part: 'SGP41', value: 'Working' })
@@ -141,7 +142,7 @@ test('inside, every part says what it reads, in the family’s units', () => {
 
 test('the other numbers are there for whoever built it', () => {
   const facts = numbersInside(well, now, us, 'clover.local')
-  assert.deepEqual(facts.map((one) => one.name), ['Address', 'On for', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
+  assert.deepEqual(facts.map((one) => one.name), ['Address', 'Uptime', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
   assert.equal(facts[2]!.value, '400 kB of 1.5 MB')
   assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us, 'clover.local')[3]!.note, '3,120 bytes, 1 file')
   for (const restartReason of ['power on', 'crash', 'watchdog', 'brownout', 'other']) {
@@ -159,7 +160,7 @@ test('how well it hears the Wi-Fi, and why it couldn’t join one', () => {
       const { say, more } = notJoined(result, 'Blackbird', was, band)
       fine(say)
       if (more) fine(more)
-      assert.equal(more.includes('It’s still on Oak House.'), was !== '')
+      assert.equal(more.includes('Clover is still on Oak House.'), was !== '')
     }
   }
   fine(maybeThere('Blackbird').more)
@@ -243,7 +244,7 @@ test('each entry is a line that a spreadsheet can add up', () => {
     '2026-12-22,00:10,02:40,150,Sleep,"2 h 30 min, Crib",,,,Ash,Wren',
     '2026-12-22,14:00,,,Sleep,1 h,,,,Robin,Wren',
     '2026-12-22,15:00,,,"Physio, left leg",12 times,12,times,,Robin,Wren',
-    '2026-12-22,15:00,,,Temperature,"100.4 °F, in the ear",100.4,°F,,Robin,Wren',
+    '2026-12-22,15:00,,,Temperature,"100.4 °F, ear",100.4,°F,,Robin,Wren',
     '2026-12-22,15:00,,,Vitamin D,1 drop,1,drop,,Robin,Wren',
     '2026-12-22,15:00,,,Letter,,,,"Dear Wren,\nhello",Robin,Wren',
   ])
@@ -319,7 +320,7 @@ test('the units of a new Clover are nothing that’s older there', () => {
   const units = (volume: string) => ({ ...entry('units', now, { json: JSON.stringify({ volume }) }), id: singleIds.units }) as Entry
   const { sums, updates } = planned([units('ml'), entry('bottle', now)], [units('oz')], { storeId: 'b', untouched: { units: { volume: 'oz' } } })
   assert.deepEqual([updates, sums.newer, sums.names, sums.fresh], [1, 0, 1, 1])
-  assert.deepEqual(words.planSay({ ...sums, unknown: 0, waiting: 0 }, 0, us), ['Names and settings that Clover doesn’t have come along.'])
+  assert.deepEqual(words.planSay({ ...sums, unknown: 0, waiting: 0 }, 0, us), ['Missing names and settings are included'])
   assert.deepEqual(words.tallySay(cameOf(tally({ added: 1, updated: 1 }), sums), 0, us), [])
 })
 
@@ -327,8 +328,8 @@ test('how far it is says only what Clover took', () => {
   const sums = { ...nothing, fresh: 1400, adds: 1404 }
   const back = (added: number, of?: Sums) => cameOf(tally({ added, here: 1781 }), of).back
   assert.deepEqual([back(0, sums), back(3, sums), back(40, sums), back(1404, sums), back(40)], [0, 0, 36, 1400, 40])
-  assert.equal(words.addingSay(36, sums, us), '36 of 1,400 entries are back.')
-  assert.equal(words.addingSay(1, undefined, us), '1 entry is back so far.')
+  assert.equal(words.addingSay(36, sums, us), '36 of 1,400 entries restored')
+  assert.equal(words.addingSay(1, undefined, us), '1 entry restored')
   for (const n of [0, 2, 1204]) fine(words.addingSay(n, undefined, uk))
   for (const newer of [0, 3]) fine(words.addingSay(0, { ...nothing, newer }, us))
   // Each entry is counted once, however the core arrives at it.
@@ -339,9 +340,9 @@ test('everybody who is new here is named in one sentence', () => {
   const [wren, ash, jo] = [match(1, 'Wren', 1, '', 'free'), match(2, 'Ash', 3, '', 'moved'), match(3, 'Jo', 4, '', 'free')]
   const rest = [match(1, 'Robin', 1, 'Robin', 'same'), match(5, '', 5, '', 'free'), match(6, 'Kim', null, '', 'full')]
   assert.deepEqual(words.matchesSay(rest), [])
-  assert.deepEqual(words.matchesSay([wren, ...rest]), ['Wren is new here.'])
-  assert.deepEqual(words.matchesSay([wren, jo]), ['Wren and Jo are new here.'])
-  assert.deepEqual(words.matchesSay([wren, ash, ...rest, jo, match(7, 'Alex', 2, 'Alexandra', 'chosen')]), ['Alex is Alexandra here.', 'Wren, Ash and Jo are new here.'])
+  assert.deepEqual(words.matchesSay([wren, ...rest]), ['Wren will be added'])
+  assert.deepEqual(words.matchesSay([wren, jo]), ['Wren and Jo will be added'])
+  assert.deepEqual(words.matchesSay([wren, ash, ...rest, jo, match(7, 'Alex', 2, 'Alexandra', 'chosen')]), ['Alex is Alexandra on Clover', 'Wren, Ash and Jo will be added'])
 })
 
 test('something that never ended can only have ended when it could', () => {
@@ -371,9 +372,9 @@ test('a plan and what came of it are said right for none, for one and for many',
   for (const { say, more } of Object.values(words.notAFile)) for (const one of [say, more]) fine(one)
   fine(words.addsSay(0, true, us))
   fine(words.addedSay(0, us))
-  assert.equal(words.addingSay(412, { ...nothing, fresh: 1204 }, us), '412 of 1,204 entries are back.')
+  assert.equal(words.addingSay(412, { ...nothing, fresh: 1204 }, us), '412 of 1,204 entries restored')
   for (const why of ['full', 'damaged', 'notSaving', 'notAllowed', 'otherClover', 'stopped', 'failed'] as const) {
-    const { say, more } = words.pausedSay(why, '412 of 1,204 entries are back.')
+    const { say, more } = words.pausedSay(why, '412 of 1,204 entries restored')
     fine(say)
     fine(more)
     // Nobody has to wonder what's there by now. If it's a different Clover, none of them is there.
@@ -385,12 +386,12 @@ test('a plan and what came of it are said right for none, for one and for many',
 
 test('how much there is, where it is, and how old this phone’s copy is', () => {
   const copy = { whole: true, n: 1204, from: at('2026-10-05T09:00-04:00'), of: 1215, copiedAt: now - 30, unsent: 0 }
-  assert.deepEqual(words.copySay(copy, now, us), { say: '1,204 entries since October 5.', more: 'They’re on Clover, and on this phone too.' })
+  assert.deepEqual(words.copySay(copy, now, us), { say: '1,204 entries since October 5', more: 'Stored on Clover and on this phone.' })
   assert.deepEqual(words.copySay({ ...copy, whole: false, n: 860, copiedAt: now - 5 * hour, unsent: 1 }, now, us), {
-    say: 'About 1,215 entries.', more: 'They’re on Clover. This phone has 860 of them, since October 5. This phone’s copy is from 10:00 am. 1 here hasn’t gone to Clover yet.',
+    say: 'About 1,215 entries', more: 'Stored on Clover. This phone has 860, since October 5. Last synced 10:00 am. 1 not synced.',
   })
-  assert.equal(words.copySay({ ...copy, n: 1, from: at('2025-12-30T09:00-05:00') }, now, us).say, '1 entry since December 30, 2025.')
-  assert.equal(words.copySay({ ...copy, n: 0 }, now, us).say, 'Nothing is logged yet.')
+  assert.equal(words.copySay({ ...copy, n: 1, from: at('2025-12-30T09:00-05:00') }, now, us).say, '1 entry since December 30, 2025')
+  assert.equal(words.copySay({ ...copy, n: 0 }, now, us).say, 'No entries')
   for (const local of [us, uk]) {
     for (const whole of [true, false]) {
       for (const known of [undefined, 5, 900]) {
@@ -405,12 +406,12 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 })
 
 test('what somebody reads before and after everything is erased', () => {
-  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, letters and firsts too | What the sensors measured | Every other phone’s way in | This phone’s copy and 1 photo')
-  assert.match(words.goesSay(0, 0, us)[0]!, /^Every entry/)
+  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, including letters and milestones | Room history | Access for all other phones | This phone’s copy and 1 photo')
+  assert.match(words.goesSay(0, 0, us)[0]!, /^All entries/)
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)
     // Whether anything is erased is never left open, unless nobody can know.
-    assert.match(words.notErased(why).more, why === 'unsure' ? /may have begun, or not/ : /Nothing is erased\./)
+    assert.match(words.notErased(why).more, why === 'unsure' ? /may have started/ : /Nothing was erased\./)
   }
   assert.equal(words.holdTo('Erase everything'), 'Hold to erase everything')
   for (const [added, known, strange] of [[1, 0, 0], [3, 1, 0], [0, 2, 1], [0, 0, 4]] as const) {

@@ -184,7 +184,7 @@ export const photosToo = (n: number) => `Also download ${many(n, 'photo')}`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
     case 'late': return { say: 'Timed out', more: 'Nothing was erased. Try again.' }
-    case 'restoring': return { say: 'A restore is running', more: 'Stop it before you reset Clover.' }
+    case 'restoring': return { say: 'A restore is running', more: 'Nothing was erased. Stop the restore first.' }
     case 'unsure': return { say: 'Clover didn’t respond', more: 'The reset may have started. Check again in a minute.' }
     case 'damaged': return { say: 'Clover can’t read its storage', more: 'Nothing was erased.' }
     case 'no': return { say: 'Clover didn’t respond', more: 'Nothing was erased. Try again.' }

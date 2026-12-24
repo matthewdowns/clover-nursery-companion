@@ -3,7 +3,7 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
-import { isCounted, namesOne, newsOf, noteOf, stayedComfortable, type News } from '../../day/news.ts'
+import { isCounted, namesOne, newsOf, noteOf, type News } from '../../day/news.ts'
 import { child, children, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
@@ -47,19 +47,6 @@ const news = computed((): News | undefined => {
   return one?.is === 'slept' && !namesOne(one, named) ? { ...one, by: undefined } : one
 })
 
-// Asked once, on the first visit after a night
-const comfortable = signal(false)
-let asked = ''
-async function askRoom({ id, from, to }: News & { is: 'slept' }) {
-  if (asked === id) return
-  asked = id
-  try {
-    comfortable.value = stayedComfortable(await clover.api.roomHistory({ from, to, step: 900 }), family.value.room)
-  } catch {
-    // Then nothing is said about it.
-  }
-}
-
 // Those who were born on the same day as whoever is in the picture have their months together.
 const sameDay = computed(() => {
   const all = children.value.filter(({ born }) => born && born === child.value?.born)
@@ -73,7 +60,7 @@ const itemOf = (one: Entry) => (one.kind === 'custom' && items.value.find(({ id 
 export const note = computed((): Note | undefined => {
   const one = news.value
   if (!one) return undefined
-  return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), local: local.value, comfortable: comfortable.value, country: family.value.country }) }
+  return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), local: local.value, country: family.value.country }) }
 })
 // A turn stays until somebody has it.
 export const opened = (one: Note) => { if (!one.id.startsWith('turn:')) leave(one.id) }
@@ -101,6 +88,5 @@ export function rememberNotes() {
       if (one.is === 'slept' && one.by && named !== one.to) remember({ named: one.to }) // Once, or it would go round for ever.
       if (one.is === 'sleepy' && told.peek().sleepy?.feed !== one.feed) remember({ sleepy: { id: one.id, feed: one.feed } })
     })
-    if (one.is === 'slept') void askRoom(one)
   })
 }

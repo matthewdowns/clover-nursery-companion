@@ -272,7 +272,7 @@ function whoIsIn(state: State, at: number): Pick<Family, 'places' | 'you'> {
 }
 
 const howTo = (metric: boolean) => [
-  { title: 'How we do sleep', text: 'On the back, on their own firm flat surface, with nothing else in it.' },
+  { title: 'Sleep', text: 'On the back, on their own firm flat surface, with nothing else in it.' },
   { title: 'Bottles', text: 'Use the one at the front of the fridge door first. Stand it in warm water, never in the microwave. Wren likes a break halfway.' },
   { title: 'When they fuss', text: 'Try the window seat, then the sling, then a slow walk down the hall. Singing helps, even off key.' },
   {

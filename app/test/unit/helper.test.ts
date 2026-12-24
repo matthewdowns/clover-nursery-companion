@@ -67,7 +67,7 @@ test('after a day there’s a day in place of the hours, and the time isn’t sa
 })
 
 test('nothing yet has its own words, and what nobody logged and this helper can’t log isn’t there', () => {
-  assert.deepEqual(factsOf(here([]), all).map(said), [['Fed', 'Nothing yet', '', ''], ['Diaper', 'Nothing yet', '', ''], ['Sleep', 'Nothing yet', '', '']])
+  assert.deepEqual(factsOf(here([]), all).map(said), [['Fed', 'No entries', '', ''], ['Diaper', 'No entries', '', ''], ['Sleep', 'No entries', '', '']])
   assert.deepEqual(factsOf(here([]), without('diaper')).map((one) => one.is), ['changed'])
   assert.deepEqual(factsOf(here([entry('bottle', now - hour, {})]), without('diaper')).map((one) => one.is), ['fed', 'changed'])
   assert.deepEqual(factsOf(here([]), without('tube')).map((one) => one.is), ['fed'])
@@ -95,7 +95,7 @@ test('no day makes a fact that reads oddly', () => {
       for (const one of facts) {
         for (const words of said(one)) fine(words)
         fine([one.lead, one.at, one.more, one.big].filter(Boolean).join(', '))
-        assert.ok(one.pieces.length || one.big === 'Nothing yet')
+        assert.ok(one.pieces.length || ['No entries', 'No sleep yet'].includes(one.big))
       }
     }
   }
@@ -105,7 +105,7 @@ test('the card about sleep comes first, and there always is one', () => {
   const [bottles, nap, bath] = [{ title: 'Bottles', text: 'Warm water.' }, { title: 'Naps and bedtime', text: 'Song, then the fan.' }, { title: 'Bath', text: 'Not today.' }]
   assert.deepEqual(cardsFor([bottles, nap, bath], 'US'), [nap, bottles, bath])
   const [first, ...rest] = cardsFor([bottles, bath], 'US')
-  assert.equal(first!.title, 'How we do sleep')
+  assert.equal(first!.title, 'Sleep')
   assert.match(first!.text, /^On the back, .*firm.*\.$/)
   assert.deepEqual(rest, [bottles, bath])
   for (const title of ['Sleeping', 'Bedtime', 'Going to bed', 'How they fall asleep']) assert.equal(cardsFor([bottles, { title, text: '' }], 'US')[0]!.title, title)
@@ -117,7 +117,7 @@ test('who the baby is, in one sentence for a doctor', () => {
   const child = (born: string, name = 'Wren'): Child => ({ number: 1, name, born }) as Child
   const words = (born: string, local = us, name = 'Wren') => about(child(born, name), now, local).replaceAll('\u00a0', ' ')
   assert.equal(words('2026-10-05'), 'Wren is 11 weeks old, born on October 5, 2026.')
-  assert.equal(words('2026-10-05', uk, ''), 'The baby is 11 weeks old, born on 5 October 2026.')
+  assert.equal(words('2026-10-05', uk, ''), 'Baby is 11 weeks old, born on 5 October 2026.')
   assert.equal(words('2026-12-22'), 'Wren was born today, December 22, 2026.')
   assert.equal(about({ ...child('2026-10-05'), due: '2026-11-02' }, now, us).replaceAll('\u00a0', ' '), 'Wren is 11 weeks old (7 weeks corrected), born on October 5, 2026.')
   for (let days = 0; days < 900; days += 7) fine(words(new Date((now - days * day) * 1000).toISOString().slice(0, 10)))
@@ -127,21 +127,20 @@ test('who the baby is, in one sentence for a doctor', () => {
 test('a dose says what, how long ago and when, or that nobody is sure', () => {
   const dose = (more: Partial<Entry> = {}) => entry('medicine', now - 190 * minute, { name: 'Infant acetaminophen', amount: '2.5 ml' }, more)
   assert.deepEqual(doseWords(dose(), now, us), { what: 'Infant acetaminophen, 2.5 ml', when: '3 h 10 min ago, at 11:50 am' })
-  assert.equal(doseWords(dose({ timeQuality: 'unknown' }), now, us).when, 'Time not certain')
+  assert.equal(doseWords(dose({ timeQuality: 'unknown' }), now, us).when, 'Time unknown')
   assert.equal(doseWords(entry('medicine', now, {}), now, us).what, 'Medicine')
 })
 
-test('the page says when it closes in its last half hour, and that all is saved only if it is', () => {
-  assert.deepEqual(closing(null, now, 0, us), [])
-  assert.deepEqual(closing(now + 31 * minute, now, 0, us), [])
-  assert.deepEqual(closing(now + 25 * minute, now, 0, us), ['This page closes at 3:25 pm.', 'All you wrote down is saved.'])
-  assert.deepEqual(closing(now + 25 * minute, now, 2, us), ['This page closes at 3:25 pm.'])
-  assert.equal(openUntil(now + 3 * hour, now, us), 'This page is open until 6:00 pm.')
-  assert.match(openUntil(now + 4 * day, now, us), /until Sat\w* 3:00 pm\.$/)
+test('the page says when access ends in its last half hour', () => {
+  assert.deepEqual(closing(null, now, us), [])
+  assert.deepEqual(closing(now + 31 * minute, now, us), [])
+  assert.deepEqual(closing(now + 25 * minute, now, us), ['Access ends at 3:25 pm'])
+  assert.equal(openUntil(now + 3 * hour, now, us), 'Access until 6:00 pm')
+  assert.match(openUntil(now + 4 * day, now, us), /until Sat\w* 3:00 pm$/)
 })
 
 test('it greets by name if it knows one, and nothing on the page is loud', () => {
-  assert.equal(greeting('Jo'), 'Hello, Jo.')
-  assert.equal(greeting(''), 'Hello.')
+  assert.equal(greeting('Jo'), 'Hello, Jo')
+  assert.equal(greeting(''), 'Hello')
   for (const words of [...Object.values(helper), ...Object.values(saveWords), callWords('Robin')]) fine(words)
 })

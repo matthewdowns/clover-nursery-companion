@@ -18,7 +18,7 @@ const errors = {
   too_many: [413, 'Send at most 50 changes.'],
   wait: [429, 'Too many wrong codes. Wait a minute.'],
   starting: [503, 'Clover is starting. Try again in a moment.'],
-  erasing: [503, 'Clover is starting over. Try again in a minute.'],
+  erasing: [503, 'Clover is being reset Try again in a minute.'],
   damaged: [503, "Clover can show its log but can't add to it. See its health page."],
   not_saved: [507, "Clover couldn't save that. It's still on this phone."],
 } as const

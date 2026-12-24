@@ -89,7 +89,7 @@ test('a day in one line', () => {
   assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, longest: 0 }, uk), ['1 feed', '105 ml', '1 diaper'])
   assert.deepEqual(totals({ feeds: 0, milk: undefined, by: [], diapers: 0, longest: 0 }, us), [])
   assert.equal(dayLabel(now, 0, ['9 feeds'], 9, us), 'Today, December 22, 9 feeds')
-  assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, nothing written')
+  assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, no entries')
   assert.equal(dayLabel(now - 3 * day, 3, [], 1, us), 'Saturday, December 19, 1 entry')
 })
 
@@ -102,7 +102,7 @@ test('what a day is called', () => {
 })
 
 test('what is usual, without a word about how it should be', () => {
-  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Lately, a feed about every 2 h 50 min.')
+  assert.equal(lately(170).replaceAll('\u00a0', ' '), 'Average time between feeds: 2 h 50 min')
 })
 
 test('every kind of entry is a line of its own', () => {

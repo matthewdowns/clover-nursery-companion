@@ -227,7 +227,7 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
   }
 }
 export const nothing = 'none'
-export const changeWords = (is: string, was: string) => upper(was && is ? `${was} to ${is}` : is ? `${is}, added` : `${was}, removed`)
+export const changeWords = (is: string, was: string) => upper(was && is ? `${is} (was ${was})` : is ? `${is}, added` : `${was}, removed`)
 
 export const versions = {
   logged: 'Logged', removed: 'Deleted', putBack: 'Restored', stopped: 'Stopped',

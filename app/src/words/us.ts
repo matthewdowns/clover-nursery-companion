@@ -171,7 +171,7 @@ export function opensWords({ way, opens, to, child, paused }: Opening, { local, 
   const day = fullDate(opens, local)
   const years = child && !paused ? yearsAt(child, opens, local.zone) : 0
   if (years) {
-    const big = years > 1 ? `Opens when ${to || 'baby'} turns ${years}` : `Opens on ${to ? `${to}’s` : 'the'} first birthday`
+    const big = years > 1 ? `Opens when ${to || 'the baby'} turns ${years}` : `Opens on ${to ? `${to}’s` : 'the'} first birthday`
     return { big, small: `${day}\n${letter.waits}` }
   }
   if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens at the next night feed', small: `From ${clockTime(opens, local)}\n${letter.waits}` }

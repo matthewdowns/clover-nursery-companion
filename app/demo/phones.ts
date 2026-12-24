@@ -142,7 +142,7 @@ export class Phones {
 
   #collect(who: Place, { request, secret }: { request: unknown; secret: unknown }, utc: number): Response {
     const asked = this.#asked.find((one) => one.request === request && one.secret === secret && utc - one.at < requestFor)
-    if (!asked) return no('not_found', 'That took too long. Ask again.')
+    if (!asked) return no('not_found', 'Timed out Ask again.')
     if (!asked.answer) return yes({ waiting: true })
     if (asked.answer === 'refused') return no('refused')
     if (this.places.length >= most) return this.#full() // Somebody else was faster.

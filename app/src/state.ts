@@ -104,7 +104,7 @@ export const shapeOf = (number: number | undefined) => personAt(number)?.shape ?
 export const items = said(() => entries.value.flatMap(({ id, kind, d }) => (kind === 'item' && d.name ? [{ id, ...d, name: d.name }] : [])))
 // They're still waiting for the baby.
 export const expecting = computed(() => !!child.value && !child.value.born)
-const awaited = computed(() => children.value.filter(({ born }) => !born).map(({ name }) => name))
+const awaited = computed(() => children.value.filter(({ born }) => !born))
 
 // The flowers on the wall: both, only the left one, or none if Clover was built without
 export const flowers = said(() => (family.value.flowers ? (Object.keys(clover.state.value.now?.lights?.flowers ?? {}) as FlowerName[]) : []))
@@ -143,14 +143,14 @@ export const hereOf = (number: number): Here => ({ ...here.value, log: logFor(nu
 export const noFeeds = computed(() => ['breast', 'bottle', 'tube'].every((kind) => off.value.has(kind as Kind)))
 export const sentence = (here: Here) => (noFeeds.value ? sleepSentence(here) : feedSentence(here))
 export const say = said((): Say =>
-  expecting.value ? waitingFor(awaited.value)
+  expecting.value ? waitingFor(awaited.value.find(({ due }) => due)?.due ?? undefined, local.value)
   : back.value > 0.01 ? lookingBack(at.value, here.value)
   : sentence(here.value))
 // The entry that it's about, to put it right
 export const told = computed((): Entry | undefined =>
   expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
 
-export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value) : who(child.value, now.value, local.value, family.value.paused)))
+export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value.map(({ name }) => name)) : who(child.value, now.value, local.value, family.value.paused)))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
 // The flowers on the wall give light at the moment, as far as Clover can be asked.
 export const lit = computed(() => clover.state.value.link !== 'away' && flowers.value.some((name) => clover.state.value.now!.lights!.flowers[name]?.showing))

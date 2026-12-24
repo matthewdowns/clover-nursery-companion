@@ -15,7 +15,7 @@ async function open(page: Page, at: string) {
   await page.evaluate(() => (window.demo as Demo).ready)
 }
 
-describe('The room', { concurrency: 4 }, () => {
+describe('Room', { concurrency: 4 }, () => {
   for (const look of ['bloom', 'blocks'] as const) test(`Today doesn't mention stuffy air at night in ${look}`, () => visit({ ...phone, look }, async (page) => {
     for (const [at, words] of [['2026-12-22T14:20', /^71°\s+Getting stuffy$/], ['2026-12-23T02:40', /^71°\s*$/]] as const) {
       await open(page, at)

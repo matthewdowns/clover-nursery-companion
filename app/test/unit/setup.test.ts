@@ -122,15 +122,15 @@ test('the QR code is the same as the setup page’s, which phones have read', as
 test('everything reads well, with a name and without one', () => {
   for (const name of ['Wren', '']) {
     const said = [
-      words.pickFlower(name || 'Robin'), words.whenBorn(name), words.whenDue(name), words.whoElse(name), words.add(name), words.howFed(name, true), words.howFed(name, false), words.doctors(name),
-      ...words.truthsOf(name).flat(), words.lookingAfter(name), words.helloName(name), words.old('1 day'), words.old('Born today'), words.dueOn('January 9'),
+      words.whenBorn(name), words.whenDue(name), words.add(name), words.howFed(name, true), words.howFed(name, false),
+      words.lookingAfter(name), words.helloName(name), words.old('1 day'), words.old('Born today'), words.dueOn('January 9'),
       words.counted(2, 9), words.waitFor(1), words.waitFor(59), words.stillHolds(1), words.stillHolds(12), words.flowerName('iris', 'round'), words.flowerName('sage', 'pointed', 'Ash'),
-      words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.letThemIn('Ash'), words.isIn('Ash'), words.notThem('Ash'), words.use('Hills'),
+      words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'), words.notThem('Ash'), words.use('Hills'),
     ]
     for (const one of said) fine(one)
   }
   for (const [is, one] of Object.entries(words)) if (typeof one === 'string') fine(one, is)
-  assert.equal(words.whenBorn(''), 'When was the baby born?')
+  assert.equal(words.whenBorn(''), 'Birth date')
   assert.equal(words.waitFor(1), 'Try again in 1 second.')
   assert.equal(words.old('1 day'), '1 day old')
   assert.equal(words.old('Born today'), 'Born today')

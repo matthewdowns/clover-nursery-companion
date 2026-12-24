@@ -153,7 +153,7 @@ test('the headline says what happened', () => {
   assert.equal(says(entry('breast', now, { sides: [{ side: 'left', at: now, end: now }] })), 'Fed, left side')
   assert.equal(says(entry('bottle', now, { ml: 118.3 })), '4 oz bottle')
   assert.equal(says(entry('bottle', now, { ml: 120 }), uk), '120 ml bottle')
-  assert.equal(says(entry('bottle', now)), 'Bottle, how much?')
+  assert.equal(says(entry('bottle', now)), 'Bottle, add amount')
   assert.equal(says(entry('tube', now, { ml: 60 }), uk), '60 ml by tube')
   assert.equal(says(entry('diaper', now, { what: 'both' })), 'Wet and dirty diaper')
   assert.equal(says(entry('sleep', now - 80 * minute, {}, { end: now })), 'Slept 1 h 20 min')
@@ -181,11 +181,11 @@ test('what the headline leaves out is said once, and a letter stays closed', () 
 
 test('a change reads as what it is now, and what it was', () => {
   const facts = (of: string, a: Entry, b: Entry, local = us) => changeWords(factWords(of, b, now, local), factWords(of, a, now, local))
-  assert.equal(facts('ml', entry('bottle', now, { ml: 118.3 }), entry('bottle', now, { ml: 88.7 })), '3 oz, not 4 oz')
+  assert.equal(facts('ml', entry('bottle', now, { ml: 118.3 }), entry('bottle', now, { ml: 88.7 })), '3 oz (was 4 oz)')
   assert.equal(facts('colour', entry('diaper', now), entry('diaper', now, { colour: 'grey' })), 'Gray, added')
-  assert.equal(facts('colour', entry('diaper', now, { colour: 'green' }), entry('diaper', now, { colour: 'unknown' })), 'Green, taken away')
-  assert.equal(facts('what', entry('diaper', now, { what: 'wet' }), entry('diaper', now, { what: 'both' })), 'Wet and dirty, not wet')
-  assert.equal(facts('when', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), '1:00 to 3:00 pm, not 2:00 to 3:00 pm')
+  assert.equal(facts('colour', entry('diaper', now, { colour: 'green' }), entry('diaper', now, { colour: 'unknown' })), 'Green, removed')
+  assert.equal(facts('what', entry('diaper', now, { what: 'wet' }), entry('diaper', now, { what: 'both' })), 'Wet and dirty (was wet)')
+  assert.equal(facts('when', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), '1:00 to 3:00 pm (was 2:00 to 3:00 pm)')
 })
 
 test('the table shows the hours since the last entry, four at least and a day at most', () => {

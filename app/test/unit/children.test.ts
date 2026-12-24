@@ -59,7 +59,7 @@ test('names stand together as somebody would say them', () => {
   assert.equal(together(['Wren', 'Lark']), 'Wren and Lark')
   assert.equal(together(['Wren', 'Lark', 'Jay']), 'Wren, Lark and Jay')
   assert.deepEqual([nameFor(child(2, null)), nameFor(child(2, null, { name: 'Lark' })), of('Wren')], ['Baby 2', 'Lark', 'Wren’s'])
-  assert.deepEqual([forAll(2), forAll(3)], ['Both', 'All of them'])
+  assert.deepEqual([forAll(2), forAll(3)], ['Both', 'All'])
 })
 
 test('while a family waits, a phone is about the one they wait for, unless there is a baby', () => {
@@ -131,13 +131,13 @@ test('every receipt says whose it is', () => {
 })
 
 test('on a shelf, the receipt first offers what the shelf has no button for', () => {
-  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['It’s the right', 'A bottle', 'Lark too', 'Undo'])
-  assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['It’s the left', 'A bottle', 'Undo'])
-  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Dirty too', 'Lark too', 'Undo'])
+  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Change to right', 'Change to bottle', '+ Lark', 'Undo'])
+  assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['Change to left', 'Change to bottle', 'Undo'])
+  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['+ Dirty', '+ Lark', 'Undo'])
   // A name that's too long for a small phone has a short form, a longer one has nothing else, and whoever hears it gets both.
   const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!
-  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Maxwell too', 'Both', 'Both, Maxwell too'])
-  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Both', undefined, 'Both, Nightingale too'])
+  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['+ Maxwell', 'Both', 'Also for Maxwell'])
+  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Both', undefined, 'Also for Nightingale'])
 })
 
 test('a key says what it does, whose it is, and why now', () => {
@@ -146,7 +146,7 @@ test('a key says what it does, whose it is, and why now', () => {
     return `${before}[${name}]${after} (${fed ? 'fed ' : ''}${small})`
   }
   assert.equal(key(breast('left', 95, 75)), 'Feed Wren, [Right] side (fed 1 h 35)')
-  assert.equal(key(breast('left', 0.4, 0)), 'Feed Wren, [Right] side (just fed)')
+  assert.equal(key(breast('left', 0.4, 0)), 'Feed Wren, [Right] side (just now)')
   assert.equal(key(breast('left', 12)), '[Stop] Wren’s feed (12 min)')
   assert.equal(key(), 'Feed Wren, [Right] side ()')
 })
@@ -159,7 +159,7 @@ test('a shelf says the diaper and the sleep in one breath', () => {
 
 test('a button on a shelf names what it logs, and says for whom to somebody who can’t see it', () => {
   const said = (act: BelowAct, thing: string) => `${keyName(act, thing)}: ${keyInFull('Wren', act, thing)}`
-  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Asleep')], ['Wet: Wren, wet diaper', 'Asleep: Wren is asleep now', 'Woke up: Wren woke up'])
+  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Sleep')], ['Wet: Wren, wet diaper', 'Sleep: Wren, start sleep', 'End sleep: Wren, end sleep'])
   assert.deepEqual([said('add', 'Medicine'), said('stop', 'Tummy time')], ['Medicine: Wren, add medicine', 'Stop: Wren, stop tummy time'])
 })
 
@@ -172,7 +172,7 @@ test('an older one’s line says how old they are, and that they’re ill as lon
   assert.match(line(wren, entry('temperature', { at: minutes(30), d: { value: 101.2, unit: 'F' } })), /101\.2.*30 min ago/)
   assert.equal(line(wren, entry('temperature', { at: minutes(25 * 60), d: { value: 101.2, unit: 'F' } })), '2 years')
   assert.equal(line(child(2, null, { due: '2027-01-03' })), 'due January 3')
-  assert.equal(line(child(2, null)), 'on the way')
+  assert.equal(line(child(2, null)), 'not born yet')
 })
 
 test('over the picture, the name begins the sentence', () => {
@@ -187,25 +187,22 @@ test('every question says whom it means', () => {
   assert.match(stillQuestion(asleep, now, 'Wren'), /^Is Wren still asleep\?/)
   assert.match(stillQuestion(asleep, now, 'Wren and Lark'), /^Are Wren and Lark still asleep\?/)
   assert.match(stillQuestion(asleep, now), /^Still asleep\?/)
-  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Ash logged a diaper for Lark at /)
+  assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Ash also logged a diaper for Lark at .*Duplicate\?$/)
   assert.equal(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark').name, 'Lark, tummy time')
 })
 
 test('what happened meanwhile says whom it happened to', () => {
   const words = (is: string, more: object, whose = '') => newsWords({ id: '', is, ...more } as never, { nameOf: () => 'Ash', baby: 'Wren', whose: () => whose, local: us, both: 'Wren and Lark' }).words
-  assert.match(words('latest', { entry: entry('diaper') }, 'Lark'), /^Ash changed Lark at /)
-  assert.match(words('latest', { entry: entry('sleep') }, 'Wren and Lark'), /^Wren and Lark fell asleep at /)
+  assert.match(words('latest', { entry: entry('diaper') }, 'Lark'), /^Ash logged a diaper for Lark at /)
+  assert.match(words('latest', { entry: entry('sleep') }, 'Wren and Lark'), /^Ash logged a sleep for Wren and Lark at /)
   assert.match(words('latest', { entry: entry('bath') }, 'Lark'), /^Ash logged a bath for Lark at /)
   assert.match(words('latest', { entry: entry('bath') }), /^Ash logged a bath at /)
-  assert.match(words('month', { months: 2 }), /^Wren and Lark are 2 months old today\./)
+  assert.match(words('month', { months: 2 }), /^Wren and Lark are 2 months old today$/)
 })
 
-test('waiting for two says both of their names', () => {
-  assert.equal(waitingFor(['Wren', 'Lark']).big, 'Waiting for Wren and Lark')
-  assert.equal(waitingFor(['', '']).big, 'Waiting for two')
-  assert.equal(waitingFor(['Wren', '']).big, 'Waiting for two')
-  assert.equal(waitingFor(['Wren']).big, 'Waiting for Wren')
-  assert.equal(waitingFor(['']).big, 'Waiting for the baby')
+test('before the birth it says when they are due', () => {
+  assert.equal(waitingFor('2027-01-14', us).big, 'Due January 14')
+  assert.equal(waitingFor(undefined, us).big, 'Not born yet')
   assert.equal(forOne('Medicine', 'Wren'), 'Medicine for Wren')
   assert.equal(forOne('Medicine', ''), 'Medicine')
 })

@@ -1,6 +1,6 @@
 // What's worth telling someone who opens the app, the most important first. It's worked out from the log. What this
 // phone has told already is for whoever asks.
-import { civil, isFeed, utcOf, type Child, type Entry, type RoomHistory, type Zone } from '../core/index.ts'
+import { civil, isFeed, utcOf, type Child, type Entry, type Zone } from '../core/index.ts'
 import { arrived, isFor, isOpen } from './letters.ts'
 import { isQuiet, type Quiet } from './night.ts'
 
@@ -10,7 +10,6 @@ export type News = { id: string } & (
   | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
   | { is: 'away'; entries: Entry[]; from: number }
-  | { is: 'back' }
   | { is: 'out' } // Nobody logged a thing for some hours of the day.
   | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
   | { is: 'pinned'; note: Entry<'note'> }
@@ -19,9 +18,7 @@ export type News = { id: string } & (
   | { is: 'taken'; turn: Entry<'turn'> } // Somebody has yours.
   | { is: 'month'; months: number }
   | { is: 'firstDay'; day: number }
-  | { is: 'settled' }
   | { is: 'thisDay'; kept: Kept; months: number }
-  | { is: 'kind'; day: number }
 )
 
 export type Kept = Entry<'first'> | Entry<'pressed'> | Entry<'letter'>
@@ -41,7 +38,7 @@ export interface Facts {
   quiet: Quiet
   zone: Zone
   child: Child | undefined
-  paused: boolean // The family asked for no ages, memories or kind words.
+  paused: boolean // The family asked for no ages or memories.
   filled: number // How much of Clover's storage is, from 0 to 1
 }
 type Rule = (facts: Facts) => News | undefined
@@ -124,7 +121,7 @@ const away: Rule = ({ entries, me, visit }) => {
   const theirs = entries.filter((one) => isCare(one) && one.by !== me && one.at > visit.from && one.at <= visit.at)
   if (theirs.length === 1 && theirs[0] === saidAbove(entries)) return undefined
   if (theirs.length) return { is: 'away', id: `away:${visit.from}`, entries: theirs, from: visit.from }
-  return visit.at - visit.from >= 3 * DAY ? { is: 'back', id: `back:${visit.from}` } : undefined
+  return undefined
 }
 
 // Back after some hours of the day in which nobody logged anything: they may all have been out.
@@ -177,11 +174,6 @@ const firstDay: Rule = (facts) => {
   return day >= 0 && day < 14 ? { is: 'firstDay', id: `day:${day}`, day } : undefined
 }
 
-const settled: Rule = (facts) => {
-  const day = daysOld(facts)
-  return day >= 14 && day < 21 ? { is: 'settled', id: 'settled' } : undefined
-}
-
 // From one, two, three or six months ago, or any number of years: a first, or else a day they kept, or a letter to a child
 const thisDay: Rule = ({ entries, people, now, zone }) => {
   const parents = people.map((one) => one.name)
@@ -195,14 +187,9 @@ const thisDay: Rule = ({ entries, people, now, zone }) => {
   return undefined
 }
 
-const kind: Rule = ({ now, zone }) => {
-  const day = dayNumber(now, zone)
-  return { is: 'kind', id: `kind:${day}`, day }
-}
-
 const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
-const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, settled, thisDay, kind]
-const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
+const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, thisDay]
+const cheerful = new Set<Rule>([letter, month, thisDay])
 
 export function newsOf(given: Facts): News[] {
   // What hasn't reached Clover yet has nobody's name on it, because it's from this phone.
@@ -220,11 +207,3 @@ export const noteOf = (news: readonly News[], gone: readonly string[], shown: re
 
 // Said every morning, "Ash had this one." would be a tally. `last` is the morning this phone last said it.
 export const namesOne = (news: News, last = 0) => news.is === 'slept' && !!news.by && (news.to === last || news.to - last >= 7 * DAY - 2 * HOUR)
-
-// Whether the room stayed as the family likes it. Without readings for nine tenths of the time, nobody can say.
-export function stayedComfortable({ temperatureC, co2Ppm }: RoomHistory, [low, high]: readonly [number, number]): boolean {
-  const heard = temperatureC.filter((one) => one !== null)
-  const most = (list: readonly number[], fine: (one: number) => boolean) => list.filter(fine).length >= list.length * 0.95
-  return heard.length > 0 && heard.length >= temperatureC.length * 0.9 && most(heard, (one) => one >= low - 0.5 && one <= high + 0.5)
-    && most(co2Ppm.filter((one) => one !== null), (one) => one <= 1200)
-}

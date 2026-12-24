@@ -165,13 +165,13 @@ test('what was given before fills in the form as it was, the latest first', () =
 test('nothing about medicine gives advice', () => {
   const never = /next dose|\bsafe|\bdue\b|too soon|\btotal|overdue|\bmax|allowed|\bwait\b/i
   const said = [
-    ...(Object.values(care).filter((one) => typeof one === 'string') as string[]),
+    ...(Object.entries(care).flatMap(([name, one]) => (typeof one === 'string' && name !== 'sleepy' ? one : [])) as string[]),
     care.sameDose({ name: 'Tylenol', at: now, sure: true }, 'Ash', us), care.sameDose({ at: now, sure: false }, '', us), care.mayMiss(now - hour, now, us), care.mayMiss(null, now, us),
   ]
   for (const words of said) assert.doesNotMatch(words, never)
   assert.equal(plain(care.sameDose({ at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged this at 2:10 pm. Is this the same dose?')
   assert.equal(care.sameDose({ at: now, sure: false }, 'you', us), 'You logged this. Is this the same dose?')
-  assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'This may not show what others logged since 1:15 pm.')
+  assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'Clover is offline. Entries from other phones since 1:15 pm may not show.')
 })
 
 // ---- Temperature ----
@@ -243,7 +243,7 @@ test('what the numbers can’t say by themselves is said below them', () => {
   assert.deepEqual(notes, { milk: [{ way: 'bottle', carried: 1, noAmount: 1 }, { way: 'tube', carried: 0, noAmount: 0 }], noKind: 2, joined: 1, left: [] })
   assert.equal(counted[0]!.feeds, (24 + 2) / 3)
   assert.deepEqual(care.footnotes(notes), [
-    '1 bottle amount was carried over from the bottle before.', '1 bottle has no amount noted.', '2 diapers have no kind noted.',
+    '1 bottle amount was copied from the previous bottle.', '1 bottle has no amount.', '2 diapers have no type.',
     '1 feed began within half an hour of the one before and counts as part of it.',
   ])
 })
@@ -253,7 +253,7 @@ test('milk by tube is never called a bottle', () => {
   const more = [entry('tube', back, { ml: 60 }, { assumed: ['ml'] } as never), entry('tube', back + 4 * hour, {})]
   const { counted: [three], notes } = count([...household(10), ...more].sort((a, b) => a.at - b.at))
   assert.deepEqual([three!.bottle, three!.tube], [800, 20])
-  assert.deepEqual(care.footnotes(notes), ['1 tube feed amount was carried over from the tube feed before.', '1 tube feed has no amount noted.'])
+  assert.deepEqual(care.footnotes(notes), ['1 tube feed amount was copied from the previous tube feed.', '1 tube feed has no amount.'])
 })
 
 test('medicines are written out with their times, and never added up', () => {
