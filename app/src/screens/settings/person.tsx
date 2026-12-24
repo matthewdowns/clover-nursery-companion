@@ -11,7 +11,7 @@ import { access } from '../join/asking.ts'
 import { endsAt, Rights } from '../join/letin.tsx'
 import { mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
-import { ask, edit, useRights } from './keep.ts'
+import { ask, askOnce, edit, useRights } from './keep.ts'
 import { Fitted, Kept, Sure, useLasting } from './line.tsx'
 import { askBegan, codes, isHere, isLast, isMine, keepCodes, phones, phonesOf, seen } from './who.ts'
 
@@ -39,7 +39,7 @@ function HelperMay({ them, name }: { them: PhoneInList[]; name: string }) {
 // The code this phone made. Without it, a new one with the same rights takes its place.
 function Code({ phone, name }: { phone: PhoneInList; name: string }) {
   const has = codes.value.some((one) => one.phone === phone.phone)
-  const renew = () => ask(`phone${phone.phone}`, async () => {
+  const renew = () => askOnce(`phone${phone.phone}`, async () => {
     const ends = phone.ends && phone.ends <= now.value ? endsAt('day') : phone.ends ?? null
     const made = await clover.invite({ name: phone.name, person: phone.person!, may: phone.may ?? [], ends })
     keepCodes([...codes.value, { ...made, name, ends, at: now.value }])

@@ -212,22 +212,23 @@ export const keyWords = {
   title: 'Connect other apps and devices', has: 'With access', begun: 'Not set up yet', nothing: 'None connected', such: 'For example Siri, stickers that log when a phone touches them, or a smart home',
   things: ['Siri', 'NFC stickers', 'Home Assistant'], other: 'Another app or script',
   name: 'Name', hint: 'For example, Backup', log: 'Can log', use: 'Can use', uses: { care: 'Latest entries', room: 'Room data', lights: 'Lights' },
-  care: '“Latest entries” are the current and last feed, diaper, sleep and medicine, without names and notes',
+  care: (several: boolean) => `“Latest entries” are the current and last feed, diaper and sleep, medicine of the last 24 hours by name, and today’s totals${several ? ', all with the child’s name' : ''}. Notes, and who logged something, aren’t shared.`,
   here: 'Do this on the phone that will use it', make: 'Create key', set: (thing: string) => `Set up ${thing}`,
   once: 'Copy the key now. It can’t be shown again after you close this page.', copy: 'Copy key', copied: 'Copied',
   cantCopy: 'This browser can’t copy. Select the key instead.', off: 'Remove access', unused: 'Not used yet',
   home: 'Enter this key when you add Clover in Home Assistant',
 } as const
 // What each is for, its name, what it does, and on its page what it takes before anyone starts
+const atEase = 'It’s for someone who is at ease with such apps. Nothing in Clover needs it.'
 export const ways = {
   siri: {
     is: 'Log by voice', name: keyWords.things[0], does: 'Say “Hey Siri, wet diaper”. You build the shortcut for it yourself, in 7 steps.',
-    takes: 'With a shortcut, you can say “Hey Siri, wet diaper” to log it. You build it yourself in Apple’s Shortcuts app, in 7 steps with terms such as URL and JSON. Everything can also be logged without Siri.',
+    takes: `You can say “Hey Siri, wet diaper” to log it. For this you build a shortcut in Apple’s Shortcuts app, in 7 steps with terms such as URL and JSON. ${atEase}`,
     first: 'First choose what Siri can log',
   },
   stickers: {
     is: 'Log by touching a sticker', name: keyWords.things[1], does: 'Hold a phone to a sticker by the changing table. You set it up yourself, in 9 steps.',
-    takes: 'You need NFC stickers and a phone that can read them. You set them up yourself, in 9 steps on an iPhone or 4 on an Android phone, with terms such as URL and JSON. Everything can also be logged without stickers.',
+    takes: `You need NFC stickers and a phone that can read them. You set them up yourself, in 9 steps on an iPhone or 4 on an Android phone, with terms such as URL and JSON. ${atEase}`,
     first: 'First choose what they can log',
   },
   home: {

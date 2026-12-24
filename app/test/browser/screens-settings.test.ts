@@ -577,7 +577,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await open(page, 'settings/key')
     await tap(page, /^Log by voice Siri/)
     // Before it starts, it says what it takes, and that nobody needs it.
-    await says(page, /You build it yourself in Apple’s Shortcuts app, in 7 steps with terms such as URL and JSON\. Everything can also be logged without Siri\./)
+    await says(page, /in 7 steps with terms such as URL and JSON\. It’s for someone who is at ease with such apps\. Nothing in Clover needs it\./)
     await tap(page, 'Set up Siri')
     await says(page, /^You can go to the other app and come back/)
     const steps = () => sheet(page).locator('.way li').count()
@@ -602,6 +602,53 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), new RegExp(key!)) // Nothing keeps it.
   }))
+
+  test('a key for Siri or a sticker is only for what Clover has a word for, and its steps try that', () => visit(phone, async (page) => {
+    const offered = () => sheet(page).getByRole('checkbox').evaluateAll((all) => (all as HTMLInputElement[]).map((one) => one.closest('label')!.innerText.trim()))
+    await open(page, 'settings/key/stickers')
+    assert.deepEqual(await offered(), ['Breastfeed', 'Bottle', 'Diaper', 'Sleep', 'Pump', 'Bath', 'Tummy time', 'Latest entries'])
+    await go(page, 'settings/key/siri')
+    for (const name of ['Breastfeed', 'Bottle', 'Diaper', 'Note']) await sheet(page).getByRole('checkbox', { name, exact: true }).locator('xpath=..').tap()
+    await tap(page, 'Set up Siri')
+    await says(page, /This starts or ends sleep\.$/)
+    // Two quick taps make one key. This one only reads, so the steps ask.
+    await go(page, 'settings/key')
+    await go(page, 'settings/key/siri')
+    for (const name of ['Breastfeed', 'Bottle', 'Diaper', 'Note', 'Sleep']) await sheet(page).getByRole('checkbox', { name, exact: true }).locator('xpath=..').tap()
+    const keys = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.role === 'key').map((one) => one.phone))
+    const had = (await keys()).length
+    await page.evaluate(() => {
+      const { api } = (window.demo as Demo).clover
+      const was = api.makeKey.bind(api)
+      api.makeKey = async (...all) => { await new Promise((done) => setTimeout(done, 400)); return was(...all) }
+    })
+    const make = sheet(page).getByRole('button', { name: 'Set up Siri' })
+    await make.tap()
+    await make.tap()
+    await says(page, /This says when the last feed was\.$/)
+    assert.equal((await sheet(page).locator('.paste code').allInnerTexts())[0], 'http://clover.local/api/v2/say?about=feed')
+    await page.waitForTimeout(500)
+    assert.equal((await keys()).length, had + 1)
+  }))
+
+  test('steps whose key can’t be shown again say so, and can make a new one', () => visit(phone, async (page) => {
+    await open(page, 'settings')
+    await page.evaluate(() => {
+      const { home } = window.demo as Demo
+      home.phones.add({ phone: 41, person: 1, role: 'key', in: true, name: 'NFC stickers', may: ['diaper', 'care'], seen: home.utc - 90000 })
+      home.tell('access')
+    })
+    await go(page, 'settings/key/41')
+    await tap(page, 'Setup instructions')
+    await sheet(page).getByText('Android phone', { exact: true }).tap()
+    await says(page, /^This key can’t be shown again\. .*What already uses the old key keeps working\.$/)
+    const pasted = () => sheet(page).locator('.paste code').allInnerTexts()
+    assert.deepEqual(await pasted(), ['http-shortcuts://clover?what=wet']) // Not "YOUR KEY"
+    await tap(page, 'Create a new key')
+    await sheet(page).getByRole('button', { name: 'Create a new key' }).waitFor({ state: 'detached' })
+    assert.match((await pasted())[0]!, /-H "Authorization: \w{32}"/)
+  }))
+
   test('the steps for a sticker fit the phone in the hand', () => visit(phone, async (page) => {
     await open(page, 'settings/key/stickers')
     await tap(page, 'Set up NFC stickers')

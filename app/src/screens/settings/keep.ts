@@ -108,6 +108,14 @@ export function useRights(line: string, them: readonly PhoneInList[]) {
   return [asked ?? them[0]?.may ?? [], change] as const
 }
 
+// What's new on Clover is made once, however often the button is tapped before the answer.
+const making = new Set<string>()
+export async function askOnce(line: string, work: () => Promise<unknown>) {
+  if (making.has(line)) return
+  making.add(line)
+  await ask(line, work).finally(() => making.delete(line))
+}
+
 const wish = signal<Partial<Settings>>({})
 export const settings = computed((): Partial<Settings> => ({ ...clover.state.value.settings, ...wish.value }))
 
