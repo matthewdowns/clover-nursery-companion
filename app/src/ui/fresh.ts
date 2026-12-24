@@ -36,7 +36,7 @@ export function arrived() {
 
 export function followPage() {
   // The files this page is made of. Their names change with what's in them. The demo has none.
-  const files = [...document.head.querySelectorAll<HTMLElement>('[src^="/a/"], [href^="/a/"], [data-href]')].map((one) => one.getAttribute('src') ?? one.getAttribute('href') ?? one.dataset.href!)
+  const files = document.head.innerHTML.match(/\/a\/[\w-]+\.\w+/g) ?? []
   if (!files.length) return
   let [looked, old] = [0, false]
   // Setup and a restore have more to lose: words half typed, or a file that's just being chosen in another app.

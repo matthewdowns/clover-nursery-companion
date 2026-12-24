@@ -124,7 +124,22 @@ def named_scripts():
     assert v2.script_hash(b"<p>Hi<script>alert('Hello, world.');</script>") == \
         "'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='"
     assert v2.script_hash(b'<script src="/a.js"></script>') is None
+    both = v2.script_hash(b"<script type=\"importmap\">{}</script><script>alert('Hello, world.');</script>")
+    assert both == "'sha256-RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=' 'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='"
     assert " nullptr}," in v2.bundle_source(v2.APP_STUB)
+
+
+def packed_already():
+    """What the app's build has compressed goes in as it is, unless it belongs to another version of the file."""
+    with tempfile.TemporaryDirectory() as folder:
+        file = Path(folder) / "app.js"
+        for words, fits in ((b"let a", True), (b"let b", False)):
+            file.with_name("app.js.gz").write_bytes(v2.gzip.compress(words, 1))
+            assert (v2.packed_already(file, b"let a") is not None) == fits
+        file.with_name("app.js.gz").write_bytes(b"\x1f\x8b nothing")
+        assert v2.packed_already(file, b"let a") is None
+        file.with_name("app.js.gz").unlink()
+        assert v2.packed_already(file, b"let a") is None
 
 
 def with_the_app():
@@ -159,6 +174,7 @@ def main():
     one_address()
     with_the_app()
     named_scripts()
+    packed_already()
     one_limit()
     one_lamp()
     one_image()

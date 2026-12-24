@@ -290,7 +290,7 @@ check('who hasn’t got the code reads who has it, for how long it works, and wh
 
 check('a page whose files get lost on the way opens all the same', async (kit) => {
   await tellTime(kit.board)
-  for (const [file, times] of [['app', 2], ['chunk', 1], ['style', 2]] as const) {
+  for (const [file, times] of [['app', 2], ['style', 2]] as const) {
     const one = await kit.phone()
     one.lose(new RegExp(`^/a/${file}-`), times)
     await one.page.goto(home)

@@ -61,7 +61,7 @@ export class Road {
         if (renamed) {
           const parts: Buffer[] = []
           return void reply.on('data', (part) => parts.push(part)).on('end', () => {
-            const page = gunzipSync(Buffer.concat(parts)).toString().replace(/\/a\/app-\w+\.js/, (was) => {
+            const page = gunzipSync(Buffer.concat(parts)).toString().replaceAll(/\/a\/app-\w+\.js/g, (was) => {
               script.was = was
               return script.name
             })

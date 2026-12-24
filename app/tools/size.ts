@@ -1,7 +1,6 @@
-// Checks the built app against the sizes in docs/v2/app.md. Compressed as tools/v2.py does it.
-import { readdir, readFile } from 'node:fs/promises'
+// Checks the built app against the sizes in docs/v2/app.md: the compressed files, which are what tools/v2.py takes.
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { gzipSync } from 'node:zlib'
 import { dist } from './bundle.ts'
 
 const goal = { first: 130, all: 450 }
@@ -13,9 +12,9 @@ const sizes: Record<string, number> = {}
 let first = 0
 let all = 0
 for (const file of await readdir(dist, { recursive: true, withFileTypes: true })) {
-  if (!file.isFile() || file.name.endsWith('.map')) continue
+  if (!file.isFile() || file.name.endsWith('.gz')) continue
   const path = join(file.parentPath, file.name)
-  const size = gzipSync(await readFile(path), { level: 9 }).length
+  const size = (await stat(`${path}.gz`)).size
   const name = path.slice(dist.length).replaceAll('\\', '/')
   // Icons and the manifest are fetched when somebody puts Clover on their Home Screen.
   const early = name === '/index.html' || (new RegExp(` (src|href)="${name}"`).test(html) && !/icon|manifest/.test(name))
