@@ -36,7 +36,7 @@
 .block :is(h1, h2) { font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; white-space: nowrap; }
 .block .buttons button { min-height: var(--keys); display: flex; align-items: center; justify-content: center; border-radius: 27px; background: color-mix(in srgb, var(--front) 13%, transparent); font-weight: 650; font-size: calc(17 * var(--px)); letter-spacing: -.2px; white-space: nowrap; }
 .block .buttons .main { background: var(--main); color: var(--main-ink); transition: background-color var(--fade), color var(--fade); }
-.block .buttons { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.block .buttons { position: relative; z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } /* Over what the time above reacts to */
 .block.fed { grid-area: fed; display: grid; grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(calc(22px + 79 * var(--px)), auto) minmax(0, 1fr); padding: 18px 11px 11px; --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
 .fed h1, .fed .detail { margin: 0 11px; }
 .fed .detail { grid-area: detail; padding: 8px 0 14px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
