@@ -6,7 +6,7 @@ import { childrenOf, type Entry, type Outcome, type Receipt, type Seen } from '.
 import { clover, items, local, may, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { swap } from '../../ui/route.ts'
-import { anotherWords, changeWords, factWords, foot, versions as says } from '../../words/entry.ts'
+import { anotherWords, changeWords, factWords, foot, times, versions as says } from '../../words/entry.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { again, lastTouch, repeats } from './spells.ts'
@@ -62,13 +62,13 @@ export function Foot({ entry, seen, act, undo }: Props) {
   )
 }
 
+const sidesOf = (one: Entry) => (one.kind === 'breast' && one.d.sides) || []
 // What one version changed about the one before it
 function differs(before: Entry, after: Entry): string[] {
-  const times = [...(before.at !== after.at ? [after.end === undefined && !after.running ? 'time' : 'start'] : []), ...(before.end !== after.end ? ['end'] : [])]
-  const sides = (one: Entry) => JSON.stringify(one.kind === 'breast' && one.d.sides)
+  const moved = [...(before.at !== after.at ? [after.end === undefined && !after.running ? 'time' : 'start'] : []), ...(before.end !== after.end ? ['end'] : [])]
   const [a, b] = [before.d, after.d] as Record<string, unknown>[]
   const fields = [...new Set([...Object.keys(a!), ...Object.keys(b!)])].filter((one) => one !== 'sides' && JSON.stringify(a![one]) !== JSON.stringify(b![one]))
-  return [...times, ...(!times.length && sides(before) !== sides(after) ? ['sides'] : []), ...(before.note !== after.note ? ['note'] : []), ...fields]
+  return [...moved, ...(!moved.length && JSON.stringify(sidesOf(before)) !== JSON.stringify(sidesOf(after)) ? ['sides'] : []), ...(before.note !== after.note ? ['note'] : []), ...fields]
 }
 
 function History({ id, rev }: { id: string; rev: number }) {
@@ -83,9 +83,13 @@ function History({ id, rev }: { id: string; rev: number }) {
     if (!before) return says.logged
     if (one.removed !== before.removed) return one.removed ? says.removed : says.putBack
     if (before.running && !one.running) return says.stopped
+    if (before.running && sidesOf(one).length > sidesOf(before).length) return times.changed(sidesOf(one).at(-1)!.side)
     const [time, here] = [now.value, local.value]
     const given = childrenOf(before).join() === childrenOf(one).join() ? [] : [says.for(whose(one))]
-    return [...given, ...differs(before, one).map((of) => changeWords(factWords(of, one, time, here), factWords(of, before, time, here), of))].join('. ')
+    return [...given, ...differs(before, one).map((of) => {
+      const then = of === 'sides' ? one.editedAt ?? time : time // While it ran, its minutes went as far as that.
+      return changeWords(factWords(of, one, then, here), factWords(of, before, then, here), of)
+    })].join('. ')
   }
   return (
     <ol class="versions" aria-label={foot.history}>
