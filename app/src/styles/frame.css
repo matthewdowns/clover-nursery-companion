@@ -53,9 +53,11 @@
   .ago { margin-bottom: 8px; }
   .block.fed .buttons button { padding-inline: 8px; font-size: min(calc(17 * var(--px)), 26px, 3.6vw); white-space: normal; }
   .quilt .block.fed .buttons .main { padding-inline: 4px; font-size: min(calc(17 * var(--px)), 26px, 3.1vw); }
+  :is([data-size=larger], [data-size=large]) .today > .fed .buttons button { font-size: min(calc(17 * var(--px)), 2.7vw); }
+  :is([data-size=larger], [data-size=large]) .today > .fed .buttons small { font-size: clamp(13px, 2.3vw, calc(13 * var(--px))); }
   .fed .buttons.buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
   .fed .buttons :is(.main, .main + :last-child) { grid-column: 1 / -1; }
-  [data-size=large] .fed .baby, [data-size=large] .fed .buttons small { display: none; }
+  [data-size=large] .fed .baby { display: none; }
   [data-size=large] .fed .detail { font-size: min(calc(16 * var(--px)), 3cqw); line-height: 1.3; }
 }
 /* In Blocks on a small phone, a note or what was just written down can need more lines. The room for them is there from the start. */
@@ -63,11 +65,13 @@
   [data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(38px + 61 * var(--px)); }
   [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(54px + 61 * var(--px)); }
   :root:not([data-size=large]) .band ~ .slot .fixable .about { flex: 1 1 0; }
-  :root:not([data-size=large]) .band ~ .slot .fixable button:not(.about) { flex: none; }
+  :root:not([data-size=large]) .band ~ .slot .fixable .about b { font-size: clamp(13px, 3cqw, calc(17 * var(--px))); line-height: 1.15; }
+  :root:not([data-size=large]) .band ~ .slot .fixable .about small { font-size: clamp(13px, 2.8cqw, calc(14 * var(--px))); line-height: 1.2; }
+  :root:not([data-size=large]) .band ~ .slot .fixable button:not(.about) { flex: none; font-size: clamp(13px, 2.9cqw, calc(15 * var(--px))); }
   .band ~ .slot .fixable > .icon { display: none; }
   [data-size=large] .fed .detail { min-height: calc(2lh + 12px); }
 }
-@media (max-height: 500px) and (min-width: 540px) { @container dock (max-width: 310px) { .feed .text small { display: none; } } }
+@media (max-height: 500px) and (min-width: 540px) { @container dock (min-width: 18em) and (max-width: 310px) { .feed .text small { display: none; } } } /* The round sign says the side. */
 @media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }
 @media (max-height: 340px) { .sheet { max-height: calc(100% - var(--top) - 6px); } }
 
