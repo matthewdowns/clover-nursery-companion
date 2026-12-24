@@ -77,6 +77,8 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await tap(ash, /it’s your turn/)
     await tap(ash, 'Got it')
     await sees(robin, /Ash has got it/)
+    await tap(robin, 'Close')
+    await sees(robin, /Ash has got it\./) // In Today, where the receipt was
   })
 
   check('out of reach, a phone keeps what is logged and brings it back', async (kit) => {
