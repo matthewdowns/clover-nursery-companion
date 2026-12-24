@@ -74,7 +74,7 @@ Assist is Home Assistant's own voice assistant, on a speaker, in its phone app a
 | "Log a bottle" | Got it. A bottle for Wren, 3 ounces like last time, at 2:10. |
 | "Clover note smiled at the cat" | Written down: smiled at the cat |
 
-"Dirty diaper", "Stop the feed" and "The baby fell asleep" work too. With a second child, add the name: "Wet diaper for Robin".
+"Dirty diaper", "Stop the feed" and "The baby fell asleep" work too. With a second child, add the name: "Wet diaper for Robin" or "Robin fell asleep".
 
 Home Assistant answers these itself and asks no AI model, even if you use one for everything else. Two things can still hear them: a cloud that you've chosen for listening and speaking, and that AI model, if you go on talking to it in the same conversation.
 

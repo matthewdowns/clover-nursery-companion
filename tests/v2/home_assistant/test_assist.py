@@ -61,7 +61,7 @@ async def test_who(family, connect, assist: Say) -> None:
     """A name picks a child. One that Clover doesn't know, or "she", means all."""
     family.name("Wren")
     family.write({"kind": "diaper"})
-    await connect("care", "diaper")
+    await connect("care", "diaper", "breast", "sleep")
     assert (await assist("When was Ren last changed?")).startswith("Wren had")
     family.name("Robin")
     for sentence in ("When was she last changed?", "When was the last diaper?"):
@@ -76,6 +76,14 @@ async def test_who(family, connect, assist: Say) -> None:
     assert said == "Clover doesn't know a child called Rubin. It knows Wren and Robin."
     assert (await assist("Wet diaper for Robin")).startswith("Got it. A wet diaper for")
     assert family.log()[0]["child"] == [2]
+    for sentence, answer in {
+        "Feed left for Robin": "Robin's eating on the left side, since",
+        "Stop the feed for Robin": "Robin ate for a minute, on the left side.",
+        "Robin fell asleep": "Robin's asleep, since",
+        "Robin woke up": "Robin's awake, after a minute of sleep.",
+        "The baby fell asleep": "Wren's asleep, since",
+    }.items():
+        assert (await assist(sentence)).startswith(answer), sentence
 
 
 async def test_taps(family, connect, assist: Say) -> None:
