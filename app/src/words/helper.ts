@@ -31,6 +31,8 @@ function fed(here: Here): Fact {
   const { log, now, local } = here
   const one = during(log.feeds, now) ?? lastOf(log.feeds, now)
   if (!one) return { is: 'fed', lead: 'Fed', ...nothing }
+  // After two hours, somebody forgot to stop it. A helper can't put that right, and when it began still counts.
+  if (one.running && now - one.at >= 2 * 3600) return fed({ ...here, log: { ...log, feeds: log.feeds.map(({ running, ...is }) => is) } })
   const say = feedSentence(here)
   const at = clockTime(one.at, local)
   return { is: 'fed', ...say, at: say.time ? '' : endOf(one) > now ? `since ${at}` : at, more: lower(say.brief ?? say.more) }

@@ -133,10 +133,10 @@ export const OneOf = ({ value, options, onPick, children, ...frame }: Omit<OneOf
   </Frame>
 )
 
-// A number to type in a sentence
-export function Digits({ name, value, onSave }: { name: string; value: number; onSave: (value: number) => void }) {
+// A number to type in a sentence. With `point`, a phone's keys have one.
+export function Digits({ name, value, point, onSave }: { name: string; value?: number; point?: boolean; onSave: (value: number) => void }) {
   const [typed, setTyped] = useState<string>()
-  const words = typed ?? String(value)
+  const words = typed ?? String(value ?? '')
   const done = () => {
     const is = Number(typed?.replace(',', '.'))
     if (typed?.trim() && Number.isFinite(is) && is !== value) onSave(is)
@@ -144,7 +144,7 @@ export function Digits({ name, value, onSave }: { name: string; value: number; o
   }
   return (
     <input
-      class="digits-in" value={words} aria-label={name} inputMode="numeric" enterKeyHint="done" autoComplete="off" maxLength={6} style={{ '--letters': String(Math.max(2, words.length)) }}
+      class="digits-in" value={words} aria-label={name} inputMode={point ? 'decimal' : 'numeric'} enterKeyHint="done" autoComplete="off" maxLength={6} style={{ '--letters': String(Math.max(value === undefined ? 4 : 2, words.length)) }}
       onInput={(e) => setTyped(e.currentTarget.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
     />
   )

@@ -111,21 +111,25 @@ export interface Family {
   feeds: WayToFeed // `see` until somebody says how
   country: string | null // Two letters, such as US
   room: [number, number] // The temperatures the family likes, in °C
+  own: boolean // Whether they said so themselves
   paused: boolean // "Pause Clover"
   flowers: boolean // False if Clover was built without its lights. It can't tell by itself.
   dedication: string
 }
 
-export const usualRoom: [number, number] = [18, 22]
+// The NHS says 16 to 20 °C. For the US it's 68 to 72 °F, which is common advice. [REVIEW]
+export const usualRoom = (country: string | null): [number, number] => (country === 'GB' ? [16, 20] : country === 'US' ? [20, 22.2] : [18, 22])
 
 export function familyOf(entry: Entry | undefined): Family {
   const { feeds, country, room, paused, flowers, dedication } = membersOf(entry)
   const [low, high] = Array.isArray(room) ? room : []
   const fits = typeof low === 'number' && typeof high === 'number' && low >= 5 && high <= 40 && low < high
+  const at = typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : null
   return {
     feeds: oneOf(feeds, waysToFeed) ?? 'see',
-    country: typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : null,
-    room: fits ? [low, high] : usualRoom,
+    country: at,
+    room: fits ? [low, high] : usualRoom(at),
+    own: fits,
     paused: paused === true,
     flowers: flowers !== false,
     dedication: textOf(dedication),

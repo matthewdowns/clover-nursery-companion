@@ -36,10 +36,12 @@ test('how a child is told apart is a few letters, and never more', () => {
 })
 
 test('a family that has chosen nothing still has everything a screen needs', () => {
-  assert.deepEqual(familyOf(undefined), { feeds: 'see', country: null, room: usualRoom, paused: false, flowers: true, dedication: '' })
+  assert.deepEqual(familyOf(undefined), { feeds: 'see', country: null, room: usualRoom(null), own: false, paused: false, flowers: true, dedication: '' })
   assert.deepEqual(familyOf(entry('family', { feeds: 'spoon', country: 'usa', room: [30, 10], paused: 'yes', flowers: 0 })), familyOf(undefined))
   const family = familyOf(entry('family', { feeds: 'tube', country: 'GB', room: [17, 20.5], paused: true, flowers: false, dedication: 'For Wren' }))
-  assert.deepEqual(family, { feeds: 'tube', country: 'GB', room: [17, 20.5], paused: true, flowers: false, dedication: 'For Wren' })
+  const suggested = (country?: string) => familyOf(entry('family', { ...(country ? { country } : {}) })).room
+  assert.deepEqual([suggested('GB'), suggested('US'), suggested('NZ'), suggested()], [[16, 20], [20, 22.2], [18, 22], [18, 22]])
+  assert.deepEqual(family, { feeds: 'tube', country: 'GB', room: [17, 20.5], own: true, paused: true, flowers: false, dedication: 'For Wren' })
 })
 
 test('lists written by another app or a newer one are read as far as they make sense', () => {

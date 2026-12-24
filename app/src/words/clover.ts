@@ -112,12 +112,12 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   ]
 }
 
-export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wifi, storage, memory }: Health, now: number, local: Local): Fact[] {
+export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wifi, storage, memory }: Health, now: number, local: Local, address: string): Fact[] {
   const { badBytes, lostFiles, missing } = storage
   const on = Math.floor(upSeconds / 60)
   const started = startedBy[restartReason] ?? ''
   return [
-    { name: 'Address', value: 'clover.local', ...(wifi.address ? { note: wifi.address } : {}) },
+    { name: 'Address', value: address, ...(wifi.address ? { note: wifi.address } : {}) },
     { name: 'On for', value: on < 2880 ? long(on) : many(Math.floor(on / 1440), 'day'), note: `Since ${on < 1440 ? when(now - upSeconds, now, local) : fullDate(now - upSeconds, local)}${started && `, ${started}`}` },
     { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries` },
     ...(missing || badBytes || lostFiles ? [{ name: 'Damaged', value: missing ? `About ${number(missing, local)}` : size(badBytes), note: `${number(badBytes, local)} bytes, ${many(lostFiles, 'file')}` }] : []),

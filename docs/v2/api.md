@@ -16,7 +16,7 @@ Without `--stub` it has the app too, which takes Node 24. Then open `http://loca
 
 ## Rules for every request
 
-- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's address, 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
+- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. A board with another [`network.hostname`](firmware.md#family-build-inputs) has that in place of `clover`. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's own address, usually 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
 - **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256. People type a key into that header by hand, so capitals and spaces don't matter there, and the word `Bearer` may be missing. A request with that header is about that key alone: a cookie beside it doesn't count, and a wrong key gets 401.
 - **Every POST** sends JSON. With a key in its header, that's all. Without one, it also needs `Content-Type: application/json`, `X-Clover: 1` and an `Origin` that matches the `Host`, so another site's page can't use the cookie. Clover never answers a cross-origin question with a yes.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
@@ -25,7 +25,7 @@ Without `--stub` it has the app too, which takes Node 24. Then open `http://loca
 - **Order:** the token is checked before the body is read, so a stranger can't make Clover read anything.
 - **Numbers** have at most the decimals the field keeps, so round before sending: `0.1 + 0.2` in JavaScript is refused.
 
-Clover answers one request at a time. A device on the home network that means harm can still slow it down with many unfinished requests, use up the tries at a code, or fill the places for phones asking to join. Without a token, it can't read or change anything.
+Clover answers one request at a time, and has [ten connections](firmware.md#web-server) for the whole home. A script that asks now and then should send `Connection: close`. A device on the home network that means harm can still slow it down with many unfinished requests, use up the tries at a code, or fill the places for phones asking to join. Without a token, it can't read or change anything.
 
 **Plain HTTP:** Clover uses your home Wi-Fi without encryption of its own. Someone able to read your network's traffic could read this too, tokens included.
 
@@ -35,7 +35,7 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 {"error": {"code": "not_joined", "say": "This phone hasn't joined Clover."}}
 ```
 
-[`POST log`](#post-log) and [`GET say`](#get-say) are for Siri and stickers. They answer in plain text (`text/plain; charset=utf-8`), and so do their refusals: the status is the same as anywhere else, and the reply is one or two sentences to show or to speak.
+[`POST log`](#post-log) and [`GET say`](#get-say) are for Siri and stickers. They answer in plain text (`text/plain; charset=utf-8`), and so do their refusals: the reply is one or two sentences to show or to speak. The status is the same as anywhere else, but a `log` that has no key always gets 401.
 
 | Status | Codes |
 | ---: | --- |
@@ -73,8 +73,9 @@ Answers anybody, so it says nothing about the family.
 - **`storeId`** names this set of records. It's null while Clover is starting or being erased. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
 - **`storeOrigin`** is `new`, or `erased` if a parent [started over](#start-over) to make this set. **`previousStoreId`** is then the ID of the set that was erased, and null otherwise. Both are null while `storeId` is.
 - **`state`** is `starting` for a moment after a restart, then `ready`. `erasing` means a parent has started over and it isn't done yet. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
-- **`claimed`** is true once the first phone has used its token or any entry exists.
-- **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
+- **`claimed`** is true once the first phone has used its token or any entry exists, and null while Clover is starting.
+- **`utc`** is null until Clover knows the time. **`addresses`** is empty while it isn't on your Wi-Fi.
+- **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie for 400 days. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
 - **`ended: true`** appears when this phone's time as a helper is up.
 
 ### `POST join`
@@ -133,7 +134,7 @@ Parents only, as is everything under `access/`.
  "requests": [{"request": 7, "name": "Ash's phone", "phrase": "striped basket", "age": 12}]}
 ```
 
-- **`waiting: true`** means its code hasn't been used, and **`ended: true`** that its time is up. Otherwise they're left out.
+- **`waiting: true`** means its code hasn't been used, and **`ended: true`** that its time is up, or its code's. Otherwise they're left out.
 - **`seen`** is how many seconds ago it last asked for anything, or null if it hasn't since Clover started.
 - **`phone`** is a number that's never used again, so old entries stay with the phone that logged them.
 
@@ -158,11 +159,12 @@ A code or a key is shown only this once. The other routes answer as `GET access`
 
 | Request | For a helper |
 | --- | --- |
-| `GET now` | The time and `zone`, the room, and `running`, `last` and `also` without who logged them, notes or other free text. No pump, `entries` or `storage`. |
+| `GET now` | The time and `zone`, the room, and `running`, `last` and `also` without who logged them, notes or other free text, and `night`. No pump, `entries` or `storage`. |
 | `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
 | `GET shift` | `{seq, country, quietStartMinute, quietEndMinute, shared, entries}`. `country` is the family's, or null: the app shows the numbers to call there. `shared` has the `child`, `units`, `howTo` and `contacts` entries, its own `person`, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
-| `GET live` | Only `change` and `room` |
+| `GET live` | Only `change`, `room` and `store` |
 | `GET say` | Every question |
+| `lights`, `lights/cue` | All of it if `lights` is ticked. Then `now` and `live` have them too. |
 | `POST changes`, `POST log` | See below |
 
 Everything else is 403 `not_allowed`.
@@ -175,7 +177,7 @@ In `changes` and `log`, a helper can:
 
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
 
-**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `changes` and `log` if it may log any kind; and `say` about what it may see.
+**A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `lights` and `lights/cue` with `lights`, which `now` then has too; `changes` and `log` if it may log any kind; and `say` about what it may see.
 
 ## Wi-Fi
 
@@ -244,7 +246,7 @@ An entry is anything a family logs:
 
 ```json
 {"id": "00000000abcdef02", "kind": "bottle", "at": 1798000060, "end": 1798000660, "zone": -360,
- "child": [1], "note": "Took it all", "d": {"ml": 90, "contents": "milk"},
+ "child": [2], "note": "Took it all", "d": {"ml": 90, "contents": "milk"},
  "loggedAt": 1798000700, "by": 1, "phone": 1, "timeQuality": "clock", "source": "app",
  "rev": 2, "seq": 31, "editedAt": 1798000900, "editedBy": 1, "editedPhone": 1}
 ```
@@ -252,9 +254,9 @@ An entry is anything a family logs:
 | Field | Meaning |
 | --- | --- |
 | `id` | 16 lowercase hex digits, chosen at random by the phone. Sending the same entry twice is therefore safe. IDs below `0000000000010000` are for the shared settings kinds. |
-| `at`, `end` | When it started and ended. `running: true` marks one that hasn't ended. |
+| `at`, `end` | When it started and ended, from 1500000000 to 4000000000. `running: true` marks one that hasn't ended. |
 | `zone` | A multiple of 15. Left out, it's the family's own at that time. |
-| `child` | Child numbers. Left out, it means child 1. |
+| `child` | Child numbers. Left out, it means child 1, and that's how Clover sends it. |
 | `note` | Up to 960 bytes |
 | `assumed` | The names of fields the app filled in without being told |
 | `loggedAt` | When it was logged. A phone that was away sends this; otherwise Clover fills it in. |
@@ -341,7 +343,7 @@ The reply has one result for each change, in the same order:
 | `running` | Another feed, sleep or pump is running: `entry` | Offer to stop that one |
 | `refused` | `field` can't be used | Show it. Sending it again won't help. |
 | `skipped` | It follows a `create` in this batch that wasn't saved | Keep it with that `create` |
-| `unknown` | There's no such entry | Drop the change |
+| `unknown` | There's no such entry | Say so, and let go of the change |
 | `full` | No room | Keep it and say so |
 
 **Conflicts:** two people who edit *different* fields of an entry both get their way. If they change the *same* field to different values, the second gets `conflict` and nothing is overwritten. Editing a removed entry is a conflict too, and so are two long texts that don't fit into one entry together (9 KB). `assumed` never is: its names merge one by one, so two parents can each correct a guessed value of the same entry.
@@ -354,7 +356,7 @@ The reply has one result for each change, in the same order:
 
 **503 `damaged`:** the log can be read but not added to, because newer firmware wrote part of it or a file couldn't be read. Nothing is changed or erased.
 
-**When it's nearly full,** new entries are refused first, then edits. Space is kept back so removals still work. `storage` in `now` and `health` shows it coming, with `used` and `total` in bytes: an entry that would take `used` past `total` is `full`.
+**When it's nearly full,** new entries are refused first, then edits. About 28 KB is kept back so removals still work. Each writes its entry once more, so that runs out too. `storage` in `now` and `health` shows it coming, with `used` and `total` in bytes: an entry that would take `used` past `total` is `full`.
 
 ### `POST log`
 
@@ -383,7 +385,7 @@ Got it. A wet diaper for Wren, at 2:10.
 - **`source`** can say `nfc` or `shortcut`, as in an [entry](#entries).
 - **Twice is once.** Stickers get read twice, and Siri gets asked again. Within a minute, the same word from the same phone or key saves nothing new: "Already written down. A wet diaper for Wren, at 2:10."
 - **A slip can be put right** within that minute. `dirty` right after `wet` makes it one diaper with both, another amount corrects the bottle, and the other side corrects a feed that has just begun.
-- **Rights** are those of the entry it makes. With no `care`, a key hears nothing about what others have logged.
+- **Rights** are those of the entry it makes. With no `care`, a key isn't told the times, lengths or amounts that others have logged. It still hears that a feed or sleep is running, and `feed` still picks the side opposite the last one.
 - **A forgotten timer** isn't guessed at. After 2 hours of feeding or pumping, or 14 hours of sleep, the answer is 409 and asks for the real end, which goes in the app. `stop` and `awake` still end it now.
 - **Medicine isn't logged this way.** A dose needs eyes.
 
@@ -404,7 +406,7 @@ The app pages through `GET changes?versions=all` from the start, and writes a fi
 {"count":2,"crc32":"0a1b2c3d"}
 ```
 
-- **First line:** what it is, the format's version (1), the `storeId` it came from, the date in UTC seconds, and Clover's own settings, as [`GET settings`](#get-settings-post-settings) gives them. A file without those is fine.
+- **First line:** what it is, the format's version (1), the `storeId` it came from, the date in UTC seconds, and Clover's own settings, as [`GET settings`](#get-settings-post-settings) gives them. A file without those is fine. One that a phone made from its own copy also has `copy`: whether that was `whole`, and how many entries were still `unsent`.
 - **Then one version a line,** in `seq` order and just as Clover sent it, with `raw` and removed entries too.
 - **Last line:** the number of versions, and the CRC-32 (as in zip) of every byte before this line, as 8 hex digits. A file without it is cut short.
 
@@ -451,7 +453,7 @@ The token works once. A new first call or a restart ends it. A token that is wro
 - **The phone that asked** keeps its token and number and becomes person 1. No `person` entry exists yet, so the app asks for a name and writes one first.
 - **Every other phone** is out at once: its stream ends, and its token gets 401 `not_joined`. Their numbers are never used again.
 - **It takes a while:** about a minute if the storage is full, a few seconds if it's nearly empty, and up to about 4 minutes with a slow flash chip. These are worked out, not measured.
-- **Meanwhile** every route that needs the records or room history, joining too, answers 503 `erasing` straight away, so nothing is taken that would then be lost. `hello`, `health`, `settings`, `clock`, `lights`, `GET access` and `live` still work.
+- **Meanwhile** every route that needs the records or room history, joining too, answers 503 `erasing` straight away, so nothing is taken that would then be lost. `hello`, `health`, `settings`, `clock`, `lights`, `wifi`, `GET access` and `live` still work.
 - **When it's done,** `hello` has a new `storeId`. [`live`](#get-live) sends `store` when the erase starts and again when it's done.
 - **If the power goes,** Clover goes on erasing at the next start. It never asks for a setup code, and no other phone gets in.
 
@@ -488,7 +490,9 @@ Clover remembers only the last erase. A phone that missed two sees an ID it does
 
 **`last` in `now`** leaves out entries more than an hour in the future, once Clover knows the time. A phone with a wrong clock made them. They still come with `entries`.
 
-**`room` in `now`:** each reading is `{value, quality, age}`, with `age` in seconds. `quality` is `missing`, `warming`, `good` or `reduced`. A `missing` one has no `value`. Its `age` says when the sensor was last read, and is null if that hasn't happened since Clover started.
+**`room` in `now`:** each reading is `{value, quality, age}`, with `age` in seconds. `quality` is `missing`, `warming`, `good` or `reduced`. The `value` of a `missing` one is null. Its `age` says when the sensor was last read, and is null if that hasn't happened since Clover started. `stuffy` is Clover's own judgment of the CO₂, and `airedAt` is the one in [`settings`](#settings), or null.
+
+**`night` in `now`** is `{"on": true, "why": "dark_room"}` or `"quiet_hours"`. By day there's no `why`.
 
 ### `GET say`
 
@@ -509,7 +513,7 @@ Wren ate 40 minutes ago, at 2:10. The left side, for 14 minutes.
 
 With more than one child, it says a sentence about each. `child` picks one, by number or by name.
 
-Amounts and temperatures come in the family's units. The family's `country` decides them until somebody chooses, and also between 3:12 and 15:12.
+Amounts and temperatures come in the family's units. The family's `country` decides them until somebody chooses, and also between 3:12 and 15:12. Minutes are counted by the clock, as in the app: from 11:23 to 12:43 is an hour and 20 minutes, whatever the seconds were.
 
 ### `GET live`
 
@@ -525,7 +529,7 @@ An event stream that says **that** something changed, never what. The page then 
 | `lights` | `lights` |
 | `store`: the records were opened, or someone is [starting over](#start-over) | `hello` |
 
-`settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
+Something comes at least every 15 seconds. A stream that's silent for longer is lost. `settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its time is up.
 
 Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead, and `settings` if it shows them, since `now` doesn't tell when they change. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads takes its own place back.
 
@@ -557,7 +561,7 @@ POST takes any of these. If one can't be used, nothing changes.
 
 - **A flower that's off remembers** its colour and level. Sending only those doesn't turn it on.
 - **`night`** is warm white at `nightLightLevel`, unless a `colour` or `level` comes with it. The flower's own colour comes back after it.
-- **`showing`** is the level the flower really comes to, once its fade is over. It's lower than `level` when a limit holds it down, and `limitedBy` says which: `night` (a dark room or quiet hours), `cap` (the family's current cap), `supply` (a weak charger lowered the cap) or null.
+- **`showing`** is the level the flower really comes to, once its fade is over. It's lower than `level` when a limit holds it down, and `limitedBy` says which: `night` (a dark room or quiet hours), `cap` (the family's current cap), `supply` (a weak charger lowered the cap) or null. It's 0 if the `colour` is too dark to show at all.
 - **`why`** is there when a flower shows something other than its scene: `cue`, or `feeding` for the glow, which only a flower that's off can show.
 - **A build with one plate** has only `left`. Clover can't tell whether its lights are connected: a family that built it without says so in the app, which keeps `"flowers": false` with the family's settings.
 - **After a restart** the flowers are off.

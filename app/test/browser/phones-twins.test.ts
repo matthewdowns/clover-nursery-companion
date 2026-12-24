@@ -21,7 +21,7 @@ async function twins(kit: Kit) {
     { kind: 'child', at: now, d: { json: JSON.stringify({ name: 'Lark', born: '2026-10-05', mark: 'Yellow hat' }) } },
     { kind: 'breast', child: [2], at: now - 120 * minute, end: now - 100 * minute, d: { sides: [{ side: 'right', at: now - 120 * minute, end: now - 100 * minute }] } },
   )
-  for (const one of [all.robin, all.ash]) await sees(one, /Feed Wren,.* Feed Lark,/)
+  for (const one of [all.robin, all.ash]) await sees(one, /Feed Wren, ?Right side, fed .* ago .*Feed Lark, ?Left side, fed .* ago/)
   return { ...all, now }
 }
 

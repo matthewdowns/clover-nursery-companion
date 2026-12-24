@@ -58,7 +58,7 @@ export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | und
   if (wrong) return wrong
   if (save === 'notSaved') return 'It isn’t saved. You can try again from Today.'
   if (save === 'waiting' && late) return 'On this phone. It’ll go to Clover when it’s back.'
-  return !to ? '' : glows ? `${to}’s flower is glowing.` : save === 'saved' ? `${to} will see it when they open Clover.` : ''
+  return !to ? '' : glows ? (to.includes(' and ') ? `The flowers glow for ${to}.` : `${to}’s flower is glowing.`) : save === 'saved' ? `${to} will see it when they open Clover.` : ''
 }
 export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
   ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: us.words }) })
