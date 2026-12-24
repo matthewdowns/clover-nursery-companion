@@ -190,7 +190,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
 - **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family. [`hello`](api.md#get-hello) has it too.
 - **Internet time:** SNTP starts at the first join.
-- **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
+- **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back. It does wait for the radio when the hotspot starts, up to a second, and when the band changes, about 100 ms.
 
 ### Setup hotspot
 
@@ -298,8 +298,8 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - If a Clover that nobody has used yet has lost its phone, `upload --erase` starts it afresh. That erases the records too.
 
 **Room history:**
-- One point each minute, kept for three days, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
-- Points wait in PSRAM and are saved each hour, and before a planned restart. A power cut costs up to an hour of graph, never a record.
+- One point each minute, kept for today and the two days before, by UTC, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
+- Points wait in PSRAM and are saved each hour, and before a planned restart. A quarter that isn't over yet waits for the next save, so a power cut costs up to 75 minutes of graph, never a record.
 - A missing reading is stored as missing, so the graph shows a gap and never a zero. Minutes measured before the time was known are filed once it is.
 
 #### Erasing removed text
@@ -345,7 +345,7 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 - **The main loop** runs in every rest. The LEDs hold their colour while a block is erased, and no LED frame or sensor message is cut. A moving scene goes in coarser steps until it's done.
 - **If flash refuses,** it tries again each minute and stays closed until it works.
 - **A planned restart** doesn't wait for it, and writes no old room history. The rest is erased after it.
-- Room readings from while it runs aren't kept.
+- The room is measured all the while, and those readings are kept.
 
 ### Web server
 
