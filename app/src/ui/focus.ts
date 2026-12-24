@@ -18,7 +18,7 @@ const onTop = () => [...document.querySelectorAll('dialog[open]')].at(-1) ?? pag
 const titleOf = (layer: Element) => layer.querySelector<HTMLElement>('h2[tabindex]')
 const wordsOf = (one: Element | null) => one?.textContent.replace(/\d+/g, '') // Minutes pass in some titles.
 const nameOf = (one: HTMLElement) => one.ariaLabel || one.textContent
-const canStop = (one: HTMLElement) => one.matches(stops) && one.getClientRects().length > 0 && !one.closest('[inert], .leaving')
+const canStop = (one: HTMLElement) => one.matches(stops) && one.getClientRects().length > 0 && getComputedStyle(one).visibility === 'visible' && !one.closest('[inert], .leaving') // At night, Hills hides the line at the top.
 const stopsIn = (box: Element) => [...box.querySelectorAll<HTMLElement>(stops)].filter(canStop)
 
 function now({ at, name, boxes, before, title }: Spot, layer: Element) {
@@ -38,7 +38,7 @@ function now({ at, name, boxes, before, title }: Spot, layer: Element) {
 
 // The top of the page, for those who came to a sheet by its address: no button of the page opened it.
 function start() {
-  const heading = [...page().querySelectorAll<HTMLElement>('h1, h2')].find((one) => one.getClientRects().length > 0 && !one.closest('[inert]'))
+  const heading = [...page().querySelectorAll<HTMLElement>('h1, h2')].find((one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility === 'visible' && !one.closest('[inert]'))
   if (heading) heading.tabIndex = -1
   return heading
 }

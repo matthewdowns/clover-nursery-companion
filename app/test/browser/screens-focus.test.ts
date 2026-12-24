@@ -118,6 +118,22 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(!wrong.length, wrong.join('\n'))
   }))
 
+  // As the last question of the setup does. At night, Hills hides the line at the top, and nothing hidden can have the focus.
+  for (const look of tested) test(`goes to something that shows at night, once a whole page is gone, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+    await page.goto(`${demo}?state=usual&at=${times.night}`)
+    await page.waitForSelector('.page.today .slot', { state: 'attached' })
+    await page.waitForTimeout(1000)
+    await page.evaluate(() => {
+      const one = document.createElement('button')
+      one.textContent = 'Get started'
+      document.querySelector('.app')!.prepend(one)
+      one.focus()
+      one.remove()
+    })
+    await page.waitForTimeout(100)
+    assert.ok(await page.evaluate(() => document.activeElement!.matches('.page.today button') && document.activeElement!.checkVisibility({ visibilityProperty: true })))
+  }))
+
   for (const look of tested) test(`is at the page's heading after a sheet that was opened by its address, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     for (const address of ['note', 'settings', 'letter']) {
       await page.goto('about:blank')
