@@ -101,11 +101,11 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
   // names it by its hash, and the map too.
   const within = packed ? await smaller(of(entries.first).file.text, false) : of(entries.first).file.text.trim()
   if (/<\/script|<!--/i.test(within)) throw new Error('first.ts has something in it that would end its element')
-  files.set('/index.html', lines(await readFile(join(root, 'src/index.html'), 'utf8'))
+  const page = lines(await readFile(join(root, 'src/index.html'), 'utf8'))
     .replace('<!-- map -->', () => `<script type="importmap">${JSON.stringify({ imports: map })}</script>`)
     .replace(/(?<=ref="\/)[a-z]+\.css/g, (name) => new Map(styles).get(name)!.slice(1))
     .replace('<script src="/first.js"></script>', () => `<script>${within}</script>`)
-    .replace('/main.js', map.app!))
+    .replace('/main.js', map.app!)
 
   const assets = join(root, 'assets')
   for (const name of existsSync(assets) ? await readdir(assets) : []) {
@@ -115,7 +115,7 @@ async function write(result: esbuild.BuildResult<typeof options>, packed: boolea
 
   await rm(dist, { recursive: true, force: true })
   // The page is last: tools/v2.py goes by its time.
-  for (const [path, what] of [...files].sort(([one]) => (one === '/index.html' ? 1 : -1))) {
+  for (const [path, what] of files.set('/index.html', page)) {
     const to = join(dist, path)
     await mkdir(dirname(to), { recursive: true })
     if (packed) await writeFile(`${to}.gz`, await zip(what))
