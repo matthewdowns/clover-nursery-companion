@@ -10,7 +10,7 @@ import { countOn, summed } from './day.ts'
 import { dayOf, daysOn, first, onPage, pageOf, pages, pick, picked, rows, today, turn } from './model.ts'
 
 export const flow = signal(0) // The page in view. It's in between two of them while one turns.
-const nearest = computed(() => Math.round(flow.value))
+export const nearest = computed(() => Math.round(flow.value))
 export const page = computed(() => pageOf(picked.value))
 export const resting = computed(() => Math.abs(flow.value - page.value) < 0.02)
 

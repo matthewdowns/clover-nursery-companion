@@ -538,14 +538,17 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 | Bloom | A small flower for each day, with its date in the middle and its sleep around it, in a calendar that ends with this week | 5 weeks |
 | Blocks | A strip for each day, the newest at the bottom, and the picked one is a block of its own | 8 days on most phones |
 
-- A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The hours stand where they were, also when the clocks change.
+- **A key** under the month says what the marks are: "Awake · Feed" in Hills, "Feed · Sleep · Noon at the top" in Bloom, "Sleep · Feed" in Blocks. Beside it, under the arrows, stand the days in view: "Dec 16 to Dec 22". A calendar of weeks has its numbers instead, and very large text the days' own names.
+- A day here is a family day. It runs from when the family's day starts to the same time on the next, so a night stays in one piece. The date says so: "Dec 21, 6 am to 6 am". The hours stand where they were, also when the clocks change.
 - The picture takes as many days as the screen has room for, 44 px each, and grows with the log: on the first day there's one. The log starts at the birth, or with the first entry, however long nothing was after it.
 - Tap a day to pick it. The arrows, or a swipe, turn the page and pick the day at the same place on it. A swipe across the sheet goes to the day before or after. Once there are more than three pages, the month on top opens the phone's own calendar, to go straight to a day. With a keyboard: the arrow keys go to the day beside, Page Up and Page Down turn the page, and Home and End go to the first day and to today.
-- **The sheet:** the day's name, one line of totals ("7 feeds · 6 diapers · Longest sleep 3 h 20 min"), its strip, and its entries, newest first. *Add entry* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
-- **In the list,** a sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a milestone stands in large letters. Names are there only for what someone else gave or wrote.
+- **The sheet:** the day's name, its totals, each with its mark ("9 feeds, 3 oz by bottle · 8 diapers · Slept 14 h 31 min in all, longest 3 h 32 min"), its strip, and its entries, newest first. *Add entry* is at the end of the list. Milk is added up only when every bottle and tube feed has its amount.
+- **Where the date changes, the list says so:** "After midnight, Tuesday, Dec 22" stands above the end of the night, and "Before midnight, Monday, Dec 21" above the rest. Today's list ends with "Before 6 am: show last night", which goes to the day before.
+- **With twins,** the child's name stays in sight beside the date, and a quiet line has what the other one was given that day: "Wren: 8 feeds, 17¾ oz by bottle, 7 diapers".
+- **In the list,** each line has a small arrow, because a tap opens it, to edit or delete. A sleep is a band as high as it was long, a feed has a dot, a diaper is quiet, and a note or a milestone stands in large letters. Names are there only for what someone else gave or wrote. A bottle says what was in it, if somebody said so: "2½ oz bottle, formula". One that began within 30 minutes of the feed before is "counted as one feed with the 1:47 pm bottle". What nobody marked asks: "Diaper, wet or dirty?" A sleep that's still going is "Asleep, 1 h 20 min so far".
 - **Under the strip** is a room lane: temperature and CO₂ as two thin lines on the same hours, and a gap where a reading is missing. Without readings it says "No room data". Nothing links the two.
 - **Search,** top right, is the diary: it opens with every note, milestone and visit, month by month, before anyone types. It also finds names, foods and medicines, with a chip for each kind in use. A daily vitamin stands once in each month, with "21 more". Tapping a line goes to its day and shows it there, and Back returns to the search.
-- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "No entries". There's no average line and no best day.
+- **An empty day** is flat land, a bare date in the calendar or an empty strip, and the sheet says "No entries". There's no best day.
 - **On its side,** a phone has the picture on the left and the picked day on the right.
 
 ### For the doctor
@@ -652,14 +655,15 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Typical time between feeds: 2 h 40 min" |
-| Longest sleep | Days, in the totals, and the page for the doctor | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
-| 3- and 7-day averages | The page for the doctor only | With the number of logged days |
+| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Fed about every 2 h 40 min in the last 24 hours" |
+| Sleep | Days, in the totals, and the longest on the page for the doctor | "Slept 14 h 31 min in all, longest 3 h 32 min", and only of what was logged. A sleep belongs to the day it started on, so the list adds up to the same |
+| 7-day average | Days, on today's page, by day | "7-day average: 9.1 feeds, 3.5 oz by bottle". Whole days only, so without today, from three logged days on. The same numbers as on the page for the doctor |
+| 3- and 7-day averages of everything | The page for the doctor | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
 - Always say *logged*. A gap is "No entries", never "missed".
 - How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
-- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the time between feeds.
+- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the time between feeds and the average.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
 **Never worked out, shown or implied:**

@@ -5,13 +5,13 @@ import { local, look, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Means } from '../../ui/means.tsx'
 import { InView } from '../../ui/whose.tsx'
-import { earlier, goToDay, later, pageName, search, topName } from '../../words/days.ts'
+import { earlier, goToDay, later, pageName, search, spanName, topName } from '../../words/days.ts'
 import { BlocksDays } from './blocks.tsx'
 import { BloomDays } from './bloom.tsx'
 import { dateOf, numberOf } from './calendar.ts'
 import { HillsDays } from './hills.tsx'
-import { dayOf, first, followDays, pages, pick, picked, room, today, turn } from './model.ts'
-import { page, passing } from './pages.tsx'
+import { dayOf, daysOn, first, followDays, pages, pick, picked, room, today, turn } from './model.ts'
+import { nearest, page, passing } from './pages.tsx'
 import { Picked } from './picked.tsx'
 import { Search, startSearch } from './search.tsx'
 import type { Sheets } from '../rest.ts'
@@ -24,7 +24,7 @@ function fit(box: HTMLElement) {
   const { paddingTop, paddingBottom } = getComputedStyle(box)
   const [w, h] = [leaves.clientWidth, box.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)]
   const beside = sheet.offsetLeft > 0
-  const free = h - (beside ? 0 : clamp(h * 0.38, 190, 430)) - leaves.offsetTop - (look.value === 'hills' ? 38 : 12) // The hills have their hours below them.
+  const free = h - (beside ? 0 : clamp(h * 0.415, 190, 430)) - leaves.offsetTop - (look.value === 'hills' ? 38 : 12) // The hills have their hours below them.
   const bloom = look.value === 'bloom'
   const cell = (w - 12) / 7
   room.value = bloom ? clamp(Math.round(free / cell), 4, w > 480 ? 7 : 5) : clamp(Math.floor(free / 44), beside ? 3 : 5, 14)
@@ -52,6 +52,12 @@ function Month() {
   )
 }
 
+// The days in view, beside the arrows that turn to others. A calendar of weeks has its numbers.
+function span() {
+  const days = daysOn(nearest.value).filter((n) => n >= first.value && n <= today.value)
+  return look.value === 'bloom' || pages.value < 2 ? '' : spanName(dayOf(days[0]!).from, dayOf(days.at(-1)!).from, local.value)
+}
+
 export function Days() {
   const box = useRef<HTMLElement>(null)
   useLayoutEffect(followDays, [])
@@ -74,7 +80,7 @@ export function Days() {
           <button aria-label={search} aria-haspopup="dialog" onClick={startSearch}><Icon name="search" /></button>
         </header>
         <InView />
-        <Means />
+        <Means span={span()} />
         <Picture />
       </div>
       <Picked />

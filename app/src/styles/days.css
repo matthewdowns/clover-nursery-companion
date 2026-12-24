@@ -13,6 +13,7 @@
 .days header input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
 .days h1.ringed { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; } /* When a key led there */
 .days .means { position: relative; z-index: 1; margin: 0 8px 0 var(--in); }
+[data-size=large] .days .span { display: none; } /* It would take the room of a day. */
 .days .picture > header button { flex: none; width: 44px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
 
 /* Whose days they are */
@@ -78,7 +79,8 @@
 :where(.days) .picked > header::before { content: ''; position: absolute; inset: auto 0 100%; height: var(--top); background: var(--sheet); }
 :where(.days) .picked > header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 6px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
 :where(.days) .picked h2 { font: var(--title); letter-spacing: var(--title-space); }
-:where(.days) .picked > header p { color: var(--sheet-soft); }
+:where(.days) .picked > header p { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
+:where(.days) .picked > header b { font-weight: 600; color: var(--sheet-ink); }
 :where(.days) .picked .old { margin-left: auto; }
 :where(.days) .about { padding: 1px var(--in) 0; translate: var(--aside, 0px); transition: translate .2s; }
 :where(.days) .came { animation: come .26s cubic-bezier(.2, .9, .3, 1); }
@@ -102,7 +104,9 @@
 .room-words .air::before { border-top: 2px dotted; }
 
 .log { container-type: inline-size; margin: 16px 0 0; font-size: calc(17 * var(--px)); }
-.log button { width: 100%; min-height: 44px; padding: 7px 14px 7px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 28px minmax(0, 1fr); align-content: center; align-items: baseline; text-align: left; }
+.midnight { margin: 18px 0 -10px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.log button { width: 100%; min-height: 44px; padding: 7px 6px 7px 0; display: grid; grid-template-columns: calc(72 * var(--px)) 28px minmax(0, 1fr) 20px; align-content: center; align-items: baseline; text-align: left; }
+.log button > .icon { place-self: center end; opacity: .45; }
 .log button[data-pressed] { scale: .985; }
 .log time { text-align: right; font-size: calc(15 * var(--px)); font-variant-numeric: tabular-nums; letter-spacing: -.1px; color: var(--sheet-soft); }
 .log button > span { text-wrap: pretty; overflow-wrap: anywhere; }
@@ -129,12 +133,15 @@
 @keyframes lit { 0%, 45% { background: color-mix(in oklab, var(--fed) 26%, transparent); } }
 /* Large text needs the whole width. */
 @container (max-width: 14em) {
-  .log button { grid-template-columns: 24px minmax(0, 1fr); padding-left: 10px; }
+  .log button { grid-template-columns: 24px minmax(0, 1fr) 20px; padding-left: 10px; }
   .log i { grid-area: 1 / 1; }
   .log time { grid-area: 1 / 2; text-align: left; }
   .log button > span { grid-column: 2; }
+  .log button > .icon { grid-area: 1 / 3 / span 2; }
 }
+.log + .quiet { margin-top: 10px; }
 .add { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; }
+.log + .quiet + .add { margin-top: 10px; }
 
 [data-look=hills] :is(.days, .search) { --loud: 400 calc(26 * var(--px))/calc(30 * var(--px)) var(--serif); --band: #ece2f1; }
 [data-look=bloom] :is(.days, .search) { --loud: 700 calc(20 * var(--px))/calc(26 * var(--px)) var(--font); --band: #e9eaf7; }
@@ -145,7 +152,7 @@
 [data-look][data-amber=red][data-time=night] .days { --band: #1c0000; }
 .log .slept :is(time, small) { color: color-mix(in oklab, var(--sheet-ink) 78%, var(--band)); }
 [data-amber=red][data-time=night] .log .slept :is(time, small) { color: var(--red); }
-[data-look=blocks]:not([data-time=night]) .log .slept :is(time, b, small) { color: var(--naps-ink); }
+[data-look=blocks]:not([data-time=night]) .log .slept :is(time, b, small, .icon) { color: var(--naps-ink); }
 
 [data-look=bloom] .sums .fed::before { width: 11px; height: 17px; border-radius: 0; vertical-align: -.17em; clip-path: path('M5.5 17C2.4 13.4-.2 9 .3 5.1.7 1.6 2.9 0 5.5 0S10.3 1.6 10.7 5.1C11.2 9 8.6 13.4 5.5 17Z'); }
 [data-look=bloom] :where(.days) .about > .strip { height: 42px; }

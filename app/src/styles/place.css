@@ -24,7 +24,8 @@
 /* What the marks in a picture of days mean, each drawn as the picture draws it */
 .means { display: flex; flex-wrap: wrap; gap: 0 16px; font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(20 * var(--px)); }
 .means span { display: flex; align-items: center; gap: 6px; }
-.means :not(.perday, .noon)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--fed); }
+.means .span { margin: 0 13px 0 auto; } /* Under the arrows that turn to other days */
+.means :not(.perday, .noon, .span)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--fed); }
 [data-look=hills] .means .fed::before { background: #ffe6c0; box-shadow: 0 0 5px 2px rgb(255 172 108 / .85); }
 [data-look=hills] .means .awake::before { width: 22px; height: 10px; border-radius: 0; background: currentColor; opacity: .72; clip-path: path('M0 10C6 10 7 0 11 0S16 10 22 10Z'); }
 [data-look=bloom] .means .fed::before { width: 9px; height: 14px; border-radius: 0; clip-path: path('M4.5 14C2 11-.2 7.4.2 4.2.6 1.3 2.4 0 4.5 0S8.4 1.3 8.8 4.2C9.2 7.4 7 11 4.5 14Z'); }

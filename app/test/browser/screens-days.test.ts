@@ -47,6 +47,17 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.equal(await words().inputValue(), '', 'and then no longer')
   }))
 
+  test('last night is found from the end of today’s list, under the date it had', () => visit(phone, async (page) => {
+    await open(page, 'days')
+    const days = page.getByRole('region', { name: 'Days' })
+    await days.getByRole('button', { name: 'Before 6 am: show last night' }).tap()
+    await days.getByRole('heading', { name: 'Yesterday' }).waitFor()
+    await days.getByText('Dec 21, 6 am to 6 am').waitFor()
+    assert.deepEqual(await days.getByRole('heading', { level: 3 }).allTextContents(), ['After midnight, Tuesday, Dec 22', 'Before midnight, Monday, Dec 21'])
+    const hours = await days.locator('.log').first().locator('time').allTextContents()
+    assert.ok(hours.length > 0 && hours.every((one) => / am$/.test(one.replace('\u00a0', ' '))), hours.join())
+  }))
+
   test('a doctor’s visit says that the report begins there now, and Undo gives it back its old beginning', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     await sheet(page).getByText('Last visit: Dec 4').first().waitFor()

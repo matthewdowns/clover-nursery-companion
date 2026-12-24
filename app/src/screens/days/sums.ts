@@ -16,9 +16,18 @@ export function usualGap(feeds: readonly { at: number }[], now: number): number 
   return Math.round(middle / (10 * minute)) * 10
 }
 
-// In minutes. One that's still going counts up to now.
-export const longestSleep = (sleeps: readonly Entry<'sleep'>[], now: number) =>
-  Math.max(0, ...sleeps.map((one) => (one.running || one.end !== undefined ? minutesBetween(one.at, one.end ?? now) : 0)))
+// In minutes, of all the day's sleeps and of the longest. One that's still going counts up to now, and where two of them
+// overlap, that time counts once.
+export function sleepOf(sleeps: readonly Entry<'sleep'>[], now: number): { slept: number; longest: number } {
+  let [slept, longest, until] = [0, 0, 0]
+  for (const one of sleeps) {
+    const end = one.running ? now : one.end ?? one.at
+    longest = Math.max(longest, minutesBetween(one.at, end))
+    slept += minutesBetween(Math.max(one.at, Math.min(until, end)), end)
+    until = Math.max(until, end)
+  }
+  return { slept, longest }
+}
 
 // The milk in the day's bottles and tubes. A sum that leaves some out would mislead, so then there's none.
 export function milkOf(feeds: readonly Feed[], units: Units): number | undefined {
