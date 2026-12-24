@@ -3,9 +3,9 @@ import re
 
 import boards as B
 import facts as f
-from kit import Page, check, info, link_lines, md, no, pic, rows, start, step, tick, ticks, typed, unproven, warn, wire_lines
-from lines import INK, NEW, OLD, TABLE, draw
-from models import antenna, box, moved, screw, styled, xiao
+from kit import Page, check, info, link_lines, md, no, rows, start, step, tick, ticks, typed, unproven, warn, wire_lines
+from lines import NEW, OLD, TABLE, draw
+from models import antenna, box, styled, xiao
 import models as M
 import scenes as S
 import sketches as K
@@ -24,12 +24,18 @@ def to(one):
 
 # ------------------------------------------------------------------ 1
 def antenna_on():
-    d = draw(styled(xiao(plug=False), OLD) + styled(things.loose_antenna(0, 0, 0), NEW), TABLE, height=58)
+    """The antenna's plug above the round socket of the XIAO."""
+    x, y = M.real.SOCKET
+    z = M.e.XIAO + 1.6
+    lead = M.wire([(x, y, z + 13), (x - 6, y + 2, z + 13), (x - 18, y + 1, z + 10), (x - 27, y - 5, z + 6), (x - 36, y - 6, z + 3)], .56, 12)
+    new = [(M.cyl_n(x, y, z + 11, z + 13, 1.7, 24), M.MID), (lead, M.DARK), (box(x - 76, x - 36, y - 16, y + 4, z + 2, z + 2.4), M.WARM)]
+    d = draw(styled(xiao(plug=False), OLD) + styled(new, NEW), TABLE, height=52)
+    d.arrow(d.at(x + 3, y, z + 12), d.at(x + 3, y, z + 1.5), width=1.5)
     return d
 
 
 Page(start(1, 'The XIAO is a small computer, and the brain of Clover. You load Clover’s program onto it before you solder anything, so that you know it works.', ('laptop', 'cable'))
-     + step('1.1', 'Press the <b>antenna’s</b> small round plug onto the round socket of the XIAO. Push straight down, until it clicks.', things.icon(f.XIAO, 92, 44), parts=[(f.XIAO, 1)],
+     + step('1.1', 'Press the <b>antenna’s</b> small round plug onto the round socket of the XIAO. Push straight down, until it clicks.', antenna_on(), parts=[(f.XIAO, 1)],
             more='Do this <b>once.</b> The socket wears out quickly. Without the antenna, Clover’s Wi-Fi is very weak. The two black strips stay in the bag until stage 4.')
      + step('1.2', 'Install these three programs on your computer. Each page has a download for Windows, Mac and Linux.',
             more=rows(('Program', 'Where', 'What it’s for'), [
@@ -48,7 +54,7 @@ Page(step('1.4', 'Open a <b>terminal</b> in the unpacked folder.',
 Page(step('1.7', 'Ask Clover how it is. Type the first line, and wait for an answer. Then type <code>status</code> and press Enter.',
             more=typed('python3 tools/v2.py monitor', 'status') + 'The first line of its answer begins with <b>Clover 2.</b> To leave the monitor, press <b>Ctrl</b> and <b>C</b> together.')
      + '<p>The answer looks like this. The numbers will differ:</p>' + typed('Clover 2.0.0-dev (core milestone 7: records and web)', 'Up 0 d 00:00:41, last reset: power on', 'Memory: heap 300 KB free, PSRAM 8192 KB free', 'Wi-Fi: idle, no home network saved', '...', sees=True)
-     + info('<b>A sensor or the lights may be listed as missing.</b> That’s right: none is connected yet.')
+     + info('<b>The line that begins with Parts</b> says <code>absent</code> or <code>faulty</code> beside each sensor. That’s right: none is connected yet.')
      + check('<code>status</code> gives an answer.', 'You have the setup card.', 'The XIAO is unplugged.', wrong='use another cable first. Many cables can only charge. Then see page <!--help-->, “The computer doesn’t see the XIAO.”')
      + info('<b>Only want the board alone?</b> You’re done building. Plug the XIAO into a phone charger and go to stage 15. Keep it dry, and away from your baby and from metal.'), stage=1)
 
@@ -77,17 +83,18 @@ Page('<h2>The filament</h2>' + ticks('<b>White PETG prints everything.</b> The b
      stage=2, skip='No housing? Skip it.', kind='tight')
 
 # ------------------------------------------------------------------ 3
-corner = B.Map(128, back=True)
-for h in ('A1', 'A14', 'T1', 'T14'):
-    corner.pad(h)
+corner = B.Map(88, back=True)
+for say, spot, size in (('A', 'A13', 9), ('T', 'T13', 9), ('14', 'C14', 6), ('1', 'C1', 6)):
+    x, y = corner.of(spot)
+    corner.text(x, y + size * .3, say, size, colour=K.ACCENT)
 Page(start(3, 'You mark the board so that you always know which hole is which.', ('pen',))
-     + step('3.1', 'Turn the board so that its printed letter <b>A</b> is at the <b>top left.</b> This side is the <b>front.</b>', B.front(104), parts=[f.BOARD],
+     + step('3.1', 'Turn the board so that its printed letter <b>A</b> is at the <b>top left.</b> This side is the <b>front.</b>', B.front(80), parts=[f.BOARD],
             more='Row 14 is at the top, and row 1 at the bottom.')
-     + step('3.2', 'Turn it over like a page. Write <b>A</b> and <b>T, 1</b> and <b>14</b> on the back with the pen, as here.', corner,
+     + step('3.2', 'Turn it over like a page. Write <b>A</b> and <b>T, 1</b> and <b>14</b> on the back with the pen, as here.', corner.svg(),
             more='A is on the <b>right</b> now. Ignore the letters that are printed there.'), stage=3)
 
 ALL = ['headers', '100k', '47k', '10k', '330', '74AHCT14', '100 nF, small', '100 nF', '100 uF', 'Fuse']
-Page(step('3.3', 'Compare the front with this picture. Every part has its place.', B.front(128, new=['XIAO' if x == 'headers' else x for x in ALL]),
+Page(step('3.3', 'Compare the front with this picture. Every part has its place.', B.front(112, new=['XIAO' if x == 'headers' else x for x in ALL]),
           more='You can push the parts in to try them. Don’t solder yet. Take them out again before stage 4.')
      + rows(('', 'Part', 'Holes'), [
          (no(f.XIAO), 'The two black strips, for the XIAO', 'E1 to E7, and K1 to K7'),
@@ -99,9 +106,9 @@ Page(step('3.3', 'Compare the front with this picture. Every part has its place.
 
 # ------------------------------------------------------------------ 4
 Page(start(4, 'Low parts go first. Each one goes in from the front, and you solder it on the back.', ('iron', 'solder', 'cutters', 'goggles', 'meter'))
-     + step('4.1', 'Push the <b>long</b> ends of the two black strips into <b>E1 to E7</b> and <b>K1 to K7.</b>', S.board([], ['headers'], width=100),
+     + step('4.1', 'Push the <b>long</b> ends of the two black strips into <b>E1 to E7</b> and <b>K1 to K7.</b>', S.board([], ['headers'], width=76),
             more='The black plastic stays on the front. These strips are called headers. They came with the XIAO.')
-     + step('4.2', 'Rest the XIAO on top to hold them straight. Turn it all over, and solder the 14 pins on the <b>back.</b>', S.board(['headers'], ['XIAO'], width=100),
+     + step('4.2', 'Rest the XIAO on top to hold them straight. Turn it all over, and solder the 14 pins on the <b>back.</b>', S.board(['headers'], ['XIAO'], width=76),
             more='Don’t solder the XIAO itself yet. Hold its antenna aside.'), stage=4)
 
 Page(step('4.3', 'Lift the <b>XIAO</b> off again, and put it away until stage 8.', S.lift_xiao(),
@@ -122,8 +129,8 @@ plus, minus = at('100 uF', 'long leg, +'), at('100 uF', 'striped side, -')
 Page(step('4.11', f'<b>100 µF capacitor:</b> the <b>long leg</b> goes into <b>{plus}</b>, and the side with the <b>stripe</b> into <b>{minus}.</b>', S.board(late, ['100 uF'], width=104), B.front(68, new=['100 uF'], done=['74AHCT14'], crop=(9, 17, 5, 14)), parts=[f.C100U],
           more='Lay it down on the board, towards the bottom edge, and then solder it.')
      + warn('The wrong way round, it can burst', f'Look twice: the stripe is over {minus}.')
-     + S.cap_ways(), stage=4)
-Page(step('4.12', f'Push the yellow <b>fuse</b> into {to("Fuse")}. Bend it so that it lies flat, pointing up the board.', S.board(late + ['100 uF'], ['Fuse'], width=100), B.front(54, new=['Fuse'], done=['XIAO', '10k'], crop=(0, 7, 1, 10)), parts=[f.FUSE],
+     + K.cap_ways(plus, minus), stage=4)
+Page(step('4.12', f'Push the yellow <b>fuse</b> into {to("Fuse")}. Bend it so that it lies flat, pointing up the board.', S.board(late + ['100 uF'], ['Fuse'], width=88), B.front(46, new=['Fuse'], done=['XIAO', '10k'], crop=(0, 7, 1, 10)), parts=[f.FUSE],
             more='Leave a gap of about half a millimeter under it. It gets hot when it works, so nothing may touch it.')
      + step('4.13', 'Turn the board over. Cut every leg to <b>2 mm or less.</b>', '<div class="middle">' + S.board_back(ALL) + '</div>', more='Wear eye protection. Hold each leg while you cut it.')
      + check('Every leg on the back is a small shiny cone.', 'The chip’s notch points left on the front.', f'The capacitor’s stripe is over {minus}.', 'No solder is on the four corner holes, or on the silver pads at the left and right edge.',
@@ -136,12 +143,14 @@ def way(words):
 
 
 Page(start(5, 'Orange carries 5 V to the lights. Black is ground. All of them lie on the <b>back.</b>', ('iron', 'solder', 'cutters', 'strippers', 'meter'))
-     + step('5.1', 'Solder links <b>a</b> and <b>b</b>, and the orange wires <b>1 to 4.</b>', more=f'A link is a cut-off resistor leg. {at("Lights", "5 V")} holds no part yet: lay wire 3 across it and fill the hole with solder.', parts=[(f.ORANGE, '175 mm')])
-     + B.back(118, links=BY_STAGE[1], wires=[0, 1, 2, 3]).svg() + link_lines(BY_STAGE[1]) + wire_lines([0, 1, 2, 3])
-     + way('After each wire, hold the meter’s tips on its two <b>legs,</b> not on the wire. It should beep. Then tick it.'), stage=5, kind='tight')
-Page(step('5.2', 'Solder the first black wires, <b>5 to 8.</b>', more=f'{at("Lights", "GND")} holds no part yet. Fill it with solder, as you did with {at("Lights", "5 V")}.', parts=[(f.BLACK, '305 mm')])
+     + step('5.1', 'Solder links <b>a</b> and <b>b.</b>', more='A link is a cut-off resistor leg. It lies flat on the back, against the legs of the parts. The eight legs that you kept should be enough for all 12 links.')
+     + B.back(150, links=BY_STAGE[1]).svg() + link_lines(BY_STAGE[1])
+     + info('<b>How to test a link or a wire:</b> set the meter to beep, and hold its tips on the two <b>legs,</b> not on the wire. When it beeps, tick the line.'), stage=5)
+Page(step('5.2', 'Solder the orange wires, <b>1 to 4.</b>', more=f'Lay each one as in the picture. {at("Lights", "5 V")} holds no part yet: lay wire 3 on it and fill the hole with solder.', parts=[(f.ORANGE, '175 mm')])
+     + B.back(160, wires=[0, 1, 2, 3], done_links=[0, 1]).svg() + wire_lines([0, 1, 2, 3]), stage=5)
+Page(step('5.3', 'Solder the first black wires, <b>5 to 8.</b>', more=f'{at("Lights", "GND")} holds no part yet. Fill it with solder, as you did with {at("Lights", "5 V")}.', parts=[(f.BLACK, '305 mm')])
      + B.back(168, wires=[4, 5, 6, 7], done_links=[0, 1], done_wires=[0, 1, 2, 3]).svg() + wire_lines([4, 5, 6, 7]), stage=5)
-Page(step('5.3', 'Solder the other black wires, <b>9 to 12.</b>', more=f'{at("CO₂", "GND")} holds no part yet. Fill it with solder too.', again=[(f.BLACK, 'the rest')])
+Page(step('5.4', 'Solder the other black wires, <b>9 to 12.</b>', more=f'{at("CO₂", "GND")} holds no part yet. Fill it with solder too.', again=[(f.BLACK, 'the rest')])
      + B.back(136, wires=[8, 9, 10, 11], done_links=[0, 1], done_wires=list(range(8))).svg() + wire_lines([8, 9, 10, 11])
      + check('You ticked 2 links and 12 wires.', 'Each wire beeps between its two legs.', 'No wire lies across a corner hole.', wrong='solder that end again. It’s the joint, not the wire, almost every time.'), stage=5, kind='tight')
 first, last = BY_STAGE[2][:6], BY_STAGE[2][6:]
@@ -156,17 +165,17 @@ Page(step('6.3', 'Solder the last four wires, <b>13 to 16.</b>', more=f'Two of t
      + check('You ticked all 12 links and all 16 wires.', 'No bare wire is longer than 2 mm, except in the links.', 'No joint on the back is higher than 2 mm.', wrong='fix it now. The next stage looks for the faults that you can’t see.'), stage=6, kind='tight')
 
 # ------------------------------------------------------------------ 7
-probe = B.Map(94, back=True)
+probe = B.Map(84, back=True)
 for run, _ in wiring.BRIDGES:
     for one in run.split():
         for h in one.split('-'):
             probe.pad(h)
 silent = [(tick(), ', '.join(f'<b>{p.replace("-", " and ")}</b>' for p in run.split()), md(harm)) for run, harm in wiring.BRIDGES]
 Page(start(7, 'A fault that you find now costs nothing. With power on, some of them destroy the XIAO.', ('meter',))
-     + step('7.1', 'Nothing is plugged in, and the XIAO is still off. Set the meter to <b>beep.</b> Touch these pairs on the <b>back.</b>', '<div class="middle">' + probe.svg() + '</div>')
-     + f'<h2>None of these may beep</h2>' + rows(('', 'Pairs', 'If they’re joined'), silent) + way('A short chirp from a capacitor is fine. A steady beep isn’t.'), stage=7, kind='tight')
+     + step('7.1', 'Nothing is plugged in, and the XIAO is still off. Set the meter to <b>beep.</b> Touch these pairs on the <b>back.</b> A short chirp is fine.', '<div class="middle">' + probe.svg() + '</div>')
+     + f'<h2>None of these may beep</h2>' + rows(('', 'Pairs', 'If they’re joined'), silent), stage=7, kind='tight')
 BEEP = [re.findall(r'\| (.*?) \| (.*?) \|', line)[0] for line in f.wiring.tables(f.USED, f.ROUTES)['beeps'][2:]]
-OHM = [tuple(md(c) for c in r) for r in f.rows_after('   | Between')]
+OHM = [tuple(md(c) for c in r) for r in f.rows_after('| Between')]
 Page(step('7.2', 'Now the pairs that belong together. Hold one tip on the first hole, and touch each of the others.') + '<h2>All of these should beep</h2>'
      + '<div class="pairs">' + ''.join(rows(('', 'From', 'To each of'), [(tick(), f'<b>{a}</b>', b) for a, b in part]) for part in (BEEP[:7], BEEP[7:])) + '</div>'
      + step('7.3', 'Set the meter to <b>ohms, Ω.</b> Compare the readings.') + rows(('', 'Between', 'Reading'), [(tick(), *r) for r in OHM])
@@ -181,7 +190,7 @@ Page(start(8, 'Now the XIAO goes on for good. Taking 14 pins off again is hard, 
      + step('8.2', 'Solder the 14 short pins from the <b>front.</b>', more='Keep solder off the two buttons and the antenna’s socket. Then set the meter to beep.')
      + ticks('No two neighboring pins of the XIAO beep.', f'<b>{at("XIAO", "5V")} and {at("XIAO", "3V3")}</b> don’t beep.'), stage=8, kind='tight')
 volt = f.rows_after('| Red probe on')
-where_to = B.Map(98)
+where_to = B.Map(90)
 for one in ALL:
     where_to.part('XIAO' if one == 'headers' else one)
 gnd = at('XIAO', 'GND')
@@ -263,7 +272,7 @@ Page(step('10.3', 'Lay the Jewels on the table so that they face up and touch no
 # ------------------------------------------------------------------ 11
 Page(start(11, 'A second program, the bench test, pushes the lights harder than Clover ever does. It shows whether the fuse and the charger can be trusted.', ('laptop', 'cable'))
      + warn('Stay beside it', 'Never leave the bench test running alone, and never leave it on a Clover in use. If anything smells, softens or gets very hot, pull the charger out of the wall.')
-     + step('11.1', 'Connect Clover to your home Wi-Fi. In the monitor, type this with your own network and password. Keep the quotation marks.', more=typed('wifi set "network" "password"', 'wifi') + 'Write down how strong the signal is, in dBm: __________')
+     + step('11.1', 'Plug it into the computer. Connect Clover to your home Wi-Fi, with your own network and password. Keep the quotation marks.', more=typed('python3 tools/v2.py monitor', 'wifi set "network" "password"', 'wifi') + 'Write down how strong the signal is, in dBm: __________')
      + step('11.2', 'Leave the monitor with Ctrl and C. Load the bench test.', more=typed('python3 tools/v2.py bench') + 'The lights stay dark. Your settings are kept.')
      + step('11.3', 'Unplug it from the computer. Plug it into the <b>charger that you’ll really use,</b> and open the bench test over Wi-Fi.', more=typed('python3 tools/v2.py bench --wifi', 'status') + 'It shows the voltage and the reason for the last restart. To stop a run at any time, press Enter, or pull the plug.', again=[(f.CHARGER, 'charger')]), stage=11, skip='No flowers? Do only 11.1.')
 Page(step('11.4', '<b>Test the fuse.</b> Type both lines, and watch for one minute. Don’t touch the fuse.', more=typed('fuse', 'yes'))
@@ -273,7 +282,7 @@ Page(step('11.4', '<b>Test the fuse.</b> Type both lines, and watch for one minu
      + check('The voltage never falls below <b>4.75 V.</b>', '<code>status</code> said 5 GHz.', title='Pass', wrong='use a better charger or a shorter cable, and test again.')
      + info('<b>No oscilloscope?</b> A makerspace or a repair café may help. Until this check is done, don’t leave Clover running alone.'), stage=11, skip='No flowers? Skip it.', kind='tight')
 Page(step('11.6', 'Put the normal program back. Unplug the charger, connect the computer, and type:', more=typed('python3 tools/v2.py upload', 'python3 tools/v2.py monitor', 'status') + '<b>Without --erase.</b> The first line of the answer begins with Clover 2.')
-     + step('11.7', '<b>Dark start.</b> Plug the charger in 20 times, five seconds apart. Watch the lights.')
+     + step('11.7', '<b>Dark start.</b> Pull out the computer’s cable. Plug the charger in 20 times, five seconds apart. Watch the lights.')
      + check('No flash, not even a short one.', 'The normal program is back on.', 'The charger is out of the wall.', wrong='check links d, e and f, and the 10 kΩ resistor.')
      + unproven('Nobody has done any of these checks yet. They were only tried on a computer. If yours pass or fail, please report it.'), stage=11, skip='No flowers? Skip it.')
 
@@ -283,11 +292,12 @@ rest = lambda *without: [x for x in ORDER if x not in without]
 LOW = dict(scale=1.42, window=(4, 26, 5, 172, 82))         # what each picture shows: the lower half, the middle, the top, all
 MIDDLE = dict(scale=1.42, window=(0, 72, 5, 172, 82))
 HIGH = dict(scale=1.42, window=(0, 104, 5, 172, 82))
-ALLOF = dict(height=94)
+ALLOF = dict(height=82)
+KEYS = dict(scale=1.2, window=(0, 82, 8, 160, 78))
 Page(start(12, 'The board, the sensors and the lights go into the base as one piece, with their wires on.', ('driver', 'pen'))
-     + step('12.1', f'Hold the <b>empty</b> base on the wall, where Clover will hang. Mark its two screw holes.', '<div class="middle">' + K.wall_marks().svg(width=58) + '</div>', parts=[f.P_BASE],
+     + step('12.1', f'Hold the <b>empty</b> base on the wall, where Clover will hang. Mark its two screw holes.', '<div class="middle">' + K.wall_marks().svg(width=50) + '</div>', parts=[f.P_BASE],
             more='One is straight above the other. Take the base away. Page <!--place--> says where Clover may hang. Don’t drill through the base, or near cables and pipes.')
-     + step('12.2', 'Lay the base on the table. Lay everything on it, loosely, as here.', S.on_base(new=ORDER, up=38, width=None, height=92), more='Don’t tighten anything yet. The raised word BOOT is towards you.'), stage=12, skip='No housing? Skip it.', kind='tight')
+     + step('12.2', 'Lay the base on the table. Lay everything on it, loosely, as here.', S.on_base(new=ORDER, up=38, width=None, height=74), more='Don’t tighten anything yet. The raised word BOOT is towards you.'), stage=12, skip='No housing? Skip it.', kind='tight')
 Page(step('12.3', '<b>Extra: clock.</b> Slide the coin cell into its holder, + side in sight. Turn the clock so that the cell faces the base. Drive in two screws.', S.on_base(old=rest('clock'), new=['clock'], screwing=['clock'], **LOW), parts=[f.CELL, (f.M2, f.SCREWS['Clock'])], more='Snug is enough. <b>Lock spare coin cells away from children.</b>')
      + step('12.4', 'Screw down the <b>CO₂ sensor,</b> at the lower left. Put a printed washer under each screw head.', S.on_base(old=rest('co2'), new=['co2'], screwed=['clock'], screwing=['co2'], **LOW),
             parts=[(f.P_WASHER, 2), (f.M2, f.SCREWS['CO₂ sensor'])], more='Its white plug points up, to the board.'), stage=12, kind='tight')
@@ -306,11 +316,11 @@ Page(step('12.9', '<b>Antenna.</b> Lead its thin cable straight up, through the 
 stuck = antenna() + S.foam('slots', 'light', 'rings')
 Page(step('12.11', '<b>Black foam.</b> Close the two slots where wires pass through the panel. Cover the light sensor on every side but the left. Cover the wires at the Jewels.', S.on_base(old=ORDER, screwed=SCREWED, more_old=antenna(), more_new=S.foam('slots', 'light', 'rings'), width=None, **ALLOF),
           parts=[(f.FOAM, 'a little')], more='It keeps warm air away from the sensors below, and the flowers’ light away from the light sensor.')
-     + step('12.12', '<b>Boot key,</b> over the wires. Two screws at its top end.', S.on_base(old=ORDER, screwed=SCREWED, more_old=stuck, more_new=S.key(12), screwing=['key'], screw_up=26, **MIDDLE), parts=[f.P_KEY, (f.M2, f.SCREWS['Boot key'])],
+     + step('12.12', '<b>Boot key,</b> over the wires. Two screws at its top end.', S.on_base(old=ORDER, screwed=SCREWED, more_old=stuck, more_new=S.key(12), screwing=['key'], screw_up=26, **KEYS), parts=[f.P_KEY, (f.M2, f.SCREWS['Boot key'])],
             more='Push its lower end. You should feel the XIAO’s button click, and the key should spring back.'), stage=12, kind='tight')
 Page(step('12.13', '<b>Test everything now,</b> while you can reach it. Plug the cable of the computer into the XIAO from below, and open the monitor.', more=typed('i2c scan', 'sensors', 'lights test', 'lights off', 'wifi'))
-     + S.done_pic() + check('Every sensor answers.', 'Both flowers show all colors.', 'Press the Boot key once: both flowers light for 5 seconds.', 'The Wi-Fi signal is about as strong as in 11.1.', 'Everything lies flat, and no wire is under a screw.', 'It’s unplugged again.',
-             wrong='loosen the last part that you screwed down, and look for a pinched wire or a plug that isn’t fully in.')
+     + f'<div class="row"><div style="width:56mm">{S.done_pic()}</div><div class="grow">' + check('Every sensor answers.', 'Both flowers show all colors.', 'Press the Boot key once: both flowers light for 5 seconds.', 'The Wi-Fi signal is about as strong as in 11.1.', 'Everything lies flat, and no wire is under a screw.', 'It’s unplugged again.',
+             wrong='loosen the last part that you screwed down, and look for a pinched wire or a plug that isn’t fully in.') + '</div></div>'
      + info('<b>Weaker Wi-Fi than on the bench?</b> Look at the antenna’s small plug, and at whether its cable lies along the lights’ wires. A number closer to zero is stronger: −50 dBm is better than −70 dBm.')
      + unproven('Whether everything fits and stays put. The models have room for every part, and nobody has pushed real wires into the real plastic. The fuse has 2.6 mm of air around it. Whether that is enough when it gets hot isn’t measured.'), stage=12)
 
@@ -333,7 +343,7 @@ Page(start(14, 'Two screws hold the base. Everything stays unplugged from the wa
      + step('14.1', 'Drill at your two marks and put in the <b>anchors.</b> With a wooden stud behind a mark, you need no anchor there.', S.anchors(), more='Follow the pack for the size of the drill. Check for cables and pipes first.', parts=[(f.WALL_SCREW, 2)])
      + step('14.2', 'Push the <b>cable tie</b> through the hole beside the cable’s groove, teeth towards you, until its tip comes out on the other side.', S.tie_pic(), parts=[f.TIE], more='Don’t close it yet. If the tip of a small screw stands out at the back of the base, file it flat.'), stage=14, skip='No housing? Skip it.', kind='tight')
 Page(step('14.3', 'Screw the <b>base</b> to the wall with the two screws.', S.wall_screws(), more='The lower one sits where the plug goes, so do this before the cable. Hold the antenna’s cable aside at the upper one. Use a hand screwdriver for the last turns.')
-     + step('14.4', 'Push the <b>cable</b> up into the XIAO, lay it in its groove, and close the tie. Cut off the tie’s end.', S.on_wall(['wall', 'base'], ['cable', 'tie'], height=92), more='Pull gently: the plug must not move. The charger isn’t in the wall socket yet.'), stage=14, kind='tight')
+     + step('14.4', 'Push the <b>cable</b> up into the XIAO, lay it in its groove, and close the tie. Cut off the tie’s end.', S.on_wall(['wall', 'base'], ['cable', 'tie'], height=86), more='Pull gently: the plug must not move. The charger isn’t in the wall socket yet.'), stage=14, kind='tight')
 Page(step('14.5', 'Hook the <b>arch</b> over the top of the base, press it flat, and slide it up until it <b>clicks.</b>', S.wall_arch())
      + step('14.6', 'Hold the <b>planter</b> just below its place, press it flat and slide it up. Keep a hand under it, and tighten its screw from below.', S.wall_planter(), more='Stop when it’s snug. <b>It keeps the coin cell away from children.</b> Check it now and then.'), stage=14, kind='tight')
 Page(step('14.7', 'Lay the cable in its <b>cord cover,</b> all the way down to the socket. Plug the charger into the wall.', '<div class="middle">' + K.cot_room().svg() + '</div>', parts=[f.COVER], more='Any cable that a child can reach has to be covered.')

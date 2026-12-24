@@ -124,6 +124,10 @@ pre span { color: #ffcda0 }
 .help td:first-child { width: 48mm; font-weight: 750 } .help { font-size: 11.4pt } .help td { vertical-align: top }
 .smaller .shots { gap: 12mm } .smaller .shots figure { flex-basis: 47mm } .smaller .shots figcaption { font-size: 10.8pt }
 .step .top { min-height: 11mm; align-items: flex-start }
-.tools-strip { gap: 2mm 4.6mm; font-size: 10.4pt }
+.tools-strip { gap: 2mm 3.4mm; font-size: 9.8pt } .tools-strip div { gap: 1mm; white-space: nowrap }
 .ways .card svg { max-width: 100%; height: auto }
 .final { column-fill: balance } .final h3 + .ticks { break-before: avoid }
+.step:not(:has(.pic)) { flex: 0 0 auto }
+.step .n { line-height: 1 } .step .top { min-height: 12mm }
+.body > svg { display: block; margin-left: auto; margin-right: auto }
+.pairs { align-items: start }

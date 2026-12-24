@@ -59,49 +59,34 @@ If another one is better, set `FIT`, `M2_HOLE` or `WINDOW` at the top of [enclos
 
 ![The parts, pulled apart, computer render](images/exploded.jpg)
 
-Build and test the electronics first, with the [wiring guide](../../docs/v2/wiring.md). You need:
+**The [building guide](../../docs/v2/Clover-building-guide.pdf) (PDF) has every step with a picture,** from testing the electronics to closing the housing on the wall. This is the short list, for looking things up.
 
-- 18 M2 × 6 mm self-tapping screws, with heads no wider than 4 mm
-- 2 #8 wall screws with pan heads, about 32 mm (1¼ in) long, and anchors if there is no stud
+- 18 M2 × 6 mm self-tapping screws, with heads no wider than 4 mm. They cut their own thread, straight into the plastic.
+- 2 #8 wall screws with pan heads, about 32 mm (1¼ in) long, and anchors if there is no stud. Their holes are 87.5 mm apart, one straight above the other.
 - 1 cable tie, up to 2.5 mm wide
 - black foam or tape
 
-**Mark the wall while the base is still empty.** Its two holes are 87.5 mm apart, one straight above the other. Take the base away before you drill.
-
-The small screws cut their own thread, straight into the plastic. Turn them slowly and stop when they are snug. To put one back, turn it backwards until it drops into its old thread, then tighten.
-
-**Base**
-
 ![The base with everything in it, and the numbers of the steps, computer render](images/inside.jpg)
 
-The board, sensors and lights go in as one piece, with their wires attached. Lay them on the base and lead the wires as in the picture before you tighten anything. The numbers are the steps. The clock and the air quality sensor are extras.
+The board, sensors and lights go in as one piece, with their wires attached. The numbers are the order. The clock and the air quality sensor are extras.
 
-1. **Clock.** Put the coin cell in its holder, + side showing. Turn the board so the cell faces the wall and the holes point down. Drive in its two screws.
-2. **CO₂ sensor,** at the lower left, with its white plug up. **Air quality sensor,** at the lower right, with its wires up. Put a printed washer under each of the three screw heads.
-3. **Light sensor,** on the left above the CO₂ sensor. The sensor looks to the left, out of the arch. The two screws go in the holes on its right. The cable goes in the upper socket.
-4. **Perfboard,** with the XIAO's jack pointing down. Four screws, one in each corner. The posts take boards with holes 2.0 to 2.4 mm from the edges. If a screw won't pass through the board, widen that hole with a 2.5 mm drill.
-5. **Jewels.** Two screws each. The left one has the wires from the board. Keep the wires between the two just above the top wall screw's hole.
-6. **Antenna.** Its lead is barely long enough, so it goes straight up between the flowers, through the two slotted guides. Then stick the antenna to the raised pad with its writing upright, and the lead in a tight curve.
-7. **Wires.** The CO₂ and light sensor wires cross the top edge of the board, then go down its right side. The wires are a few centimetres too long. Fold the rest flat over the right half of the board, and curl the lights' own round the left Jewel, lower than its LEDs. **No wire may touch the yellow fuse** at the board's left.
-8. **Black foam.** Close the two slots where the CO₂ and air quality wires pass through the panel, so warm air stays away from the sensors. Cover the light sensor on every side but the left, and the wires where the arch's rings will cross them, so the flowers do not fool it.
-9. **Boot key,** last, over the wires. It is tinted in the picture and prints white. Two screws hold its top end. Push the pad below the panel: you should feel the XIAO's button click, and the pad should spring back.
-10. **Test everything on the bench now,** while it is all in reach. Then unplug it.
+| | Part | Screws | Where, and what to watch |
+| ---: | --- | ---: | --- |
+| 1 | Clock | 2 | The coin cell faces the wall, and the holes point down |
+| 2 | CO₂ sensor, air quality sensor | 2, 1 | Lower left, with its plug up, and lower right, with its wires up. A printed washer under each head. |
+| 3 | Light sensor | 2 | On the left. It looks out to the left. Screws in the holes on its right, cable in the upper socket. |
+| 4 | Perfboard | 4 | The jack points down. The posts take boards with holes 2.0 to 2.4 mm from the edges. |
+| 5 | Jewels | 4 | The left one has the wires from the board. The wires between them pass just above the top wall screw. |
+| 6 | Antenna | | Straight up through the two slotted guides, onto the raised pad |
+| 7 | Wires | | Flat over the right half of the board, and round the left Jewel, lower than its LEDs. **None may touch the yellow fuse.** |
+| 8 | Black foam | | In the two slots of the panel, round the light sensor on every side but the left, and where the arch's rings cross the wires |
+| 9 | Boot key | 2 | Over the wires. You should feel the XIAO's button click. |
+| | Planter | 1 | From below. **It locks the arch and the planter, and keeps the coin cell away from children.** |
 
-**Lights**
-
-1. Drop a petal mask into each ring in the arch. The small nick points down.
-2. Squeeze a liner ring and push it in behind the mask, with its slit down. It springs open and holds the mask.
-
-**On the wall**
-
-1. Push the cable tie, teeth towards you, into the hole beside the cable's saddle until its tip comes out on the other side. If the tip of a screw stands out at the back of the base, file it flat.
-2. Screw the base to the wall. The lower screw sits behind the plug, so do this first. Hold the antenna's lead aside at the top one.
-3. Plug the cable up into the XIAO, lay it in its saddle, tighten the tie and cut off its end. Pull gently: the plug must not move. Keep the cable in a cover along the wall.
-4. Hook the arch over the top edge of the base, press it flat and slide it up until it clicks. Two springs in the edges of the base hold it there. **If a light press isn't enough, don't force it.** A ring is on a wire.
-5. Turn the last M2 screw into the round hole in the planter's floor until it holds itself. Hold the planter 2 mm low, press it flat and slide it up. It doesn't click, so keep a hand under it.
-6. Tighten that screw. **It locks the arch and the planter, and keeps the coin cell away from children.** Stop when it is snug, and check it now and then.
-
-To open it, loosen that screw until the planter slides down. The screw should stay in the planter. The arch comes off with a firm pull, 2 mm down and then towards you. Unplug Clover before you touch what is under it.
+- **Masks and liners:** the mask's nick and the liner's slit point down.
+- **On the wall,** the base goes up before the cable, because the lower screw sits behind the plug. The cable tie goes in before that.
+- **The arch** goes on 2 mm low and slides up until it clicks. **If a light press isn't enough, don't force it.** A ring is on a wire.
+- **To open it,** unplug it, loosen the screw below until the planter slides down, and pull the arch 2 mm down and then towards you.
 
 **The Boot button**
 

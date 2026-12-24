@@ -158,7 +158,7 @@ def lines():
     out += ['Wires', *(' | '.join(map(str, w)) for w in wires())]
     out += ['Must not beep', *(f'{run} | {harm}' for run, harm in wiring.BRIDGES)]
     out += ['Pin map', *(' | '.join(plain(c) for c in r) for r in PINS)]
-    out += ['Tables', *(' | '.join(plain(c) for c in r) for h in ("| Sensor | Prepare", "| From | To | Wire", "| Red probe on", "   | Between", "| Address") for r in rows_after(h))]
+    out += ['Tables', *(' | '.join(plain(c) for c in r) for h in ("| Sensor | Prepare", "| From | To | Wire", "| Red probe on", "| Between", "| Address") for r in rows_after(h))]
     out += ['Checks', *(' | '.join(plain(c) for c in r) for r in CHECKS)]
     out += ['Housing', *(f'{k} | {v}' for k, v in {
         'size': (e.W, e.H, e.D), 'wall screws apart': e.TOP_SCREW[1] - e.LOW_SCREW[1], 'fit test': (e.M2_HOLE, e.WINDOW, e.FIT)}.items())]

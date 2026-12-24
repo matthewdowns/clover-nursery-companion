@@ -144,7 +144,8 @@ def tick():
 
 
 def md(text):
-    """A cell of the sources' markdown as HTML."""
+    """A cell of the sources' markdown as HTML, in this guide's spelling. Commands stay as they are."""
+    text = '`'.join(re.sub('olour', 'olor', one) if i % 2 == 0 else one for i, one in enumerate(text.split('`')))
     text = escape(text, quote=False)
     text = re.sub(r'\[([^]]*)\]\((http[^)]*)\)', r'<a href="\2">\1</a>', text)
     text = re.sub(r'\[([^]]*)\]\([^)]*\)', r'\1', text)

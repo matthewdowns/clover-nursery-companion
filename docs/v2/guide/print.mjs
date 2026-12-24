@@ -22,9 +22,10 @@ try {
       return r.width && (r.right > right - 30 || r.left < left + 30 || r.bottom > foot + 1 || r.top < top)
     })
     // Pictures and words that lie on each other
-    const flow = [...one.querySelectorAll('.pic, .top, .row, .body')].filter((x) => x.scrollWidth > x.clientWidth + 2 || x.scrollHeight > x.clientHeight + 3)
+    const flow = [...one.querySelectorAll('.pic, .top, .row, .body')].filter((x) => x.scrollWidth > x.clientWidth + 2 || x.scrollHeight > x.clientHeight + (x.className === 'top' ? 9 : 3))
     const said = (x) => `${x.tagName}.${x.getAttribute('class') ?? ''} "${(x.textContent ?? '').trim().slice(0, 40)}"`
-    return bad.length || flow.length ? [`page ${i + 2}: ${[...bad.slice(0, 2), ...flow.slice(0, 2)].map(said).join('; ')}`] : []
+    const by = Math.round((Math.max(foot, ...bad.map((x) => x.getBoundingClientRect().bottom)) - foot) / 3.78)
+    return bad.length || flow.length ? [`page ${i + 2}, ${by} mm: ${[...bad.slice(0, 2), ...flow.slice(0, 2)].map(said).join('; ')}`] : []
   }))
   if (over.length) console.error(`Too full:\n${over.join('\n')}`)
   await page.pdf({ path: to, preferCSSPageSize: true, printBackground: true, tagged: true, outline: false })

@@ -180,7 +180,7 @@ def lift_xiao():
 def board_back(parts):
     """The board turned over like a page: its back faces up."""
     pieces = [(perfboard(), PLAIN)] + [piece for one in parts for piece in on_board(one)]
-    return draw(styled(moved(pieces, turn=(0, 180, 0)), OLD), TABLE, width=92).svg()
+    return draw(styled(moved(pieces, turn=(0, 180, 0)), OLD), TABLE, width=72).svg()
 
 
 def xiao_ways():
@@ -202,7 +202,7 @@ def xiao_ways():
 
 def done_pic():
     order = list(FULL)
-    return '<div class="middle">' + on_base(old=order, screwed=[k for k in SEATS if k != 'key'], more_old=antenna() + foam('slots', 'light', 'rings') + key(), view=TOP, width=74).svg() + '</div>'
+    return '<div class="middle">' + on_base(old=order, screwed=[k for k in SEATS if k != 'key'], more_old=antenna() + foam('slots', 'light', 'rings') + key(), view=TOP, width=54).svg() + '</div>'
 
 
 def over(pieces, z=0.0):
@@ -270,7 +270,7 @@ def tie_pic():
 
 def wall_screws():
     new = [(things.wall_screw().rotate((0, 90, 0)).translate((x, y, 40)), DARK) for x, y in (e.LOW_SCREW, e.TOP_SCREW)]
-    d = on_wall(['wall', 'base'], [], extra_new=new, height=92)
+    d = on_wall(['wall', 'base'], [], extra_new=new, height=88)
     for x, y in (e.LOW_SCREW, e.TOP_SCREW):
         d.path([d.at(x, y, 8), d.at(x, y, 3)], INK, .3, dash='1 1')
         d.arrow(d.at(x + 9, y, 40), d.at(x + 9, y, 14), width=1.5)
@@ -278,32 +278,17 @@ def wall_screws():
 
 
 def wall_arch():
-    d = on_wall(['wall', 'base', 'cable', 'tie'], extra_new=skin('arch', 0, -10, 26), height=94)
+    d = on_wall(['wall', 'base', 'cable', 'tie'], extra_new=skin('arch', 0, -10, 26), height=90)
     d.arrow(d.at(56, 60, 26), d.at(56, 60, 4), width=1.6)
     d.arrow(d.at(-56, 60, 26), d.at(-56, 88, 26), width=1.6)
     return d
 
 
 def wall_planter():
-    d = on_wall(['wall', 'base', 'cable', 'tie', 'arch'], extra_new=skin('planter', 0, -9, 26), height=94)
+    d = on_wall(['wall', 'base', 'cable', 'tie', 'arch'], extra_new=skin('planter', 0, -9, 26), height=90)
     d.arrow(d.at(56, 16, 30), d.at(56, 16, 6), width=1.6)
     d.arrow(d.at(-56, 6, 26), d.at(-56, 34, 26), width=1.6)
     return d
-
-
-def cap_ways():
-    """The 100 µF capacitor, the right way round and the wrong way."""
-    from sketches import bad, good
-    out = []
-    x = sum(hole(h)[0] for h in ('N9', 'O9')) / 2
-    for k, words in enumerate(('<b>Right.</b> The stripe is on the right, over O9.', '<b>Wrong.</b> The stripe is on the left. It can burst.')):
-        one = on_board('100 uF')
-        if k:
-            one = [(solid.mirror((1, 0, 0)).translate((2 * x, 0, 0)), style) for solid, style in one]
-        d = draw([*styled([(perfboard(), PLAIN)] + on_board('74AHCT14'), OLD), *styled(one, NEW)], TABLE, scale=1.5, window=(16, 62, FACE, 84, 52))
-        (good if k == 0 else bad)(d, 6, 6, 4)
-        out.append(f'<div class="grow">{d.svg()}<p class="small">{words}</p></div>')
-    return '<div class="row two">' + ''.join(out) + '</div>'
 
 
 def boot_pic():

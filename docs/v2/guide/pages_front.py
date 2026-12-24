@@ -39,7 +39,7 @@ Page(f'''<h1>Where Clover goes</h1>
 
 # ------------------------------------------------------------------ how to read it
 legend = [
-    (S.board(['headers', '100k'], ['100 uF'], width=56).svg(), '<b>Orange with a thick edge</b> is new in this step. <b>Grey</b> was there before. The arrow shows which way it goes.'),
+    (S.board(['headers', '100k'], ['100 uF'], width=56).svg(), '<b>Orange with a thick edge</b> is new in this step. <b>Gray</b> was there before. The arrow shows which way it goes.'),
     (need((f.C100N, 1)), 'The box in the corner says which <b>parts</b> the step takes, and how many. The number in the black circle is the part’s number in the list on the next pages.'),
     ('<span class="hole" style="font-size:22pt">E1</span>', 'A letter with a number is a <b>hole on the perfboard</b>: column E, row 1.'),
     (f'<div class="wires"><span class="id">5</span> <span class="id link">b</span></div>', 'A number in a square is an insulated <b>wire</b>, 1 to 16. A letter in a circle is a <b>link</b>, a short piece of bare wire. Part numbers start at 21, so they can’t be mixed up.'),
@@ -132,7 +132,7 @@ TOOL = [('iron', 'solder', 'cutters', 'strippers'), ('goggles', 'meter', 'pen', 
 flat = [t for r in TOOL for t in r]
 Page(f'''<h1>Tools</h1>
 <div class="cards tools" style="grid-template-columns:repeat(4,1fr)">{''.join(f'<div class="card"><div class="middle art">{things.icon(t, 36, 25)}</div><h3>{things.TOOLS[t][1]}</h3><p>{things.TOOLS[t][2]}</p></div>' for t in flat)}
-<div class="card wide"><h3>Good to have</h3><p>A bright lamp, a ruler with millimeters, a heat-proof mat, tape to hold parts in place, and solder wick, a copper braid that soaks up solder. A flat file, if a wall screw’s tip comes out at the back.</p><p><b>To borrow:</b> an oscilloscope, for one check in stage 11.</p></div></div>
+<div class="card wide"><h3>Good to have</h3><p>A bright lamp, a ruler with millimeters, a heat-proof mat, tape to hold parts in place, and solder wick, a copper braid that soaks up solder. A flat file and a 2.5 mm drill bit, for stage 12 and 14, if something doesn’t fit.</p><p><b>To borrow:</b> an oscilloscope, for one check in stage 11.</p></div></div>
 {info('<b>The charger’s own cable doesn’t help at the computer.</b> The listed charger has its cable built in, so you need a second one for the computer. It has to carry data. Many cables only charge.')}''', title='What you need')
 
 # ------------------------------------------------------------------ skills
@@ -158,7 +158,7 @@ Page(f'''<h1>Find a hole on the perfboard</h1>
 <div class="row mid"><div>{K.count_front(at('XIAO', '5V')).svg(width=104)}</div><div class="grow"><p>There are 20 columns, <b>A to T,</b> and 14 rows, <b>1 to 14.</b></p><p>To find <b>{at('XIAO', '5V')}</b> on the front: start at the bottom left corner. Count five columns to the right: A, B, C, D, <b>E.</b> Stay in the bottom row, <b>1.</b></p></div></div>
 <h2>On the back, everything is the other way round</h2>
 <p>Turn the board over <b>like a page of a book,</b> so that the bottom edge stays at the bottom. Now column A is on the <b>right.</b> It’s the same hole with the same name.</p>
-<div class="row space">{a.svg(width=82)}{b.svg(width=82)}</div>
+<div class="row space">{a.svg(width=78)}{b.svg(width=78)}</div>
 {warn('Ignore what is printed on the back', 'The letters printed there run the other way: column A is printed T. The printed row numbers sit between two rows, and one may be wrong. So count up from the bottom row, and trust the marks that you make in stage 3.')}''', title='Skills', kind='tight')
 
 j = K.joint_steps()

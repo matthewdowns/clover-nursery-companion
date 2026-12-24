@@ -35,18 +35,17 @@ Page(f'''<h1>The Boot key</h1>
 names = {f.plain(r[0]): r for r in f.CHECKS}
 later = [names[k] for k in ('Wi-Fi', 'Temperature', 'CO₂', 'Light sensor')]
 Page(f'''<h1>Checks for the first days</h1>
-<p>Clover has to show that it can be trusted. These four need time, or the place where it hangs.</p>
 {rows(('', 'What', 'How', 'Pass'), [('<span class="tick"></span>', *(md(c) for c in r)) for r in later])}
 {info('<b>To type a command now,</b> the computer needs its own cable in the XIAO, as under Rescue. The app shows most readings too.', '<b>CO₂:</b> on the wall, open the window wide and wait until the number stops falling.')}
 {warn('Until every check has passed', 'Unplug Clover when nobody is at home or awake. That includes the fuse, the charger and the one-hour test in stages 11 and 13.')}
-<h2>Every few months</h2>
-{ticks('The planter’s screw is tight.', 'The cable is covered all the way, and out of reach. Your baby reaches further each month.', 'The charger and the outside of Clover are no more than warm.', 'The app says that a backup was made. <b>Settings</b> shows it.')}
+<h3>Every few months</h3>
+{ticks('The planter’s screw is tight.', 'The cable is covered all the way, and out of reach. Your baby reaches further each month.', 'The charger and the outside of Clover are no more than warm.')}
 {unproven('How well the sensors read inside the housing, how long the key’s spring lasts, and how strong the Wi-Fi is on a real wall.')}''', title='After the build', kind='tight')
 
 # ------------------------------------------------------------------ trouble
 TROUBLE = f.table(f.SOURCE, '## If something is wrong')
 HOUSE = f.rows_in(f.HOUSING, '| You notice | Look for')
-nice = lambda t: md(t).replace('the rescue route above', 'the rescue route on page <!--rescue-->').replace('colours', 'colors')
+nice = lambda t: md(t).replace('the rescue route above', 'the rescue route on page <!--rescue-->')
 split = [r for r in TROUBLE if len(r[1]) < 700]
 Page('<h1>If something is wrong</h1><p><b>Unplug first, every time.</b> Then find what you see on the left. Names such as <b>A14</b> are holes on the main board. Words in <code>this type</code> are commands for the monitor, step 1.7.</p>'
      + rows(('What you see', 'Where to look'), [tuple(nice(c) for c in r) for r in split[:9]], 'help'), title='If something is wrong')

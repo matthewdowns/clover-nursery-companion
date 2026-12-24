@@ -70,6 +70,7 @@ Thumbs.db
 !hacs.json
 !custom_components/clover/**/*.json
 *.pdf
+!docs/v2/Clover-building-guide.pdf
 *.zip
 **/profile.local.json
 **/device.local.json

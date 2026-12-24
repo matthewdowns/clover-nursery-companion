@@ -1,0 +1,210 @@
+# Made by docs/v2/guide/guide.py. What the building guide was made from.
+pdf adb7a4bc164495828cdd703ca3e6946f733b8115375b315b7616c32d8744db56
+words 94165169bd5e6e3f91af8d697c6becafa8ee563b542f78c7b1dee104b1b28abd
+Parts
+21 | XIAO ESP32-C5 | 1 | 12.99 | https://www.amazon.com/dp/B0GWQ8K461, https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html
+22 | Perfboard | 1 | 2.50 | https://www.adafruit.com/product/4785
+23 | CO₂ sensor SEN0678 | 1 | 19.90 | https://www.amazon.com/dp/B0H33G1MPK, https://www.dfrobot.com/product-3098.html
+24 | NeoPixel Jewel, RGBW | 2 | 13.90 | https://www.adafruit.com/product/2858, https://www.adafruit.com/product/2859, https://www.adafruit.com/product/2860
+25 | Light sensor VEML7700 | 1 | 4.95 | https://www.adafruit.com/product/5378
+26 | STEMMA QT cable | 1 | 1.25 | https://www.adafruit.com/product/5384
+27 | 74AHCT14 chip | 1 | 0.95 | https://www.adafruit.com/product/3877
+28 | Resettable fuse XF025 | 1 | 8.93 | https://www.amazon.com/dp/B093LBTGL6
+29 | Resistor 330 Ω | 1 | 3.20 | https://www.adafruit.com/product/2781, https://www.adafruit.com/product/2784, https://www.adafruit.com/product/2786, https://www.adafruit.com/product/2787
+30 | Resistor 10 kΩ | 1 | 3.20 | https://www.adafruit.com/product/2781, https://www.adafruit.com/product/2784, https://www.adafruit.com/product/2786, https://www.adafruit.com/product/2787
+31 | Resistor 47 kΩ | 1 | 3.20 | https://www.adafruit.com/product/2781, https://www.adafruit.com/product/2784, https://www.adafruit.com/product/2786, https://www.adafruit.com/product/2787
+32 | Resistor 100 kΩ | 1 | 3.20 | https://www.adafruit.com/product/2781, https://www.adafruit.com/product/2784, https://www.adafruit.com/product/2786, https://www.adafruit.com/product/2787
+33 | Capacitor 100 nF | 2 | 3.90 | https://www.adafruit.com/product/753, https://www.adafruit.com/product/2193
+34 | Capacitor 100 µF | 1 | 3.90 | https://www.adafruit.com/product/753, https://www.adafruit.com/product/2193
+35 | Orange wire | 1 | 3.80 | https://www.adafruit.com/product/1883, https://www.adafruit.com/product/1881, https://www.adafruit.com/product/1882, https://www.adafruit.com/product/1878
+36 | Black wire | 1 | 3.80 | https://www.adafruit.com/product/1883, https://www.adafruit.com/product/1881, https://www.adafruit.com/product/1882, https://www.adafruit.com/product/1878
+37 | White wire | 1 | 3.80 | https://www.adafruit.com/product/1883, https://www.adafruit.com/product/1881, https://www.adafruit.com/product/1882, https://www.adafruit.com/product/1878
+38 | Blue wire | 1 | 3.80 | https://www.adafruit.com/product/1883, https://www.adafruit.com/product/1881, https://www.adafruit.com/product/1882, https://www.adafruit.com/product/1878
+39 | USB-C charger and cable | 1 | 8.74 | https://www.adafruit.com/product/4298
+41 | Screw M2 × 6 mm | 15 | 5.89 | https://www.amazon.com/dp/B0FJDKDFL6
+42 | Wall screw #8 | 2 | 3.00 | 
+43 | Cable tie | 1 | 3.00 | 
+44 | Black foam or tape | 1 | 3.00 | 
+45 | Cord cover | 1 | 8.99 | https://www.amazon.com/dp/B07D8WVJWF
+46 | PETG filament, white | 1 | 12.34 | https://www.amazon.com/dp/B0BZCXYF8G
+61 | Air quality sensor GY-SGP41 | 1 | 15.99 | https://www.amazon.com/dp/B0FR98V8YT
+62 | Clock DFR0641 | 1 | 6.90 | https://www.dfrobot.com/product-1991.html
+63 | Coin cell CR1220 | 1 | 0.95 | https://www.adafruit.com/product/380
+64 | NFC sticker | 1 | 2.95 | https://www.adafruit.com/product/4032
+51 | Base | 1 | printed
+52 | Boot key | 1 | printed
+53 | Washer | 3 | printed
+54 | Arch | 1 | printed
+55 | Planter | 1 | printed
+56 | Liner ring | 2 | printed
+57 | Petal mask | 2 | printed
+Screws
+Perfboard | 4
+Light sensor | 2
+CO₂ sensor | 2
+Jewels | 4
+Boot key | 2
+Planter, from below | 1
+Air quality sensor | 1
+Clock | 2
+All | 18 | without the extras 15
+Prices
+Base | $115.23 | $122.23 | $97.35
+Full | $134.07 | $148.07 | $123.19
+1. The XIAO | 12.99 | 12.99
+2. CO₂, temperature and humidity: the sensor, the perfboard, wire, resistors and capacitors | 33.30 | 46.29
+3. The room light sensor and its cable | 6.20 | 52.49
+4. The flowers: two Jewels, their chip and the fuses | 23.78 | 76.27
+5. The housing: filament, screws and the cord cover | 30.22 | 106.49
+6. A charger, if you don't have one | 8.74 | 115.23
+Holes
+A1 | Fuse | either leg | 5V_LIGHTS
+A9 | 10k | either leg | GND
+A12 | Lights | GND | GND
+A13 | Lights | data | LIGHT_DATA
+A14 | Lights | 5 V | 5V_LIGHTS
+C1 | Fuse | either leg | 5V
+C11 | 100 nF | either leg | GND
+C13 | 100 nF | either leg | 5V_LIGHTS
+E1 | XIAO | 5V | 5V
+E2 | XIAO | GND | GND
+E3 | XIAO | 3V3 | 3V3
+E4 | XIAO | D10 | no wire
+E5 | XIAO | D9 | no wire
+E6 | XIAO | D8 | no wire
+E7 | XIAO | D7 | DATA_IN
+E9 | 10k | either leg | DATA_IN
+E10 | 74AHCT14 | 1 | DATA_IN
+E13 | 74AHCT14 | 14 | 5V_LIGHTS
+F10 | 74AHCT14 | 2 | DATA_MID
+F13 | 74AHCT14 | 13 | 5V_LIGHTS
+G10 | 74AHCT14 | 3 | DATA_MID
+G13 | 74AHCT14 | 12 | SPARE_A
+H9 | 330 | either leg | DATA_5V
+H10 | 74AHCT14 | 4 | DATA_5V
+H13 | 74AHCT14 | 11 | SPARE_A
+I10 | 74AHCT14 | 5 | DATA_5V
+I13 | 74AHCT14 | 10 | SPARE_B
+J10 | 74AHCT14 | 6 | no wire
+J13 | 74AHCT14 | 9 | SPARE_B
+K1 | XIAO | D0 | SENSE
+K2 | XIAO | D1 | no wire
+K3 | XIAO | D2 | no wire
+K4 | XIAO | D3 | no wire
+K5 | XIAO | D4 | SDA
+K6 | XIAO | D5 | SCL
+K7 | XIAO | D6 | no wire
+K10 | 74AHCT14 | 7 | GND
+K13 | 74AHCT14 | 8 | no wire
+L1 | 100k | either leg | SENSE
+L2 | 47k | either leg | SENSE
+L3 | 100 nF, small | either leg | SENSE
+L9 | 330 | either leg | LIGHT_DATA
+N3 | 100 nF, small | either leg | GND
+N9 | 100 uF | long leg, + | 5V_LIGHTS
+O9 | 100 uF | striped side, - | GND
+P1 | 100k | either leg | 5V
+Q2 | 47k | either leg | GND
+Q4 | CO₂ | 3V3 | 3V3
+Q5 | CO₂ | SDA | SDA
+Q6 | CO₂ | SCL | SCL
+Q7 | CO₂ | GND | GND
+R4 | Light | 3V3 | 3V3
+R5 | Light | SDA | SDA
+R6 | Light | SCL | SCL
+R7 | Light | GND | GND
+S4 | Air | 3V3 | 3V3
+S5 | Air | SDA | SDA
+S6 | Air | SCL | SCL
+S7 | Air | GND | GND
+T4 | Clock | 3V3 | 3V3
+T5 | Clock | SDA | SDA
+T6 | Clock | SCL | SCL
+T7 | Clock | GND | GND
+Links
+a | E1 C1 | step 1
+b | C13 E13 F13 | step 1
+c | K1 L1 L2 L3 | step 2
+d | E7 E9 E10 | step 2
+e | F10 G10 | step 2
+f | H9 H10 I10 | step 2
+g | G13 H13 | step 2
+h | I13 J13 | step 2
+i | Q4 R4 S4 T4 | step 2
+j | Q5 R5 S5 T5 | step 2
+k | Q6 R6 S6 T6 | step 2
+l | Q7 R7 S7 T7 | step 2
+Wires
+1 | E1 | P1 | Orange | 45 | 5 V from the XIAO
+2 | A1 | C13 | Orange | 55 | 5 V after the fuse
+3 | C13 | A14 | Orange | 25 | 5 V after the fuse
+4 | E13 | N9 | Orange | 50 | 5 V after the fuse
+5 | E2 | A9 | Black | 45 | Ground
+6 | A9 | A12 | Black | 25 | Ground
+7 | A9 | C11 | Black | 30 | Ground
+8 | C11 | K10 | Black | 40 | Ground
+9 | K10 | O9 | Black | 30 | Ground
+10 | E2 | Q2 | Black | 50 | Ground
+11 | Q2 | N3 | Black | 30 | Ground
+12 | Q2 | Q7 | Black | 30 | Ground
+13 | E3 | Q4 | White | 50 | 3.3 V
+14 | K5 | Q5 | Blue | 35 | SDA
+15 | K6 | Q6 | Blue | 35 | SCL
+16 | L9 | A13 | Blue | 55 | Light data, to the lights
+Must not beep
+E1-E2 E2-E3 | The charger or the 3.3 V is shorted
+E1-E3 | 5 V destroys the XIAO and the sensors
+E10-F10 | 5 V reaches XIAO pin D7 and can destroy it
+N9-O9 | The lights' 5 V is shorted
+F13-G13 G10-H10 H13-I13 I10-J10 J10-K10 J13-K13 | The chip overheats
+A12-A13 A13-A14 | The lights stay dark
+Q4-Q5 Q5-Q6 Q6-Q7 | No sensor answers
+Pin map
+D0 | GPIO1 | K1 | Supply sense: 100 kΩ from the 5V pin, 47 kΩ to ground. About 1.6 V.
+D1 | GPIO0 | K2 | Free
+D2 | GPIO25 | K3 | Leave unused. The chip reads it as it starts.
+D3 | GPIO7 | K4 | Leave unused. The chip reads it as it starts.
+D4 | GPIO23 | K5 | SDA, for every sensor
+D5 | GPIO24 | K6 | SCL, for every sensor
+D6 | GPIO11 | K7 | Leave unused. It carries the start-up log.
+D7 | GPIO12 | E7 | Light data, through the buffer and 330 Ω
+D8, D9, D10 | GPIO8, 9, 10 | E6, E5, E4 | Free
+Boot button | GPIO28 | - | The service button, already on the XIAO
+Tables
+CO₂, SEN0678 | Leave both small switches off. Cut the four black sockets off its cable and keep the white plug. | red | green | blue | black | 180 mm, with the plug
+Light, 5378 | Cut the QT cable, and keep one plug | red | blue | yellow | black | 150 mm, with the plug
+Air, GY-SGP41 | Solder wires straight to the board. Its holes are marked on the chip's side: VIN, GND, SCL, SDA. | white, to VIN | blue | blue | black | 90 mm
+Clock, DFR0641 | Solder wires straight to the board. Don't fit its header. The first four holes are VCC, GND, SCL, SDA. | white, to VCC | blue | blue | black | 90 mm
+Hole A14, 5 V | Left Jewel PWR | Orange | 80 mm
+Hole A13, data | Left Jewel IN | Blue | 80 mm
+Hole A12, ground | Left Jewel GND | Black | 80 mm
+Left Jewel PWR | Right Jewel PWR | Orange | 60 mm
+Left Jewel OUT | Right Jewel IN | Blue | 60 mm
+Left Jewel GND | Right Jewel GND | Black | 60 mm
+E1, the XIAO's 5 V | 4.75 to 5.5 V
+A14, after the fuse | the same, or a hair less
+E3 | about 3.3 V
+K1, supply sense | about 1.6 V
+A13, light data | near 0 V
+A1 and C1, the fuse | about 1 to 3 Ω
+E7 and E2 | about 10 kΩ
+H9 and L9 | the resistor you used, 220 to 470 Ω
+E1 and K1 | about 100 kΩ after a minute. It climbs while the 100 µF capacitor fills.
+K1 and E2 | about 47 kΩ after a minute, the same way
+0x64 | CO₂. Its temperature sensor has no address of its own here.
+0x10 | Light
+0x59 | Air quality
+0x68 | Clock
+Checks
+Fuse | Bench test on the wall charger, board on the bench: fuse, then yes. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, cap lights them again.
+Supply at full load | Bench test on the wall charger: band 5, open the console again, then supply and yes. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below 4.75 V. status said 5 GHz, and the Wi-Fi traffic never stopped.
+One hour at the cap | Bench test, in the finished housing, with the arch and the planter on: cap, then yes. Tape the probe where the outside feels warmest. | 45 °C or less after an hour, and no longer rising
+Dark start | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one
+Wi-Fi | Normal firmware: wifi, where Clover will hang, before and after it goes in the housing | About as strong as the bare board
+Temperature | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: Settings, *Room sensor*, *Temperature on another thermometer*.
+CO₂ | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm
+Light sensor | Normal firmware: sensors, in a dark and a lit room, with the flowers on and off | It can tell them apart, with the flowers on too
+Housing
+size | (96.0, 152.0, 19.0)
+wall screws apart | 87.5
+fit test | (1.7, 0.6, 0.25)

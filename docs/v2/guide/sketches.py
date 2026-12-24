@@ -275,6 +275,27 @@ def screw_in():
     return out
 
 
+def cap_ways(plus, minus):
+    """The capacitor from above, as it lies on the board: right, and turned round."""
+    out = []
+    for k, words in enumerate((f'<b>Right.</b> The stripe is over {minus}.', f'<b>Wrong.</b> The stripe is over {plus}. It can burst.')):
+        d = sheet(84, 50)
+        rect(d, 8, 3, 68, 44, '#fcfdf9', .3, 1.5, '#b9beb8')
+        for x, name in ((37, plus), (47, minus)):
+            d.path([(x, 11), (x, 19)], width=1.1)
+            circle(d, x, 11, 3.3, '#ffcda0', .45)
+            d.text(x, 12.3, name, 3.6, halo=False)
+        rect(d, 32, 18, 20, 26, '#ffe2c6', .55, 2)
+        rect(d, 47 if k == 0 else 32, 18, 5, 26, INK, .3, 1)
+        for i in range(3):
+            y = 23 + i * 8
+            d.path([(48.2 if k == 0 else 33.2, y), (50.8 if k == 0 else 35.8, y)], '#fff', .8)
+        d.note((49.5 if k == 0 else 34.5, 38), (58 if k == 0 else 26, 40), 'stripe', 4)
+        (good if k == 0 else bad)(d, 14, 10, 4)
+        out.append(f'<div class="grow">{d.svg()}<p>{words}</p></div>')
+    return '<div class="row two">' + ''.join(out) + '</div>'
+
+
 # ------------------------------------------------------------------ the room
 def little_clover(d, x, y, s=1.0, faint=False):
     """Clover from the front, s mm for each 10 mm."""
@@ -353,9 +374,9 @@ def wall_marks():
         d.path([(37, y - 4), (37, y + 4)], width=.4)
     d.path([(42, high), (55, high)], width=.25)
     d.path([(42, low), (55, low)], width=.25)
-    d.arrow((52, high + 9), (52, high + .5), width=.9, colour=INK)
-    d.arrow((52, low - 9), (52, low - .5), width=.9, colour=INK)
-    d.text(52, (low + high) / 2 + 1.5, f'{gap:g} mm', 4.6)
+    d.arrow((49, high + 9), (49, high + .5), width=.9, colour=INK)
+    d.arrow((49, low - 9), (49, low - .5), width=.9, colour=INK)
+    d.text(49.4, (low + high) / 2 + 1.5, f'{gap:g} mm', 4.4)
     return d
 
 
