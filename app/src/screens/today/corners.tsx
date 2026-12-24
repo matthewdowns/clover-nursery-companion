@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, clover, lit, local, night, now, said, say } from '../../state.ts'
+import { baby, back, clover, flowers, lit, local, night, now, said, say } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
@@ -17,9 +17,10 @@ const Words = ({ bold, rest, sign }: Corner & { sign?: ComponentChildren }) => <
 export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><Words {...baby.value} /></button>
 // Stuffy air can wait until the morning.
 const air = said(() => room(clover.state.value.now, now.value, local.value, night.value))
+// The flower has its place there as long as there are any on the wall, so nothing moves as they go on.
 export const Room = () => air.value && (
-  <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
-    <Words {...air.value} sign={lit.value && <Flower shape="round" />} />{lit.value && <span class="unseen">, {flowersOn}</span>}
+  <button class={lit.value ? 'room lit' : 'room'} aria-haspopup="dialog" onClick={() => open('room')}>
+    <Words {...air.value} sign={!!flowers.value.length && <Flower shape="round" />} />{lit.value && <span class="unseen">, {flowersOn}</span>}
   </button>
 )
 export const Corners = () => <header><Baby /><Room /></header>

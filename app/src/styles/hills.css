@@ -24,7 +24,6 @@
 }
 [data-look=hills] .today header { padding: calc(14px + var(--top)) 24px 0; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; transition: opacity var(--fade), visibility var(--fade); }
 [data-look=hills] .today header span { opacity: .86; }
-[data-look=hills] .baby b + span { white-space: nowrap; }
 [data-look=hills] .today header b { font-weight: 600; }
 [data-look=hills][data-time=night] .today header { opacity: 0; visibility: hidden; }
 [data-look=hills] .words { padding: 20px 24px 0; }

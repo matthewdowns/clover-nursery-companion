@@ -4,6 +4,8 @@
 .today header button { pointer-events: auto; text-align: left; }
 .today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
+.today header .baby b + span { white-space: nowrap; }
+.room:not(.lit) .flower { visibility: hidden; }
 .room .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
 .today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }

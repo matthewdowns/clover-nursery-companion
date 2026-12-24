@@ -160,7 +160,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 
 In Hills and Bloom, from top to bottom:
 
-1. **The header.** Left: "Wren", "11 weeks". It opens Us. Right: "71°", "Fresh". It opens Room. While the real flowers are on, a small lit flower stands beside it.
+1. **The header.** Left: "Wren", "11 weeks". It opens Us. Right: "71°", "Fresh". It opens Room. While the real flowers are on, a small lit flower stands beside it, where there's room.
 2. **The picture,** in all the space that's left.
 3. **The sentence,** over the sky in Hills and in the middle of the dial in Bloom.
 4. **The dock,** pinned to the bottom: the slot, the feed button, Diaper and Sleep, the tabs.
