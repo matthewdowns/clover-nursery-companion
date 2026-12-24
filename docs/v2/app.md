@@ -58,7 +58,7 @@ There are three places. Everything else is a sheet over one of them.
 
 Each phone picks one of three looks, and can change it at any time. They do the same things with the same words, some of them shorter in Blocks. Only the picture, the letters, the colours and the corners differ.
 
-![Hills, Bloom and Blocks at 5:20 in the afternoon](images/app-day.webp)
+![Hills, Bloom and Blocks at 2:10 in the afternoon](images/app-day.webp)
 
 | | Hills | Bloom | Blocks |
 | --- | --- | --- | --- |
