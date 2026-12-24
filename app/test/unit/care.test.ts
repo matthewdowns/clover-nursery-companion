@@ -72,12 +72,14 @@ const advice = (one: health.Told) => [one.lead, ...(one.signs ?? []).map((sign) 
 const sameEverywhere: Record<string, [sign: RegExp, todo: RegExp][]> = {
   US: [
     [/can’t be woken up/, /^Call 911 /],
-    [/hard to wake up/, /^Go to the emergency room /],
-    [/used to wake up to eat|doesn’t want to eat|unusually fast/, /call the doctor right away|^Also call right away/i],
+    [/hard to wake up/, /go to the emergency room/i],
+    [/used to wake up to eat|doesn’t want to eat|unusually fast|turn yellow|bleeds more than/, /call the doctor right away|^Also call right away/i],
+    [/yellow.* doesn’t finish feeds/, /go to the emergency room/i],
   ],
   GB: [
     [/can’t be woken up|hard to wake up/, /^Call 999 or go to A&E /],
-    [/used to wake up for feeds/, /ask for an urgent GP or midwife appointment, or call 111/i],
+    [/used to wake up for feeds|eyes look yellow|turn yellow later/, /ask for an urgent GP or midwife appointment, or call 111/i],
+    [/first 24 hours after|sleepier than normal/, /call 999 or go to A&E/i],
   ],
 }
 
@@ -174,10 +176,10 @@ test('what was logged that day comes with its number, and a kind nobody logged s
 })
 
 test('a baby born in the evening is still in their first 24 hours on day 1', () => {
-  const skin = (country: string, day: number) => plain(health.whatToExpect(country, day, { name: 'Wren', feeds: 'breast', early: false }).parts.find((part) => part.title === 'Skin')!.words)
-  for (const day of [0, 1]) assert.match(skin('GB', day), /^Yellow skin or eyes in the first 24 hours: call 999 or go to A&E\./)
+  const skin = (country: string, day: number) => plain(health.whatToExpect(country, day, { name: 'Wren', feeds: 'breast', early: false }).parts.find((part) => part.title.startsWith('Yellow skin'))!.words)
+  for (const day of [0, 1]) assert.match(skin('GB', day), /^If Wren’s skin or eyes turn yellow in the first 24 hours after the birth, call 999 or go to A&E\./)
   for (let day = 1; day <= health.lastFirstDay; day++) assert.match(skin('GB', day), /not feeding, call 999 or go to A&E\.$/)
-  for (const day of [0, 1, 2]) assert.match(skin('US', day), /call the doctor right away/i)
+  for (let day = 0; day <= health.lastFirstDay; day++) assert.match(skin('US', day), /^If Wren’s skin or eyes turn yellow.*, call the doctor right away\./)
 })
 
 test('a page that was checked long ago says so', () => {

@@ -51,7 +51,7 @@ const us = {
   feverBaby: aap('Fever and Your Baby', 'health-issues/conditions/fever/Pages/Fever-and-Your-Baby.aspx', '2026-12-23'),
   feverCall: aap('Fever: When to Call the Pediatrician', 'health-issues/conditions/fever/Pages/When-to-Call-the-Pediatrician.aspx', '2026-12-23'),
   newborn: checker('Newborn Illness', 'Newborn+Illness+-+How+to+Recognize', '2026-12-24'),
-  poison: site('US', 'Poison Control', 'https://www.poison.org/')('Need immediate assistance?', 'need-immediate-assistance', '2026-12-23'),
+  poison: site('US', 'Poison Control', 'https://www.poison.org/')('Get help for a poisoning', 'need-immediate-assistance', '2026-12-24'),
   poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-24'),
   poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-24'),
   poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-24'),
@@ -60,23 +60,24 @@ const us = {
   safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-24'),
   sleepPolicy: site('US', 'the American Academy of Pediatrics', 'https://doi.org/')('Sleep-Related Infant Deaths: Updated 2022 Recommendations', '10.1542/peds.2022-057990', '2026-12-23'),
   calming: aap('How to Calm a Fussy Baby', 'ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx', '2026-12-23'),
-  mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-23'),
-  enoughMilk: aap('How to Tell if Your Breastfed Baby is Getting Enough Milk', 'ages-stages/baby/breastfeeding/Pages/How-to-Tell-if-Baby-is-Getting-Enough-Milk.aspx', '2026-12-23'),
-  milkWarnings: aap('Warning Signs of Breastfeeding Problems', 'ages-stages/baby/breastfeeding/Pages/Warning-Signs-of-Breastfeeding-Problems.aspx', '2026-12-23'),
+  mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-24'),
+  enoughMilk: aap('How to Tell if Your Breastfed Baby is Getting Enough Milk', 'ages-stages/baby/breastfeeding/Pages/How-to-Tell-if-Baby-is-Getting-Enough-Milk.aspx', '2026-12-24'),
+  colostrum: aap('Colostrum: Your Baby’s First Meal', 'ages-stages/baby/breastfeeding/Pages/Colostrum-Your-Babys-First-Meal.aspx', '2026-12-24'),
+  milkWarnings: aap('Warning Signs of Breastfeeding Problems', 'ages-stages/baby/breastfeeding/Pages/Warning-Signs-of-Breastfeeding-Problems.aspx', '2026-12-24'),
   milkQuestions: checker('Breast-Feeding Questions', 'Breast-Feeding+Questions', '2026-12-24'),
   bottleQuestions: checker('Bottle-Feeding (Formula) Questions', 'Bottle-Feeding+(Formula)+Questions', '2026-12-24'),
   formulaAmount: aap('Amount and Schedule of Baby Formula Feedings', 'ages-stages/baby/formula-feeding/Pages/amount-and-schedule-of-formula-feedings.aspx', '2026-12-24'),
   breastOften: cdc('How Much and How Often to Breastfeed', 'breastfeeding/how-much-and-how-often.html', '2026-12-24'),
   formulaOften: cdc('How Much and How Often to Feed Infant Formula', 'formula-feeding/how-much-and-how-often.html', '2026-12-24'),
-  howMuch: aap('How Often and How Much Should Your Baby Eat?', 'ages-stages/baby/feeding-nutrition/Pages/how-often-and-how-much-should-your-baby-eat.aspx', '2026-12-23'),
+  howMuch: aap('How Often and How Much Should Your Baby Eat?', 'ages-stages/baby/feeding-nutrition/Pages/how-often-and-how-much-should-your-baby-eat.aspx', '2026-12-24'),
   firstDiapers: aap('Baby’s First Days: Bowel Movements & Urination', 'ages-stages/baby/Pages/babys-first-days-bowel-movements-and-urination.aspx', '2026-12-24'),
   firstWeek: aap('Your Newborn’s First Week', 'ages-stages/prenatal/delivery-beyond/Pages/Bringing-Baby-Home.aspx', '2026-12-24'),
   conditions: aap('11 Common Conditions in Newborns', 'ages-stages/baby/Pages/Common-Conditions-in-Newborns.aspx', '2026-12-24'),
   movement: aap('Movement Milestones: Birth to 3 Months', 'ages-stages/baby/Pages/Movement-Birth-to-Three-Months.aspx', '2026-12-24'),
-  jaundice: aap('Jaundice in Newborns', 'ages-stages/baby/Pages/jaundice.aspx', '2026-12-23'),
+  jaundice: aap('Jaundice in Newborns', 'ages-stages/baby/Pages/jaundice.aspx', '2026-12-24'),
   jaundiced: checker('Jaundiced Newborn', 'Jaundiced+Newborn', '2026-12-24'),
   cord: aap('Umbilical Cord Care in Newborns', 'ages-stages/baby/bathing-skin-care/Pages/Umbilical-Cord-Care.aspx', '2026-12-24'),
-  depression: site('US', 'the Office on Women’s Health', 'https://womenshealth.gov/')('Postpartum depression', 'mental-health/mental-health-conditions/postpartum-depression', '2026-12-23'),
+  depression: site('US', 'the Office on Women’s Health', 'https://womenshealth.gov/')('Postpartum depression', 'mental-health/mental-health-conditions/postpartum-depression', '2026-12-24'),
   psi: site('US', 'Postpartum Support International', 'https://postpartum.net/')('PSI HelpLine', 'get-help/psi-helpline/', '2026-12-23'),
   lifeline: site('US', 'the 988 Lifeline', 'https://988lifeline.org/')('988 Suicide & Crisis Lifeline', '', '2026-12-23'),
 }
@@ -93,21 +94,21 @@ const uk = {
   allergy: nhs('Anaphylaxis', 'conditions/anaphylaxis/', '2026-12-23'),
   safeSleep: nhs('Sudden infant death syndrome (SIDS)', 'baby/caring-for-a-newborn/sudden-infant-death-syndrome-sids/', '2026-12-23'),
   crying: nhs('Soothing a crying baby', 'baby/caring-for-a-newborn/soothing-a-crying-baby/', '2026-12-23'),
-  weight: nhs('Your baby’s weight and height', 'baby/babys-development/height-weight-and-reviews/baby-height-and-weight/', '2026-12-23'),
-  enoughMilk: nhs('Is my baby getting enough milk?', 'baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/', '2026-12-24'),
-  firstFeeds: nhs('Breastfeeding: the first few days', 'baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/', '2026-12-23'),
-  bottles: nhs('Bottle feeding advice', 'baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/', '2026-12-23'),
-  newborn: nhs('Getting to know your newborn', 'pregnancy/labour-and-birth/getting-to-know-your-newborn/', '2026-12-24'),
+  weight: nhs('Your baby’s weight and height', 'baby/babys-development/height-weight-and-reviews/baby-height-and-weight/', '2026-12-24'),
+  enoughMilk: nhs('Breastfeeding: is my baby getting enough milk?', 'baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/', '2026-12-24'),
+  firstFeeds: nhs('Breastfeeding: the first few days', 'baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/', '2026-12-24'),
+  bottles: nhs('Bottle feeding advice', 'baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/', '2026-12-24'),
+  newborn: nhs('Your newborn baby', 'pregnancy/labour-and-birth/getting-to-know-your-newborn/', '2026-12-24'),
   // Local pages of the NHS, for what the pages for everyone don't say about the first days
   rotherham: site('GB', 'the NHS', 'https://www.therotherhamft.nhs.uk/')('After you have had your baby (Rotherham)', 'patients-and-visitors/patient-information/after-you-have-had-your-baby', '2026-12-24'),
   cambridge: site('GB', 'the NHS', 'https://www.cuh.nhs.uk/')('Going home (Cambridge)', 'rosie-hospital/maternity/going-home/', '2026-12-24'),
   notts: site('GB', 'the NHS', 'https://notts.icb.nhs.uk/')('New baby: what’s normal and what’s not (Nottinghamshire)', 'your-services/childrens-health-and-wellbeing/concerned-your-newborn-baby-is-unwell-less-than-3-months/new-baby-whats-normal-and-whats-not/', '2026-12-24'),
-  bloodSpot: nhs('Newborn blood spot test', 'baby/newborn-screening/blood-spot-test/', '2026-12-23'),
-  mood: nhs('Postnatal depression', 'mental-health/conditions/postnatal-depression/', '2026-12-23'),
+  bloodSpot: nhs('Newborn blood spot test', 'baby/newborn-screening/blood-spot-test/', '2026-12-24'),
+  mood: nhs('Postnatal depression', 'mental-health/conditions/postnatal-depression/', '2026-12-24'),
   urgentMind: nhs('Where to get urgent help for mental health', 'nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', '2026-12-23'),
-  postnatal: site('GB', 'NICE', 'https://www.nice.org.uk/')('Postnatal care (NG194)', 'guidance/ng194/chapter/Recommendations', '2026-12-23'),
+  postnatal: site('GB', 'NICE', 'https://www.nice.org.uk/')('Postnatal care (NG194)', 'guidance/ng194/chapter/Recommendations', '2026-12-24'),
   outOfHours: site('GB', 'nidirect', 'https://www.nidirect.gov.uk/')('GP out of hours service', 'articles/gp-out-hours-service', '2026-12-23'),
-  samaritans: site('GB', 'Samaritans', 'https://www.samaritans.org/')('Contact Us', 'how-we-can-help/contact-samaritan/', '2026-12-23'),
+  samaritans: site('GB', 'Samaritans', 'https://www.samaritans.org/')('Contact a Samaritan', 'how-we-can-help/contact-samaritan/', '2026-12-24'),
 }
 
 const everywhere = {
@@ -434,10 +435,10 @@ export function hardNow(country: Country, name: string, two = false): Hard {
 
 // ---- The first two weeks ----
 
-export const earlyWeight = (country: Country): Told =>
+export const earlyWeight = (country: Country, name = ''): Told =>
   country === 'GB'
-    ? told('Babies often lose some weight at first. Your midwife or health visitor will tell you how it’s going.', [uk.weight])
-    : told('Babies often lose some weight at first. Your doctor will tell you how it’s going.', [us.enoughMilk])
+    ? told(`Babies often lose some weight in the first few days after the birth. ${upper(who(name))} will be weighed in the first 2 weeks to check that the weight is coming back. If it isn’t, a midwife or health visitor will help you.`, [uk.weight])
+    : told(`Babies often lose some weight in the first days after birth. At the first checkup, the doctor weighs ${who(name)} to see if ${who(name)} is getting enough milk.`, [us.enoughMilk])
 
 type About = 'milk' | 'waking' | 'diapers' | 'weight' | 'skin' | 'cord' | 'test' | 'you'
 interface Fact {
@@ -453,60 +454,60 @@ const wakingUs = (baby: string) =>
 const wakingUk = (baby: string) =>
   `In the first few days, some babies need to be woken for feeds. If ${baby} used to wake up for feeds and now has to be woken, ask for an urgent GP or midwife appointment, or call 111.`
 
-const factsUs = (baby: string): readonly Fact[] => [
-  { days: [0, 1], about: 'milk', way: 'breast', words: 'At the breast, about a teaspoon at each feed on the first day. Small and often: 8 to 12 feeds in 24 hours.', from: [us.jaundice, us.enoughMilk] },
-  { days: [2, 4], about: 'milk', way: 'breast', words: 'Breast milk comes in over these days. Keep offering, 8 to 12 times in 24 hours.', from: [us.milkQuestions, us.enoughMilk] },
-  { days: [5, 6], about: 'milk', way: 'breast', words: `If your milk hasn’t come in after 5 days, have ${baby} weighed right away. Otherwise it’s 8 to 12 feeds in 24 hours.`, from: [us.milkWarnings, us.enoughMilk] },
-  { days: [7, 14], about: 'milk', way: 'breast', words: 'At the breast, 8 to 12 feeds in 24 hours.', from: [us.enoughMilk] },
-  { days: [0, 1], about: 'milk', way: 'bottle', words: 'From a bottle, about half an ounce (15 ml) at each feed, every 2 to 3 hours.', from: [us.howMuch] },
-  { days: [2, 14], about: 'milk', way: 'bottle', words: 'From a bottle, usually 1 to 2 ounces (30 to 60 ml) at each feed, every 2 to 3 hours.', from: [us.howMuch] },
-  { days: [7, 14], about: 'milk', way: 'bottle', words: 'By the end of the first month, most babies take at least 3 or 4 ounces (90 to 120 ml) at a feed.', from: [us.howMuch] },
+const factsUs = (baby: string, country: Country): readonly Fact[] => [
+  { days: [0, 1], about: 'milk', way: 'breast', words: 'At the breast, a newborn drinks only about a teaspoon of milk at each feed on the first day. That’s normal. Breastfeed 8 to 12 times in 24 hours.', from: [us.jaundice, us.enoughMilk] },
+  { days: [2, 4], about: 'milk', way: 'breast', words: 'About 2 to 5 days after birth, the breasts start to make more milk (the milk “comes in”). Breastfeed 8 to 12 times in 24 hours.', from: [us.colostrum, us.enoughMilk] },
+  { days: [5, 14], about: 'milk', way: 'breast', words: `Breastfeed 8 to 12 times in 24 hours. If it’s been 5 days since birth and the breasts still don’t feel like they’re filling with milk, call the doctor right away to have ${baby} weighed.`, from: [us.enoughMilk, us.milkWarnings] },
+  { days: [0, 1], about: 'milk', way: 'bottle', words: 'From a bottle, a newborn may drink only half an ounce (15 ml) at each feed in the first day or two. Most eat every 2 to 3 hours.', from: [us.howMuch] },
+  { days: [2, 14], about: 'milk', way: 'bottle', words: 'From a bottle, babies this age usually drink 1 to 2 ounces (30 to 60 ml) at each feed. Most eat every 2 to 3 hours.', from: [us.howMuch] },
+  { days: [7, 14], about: 'milk', way: 'bottle', words: 'By the end of the first month, most drink 3 to 4 ounces (90 to 120 ml) or more at each feed.', from: [us.howMuch] },
   { days: [0, 14], about: 'waking', way: 'breast', words: wakingUs(baby), from: [us.breastOften, us.milkQuestions, us.newborn] },
   { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUs(baby), from: [us.formulaOften, us.bottleQuestions, us.formulaAmount, us.newborn] },
-  { days: [0, 1], about: 'diapers', words: 'Two or three wet diapers a day, and one or two black, sticky poops.', from: [us.howMuch, us.enoughMilk] },
-  { days: [2, 3], about: 'diapers', words: 'Two or three wet diapers a day. The poop turns from black to green and yellow, at least twice a day.', from: [us.howMuch, us.enoughMilk] },
-  { days: [4, 4], about: 'diapers', words: 'The poop is turning yellow and loose. From now on there are more wet diapers: at least 5 or 6 a day.', from: [us.howMuch, us.enoughMilk] },
-  { days: [5, 14], about: 'diapers', way: 'breast', words: 'With breast milk, 6 or more wet diapers a day by 5 to 7 days, and at least 3 or 4 yellow, loose poops.', from: [us.enoughMilk] },
-  { days: [5, 14], about: 'diapers', way: 'bottle', words: 'With formula, at least 5 or 6 wet diapers a day.', from: [us.howMuch] },
-  { days: [0, 6], about: 'diapers', words: 'A pink or brick-red stain is usually very concentrated pee. If you see one, call the doctor within 24 hours.', from: [us.firstDiapers, us.newborn] },
-  { days: [0, 6], about: 'weight', words: earlyWeight('US').lead, from: [us.enoughMilk] },
-  { days: [12, 14], about: 'weight', words: `If ${baby} is still under their birth weight at 2 weeks, talk to the doctor.`, from: [us.milkWarnings] },
-  { days: [0, 0], about: 'skin', words: 'Yellow skin or eyes in the first 24 hours: call the doctor right away.', from: [us.jaundiced, us.jaundice] },
-  { days: [1, 7], about: 'skin', words: 'Yellow skin or eyes are common now, most of all on days 4 and 5. Call the doctor right away if you see it.', from: [us.firstWeek, us.jaundiced] },
-  { days: [8, 14], about: 'skin', words: 'If yellow skin gets deeper, comes back, or isn’t gone after 14 days, call the doctor.', from: [us.jaundiced] },
-  { days: [3, 14], about: 'cord', words: 'The stump dries and falls off by 3 weeks. Keep it clean and dry. If it bleeds more than a few drops, call the doctor right away.', from: [us.cord] },
-  { days: [0, 4], about: 'test', words: 'Within 48 hours of leaving the hospital.', from: [us.enoughMilk] },
-  { days: [2, 14], about: 'you', words: 'Mood swings are very common in the first 2 weeks. If they don’t pass, or feel like too much, call your own doctor.', from: [us.mood] },
+  { days: [0, 1], about: 'diapers', words: 'Expect 2 or 3 wet diapers and 1 or 2 black, sticky poops in 24 hours.', from: [us.howMuch, us.enoughMilk] },
+  { days: [2, 3], about: 'diapers', words: 'Expect 2 or 3 wet diapers and at least 2 poops in 24 hours. The poop turns from black to green, then yellow.', from: [us.howMuch, us.enoughMilk] },
+  { days: [4, 4], about: 'diapers', words: 'The poop turns yellow and soft. Expect more wet diapers now, and at least 6 in 24 hours from day 5.', from: [us.howMuch, us.enoughMilk, us.milkQuestions] },
+  { days: [5, 14], about: 'diapers', words: 'Expect at least 6 wet diapers in 24 hours.', from: [us.howMuch, us.enoughMilk, us.milkQuestions, us.dehydration] },
+  { days: [5, 14], about: 'diapers', way: 'breast', words: 'With breast milk, also expect at least 3 soft, yellow poops in 24 hours.', from: [us.enoughMilk, us.milkQuestions] },
+  { days: [0, 6], about: 'diapers', words: 'A pink or orange-red stain in the diaper is usually very strong (concentrated) pee, not blood. If you see one, call the doctor within 24 hours.', from: [us.firstDiapers, us.newborn] },
+  { days: [0, 6], about: 'weight', words: earlyWeight('US', baby).lead, from: [us.enoughMilk] },
+  { days: [12, 14], about: 'weight', words: `If ${baby} weighs less 2 weeks after birth than on the day of birth, call the doctor.`, from: [us.milkWarnings] },
+  { days: [0, 0], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow in the first 24 hours after birth, call the doctor right away.`, from: [us.jaundiced, us.jaundice] },
+  { days: [1, 7], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow, call the doctor right away. Yellow skin is common in newborns and usually strongest on days 4 and 5, but some cases are serious.`, from: [us.firstWeek, us.jaundiced] },
+  { days: [8, 14], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow or get more yellow, call the doctor right away. If they’re still yellow 14 days after birth, call the doctor during office hours.`, from: [us.firstWeek, us.jaundiced] },
+  { days: [0, 14], about: 'skin', words: `If ${baby} is yellow and also doesn’t finish feeds or is hard to wake up, ${emergencyRoom(country)}.`, from: [us.jaundiced] },
+  { days: [3, 14], about: 'cord', words: `The small, dry piece of umbilical cord on ${baby}’s belly button falls off within 3 weeks of birth. Keep it clean and dry until then. If it bleeds more than a few drops, call the doctor right away.`, from: [us.cord] },
+  { days: [0, 4], about: 'test', words: `Make an appointment with the doctor. ${upper(baby)}’s first checkup should be no more than 48 hours after you leave the hospital.`, from: [us.enoughMilk] },
+  { days: [2, 14], about: 'you', words: 'In the first 2 weeks after giving birth, it’s very common to feel sad, worried or overwhelmed, or to cry a lot. If this lasts longer than 2 weeks or feels very strong, call your own doctor.', from: [us.mood, us.depression] },
 ]
 
 const factsUk = (baby: string): readonly Fact[] => [
-  { days: [0, 1], about: 'milk', way: 'breast', words: 'At the breast, about a teaspoon at each feed, perhaps every hour to begin with.', from: [uk.firstFeeds] },
-  { days: [2, 4], about: 'milk', way: 'breast', words: 'Your milk comes in about 2 to 4 days after the birth, and your breasts feel fuller.', from: [uk.firstFeeds] },
-  { days: [0, 14], about: 'milk', way: 'breast', words: 'As a very rough guide, 8 to 12 feeds or more in 24 hours.', from: [uk.firstFeeds] },
-  { days: [0, 14], about: 'milk', way: 'bottle', words: `From a bottle, follow ${baby}’s lead. Some babies want to feed more often than others.`, from: [uk.bottles] },
+  { days: [0, 1], about: 'milk', way: 'breast', words: 'At the breast, a newborn needs only about a teaspoon of milk at each feed, and may want to feed every hour to begin with.', from: [uk.firstFeeds] },
+  { days: [2, 4], about: 'milk', way: 'breast', words: 'About 2 to 4 days after the birth, the breasts start to make more milk (the milk “comes in”) and feel fuller.', from: [uk.firstFeeds] },
+  { days: [0, 14], about: 'milk', way: 'breast', words: 'As a very rough guide, breastfeed at least 8 to 12 times in 24 hours.', from: [uk.firstFeeds] },
+  { days: [0, 14], about: 'milk', way: 'bottle', words: `From a bottle, feed ${baby} whenever ${baby} seems hungry. Some babies want to feed more often than others.`, from: [uk.bottles] },
   { days: [0, 14], about: 'waking', way: 'breast', words: wakingUk(baby), from: [uk.rotherham] },
   { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUk(baby), from: [uk.rotherham] },
-  { days: [0, 1], about: 'diapers', words: 'Only 2 or 3 wet nappies in the first 48 hours. The first poo is sticky and greenish-black.', from: [uk.enoughMilk, uk.nappies] },
-  { days: [0, 1], about: 'diapers', words: 'No poo within 24 hours of the birth: call your midwife.', from: [uk.postnatal] },
-  { days: [2, 3], about: 'diapers', words: 'The poo changes to yellow after a few days.', from: [uk.nappies] },
-  { days: [4, 4], about: 'diapers', way: 'breast', words: 'With breast milk, at least 2 soft, yellow poos a day from now on, and more wet nappies.', from: [uk.enoughMilk] },
-  { days: [5, 14], about: 'diapers', way: 'breast', words: 'With breast milk, at least 6 heavy, wet nappies in 24 hours, and at least 2 soft, yellow poos.', from: [uk.enoughMilk] },
-  { days: [4, 14], about: 'diapers', way: 'bottle', words: 'With formula, plenty of wet and dirty nappies. If there’s no poo for 2 to 3 days, talk to your midwife, health visitor or GP.', from: [uk.bottles] },
-  { days: [0, 6], about: 'weight', words: earlyWeight('GB').lead, from: [uk.weight] },
-  { days: [7, 14], about: 'weight', words: 'Most babies are back at their birthweight by 3 weeks.', from: [uk.weight] },
+  { days: [0, 1], about: 'diapers', words: 'Expect only 2 or 3 wet nappies in the first 48 hours. The first poo is sticky and greenish-black.', from: [uk.enoughMilk, uk.nappies] },
+  { days: [0, 1], about: 'diapers', words: `If ${baby} hasn’t done a poo within 24 hours of the birth, call your midwife or 111.`, from: [uk.postnatal] },
+  { days: [2, 3], about: 'diapers', words: 'Expect more wet nappies from now on. The poo turns yellow after a few days.', from: [uk.enoughMilk, uk.nappies] },
+  { days: [4, 4], about: 'diapers', way: 'breast', words: 'With breast milk, expect at least 2 soft, yellow poos in 24 hours from now on, and more wet nappies.', from: [uk.enoughMilk] },
+  { days: [5, 14], about: 'diapers', way: 'breast', words: 'With breast milk, expect at least 6 heavy, wet nappies and at least 2 soft, yellow poos in 24 hours.', from: [uk.enoughMilk] },
+  { days: [4, 14], about: 'diapers', way: 'bottle', words: `With formula, expect plenty of wet and dirty nappies. If ${baby} hasn’t done a poo for 2 to 3 days, talk to your midwife, health visitor or GP.`, from: [uk.bottles] },
+  { days: [0, 6], about: 'weight', words: earlyWeight('GB', baby).lead, from: [uk.weight] },
+  { days: [7, 14], about: 'weight', words: 'By 3 weeks after the birth, most babies weigh at least as much as they did at birth.', from: [uk.weight] },
   // On day 1, a baby born in the evening is still in their first 24 hours.
-  { days: [0, 1], about: 'skin', words: 'Yellow skin or eyes in the first 24 hours: call 999 or go to A&E.', from: [uk.jaundice] },
-  { days: [1, 1], about: 'skin', words: 'After that, ask for an urgent GP or midwife appointment, or call 111.', from: [uk.jaundice] },
-  { days: [2, 14], about: 'skin', words: 'Yellow skin or eyes are most noticeable around day 3, and usually gone in about 2 weeks. If you see it, ask for an urgent GP or midwife appointment, or call 111.', from: [uk.jaundice] },
-  { days: [1, 14], about: 'skin', words: 'If they’re also sleepier than normal or not feeding, call 999 or go to A&E.', from: [uk.jaundice] },
-  { days: [3, 14], about: 'cord', words: 'The stump dries and drops off after about a week. Keep it clean and dry. If it bleeds or oozes, tell your midwife, health visitor or GP.', from: [uk.newborn] },
-  { days: [3, 6], about: 'test', words: 'It’s normally done when a baby is 5 days old, and sometimes earlier or later.', from: [uk.bloodSpot] },
-  { days: [2, 14], about: 'you', words: 'Feeling down, anxious or irritable is very common now, and usually goes within 2 weeks. If it goes on or gets worse, talk to your midwife, GP or health visitor.', from: [uk.mood] },
+  { days: [0, 1], about: 'skin', words: `If ${baby}’s skin or eyes turn yellow in the first 24 hours after the birth, call 999 or go to A&E.`, from: [uk.jaundice] },
+  { days: [1, 1], about: 'skin', words: 'If they turn yellow later, ask for an urgent GP or midwife appointment, or call 111.', from: [uk.jaundice] },
+  { days: [2, 14], about: 'skin', words: `If ${baby}’s skin or eyes look yellow, ask for an urgent GP or midwife appointment, or call 111. It’s usually easiest to see around day 3, and gone after about 2 weeks.`, from: [uk.jaundice] },
+  { days: [1, 14], about: 'skin', words: `If ${baby} is yellow and also sleepier than normal or not feeding, call 999 or go to A&E.`, from: [uk.jaundice] },
+  { days: [3, 14], about: 'cord', words: `The small, dry piece of umbilical cord on ${baby}’s belly button drops off after about a week. Keep it clean and dry until then. If you see any blood or fluid there, tell your midwife, health visitor or GP.`, from: [uk.newborn] },
+  { days: [3, 6], about: 'test', words: `A midwife or health visitor takes a few drops of blood from ${baby}’s heel, to check for rare but serious conditions. It’s normally done 5 days after the birth, and sometimes earlier or later.`, from: [uk.bloodSpot] },
+  { days: [2, 14], about: 'you', words: 'Feeling down, anxious or irritable is very common in the first days after a birth, and usually goes away within 2 weeks. If it goes on or gets worse, or you’re finding it hard to cope, talk to your GP, midwife or health visitor.', from: [uk.mood] },
 ]
 
 const titles: Record<About, readonly [us: string, uk: string]> = {
-  milk: ['Milk', 'Milk'], waking: ['Waking your baby for feeds', 'Waking your baby for feeds'], diapers: ['Diapers', 'Nappies'], weight: ['Weight', 'Weight'], skin: ['Skin', 'Skin'],
-  cord: ['Umbilical cord', 'Umbilical cord'], test: ['First checkup', 'Heel prick test'], you: ['Your health', 'Your health'],
+  milk: ['Milk', 'Milk'], waking: ['Waking your baby for feeds', 'Waking your baby for feeds'], diapers: ['Diapers', 'Nappies'], weight: ['Weight', 'Weight'], skin: ['Yellow skin or eyes (jaundice)', 'Yellow skin or eyes (jaundice)'],
+  cord: ['Belly button', 'Belly button'], test: ['First checkup', 'Blood spot test (heel prick)'], you: ['Your health', 'Your health'],
 }
 
 export interface Expected {
@@ -530,7 +531,7 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
   const baby = who(name)
   const fits = ({ days: [from, to], way, about }: Fact) =>
     day >= from && day <= to && (!way || feeds === way || feeds === 'both' || feeds === 'see') && (about !== 'test' || inUk || country === 'US')
-  const facts = (inUk ? factsUk : factsUs)(baby).filter(fits)
+  const facts = (inUk ? factsUk(baby) : factsUs(baby, country)).filter(fits)
   const its = upper(baby)
   const { asleep, breath, skin, cry } = signsUk(name)
   const { wakes, eats, fast } = signsUs(name)
@@ -543,7 +544,7 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
       `${upper(emergency(country))} if ${baby} can’t be woken up, isn’t moving or is very weak, makes a new noise with each breath, like moaning or grunting, or has blue or gray lips, tongue or face.`,
     ], country === 'US' ? [emergencyUs] : []), [`${its}’s temperature is 100.4 °F (38 °C) or higher`, ...(feeds === 'tube' ? [] : [wakes, eats]), fast], 'Also call right away for any of these:')
   return {
-    ...(early ? { early: `This applies to babies born at term. For ${baby}, follow your care team’s advice.` } : {}),
+    ...(early ? { early: `This page is for babies born on time. ${its} was born early, so follow your care team’s advice.` } : {}),
     parts: [...new Set(facts.map((one) => one.about))].map((about) => ({
       title: titles[about][inUk ? 1 : 0], words: tie([...new Set(facts.filter((one) => one.about === about).map((one) => one.words))].join(' ')),
     })),
