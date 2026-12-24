@@ -755,7 +755,7 @@ A day without a feed or a sleep is left out. The key is on each month and at the
 | Something kept from before the birth | A last page, "Before birth" |
 | Ages and milestones are hidden | No cover and no page: "The baby book is hidden. Robin hid it together with ages and milestones, on all phones. Nothing is deleted." A parent can tap *Show again on all phones* |
 | Nothing was put in it yet | Under the cover: "Photos, letters and milestones you save appear here, with a picture of each month" |
-| Clover is offline | What the phone has, and "Clover is offline. Some entries may be missing." |
+| Clover is offline | What the phone has, and "The Clover box is offline. Some entries may be missing." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 
 **Its sheets,** each of which can be linked to:
