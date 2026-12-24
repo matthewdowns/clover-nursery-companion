@@ -48,28 +48,28 @@ These hold for every module.
 
 1. **Never block.**
    - Every I²C transaction times out within 20 ms.
-   - The main loop never waits longer than 1 ms.
+   - The main loop never waits longer than one message to a part takes, 1.7 ms at most by our sums.
    - Anything slower is a state machine that comes back later.
-   - *One exception:* erasing a flash block stops all code on the chip, usually for about 45 ms and at worst for 400 ms. A lock, the flash gate, keeps that out of a sensor transaction or an LED frame, so the only effect is a short pause.
+   - *Two exceptions.* Erasing a flash block stops all code on the chip, usually for about 45 ms and at worst for 400 ms. A lock, the flash gate, keeps that out of a sensor transaction or an LED frame, so the only effect is a short pause. And starting the setup hotspot waits for the radio, for up to a second.
 2. **Missing is normal.**
    - Every part is in one of four states: *absent*, *starting*, *ok* or *faulty*.
    - Parts are probed at boot, and re-probed every 30 s until they're ok.
    - Three errors in a row mark a part faulty, and it's probed again later.
    - No part's failure ever resets the board.
 3. **Lights start dark.**
-   - The flowers stay off at boot, after a crash, and whenever settings can't be read.
+   - The flowers stay off at boot and after a crash. If settings can't be read, nothing lights by itself.
    - They only light once settings have loaded.
 4. **The current cap comes last.** The cap is the final step before the LEDs. Nothing upstream can get past it.
 5. **No flashing.**
    - The flowers never blink or strobe.
-   - Every change fades over at least 300 ms.
+   - Every change fades over at least 300 ms. Only a lower current limit applies at once.
    - Slow breathing effects take 4 s or longer per cycle.
 6. **Watchdog.**
    - The core's 5 s task watchdog guards the main loop. A hang reboots the board.
    - The crash cause is kept for the health report.
 7. **Bounded memory.**
    - Drivers allocate nothing after startup.
-   - Buffers are fixed in size, and history lives in PSRAM.
+   - Buffers are fixed in size, except the web server's for a reply, which grows in PSRAM. History lives there too.
 
 ## Architecture
 
