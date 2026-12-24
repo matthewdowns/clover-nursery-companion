@@ -101,6 +101,7 @@
 .feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
 .feed .main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 13px; text-align: left; }
 .disc { flex: none; width: var(--round); height: var(--round); border-radius: 50%; display: grid; place-items: center; background: var(--disc); color: var(--disc-ink); }
+[data-side]::before { content: attr(data-side); }
 .disc i { width: 34%; height: 34%; border-radius: 22%; background: currentColor; }
 .text { min-width: 0; }
 .text b { display: block; font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.35px; }
