@@ -16,14 +16,14 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const first = existsSync(join(root, 'src/first.ts')) ? ['src/first.ts'] : []
 const { outputFiles } = await esbuild.build({
   absWorkingDir: root,
-  entryPoints: ['demo/main.ts', 'src/styles/style.css', ...first],
+  entryPoints: ['demo/main.ts', 'src/styles/style.css', 'src/styles/rest.css', ...first],
   bundle: true, write: false, outdir: 'build', format: 'iife', minify: !process.argv.includes('--readable'), legalComments: 'none', logLevel: 'warning',
   target: ['safari16.4', 'chrome111'], jsx: 'automatic', jsxImportSource: 'preact',
   loader: { '.woff2': 'dataurl' },
 })
 const built = (name: string) => outputFiles.find((one) => one.path.endsWith(name))!.text.trim()
 const script = (name: string) => `<script>${built(name).replaceAll('</script', '<\\/script')}</script>\n`
-const style = `<style>${built('style.css').replaceAll('</style', '<\\/style')}</style>\n${first.length ? script('first.js') : ''}`
+const style = `<style>${(built('style.css') + built('rest.css')).replaceAll('</style', '<\\/style')}</style>\n${first.length ? script('first.js') : ''}`
 
 // The app's own page, without what it would ask a server for
 const page = (await readFile(join(root, 'src/index.html'), 'utf8'))

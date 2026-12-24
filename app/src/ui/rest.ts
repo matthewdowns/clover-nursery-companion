@@ -6,12 +6,25 @@ import { startAgain } from './fresh.ts'
 export const rest = signal<typeof import('../screens/rest.ts') | undefined>(undefined)
 export const missing = signal(false) // It didn't come. It's asked for again when Clover is back.
 
+// The style of those screens. The page has a place for it, but nothing to load until now. The demo has it already.
+async function fetchStyle() {
+  const link = document.querySelector<HTMLLinkElement>('link[data-href]')
+  if (!link) return
+  link.removeAttribute('href') // Chrome doesn't always ask again for a style that got lost, if its address stays the same.
+  await new Promise((done, fail) => {
+    Object.assign(link, { onload: done, onerror: fail })
+    link.href = link.dataset.href!
+  })
+  delete link.dataset.href
+}
+
 let asking = false
 async function fetchRest() {
   if (rest.value || asking) return
   asking = true
   try {
-    rest.value = await import('../screens/rest.ts')
+    const [screens] = await Promise.all([import('../screens/rest.ts'), fetchStyle()])
+    rest.value = screens
     missing.value = false
   } catch {
     missing.value = true

@@ -1,5 +1,6 @@
 // Everything that comes after Today, as one file: see ui/rest.ts
 import type { ComponentType } from 'preact'
+import '../app.tsx' // It's here long before this. Named here too, it's in one file with what both parts share, not in one of its own.
 import { bookSheets } from './book/index.tsx'
 import { careSheets } from './care/index.tsx'
 import { dataSheets } from './data/index.tsx'

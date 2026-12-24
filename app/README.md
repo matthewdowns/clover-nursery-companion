@@ -38,12 +38,12 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | --- | --- |
 | `src/core` | The family's records: kept on the phone, sent to Clover. It never touches the page. |
 | `src/state.ts` | What screens read: the time, the family, the day, the look, night |
-| `src/screens` | A folder for each part of the app, with Today in the first file a phone loads, and the others in a second (`rest.ts`) |
+| `src/screens` | A folder for each part of the app, with Today in the first file a phone loads, and the others in a second (`rest.ts`, with `styles/rest.css`) |
 | `src/ui` | What every screen is made of: sheets, rows, switches, digits, icons, and where someone is (`route.ts`) |
 | `src/look` | The drawings of each look, on a canvas |
 | `src/day` | The day worked out: what's running, which side is next, when it's night |
 | `src/words` | Everything the app says |
-| `src/styles` | A set of colours for each look by day, in the evening and at night, and a file for each screen |
+| `src/styles` | A set of colours for each look by day, in the evening and at night, and a file for each part of the app. `style.css` has what Today needs, `rest.css` the others |
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
 | `tools` | Build, development server and size check |
 

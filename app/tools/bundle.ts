@@ -11,7 +11,7 @@ export const dist = join(root, 'dist')
 // Names end in a hash, so Clover lets phones keep these files for a year. See FIXED_NAME in tools/v2.py.
 const options: esbuild.BuildOptions = {
   absWorkingDir: root,
-  entryPoints: { app: 'src/main.tsx', first: 'src/first.ts', style: 'src/styles/style.css' },
+  entryPoints: { app: 'src/main.tsx', first: 'src/first.ts', style: 'src/styles/style.css', rest: 'src/styles/rest.css' },
   outdir: 'dist',
   bundle: true,
   format: 'esm',
@@ -50,6 +50,7 @@ async function writePage(result: esbuild.BuildResult) {
   const page = (await readFile(join(root, 'src/index.html'), 'utf8'))
     .replace('<!-- preload -->\n', soon.join(''))
     .replace('/style.css', style.path)
+    .replace('/rest.css', named('src/styles/rest.css').path)
     .replace('<script src="/first.js"></script>', () => `<script>${within}</script>`)
     .replace('/main.js', script.path)
   await mkdir(dist, { recursive: true })

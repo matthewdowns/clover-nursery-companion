@@ -18,7 +18,7 @@ for (const file of await readdir(dist, { recursive: true, withFileTypes: true })
   const size = gzipSync(await readFile(path), { level: 9 }).length
   const name = path.slice(dist.length).replaceAll('\\', '/')
   // Icons and the manifest are fetched when somebody puts Clover on their Home Screen.
-  const early = name === '/index.html' || (html.includes(`"${name}"`) && !/icon|manifest/.test(name))
+  const early = name === '/index.html' || (new RegExp(` (src|href)="${name}"`).test(html) && !/icon|manifest/.test(name))
   sizes[file.name.replace(/-[^-]+$/, '')] = size
   all += size
   if (early) first += size
