@@ -42,6 +42,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 [data-time=night] .feed .tiny { display: inline; }
 @container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
 @container dock (max-width: 330px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
+@media (max-width: 345px) { .receipt small { font-size: calc(13 * var(--px)); } }
 @container pane (max-width: 345px) and (min-height: 700px) { :is([data-time=night], [data-size=larger]) .feed small { display: none; } } /* On an upright tablet */
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
@@ -78,6 +79,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .side > span:only-child { width: min-content; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); }
 .side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
 .running .side { min-width: 84px; }
+@container dock (max-width: 330px) { .feed .main { gap: 9px; } .feed .text b { font-size: calc(18 * var(--px)); line-height: calc(20 * var(--px)); } .feed:not(.running) .side { min-width: 54px; padding: 0 4px; } }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
 .much { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); white-space: nowrap; }
 /* Two buttons get a little more room than one. */

@@ -41,7 +41,7 @@ function useFit(shape: string) {
 }
 
 // The widest of these, and never less than an hour and some minutes
-const hourly: Piece[] = [{ n: '0', unit: 'h' }, { n: '00', unit: '' }]
+const hourly: Piece[] = [{ n: '0', unit: 'h' }, { n: '00', unit: 'min' }]
 const many = (all: Piece[]) => all.reduce((sum, one) => sum + one.n.length, all.length)
 const widest = (all: readonly Piece[][]) => all.reduce((most, one) => (many(one) > many(most) ? one : most), hourly)
 
@@ -64,8 +64,8 @@ export function Words({ words }: { words: string }) {
   return <div class="digits words" ref={box} aria-hidden="true"><p>{lines()}</p><p class="model">{lines()}</p></div>
 }
 
-// "1 h 02", without the last unit
-export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
+// "1 h 02 min", as wide as "1 h 12 min"
+export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { ...then, n: then.n.padStart(2, '0') }] : [first])
 
 // What a finger on the strip means: the feed whose mark is nearest, or that moment. `x` counts from where the strip begins.
 export function markAt({ feeds }: Drawn, x: number, wide: number) {
