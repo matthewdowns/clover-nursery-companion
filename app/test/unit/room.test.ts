@@ -9,7 +9,7 @@ import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../
 import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
 import { feelForWarmth } from '../../src/words/health.ts'
 import {
-  airNow, airSay, backThen, bandSay, changedAt, figure, graphSay, lampSay, limitSay, markSay, neither, readingSay, silentSay, sinceSay, stretchSay, timeSay,
+  airNow, airSay, backThen, bandSay, changedAt, figure, firstHeard, graphSay, lampSay, limitSay, markSay, neither, readingSay, silentSay, stretchSay, timeSay,
 } from '../../src/words/room.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -90,7 +90,7 @@ test('words around the picture', () => {
   assert.equal(feelForWarmth(['']).lead, 'To check whether the baby is too warm, feel their chest or the back of their neck.')
   assert.equal(changedAt(now, us), 'Air quality changed at 3:00 pm. Paint, cleaning or cooking can cause this.')
   assert.equal(readingSay('2:26 am', undefined), 'No reading, 2:26 am')
-  assert.deepEqual([sinceSay(now, 'day', us), sinceSay(now, 'week', us)], ['Since 3:00 pm', 'Since Tue'])
+  assert.deepEqual([firstHeard(now, 'day', us), firstHeard(now, 'week', us)], ['First reading 3:00 pm', 'First reading Tue'])
 })
 
 test('the marks under a day are the hours that people know', () => {

@@ -40,6 +40,18 @@ describe('Room', { concurrency: 4 }, () => {
     if (place === 'lights') assert.ok(await sheet.getByLabel('Right', { exact: true }).isChecked())
   }))
 
+  test('the graph of a new box says when its first reading came, and before that that there are none yet', () => visit(phone, async (page) => {
+    for (const [ago, words] of [[-60, 'No readings yet'], [480, 'First reading 2:12 pm']] as const) {
+      await open(page, '2026-12-22T14:20')
+      await page.evaluate((ago) => {
+        const { home } = window.demo as Demo
+        home.since = home.utc - ago
+        location.hash = 'room'
+      }, ago)
+      await page.locator('.readat', { hasText: words }).waitFor()
+    }
+  }))
+
   test('while a finger reads the graph, the title says what time its numbers are from', () => visit(phone, async (page) => {
     await open(page, '2026-12-22T14:20')
     await page.evaluate(() => { location.hash = '#/room' })
