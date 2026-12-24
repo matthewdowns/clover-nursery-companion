@@ -53,7 +53,7 @@ TICKS = {
     "Room data": "room",
     "Latest entries": "care",
     "Lights": "lights",
-    "Breast feed": "breast",
+    "Breastfeed": "breast",
     "Bottle": "bottle",
     "Diaper": "diaper",
     "Sleep": "sleep",

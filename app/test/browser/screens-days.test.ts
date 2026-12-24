@@ -165,13 +165,13 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByText('Dear Robin').waitFor()
   }))
 
-  test('a doctor’s visit says that the report begins there now, and Undo gives it back its old beginning', () => visit(phone, async (page) => {
+  test('the report begins at a new doctor’s visit, and Undo gives it back its old beginning', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     await sheet(page).getByText('Visit on Dec 4', { exact: true }).waitFor()
     await tap(page, 'Add visit results')
     await sheet(page).getByRole('textbox', { name: 'Notes' }).fill('Growing well.')
     await tap(page, 'Save visit')
-    await sheet(page).getByText('The report now starts on Dec 22').waitFor()
+    await sheet(page).locator('.receipt').getByText('Doctor’s visit', { exact: true }).waitFor()
     await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
     await tap(page, 'Undo')
     await sheet(page).getByText('Visit on Dec 4', { exact: true }).waitFor()
@@ -325,8 +325,8 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Add weight and length')
     for (const digit of ['1', '2', '3']) await tap(page, digit)
     await sheet(page).getByRole('button', { name: /^Save/ }).tap()
-    await sheet(page).getByText('Weight and length').first().waitFor()
-    await sheet(page).getByText('12 lb 3 oz').waitFor()
+    await sheet(page).locator('.receipt').getByText('12 lb 3 oz').waitFor()
+    await sheet(page).getByRole('button', { name: /12 lb 3 oz.*Dec 22/ }).waitFor()
     assert.equal((await kept(page, 'visit'))!.at < Date.parse('2026-12-20T00:00Z') / 1000, true)
   }))
 

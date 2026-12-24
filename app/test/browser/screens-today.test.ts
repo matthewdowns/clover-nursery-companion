@@ -135,7 +135,7 @@ test('where not to fall asleep is said in one feed a night', { timeout: 60_000 *
   await line.waitFor() // For as long as this feed lasts
   await page.getByRole('button', { name: /^End feed/ }).click()
   await page.evaluate(putAway, 80)
-  await page.getByRole('button', { name: /^Start feed, (Left|Right) side/ }).click()
+  await page.getByRole('button', { name: /^Breastfeed, start (left|right) side, last/ }).click()
   await page.getByRole('button', { name: /^End feed/ }).waitFor()
   await page.evaluate(putAway, 11)
   await page.getByRole('button', { name: 'Undo' }).waitFor({ state: 'detached' })

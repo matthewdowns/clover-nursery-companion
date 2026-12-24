@@ -3,7 +3,7 @@ import { civil, isFeed, minutesBetween, sideMinutes, type Child, type Entry, typ
 import { daysBetween } from '../day/line.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
 import { together } from './children.ts'
-import { amount, details, diaperWords, feedTimes, feedWords, kindWords, sideWords, title } from './entries.ts'
+import { amount, details, diaperWords, feedTimes, feedWords, kindWords, lower, sideWords, title } from './entries.ts'
 import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, monthAndDay, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
 export interface Here {
@@ -31,7 +31,7 @@ export const rightNow: Piece = { n: 'Just now', unit: '' }
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: 'Write a letter', room: 'Room', born: 'Enter birth date',
+  bottle: 'Log bottle', wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: 'Write a letter', room: 'Room', born: 'Enter birth date',
 } as const
 export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
@@ -39,7 +39,7 @@ export const ready = plain('No feeds yet')
 export const noSleep = plain('No sleep yet')
 export const waitingFor = (due: string | undefined, local: Local) => plain(due ? `Due ${monthAndDay(due, local, 'short').replace(' ', '\u00a0')}` : 'Not born yet')
 
-// What the sentence is about, to open it and put it right. A bottle given during a breast feed doesn't end it.
+// What the sentence is about, to open it and put it right. A bottle given during a breastfeed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
 export const diaperToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => lastOf(log.diapers, now)
 export const sleepToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined => during(log.sleeps, now) ?? lastOf(log.sleeps, now)
@@ -168,22 +168,22 @@ export interface FeedButton {
   name: string // What a tap does
   small?: string // Which side, or how much
   why?: string // Why that, where there's room for it
-  line?: string // Name and side or amount in one, for Blocks
+  line?: string // Name and side or amount in one
   full?: string // All of it, where a small key shows less
 }
 // What a screen reader says for it. Whoever talks to their phone says what they see, so those words are in it, in the same order: Blocks
 // has the amount below the word.
 export const inFull = ({ act, name, small, why, full }: FeedButton, below = false) =>
-  below && act === 'bottle' && small ? `Log bottle, ${small}` : full ?? [name, small, why].filter(Boolean).join(', ')
+  below && act === 'bottle' && small ? `${name}, ${small}` : full ?? [name, small && lower(small), why].filter(Boolean).join(', ')
 export interface FeedSay {
   main: FeedButton
   beside: FeedButton[]
   running: boolean
 }
 
-const start = 'Start feed'
-const right: FeedButton = { act: 'right', name: 'Right', full: `${start}, right side` }
-const left: FeedButton = { act: 'left', name: 'Left', full: `${start}, left side` }
+const nurse = 'Breastfeed'
+const right: FeedButton = { act: 'right', name: 'Right', full: `${nurse}, start right side` }
+const left: FeedButton = { act: 'left', name: 'Left', full: `${nurse}, start left side` }
 
 // `next` where it depends on more than their own log
 export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>, next = nextSide(log, now)): FeedSay {
@@ -191,7 +191,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const much = (kind: 'bottle' | 'tube') => amount(lastMilk(log, kind, now).ml, local)
   // It's saved with the amount of the last one, so that's on the button.
   const usual = much('bottle')
-  const bottle: FeedButton = { act: 'bottle', name: 'Bottle', ...(usual && { small: usual }), full: `Log ${usual ? `${usual} ` : ''}bottle` }
+  const bottle: FeedButton = { act: 'bottle', name: keys.bottle, ...(usual && { small: usual }), full: `Log ${usual ? `${usual} ` : ''}bottle` }
   if (one) {
     const side = sideOf(one)
     const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'
@@ -211,13 +211,13 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
       beside: [...(same ? [{ act: 'amount', name: 'Other amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
     }
   }
-  if (!next) return { running: false, main: { act: 'side', name: start, small: 'Left or right' }, beside: [bottle] }
+  if (!next) return { running: false, main: { act: 'side', name: nurse, small: 'Choose left or right' }, beside: [bottle] }
   // A twin's feed can have settled it, and then there's no more to say.
   const last = nextSide(log, now) === next ? lastOf(log.feeds.filter(({ kind }) => kind === 'breast'), now) : undefined
   return {
     running: false,
     main: {
-      act: next, name: start, small: sideWords[next], line: `Start ${next} side`,
+      act: next, name: nurse, small: `Start ${next} side`, line: `${nurse}, ${next} side`,
       ...(last && { why: `last ${bothSides(last) ? 'started' : 'was'} ${otherSide(next)}` }),
     },
     beside: [next === 'left' ? right : left, bottle],

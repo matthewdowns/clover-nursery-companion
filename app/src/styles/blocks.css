@@ -49,7 +49,7 @@
 .fed .baby > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fed [data-mark=bar] { opacity: .4; }
 .fed .key { position: static; grid-area: name; justify-self: end; font-size: clamp(13px, 4cqw, calc(16 * var(--px))); color: var(--faint, var(--front)); }
-.fed .buttons { grid-area: buttons; grid-template-columns: 1.8fr 1fr 1fr; }
+.fed .buttons { grid-area: buttons; grid-template-columns: 1.55fr .85fr 1.2fr; }
 .fed .buttons:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
 .fed .buttons:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 .block.fed .buttons button { min-height: calc(var(--keys) + 4px); padding-inline: 8px; border-radius: 31px; font-size: min(calc(19 * var(--px)), 5.05cqw); line-height: 1.08; white-space: normal; text-wrap: balance; }

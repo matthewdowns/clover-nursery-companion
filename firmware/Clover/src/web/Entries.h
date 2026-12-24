@@ -54,7 +54,7 @@ bool sameOrigin(const Record& a, const Record& b);
 enum class Step : uint8_t { Changed, Same, Conflict, Wrong };
 // Ends a running entry, and with it the side that's open. Wrong if that's before it began.
 Step stopEntry(Draft& entry, uint32_t end);
-// Ends the open side of a running breast feed and opens another.
+// Ends the open side of a running breastfeed and opens another.
 Step switchSide(Draft& entry, bool right, uint32_t at);
 
 void setLogged(Draft& entry, uint32_t loggedAt);

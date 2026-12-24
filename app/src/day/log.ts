@@ -73,7 +73,7 @@ export function firstSide(feed: Feed): Side | undefined {
   return (all.find((one) => (one.end ?? Infinity) - one.at >= 60) ?? all[0])?.side
 }
 
-// The side that didn't begin the last breast feed, so that each has its turn at being first. After 12 hours nobody can
+// The side that didn't begin the last breastfeed, so that each has its turn at being first. After 12 hours nobody can
 // say, so it's for the parent to pick.
 export function nextSide(log: Log, at: number): Side | undefined {
   const last = lastOf(log.feeds.filter((one) => one.kind === 'breast'), at)
