@@ -179,7 +179,7 @@ def device_header(path, password=None, public=False):
     order = lights["byteOrder"]
     if not isinstance(order, str) or sorted(order) not in (sorted("RGB"), sorted("RGBW")):
         fail('lights.byteOrder must be the strip\'s channel order, such as "GRBW" or "GRB"')
-    per_channel = whole("lights.milliampsPerChannel", lights["milliampsPerChannel"], 1, 60)
+    per_channel = whole("lights.milliampsPerChannel", lights["milliampsPerChannel"], 10, 60)
     cap = whole("lights.capMilliamps", lights["capMilliamps"], 20, MAX_CAP_MA)
     night = lights["nightLimitPercent"]
     if isinstance(night, bool) or not isinstance(night, int) or not 1 <= night < FLOWERS_MAX_PERCENT:

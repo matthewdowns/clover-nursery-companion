@@ -442,7 +442,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing, it says "11 weeks of Wren".
 
 - **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
-- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and the flower glows for 4 seconds. "Ash's flower is glowing." is only said if the one on the wall does too. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
+- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Ash's flower is glowing." is only said if they do. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does everyone who still waits for the baby.
 - Below are *Letter*, *First*, *Photo* and *Note*, the letters so far, *For you*, and "Jo is helping until 6:00 pm".
 - While Clover is paused, the ages, the firsts and the letters that open stay away here too.
@@ -605,7 +605,7 @@ The lights have a sheet of their own, because a drag on a flower and a sheet tha
 | --- | --- | --- |
 | Quiet hours, with `nightLight` on | Warm white at the family's level | Clover |
 | A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly. A bottle uses both | Clover |
-| A heart, or Your turn | The receiver's flower brightens for 4 s. Never at night | The sender's phone, with `lights/cue` |
+| A heart, or Your turn | Both flowers take the receiver's colour for 4 s. Never at night | The sender's phone, with `lights/cue` |
 | Choosing a flower in setup | The left flower takes the colour | The phone |
 | First light | Both rise to 10 % and settle over 3 s, once a day | The phone |
 
@@ -975,7 +975,7 @@ A part that was never fitted isn't a fault.
 | Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
 | Styles | Plain CSS with layers and custom properties |
 
-No router, chart, date or CSS library. Node 22 or newer is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
+No router, chart, date or CSS library. Node 24 is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 
