@@ -41,6 +41,7 @@
 .said { padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); }
 .wrong { display: flex; gap: 10px; padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .wrong .icon { flex: none; }
+.foot .wrong { padding-bottom: 10px; }
 .sure { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 0 0 10px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
 .sure p { flex: 1 1 calc(180 * var(--px)); }
 .sure button { flex: none; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--line); color: var(--sheet-ink); font-weight: 600; }

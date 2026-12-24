@@ -115,15 +115,19 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     <Sheet
       kind={`entry ${isFeed(is.kind) ? 'fed' : tones[is.kind] ?? ''} ${removed ? 'gone' : ''} ${plain(parts).length > 40 ? 'long' : ''}`}
       title={<Headline parts={parts} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
-      foot={removed ? (
+      foot={(
         <>
-          <p class="deleted" role="status">{foot.removed}</p>
-          <div class="both"><button class="wide" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button><button class="wide chief" onClick={shut}>{foot.done}</button></div>
+          {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
+          {removed ? (
+            <>
+              <p class="deleted" role="status">{foot.removed}</p>
+              <div class="both"><button class="wide" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button><button class="wide chief" onClick={shut}>{foot.done}</button></div>
+            </>
+          ) : <button class="wide chief call" onClick={shut}><span>{foot.done}{saved && <small>{foot.saved}</small>}</span></button>}
         </>
-      ) : <button class="wide chief call" onClick={shut}><span>{foot.done}{saved && <small>{foot.saved}</small>}</span></button>}
+      )}
     >
       {seen?.held && <Apart seen={seen} />}
-      {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
       {first && !removed && (
         <div class="sure" role="status">
           <p>{foot.again(titleInside(is, item?.name), clockTime(is.at, local.value))}</p>
