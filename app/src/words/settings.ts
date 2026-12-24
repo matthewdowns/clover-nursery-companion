@@ -112,7 +112,7 @@ export const how = {
 export const people = {
   helpers: 'Helpers', noPhone: 'No phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
   thisPhone: 'This phone', phone: 'Phone', many: (phones: number) => `${phones} phones`, mine: (phones: number) => (phones > 1 ? `This phone and ${phones - 1} more` : 'This phone'),
-  letIn: 'Add a phone', code: 'Create a helper code', itsCode: 'Code', unused: 'Code not used yet', back: 'Cancel code',
+  letIn: 'Add phone', code: 'Create helper code', itsCode: 'Code', unused: 'Code not used yet', back: 'Cancel code',
   off: 'Remove', stay: 'Cancel', last: 'The last parent’s phone can’t be removed', away: 'Clover is offline. Connect to manage phones.',
   helps: 'Helper', over: 'Access ended. Extend it, or remove the phone.',
 } as const

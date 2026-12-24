@@ -159,10 +159,10 @@ export const someoneElse = 'Not listed'
 
 // ---- On a parent's phone ----
 
-export const letSomeoneIn = 'Add a phone'
+export const letSomeoneIn = 'Add phone'
 export const onTheirPhone = (either: boolean) => `On the other phone, scan the code or open ${either ? 'one of these addresses' : 'this address'}, then tap “Ask to join”. The request appears here.${either ? ' Always use the same address on that phone.' : ''}`
 export const orAddress = (address: string) => `or ${address}`
-export const helperNeeds = 'Create a helper code'
+export const helperNeeds = 'Create helper code'
 
 export const wantsIn = (name: string) => `${name} wants to join`
 export const theseWords = 'Approve if the other phone shows the same two words'

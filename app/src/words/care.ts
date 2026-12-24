@@ -121,7 +121,7 @@ export const forDoctor = 'Doctor report'
 export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions'
-export const newQuestion = 'Add a question'
+export const newQuestion = 'Add question'
 export const average = 'Daily average' // And above each column, how many
 export const lastDays = (days: number) => (days > 1 ? `${days} days` : '24 h')
 export const overDays = (days: number) => `${days}\u00a0logged`

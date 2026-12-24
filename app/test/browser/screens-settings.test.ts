@@ -278,7 +278,7 @@ describe('Settings', { concurrency: 4 }, () => {
         for (let phone = 100; phones.places.length < 16; ++phone) phones.add({ phone, person: 2, role: 'parent', in: true, name: 'Old', seen: null })
         await (window.demo as Demo).home.ask('Lark')
       })
-      if (inList) await tap(page, 'Add a phone')
+      if (inList) await tap(page, 'Add phone')
       else await page.locator('.today').getByRole('button', { name: 'Review' }).tap()
       await tap(page, /Full access/)
       await says(page, 'Phone limit reached')
@@ -290,7 +290,7 @@ describe('Settings', { concurrency: 4 }, () => {
       await tap(page, 'Close')
       await says(page, 'People and phones')
       await page.waitForTimeout(400)
-      await tap(page, inList ? 'Add a phone' : 'Close')
+      await tap(page, inList ? 'Add phone' : 'Close')
       await tap(page, 'Approve') // By now they're in the family.
       await says(page, 'Lark joined')
     }))

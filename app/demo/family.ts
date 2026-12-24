@@ -3,6 +3,7 @@
 import { isFeed, kinds, singleIds, type SingleKind } from '../src/core/kinds.ts'
 import { civil, posixZone, utcOf, zoneMinutes } from '../src/core/time.ts'
 import type { Details, Entry, Kind, Settings, ZoneSetting } from '../src/core/types.ts'
+import * as units from '../src/core/units.ts'
 import { chance, idFrom } from './chance.ts'
 import { daysOf, settled, shifted, type Care, type Habits, type Moment } from './days.ts'
 import type { Place } from './phones.ts'
@@ -147,7 +148,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     const frozen = chance(24, time) < 0.35
     const keepsFor = frozen ? 180 * 86400 : 4 * 86400
     const milk = keep('milk', time, 1, {
-      ml: Math.round((leftMl + rightMl) * 10) / 10, where: frozen ? 'freezer' : 'fridge', state: 'ready', from: pump.id, until: time + keepsFor,
+      ml: units.addVolumes(leftMl, rightMl, metric ? units.metric : units.american), where: frozen ? 'freezer' : 'fridge', state: 'ready', from: pump.id, until: time + keepsFor,
     })
     if (!frozen && old > 2 * 86400) change(milk, 2, time + 86400 + 7200, { d: { ...milk.d, state: 'used' } } as Partial<Entry>)
   }

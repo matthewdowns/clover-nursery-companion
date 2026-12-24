@@ -125,6 +125,7 @@
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
+.us .tile > .pair button { flex: 1 1 auto; padding-inline: 4px; } /* As wide as their words need */
 [data-size^=large] .us .tile > .pair { flex-wrap: wrap; }
 [data-size^=large] .us .tile > .pair button { padding-inline: 10px; }
 .us .block .spoken { --closer: -.025em; padding: 0 11px 20px; }

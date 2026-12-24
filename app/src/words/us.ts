@@ -213,7 +213,7 @@ export function firstsFor(child: Pick<Child, 'born' | 'due'> | undefined, used: 
 }
 
 export const photo = {
-  name: 'Photo', choose: 'Choose a photo', another: 'Choose another', words: 'Caption', hint: 'Add a caption',
+  name: 'Photo', choose: 'Choose photo', another: 'Choose another', words: 'Caption', hint: 'Add a caption',
   // Handing them over
   send: (to: string) => `Send photos to ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} on this phone` : 'No photos on this phone'),

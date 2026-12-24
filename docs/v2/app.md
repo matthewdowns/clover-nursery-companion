@@ -118,7 +118,7 @@ One question on each screen, a Back button, and progress as words ("2 of 9"). Th
 | B1 | On iPhone in Safari only: "Add Clover to your Home Screen", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen" | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
 | B2 | "What's your name?" Then "Choose your flower": six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so *I don't have lights* is offered here, and nothing speaks of them again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
 | B3 | "Choose a look": Hills, Bloom or Blocks, as three live pictures of an example day | "Example day. You can change the look in Settings." Each phone picks its own, and the rest of setup is in the look you pick |
-| B4 | "About your baby": a name, then *Already born* (today, yesterday or another day) or *Expecting* (due date, or "Not sure") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add a twin* asks for [both at once](#more-than-one-child) |
+| B4 | "About your baby": a name, then *Already born* (today, yesterday or another day) or *Expecting* (due date, or "Not sure") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
 | B5 | "Other caregivers": the other parent's name, or *Skip* | Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
 | B6 | "How is Wren fed?" Breast, bottle, both, tube, or "Not sure yet" | Sets what the feed button does |
 | B7 | "Location and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "After-hours line" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
@@ -519,7 +519,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Two who look alike,** born within a month of each other, can have a line under their names. "How to tell them apart" asks for it, with "Green hat" as an example. At most 24 letters. It shows on the helper's page and wherever a child is chosen.
 
-**Adding one:** in setup, with *Add a twin* under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, *Add child* in Settings, Family asks for a name, and whether they're born. "Added by mistake? Remove" is there for a day, as long as nothing was logged for them. While a family expects two, Today names both.
+**Adding one:** in setup, with *Add twin* under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, *Add child* in Settings, Family asks for a name, and whether they're born. "Added by mistake? Remove" is there for a day, as long as nothing was logged for them. While a family expects two, Today names both.
 
 They're never charted together, and no sentence sets one beside the other.
 
@@ -547,7 +547,7 @@ The picture on top shows many days, and the sheet under it shows the one that's 
 
 It opens from More. It's one screen and one printed page (A4 or US Letter).
 
-1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. *Add a question* is below them, and any note can be marked as a *Question for the doctor*.
+1. **Questions,** large, the oldest first. A tap crosses one out once it's asked, and it's an ordinary note again. *Add question* is below them, and any note can be marked as a *Question for the doctor*.
 2. **The numbers:** a day on average over the last 3 and 7 days for feeds, the milk by bottle and by tube, each for itself, wet and dirty, plus longest sleep, and beside them the last 24 hours. Where some of those days weren't logged, the column says how many were: "6 logged".
    - Only whole days count, so not today and not the day the log began. A day without a feed on the log isn't counted, nor one without a diaper, and a footnote says so: nobody wrote it down, which isn't the same as none. A family that never logs one of the two keeps its days.
    - A feed that began within 30 minutes of the end of the one before, such as a top-up, is part of it, with a footnote.
@@ -697,7 +697,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 A page for each month, newest first, in the large letters of the phone's look, with no controls until you touch a page. It's made like a printed book: one strong picture on each page, and quiet paper under it. Only parents see it.
 
-**The cover** is cloth in the look's colour, with Wren's name, the date they came, and the dedication the parents wrote (up to 400 characters), or a quiet "Add a dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
+**The cover** is cloth in the look's colour, with Wren's name, the date they came, and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
 
 **A month's page,** starting on the day of the month Wren was born. It's called "Month 3", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest. After a birth in the small hours, before the family's day begins, the first page also has what was saved on the day before.
 
@@ -969,7 +969,7 @@ Clover is the record, and each phone holds a copy.
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
 
-**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Add a phone* has the IP beside it as a fallback, and says that a phone that changes to the other address has to join again.
+**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Add phone* has the IP beside it as a fallback, and says that a phone that changes to the other address has to join again.
 
 ## Device and Wi-Fi
 

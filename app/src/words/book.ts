@@ -48,7 +48,7 @@ export const stamped = (name: string) => `The cover shows ${name ? `${name}\u201
 export const book = {
   of: (name: string) => (name ? `${name}\u2019s baby book` : 'Baby book'),
   baby: 'Baby',
-  dedicate: 'Add a dedication',
+  dedicate: 'Add dedication',
   dedication: 'Dedication',
   resting: 'The baby book is hidden while Clover is paused',
   waiting: 'The baby book starts on the birth date',

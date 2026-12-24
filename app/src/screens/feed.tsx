@@ -1,11 +1,12 @@
 // The two small questions about a feed: how it went, the first time, and how much it was
 import { nameInView, several, whose } from '../children.ts'
-import { isFeed, readVolume, showVolume, type Units } from '../core/index.ts'
+import { isFeed, readVolume, showVolume } from '../core/index.ts'
 import { lastMilk } from '../day/log.ts'
-import { child, clover, family, log, now } from '../state.ts'
+import { child, clover, family, local, log, now } from '../state.ts'
 import { Pad, useTyped } from '../ui/pad.tsx'
 import { shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
+import { amount } from '../words/entries.ts'
 import { amountAsk, feedAsk } from '../words/feed.ts'
 import { feed, setAmount } from './today/acts.ts'
 
@@ -20,12 +21,12 @@ export const FirstFeed = () => (
 )
 
 // The amounts used lately, the latest first
-function lately(units: Units): { ml: number; words: string }[] {
+function lately(): { ml: number; words: string }[] {
   const all = new Map<string, number>()
   for (const one of [...log.value.feeds].reverse()) {
     if (one.kind === 'breast' || one.d.ml === undefined) continue
-    const { text } = showVolume(one.d.ml, units)
-    if (!all.has(text)) all.set(text, one.d.ml)
+    const words = amount(one.d.ml, local.value)
+    if (!all.has(words)) all.set(words, one.d.ml)
     if (all.size === 4) break
   }
   return [...all].map(([words, ml]) => ({ ml, words })).sort((a, b) => a.ml - b.ml)
@@ -43,8 +44,8 @@ export function Amount({ id }: { id: string }) {
   const read = typed ? readVolume(typed, units) : undefined
   const ml = read && 'value' in read ? read.value : undefined
 
-  const save = (amount: number) => {
-    void (id ? setAmount(id, amount) : feed(kind, false, amount))
+  const save = (much: number) => {
+    void (id ? setAmount(id, much) : feed(kind, false, much))
     shut()
   }
 
@@ -54,9 +55,9 @@ export function Amount({ id }: { id: string }) {
       foot={<button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{ml === undefined ? amountAsk.done : amountAsk.save(`${showVolume(ml, units).text} ${units.volume}`)}</button>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{hint}</span>} <small>{units.volume}</small></p>
-      {!typed && lately(units).length > 0 && (
+      {!typed && lately().length > 0 && (
         <div class="chips" role="group" aria-label={amountAsk.lately}>
-          {lately(units).map((one) => <button key={one.words} onClick={() => save(one.ml)}>{one.words} {units.volume}</button>)}
+          {lately().map((one) => <button key={one.words} onClick={() => save(one.ml)}>{one.words}</button>)}
         </div>
       )}
       <Pad press={press} point />
