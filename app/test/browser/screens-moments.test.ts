@@ -23,7 +23,11 @@ describe('Moments', { concurrency: 4 }, () => {
       const { clover } = window.demo as Demo
       for (const { entry } of [...clover.entries.value.values()]) if ((entry.at > evening && entry.by === 1) || entry.kind === 'note') await clover.remove(entry.id)
     }, at('2026-12-21T21:45'))
-    await page.getByText(/^Ash had this one\. /).waitFor()
+    await page.getByText(/^Ash had this one\. /).tap()
+    await page.getByRole('button', { name: 'Send a heart' }).tap()
+    await page.getByRole('button', { name: 'Send Ash a heart' }).tap()
+    await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'heart')
+    await page.evaluate(() => { location.hash = '' })
     await page.getByRole('button', { name: 'Wet', exact: true }).tap()
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
     assert.equal(await page.evaluate(() => (window.demo as Demo).clover.state.value.link), 'live')
