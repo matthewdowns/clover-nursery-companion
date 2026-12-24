@@ -81,6 +81,7 @@
 .us .doors { gap: 6px; }
 [data-size=large] .us .doors { grid-template-columns: 1fr; }
 [data-size=large] .us :is(.second, .them .buttons) .icon { display: none; }
+[data-size=large] .us .block .buttons small { white-space: normal; }
 .us .doors button { min-height: max(48px, var(--keys) - 4px); padding: 5px min(13px, 3vw); border-radius: 22px; background: var(--key); }
 .us .doors b { line-height: calc(20 * var(--px)); }
 .us .doors small { color: color-mix(in srgb, var(--tile-ink), var(--tile-soft)); } /* The soft one alone is too faint on a key in Bloom's evening. */
@@ -232,7 +233,6 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   .us .names { padding-bottom: 6px; }
   [data-look=hills] .us .names { line-height: 1.1; }
   [data-look=blocks] .us .them .family { flex-basis: 0; }
-  .us .you h3 { display: none; }
 }
 /* A small one, where the buttons have to stay in sight */
 @media (max-height: 670px) {

@@ -147,7 +147,7 @@ function gone({ entry, itemName, name }: Done, local: Local): string {
 }
 
 export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.entry.at): ReceiptSay {
-  if (one.removed) return { title: gone(one, local), small: isOfDay(one.entry) ? 'Baby book' : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
+  if (one.removed) return { title: gone(one, local), small: isOfDay(one.entry) ? 'Baby book' : one.entry.kind === 'heart' && one.to ? `${one.to} can’t see it anymore` : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
   const plain = said(one, local, now)
   const { small } = plain
   const [name, all] = one.name ? [titleOf(one.entry, one.name, plain.title), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]

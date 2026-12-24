@@ -1,7 +1,7 @@
 // The large words in a scene: read, or written right where they'll stand
 import type { TextareaHTMLAttributes } from 'preact'
 import { useId, useLayoutEffect, useRef } from 'preact/hooks'
-import { clover } from '../../state.ts'
+import { clover, night } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { sentWords, type Lines } from '../../words/us.ts'
@@ -25,7 +25,7 @@ export function Said({ lines: { big, small, more }, sheet }: { lines: Partial<Li
 // Where your heart is by now. A tap leads to its words.
 export function OnItsWay({ sent, to }: { sent: Sent; to: string }) {
   const { entry, save } = clover.entries.value.get(sent.id) ?? {}
-  return <Said lines={sentWords(sent, save, to, entry?.kind === 'heart' ? entry.d.text : '')} sheet={sent.id && `heart/${sent.id}`} />
+  return <Said lines={sentWords({ ...sent, night: night.value }, save, to, entry?.kind === 'heart' ? entry.d.text : '')} sheet={sent.id && `heart/${sent.id}`} />
 }
 
 // A field that's as high as what's in it, also where the browser can't do that by itself

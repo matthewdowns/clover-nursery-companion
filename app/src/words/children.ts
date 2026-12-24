@@ -4,7 +4,7 @@ import type { Child } from '../core/index.ts'
 export const nameFor = ({ name, number }: Pick<Child, 'name' | 'number'>) => name || `Baby ${number}`
 
 // "Wren and Lark"
-export const together = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? '')
+export const together = (names: readonly string[], and = 'and') => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ${and} ${names.at(-1)}` : names[0] ?? '')
 
 // "Wren’s"
 export const of = (name: string) => `${name}’s`

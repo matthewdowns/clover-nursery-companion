@@ -35,7 +35,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Send Ash a heart')
     await sheet(page).getByText('Heart sent to Ash').waitFor()
     await words().fill('The bottle is in the fridge')
-    await sheet(page).getByText('Your message is a draft until you send it').waitFor()
+    await sheet(page).getByText('The heart is sent. Your message isn’t sent yet.').waitFor()
     await tap(page, 'Close')
     await page.waitForTimeout(400)
     assert.equal((await kept(page, 'heart'))!.d.text, undefined)
@@ -133,6 +133,31 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await go(page, 'month/2')
     await sheet(page).getByRole('button', { name: 'Milestone', exact: true }).waitFor()
     assert.equal(await sheet(page).getByRole('button', { name: 'Letter', exact: true }).count(), 0)
+  }))
+
+  // Its only button was "Choose when it opens", with a date that was chosen long ago. Nobody found where to save.
+  test('a letter that’s put right is saved with one tap, and when it opens has a button of its own', () => visit(phone, async (page) => {
+    await open(page, 'month/3')
+    const { id, d: { opens } } = await page.evaluate(() => {
+      const { clover } = window.demo as Demo
+      return clover.log({ kind: 'letter', child: [1], d: { text: 'Dear Wren,\nToday you laughd.', to: 'Wren', opens: clover.now() + 9 * 365 * 86400 } }).then((done) => (done.ok ? { id: done.id, d: { opens: clover.now() + 9 * 365 * 86400 } } : { id: '', d: { opens: 0 } }))
+    })
+    await go(page, `letter/${id}`)
+    await tap(page, 'Edit letter')
+    await sheet(page).getByRole('textbox', { name: 'Letter' }).fill('Dear Wren,\nToday you laughed.')
+    await tap(page, 'Save letter')
+    await sheet(page).getByText('Letter saved').waitFor()
+    const saved = (await kept(page, 'letter'))!
+    assert.equal(saved.d.text, 'Dear Wren,\nToday you laughed.')
+    assert.ok(Math.abs(saved.d.opens! - opens) < 5, 'it still opens when it did')
+    await tap(page, 'Done')
+    await page.waitForTimeout(400)
+    await go(page, `letter/${id}`)
+    await tap(page, /^Change when it opens/)
+    await sheet(page).getByRole('radio', { name: 'Now' }).check()
+    await tap(page, 'Save letter')
+    await sheet(page).getByText('Letter saved').waitFor()
+    assert.ok(!(await kept(page, 'letter'))!.d.opens)
   }))
 
   test('with twins, the greeting follows whoever the letter is for, and the saved one says whose book it’s in', () => visit(phone, async (page) => {

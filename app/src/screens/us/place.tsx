@@ -3,12 +3,12 @@ import { useEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { arrived, isFor, lettersOf } from '../../day/letters.ts'
 import { between } from '../../day/us.ts'
-import { children, clover, entries, expecting, family, local, look, me, nameOf, now, personAt } from '../../state.ts'
+import { children, clover, entries, expecting, family, local, look, me, nameOf, night, now, personAt } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { pages } from '../../words/settings.ts'
-import { arrivedWords, betweenWords, heartFor, letter, livedWith, together, turn, us, whoIsIn } from '../../words/us.ts'
+import { arrivedWords, betweenWords, heart as heartWords, heartFor, letter, livedWith, together, turn, us, whoIsIn } from '../../words/us.ts'
 import { Helplines } from '../care/hard.tsx'
 import { isGone, leave } from '../today/notes.ts'
 import { useHeart, type Sent } from './acts.ts'
@@ -61,9 +61,10 @@ function Home() {
 
   // A letter comes first for whoever waits for the baby, and for a parent alone.
   const writes = expecting.value || !to
-  const [name, small] = place.value && begun() ? letter.goOn : us.letter // Looks again once the letter closes
+  const readers = [...new Set([...children.value.map((one) => one.name || 'your baby'), ...others.value.map((one) => one.name)])]
+  const [name, small] = place.value && begun() ? letter.goOn : us.letter(readers) // Looks again once the letter closes
   const letterFirst: Act = { name, small, icon: 'letter', go: () => open('letter') }
-  const heart: Act = { name: heartFor(others.value.map((one) => one.name)), small: us.seen(to), icon: 'heart', go: (button) => void send(button) }
+  const heart: Act = { name: heartFor(others.value.map((one) => one.name)), small: heartWords.will(to, night.value), icon: 'heart', go: (button) => void send(button) }
   const acts = !to ? [letterFirst] : expecting.value ? [letterFirst, heart] : [heart, { name: turn.tell(to), small: us.sums(to), icon: 'switch', go: () => open('turn') } as const]
 
   const { folded, read } = lettersOf(entries.value, you, now.value)
