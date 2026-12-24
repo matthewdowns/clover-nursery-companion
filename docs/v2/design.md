@@ -32,7 +32,7 @@ The app has [principles of its own](app.md#promise-and-principles).
 - **Names stay.** A removed person, child or item of a family's own keeps its name, because other entries still show it. The family's shared settings, such as contacts, aren't erased either.
 - **First paint and photos:** the pages' security policy lets in `blob:` images, for photos. What picks day or night before the first paint is a small script inside the page, named by its hash. Nothing else may be inline. Nothing comes from another site.
 - **Setup page and trust:** a page without a token may use the Wi-Fi routes only over the hotspot, and only if Clover has no family yet or the hotspot was started by the button. Otherwise it takes a parent's phone.
-- **One hold, one phone:** each hold of the button lets one new parent's phone join. The other parents see it in the list of phones.
+- **One hold, one phone:** each hold of the button lets one new parent's phone join. The other parents get a note about it.
 - **Reset, the phone that stays:** it keeps its token and phone number, and becomes person 1. The app asks for a name and writes the new `person` entry first.
 - **Reset and the air sensor:** what the VOC sensor has learned is kept. It describes the room, not the family.
 

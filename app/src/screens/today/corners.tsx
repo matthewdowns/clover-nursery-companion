@@ -12,7 +12,9 @@ import { afterName } from '../../words/shelf.ts'
 import { lightsOn, room, type Corner } from '../../words/today.ts'
 import { inPicture } from './picture.tsx'
 
-const Words = ({ bold, rest, sign }: Corner & { sign?: ComponentChildren }) => <>{(bold || sign) && <b>{sign}{bold}</b>} <span>{rest}</span></>
+const Words = ({ before, bold, rest, sign }: Corner & { sign?: ComponentChildren }) => (
+  <>{(before || sign) && <span class="before">{sign}{before}</span>} {bold && <b>{bold}</b>} {rest && <span>{rest}</span>}</>
+)
 
 export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><Words {...baby.value} /></button>
 // Stuffy air can wait until the morning.

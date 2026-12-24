@@ -27,7 +27,7 @@ function facts(change: Partial<Facts> = {}): Facts {
 }
 const kinds = (change?: Partial<Facts>) => newsOf(facts(change)).map((one) => one.is)
 const words = (change: Partial<Facts>) =>
-  newsOf(facts(change)).map((one) => newsWords(one, { nameOf: (n) => ({ [robin]: 'Robin', [ash]: 'Ash' })[n ?? 0] ?? '', baby: 'Wren', local: { zone, units: american, twelve: true, language: 'en-US' } }))
+  newsOf(facts(change)).map((one) => newsWords(one, { nameOf: (n) => ({ [robin]: 'Robin', [ash]: 'Ash' })[n ?? 0] ?? '', me: robin, baby: 'Wren', now: facts(change).now, local: { zone, units: american, twelve: true, language: 'en-US' } }))
 
 test('an ordinary day has no note', () => {
   assert.deepEqual(kinds(), [])
@@ -73,12 +73,12 @@ test('after three hours away it says what the other parent did', () => {
   const one = entry('diaper', at('22T12:40'))
   assert.equal(words({ visit, entries: [one] })[0]!.words, 'Ash logged a diaper at 12:40 pm')
   const more = [one, entry('bottle', at('22T11:00')), entry('sleep', at('22T11:30'), {}, { end: at('22T12:30') }), entry('diaper', at('22T10:00'), {}, { by: robin })]
-  assert.equal(words({ visit, entries: more })[0]!.words, 'Ash logged 1 feed, 1 diaper and 1 sleep')
-  assert.equal(words({ visit, entries: [one, entry('medicine', at('22T12:45'), { name: 'Vitamin D' })] })[0]!.words, 'Ash logged 1 diaper and Vitamin D')
-  assert.equal(words({ visit, entries: [...more, entry('bath', at('22T13:00'), {}, { by: 7 })] })[0]!.words, 'While you were away: 1 feed, 1 diaper, 1 sleep and a bath')
+  assert.equal(words({ visit, entries: more })[0]!.words, 'Ash logged 1 feed, 1 diaper and 1 sleep since 9:00 am')
+  assert.equal(words({ visit, entries: [one, entry('medicine', at('22T12:45'), { name: 'Vitamin D' })] })[0]!.words, 'Ash logged 1 diaper and Vitamin D since 9:00 am')
+  assert.equal(words({ visit, entries: [...more, entry('bath', at('22T13:00'), {}, { by: 7 })] })[0]!.words, 'Logged since 9:00 am: 1 feed, 1 diaper, 1 sleep and a bath')
   // Today's own sentence is about the last feed already.
   assert.deepEqual(kinds({ visit, entries: [entry('bottle', at('22T12:30'))] }), [])
-  assert.equal(words({ visit, entries: [entry('bottle', at('22T13:00')), one] })[0]!.words, 'Ash logged 1 feed and 1 diaper')
+  assert.equal(words({ visit, entries: [entry('bottle', at('22T13:00')), one] })[0]!.words, 'Ash logged 1 feed and 1 diaper since 9:00 am')
   assert.deepEqual(kinds({ visit: { from: at('22T12:00'), at: at('22T14:00') }, entries: more }), [])
   assert.deepEqual(kinds({ visit: { from: 0, at: at('22T14:00') }, entries: more }), []) // The first visit ever
 })
@@ -129,9 +129,9 @@ test('they come in order: your turn, the night, pinned, a letter, a heart, a mon
   assert.deepEqual(kinds({ entries, visit, child }), ['turn', 'slept', 'pinned', 'letter', 'heart', 'month'])
   const said = words({ entries, visit, child }).map((one) => one.words)
   assert.equal(said[0], 'Ash handed off to you')
-  assert.equal(said[4], 'Ash: “For last night.”')
+  assert.equal(said[4], 'Ash sent you a heart: “For last night.”')
   assert.equal(said[5], 'Wren is 3 months old today')
-  assert.equal(words({ entries: entries.slice(-1), now: at('05T15:00') })[1]!.words, '1 month ago: first smile') // Wren is two months old that day too.
+  assert.equal(words({ entries: entries.slice(-1), now: at('05T15:00') })[1]!.words, '1 month ago today: first smile') // Wren is two months old that day too.
 })
 
 test('on this day: a first, or else a day they kept, or an open letter to a child, and never anything from caring', () => {
@@ -139,10 +139,10 @@ test('on this day: a first, or else a day they kept, or an open letter to a chil
   const memories = (...entries: Entry[]) => words({ entries }).map((one) => [one.words, one.open])
   const [first, kept] = [entry('first', ago, { title: 'First smile' }), entry('pressed', ago + 6 * 3600, { text: 'Sun in the kitchen.' })]
   const [toWren, toRobin] = [entry('letter', ago, { to: 'Wren' }), entry('letter', ago, { to: 'Robin' })]
-  assert.deepEqual(memories(toWren, kept, first), [['1 month ago: first smile', `first/${first.id}`]], 'one, and no more')
-  assert.deepEqual(memories(toWren, kept), [['1 month ago: “Sun in the kitchen.”', 'keep/2026-11-22']])
-  assert.deepEqual(memories(entry('pressed', ago)), [['1 month ago: a day you saved', 'keep/2026-11-22']])
-  assert.deepEqual(memories(toWren), [['1 month ago: letter to Wren', `letter/${toWren.id}`]])
+  assert.deepEqual(memories(toWren, kept, first), [['1 month ago today: first smile', `first/${first.id}`]], 'one, and no more')
+  assert.deepEqual(memories(toWren, kept), [['1 month ago today: “Sun in the kitchen.”', 'keep/2026-11-22']])
+  assert.deepEqual(memories(entry('pressed', ago)), [['1 month ago today: a day you saved', 'keep/2026-11-22']])
+  assert.deepEqual(memories(toWren), [['1 month ago today: a letter to Wren', `letter/${toWren.id}`]])
   assert.deepEqual(memories(toRobin, entry('letter', ago, { to: 'Wren', opens: at('24T08:00') })), [], 'theirs stay between the parents, and one that waits says nothing')
   assert.deepEqual(memories(entry('bottle', ago), entry('note', ago), entry('first', ago - 86400, { title: 'First bath' }), entry('first', ago - 92 * 86400, { title: 'First laugh' })), [])
   assert.deepEqual(kinds({ entries: [first, kept, toWren], paused: true }), [], 'nothing of it while Clover is paused')
@@ -157,7 +157,7 @@ test('a turn that was taken, or a day old, is over', () => {
 test('whoever passed a turn on hears for two hours that somebody has it, also at night', () => {
   const entries = [entry('turn', at('22T03:00'), { takenAt: at('22T03:05'), takenBy: ash }, { by: robin })]
   const visit = { from: at('22T03:01'), at: at('22T03:06') }
-  assert.equal(words({ visit, entries, night: true })[0]!.words, 'Ash accepted the handoff')
+  assert.equal(words({ visit, entries, night: true })[0]!.words, 'Ash accepted your handoff')
   assert.deepEqual(kinds({ visit, entries, night: true, me: ash }), [])
   assert.deepEqual(kinds({ visit, entries, night: true, now: at('22T05:06') }), [])
 })
@@ -200,7 +200,7 @@ test('what hasn’t reached Clover yet is from this phone, so it’s no news her
 test('a letter is news for whoever it’s for, and one for the night feed comes at night', () => {
   const [mine, theirs] = [entry('letter', at('21T14:00'), { to: 'Robin', opens: at('21T19:00') }), entry('letter', at('21T14:00'), { to: 'Wren', opens: at('21T08:00') }, { by: robin })]
   const night = { visit: { from: at('21T18:00'), at: at('22T03:06') }, night: true }
-  assert.equal(words({ ...night, entries: [mine, theirs] })[0]!.words, 'Letter from Ash')
+  assert.equal(words({ ...night, entries: [mine, theirs] })[0]!.words, 'New letter from Ash')
   assert.deepEqual(kinds({ ...night, entries: [mine], me: ash }), [])
   assert.deepEqual(kinds({ ...night, entries: [theirs] }), [])
   assert.equal(words({ entries: [theirs] })[0]!.words, 'Letter to Wren is ready to open')

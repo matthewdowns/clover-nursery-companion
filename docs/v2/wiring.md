@@ -497,7 +497,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | **One hour at the cap** | Bench test, in the finished housing, with the arch and the planter on: `cap`, then `yes`. Tape the probe where the outside feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
 | **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
-| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: Settings, *Lights and quiet hours*, *Reading on another thermometer*. |
+| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: Settings, *Lights and quiet hours*, *Actual temperature*. |
 | **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
 | **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It can tell them apart, with the flowers on too |
 

@@ -97,7 +97,7 @@ describe('the flowers on the wall', { concurrency: 6 }, () => {
   for (const look of tested) for (const at of ['2026-12-22T14:10', '2026-12-22T19:40']) {
     test(`${look} at ${at.slice(11)}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
       await page.goto(`${demo}?at=${at}`)
-      const room = page.getByRole('button', { name: /^71° Fresh/ })
+      const room = page.getByRole('button', { name: /^Room 71°/ })
       await room.waitFor()
       assert.ok(!await room.locator('svg').isVisible())
       await page.evaluate(light, 'steady' as const)
@@ -132,10 +132,10 @@ test('where not to fall asleep is said in one feed a night', { timeout: 60_000 *
   await line.waitFor()
   await page.evaluate(putAway, 4)
   await line.waitFor() // For as long as this feed lasts
-  await page.getByRole('button', { name: /^Stop/ }).click()
+  await page.getByRole('button', { name: /^End feed/ }).click()
   await page.evaluate(putAway, 80)
-  await page.getByRole('button', { name: /^Feed, (left|right)/i }).click()
-  await page.getByRole('button', { name: /^Stop/ }).waitFor()
+  await page.getByRole('button', { name: /^Start feed (left|right) side/i }).click()
+  await page.getByRole('button', { name: /^End feed/ }).waitFor()
   await page.evaluate(putAway, 11)
   await page.getByRole('button', { name: 'Undo' }).waitFor({ state: 'detached' })
   await page.waitForTimeout(500)

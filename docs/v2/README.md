@@ -97,14 +97,14 @@ Each baby has their own buttons, so you don't have to switch between them. If yo
 
 The advice in the app comes from public sources such as the American Academy of Pediatrics and the NHS, and each card names its source. **No pediatrician has read it yet.** That has to happen before v2 ships.
 
-## The Book
+## The baby book
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/book-night.webp">
-  <img src="images/book-day.webp" width="100%" alt="The Book's cover, a month's page with a note, and a month's poster.">
+  <img src="images/book-day.webp" width="100%" alt="The baby book's cover, a month's page with a note, and a month's poster.">
 </picture>
 
-Each month has a page and a poster, drawn from your own days. Milestones, letters and photos are in it too. You can print a poster or the whole Book.
+Each month has a page and a poster, drawn from your own days. Milestones, letters and photos are in it too. You can print a poster or the whole book.
 
 ## On the wall
 

@@ -45,7 +45,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 @container pane (max-width: 345px) and (min-height: 700px) { :is([data-time=night], [data-size=larger]) .feed small { display: none; } } /* On an upright tablet */
 @container slot (max-width: 352px) { .receipt > .icon { display: none; } }
 [data-size=larger] .receipt > .icon { display: none; }
-[data-size=larger] :is(.receipt, .feed) .full { display: none; }
+:is([data-size=larger] .receipt, [data-size=larger] .feed, [data-size=large] .feed) .full { display: none; }
 [data-size=larger] :is(.receipt, .feed) .tiny { display: inline; }
 [data-size=larger] .receipt { gap: 4px; }
 [data-size=larger] .receipt:not(.fixable) :is(p, .about) { flex-basis: 25cqw; }
@@ -63,6 +63,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
   .today:has(> .olders) .receipt .tiny { display: inline; }
 }
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
+.most { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--most, 3); overflow: hidden; } /* All of a long note is one tap further. */
 
 .dock { flex: none; display: grid; gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; }
 .feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
@@ -72,10 +73,13 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .text { min-width: 0; }
 .text b { display: block; font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.35px; }
 .text small { display: block; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); }
+.text .full > span { display: inline-block; } /* Why it's that one goes on a line of its own, unless there's room for all. */
 .side { position: relative; flex: none; min-width: 60px; min-height: max(var(--round), 50px); padding: 0 6px; display: grid; justify-items: center; align-content: center; gap: 2px; background: var(--side); color: var(--side-ink); font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); }
+.side > span:only-child { width: min-content; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); }
 .side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
 .running .side { min-width: 84px; }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
+.much { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); white-space: nowrap; }
 /* Two buttons get a little more room than one. */
 .tiles { display: grid; grid-template-columns: var(--left-tile, 1fr) var(--right-tile, 1fr); gap: var(--gap); --two: 1.22fr; }
 .tiles:has(> :first-child button + button) { --left-tile: var(--two); }

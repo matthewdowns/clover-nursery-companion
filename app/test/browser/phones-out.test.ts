@@ -52,7 +52,7 @@ check('a phone finds out by itself that Clover has a newer app, and nobody is in
   await robin.reopen()
   await tap(robin, 'Wet')
   robin.away(false)
-  await sees(robin, /Last: left/)
+  await sees(robin, /last (was|started) left/)
   await settled(robin)
   await robin.page.waitForTimeout(6000)
   assert.equal(await script(robin), '/a/app-NEWER001.js')

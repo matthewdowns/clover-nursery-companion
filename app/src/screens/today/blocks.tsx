@@ -5,15 +5,14 @@ import type { Entry } from '../../core/index.ts'
 import type { Drawn } from '../../day/drawn.ts'
 import { clamp } from '../../look/day.ts'
 import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, told } from '../../state.ts'
-import { Unseen } from '../../ui/kit.tsx'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { keys, mainName, type Tile } from '../../words/today.ts'
+import { keys, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Over, Room } from './corners.tsx'
-import { below, feeds, press } from './dock.tsx'
+import { Around, below, feeds, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
@@ -128,8 +127,8 @@ function Today() {
         </LookBack>
         {!noFeeds.value && (
           <div class="buttons">
-            <button class="main" onClick={() => press(main.act, true)}>{main.short ? <><Unseen>{main.name}, </Unseen>{main.short}</> : mainName(main)}</button>
-            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}>{one.short ?? one.name}</button>)}
+            <button class="main" onClick={() => press(main.act, true)}>{main.line ?? main.name}</button>
+            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}><Around of={one} />{one.small && <small aria-hidden="true">{one.small}</small>}</button>)}
           </div>
         )}
       </section>
