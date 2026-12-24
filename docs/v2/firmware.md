@@ -665,7 +665,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Key over USB:* that `tools/v2.py upload` can store the key by piping `key set` into `arduino-cli monitor` on each platform. This is the least certain piece; if it fails, `tools/v2.py monitor` and typing `key set` by hand does the same.
   - *Trial and rollback:* that the sketch's `verifyRollbackLater()` keeps the core from marking a new image good at boot, that a crash during the trial rolls back, and that a good image is kept after 2 minutes.
   - *Bad images:* that `esp_ota_end` refuses an image for another chip, or a truncated one.
-  - *Speed:* how long a 1.25 MB upload takes over Wi-Fi, and that the main loop and lights carry on meanwhile.
+  - *Speed:* how long a 1.9 MB upload takes over Wi-Fi, and that the main loop and lights carry on meanwhile.
 - **Sensor details to check on the bench (milestone 2):**
   - *STCC4, latest reading:* the datasheet says the buffer empties on reading, but not whether a read every 10 s gets the newest of the ten samples or the oldest. The firmware assumes the newest.
   - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or −2 to 102 % as missing.
