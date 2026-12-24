@@ -13,7 +13,7 @@ What you tick for Home Assistant's [key](connect.md#a-key-for-each-thing) decide
 | Ticked for the key | In Home Assistant |
 | --- | --- |
 | **The room** | Temperature, humidity, carbon dioxide, air index and light |
-| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of the last breast feed |
+| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and that feed's side, unless it was a bottle |
 | **The lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Breathing |
 | **Breast feed** | Buttons: Feed left, Feed right, Stop feed, Start or stop feed |
 | **Bottle** | Button: Bottle |
