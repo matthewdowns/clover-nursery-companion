@@ -973,40 +973,40 @@ Clover is the record, and each phone holds a copy.
 
 ## Device and Wi-Fi
 
-Every sheet about Clover or its records opens with one sentence in large letters that says what's true now, and has a picture under it where there's something to see. The sentence changes as things do. Only a parent's phone has these sheets.
+Every sheet about Clover or its records opens with what's true now, in large letters, and has a picture under it where there's something to see. The words change as things do. Only a parent's phone has these sheets.
 
 **The picture** is Clover, drawn from the housing's real measurements, so whatever is drawn is where it really is. When something is wrong, the flowers show what the real ones show when someone presses [the button](firmware.md#service-button-and-status): both red for a weak charger, one red for a stopped sensor, amber for weak Wi-Fi, purple for a clock that lost its time. A flower without a lamp stays dark.
 
-**What comes first,** if more than one thing is wrong. The first is the sentence, with its fix as the button. The others are one line each.
+**What comes first,** if more than one thing is wrong. The first is the title, with its fix as the button. The others are one line each.
 
-1. Out of reach, waking up, or starting over. Nothing else can be known then.
+1. Clover is offline, starting up or being reset. Nothing else can be known then.
 2. Nothing new is saved: it needs an update, can't read its records, is full, or can't save.
 3. The charger, a stopped sensor, the Wi-Fi, the time.
 4. More than 80 % full, or some records were lost.
 
-A part that was never fitted isn't a fault. *Restart Clover* is there whenever Clover answers, and it's the main button when Clover can't save or a sensor has stopped.
+If nothing is wrong, it says "No problems found". A part that was never fitted isn't a fault. *Restart Clover* is there whenever Clover answers, and it's the main button when Clover can't save or a sensor has stopped.
 
-**Look inside** takes the front off, for whoever built it. Each part has a number, and beside the same number below is what it reads right now. Then come the address, how long it's been on and why it started, storage and memory, a button that copies it all, and the two commands that update Clover.
+**Diagnostics** takes the front off, for whoever built it. Each part has a number, and beside the same number below is what it reads right now. Then come the address, how long it's been on and why it started, storage and memory, a button that copies it all, and the two commands that update Clover.
 
-**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now. After 40 s without an answer it asks: "Is this phone on Blackbird too?" Clover may use both bands, or only the one picked here.
+**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now: "Wrong password", with "Passwords are case-sensitive. Clover is still on Oak House." After 40 s without an answer it says "Connect this phone to Blackbird". Clover may use both bands, or only the one picked here.
 
-**With a new router** Clover can't be reached, so somebody has to hold its button. Three small pictures show where it is.
+**With a new router** Clover can't be reached, so somebody has to hold its button. *Set up a new router* shows where it is in three small pictures.
 
 ## Backup, restore and reset
 
-**The log as a picture:** each day is one shape, as high as what's in it, and each week is one once there are 120 days. Hills draws a ridge, Bloom petals, Blocks blocks. It shows how much there is, what a backup adds, what's back so far, and it fades while somebody holds *Erase everything*.
+**The log as a picture:** each day is one shape, as high as what's in it, and each week is one once there are 120 days. Hills draws a ridge, Bloom petals, Blocks blocks. It shows how much there is, what a backup adds, what's back so far, and it fades while somebody holds the button that erases everything.
 
-- **A copy on each parent's phone,** kept up to date while the app is open. "Your data" says from when it is if that's more than two minutes ago, and what never got to Clover.
-- **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date, Clover's own settings), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it. While Clover is out of reach, or can't read its records, it's the phone's own copy, and the button says so.
-- **A spreadsheet** (CSV) has each entry on one line, in the family's units and time. Typed words that begin like a formula get an apostrophe. It can't be put back.
-- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks who somebody in it is here when that isn't plain, one question for each, and how long something took that never ended if another one runs here. "412 of 1,400 entries are back" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. On a new Clover, somebody who was just typed in gets what the file knows about them, such as their flower or the time of birth, and the quiet hours, the lights' settings and the altitude become the old one's where nobody has changed them yet. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
-- **What's wrong with a file** is the headline, and nothing goes before somebody says so. One that's cut short or damaged can still give what can be read. Photos come from their own file, so at the end it says how many of yours this phone still lacks, and takes them.
-- **While a restore goes on** behind Today, the slot says "Entries are still coming back.", since what the sentence says may be old. It goes on after the app was closed, a power cut or a time without Wi-Fi.
-- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing." After a start over it's "If that was a mistake, join again and put back what's missing.", because this phone may be the only one that still has it all. *Join again* costs it nothing. Once a parent has let it in, it shows what it would add: everything, or what a file didn't have. *Start fresh here* takes them off the phone.
-- **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one, which two quick taps can't set off. No question whether they're sure, and no goodbye: some do this in grief.
-- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. For whoever gives Clover away, it has the command that clears its Wi-Fi too. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
-- **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
-- **At 80 % full,** a note on Today says so, and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
+- **A copy on each parent's phone,** kept up to date while the app is open. "Your data" says "Last synced 2:14 pm." if that's more than two minutes ago, and "3 not synced." if some of it hasn't reached Clover.
+- ***Download backup*** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date, Clover's own settings), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it. While Clover is offline, or can't read its records, it's *Download this phone's copy*.
+- ***Download spreadsheet*** makes a CSV file with each entry on one line, in the family's units and time. Typed words that begin like a formula get an apostrophe. It can't be restored.
+- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks who somebody in it is here when that isn't plain, one question for each, and how long something took that never ended if another one runs here. "412 of 1,400 entries restored" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. On a new Clover, somebody who was just typed in gets what the file knows about them, such as their flower or the time of birth, and the quiet hours, the lights' settings and the altitude become the old one's where nobody has changed them yet. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
+- **What's wrong with a file** is the title, and nothing goes before somebody says so. One that's cut short or damaged can still give what can be read. Photos come from their own file, so at the end it says how many of yours this phone still lacks, and takes them.
+- **While a restore goes on** behind Today, the slot says "Restoring entries…", since what's above it may be old. It goes on after the app was closed, a power cut or a time without Wi-Fi. If it has stopped, the slot says "Some entries aren't restored yet."
+- **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. On another one, it says "If this is your family's new Clover, restore your entries. If you're visiting, no action is needed." After a reset it's "To restore entries from this phone, join again.", because this phone may be the only one that still has it all. *Join again* deletes nothing. Once a parent has let it in, it shows what it would add: everything, or what a file didn't have. *Remove data from this phone* deletes the copy here.
+- ***Reset Clover*** offers *Download backup first*, beside what's erased and what's kept. "This erases all data on Clover for everyone. It can't be undone." Then there's a button to hold for two seconds. Whoever can't hold one taps *Use a tap instead* and gets a plain one, which two quick taps can't set off. There's no goodbye: some do this in grief.
+- **After a reset,** that phone rests on "Clover was reset", which asks for nothing. Otherwise its next question would be the baby's name. For whoever gives Clover away, it has the command that clears its Wi-Fi too. *Restore from a backup* and *Set up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page has a button to approve it.
+- **If another parent resets Clover** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
+- **At 80 % full,** a note on Today says "Clover's storage is 80% full", and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app
 
@@ -1017,7 +1017,7 @@ A part that was never fitted isn't a fault. *Restart Clover* is there whenever C
 | Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
 | Styles | Plain CSS with custom properties |
 
-No router, chart, date or CSS library. Node 24 is needed only to build and test the app. Its source is in `app/src`: `core` (API, sync, queue, time and units), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
+No router, chart, date or CSS library. Node 24 is needed only to build and test the app. Its source is in `app/src`: `core` (API, sync, queue, time and units), `words` (every text), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 
@@ -1032,7 +1032,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 | | Page | CSS | JavaScript for Today, night and logging | Other JavaScript | Fonts | Icons | First load | Everything |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Now | 1 KB | 53 KB | 96 KB | 153 KB | 17 to 41 KB, of the phone's own look | 13 KB | 150 KB | 406 KB |
+| Now | 1 KB | 53 KB | 95 KB | 151 KB | 17 to 41 KB, of the phone's own look | 13 KB | 150 KB | 404 KB |
 | Goal | | | | | | | **160 KB** | **400 KB** |
 
 - CI fails above 250 KB for the first load, or 450 KB in all.
@@ -1053,7 +1053,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 ## Tests
 
-- **Unit tests** (`npm test`) for the queue, sync, time, units, sentences, and what each screen works out. `npm run test:sim` tries the core on the real firmware code, power cuts included.
+- **Unit tests** (`npm test`) for the queue, sync, time, units, the texts, and what each screen works out. `npm run test:sim` tries the core on the real firmware code, power cuts included.
 - **Browser tests** (`npm run test:browser`). `phones-…` are phones at the real firmware in the simulator, in Chromium, WebKit and Firefox. A proxy leads them there from `http://clover.local/`, because `localhost` counts as secure and would hide every limit of plain HTTP. `screens-…` open the demo page, with a pretend Clover, in Chromium and WebKit. Sizes: 320×568 to 1100×820, also sideways, and text up to 200 %.
 - **axe** on every screen in every look, by day, in the evening and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
 - **Pictures** of every look around the clock, compared by eye after a change. The demo page shows any time, and days that are hard to draw: `?state=empty`, `nosleep` (a day without sleep) or `busy` (14 feeds). A test also reads the contrast of every word over the sky, every half hour.
@@ -1063,7 +1063,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
   - two phones edit different fields and both are kept, or the same field and one is asked;
   - a power cut with entries waiting loses and doubles nothing;
   - four phones stay live and a fifth polls;
-  - two babies fed at once from two phones each get their own feed, and *Undo* takes back only the one it names;
+  - two babies fed at once from two phones each get their own feed, and *Undo* removes only the one it names;
   - a helper never sees letters, notes between parents, past days, growth or people;
   - a backup restored onto an erased Clover returns every entry and version, even if it was stopped halfway and repeated;
   - no health card changes with the number typed;
