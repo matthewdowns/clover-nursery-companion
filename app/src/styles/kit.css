@@ -58,7 +58,7 @@ legend { padding: 0; }
 .card > * + * { margin-top: 10px; }
 .call { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
 .call > :not(.icon) { min-width: 0; overflow-wrap: anywhere; }
-.call small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); opacity: .8; }
+.call small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); opacity: .88; }
 
 /* How bright. `--far` is how far along it is, from 0 to 1. Its colour is `--light`, or `--lit` and `--knob` if they're set. */
 .dimmer { appearance: none; display: block; width: 100%; height: 48px; margin: 4px 0 0; background: none; cursor: pointer; --track: linear-gradient(90deg, var(--lit, var(--light)) calc(17px + (100% - 34px) * var(--far)), var(--line) 0); }
