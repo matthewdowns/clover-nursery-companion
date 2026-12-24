@@ -97,7 +97,11 @@
 [data-size=large][data-look=blocks] .slot .line.long { font-size: min(calc(15 * var(--px)), 26px); }
 [data-size=large][data-look=blocks] .slot .line + .room { display: none; }
 /* It stays in sight, and always as high, so nothing goes under it as something comes. With one child, a phone that isn't tall needs that room for the buttons. */
-@media (min-height: 501px) { [data-size=large][data-look=blocks] .today .slot { position: sticky; bottom: 0; z-index: 3; background: var(--page); box-shadow: 0 3px 0 8px var(--page); } }
+@media (min-height: 501px) {
+  [data-size=large][data-look=blocks] .today .slot { position: sticky; bottom: 0; z-index: 3; background: var(--page); box-shadow: 0 3px 0 8px var(--page); }
+  [data-size=large][data-look=blocks] .page.today { scroll-padding-bottom: calc(80px + 37 * var(--px)); } /* It never covers what a key leads to. */
+  [data-size=large][data-look=blocks] .page.shelved { scroll-padding-bottom: calc(129px + 37 * var(--px)); }
+}
 @media (max-height: 819px) { [data-size=large][data-look=blocks] .today:not(.shelved) .slot { position: static; } }
 [data-size=large] .waiting .block.fed { grid-template: 'look' minmax(200px, 1fr) 'buttons' auto / minmax(0, 1fr); }
 [data-size=large] .slot :is(.line, .room) { min-height: 44px; }

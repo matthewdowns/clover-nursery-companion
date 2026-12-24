@@ -124,7 +124,7 @@
 }
 /* And then the page scrolls. What was just written down stays in sight. */
 @media (max-height: 640px) {
-  [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; overscroll-behavior: contain; }
+  [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; scroll-padding: 8px 0 calc(var(--slot) + 13px); overscroll-behavior: contain; }
   .shelved:has(.band ~ .band ~ .band) .band { min-height: 10em; }
   :root:not([data-size=large]) .band ~ .slot { position: sticky; bottom: 0; z-index: 4; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
 }

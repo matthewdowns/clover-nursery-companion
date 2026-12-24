@@ -13,10 +13,10 @@ const start = async (page: Page, state: string, at = times.day) => {
 }
 
 describe('the focus', { concurrency: 3 }, () => {
-  for (const look of tested) for (const time of ['day', 'night'] as const) test(`shows in ${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
-    const [wrong, known] = [new Set<string>(), new Set<string>()]
+  const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof times, known?: Set<string>) => {
+    const wrong = new Set<string>()
     const parts = Object.entries(screens).flatMap(([state, all]) => Array.from({ length: Math.ceil(all.length / 12) }, (_, i) => ({ state, some: all.slice(i * 12, i * 12 + 12) })))
-    await Promise.all(Array.from({ length: 5 }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+    await Promise.all(Array.from({ length: 5 }, () => visit(phone, async (page) => {
       for (let part = parts.shift(); part; part = parts.shift()) {
         await start(page, part.state, times[time])
         for (const address of part.some) {
@@ -27,7 +27,14 @@ describe('the focus', { concurrency: 3 }, () => {
       }
     })))
     assert.ok(!wrong.size, [...wrong].join('\n'))
-  })
+  }
+  for (const look of tested) {
+    for (const time of ['day', 'night'] as const) test(`shows in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, new Set()))
+    test(`is never covered in ${look}, in the largest text and on a phone on its side`, { timeout: 300_000 * patience }, async () => {
+      await everywhere({ look, width: 320, height: 568, text: 'largest' }, 'day')
+      await everywhere({ look, width: 844, height: 390 }, 'day')
+    })
+  }
 
   // What's pressed one after the other, and what has the focus then. Each of these takes away what had it.
   const ways: { state?: string; address?: string; keys: (string | RegExp)[]; then: string | RegExp }[] = [
