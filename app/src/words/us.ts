@@ -6,7 +6,7 @@ import { isQuiet, type Quiet } from '../day/night.ts'
 import type { Between, Ready } from '../day/us.ts'
 import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
-import { age, ageAt, clockTime, fullDate, many, when, type Local, type Piece } from './time.ts'
+import { age, ageAt, clockTime, fullDate, many, shortDate, when, type Local, type Piece } from './time.ts'
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
 export const us = {
@@ -191,7 +191,7 @@ export function opensWords({ way, opens, to, child, paused }: Opening, { local, 
     return { big, small: `${day}\n${early}` }
   }
   if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens tonight', small: `After ${clockTime(opens, local)}\n${early}` }
-  return { big: `Opens on ${day}`, small: early }
+  return { big: `Opens on ${shortDate(opens, local, true).replaceAll(' ', '\u00a0')}`, small: early } // In large letters, the long month would push the year into a line of its own.
 }
 
 // Right after Save. Clover may not have it yet, and `late` is once it had time enough.

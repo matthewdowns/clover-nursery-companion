@@ -236,7 +236,7 @@ test('and the words say it plainly', () => {
   assert.equal(words('age', first).big, 'Opens on Wren’s first birthday')
   assert.equal(words('age', first, { to: '' }).big, 'Opens on the first birthday')
   assert.equal(words('age', grown, { to: '' }).big, 'Opens when the baby turns 18')
-  assert.equal(words('date', first, { paused: true }).big, 'Opens on October\u00a05, 2027') // The same day, without the birthday
+  assert.equal(words('date', first, { paused: true }).big, 'Opens on Oct\u00a05,\u00a02027') // The same day, without the birthday
   assert.equal(words('night', at('2026-12-22T19:00'), { to: 'Ash', child: undefined }).big, 'Opens tonight')
   assert.equal(words('date', 0).big, 'Choose a date in the future')
   assert.deepEqual(words('now', 0), { big: 'Opens now', small: 'Everyone in the family can read it' })
