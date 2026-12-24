@@ -878,34 +878,40 @@ The look of everything is a set of CSS variables: for each look one set by day, 
 
 ## Words
 
-Clover is warm, wry and brief: a kind friend who has washed up without mentioning it.
+The app reads like any other app on the phone: short, plain and factual.
 
-1. State the fact first. One sentence is usually enough.
-2. Praise the person, never the number.
-3. Never *should*, *only*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The one exception is the poison line under medicine.
-4. Buttons say what they do: *Feed left*, *Keep both*, *Put back*. Never "OK", "Submit" or "Are you sure?"
-5. Say what happened, then what to do. No error codes and no blame.
-6. No jokes on medicine, temperature, visits, help or errors, or at night.
-7. The baby is named, or "they". No "mommy", "daddy" or "caregiver".
-8. No exclamation marks, except in what the family writes.
-9. Jokes come from a shuffled deck, with no repeat until half of it has been used.
+1. A label comes before a sentence: "Amount", "No entries".
+2. Buttons have the usual verbs, such as *Save*, *Cancel*, *Edit*, *Delete*, *Restore*, *Undo*, *Discard* and *Continue*. Never "OK", "Submit" or "Are you sure?"
+3. Say what's true, then what to do, if there's anything to do. No error codes and no blame.
+4. Numbers are digits: "2 feeds and 1 diaper". A label, a title or a note has no period at its end. Two sentences both have one.
+5. No coaching, comfort, praise or jokes, and nothing that the page already shows. A line that nobody would miss is left out.
+6. Clover is a device. It's offline, starting up, not responding, being reset or full. It never hears, waits or wakes up.
+7. No word that judges, such as *should*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The health texts keep to the words of their sources.
+8. The baby is named, or "they". No "mommy", "daddy" or "caregiver".
+9. No exclamation marks, except in what the family writes.
+10. "Saved" means that Clover has it. Before that it's "Not synced", and if Clover turns it down, "Not saved".
 
-| Moment | Say | Never |
-| --- | --- | --- |
-| Saved | "Saved" | "Awesome! 6 today!" |
-| Offline | "On this phone. It'll go to Clover when it's back." | "Connection lost!" |
-| Long gap | "Lovely to see you." | "You haven't logged in 12 days" |
-| Nothing logged | "Whenever you're ready." | "No data" |
-| Fewer feeds | (nothing) | "Fewer than usual" |
-| Not saved | "Not saved. Clover's storage is full." | "Error 507" |
-| Stuffy | "Getting stuffy. A window or an open door would freshen it, if the air outside is good." | "Poor air quality!" |
-| Unlogged sleep | "Nothing written" | "Missed nap" |
+| Situation | Text |
+| --- | --- |
+| Saved | "3:42 pm · Saved" |
+| Logged while Clover is offline | "3:42 pm · Not synced" |
+| Turned down | "Not saved. Clover's storage is full." |
+| Clover is offline | "Clover is offline. Last updated 2:14 pm." |
+| Nothing logged | "No entries" |
+| Fewer feeds than usual, or days without an entry | Nothing |
+| A time that's still to come | "This time is in the future." |
+| Deleted | "Deleted", with *Restore* |
+| Both parents edited one entry | "Ash also edited this", with both versions |
+| The air is stuffy | "Stuffy", with "CO₂ is high. Open a window or a door." |
+| A wrong Wi-Fi password | "Wrong password", with "Passwords are case-sensitive." |
+| A handoff | "Ash handed off to you", and *Accept* on its page |
+| A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
-**Kind words:** at most one a day, by day, in [the slot](#the-slot) when nothing else is there. "The bin gets the diaper. You get the glory." / "That parcel came with no return address." / "The journal can remember the minutes. You get to remember that little face." / "Some days belong entirely to the people who lived them." / "You've held them through another feed. Let your shoulders drop a little."
+**One thing has one name.** *Family* is the people and the babies, and *Device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Help and support*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Pause Clover*, *Backup*, *Restore* and *Reset Clover*.
 
-**After a medicine, a temperature or blood in a diaper,** nothing cheerful appears anywhere for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
+**After a medicine, a temperature or red in a diaper,** the slot has no letter, no month and no memory for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
-All text sits in one file, ready for translation. v2.0 is in English.
+All of it is in one folder, `src/words`, ready for translation. A test keeps exclamation marks and the words of rules 7 and 8 out of it. v2.0 is in English, with American spelling. The health texts use the words of the family's country, such as "nappies" in the UK.
 
 ## Accessibility
 
@@ -913,7 +919,7 @@ WCAG 2.2 AA is the least the app must reach.
 
 - The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs. In Blocks the slot comes after the buttons, as it does on the screen.
 - A button is called what stands on it, "Feed, left side", so that voice control finds it too. The sentence above it has said when the last feed was.
-- A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
+- A save is announced once, politely: "Wet diaper, 3:42 am · Saved." Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
 - Every drag has a button, a slider or a key that does the same.
 - It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
