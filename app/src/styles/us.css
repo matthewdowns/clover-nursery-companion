@@ -39,6 +39,8 @@
 .sheet.us { height: 100%; overflow: clip; background: var(--ground); color: var(--ink); }
 .sheet.us > header { position: absolute; inset: 0 0 auto; z-index: 2; }
 .sheet.us > header :is(h2, .whom) { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: -.2px; }
+.sheet.us > header h2 { transition: opacity .15s; }
+.sheet.us[data-moved] > header h2 { opacity: 0; } /* Large words that scroll take its place. */
 .sheet.us > header .shut { background: var(--tile); color: var(--tile-ink); }
 .sheet.us > .body { flex: 1; padding: 0 0 calc(14px + var(--bottom)); display: flex; flex-direction: column; gap: var(--gap); }
 .sheet.us > .body > * { margin: 0; }
@@ -59,33 +61,34 @@
 .us .family { flex: 1 1 150px; position: relative; display: flex; justify-content: center; margin: 14px 14px 66px; }
 .us .home:has(.names) .family { margin-bottom: 14px; }
 .us .family span { position: relative; min-width: 0; }
-.us .family .blossom { position: absolute; bottom: 0; left: -9%; width: 118%; height: min(100%, 180px); }
+.us .family .blossom { position: absolute; bottom: 0; left: -4%; width: 108%; height: min(100%, 180px); }
 .sheet.heart .family .blossom { left: 12%; width: 76%; height: min(100%, 300px); }
 .us .names { position: relative; display: flex; justify-content: center; align-items: baseline; padding: 0 14px 14px; text-align: center; }
 .us .names span { min-width: 0; overflow-wrap: anywhere; }
+.us .names .child { min-width: min-content; overflow-wrap: normal; } /* Their light is small, and their name may be long. */
 .us .names small { display: block; font: 600 calc(14 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: 0; }
 .us .side { min-width: 84px; }
-.us .tile h2, .us .kept h3 { display: flex; align-items: center; justify-content: space-between; }
-.mail { flex: none; min-width: 44px; min-height: 44px; margin: -11px -6px -11px auto; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; font-size: calc(17 * var(--px)); }
+.us .side, .us .buttons > :not(.main) { animation: rest .4s !important; } /* The second of two quick taps on a heart doesn't take it back. */
+.us .tile h2, .us .kept h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.mail { flex: none; min-height: 44px; margin: -11px -6px -11px -12px; padding: 0 12px; display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(17 * var(--px)); }
 
 [data-look=hills] .us .spoken :is(b, textarea) { font-size: min(calc(50 * var(--px)), 19cqw); line-height: 1; margin-left: -2px; }
 [data-look=hills] .us .spoken .long { font-size: calc(38 * var(--px)); line-height: 1.04; }
 [data-look=hills] .us .spoken .longest { font-size: calc(30 * var(--px)); line-height: 1.1; }
 [data-look=hills] .us .names { font: 400 calc(28 * var(--px))/1.25 var(--serif); }
-[data-look=hills] .us .names .parent { font-size: calc(min(28 * var(--px), 11.5vmin) * min(1, 10 / var(--n))); }
+[data-look=hills] .us .names .parent { font-size: min(28 * var(--px), 72vmin / var(--n)); }
 [data-look=hills] .us .names .child { font-size: calc(min(22 * var(--px), 8vmin) * min(1, 8 / var(--n))); }
 
-[data-look=bloom] .sheet.us:not(.open:has(textarea)) > header { justify-content: center; padding: 25px 12px 0; }
-[data-look=bloom] .sheet.us:not(.open:has(textarea)) > header :is(h2, .whom) { flex: none; max-width: calc(100% - 130px); text-align: center; }
-[data-look=bloom] .sheet.us:not(.open:has(textarea)) > header .shut { position: absolute; right: 12px; top: 12px; }
+[data-look=bloom] .sheet.us:not(.open) > header { justify-content: center; padding: 25px 12px 0; }
+[data-look=bloom] .sheet.us:not(.open) > header :is(h2, .whom) { flex: none; max-width: calc(100% - 130px); text-align: center; }
+[data-look=bloom] .sheet.us:not(.open) > header .shut { position: absolute; right: 12px; top: 12px; }
 [data-look=bloom] .us { --quiet: color-mix(in srgb, var(--ink) 80%, var(--soft)); } /* The paper darkens with the hours. */
 [data-look=bloom] .us .spoken { --broad: .56; padding: 72px 56px 0; text-align: center; }
 [data-look=bloom] .us .spoken small { color: var(--quiet); }
 [data-look=bloom] .us .spoken :is(b, textarea) { font: 700 min(calc(28 * var(--px)), 12.5cqw)/1.15 var(--font); }
 [data-look=bloom] .us .names { font-weight: 700; font-size: calc(20 * var(--px)); line-height: calc(26 * var(--px)); }
-[data-look=bloom] .us .names .parent { font-size: calc(min(20 * var(--px), 9vmin) * min(1, 11 / var(--n))); }
+[data-look=bloom] .us .names .parent { font-size: min(20 * var(--px), 57vmin / var(--n)); }
 [data-look=bloom] .us .names .child { font-weight: 600; font-size: max(13px, min(16 * var(--px), 5.8vmin) * min(1, 8 / var(--n))); color: var(--quiet); }
-[data-look=bloom] .us .family .blossom { left: -4%; width: 108%; }
 [data-look=bloom] .sheet.heart .family .blossom { left: 12%; width: 76%; height: 100%; }
 [data-look=bloom] .us .family i { position: absolute; left: calc(50% - 13px); bottom: 22px; width: 26px; height: 26px; border-radius: 50%; background: #fffdf9; box-shadow: 0 3px 8px rgb(91 58 34 / .45); }
 [data-look=bloom][data-time=evening] .us .family i { background: #ffe9d8; box-shadow: 0 3px 8px rgb(20 10 6 / .5); }
@@ -120,7 +123,7 @@
 .us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
-[data-size^=large] .us .tile > .pair, [data-size=large] .us .kept h3 { flex-wrap: wrap; }
+[data-size^=large] .us .tile > .pair { flex-wrap: wrap; }
 [data-size^=large] .us .tile > .pair button { padding-inline: 10px; }
 .us .block .spoken { --closer: -.025em; padding: 0 11px 20px; }
 .us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: var(--closer); }
@@ -170,7 +173,7 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 .post.open > header { color: var(--sheet-ink); }
 .post > header, .post > header .shut { transition: color .15s, background .15s, padding .15s; }
 .post.open > header, .post.open > header .shut { transition-delay: .65s; } /* When the paper gets there */
-.sheet.post.open > header .shut { background: var(--line); color: inherit; }
+.sheet.post.open > header .shut { background: var(--line); color: var(--sheet-ink); }
 .post > header:has(.whom) h2 { flex: none; }
 .whom { flex: 1; min-width: 48px; height: 48px; margin-left: -2px; appearance: none; background: none; border: 0; color: inherit; text-overflow: ellipsis; }
 .next { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(17 * var(--px)); }

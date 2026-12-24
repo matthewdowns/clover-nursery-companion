@@ -28,6 +28,8 @@ int HardwareSerial::read() {
   return c;
 }
 
+int HardwareSerial::peek() { return world().input.empty() ? -1 : static_cast<unsigned char>(world().input.front()); }
+
 size_t HardwareSerial::write(uint8_t c) {
   fputc(c, stdout);
   world().said.push_back(char(c));

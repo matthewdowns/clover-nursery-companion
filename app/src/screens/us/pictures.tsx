@@ -40,7 +40,7 @@ export function Chosen({ file, choose, on = '' }: Props) {
         {url ? <img src={url} alt="" /> : <PhotoOn id={on} />}
         <span><Icon name="photo" size={24} />{has ? say.another : say.choose}</span>
       </label>
-      <p class="aside">{photoWords.stays}</p>
+      {!has && <p class="aside">{photoWords.stays}</p>}
     </>
   )
 }

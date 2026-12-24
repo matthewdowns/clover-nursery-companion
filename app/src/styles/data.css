@@ -104,7 +104,10 @@ ul.tells li + li { margin-top: 7px; }
 /* The button, in three small pictures */
 .shown { display: grid; gap: 8px; }
 .shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; padding-right: 8px; }
-@media (max-width: 350px) { [data-size=large] .shown li { grid-template-columns: 1fr; } }
+@media (max-width: 350px) {
+  [data-size=large] .shown li { grid-template-columns: 1fr; padding: 0 10px; }
+  [data-size=large] .shown .clover-box { width: calc(100% + 20px); margin-left: -10px; }
+}
 .shown .clover-box { height: 132px; border-radius: var(--corner); background: var(--wall); }
 .behind .base { fill: color-mix(in srgb, var(--arch) 86%, var(--stem)); }
 .behind .board { fill: var(--board); }
@@ -119,7 +122,7 @@ ul.tells li + li { margin-top: 7px; }
 @keyframes drive { 0%, 100% { translate: 0 2px; } 50% { translate: 0; } }
 
 /* The log, day by day */
-.log-days { height: 184px; position: relative; padding: 24px 0 calc(15px + 19 * var(--px)); }
+.log-days { height: clamp(130px, 20vh, 184px); position: relative; padding: 24px 0 calc(15px + 19 * var(--px)); }
 .log-days svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .log-days .have { fill: var(--held); }
 .log-days .added { fill: var(--lamp); }
@@ -154,6 +157,7 @@ ul.tells li + li { margin-top: 7px; }
 
 .scales { gap: 20px; padding: 0 10px; font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 .sheet .scales h3 { padding: 0 0 8px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-ink); }
+.scales li { text-wrap: pretty; }
 .scales li + li { margin-top: 8px; }
 .candidates { display: grid; gap: 8px; }
 .of-file { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 12px 10px 0; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); font-variant-numeric: tabular-nums; }

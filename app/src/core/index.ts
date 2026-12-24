@@ -41,6 +41,7 @@ export async function openClover(): Promise<Clover> {
 }
 
 export { ApiError, type ErrorCode, type PersonAccess } from './api.ts'
+export { addressOf } from './link.ts'
 export {
   mostFileBytes, readBackup, type Backup, type BackupFile, type BackupOptions, type PhoneBackup, type ReadResult,
 } from './backup.ts'

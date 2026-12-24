@@ -45,7 +45,7 @@ export function Air() {
       </fieldset>
       {gone ? <p class="always">{noHistory(reached.value)}</p> : <Graph />}
       <div class="below" ref={row}>
-        {!gone && <p>{bandSay(picked.value, bands(family.value.room)[picked.value], local.value)}</p>}
+        {!gone && <p>{bandSay(picked.value, bands(family.value.room)[picked.value], local.value, family.value.own)}</p>}
         {!gone && <button class="quiet" aria-label={asList} onClick={() => open('air')}><Icon name="days" size={22} /></button>}
         {isLong ? (
           <Choice

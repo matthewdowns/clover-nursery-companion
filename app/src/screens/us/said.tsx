@@ -15,9 +15,11 @@ export function Said({ lines: { big, small, more }, sheet }: { lines: Partial<Li
   return <div class="spoken" role="status">{sheet ? <button onClick={() => open(sheet)}>{words}</button> : <p>{words}</p>}</div>
 }
 
-// Where your heart is by now. A tap adds a few words to it.
-export const OnItsWay = ({ sent, to }: { sent: Sent; to: string }) =>
-  <Said lines={sentWords(sent, clover.entries.value.get(sent.id)?.save, to)} sheet={sent.id && `heart/${sent.id}`} />
+// Where your heart is by now. A tap leads to its words.
+export function OnItsWay({ sent, to }: { sent: Sent; to: string }) {
+  const { entry, save } = clover.entries.value.get(sent.id) ?? {}
+  return <Said lines={sentWords(sent, save, to, entry?.kind === 'heart' ? entry.d.text : '')} sheet={sent.id && `heart/${sent.id}`} />
+}
 
 // A field that's as high as what's in it, also where the browser can't do that by itself
 export function Growing({ value, ...more }: TextareaHTMLAttributes & { value: string }) {

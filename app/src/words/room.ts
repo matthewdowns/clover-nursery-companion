@@ -44,7 +44,8 @@ export const neither: AirSay = { big: 'This Clover has no air sensor and no ligh
 const unreached = 'Clover is out of reach.'
 
 // The one sentence that answers how the room is. `reached` is whether this phone can hear Clover at all.
-export function airSay(heard: Now | null, now: number, band: Band, local: Local, reached: boolean): AirSay {
+// `own` is whether the family chose the band. Until then it's what's suggested where they live.
+export function airSay(heard: Now | null, now: number, band: Band, local: Local, reached: boolean, own = true): AirSay {
   const { is, at } = airNow(heard, now)
   const { temperatureC, co2Ppm, stuffy } = heard?.room ?? {}
   if (!temperatureC || !co2Ppm) return { big: unreached }
@@ -59,7 +60,7 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
     const big = outside ? `Getting stuffy, and ${value > high ? 'warm' : 'cool'}.` : 'Getting stuffy.'
     return { big, more: 'A window or an open door would freshen it, if the air outside is good.', outside }
   }
-  if (outside) return { big: `${value > high ? 'Warmer' : 'Cooler'} than you like it.\n${about} at the wall.`, outside }
+  if (outside) return { big: `${value > high ? 'Warmer' : 'Cooler'} than ${own ? 'you like it' : 'suggested'}.\n${about} at the wall.`, outside }
   const more = temperatureC.quality === 'reduced' ? { more: 'The air sensor is less sure than usual.' } : {}
   return { big: `${co2Ppm.quality === 'good' ? 'Fresh enough.\n' : ''}${about} at the wall.`, ...more }
 }
@@ -67,10 +68,10 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
 export const changedAt = (utc: number, local: Local) => `Something in the air changed at ${clockTime(utc, local)}. Paint, cleaning or cooking can do that.`
 export const notDetected = 'Clover doesn’t detect carbon monoxide, smoke or gas. Keep your alarms.'
 
-export function bandSay(measure: Measure, [low, high]: Band, local: Local) {
+export function bandSay(measure: Measure, [low, high]: Band, local: Local, own = true) {
   if (measure === 'co2Ppm') return `Stuffy above ${inWords([figure(measure, high, local)])}`
   if (measure === 'humidityPercent') return `Suggested: ${low} to ${percent(high)}`
-  return `You like ${warmth(low, local)} to ${warmth(high, local)}\u00a0°${local.units.temperature}`
+  return `${own ? 'You like' : 'Suggested:'} ${warmth(low, local)} to ${warmth(high, local)}\u00a0°${local.units.temperature}`
 }
 
 export const ranges = ['day', 'week', 'year'] as const

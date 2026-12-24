@@ -7,6 +7,7 @@
 #include "src/board/Board.h"
 #include "src/board/Pins.h"
 #include "src/bus/Bus.h"
+#include "src/console/Cable.h"
 #include "src/console/Console.h"
 #include "src/core/Calendar.h"
 #include "src/core/Events.h"
@@ -557,7 +558,8 @@ const Console::Command commands[] = {
     {"api", "api <route> [<json>] one line of JSON, for programs such as the install page", cmdApi},
     {"reboot", "reboot               restart the board", cmdReboot},
 };
-Console console(Serial, commands, sizeof commands / sizeof commands[0]);
+Cable<decltype(Serial)> usb(Serial);
+Console console(usb, commands, sizeof commands / sizeof commands[0]);
 
 void cmdHelp(Print& out, const char*) {
   out.println("Commands:");
@@ -618,7 +620,7 @@ void webTurn(uint32_t now) {
   uint32_t utc, at;
   if (api.takeClock(utc, at)) timeService.fromPhone(utc, at);
   if (api.takeRestart(now)) {
-    Serial.println("Asked to restart.");
+    usb.println("Asked to restart.");
     restartSoon();
   }
   if (vocSave.state.usable && timeService.keeper().quality() >= TimeQuality::Clock) {
@@ -650,7 +652,7 @@ void webTurn(uint32_t now) {
   if (!codeShown && care.state() != CareLog::State::Loading) {
     codeShown = true;
     char code[Access::codeDigits + 1];
-    if (phones.setupCode(api.hasEntries(), code)) Serial.printf("New Clover. Setup code for the first phone: %s\n", code);
+    if (phones.setupCode(api.hasEntries(), code)) usb.printf("New Clover. Setup code for the first phone: %s\n", code);
   }
 }
 
@@ -659,10 +661,10 @@ void formatDone() {
   CareLog::Erased erased;
   if (!storeTask.takeFormatted(erased)) return;
   switch (erased) {
-    case CareLog::Erased::Yes: Serial.println("Storage erased. Restarting."); break;
-    case CareLog::Erased::Readable: Serial.println("It can be read again, so nothing was erased. Restarting."); break;
+    case CareLog::Erased::Yes: usb.println("Storage erased. Restarting."); break;
+    case CareLog::Erased::Readable: usb.println("It can be read again, so nothing was erased. Restarting."); break;
     case CareLog::Erased::No:
-      Serial.println("The storage couldn't be erased. The flash chip may be faulty.");
+      usb.println("The storage couldn't be erased. The flash chip may be faulty.");
       return;
   }
   restartSoon();
@@ -670,11 +672,11 @@ void formatDone() {
 
 void restartWhenSaved(uint32_t now) {
   if (updates.restartDue(now) && !restarting) {
-    Serial.println("Restarting into the new firmware.");
+    usb.println("Restarting into the new firmware.");
     restartSoon();
   }
   if (!restarting || (!storeTask.saved() && now - restartFrom < restartWaitMs)) return;
-  Serial.flush();
+  usb.flush();
   ESP.restart();
 }
 
@@ -685,22 +687,21 @@ void restartWhenSaved(uint32_t now) {
 extern "C" bool verifyRollbackLater() { return true; }
 
 void setup() {
-  Serial.setRxBufferSize(1024);  // A program sends a whole line at once.
-  Serial.begin(115200);          // USB CDC: never waits for a computer.
+  usb.begin();
   board::begin();
   health.begin();
   const uint32_t now = millis();
   supply.begin(health.afterBrownout(), now);
   supply.sample(board::supplyPinMillivolts(), now, false);
   lastSupplySample = now;
-  fittings.begin(Serial);
-  if (!flowers.begin(pins::ledData, fittings.values().lights)) Serial.println("The LED output didn't start. The flowers stay dark.");
-  bus.begin(Serial);
-  sensors.begin(Serial);
-  timeService.begin(Serial);
-  network.begin(Serial, fittings.values());
-  fittings.makePassword(Serial, esp_random);
-  updates.begin(Serial, now);
+  fittings.begin(usb);
+  if (!flowers.begin(pins::ledData, fittings.values().lights)) usb.println("The LED output didn't start. The flowers stay dark.");
+  bus.begin(usb);
+  sensors.begin(usb);
+  timeService.begin(usb);
+  network.begin(usb, fittings.values());
+  fittings.makePassword(usb, esp_random);
+  updates.begin(usb, now);
   settings.begin();
   applySettings();
   vocSave.load();
@@ -714,11 +715,11 @@ void setup() {
     updates.serve(web.server());
     web.serve();
   } else {
-    Serial.println("The web server didn't start.");
+    usb.println("The web server didn't start.");
   }
-  if (!storeTask.start()) Serial.println("The store task didn't start. Records stay closed.");
+  if (!storeTask.start()) usb.println("The store task didn't start. Records stay closed.");
   enableLoopWDT();  // A loop stuck for 5 s restarts the board.
-  Serial.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());
+  usb.printf("Clover %s started after %s. Type help.\n", version, health.resetReason());
 }
 
 void loop() {

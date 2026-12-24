@@ -96,7 +96,7 @@ export const announced = computed(() => {
 export const fixing = signal(false)
 
 // The receipt stays until the next entry, or until nobody has looked for ten minutes. It also goes when the other parent
-// stopped, went on with or removed what it's about, because then its buttons no longer fit.
+// stopped, went on with, took or removed what it's about, because then its buttons no longer fit.
 export function forgetReceipts() {
   effect(() => {
     if (fixing.value) return
@@ -104,7 +104,7 @@ export function forgetReceipts() {
       if (one.removed) continue
       const entry = clover.entries.value.get(one.id)?.entry
       const [began, ended] = [['started', 'switched', 'asleep'].includes(one.did), ['stopped', 'woke'].includes(one.did)]
-      const over = !entry || (began && !entry.running) || (ended && entry.running)
+      const over = !entry || (began && !entry.running) || (ended && entry.running) || (entry.kind === 'turn' && !!entry.d.takenAt)
       const theirs = over || isFamilys(entry) || childrenOf(entry).includes(number) ? undefined : childrenOf(entry)[0]!
       if (over || theirs) leaveReceipt(number, undefined)
       if (theirs) leaveReceipt(theirs, one) // It was the other one's all along.

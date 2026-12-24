@@ -1975,6 +1975,7 @@ int Api::device(JsonOut& out) const {
   out.key("room").open('{');
   out.key("darkLux").number(values[Setting::DarkLux], 1);
   out.key("lightLux").number(values[Setting::LightLux], 1);
+  out.key("temperatureOffsetC").number(values[Setting::TemperatureOffsetC], 1);
   out.close('}');
   out.key("time").open('{');
   out.key("timezone").text(values.zoneRule);
@@ -2003,6 +2004,7 @@ bool takeSetting(const char* section, const char* name, const Json& value, Setti
   if (is("lights", "nightLimitPercent")) return value.number(values[Setting::NightLimitPercent]);
   if (is("room", "darkLux")) return value.number(values[Setting::DarkLux], 1);
   if (is("room", "lightLux")) return value.number(values[Setting::LightLux], 1);
+  if (is("room", "temperatureOffsetC")) return value.number(values[Setting::TemperatureOffsetC], 1);
   if (is("time", "timezone")) {
     values.zoneName[0] = '\0';  // The rule alone doesn't say.
     return value.text(values.zoneRule, sizeof values.zoneRule);

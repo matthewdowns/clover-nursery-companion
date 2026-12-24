@@ -1,7 +1,7 @@
 // On an iPhone, Clover is best kept on the Home Screen. Only a person can put it there, so this shows them what to tap.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { clover } from '../../state.ts'
+import { address, clover } from '../../state.ts'
 import { Mark } from '../../ui/flowers.tsx'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
@@ -22,7 +22,7 @@ const again = <Line d="M18.4 8.2A7.4 7.4 0 1 0 19.4 12M18.8 4v4.4h-4.4" />
 // Where Safari keeps "Share": in the menu left of the address since iOS 27, behind the dots in 26, and in its bar before
 const Bar = ({ version }: { version: number }) => version < 26
   ? <><Icon name="earlier" /><Icon name="later" /><b>{share}</b><Icon name="book" /><Icon name="days" /></>
-  : <>{version > 26 ? <b>{menu}</b> : menu}<span>clover.local</span>{version > 26 ? again : <b>{more}</b>}</>
+  : <>{version > 26 ? <b>{menu}</b> : menu}<span>{address}</span>{version > 26 ? again : <b>{more}</b>}</>
 const Item = ({ children, name }: { children: ComponentChildren; name: string }) => <><span>{name}</span><b>{children}</b></>
 
 export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void }) {

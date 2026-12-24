@@ -1,18 +1,19 @@
-// Quiet hours, what the flowers do by themselves, and the two things the air sensor needs to know
+// Quiet hours, what the flowers do by themselves, and what the air sensor needs to know
 import { useState } from 'preact/hooks'
 import { civil } from '../../core/index.ts'
 import { clover, family, flowers, local, now, quiet } from '../../state.ts'
 import { Toggle } from '../../ui/kit.tsx'
+import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { Strip } from '../../ui/strip.tsx'
-import { lights as words, needsClover, odd, pages, quietWhy } from '../../words/settings.ts'
+import { besideSay, lights as words, needsClover, odd, pages, quietWhy } from '../../words/settings.ts'
 import { lampSay } from '../../words/room.ts'
 import { hourSay } from '../../words/time.ts'
-import { airless, reached } from '../room/reading.ts'
+import { air, airless, reached } from '../room/reading.ts'
 import { last, set, settings, share } from './keep.ts'
 import { Blank, Digits, Kept, Line } from './line.tsx'
-import { afterNoon, clockOf, inC, inF, inFeet, inMeters, minutesOf, quietIn } from './sums.ts'
+import { afterNoon, clockOf, inC, inF, inFeet, inMeters, minutesOf, offsetFor, quietIn } from './sums.ts'
 
 const usual = { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }
 
@@ -38,8 +39,26 @@ function Level({ value }: { value: number }) {
   )
 }
 
+// Clover's thermometer hangs close to warm electronics, so another one may know better.
+function Beside({ says, offset }: { says: number; offset: number }) {
+  const { units } = local.value
+  const goBy = (typed: number) => {
+    const is = offsetFor(offset, says, units.temperature === 'F' ? (typed - 32) / 1.8 : typed)
+    if (Math.abs(is) > 10) last.value = { line: 'beside', wrong: odd }
+    else void set('beside', { temperatureOffsetC: is })
+  }
+  return (
+    <section>
+      <p class="say">{words.beside} <span><Digits name={words.other} point onSave={goBy} /> °{units.temperature}</span></p>
+      <p class="aside">{besideSay(says, offset, local.value)}</p>
+      {offset !== 0 && <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('beside', { temperatureOffsetC: 0 }) }}>{words.own}</button>}
+      <Kept of="beside" />
+    </section>
+  )
+}
+
 export function Lights() {
-  const { quietStartMinute: from, quietEndMinute: to, nightLight, nightLightLevel = 16, feedingGlow, altitudeM = 0 } = { ...quiet.value, ...settings.value }
+  const { quietStartMinute: from, quietEndMinute: to, nightLight, nightLightLevel = 16, feedingGlow, altitudeM = 0, temperatureOffsetC = 0 } = { ...quiet.value, ...settings.value }
   const say = (at: string) => (at ? hourSay(minutesOf(at), local.value) : '')
   const hours = (name: string, value: number, onPick: (minutes: number) => void) => (
     <Blank name={name} type="time" value={clockOf(value)} say={say} onPick={(at) => { if (at) onPick(minutesOf(at)) }} />
@@ -58,8 +77,8 @@ export function Lights() {
     else void share('likes', 'family', { room })
   }
   const high = <Digits name={words.high} value={isMetric ? altitudeM : inFeet(altitudeM)} onSave={(is) => void set('high', { altitudeM: isMetric ? Math.round(is) : inMeters(is) })} />
-  const coolest = <Digits name={words.coolest} value={shown(low)} onSave={(is) => like(kept(is), hot)} />
-  const warmest = <Digits name={words.warmest} value={shown(hot)} onSave={(is) => like(low, kept(is))} />
+  const coolest = <Digits name={words.coolest} value={shown(low)} point={temperature === 'C'} onSave={(is) => like(kept(is), hot)} />
+  const warmest = <Digits name={words.warmest} value={shown(hot)} point={temperature === 'C'} onSave={(is) => like(low, kept(is))} />
   return (
     <Sheet title={flowers.value.length ? pages.lights : pages.quiet} kind="settings">
       {!reached.value && <p class="aside">{needsClover}</p>}
@@ -70,11 +89,11 @@ export function Lights() {
         {from !== to && <Night from={from} to={to} />}
         {from !== to && <p class="aside">{quietWhy(flowers.value.length > 0, heard?.room?.lux.quality === 'good')}</p>}
         <Kept of="quiet" />
-        <button class="quiet" onClick={() => void set('quiet', from === to ? usual : { quietEndMinute: from })}>{from === to ? words.some : words.none}</button>
+        <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('quiet', from === to ? usual : { quietEndMinute: from }) }}>{from === to ? words.some : words.none}</button>
         {flowers.value.length > 0 && (
           <section>
-            <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />
-            {nightLight === 'on' && <Level value={nightLightLevel} />}
+            {from !== to && <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />}
+            {from !== to && nightLight === 'on' && <Level value={nightLightLevel} />}
             <Kept of="night" />
             <Toggle name={words.glow} note={words.glowWhy} on={feedingGlow === 'on'} onChange={(on) => void set('glow', { feedingGlow: on ? 'on' : 'off' })} />
             <Kept of="glow" />
@@ -88,6 +107,7 @@ export function Lights() {
             <Kept of="high" />
           </section>
         )}
+        {air.value.is === 'now' && <Beside says={heard!.room!.temperatureC.value!} offset={temperatureOffsetC} />}
       </fieldset>
       {!airless.value && (
         <section>
@@ -95,7 +115,7 @@ export function Lights() {
           <Kept of="likes" />
         </section>
       )}
-      <button class="quiet" onClick={() => void share('flowers', 'family', { flowers: !family.value.flowers })}>{family.value.flowers ? words.without : words.with}</button>
+      <button class="quiet" onClick={(e) => { rest(e.currentTarget); void share('flowers', 'family', { flowers: !family.value.flowers }) }}>{family.value.flowers ? words.without : words.with}</button>
       <Kept of="flowers" />
     </Sheet>
   )

@@ -21,9 +21,9 @@ export const dateOf = (utc: number, now: number, local: Local) => {
 export const dataWords = {
   title: 'Your data', today: 'Today',
   download: 'Download everything', fromHere: 'Download this phone’s copy', again: 'Download it again', failed: 'Clover stopped answering, so there’s no file yet. Try again.',
-  open: 'Anyone who has the file can read it, and what you remove later stays in it.',
+  open: 'Anyone who has a download can read it, and what you remove later stays in it.',
   onlyCopy: 'It has the entries that are on this phone.',
-  photosNote: 'They’re on this phone only', noPhotos: 'This phone couldn’t read its photos.',
+  photosNote: 'On this phone, not on Clover', noPhotos: 'This phone couldn’t read its photos.',
   sheet: 'A spreadsheet', sheetNote: 'Every entry on a line of its own', restore: 'Put entries back from a file', startOver: 'Start over',
 } as const
 export const columns = ['Date', 'Start', 'End', 'Minutes', 'What', 'Details', 'Amount', 'Unit', 'Note', 'Logged by', 'For']
@@ -84,7 +84,7 @@ export function unready(why: Exclude<Unready['why'], 'trouble' | 'changed'>): { 
     case 'otherClover': return { say: 'This is a different Clover now.', more: 'Close this to see what to do.' }
     case 'nothing': return { say: 'There’s nothing on this phone to put back.', more: '' }
     case 'erasing': return { say: 'Clover is starting over.', more: 'It takes a few minutes. Try again then.' }
-    case 'restoring': return { say: 'A backup is being put back already.', more: '' }
+    case 'restoring': return { say: 'Entries are being put back already.', more: '' }
   }
 }
 export const cantAsk = { say: 'Clover doesn’t answer.', more: 'Nothing has changed. Try again when it’s back.' }
@@ -134,7 +134,7 @@ export function pausedSay(why: Pausing, sofar: string): { say: string; more: str
     case 'full': return { say: 'Clover is full.', more: `${sofar} The rest doesn’t fit.` }
     case 'damaged': return { say: 'Clover can’t save.', more: `${sofar} Its storage is damaged.` }
     case 'notSaving': return { say: 'Clover can’t save right now.', more: `${sofar} Restart Clover, and then go on.` }
-    case 'notAllowed': return { say: 'This phone isn’t a parent’s any more.', more: sofar }
+    case 'notAllowed': return { say: 'This phone isn’t a parent’s anymore.', more: sofar }
     case 'otherClover': return { say: 'This is a different Clover now.', more: 'This was for the one before, so it can’t go on here.' }
     case 'failed': return { say: 'Something went wrong on this phone.', more: `${sofar} Try to go on.` }
   }
@@ -177,14 +177,14 @@ export const startWords = {
 } as const
 export const holdTo = (name: string) => `Hold to ${lower(name)}`
 export const goesSay = (n: number, photos: number, local: Local) => [
-  `${n ? `All ${count(n, 'entry', local)}` : 'Every entry'}, letters and firsts too`, 'What the sensors measured', 'Every other phone’s way in', photos ? `This phone’s copy, and the ${many(photos, 'photo')} on it` : 'This phone’s copy',
+  `${n ? `All ${count(n, 'entry', local)}` : 'Every entry'}, letters and firsts too`, 'What the sensors measured', 'Every other phone’s way in', `This phone’s copy${photos ? ` and ${many(photos, 'photo')}` : ''}`,
 ]
 export const staysSay = (made: boolean, lit: boolean) => [made ? 'The file you downloaded' : 'Files you’ve downloaded', `Clover’s Wi-Fi${lit ? ', lights' : ''} and quiet hours`, 'This phone’s way in']
 export const photosToo = (n: number) => `Download the ${many(n, 'photo')} too`
 export function notErased(why: 'late' | 'restoring' | 'unsure' | 'damaged' | 'no'): { say: string; more: string } {
   switch (why) {
     case 'late': return { say: 'That took too long.', more: 'Nothing is erased. Try again.' }
-    case 'restoring': return { say: 'A backup is being put back.', more: 'Nothing is erased. Stop that first.' }
+    case 'restoring': return { say: 'Entries are being put back.', more: 'Nothing is erased. Stop that first.' }
     case 'unsure': return { say: 'Clover didn’t answer.', more: 'It may have begun, or not. Look again in a minute.' }
     case 'damaged': return { say: 'Clover can’t read its storage, so it can’t erase it.', more: 'Nothing is erased.' }
     case 'no': return { say: 'Clover didn’t hear that.', more: 'Nothing is erased. Try again.' }

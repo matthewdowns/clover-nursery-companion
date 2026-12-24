@@ -11,7 +11,7 @@ import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
 export const us = {
   title: 'Us', turn: 'Your turn', letter: 'Letter', first: 'First', photo: 'Photo', note: 'Note', heart: 'A heart', help: 'For you',
-  write: 'Write a letter', words: 'Add a few words', here: 'here now', baby: 'The baby',
+  write: 'Write a letter', words: 'Add a few words', send: 'Send the words', here: 'here now', baby: 'The baby',
 } as const
 
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
@@ -58,10 +58,10 @@ export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | und
   if (wrong) return wrong
   if (save === 'notSaved') return 'It isn’t saved. You can try again from Today.'
   if (save === 'waiting' && late) return 'On this phone. It’ll go to Clover when it’s back.'
-  return !to ? '' : glows ? `${to}’s flower is glowing.` : save === 'saved' ? `${to} will see it when they open Clover.` : ''
+  return !to ? '' : glows ? (to.includes(' and ') ? `The flowers glow for ${to}.` : `${to}’s flower is glowing.`) : save === 'saved' ? `${to} will see it when they open Clover.` : ''
 }
-export const sentWords = (sent: Sending, save: SaveState | undefined, to: string): Lines =>
-  ({ big: heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong ? {} : { more: us.words }) })
+export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
+  ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: us.words }) })
 
 // "11 weeks of Wren". Of more than one, it's how long they've all been here.
 export function livedWith(children: readonly Child[], now: number, local: Local): string {
@@ -152,7 +152,6 @@ export const letter = {
   to: (name: string) => `To ${name || 'the baby'}`,
   from: (name: string) => (name ? `A letter from ${name}` : 'A letter'),
   forName: (name: string) => `A letter for ${name || 'the baby'}`,
-  waiting: (n: number) => `${many(n, 'letter')} waiting`,
   canRead: (name: string) => `${name} can read it now`,
   opened: (at: string) => `Opened ${lower(at)}`,
 } as const
@@ -195,7 +194,7 @@ export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, lo
 
 // ---- Firsts and photos ----
 
-export const kept = { keep: 'Keep it', keeping: 'Keeping it', change: 'Change it', remove: 'Remove', removed: 'Removed', putBack: 'Put back', missing: 'It isn’t here anymore.' } as const
+export const kept = { keep: 'Keep it', keeping: 'Keeping it', kept: 'Kept', change: 'Change it', remove: 'Remove', removed: 'Removed', putBack: 'Put back', missing: 'It isn’t here anymore.' } as const
 
 export const first = {
   name: 'A first', title: 'What it was', what: 'What was it?', day: 'The day', time: 'Add the time', note: 'A few words', hint: 'A few words, if you like',
@@ -220,18 +219,18 @@ export const photo = {
   // Handing them over
   send: (to: string) => `Send photos to ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} on this phone` : 'No photos on this phone yet'),
-  how: 'They go into one file. Send it however you like. This page on the other phone takes it in.',
+  how: (to: string) => `Make a file and send it to ${to} any way you like. On their phone, choose it on this same page.`,
   all: (n: number) => `All ${n}`,
   fresh: (n: number) => `${n} new`,
-  make: 'Make the file', making: 'Making the file', made: 'The file is ready. Your phone has it with its downloads.',
+  make: 'Make the file', making: 'Making the file', made: 'The file is in this phone’s downloads.',
   from: (by: string) => `From ${by}`,
   elsewhere: (n: number, some: boolean, by: string) => (n ? `${many(n, 'photo')} on ${by}’s phone, not on this one` : some ? `Everything from ${by} is here.` : 'No photos yet'),
-  take: 'Take in a file', taking: 'Taking them in',
+  take: 'Choose a file', taking: 'Reading the file',
 } as const
-// What came of a file that was taken in
+// What came of a file that was chosen
 export function tookIn({ added, known, strange }: { added: number; known: number; strange: number }) {
-  const rest = strange ? ` ${strange} couldn’t be taken in.` : ''
+  const rest = strange ? ` ${strange} couldn’t be added.` : ''
   if (added) return `${many(added, 'photo')} ${added === 1 ? 'is' : 'are'} here now.${rest}`
   if (known) return `You had these already.${rest}`
-  return strange ? 'None of them could be taken in. They may be another family’s, or this phone may be full.' : 'There’s nothing in that file.'
+  return strange ? 'None of them could be added. They may be another family’s, or this phone may be full.' : 'There’s nothing in that file.'
 }

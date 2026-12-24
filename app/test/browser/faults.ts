@@ -9,6 +9,8 @@ const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.mi
 // for its camera and its round corners, and digits on a phone on its side that don't leave everything else in sight
 export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
   const found = new Set<string>()
+  // A page that has just opened takes no taps yet, and below it's asked what a finger would touch.
+  for (const one of document.getAnimations()) if (one instanceof CSSAnimation && one.animationName === 'rest') one.finish()
   const kept = (side: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--${side}`)) || 0
   const margins = ([
     ['left', 0, 0, kept('left'), innerHeight], ['right', innerWidth - kept('right'), 0, innerWidth, innerHeight],

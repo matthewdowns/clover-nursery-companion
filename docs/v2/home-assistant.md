@@ -13,7 +13,7 @@ What you tick for Home Assistant's [key](connect.md#a-key-for-each-thing) decide
 | Ticked for the key | In Home Assistant |
 | --- | --- |
 | **The room** | Temperature, humidity, carbon dioxide, air index and light |
-| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and the side of the last breast feed |
+| **Care** | Asleep or awake, and since when. The time of the last feed and the last diaper, and that feed's side, unless it was a bottle |
 | **The lights** | The left and the right flower, with color, brightness and three effects: Steady, Night light and Breathing |
 | **Breast feed** | Buttons: Feed left, Feed right, Stop feed, Start or stop feed |
 | **Bottle** | Button: Bottle |
@@ -35,7 +35,7 @@ You need Home Assistant 2026.10 or later, and Clover v2 on the same home network
 
 1. Copy the address of this repository from your browser.
 2. In Home Assistant, open **Settings**, then **Marketplace**. In the upper right corner, choose **Add from link**, paste the address and choose **Add**. The first time, it asks you to connect a free GitHub account.
-3. Open **Clover** in the list and choose **Install**.
+3. Open **Clover** in the list and choose **Install**. If it needs a restart, Home Assistant says so.
 
 **Home Assistant 2026.10, with [HACS](https://www.hacs.xyz)**
 
@@ -74,7 +74,7 @@ Assist is Home Assistant's own voice assistant, on a speaker, in its phone app a
 | "Log a bottle" | Got it. A bottle for Wren, 3 ounces like last time, at 2:10. |
 | "Clover note smiled at the cat" | Written down: smiled at the cat |
 
-"Dirty diaper", "Stop the feed" and "The baby fell asleep" work too. With a second child, add the name: "Wet diaper for Robin".
+"Dirty diaper", "Stop the feed" and "The baby fell asleep" work too. With a second child, add the name: "Wet diaper for Robin" or "Robin fell asleep".
 
 Home Assistant answers these itself and asks no AI model, even if you use one for everything else. Two things can still hear them: a cloud that you've chosen for listening and speaking, and that AI model, if you go on talking to it in the same conversation.
 
@@ -195,7 +195,7 @@ actions:
 
 ## Two actions
 
-**Clover: Ask** gives Clover's answer in plain words, for a message or a speaker, as in the second automation above. `about` is `feed`, `diaper`, `sleep`, `medicine`, `day` or `room`. The answer is in `answer`.
+**Clover: Ask** gives Clover's answer in plain words, for a message or a speaker, as in the second automation above. `about` is `feed`, `diaper`, `sleep`, `medicine`, `day` or `room`. The answer is in `answer`. With a `child`'s name it's about that one, and otherwise about each.
 
 **Clover: Log** writes down any kind that's ticked, with everything that belongs to it. This one is a bottle that ended just now:
 
@@ -227,7 +227,7 @@ Home Assistant can pass Clover on to them.
 
 **Apple Home** is free and stays at home. In Home Assistant, open **Settings**, then **Devices & services**. Choose **Add integration**, then **HomeKit Bridge**, and pick lights, sensors, binary sensors and buttons. A code appears under **Notifications**. In the Home app on the iPhone, tap **+**, then **Add Accessory**, and scan it. You get the flowers, the temperature, humidity and light, and the buttons as switches. Asleep or awake shows as a sensor for someone in the room. In the bridge's options, leave carbon dioxide out: Apple Home would turn it into a warning, and [Clover isn't an alarm](README.md).
 
-**Google Home and Alexa** go through their clouds. The easy way is Home Assistant Link, a paid service: open **Settings**, then **Home Assistant Link**, connect one of them, and choose what it may see. Both get the flowers, the temperature and the buttons, which appear as scenes: "Alexa, turn on Wet diaper". Google Home also gets humidity and carbon dioxide.
+**Google Home and Alexa** go through their clouds. The easy way is Home Assistant Link, a paid service that was called Home Assistant Cloud before: open **Settings**, then **Home Assistant Link**, connect one of them, and choose what it may see. Both get the flowers, the temperature and the buttons, which appear as scenes: "Alexa, turn on Wet diaper". Google Home also gets humidity and carbon dioxide.
 
 ## Good to know
 

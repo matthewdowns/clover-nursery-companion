@@ -164,6 +164,17 @@ export class Sync {
     return answer
   }
 
+  // What changes while Clover is answering is asked for again. So the need is over before that, not after.
+  async #meet<T>(need: Need, ask: () => Promise<T>): Promise<T> {
+    this.#needs.delete(need)
+    try {
+      return await this.#ask(ask())
+    } catch (error) {
+      this.#needs.add(need)
+      throw error
+    }
+  }
+
   async #round() {
     clearTimeout(this.#timer)
     const { db } = this.#at
@@ -188,8 +199,7 @@ export class Sync {
       }
       if (this.#needs.has('now')) await this.#now()
       if (this.#needs.has('settings') && parent) {
-        const settings = await this.#ask(this.#at.api.settings())
-        this.#needs.delete('settings')
+        const settings = await this.#meet('settings', () => this.#at.api.settings())
         await db.run(true, async (tx) => tx.setMeta('settings', settings))
         this.#say({ settings })
         await this.#zone(settings.zone)
@@ -410,10 +420,9 @@ export class Sync {
 
   async #now() {
     const { api, clock } = this.#at
-    const now = await this.#ask(api.now())
+    const now = await this.#meet('now', () => api.now())
     const timeQuality = now.timeQuality ?? this.state.timeQuality
     clock.heard(now.utc, timeQuality ?? 'unknown')
-    this.#needs.delete('now')
     if (now.seq !== this.#seq) {
       this.#seq = now.seq
       this.#needs.add('changes')

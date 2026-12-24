@@ -138,13 +138,13 @@ test('inside, every part says what it reads, in the family’s units', () => {
 })
 
 test('the other numbers are there for whoever built it', () => {
-  const facts = numbersInside(well, now, us)
+  const facts = numbersInside(well, now, us, 'clover.local')
   assert.deepEqual(facts.map((one) => one.name), ['Address', 'On for', 'Log', 'Flash', 'Memory free', 'Slowest loop'])
   assert.equal(facts[2]!.value, '400 kB of 1.5 MB')
-  assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us)[3]!.note, '3,120 bytes, 1 file')
+  assert.equal(numbersInside(kept({ missing: 14, badBytes: 3120, lostFiles: 1 }), now, us, 'clover.local')[3]!.note, '3,120 bytes, 1 file')
   for (const restartReason of ['power on', 'crash', 'watchdog', 'brownout', 'other']) {
     for (const upSeconds of [20, 50 * minute, 30 * hour, 40 * day]) {
-      for (const { value, note = '' } of numbersInside({ ...well, restartReason, upSeconds }, now, uk)) assert.doesNotMatch(`${value} ${note}`, /undefined|NaN|null/)
+      for (const { value, note = '' } of numbersInside({ ...well, restartReason, upSeconds }, now, uk, 'clover.local')) assert.doesNotMatch(`${value} ${note}`, /undefined|NaN|null/)
     }
   }
   assert.deepEqual([size(12), size(999_499), size(999_500), percent(0.999), percent(1.2)], ['1 kB', '999 kB', '1.0 MB', '99%', '100%'])
@@ -403,7 +403,7 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 })
 
 test('what somebody reads before and after everything is erased', () => {
-  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, letters and firsts too | What the sensors measured | Every other phone’s way in | This phone’s copy, and the 1 photo on it')
+  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, letters and firsts too | What the sensors measured | Every other phone’s way in | This phone’s copy and 1 photo')
   assert.match(words.goesSay(0, 0, us)[0]!, /^Every entry/)
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)

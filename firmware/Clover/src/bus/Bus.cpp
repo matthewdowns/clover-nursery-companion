@@ -73,14 +73,14 @@ I2c Bus::result(uint8_t wireError) {
 }
 
 I2c Bus::write(uint8_t address, const uint8_t* data, size_t length) {
-  if (!running_) return stopped();
+  if (!running_) return I2c::BusError;
   Wire.beginTransmission(address);
   if (length) Wire.write(data, length);
   return result(Wire.endTransmission(true));
 }
 
 I2c Bus::read(uint8_t address, uint8_t* data, size_t length) {
-  if (!running_) return stopped();
+  if (!running_) return I2c::BusError;
   const size_t got = Wire.requestFrom(address, length, true);
   for (size_t i = 0; i < got; ++i) {
     const int c = Wire.read();
@@ -93,7 +93,7 @@ I2c Bus::read(uint8_t address, uint8_t* data, size_t length) {
 }
 
 I2c Bus::writeRead(uint8_t address, const uint8_t* out, size_t outLength, uint8_t* in, size_t inLength) {
-  if (!running_) return stopped();
+  if (!running_) return I2c::BusError;
   Wire.beginTransmission(address);
   Wire.write(out, outLength);
   const I2c sent = result(Wire.endTransmission(false));
@@ -113,11 +113,6 @@ I2c Bus::readWords(uint8_t address, uint16_t* words, size_t count) {
   const I2c got = read(address, data, 3 * count);
   if (got != I2c::Ok) return got;
   return sensirion::words(data, count, words) ? I2c::Ok : I2c::BadCrc;
-}
-
-I2c Bus::stopped() {
-  suspect_ = true;  // Keep checking, once a second, until SDA is free.
-  return I2c::BusError;
 }
 
 // After an error: glance at SDA. Only if a part is holding it low, release the bus and clock the
@@ -163,7 +158,7 @@ void Bus::checkLines(uint32_t now) {
   }
   if (!free && !stuck_) log_->println("Sensor bus stuck: SDA stays low. Trying again every second.");
   if (free && stuck_) log_->println("Sensor bus free again.");
-  stuck_ = !free;
+  suspect_ = stuck_ = !free;  // Keep checking, once a second, until SDA is free.
 }
 
 void Bus::scan(Print& out) {
