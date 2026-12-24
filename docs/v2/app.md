@@ -760,7 +760,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand, Hills and Bloom show the two the other way round. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
-**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every phone. Logging still works.
+**Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every parent's phone. Growth, the page for the doctor and the helper's page still say how old, in case a doctor asks. Logging still works.
 
 For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: on the page for the doctor, in Growth, and with the numbers a helper may need.
 

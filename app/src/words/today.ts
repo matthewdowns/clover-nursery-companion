@@ -220,7 +220,9 @@ export interface Corner {
   rest: string
 }
 export const whoTheyAre = (names: readonly string[]): Corner => ({ bold: '', rest: names.every(Boolean) ? together(names) : 'Babies' })
-export const who = (child: Child | undefined, now: number, local: Local): Corner => ({ bold: child?.name || 'Baby', rest: child?.born ? age(child.born, now, local) : '' })
+// While Clover is paused, no ages
+export const who = (child: Child | undefined, now: number, local: Local, paused = false): Corner =>
+  ({ bold: child?.name || 'Baby', rest: child?.born && !paused ? age(child.born, now, local) : '' })
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
 

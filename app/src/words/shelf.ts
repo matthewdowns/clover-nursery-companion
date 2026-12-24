@@ -60,10 +60,10 @@ export function keyInFull(name: string, act: BelowAct, thing: string): string {
 // ---- Somebody without a shelf ----
 
 // How old they are, or what they had for being ill, as long as that matters
-export function onLine(one: Child, { others }: Log, now: number, local: Local): string {
+export function onLine(one: Child, { others }: Log, now: number, local: Local, paused = false): string {
   if (!one.born) return one.due ? `due ${monthAndDay(one.due, local)}` : 'on the way'
   const had = others.findLast((two) => (two.kind === 'temperature' || two.kind === 'medicine') && two.at <= now && now - two.at < 86400)
-  if (!had) return who(one, now, local).rest
+  if (!had) return who(one, now, local, paused).rest
   return `${[lower(title(had)), details(had, now, local)].filter(Boolean).join(', ')}, ${ago(since(had.at, now) ?? 0)}`
 }
 

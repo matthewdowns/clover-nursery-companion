@@ -98,6 +98,27 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual([await name.inputValue(), (await kept(page, 'child')).name], ['Rose', 'Rose'])
   }))
 
+  test('while Clover is paused no page of a parent says how old, and logging still works', () => visit(phone, async (page) => {
+    await open(page, 'settings/family')
+    const old = /\d+ (day|week|month|year)s?\b/
+    const said = async (address: string) => {
+      await go(page, address)
+      return page.locator('dialog[open], .app').last().innerText()
+    }
+    assert.match(await said(''), old)
+    await go(page, 'settings/family')
+    await tap(page, 'Pause Clover')
+    await says(page, 'Clover is paused.')
+    for (const address of ['', 'more', 'us', 'days', 'book', 'settings']) assert.doesNotMatch(await said(address), old, address)
+    await go(page, '')
+    await page.locator('.today').getByRole('button', { name: 'Wet', exact: true }).tap()
+    await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
+    await go(page, 'settings/family')
+    await tap(page, 'Go on as before')
+    await page.waitForTimeout(300)
+    assert.match(await said(''), old)
+  }))
+
   test('what was removed comes back where it was, with all its words', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
     const before = await kept(page, 'howTo')

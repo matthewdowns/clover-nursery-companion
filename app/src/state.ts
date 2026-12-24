@@ -149,7 +149,7 @@ export const say = said((): Say =>
 export const told = computed((): Entry | undefined =>
   expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
 
-export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value) : who(child.value, now.value, local.value)))
+export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value) : who(child.value, now.value, local.value, family.value.paused)))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
 
 // ---- Night, and the look ----
