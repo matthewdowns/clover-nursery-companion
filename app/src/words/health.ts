@@ -303,7 +303,7 @@ export function newbornSigns(country: Country, months: number, name = '', byTube
       `${its}’s skin or eyes are yellow, and ${baby} doesn’t finish feeds`,
     ]),
     listed(told('Call the doctor right away for any of these:', [us.newborn, us.firstWeek, us.conditions, us.firstDiapers, us.milkQuestions, us.breastOften, us.cord], [
-      ...(months || byTube ? [] : [`It’s different if ${baby} has never fed well but drinks enough milk, and nothing has changed. In the first month, you may need to wake a newborn for feeds: ${whenToWake}. ${worried(baby)}`]),
+      ...(months || byTube ? [] : [`For the signs about feeds, it’s different if ${baby} has never fed well but drinks enough milk, and nothing has changed. In the first month, you may need to wake a newborn for feeds: ${whenToWake}. ${worried(baby)}`]),
     ]), [
       wakes,
       `${its} used to finish feeds, and now can’t`,
