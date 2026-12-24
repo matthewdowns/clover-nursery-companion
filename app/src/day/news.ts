@@ -1,7 +1,6 @@
 // What's worth telling someone who opens the app, the most important first. It's worked out from the log. What this
 // phone has told already is for whoever asks.
 import { civil, isFeed, utcOf, type Child, type Entry, type RoomHistory, type Zone } from '../core/index.ts'
-import { nearly } from '../screens/data/health.ts'
 import { arrived, isFor } from './letters.ts'
 import { isQuiet, type Quiet } from './night.ts'
 
@@ -134,6 +133,7 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
   return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}` } : undefined
 }
 
+export const nearly = 0.8
 // Said again with each twentieth, which takes a month or more
 const filling: Rule = ({ filled }) => (filled >= nearly && filled < 1 ? { is: 'filling', id: `filled:${Math.floor(filled * 20)}`, filled } : undefined)
 

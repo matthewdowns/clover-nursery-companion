@@ -1,4 +1,5 @@
 // "Your data": how much there is, where it is, and everything as a file. Also the ways to a backup and to a new start.
+import { nearly } from '../../day/news.ts'
 import { clover, entries, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Row } from '../../ui/kit.tsx'
@@ -8,7 +9,7 @@ import { copySay, count, dataWords, fullSay, isFull, noCopy } from '../../words/
 import { many } from '../../words/time.ts'
 import { useAsked } from './asked.ts'
 import { Filling, useEverything, usePhotos, useTable } from './download.tsx'
-import { daysLeft, nearly, type Health } from './health.ts'
+import { daysLeft, type Health } from './health.ts'
 import { Days, useCopy } from './picture.tsx'
 import { Telling } from './telling.tsx'
 
