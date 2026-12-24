@@ -80,7 +80,7 @@ async function pack(folder: string, script: string, to: string, options: esbuild
   return {
     fill: (html: string) => html.replace('/style.css', named(style).path).replace('/main.js', named(`${folder}/${script}`).path),
     soon: named(`${folder}/${script}`).imports.filter((one) => one.kind === 'import-statement').map((one) => inPage(one.path)),
-    font: (name: string) => outputs.find((one) => one.path.startsWith(`a/${name}`))?.path ?? stop(`${name} isn’t in it.`),
+    font: (name: string) => outputs.find((one) => new RegExp(`^a/${name}-\\w+\\.woff2$`).test(one.path))?.path ?? stop(`${name} isn’t in it.`),
     size: Math.round(outputs.filter((one) => /\.(js|css|woff2)$/.test(one.path)).reduce((sum, { bytes }) => sum + bytes, 0) / 1024),
   }
 }

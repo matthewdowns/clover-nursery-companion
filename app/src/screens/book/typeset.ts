@@ -93,7 +93,10 @@ const sheets: Record<LookName, Set> = {
   },
 }
 
-export const posterFonts = () => fontsReady(`400 40px ${serif}`, `700 25px ${round}`, `600 10px ${round}`, `700 condensed 40px ${numberFont}`, `700 37px ${numberFont}`, `500 12px ${numberFont}`)
+const fonts: Record<LookName, string[]> = {
+  hills: [`400 40px ${serif}`], bloom: [`700 25px ${round}`, `600 10px ${round}`], blocks: [`700 condensed 40px ${numberFont}`, `700 37px ${numberFont}`, `500 12px ${numberFont}`],
+}
+export const posterFonts = (s: Poster) => fontsReady(s.title + whose(s) + howTo(s), ...fonts[s.look])
 export function typeset(ctx: Ctx, s: Poster, width: number, ratio: number): Drawing {
   ctx.scale(width / 390, width / 390)
   return sheets[s.look](ctx, s, 390 * ratio)

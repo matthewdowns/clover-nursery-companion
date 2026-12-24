@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the app's three fonts again from the originals at Google Fonts, cut down to what the app needs.
+"""Make the app's fonts again from the originals at Google Fonts, cut down to what the app needs.
 
     python3 -m venv build/fonts
     build/fonts/bin/pip install fonttools==4.69.1 brotli==1.2.1
@@ -29,6 +29,9 @@ FONTS = "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54d
 LETTERS = {*range(0x20, 0x7F), *range(0xA0, 0x180), *range(0x1EA0, 0x1EFA), *map(ord, "ƠơƯưȘșȚț‘’“”–—…•−←→€№™₂")}
 # Accents by themselves, for letters that no single character has, such as an ọ with an acute.
 ACCENTS = {*range(0x300, 0x305), *range(0x306, 0x30D), 0x31B, 0x323, 0x326, 0x327, 0x328}
+# These have a file of their own, which a phone only asks for if there's one of them on the page, as in a name. The app's own
+# words have none. The same ranges stand in fonts.css.
+ACCENTED = {*range(0xC0, 0xD7), *range(0xD8, 0xF7), *range(0xF8, 0x250), *range(0x300, 0x370), *range(0x1E00, 0x1F00)}
 FEATURES = ["kern", "mark", "mkmk", "ccmp", "liga", "tnum", "pnum", "lnum"]
 NAMES = [0, 1, 2, 4, 5, 6, 13, 14]  # 0, 13 and 14 are the copyright and the licence, which must stay.
 
@@ -89,10 +92,14 @@ def join(axes, corners):
 def save(font, name):
     for number, text in ((1, name), (2, "Regular"), (4, name), (6, name.replace(" ", ""))):
         font["name"].setName(text, number, 3, 1, 0x409)
-    path = HERE / f"{name.lower().replace(' ', '-')}.woff2"
-    font.flavor = "woff2"
-    font.save(path)
-    print(f"{path.name}: {path.stat().st_size} bytes, {len(font.getBestCmap())} characters")
+    whole = io.BytesIO()
+    font.save(whole)
+    for part, wanted in (("", lambda one: one not in ACCENTED), ("-accents", lambda one: one in ACCENTED)):
+        cut_out = cut(whole.getvalue(), set(filter(wanted, font.getBestCmap())))
+        path = HERE / f"{name.lower().replace(' ', '-')}{part}.woff2"
+        cut_out.flavor = "woff2"
+        cut_out.save(path)
+        print(f"{path.name}: {path.stat().st_size} bytes, {len(cut_out.getBestCmap())} characters")
 
 
 def main():
