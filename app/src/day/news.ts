@@ -13,7 +13,8 @@ export type News = { id: string } & (
   | { is: 'away'; entries: Entry[]; from: number }
   | { is: 'out'; from: number } // Nobody logged a thing for some hours of the day.
   | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
-  | { is: 'pinned'; note: Entry<'note'> }
+  | { is: 'written'; notes: Entry<'note'>[] } // Pinned a moment ago, or by the other parent since this phone was last open
+  | { is: 'pinned'; notes: Entry<'note'>[] }
   | { is: 'picture'; look: string } // What Today's picture shows, once on each phone and for each look
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
   | { is: 'heart'; heart: Entry<'heart'> }
@@ -145,16 +146,18 @@ const newPhone: Rule = ({ newPhone: one }) => one && { is: 'newPhone', id: `phon
 
 const filling: Rule = ({ filled }) => (filled >= nearly && filled < 1 ? { is: 'filling', id: `filled:${Math.floor(filled * 20)}`, filled } : undefined)
 
-// It's there every day until it's no longer pinned.
-const pinned: Rule = ({ entries, now, zone }) => {
-  const one = entries.find((each) => each.kind === 'note' && each.d.pinned && !!each.note)
-  return one?.kind === 'note' ? { is: 'pinned', id: `pinned:${one.id}:${dayNumber(now, zone)}`, note: one } : undefined
+// It's there whenever there's nothing else to say, until somebody unpins it.
+export const pinnedIn = (entries: readonly Entry[]) => entries.filter((one): one is Entry<'note'> => one.kind === 'note' && !!one.d.pinned && !!one.note)
+const pinned: Rule = ({ entries }) => {
+  const notes = pinnedIn(entries)
+  return notes.length ? { is: 'pinned', id: 'pinned', notes } : undefined
 }
 
-// What somebody just wrote for this parent comes before anything that Clover has to say.
-const written: Rule = (facts) => {
-  const one = pinned(facts)
-  return one?.is === 'pinned' && one.note.by !== facts.me && one.note.at > Math.max(facts.visit.from, facts.now - 2 * DAY) ? one : undefined
+// What somebody just wrote for this parent comes before anything that Clover has to say. Whoever pinned it sees it there too.
+const written: Rule = ({ entries, me, visit, now }) => {
+  const [one] = pinnedIn(entries)
+  const [at, by] = [one?.editedAt ?? one?.at ?? 0, one?.editedBy ?? one?.by]
+  return one && at > (by === me ? now - 600 : Math.max(visit.from, now - 2 * DAY)) ? { is: 'written', id: `written:${one.id}:${at}`, notes: [one] } : undefined
 }
 
 // Without a feed or a sleep there's nothing to see in it.
@@ -197,8 +200,8 @@ const thisDay: Rule = ({ entries, people, now, zone }) => {
   return undefined
 }
 
-const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
-const byDay: readonly Rule[] = [turn, newPhone, picture, written, (facts) => slept(facts) ?? away(facts), letter, heart, (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, month, firstDay, thisDay]
+const byNight: readonly Rule[] = [turn, sleepy, written, letter, latest, pinned]
+const byDay: readonly Rule[] = [turn, newPhone, picture, written, (facts) => slept(facts) ?? away(facts), letter, heart, out, filling, month, firstDay, thisDay, pinned]
 const cheerful = new Set<Rule>([letter, month, thisDay])
 
 export function newsOf(given: Facts): News[] {
@@ -211,7 +214,11 @@ export function newsOf(given: Facts): News[] {
 
 const mostInDay = 3
 // A turn, that somebody has it, and a new phone can't wait for another day, so they come on top of the three.
-export const isCounted = ({ is }: News) => is !== 'turn' && is !== 'taken' && is !== 'newPhone'
+export const isCounted = ({ is }: News) => !['turn', 'taken', 'newPhone', 'written', 'pinned'].includes(is)
+// To read these isn't enough: somebody has to accept, or unpin.
+export const stays = ({ is }: News) => is === 'turn' || is === 'pinned'
+// Where there's a pinned note, the others have their turn once, but for what somebody has to do now.
+export const givesWay = ({ is }: News) => !['turn', 'newPhone', 'sleepy', 'pinned'].includes(is)
 export const noteOf = (news: readonly News[], gone: readonly string[], shown: readonly string[], night: boolean): News | undefined =>
   news.find((one) => !gone.includes(one.id) && (night || !isCounted(one) || shown.includes(one.id) || shown.length < mostInDay))
 

@@ -55,7 +55,7 @@ function Band({ one }: { one: Child }) {
           {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
           {!noFeeds.value && (
             <div class="buttons">
-              <button class="main" aria-label={feedThem(name) + inFull(main, true)} onClick={forThem(number, () => press(main.act, true))}><MainWords of={feeds} /></button>
+              <button class="main" data-act={main.act} aria-label={feedThem(name) + inFull(main, true)} onClick={forThem(number, () => press(main.act, true))}><MainWords of={feeds} /></button>
               {twoRows.value && beside.map((one) => <button key={one.act} aria-label={feedThem(name) + inFull(one, true)} onClick={forThem(number, () => press(one.act))}><span>{one.name}</span> {one.small && <small>{one.small}</small>}</button>)}
             </div>
           )}

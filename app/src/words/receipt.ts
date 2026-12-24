@@ -66,7 +66,7 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
   const minutes = minutesOf(entry, entry.end ?? entry.at)
   const length = long(minutes)
   const back = startsBack(entry.at, earliest)
-  const start: Fix = back > 0 ? { act: 'earlier', name: `Start\u00a0${back}\u00a0min earlier` } : setStart
+  const start: Fix = back > 0 ? { act: 'earlier', name: `Start\u00a0${back}\u00a0min earlier`, tiny: `${back}\u00a0min earlier` } : setStart
   // After a feed of an hour nobody knows how long ago it really ended, so then its page asks.
   const end = (most: number): Fix => (minutes < most && (entry.end ?? now) - endsBack >= entry.at + 60 ? { act: 'endedEarlier', name: 'End\u00a05\u00a0min earlier' } : setEnd)
   const what = title(entry, itemName)
@@ -136,7 +136,8 @@ function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix
   const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
     ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'Right', label: 'Change to right' } : { name: 'Left', label: 'Change to left' }) }] : []), { act: 'aBottle', name: 'Bottle', label: 'Change to bottle' }]
     : plain.filter((one) => one !== undo)
-  return [...first, ...(too ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
+  // Who isn't awake yet by the log has "End sleep" there, and the other one has the same button in their own row.
+  return [...first, ...(too && !first.some(({ act }) => act === 'endSleep') ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
 }
 
 function gone({ entry, itemName, name }: Done, local: Local): string {

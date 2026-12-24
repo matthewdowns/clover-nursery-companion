@@ -7,6 +7,7 @@ import { First } from './first.tsx'
 import { Heart } from './heart.tsx'
 import { Letter } from './letter.tsx'
 import { PhotoSheet } from './photo.tsx'
+import { Pinned } from './pinned.tsx'
 import { Us } from './place.tsx'
 import { Turn } from './turn.tsx'
 import { askWho, known } from './who.ts'
@@ -32,4 +33,5 @@ export const usSheets: Sheets = {
   letter: named(Letter),
   first: named(First),
   photo: named(PhotoSheet),
+  pinned: Pinned,
 }

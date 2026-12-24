@@ -45,7 +45,7 @@ export const shown = computed((): Shown | undefined => {
   // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
   if (theirs) return { is: 'same', theirs }
-  if (mine && younger(mine.made, 10)) return { is: 'receipt' }
+  if (mine && isNew.value && younger(mine.made, 10)) return { is: 'receipt' }
 
   const held = clover.held.value[0]
   const job = clover.restorer.state.value
@@ -246,10 +246,10 @@ function Row({ what }: { what: Shown }) {
       )
     }
     case 'note': {
-      const { words, open: sheet, book } = what.one
+      const { words, open: sheet, book, pin } = what.one
       const line = words.length > 52 ? 'line long' : 'line'
       return sheet || book
-        ? <button class={line} onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}><span class="most">{words}{'\u00a0'}<Icon name="later" size={16} width={2.4} /></span></button>
+        ? <button class={line} onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}><span class="most">{pin && <><Icon name="pin" size={17} />{'\u00a0'}</>}{words}{'\u00a0'}<Icon name="later" size={16} width={2.4} /></span></button>
         : <p class={line}><span class="most">{words}</span></p>
     }
   }
@@ -278,7 +278,7 @@ function Receipt() {
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
       {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button> : <p>{text}</p>}
       {fixes.map((one) => (
-        <button key={one.act} data-act={one.act} class={/ /.test(one.name) && !one.tiny ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
+        <button key={one.act} data-act={one.act} class={/ /.test(one.name) && (!one.tiny || one.act === 'earlier') ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>
       ))}
