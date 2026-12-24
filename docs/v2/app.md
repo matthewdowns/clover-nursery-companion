@@ -433,7 +433,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 1. Robin taps *Your turn* and can add one line: "Bottle's in the fridge door."
 2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash has Clover open." or "Ash will see this when they open Clover." The note stays in Today until someone has it, for a day at most, and until then Robin can take it back.
 3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's line. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Got it*.
-4. Ash's flower brightens on the wall for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
+4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash has got it." If Robin closed the sheet, Today says it for two hours, at night too.
 
 **While you were away** is the same note without a tap: on the first open after 3 hours, when someone else has logged. Opened, it says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "and 4 more", then *Add what you did*. The note about the night opens the same page, called "Last night".
 
@@ -442,7 +442,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 A place, not a menu. It begins with the last thing one of you said to the other, in the look's large letters: "“For the three o'clock one.” Ash, 12:36 pm". When there's nothing from the past two days, it says "11 weeks of Wren".
 
 - **Your flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "here now" is under Ash's while Ash has Clover open.
-- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and the flower glows for 4 seconds. "Ash's flower is glowing." is only said if the one on the wall does too. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
+- **The largest button sends a heart,** in one tap. A small heart flies to Ash's flower, and the flower glows for 4 seconds, as both on the wall do in its colour. "Ash's flower is glowing." is only said if they do. A few words can come after, and so can *Take back*. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does everyone who still waits for the baby.
 - Below are *Letter*, *First*, *Photo* and *Note*, the letters so far, *For you*, and "Jo is helping until 6:00 pm".
 - While Clover is paused, the ages, the firsts and the letters that open stay away here too.
@@ -574,7 +574,7 @@ In the last half hour the slot says "This page closes at 6:00 pm. All you wrote 
 3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures. It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
    - **Each look draws it as its own thing,** from the same numbers at the same places. Hills has a land under the sky of every hour, with the three days before as the ridges behind it. Bloom has an edge cut into the sheet's own paper, with the wall in that hour's light behind it. Blocks has a block for each hour, from its lowest to its highest. At night, all of them are embers.
    - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the sentence steps back. When the finger lifts, the marker goes home to now.
-   - **Week and year** sit behind *Longer*. The year starts with Clover's first day, so it's never an empty picture. All three have a list behind one button.
+   - **Week and year** sit behind *Longer*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. All three have a list behind one button.
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
 5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
@@ -582,7 +582,7 @@ In the last half hour the slot says "This page closes at 6:00 pm. All you wrote 
 - No red, score, exclamation mark or notification.
 - Temperature is compared only with the band the family chose. Suggested starts: UK 16–20 °C, US 68–72 °F `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
-- VOC and NOx show change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word.
+- VOC shows change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Look inside*.
 
 ### Light controls
 
@@ -604,10 +604,10 @@ The lights have a sheet of their own, because a drag on a flower and a sheet tha
 | When | The flowers | Who does it |
 | --- | --- | --- |
 | Quiet hours, with `nightLight` on | Warm white at the family's level | Clover |
-| A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly. A bottle uses both | Clover |
-| A heart, or Your turn | The receiver's flower brightens for 4 s. Never at night | The sender's phone, with `lights/cue` |
-| Choosing a flower in setup | The left flower takes the colour | The phone |
-| First light | Both rise to 10 % and settle over 3 s, once a day | The phone |
+| A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly in amber, if it's off. A bottle or a tube uses both | Clover |
+| A heart, or the watch passed on or taken | Both take the colour of whoever gets it for 4 s, or each that of one of two. Never at night | The phone it happens on, with `lights/cue` |
+| Choosing a flower, in setup or Settings | The left flower takes the colour | The phone |
+| *They're here* | Both rise to 25 % in amber. Never at night | The phone |
 
 The first two settings start off. The flowers never flash, never react to the air, and never signal a problem with the baby. The colours for Clover's own [status](firmware.md#service-button-and-status) are separate.
 
