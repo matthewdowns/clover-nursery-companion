@@ -122,6 +122,7 @@ Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add
 ## It's yours
 
 - **Everything stays in your home,** on Clover and on your phones. Clover asks an internet server for the time, and nothing else.
+- **It belongs on a Wi-Fi you trust,** because nothing in it is encrypted. Someone on your Wi-Fi who knows how could read along, or pass for Clover. Someone who takes the board and a cable can read all that's on it, your Wi-Fi password too.
 - **Photos never leave the phones** you put them on, unless you send them somewhere.
 - **You can take it all with you:** a backup to restore, or a spreadsheet to read.
 - **It's open source,** under the [MIT license](../../LICENSE). Change whatever you like.

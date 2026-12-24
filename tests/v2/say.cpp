@@ -240,6 +240,10 @@ void turnTests() {
   is(clover.tap("feed"), "Wren's eating, since 7:24. Say left or right, and Clover adds the side.");
   assert(!clover.saved("sides") && !clover.saved("assumed"));
   is(clover.tap("right"), "Wren's eating on the right side, since 7:24.");
+  clover.pass(hour);
+  clover.tap("stop");
+  clover.pass(hour);
+  is(clover.tap("feed", sticker), "Wren's eating on the left side, since 9:24.");
 }
 
 // For a baby who has bottles, it's a bottle.
@@ -271,6 +275,8 @@ void bottleTests() {
   is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
   clover.pass(hour);
   is(clover.tap("bottle", siri, ",\"oz\":\" 5 \""), "Got it. A bottle for Wren, 5 ounces, at 6:10.");
+  is(clover.tap("bottle", sticker), "Got it. A bottle for Wren, as large as the last one, at 6:10.");
+  assert(clover.saved("\"ml\":147.9"));
 }
 
 void howTheyFeedTests() {
@@ -395,6 +401,11 @@ void childTests() {
   is(clover.ask("sleep&child=robin"), "Robin has been awake since 2:20. The last sleep took 10 minutes.");
   is(clover.ask("sleep&child=2"), "Robin has been awake since 2:20. The last sleep took 10 minutes.");
   is(clover.ask("sleep&child=Ren"), "400 Clover doesn't know a child called Ren. It knows Wren and Robin.");
+  // A name that's too long is cut between two letters, and what's no text is no name.
+  string sent = "sleep&child=", said = "400 Clover doesn't know a child called ";
+  for (int i = 0; i < 20; ++i) sent += "%C3%A9%E2%82%AC", said += i < 12 ? "é€" : "";
+  is(clover.ask(sent), (said + "é. It knows Wren and Robin.").c_str());
+  is(clover.ask("sleep&child=%FF%C0%80"), clover.ask("sleep").c_str());
   is(clover.ask("diaper"), "Wren had a wet and dirty diaper 10 minutes ago, at 2:10. Robin had a dirty diaper 10 minutes ago, at 2:10.");
   is(clover.ask("diaper&child=the+baby"), "Wren had a wet and dirty diaper 10 minutes ago, at 2:10. Robin had a dirty diaper 10 minutes ago, at 2:10.");
   // The first is gone, so the second is all there is.
@@ -435,6 +446,13 @@ void rightTests() {
   is(clover.tap("left", breastOnly), "409 Wren's last feed has no end yet. Say in Clover when it ended, then try again.");
   is(clover.tap("stop", sticker), "Wren has finished eating, at 2:10.");
   is(clover.tap("stop", sticker), "Already written down. Wren has finished eating, at 2:10.");
+
+  // A backup may say that anything runs, such as the family's settings. That's no feed.
+  assert(clover.post("restore", R"({"entries":[{"id":"0000000000000022","kind":"family","at":1797958800,"zone":0,)"
+                                R"("running":true,"by":0,"phone":0,"rev":1,"d":{"json":"{}"}}]})") == 200);
+  assert(clover.says("\"saved\""));
+  clover.pass(hour);
+  is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
 
   for (const char* about : {"feed", "diaper", "sleep", "medicine", "day"}) {
     is(clover.ask(about, room), "403 This key can't see feeds, diapers or sleep. Tick Care in Clover, under People and phones.");

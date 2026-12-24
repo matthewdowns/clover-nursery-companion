@@ -108,6 +108,13 @@ test('files that are something else are turned down', async () => {
   assert.deepEqual(await readBackup(large), { ok: false, why: 'tooLarge' })
 })
 
+test('a line that no Clover can have written is left out, such as one from the year 40000', async () => {
+  const odd = [{}, { at: 1e12 }, { at: 1e300 }, { end: 1e300 }, { zone: 0.5 }, { child: 'all' }, { note: {} }, { kind: 'constructor' }].map((one) => JSON.stringify({ ...entry(1), ...one }))
+  const read = await readBackup(new Blob([[`{"format":"clover-backup","version":1,"storeId":"${old}"}`, ...odd, ''].join('\n')]))
+  assert.ok(read.ok)
+  assert.deepEqual([read.file.versions.length, read.file.unreadable, read.file.trouble], [1, 7, 'damaged'])
+})
+
 // ---- The plan ----
 
 test('on a new Clover everyone keeps their number, and this phone keeps its person', () => {

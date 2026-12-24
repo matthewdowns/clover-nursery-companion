@@ -215,7 +215,7 @@ struct Api::Talk {
 };
 
 int Api::tap(const ApiRequest& request, JsonOut& out) {
-  const int allowed = allowWriting(out);
+  const int allowed = allowWriting(request, out);
   return allowed == 200 ? Talk(*this, request, out).tap() : allowed;
 }
 
@@ -298,8 +298,9 @@ int Api::Talk::stranger(const char* wanted) {
 Record Api::Talk::running(uint32_t wanted) const {
   for (uint8_t i = 0; i < api.runningCount_; ++i) {
     const Record entry = api.log_.latest(api.scratch_->running[i]);
+    if (entry.kind() > kinds::lastCare || !(wanted >> entry.kind() & 1)) continue;  // A backup may say that anything runs.
     // Whose tab was open when somebody began to pump says nothing.
-    if ((wanted >> entry.kind() & 1) && (wanted == pumps || isTheirs(entry))) return entry;
+    if (wanted == pumps || isTheirs(entry)) return entry;
   }
   return Record();
 }
@@ -451,7 +452,7 @@ int Api::Talk::send(int open) {
   if (result.word != Result::Saved && result.word != Result::Same) {
     return tell("Not saved. Open Clover to see what's written there.", 409);
   }
-  const int saved = api.commit(out);
+  const int saved = api.commit(request, out);
   if (saved == 200) done = api.log_.latest(result.id);
   return saved;
 }
@@ -762,6 +763,7 @@ int Api::Talk::say() {
   char asked[24] = "", wanted[64] = "";
   queryText(request.query, "about", asked, sizeof asked);
   queryText(request.query, "child", wanted, sizeof wanted);
+  while (!soundUtf8(wanted, strlen(wanted))) wanted[strlen(wanted) - 1] = '\0';  // Clover says it back, and that has to be text.
   nameOf(wanted);
   const int about = wordOf(asked, questions);
   if (about < 0) {

@@ -11,10 +11,11 @@ export interface Names {
 }
 
 const two = (n: number) => String(n).padStart(2, '0')
-// Typed words that begin like a formula must not become one.
+// Typed words that begin like a formula must not become one. A spreadsheet may pass over spaces before the sign, and some
+// take the wide signs of a Japanese keyboard for the same.
 const cell = (value: string | number | undefined) => {
   if (typeof value !== 'string') return value === undefined ? '' : String(value)
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  const safe = /^[\t\r\n]|^\s*[=+\-@＝＋－＠]/.test(value) ? `'${value}` : value
   return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 

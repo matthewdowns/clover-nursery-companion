@@ -107,7 +107,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   assert.equal(untilSay(null, now, us), 'Until we remove them')
   assert.match(untilSay(now + 3600, now, us), /^Until .*4:00 pm$/)
   assert.match(offSay({ role: 'helper' }, 'Jo', false), /What Jo wrote stays\. To come back, they need a new code\.$/)
-  assert.match(offSay({ role: 'parent' }, 'Ash', false), /What Ash wrote stays\. To come back, they ask to join again\.$/)
+  assert.match(offSay({ role: 'parent' }, 'Ash', false), /keeps the copy it has\. What Ash wrote stays\. To come back, they ask to join again\.$/)
   assert.match(offSay({ role: 'parent' }, 'Robin', true), /^This phone can’t see or log anything new then\./)
   assert.equal(offSay({ role: 'helper', waiting: true }, 'Jo', false), 'The code stops working.')
   assert.equal(offSay({ role: 'key' }, 'Home Assistant', false), 'Home Assistant can’t do anything here from then on. What it logged stays.')

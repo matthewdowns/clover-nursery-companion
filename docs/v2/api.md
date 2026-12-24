@@ -18,7 +18,7 @@ Without `--stub` it has the app too, which takes Node 24. Then open `http://loca
 
 - **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. A board with another [`network.hostname`](firmware.md#family-build-inputs) has that in place of `clover`. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's own address, usually 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
 - **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256. People type a key into that header by hand, so capitals and spaces don't matter there, and the word `Bearer` may be missing. A request with that header is about that key alone: a cookie beside it doesn't count, and a wrong key gets 401.
-- **Every POST** sends JSON. With a key in its header, that's all. Without one, it also needs `Content-Type: application/json`, `X-Clover: 1` and an `Origin` that matches the `Host`, so another site's page can't use the cookie. Clover never answers a cross-origin question with a yes.
+- **Every POST** sends JSON. With a key in its header, that's all. Without one, it also needs `Content-Type: application/json`, `X-Clover: 1` and an `Origin` that matches the `Host`, so another site's page can't use the cookie. Clover never answers a cross-origin question with a yes, and lets no other site load its files or its answers.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
 - **No body on a GET.** One that promises a body is refused and its connection closed.
 - **Time:** a request has 10 seconds to arrive, plus 1 ms for every 8 bytes that do.
@@ -120,7 +120,7 @@ Clover knows up to 16 phones and keys. Each has a role:
 
 **`may`** lists what a helper or a key is allowed: the names of [kinds](#kinds) from `breast` to `custom`, `lights`, and for a key also `room` and `care`. A helper always has those two. `lights` is for the [flowers](#lights).
 
-**`ends`** is when a helper's time is up, or null. It then gets 401 `ended`. A parent can still give it more time, for as long as nobody else needs its place.
+**`ends`** is when a helper's time is up, or null. It then gets 401 `ended`. A parent can still give it more time, for as long as nobody else needs its place. Without the clock chip, Clover doesn't know the time for a moment after a power cut. Whoever was out before stays out then, and nobody else's time ends.
 
 ### `GET access`
 
@@ -147,7 +147,7 @@ Parents only, as is everything under `access/`.
 | `access/invite` | `name`, `person`, `may`, `ends` | Makes a helper's code: `{"phone": 3, "code": "52901846"}` |
 | `access/key` | `name`, `may`, and `person` and `ends` if wanted | Makes a key: `{"phone": 4, "key": "…"}` |
 | `access/change` | `phone`, and any of `name`, `person`, `may`, `ends` | Changes what's sent. A null `ends` means no end. A role can't change. |
-| `access/remove` | `phone` | Its token stops working at once |
+| `access/remove` | `phone` | Its token stops working at once. What the phone has kept is out of Clover's reach. |
 
 A code or a key is shown only this once. The other routes answer as `GET access` does.
 
@@ -176,6 +176,8 @@ In `changes` and `log`, a helper can:
 - **stop** a feed or a sleep that anyone started, and **switch** a feed's side, if it may log that kind.
 
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
+
+**One helper or key can't soon fill the log.** Each may write 64 KB at once, which is about 1,800 diapers, and 17 KB a day after that, so it would take more than two months. Past that, `changes` and `log` answer 429 `wait`. Of the 64 entries that can run at once, 32 are only for parents.
 
 **A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `lights` and `lights/cue` with `lights`, which `now` then has too; `changes` and `log` if it may log any kind; and `say` about what it may see.
 

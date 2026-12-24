@@ -33,8 +33,9 @@ class Updates {
 
   Updates();
   void begin(Print& log, uint32_t now);
-  // Adds the update route to the web server.
-  void serve(httpd_handle_t server);
+  // Adds the update route to the web server. ours: false if a request wasn't meant for this board, and has its answer.
+  using Ours = bool (*)(httpd_req_t* request);
+  void serve(httpd_handle_t server, Ours ours);
   // healthy: the trial's test, such as being on home Wi-Fi if a network is saved.
   void tick(uint32_t now, bool healthy);
   bool onTrial() const { return trial_.onTrial(); }
@@ -55,6 +56,7 @@ class Updates {
   void finished(UpdateResult result);
 
   Print* log_ = nullptr;
+  Ours ours_ = nullptr;
   bool serving_ = false;
   OtaSlot slot_;
   UpdateEngine engine_;

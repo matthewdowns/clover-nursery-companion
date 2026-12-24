@@ -135,6 +135,7 @@ export const wifiWords = {
   name: 'Its name, exactly as the router has it', password: 'Its password', hide: 'Hide it while I type', length: 'A Wi-Fi password is 8 to 63 characters.',
   join: 'Join', retry: 'Try again', done: 'Done', bands: 'It may use', band: { auto: 'Both bands', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'It can take half a minute. This phone may lose Clover until then.',
+  heard: 'What Clover and your phones tell each other isn’t encrypted. Someone on this Wi-Fi who knows how could read along.',
 } as const
 export const isOn = (ssid: string) => `Clover is on ${ssid}.`
 export const isTrying = (ssid: string) => `Clover is trying ${ssid}.`

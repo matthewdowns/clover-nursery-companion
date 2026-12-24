@@ -210,7 +210,7 @@ Phones join Clover. Everything else gets a key, which does only what you tick.
 - **It can** log the kinds that are ticked, and end one that's running. **Care** is for the last feed, diaper and sleep, the medicine of the last 24 hours and the sum of today. **The room** is for the air and the light, and **The lights** for the flowers.
 - **It can't** read the rest of the log, change what someone else wrote, let anyone in, change settings, or update or erase Clover.
 - **To take it back,** open it under **People and phones**. It stops working at once, and what it logged stays. That's why each thing has its own.
-- **Keep Clover at home.** It speaks plain HTTP, without the padlock you see on other websites. Someone on your Wi-Fi who knows how could read what passes by, keys too. So use it on a home network you trust, give visitors the guest Wi-Fi, and don't let your router open Clover to the internet.
+- **Keep Clover at home.** It speaks plain HTTP, without the padlock you see on other websites. Someone on your Wi-Fi who knows how could read what passes by, keys too, or give themselves out as Clover. So use it on a home network you trust, give visitors the guest Wi-Fi, and don't let your router open Clover to the internet.
 - **If `clover.local` can't be found,** use Clover's address in numbers, such as `192.168.1.40`. Your router has it in its list of devices, and can keep it from changing.
 
 ## What was tried

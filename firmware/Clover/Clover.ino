@@ -712,7 +712,7 @@ void setup() {
   if (care.state() == CareLog::State::Erasing) phones.keepOnly(care.keptPhone());  // The power went while starting over.
   storeTask.onStartOver([](uint32_t phone) { return phones.keepOnly(phone); });
   if (web.begin()) {
-    updates.serve(web.server());
+    updates.serve(web.server(), [](httpd_req_t* request) { return web.meant(request); });
     web.serve();
   } else {
     usb.println("The web server didn't start.");
