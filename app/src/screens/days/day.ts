@@ -1,15 +1,17 @@
 // What the page says about one day
 import { computed } from '@preact/signals'
-import type { Entry, Kind } from '../../core/index.ts'
-import { nameOfChild } from '../../children.ts'
-import { countFeeds, logOf } from '../../day/log.ts'
-import { child, children, clover, entries, items, local, log, me, nameOf, night, now, off, said } from '../../state.ts'
+import { childrenOf, type Entry, type Kind } from '../../core/index.ts'
+import { nameOfChild, several, whose } from '../../children.ts'
+import { countFeeds, isTheirs, joined, logOf } from '../../day/log.ts'
+import { child, children, clover, entries, items, local, log, me, nameOf, night, now, off, people, said } from '../../state.ts'
 import { place } from '../../ui/route.ts'
-import { averageWords, byName, lately, totals, type Sum } from '../../words/days.ts'
+import { together } from '../../words/children.ts'
+import { averageWords, byWhom, lately, sentWords, totals, type Sum } from '../../words/days.ts'
 import { countDays } from '../care/sums.ts'
+import { others } from '../us/who.ts'
 import { hourOn } from './calendar.ts'
 import { dayOf, isHere, logOn, today } from './model.ts'
-import { milkOf, sleepOf, usualGap } from './sums.ts'
+import { milkOf, nursedOf, sleepOf, usualGap } from './sums.ts'
 
 const shown = (kind: Kind) => !off.value.has(kind)
 const isFedShown = () => shown('breast') || shown('bottle') || shown('tube')
@@ -17,25 +19,37 @@ const minute = computed(() => Math.floor(now.value / 60) * 60)
 
 // What a family doesn't keep track of isn't added up, though its entries stay.
 export function summed(n: number, { feeds, diapers, sleeps } = logOn(n).log): Sum[] {
-  const had = (kind: Kind) => feeds.some((one) => one.kind === kind)
+  const shares = (['bottle', 'tube', 'breast'] as const).flatMap((of) => {
+    const some = shown(of) ? feeds.filter((one) => one.kind === of) : []
+    return some.length ? [{ of, count: some.length, much: of === 'breast' ? nursedOf(some, minute.value) : milkOf(some, local.value.units) }] : []
+  })
   return totals({
-    feeds: isFedShown() ? countFeeds(feeds) : 0, milk: milkOf(feeds, local.value.units),
-    by: had('breast') ? (['bottle', 'tube'] as const).filter(had) : [],
+    feeds: isFedShown() ? countFeeds(feeds) : 0, shares,
     diapers: shown('diaper') ? diapers.length : 0, ...sleepOf(shown('sleep') ? sleeps : [], minute.value),
   }, local.value)
 }
 
-// What the other children were given that day, for whoever compares. A sibling whose day nobody writes down has nothing here.
-export const besides = (n: number): string[] => {
+const inDay = (n: number) => {
   const { from, to } = dayOf(n)
-  const inDay = entries.value.filter((one) => one.at >= from && one.at < to)
-  return children.value.filter(({ number }) => number !== child.value?.number).flatMap(({ number }) => {
-    const sums = summed(n, logOf(inDay, number)).filter(([, mark]) => mark !== 'slept')
-    return sums.length ? [`${nameOfChild(number)}: ${sums.map(([words]) => words).join(', ')}`] : []
-  })
+  return (one: Entry) => one.at >= from && one.at < to
 }
+// The same sums of the other children, for whoever compares. A sibling whose day nobody writes down has nothing here.
+export const besides = (n: number): { name: string; sums: Sum[] }[] => (several.value ? children.value : []).flatMap(({ number }) => {
+  const sums = number === child.value?.number ? [] : summed(n, logOf(entries.value.filter(inDay(n)), number))
+  return sums.length ? [{ name: nameOfChild(number), sums }] : []
+})
+// Some of the day's feeds count as one with the feed before.
+export const hasJoined = (n: number) => isFedShown() && joined(logOn(n).log.feeds).size > 0
 
-export const countOn = (n: number) => Object.values(logOn(n).log).reduce((sum, list) => sum + list.length, 0)
+// What the parents sent each other. It has no part in any sum.
+export type Sent = Entry<'heart' | 'turn'>
+export const isSent = (one: Entry): one is Sent => !one.removed && (one.kind === 'heart' || one.kind === 'turn')
+const sent = computed(() => entries.value.filter(isSent))
+// "Heart from Ash", or "Handed off to Ash" with whether it was accepted
+export const sentSay = (one: Sent) => sentWords(one, isTheirs(one, me.value) ? nameOf(one.by) : '', together(others.value.map(({ name }) => name)), local.value)
+export const sentOn = (n: number) => sent.value.filter(inDay(n))
+
+export const countOn = (n: number) => Object.values(logOn(n).log).reduce((sum, list) => sum + list.length, sentOn(n).length)
 
 // How far into a day the log can reach, in its hours
 export const until = (n: number) => (n === today.value ? hourOn(dayOf(n), minute.value) : 24)
@@ -44,12 +58,12 @@ export const until = (n: number) => (n === today.value ? hourOn(dayOf(n), minute
 
 export const itemOf = (one: Entry) => (one.kind === 'custom' ? items.value.find(({ id }) => id === one.d.what) : undefined)
 
-// Whose it was, only where that helps, and never one's own name
-const named = new Set<Kind>(['bottle', 'tube', 'medicine', 'note', 'first'])
-export function whoOf(one: Entry): string {
-  const by = (one.kind === 'medicine' ? one.d.givenBy : undefined) ?? one.by
-  return named.has(one.kind) && by !== me.value ? byName(one, nameOf(by)) : ''
-}
+// Whoever gave a medicine, or logged anything else. What Clover doesn't have yet is from this phone.
+const whoDid = (one: Entry) => (one.kind === 'medicine' ? one.d.givenBy : undefined) ?? (one.rev ? one.by : me.value)
+export const whoIn = (one: Entry) => nameOf(whoDid(one))
+export const whoOf = (one: Entry) => (people.value.length > 1 ? byWhom(whoIn(one), whoDid(one) === me.value) : '')
+// Whose it is besides whoever is in view
+export const bothOf = (one: Entry) => (childrenOf(one).length > 1 ? whose(one) : '')
 
 // ---- What's usual ----
 

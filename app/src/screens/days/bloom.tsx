@@ -65,8 +65,9 @@ function Leaf({ which }: { which: number }) {
     <>
       <canvas ref={canvas} aria-hidden="true" />
       {daysOn(which).map((n) => {
-        const [name, month] = gardenName(dayOf(n).from, local.value)
-        return isDay(n) ? <DayButton key={n} n={n}>{name}{month && <small data-words={month} />}</DayButton> : <span key={n} class="none" aria-hidden="true">{name}{month && <small data-words={month} />}</span>
+        const name = gardenName(dayOf(n).from, local.value)
+        const words = /\D/.test(name) ? <small data-words={name} /> : name
+        return isDay(n) ? <DayButton key={n} n={n}>{words}</DayButton> : <span key={n} class="none" aria-hidden="true">{words}</span>
       })}
     </>
   )

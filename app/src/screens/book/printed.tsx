@@ -62,7 +62,7 @@ function usePictures(): { made: Pictures; ready: boolean } {
         const found = []
         for (const one of shows.parts) found.push(await read(one))
         const plated = platedOf(shows, found)
-        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, hours: shows.hours }, wide, ratio, () => on) : undefined
+        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, hours: shows.hours, some: plated.days.length < shows.span }, wide, ratio, () => on) : undefined
         if (file && !all.has('front')) all.set('front', { url: await addressOf(await stampOn(plated.days), urls) })
         all.set(what, { stretch: found[0], ...(file && { url: await addressOf(file, urls) }) })
         if (!on) return urls.forEach(URL.revokeObjectURL)
@@ -110,7 +110,8 @@ const Lines = ({ n }: { n: number }) => <div class="lines">{Array.from({ length:
 const Blank = ({ name }: { name: string }) => <p class="blank"><span>{name}</span><i /></p>
 
 function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
-  const inside = insideOf(month)
+  const all = insideOf(month)
+  const inside = { ...all, letters: all.letters.filter(({ waits }) => !waits) } // Nobody reads the others before their day.
   const { lines, firsts, letters, days } = inside
   const { url, stretch } = pictures.get(String(month.n)) ?? {}
   const glad = gladOf(month, stretch)
@@ -129,7 +130,7 @@ function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
       {!lines.length && <Lines n={isEmpty(inside) ? 4 : 2} />}
       {firsts.length > 0 && <ul class="chronicle">{firsts.map((one) => <li key={one.id}><b>{one.d.title}</b> <span>{monthDay(one.at, local.value)}</span>{one.note && <em>{one.note}</em>}</li>)}</ul>}
       {glad && <p>{glad}</p>}
-      {letters.map(({ letter, opened }) => <blockquote key={letter.id}><p>{letter.d.text}</p><p>{[nameOf(letter.by), fullDate(opened, local.value)].filter(Boolean).join(', ')}</p></blockquote>)}
+      {letters.map(({ letter }) => <blockquote key={letter.id}><p>{letter.d.text}</p><p>{[nameOf(letter.by), fullDate(letter.at, local.value)].filter(Boolean).join(', ')}</p></blockquote>)}
       {!few && others.length > 0 && <div class="two-up">{others}</div>}
     </section>
   )
@@ -180,7 +181,7 @@ export function PrintedSheet() {
     <Sheet title={book.printed} foot={<button class="wide chief" disabled={!there} onClick={() => window.print()}>{there ? book.printAll : words.drawing(Math.min(all, sheets.length + 1), all)}</button>}>
       <div class="proofs">{sheets}</div>
       {[...made.values()].some((one) => one.stretch?.all === false) && <p class="note">{book.away}</p>}
-      <p class="note">{book.printedAbout}{standalone && ` ${book.noPrinter}`}</p>
+      <p class="note">{book.printedAbout(paperFor(family.value.country).name)}{standalone && ` ${book.noPrinter}`}</p>
       {ready && <OnPaper kind="bound"><Pages pictures={made} /></OnPaper>}
     </Sheet>
   )

@@ -15,6 +15,9 @@ export function typedAmount(undo: Undoing) {
   for (const [number, one] of receipts.value) if (one.id === undo.id) leaveReceipt(number, { ...one, ...stepped(one, 'typed', undo), made: made() })
 }
 
+// What was deleted and then restored is deleted once more.
+const takeBack = (one: Undoing) => (one.after.removed ? clover.remove(one.id) : clover.undo(one))
+
 export async function fix(act: FixAct, number = numberInSlot.value): Promise<void> {
   const one = receipts.value.get(number)
   const entry = entryOf(one)
@@ -41,11 +44,12 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
       const last = one.steps?.at(-1)
       if (last) return again(clover.undo(last.undo), { steps: one.steps!.slice(0, -1) })
       if (one.taught) void clover.share('family', { feeds: one.taught.was })
-      void one.along?.then((it) => (it.ok ? clover.undo(it.receipt) : it))
-      return again(clover.undo(one.undo), one.undo.before ? null : { removed: true, entry })
+      void one.along?.then((it) => (it.ok ? takeBack(it.receipt) : it))
+      return again(takeBack(one.undo), one.undo.before && !one.undo.after.removed ? null : { removed: true, entry })
     }
     case 'putBack':
       if (one.taught) void clover.share('family', { feeds: one.taught.is })
+      void one.along?.then((it) => (it.ok ? clover.putBack(it.id) : it))
       return again(clover.putBack(one.id), { removed: false })
     // A helper may stop what a parent started, but never change it. So it goes on as a new one, right where it stopped.
     case 'goOn':

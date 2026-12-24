@@ -3,6 +3,8 @@ import type { LookName } from '../ui/choices.ts'
 import { lower, upper } from './entries.ts'
 import { fullDate, monthDay, type Local } from './time.ts'
 
+// With more than one child, each page says whose it is: "Wren, month 3".
+export const ofWhom = (name: string, title: string) => (name ? `${name}, ${lower(title)}` : title)
 // 0 is everything from before they came.
 export const monthTitle = (n: number) => (n ? `Month ${n}` : 'Before birth')
 
@@ -44,20 +46,21 @@ export const closingLine = (n: number) => `Add a note for month ${n}`
 export const justOver = (n: number) => `Month ${n} is over. Add a note?` // The Book opened there by itself.
 export const came = (name: string, day: string, time: string) => `${name ? `${name} was born` : 'Born'} on ${day}${time && ` at ${time}`}`
 export const drawing = (n: number, all: number) => `Preparing page ${n} of ${all}`
-export const posterOf = (name: string, title: string, when: string) => `${[name, title, when].filter(Boolean).join(', ')}, as a picture`
+export const posterOf = (name: string, title: string, when: string) => `${[name, title, when].filter(Boolean).join(', ')}, as a drawing`
 export const fileName = (name: string, title: string) => `${[name, lower(title)].filter(Boolean).join(', ').replace(/[^\p{L}\p{N},'\u2019-]+/gu, ' ').slice(0, 80).trim()}.jpg`
 export const dedicationHint = (name: string, from: string) => (name && from ? `For ${name}, from ${from}` : '')
-export const pictureOf = (what: string) => `Picture of ${what}`
+export const drawingOf = (what: string) => `Drawing of ${what}`
 export const edit = (n: number) => (n ? `Edit or add to month ${n}` : 'Edit or add to this page')
-export const addTo = (n: number) => `Add to month ${n}`
+// A letter is dated today, so only this month has it.
+export const addThings = (now: boolean) => `Add note, photo or ${now ? 'letter' : 'milestone'}`
 // Of a month by its number, or of a day
-export const noPicture = (of?: number | 'day') => `No feeds or sleep were logged${of === 'day' ? ' on this day' : of ? ` in month ${of}` : ''}, so there\u2019s\u00a0no\u00a0picture`
+export const noPicture = (of?: number | 'day') => `Clover draws ${of === 'day' ? 'each day' : of ? 'each month' : 'the year'} from its feeds and sleep. None were logged ${of === 'day' ? 'on this day' : of ? `in month\u00a0${of}` : 'yet'}.`
 
 export const book = {
   of: (name: string) => (name ? `${name}\u2019s baby book` : 'Baby book'),
   baby: 'Baby',
-  dedicate: 'Add dedication',
-  dedication: 'Dedication on the cover',
+  dedicate: 'Add words to the cover',
+  dedication: 'Words on the cover',
   // While Clover is paused
   hidden: 'The baby book is hidden',
   hiddenBy: (name: string, mine: boolean) => `${mine ? 'You hid it' : name ? `${name} hid it` : 'It’s hidden'} together with ages and milestones, on all phones. Nothing\u00a0is\u00a0deleted.`,
@@ -65,22 +68,23 @@ export const book = {
   waiting: 'The baby book starts on the birth date',
   away: 'The Clover box is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
-  comes: 'Photos, letters and milestones you save appear here, with a picture of each month',
-  shows: (look: LookName) => `The cover shows the first full day you logged${look === 'bloom' ? ', with noon at\u00a0the\u00a0top' : ''}`,
+  comes: 'Photos, letters and milestones you save appear here, with a drawing of each month',
+  // `hours` are those of a day, such as "6 am to 6 am".
+  shows: (look: LookName, hours: string) => `The ${{ hills: 'line', bloom: 'flower', blocks: 'strip' }[look]} on the cover is the first whole day you logged, ${look === 'bloom' ? 'with noon at\u00a0the\u00a0top' : hours}. ${onCloth[look]}`,
   born: (date: string) => `Born ${date}`,
   editCover: 'Edit cover',
   orPrint: 'Edit cover or print book',
   year: 'First year',
   theYear: 'the first year',
   yearNote: 'All days so far on one page',
-  printed: 'Printed baby book',
-  printedNote: 'All pages, with space for photos',
+  printed: 'Print baby book',
+  printedNote: 'On your own printer, with photos from this phone',
 
   write: 'Add note',
   notNow: 'Not now',
 
   printAll: 'Print baby book',
-  printedAbout: 'Title page, birth details, every month, growth, and blank pages for notes. A4 or US Letter.',
+  printedAbout: (paper: string) => `Title page, birth details, every month with up to 6\u00a0photos from this phone, growth, and blank pages for notes. For ${paper}\u00a0paper.`,
   noPrinter: 'If no printer is listed, open Clover in Safari and print from there',
   blanks: ['Where', 'People present', 'Weather', 'How we chose the name'],
   grown: 'Growth',
@@ -91,26 +95,37 @@ export const book = {
   add: 'Add to the baby book',
   aFirst: 'Milestone',
   aPhoto: 'Photo',
-  aDay: 'Picture of a day',
+  aDay: 'Drawing of a day',
+  drawnFrom: 'Drawn from the day\u2019s sleep and feeds',
   aLetter: 'Letter',
-  takeOut: 'Save or print picture',
+  takeOut: 'Save or print drawing',
 
-  save: 'Save picture',
-  printIt: 'Print picture',
-  hold: 'To save it to your photos, press and hold the picture',
+  save: 'Save drawing',
+  printIt: 'Print drawing',
+  hold: 'To save it to your photos, press and hold the drawing',
 
-  keepIt: 'Add this day\u2019s picture to the baby book',
-  editIt: 'Edit this day\u2019s picture in the baby book',
-  oneLine: 'Caption',
+  keepIt: 'Add a drawing of this day to the baby book',
+  editIt: 'Edit this day\u2019s drawing in the baby book',
+  oneLine: 'Words under the drawing',
   takeAway: 'Remove from the baby book',
+
+  // Under a field, because it has no button
+  byItself: 'Saved when you close this page',
+  saved: 'Saved',
 }
 
+// How to read the day on the cover, which has no colors of its own
+const onCloth: Record<LookName, string> = {
+  hills: 'High is awake, and dots are feeds.',
+  bloom: 'Petals are feeds, and the bold parts of the ring are sleep.',
+  blocks: 'Long blocks are sleep, and short ones are feeds.',
+}
 // How to read the pictures, for whoever wasn't there. On paper they always have the colors of the day.
-export const each: Record<LookName, string> = { hills: 'Each ridge is a day', bloom: 'Each flower is a day', blocks: 'Each row is a day' }
+export const each: Record<LookName, string> = { hills: 'Each row of hills is a day', bloom: 'Each flower is a day', blocks: 'Each row is a day' }
 const key: Record<LookName, string> = {
   hills: 'Hills are time awake, and lights are feeds.',
   bloom: 'Petals are feeds, and blue is sleep.',
   blocks: 'Long blocks are sleep, and short ones are feeds.',
 }
-// `hours` are those of a single day, such as "6 am to 6 am".
-export const reads = (look: LookName, days: number, hours = '') => `${days > 1 ? `${each[look]}. ` : ''}${hours ? key[look].replace(/\.$/, `, from ${hours}.`) : key[look]}`
+// `hours` are those of a single day, such as "6 am to 6 am". `some`: other days aren't there, because nothing was logged.
+export const reads = (look: LookName, days: number, hours = '', some = false) => `${days > 1 ? `${each[look]}${some ? ' with feeds or sleep' : ''}. ` : ''}${hours ? key[look].replace(/\.$/, `, from ${hours}.`) : key[look]}`

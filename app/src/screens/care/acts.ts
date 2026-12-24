@@ -1,5 +1,5 @@
 // Changing and removing what's on the log. New entries go through Today's own `other`, which leaves the receipt.
-import type { Entry, EntrySet } from '../../core/index.ts'
+import type { Entry, EntrySet, Outcome } from '../../core/index.ts'
 import { clover, tick } from '../../state.ts'
 import { refused } from '../../words/trouble.ts'
 import { leaveReceipt, made, placeFor, refusal } from '../today/acts.ts'
@@ -20,9 +20,9 @@ export async function rewrite(entry: Entry, set: EntrySet) {
   return done
 }
 
-// It leaves the same receipt as Undo does, with "Put back".
-export async function takeAway(entry: Entry) {
+// It leaves the same receipt as Undo does, with "Restore". `along` is what the same tap deletes as well.
+export async function takeAway(entry: Entry, along?: Promise<Outcome>) {
   const done = await clover.remove(entry.id)
-  if (done.ok) leaveReceipt(placeFor(entry), { did: 'other', id: entry.id, entry, undo: done.receipt, made: performance.now(), removed: true })
+  if (done.ok) leaveReceipt(placeFor(entry), { did: 'other', id: entry.id, entry, undo: done.receipt, made: performance.now(), removed: true, along })
   refusal.value = done.ok ? undefined : { words: refused(done), made: performance.now() }
 }

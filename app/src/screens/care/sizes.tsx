@@ -39,10 +39,10 @@ export function readSizes(typed: Typed, units: Units): Pick<Details, 'grams' | '
   return out
 }
 
-// `folded` until a number is tapped, where there's more to fill in than numbers. `last` is what it was the last time.
-export function Sizes({ typed, onType, folded = false, last }: { typed: Typed; onType: (typed: Typed) => void; folded?: boolean; last?: (of: Measure) => string | undefined }) {
+// The pad is there from the start, because one that opened would push away what somebody is about to tap. `last` is what it was the last time.
+export function Sizes({ typed, onType, last }: { typed: Typed; onType: (typed: Typed) => void; last?: (of: Measure) => string | undefined }) {
   const { units } = clover
-  const [on, setOn] = useState<Part | undefined>(folded ? undefined : 'first')
+  const [on, setOn] = useState<Part>('first')
   // Digits may come faster than the page is drawn.
   const latest = useRef({ typed, on })
   latest.current = { typed, on }
@@ -52,12 +52,11 @@ export function Sizes({ typed, onType, folded = false, last }: { typed: Typed; o
     if (was === part) return
     latest.current.on = part
     setOn(part)
-    if (was && document.activeElement === buttons.current[was]) buttons.current[part]?.focus()
+    if (document.activeElement === buttons.current[was]) buttons.current[part]?.focus()
   }
   const pounds = units.value.weight === 'lb'
   const press = useCallback((key: string) => {
     const { typed: was, on: part } = latest.current
-    if (!part) return
     const put = (into: Part): boolean => {
       const had = was[into]
       const next = key === 'erase' ? had.slice(0, -1) : key === '.' && !had ? '0.' : had === '0' && key !== '.' ? key : had + key
@@ -89,7 +88,7 @@ export function Sizes({ typed, onType, folded = false, last }: { typed: Typed; o
         {across('length')}
         {across('head')}
       </div>
-      {on && <Pad press={press} point={on !== 'first' || !pounds} />}
+      <Pad press={press} point={on !== 'first' || !pounds} />
     </>
   )
 }
@@ -109,7 +108,7 @@ export const noon = (date: string) => {
 }
 
 // Without `at` it's today, and a new entry gets the time it's saved. `birth` is there until birth has its own.
-export function OnDay({ at, onChange, birth = false }: { at: number | undefined; onChange: (at: number | undefined) => void; birth?: boolean }) {
+export function OnDay({ at, onChange, birth = false, title = words.whichDay }: { at: number | undefined; onChange: (at: number | undefined) => void; birth?: boolean; title?: string }) {
   const { born, bornAt } = child.value ?? {}
   const yesterday = now.value - DAY
   const on = (one: number) => dateOf(at ?? now.value) === dateOf(one)
@@ -133,7 +132,7 @@ export function OnDay({ at, onChange, birth = false }: { at: number | undefined;
   ]
   return (
     <>
-      <Choice<Which> title={words.whichDay} value={which} options={options} onChange={pick} />
+      <Choice<Which> title={title} value={which} options={options} onChange={pick} />
       {which === 'other' && <Field name={words.pickDay} type="date" value={dateOf(at ?? now.value)} onSave={choose} />}
     </>
   )

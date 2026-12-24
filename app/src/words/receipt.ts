@@ -3,7 +3,7 @@ import { addVolumes, childOf, isFeed, stepVolume, type Entry, type SaveState } f
 import { daysBetween } from '../day/line.ts'
 import { sideOf } from '../day/log.ts'
 import { amount, amountOf, contentsWords, details, diaperWords, lower, minutesOf, title } from './entries.ts'
-import { clockTime, long, monthAndDay, shortDate, spanWords, tied, type Local } from './time.ts'
+import { clockTime, long, monthAndDay, monthDay, shortDate, spanWords, tied, type Local } from './time.ts'
 
 export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'born' | 'other' | 'changed'
 export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'goOn' | 'stop' | 'endSleep' | 'otherSide' | 'aBottle' | 'too' | 'signs'
@@ -36,6 +36,7 @@ export interface Done {
   onShelf?: boolean // Their buttons are on a shelf, which has no other side and no bottle.
   among?: number // It's the last of so many that were added together.
   too?: string // Somebody who could have had the same
+  left?: string // What was measured at a visit that's deleted, if it stays. It's an entry of its own. Empty if it's deleted too.
 }
 
 const undo: Fix = { act: 'undo', name: 'Undo' }
@@ -113,6 +114,7 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
   if (entry.kind === 'heart') return { title: `Heart sent${to && ` to ${to}`}`, small, fixes: [undo] }
   if (entry.kind === 'turn') return { title: to ? `You asked ${to} to take over` : 'Handoff sent', small, fixes: [undo] }
   if (entry.kind === 'letter') return { title: `Letter${entry.d.to?.trim() ? ` to ${entry.d.to.trim()}` : ''}`, small, fixes: [undo] }
+  if (entry.kind === 'pressed') return { title: 'Added to the baby book', small: drawn(entry, local), fixes: [undo] }
   if (isOfDay(entry)) return { title: what, small: 'Baby book', fixes: [undo] }
   // Whatever the number is, a tick beside it doesn't say that it's a good one.
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small, fixes: [{ act: 'signs', name: 'When to call the doctor', tiny: 'When to call' }, undo] }
@@ -144,7 +146,11 @@ function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix
   return [...first, ...(too && !first.some(({ act }) => act === 'endSleep') ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
 }
 
+// The day itself stays in Days.
+const drawn = (entry: Entry, local: Local) => `Drawing of ${monthDay(entry.at, local)}`
+
 function gone({ entry, itemName, name }: Done, local: Local): string {
+  if (entry.kind === 'pressed') return `${name ? `${name}: ` : ''}Removed from the baby book`
   if (entry.kind === 'heart' || entry.kind === 'turn') return entry.kind === 'heart' ? 'Heart taken back' : 'Handoff canceled'
   const how = (entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined ? amount(entry.d.ml, local) : ''
   const what = how ? `${how} ${entry.kind === 'tube' ? 'tube feed' : 'bottle'}` : title(entry, itemName)
@@ -152,7 +158,7 @@ function gone({ entry, itemName, name }: Done, local: Local): string {
 }
 
 export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.entry.at): ReceiptSay {
-  if (one.removed) return { title: gone(one, local), small: isOfDay(one.entry) ? 'Baby book' : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
+  if (one.removed) return { title: gone(one, local), small: one.left ? `Measurements still saved: ${one.left.split(', ').map(tied).join(', ')}` : one.left === '' ? 'Measurements deleted too' : one.entry.kind === 'pressed' ? drawn(one.entry, local) : isOfDay(one.entry) ? 'Baby book' : one.entry.kind === 'heart' && one.to ? `${one.to} can’t see it anymore` : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
   const [among, saving] = [one.among ?? 1, one.save === 'saved' ? ' · Saved' : one.save === 'notSaved' ? ' · Not saved' : one.save === 'waiting' ? ' · Not synced' : '']
   if (among > 1 && !one.steps?.length && !one.changed) {
     const title = `${among} entries added`

@@ -122,7 +122,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={(where) => put({ where })} none={() => put({ where: undefined })} />
       <OnDay key={`day ${number}`} at={at} onChange={(at) => put({ at })} birth={!hasBirth} />
       {(where === 'visit' || percentile) && (
-        <Field key={`percentile ${number}`} name={words.percentile(percentileOf(read ?? {}))} value={percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} />
+        <Field key={`percentile ${number}`} name={words.percentile(percentileOf(read ?? {}))} value={percentile} hint={words.percentileHint} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} />
       )}
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
     </Sheet>

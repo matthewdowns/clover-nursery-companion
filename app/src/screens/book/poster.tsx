@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { child, family, look } from '../../state.ts'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { book, fileName, noPicture, pictureOf, posterOf } from '../../words/book.ts'
+import { book, drawingOf, fileName, noPicture, ofWhom, posterOf } from '../../words/book.ts'
+import { whose } from './months.ts'
 import { paperFor } from './paper.ts'
 import { slowly } from './plate.tsx'
 import { useShown, type Shown } from './shown.ts'
@@ -31,7 +32,7 @@ export async function addressOf(file: Blob, urls: string[]): Promise<string> {
 }
 
 // First as large as the screen shows it, so that it's there at once, and then with 300 dots to the inch
-function usePoster({ plated, title, printed, hours }: Shown): { url: string; file?: Blob } | undefined {
+function usePoster({ plated, title, printed, hours, span }: Shown): { url: string; file?: Blob } | undefined {
   const [made, setMade] = useState<{ url: string; file?: Blob }>()
   const { name = '' } = child.value ?? {}
   useEffect(() => {
@@ -41,7 +42,7 @@ function usePoster({ plated, title, printed, hours }: Shown): { url: string; fil
     const { ratio, wide } = paperFor(family.value.country)
     const make = async () => {
       for (const width of [900, wide]) {
-        const file = await picture({ ...plated, look: look.value, title, name, dates: printed, hours }, width, ratio, () => on)
+        const file = await picture({ ...plated, look: look.value, title, name, dates: printed, hours, some: plated.days.length < span }, width, ratio, () => on)
         const url = file && await addressOf(file, urls)
         if (!url || !on) return
         setMade({ url, ...(width === wide && { file }) })
@@ -83,7 +84,7 @@ export function PosterSheet({ id }: { id: string }) {
   const { ratio } = paperFor(family.value.country)
   return (
     <Sheet
-      title={pictureOf(shown.of)}
+      title={ofWhom(whose.value, drawingOf(shown.of))}
       foot={(
         <div class="pair-up">
           {!standalone && <button class="wide" disabled={!made?.file} onClick={() => saveFile(made!.file!, fileName(name, shown.title))}>{book.save}</button>}

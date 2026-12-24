@@ -13,10 +13,11 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
-import { byName, saveWords } from '../../words/days.ts'
+import { saveWords } from '../../words/days.ts'
 import { amountOf, lower } from '../../words/entries.ts'
-import { medicineFoot, medicineTrouble } from '../../words/health.ts'
+import { cardMonths, feverMedicine, feverTitle, medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
+import { whoOf } from '../days/day.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
 import { SaveEach, useEach } from './each.tsx'
@@ -43,7 +44,6 @@ function useAnswer(): Answer | undefined {
 }
 
 const sureOf = (one: Dose) => one.timeQuality !== 'unknown'
-const whoGave = (one: Dose) => nameOf(one.d.givenBy ?? one.by)
 
 // It never says that nothing was given before Clover has answered, or when it can't.
 function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: boolean; answer: Answer | undefined; name: string }) {
@@ -53,7 +53,7 @@ function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: bo
       {doses.map((one) => {
         const minutes = sure && sureOf(one) ? since(one.at, now.value) : undefined
         const save = clover.entries.value.get(one.id)?.save
-        const small = [clockTime(one.at, local.value), byName(one, whoGave(one)), saveWords(save)]
+        const small = [clockTime(one.at, local.value), whoOf(one), saveWords(save)]
         return (
           <li key={one.id}>
             <button onClick={() => open(`medicine/${one.id}`)}>
@@ -122,6 +122,8 @@ export function Medicine({ id }: { id: string }) {
   const drafts = all.map(([of, form]) => ({ number: of, words: !form || !(what(form) || form.reason) ? '' : ready(form) && !(of && of !== number && twinOf(form, of)) ? what(form) : undefined }))
   const others = drafts.some((one) => one.number && one.number !== number && one.words !== '')
 
+  const young = feverMedicine(family.value.country, cardMonths(childOf(old), now.value, local.value), nameWith(old))
+
   const save = () => {
     for (const [number, form] of all) if (form && ready(form)) keep(number, form)
     shut()
@@ -185,6 +187,7 @@ export function Medicine({ id }: { id: string }) {
           {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
         </div>
       )}
+      {young && <HealthCard title={feverTitle} told={young} />}
       <HealthCard title={medicineTrouble} told={medicineFoot(family.value.country, nameWith(old))} doctor={!family.value.country} />
     </Sheet>
   )

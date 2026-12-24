@@ -95,7 +95,8 @@ export const earlier = 'Logged in the last 7 days'
 // ---- Growth ----
 
 export const growth = 'Growth'
-export const sizeWords: Record<Measure, string> = { weight: 'Weight', length: 'Length', head: 'Head' }
+export const allSizes = 'Every weight, length and head size, with a graph'
+export const sizeWords: Record<Measure, string> = { weight: 'Weight', length: 'Length', head: 'Head size' }
 export const byAge: Record<Measure, string> = { weight: 'Weight by age', length: 'Length by age', head: 'Head size by age' }
 export const atVisit = 'At the doctor'
 export const atHome = 'At home'
@@ -106,7 +107,8 @@ export const sizesOn = (at: number, local: Local) => `Weight and length on ${sho
 export const showList = 'Show list'
 export const hideList = 'Hide list'
 // A percentile is always of one of them.
-export const percentile = (of: Measure) => `${sizeWords[of]} percentile from your doctor`
+export const percentile = (of: Measure) => `${sizeWords[of]} percentile from your doctor`, percentileHint = 'For example, 38th'
+export const weightFirst = 'Enter the weight first' // In the field as long as there's nothing it could be of
 export const percentileSaid = (words: string) => `Percentile from your doctor: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
@@ -138,7 +140,12 @@ export const forDoctor = 'For the doctor'
 export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions to ask'
-export const onceAsked = 'Tap a question once you’ve asked it. It leaves this list and stays in Days as a note.'
+export const onceAsked = 'After you’ve asked the doctor a question, tap it to cross it out. It stays in Days as “Asked the doctor”.'
+// Clover knows a question for the doctor, and a note. That it was asked stands in its own words.
+const wasAsked = 'Asked the doctor: '
+export const questionIn = (note: string) => (note.startsWith(wasAsked) ? note.slice(wasAsked.length) : note)
+export const askedDoctor = (note: string) => wasAsked + questionIn(note)
+export const about = (names: string) => `About ${names}`
 export const asked = 'Asked. Tap again to put it back.'
 export const newQuestion = 'New question'
 export const addQuestion = 'Add question'
@@ -146,32 +153,60 @@ export const average = 'Daily average' // And above each column, of which days
 export const lastDays = (days: number) => (days > 1 ? `Last ${days}\u00a0days` : 'Last 24\u00a0h')
 export const overDays = (days: number) => `${days}\u00a0logged`
 export const noAverage = 'Averages appear after the first full day'
-export const rows = { feeds: 'Feeds', wet: 'Wet diapers', dirty: 'Dirty diapers', longest: 'Longest sleep, h' } as const
-export const milkBy = (way: 'bottle' | 'tube', { units }: Local) => `By ${way}, ${units.volume}`
+export const rows = { feeds: 'Feeds', wet: 'Wet diapers', dirty: 'Dirty diapers', longest: 'Longest sleep' } as const
+export const milkBy = (way: 'bottle' | 'tube', { units }: Local) => `Milk by ${way},\u00a0${units.volume}`
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
 // An average to the drop would only look exact.
 export const milkADay = (ml: number, { units }: Local) => String(units.volume === 'oz' ? Math.round((ml / 29.5735) * 2) / 2 : Math.round(ml / 10) * 10)
 
-// What the numbers can't say by themselves
-export function footnotes({ milk, noKind, joined, left }: Notes): string[] {
-  const was = (n: number, one: string, words: [string, string]) => (n ? [`${many(n, one)} ${words[n === 1 ? 0 : 1]}`] : [])
+// What the numbers can't say by themselves. A tap on one that has `ids` shows those entries.
+export interface Footnote {
+  key: string
+  words: string
+  ids: readonly string[]
+}
+export function footnotes({ milk, noKind, joined, left }: Notes, local: Local): Footnote[] {
+  const those = (key: string, ids: readonly string[], name: string, [one, more]: [string, string]) =>
+    (ids.length ? [{ key, ids, words: `${many(ids.length, name)} ${ids.length === 1 ? one : more}` }] : [])
   const lacks = { feeds: 'no feeds', diapers: 'no diapers', both: 'no feeds or diapers' }
+  // What they have in common is said once, and then what became of which.
+  const without = ({ way, carried, noAmount }: Notes['milk'][number]) => {
+    const one = way === 'tube' ? 'tube feed' : way
+    const [before, out] = [`the amount of the ${one} before is used`, noAmount.length === 1 ? 'isn’t in the total' : 'aren’t in the total']
+    const said = carried.length && noAmount.length
+      ? `. For ${carried.length} of them, ${before}. The other ${noAmount.length > 1 ? `${noAmount.length} ` : ''}${out}.`
+      : `, so ${carried.length ? before : `${noAmount.length === 1 ? 'it' : 'they'} ${out}`}`
+    return those(`amount-${way}`, [...carried, ...noAmount], one, [`was logged without an amount${said}`, `were logged without an amount${said}`])
+  }
+  const close = 'started less than 30 minutes after another feed ended. Feeds that close count as one.'
   return [
-    ...milk.flatMap(({ way, carried, noAmount }) => {
-      const one = way === 'tube' ? 'tube feed' : way
-      const no = 'logged without an amount'
-      const from = `${no}, so the amount of the previous ${one} is used`
-      return [...was(carried, one, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, [`was ${no} and isn’t in the total`, `were ${no} and aren’t in the total`])]
+    ...milk.flatMap(without),
+    ...those('kind', noKind, 'diaper', ['wasn’t marked wet or dirty', 'weren’t marked wet or dirty']),
+    ...those('joined', joined, 'feed', [close, close]),
+    ...left.map(({ days, why }) => {
+      const named = days.length > 3 ? many(days.length, 'day') : together(days.toReversed().map((day) => shortDate(day, local)))
+      return { key: why, ids: [], words: `${named} ${days.length > 1 ? 'have' : 'has'} ${lacks[why]} logged, so ${days.length > 1 ? 'they aren’t' : 'it isn’t'} counted` }
     }),
-    ...was(noKind, 'diaper', ['wasn’t marked wet or dirty', 'weren’t marked wet or dirty']),
-    ...was(joined, 'feed', ['started within 30 minutes of the previous feed and counts as part of it', 'started within 30 minutes of the previous feed and count as part of it']),
-    ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted`, `have ${lacks[why]} logged, so they aren’t counted`])),
   ]
 }
+const kindOf = (key: string) => key.split('-')[0] as 'amount' | 'kind' | 'joined'
+export const isFootnote = (id: string) => /^amount-(bottle|tube)$|^(kind|joined)$/.test(id)
+export const thoseTitle = (key: string) => ({ amount: 'Logged without an amount', kind: 'Not marked wet or dirty', joined: 'Counted with the feed before' })[kindOf(key)]
+// What a tap on one of them is for
+export const thoseHint = (key: string) =>
+  ({ amount: `Tap a ${key.endsWith('tube') ? 'tube feed' : 'bottle'} to add or change its amount`, kind: 'Tap a diaper to mark it wet or dirty', joined: 'Tap a feed to see or edit it' })[kindOf(key)]
+export const amountBefore = (words: string) => `${words}, as before`, noAmount = 'No amount'
+// Behind a row that stands for several
+export const cryingOn = (day: number, local: Local) => `${crying} on ${whole(shortDate(day, local))}`
+export const eachHint = 'Tap one to see or edit it'
+export const noneOfThose = 'Nothing left here'
 
-export const since = 'Since' // On paper
+export const since = 'Logged since' // On paper
 export const showSince = 'Show entries since'
-export const nothingSince = 'No medicine or temperature logged since then'
+const none = 'No medicine or temperature logged'
+export const noneThisWeek = `${none} in the last 7 days`
+export const noneSinceVisit = (at: number, before: boolean, local: Local) =>
+  `${none} since the visit on ${shortDate(at, local)}${before ? `. “${oneWeek}” shows earlier entries.` : ''}`
 export const lastVisit = (at: number, local: Local) => `Last visit: ${shortDate(at, local)}`
 export const oneWeek = '7 days ago'
 export const crying = 'Crying'
@@ -188,24 +223,31 @@ export function givenTimes(times: readonly number[], local: Local): string {
   return [...days].map(([day, clocks]) => `${day}, ${clocks.join(', ')}`).join('. ')
 }
 export const dayAndTime = (at: number, local: Local) => `${shortDate(at, local)}, ${clockTime(at, local)}`
-// "10 lb 13 oz (percentile 38th), length 22.5 in, head 15.1 in"
+// As the doctor said it: "38th", or only "38"
+const ordinal = (n: number) => `${n}${{ one: 'st', two: 'nd', few: 'rd', other: 'th' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n) as 'one']}`
+const percentileIn = (said: string) => (/^\d{1,2}$/.test(said) ? `${ordinal(Number(said))}\u00a0percentile` : /^\d{1,2}(st|nd|rd|th)$/.test(said) ? `${said}\u00a0percentile` : /percentile/i.test(said) ? said : `percentile ${said}`)
+// "10 lb 13 oz (38th percentile), length 22.5 in, head 15.1 in"
 export function sizesLine({ grams, lengthMm, headMm, percentile: said }: Entry<'growth'>['d'], local: Local): string {
   const [first, ...rest] = [grams && whole(weight(grams, local)), lengthMm && whole(`length ${lengthWords(lengthMm, local)}`), headMm && whole(`head ${lengthWords(headMm, local)}`)].filter(Boolean)
-  return [first && said ? `${first} (percentile\u00a0${said})` : first, ...rest].filter(Boolean).join(', ')
+  return [first && said ? `${first} (${percentileIn(said)})` : first, ...rest].filter(Boolean).join(', ')
 }
 export const print = 'Print report'
 export const paperFoot = (at: number, local: Local) => `Logged by the family in Clover. ${fullDate(at, local)}, ${clockTime(at, local)}.`
 
 // ---- After the visit ----
 
-export const addVisit = 'Add a doctor’s visit'
+export const addVisit = 'Add visit results'
 export const visitOn = (at: number, local: Local) => `Visit on ${shortDate(at, local)}`
-export const saveVisit = 'Save visit'
+export const saveVisit = (names: readonly string[]) => (names.length ? `Save ${names.length > 1 ? 'visits' : 'visit'} for ${together(names)}` : 'Save visit')
+export const checkFirst = (name: string) => `Check the numbers for ${name} first`
 export const removeVisit = 'Delete visit'
-export const itsSizes = 'The weight and length stay in Growth'
+// It has the weight and length with it, in an entry of their own.
+export const visitOnly = 'Delete visit only', visitAndSizes = 'Delete visit and measurements'
+export const itsSizes = `The measurements stay in “${forDoctor}”, under “${growth}”`
 export const whatTheySaid = 'Notes'
 export const nextVisit = 'Next visit'
-export const whoYouSaw = 'Doctor'
+export const whoYouSaw = 'Doctor’s name'
+export const visitDay = 'Date of this visit'
 
 // ---- A date ----
 

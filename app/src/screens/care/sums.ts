@@ -13,16 +13,18 @@ export interface Counted {
   dirty?: number
   longest?: number // Seconds, of the longest sleep in all of those days
 }
+// The entries that the numbers need a word about, by their IDs, the latest first
 export interface Notes {
-  milk: { way: Way; carried: number; noAmount: number }[] // `carried` amounts were taken over from the one before.
-  noKind: number
-  joined: number // Feeds that are part of the one before
-  left: { of: number; why: 'feeds' | 'diapers' | 'both' }[] // Days that don't count, and what they lack
+  milk: { way: Way; carried: string[]; noAmount: string[] }[] // `carried` amounts were taken over from the one before.
+  noKind: string[]
+  joined: string[] // Feeds that are part of the one before
+  left: { days: number[]; why: 'feeds' | 'diapers' | 'both' }[] // Days that don't count, by their beginnings, and what they lack
 }
 
 type Way = 'bottle' | 'tube'
 export const ways: readonly Way[] = ['bottle', 'tube']
 const by = (way: Way) => (one: Entry): one is Entry<Way> => one.kind === way
+const ids = (list: readonly Entry[]) => list.toSorted((a, b) => b.at - a.at).map((one) => one.id)
 const inside = <E extends Entry>(list: readonly E[], { from, to }: { from: number; to: number }) => list.filter((one) => one.at >= from && one.at < to)
 
 export function countDays(log: Log, now: number, zone: Zone, dayStart: number, of: readonly number[]): { lately?: Counted; counted: Counted[]; notes: Notes } {
@@ -32,7 +34,7 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
   const most = Math.max(...of)
   // The day the log began was over in part already.
   const days = Array.from({ length: most }, (_, i) => dayBeside(today, -1 - i, zone, dayStart)).filter((day) => day.from >= first)
-  const all = days.map((day, i) => ({ back: i + 1, feeds: inside(log.feeds, day), diapers: inside(log.diapers, day), sleeps: inside(log.sleeps, day) }))
+  const all = days.map((day, i) => ({ back: i + 1, from: day.from, feeds: inside(log.feeds, day), diapers: inside(log.diapers, day), sleeps: inside(log.sleeps, day) }))
   // Some families only log one of the two.
   const [fed, changed] = [all.some((day) => day.feeds.length), all.some((day) => day.diapers.length)]
   const isLogged = (day: (typeof all)[number]) => (fed || changed) && (!fed || day.feeds.length > 0) && (!changed || day.diapers.length > 0)
@@ -60,12 +62,12 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
   // The first question at a newborn's visit. The log has to be as old as that.
   const from = now - 86400
   const last = { from, to: now + 1 }
-  const lastOnes = [{ back: 0, feeds: inside(log.feeds, last), diapers: inside(log.diapers, last), sleeps: inside(log.sleeps, last) }]
+  const lastOnes = [{ back: 0, from, feeds: inside(log.feeds, last), diapers: inside(log.diapers, last), sleeps: inside(log.sleeps, last) }]
   const lately = first <= from && lastOnes.some((one) => one.feeds.length || one.diapers.length) ? count(1, lastOnes, lastOnes) : undefined
 
   const lack = (why: Notes['left'][number]['why'], is: (day: (typeof all)[number]) => boolean) => {
-    const count = all.filter((day) => !isLogged(day) && is(day)).length
-    return count ? [{ of: count, why }] : []
+    const days = all.filter((day) => !isLogged(day) && is(day)).map((day) => day.from)
+    return days.length ? [{ days, why }] : []
   }
   return {
     ...(lately && { lately }),
@@ -73,10 +75,10 @@ export function countDays(log: Log, now: number, zone: Zone, dayStart: number, o
     notes: {
       milk: ways.map((way) => {
         const given = logged.flatMap((day) => day.feeds).filter(by(way))
-        return { way, carried: given.filter((one) => one.assumed?.includes('ml')).length, noAmount: given.filter((one) => one.d.ml === undefined).length }
+        return { way, carried: ids(given.filter((one) => one.assumed?.includes('ml'))), noAmount: ids(given.filter((one) => one.d.ml === undefined)) }
       }),
-      noKind: logged.flatMap((day) => day.diapers).filter(({ d }) => !d.what || d.what === 'unknown').length,
-      joined: logged.flatMap((day) => day.feeds).filter((one) => parts.has(one)).length,
+      noKind: ids(logged.flatMap((day) => day.diapers).filter(({ d }) => !d.what || d.what === 'unknown')),
+      joined: ids(logged.flatMap((day) => day.feeds).filter((one) => parts.has(one))),
       left: fed || changed ? [
         ...lack('both', (day) => !day.feeds.length && !day.diapers.length),
         ...lack('feeds', (day) => fed && !day.feeds.length && day.diapers.length > 0),

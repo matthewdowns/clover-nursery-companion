@@ -7,7 +7,7 @@ import { clamp } from '../../look/day.ts'
 import { local, look } from '../../state.ts'
 import { dayLabel } from '../../words/days.ts'
 import { countOn, summed } from './day.ts'
-import { dayOf, daysOn, first, onPage, pageOf, pages, pick, picked, rows, today, turn } from './model.ts'
+import { ahead, dayOf, daysOn, first, onPage, pageOf, pages, pick, picked, rows, today, turn } from './model.ts'
 
 export const flow = signal(0) // The page in view. It's in between two of them while one turns.
 export const nearest = computed(() => Math.round(flow.value))
@@ -84,7 +84,7 @@ export function DayButton({ n, children }: { n: number; children?: ComponentChil
   return (
     <button
       ref={box} class={`day ${countOn(n) ? '' : 'bare'}`} aria-pressed={on} tabIndex={on ? 0 : -1} onClick={() => pick(n)}
-      aria-label={dayLabel(dayOf(n).from, today.value - n, summed(n).map(([one]) => one), countOn(n), local.value)}
+      aria-label={dayLabel(dayOf(n).from, today.value - n, summed(n).map(([one]) => one), countOn(n), ahead.value, local.value)}
     ><span class="face" aria-hidden="true">{children}</span></button>
   )
 }

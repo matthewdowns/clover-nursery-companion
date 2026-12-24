@@ -79,7 +79,7 @@ test('the log is oldest first, about one child, and without what was removed', (
   const notToday = (['letter', 'item', 'milk', 'person', 'family', 'heart', 'month'] as const).map((kind) => entry(kind, now - 10))
   const all = [late, entry('tube', now - 20, {}, { removed: true }), both, second, ...notToday, note, early]
   assert.deepEqual(logOf(all, 1), { feeds: [early, late], sleeps: [], diapers: [both], others: [note] })
-  assert.deepEqual(logOf(all, 2), { feeds: [], sleeps: [second], diapers: [both], others: [note] }) // It names nobody, so it's for everybody.
+  assert.deepEqual(logOf(all, 2), { feeds: [], sleeps: [second], diapers: [both], others: [] }) // The first child's comes without a name.
   assert.deepEqual(logOf([], 1), nothing)
 })
 

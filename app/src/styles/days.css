@@ -45,7 +45,10 @@
 [data-look=bloom] .leaf > :is(.day, .none) { position: relative; display: grid; place-items: center; font-weight: 600; font-size: min(calc(14 * var(--px)), 5.2cqi); line-height: 1; letter-spacing: -.02em; }
 [data-look=bloom] :where(.days) .day[aria-pressed=true] { font-weight: 800; color: var(--sheet); transition: color .2s; }
 [data-look=bloom] :where(.days) .day.bare:not([aria-pressed=true]) { font-weight: 500; }
-[data-look=bloom] .leaf small { font-size: .93em; }
+[data-look=bloom] .leaf small { font-size: .93em; white-space: nowrap; }
+/* "Dec 1" is wider than the middle of a flower, so it brings a piece of that with it. */
+[data-look=bloom] :where(.days) .day:not(.bare) small { display: block; padding: .52em .42em; border-radius: 1.1em; background: var(--sheet); }
+[data-look=bloom] :where(.days) .day[aria-pressed=true] small { padding: .64em .5em; background: var(--ink); }
 [data-look=bloom] :where(.days) .none { color: var(--soft); font-weight: 400; }
 [data-look=bloom][data-time=day] .days { --soft: #5a5048; }
 
@@ -79,6 +82,8 @@
 :where(.days) .picked > header::before { content: ''; position: absolute; inset: auto 0 100%; height: var(--top); background: var(--sheet); }
 :where(.days) .picked > header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 6px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
 :where(.days) .picked h2 { font: var(--title); letter-spacing: var(--title-space); }
+:where(.days) .picked .since { font-size: min(calc(30 * var(--px)), 8vmin); line-height: 1.12; } /* "Since Wednesday 6 am" in one line */
+[data-look=hills] :where(.days) .picked .since { font-size: min(calc(36 * var(--px)), 9.4vmin); }
 :where(.days) .picked > header p { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
 :where(.days) .picked > header b { font-weight: 600; color: var(--sheet-ink); }
 :where(.days) .picked .old { margin-left: auto; }
@@ -90,6 +95,11 @@
 .sums :is(.fed, .changed, .slept)::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; vertical-align: .1em; background: var(--fed); }
 .sums .changed::before { width: 5px; height: 5px; vertical-align: .16em; background: var(--changed); }
 .sums .slept::before { width: 14px; height: 10px; border-radius: 3.5px; vertical-align: -.02em; background: var(--slept); }
+.sums span { text-wrap: balance; }
+:where(.days) .beside { margin-top: 12px; }
+:where(.days) .beside > * { font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: 0; }
+:where(.days) .beside > h3 { font-weight: 600; }
+:where(.days) .beside > .sums { font-weight: 500; color: var(--sheet-soft); }
 .usual { font-size: calc(15 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 :not(.usual) + .usual { margin-top: 10px; }
 .late { animation: appear .2s .4s both; }
@@ -202,6 +212,8 @@
 .diary span { font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; overflow-wrap: anywhere; }
 .diary span b { font-weight: 600; }
 .diary small { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
+.diary .none .wide { margin-top: 14px; }
+.diary .aside { text-wrap: pretty; }
 .diary q { quotes: none; }
 .diary h3:not(:first-child) { padding-top: 30px; }
 .diary mark { border-radius: 4px; background: color-mix(in oklab, var(--fed) 38%, transparent); color: inherit; }

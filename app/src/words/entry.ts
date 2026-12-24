@@ -192,15 +192,15 @@ export const note = {
 // ---- Several at once ----
 
 export const catchUp = {
-  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time', at: (time: string) => `Add at ${time}`, has: (time: string) => `At ${time}:`, now: (time: string) => `Added at ${time}:`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel',
+  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time. Each box is 15\u00a0minutes.', at: (time: string) => `Add at ${time}`, has: (time: string) => `At ${time}:`, now: (time: string) => `Added at ${time}:`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel this sleep',
   put: { left: 'Left side', right: 'Right side', bottle: 'Bottle', tube: 'Tube', sleep: 'Sleep', wet: 'Wet', dirty: 'Dirty', both: 'Wet + dirty' },
-  sides: 'L + R', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
+  sides: 'Both sides', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
 }
 
 // ---- What was removed ----
 
 export const gone = {
-  title: 'Recently deleted', show: 'Show deleted entries', none: 'No deleted entries', away: 'Deleted entries can’t be shown while the Clover box is offline',
+  title: 'Recently deleted', show: 'Show deleted entries from all days', none: 'No deleted entries', away: 'Deleted entries can’t be shown while the Clover box is offline',
   removed: (by: string) => (by ? `Deleted by ${by}` : 'Deleted'),
   started: (when: string) => `Started ${when}`,
   after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
@@ -240,7 +240,7 @@ export const foot = {
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
   ended: (by: string, time: string) => (by ? `Ended by ${by}, ${time}` : `Ended ${time}`),
   again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
-  kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries”.',
+  kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries from all days”.',
   here: 'Not synced',
   history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo', undoChange: 'Undo change',
   resume: ({ kind }: Entry) => `Resume ${kind === 'sleep' ? 'sleep' : isFeed(kind) ? 'feed' : 'timer'}`,
@@ -278,7 +278,7 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
     case 'size': return muchWords[known] ?? ''
     case 'how': return how[known] ?? ''
     case 'value': return typeof d.value !== 'number' ? '' : one.kind === 'temperature' ? showTemperature({ value: d.value, unit: one.d.unit ?? local.units.temperature }, local.units).text : String(d.value)
-    case 'rash': return d.rash ? 'rash' : ''
+    case 'rash': return d.rash ? 'rash or red skin' : ''
     case 'kept': return d.kept ? 'stored for later' : ''
     case 'question': return d.question ? 'for the doctor' : ''
     case 'pinned': return d.pinned ? 'pinned' : ''

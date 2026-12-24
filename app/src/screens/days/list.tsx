@@ -11,16 +11,19 @@ import { open } from '../../ui/route.ts'
 import { countedWith, halfName, inList, isAfterMidnight, saveWords, tied } from '../../words/days.ts'
 import { upper } from '../../words/entries.ts'
 import { clockTime } from '../../words/time.ts'
-import { itemOf, whoOf } from './day.ts'
+import { bothOf, isSent, itemOf, sentOn, sentSay, whoOf } from './day.ts'
 import { sentencesOf } from './find.ts'
 import { isHere, lit, logOn, stuck } from './model.ts'
 
 const groups: Partial<Record<Entry['kind'], string>> = { breast: 'fed', bottle: 'fed', tube: 'fed', sleep: 'slept', diaper: 'changed', note: 'noted', first: 'noted first' }
 
-// `whole` is the feed that this one is counted with.
-function Line({ one, whole, led }: { one: Entry; whole: Entry | undefined; led: boolean }) {
-  const [words, more] = inList(one, now.value, local.value, itemOf(one))
-  const quiet = [more, whoOf(one), whole && countedWith(whole, local.value), saveWords(clover.entries.value.get(one.id)?.save)].flatMap((part) => part || [])
+// `whole` are the feeds that this one is counted with, if it isn't the first of them.
+function Line({ one, whole, led }: { one: Entry; whole: readonly Feed[] | undefined; led: boolean }) {
+  const wasSent = isSent(one)
+  const [words, more] = wasSent ? sentSay(one) : inList(one, now.value, local.value, itemOf(one))
+  const quiet = [
+    more, bothOf(one), whole && countedWith(one as Feed, whole, local.value), !wasSent && whoOf(one), saveWords(clover.entries.value.get(one.id)?.save),
+  ].flatMap((part) => part || [])
   const said = sentencesOf(one).map((text) => <q key={text} class={text.length > 120 ? 'long' : ''}>{text}</q>)
   const loud = one.kind === 'note' || one.kind === 'first'
   const hours = one.kind === 'sleep' ? (Math.min(endOf(one), now.value) - one.at) / 3600 : 0
@@ -33,7 +36,7 @@ function Line({ one, whole, led }: { one: Entry; whole: Entry | undefined; led: 
   }, [led])
   return (
     <li ref={line} class={`${groups[one.kind] ?? 'other'} ${led ? 'lit' : ''}`} style={{ '--long': clamp(hours, 0, 6).toFixed(2) }}>
-      <button onClick={() => open(`entry/${one.id}`)}>
+      <button onClick={() => open(`${wasSent ? one.kind : 'entry'}/${one.id}`)}>
         <time>{one.kind === 'first' && one.d.timeUnknown ? '' : clockTime(one.at, local.value)}</time>
         <i>{one.kind === 'first' && <Flower shape={shapeOf(one.by)} size={16} />}</i>
         <span>
@@ -49,10 +52,16 @@ function Line({ one, whole, led }: { one: Entry; whole: Entry | undefined; led: 
 }
 
 export function List({ n }: { n: number }) {
-  const { day, log: { feeds, sleeps, diapers, others } } = logOn(n)
-  const all: Entry[] = [...feeds, ...sleeps, ...diapers, ...others].sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1))
+  const { day, log: { feeds, sleeps, diapers, others: more } } = logOn(n)
+  const all: Entry[] = [...feeds, ...sleeps, ...diapers, ...more, ...sentOn(n)].sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1))
   const parts = joined(feeds)
-  const whole = (one: Entry) => (parts.has(one as Feed) ? feeds.findLast((other) => !parts.has(other) && other.at <= one.at) : undefined)
+  // From the first of them up to the next one that counts by itself
+  const whole = (one: Entry) => {
+    if (!parts.has(one as Feed)) return undefined
+    const from = feeds.findLastIndex((other, i) => !parts.has(other) && i < feeds.indexOf(one as Feed))
+    const to = feeds.findIndex((other, i) => i > from && !parts.has(other))
+    return feeds.slice(from, to < 0 ? undefined : to)
+  }
   const late = all.findIndex((one) => !isAfterMidnight(one.at, day, local.value)) // From there on, it's before midnight.
   // The search can lead here before the rest of the day has come.
   const led = isHere(n) || stuck.value ? lit.value?.id : undefined

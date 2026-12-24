@@ -30,7 +30,7 @@ export function Paper(props: Props) {
 const List = ({ title, all }: { title: string; all: readonly Fact[] }) => (
   <section>
     <h2>{title}</h2>
-    {all.length ? <ul>{all.map((one) => <li key={one.id}><b>{one.what}</b> {one.when}</li>)}</ul> : <p>{words.noneSince}</p>}
+    {all.length ? <ul>{all.map((one) => <li key={one.ids[0]}><b>{one.what}</b> {one.when}</li>)}</ul> : <p>{words.noneSince}</p>}
   </section>
 )
 

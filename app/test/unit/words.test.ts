@@ -142,9 +142,9 @@ test('an amount is in ml, or in ounces with quarters', () => {
 test('every kind has a name, and says nothing about what nobody noted, except whether a diaper was wet', () => {
   const bare: Record<Kind, [string, string]> = {
     breast: ['Breastfeed', 'breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
-    diaper: ['Diaper', 'wet or dirty not noted'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
+    diaper: ['Diaper', 'not marked wet or dirty'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
     tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Weight and length', ''], letter: ['Letter', ''],
-    first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Picture of a day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
+    first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Drawing of a day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
     visit: ['Doctor’s visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
     family: ['Entry', ''], units: ['Entry', ''], howTo: ['Entry', ''], contacts: ['Entry', ''], display: ['Entry', ''],
   }
@@ -174,7 +174,7 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('tube', now, { ml: 60, contents: 'formula', from: id }), 'Tube feed', '2 oz, formula', '60 ml, formula'],
     [entry('solids', now, { foods: 'Banana, oats', liked: 'liked', reaction: 'none' }), 'Solids', 'Banana, oats'],
     [entry('pump', now, { leftMl: 60, rightMl: 45, kept: true }, lasted(15)), 'Pump', '3.6 oz, 15 min', '105 ml, 15 min'],
-    [entry('diaper', now, { what: 'both', colour: 'yellow', size: 'small', rash: true }), 'Wet and dirty diaper', 'a little, yellow, rash'],
+    [entry('diaper', now, { what: 'both', colour: 'yellow', size: 'small', rash: true }), 'Wet and dirty diaper', 'a little, yellow, rash or red skin'],
     [entry('sleep', now, { place: 'Crib' }, lasted(80)), 'Sleep', '1 h 20 min, Crib'],
     [entry('medicine', now, { name: 'Vitamin D', amount: '1', unit: 'drop', reason: 'Bones', givenBy: 1, unsent: true }), 'Vitamin D', '1 drop, for bones'],
     [entry('temperature', now, { value: 98.6, unit: 'F', how: 'underarm' }), 'Temperature', '98.6 °F, underarm', '98.6 °F (about 37.0 °C), underarm'],
@@ -189,7 +189,7 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('visit', now, { said: 'All well', next: now, with: 'Dr. Osei' }), 'Doctor’s visit', 'Dr. Osei'],
     [entry('letter', now, { text: 'Dear Wren', opens: now, to: 'Wren', openedAt: now }), 'Letter', ''],
     [entry('heart', now, { text: 'Robin', on: id }), 'Heart', ''],
-    [entry('pressed', now, { text: 'Rain', on: id }), 'Picture of a day', ''],
+    [entry('pressed', now, { text: 'Rain', on: id }), 'Drawing of a day', ''],
     [entry('month', now, { text: 'Snow', month: '2026-12' }), 'Month note', ''],
     [entry('turn', now, { text: 'Bins', takenAt: now, takenBy: 1 }), 'Handoff', ''],
     [entry('photo', now, { text: 'Snow', on: id, file: 'a.jpg' }), 'Photo', ''],
@@ -522,6 +522,7 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('heart', now), { to: 'Ash' }), ['Heart sent to Ash', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('turn', now), { to: 'Ash', name: 'Wren' }), ['You asked Ash to take over', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('letter', now, { to: 'Wren' }), { name: 'Lark' }), ['Letter to Wren', '3:00 pm', 'Undo'])
+  assert.equal(receipt('other', entry('heart', now), { removed: true, to: 'Ash' })[1], 'Ash can’t see it anymore')
   assert.deepEqual([receipt('other', entry('heart', now), { removed: true })[0], receipt('other', entry('turn', now), { removed: true, name: 'Wren' })[0]], ['Heart taken back', 'Handoff canceled'])
   assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to Today', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('visit', now)), ['Doctor’s visit', '3:00 pm', 'Undo'])
@@ -635,12 +636,12 @@ test('a removed entry can be put back, and keeps the name the family gave it', (
   assert.deepEqual(removed(entry('medicine', now)), ['Medicine deleted', '3:00 pm', 'Restore'])
   assert.deepEqual(removed(entry('first', now, { title: 'First smile' })), ['First smile deleted', '3:00 pm', 'Restore'])
   assert.deepEqual(removed(entry('custom', now), 'Vitamin K'), ['Vitamin K deleted', '3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('pressed', now)), ['Picture of a day deleted', 'Baby book', 'Restore'])
+  assert.deepEqual(removed(entry('pressed', now)), ['Removed from the baby book', 'Drawing of December 22', 'Restore'])
   assert.deepEqual(removed(entry('bottle', now, { ml: 118.3 })), ['4 oz bottle deleted', '3:00 pm', 'Restore'])
 })
 
 test('what was kept for a day has a receipt without an hour, for nobody gave one', () => {
-  assert.deepEqual(receipt('other', entry('pressed', now)), ['Picture of a day', 'Baby book', 'Undo'])
+  assert.deepEqual(receipt('other', entry('pressed', now)), ['Added to the baby book', 'Drawing of December 22', 'Undo'])
   assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile', timeUnknown: true })), ['First smile', 'Baby book', 'Undo'])
   assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile' })), ['First smile', '3:00 pm', 'Undo'])
 })

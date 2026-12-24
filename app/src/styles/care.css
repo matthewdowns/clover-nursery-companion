@@ -164,6 +164,9 @@
 [data-size^=large] .care .sizes span + button { margin-left: auto; }
 .care .sizes button { min-width: 64px; min-height: 60px; padding: 0 10px; text-align: right; border-radius: 14px; white-space: nowrap; }
 .care .sizes b { font: var(--title); font-size: calc(38 * var(--px)); line-height: 1; letter-spacing: var(--title-space); font-variant-numeric: proportional-nums; border-bottom: 3px solid transparent; }
+/* "12 lb 15.5 oz" stays on one line, because a digit that broke it would push away the pad. */
+:is([data-size=larger], [data-size=large]) .care .sizes b { font-size: min(calc(38 * var(--px)), 9.6vw); }
+:is([data-size=larger], [data-size=large]) .care .sizes button small { font-size: min(calc(20 * var(--px)), 6.2vw); }
 .care .sizes i { font-style: normal; opacity: .55; }
 .care .sizes [aria-pressed=true] b { border-color: var(--chief); }
 [data-look=bloom][data-size^=large] .care .sizes b { font-size: min(calc(38 * var(--px)), 11.5vw); }
@@ -192,7 +195,8 @@
 .care .ask [aria-checked=true] .tick svg { opacity: 1; transform: none; }
 .care .ask [aria-checked=true] .question { opacity: .62; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .care .ask small { display: block; margin-top: 3px; color: var(--sheet-soft); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
-.care .quiet small { display: block; font-weight: 500; }
+.care .quiet:has(small) { color: var(--sheet-ink); }
+.care .quiet small { display: block; font-weight: 500; color: var(--sheet-soft); }
 .care .ask .field { margin-top: 10px; }
 .care .ask .field + .wide { margin-top: 8px; }
 [data-look=hills] .care { --ask: 30; }
@@ -204,18 +208,28 @@
 .care :is(.ask h3, .numbers caption) { padding: 0 10px 6px; text-align: left; text-wrap: balance; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 .care .numbers th { padding: 8px 6px 8px 10px; text-align: left; font-weight: 500; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .care .numbers thead th { width: 19%; padding: 8px 10px 8px 0; vertical-align: top; text-align: right; font-weight: 600; font-size: calc(15 * var(--px)); }
+.care .numbers thead span { display: block; }
 .care .numbers thead small { display: block; text-wrap: balance; font-weight: 500; font-size: calc(13.5 * var(--px)); line-height: calc(17 * var(--px)); color: var(--sheet-soft); }
 .care .numbers td { padding: 6px 10px 6px 0; text-align: right; white-space: nowrap; font: var(--title); font-size: calc(24 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: var(--title-space); font-variant-numeric: tabular-nums; }
+.care .numbers td:has(span) { white-space: normal; font-size: calc(21 * var(--px)); line-height: calc(23 * var(--px)); }
+.care .numbers td span { display: inline-block; white-space: nowrap; }
 .care .numbers tbody tr { border-top: 1px solid var(--line); }
 /* Where the letters are too large for three columns, each name gets a line of its own. */
 @container (max-width: 20.5em) {
   .care .numbers tr { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .care .numbers td:has(span) { font-size: min(calc(21 * var(--px)), 9cqi); } /* "52 min" stays in its third. */
   .care .numbers thead td { display: none; }
   .care .numbers :is(thead th, td) { width: auto; padding-inline: 10px 0; text-align: left; white-space: normal; }
   .care .numbers tbody th { grid-column: 1 / -1; padding-bottom: 0; color: var(--sheet-soft); }
 }
 .care .footnotes { padding: 10px 10px 0; color: var(--sheet-soft); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-wrap: pretty; }
 .care .footnotes li + li { margin-top: 4px; }
+.sheet .footnotes li { padding: 10px 0; border-top: 1px solid var(--line); }
+.sheet .footnotes li + li { margin: 0; }
+.sheet .footnotes li:has(button) { padding: 0; }
+.sheet .footnotes button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 8px 0; text-align: left; }
+.sheet .footnotes span { flex: 1; }
+.sheet .footnotes .icon { flex: none; }
 .care .two { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
 
 /* The same on paper: black on white, in the look's letters. It fits A4 and US Letter. */
@@ -240,6 +254,7 @@
   .printed .numbers thead small { font-size: 9.5pt; line-height: 1.3; }
   .printed .numbers :is(tbody th, td) { padding-block: 1.1mm; }
   .printed .numbers td { font-size: 17pt; line-height: 1.1; }
+  .printed .numbers td:has(span) { font-size: 14pt; }
   .printed .footnotes { padding: 0; font-size: 9.5pt; line-height: 1.4; }
   .printed .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
   .printed .lists b { display: block; font-weight: 600; }

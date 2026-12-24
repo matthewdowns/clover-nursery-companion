@@ -4,10 +4,10 @@ import { several } from '../../children.ts'
 import { dayAt, dayNamed, type Day } from '../../core/index.ts'
 import { drawnOf, type Drawn } from '../../day/drawn.ts'
 import { isDaily, logOf, type Log } from '../../day/log.ts'
-import { clamp, landUntil, stretches, writtenLand, type Land, type Span } from '../../look/day.ts'
+import { clamp, landUntil, smooth, stretches, writtenLand, type Land, type Span } from '../../look/day.ts'
 import { answering, asleep, child, clover, entries, local, look, now } from '../../state.ts'
 import { go, place } from '../../ui/route.ts'
-import { weekStart } from '../../words/days.ts'
+import { isAhead, weekStart } from '../../words/days.ts'
 import { dateOf, daysIn, hourOn, numberOf, rowOf, type Rows } from './calendar.ts'
 
 const [HOUR, DAY] = [3600, 86400]
@@ -18,6 +18,7 @@ export const dayOf = (n: number): Day => dayNamed(dateOf(n), clover.zone.value, 
 // ---- The one that's picked ----
 
 export const today = computed(() => dayNumber(now.value))
+export const ahead = computed(() => isAhead(dayOf(today.value).from, now.value, local.value))
 const mine = computed(() => entries.value.filter((one) => isDaily(one, child.value?.number ?? 1))) // Newest first
 
 export const picked = computed(() => {
@@ -105,7 +106,12 @@ export function landOn(n: number): Land {
   const { sleeps, feeds } = drawnOf(between(day.from - DAY, day.to + 4 * HOUR), { hours: (utc) => hourOn(day, utc) })
   const slept = sleeps.map((one): Span => [one.from, one.to])
   const fed = feeds.map((one) => one.t)
-  if (n === today.value) return landUntil(slept, fed, -12, hourOn(day, now.value), !!asleep.value)
+  if (n === today.value) {
+    // Today's own picture gives the hill a far side. Beside whole days it would say how long the baby stays awake, so here it ends now.
+    const at = hourOn(day, now.value)
+    const until = landUntil(slept, fed, -12, at, !!asleep.value)
+    return (t) => until(t) * smooth(1 - (t - at) / 0.7)
+  }
   const land = writtenLand(stretches(slept, fed, -12, 26), -12, 26)
   lands.set(n, land)
   return land

@@ -62,7 +62,7 @@ async function download(one: Handset, button: string | RegExp) {
 async function takePhoto(one: Handset, under: string) {
   await goTo(one, 'photo')
   await one.page.locator('input[type=file]').first().setInputFiles(picture)
-  await one.page.getByPlaceholder('Add a caption').fill(under)
+  await one.page.getByPlaceholder('Add words under the photo').fill(under)
   await tap(one, 'Save')
   await sees(one, /Delete/)
   await goTo(one, '')

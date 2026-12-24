@@ -45,10 +45,11 @@ test('two can be taken for each other when they were born within a month', () =>
   assert.equal(alike(wren, [wren, child(2, null)]), false)
 })
 
-test('milk for later is everybody’s, and so is what names no child', () => {
-  const [pump, note, hers, feed] = [entry('pump'), entry('note'), entry('note', { child: [2] }), entry('breast')]
-  assert.deepEqual([pump, note, hers, feed].map(isFamilys), [true, true, false, false])
-  assert.deepEqual([1, 2].map((number) => [pump, note, hers, feed].map((one) => isDaily(one, number))), [[true, true, false, true], [true, true, true, false]])
+// Clover sends what's about the first child without naming them. On the other's page for the doctor, it was read as theirs.
+test('milk for later is everybody’s, and what names no child is about the first', () => {
+  const [pump, note, hers, crying, both] = [entry('pump'), entry('note'), entry('note', { child: [2] }), entry('custom'), entry('note', { child: [1, 2] })]
+  assert.deepEqual([pump, note, hers, crying, both].map(isFamilys), [true, false, false, false, false])
+  assert.deepEqual([1, 2].map((number) => [pump, note, hers, crying, both].map((one) => isDaily(one, number))), [[true, true, false, true, true], [true, false, true, false, true]])
   assert.equal(isDaily(entry('bath', { child: [1, 2] }), 2), true)
   assert.equal(isDaily(entry('pump', { removed: true }), 1), false)
 })

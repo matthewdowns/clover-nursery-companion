@@ -418,6 +418,7 @@ export class DemoClover extends FakeClover {
       this.room++
       return { id, result: 'refused', field }
     }
+    if (made.child?.join() === '1') delete made.child // The first child is the usual one, and isn't stored.
     if (change.op === 'create') {
       Object.assign(made, { loggedAt: made.loggedAt ?? this.utc, timeQuality: this.timeQuality, source: made.source ?? 'app' })
     } else {
