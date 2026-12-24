@@ -141,6 +141,9 @@ test('another like this ends now, and leaves behind what was only true once', ()
   assert.equal(written(spanOf(feed as Entry, now)!), 'l12 r8')
   assert.deepEqual(again(entry('solids', now - hour, { foods: 'Oats', reaction: 'A rash' }, { note: 'At last' }), now), { kind: 'solids', at: now, d: { foods: 'Oats' } })
   assert.deepEqual(again(entry('bottle', now - hour, { ml: 90, contents: 'milk', from: 'x' }), now).d, { ml: 90, contents: 'milk' })
+  // From 12:54 to 1:14 is 20 minutes, whatever the seconds say, and so is the next one.
+  const nap = again(entry('sleep', at('2026-12-22T12:54:05-05:00'), {}, { end: at('2026-12-22T13:14:15-05:00') }), now + 5)
+  assert.deepEqual([nap.at, nap.end], [now - 20 * minute, now])
 })
 
 const says = (one: Entry, local = us, item?: { name: string; unit?: string }) => plain(headline(one, now, local, item))
