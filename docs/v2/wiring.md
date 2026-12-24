@@ -66,7 +66,7 @@ The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to
 | Capacitor packs: 100 nF ceramic, and 100 µF 16 V | 1 each | 3.90 | Adafruit [100 nF](https://www.adafruit.com/product/753), [100 µF](https://www.adafruit.com/product/2193) |
 | 26 AWG silicone wire, 2 m each: orange, black, white, blue | 1 each | 3.80 | Adafruit [orange](https://www.adafruit.com/product/1883), [black](https://www.adafruit.com/product/1881), [white](https://www.adafruit.com/product/1882), [blue](https://www.adafruit.com/product/1878) |
 | M2 × 6 mm self-tapping screws, pack of 100. Clover uses 18. | 1 | 5.89 | [Amazon](https://www.amazon.com/dp/B0FJDKDFL6) |
-| **White** PETG filament, 1 kg. Clover uses about 110 g. White alone can print every part. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
+| **White** PETG filament, 1 kg. Clover uses about 100 g. White alone can print every part. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
 | Cord cover | 1 | 8.99 | [Amazon](https://www.amazon.com/dp/B07D8WVJWF) |
 | Two #8 wall screws with anchors, one cable tie up to 2.5 mm wide, a little black foam or tape | - | 3.00 | Hardware shop. This is an allowance, not a price. |
 
