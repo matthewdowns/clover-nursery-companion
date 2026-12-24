@@ -196,7 +196,7 @@ export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
   another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
-  kept: 'You can restore it for 30 days: open Days, then Search, then Recently deleted.',
+  kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries”.',
   here: 'Not synced',
   history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo',
 }

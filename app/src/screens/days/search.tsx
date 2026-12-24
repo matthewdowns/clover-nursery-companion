@@ -124,6 +124,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
           {said.map((text) => <q key={text}><Marked text={text} /></q>)}
           <Small below={one.kind === 'first' || said.length > 0} all={[whose(one), name ? '' : more, whoOf(one)]} />
         </span>
+        <Icon name="later" size={16} width={2.4} />
       </button>
       {!!same && <button class="same" onClick={unfold}>{moreLike(same)}</button>}
     </>

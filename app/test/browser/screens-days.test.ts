@@ -144,6 +144,25 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('heading', { name: 'Recently deleted' }).waitFor()
   }))
 
+  // Words that lead somewhere without a sign of it are found only by accident.
+  test('a line of the search, a letter and the news on Family have the arrow of a row that opens something', () => visit(phone, async (page) => {
+    await open(page, 'search')
+    const leading = async (rows: string) => page.locator(rows).evaluateAll((all) => all.map((one) => !!one.querySelector('[data-icon=later]')))
+    const lines = await leading('.diary > button:not(.same)')
+    assert.ok(lines.length > 5 && lines.every(Boolean), String(lines))
+    await go(page, 'us')
+    assert.deepEqual(await leading('.spoken > button'), [true])
+    await page.evaluate(() => { const { ash, clover } = window.demo as Demo; return ash.log({ kind: 'letter', d: { text: 'Dear Robin', to: 'Robin', opens: clover.now() - 86400 } }) })
+    await sheet(page).getByText('Letter from Ash').waitFor()
+    assert.deepEqual(await leading('.spoken > button'), [true])
+    await go(page, 'us/letters')
+    assert.ok((await leading('.signed button')).every(Boolean))
+    await go(page, 'us')
+    await page.locator('.spoken > button').tap()
+    await tap(page, 'Open letter')
+    await sheet(page).getByText('Dear Robin').waitFor()
+  }))
+
   test('a doctor’s visit says that the report begins there now, and Undo gives it back its old beginning', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     await sheet(page).getByText('Last visit: Dec 4').first().waitFor()

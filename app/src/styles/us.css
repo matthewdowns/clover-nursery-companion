@@ -51,6 +51,8 @@
 .us .spoken :is(b, small, u) { display: block; }
 .us .spoken :is(b, textarea) { font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 .us .spoken small { margin-top: 6px; white-space: pre-line; text-wrap: balance; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--soft); }
+.us .spoken .leads { white-space: nowrap; }
+.us .spoken .icon { display: inline-block; margin-left: .15em; vertical-align: -.12em; opacity: .7; }
 .us .spoken textarea { padding: 8px 0; margin-block: -8px; text-align: inherit; }
 .us .spoken textarea::placeholder { color: inherit; opacity: .5; }
 @supports (font: -apple-system-body) { .us .spoken textarea::placeholder { padding-bottom: 16px; } } /* Safari leaves the field's padding out when a hint has two lines. */
