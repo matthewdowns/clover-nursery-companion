@@ -8,8 +8,9 @@ import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts
 export const title = 'Settings'
 export const pages = {
   family: 'Family details', people: 'People and phones', track: 'What to track', lights: 'Lights and quiet hours',
-  quiet: 'Room and quiet hours', look: 'Look', clover: 'Device', data: 'Your data', contacts: 'Contacts', how: 'Care notes',
+  quiet: 'Room and quiet hours', look: 'Appearance', clover: 'Clover device', data: 'Your data', contacts: 'Contacts', how: 'Care notes',
 } as const
+export const allPhones = 'Same on all phones'
 export const onlyHere = 'Only on this phone'
 
 // "Robin, Ash and Jo". A long list ends in how many more there are.
@@ -28,11 +29,11 @@ export const again = 'Try again'
 export const removeSay = (name: string) => `Remove ${name || 'this'}`
 export const removedSay = (name: string) => `Removed${name && ` ${name}`}`
 export const putBack = 'Undo'
-export const odd = 'Not saved. Check the value.'
-export const needsClover = 'Clover is offline. Connect to change this.'
+export const odd = 'Not saved. Check the number and enter it again.'
+export const needsClover = 'Clover is offline. You can change this when it’s back online.'
 export function cant(code: ErrorCode): string {
   switch (code) {
-    case 'away': case 'late': case 'strange': return 'Not saved. Clover didn’t respond.'
+    case 'away': case 'late': case 'strange': return 'Not saved. Clover didn’t respond. Try again.'
     case 'last_parent': return 'The last parent’s phone can’t be removed'
     case 'not_found': return 'Already removed'
     case 'full': return 'Clover supports up to 16 phones and keys. Remove one first.'
@@ -53,9 +54,9 @@ export function familySay(children: readonly Child[], paused: boolean, now: numb
   const names = together(children.map((one) => (children.length > 1 ? nameFor(one) : one.name)).filter(Boolean))
   const { born = null, due = null } = children[0] ?? {}
   // Of those born on different days, the names say enough.
-  if (children.some((one) => one.born !== born)) return paused ? `${names}, paused` : names
+  if (children.some((one) => one.born !== born)) return paused ? `${names}, ages hidden` : names
   const day = born ? `born ${daySay(born, now, local)}` : due ? `due ${daySay(due, now, local)}` : 'not born yet'
-  return names ? `${names}, ${paused ? 'paused' : day}` : `Baby, ${day}`
+  return names ? `${names}, ${paused ? 'ages hidden' : day}` : `Baby, ${day}`
 }
 
 export const nobody = 'None'
@@ -68,9 +69,9 @@ const groups: [words: string, kinds: Kind[]][] = [
 export function trackSay(off: ReadonlySet<Kind>): string {
   const isOn = ([, kinds]: (typeof groups)[number]) => kinds.some((one) => !off.has(one))
   const [on, out] = [groups.filter(isOn), groups.filter((one) => !isOn(one))].map((all) => all.map(([words], i) => (i ? lower(words) : words)))
-  if (!out!.length) return 'All'
-  if (!on!.length) return 'None'
-  return out!.length <= on!.length ? `All except ${lower(together(out!))}` : together(on!)
+  if (!out!.length) return 'Everything'
+  if (!on!.length) return 'Nothing'
+  return out!.length <= on!.length ? `Everything except ${lower(together(out!))}` : together(on!)
 }
 
 export const quietSay = (from: number, to: number, local: Pick<Local, 'twelve'>) => (from === to ? 'Quiet hours off' : `Quiet hours ${hourSay(from, local)} to ${hourSay(to, local)}`)
@@ -78,18 +79,22 @@ export const quietSay = (from: number, to: number, local: Pick<Local, 'twelve'>)
 export const nightWords: Record<Choices['night'], string> = { amber: 'Warm amber', red: 'Deep red' }
 export const lookSay = ({ look, night }: Choices) => `${lookWords[look ?? 'hills'].name}, ${lower(nightWords[night])} at night`
 
-export const noneYet = 'None'
+export const noneYet = 'None added'
 
 export const dataHas = 'Backup and reset'
 
 // ---- Family ----
 
 export const family = {
-  name: 'Baby’s name', born: 'born', at: 'at', due: 'due', noTime: 'time', noDay: 'date', bornOn: 'Born on', bornAt: 'Born at', dueOn: 'Due on',
-  counts: 'Units', starts: 'Day starts at', startsWhy: 'Entries before this time count toward the previous day', nothingYet: 'None',
-  mistake: 'Remove this child', noCountry: 'Not set',
+  name: 'Baby’s name', born: 'born', at: 'at', due: 'due', addTime: 'Add time of birth', addDue: 'Add due date', bornOn: 'Born on', bornAt: 'Born at', dueOn: 'Due on',
+  countryWhy: 'Sets the helplines and health information you see', counts: 'Units', countsWhy: 'Tap a unit to change it', starts: 'Day starts at', startsWhy: 'Entries before this time count toward the previous day',
+  contactsWhy: 'Phone numbers for you and your helpers', howWhy: 'Instructions that helpers see on their phones', mistake: 'Remove this child', noCountry: 'Not set',
 } as const
-export const pause = { is: 'Paused', what: 'Hides ages, milestones and memories on all phones. Your data is kept.', on: 'Pause Clover', off: 'Resume' } as const
+// What it hides holds while it's on and before.
+export const pause = {
+  is: 'Ages and milestones are hidden', what: 'This also hides memories and the baby book, on all phones. You can still log, and nothing is deleted.',
+  on: 'Hide ages and milestones', off: 'Show ages and milestones',
+} as const
 
 export function contactsSay({ doctor, outOfHours, parents, others }: Contacts): string {
   const names = [
@@ -98,23 +103,23 @@ export function contactsSay({ doctor, outOfHours, parents, others }: Contacts): 
   ]
   return together(names.filter((one) => !!one) as string[]) || noneYet
 }
-export const cardsSay = (cards: readonly Card[]) => together(cards.map((one, i) => (i ? lower(one.title) : one.title)).filter(Boolean)) || family.nothingYet
+export const cardsSay = (cards: readonly Card[]) => together(cards.map((one, i) => (i ? lower(one.title) : one.title)).filter(Boolean)) || noneYet
 
-export const contacts = { number: 'Phone number', theirName: 'Name', add: 'Add contact', why: 'Helpers can see and call these' } as const
+export const contacts = { number: 'Phone number', theirName: 'Name', doctorsName: 'Doctor’s name', add: 'Add contact', why: 'You and your helpers can see and call these numbers' } as const
 
 export const how = {
-  about: 'Topic', words: 'Note', add: 'Add topic', other: 'Other', first: 'Helpers see this until you write your own:',
+  why: 'Helpers see these notes on their phones', about: 'Topic', words: 'Note', add: 'Add a note about', other: 'Something else', first: 'Helpers see this until you write your own:',
   topics: ['Sleep', 'Bottles', 'Crying', 'Diapers', 'Going out', 'Around the house'],
 } as const
 
 // ---- People and phones ----
 
 export const people = {
-  helpers: 'Helpers', noPhone: 'No phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
+  helpers: 'Helpers', noPhone: 'Without a phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
   thisPhone: 'This phone', phone: 'Phone', many: (phones: number) => `${phones} phones`, mine: (phones: number) => (phones > 1 ? `This phone and ${phones - 1} more` : 'This phone'),
   letIn: 'Add phone', code: 'Create helper code', itsCode: 'Code', unused: 'Code not used yet', back: 'Cancel code',
-  off: 'Remove', stay: 'Cancel', last: 'The last parent’s phone can’t be removed', away: 'Clover is offline. Connect to manage phones.',
-  helps: 'Helper', over: 'Access ended. Extend it, or remove the phone.',
+  off: 'Remove phone', stay: 'Cancel', last: 'The last parent’s phone can’t be removed', away: 'Clover is offline. You can manage phones when it’s back online.',
+  helps: 'Helper', over: 'Access ended. Choose a new length, or remove the phone.',
 } as const
 
 export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role' | 'waiting' | 'ended' | 'seen'>): string {
@@ -138,32 +143,35 @@ export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>,
 // ---- What we track ----
 
 export const track = {
-  below: 'Buttons on Today', nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
-  all: 'Turn off what you don’t track. Existing entries are kept.', own: 'Custom',
+  feedsWhy: 'Sets the feed buttons on Today', below: 'Buttons on Today. Tap a lower one to change it.', nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
+  all: 'Tap to turn off what you don’t track. Existing entries are kept.', own: 'Add your own',
 } as const
 export const own = {
-  name: 'Name', how: 'Type', hows: { tap: 'One tap', timer: 'Timer', number: 'Number' }, unit: 'Unit', such: 'For example, songs',
-  takeOut: 'Remove', isOut: 'Removed. Its entries are kept.', putBack: 'Undo',
+  name: 'Name', hint: 'Name, such as Walk', add: 'Enter a name to add it to More on all phones', how: 'How to log it', hows: { tap: 'One tap', timer: 'Timer', number: 'Number' },
+  does: { tap: 'A tap logs the time', timer: 'One tap starts it, and another ends it', number: 'You enter a number each time' }, unit: 'Unit', such: 'For example, songs',
+  isOut: 'Removed. Its entries are kept.', putBack: 'Undo',
 } as const
 
 // ---- Look ----
 
 export const lookWord = {
-  atNight: 'Night color', hand: 'Layout', hands: { left: 'Left-handed', right: 'Right-handed' }, clock: 'Clock', asPhone: 'Same as phone',
-  text: 'Text size', texts: { phone: 'Same as phone', larger: 'Larger', largest: 'Largest' },
-  flower: 'Your flower', everywhere: 'Shown on all phones and on Clover',
+  atNight: 'Night mode color', nightWhy: 'Night mode turns on during quiet hours. You can also turn it on under More.',
+  hand: 'Hand you tap with', hands: { left: 'Left hand', right: 'Right hand' }, handWhy: 'Moves the main buttons on Today to that side',
+  text: 'Text size', texts: { phone: 'Same as phone', larger: 'Larger', largest: 'Largest' }, clock: 'Time format', asPhone: 'Same as phone',
+  flower: 'Your flower', flowerWhy: 'Marks your entries on all phones',
 } as const
 
 // ---- Lights and quiet hours ----
 
-export const quietWhy = (flowers: boolean, sees: boolean) => `${flowers ? 'The lights are dimmed, and the app' : 'The app'} uses night colors${sees ? ' once the room is dark' : ''}`
+export const quietWhy = (flowers: boolean, sees: boolean) => `During these hours, ${flowers ? 'the lights are dimmed, and ' : ''}the app is in night mode${sees ? ' once the room is dark' : ''}`
 export const lights = {
-  from: 'From', to: 'to', none: 'Quiet hours off', off: 'Turn off quiet hours', on: 'Turn on quiet hours',
-  night: 'Night light', nightWhy: 'On during quiet hours', level: 'Brightness', glow: 'Light during feeds', glowWhy: 'Dim amber, on the feeding side', now: 'Lights now',
-  without: 'Hide lights', with: 'Show lights',
-  hangs: 'Altitude', sea: '', high: 'Altitude', highWhy: 'Used to correct the CO₂ reading',
-  likes: 'Temperature range', and: 'to', coolest: 'Minimum', warmest: 'Maximum',
-  beside: 'Actual temperature', other: 'Actual temperature', own: 'Remove correction',
+  hours: 'Quiet hours', from: 'From', to: 'to', none: 'Off', off: 'Turn off quiet hours', on: 'Turn on quiet hours',
+  night: 'Night light', nightWhy: 'Keeps the lights on dimly during quiet hours', level: 'Night light brightness',
+  glow: 'Light during feeds', glowWhy: 'Starting a feed turns on a dim amber light on that side', now: 'Lights now',
+  without: 'Hide the lights in the app', with: 'Show the lights in the app', withoutWhy: 'For a Clover without lights. This changes all phones.',
+  high: 'Altitude of your home', highWhy: 'Clover needs it to measure CO₂ correctly',
+  likes: 'Room temperature range', likesWhy: 'The Room page shows when it’s warmer or cooler than this', and: 'to', coolest: 'Minimum', warmest: 'Maximum',
+  other: 'Temperature on another thermometer', own: 'Remove correction',
 } as const
 // What Clover says now, and how far its own thermometer was put right
 export function besideSay(celsius: number, offset: number, { units }: Pick<Local, 'units'>): string {
@@ -171,18 +179,19 @@ export function besideSay(celsius: number, offset: number, { units }: Pick<Local
   const degrees = (is: number) => `${Math.round(is * 10) / 10}\u00a0°${units.temperature}`
   const says = `Clover reads ${degrees(isF ? celsius * 1.8 + 32 : celsius)}`
   const by = degrees(Math.abs(isF ? offset * 1.8 : offset))
-  return offset ? `${says}, with a correction of ${offset < 0 ? '−' : '+'}${by}` : `${says}. To correct it, enter the reading from another thermometer.`
+  return offset ? `${says}, with a correction of ${offset < 0 ? '−' : '+'}${by}` : `${says}. If another thermometer in the room shows something else, enter that here to correct Clover.`
 }
 
 // ---- Keys for other things ----
 
 export const keyWords = {
-  title: 'Integrations', things: ['Siri', 'NFC stickers', 'Home Assistant'], other: 'Other', name: 'Name',
-  log: 'Can log', use: 'Can access', uses: { care: 'Latest entries', room: 'Room', lights: 'Lights' },
+  title: 'Integrations', why: 'To log without opening this app', what: 'A key lets Siri, a sticker or another app log and read what you choose here',
+  things: ['Siri', 'NFC stickers', 'Home Assistant'], thing: 'Create a key for', other: 'Other', name: 'Name', hint: 'Or enter another name',
+  log: 'Can log', use: 'Can use', uses: { care: 'Latest entries', room: 'Room data', lights: 'Lights' },
   care: 'Latest entries are the current and last feed, diaper, sleep and medicine. Names and notes aren’t shared.',
   here: 'Create the key on the phone that will use it, so you can paste it', make: 'Create key',
-  once: 'The key is shown once', copy: 'Copy key', copied: 'Copied',
-  cantCopy: 'This browser can’t copy. Select the key instead.', off: 'Revoke key',
+  once: 'Copy the key now. It can’t be shown again after you close this page.', copy: 'Copy key', copied: 'Copied',
+  cantCopy: 'This browser can’t copy. Select the key instead.', off: 'Remove key',
   home: 'Enter this key when you add Clover in Home Assistant',
 } as const
 export const spelled = (key: string) => key.match(/.{1,4}/g)?.join(' ') ?? key

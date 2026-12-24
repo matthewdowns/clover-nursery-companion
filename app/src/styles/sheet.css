@@ -26,7 +26,7 @@
 
 /* What sheets are made of */
 .sheet p { text-wrap: pretty; }
-.sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 .sheet .body > * + * { margin-top: 20px; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(30%, calc(88 * var(--px))), 1fr)); gap: 8px; }
 .kinds button { min-height: 78px; padding: 10px 4px 9px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: min(calc(15 * var(--px)), 27px); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }

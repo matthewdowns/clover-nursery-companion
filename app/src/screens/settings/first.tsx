@@ -6,7 +6,7 @@ import { choices } from '../../ui/choices.ts'
 import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { dataHas, familySay, lookSay, nobody, onlyHere, pages, quietSay, title, together, trackSay } from '../../words/settings.ts'
+import { allPhones, dataHas, familySay, lookSay, nobody, onlyHere, pages, quietSay, title, together, trackSay } from '../../words/settings.ts'
 import { cloverWords, illSay } from '../../words/clover.ts'
 import { useAsked } from '../data/asked.ts'
 import { ills, type Health } from '../data/health.ts'
@@ -27,6 +27,7 @@ export function First() {
   return (
     <Sheet title={title} kind="settings">
       <section>
+        <h3>{allPhones}</h3>
         <Line {...door('family')}>{familySay(children.value, family.value.paused, now.value, local.value)}</Line>
         <Line {...door('people')} sign={flowersOf}>{together(here.map((one) => one.name)) || nobody}</Line>
         <Line {...door('track')}>{trackSay(off.value)}</Line>

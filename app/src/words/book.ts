@@ -50,7 +50,7 @@ export const book = {
   baby: 'Baby',
   dedicate: 'Add dedication',
   dedication: 'Dedication',
-  resting: 'The baby book is hidden while Clover is paused',
+  resting: 'The baby book is hidden together with ages and milestones. A parent can show them again in Settings, under Family details.',
   waiting: 'The baby book starts on the birth date',
   away: 'Clover is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),

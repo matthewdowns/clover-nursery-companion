@@ -73,7 +73,7 @@ export const anotherDay = 'Another day'
 export const pickDay = 'Choose a date'
 export const notSure = 'Not sure'
 export const goOn = 'Continue'
-export const early = 'Add due date (if born early)'
+export const early = 'Born early? Add the due date to show corrected age'
 export const dueOn = (day: string) => `Due ${day}`
 // `age` as the rest of the app says it, such as '1 day' or 'Born today'
 export const old = (age: string) => (/^\d/.test(age) ? `${age} old` : age)
@@ -178,10 +178,10 @@ export const aHelper = 'Helper'
 export const helperCan = 'Limited access'
 export const isIn = (name: string) => `${name} joined`
 
-export const canLog = 'Permissions'
-export const mayWords: Record<May, string> = { feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep', medicine: 'Medicine', baths: 'Baths and tummy time', notes: 'Notes', lights: 'Lights' }
+export const canLog = 'Can log and change'
+export const mayWords: Record<May, string> = { feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', notes: 'Notes', lights: 'Lights' }
 export const helperSees = 'Helpers see room readings, contacts, and the last feed, diaper, sleep and medicine. They don’t see letters, photos or your notes.'
-export const howLong = 'Access'
+export const howLong = 'Access lasts'
 export const lengths: Record<Length, string> = { day: 'Today', week: '1 week', open: 'No end date' }
 export const makeCode = 'Create code'
 export const codeFor = (name: string) => `${name}’s code`

@@ -45,6 +45,7 @@ export function Track() {
         title={howFed(child.value?.name ?? '', !child.value?.born, several.value)} options={waysToFeed.map((value) => ({ value, name: ways[value] }))}
         value={family.value.feeds} onChange={(is: WayToFeed) => void share('feeds', 'family', { feeds: is })}
       />
+      <p class="aside">{words.feedsWhy}</p>
       <Kept of="feeds" />
       <section>
         <h3>{words.below}</h3>
@@ -67,8 +68,8 @@ export function Track() {
             </label>
           ))}
           {own.map(({ id, name }) => <button key={id} class="slept" onClick={() => open(`settings/own/${id}`)}><Icon name="own" size={26} />{name}</button>)}
-          {own.length < 6 && <button class="add-own" onClick={() => open('settings/own')}><Icon name="plus" size={26} />{words.own}</button>}
         </div>
+        {own.length < 6 && <button class="quiet" onClick={() => open('settings/own')}>{words.own}</button>}
         <Kept of="off" />
       </section>
     </Sheet>

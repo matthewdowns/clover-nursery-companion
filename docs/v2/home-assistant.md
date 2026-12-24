@@ -254,7 +254,7 @@ If you ask for help, add the file from **Download diagnostics**, in the menu wit
 ## Remove it
 
 1. In Home Assistant, open **Settings**, then **Devices & services**, then **Clover**. In the menu with the three dots, choose **Delete**.
-2. In the Clover app, open the key under **People and phones** and tap **Revoke key**.
+2. In the Clover app, open the key under **People and phones** and tap **Remove key**.
 3. In the Marketplace or in HACS, open Clover and uninstall it.
 
 The entries that Home Assistant logged stay in Clover.

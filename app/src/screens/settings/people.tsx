@@ -51,7 +51,7 @@ export function People() {
       {rest.length > 0 && <section><h3>{words.noPhone}</h3>{rest.map((one) => <One key={one.id} {...one} />)}</section>}
       <section>
         {keys.value.map((one) => <Line key={one.phone} name={seenSay(one)} onClick={() => open(`settings/key/${one.phone}`)}>{one.name}</Line>)}
-        {reached.value && <Line name={keyWords.title} onClick={() => open('settings/key')}><i>{keyWords.things.join(', ')}</i></Line>}
+        {reached.value && <Line name={keyWords.title} note={keyWords.why} onClick={() => open('settings/key')}><i>{keyWords.things.join(', ')}</i></Line>}
       </section>
     </Sheet>
   )

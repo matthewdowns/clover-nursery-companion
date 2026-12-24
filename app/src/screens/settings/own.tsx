@@ -6,7 +6,7 @@ import { Choice, Field } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { own as words } from '../../words/settings.ts'
+import { own as words, removeSay } from '../../words/settings.ts'
 import { change, make } from './keep.ts'
 import { Fitted, Kept } from './line.tsx'
 
@@ -40,17 +40,19 @@ export function Own({ of }: { of: string }) {
     const done = await (out ? clover.putBack(id) : clover.remove(id))
     if (done.ok) setOut(!out)
   }
-  const title = out ? name : <Fitted name={words.name} value={name} first={!of} onSave={(is) => void called(is)} />
+  const title = out ? name : <Fitted name={words.name} hint={words.hint} value={name} first={!of} onSave={(is) => void called(is)} />
   return (
     <Sheet title={title} kind="settings">
+      {!id && <p class="aside">{words.add}</p>}
       <Kept of="own" />
       {out ? <p class="what">{words.isOut}</p> : (
         <>
           <Choice title={words.how} options={hows.map((value) => ({ value, name: words.hows[value] }))} value={how} onChange={pick} />
+          <p class="aside">{words.does[how]}</p>
           {how === 'number' && <Field name={words.unit} value={unit} most={20} hint={words.such} first={wish === 'number'} onSave={(is) => { if (id) void change('own', id, { unit: is || null }) }} />}
         </>
       )}
-      {id && <button class="quiet" onClick={(e) => { rest(e.currentTarget); void turn() }}>{out ? words.putBack : words.takeOut}</button>}
+      {id && <button class="quiet" onClick={(e) => { rest(e.currentTarget); void turn() }}>{out ? words.putBack : removeSay(name)}</button>}
     </Sheet>
   )
 }

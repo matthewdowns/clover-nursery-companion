@@ -7,7 +7,7 @@ import { copyWords } from '../../ui/copy.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { kindWords } from '../../words/entries.ts'
-import { keyWords as words, needsClover, seenSay, spelled } from '../../words/settings.ts'
+import { keyWords as words, needsClover, seenSay, spelled, together } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
 import { access, lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
@@ -38,7 +38,7 @@ function Can({ may, onChange }: { may: readonly string[]; onChange: (may: string
         {[...new Set([...all, ...ticked])].map((one) => (
           <label key={one}>
             <input type="checkbox" checked={may.includes(one)} onChange={(e) => turn(one, e.currentTarget.checked)} />
-            {isUse(one) ? words.uses[one] : kindWords(one as Kind)}
+            {isUse(one) ? words.uses[one] : one === 'custom' ? together(items.value.map(({ name }) => name)) || kindWords(one) : kindWords(one as Kind)}
           </label>
         ))}
       </div>
@@ -105,9 +105,9 @@ function New() {
   const foot = <><Kept of="key" /><button class="wide chief" disabled={!may.length || !reached.value} onClick={() => void make()}>{words.make}</button></>
   return (
     <Sheet title={words.title} kind="settings" foot={foot}>
-      {!reached.value && <p class="aside">{needsClover}</p>}
-      <Choice options={words.things.map((one) => ({ value: one, name: one }))} value={words.things.find((one) => one === name)} onChange={pick} />
-      <Fitted name={words.name} hint={words.other} value={name} onSave={setName} onType={setName} />
+      <p class="aside">{reached.value ? words.what : needsClover}</p>
+      <Choice title={words.thing} options={words.things.map((one) => ({ value: one, name: one }))} value={words.things.find((one) => one === name)} onChange={pick} />
+      <Fitted name={words.name} hint={words.hint} value={name} onSave={setName} onType={setName} />
       <Can may={may} onChange={setMay} />
       <p class="aside">{words.here}</p>
     </Sheet>

@@ -49,7 +49,7 @@ function Beside({ says, offset }: { says: number; offset: number }) {
   }
   return (
     <section>
-      <p class="say">{words.beside} <span><Digits name={words.other} point onSave={goBy} /> °{units.temperature}</span></p>
+      <p class="say"><small>{words.other}</small> <span><Digits name={words.other} point onSave={goBy} /> °{units.temperature}</span></p>
       <p class="aside">{besideSay(says, offset, local.value)}</p>
       {offset !== 0 && <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('beside', { temperatureOffsetC: 0 }) }}>{words.own}</button>}
       <Kept of="beside" />
@@ -83,9 +83,7 @@ export function Lights() {
     <Sheet title={flowers.value.length ? pages.lights : pages.quiet} kind="settings">
       {!reached.value && <p class="aside">{needsClover}</p>}
       <fieldset class="needs" disabled={!reached.value}>
-        {from === to
-          ? <p class="say">{words.none}</p>
-          : <p class="say">{words.from} {hours(words.from, from, starts)} {words.to} {hours(words.to, to, ends)}</p>}
+        <p class="say"><small>{words.hours}</small> {from === to ? words.none : <>{words.from} {hours(words.from, from, starts)} {words.to} {hours(words.to, to, ends)}</>}</p>
         {from !== to && <Night from={from} to={to} />}
         {from !== to && <p class="aside">{quietWhy(flowers.value.length > 0, heard?.room?.lux.quality === 'good')}</p>}
         <Kept of="quiet" />
@@ -102,7 +100,7 @@ export function Lights() {
         )}
         {!airless.value && (
           <section>
-            <p class="say">{words.hangs} <span>{high} {isMetric ? 'm' : 'ft'}</span> {words.sea}</p>
+            <p class="say"><small>{words.high}</small> <span>{high} {isMetric ? 'm' : 'ft'}</span></p>
             <p class="aside">{words.highWhy}</p>
             <Kept of="high" />
           </section>
@@ -111,12 +109,16 @@ export function Lights() {
       </fieldset>
       {!airless.value && (
         <section>
-          <p class="say">{words.likes} {coolest} {words.and} <span>{warmest} °{temperature}</span></p>
+          <p class="say"><small>{words.likes}</small> {coolest} {words.and} <span>{warmest} °{temperature}</span></p>
+          <p class="aside">{words.likesWhy}</p>
           <Kept of="likes" />
         </section>
       )}
-      <button class="quiet" onClick={(e) => { rest(e.currentTarget); void share('flowers', 'family', { flowers: !family.value.flowers }) }}>{family.value.flowers ? words.without : words.with}</button>
-      <Kept of="flowers" />
+      <section>
+        <button class="quiet" onClick={(e) => { rest(e.currentTarget); void share('flowers', 'family', { flowers: !family.value.flowers }) }}>{family.value.flowers ? words.without : words.with}</button>
+        <p class="aside">{words.withoutWhy}</p>
+        <Kept of="flowers" />
+      </section>
     </Sheet>
   )
 }

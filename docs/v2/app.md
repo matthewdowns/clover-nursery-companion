@@ -255,7 +255,7 @@ Never show a zero, a dash or a blank in place of a reading.
 | `warming` | "Sensor warming up" |
 | Older than 2 minutes | "71° at 2:14 pm", without "Fresh" |
 | Older than 30 minutes, or `missing` | "No room data". Room says "Air sensor not responding" |
-| Part never fitted | Mentioned only in Settings, under Device |
+| Part never fitted | Mentioned only in Settings, under Clover device |
 | No light sensor | Night follows quiet hours alone |
 | No flowers | The light settings hide. Every light moment also happens on screen |
 | Time unknown | The phone gives Clover the time at once, with `POST clock`. Entries until then are marked |
@@ -738,7 +738,7 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 | The first days, or a month that isn't over | One page with the days there are, and "Since December 5, 2026" |
 | A month from before Clover | Its name, and whatever was kept in it |
 | Something kept from before the birth | A last page, "Before birth" |
-| Paused | The cover, and "The baby book is hidden while Clover is paused" |
+| Ages and milestones are hidden | The cover, and "The baby book is hidden together with ages and milestones. A parent can show them again in Settings, under Family details." |
 | Clover is offline | What the phone has, and "Clover is offline. Some entries may be missing." |
 | Twins | The Book of the child this phone shows, with nothing of the other's in it |
 
@@ -766,33 +766,33 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 
 ## Settings
 
-The last page of a notebook: small printed words, and what the family chose in large letters on dotted lines. The first page already answers: "Robin, Ash and Jo", "All except solids", "Quiet hours 10 pm to 6:30 am". Most people never open a line. A dotted line is a blank, and it's filled in where it stands.
+The last page of a notebook: small printed words, and what the family chose in large letters on dotted lines. The first page already answers: "Robin, Ash and Jo", "Everything except solids", "Quiet hours 10 pm to 6:30 am". Most people never open a line. A dotted line is a blank, and it's filled in where it stands. What's neither plain from its name nor from its value has a line below it that says what it changes: "Entries before this time count toward the previous day".
 
 | Row | Holds |
 | --- | --- |
-| **Family** | Names, birthdays, due date, country, units, day start, contacts, care notes. Last: *Pause Clover* |
-| **People and phones** | Who is in, helper codes, what a helper may do and until when, *Remove*, and *Integrations*: [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
-| **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
+| **Family details** | Names, birthdays, due date, country, units, day start, contacts, care notes. Last: *Hide ages and milestones* |
+| **People and phones** | Who is in, helper codes, what a helper can log and how long, *Remove phone*, and *Integrations*: [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
+| **What to track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
 | **Lights and quiet hours** | Quiet hours, *Night light* and its brightness, *Light during feeds* |
-| **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
-| **Device** | "No problems found", or the most important problem and its fix, such as "Low power" and "Try another charger or cable". Numbers sit behind *Diagnostics* |
+| **Appearance** | Hills, Bloom or Blocks, night colour, the hand you tap with, text size, time format, and your flower |
+| **Clover device** | "No problems found", or the most important problem and its fix, such as "Low power" and "Try another charger or cable". Numbers sit behind *Diagnostics* |
 | **Your data** | What's stored where, *Download backup*, *Download spreadsheet*, *Restore from a backup*, *Reset Clover* |
 
-Everything a family sets is shared, except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
+Everything a family sets is "Same on all phones", except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
 
-**A change is kept at once,** without a button, and "Saved" appears next to it once Clover has it. If Clover turns it down, the old value comes back with "Not saved." and *Try again*. While Clover is offline, what the family shares waits on the phone as "Not synced yet". What only Clover can change (who's in, keys, quiet hours, lights) has no dots then, and one line says "Clover is offline. Connect to change this."
+**A change is kept at once,** without a button, and "Saved" appears next to it once Clover has it. If Clover turns it down, the old value comes back with "Not saved." and *Try again*. While Clover is offline, what the family shares waits on the phone as "Not synced yet". What only Clover can change (who's in, keys, quiet hours, lights) has no dots then, and one line says "Clover is offline. You can change this when it's back online."
 
 **Two phones at once** keep both changes. Only if they changed the same thing does the later one count. What's taken out of a list leaves "Removed Bottles" and *Undo* in its place.
 
 **Removing a phone** is a step of its own that says what stays and what goes: "The phone loses access, but keeps the copy it already has. Entries by Ash are kept." The last parent's phone says "The last parent's phone can't be removed" instead of having a button. A flower is lit while that person has Clover open.
 
-**Integrations** is where a key is made. *Siri*, *NFC stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Latest entries* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. *Create key* shows it: "The key is shown once". Then the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. *Revoke key* ends it. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
+**Integrations** is where a key is made. *Siri*, *NFC stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Latest entries* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. *Create key* shows it: "Copy the key now. It can't be shown again after you close this page." Then the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. *Remove key* ends it. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
-**Lights and quiet hours** also has "Altitude", because the CO₂ reading depends on it, "Temperature range", which is the family's own band for the room, and *Hide lights*. If the temperature seems off, put another thermometer beside Clover and enter what it shows under "Actual temperature". Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
+**Lights and quiet hours** also has "Altitude of your home", because the CO₂ reading depends on it, "Room temperature range", which is the family's own band for the room, and *Hide the lights in the app*. If the temperature seems off, put another thermometer beside Clover and enter what it shows under "Temperature on another thermometer". Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
 
 **The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
-**Pause Clover:** "Hides ages, milestones and memories on all phones. Your data is kept." One tap, no question, and *Resume* ends it. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the Doctor report and the helper's page still say how old, in case a doctor asks. Logging still works.
+**Hide ages and milestones:** "This also hides memories and the baby book, on all phones. You can still log, and nothing is deleted." One tap, no question, and *Show ages and milestones* ends it. The rest of this document calls it paused. It hides ages, On this day, the pages of the Book, letter arrivals and the note about what to expect. Growth, the Doctor report and the helper's page still say how old, in case a doctor asks. Logging still works.
 
 For a baby born three weeks early or more, an age reads "10 weeks (6 weeks corrected)" until 2 years: in the Doctor report, in Growth, and with the contacts a helper may need.
 
@@ -908,7 +908,7 @@ The app reads like any other app on the phone: short, plain and factual.
 | A handoff | "Ash handed off to you", and *Accept* on its page |
 | A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
-**One thing has one name.** *Family* is the people and the babies, and *Device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Parent support*, *Helplines*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Pause Clover*, *Backup*, *Restore* and *Reset Clover*.
+**One thing has one name.** *Family* is the people and the babies, and *Clover device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Parent support*, *Helplines*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset Clover*.
 
 **After a medicine, a temperature or red in a diaper,** the slot has no letter, no month and no memory for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 

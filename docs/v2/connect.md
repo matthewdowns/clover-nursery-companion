@@ -81,7 +81,7 @@ The last word of the URL is the topic:
 | Is Wren asleep | `sleep` |
 | What medicine did Wren have | `medicine` |
 | How was the day | `day` |
-| How is the nursery | `room`. The key needs **Room** |
+| How is the nursery | `room`. The key needs **Room data** |
 
 ### Tell Clover
 
@@ -209,7 +209,7 @@ Phones join Clover. Everything else uses a key, which can only do what you selec
 
 - **It can** log the types you select, and end one that's running. **Latest entries** includes the last feed, diaper and sleep, the medicine of the last 24 hours and the totals for today. **Room** includes the air and the light, and **Lights** the flowers.
 - **It can't** read the rest of the log, change entries from others, add phones, change settings, or update or reset Clover.
-- **To end its access,** open it under **People and phones** and tap **Revoke key**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can revoke one without the others.
+- **To end its access,** open it under **People and phones** and tap **Remove key**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can revoke one without the others.
 - **Use Clover only at home.** It uses plain HTTP, without encryption. Someone on your Wi-Fi could read the traffic, including keys, or pretend to be Clover. Use a home network you trust, give visitors the guest Wi-Fi, and don't let your router open Clover to the internet.
 - **If `clover.local` can't be found,** use Clover's IP address, such as `192.168.1.40`. Your router shows it in its list of devices, and can keep it from changing.
 
