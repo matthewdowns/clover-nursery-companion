@@ -37,6 +37,9 @@
 [data-look=bloom][data-time=evening] [data-mark=dot] { color: #a4c698; }
 [data-look=bloom] .words { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; white-space: nowrap; font-size: max(13px, calc(5px + 11px * var(--dial, 1))); line-height: 1.24; color: var(--soft); }
 [data-look=bloom] .words > * { display: block; }
+[data-look=bloom] :not(.plain) > .picture .opens:focus-visible { inset: auto; left: 50%; top: 50%; width: calc(182px * var(--dial, 1)); height: calc(182px * var(--dial, 1)); translate: -50% -50%; border-radius: 50%; outline-offset: -3px; }
+[data-look=bloom] .plain .opens:focus-visible { bottom: -12px; }
+[data-size=large][data-look=bloom] .plain .opens:focus-visible { bottom: 14px; } /* The note comes up to the words there. */
 [data-look=bloom] .words .big { font-size: max(13px, calc(23px * var(--dial, 1))); line-height: 0; font-weight: 600; letter-spacing: -.2px; color: var(--ink); display: flex; gap: .42em; justify-content: center; }
 [data-look=bloom] .words .big b { font-size: calc(62px * var(--dial, 1)); line-height: calc(62px * var(--dial, 1)); letter-spacing: -.034em; margin-right: -.02em; }
 [data-look=bloom] .words .big.now b { font-size: calc(38px * var(--dial, 1)); letter-spacing: -.02em; }

@@ -172,7 +172,12 @@ export function Search() {
           </label>
           {chips.value.length > 1 && (
             <div class="chips">
-              {chips.value.map(([id, name]) => <button key={id} aria-pressed={chip.value === id} onClick={() => { chip.value = chip.value === id ? undefined : id; fresh(); top() }}>{name}</button>)}
+              {chips.value.map(([id, name]) => (
+                <button
+                  key={id} aria-pressed={chip.value === id} onClick={() => { chip.value = chip.value === id ? undefined : id; fresh(); top() }}
+                  onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })} // Browsers leave one that's half in sight.
+                >{name}</button>
+              ))}
             </div>
           )}
         </>

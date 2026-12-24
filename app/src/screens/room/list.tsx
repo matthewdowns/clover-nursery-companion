@@ -22,7 +22,7 @@ export function AirList() {
   const first = Math.max(0, rows[0]?.findIndex((one) => one) ?? 0) // There's nothing from before Clover was there.
   return (
     <Sheet title={listTitle(which)} kind="airlist">
-      <table tabIndex={0} aria-label={listTitle(which)}>
+      <table aria-label={listTitle(which)}>
         <thead>
           <tr><th scope="col">{onAverage[which]}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one]}</th>)}</tr>
         </thead>

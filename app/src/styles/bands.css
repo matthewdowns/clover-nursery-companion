@@ -19,8 +19,9 @@
 [data-time=night] .band { font-size: calc(17.6 * var(--px)); }
 .band .byname { height: 44px; gap: 12px; padding: 0 12px 0 16px; }
 .band .byname h1 { flex: 0 1 auto; min-width: 0; font-weight: 750; font-size: calc(26 * var(--px)); line-height: calc(30 * var(--px)); letter-spacing: -.03em; }
-.band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.band .byname .turn { position: relative; inset: auto; min-width: 48px; min-height: 44px; max-width: calc(100% + 12px); margin: 0 -6px; padding: 0 6px; border-radius: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .band .lookback { position: relative; inset: auto; flex: 1; min-width: 60px; height: 44px; display: grid; align-content: center; }
+.band .byname .turn:focus-visible { outline-offset: -3px; }
 .band .byname .ago { margin: 0; }
 .band .byname .strip .track { background: color-mix(in srgb, var(--ink) 9%, transparent); }
 .band .byname .strip .slept { background: var(--naps); }

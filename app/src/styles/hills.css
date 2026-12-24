@@ -29,6 +29,7 @@
 [data-look=hills] .today header b { font-weight: 600; }
 [data-look=hills][data-time=night] .today header { opacity: 0; visibility: hidden; }
 [data-look=hills] .words { padding: 20px 24px 0; }
+[data-look=hills] .words .opens:focus-visible { bottom: -12px; }
 [data-look=hills] .words :is(.lead, .detail) { font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.1px; color: var(--soft); }
 [data-look=hills] .words .big { font: 400 min(calc(84 * var(--px)), var(--wide) * .216)/.95 var(--serif); letter-spacing: -.019em; word-spacing: .05em; margin: 0 0 6px -3px; color: var(--ink); white-space: nowrap; animation: settle .26s cubic-bezier(.2, .9, .3, 1); }
 [data-look=hills] .words .calm { animation: none; }

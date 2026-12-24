@@ -41,7 +41,7 @@
 /* In Blocks these two are mint sheets, as a diaper's page is. On a sheet with a colour, what the doctors say is on cream. */
 [data-look=blocks]:not([data-time=night]) .care:is(.medicine, .temperature) {
   --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); --sheet-soft: color-mix(in srgb, var(--diapers-ink) 88%, var(--diapers)); --line: color-mix(in srgb, var(--diapers-ink) 13%, var(--diapers));
-  --chief: var(--diapers-ink); --chief-ink: var(--diapers); --focus: var(--diapers-ink);
+  --chief: var(--diapers-ink); --chief-ink: var(--diapers);
 }
 [data-look=blocks]:not([data-time=night]) .sheet:not(.expect, .sleepy, .urgent) .health {
   --sheet-ink: var(--air-ink); --line: color-mix(in srgb, var(--air-ink) 9%, var(--air)); background: var(--air); color: var(--air-ink);
@@ -126,7 +126,7 @@
 .graph :is(.full, .open) { animation: graph-mark .34s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 .graph .eye { fill: var(--panel); stroke: none; }
 .graph input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.graph:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.graph:has(input:focus-visible) { outline: 3px solid currentColor; outline-offset: -5px; }
 @keyframes graph-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes graph-land { from { opacity: 0; transform: translateY(14px); } }
 @keyframes graph-mark { from { opacity: 0; transform: scale(0); } }

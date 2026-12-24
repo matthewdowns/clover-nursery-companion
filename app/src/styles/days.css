@@ -1,5 +1,5 @@
 /* Days: many of them in one picture, and the picked one on a sheet that slides over it */
-.days { --in: 24px; --row: 44px; isolation: isolate; }
+.days { --in: 24px; --row: 44px; isolation: isolate; scroll-padding-top: calc(var(--top) + 60 * var(--px)); } /* A day's name stays above its list. */
 .days .picture { container-type: inline-size; position: sticky; top: 0; color: var(--ink); }
 .days .picture > canvas { position: absolute; inset: calc(-1 * var(--top)) 0 auto; width: 100%; height: calc(100% + var(--top) + 60px); pointer-events: none; }
 .days .picture > header { position: relative; z-index: 1; display: flex; align-items: center; min-height: 62px; padding: 10px 8px 0 var(--in); }
@@ -11,7 +11,7 @@
 .days h1 .icon { align-self: center; rotate: -90deg; opacity: .7; }
 .days header input { position: absolute; left: 0; bottom: 0; width: calc(100% - 140px); height: calc(100% - 6px); opacity: 0; cursor: pointer; }
 .days header input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
-.days h1.ringed { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 6px; } /* When a key led there */
+.days h1.ringed { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; } /* When a key led there */
 .days .means { position: relative; z-index: 1; margin: 0 8px 0 var(--in); }
 [data-size=large] .days .span { display: none; } /* It would take the room of a day. */
 .days .picture > header button { flex: none; width: 44px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
@@ -36,6 +36,7 @@
 
 [data-look=hills] .pages { font-size: min(calc(15 * var(--px)), var(--row) / 2); margin-top: calc(var(--row) * (.6 + .8 * max(0, 4 - var(--rows)))); }
 [data-look=hills] :where(.days) .day [data-words] { display: none; } /* The drawing has the names. */
+[data-look=hills] :where(.days) .day:focus-visible { box-shadow: inset 0 0 0 5px rgb(14 32 74 / .6); } /* On the light hills too */
 [data-look=hills] .days .picture { padding-bottom: calc(4px + var(--row) * .6); background: var(--ground); } /* The hours stand below the days. */
 
 [data-look=bloom] .leaf { padding: 0 6px; grid-template-columns: repeat(7, minmax(0, 1fr)); } /* A flower at the edge needs those 6 px. */
@@ -45,6 +46,8 @@
 [data-look=bloom] .leaf > :is(.day, .none) { position: relative; display: grid; place-items: center; font-weight: 600; font-size: min(calc(14 * var(--px)), 5.2cqi); line-height: 1; letter-spacing: -.02em; }
 [data-look=bloom] :where(.days) .day[aria-pressed=true] { font-weight: 800; color: var(--sheet); transition: color .2s; }
 [data-look=bloom] :where(.days) .day.bare:not([aria-pressed=true]) { font-weight: 500; }
+[data-look=bloom] :where(.days) .day:focus-visible { outline-color: var(--ink); }
+[data-look=bloom][data-time=night] :where(.days) .day:focus-visible { box-shadow: inset 0 0 0 6px var(--ground); } /* The petals have the ring's colour. */
 [data-look=bloom] .leaf small { font-size: .93em; }
 [data-look=bloom] :where(.days) .none { color: var(--soft); font-weight: 400; }
 [data-look=bloom][data-time=day] .days { --soft: #5a5048; }
@@ -153,7 +156,7 @@
 [data-look][data-amber=red][data-time=night] .days { --band: #1c0000; }
 .log .slept :is(time, small) { color: color-mix(in oklab, var(--sheet-ink) 78%, var(--band)); }
 [data-amber=red][data-time=night] .log .slept :is(time, small) { color: var(--red); }
-[data-look=blocks]:not([data-time=night]) .log .slept :is(time, b, small, .icon) { color: var(--naps-ink); }
+[data-look=blocks]:not([data-time=night]) .log .slept :is(button, time, b, small, .icon) { color: var(--naps-ink); }
 
 [data-look=bloom] .sums .fed::before { width: 11px; height: 17px; border-radius: 0; vertical-align: -.17em; clip-path: path('M5.5 17C2.4 13.4-.2 9 .3 5.1.7 1.6 2.9 0 5.5 0S10.3 1.6 10.7 5.1C11.2 9 8.6 13.4 5.5 17Z'); }
 [data-look=bloom] :where(.days) .about > .strip { height: 42px; }
@@ -165,7 +168,6 @@
 @media (forced-colors: active) {
   .days canvas { visibility: hidden; }
   [data-look=hills] :where(.days) .day [data-words] { padding-left: 14px; display: grid; align-items: center; }
-  .days .day[aria-pressed=true] { border: 3px solid Highlight; }
 }
 
 /* On a phone that lies on its side, the picked day stands beside the picture. */
@@ -187,7 +189,7 @@
 .find { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 24px; background: var(--line); }
 .find .icon { flex: none; color: var(--sheet-soft); }
 .find input { flex: 1; min-width: 0; text-overflow: ellipsis; align-self: stretch; font-size: max(16px, calc(17 * var(--px))); appearance: none; outline: none; }
-.find:focus-within { outline: 2.5px solid var(--chief); }
+.find:focus-within { outline: 3px solid currentColor; outline-offset: -3px; }
 .find ::-webkit-search-cancel-button { display: none; }
 .find ::placeholder { color: var(--sheet-soft); opacity: 1; font-size: min(1em, 4.7vw); } /* All of it is there on the smallest phone too. */
 .search .chips { order: 1; flex: 0 0 calc(100% + 26px); margin: 4px -12px 0 -14px; padding: 0 30px 10px 14px; mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); flex-wrap: nowrap; justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }

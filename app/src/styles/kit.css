@@ -27,7 +27,6 @@ legend { padding: 0; }
 .choice { position: relative; } /* Or the hidden inputs below would make the whole dialog scroll. */
 .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .choice label { cursor: pointer; }
-.choice:has(input:focus-visible) label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .choice .row > .icon { color: var(--sheet-ink); opacity: 0; }
 .choice .row:has(:checked) > .icon { opacity: 1; }
 .choice .chips { justify-content: flex-start; }
@@ -37,7 +36,7 @@ legend { padding: 0; }
 .field :is(input, textarea) { display: block; width: 100%; min-height: 54px; padding: 15px 16px; border-radius: 19px; background: var(--line); font-weight: 500; font-size: max(16px, calc(17 * var(--px))); line-height: calc(24 * var(--px)); letter-spacing: -.1px; appearance: none; }
 .field textarea { min-height: 104px; resize: none; field-sizing: content; }
 .field ::placeholder { color: var(--sheet-soft); opacity: .8; }
-.field :is(input, textarea):focus { outline: 2.5px solid var(--chief); outline-offset: 0; }
+.field :is(input, textarea):focus { outline-offset: -3px; }
 .field input[type=date]::-webkit-date-and-time-value { text-align: left; }
 :is([data-time=evening], [data-time=night]) .field input[type=date] { color-scheme: dark; }
 [data-time=night] input::-webkit-calendar-picker-indicator { filter: brightness(.6) sepia(1) saturate(3); } /* Chrome draws it white. */
@@ -63,6 +62,7 @@ legend { padding: 0; }
 
 /* How bright. `--far` is how far along it is, from 0 to 1. Its colour is `--light`, or `--lit` and `--knob` if they're set. */
 .dimmer { appearance: none; display: block; width: 100%; height: 48px; margin: 4px 0 0; background: none; cursor: pointer; --track: linear-gradient(90deg, var(--lit, var(--light)) calc(17px + (100% - 34px) * var(--far)), var(--line) 0); }
+.dimmer:focus-visible { outline-offset: 1px; border-radius: 24px; }
 .dimmer::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: var(--track); }
 .dimmer::-moz-range-track { height: 14px; border-radius: 7px; background: var(--track); }
 .dimmer::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 50%; background: var(--knob, #fff5ea); box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
@@ -101,9 +101,7 @@ button[aria-busy=true] { opacity: .55; transition: opacity .25s .1s; }
 .ofwhom small { font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); }
 .ofwhom input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ofwhom label:has(:checked) { background: var(--whose-on, var(--chief)); color: var(--whose-on-ink, var(--chief-ink)); }
-.ofwhom label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .ofwhom + .gave { margin: -4px 10px 14px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.ofwhom + .gave:empty { position: absolute; margin: 0; }
 
 /* A name beside something that has to stay where it is */
 .fits { display: block; container-type: inline-size; min-width: 0; }

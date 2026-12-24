@@ -72,7 +72,8 @@ export function Days() {
   const Picture = pictures[look.value]
   return (
     <section class="place days" aria-label={pageName} ref={box}>
-      <div class="picture" key={look.value}>
+      {/* The picked day may have slid over what a key leads to. */}
+      <div class="picture" key={look.value} onKeyUp={(e) => { if (e.key === 'Tab') box.current!.scrollTop = 0 }}>
         <header>
           <Month />
           <button aria-label={earlier} disabled={page.value >= pages.value - 1} onClick={() => turn(1)}><Icon name="earlier" /></button>

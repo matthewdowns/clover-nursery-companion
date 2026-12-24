@@ -36,7 +36,7 @@
 .slot { flex: none; height: var(--slot); margin: 0 var(--edge); position: relative; z-index: 4; display: grid; grid-auto-rows: max-content; align-content: end; container: slot / inline-size; }
 .receipt { min-width: 0; min-height: var(--slot); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 6px; padding: 2px 6px 2px 14px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
 .receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 4px; }
-.receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
+.receipt .about { align-self: stretch; box-sizing: content-box; background: none; margin: 0 -6px 0 -2px; padding: 0 6px; text-align: left; } /* The words have as much room as without the button. */
 .receipt b, .receipt small { display: block; text-wrap: balance; }
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
 .receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
@@ -100,6 +100,8 @@
   .today:has(> .olders) .receipt .full { display: none; }
   .today:has(> .olders) .receipt .tiny { display: inline; }
 }
+:is(.today header button, .line):focus-visible { outline-offset: 2px; } /* Bare words have it around them. */
+.tabs button:focus-visible { outline-offset: -3px; }
 .line { min-width: 0; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 /* A third line would lie on the picture. */
 @container slot (max-width: 312px) { :is([data-look=hills], [data-look=bloom]) .line.long { font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); } }
@@ -109,6 +111,9 @@
 .dock { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; font-size: calc(16 * var(--px)); }
 .feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); background: var(--card); color: var(--card-ink); }
 .feed .main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 13px; text-align: left; }
+/* It's the whole pill, with the other side lying in it. */
+:root:not([data-size=large]) .feed:has(> .main:focus-visible) { outline: 3px solid currentColor; outline-offset: -5px; }
+:root:not([data-size=large]) .feed > .main:focus-visible { outline: none; }
 .disc { flex: none; width: var(--round); height: var(--round); border-radius: 50%; display: grid; place-items: center; background: var(--disc); color: var(--disc-ink); }
 [data-side]::before { content: attr(data-side); }
 .disc i { width: 34%; height: 34%; border-radius: 22%; background: currentColor; }

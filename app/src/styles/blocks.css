@@ -67,7 +67,9 @@
 :is(.nap, .diaper, .thing) .digits { margin: 8px 7px 14px; }
 .digits { position: relative; flex: 1; min-height: 0; min-width: 0; }
 .digits .opens { inset: -34px -14px -10px; z-index: 1; }
+.digits .opens:focus-visible { top: calc(-44 * var(--px)); }
 .fed > .opens { position: static; grid-area: look; margin-bottom: 42px; }
+.fed > .opens:focus-visible { margin-bottom: 28px; }
 .digits p { color: var(--number, var(--front)); transition: color var(--fade); position: absolute; left: 0; bottom: 0; display: flex; align-items: last baseline; font-weight: 700; font-stretch: 84%; font-size: var(--size, 100px); line-height: .74; letter-spacing: -.006em; white-space: nowrap; }
 .digits p span { display: flex; align-items: last baseline; }
 .digits .model { visibility: hidden; font-size: 100px; }

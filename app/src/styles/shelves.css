@@ -96,7 +96,7 @@
 .shelved.plain .line { padding-bottom: 12px; }
 @media (min-height: 780px) { .shelved { --slot: 90px; } }
 .receipt.fixable { overflow: clip; gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
-.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0; white-space: normal; }
+.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0 -6px; white-space: normal; }
 .fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
 .fixable .about b { display: inline; }
 /* One line of words where it can be, and always one row of buttons */
