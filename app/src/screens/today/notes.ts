@@ -92,10 +92,10 @@ export function rememberNotes() {
     const one = news.value
     if (!one || receipt.value) return
     batch(() => {
-      const { day, shown } = told.peek()
+      const { day, shown, named } = told.peek()
       const before = day === today.value ? shown : []
       if (isCounted(one) && !before.includes(one.id)) remember({ day: today.value, shown: [...before, one.id] })
-      if (one.is === 'slept' && one.by) remember({ named: one.to })
+      if (one.is === 'slept' && one.by && named !== one.to) remember({ named: one.to }) // Once, or it would go round for ever.
     })
     if (one.is === 'slept') void askRoom(one)
   })

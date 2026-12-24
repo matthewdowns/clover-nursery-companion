@@ -1,0 +1,31 @@
+// The signature moments in docs/v2/app.md, tried on the demo page
+import assert from 'node:assert/strict'
+import { describe, test } from 'node:test'
+import type { Page } from 'playwright-core'
+import type { Demo } from '../../demo/open.ts'
+import { demo, visit } from './demo.ts'
+
+const phone = { width: 390, height: 844 }
+const at = (words: string) => Date.parse(`${words}-06:00`) / 1000
+// This phone was last used at `last`.
+async function open(page: Page, now: string, last: string) {
+  page.setDefaultTimeout(5000)
+  await page.addInitScript((last) => { window.demo = { kept: { 'clover.visit': { from: 0, at: last, last, dark: true }, 'clover.quiet': { from: 1320, to: 390 } } } }, at(last))
+  await page.goto(`${demo}?at=${now}`)
+  await page.waitForSelector('.page.today')
+  await page.evaluate(() => (window.demo as Demo).ready)
+}
+
+describe('Moments', { concurrency: 4 }, () => {
+  test('after a night that was all Ash’s, the note says so, and the phone goes on as always', () => visit(phone, async (page) => {
+    await open(page, '2026-12-22T07:10', '2026-12-21T22:40')
+    await page.evaluate(async (evening) => {
+      const { clover } = window.demo as Demo
+      for (const { entry } of [...clover.entries.value.values()]) if ((entry.at > evening && entry.by === 1) || entry.kind === 'note') await clover.remove(entry.id)
+    }, at('2026-12-21T21:45'))
+    await page.getByText(/^Ash had this one\. /).waitFor()
+    await page.getByRole('button', { name: 'Wet', exact: true }).tap()
+    await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
+    assert.equal(await page.evaluate(() => (window.demo as Demo).clover.state.value.link), 'live')
+  }))
+})
