@@ -248,9 +248,9 @@ test('each entry is a line that a spreadsheet can add up', () => {
 })
 
 test('nothing anybody typed becomes a formula', () => {
-  for (const note of ['=HYPERLINK("http://example.com")', '+1', '-2 hours', '@now', '\tcold']) {
+  for (const note of ['=HYPERLINK("http://example.com")', '+1', '-2 hours', '@now', '\tcold', ' =1+1', '\n=1+1', '\u3000＝1+1', '＠now']) {
     const [, line] = lines(tableOf([entry('note', now, {}, { note })], names, now, uk))
-    assert.ok(line!.includes(note.includes('"') ? `"'${note.replaceAll('"', '""')}"` : `,'${note},`), line)
+    assert.ok(line!.includes(/["\n]/.test(note) ? `"'${note.replaceAll('"', '""')}"` : `,'${note},`), line)
   }
 })
 
