@@ -783,22 +783,23 @@ With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms
 
 ## Design
 
-The look of everything is a set of CSS variables: one set for each look by day, and one for each at night. The style sheet is the source of the exact values. This page says why they are what they are.
+The look of everything is a set of CSS variables: for each look one set by day, one in the evening and one at night. The style sheet is the source of the exact values. This page says why they are what they are.
 
 ### Type
 
 | | Hills | Bloom | Blocks |
 | --- | --- | --- | --- |
-| **The time** | Instrument Serif, 58 to 84 px | Rounded, semibold, 46 to 62 px | Bricolage Grotesque, bold, as large as fits |
-| **Titles** | Instrument Serif, 48 px | Rounded, 30 px | Bricolage Grotesque, 44 px |
+| **The time** | Instrument Serif, 62 to 84 px | Rounded, semibold, 46 to 62 px, and less in a smaller dial | Bricolage Grotesque, bold, as large as fits |
+| **Titles** | Instrument Serif, 36 px | Rounded, bold, 27 px | Bricolage Grotesque, bold, 42 px |
 | **Everything else** | The phone's own font | Rounded | Bricolage Grotesque |
 
 | Role | Size / line |
 | --- | --- |
-| Names of buttons | 19 / 24 |
+| Names of the main buttons | 19 / 24 |
+| Names of the others, and lists | 16 / 20 and 17 / 22 |
 | Body | 17 / 24 |
 | Labels, time since | 15 / 20 |
-| Smallest allowed | 13 / 18, never for facts |
+| Smallest allowed | 13 / 15: the tabs, hours, units, and more on small phones |
 
 - "Rounded" is `ui-rounded` on Apple phones and Nunito on others.
 - The fonts come from Clover, never from a font service. Each is cut down to Latin letters with accents and ships with its OFL licence. A phone loads only the font its look needs.
@@ -817,12 +818,12 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 | **Changed** | `#55968d` | `#7f9f76` | `#58a96a` | `#b56c31` |
 
 - **Contrast:** at least 4.5:1 for text and 3:1 for marks, edges and the large time. The sky behind the words changes all day, so a test reads the pixels under every word at each half hour.
-- **Night:** at most 5 % of the light a white page would give, averaged over the screen. Hills and Bloom are at 2 %.
-- `problem` is only for Clover's own faults and entries not saved, never for the baby, the room or a parent. It always has an icon too.
+- **Night:** at most 6 % of the light a white page would give, averaged over the screen. Today is at 2 % in Hills and Bloom, and at 5 % in Blocks.
+- There's no colour for a problem. Clover's own faults and entries not saved have a warning sign beside the words, never the baby, the room or a parent.
 - A deep red night uses `color(display-p3 1 0 0)`, with `#FF0000` as the fallback.
 - **The colours are set before the first paint,** so there's never a white flash.
 
-**Flower colours** (day / evening) are for each parent's own small flower and the real one on the wall. Two parents can't pick the same shape and colour. Each needs a matching LED colour, tuned by eye on the real flowers.
+**Flower colours** (day / evening) are for each parent's own small flower and the real one on the wall. Two parents can't pick the same shape and colour. Each has an LED colour to match, still to be tuned by eye on the real flowers.
 
 | Marigold | Peony | Iris | Cornflower | Buttercup | Sage |
 | --- | --- | --- | --- | --- | --- |
@@ -830,20 +831,20 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 
 ### Shape and space
 
-- Steps of 4, 8, 12, 16, 24, 32 and 48 px. Words keep 24 px from the edge of the screen, and buttons 5 to 14 px.
-- Corners are 25 to 34 px, and fully round on the feed button. Only Bloom has soft shadows, and none at night.
-- Targets are at least 56 px in logging, 70 px at night and 44 px elsewhere. The quick fixes in the receipt are 44 px.
+- Most things stand 8 or 12 px apart. Words keep 20 to 24 px from the edge of the screen, and buttons 5 to 14 px.
+- Cards and sheets have corners of 28 to 34 px, and what's in them has smaller ones. The main buttons are fully round. Only Bloom has soft shadows, and none at night.
+- Targets are at least 56 px in logging and 44 px elsewhere. At night they're 70 px (66 px for digits), on phones with room for it. The quick fixes in the receipt are 44 px, and 52 px at night.
 - **Two quick taps do what one does.** A sheet that has just opened takes none for 0.4 seconds, so the second one never hits what has just come under the finger. Where a sheet has just closed, the place of the last tap rests as long. A button that turns into its opposite makes its page rest as long (`rest` in `ui/press.ts`).
 - At 390×664, the whole dock is visible with 130 % text. With 200 % text the feed buttons are, and the page scrolls to the others. The narrowest width supported is 320 px.
-- One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it.
+- One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it. The few that stand alone, such as the cross, the arrows and the moon in More, have a name for screen readers.
 
 ### Motion
 
-- Feedback starts within 100 ms, and logging motion ends within 250 ms, apart from the picture settling.
+- Feedback starts within 100 ms, and logging motion ends within 400 ms, apart from the picture settling.
 - **A picture moves only when something has changed, and then rests.** The one exception is the light or petal of a running feed, which breathes slowly by day. Nothing moves by itself at night.
-- Sheets follow the finger. Places change with a short cross-fade.
+- Sheets follow the finger. Places change at once.
 - View Transitions only for changing the look, with `::view-transition { pointer-events: none }`.
-- No sound. Android phones may give a 10 ms buzz on a save by day.
+- No sound. Android phones give a buzz of 8 ms on a save by day.
 
 ## Words
 
@@ -880,7 +881,7 @@ All text sits in one file, ready for translation. v2.0 is in English.
 
 WCAG 2.2 AA is the least the app must reach.
 
-- The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs.
+- The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs. In Blocks the slot comes after the buttons, as it does on the screen.
 - A button is called what stands on it, "Feed, left side", so that voice control finds it too. The sentence above it has said when the last feed was.
 - A save is announced once, politely: "Diaper saved, 3:42 am." Timers aren't read out as they tick.
 - Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list.
