@@ -114,7 +114,7 @@ export function helplines(country: Country): readonly Line[] {
     return [
       { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Call or text, free, 24/7', from: us.depression },
       { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Call or text, free, 24/7', from: us.lifeline },
-      { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Call, or text “Help”, 8 am to 11 pm Eastern', from: us.psi },
+      { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Call, or text “Help”, 8 am to 11\u00a0pm\u00a0Eastern', from: us.psi },
     ]
   }
   if (country === 'GB') {
