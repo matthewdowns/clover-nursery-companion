@@ -5,12 +5,14 @@ import type { Page } from 'playwright-core'
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
-// What sticks out sideways, words that are cut off, what's too small to read or to touch, what lies in the margins that a phone keeps
+// What sticks out sideways, words and buttons that are cut off, what's too small to read or to touch, what lies in the margins that a phone keeps
 // for its camera and its round corners, and digits on a phone on its side that don't leave everything else in sight
-export const misfits = (page: Page, within = '.app') => page.evaluate((within) => {
+export const misfits = (page: Page, within = '.app') => page.evaluate(async (within) => {
   const found = new Set<string>()
-  // A page that has just opened takes no taps yet, and below it's asked what a finger would touch.
-  for (const one of document.getAnimations()) if (one instanceof CSSAnimation && one.animationName === 'rest') one.finish()
+  // A page that has just opened takes no taps yet, and a sheet still comes up. Below it's asked what's in sight, and what a finger would touch.
+  const moves = document.getAnimations().filter((one) => one instanceof CSSAnimation && /^(rest|lift)$/.test(one.animationName))
+  for (const one of moves) one.finish()
+  if (moves.length) await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))) // A photo may be next.
   const kept = (side: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--${side}`)) || 0
   const margins = ([
     ['left', 0, 0, kept('left'), innerHeight], ['right', innerWidth - kept('right'), 0, innerWidth, innerHeight],
@@ -18,6 +20,16 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
   ] as const).filter(([, left, top, right, bottom]) => right > left && bottom > top)
   const goesOn = (el: Element | null, up: boolean): boolean => !!el && ((/auto|scroll/.test(getComputedStyle(el).overflowY)
     && (up ? el.scrollTop : el.scrollHeight - el.clientHeight - el.scrollTop) > 4) || goesOn(el.parentElement, up))
+  // What a box cuts off at its top or bottom, nobody can scroll to. A dialog lies on top of the page, and nothing around it cuts it.
+  const cuts = (el: Element, top: number, bottom: number) => {
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      const { overflowY } = getComputedStyle(up), edge = up.getBoundingClientRect()
+      if (/auto|scroll/.test(overflowY)) return false
+      if (overflowY !== 'visible' && (bottom > edge.bottom || top < edge.top)) return true
+      if (up instanceof HTMLDialogElement) return false
+    }
+    return false
+  }
   for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
@@ -32,6 +44,9 @@ export const misfits = (page: Page, within = '.app') => page.evaluate((within) =
     // Pictures and colours may go into the margins, and the paper of a letter too. What scrolls passes through them.
     const range = document.createRange()
     range.selectNodeContents(el)
+    // The letters themselves take about the middle half of a line.
+    const lines = taps ? [{ top: box.top + 2, bottom: box.bottom - 2 }] : says ? [...range.getClientRects()].map(({ top, bottom, height }) => ({ top: top + height / 4, bottom: bottom - height / 4 })) : []
+    if (style.opacity !== '0' && !el.closest('[inert], .leaving') && lines.some(({ top, bottom }) => cuts(el, top, bottom))) found.add(`cut by its box: ${words || el.ariaLabel || el.textContent.slice(0, 40) || el.id}`)
     for (const [side, left, top, right, bottom] of el.matches('textarea') ? [] : margins) for (const one of taps ? [box] : says ? range.getClientRects() : []) {
       const [x, y, to, end] = [Math.max(one.left, left), Math.max(one.top, top), Math.min(one.right, right), Math.min(one.bottom, bottom)]
       if (to - x < 1 || end - y < 1 || (side === 'left' || side === 'right' ? strip : goesOn(el, side === 'top'))) continue

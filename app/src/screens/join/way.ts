@@ -1,6 +1,7 @@
 // The way through the questions. Each one is a step in the phone's history, so its own Back goes to the one before.
 import { signal } from '@preact/signals'
 import { useLayoutEffect } from 'preact/hooks'
+import { back } from '../../ui/route.ts'
 
 interface Mark {
   step?: string
@@ -25,7 +26,7 @@ export const justCame = () => performance.now() - since < 350
 
 // `before` is where to go if the page was opened right here.
 export function goBack(before: string) {
-  if (mark().nth) return history.back()
+  if (mark().nth) return back()
   put(before, 0, false)
   show(before)
 }

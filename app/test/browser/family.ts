@@ -52,11 +52,14 @@ export async function kept(api: Api, ...kinds: Entry['kind'][]) {
   return entries.filter((one) => kinds.includes(one.kind) && !one.removed).sort((a, b) => b.at - a.at)
 }
 
+// The sheets come after Today. A phone that leaves the house or the page before that has none yet.
+const whole = ({ page }: Handset) => page.waitForFunction(() => performance.getEntriesByType('resource').some(({ name }) => /\/a\/rest-/.test(name)))
+
 export async function family({ board, phone }: Kit, look: LookName = 'hills', shape?: Parameters<Kit['phone']>[0]) {
   const robin = await phone(shape)
   const ash = await phone(shape)
   await tellTime(board)
-  await Promise.all([robin, ash].map((one) => one.page.goto(home)))
+  await Promise.all([robin, ash].map((one) => one.page.goto(home).then(() => whole(one))))
   const [first, second] = [apiOf(robin.page), apiOf(ash.page)]
   await first.joinWithCode(await board.code(), 'Robin’s phone')
   await first.clock(undefined, zone)
@@ -78,8 +81,7 @@ export async function family({ board, phone }: Kit, look: LookName = 'hills', sh
     await one.page.evaluate((look) => localStorage.setItem('clover.choices', JSON.stringify({ look })), look)
     await one.page.goto(home)
     await sees(one, /2 h 1\d min ago/)
-    // The sheets come after Today. A phone that leaves the house before that has none yet.
-    await one.page.waitForFunction(() => performance.getEntriesByType('resource').some(({ name }) => /\/a\/rest-/.test(name)))
+    await whole(one)
   }))
   return { robin, ash, api: first, ashApi: second }
 }

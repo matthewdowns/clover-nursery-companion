@@ -194,6 +194,17 @@ describe('Settings', { concurrency: 4 }, () => {
       assert.deepEqual(await chosen(`entry/${wet}`, 'Wet', 1, apart), ['Wet'])
     }
   }))
+  // A step too many leads out of the app.
+  test('two quick taps on Close or on Today go back one step', () => visit(phone, async (page) => {
+    await open(page, '')
+    for (const [there, name] of [['More', 'Close'], ['Days', 'Today'], ['More', 'Close']] as const) {
+      await page.getByRole('button', { name: there, exact: true }).click()
+      await page.waitForTimeout(600)
+      await page.getByRole('button', { name, exact: true }).last().click({ clickCount: 2 })
+      await page.waitForTimeout(600)
+      assert.deepEqual(await page.evaluate(() => [location.hash, !!document.querySelector('.app')?.textContent, document.querySelectorAll('dialog[open]').length]), ['#/', true, 0], `${name} after ${there}`)
+    }
+  }))
   test('quick taps on an arrow go as many days', () => visit(phone, async (page) => {
     await open(page, 'keep/2026-12-19')
     await taps(page, 'The day before', 3)
