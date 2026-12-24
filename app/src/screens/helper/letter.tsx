@@ -13,11 +13,11 @@ import { tied } from '../../words/days.ts'
 import { sleepCard } from '../../words/health.ts'
 import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
-import { clockTime, dayOf, when } from '../../words/time.ts'
+import { when } from '../../words/time.ts'
 import { From } from '../care/told.tsx'
 import { sentencesOf } from '../days/find.ts'
 import { callable, contacts } from './calls.tsx'
-import { dropCalls, keepCalls } from './late.ts'
+import { keepCalls } from './late.ts'
 import { mine } from './mine.ts'
 
 function HowTo() {
@@ -52,9 +52,7 @@ function Numbers() {
   const calls = [...first.map(({ words, phone }) => ({ words, phone, chief: true })), ...care.map(({ words, phone }) => ({ words, phone }))]
   const told = Boolean(clover.single('contacts'))
   useEffect(() => {
-    if (!ends) return dropCalls()
-    const [on, at] = [dayOf(ends, local.value), clockTime(ends, local.value)]
-    keepCalls({ ends, on, at, name: nameOf(me.value), parents: parents.flatMap((one) => one.name || []), calls }, told)
+    keepCalls({ ends: ends ?? null, name: nameOf(me.value), parents: parents.flatMap((one) => one.name || []), calls }, told)
   }, [ends, me.value, told, JSON.stringify(calls)])
   return (
     <section class="numbers">
@@ -83,7 +81,7 @@ function Medicine() {
   }, [link, is?.seq])
   const own = entries.value.filter((one) => one.kind === 'medicine' && now.value - one.at < 86400)
   // One of their own that isn't here anymore was taken back.
-  const doses = [...own, ...heard.filter((one) => one.by !== me.value && !own.some(({ id }) => id === one.id))].sort((a, b) => b.at - a.at)
+  const doses = [...own, ...heard.filter((one) => one.by !== me.value && now.value - one.at < 86400 && !own.some(({ id }) => id === one.id))].sort((a, b) => b.at - a.at)
   return (
     <section class="doses">
       <h2>{helper.medicine}</h2>

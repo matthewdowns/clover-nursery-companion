@@ -4,7 +4,7 @@ import { childrenOf, isFeed, partsBetween, type Entry, type Outcome, type Receip
 import { nameOfChild, numberInView, several, shelves, twoRows } from '../../children.ts'
 import { canJoin } from '../../day/children.ts'
 import { during, endOf, isFamilys, lastOf, type Log } from '../../day/log.ts'
-import { clover, local, logFor, me, now } from '../../state.ts'
+import { canChange, clover, local, logFor, me, now } from '../../state.ts'
 import { together } from '../../words/children.ts'
 import { receiptSay, type Did } from '../../words/receipt.ts'
 import { others } from '../us/who.ts'
@@ -107,13 +107,15 @@ export function wordsFor(number: number, beside = false) {
   const [too, log] = [tooFor(number), logFor(number)]
   const save = clover.entries.value.get(one.id)?.save
   const item = entry.kind === 'custom' ? clover.entries.value.get(entry.d.what ?? '')?.entry : undefined
-  return receiptSay({
+  const words = receiptSay({
     did: one.did, entry, removed: one.removed, asleep: !!sleepOver(entry, log), steps: one.steps?.map(({ what }) => what) ?? [], last: lastLike(entry), earliest: earliestOf(entry, log),
     ...(!one.removed && !one.steps?.length && partsBetween(one.undo.after, entry).length ? { changed: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(others.value.map((one) => one.name)) } : {}),
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 && !twoRows.value } : {}),
     ...(too ? { too: nameOfChild(too) } : {}),
   }, local.value, now.value)
+  // A helper may stop what a parent started, and no more.
+  return canChange(entry) ? words : { ...words, fixes: words.fixes.filter(({ act }) => act === 'goOn' || act === 'undo') }
 }
 export const receiptWords = computed(() => wordsFor(numberInSlot.value))
 

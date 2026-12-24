@@ -8,6 +8,7 @@ import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { logOf } from '../../src/day/log.ts'
 import { random } from '../../src/look/day.ts'
+import { over } from '../../src/words/join.ts'
 import { about, callWords, cardsFor, closing, doseWords, factsOf, helper, inOwn, notesFrom, openUntil, saveWords, tellsSleep, type Fact } from '../../src/words/helper.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
@@ -134,6 +135,13 @@ test('a dose says what, how long ago and when, or that nobody is sure', () => {
   assert.deepEqual(doseWords(dose(), now, us), { what: 'Infant acetaminophen, 2.5 ml', when: '3 h 10 min ago, at 11:50 am' })
   assert.equal(doseWords(dose({ timeQuality: 'unknown' }), now, us).when, 'Time unknown')
   assert.equal(doseWords(entry('medicine', now, {}), now, us).what, 'Medicine')
+  assert.match(doseWords(entry('medicine', now - day - minute, {}), now, us).when, /^Mon\s2:59\spm$/) // Never "Just now"
+})
+
+test('when a helper\u2019s time was over, with the day only if it was another one', () => {
+  assert.equal(over(now - 60 * minute, now, us), 'Your access to Clover ended at 2:00 pm')
+  assert.match(over(now - 3 * day, now, us), /^Your access to Clover ended on \w+ \d+ at 3:00 pm$/)
+  for (const ends of [null, undefined, now + day]) assert.equal(over(ends, now, us), 'Your access to Clover has ended')
 })
 
 test('the page says when access ends in its last half hour', () => {

@@ -247,6 +247,31 @@ describe('what was just logged', { concurrency: 6 }, () => {
     }))
   }
 
+  for (const state of ['helper', 'twinshelper']) {
+    test(`a helper who ends a parent\u2019s sleep is offered only what Clover would save, ${state}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+      page.setDefaultTimeout(6000 * patience)
+      await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
+      await page.locator('.app > *').first().waitFor()
+      await page.evaluate(() => {
+        const { ash, clover } = window.demo as unknown as Demo
+        return ash.log({ kind: 'sleep', at: clover.now() - 1800, running: true, d: {} })
+      })
+      const said = page.locator('.took, .receipt').first()
+      const buttons = () => said.getByRole('button').evaluateAll((all) => all.map((one) => (one as HTMLElement).innerText.replaceAll('\u00a0', ' ').trim()))
+      await page.getByRole('button', { name: /End sleep$/i }).first().click()
+      await said.getByText(/^Slept 30/).waitFor()
+      assert.deepEqual(await buttons(), ['Resume sleep'])
+      await page.waitForTimeout(400)
+      await said.getByRole('button', { name: 'Resume sleep' }).click()
+      await page.getByRole('button', { name: /End sleep$/i }).first().waitFor()
+      // That one is their own.
+      await page.waitForTimeout(400)
+      await page.getByRole('button', { name: /End sleep$/i }).first().click()
+      await said.getByText(/^Slept/).waitFor()
+      assert.ok((await buttons()).length > 1, (await buttons()).join())
+    }))
+  }
+
   for (const look of tested) {
     test(`everything that runs says for how long, and has its own End, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
       await page.goto(`${demo}?state=usual&at=2026-12-22T14:20`)

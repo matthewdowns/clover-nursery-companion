@@ -429,7 +429,7 @@ def others(clover, token):
     assert status == 200 and re.fullmatch(r"\d{8}", made["code"]), made
     status, fields, reply = clover.ask("POST", join, body={"code": made["code"]})
     assert status == 200 and reply["role"] == "helper", reply
-    helper = cookie(fields)
+    helper, jo = cookie(fields), reply["phone"]
     clover.refused(403, "not_allowed", "GET", "/api/v2/entries", helper)
     clover.refused(403, "not_allowed", "GET", "/api/v2/access", helper)
     clover.refused(403, "not_allowed", "POST", "/api/v2/restore", helper, {"entries": []})
@@ -448,6 +448,13 @@ def others(clover, token):
     assert status == 200 and reply["results"][0]["result"] == "saved", reply
     before = theirs.until(f'data: {{"seq":{reply["seq"]}}}')
     assert not any(event in before for event in ("settings", "access", "lights")), before
+    # Of its own access it does. What it may do can change while its page is open.
+    assert clover.ask("POST", "/api/v2/access/change", second, {"phone": jo, "may": ["bottle", "lights"]})[0] == 200
+    theirs.until("event: access")
+    assert clover.ask("POST", join, body={"name": "Sam’s phone"})[2]["waiting"]
+    assert clover.ask("POST", "/api/v2/lights", second, {"scene": "off"})[0] == 200
+    before = theirs.until("event: lights")
+    assert "event: access" not in before, before
 
     # Once it's removed, its stream ends and its token is worth nothing.
     assert clover.ask("POST", "/api/v2/access/remove", parent, {"phone": made["phone"]})[0] == 200

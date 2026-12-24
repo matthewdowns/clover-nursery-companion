@@ -7,11 +7,10 @@ import { clover, local, nameOf, people } from '../../state.ts'
 import { Flower, Icon } from '../../ui/icons.tsx'
 import { dial } from '../../ui/kit.tsx'
 import * as words from '../../words/join.ts'
-import { dayOf } from '../../words/time.ts'
 import { Steps } from '../data/button.tsx'
 import { dropCalls, lateCalls, type Call } from '../helper/late.ts'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
-import { asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
+import { askAgain, asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
 import { answers, most, Picture, waits } from './picture.tsx'
 import type { Stop } from './rules.ts'
 import { newPerson } from './save.ts'
@@ -73,7 +72,7 @@ const ToCall = ({ calls }: { calls: readonly Call[] }) => calls.length ? (
 
 function Asked() {
   const { phrase, name } = asked.value!
-  const [late] = useState(() => (clover.state.value.access === 'ended' ? lateCalls(clover.now()) : undefined))
+  const [late] = useState(() => (clover.state.value.access === 'ended' ? lateCalls(clover.now(), clover.state.value.you?.ends) : undefined))
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     let over = false
@@ -119,7 +118,8 @@ function Gone({ ended }: { ended: boolean }) {
     if (kept) void clover.copyBackup().then((one) => { if (one) setCopy({ url: (url = URL.createObjectURL(one.file)), name: one.name }) })
     return () => { if (url) URL.revokeObjectURL(url) }
   }, [kept > 0])
-  const [late] = useState(() => (ended ? lateCalls(clover.now()) : dropCalls()))
+  const { ends } = clover.state.value.you ?? {}
+  const [late] = useState(() => (ended ? lateCalls(clover.now(), ends) : dropCalls()))
   // A parent can add time on their own phone, and then it goes on here.
   useEffect(() => {
     if (!ended) return
@@ -129,7 +129,7 @@ function Gone({ ended }: { ended: boolean }) {
   const ask = () => (late?.name ? void askToJoin(late.name) : goTo('who'))
   return (
     <Ask
-      title={ended ? words.over(late, dayOf(clover.now(), local.value)) : words.offClover} why={ended ? words.overMore(late?.parents) : words.offMore}
+      title={ended ? words.over(ends, clover.now(), local.value) : words.offClover} why={ended ? words.overMore(late?.parents) : words.offMore}
       answers={
         <>
           <ToCall calls={late?.calls ?? []} />
@@ -138,7 +138,7 @@ function Gone({ ended }: { ended: boolean }) {
         </>
       }
     >
-      {kept > 0 && <p class="aside">{words.stillHolds(kept)}</p>}
+      {kept > 0 && <p class="aside">{words.stillHolds(kept, ended, !!copy)}</p>}
     </Ask>
   )
 }
@@ -203,9 +203,8 @@ export function Join({ onLeave }: { onLeave?: () => void }) {
   const back = page === 'stopped' ? goOn : (page === 'which' ? step.value === 'else' : page === at && at !== first) ? () => goBack(first) : page === at ? onLeave : undefined
   const again = () => {
     goOn()
-    if (at === 'who' && name.trim() && link?.state !== 'failed') void askToJoin(name.trim())
-    else if (at === 'code' && code.length === 8) void sendCode(code)
-    else if (link?.state === 'failed') goTo('code') // A code from a link isn't kept.
+    if (link?.state === 'failed') goTo('code') // A code from a link isn't kept.
+    else if (at === 'code') { if (code.length === 8) void sendCode(code) } else askAgain()
   }
   return (
     <main class="asking" data-step={page}>
@@ -213,7 +212,7 @@ export function Join({ onLeave }: { onLeave?: () => void }) {
       <Way.Provider value={{ back }}>
         {page === 'which' ? <Which /> : page === 'going' ? <Moment />
           : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} /> : page === 'nocode' ? <NoCode />
-            : page === 'gone' ? <Gone ended={access === 'ended'} /> : <Who name={name} onType={setName} />}
+            : page === 'gone' ? <Gone key={access} ended={access === 'ended'} /> : <Who name={name} onType={setName} />}
       </Way.Provider>
     </main>
   )

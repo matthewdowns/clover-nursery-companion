@@ -171,6 +171,7 @@ export interface Hello {
   addresses: string[]
   you: You | null
   ended?: boolean
+  ends?: number | null // Of a helper's access that has ended
 }
 export interface LetIn {
   waiting?: undefined

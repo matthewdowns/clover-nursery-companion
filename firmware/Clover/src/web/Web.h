@@ -56,6 +56,8 @@ class Web {
     uint32_t phone = 0;
     bool parent = false;
     bool lights = false;  // It may use them
+    uint32_t may = 0;     // As it last heard, and until when
+    uint32_t ends = 0;
     bool fresh = true;  // Told nothing yet
     Hints told;
     uint32_t sentAt = 0;
@@ -81,6 +83,7 @@ class Web {
   Who caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool& bearer);
   void close(httpd_req_t* request, int fd);
   void tell(Stream& stream, const Hints& now, uint32_t ms);
+  void tellOwn(Stream& stream, const Hints& now, uint32_t ms, uint32_t utc);
   bool say(Stream& stream, const char* text, uint32_t now);
   bool isStream(int fd) const;
 

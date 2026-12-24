@@ -438,6 +438,8 @@ esp_err_t Web::live(httpd_req_t* request, const char* query, const Who& who) {
   free->phone = who.phone;
   free->parent = who.parent();
   free->lights = who.uses(mayLights);
+  free->may = who.may;
+  free->ends = who.ends;
   free->sentAt = free->roomAt = millis();
   return ESP_OK;
 }
@@ -484,6 +486,17 @@ void Web::tell(Stream& stream, const Hints& is, uint32_t now) {
   stream.fresh = false;
 }
 
+// A helper's phone hears of its own access and of nobody else's. What it may do can change while its page is open.
+void Web::tellOwn(Stream& stream, const Hints& is, uint32_t now, uint32_t utc) {
+  Access::Phone its;
+  if (stream.parent || stream.told.access == is.access || !access_.find(stream.phone, utc, its)) return;
+  if (its.grant.may == stream.may && its.grant.ends == stream.ends) return;
+  stream.may = its.grant.may;
+  stream.ends = its.grant.ends;
+  stream.lights = its.grant.may & mayLights;
+  stream.finished = !say(stream, "event: access\ndata: {}\n\n", now);
+}
+
 void Web::tick(uint32_t now, const char* address) {
   if (strcmp(address_, address) != 0) {
     std::lock_guard<std::mutex> hold(addressLock_);
@@ -503,6 +516,7 @@ void Web::tick(uint32_t now, const char* address) {
     if (!stream.request) continue;
     // A phone that was removed, or whose time is up, hears nothing more.
     if (!stream.finished && !access_.stillIn(stream.phone, utc)) stream.finished = true;
+    if (!stream.finished) tellOwn(stream, is, now, utc);
     if (!stream.finished) tell(stream, is, now);
     if (!stream.finished && now - stream.sentAt >= pingEveryMs) stream.finished = !say(stream, ": ping\n\n", now);
     if (!stream.finished && now - stream.peekedAt >= peekEveryMs) {

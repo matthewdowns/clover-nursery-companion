@@ -242,6 +242,22 @@ void approvalTests() {
   assert(clover.post("access/refuse", "{\"request\":" + other + "}") == 200);
   assert(clover.post("access/allow", "{\"request\":" + other + ",\"person\":2}") == 404);
   assert(clover.post("join", its, nobody) == 403 && clover.says("\"refused\""));
+  // Taken back by the phone that asked, and by no other. No parent sees it then, or could still answer it.
+  const auto takeBack = [](const string& which, const string& with) {
+    return "{\"request\":" + which + ",\"secret\":\"" + with + "\",\"cancel\":true}";
+  };
+  for (const bool allowed : {false, true}) {
+    assert(clover.post("join", name, nobody) == 200);
+    const string third = clover.member("request"), key = clover.member("secret");
+    assert(clover.post("join", takeBack(third, string(32, '0')), nobody) == 404);
+    if (allowed) assert(clover.post("access/allow", "{\"request\":" + third + ",\"person\":2}") == 200);
+    // A phone that got in another way meanwhile can do it too.
+    assert(clover.post("join", takeBack(third, key), allowed ? nobody : ash) == 200 && clover.body == "{}" && !clover.token[0]);
+    assert(clover.get("access") == 200 && clover.says("\"requests\":[]"));
+    assert(clover.post("access/allow", "{\"request\":" + third + ",\"person\":2}") == 404);
+    assert(clover.post("join", Home::asked(third, key), nobody) == 404);
+    assert(clover.post("join", takeBack(third, key), nobody) == 404);
+  }
   // Four may wait at once, each with its own words, for ten minutes.
   string phrases;
   for (int i = 0; i < Access::maxRequests; ++i) {
@@ -396,7 +412,7 @@ void endingTests() {
   assert(cut.who(token.c_str(), 0, 1798039999).role == Role::Helper);  // Unless the time it had was wrong
   const Who over = clover.known(token.c_str());
   assert(over.role == Role::None && over.ended && clover.get("now", over) == 401 && clover.says("\"ended\""));
-  assert(clover.get("hello", over) == 200 && clover.says("\"you\":null,\"ended\":true"));
+  assert(clover.get("hello", over) == 200 && clover.says("\"you\":null,\"ended\":true,\"ends\":1798040000}"));
   assert(clover.get("access") == 200 && clover.says("\"ended\":true"));
   // More time, without a new code
   assert(clover.post("access/change", "{\"phone\":" + std::to_string(jo.phone) + R"(,"ends":1798080000})") == 200);

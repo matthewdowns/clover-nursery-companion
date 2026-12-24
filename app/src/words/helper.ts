@@ -93,10 +93,13 @@ export function about({ name, born, due }: Child, now: number, local: Local): st
 
 // ---- Medicine ----
 
-export const doseWords = (one: Entry, now: number, local: Local) => ({
-  what: [title(one), details(one, now, local)].filter(Boolean).join(', '),
-  when: one.timeQuality === 'unknown' ? 'Time unknown' : `${ago(since(one.at, now) ?? 0)}, at ${clockTime(one.at, local)}`,
-})
+export function doseWords(one: Entry, now: number, local: Local) {
+  const minutes = since(one.at, now)
+  return {
+    what: [title(one), details(one, now, local)].filter(Boolean).join(', '),
+    when: one.timeQuality === 'unknown' ? 'Time unknown' : minutes === undefined ? when(one.at, now, local) : `${ago(minutes)}, at ${clockTime(one.at, local)}`,
+  }
+}
 
 // With two babies, what was just logged stands beside the name: whose it is besides, and whether Clover has it
 export const forAll = (names: readonly string[], all: number) =>

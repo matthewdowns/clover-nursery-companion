@@ -200,6 +200,7 @@ Who Access::who(const char* token, uint32_t now, uint32_t utc) {
       if (!isSet(place.token) || !same(place.token, hash)) continue;
       if (over(place, utc)) {
         who.ended = true;
+        who.ends = place.grant.ends;
         continue;
       }
       who = whoOf(place);
@@ -415,6 +416,14 @@ Access::Request* Access::requestLocked(uint32_t id, uint32_t now) {
   return nullptr;
 }
 
+// For the phone that asked. Only that one has the secret.
+Access::Request* Access::requestLocked(uint32_t id, const char* secret, uint32_t now) {
+  Request* request = requestLocked(id, now);
+  if (!request || strlen(secret) != tokenDigits) return nullptr;
+  const bool same = sameBytes(reinterpret_cast<const uint8_t*>(secret), reinterpret_cast<const uint8_t*>(request->secret), tokenDigits);
+  return same ? request : nullptr;
+}
+
 Access::Outcome Access::ask(const char* name, bool hasEntries, uint32_t now, Request& out) {
   std::lock_guard<std::mutex> hold(lock_);
   if (stateLocked(hasEntries) != State::Claimed) return Outcome::Closed;
@@ -444,11 +453,8 @@ Access::Outcome Access::ask(const char* name, bool hasEntries, uint32_t now, Req
 Access::Outcome Access::collect(uint32_t id, const char* secret, uint32_t now, uint32_t utc, Token& token, Who& who) {
   std::lock_guard<std::mutex> burst(flashGate());
   std::lock_guard<std::mutex> hold(lock_);
-  Request* request = requestLocked(id, now);
-  if (!request || strlen(secret) != tokenDigits ||
-      !sameBytes(reinterpret_cast<const uint8_t*>(secret), reinterpret_cast<const uint8_t*>(request->secret), tokenDigits)) {
-    return Outcome::NotFound;
-  }
+  Request* request = requestLocked(id, secret, now);
+  if (!request) return Outcome::NotFound;
   if (request->answer == Request::Asked) return Outcome::Waiting;
   if (request->answer == Request::Refused) return Outcome::Refused;
   if (request->phone) {  // The last answer was lost.
@@ -460,6 +466,15 @@ Access::Outcome Access::collect(uint32_t id, const char* secret, uint32_t now, u
   if (added == Outcome::Done) request->phone = who.phone;
   else token[0] = '\0';
   return added;
+}
+
+Access::Outcome Access::takeBack(uint32_t id, const char* secret, uint32_t now) {
+  std::lock_guard<std::mutex> hold(lock_);
+  Request* request = requestLocked(id, secret, now);
+  if (!request || request->phone) return Outcome::NotFound;
+  *request = Request();
+  ++version_;
+  return Outcome::Done;
 }
 
 Access::Outcome Access::allow(uint32_t id, const Grant& grant, uint32_t now, uint32_t utc) {

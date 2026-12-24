@@ -8,9 +8,7 @@ export interface Call {
   chief?: boolean // A parent
 }
 export interface Late {
-  ends: number
-  on: string // "December 22"
-  at: string // "6:00 pm". The phone doesn't keep Clover's time zone either.
+  ends: number | null
   name: string // The helper's own
   parents: readonly string[]
   calls: readonly Call[]
@@ -25,9 +23,10 @@ export function dropCalls(): undefined {
 export function keepCalls(late: Late, told: boolean) {
   if (told || recall<Late>(place)?.ends !== late.ends) keep(place, late)
 }
-export function lateCalls(now: number): Late | undefined {
+// `ends` is what Clover said last. A parent may have moved it while this phone slept.
+export function lateCalls(now: number, ends = recall<Late>(place)?.ends): Late | undefined {
   const late = recall<Late>(place)
-  if (!late || now - late.ends < long) return late
+  if (!late || now - (ends ?? now) < long) return late
   dropCalls()
   return undefined
 }

@@ -101,6 +101,41 @@ check('an invite on a Clover without the time, and the zone on the phone of a he
   assert.deepEqual(jo.state.value.zone, (await page.api.settings()).zone)
 })
 
+check('a phone takes back its request to come in', async ({ board, page, open }) => {
+  const ash = await open(new Phone(board))
+  const asked = await ash.join({ name: "Ash's phone" })
+  assert.ok(asked.waiting)
+  assert.equal((await page.api.access()).requests.length, 1)
+  await ash.cancelJoin(asked.request, asked.secret)
+  assert.deepEqual((await page.api.access()).requests, [])
+  await assert.rejects(page.api.allow(asked.request, 2), codeOf('not_found'))
+})
+
+check('a helper takes an entry back and puts it back, and hears at once when a parent changes their access', async ({ board, page, open }) => {
+  const { code, phone } = await page.invite({ name: "Jo's phone", person: 2, may: ['diaper'], ends: page.now() + 3600 })
+  const theirs = new Phone(board)
+  const jo = await open(theirs, { openStream: theirs.stream, tab: 'jo' })
+  await jo.join({ code })
+  const { id } = await logged(jo, diaper)
+  await saved(jo)
+  const here = async () => !(await page.api.changes(0)).entries.find((one) => one.id === id)?.removed
+  assert.ok((await jo.remove(id)).ok)
+  await saved(jo)
+  await jo.sync.poke('changes')
+  assert.ok(!(await here()))
+  assert.ok((await jo.putBack(id)).ok)
+  await saved(jo)
+  assert.ok(await here())
+
+  await until(() => jo.state.value.link === 'live', 'Jo listens')
+  const ends = page.now() + 7200
+  await page.api.changePhone(phone, { may: ['diaper', 'bottle'], ends })
+  await until(() => !!jo.state.value.you?.may?.includes('bottle') && jo.state.value.you.ends === ends, 'Jo hears of it')
+  const over = page.now() + 2
+  await page.api.changePhone(phone, { ends: over })
+  await until(() => jo.state.value.access === 'ended' && jo.state.value.you?.ends === over, 'Jo hears that it ended, and when', 15_000)
+})
+
 check('text that Clover erased goes from the phone, and an older backup of it stays out', async ({ board, page }) => {
   const { id } = await logged(page, { ...diaper, note: 'a private note' })
   await saved(page)

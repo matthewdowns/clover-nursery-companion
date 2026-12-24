@@ -2,7 +2,7 @@
 import { forThem, markOf, nameOfChild, shelves } from '../../children.ts'
 import { childrenOf, type Entry } from '../../core/index.ts'
 import { isFamilys } from '../../day/log.ts'
-import { children, hereOf, hours, look, night, noFeeds, off, time as light } from '../../state.ts'
+import { canChange, children, hereOf, hours, look, night, noFeeds, off, time as light } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Fit } from '../../ui/fit.tsx'
 import { Icon } from '../../ui/icons.tsx'
@@ -58,10 +58,10 @@ function Notice({ number }: { number: number }) {
   if (of === undefined || !mine || !said || !entry) return null
   const all = isFamilys(entry) ? '' : forAll(childrenOf(entry).map(nameOfChild), children.value.length)
   const signs = said.fixes.some(({ act }) => act === 'signs')
-  const last = said.fixes.filter(({ act }) => act !== 'stop').at(-1)! // It takes back the last tap.
+  const last = said.fixes.filter(({ act }) => act !== 'stop').at(-1) // It takes back the last tap.
   return (
     <div class="took" role="group" aria-label={said.title}>
-      {mine.removed
+      {mine.removed || !canChange(entry)
         ? <span><b>{said.title}</b>{all && <small>{all}</small>}</span>
         : (
           <button aria-haspopup="dialog" onClick={() => open(signs ? 'signs' : `entry/${mine.id}`)}>
@@ -69,7 +69,7 @@ function Notice({ number }: { number: number }) {
             <small>{said.is === 'saved' ? <Unseen>{savedOf.saved}, </Unseen> : said.is && `${savedOf[said.is]} · `}{all && `${all} · `}{signs ? helper.signs : helper.edit}</small>
           </button>
         )}
-      <button onClick={() => void fix(last.act, of)}>{last.name}</button>
+      {last && <button onClick={() => void fix(last.act, of)}>{last.name}</button>}
     </div>
   )
 }

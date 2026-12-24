@@ -76,7 +76,7 @@ Answers anybody, so it says nothing about the family.
 - **`claimed`** is true once the first phone has used its token or any entry exists, and null while Clover is starting.
 - **`utc`** is null until Clover knows the time. **`addresses`** is empty while it isn't on your Wi-Fi.
 - **`you`** is null for a phone that hasn't joined. For one that has, the reply renews its cookie for 400 days. A helper's or a key's also has `may` and `ends`: see [Phones](#phones).
-- **`ended: true`** appears when a helper's access has ended.
+- **`ended: true`** appears when a helper's access has ended, with the time in `ends`.
 
 ### `POST join`
 
@@ -97,6 +97,8 @@ There are four ways to join. Each ends with `{"role": "parent", "person": 1, "ph
 | 200 with a `role` | It has joined |
 | 403 `refused` | A parent declined |
 | 404 `not_found` | Ten minutes went by, or Clover restarted. Ask again. |
+
+**To take the request back,** send `{"request": 7, "secret": "…", "cancel": true}`. The answer is `{}`, and the parents' phones stop showing it. Once the phone is in, it's 404, and a parent has to remove the phone.
 
 Up to four phones can wait at once. After five wrong codes, Clover waits a minute. Both answer 429 `wait`.
 
@@ -529,11 +531,11 @@ An event stream that says when something has changed. The page then asks for the
 | `settings` | `settings`. Helpers aren't told, and see a new `zone` the next time they ask for `now`. |
 | `room`, every 15 seconds, and at once when Clover's clock was corrected | `now` |
 | `health` | `health` |
-| `access`: a phone asked to join, or the list changed | `access` |
+| `access`: a phone asked to join, or the list changed. For a helper: what they may do or their end changed. | `access`, or `hello` for a helper |
 | `lights` | `lights` |
 | `store`: the records were opened, or Clover is being [reset](#reset) | `hello` |
 
-Something comes at least every 15 seconds. A stream that's silent for longer is lost. `settings`, `health` and `access` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its access ends.
+Something comes at least every 15 seconds. A stream that's silent for longer is lost. `settings` and `health` go only to parents, and `lights` to whoever may use them. A phone's stream closes when it's removed or its access ends.
 
 Up to four streams run at once. A fifth gets 503 `live_full` and should ask `now` every few seconds instead, and `settings` if it shows them, since `now` doesn't tell when they change. Send `?tab=<up to 16 characters>`, kept for as long as the tab lives, so a page that reloads gets its own place again.
 

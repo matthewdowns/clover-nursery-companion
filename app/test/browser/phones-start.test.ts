@@ -128,11 +128,16 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   await sees(robin, /Jo asks for access/)
   await tap(jo, 'Cancel request')
   await sees(jo, /Your access to Clover ended/)
+  const nobodyAsks = async () => until(async () => !/asks for access/.test(await words(robin)), 'Robin\u2019s phone stops saying that Jo asks')
+  await nobodyAsks()
 
-  // Robin adds time instead, and the phone goes on by itself.
+  // Jo asks again. Robin adds time instead, and the phone goes on by itself.
+  await tap(jo, 'Ask for more time')
+  await sees(robin, /Jo asks for access/)
   await api.changePhone(phone, { ends: (await now()) + 3600 })
   await sees(jo, /You can use this app until/, 25_000)
-  jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
+  await nobodyAsks()
+  jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !/^(401 |409 \/api\/v2\/join)/.test(one))) // Clover says so to every question, and that Jo is in already.
 })
 
 check('on an iPhone, Safari lets in the app on the Home Screen, and then rests', async (kit) => {

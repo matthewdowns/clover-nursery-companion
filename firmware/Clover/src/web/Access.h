@@ -33,7 +33,7 @@ struct Who {
   uint8_t person = 0;
   uint32_t phone = 0;  // Never used again, even after the phone is removed
   uint32_t may = 0;
-  uint32_t ends = 0;   // UTC, or 0
+  uint32_t ends = 0;   // UTC, or 0. Kept once it has ended.
   bool ended = false;  // It was let in until a time that has passed. Its role is then None.
 
   bool parent() const { return role == Role::Parent; }
@@ -126,6 +126,7 @@ class Access {
   // A phone asks to be let in, then asks for the answer until it comes.
   Outcome ask(const char* name, bool hasEntries, uint32_t now, Request& out);
   Outcome collect(uint32_t id, const char* secret, uint32_t now, uint32_t utc, Token& token, Who& who);
+  Outcome takeBack(uint32_t id, const char* secret, uint32_t now);  // Until it's in
 
   // What a parent's phone does.
   Outcome allow(uint32_t id, const Grant& grant, uint32_t now, uint32_t utc);
@@ -190,6 +191,7 @@ class Access {
   Outcome renewLocked(uint8_t i, Token& token, Who& who);
   State stateLocked(bool hasEntries) const;
   Request* requestLocked(uint32_t id, uint32_t now);
+  Request* requestLocked(uint32_t id, const char* secret, uint32_t now);
   void firstUse(uint32_t phone);
   void noteEnds(uint32_t utc);
 

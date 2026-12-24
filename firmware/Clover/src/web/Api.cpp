@@ -399,7 +399,10 @@ int Api::hello(const ApiRequest& request, JsonOut& out) const {
     }
     out.close('}');
   }
-  if (request.who.ended) out.key("ended").flag(true);
+  if (request.who.ended) {
+    out.key("ended").flag(true);
+    writeEnds(out, request.who.ends);
+  }
   out.close('}');
   return 200;
 }
@@ -407,8 +410,10 @@ int Api::hello(const ApiRequest& request, JsonOut& out) const {
 // With a code; or without one, by asking a parent and then asking for the answer.
 int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
   // A parent who tries out a helper's code would otherwise turn their own phone into the helper's.
-  if (request.who.role != Role::None) return apiError(out, 409, "joined", "This phone has already joined.");
+  // It may take back what it asked for, though: a parent has added time instead.
   const Json code = request.body["code"], asked = request.body["request"];
+  const bool cancels = asked.present() && request.body["cancel"].isTrue();
+  if (request.who.role != Role::None && !cancels) return apiError(out, 409, "joined", "This phone has already joined.");
   Access::Name name = "";
   if (request.body["name"].present() && !readName(request.body["name"], name)) {
     return badRequest(out, "This name can't be used.");
@@ -426,7 +431,16 @@ int Api::join(const ApiRequest& request, JsonOut& out, Access::Token& token) {
     if (!asked.number(id) || id < 1 || id > UINT32_MAX || !request.body["secret"].text(secret, sizeof secret)) {
       return badRequest(out, "Invalid request to join.");
     }
-    outcome = access_.collect(uint32_t(id), secret, request.now, utc, token, who);
+    if (cancels) {
+      outcome = access_.takeBack(uint32_t(id), secret, request.now);
+      if (outcome == Access::Outcome::Done) {
+        out.open('{');
+        out.close('}');
+        return 200;
+      }
+    } else {
+      outcome = access_.collect(uint32_t(id), secret, request.now, utc, token, who);
+    }
   } else {
     if (!name[0]) return badRequest(out, "Enter a name for this phone.");
     Access::Request made;

@@ -90,7 +90,7 @@ export class Phones {
 
   // `who` is the phone that asks. It's changed in place once it's let in.
   join(who: Place, body: any, utc: number): Response {
-    if (this.isIn(who, utc)) return no('joined')
+    if (this.isIn(who, utc) && body.cancel !== true) return no('joined')
     if (body.name !== undefined && !nameFits(body.name)) return no('bad_request', "This name can't be used.")
     if (body.code !== undefined) return this.#useCode(who, body.code, body.name ?? '', utc)
     if (body.request !== undefined) return this.#collect(who, body, utc)
@@ -140,9 +140,13 @@ export class Phones {
     return yes({ waiting: true, request, secret, phrase })
   }
 
-  #collect(who: Place, { request, secret }: { request: unknown; secret: unknown }, utc: number): Response {
+  #collect(who: Place, { request, secret, cancel }: { request: unknown; secret: unknown; cancel?: unknown }, utc: number): Response {
     const asked = this.#asked.find((one) => one.request === request && one.secret === secret && utc - one.at < requestFor)
     if (!asked) return no('not_found', 'This request has expired. Ask again.')
+    if (cancel === true) {
+      this.#asked = this.#asked.filter((one) => one !== asked)
+      return yes({})
+    }
     if (!asked.answer) return yes({ waiting: true })
     if (asked.answer === 'refused') return no('refused')
     if (this.places.length >= most) return this.#full() // Somebody else was faster.

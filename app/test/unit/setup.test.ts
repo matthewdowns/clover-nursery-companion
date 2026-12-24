@@ -124,7 +124,7 @@ test('everything reads well, with a name and without one', () => {
     const said = [
       words.whenBorn(name), words.whenDue(name), words.add(name), words.howFed(name, true), words.howFed(name, false),
       words.lookingAfter(name), words.old('1 day'), words.old('Born today'), words.dueOn('January 9'),
-      words.counted(2, 9), words.waitFor(1), words.waitFor(59), words.stillHolds(1), words.stillHolds(12), words.flowerName('iris', 'round'), words.flowerName('sage', 'pointed', 'Ash'),
+      words.counted(2, 9), words.waitFor(1), words.waitFor(59), words.stillHolds(1, true, false), words.stillHolds(12, false, true), words.flowerName('iris', 'round'), words.flowerName('sage', 'pointed', 'Ash'),
       words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'), words.use('Hills'),
     ]
     for (const one of said) fine(one)

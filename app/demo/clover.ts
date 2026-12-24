@@ -159,10 +159,16 @@ export class DemoClover extends FakeClover {
         return { close() {} }
       }
       this.#heardBy = who
+      this.#grant = JSON.stringify([who.may, who.ends])
       return this.stream(url, (event) => this.#hears(who, event) && heard(event), lost)
     }
   }
+  #grant = '' // What the helper who listens may do, and until when
   #hears(who: Place, event: LiveEvent) {
+    if (event === 'access' && who.role === 'helper') {
+      const was = this.#grant
+      return (this.#grant = JSON.stringify([who.may, who.ends])) !== was
+    }
     if (event === 'settings' || event === 'health' || event === 'access') return who.role === 'parent'
     return event !== 'lights' || this.phones.may(who, 'lights')
   }
@@ -276,7 +282,7 @@ export class DemoClover extends FakeClover {
       timeQuality: this.timeQuality as TimeQuality,
       addresses: ['192.168.1.50'],
       you: this.phones.isIn(who, this.utc) ? this.phones.you(who) : null,
-      ...(this.#isOver(who) ? { ended: true } : {}),
+      ...(this.#isOver(who) ? { ended: true, ends: who.ends ?? null } : {}),
     }
   }
 

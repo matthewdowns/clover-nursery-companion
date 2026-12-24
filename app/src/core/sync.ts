@@ -214,6 +214,7 @@ export class Sync {
       if (this.#visible && !this.#stream && !this.#stopped) this.#say({ link: 'polling' })
       const asks = this.#visible && this.state.link === 'polling'
       if (asks) this.#needs.add('now').add('settings') // `now` tells about new entries, but not about settings.
+      if (asks && this.state.you?.role === 'helper') this.#needs.add('hello') // Nor about what a helper may do.
       if (asks || (await db.run(false, (tx) => tx.queue())).some((one) => !one.held)) this.#later(retryAfter)
     } catch (error) {
       if (!(error instanceof ApiError)) {
@@ -295,7 +296,8 @@ export class Sync {
     if (back) this.#tryLiveAt = 0 // The stream may have failed because Clover was gone.
     this.#say({
       access,
-      you: hello.you ?? before.you ?? null,
+      // The end may have been moved while this phone wasn't listening.
+      you: hello.you ?? (before.you && hello.ended ? { ...before.you, ends: hello.ends ?? null } : before.you) ?? null,
       claimed: hello.claimed,
       timeQuality: hello.timeQuality,
       records: other ? 'other' : this.#unsure ? 'erasing' : hello.state === 'damaged' ? 'damaged' : records === 'full' || records === 'notSaving' ? records : 'fine',
@@ -502,7 +504,9 @@ export class Sync {
       tx.setMeta('told', told)
       const mine = new Set([...shift.shared, ...shift.entries].map((one) => one.id))
       const keep = new Set([...mine, ...others.map((one) => one.id), ...(await tx.queue()).map((one) => one.id)])
-      for (const one of await tx.entriesFrom(0)) if (!keep.has(one.id)) tx.removeEntry(one.id)
+      // The list leaves out what was taken back. Whoever did that may still want it again.
+      const back = (one: Entry) => one.removed && one.by === this.state.you?.person && this.#at.clock.now() - (one.loggedAt ?? one.at) < 86400
+      for (const one of await tx.entriesFrom(0)) if (!keep.has(one.id) && !back(one)) tx.removeEntry(one.id)
       for (const one of [...shift.shared, ...shift.entries]) await takeEntry(tx, one)
       for (const one of others) if (!mine.has(one.id)) await takeEntry(tx, one)
     })
@@ -553,6 +557,7 @@ export class Sync {
     else if (event === 'change') void this.poke('changes', first ? 'settings' : 'now') // Nobody told this phone about those while it wasn't listening.
     else if (event === 'settings') void this.poke('settings', 'now')
     else if (event === 'room' || event === 'lights') void this.poke('now')
+    else if (event === 'access' && this.state.you?.role === 'helper') void this.poke('hello', 'now')
   }
 
   #lost() {

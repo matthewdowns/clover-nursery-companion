@@ -114,6 +114,7 @@ export class Api {
   joinWithCode = (code: string, name?: string) => this.#ask<LetIn>('join', {}, { code, name })
   askToJoin = (name: string) => this.#ask<JoinReply>('join', {}, { name })
   checkJoin = (request: number, secret: string) => this.#ask<LetIn | { waiting: true }>('join', {}, { request, secret })
+  cancelJoin = (request: number, secret: string) => this.#ask<unknown>('join', {}, { request, secret, cancel: true })
 
   access = () => this.#ask<AccessList>('access')
   allow = (request: number, person: number, more: Omit<PersonAccess, 'person'> = {}) =>

@@ -713,6 +713,7 @@ export class Clover {
     return this.#joined(await this.api.joinWithCode(how.code, how.name))
   }
   checkJoin = async (request: number, secret: string) => this.#joined(await this.api.checkJoin(request, secret))
+  cancelJoin = (request: number, secret: string) => this.api.cancelJoin(request, secret)
 
   // Clover only counts the phone as in once it has used its token, so it's used straight away.
   async #joined<T extends { waiting?: true | undefined }>(reply: T): Promise<T> {

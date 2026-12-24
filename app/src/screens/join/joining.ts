@@ -1,5 +1,5 @@
 // How a phone that isn't in yet gets on: asking the other phones, or a code
-import { signal } from '@preact/signals'
+import { effect, signal } from '@preact/signals'
 import { ApiError } from '../../core/index.ts'
 import { clover, keep, recall } from '../../state.ts'
 import { fresh, phoneName, stopOf, type Asked, type Stop } from './rules.ts'
@@ -40,22 +40,38 @@ async function send(how: { name: string } | { code: string }) {
   }
 }
 export const sendCode = (code: string) => send({ code })
+let lastName = ''
 export async function askToJoin(name: string) {
+  lastName = name
   const reply = await send({ name: phoneName(name) })
   if (reply?.waiting) setAsked({ request: reply.request, secret: reply.secret, phrase: reply.phrase, name, at: Date.now() })
 }
+export const askAgain = () => { if (lastName) void askToJoin(lastName) }
 
-export const stopAsking = () => setAsked(undefined)
+// The other phones stop showing it, too. Without an answer it's over there after ten minutes.
+export function stopAsking() {
+  const one = asked.value
+  setAsked(undefined)
+  if (one) clover.cancelJoin(one.request, one.secret).catch((error) => { if (!(error instanceof ApiError)) throw error })
+}
 
 // Looks whether there's an answer. While Clover is out of reach there can't be one.
+let looking = false
 export async function lookForAnswer() {
   const one = asked.value
   if (!one) return
+  looking = true
+  lastName = one.name // The page may be a new one.
   try {
     if ((await clover.checkJoin(one.request, one.secret)).waiting) return
   } catch (error) {
     if (error instanceof ApiError && fresh(one, Date.now()) && (error.unanswered || error.code === 'starting')) return
+    if (error instanceof ApiError && error.code === 'joined') stopAsking()
     await stop(error)
+  } finally {
+    looking = false
   }
   if (asked.value === one) setAsked(undefined)
 }
+// A parent added time instead, so nobody has to answer anymore.
+effect(() => { if (clover.state.value.access === 'joined' && asked.peek() && !looking) stopAsking() })
