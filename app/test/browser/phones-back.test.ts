@@ -87,7 +87,7 @@ async function erase(one: Handset) {
 }
 
 async function letIn(robin: Handset, name: string) {
-  await sees(robin, new RegExp(`${name} wants to join`))
+  await sees(robin, new RegExp(`${name} asks for access`))
   await tap(robin, 'Review')
   await tap(robin, 'Approve')
 }
@@ -415,7 +415,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await moment(jo)
   await typed(jo).fill('Jo')
   await tap(jo, 'Ask for access')
-  await sees(robin, /Jo wants to join/)
+  await sees(robin, /Jo asks for access/)
   await tap(robin, 'Review')
   await tap(robin, /^New helper/)
   await sees(robin, /can log and change/)

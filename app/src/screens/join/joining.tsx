@@ -3,10 +3,13 @@ import { useSignal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { names } from '../../children.ts'
 import { ApiError } from '../../core/index.ts'
-import { clover, nameOf, people } from '../../state.ts'
-import { Flower } from '../../ui/icons.tsx'
+import { clover, local, nameOf, people } from '../../state.ts'
+import { Flower, Icon } from '../../ui/icons.tsx'
+import { dial } from '../../ui/kit.tsx'
 import * as words from '../../words/join.ts'
+import { dayOf } from '../../words/time.ts'
 import { Steps } from '../data/button.tsx'
+import { dropCalls, lateCalls, type Call } from '../helper/late.ts'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
 import { asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
 import { answers, most, Picture, waits } from './picture.tsx'
@@ -61,8 +64,16 @@ const NoCode = () => (
   </Ask>
 )
 
+// Whom a helper can call once their time is over
+const ToCall = ({ calls }: { calls: readonly Call[] }) => calls.length ? (
+  <div class="tocall">
+    {calls.map(({ words: name, phone, chief }) => <a key={phone + name} class={chief ? 'main' : 'other'} href={dial(phone)}><Icon name="call" size={22} />{name}</a>)}
+  </div>
+) : null
+
 function Asked() {
   const { phrase, name } = asked.value!
+  const [late] = useState(() => (clover.state.value.access === 'ended' ? lateCalls(clover.now()) : undefined))
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     let over = false
@@ -72,7 +83,7 @@ function Asked() {
   }, [])
   const away = clover.state.value.link === 'away'
   return (
-    <Ask lead={words.bothShow} title={<Phrase words={phrase} />} answers={<button class="other" onClick={stopAsking}>{words.stopAsking}</button>}>
+    <Ask lead={words.bothShow} title={<Phrase words={phrase} />} answers={<><ToCall calls={late?.calls.filter((one) => one.chief) ?? []} /><button class="other" onClick={stopAsking}>{words.stopAsking}</button></>}>
       <p class="aside" role="status">{away ? words.stillTrying : words.letIn(name)}</p>
     </Ask>
   )
@@ -108,8 +119,25 @@ function Gone({ ended }: { ended: boolean }) {
     if (kept) void clover.copyBackup().then((one) => { if (one) setCopy({ url: (url = URL.createObjectURL(one.file)), name: one.name }) })
     return () => { if (url) URL.revokeObjectURL(url) }
   }, [kept > 0])
+  const [late] = useState(() => (ended ? lateCalls(clover.now()) : dropCalls()))
+  // A parent can add time on their own phone, and then it goes on here.
+  useEffect(() => {
+    if (!ended) return
+    const timer = setInterval(() => document.visibilityState === 'visible' && void clover.sync.poke('hello'), 15_000)
+    return () => clearInterval(timer)
+  }, [ended])
+  const ask = () => (late?.name ? void askToJoin(late.name) : goTo('who'))
   return (
-    <Ask title={ended ? words.over : words.offClover} why={ended ? words.overMore : words.offMore} answers={<><button class="main" onClick={() => goTo('who')}>{words.askToJoin}</button>{copy && <a class="other" href={copy.url} download={copy.name}>{words.saveCopy}</a>}</>}>
+    <Ask
+      title={ended ? words.over(late, dayOf(clover.now(), local.value)) : words.offClover} why={ended ? words.overMore(late?.parents) : words.offMore}
+      answers={
+        <>
+          <ToCall calls={late?.calls ?? []} />
+          <button class={late?.calls.length ? 'other' : 'main'} aria-busy={busy.value} onClick={ask}>{ended ? words.askForTime : words.askToJoin}</button>
+          {copy && <a class="other" href={copy.url} download={copy.name}>{words.saveCopy}</a>}
+        </>
+      }
+    >
       {kept > 0 && <p class="aside">{words.stillHolds(kept)}</p>}
     </Ask>
   )

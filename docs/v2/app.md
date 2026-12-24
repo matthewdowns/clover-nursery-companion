@@ -154,8 +154,9 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 - A Home Screen app asks for access in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
 - Every page leads back to the one before, after a declined request or a wrong code too, and a name that was typed stays. A page that stops someone says what to do next, such as "Wrong code, or it was already used. Check the digits, or ask a parent for a new code."
-- A phone that was removed, and a helper whose time is up, read that what was synced is still on Clover, how many entries only this phone has, and how to get access again.
-- Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. A parent's keeps it, and nobody else can clear that.
+- A phone that was removed reads that what was synced is still on the Clover box, how many entries only this phone has, and how to get access again.
+- A helper whose time is over reads when it ended, who can add time and where, and gets the buttons to call the parents, the doctor and the after-hours line, then *Ask for more time*. The parents may be late, and the helper still has the baby. When a parent adds time, the phone opens Clover again by itself within 15 seconds.
+- Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. When their time is over, it keeps only the numbers on those buttons, with the names on them. They go the first time the app is opened a day later, and at once if a parent removes the phone. A parent's phone keeps its copy, and nobody else can clear that.
 - When all 16 places are taken, the parent who approves a phone gets a button to *People and phones*, and finds the request again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can remove one, and where.
 - The page about Clover's Wi-Fi says: "Data on this Wi-Fi isn't encrypted, so everyone on it could read your entries. Give the password only to people you trust."
 
@@ -205,7 +206,7 @@ One place between the picture and the buttons, for one thing at a time. The firs
 
 1. **What the last tap led to:** why nothing was logged ("Not saved. A feed is already in progress. End it first."), "Choose a side", "Ash also logged a wet diaper at 3:42 pm" with *Merge* and *Keep both*, and then [the receipt](#the-receipt) for its first 10 seconds.
 2. **Something is wrong:** an entry that isn't saved ("Wet diaper from 2:20 pm wasn't saved. It's only on this phone." with *Try again* and *Discard entry*), "Clover box storage is full. New entries stay on this phone.", or a phone that was removed from Clover. Each says what's wrong and what it means for the entries, and has a button if somebody can do something about it.
-3. **A phone asks to join:** "Jo wants to join" with *Review*.
+3. **A phone asks for access:** "Jo asks for access to Clover" with *Review*.
 4. **Something still runs,** a feed or a pump after an hour, a sleep after 14: "Still feeding? Started 1 h 5 min ago" with *Yes* and *No*. *No* opens the entry.
 5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for whatever else the family times, such as a walk. It waits for 20 seconds after anything is saved. While Clover is offline and doesn't have that entry yet, the line adds "not synced".
 6. **The receipt,** until the next entry, or until the app has been out of sight for 10 minutes.
