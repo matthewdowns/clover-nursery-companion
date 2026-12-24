@@ -56,7 +56,7 @@ function Month() {
 // The days in view, beside the arrows that turn to others. A calendar of weeks has its numbers.
 function span() {
   const days = daysOn(nearest.value).filter((n) => n >= first.value && n <= today.value)
-  return look.value === 'bloom' || pages.value < 2 ? '' : spanName(dayOf(days[0]!).from, dayOf(days.at(-1)!).from, local.value)
+  return !days.length || look.value === 'bloom' || pages.value < 2 ? '' : spanName(dayOf(days[0]!).from, dayOf(days.at(-1)!).from, local.value)
 }
 
 export function Days() {

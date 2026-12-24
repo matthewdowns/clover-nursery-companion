@@ -44,7 +44,7 @@
 /* The phone's own calendar and list lie over the words, unseen, and open at a tap. */
 .calendar, :where(.asking, .birth, .letin) .picked { position: relative; cursor: pointer; }
 .calendar input, :where(.asking, .birth, .letin) .picked select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
-:is(.calendar, .picked):focus-within { outline: 3px solid currentColor; outline-offset: 2px; }
+:is(.calendar, :where(.asking, .birth, .letin) .picked):focus-within { outline: 3px solid currentColor; outline-offset: 2px; }
 :where(.asking, .birth, .letin) .picked { display: block; }
 :where(.asking, .birth, .letin) .picked span, :is(.asking, .letin) .word { text-decoration: underline 1.5px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .14em; }
 .asking .counting { font-size: calc(21 * var(--px)); line-height: calc(34 * var(--px)); text-wrap: balance; }

@@ -384,6 +384,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Undo')
     await sheet(page).getByText('Measurements deleted too').waitFor()
     await weight.waitFor({ state: 'detached' })
+    await page.waitForTimeout(600) // The second of two quick taps on one button isn't for the next one.
     await tap(page, 'Restore')
     await weight.waitFor()
     await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
@@ -577,5 +578,49 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await page.goBack()
     await page.waitForTimeout(600)
     assert.equal(await at(), '#/search')
+  }))
+  test('a child with fewer days opens, also after the other one’s first days were in view', () => visit(phone, async (page) => {
+    await open(page, 'days', 'siblings')
+    await page.locator('.days .ofwhom label', { hasText: 'Wren' }).tap()
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('button', { name: 'Earlier days' }).tap()
+      await page.waitForTimeout(600)
+    }
+    for (const name of ['Today', 'Days']) {
+      await page.locator('.tabs').getByRole('button', { name }).tap()
+      await page.waitForTimeout(600)
+    }
+    await page.waitForFunction(() => /Lark,\s+Dec\s+22/.test(document.querySelector('.days')?.textContent ?? ''))
+  }))
+  test('no average of the milk is said while an amount is missing', () => visit(phone, async (page) => {
+    await open(page, 'days', 'bottle')
+    await page.getByText(/^Average per day, last 7 days: .* by bottle$/).waitFor()
+    await page.evaluate(async () => {
+      const { clover } = window.demo as Demo
+      const one = [...clover.entries.value.values()].map(({ entry }) => entry).filter(({ kind }) => kind === 'bottle').sort((a, b) => b.at - a.at)[8]!
+      await clover.edit(one.id, { d: { ml: null } })
+    })
+    await page.getByText(/^Average per day, last 7 days: [\d.]+\sfeeds$/).waitFor()
+  }))
+  test('the search has each entry under its own date, also before the family’s day begins', () => visit(phone, async (page) => {
+    await open(page, 'days')
+    await page.evaluate(async () => {
+      const { clover } = window.demo as Demo
+      const night = Date.parse('2026-12-20T08:00Z') / 1000 // 2 am at home
+      await clover.log({ kind: 'note', at: night, note: 'Blue hat', d: {} })
+      await clover.log({ kind: 'medicine', at: night - 9000, d: { name: 'Blue drops' } })
+    })
+    await page.getByRole('button', { name: 'Search' }).first().tap()
+    await sheet(page).getByRole('searchbox').or(sheet(page).getByRole('textbox')).first().fill('blue')
+    await sheet(page).getByText('drops').first().waitFor()
+    const dates = await sheet(page).locator('time').allInnerTexts()
+    assert.deepEqual(dates.slice(0, 2).map((one) => one.replace(/\s+/g, ' ').trim()), ['20 Sun', '19 Sat'])
+  }))
+  test('a day has no frame after one of its entries was opened', () => visit(phone, async (page) => {
+    await open(page, 'days')
+    await page.locator('.days .picked li button').first().tap()
+    await tap(page, 'Close')
+    await page.waitForTimeout(500)
+    assert.equal(await page.locator('.days .picked').evaluate((one) => getComputedStyle(one).outlineStyle), 'none')
   }))
 })

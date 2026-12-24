@@ -76,6 +76,8 @@ export const usual = said((): string => {
 })
 export const average = said((): string => {
   if (night.value || place.value.tab !== 'days' || !isHere(today.value - 7)) return ''
-  const week = countDays(log.value, now.value, clover.zone.value, clover.dayStart.value, [7]).counted[0]!
-  return week.days > 2 && isFedShown() ? averageWords(week, local.value) : ''
+  const { counted, notes } = countDays(log.value, now.value, clover.zone.value, clover.dayStart.value, [7])
+  const { bottle, tube, ...week } = counted[0]!
+  // With an amount missing, the total would be too low.
+  return week.days > 2 && isFedShown() ? averageWords(notes.milk.some((one) => one.noAmount.length) ? week : counted[0]!, local.value) : ''
 })

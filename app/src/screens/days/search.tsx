@@ -135,7 +135,7 @@ function Line({ line: { one, month, said: [name, more], key, more: same }, befor
     <>
       {before?.month !== month && <h3>{month}</h3>}
       <button class={one.kind === 'first' ? 'first' : ''} onClick={go}>
-        <time>{(!before || before.month !== month || dayNumber(before.one.at) !== n) && <><b>{date}</b>{weekday}</>}</time>
+        <time>{(!before || before.month !== month || diaryDate(before.one.at, local.value)[0] !== date) && <><b>{date}</b>{weekday}</>}</time>
         <span>
           {name && <><b><Marked text={name} /></b><Small all={[more, timed.has(one.kind) ? clockTime(one.at, local.value) : '']} /></>}
           {said.map((text) => <q key={text}><Marked text={text} /></q>)}
