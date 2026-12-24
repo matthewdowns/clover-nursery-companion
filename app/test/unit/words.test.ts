@@ -392,7 +392,7 @@ test('the feed button says what one tap does, for each way of feeding', () => {
   for (const feeds of ['breast', 'both'] as const) {
     assert.deepEqual(button(feeds), ['side', 'Feed', 'Left or right', 'Bottle', false])
     assert.deepEqual(button(feeds, right), ['right', 'Feed, right side', 'Last began left', 'Left Bottle', false])
-    assert.deepEqual(button(feeds, breast(now - 3 * hour, ['left', 10])), ['right', 'Feed, right side', 'Left was last', 'Left Bottle', false])
+    assert.deepEqual(button(feeds, breast(now - 3 * hour, ['left', 10])), ['right', 'Feed, right side', 'Last began left', 'Left Bottle', false])
     assert.deepEqual(button(feeds, breast(now - 13 * hour, ['left', 10])), ['side', 'Feed', 'Left or right', 'Bottle', false])
   }
   assert.deepEqual(button('bottle'), ['bottle', 'Bottle', undefined, '', false])
@@ -407,7 +407,7 @@ test('the feed button says what one tap does, for each way of feeding', () => {
     const { main, beside } = feedSay(here([one]), { feeds: 'both' })
     return [main, ...beside].map((two) => two.short ?? two.name)
   }
-  assert.deepEqual([short(right), short(running('left', 12))], [['Start right', 'Left', 'Bottle'], ['Stop', 'Switch side']])
+  assert.deepEqual([short(right), short(running('left', 12))], [['Feed right', 'Left', 'Bottle'], ['Stop', 'Switch side']])
 })
 
 test('while a feed runs, the button stops it, whatever the family is used to', () => {

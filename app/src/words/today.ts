@@ -205,11 +205,9 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   }
   if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
   const last = otherSide(next)
-  const had = log.feeds.findLast((one) => one.kind === 'breast' && one.at <= now)
-  const both = had && bothSides(had)
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: both ? `Last began ${last}` : `${last === 'left' ? 'Left' : 'Right'} was last`, short: `Start ${next}`, brief: `Feed ${next}` },
+    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last began ${last}`, short: `Feed ${next}`, brief: `Feed ${next}` },
     beside: [last === 'left' ? left : right, bottle],
   }
 }

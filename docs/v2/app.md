@@ -308,7 +308,7 @@ It says exactly what one tap will do. The other ways to feed stand beside it, so
 
 | How this baby is fed now | The large button | Beside it |
 | --- | --- | --- |
-| Breast, or breast and bottle | **Feed, left side** · Right was last | *Right*, *Bottle* |
+| Breast, or breast and bottle | **Feed, left side** · Last began right | *Right*, *Bottle* |
 | Bottle | **Bottle, 4 oz** | *Amount* |
 | Tube | **Tube, 60 ml** | *Amount*, *Bottle* |
 | Bottle, no amount known yet | **Bottle.** It saves without one, and the receipt offers a number pad | |
@@ -848,7 +848,7 @@ Clover is warm, wry and brief: a kind friend who has washed up without mentionin
 1. State the fact first. One sentence is usually enough.
 2. Praise the person, never the number.
 3. Never *should*, *only*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The one exception is the poison line under medicine.
-4. Buttons say what they do: *Start left*, *Keep both*, *Put back*. Never "OK", "Submit" or "Are you sure?"
+4. Buttons say what they do: *Feed left*, *Keep both*, *Put back*. Never "OK", "Submit" or "Are you sure?"
 5. Say what happened, then what to do. No error codes and no blame.
 6. No jokes on medicine, temperature, visits, help or errors, or at night.
 7. The baby is named, or "they". No "mommy", "daddy" or "caregiver".
