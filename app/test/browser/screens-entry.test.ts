@@ -312,7 +312,7 @@ describe('An entry’s page', { concurrency: 4 }, () => {
     await calm(page)
     await button(page, 'End Still asleep').waitFor()
     assert.equal(await sheet(page).getByText(/\bnow\b/).count(), 0)
-    assert.ok(await button(page, 'Save').isDisabled())
+    assert.ok(await button(page, 'Save Type the end time first').isDisabled())
     await type(page, '245')
     await button(page, 'Save end time 2:45 pm').tap()
     await page.waitForTimeout(500)

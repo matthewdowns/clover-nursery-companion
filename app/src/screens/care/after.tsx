@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { nameOfChild, numberInView, several } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { childIn, children, clover, entries, local, now } from '../../state.ts'
-import { Field, Group, Row } from '../../ui/kit.tsx'
+import { Field, Group, Main, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -73,7 +73,7 @@ function New() {
   return (
     <Sheet
       title={words.addVisit} kind="care after"
-      foot={unread && unread.of !== number ? <p class="wide">{words.checkFirst(nameOfChild(unread.of))}</p> : <button class="wide chief" disabled={!full.length || !!unread} onClick={() => void save()}>{words.saveVisit(names)}</button>}
+      foot={unread && unread.of !== number ? <p class="wide">{words.checkFirst(nameOfChild(unread.of))}</p> : <Main lacks={unread ? words.wholeFirst : !full.length && words.anyFirst} onClick={save}>{words.saveVisit(names)}</Main>}
     >
       <InView />
       <Fields key={number} is={{ ...is, next }} put={put}>

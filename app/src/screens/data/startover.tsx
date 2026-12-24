@@ -3,7 +3,8 @@
 import { useRef, useState } from 'preact/hooks'
 import { ApiError } from '../../core/index.ts'
 import { address, clover, local, setEmptied } from '../../state.ts'
-import { Field } from '../../ui/kit.tsx'
+import { Field, Main } from '../../ui/kit.tsx'
+import { nameFirst } from '../../words/join.ts'
 import { illSay } from '../../words/clover.ts'
 import { dataWords, goesSay, inSafari, notErased, photosApart, photosToo, startWords, staysSay, without } from '../../words/data.ts'
 import { sentences } from '../../words/entries.ts'
@@ -54,7 +55,7 @@ export function StartOver() {
   if (link === 'away') return <Telling say={illSay('away', { health: undefined, heardAt: null, now: 0, local: local.value }).say} more={startWords.away} />
   if (step === 'name') {
     return (
-      <Telling say={startWords.nameSay} foot={<button class="wide chief" disabled={!name.trim()} onClick={() => setStep('hold')}>{startWords.goOn}</button>}>
+      <Telling say={startWords.nameSay} foot={<Main lacks={!name.trim() && nameFirst} onClick={() => setStep('hold')}>{startWords.goOn}</Main>}>
         <Field name={startWords.name} value={name} onType={setName} most={40} first />
       </Telling>
     )

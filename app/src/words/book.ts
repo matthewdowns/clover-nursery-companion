@@ -83,7 +83,7 @@ export const book = {
   write: 'Add note',
   notNow: 'Not now',
 
-  printAll: 'Print baby book',
+  printAll: 'Print baby book', noDay: 'No feeds or sleep on this day', noDays: 'No feeds or sleep to draw', preparing: 'Preparing the picture',
   printedAbout: (paper: string) => `Title page, birth details, every month with up to 6\u00a0photos from this phone, growth, and blank pages for notes. For ${paper}\u00a0paper.`,
   noPrinter: 'If no printer is listed, open Clover in Safari and print from there',
   blanks: ['Where', 'People present', 'Weather', 'How we chose the name'],

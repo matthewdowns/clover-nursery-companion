@@ -118,6 +118,17 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(!wrong.length, wrong.join('\n'))
   }))
 
+  for (const look of tested) test(`is at the page's heading after a sheet that was opened by its address, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+    for (const address of ['note', 'settings', 'letter']) {
+      await page.goto('about:blank')
+      await page.goto(`${demo}?state=usual&at=${times.day}#/${address}`)
+      await page.locator('dialog[open]').waitFor()
+      await page.keyboard.press('Escape')
+      await page.locator('dialog[open]').waitFor({ state: 'detached' })
+      await page.waitForFunction(() => /^H[12]$/.test(document.activeElement!.tagName), undefined, { timeout: 3000 * patience })
+    }
+  }))
+
   for (const [what, state, address, role, name, key] of [
     ['what it opens', 'usual', 'clover', 'button', 'Technical details', 'Enter'], ['larger text', 'helper', '', 'radio', 'Same as phone', 'ArrowLeft'],
   ] as const) test(`stays on the screen, whatever room ${what} takes`, { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {

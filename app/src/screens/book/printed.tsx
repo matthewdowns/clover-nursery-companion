@@ -7,6 +7,7 @@ import type { PlateDay } from '../../look/plate.ts'
 import { child, clover, entries, family, local, look, nameOf } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Main } from '../../ui/kit.tsx'
 import * as words from '../../words/book.ts'
 import { book } from '../../words/book.ts'
 import { sizesLine } from '../../words/care.ts'
@@ -180,7 +181,7 @@ export function PrintedSheet() {
   const sheets: ComponentChildren[] = [...made].flatMap(([what, { url }]) => (url && !/-|front/.test(what) ? [<img key={what} src={url} alt="" />] : []))
   const all = months.value.length + (firstYear.value.to <= dayNumber(clover.now()) ? 1 : 0)
   return (
-    <Sheet title={book.printed} foot={<button class="wide chief" disabled={!there} onClick={() => window.print()}>{there ? book.printAll : words.drawing(Math.min(all, sheets.length + 1), all)}</button>}>
+    <Sheet title={book.printed} foot={<Main lacks={!there && words.drawing(Math.min(all, sheets.length + 1), all)} onClick={() => window.print()}>{book.printAll}</Main>}>
       <div class="proofs">{sheets}</div>
       {[...made.values()].some((one) => one.stretch?.all === false) && <p class="note">{book.away}</p>}
       <p class="note">{book.printedAbout(paperFor(family.value.country).name)}{standalone && ` ${book.noPrinter}`}</p>

@@ -4,7 +4,7 @@ import { numberInView } from '../../children.ts'
 import { edited } from '../../core/index.ts'
 import { family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { Field } from '../../ui/kit.tsx'
+import { Field, Main } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { book, noPicture, ofWhom } from '../../words/book.ts'
@@ -44,7 +44,7 @@ export function KeepSheet({ id }: { id: string }) {
   return (
     <Sheet title={ofWhom(whose.value, book.aDay)} foot={entry
       ? <button class="quiet" onClick={() => { halfway.set(day, entry.d.text ?? ''); void takeAway(entry); shut() }}>{book.takeAway}</button>
-      : <button class="wide chief" disabled={!shown.plated?.days.length} onClick={keep}>{book.add}</button>}>
+      : <Main lacks={!shown.plated?.days.length && book.noDay} onClick={keep}>{book.add}</Main>}>
       <div class="turns which-day">
         <button aria-label={controls.dayBefore} onClick={() => turnTo(n - 1)}><Icon name="earlier" /></button>
         <span role="status">{longDate(middle(n), local.value)}</span>

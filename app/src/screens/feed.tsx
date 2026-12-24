@@ -1,4 +1,5 @@
 // The two small questions about a feed: how it went, the first time, and how much it was
+import { Main } from '../ui/kit.tsx'
 import { useState } from 'preact/hooks'
 import { nameInView, several, whose } from '../children.ts'
 import { readVolume } from '../core/index.ts'
@@ -61,7 +62,7 @@ export function Amount({ id }: { id: string }) {
     <Sheet
       title={entry ? forOne(amountAsk.fix(when(entry.at, now.value, local.value), what), whose(entry)) : amountAsk[kind](nameInView.value || child.value?.name, several.value)}
       foot={wrong ? <p class="wide" role="alert">{wrong}</p>
-        : <button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}</button>}
+        : <Main lacks={ml === undefined && amountAsk.first} onClick={() => save(ml!)}>{amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}</Main>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{is || '0'}</span>} <small>{units.volume}</small></p>
       <Lately typed={typed} title={amountAsk.lately}>

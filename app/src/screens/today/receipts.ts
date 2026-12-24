@@ -68,7 +68,7 @@ export const entryOf = (one: Receipt | undefined) => one && (clover.entries.valu
 export const receiptEntry = computed(() => entryOf(receipt.value))
 
 // Why the last tap did nothing
-export const refusal = signal<{ words: string; made: number } | undefined>()
+export const refusal = signal<{ words: string; made: number; fine?: boolean } | undefined>() // Or, if `fine`, that there was nothing to save
 // Which side? The feed counts from the tap that asked.
 export const asking = signal<{ at: number; of: number } | undefined>()
 

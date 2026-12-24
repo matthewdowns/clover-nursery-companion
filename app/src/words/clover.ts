@@ -139,7 +139,7 @@ export function numbersInside({ version, upSeconds, restartReason, slowestLoopMi
 export const wifiWords = {
   title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Choose another Wi-Fi now', gone: 'The old Wi-Fi is gone', goneNote: 'After a move, or with a new router or password', here: 'Connected', open: 'No password',
   looking: 'Searching for networks…', nothing: 'No networks found', again: 'Search again', other: 'Other network',
-  name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
+  name: 'Network name', password: 'Password', nameFirst: 'Type the network name first', passwordFirst: 'Type the password first', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
   join: 'Connect', retry: 'Try again', done: 'Done', bands: 'Wi-Fi band', bandsWhy: 'Keep both if the connection works. 2.4 GHz reaches farther.', band: { auto: 'Both', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'This can take 30 seconds. The app may disconnect during that time.',
   heard: 'Clover sends your entries over this Wi-Fi without encryption, so anyone who has the password could read them. Give it only to people you trust.',

@@ -6,6 +6,7 @@ import { readBackup, type Choices, type Ready, type Restoring, type Row, type Un
 import { child, clover, keep, local, me, now, recall } from '../../state.ts'
 import { takeIn } from '../../ui/photos.tsx'
 import { shut } from '../../ui/route.ts'
+import { Main } from '../../ui/kit.tsx'
 import {
   addedSay, addingSay, addsSay, cantAsk, lackingSay, matchesSay, neverEnded, notAFile, pausedSay, photosSay, planSay, restoreWords, tallySay, troubleSay, unready, whoIs,
 } from '../../words/data.ts'
@@ -147,7 +148,7 @@ function useChoosing(from: string, free: boolean, onPage: boolean): Told {
       foot: (
         <>
           {adds || back
-            ? <button class="wide chief" disabled={!!busy} onClick={() => void start()}>{!adds ? restoreWords.goOn : file.trouble ? restoreWords.addAnyway : restoreWords.add}</button>
+            ? <Main lacks={busy} onClick={start}>{!adds ? restoreWords.goOn : file.trouble ? restoreWords.addAnyway : restoreWords.add}</Main>
             : !file.trouble && !onPage && <button class="wide chief" onClick={shut}>{restoreWords.done}</button>}
           {file.trouble && <Choose name={restoreWords.other} chief={!adds} onTake={(files) => void take(files)} />}
         </>

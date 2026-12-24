@@ -5,6 +5,8 @@ import { clover, local } from '../../state.ts'
 import { Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Main } from '../../ui/kit.tsx'
+import { amountAsk } from '../../words/feed.ts'
 import { amount } from '../../words/entries.ts'
 import { lost, pump, sideName } from '../../words/entry.ts'
 import { refused } from '../../words/trouble.ts'
@@ -39,7 +41,7 @@ export function PumpSheet({ id }: { id: string }) {
     else setWrong(refused(done))
   }
   return (
-    <Sheet kind="clock" title={pump.title} foot={<button class="wide chief" disabled={all === undefined} onClick={() => void save()}>{pump.save(amount(all, local.value), !!leftMl && !!rightMl)}</button>}>
+    <Sheet kind="clock" title={pump.title} foot={<Main lacks={all === undefined && amountAsk.first} onClick={save}>{pump.save(amount(all, local.value), !!leftMl && !!rightMl)}</Main>}>
       <Tabs on={on} turn={turn} all={[{ key: 'left', name: sideName.left, value: amount(leftMl, local.value) || '–' }, { key: 'right', name: sideName.right, value: amount(rightMl, local.value) || '–' }]} />
       <p class="typed" aria-live="polite">{typed || <span class="none">{now === undefined ? '0' : showVolume(now, units).text}</span>} <small>{units.volume}</small></p>
       <Pad press={press} point={units.volume === 'oz'} />

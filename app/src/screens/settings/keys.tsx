@@ -7,8 +7,9 @@ import { clover, family, flowers, items, me, off } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Main } from '../../ui/kit.tsx'
 import { kindWords } from '../../words/entries.ts'
-import { itself, keyWords as words, needsClover, spelled, together, ways } from '../../words/settings.ts'
+import { itself, keyWords as words, needsClover, offline, spelled, together, ways } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
 import { lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
@@ -130,7 +131,7 @@ function New({ of }: { of: Way }) {
   }
   const can = (inSteps(thing) ? examples(thing, may).all : may).length > 0
   const make = () => void askOnce('key', async () => setMade((await create(called, may)).key))
-  const foot = <><Kept of="key" /><button class="wide chief" disabled={!can || !reached.value} onClick={make}>{inSteps(thing) ? words.set(thing) : words.make}</button></>
+  const foot = <><Kept of="key" /><Main lacks={!reached.value ? offline : !can && first} onClick={make}>{inSteps(thing) ? words.set(thing) : words.make}</Main></>
   return (
     <Sheet title={thing} kind="settings" foot={foot}>
       <p class="aside">{reached.value ? takes : needsClover}</p>

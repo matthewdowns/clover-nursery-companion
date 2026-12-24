@@ -6,7 +6,7 @@ import type { Child, Entry, Person } from '../../core/index.ts'
 import { isFor, isOpen, oldest, opening, type Wish } from '../../day/letters.ts'
 import { isTheirs } from '../../day/log.ts'
 import { child, children, clover, family, keep, local, me, nameOf, now, personAt, quiet, recall } from '../../state.ts'
-import { Choice, Field } from '../../ui/kit.tsx'
+import { Choice, Field, Main } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -110,7 +110,7 @@ export function Letter({ id: known }: { id: string }) {
               {names.map((name) => <option key={name} value={name}>{name || say.baby}</option>)}
             </select>
           )}
-          {open && <button class="next" disabled={!isWritten(text, to)} onClick={(e) => next(e.currentTarget)}>{one ? say.save : say.next}</button>}
+          {open && <Main as="next" lacks={!isWritten(text, to) && say.first} onClick={next}>{one ? say.save : say.next}</Main>}
         </>}
         lines={{ ...opensWords({ ...wish, to, child, paused, others: them }, here), ...(wrong ? { small: wrong } : {}) }}
         ways={<Ways {...wish} date={draft.date} put={put} />}

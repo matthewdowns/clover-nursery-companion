@@ -382,3 +382,11 @@ export const edgeless = (page: Page) => page.evaluate(() => {
     return one.checkVisibility() && borderTopStyle === 'none' && !/[,/] 0\)$/.test(backgroundColor)
   }).map((one) => `has no edge: ${one.className} "${one.textContent.trim().slice(0, 40)}"`)
 })
+
+// A main button that can't act yet, and doesn't say why in words of its own
+export const silent = (page: Page): Promise<string[]> => page.evaluate(() => {
+  const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!
+  return [...top.querySelectorAll<HTMLElement>(':is(.wide, .next, .foot button, .answers button):disabled')]
+    // The line above the kinds in "Add several entries" says it for all of them, and a flower on the wall has its own.
+    .filter((one) => one.getClientRects().length && !one.matches('.bud') && !(one.closest('.palette') ? top.querySelector('.there p') : one.querySelector('.lacks'))?.textContent.trim()).map((one) => `“${one.textContent}” can’t be tapped and doesn’t say why`)
+})

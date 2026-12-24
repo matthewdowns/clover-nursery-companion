@@ -148,6 +148,17 @@ export function Field({ name, value, onType, onSave = onType, type = 'text', mos
 
 // ---- Things to read ----
 
+// The main button of a page. As long as it can't act, `lacks` says in it what's still needed.
+interface MainProps {
+  lacks?: string | false | undefined
+  onClick: (button: Element) => unknown
+  children: ComponentChildren
+  as?: string // Its classes, where it isn't the chief one
+}
+export const Main = ({ lacks, onClick, children, as = 'wide chief' }: MainProps) => (
+  <button class={as} disabled={!!lacks} onClick={(e) => void onClick(e.currentTarget)}>{children}{lacks && <small class="lacks">{lacks}</small>}</button>
+)
+
 // An extension isn't part of the number. The phone waits a moment, and then dials it.
 export const dial = (number: string) => `tel:${number.replace(/(ext[a-z]*\.?|x)\s*(?=\d)|[^\d+*#]/gi, (_, extension) => (extension ? ',' : ''))}`
 

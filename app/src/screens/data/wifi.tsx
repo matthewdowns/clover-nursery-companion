@@ -4,7 +4,7 @@ import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { Settings, WifiNetworks } from '../../core/index.ts'
 import { clover, local, now } from '../../state.ts'
-import { Choice, Row } from '../../ui/kit.tsx'
+import { Choice, Main, Row } from '../../ui/kit.tsx'
 import { open, shut, swap } from '../../ui/route.ts'
 import {
   canSee, cloverWords, illSay, isOn, isTrying, maybeThere, notJoined, putOn, signalSay, strength, unbroken, wifiWords,
@@ -40,7 +40,7 @@ function Now() {
     : network ? { say: isOn(nameOf(network)), more: signalSay(network.signal) } : { say: wifiWords.nowhere, more: '' }
   const [name, to] = link === 'away' ? [wifiWords.router, 'wifi/button'] : [wifiWords.change, 'wifi/networks']
   return (
-    <Telling say={say} more={more} foot={<button class="wide chief" disabled={going} onClick={() => open(to)}>{name}</button>}>
+    <Telling say={say} more={more} foot={<Main lacks={going && wifiWords.trying} onClick={() => open(to)}>{name}</Main>}>
       <Wall lit={link === 'away' || going ? 0 : waves(network?.signal ?? null)} seeking={going} />
       {settings && link !== 'away' && (
         <Choice
@@ -72,7 +72,7 @@ function Networks() {
   return (
     <Telling
       say={all.length ? canSee(all.length) : looking ? wifiWords.looking : wifiWords.nothing}
-      foot={<button class="wide" disabled={looking} onClick={() => setLooking(true)}>{looking && all.length ? wifiWords.looking : wifiWords.again}</button>}
+      foot={<Main as="wide" lacks={looking && wifiWords.looking} onClick={() => setLooking(true)}>{wifiWords.again}</Main>}
     >
       {looking && !all.length && <Wall lit={0} seeking />}
       <div class="rows" aria-busy={looking}>
@@ -129,7 +129,7 @@ function Join() {
     <Telling
       say={say} more={more}
       foot={over ? <button class="wide chief" onClick={shut}>{wifiWords.done}</button>
-        : !going && <button class="wide chief" disabled={!ssid || (!!one && !one.open && !password)} onClick={() => void tell()}>{asked ? wifiWords.retry : wifiWords.join}</button>}
+        : !going && <Main lacks={!ssid ? wifiWords.nameFirst : !!one && !one.open && !password && wifiWords.passwordFirst} onClick={tell}>{asked ? wifiWords.retry : wifiWords.join}</Main>}
     >
       {going || over ? <Wall lit={over ? waves(said?.network?.signal ?? null) : 0} seeking={going} /> : (
         <>

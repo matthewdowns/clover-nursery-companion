@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { asChosen, nameChosen, nameOfChild, numberInView } from '../../children.ts'
 import { childrenOf, type Entry, type EntrySet } from '../../core/index.ts'
 import { clover } from '../../state.ts'
-import { Field } from '../../ui/kit.tsx'
+import { Field, Main } from '../../ui/kit.tsx'
 import { swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -53,7 +53,7 @@ export function SolidsSheet() {
     if (done.ok) swap(`entry/${done.id}`)
   }
   return (
-    <Sheet kind="entry fed" title={solids.title(nameChosen('solids'))} foot={<button class="wide chief" disabled={!foods.length} onClick={() => void log(foods)}>{solids.save}</button>}>
+    <Sheet kind="entry fed" title={solids.title(nameChosen('solids'))} foot={<Main lacks={!foods.length && solids.foodFirst} onClick={() => log(foods)}>{solids.save}</Main>}>
       <InView both />
       {lately.length > 0 && (
         <fieldset class="choice"><legend>{solids.lately}</legend><div class="chips foods">{lately.map((food) => <button key={food} onClick={() => void log([...foods.filter((one) => same(one) !== same(food)), food])}>{upper(food)}</button>)}</div></fieldset>

@@ -179,6 +179,17 @@ describe('Health', { concurrency: 4 }, () => {
   }))
 
   // Whoever is alone with the child finds it too, with the family's numbers, and nothing there that only a parent can do.
+  test('Save with nothing changed closes the page and says so', () => visit(phone, async (page) => {
+    await open(page, '')
+    for (const kind of ['medicine', 'temperature', 'growth', 'visit'] as const) {
+      await page.evaluate((kind) => (window.demo as Demo).clover.loadKinds(kind), kind)
+      const address = kind === 'visit' ? 'doctor' : kind
+      await go(page, `${address}/${(await newest(page, kind)).id}`)
+      await sheet(page).getByRole('button', { name: /^Save/ }).tap()
+      await page.getByText('No changes', { exact: true }).first().waitFor()
+      await page.locator('dialog[open]').waitFor({ state: 'detached' })
+    }
+  }))
   test('after their time, a helper can still read the notes and when to call the doctor, for a day', () => visit(phone, async (page) => {
     await open(page, '', 'helper')
     const later = (hours: number) => page.evaluate((s) => (window.demo as Demo).move(s), hours * 3600)
@@ -224,7 +235,7 @@ describe('Health', { concurrency: 4 }, () => {
 
   test('a length without its point says how far a length goes', () => visit(phone, async (page) => {
     await open(page, 'growth/new')
-    await sheet(page).getByRole('button', { name: 'Length' }).tap()
+    await sheet(page).getByRole('button', { name: /^Length/ }).tap()
     for (const digit of '225') await sheet(page).getByRole('button', { name: digit, exact: true }).tap()
     await sheet(page).getByText('Up to 78.7 in').waitFor()
     assert.ok(await sheet(page).getByRole('button', { name: 'Save' }).isDisabled())

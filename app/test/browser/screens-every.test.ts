@@ -4,8 +4,9 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { State } from '../../demo/family.ts'
+import type { Demo } from '../../demo/open.ts'
 import { demo, open, screens, tested, times, visit } from './demo.ts'
-import { faint, misfits, unfair } from './faults.ts'
+import { faint, misfits, silent, unfair } from './faults.ts'
 import { patience } from './phone.ts'
 
 // What stands beside each other once there's room for it. On a tablet the sheets look the same as on a phone.
@@ -43,7 +44,7 @@ describe('every screen', { concurrency: 6 }, () => {
               continue
             }
             await page.waitForTimeout(address === 'settings/look' ? 4700 : 200) // In the small pictures of the looks, a day goes by first.
-            for (const one of [...await misfits(page), ...await faint(page), ...await unfair(page)]) {
+            for (const one of [...await misfits(page), ...await faint(page), ...await unfair(page), ...await silent(page)]) {
               wrong.push(`${address || 'today'} (${state}) at ${phone.width} by ${phone.height}, text ${phone.text}: ${one}`)
             }
           }
@@ -53,3 +54,24 @@ describe('every screen', { concurrency: 6 }, () => {
     })
   }
 })
+
+test('a main button that can’t act yet says why, also while the Clover box is offline', { timeout: 120_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+  const wrong: string[] = []
+  const seen = new Set<string>()
+  for (const [state, addresses] of Object.entries(screens)) {
+    await page.goto(`${demo}?state=${state}&at=${times.day}`)
+    await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+    for (const offline of [false, true]) {
+      if (offline && state !== 'usual') continue
+      await page.evaluate(async (on) => { const demo = window.demo as Demo; await demo.ready; if (on) await demo.away(true) }, offline)
+      for (const address of [...addresses, ...(state === 'usual' ? ['settings/key/siri', 'settings/key/other', 'first', 'visit', 'doctor/after', 'join/helper', 'startover'] : [])]) {
+        await page.evaluate(open, address)
+        await page.waitForTimeout(150)
+        for (const one of await silent(page)) wrong.push(`${address} (${state}${offline ? ', offline' : ''}): ${one}`)
+        for (const one of await page.locator('.lacks').allTextContents()) seen.add(one)
+      }
+    }
+  }
+  assert.ok(!wrong.length, [...new Set(wrong)].join('\n'))
+  for (const why of ['Write something first', 'Write the letter first', 'Type an amount first', 'Type a number first', 'Add a food first', 'Type the temperature first', 'The Clover box is offline']) assert.ok(seen.has(why), `${why}: ${[...seen].join(', ')}`)
+}))

@@ -307,6 +307,8 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 6. **Saved means stored.** The receipt reads "Not synced" until Clover answers, then "Saved". If Clover turns it down, it reads "Not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Discard entry*.
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
 8. **No confirmation questions,** except for restore, reset, and removing a phone or a key.
+9. **A main button that can't act yet says why, in the button itself:** "Save note" and below it "Write something first". It's `Main` in `ui/kit.tsx`, and a test looks for others on every page. On phones narrower than 375 px, the letter's button shows only the reason.
+10. **Save with nothing changed** closes the page as usual, and Today says "No changes".
 
 Deleting hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Backups already downloaded keep the text. "Recently deleted" says so: "Deleted entries are erased after 30 days. Downloaded backups may still include them." A feed that was deleted while it ran is "Breastfeed, started 2:13 pm" there. It asks Clover, because a phone may not have heard of everything, and says "Deleted entries can't be shown while Clover is offline" when it can't.
 
@@ -978,7 +980,7 @@ WCAG 2.2 AA is the least the app must reach.
 - Every drag has a button, a slider or a key that does the same.
 - It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
 - It honours reduced motion, higher contrast, reduced transparency and forced colours. With higher contrast every filled button has an edge, and the chosen one a thicker one.
-- Focus is always visible (3 px, 3:1) and never hidden by the dock. If what has it goes away, it goes on from there: to what took its place, and after a sheet to what opened it.
+- Focus is always visible (3 px, 3:1) and never hidden by the dock. If what has it goes away, it goes on from there: to what took its place, and after a sheet to what opened it. A sheet that was opened by its address, or was there when the page was loaded again, has no such button: then it goes to the page's heading.
 - There are no time limits.
 
 ## Sync and offline

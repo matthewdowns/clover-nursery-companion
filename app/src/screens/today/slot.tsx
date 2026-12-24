@@ -20,7 +20,7 @@ import { asking as waiting } from '../join/asking.ts'
 import { note, opened, type Note } from './notes.ts'
 
 type Shown =
-  | { is: 'refusal'; words: string }
+  | { is: 'refusal'; words: string; fine?: boolean | undefined }
   | { is: 'side' }
   | { is: 'receipt' }
   | { is: 'trouble'; one: Trouble }
@@ -54,7 +54,7 @@ const timers = computed(() => clover.running.value.map((one) => one.entry).filte
 
 export const shown = computed((): Shown | undefined => {
   void now.value
-  if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
+  if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words, fine: refusal.value.fine }
   if (asking.value?.of === numberInView.value) return { is: 'side' }
   const mine = receipt.value
   // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
@@ -231,7 +231,7 @@ function Told({ words }: { words: string }) {
 function Row({ what }: { what: Shown }) {
   switch (what.is) {
     case 'receipt': return <Receipt />
-    case 'refusal': return <div class="receipt"><Icon name="warning" size={24} /><Told words={what.words} /></div>
+    case 'refusal': return <div class="receipt"><Icon name={what.fine ? 'check' : 'warning'} size={24} /><Told words={what.words} /></div>
     case 'side': return (
       <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
         <p><b>{sideQuestion(itsName())}</b></p>

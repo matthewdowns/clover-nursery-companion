@@ -8,7 +8,7 @@ export const feedAsk = {
 export const amountAsk = {
   bottle: (name = '') => (name ? `Bottle for ${name}` : 'Bottle'),
   tube: (name = '', several = false) => (several ? `Tube feed for ${name}` : 'Tube feed'),
-  change: (amount: string) => `Change ${amount}`, fix: (time: string, what: string) => `Change the ${time} ${what}`, lately: 'Recent amounts',
+  change: (amount: string) => `Change ${amount}`, fix: (time: string, what: string) => `Change the ${time} ${what}`, lately: 'Recent amounts', first: 'Type an amount first',
   save: (amount = '') => `Save ${amount}`.trim(), log: (amount: string) => `Log ${amount}`,
   // In place of Save
   most: { oz: 'Up to 12 oz. Type 2.5 for 2½ oz.', ml: 'Up to 360 ml' },

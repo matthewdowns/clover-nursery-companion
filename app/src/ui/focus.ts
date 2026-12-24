@@ -36,7 +36,17 @@ function now({ at, name, boxes, before, title }: Spot, layer: Element) {
   return undefined
 }
 
+// The top of the page, for those who came to a sheet by its address: no button of the page opened it.
+function start() {
+  const heading = [...page().querySelectorAll<HTMLElement>('h1, h2')].find((one) => one.getClientRects().length > 0 && !one.closest('[inert]'))
+  if (heading) heading.tabIndex = -1
+  return heading
+}
+
 export function keepFocus() {
+  let hadSheet = false
+  let isFresh = true // Nothing on the page was touched yet.
+  for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => { if (onTop() === page()) isFresh = false }, true)
   document.addEventListener('focusin', (e) => {
     const at = e.target as HTMLElement
     const layer = at.closest('dialog') ?? page()
@@ -51,8 +61,13 @@ export function keepFocus() {
     queueMicrotask(() => { if (isLost() && canStop(at) && onTop().contains(at)) spots.delete(onTop()) })
   })
   new MutationObserver(() => {
+    if (onTop() !== page()) hadSheet = true
     if (!isLost()) return
     const layer = onTop(), spot = spots.get(layer), to = spot && now(spot, layer)
+    if (isFresh && layer === page() && hadSheet && !spot) {
+      isFresh = false
+      return start()?.focus({ preventScroll: true })
+    }
     if (to && (spot.seen || !to.matches('input:not([type=radio], [type=checkbox], [type=range]), textarea'))) to.focus({ preventScroll: !spot.seen })
   }).observe(document.body, { childList: true, subtree: true, attributeFilter: ['open', 'disabled', 'inert'] })
 }

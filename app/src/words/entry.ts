@@ -88,7 +88,7 @@ export const times = {
   when: 'Time', whenStart: 'Start time', whenEnd: 'End time',
   long: 'How long', save: (time = '') => `Save ${time}`.trim(), saveStart: (time: string) => `Save start time ${time}`, saveEnd: (time: string) => `Save end time ${time}`, done: 'Done',
   length: (minutes: number) => (minutes === 90 ? '1½ h' : long(minutes)),
-  toCome: 'This time is in the future', tooEarly: 'This is before the start time',
+  toCome: 'This time is in the future', tooEarly: 'This is before the start time', wholeFirst: 'Type the whole time first', endFirst: 'Type the end time first',
 }
 
 // ---- Whose it is ----
@@ -174,7 +174,7 @@ export const endWords = ({ kind }: Entry, name = '') =>
 // ---- Solids ----
 
 export const solids = {
-  title: (name?: string) => (name ? `Solids for ${name}` : 'Solids'), lately: 'Log a food again', foods: 'Foods', food: 'Food', other: 'Other food', save: 'Save solids',
+  title: (name?: string) => (name ? `Solids for ${name}` : 'Solids'), lately: 'Log a food again', foods: 'Foods', food: 'Food', other: 'Other food', save: 'Save solids', foodFirst: 'Add a food first',
   how: 'Preference', liked: [['liked', 'Liked it'], ['unsure', 'Not sure'], ['not today', 'Didn’t want\u00a0it']] as const,
   first: (foods: readonly string[], name: string) => `This is the first time ${name || 'the baby'} has had ${together(foods.map(lower))}`,
   reaction: 'Rash or problem after eating', more: 'Add food',
@@ -183,7 +183,7 @@ export const solids = {
 // ---- A note, and a number of one's own ----
 
 export const note = {
-  title: 'Note', hint: 'Add a note', save: 'Save note',
+  title: 'Note', hint: 'Add a note', save: 'Save note', first: 'Write something first', number: 'Type a number first',
   doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to the Today screen', unpin: 'Unpin from the Today screen', stays: 'Stays there until you unpin it',
   // A helper's note is for the parents. Clover shows it to nobody else.
   toParents: { title: 'Note to the parents', hint: 'Write a note', save: 'Send note', asks: 'The parents find it in their questions for the next visit', seen: (me: string) => `The parents see it on Today in their app, as a note from ${me || 'you'}. Other helpers can’t read it.` },

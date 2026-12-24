@@ -7,7 +7,7 @@ import { still } from '../../look/canvas.ts'
 import { childIn, children, clover, entries, family, local, me, nameOf, now, people } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { ItsChild } from '../../ui/its.tsx'
-import { Choice, Field } from '../../ui/kit.tsx'
+import { Choice, Field, Main } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
@@ -120,6 +120,7 @@ export function Medicine({ id }: { id: string }) {
   }
 
   // One without a name or a time, or one that may be there already, has to be looked at first.
+  const lacking = (form: Form | undefined) => (form?.name.trim() ? words.timeFirst : words.medicineFirst)
   const ready = (form: Form | undefined) => !!form?.name.trim() && (sure || form.at !== undefined)
   const drafts = all.map(([of, form]) => ({ number: of, words: !form || !(what(form) || form.reason) ? '' : ready(form) && !(of && of !== number && twinOf(form, of)) ? what(form) : undefined }))
   const others = drafts.some((one) => one.number && one.number !== number && one.words !== '')
@@ -158,9 +159,9 @@ export function Medicine({ id }: { id: string }) {
         <div class="same" role="group" aria-label={words.same}>
           <p role="alert">{words.sameDose({ name: twin.d.name?.trim() || lower(words.unnamed), at: twin.at, sure: sure && sureOf(twin) }, twin.by === me.value ? 'you' : nameOf(twin.by), local.value, sameName(twin.d.name ?? '', form.name) ? undefined : form.name.trim())}</p>
           <button class="wide" onClick={() => { if (old) shut(); else setForm(() => undefined) }}>{words.same}</button>
-          <button class="wide" disabled={!ready(form)} onClick={() => (others ? set({ second: true }) : save())}>{words.different(!!old)}</button>
+          <Main as="wide" lacks={!ready(form) && lacking(form)} onClick={() => (others ? set({ second: true }) : save())}>{words.different(!!old)}</Main>
         </div>
-      ) : <SaveEach all={drafts} name={name} empty={words.saveDose} onSave={save} />}
+      ) : <SaveEach all={drafts} name={name} empty={words.saveDose} first={lacking(form)} onSave={save} />}
     </>
   )
 

@@ -6,6 +6,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Main } from '../../ui/kit.tsx'
 import { controls } from '../../words/controls.ts'
 import { lost, times } from '../../words/entry.ts'
 import { begun, clockPiece, clockTime, lengthPieces, long, longDate, saysNothing, spanWords } from '../../words/time.ts'
@@ -91,7 +92,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   return (
     <Sheet
       kind="clock" title={on === 'long' ? times.took : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
-      foot={<button class="wide chief" disabled={!!why || !read || nothing} onClick={() => void done()}>{fresh ? times.done : !read || nothing ? times.save() : end !== undefined ? entry.running && at === entry.at ? times.saveEnd(clockTime(end, local.value)) : times.save(spanWords(at, end, local.value)) : (two ? times.saveStart : times.save)(clockTime(at, local.value))}</button>}
+      foot={<Main lacks={why || (!read ? times.wholeFirst : nothing && times.endFirst)} onClick={done}>{fresh ? times.done : !read || nothing ? times.save() : end !== undefined ? entry.running && at === entry.at ? times.saveEnd(clockTime(end, local.value)) : times.save(spanWords(at, end, local.value)) : (two ? times.saveStart : times.save)(clockTime(at, local.value))}</Main>}
     >
       {two && (
         <Tabs

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { asChosen, nameChosen, several, whose } from '../../children.ts'
 import { clover, items, local, may, me, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { Field } from '../../ui/kit.tsx'
+import { Field, Main } from '../../ui/kit.tsx'
 import { Lately, Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -49,7 +49,7 @@ export function NoteSheet() {
   }
   const say = may.value ? { ...note, ...note.toParents } : note
   return (
-    <Sheet kind="entry written" title={say.title} foot={<button class="wide chief" disabled={!words.trim()} onClick={() => void save()}>{forOne(say.save, several.value ? nameChosen('note') : '')}</button>}>
+    <Sheet kind="entry written" title={say.title} foot={<Main lacks={!words.trim() && note.first} onClick={save}>{forOne(say.save, several.value ? nameChosen('note') : '')}</Main>}>
       <InView both />
       <div class={paper(words)}><Field name={say.title} value={words} hint={say.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
@@ -81,7 +81,7 @@ export function CustomSheet({ id }: { id: string }) {
   const before = lately(what)
   const much = (one: number) => `${one} ${item.unit ?? ''}`.trim()
   return (
-    <Sheet kind="clock" title={forOne(is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : item.name, several.value ? (is ? whose(is) : nameChosen('custom')) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : amountAsk.save(much(value))}</button>}>
+    <Sheet kind="clock" title={forOne(is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : item.name, several.value ? (is ? whose(is) : nameChosen('custom')) : '')} foot={<Main lacks={value === undefined && note.number} onClick={() => save(value!)}>{amountAsk.save(value === undefined ? '' : much(value))}</Main>}>
       <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? 0}</span>} <small>{item.unit}</small></p>
       <Lately typed={typed} title={amountAsk.lately}>
         {before.map((one) => <button key={one} onClick={() => void save(one)}>{(is ? amountAsk.save : amountAsk.log)(much(one))}</button>)}

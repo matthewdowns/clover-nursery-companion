@@ -32,6 +32,7 @@ export const removeSay = (name: string) => `Remove ${name || 'this'}`
 export const removedSay = (name: string, note = '') => `Removed${name && ` ${name}`}${note && `. ${note}`}`
 export const putBack = 'Undo'
 export const odd = 'Not saved. Check the number and enter it again.'
+export const offline = 'The Clover box is offline'
 export const needsClover = 'The Clover box is offline. You can change this when it’s back online.'
 export function cant(code: ErrorCode): string {
   switch (code) {

@@ -182,7 +182,7 @@ export const away = {
 // ---- Letters ----
 
 export const letter = {
-  title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Choose when it opens', move: ['Change when it opens', 'To another date, or now'], toWhom: 'To',
+  title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Choose when it opens', first: 'Write the letter first', move: ['Change when it opens', 'To another date, or now'], toWhom: 'To',
   goOn: ['Continue letter', 'Draft saved on this phone'],
   opens: 'When it opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
   past: 'Choose a date in the future', save: 'Save letter', unfold: 'Edit letter', read: 'Read now', open: 'Open letter',

@@ -5,7 +5,8 @@ import { local, me, now } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { keyWords, pages, people as words, together, untilSay } from '../../words/settings.ts'
+import { Main } from '../../ui/kit.tsx'
+import { keyWords, offline, pages, people as words, together, untilSay } from '../../words/settings.ts'
 import { lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 import { isBegun } from './keys.tsx'
@@ -41,8 +42,8 @@ export function People() {
   const rest = without.value
   const foot = (
     <>
-      <button class="wide chief" disabled={!reached.value} onClick={() => open('join')}>{words.letIn}</button>
-      <button class="quiet" disabled={!reached.value} onClick={() => open('join/helper')}>{words.code}</button>
+      <Main lacks={!reached.value && offline} onClick={() => open('join')}>{words.letIn}</Main>
+      <Main as="quiet" lacks={!reached.value && offline} onClick={() => open('join/helper')}>{words.code}</Main>
     </>
   )
   return (

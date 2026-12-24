@@ -74,7 +74,7 @@ export function Temperature({ id }: { id: string }) {
   return (
     <Sheet
       title={old && !whose ? words.changeReading : forOne(words.temperature, whose)} kind="care temperature"
-      foot={<SaveEach all={all.map(([number, one]) => ({ number, words: said(one) }))} name={whose} wrong={slipped && words.range(...range[unit], unit)} onSave={save} />}
+      foot={<SaveEach all={all.map(([number, one]) => ({ number, words: said(one) }))} name={whose} first={words.temperatureFirst} wrong={slipped && words.range(...range[unit], unit)} onSave={save} />}
     >
       {old ? <ItsChild entry={old} /> : <InView />}
       <div class="reading">

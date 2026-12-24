@@ -262,6 +262,14 @@ export const whereWas = 'Measured'
 // ---- Saving ----
 
 export const save = 'Save'
+// In a button that can't save yet
+export const wholeFirst = 'Type the whole number first'
+export const temperatureFirst = 'Type the temperature first'
+export const sizeFirst = 'Type a weight, length or head size first'
+export const anyFirst = 'Type or choose something first'
+export const medicineFirst = 'Type the medicine name first'
+export const timeFirst = 'Choose the time first'
+export const noChanges = 'No changes'
 // "Save 9 lb 4 oz for Wren and 8 lb 14 oz for Lark"
 export const saveEach = (all: readonly string[]) => `${save} ${together(all)}`
 export const check = (name: string) => `Check what you entered for ${name}` // In place of Save

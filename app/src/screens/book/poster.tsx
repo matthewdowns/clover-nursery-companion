@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { child, family, look } from '../../state.ts'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Main } from '../../ui/kit.tsx'
 import { book, drawingOf, fileName, noPicture, ofWhom, posterOf } from '../../words/book.ts'
 import { firstYear, whose } from './months.ts'
 import { paperFor } from './paper.ts'
@@ -82,13 +83,14 @@ export function PosterSheet({ id }: { id: string }) {
   const made = usePoster(shown)
   const { name = '' } = child.value ?? {}
   const { ratio } = paperFor(family.value.country)
+  const lacks = !made?.file && (shown.plated?.days.length === 0 ? book.noDays : book.preparing)
   return (
     <Sheet
       title={ofWhom(whose.value, drawingOf(shown.of))}
       foot={(
         <div class="pair-up">
-          {!standalone && <button class="wide" disabled={!made?.file} onClick={() => saveFile(made!.file!, fileName(name, shown.title))}>{book.save}</button>}
-          <button class="wide" disabled={!made?.file} onClick={() => window.print()}>{book.printIt}</button>
+          {!standalone && <Main as="wide" lacks={lacks} onClick={() => saveFile(made!.file!, fileName(name, shown.title))}>{book.save}</Main>}
+          <Main as="wide" lacks={lacks} onClick={() => window.print()}>{book.printIt}</Main>
         </div>
       )}
     >

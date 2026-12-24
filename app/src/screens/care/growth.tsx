@@ -116,7 +116,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
   return (
     <Sheet
       title={old ? words.sizesOn(old.at, local.value) : forOne(words.sizes, name)} kind="care growth"
-      foot={<SaveEach all={drafts.map(({ number, d }) => ({ number, words: d && words.sizesLine(d, local.value) }))} name={name} onSave={save} />}
+      foot={<SaveEach all={drafts.map(({ number, d }) => ({ number, words: d && words.sizesLine(d, local.value) }))} name={name} first={words.sizeFirst} onSave={save} />}
     >
       {old ? <ItsChild entry={old} /> : <InView />}
       <Sizes key={number} typed={typed} onType={(typed) => put({ typed })} last={last} />
