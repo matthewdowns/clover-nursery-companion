@@ -4,7 +4,7 @@ import type { Match, Pausing, Row, Unready } from '../core/index.ts'
 import type { Came, Sums } from '../screens/data/sums.ts'
 import { number, percent, size, unbroken } from './clover.ts'
 import { lower, sentences, titleInside } from './entries.ts'
-import { fullDate, many, when, type Local } from './time.ts'
+import { fullDate, many, tied, when, type Local } from './time.ts'
 
 export const count = (n: number, one: string, local: Local) => `${number(n, local)} ${n === 1 ? one : one.replace(/y$/, 'ie') + 's'}`
 const some = (n: number, one: string, more: string, local: Local) => n > 0 && `${number(n, local)} ${n === 1 ? one : more}`
@@ -48,7 +48,7 @@ export function copySay({ whole, n, from, of, copiedAt, unsent }: Copied, now: n
   const old = copiedAt !== null && now - copiedAt > 120 && `Last synced ${when(copiedAt, now, local)}.`
   return {
     say: about ? `About ${count(of, 'entry', local)}` : `${count(n, 'entry', local)} ${since}`,
-    more: sentences(...lines(where, old, unsent > 0 && `${count(unsent, 'entry', local)} not synced.`)),
+    more: sentences(...lines(where, old, unsent > 0 && `${tied(count(unsent, 'entry', local))} not synced.`)),
   }
 }
 export const noCopy = 'Stored on the Clover box. This browser doesn’t keep a copy.'

@@ -105,7 +105,7 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
   const [warm, damp, co2, voc, nox, lux] = [read('temperatureC'), read('humidityPercent'), read('co2Ppm'), read('vocIndex'), read('noxIndex'), read('lux')]
   const degrees = warm === undefined ? undefined : showTemperature({ value: warm, unit: 'C' }, local.units)
   return [
-    { name: 'Antenna', value: wifi.signalDbm === null ? 'Not connected' : `${minus(wifi.signalDbm)} dBm`, note: `${strength(wifi.signalDbm)}. Below −75 is weak.` },
+    { name: 'Antenna', value: wifi.signalDbm === null ? 'Not connected' : `${minus(wifi.signalDbm)} dBm`, note: `${strength(wifi.signalDbm)}. Below\u00a0−75\u00a0is\u00a0weak.` },
     { name: 'Light', part: 'VEML7700', ...sensor('light', lux !== undefined && `${lux < 10 ? lux.toFixed(1) : Math.round(lux)} lux`) },
     { name: 'Board', part: 'XIAO ESP32-C5', value: version, note: 'Software version' },
     { name: 'Air sensor', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
@@ -124,7 +124,7 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
   return [
     { name: 'Address', value: address, ...(wifi.address ? { note: wifi.address } : {}) },
     { name: 'Uptime', value: on < 2880 ? long(on) : many(Math.floor(on / 1440), 'day'), note: `Since ${on < 1440 ? when(now - upSeconds, now, local) : fullDate(now - upSeconds, local)}${started && `, ${started}`}` },
-    { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries, including names and settings` },
+    { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries, with names and\u00a0settings` },
     ...(missing || badBytes || lostFiles ? [{ name: 'Damaged', value: missing ? `About ${number(missing, local)}` : size(badBytes), note: `${number(badBytes, local)} bytes, ${many(lostFiles, 'file')}` }] : []),
     { name: 'Flash', value: `${size(storage.flashUsed)} of ${size(storage.flashTotal)}` },
     { name: 'Memory free', value: size(memory.free), note: `Plus ${size(memory.freePsram)} of PSRAM` },
@@ -138,7 +138,7 @@ export const wifiWords = {
   title: 'Wi-Fi', nowhere: 'Not connected to Wi-Fi', router: 'Connect the box to new Wi-Fi', change: 'Change network', moving: 'Moving, or new router or password', here: 'Connected', open: 'No password',
   looking: 'Searching for networks…', nothing: 'No networks found', again: 'Search again', other: 'Other network',
   name: 'Network name', password: 'Password', hide: 'Hide password', length: 'The password must be 8 to 63 characters',
-  join: 'Connect', retry: 'Try again', done: 'Done', bands: 'Wi-Fi band', bandsWhy: 'Keep both if the connection works. 2.4 GHz reaches farther.', band: { auto: 'Both bands', '2.4': '2.4 GHz', '5': '5 GHz' },
+  join: 'Connect', retry: 'Try again', done: 'Done', bands: 'Wi-Fi band', bandsWhy: 'Keep both if the connection works. 2.4 GHz reaches farther.', band: { auto: 'Both', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'This can take 30 seconds. The app may disconnect during that time.',
   heard: 'Data on this Wi-Fi isn’t encrypted, so everyone on it could read your entries. Give the password only to people you trust.',
 } as const
@@ -159,7 +159,7 @@ export function notJoined(result: Exclude<WifiResult, 'joining' | 'joined'>, ssi
   const still = was && `The box is still on ${was}.`
   switch (result) {
     case 'wrong_password': return { say: 'Wrong password', more: sentences('Passwords are case-sensitive.', still) }
-    case 'not_found': return { say: `The Clover box can’t find ${ssid}`, more: sentences(band === 'auto' ? 'It may be out of range.' : `The box is set to ${band} GHz.`, still) }
+    case 'not_found': return { say: `The box can’t find ${ssid}`, more: sentences(band === 'auto' ? 'It may be out of range.' : `The box is set to ${band} GHz.`, still) }
     case 'no_address': return { say: `No IP address from ${ssid}`, more: sentences('Restart the router, then try again.', still) }
     case 'refused': return { say: `${ssid} refused the connection`, more: sentences('If your router uses a list of allowed devices, add the Clover box to it.', still) }
     case 'not_saved': return { say: 'Connected, but the network couldn’t be saved', more: sentences(still) }

@@ -125,7 +125,7 @@ test('inside, every part says what it reads, in the family’s units', () => {
   const shown = Object.fromEntries(inside.map(({ name, value, note }) => [name, note ? `${value}, ${note}` : value]))
   assert.equal(shown['Air sensor'], '678 ppm, 70.9 °F, 48%')
   assert.equal(shown.Light, '6.2 lux')
-  assert.equal(shown.Antenna, '−55 dBm, Strong. Below −75 is weak.')
+  assert.equal(shown.Antenna, '−55 dBm, Strong. Below\u00a0−75\u00a0is\u00a0weak.')
   assert.equal(shown.Charger, '5.04 V, Below 4.6 V is low')
   assert.equal(shown.Clock, '3:00 pm, Set from the internet')
   assert.match(partsInside(well, room, now, uk)[3]!.note!, /^21\.6 °C/)
@@ -388,7 +388,7 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
   const copy = { whole: true, n: 1204, from: at('2026-10-05T09:00-04:00'), of: 1215, copiedAt: now - 30, unsent: 0 }
   assert.deepEqual(words.copySay(copy, now, us), { say: '1,204 entries since October 5', more: 'Stored on the Clover box and on this phone' })
   assert.deepEqual(words.copySay({ ...copy, whole: false, n: 860, copiedAt: now - 5 * hour, unsent: 1 }, now, us), {
-    say: 'About 1,215 entries', more: 'Stored on the Clover box. This phone has 860 entries since October 5. Last synced 10:00 am. 1 entry not synced.',
+    say: 'About 1,215 entries', more: 'Stored on the Clover box. This phone has 860 entries since October 5. Last synced 10:00 am. 1\u00a0entry not synced.',
   })
   assert.equal(words.copySay({ ...copy, n: 1, from: at('2025-12-30T09:00-05:00') }, now, us).say, '1 entry since December 30, 2025')
   assert.equal(words.copySay({ ...copy, n: 0 }, now, us).say, 'No entries')
