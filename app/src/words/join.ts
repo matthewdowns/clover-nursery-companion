@@ -143,7 +143,7 @@ export const typeCode = 'Enter the code'
 export const code = 'Code'
 export const eightDigits = '8 digits'
 export const newCode = 'It’s on the page where you connected the Clover box to your home Wi-Fi'
-export const helperCode = 'A parent can create one in Settings, under People and phones'
+export const helperCode = 'A parent can create one in Clover’s Settings, under People and phones'
 export const wrongCode = (isNew: boolean) => (isNew ? 'Wrong code, or it has expired. Check it on the page where you connected the Clover box to your home Wi-Fi.' : 'Wrong code, or it was already used. Check the digits, or ask a parent for a new code.')
 export const noCode = 'I don’t have the code'
 export const getCode = 'Get a new code'

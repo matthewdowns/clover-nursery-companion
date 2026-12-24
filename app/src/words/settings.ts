@@ -83,7 +83,7 @@ export const lookSay = ({ look, night }: Choices) => `${lookWords[look ?? 'hills
 
 export const noneYet = 'None added'
 
-export const dataHas = 'Backup and reset'
+export const dataHas = 'Backup, deleted entries and reset'
 
 export const units = 'Units'
 export const unitsWhy = 'Tap a unit to change it'

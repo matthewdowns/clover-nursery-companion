@@ -24,7 +24,7 @@ export const dataWords = {
   open: 'A backup is a file with all entries. It isn’t encrypted, so anyone with the file can read it.',
   onlyCopy: 'Contains the entries on this phone',
   photosNote: 'Only on this phone, not in the backup', noPhotos: 'Couldn’t read the photos on this phone',
-  sheet: 'Download spreadsheet', sheetNote: 'One row per entry. It can’t be restored.', restore: 'Restore from a backup', startOver: 'Reset the Clover box', startOverNote: 'Erases all entries for everyone',
+  sheet: 'Download spreadsheet', sheetNote: 'One row per entry. It can’t be restored.', goneNote: 'Entries can be restored for 30 days', restore: 'Restore from a backup', startOver: 'Reset the Clover box', startOverNote: 'Erases all entries for everyone',
 } as const
 export const columns = ['Date', 'Start', 'End', 'Minutes', 'Type', 'Details', 'Amount', 'Unit', 'Note', 'Logged by', 'Baby']
 

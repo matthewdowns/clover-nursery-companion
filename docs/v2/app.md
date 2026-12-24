@@ -779,7 +779,7 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **Units** | Tapped where they stand: "ounces, pounds, inches and °F" |
 | **Appearance** | Hills, Bloom or Blocks, night colour, the hand you tap with, text size, time format, and your flower |
 | **Clover box** | "The Clover box is working", or the most important problem with what it means for the entries and what to do, such as "The Clover box has low power" and "Entries are still saved. Try another charger or cable." Numbers sit behind *Technical details* |
-| **Your data** | What's stored where, *Download backup*, *Download spreadsheet*, *Restore from a backup*, *Reset the Clover box* |
+| **Your data** | What's stored where, *Download backup*, *Download spreadsheet*, *Recently deleted*, *Restore from a backup*, *Reset the Clover box* |
 
 Everything a family sets is "Same on all phones", except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
 
