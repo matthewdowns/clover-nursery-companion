@@ -541,7 +541,7 @@ test('a second one just like it says when the last one was', () => {
 test('whoever drinks or gets a new diaper is mostly awake, so the receipt offers to end the sleep, and then says that it ended', () => {
   const bottle = entry('bottle', now, { ml: 118.3 })
   assert.deepEqual(receipt('bottle', bottle, { asleep: true })[2], 'End sleep | −½ oz | +½ oz | Undo')
-  assert.deepEqual(receipt('bottle', bottle, { steps: ['sleep'] }), ['4 oz bottle', '3:00 pm, sleep\u00a0ended', '−½ oz | +½ oz | Undo change'])
+  assert.deepEqual(receipt('bottle', bottle, { steps: ['sleep'], woken: true }), ['4 oz bottle', '3:00 pm, sleep\u00a0ended', '−½ oz | +½ oz | Undo change'])
   assert.deepEqual(receipt('diaper', entry('diaper', now, { what: 'wet' }), { asleep: true })[2], 'End sleep | Also dirty | Undo')
   assert.deepEqual(receipt('other', entry('solids', now, { foods: 'Pear' }), { asleep: true })[2], 'End sleep | Undo')
 })

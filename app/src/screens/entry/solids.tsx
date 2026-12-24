@@ -10,7 +10,7 @@ import { InView } from '../../ui/whose.tsx'
 import { upper } from '../../words/entries.ts'
 import { solids } from '../../words/entry.ts'
 import { other } from '../today/acts.ts'
-import { firsts, foodsOf, joined, known } from './foods.ts'
+import { firsts, foodsOf, joined, known, same } from './foods.ts'
 
 // Every meal there was, for what they know and what's new
 function useMeals(number: number) {
@@ -56,7 +56,7 @@ export function SolidsSheet() {
     <Sheet kind="entry fed" title={solids.title(nameChosen('solids'))} foot={<button class="wide chief" disabled={!foods.length} onClick={() => void log(foods)}>{solids.save}</button>}>
       <InView both />
       {lately.length > 0 && (
-        <fieldset class="choice"><legend>{solids.lately}</legend><div class="chips foods">{lately.map((food) => <button key={food} onClick={() => void log([food])}>{upper(food)}</button>)}</div></fieldset>
+        <fieldset class="choice"><legend>{solids.lately}</legend><div class="chips foods">{lately.map((food) => <button key={food} onClick={() => void log([...foods.filter((one) => same(one) !== same(food)), food])}>{upper(food)}</button>)}</div></fieldset>
       )}
       <Field name={lately.length ? solids.other : solids.food} value="" most={80} first={!lately.length} onType={type} onSave={() => {}} />
     </Sheet>

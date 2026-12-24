@@ -38,7 +38,9 @@ export function CatchUp({ id }: { id: string }) {
   const [on, turn] = useState<number>() // The quarter that was tapped
   const [from, setFrom] = useState<number>() // Asleep since then, and nobody said yet until when
   const added = useRef(new Map<string, { id: string; made: number; receipt?: Receipt | undefined }>())
-  const [count, setCount] = useState(0)
+  // One that was deleted on its page isn't there anymore.
+  const isThere = ({ id }: { id: string }) => !id || clover.entries.value.has(id)
+  const has = (key: string) => { const had = added.current.get(key); return had && isThere(had) ? had : undefined }
   const [wrong, setWrong] = useState('')
   const { zone } = local.value
   // The table stays as it opened, while what's added to it moves the last entry.
@@ -58,21 +60,29 @@ export function CatchUp({ id }: { id: string }) {
 
   // Today shows one receipt for all of them, however this page is closed. It takes back the last one.
   const tally = (number: number) => {
-    const all = [...added.current].flatMap(([key, { id, receipt }]) => (receipt && key.startsWith(`${number} `) && clover.entries.value.has(id) ? [receipt] : []))
+    const all = [...added.current].flatMap(([key, one]) => (one.receipt && key.startsWith(`${number} `) && isThere(one) ? [one.receipt] : []))
     const last = all.at(-1)
-    leaveReceipt(number, last && { ...last, made: made(), among: all.length })
+    leaveReceipt(number, last && { ...last, made: made(), among: all })
   }
 
   const put = async (what: Put, at: number, until?: number) => {
     const number = numberInView.value
     const key = `${number} ${what} ${at}`
-    const had = added.current.get(key)
+    const had = has(key)
+    const was = had && clover.entries.value.get(had.id)?.entry
+    // Asleep from there again, but until another time: that puts right when it ended.
+    if (had && was && what === 'sleep' && was.end !== until) {
+      const done = await (until === undefined ? clover.keepGoing(had.id) : clover.stoppedAt(had.id, until))
+      setWrong(done.ok ? '' : refused(done))
+      if (done.ok) added.current.set(key, { ...had, receipt: had.receipt && { ...had.receipt, undo: { ...done.receipt, before: null } } }), tally(number)
+      return
+    }
     if (had) {
       // The same tap again takes it back, unless a finger bounced.
       if (performance.now() - had.made < 1500) return
       added.current.delete(key)
       const gone = await clover.remove(had.id)
-      if (gone.ok) setCount((n) => n - 1), tally(number)
+      if (gone.ok) tally(number)
       return
     }
     added.current.set(key, { id: '', made: performance.now() })
@@ -80,7 +90,6 @@ export function CatchUp({ id }: { id: string }) {
     setWrong(done.ok ? '' : refused(done))
     if (!done.ok) return void added.current.delete(key)
     added.current.set(key, { id: done.id, made: performance.now(), receipt: [...receipts.value.values()].find((one) => one.id === done.id) })
-    setCount((n) => n + 1)
     tally(number)
   }
   const tap = (at: number) => {
@@ -93,6 +102,7 @@ export function CatchUp({ id }: { id: string }) {
 
   const asleep = (at: number) => sleptIn(its.sleeps, at, time) || (from !== undefined && at === from)
   const isNap = (at: number) => asleep(at) && !startedIn(logged, at).length
+  const count = [...added.current.values()].filter(isThere).length
   const inside = on === undefined ? [] : [...startedIn(logged, on), ...its.sleeps.filter((one) => sleptIn([one], on, time))]
   return (
     <Sheet
@@ -108,7 +118,7 @@ export function CatchUp({ id }: { id: string }) {
             <div class="palette" inert={from !== undefined}>
               {kinds.map((what) => (
                 <button
-                  key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={added.current.has(`${numberInView.value} ${what} ${on}`)}
+                  key={what} class={`tint ${what === 'sleep' ? 'slept' : what === 'wet' || what === 'dirty' || what === 'both' ? 'changed' : ''}`} disabled={on === undefined} aria-pressed={!!has(`${numberInView.value} ${what} ${on}`)}
                   onClick={() => (what === 'sleep' ? setFrom(on) : void put(what, on!))}
                 >{say.put[what]}</button>
               ))}

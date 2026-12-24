@@ -16,7 +16,7 @@ async function open(page: Page, state: State = 'usual') {
 }
 const tap = async (page: Page, name: string) => {
   await page.getByRole('button', { name, exact: true }).first().click()
-  await page.waitForTimeout(400) // A second tap within a moment is the same one.
+  await page.waitForTimeout(600) // A second tap within a moment is the same one.
 }
 // So many minutes go by, with the phone in a hand
 const pass = async (page: Page, minutes: number) => {
@@ -272,7 +272,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
       assert.match((await reads('Wren')).join(' '), /^3 oz breast milk each .*For both · Edit entry Undo change$/)
       // Undo goes back tap by tap: for both of them, the amount, the bottle.
       const undo = async (name: string, says: string) => {
-        await page.waitForTimeout(400)
+        await page.waitForTimeout(600)
         await notice(name).getByRole('button', { name: says, exact: true }).click()
       }
       await undo('Wren', 'Undo change')
@@ -299,9 +299,9 @@ describe('what was just logged', { concurrency: 6 }, () => {
       const buttons = () => said.getByRole('button').evaluateAll((all) => all.map((one) => (one as HTMLElement).innerText.replaceAll('\u00a0', ' ').trim()))
       await page.getByRole('button', { name: /End sleep$/i }).first().click()
       await said.getByText(/^Slept 30/).waitFor()
-      assert.deepEqual(await buttons(), ['Resume sleep'])
-      await page.waitForTimeout(400)
-      await said.getByRole('button', { name: 'Resume sleep' }).click()
+      assert.deepEqual(await buttons(), ['Start new sleep']) // It can't change the parent's.
+      await page.waitForTimeout(600)
+      await said.getByRole('button', { name: 'Start new sleep' }).click()
       await page.getByRole('button', { name: /End sleep$/i }).first().waitFor()
       // That one is their own.
       await page.waitForTimeout(400)

@@ -6,7 +6,7 @@ import { asleep, back, clover, family, feeding, items, log, night, theChild, tic
 import { crying } from '../../words/more.ts'
 import type { Did } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
-import { fix, typedAmount } from './fixes.ts'
+import { fix } from './fixes.ts'
 import { asking, entryOf, leaveReceipt, made, placeFor, receipts, refusal, running, type Taught } from './receipts.ts'
 
 export * from './fixes.ts'
@@ -74,7 +74,7 @@ export async function setAmount(id: string, ml: number) {
   refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
   if (!done.ok) return
   tick()
-  typedAmount(done.receipt)
+  for (const [number, one] of receipts.value) if (one.id === id) leaveReceipt(number, { ...one, made: made() }) // It's new again.
 }
 
 export function stopFeed() {
@@ -108,8 +108,12 @@ export function wakeUp() {
   if (one && !twice('sleep')) return keep('woke', endFor(one, numberInView.value))
 }
 
-export const stop = (one: Entry) => { if (!twice('stop')) return keep('stopped', clover.stop(one.id)) }
-export const other = (entry: NewEntry) => keep('other', clover.log({ ...(ofUsAll.has(entry.kind) ? {} : theChild()), ...entry } as NewEntry))
+export const stop = (one: Entry) => { if (!twice(`stop ${one.id}`)) return keep('stopped', clover.stop(one.id)) }
+export async function other(entry: NewEntry) {
+  const done = await keep('other', clover.log({ ...(ofUsAll.has(entry.kind) ? {} : theChild()), ...entry } as NewEntry))
+  if (done.ok && entry.running) twice(`stop ${done.id}`) // Its End takes the place of its Start.
+  return done
+}
 
 // Crying is one of the family's own kinds. The first tap makes it.
 export async function cry(): Promise<void> {

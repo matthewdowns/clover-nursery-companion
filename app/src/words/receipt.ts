@@ -26,9 +26,10 @@ export interface Done {
   removed?: boolean | undefined
   save?: SaveState | undefined // Missing while nothing should be said about it yet
   asleep?: boolean // The baby is asleep, by the log, and this says otherwise.
+  woken?: boolean // One of its buttons ended that sleep.
   itemName?: string
   steps?: readonly string[] // What its buttons did since. Undo takes back the last one, and no more.
-  changed?: boolean // Somebody changed the entry elsewhere, and Undo would take that back too.
+  changed?: boolean // Somebody else changed the entry elsewhere, and Undo would take that back too.
   to?: string // Who else is in the family
   last?: number | undefined // When there was one just like it, if that wasn't long ago
   earliest?: number // When the one before it ended
@@ -52,10 +53,14 @@ export const startsBack = (at: number, earliest = 0) => Math.min(5, Math.floor((
 // Seconds that one tap takes off the end
 export const endsBack = 300
 
+const kindOf = ({ kind }: Entry) => (kind === 'sleep' ? 'sleep' : isFeed(kind) ? 'feed' : 'timer')
+// A helper can't change what a parent started, so it goes on as a new one.
+export const goesOnAnew = (entry: Entry) => `Start new ${kindOf(entry)}`
+
 // Nobody gave these an hour, only a day.
 const isOfDay = (entry: Entry) => entry.kind === 'pressed' || entry.kind === 'month' || (entry.kind === 'first' && !!entry.d.timeUnknown)
 
-function said({ did, entry, asleep, itemName, steps = [], to = '', last, earliest }: Done, local: Local, now: number): ReceiptSay {
+function said({ did, entry, asleep, woken, itemName, steps = [], to = '', last, earliest }: Done, local: Local, now: number): ReceiptSay {
   if (did === 'changed') return { title: `${title(entry, itemName)} edited`, small: isOfDay(entry) ? 'Baby book' : shortDate(entry.at, local), fixes: [undo] }
   const past = did === 'other' && entry.end !== undefined // Logged later, so it says from when to when.
   // What's from another day says so.
@@ -63,7 +68,7 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
   const day = days ? `${days === 1 ? 'Yesterday' : shortDate(entry.at, local)}, ` : ''
   const at = day + (past ? spanWords(entry.at, entry.end!, local) : clockTime(entry.at, local))
   // A second tap by accident looks just like the first one, unless the words say so.
-  const small = `${at}${last === undefined ? '' : `, last\u00a0one ${clockTime(last, local)}`}${steps.includes('sleep') ? ', sleep\u00a0ended' : ''}`
+  const small = `${at}${last === undefined ? '' : `, last\u00a0one ${clockTime(last, local)}`}${woken ? ', sleep\u00a0ended' : ''}`
   const oneMore = (name: string) => (last === undefined ? name : `Another ${lower(name)}`)
   const waking: Fix[] = asleep ? [{ act: 'endSleep', name: 'End sleep' }] : []
   const minutes = minutesOf(entry, entry.end ?? entry.at)
@@ -73,7 +78,7 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
   // After a feed of an hour nobody knows how long ago it really ended, so then its page asks.
   const end = (most: number): Fix => (minutes < most && (entry.end ?? now) - endsBack >= entry.at + 60 ? { act: 'endedEarlier', name: 'End\u00a05\u00a0min earlier' } : setEnd)
   const what = entry.kind === 'pump' ? 'Pumping' : title(entry, itemName) // "Pump started" would be the machine.
-  if (steps.at(-1) === 'goOn') return { title: `${what} resumed`, small: `Since ${at}`, fixes: [undo] }
+  if (steps.includes('goOn')) return { title: `${what} resumed`, small: `Since ${at}`, fixes: [undo] }
 
   if (did === 'diaper' && entry.kind === 'diaper') {
     const { what: which } = entry.d
@@ -95,7 +100,7 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
   if (did === 'started') return { title: `${what} started`, small, fixes: [...(asleep ? waking : [start]), undo] }
   if (did === 'asleep') return { title: 'Sleep started', small, fixes: [start, undo] }
   const span = entry.end === undefined ? at : spanWords(entry.at, entry.end, local)
-  const goOn: Fix = { act: 'goOn', name: `Resume ${entry.kind === 'sleep' ? 'sleep' : isFeed(entry.kind) ? 'feed' : 'timer'}` }
+  const goOn: Fix = { act: 'goOn', name: `Resume ${kindOf(entry)}` }
   if (did === 'woke') return { title: `Slept ${length}`, small: span, fixes: [end(720), goOn] }
   if (entry.kind === 'pump' && entry.end !== undefined) {
     const { leftMl, rightMl } = entry.d
@@ -169,9 +174,9 @@ export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.e
   const [name, all] = one.name ? [titleOf(one.entry, one.name, plain.title), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
   // Its last button takes back the last tap. Before the first of them, that's the entry, or the end of a timer.
   const step = one.steps?.at(-1)
-  const last = step && step !== 'goOn' ? undoChange : one.changed && all.at(-1) === undo && !['switched', 'born'].includes(one.did) ? remove : all.at(-1)!
+  const last = step && step !== 'goOn' ? undoChange : (one.changed || one.woken) && all.at(-1) === undo && !['switched', 'born', 'changed'].includes(one.did) ? remove : undefined
   // A timer that just began has its End right away, where it is a moment later.
-  const fixes = [...all.slice(0, -1), last, ...(one.did === 'other' && one.entry.running ? [stop] : [])]
-  const full = fixes.length > 2 && (!!one.asleep || !!one.steps?.includes('sleep') || fixes.at(-1) === stop)
+  const fixes = [...all.map((it) => (last && (it === undo || it.act === 'goOn') ? last : it)), ...(one.did === 'other' && one.entry.running ? [stop] : [])]
+  const full = fixes.length > 2 && (!!one.asleep || !!one.woken || fixes.at(-1) === stop)
   return { title: name, small: small + saving, ...(one.save && { is: one.save }), full, fixes }
 }

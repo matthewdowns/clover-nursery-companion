@@ -70,6 +70,7 @@
 .across .fed h2 { grid-area: lead; }
 .across .fed .detail { grid-area: detail; padding: 0; }
 .across .fed .digits { grid-area: look; margin: 4px 8px 8px; }
+.across .fed .digits .opens { top: 0; } /* Above it is the strip to look back on. */
 .across .fed .digits p { left: auto; right: 0; }
 .across .fed .buttons { grid-area: buttons; contain: inline-size; grid-template-columns: 1.55fr .85fr 1.2fr; } /* The words above decide how wide their column is, and these don't. */
 .across .fed .buttons:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }

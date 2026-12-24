@@ -10,18 +10,20 @@ import { refused } from '../../words/trouble.ts'
 import { add, keep, letTwice } from './acts.ts'
 import { earliestOf, entryOf, fixing, leaveReceipt, made, numberInSlot, placeFor, receiptEntry, receipts, refusal, running, sleepOver, stepped, tooFor, type Receipt } from './receipts.ts'
 
-// How much it was, typed on the page behind it
-export function typedAmount(undo: Undoing) {
-  for (const [number, one] of receipts.value) if (one.id === undo.id) leaveReceipt(number, { ...one, ...stepped(one, 'typed', undo), made: made() })
-}
-
 // What was deleted and then restored is deleted once more.
 const takeBack = (one: Undoing) => (one.after.removed ? clover.remove(one.id) : clover.undo(one))
+
+// The second of two quick taps would do the opposite of the first, or undo one thing more: what one of these did a moment
+// ago, or the tap that began or ended a timer where the line has its button now.
+const turning: readonly FixAct[] = ['undo', 'putBack', 'otherSide']
+let turned = -1000
 
 export async function fix(act: FixAct, number = numberInSlot.value): Promise<void> {
   const one = receipts.value.get(number)
   const entry = entryOf(one)
   if (!one || !entry) return
+  const turns = turning.includes(act)
+  if ((turns && fixing.value) || ((turns || act === 'goOn' || act === 'stop') && running() - (turns ? turned : one.made) < 500)) return
   const its = entry.child ? { child: entry.child } : childIn(number)
   letTwice()
   // `step` where Undo takes back only this
@@ -32,6 +34,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
       fixing.value = false
       refusal.value = done.ok ? undefined : { words: refused(done), made: running() }
       if (!done.ok) return
+      if (turns) turned = running()
       tick()
       const still = receipts.value.get(number)
       if (still?.id === one.id) leaveReceipt(number, change ? { ...still, ...change, ...(step ? stepped(still, step, done.receipt) : {}), made: made() } : undefined)
@@ -50,7 +53,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
     case 'putBack':
       if (one.taught) void clover.share('family', { feeds: one.taught.is })
       void one.along?.then((it) => (it.ok ? clover.putBack(it.id) : it))
-      return again(clover.putBack(one.id), { removed: false })
+      return again(clover.putBack(one.id, entry), { removed: false })
     // A helper may stop what a parent started, but never change it. So it goes on as a new one, right where it stopped.
     case 'goOn':
       if (canChange(entry)) return again(clover.keepGoing(one.id), {}, 'goOn')
@@ -71,7 +74,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
     }
     case 'endSleep': {
       const slept = sleepOver(entry, logFor(number))
-      if (slept) return again(clover.stop(slept.id, entry.at), {}, 'sleep')
+      if (slept) return again(clover.stop(slept.id, entry.at), { slept: slept.id }, canChange(slept) ? 'sleep' : undefined)
       return
     }
     // The wrong button, or the wrong guess. It began when it began.

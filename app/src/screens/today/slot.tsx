@@ -49,6 +49,9 @@ function troubleWith(waiting: number): Trouble | undefined {
   return wrong(clover.state.value, clover.storage.value, now.value, local.value, waiting) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
 }
 
+// Feeds and sleeps have places of their own on Today. A pump or a walk has its End here.
+const timers = computed(() => clover.running.value.map((one) => one.entry).filter((one) => one.kind !== 'sleep' && !isFeed(one.kind)))
+
 export const shown = computed((): Shown | undefined => {
   void now.value
   if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
@@ -57,7 +60,10 @@ export const shown = computed((): Shown | undefined => {
   // The other parent wrote it down already. That can't wait until the phone is back in a pocket.
   const theirs = mine && !mine.removed && unanswered(mine.id) ? clover.alike(mine.id)[0] : undefined
   if (theirs) return { is: 'same', theirs }
-  if (mine && (isNew.value ? stays(mine) : isAt())) return { is: 'receipt' }
+  // One of its buttons did nothing in the end. The line can't say that, so what's wrong comes at once.
+  const no = clover.held.value[0]
+  const refused = no && no.change.op !== 'create' && (no.id === mine?.id || no.id === mine?.slept)
+  if (mine && !refused && (isNew.value ? stays(mine) : isAt())) return { is: 'receipt' }
 
   const trouble = troubleWith(clover.waiting.value)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
@@ -69,8 +75,7 @@ export const shown = computed((): Shown | undefined => {
   const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && canChange(one) && unanswered(one.id))
   if (long) return { is: 'still', one: long }
 
-  // Feeds and sleeps have places of their own on Today. A pump or a walk has its Stop here.
-  const going = clover.running.value.map((one) => one.entry).filter((one) => one.kind !== 'sleep' && !isFeed(one.kind))
+  const going = timers.value
   // Where the key on a shelf only stops the feed, changing sides comes here.
   const fed = shelves.value.length > 1 && !twoRows.value ? feeding.value : undefined
   const side = fed && canChange(fed) ? sideOf(fed) : undefined
@@ -184,9 +189,14 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
     if (page.scrollTop < at.current) page.scrollTop = at.current
     keepWhole(box.current!)
   })
+  // The other timers keep their places around the one that ended, or a finger on its way to the next End would meet Resume.
+  const ended = receiptEntry.value
+  const [above, below] = [true, false].map((first) => (what?.is === 'receipt' && mine?.did === 'stopped' && ended && !isFeed(ended.kind)
+    ? timers.value.filter((one) => one.id !== ended.id && (one.at > ended.at || (one.at === ended.at && one.id > ended.id)) === first).map((one) => <Timer key={one.id} one={one} />) : []))
+  const besides = above!.length + below!.length > 0
   return (
     <div class="slot" ref={box} onClickCapture={() => { pressed.current = true }}>
-      {what ? <><Row key={key} what={what} />{what.is === 'note' && children}</> : children}
+      {what ? <>{besides ? <div class="timers">{above}<Receipt key={key} brief />{below}</div> : <Row key={key} what={what} />}{what.is === 'note' && children}</> : children}
     </div>
   )
 }
@@ -206,6 +216,11 @@ const Going = ({ one, sign, name, long, children }: { one: Entry; sign: IconName
     {children}
   </div>
 )
+
+function Timer({ one }: { one: Entry }) {
+  const words = goingOn(one, now.value, items.value.find(({ id }) => one.kind === 'custom' && id === one.d.what)?.name, whose(one), waits(one))
+  return <Going one={one} sign={icons[one.kind] ?? 'own'} {...words}><button aria-label={forOne(`${asks.stop} ${lower(words.name)}`, whose(one))} onClick={() => stop(one)}>{asks.stop}</button></Going>
+}
 
 // The first of two sentences stands above the other, as in a receipt.
 function Told({ words }: { words: string }) {
@@ -253,10 +268,7 @@ function Row({ what }: { what: Shown }) {
             <button onClick={() => switchSide()}>{switchTo(otherSide(what.fed.side))}</button>
           </Going>
         )}
-        {what.all.map((one) => {
-          const words = goingOn(one, now.value, items.value.find(({ id }) => one.kind === 'custom' && id === one.d.what)?.name, whose(one), waits(one))
-          return <Going key={one.id} one={one} sign={icons[one.kind] ?? 'own'} {...words}><button aria-label={forOne(`${asks.stop} ${lower(words.name)}`, whose(one))} onClick={() => stop(one)}>{asks.stop}</button></Going>
-        })}
+        {what.all.map((one) => <Timer key={one.id} one={one} />)}
       </div>
     )
     case 'trouble': {
@@ -281,7 +293,8 @@ function Row({ what }: { what: Shown }) {
 
 // The tick is drawn once Clover has it, and until then its place is empty.
 const signs = { saved: 'check', waiting: 'waits', notSaved: 'warning' } as const
-function Receipt() {
+// Between other timers it's as low as they are, with its last button. Its page has the others.
+function Receipt({ brief = false }: { brief?: boolean }) {
   const words = receiptWords.value
   const entry = receiptEntry.value
   if (!words || !entry) return null
@@ -301,7 +314,7 @@ function Receipt() {
     <div data-own class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
       {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button> : <p>{text}</p>}
-      {fixes.map((one) => (
+      {(brief ? fixes.slice(-1) : fixes).map((one) => (
         <button key={one.act} data-act={one.act} class={/ /.test(one.name) && (!one.tiny || one.act === 'earlier') ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}
         </button>

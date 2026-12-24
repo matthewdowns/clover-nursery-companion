@@ -4,7 +4,7 @@ import { useRef } from 'preact/hooks'
 import type { Child } from '../../core/index.ts'
 import { forThem, markOf, numberInView, shelves, turnTo, twoRows } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
-import { atHours, drawingOf, furthest, hereOf, hours as today, noFeeds, say, sentence } from '../../state.ts'
+import { atHours, drawingOf, furthest, hereOf, hours as today, line, noFeeds, say, sentence } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import { nameFor } from '../../words/children.ts'
@@ -53,7 +53,7 @@ function Band({ one }: { one: Child }) {
       <div class={`quilt ${['none', 'fewer'][rows.length] ?? ''} ${twoRows.value ? 'across' : ''}`}>
         <section class={`block fed ${running ? 'lit' : ''} ${noFeeds.value ? 'none' : ''}`}>
           <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
-          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
+          {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(line.value.utc(at), here) : feedToTell(here)} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
           {!noFeeds.value && (
             <div class="buttons">

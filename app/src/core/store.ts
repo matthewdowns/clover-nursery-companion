@@ -124,6 +124,8 @@ export class Clover {
   #reading: Promise<void> | null = null
   #lastTap = { what: '', at: 0, outcome: null as Promise<Outcome> | null }
 
+  acted: (receipt: Receipt) => void = () => {} // Told of everything that's done on this page
+
   #closed = false
   #code = '' // From a link, while it's being used. It's never kept.
 
@@ -437,7 +439,9 @@ export class Clover {
     this.#act(id, (now) => (now ? { op: 'edit', id, set: fullSet(now, typeof set === 'function' ? set(now) : set) } : null))
 
   remove = (id: string): Promise<Outcome> => this.#act(id, (now) => (now ? { op: 'remove', id } : null))
-  putBack = (id: string): Promise<Outcome> => this.#act(id, (now) => (now?.removed ? { op: 'putBack', id } : null))
+  // One that Clover never took is only in `entry` once it's removed.
+  putBack = (id: string, entry?: Entry): Promise<Outcome> =>
+    this.#act(id, (now) => (now?.removed ? { op: 'putBack', id } : !now && entry?.rev === 0 ? { op: 'create', entry: creation(entry) } : null))
 
   stop = (id: string, at?: number): Promise<Outcome> =>
     this.#act(id, (now) => {
@@ -529,6 +533,7 @@ export class Clover {
     if (outcome.ok) {
       this.#tabs.tell()
       await this.#read()
+      this.acted(outcome.receipt)
       void this.sync.poke()
     }
     return outcome

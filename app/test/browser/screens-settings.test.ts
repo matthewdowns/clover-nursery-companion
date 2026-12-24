@@ -129,6 +129,7 @@ describe('Settings', { concurrency: 4 }, () => {
       const names = await today.locator(':is(.tile, .block:not(.fed)) h2').allInnerTexts()
       assert.deepEqual(names.map((one) => one.split(/\s/)[0]), ['Medicine', 'Pump'])
       assert.ok((await page.evaluate(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'pump').at(-1)))?.running)
+      await page.waitForTimeout(1600) // A second tap within a moment is the same one.
       await today.getByRole('button', { name: 'End pumping' }).tap()
       await today.getByRole('button', { name: 'Start pumping' }).waitFor()
       await today.getByRole('button', { name: 'Add medicine' }).tap()

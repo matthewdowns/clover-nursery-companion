@@ -50,11 +50,12 @@
 @container slot (max-width: 345px) { .receipt b .icon { display: none; } }
 /* Whatever runs, side by side if there's room for it */
 .timers { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.timers .receipt { flex: 1 1 auto; }
-.timers .receipt > button:last-child { flex: none; }
+.timers .receipt { flex: 1 1 100%; }
+.timers .going { flex: 1 1 auto; }
+.timers .going > button:last-child { flex: none; }
 .timers .receipt:not(:only-child) { flex-wrap: nowrap; min-height: min(var(--slot), calc(48 * var(--px))); }
-.timers .receipt:not(:only-child) .about { flex-basis: auto; }
-.timers .receipt:not(:only-child) > .icon { display: none; }
+.timers .going:not(:only-child) .about { flex-basis: auto; }
+.timers .going:not(:only-child) > .icon { display: none; }
 @container slot (max-width: 345px) { .receipt [data-act=less] .full, .receipt [data-act=more] .full { display: none; } .receipt [data-act=less] .tiny, .receipt [data-act=more] .tiny { display: inline; } }
 .receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
 .receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
