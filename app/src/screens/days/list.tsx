@@ -39,7 +39,7 @@ function Line({ one, whole, led }: { one: Entry; whole: Entry | undefined; led: 
         <span>
           {words && <b>{tied(words)}</b>}
           {loud && said}
-          {quiet.map((part, i) => <small key={part}>{loud && !i ? upper(part) : part}</small>)}
+          {quiet.map((part, i) => <small key={part}>{tied(loud && !i ? upper(part) : part)}</small>)}
           {!loud && said}
         </span>
         <Icon name="later" size={16} width={2.4} />

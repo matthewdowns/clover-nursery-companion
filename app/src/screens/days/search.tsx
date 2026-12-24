@@ -8,7 +8,7 @@ import { clover, items, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { diaryDate, findElsewhere, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search } from '../../words/days.ts'
+import { diaryDate, findElsewhere, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search, tied } from '../../words/days.ts'
 import { upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
 import { clockTime } from '../../words/time.ts'
@@ -95,7 +95,7 @@ async function ask(before?: string | number) {
 }
 
 const Marked = ({ text }: { text: string }) => <>{marked(text, words.value).map(({ text: part, hit }, i) => (hit ? <mark key={i}>{part}</mark> : part))}</>
-const Small = ({ all, below = false }: { all: string[]; below?: boolean }) => <>{all.filter(Boolean).map((text, i) => <small key={text}><Marked text={below && !i ? upper(text) : text} /></small>)}</>
+const Small = ({ all, below = false }: { all: string[]; below?: boolean }) => <>{all.filter(Boolean).map((text, i) => <small key={text}><Marked text={tied(below && !i ? upper(text) : text)} /></small>)}</>
 
 const timed = new Set<Kind>(['medicine', 'temperature']) // It matters at what time these were.
 

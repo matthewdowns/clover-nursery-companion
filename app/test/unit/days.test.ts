@@ -148,7 +148,8 @@ test('every kind of entry is a line of its own', () => {
   assert.deepEqual(inList(entry('bottle', now, { ml: 74, contents: 'formula' }), now, us).map((one) => one.replaceAll('\u00a0', ' ')), ['2½ oz bottle', 'formula'])
   assert.deepEqual((['bottle', 'breast', 'tube'] as const).map((kind) => countedWith(entry(kind, now - 73 * minute), us).replaceAll('\u00a0', ' ')),
     ['counted as one feed with the 1:47 pm bottle', 'counted as one feed with the 1:47 pm feed', 'counted as one feed with the 1:47 pm tube feed'])
-  assert.equal(tied('Slept 2 h 45 min, 5 high'), 'Slept 2\u00a0h\u00a045\u00a0min, 5 high')
+  assert.equal(tied('Slept 2 h 45 min so far'), 'Slept 2\u00a0h\u00a045\u00a0min so far')
+  assert.equal(tied('Weight and length, 11 lb 11 oz, head 15.4 in, 2½ oz bottle, a lot'), 'Weight and length, 11\u00a0lb\u00a011\u00a0oz, head 15.4\u00a0in, 2½\u00a0oz bottle, a\u00a0lot')
 })
 
 test('how the room was, from the lowest to the highest', () => {

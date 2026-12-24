@@ -63,8 +63,8 @@ export const stripName = (utc: number, local: Local): [date: string, weekday: st
 export const gardenName = (utc: number, local: Local): [date: string, month: string] => (dateIn(utc, local) === 1 ? ['', shortMonth(utc, local)] : [String(dateIn(utc, local)), ''])
 export const weekdayLetters = (week: number[], local: Local) => week.map((utc) => weekday(utc, local).charAt(0))
 
-// A length of time stays on one line.
-export const tied = (words: string) => words.replace(/(\d) (h|min)\b/g, '$1\u00a0$2').replace(/(\u00a0h) (?=\d)/g, '$1\u00a0')
+// Where a line breaks, a number stays with its unit, and a length of time or a weight in one piece.
+export const tied = (words: string) => words.replace(/([\d¼½¾]|\ba) (?=\S)/g, '$1\u00a0').replace(/(\d\u00a0(?:h|lb)) (?=\d)/g, '$1\u00a0')
 
 // `by` is how the milk was given beside the breast. Each sum names its mark in the strip below.
 export interface Sums { feeds: number; milk: number | undefined; by: readonly ('bottle' | 'tube')[]; diapers: number; slept: number; longest: number }
