@@ -4,8 +4,8 @@ import { dayAt, utcOf, type Entry, type Kind } from '../../core/index.ts'
 import { isDaily } from '../../day/log.ts'
 import { child, clover, entries, items, local, log, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
-import { amountOf, details, titleInside, upper } from '../../words/entries.ts'
-import { fullAge, shortDate } from '../../words/time.ts'
+import { amountOf, details, minutesOf, titleInside, upper } from '../../words/entries.ts'
+import { fullAge, long, shortDate } from '../../words/time.ts'
 import { countDays, dosesOf, ways, type Counted } from './sums.ts'
 
 export interface Fact {
@@ -42,7 +42,7 @@ function cryingSince(from: number): Fact[] {
   }
   return [...days].sort(([a], [b]) => b - a).map(([day, all]) => ({
     id: all[0]!.id,
-    what: words.sleptFor(all.reduce((sum, one) => sum + one.end! - one.at, 0)),
+    what: long(all.reduce((sum, one) => sum + minutesOf(one, now.value), 0)), // As in Days
     when: words.cried(day, all.map((one) => [one.at, one.end!] as const).sort(([a], [b]) => a - b), local.value),
   }))
 }

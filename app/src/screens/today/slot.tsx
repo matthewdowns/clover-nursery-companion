@@ -82,7 +82,12 @@ const passing = computed(() => {
   const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && younger(receipt.value!.made, 10))
   return now ? what : undefined
 })
-export const Passing = () => passing.value ? <div class="slot passing"><Row what={passing.value} /></div> : null
+// On a sheet, only what came from another one above it: `since` that covered this one.
+export function Passing({ since = 0 }: { since?: number }) {
+  const what = passing.value
+  const made = what?.is === 'receipt' ? receipt.value!.made : what?.is === 'refusal' ? refusal.value!.made : since ? 0 : Infinity
+  return what && made > since ? <div class="slot passing"><Row what={what} /></div> : null
+}
 
 // These lead to where only a parent can go.
 const parents: readonly Remedy[] = ['data', 'settings', 'us']

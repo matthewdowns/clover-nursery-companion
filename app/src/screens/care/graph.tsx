@@ -2,9 +2,9 @@
 import type { ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { utcOf } from '../../core/index.ts'
-import { child, local, look } from '../../state.ts'
+import { child, local, look, now } from '../../state.ts'
 import type { LookName } from '../../ui/choices.ts'
-import { atHome, atVisit, bornMark, graphLabel, readPoint, sizeWords } from '../../words/care.ts'
+import { atHome, atVisit, bornMark, byAge, graphLabel, readPoint, sizeWords } from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
 import { agesOf, scaleOf, type Measure, type Point } from './points.ts'
 
@@ -138,7 +138,7 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
       </svg>
       {onChoose && spots.length > 1 && (
         <input
-          type="range" min={0} max={spots.length - 1} value={spots.indexOf(picked)} aria-label={sizeWords[measure]} aria-valuetext={readPoint(picked, measure, child.value, local.value)}
+          type="range" min={0} max={spots.length - 1} value={spots.indexOf(picked)} aria-label={sizeWords[measure]} aria-valuetext={readPoint(picked, measure, child.value, now.value, local.value)}
           onInput={(e) => onChoose(spots[Number(e.currentTarget.value)]!.id)}
         />
       )}
@@ -147,13 +147,12 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
 }
 
 // Which sign is which, once there are both
-export function Signs({ points }: { points: readonly Point[] }) {
-  const visits = points.filter((one) => !one.home).length
-  const homes = points.length - visits
-  if (!visits || !homes) return null
+export function GraphKey({ points, measure }: { points: readonly Point[]; measure: Measure }) {
+  const both = new Set(points.map((one) => one.home)).size > 1
   return (
     <p class="signs">
-      <span><Mark home={false} />{atVisit}</span><span><Mark home />{atHome}</span>
+      <span>{byAge[measure]}</span>
+      {both && <><span><Mark home={false} />{atVisit}</span><span><Mark home />{atHome}</span></>}
     </p>
   )
 }

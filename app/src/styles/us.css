@@ -59,16 +59,29 @@
 .us .spoken b > span { display: block; font-size: min(1em, 100cqw / (var(--letters) * var(--broad, .44))); letter-spacing: var(--closer, var(--title-space)); } /* Its longest word stays whole. */
 .us .spoken u { margin-top: 6px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 .us .family { flex: 1 1 150px; position: relative; display: flex; justify-content: center; margin: 14px 14px 66px; }
-.us .home:has(.names) .family { margin-bottom: 14px; }
+.us .home:has(.names) .family { flex-basis: 110px; margin-bottom: 14px; }
 .us .family span { position: relative; min-width: 0; }
 .us .family .blossom { position: absolute; bottom: 0; left: -4%; width: 108%; height: min(100%, 180px); }
 .sheet.heart .family .blossom { left: 12%; width: 76%; height: min(100%, 300px); }
 .us .names { position: relative; display: flex; justify-content: center; align-items: baseline; padding: 0 14px 14px; text-align: center; }
 .us .names span { min-width: 0; overflow-wrap: anywhere; }
+.us .names button { position: relative; width: 100%; font: inherit; letter-spacing: inherit; overflow-wrap: inherit; }
+.us .names button::before { content: ''; position: absolute; inset: -110px 0 -10px; } /* The flower above it belongs to it. */
 .us .names .child { min-width: min-content; overflow-wrap: normal; } /* Their light is small, and their name may be long. */
 .us .names small { display: block; font: 600 calc(14 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: 0; }
 .us .side { min-width: 84px; }
 .us .side, .us .buttons > :not(.main) { animation: rest .4s !important; } /* The second of two quick taps on a heart doesn't take it back. */
+.us .second { min-height: var(--keys); padding: 5px calc((var(--pill) - var(--round)) / 2); display: flex; align-items: center; gap: 13px; border-radius: 28px; background: var(--tile); color: var(--tile-ink); text-align: left; }
+.us .second .icon { flex: none; width: var(--round); } /* Under the one of the main button */
+.us .second .text b { font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.us .text small { text-wrap: balance; }
+.us .second small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--tile-soft); }
+.us .doors { gap: 6px; }
+[data-size=large] .us .doors { grid-template-columns: 1fr; }
+[data-size=large] .us :is(.second, .them .buttons) .icon { display: none; }
+.us .doors button { min-height: max(48px, var(--keys) - 4px); padding: 5px min(13px, 3vw); border-radius: 22px; background: var(--key); }
+.us .doors b { line-height: calc(20 * var(--px)); }
+.us .doors small { color: color-mix(in srgb, var(--tile-ink), var(--tile-soft)); } /* The soft one alone is too faint on a key in Bloom's evening. */
 .us .tile h2, .us .kept h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .mail { flex: none; min-height: 44px; margin: -11px -6px -11px -12px; padding: 0 12px; display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: calc(17 * var(--px)); }
 
@@ -105,7 +118,7 @@
 [data-look=blocks] .us .chips label:has(:checked) { background: var(--main); color: var(--main-ink); }
 [data-look=blocks] .us .them { --disc: var(--main); --tile: color-mix(in srgb, var(--on) 13%, transparent); --tile-ink: var(--on); }
 [data-look=blocks] .sheet.us { background: var(--page); }
-[data-look=blocks] .sheet.us > .body { padding: 5px 5px calc(5px + var(--bottom)); display: grid; gap: 5px; grid-template: 'them them' minmax(max-content, 1fr) 'kept you' max-content / 1fr 1fr; color: var(--on); }
+[data-look=blocks] .sheet.us > .body { padding: 5px 5px calc(5px + var(--bottom)); display: grid; gap: 5px; grid-template: 'them' minmax(max-content, 1fr) 'kept' max-content 'you' max-content / 1fr; color: var(--on); }
 [data-look=blocks] .sheet.us > header { padding: 14px 14px 0 22px; color: var(--on); }
 [data-look=blocks] .sheet.us > header :is(h2, .whom) { font-weight: 650; font-size: calc(21 * var(--px)); line-height: calc(26 * var(--px)); letter-spacing: -.3px; }
 [data-look=blocks] .sheet.us > header .shut { background: color-mix(in srgb, var(--on) 13%, transparent); color: var(--on); }
@@ -113,21 +126,27 @@
 .us .them { grid-area: them; min-height: max-content; display: flex; flex-direction: column; padding: 60px 11px 11px; }
 .us .kept { grid-area: kept; --back: var(--receipt); --front: var(--receipt-ink); }
 .us .you { grid-area: you; }
-.us :is(.kept, .you) { min-height: 176px; padding: 13px 9px 9px; display: flex; flex-direction: column; }
+.us :is(.kept, .you) { padding: 13px 9px 9px; display: flex; flex-direction: column; }
 .us .block h3 { position: relative; padding: 0 9px 8px; font-weight: 650; font-size: calc(21 * var(--px) * min(1, 9 / var(--n, 9))); line-height: calc(26 * var(--px)); letter-spacing: -.3px; color: inherit; }
+.us .kept h3 { gap: 18px 0; } /* With long names the letters go below, and a finger still finds each. */
+.us .block h3 > :first-child { min-width: 0; min-height: 44px; margin: -9px 0 -9px -9px; padding: 0 9px; overflow-wrap: anywhere; font: inherit; letter-spacing: inherit; text-align: left; }
+.us .block h3 .icon { display: inline-block; margin-left: 2px; vertical-align: -.14em; opacity: .7; }
+.us .block h3 .mail .icon { margin: 0; opacity: 1; }
+@media (max-width: 340px) { .us .block .mail .icon { display: none; } }
 .us .block .buttons { position: relative; margin-top: auto; }
 .us .them .buttons { grid-template-columns: 1.7fr 1fr; }
+.us .them .buttons:has(small) { grid-auto-flow: row; grid-template-columns: 1fr; }
+.us .them .buttons button:has(small) { flex-direction: row; justify-content: flex-start; gap: 14px; padding-inline: 18px; text-align: left; }
+.us .them .buttons .icon { flex: none; }
+.us .them .buttons small { font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
+.us .block small { color: inherit; }
+.us .block .doors button { background: color-mix(in srgb, var(--front) 13%, transparent); }
 .us .them .buttons:not(:has(:nth-child(2))), [data-size=large] .us .them .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .them .buttons button { min-height: calc(var(--keys) + 4px); padding: 4px 8px; border-radius: 31px; gap: 8px; white-space: normal; text-wrap: balance; line-height: 1.15; }
-.us .kept .mail { font-size: min(calc(17 * var(--px)), 6vw); } /* The tile is half as wide as the phone. */
-.us .kept .buttons { grid-auto-flow: row; grid-template-columns: auto auto; } /* As wide as their words need */
-.us .kept .buttons button { font-size: min(calc(17 * var(--px)), 4.9vw); }
-.us .you .buttons { grid-auto-flow: row; grid-template-columns: 1fr; }
 .us .you .buttons button { padding: 4px 12px; text-wrap: balance; line-height: calc(20 * var(--px)); }
 .us .dock > .pair button { text-wrap: balance; }
-.us .tile > .pair button { flex: 1 1 auto; padding-inline: 4px; } /* As wide as their words need */
-[data-size^=large] .us .tile > .pair { flex-wrap: wrap; }
-[data-size^=large] .us .tile > .pair button { padding-inline: 10px; }
+.us .dock > .pair small { display: block; font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(17 * var(--px)); color: var(--tile-soft); }
+.us .you .buttons small { display: block; }
 .us .block .spoken { --closer: -.025em; padding: 0 11px 20px; }
 .us .block .spoken :is(b, textarea) { font: 700 min(calc(58 * var(--px)), 15.6cqw)/.92 var(--font); font-stretch: 84%; letter-spacing: var(--closer); }
 .us .block .spoken .brief { font-size: min(calc(84 * var(--px)), 25cqw); line-height: .86; }
@@ -143,6 +162,7 @@
 [data-look=blocks][data-time=evening] .us .them.lit { --back: color-mix(in oklab, var(--dark) 84%, #1a100b); --main: var(--on); --main-ink: var(--dark); }
 [data-look=blocks][data-time=evening] .us .blossom.lit { --back: inherit; --shape: color-mix(in oklab, var(--dark) 80%, #fff); --glow: 0; }
 .us .them .family { flex-basis: 56px; margin: 0 -11px; }
+.us .them .ways-to-open { margin-bottom: 12px; }
 .us .them .family .blossom { left: auto; right: -34%; bottom: -150px; width: 118%; height: auto; }
 .post .them .family .blossom { right: auto; left: 60%; bottom: auto; top: 50%; width: auto; height: 210%; translate: -50% -50%; }
 .earlier-hearts { padding: 12px 24px 4px; }
@@ -168,7 +188,13 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 .sheet.post.open > header .shut { background: var(--line); color: var(--sheet-ink); }
 .post > header:has(.whom) h2 { flex: none; }
 .whom { flex: 1; min-width: 48px; height: 48px; margin-left: -2px; appearance: none; background: none; border: 0; color: inherit; text-overflow: ellipsis; }
-.next { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(17 * var(--px)); }
+.next { flex: 0 1 auto; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(15 * var(--px)); line-height: 1.2; text-wrap: balance; }
+.sheet.post > header:has(.next) .whom { flex: 1 0 auto; max-width: 45%; }
+/* With very large text the button has a line of its own, and the paper begins under it. */
+[data-size=large] .sheet.post > header:has(.next) { flex-wrap: wrap; }
+[data-size=large] .sheet.post > header:has(.next) .whom { margin-right: auto; }
+[data-size=large] .next { order: 1; flex: 1 0 100%; }
+[data-size=large] .sheet.post:has(.next) .folio { padding-top: 130px; }
 
 .folio footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 30px 0; font: var(--title); font-size: calc(28 * var(--px)); line-height: 1.1; letter-spacing: var(--title-space); }
 .folio footer .blossom { flex: none; width: 60px; }
@@ -176,9 +202,10 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 .folio footer small { display: block; margin-top: 3px; font: 500 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .folio .wide { display: flex; align-items: center; justify-content: center; gap: 10px; }
 
-.ways-to-open { position: relative; min-height: 118px; display: grid; align-content: start; gap: 12px; padding: 0 4px; }
-.ways-to-open legend { display: none; }
+.ways-to-open { position: relative; min-height: 146px; display: grid; align-content: start; gap: 12px; padding: 0 4px; }
+.us .ways-to-open legend { padding: 0 0 8px; width: 100%; text-align: center; color: inherit; }
 .us .ways-to-open .chips { justify-content: center; }
+.us .ways-to-open .chips label { padding-inline: min(16px, 4vw); }
 .us .chips label { background: var(--tile); color: var(--tile-ink); }
 .us .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
 .ways-to-open .field label { position: absolute; clip-path: inset(50%); }
@@ -193,11 +220,17 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 @media (max-height: 700px) { [data-look=hills]:not([data-time=night]) .blossom { --glow: .6; } } /* Its light comes close to the words. */
 /* A low phone. Everything still fits, and nothing under the words moves when they change. */
 @media (max-height: 700px) and (max-width: 639px) {
-  :is([data-look=hills], [data-look=bloom]) .us { --keys: 48px; }
-  .us .names { padding-bottom: 8px; }
-  [data-look=hills] .spoken:has(~ .names) { min-height: calc(203 * var(--px)); padding-bottom: 20px; }
-  [data-look=bloom] .spoken:has(~ .names) { min-height: calc(163 * var(--px)); }
-  [data-look=hills] .us .family:has(~ .names) { flex: none; height: max(124px, 100dvh - 516px); margin-top: auto; }
+  :is([data-look=hills], [data-look=bloom]) .us { --keys: 48px; --pill: 66px; --round: 46px; --said: calc(163 * var(--px)); }
+  [data-look=hills] .us { --said: calc(184 * var(--px)); }
+  @media (max-width: 340px) { [data-look=bloom] .us { --said: calc(184 * var(--px)); } } /* When it was takes a line of its own. */
+  .us .home:has(.names) { min-height: 0; }
+  .us .spoken:has(~ .names) { min-height: var(--said); }
+  [data-look=hills] .us .spoken:has(~ .names) :is(b, textarea) { font-size: calc(44 * var(--px)); }
+  :is([data-look=hills], [data-look=bloom]) .us .family:has(~ .names) { flex: none; height: clamp(72px, 100dvh - var(--top) - 394px - var(--said), 124px); margin-block: auto 4px; }
+  .us .names { padding-bottom: 6px; }
+  [data-look=hills] .us .names { line-height: 1.1; }
+  [data-look=blocks] .us .them .family { flex-basis: 0; }
+  .us .you h3 { display: none; }
 }
 /* A small one, where the buttons have to stay in sight */
 @media (max-height: 670px) {
@@ -206,8 +239,7 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 }
 @media (max-height: 600px) {
   [data-look=hills] .us.post .family .blossom { height: 105%; }
-  .post .ways-to-open { min-height: 98px; gap: 4px; }
-  [data-look=blocks] .us:not(.post) .them .family { flex-basis: 20px; }
+  .post .ways-to-open { min-height: 126px; gap: 4px; }
   [data-look=blocks] .us .them .brief { font-size: calc(60 * var(--px)); }
 }
 /* A tablet, and a phone on its side */
@@ -220,6 +252,8 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   [data-size=large] .sheet.us > .body { grid-template-rows: auto minmax(max-content, 1fr); } /* The picture grows with its words, and the buttons begin beside them. */
   .sheet.us .home { grid-area: 1 / 1 / 3 / 2; min-height: 100%; }
   .sheet.us .home + .dock { align-self: end; padding-top: 62px; }
+  .sheet.us:not(.heart) .home + .dock { padding-top: 12px; }
+  .sheet.us:not(.heart) .feed { margin-right: 58px; } /* The Close button is there. */
   [data-size=large] .sheet.us .home + .dock ~ :not(.folio) { align-self: start; }
   .sheet.us .family { flex-basis: 60px; }
   [data-look=hills] .sheet.heart:not(.post) .family { margin-bottom: 14px; } /* The words end above the hills. */
@@ -229,8 +263,8 @@ textarea.hand { resize: none; caret-color: var(--fed); }
   [data-look=hills] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 290px); margin-top: auto; }
   [data-look=bloom] .us .family:has(~ .names) { flex: 0 1 calc(100dvh - 275px); margin-top: auto; }
   .us .kept h3 { padding-right: 67px; } /* The Close button is there. */
-  [data-look=blocks] .us { --keys: 48px; }
-  .us :is(.kept, .you) { min-height: 0; }
+  .us.us { --keys: 48px; }
+  [data-look=blocks] .us:not(.post) .family { flex-basis: 0; }
   [data-look=blocks] .us .kept { padding-top: 23px; } /* Its buttons begin under the Close button. */
   [data-look=blocks][data-time=evening] .us:not(.heart) > header .shut { --on: #ffeee2; } /* It stands on another block here. */
   [data-look=bloom] .us .spoken { padding: 58px min(84px, 10vw) 0; }

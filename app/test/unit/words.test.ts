@@ -143,9 +143,9 @@ test('every kind has a name, and says nothing about what nobody noted, except wh
   const bare: Record<Kind, [string, string]> = {
     breast: ['Breast feed', 'breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
     diaper: ['Diaper', 'wet or dirty not noted'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
-    tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Growth', ''], letter: ['Letter', ''],
-    first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Saved day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
-    visit: ['Visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
+    tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Weight and length', ''], letter: ['Letter', ''],
+    first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Picture of a day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
+    visit: ['Doctor’s visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
     family: ['Entry', ''], units: ['Entry', ''], howTo: ['Entry', ''], contacts: ['Entry', ''], display: ['Entry', ''],
   }
   for (const kind of Object.keys(kinds) as Kind[]) {
@@ -183,13 +183,13 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('tummy', now, {}, lasted(5)), 'Tummy time', '5 min'],
     [entry('note', now, { question: true, pinned: true }), 'Question for the doctor', ''],
     [entry('custom', now, { what: id, value: 3 }, lasted(20)), 'Other', '3, 20 min'],
-    [entry('growth', now, { grams: 5400, lengthMm: 580, headMm: 390, where: 'visit', percentile: '50', visit: id }), 'Growth',
+    [entry('growth', now, { grams: 5400, lengthMm: 580, headMm: 390, where: 'visit', percentile: '50', visit: id }), 'Weight and length',
       '11 lb 14.5 oz, 22.8 in, head 15.4 in', '5.4 kg, 58 cm, head 39 cm'],
     [entry('first', now, { title: 'First smile', timeUnknown: true }), 'First smile', ''],
-    [entry('visit', now, { said: 'All well', next: now, with: 'Dr. Osei' }), 'Visit', 'Dr. Osei'],
+    [entry('visit', now, { said: 'All well', next: now, with: 'Dr. Osei' }), 'Doctor’s visit', 'Dr. Osei'],
     [entry('letter', now, { text: 'Dear Wren', opens: now, to: 'Wren', openedAt: now }), 'Letter', ''],
     [entry('heart', now, { text: 'Robin', on: id }), 'Heart', ''],
-    [entry('pressed', now, { text: 'Rain', on: id }), 'Saved day', ''],
+    [entry('pressed', now, { text: 'Rain', on: id }), 'Picture of a day', ''],
     [entry('month', now, { text: 'Snow', month: '2026-12' }), 'Month note', ''],
     [entry('turn', now, { text: 'Bins', takenAt: now, takenBy: 1 }), 'Handoff', ''],
     [entry('photo', now, { text: 'Snow', on: id, file: 'a.jpg' }), 'Photo', ''],
@@ -486,6 +486,16 @@ const receipt = (did: Did, one: Entry, more: Partial<Done> = {}, local = us, at?
   return [name, small, fixes.map((fix) => fix.name.replaceAll('\u00a0', ' ')).join(' | ')]
 }
 
+test('what was there already says that it was edited, and a doctor’s visit where the report begins', () => {
+  const weight = entry('growth', now - 4 * 24 * hour, { grams: 5400 })
+  assert.deepEqual(receipt('changed', weight), ['Weight and length edited', 'Dec 18', 'Undo'])
+  assert.deepEqual(receipt('changed', weight, { name: 'Wren' }), ['Wren, weight and length edited', 'Dec 18', 'Undo'])
+  assert.deepEqual(receipt('changed', entry('medicine', now, { name: 'Tylenol' }), { name: 'Wren' })[0], 'Wren, Tylenol edited')
+  assert.deepEqual(receipt('changed', entry('month', now, { text: 'Snow' })), ['Month note edited', 'Baby book', 'Undo'])
+  assert.deepEqual(receipt('other', entry('visit', now), {}, us, now), ['Doctor’s visit', 'The report now starts on Dec 22', 'Undo'])
+  assert.deepEqual(receipt('other', entry('visit', now - 30 * 24 * hour), {}, us, now), ['Doctor’s visit', 'Nov 22', 'Undo'], 'an older one may not be the last')
+})
+
 test('a receipt says what was saved, and offers the likely fixes', () => {
   const diaper = (what?: Details['diaper']['what']) => receipt('diaper', entry('diaper', now, what ? { what } : {}))
   assert.deepEqual(diaper('wet'), ['Wet diaper', '3:00 pm', 'Also dirty | Undo'])
@@ -594,12 +604,12 @@ test('a removed entry can be put back, and keeps the name the family gave it', (
   assert.deepEqual(removed(entry('medicine', now)), ['Medicine deleted', '3:00 pm', 'Restore'])
   assert.deepEqual(removed(entry('first', now, { title: 'First smile' })), ['First smile deleted', '3:00 pm', 'Restore'])
   assert.deepEqual(removed(entry('custom', now), 'Vitamin K'), ['Vitamin K deleted', '3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('pressed', now)), ['Saved day deleted', 'Baby book', 'Restore'])
+  assert.deepEqual(removed(entry('pressed', now)), ['Picture of a day deleted', 'Baby book', 'Restore'])
   assert.deepEqual(removed(entry('bottle', now, { ml: 118.3 })), ['4 oz bottle deleted', '3:00 pm', 'Restore'])
 })
 
 test('what was kept for a day has a receipt without an hour, for nobody gave one', () => {
-  assert.deepEqual(receipt('other', entry('pressed', now)), ['Saved day', 'Baby book', 'Undo'])
+  assert.deepEqual(receipt('other', entry('pressed', now)), ['Picture of a day', 'Baby book', 'Undo'])
   assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile', timeUnknown: true })), ['First smile', 'Baby book', 'Undo'])
   assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile' })), ['First smile', '3:00 pm', 'Undo'])
 })
@@ -797,7 +807,7 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
     const sentences = [feedSentence(today), sleepSentence(today), ...Array.from({ length: 8 }, () => lookingBack(then - draw() * day, today))]
     const tiles = [diaperTile(today), sleepTile(today)]
     const buttons = waysToFeed.map((feeds) => feedSay(today, { feeds }))
-    const dids: Did[] = ['diaper', 'bottle', 'started', 'switched', 'stopped', 'asleep', 'woke', 'other']
+    const dids: Did[] = ['diaper', 'bottle', 'started', 'switched', 'stopped', 'asleep', 'woke', 'other', 'changed']
     const receipts = all.flatMap((entry) => [
       ...dids.map((did) => receiptSay({ did, entry, save: pick(['waiting', 'saved', 'notSaved', undefined]), asleep: chance(0.5) }, local)),
       receiptSay({ did: 'other', entry, removed: true }, local),

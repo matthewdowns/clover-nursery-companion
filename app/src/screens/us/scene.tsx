@@ -7,13 +7,15 @@ import { Blossom } from './flowers.tsx'
 import { Bloom, Hills } from './home.tsx'
 
 // Everyone who stands in it, from left to right. A child is a light among the flowers.
-export type Cell = { who: Person; to?: boolean; small?: string } | { child: string }
+export type Cell = { go?: () => void } & ({ who: Person; to?: boolean; small?: string } | { child: string })
+const Words = ({ name, small }: Act) => <span class="text"><b>{name}</b>{small && <small>{small}</small>}</span>
 const wide = (one: Cell) => ('child' in one ? 1 : 1.7)
 // How many letters its longest word has. Long ones are written smaller.
 export const longest = (name: string) => Math.max(...name.split(/[\s-]/).map((word) => word.length))
 
 export interface Act {
   name: string
+  small?: string // What comes of it. Then it has a row of its own.
   icon: IconName
   go: (button: Element) => void
 }
@@ -42,7 +44,9 @@ export function Scene({ cells, lit = false, closed = false, covered = false, nam
         {tools}
         {acts.length > 0 && (
           <div class="buttons">
-            {acts.map(({ name, icon, go }, i) => <button key={i && name} class={i ? '' : 'main'} onClick={(e) => go(e.currentTarget)}>{!i && <Icon name={icon} size={26} />}{name}</button>)}
+            {acts.map((act, i) => (
+              <button key={i && act.name} class={i ? '' : 'main'} onClick={(e) => act.go(e.currentTarget)}>{(!i || act.small) && <Icon name={act.icon} size={26} />}{act.small ? <Words {...act} /> : act.name}</button>
+            ))}
           </div>
         )}
       </section>
@@ -68,17 +72,18 @@ export function Scene({ cells, lit = false, closed = false, covered = false, nam
       <div class="home" inert={covered}>
         {words}
         <Back key={lights.join()} lights={lights}><div class="family" aria-hidden="true">{row((one) => ('child' in one ? <i /> : flower(one)))}</div></Back>
-        {names && <p class="names">{row((one) => ('child' in one ? one.child : <>{one.who.name}{one.small && <small>{one.small}</small>}</>))}</p>}
+        {names && <div class="names">{row((one) => <button onClick={one.go}>{'child' in one ? one.child : <>{one.who.name}{one.small && <small>{one.small}</small>}</>}</button>)}</div>}
       </div>
       {main && (
         <div class="dock" inert={covered}>
           {tools}
           <div class="feed">
             <button class="main" onClick={(e) => main.go(e.currentTarget)}>
-              <span class="disc" aria-hidden="true"><Icon name={main.icon} size={28} /></span><span class="text"><b>{main.name}</b></span>
+              <span class="disc" aria-hidden="true"><Icon name={main.icon} size={28} /></span><Words {...main} />
             </button>
-            {rest.map(({ name, icon, go }) => <button class="side" key={name} onClick={(e) => go(e.currentTarget)}><Icon name={icon} />{name}</button>)}
+            {rest.map(({ name, small, icon, go }) => !small && <button class="side" key={name} onClick={(e) => go(e.currentTarget)}><Icon name={icon} />{name}</button>)}
           </div>
+          {rest.map((act) => act.small && <button class="second" key={act.name} onClick={(e) => act.go(e.currentTarget)}><Icon name={act.icon} /><Words {...act} /></button>)}
         </div>
       )}
     </>

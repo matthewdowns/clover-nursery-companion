@@ -2,9 +2,9 @@
 import { addVolumes, childOf, isFeed, stepVolume, type Entry, type SaveState } from '../core/index.ts'
 import { sideOf } from '../day/log.ts'
 import { amount, amountOf, diaperWords, lower, minutesOf, title, titleInside } from './entries.ts'
-import { ago, clockTime, long, monthAndDay, spanWords, tied, type Local } from './time.ts'
+import { ago, clockTime, long, monthAndDay, shortDate, spanWords, tied, type Local } from './time.ts'
 
-export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'born' | 'other'
+export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'born' | 'other' | 'changed'
 export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'keepGoing' | 'stillAsleep' | 'endSleep' | 'otherSide' | 'aBottle' | 'too' | 'signs'
 export interface Fix {
   act: FixAct
@@ -43,9 +43,13 @@ const setEnd: Fix = { act: 'change', name: 'Set\u00a0end time' }
 const oneMore = (name: string, another?: boolean) => (another ? `Another ${lower(name)}` : name)
 
 // Nobody gave these an hour, only a day.
-const isOfDay = (entry: Entry) => entry.kind === 'pressed' || (entry.kind === 'first' && !!entry.d.timeUnknown)
+const isOfDay = (entry: Entry) => entry.kind === 'pressed' || entry.kind === 'month' || (entry.kind === 'first' && !!entry.d.timeUnknown)
 
 function said({ did, entry, asleep, itemName, another, to = '' }: Done, local: Local, now: number): ReceiptSay {
+  const day = shortDate(entry.at, local)
+  if (did === 'changed') return { title: `${title(entry, itemName)} edited`, small: isOfDay(entry) ? 'Baby book' : day, fixes: [undo] }
+  // The page for the doctor begins at the last one.
+  if (entry.kind === 'visit') return { title: title(entry), small: now - entry.at < 86_400 ? `The report now starts on ${day}` : day, fixes: [undo] }
   const past = did === 'other' && entry.end !== undefined // Logged later, so it says from when to when.
   const at = past ? spanWords(entry.at, entry.end!, local) : clockTime(entry.at, local)
   const minutes = minutesOf(entry, entry.end ?? entry.at)
@@ -110,6 +114,7 @@ function said({ did, entry, asleep, itemName, another, to = '' }: Done, local: L
 function titleOf({ did, entry, itemName, another }: Done, name: string, plain: string, local: Local): string {
   if (/^(Slept|Fed)\b/.test(plain)) return `${name} ${lower(plain)}`
   if (entry.kind === 'heart' || entry.kind === 'turn' || entry.kind === 'child') return plain
+  if (did === 'changed') return `${name}, ${titleInside(entry, itemName)} edited`
   if (entry.kind === 'temperature') return `${name}, ${lower(plain)}`
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${another ? 'another ' : ''}${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? `${titleInside(entry, itemName)}${entry.running ? ' started' : ''}` : lower(plain)}`

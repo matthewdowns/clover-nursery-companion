@@ -8,10 +8,10 @@ import { drawWeave } from '../../look/weave.ts'
 import { child, family, local, look, time } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
 import { open } from '../../ui/route.ts'
-import { book } from '../../words/book.ts'
+import { addTo, book } from '../../words/book.ts'
 import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
-import { months } from './months.ts'
+import { isNew, months } from './months.ts'
 import { useStretches } from './read.ts'
 
 interface Cloth { spine: number; w: number; top: number; h: number; foil: string; cloth: string; fed: string } // The room between the name and the date
@@ -36,7 +36,7 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { name = '' } = child.value ?? {}
   const { dedication } = family.value
-  const first = months.value.at(-1)
+  const [latest, first] = [months.value[0], months.value.at(-1)]
   useEffect(() => {
     const el = canvas.current!
     const sized = new ResizeObserver(() => {
@@ -58,12 +58,20 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
     return () => sized.disconnect()
   }, [day, look.value, time.value, choices.value.night, name])
   const called = name || book.baby
+  const edit = () => open('cover')
   return (
-    <div class="cover" style={{ '--long': longest(called) }}>
-      <canvas ref={canvas} aria-hidden="true" />
-      <h1><button onClick={() => open('cover')}>{called}</button></h1>
-      {first && <p>{fullDate(dayOf(first.from).from + 43200, local.value)}</p>}
-      <p class="for">{dedication || book.dedicate}</p>
-    </div>
+    <>
+      <div class="cover" style={{ '--long': longest(called) }}>
+        <canvas ref={canvas} aria-hidden="true" />
+        <h1><button onClick={edit}>{called}</button></h1>
+        {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
+        <p class="for">{dedication || book.dedicate}</p>
+      </div>
+      {(day || isNew.value) && <p class="oncover">{isNew.value ? book.comes : book.shows(look.value)}</p>}
+      <div class="chips">
+        {latest && <button onClick={() => open(`month/${latest.n}`)}>{addTo(latest.n)}</button>}
+        <button onClick={edit}>{first ? book.orPrint : book.editCover}</button>
+      </div>
+    </>
   )
 }

@@ -19,7 +19,7 @@ function ridge(ago: number, on: (n: number) => number): Ridge | undefined {
 
 function ridges(canvas: HTMLCanvasElement): Paint {
   const box = canvas.parentElement!.querySelector<HTMLElement>('.pages')!
-  const words = [...canvas.parentElement!.querySelectorAll<HTMLElement>(':scope > :is(header, .ofwhom)')].at(-1)!
+  const words = [...canvas.parentElement!.querySelectorAll<HTMLElement>(':scope > :is(header, .ofwhom, .means)')].at(-1)!
   const moves = new Moves()
   if (!night.value) moves.go('rise', 0, 1, 1200, ease.out, 60)
   return (ctx, w, h, time) => {

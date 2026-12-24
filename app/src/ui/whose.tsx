@@ -3,8 +3,8 @@ import { useId, useState } from 'preact/hooks'
 import { canBeBoth, giveTo, markOf, nameOfChild, numberInView, several, turnTo } from '../children.ts'
 import { childrenOf, type Child, type Entry } from '../core/index.ts'
 import { isFamilys } from '../day/log.ts'
-import { children, local } from '../state.ts'
-import { eachHad, forAll, theyTraded, whomToSee, whoseIsIt } from '../words/children.ts'
+import { children, clover, local } from '../state.ts'
+import { andSaved, eachHad, forAll, movedTo, theyTraded, whomToSee, whoseIsIt } from '../words/children.ts'
 import { amount } from '../words/entries.ts'
 import { refused } from '../words/trouble.ts'
 
@@ -42,17 +42,20 @@ export const InView = ({ among }: { among?: readonly Child[] }) =>
 // In an entry that's there: a tap puts it right, wherever it had gone wrong.
 export function ItsChild({ entry }: { entry: Entry }) {
   const [words, say] = useState('')
+  const [moved, setMoved] = useState(false)
   if (!several.value || entry.kind === 'pump') return null
   const has = isFamilys(entry) ? children.value.map((one) => one.number) : childrenOf(entry)
   const give = async (child: number[]) => {
     const { done, traded } = await giveTo(entry, child)
-    say(!done.ok ? refused(done) : traded ? theyTraded(nameOfChild(child[0]!), nameOfChild(has[0]!), entry.kind === 'sleep') : '')
+    const names = child.map(nameOfChild)
+    setMoved(done.ok)
+    say(!done.ok ? refused(done) : traded ? theyTraded(names[0]!, nameOfChild(has[0]!), entry.kind === 'sleep') : movedTo(names))
   }
   const each = has.length > 1 && (entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined ? eachHad(amount(entry.d.ml, local.value)) : ''
   return (
     <>
       <Whose value={has} onChange={(child) => void give(child)} both={canBeBoth(entry)} />
-      <p class="gave" role="status">{words || each}</p>
+      <p class="gave" role="status">{moved && clover.entries.value.get(entry.id)?.save === 'saved' ? andSaved(words) : words || each}</p>
     </>
   )
 }

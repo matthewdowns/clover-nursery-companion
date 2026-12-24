@@ -8,7 +8,8 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway } from './acts.ts'
+import { change, rewrite, takeAway } from './acts.ts'
+import { percentileOf } from './points.ts'
 import { dateOf, noon, nothing, OnDay, readSizes, Sizes } from './sizes.tsx'
 
 export function After({ old }: { old?: Entry<'visit'> }) {
@@ -31,7 +32,7 @@ export function After({ old }: { old?: Entry<'visit'> }) {
     if (old) {
       // What they measured goes along to another day.
       if (theirs && at !== old.at && dateOf(theirs.at) === dateOf(old.at)) void change(theirs.id, time)
-      return void change(old.id, { ...time, d })
+      return void rewrite(old, { ...time, d })
     }
     // The numbers go in an entry of their own, so they're on the graph too.
     const visit = await other({ kind: 'visit', ...time, d: Object.fromEntries(Object.entries(d).filter(([, value]) => value !== null)) })
@@ -39,19 +40,19 @@ export function After({ old }: { old?: Entry<'visit'> }) {
   }
 
   return (
-    <Sheet title={words.afterVisit} kind="care after" foot={<button class="wide chief" disabled={!some} onClick={() => void save()}>{words.save}</button>}>
+    <Sheet title={old ? words.visitOn(old.at, local.value) : words.addVisit} kind="care after" foot={<button class="wide chief" disabled={!some} onClick={() => void save()}>{words.saveVisit}</button>}>
       {!old && <InView />}
       {old ? theirs && <Group title={words.sizes}><Row name={words.sizesLine(theirs.d as Entry<'growth'>['d'], local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group> : (
         <>
           <Sizes typed={typed} onType={setTyped} folded />
-          {measured && <Field name={words.percentile} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
+          {measured && <Field name={words.percentile(percentileOf(sizes))} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
         </>
       )}
       <Field name={words.whatTheySaid} value={said} most={2000} long onType={setSaid} onSave={setSaid} />
       <Field name={words.nextVisit} type="date" value={next} onType={setNext} onSave={setNext} />
       <Field name={words.whoYouSaw} value={who} most={80} onType={setWho} onSave={setWho} />
       <OnDay at={at} onChange={setAt} />
-      {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
+      {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.removeVisit}{theirs && <small>{words.itsSizes}</small>}</button>}
     </Sheet>
   )
 }

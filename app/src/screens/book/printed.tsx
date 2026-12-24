@@ -3,13 +3,13 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
-import { child, clover, entries, family, local, look, nameOf } from '../../state.ts'
+import { child, clover, entries, family, local, look, nameOf, people } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
-import { sizesLine, sizeWords } from '../../words/care.ts'
+import { sizesLine } from '../../words/care.ts'
 import { clockTime, fullDate, longWeekday, monthDay } from '../../words/time.ts'
-import { Graph } from '../care/graph.tsx'
+import { Graph, GraphKey } from '../care/graph.tsx'
 import { pointsOf } from '../care/points.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber, dayOf } from '../days/model.ts'
@@ -62,7 +62,7 @@ function usePictures(): { made: Pictures; ready: boolean } {
         const found = []
         for (const one of shows.parts) found.push(await read(one))
         const plated = platedOf(shows, found)
-        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.dates }, wide, ratio, () => on) : undefined
+        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, hours: shows.hours }, wide, ratio, () => on) : undefined
         if (file && !all.has('front')) all.set('front', { url: await addressOf(await stampOn(plated.days), urls) })
         all.set(what, { stretch: found[0], ...(file && { url: await addressOf(file, urls) }) })
         if (!on) return urls.forEach(URL.revokeObjectURL)
@@ -125,7 +125,7 @@ function MonthPages({ month, pictures }: { month: Month; pictures: Pictures }) {
     <section>
       {url ? <img src={url} alt={shows!.title} /> : <><h1>{shows?.title ?? words.monthTitle(0)}</h1><p>{shows?.dates}</p></>}
       {few && <div class={`few of-${others.length}`}>{others}</div>}
-      {lines.map((one) => <p key={one.id} class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>)}
+      {lines.map((one) => <div key={one.id}><p class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>{people.value.length > 1 && <small>{words.writtenBy(nameOf(one.by))}</small>}</div>)}
       {!lines.length && <Lines n={isEmpty(inside) ? 4 : 2} />}
       {firsts.length > 0 && <ul class="chronicle">{firsts.map((one) => <li key={one.id}><b>{one.d.title}</b> <span>{monthDay(one.at, local.value)}</span>{one.note && <em>{one.note}</em>}</li>)}</ul>}
       {glad && <p>{glad}</p>}
@@ -152,7 +152,7 @@ function Pages({ pictures }: { pictures: Pictures }) {
       <section class="front" style={{ '--long': longest(name || book.baby) }}>
         <h1>{name || book.baby}</h1>
         {front && <img src={front} alt="" />}
-        <p>{fullDate(born, local.value)}</p>
+        <p>{book.born(fullDate(born, local.value))}</p>
         <p>{family.value.dedication}</p>
       </section>
       <section class="filled">
@@ -164,7 +164,7 @@ function Pages({ pictures }: { pictures: Pictures }) {
       <MonthPages month={before.value} pictures={pictures} />
       {months.value.toReversed().map((one) => <MonthPages key={one.n} month={one} pictures={pictures} />)}
       {year && <section><img src={year} alt={book.year} /></section>}
-      {grown.length > 0 && <section><h1>{book.grown}</h1>{grown.map(({ measure, points }) => <figure key={measure} class="grown"><figcaption>{sizeWords[measure]}</figcaption><Graph points={points} measure={measure} width={across} /></figure>)}</section>}
+      {grown.length > 0 && <section><h1>{book.grown}</h1>{grown.map(({ measure, points }) => <figure key={measure} class="grown"><GraphKey points={points} measure={measure} /><Graph points={points} measure={measure} width={across} /></figure>)}</section>}
       <section class="filled"><Lines n={rows(0)} /></section>
       <section class="filled"><h1>{book.signed}</h1><Lines n={rows(20)} /></section>
     </>

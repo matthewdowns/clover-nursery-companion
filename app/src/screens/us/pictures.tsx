@@ -5,7 +5,8 @@ import { clover, entries } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { addPhoto, Photo } from '../../ui/photos.tsx'
 import { photoWords } from '../../words/photos.ts'
-import { photo as say } from '../../words/us.ts'
+import { photo as say, together } from '../../words/us.ts'
+import { others } from './who.ts'
 
 export const photoOf = (id: string): Entry<'photo'> | undefined => entries.value.find((one): one is Entry<'photo'> => one.kind === 'photo' && one.d.on === id && !!one.d.file)
 
@@ -40,7 +41,7 @@ export function Chosen({ file, choose, on = '' }: Props) {
         {url ? <img src={url} alt="" /> : <PhotoOn id={on} />}
         <span><Icon name="photo" size={24} />{has ? say.another : say.choose}</span>
       </label>
-      {!has && <p class="aside">{photoWords.stays}</p>}
+      {!has && <p class="aside">{photoWords.stays(together(others.value.map(({ name }) => name)))}</p>}
     </>
   )
 }

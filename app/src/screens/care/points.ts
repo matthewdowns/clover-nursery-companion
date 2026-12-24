@@ -12,13 +12,15 @@ export interface Point {
 }
 
 const field = { weight: 'grams', length: 'lengthMm', head: 'headMm' } as const
+// Which of them a percentile is of: only one is asked for, and what was weighed comes first.
+export const percentileOf = (d: Pick<Entry<'growth'>['d'], 'grams' | 'lengthMm'>): Measure => (d.grams ? 'weight' : d.lengthMm ? 'length' : 'head')
 
 export function pointsOf(entries: Iterable<Entry>, measure: Measure, child = 1): Point[] {
   const all: Point[] = []
   for (const { id, kind, at, d, ...one } of entries as Iterable<Entry<'growth'>>) {
     const value = kind === 'growth' ? d[field[measure]] : undefined
     if (!value || !childrenOf(one).includes(child)) continue
-    all.push({ id, at, value, home: d.where === 'home', where: d.where, percentile: d.percentile?.trim() || undefined })
+    all.push({ id, at, value, home: d.where === 'home', where: d.where, percentile: (percentileOf(d) === measure && d.percentile?.trim()) || undefined })
   }
   return all.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))
 }

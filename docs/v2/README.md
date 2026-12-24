@@ -72,7 +72,7 @@ There are no scores, targets or streaks.
 </picture>
 
 - **While you were away** lists what others logged since you last opened the app.
-- **Family** is the parents' page. You can send a heart, which lights the flowers in the other parent's color, leave a note, or use *Handoff* when it's the other parent's turn.
+- **Family** is the parents' page. You can send a heart, which lights the flowers in the other parent's color, leave a note, or hand off when it's the other parent's turn.
 - **Helpers have their own page.** A grandparent or a sitter sees the last feed, the last diaper, your care notes and who to call. They don't see your letters or notes, and you choose when their access ends.
 
 ## Twins on one page

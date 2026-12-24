@@ -10,9 +10,9 @@ import * as words from '../../words/care.ts'
 import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway } from './acts.ts'
-import { Graph, Signs } from './graph.tsx'
-import { pointsOf, type Measure } from './points.ts'
+import { rewrite, takeAway } from './acts.ts'
+import { Graph, GraphKey } from './graph.tsx'
+import { percentileOf, pointsOf, type Measure } from './points.ts'
 import { nothing, OnDay, readSizes, Sizes, typedOf, type Typed } from './sizes.tsx'
 import { From } from './told.tsx'
 
@@ -43,11 +43,11 @@ function Shown() {
       {one ? (
         <div class="size" aria-live="polite">
           <p class="big">{words.sizeOf(one.value, measure, local.value).split(' ').map((piece, i) => (i % 2 ? <small key={i}>{piece} </small> : <b key={i}>{piece}</b>))}</p>
-          <p>{words.pointWords(one, child.value, local.value)}</p>
+          <p>{words.pointWords(one, child.value, now.value, local.value)}</p>
           {one.percentile && <p>{words.percentileSaid(one.percentile)}</p>}
         </div>
       ) : <p class="nothing">{words.noneYet[measure]}</p>}
-      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><Signs points={points} /></div>}
+      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><GraphKey points={points} measure={measure} /></div>}
       {early && points.length > 0 && <div class="early"><p>{early.lead}</p>{early.lines.map((line) => <p key={line}>{line}</p>)}<From from={early.from} /></div>}
       {drawn && <button class="quiet" aria-expanded={listed} onClick={() => setListed(!listed)}>{listed ? words.hideList : words.showList}</button>}
       {(listed || (!drawn && points.length > 0)) && (
@@ -83,7 +83,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
     if (old) {
       // What wasn't touched stays as it was, to the gram.
       const same = (...parts: (keyof Typed)[]) => parts.every((part) => typed[part] === first[part])
-      void change(old.id, {
+      void rewrite(old, {
         ...(at === undefined || at === old.at ? {} : { at }),
         d: {
           ...(same('first', 'ounces') ? {} : { grams: read.grams ?? null }), ...(same('length') ? {} : { lengthMm: read.lengthMm ?? null }),
@@ -100,7 +100,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
       <Sizes typed={typed} onType={setTyped} />
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={setWhere} none={() => setWhere(undefined)} />
       <OnDay at={at} onChange={setAt} birth={!hasBirth} />
-      {(where === 'visit' || percentile) && <Field name={words.percentile} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
+      {(where === 'visit' || percentile) && <Field name={words.percentile(percentileOf(read ?? {}))} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
     </Sheet>
   )

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { child, family, look } from '../../state.ts'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { book, fileName, posterOf } from '../../words/book.ts'
+import { book, fileName, noPicture, pictureOf, posterOf } from '../../words/book.ts'
 import { paperFor } from './paper.ts'
 import { slowly } from './plate.tsx'
 import { useShown, type Shown } from './shown.ts'
@@ -31,7 +31,7 @@ export async function addressOf(file: Blob, urls: string[]): Promise<string> {
 }
 
 // First as large as the screen shows it, so that it's there at once, and then with 300 dots to the inch
-function usePoster({ plated, title, dates }: Shown): { url: string; file?: Blob } | undefined {
+function usePoster({ plated, title, printed, hours }: Shown): { url: string; file?: Blob } | undefined {
   const [made, setMade] = useState<{ url: string; file?: Blob }>()
   const { name = '' } = child.value ?? {}
   useEffect(() => {
@@ -41,7 +41,7 @@ function usePoster({ plated, title, dates }: Shown): { url: string; file?: Blob 
     const { ratio, wide } = paperFor(family.value.country)
     const make = async () => {
       for (const width of [900, wide]) {
-        const file = await picture({ ...plated, look: look.value, title, name, dates }, width, ratio, () => on)
+        const file = await picture({ ...plated, look: look.value, title, name, dates: printed, hours }, width, ratio, () => on)
         const url = file && await addressOf(file, urls)
         if (!url || !on) return
         setMade({ url, ...(width === wide && { file }) })
@@ -52,7 +52,7 @@ function usePoster({ plated, title, dates }: Shown): { url: string; file?: Blob 
       on = false
       urls.forEach(URL.revokeObjectURL)
     }
-  }, [plated, title, dates, name, look.value])
+  }, [plated, title, printed, name, look.value])
   return made
 }
 
@@ -83,7 +83,7 @@ export function PosterSheet({ id }: { id: string }) {
   const { ratio } = paperFor(family.value.country)
   return (
     <Sheet
-      title={shown.title}
+      title={pictureOf(shown.of)}
       foot={(
         <div class="pair-up">
           {!standalone && <button class="wide" disabled={!made?.file} onClick={() => saveFile(made!.file!, fileName(name, shown.title))}>{book.save}</button>}
@@ -92,8 +92,8 @@ export function PosterSheet({ id }: { id: string }) {
       )}
     >
       <div class="sleeve" style={{ aspectRatio: 1 / ratio }} tabIndex={0}>
-        {made && <img src={made.url} alt={posterOf(name, shown.title, shown.dates)} />}
-        {shown.plated?.days.length === 0 && <p>{book.nothing}</p>}
+        {made && <img src={made.url} alt={posterOf(name, shown.title, shown.printed)} />}
+        {shown.plated?.days.length === 0 && <p>{noPicture()}</p>}
       </div>
       {!shown.all && <p class="note">{book.away}</p>}
       {standalone !== undefined && <p class="note">{book.hold}</p>}

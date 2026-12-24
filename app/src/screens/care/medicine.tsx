@@ -17,7 +17,7 @@ import { amountOf, lower } from '../../words/entries.ts'
 import { medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { change, takeAway } from './acts.ts'
+import { rewrite, takeAway } from './acts.ts'
 import { givenBefore, givenLately, maybeSame, sameName, type Before as Previous, type Dose } from './given.ts'
 import { HealthCard } from './told.tsx'
 import { At } from './when.tsx'
@@ -119,7 +119,7 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
     const name = form.name.trim()
     const givenBy = form.givenBy ? Number(form.givenBy) : undefined
     if (old) {
-      void change(old.id, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, amount: form.amount.trim() || null, unit: null, reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
+      void rewrite(old, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, amount: form.amount.trim() || null, unit: null, reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
     } else {
       void other({
         kind: 'medicine', ...(form.at === undefined ? {} : { at: form.at }),
