@@ -26,7 +26,7 @@ export const Drawn = ({ bad }: { bad: PartName[] }) => (
     {boards.map(([name, d]) => <path key={name} class={bad.includes(name) ? 'bad' : ''} d={d} />)}
     <path class="metal" d="M-6.2 88.4H6.2v10.6H-6.2ZM-4.5 100h9v7h-9ZM-6.2 107H6.2v35H-6.2ZM-38 129h10v10h-10ZM-41 85h4.5v5h-4.5Z" />
     {(['left', 'right'] as const).map((side) => (
-      <g key={side} transform={lampAt[side]}>
+      <g key={side} class={`glow-${side}`} transform={lampAt[side]}>
         <circle class="jewel" r="11.5" />
         {lamps().includes(side) && leds.map(([a, b]) => <rect key={`${a} ${b}`} x={a! - 2.2} y={b! - 2.2} width="4.4" height="4.4" rx=".6" />)}
       </g>

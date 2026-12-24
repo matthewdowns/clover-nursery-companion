@@ -1,13 +1,15 @@
 // "Your data": how much there is, where it is, and everything as a file. Also the ways to a backup and to a new start.
+import { nearly } from '../../day/news.ts'
 import { clover, entries, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { cantRead, percent, startingOver } from '../../words/clover.ts'
+import { cantRead, illSay, percent, startingOver } from '../../words/clover.ts'
 import { copySay, count, dataWords, fullSay, isFull, noCopy } from '../../words/data.ts'
 import { many } from '../../words/time.ts'
+import { useAsked } from './asked.ts'
 import { Filling, useEverything, usePhotos, useTable } from './download.tsx'
-import { daysLeft, nearly } from './health.ts'
+import { daysLeft, type Health } from './health.ts'
 import { Days, useCopy } from './picture.tsx'
 import { Telling } from './telling.tsx'
 
@@ -25,8 +27,12 @@ export function Data() {
   const filled = total ? used / total : 0
 
   const n = heard?.entries ?? entries.value.length
+  // Some of its records are damaged, or it can't read any of them. Then a download is this phone's copy.
+  const health = useAsked(clover.api.health, records === 'damaged' ? 5000 : undefined).said as Health | undefined
+  const none = records === 'damaged' && health?.storage.readOnly === 'no'
 
   const { say, more } = records === 'full' ? isFull
+    : none ? illSay('damaged', { health, heardAt: null, now: now.value, local: local.value })
     : records === 'damaged' ? cantRead
     : records === 'erasing' ? startingOver
     : filled >= nearly ? fullSay(filled, daysLeft({ used, total }, (now.value - first) / 86400))
@@ -37,7 +43,7 @@ export function Data() {
   return (
     <Telling
       say={say} more={more}
-      foot={<Filling part={file.part} name={file.made ? dataWords.again : file.own ? dataWords.fromHere : dataWords.download} onClick={() => void file.start()} />}
+      foot={<Filling part={file.part} name={file.made ? dataWords.again : file.own || none ? dataWords.fromHere : dataWords.download} onClick={() => void file.start()} />}
     >
       <Days here={all} />
       <p class="tells" role="status">{last.say || dataWords.open}</p>

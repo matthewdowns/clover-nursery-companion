@@ -12,6 +12,7 @@ export type News = { id: string } & (
   | { is: 'away'; entries: Entry[]; from: number }
   | { is: 'back' }
   | { is: 'out' } // Nobody logged a thing for some hours of the day.
+  | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
   | { is: 'pinned'; note: Entry<'note'> }
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
   | { is: 'heart'; heart: Entry<'heart'> }
@@ -39,6 +40,7 @@ export interface Facts {
   zone: Zone
   child: Child | undefined
   paused: boolean // The family asked for no ages, memories or kind words.
+  filled: number // How much of Clover's storage is, from 0 to 1
 }
 type Rule = (facts: Facts) => News | undefined
 
@@ -131,6 +133,10 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
   return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}` } : undefined
 }
 
+export const nearly = 0.8
+// Said again with each twentieth, which takes a month or more
+const filling: Rule = ({ filled }) => (filled >= nearly && filled < 1 ? { is: 'filling', id: `filled:${Math.floor(filled * 20)}`, filled } : undefined)
+
 // It's there every day until it's no longer pinned.
 const pinned: Rule = ({ entries, now, zone }) => {
   const one = entries.find((each) => each.kind === 'note' && each.d.pinned && !!each.note)
@@ -187,7 +193,7 @@ const kind: Rule = ({ now, zone }) => {
 }
 
 const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
-const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, letter, heart, month, firstDay, settled, thisDay, kind]
+const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, settled, thisDay, kind]
 const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
 
 export function newsOf(given: Facts): News[] {

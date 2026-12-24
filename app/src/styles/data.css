@@ -72,6 +72,7 @@ ul.tells li + li { margin-top: 7px; }
 .drawn .wires { fill: none; stroke: var(--lamp); stroke-width: .9; }
 .drawn .bad { fill: var(--stops); stroke: none; }
 .drawn rect { fill: var(--lamp); }
+.opened[data-glow=part] .glow-right rect { fill: color-mix(in srgb, var(--sketch) 22%, transparent); }
 .clover-box .tag circle { fill: var(--sketch); }
 .clover-box .tag text { font: 700 8.5px var(--font); text-anchor: middle; fill: var(--wall); }
 

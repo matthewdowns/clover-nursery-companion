@@ -381,6 +381,20 @@ check('a full Clover says how much is back, and the rest waits', async (kit) => 
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^507 /.test(it)))
 })
 
+check('when Clover can’t read its storage, a download is this phone’s copy, and the button says so', async (kit) => {
+  const { robin, ash } = await family(kit)
+  await settled(robin, ash)
+  kit.board.type('!garble')
+  await kit.board.said(/storage damaged/)
+  await kit.board.kill()
+  await kit.board.boot()
+  await goTo(robin, 'data')
+  await sees(robin, /Clover can’t read its storage\. This phone has a copy\. Download it first, and then restart Clover\./, 40_000)
+  const { buffer } = await download(robin, 'Download this phone’s copy')
+  assert.match(String(buffer), /"kind":"bottle"/)
+  for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^503 /.test(it)))
+})
+
 check('whoever is on the way in, or lets somebody in, gets back from every page', async (kit) => {
   const { robin, ash, api } = await family(kit)
   const typed = (one: Handset) => one.page.getByRole('textbox')

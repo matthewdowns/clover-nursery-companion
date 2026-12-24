@@ -1,5 +1,6 @@
 // What can be wrong with Clover, and which of it comes first. It only reads what Clover says about itself.
 import type { SyncState, TimeQuality } from '../../core/index.ts'
+import { nearly } from '../../day/news.ts'
 
 export const partNames = ['pod', 'light', 'voc', 'clock'] as const
 export type PartName = (typeof partNames)[number]
@@ -38,7 +39,6 @@ export type Ill =
 export const weakBelow = 4600 // Millivolts, as the firmware judges it
 const unmeasured = 1000 // Clover couldn't run on this, so the wire that measures it isn't there.
 export const faintBelow = -75 // dBm
-export const nearly = 0.8
 
 export const stopped = ({ parts }: Health) => partNames.filter((one) => parts[one]?.state === 'faulty')
 

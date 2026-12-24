@@ -26,7 +26,7 @@ When two principles disagree, the earlier one wins.
 6. **Light use looks complete.** Two taps in a day still make a lovely page.
 7. **The flowers on the wall are part of the app.** What you do on the phone shows on them, and the app always says what they're doing.
 8. **Nothing is decoration.** Every shape in a picture stands for something that happened.
-9. **One finished thing beats three good ones.** Anything not on the [Must list](#order-of-work) waits.
+9. **One finished thing beats three good ones.** What's [for later](#order-of-work) waits.
 
 ## Places and sheets
 
@@ -130,7 +130,7 @@ Last comes one screen with three plain truths:
 > **Clover is a notebook and a lamp.** It doesn't watch Wren, and it can't tell you if Wren is safe or well.
 > **Keep your alarms.** Clover doesn't detect carbon monoxide, smoke or gas.
 
-Then Today, and its picture [draws itself once](#signature-moments).
+Then Today. In Hills the land rises once, and the other two begin with an empty day.
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
 - Everything after B4 can be skipped, always with an answer of its own beside the others, never with a small "Skip". Clover asks later, in place, only where a feature needs the answer.
@@ -146,14 +146,14 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
 | **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash would like to join.", and *Look* opens the request. Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap lets them in. For any other name it asks who that is: someone in the family, another parent or a helper. |
-| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one. |
+| **Helper** | A parent makes a code with a name, what they may log, and *today*, *a week* or *until we remove them*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family, ask "Who's this phone?" from the people it knows, then fix it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
 - Every page leads back to the one before, after a "no" or a wrong code too, and a name that was typed stays.
 - Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. A parent's keeps it, and nobody else can clear that.
-- When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. The new phone says that a parent can do that, and where.
+- When all 16 places are taken, the parent who lets somebody in gets a button to *People and phones*, and finds the question again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can make room, and where.
 - The page about Clover's Wi-Fi says: "What Clover and your phones tell each other isn't encrypted. Someone on this Wi-Fi who knows how could read along."
 
 ## Today
@@ -771,7 +771,7 @@ Any tap ends one. None delays logging, and none is the only way to learn somethi
 
 With `prefers-reduced-motion`, each is its finished picture, or a fade of 200 ms or less.
 
-1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it at 15 %. On *This one*, both rise to 25 % for 3 s.
+1. **The hello.** *Setup, choosing your flower.* Each colour tapped tints the flower on screen, and 300 ms later the real left flower fades to it. On *This one*, both do for 3 s. They're as bright as for a heart: much dimmer, and peony and marigold are the same red there.
 2. **Choosing a look.** *Setup, and whenever someone changes it.* The new look grows in a circle from the finger until it fills the screen, in 750 ms.
 3. **They're here.** *Once for each child.* The sun comes up over the land, the first petal opens, or the first block unfolds, over 2.4 s, and "Hello, Wren." appears with the date and time. The real flowers rise to 25 % over 3 s, unless it's quiet hours.
 4. **A feed joins the day.** *Every feed.* Its light, petal or mark appears where the hour is, within 100 ms of the tap. Nothing else happens at a save. *Undo* takes it back the way it came.
@@ -894,14 +894,15 @@ WCAG 2.2 AA is the least the app must reach.
 
 Clover is the record, and each phone holds a copy.
 
-**On the phone:** IndexedDB holds the entries, the queue and the photos (as an `ArrayBuffer` and a type). `localStorage` holds only this phone's small choices. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
+**On the phone:** IndexedDB holds the entries, the queue, Clover's settings, the photos (as an `ArrayBuffer` and a type), and what a restore still has to send. `localStorage` holds this phone's choices, words half typed, and each new entry until IndexedDB has it. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
 
 **Opening:**
 
-1. Draw from the copy, then from `now` and today's `entries`. Load 14 days from IndexedDB at start, not everything.
-2. Send the queue.
-3. Ask for `changes?since=<next>` until `more` is false, 200 at a time. The first time, this fills in the rest in the background.
-4. Open `live?tab=<id>`. Each event is only a hint to fetch. After its first one, ask for `settings` too: nobody told this phone about those while it wasn't listening.
+1. Draw from the copy: 14 days of it, not everything.
+2. Ask `hello` who this phone is and which records these are. A phone without a copy asks for today's `entries` next.
+3. Send the queue.
+4. Ask for `now` and the settings, then for `changes?since=<next>` until `more` is false, 200 at a time. The first time, this fills in the rest in the background.
+5. Open `live?tab=<id>`. Each event is only a hint to fetch. After its first one, ask for `settings` too: nobody told this phone about those while it wasn't listening.
 
 **Rules:**
 
@@ -912,30 +913,32 @@ Clover is the record, and each phone holds a copy.
 - Always send `base`. Combine a waiting `create` and `stop`, and waiting edits to one entry. Send `sides` whenever `at` changes.
 - Act on each [result](api.md#saving). Set aside a `refused` or `unknown` change with a plain reason; the rest carry on.
 - After 409 `full`, 500 or 507, keep every change and send the same batch again.
-- Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, so reopen it after 2 s. If all four streams are taken, ask for `now` and the settings every 5 s.
-- If a script file is missing because Clover was updated, reload once.
-- **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page as soon as Clover answers, and every ten minutes while it's in use. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. It never happens over an open sheet, and Clover has to answer first: away from home, the browser's own error would take the place of the app.
+- Close the stream when the page is hidden, and fetch on return. `EventSource` stops for good after an answer other than 200, and a power cut ends it without a word, so reopen it 2 s after an error or 35 s of silence. If it said nothing at all, for 8 s, all four streams are taken: ask for `now` and the settings every 5 s, and try it again after 15 s.
+- Of several tabs only one sends, and each hears what another one changed. A duplicated tab takes a new ID for its stream.
+- If a file of the app doesn't come, because Clover was updated or has no connection free, load the page again: up to six times, a little later each time, and never while Clover is out of reach.
+- **Phones keep the app's page and files,** so it opens at once and doesn't wait for the network. In return it asks Clover for a newer page whenever Clover answers again, as after an update, but not twice in ten minutes. A newer one starts at once if nobody has touched the app yet, or else when the phone is put away or hasn't been touched for a minute. In setup and while entries are put back, that's ten minutes. It never happens over an open sheet, and Clover has to answer first: away from home, the browser's own error would take the place of the app.
 
 **What people see:**
 
 | Situation | What happens |
 | --- | --- |
-| App open, Clover out of reach | Logging works as usual. The receipt says "On this phone". The slot says "Can't reach Clover. This is from 2:14." Elapsed times go on, marked "as far as this phone knows" |
-| Several entries waiting | Said in one place, the receipt: "3 on this phone. They'll go to Clover when it's back." |
-| Clover comes back | The receipt changes to "Saved" quietly |
+| App open, Clover out of reach | Logging works as usual. The receipt says "Wet diaper, 2:20 pm, not sent yet". The slot says "Can't reach Clover. This is from 2:14 pm." Elapsed times go on |
+| Several entries waiting | Said in one place, the slot: "This is from 2:14 pm, and 3 entries wait here." |
+| Clover comes back | The receipt changes to "saved" quietly |
 | Clover restarting | "Clover is waking up." |
-| **Catch up** | On the first open after 3 h or more away: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
-| App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. **Untested on real phones** |
+| The app doesn't load | After 10 s: "Clover is slow to open", and which browsers it needs if this one is too old |
+| **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Been out? Add the day in one go." The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again takes it back, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add to this day* in Days opens the same table for any earlier day |
+| App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. `[UNTESTED]` |
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
 
-**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows `http://clover.local` everywhere, with the IP beside it as a fallback, and says that using the other address means joining again.
+**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Let someone in* has the IP beside it as a fallback, and says that using the other address means joining again.
 
 ## Clover itself and its Wi-Fi
 
-Every sheet about Clover or its records opens with one sentence in large letters that says what's true now, and has a picture under it. The sentence changes as things do. Only a parent's phone has these sheets.
+Every sheet about Clover or its records opens with one sentence in large letters that says what's true now, and has a picture under it where there's something to see. The sentence changes as things do. Only a parent's phone has these sheets.
 
-**The picture** is Clover, drawn from the housing's real measurements, so whatever is drawn is where it really is. When something is wrong, the flowers show what the real ones show when someone presses [the button](firmware.md#service-button-and-status): both red for a weak charger, one red for a stopped sensor, amber for weak Wi-Fi. A flower without a lamp stays dark.
+**The picture** is Clover, drawn from the housing's real measurements, so whatever is drawn is where it really is. When something is wrong, the flowers show what the real ones show when someone presses [the button](firmware.md#service-button-and-status): both red for a weak charger, one red for a stopped sensor, amber for weak Wi-Fi, purple for a clock that lost its time. A flower without a lamp stays dark.
 
 **What comes first,** if more than one thing is wrong. The first is the sentence, with its fix as the button. The others are one line each.
 
@@ -944,11 +947,11 @@ Every sheet about Clover or its records opens with one sentence in large letters
 3. The charger, a stopped sensor, the Wi-Fi, the time.
 4. More than 80 % full, or some records were lost.
 
-A part that was never fitted isn't a fault.
+A part that was never fitted isn't a fault. *Restart Clover* is there whenever Clover answers, and it's the main button when Clover can't save or a sensor has stopped.
 
 **Look inside** takes the front off, for whoever built it. Each part has a number, and beside the same number below is what it reads right now. Then come the address, how long it's been on and why it started, storage and memory, a button that copies it all, and the two commands that update Clover.
 
-**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now. After 40 s without an answer it asks: "Is this phone on Blackbird too?"
+**Its Wi-Fi:** the networks are the ones Clover can see, not the phone. The password can be read while it's typed, and isn't kept. If joining fails, Clover goes back to the old network by itself, and the app says why and where it is now. After 40 s without an answer it asks: "Is this phone on Blackbird too?" Clover may use both bands, or only the one picked here.
 
 **With a new router** Clover can't be reached, so somebody has to hold its button. Three small pictures show where it is.
 
@@ -956,17 +959,17 @@ A part that was never fitted isn't a fault.
 
 **The log as a picture:** each day is one shape, as high as what's in it, and each week is one once there are 120 days. Hills draws a ridge, Bloom petals, Blocks blocks. It shows how much there is, what a backup adds, what's back so far, and it fades while somebody holds *Erase everything*.
 
-- **A copy on each parent's phone,** refreshed on opening when it's more than a day old. "Your data" says how old it is, and what never got to Clover.
+- **A copy on each parent's phone,** kept up to date while the app is open. "Your data" says from when it is if that's more than two minutes ago, and what never got to Clover.
 - **Download everything** pages through `changes?versions=all` and makes one readable JSON Lines file: a header (`clover-backup`, format 1, `storeId`, date, Clover's own settings), one version on each line, then a last line with the count and a CRC-32. Keep `raw` as it is. Photos are a second file. The Wi-Fi password, tokens and keys are never in it. While Clover is out of reach, or can't read its records, it's the phone's own copy, and the button says so.
 - **A spreadsheet** (CSV) has each entry on one line, in the family's units and time. Typed words that begin like a formula get an apostrophe. It can't be put back.
-- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks one question about a person or child, and only when it isn't plain who they are here. "412 of 1,400 entries are back" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. On a new Clover, somebody who was just typed in gets what the file knows about them, such as their flower or the time of birth, and the quiet hours, the lights' settings and the altitude become the old one's where nobody has changed them yet. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
+- **Restore** checks the file, shows what it will add, and only then does anything. It never overwrites. The [API page](api.md#backup-and-restore) has both. Batches are split by bytes as well as by count. It asks who somebody in it is here when that isn't plain, one question for each, and how long something took that never ended if another one runs here. "412 of 1,400 entries are back" counts what Clover said it took. Names and settings come along, but nobody would call those entries, so they're never counted. On a new Clover, somebody who was just typed in gets what the file knows about them, such as their flower or the time of birth, and the quiet hours, the lights' settings and the altitude become the old one's where nobody has changed them yet. The bar under it says "The file" and how far through it Clover is, because a file may hold much that was here already.
 - **What's wrong with a file** is the headline, and nothing goes before somebody says so. One that's cut short or damaged can still give what can be read. Photos come from their own file, so at the end it says how many of yours this phone still lacks, and takes them.
 - **While a restore goes on** behind Today, the slot says "Entries are still coming back.", since what the sentence says may be old. It goes on after the app was closed, a power cut or a time without Wi-Fi.
 - **A different `storeId`** means another or an erased Clover. The phone keeps its copy and queue until the person has been told and offered a download. [The API page](api.md#start-over) has the two cases. "If it's your family's new one, put them back. If you're only visiting, do nothing." After a start over it's "If that was a mistake, join again and put back what's missing.", because this phone may be the only one that still has it all. *Join again* costs it nothing. Once a parent has let it in, it shows what it would add: everything, or what a file didn't have. *Start fresh here* takes them off the phone.
 - **Start over** offers a download first, beside what goes and what stays. Then "Nothing is erased yet.", and a button to hold for two seconds. Whoever can't hold one gets a plain one, which two quick taps can't set off. No question whether they're sure, and no goodbye: some do this in grief.
-- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
+- **After starting over,** that phone rests on "Clover is empty.", which asks for nothing. Otherwise its next question would be the baby's name. For whoever gives Clover away, it has the command that clears its Wi-Fi too. *Put entries back from a file* and *Set it up again* are there for whoever wants them, and setup's first question leads back here. When another phone asks to join, this page offers to let it in.
 - **If another parent starts over** while a sheet about Clover or its records is open, the sheet closes, and the page behind it says what happened and what this phone still has.
-- **At 80 % full,** the app says so, and for how long there's still room. Nothing a family logged is ever dropped to make space.
+- **At 80 % full,** a note on Today says so, and again at 85, 90 and 95 %. It opens "Your data", which says for how long there's still room. Nothing a family logged is ever dropped to make space.
 
 ## Building the app
 
@@ -975,9 +978,9 @@ A part that was never fitted isn't a fault.
 | Language | TypeScript, strict |
 | Interface | Preact and `@preact/signals` |
 | Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
-| Styles | Plain CSS with layers and custom properties |
+| Styles | Plain CSS with custom properties |
 
-No router, chart, date or CSS library. Node 24 is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
+No router, chart, date or CSS library. Node 24 is needed only to build and test the app. Its source is in `app/src`: `core` (API, sync, queue, time and units), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 
@@ -986,60 +989,37 @@ python3 tools/v2.py sim --web 8080          this computer
 python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 ```
 
-**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:`. The `blob:` is for photos, which the app draws from the phone's own storage. One small script is part of the page itself, and the policy names it by its hash. It picks day or night before the first paint, and it loads the page again if one of the app's files got lost on the way, which it couldn't do as a file. No other inline script runs. Setting `element.style` from a script is allowed.
+**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`. The `blob:` is for photos, which the app draws from the phone's own storage. One small script is part of the page itself, and the policy names it by its hash. It picks day or night before the first paint, and it loads the page again if one of the app's files got lost on the way, which it couldn't do as a file. No other inline script runs. Setting `element.style` from a script is allowed.
 
 **Size,** compressed:
 
 | | Page | CSS | JavaScript for Today, night and logging | Other JavaScript | Fonts | Icons | First load | Everything |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Now | 2 KB | 48 KB | 93 KB | 147 KB | 17 to 41 KB, of the phone's own look | 13 KB | 143 KB | 394 KB |
+| Now | 1 KB | 53 KB | 96 KB | 153 KB | 17 to 41 KB, of the phone's own look | 13 KB | 150 KB | 406 KB |
 | Goal | | | | | | | **160 KB** | **400 KB** |
 
 - CI fails above 250 KB for the first load, or 450 KB in all.
 - Only the first load is waited for. The rest comes once Today is on the screen, and phones keep all of it until Clover is updated.
 - The whole firmware, app included, must stay under 2,831,155 bytes: 90 % of its slot. `tools/v2.py` checks it.
 - At most 6 requests before Today can be used.
-- On home Wi-Fi with a warm cache, the first tile works within 1 s of opening, on a four-year-old mid-range phone.
+- On home Wi-Fi with a warm cache, the buttons work within 1 s of opening, on a four-year-old mid-range phone. `[UNTESTED]`
 
 ## Order of work
 
-**Must.** v2.0 isn't released without these.
+**Everything on this page is built,** and tested on the real firmware code in a simulator.
 
-1. Phone-only setup, joining, and helper codes
-2. Today in three looks, with the sentence, the slot, the buttons and looking back
-3. Feeds, diapers, sleep, notes, medicine and temperature, with the cards reviewed
-4. Shared timers, undo, editing, back-dating, duplicate questions, While you were away
-5. The offline queue, live updates, honest save states, Catch up
-6. Night in amber and deep red
-7. The room sentence, last-day graph and lights
-8. Days in three looks, with search and the visit sheet
-9. The Book with the months' posters, firsts, letters, hearts and the dedication
-10. Copies on phones, download, and a tested restore
-11. "This is hard right now", For you, Pause Clover, Start over
-12. Moments 1, 2, 4, 5, 6 and 8, and WCAG 2.2 AA
-
-**Should.** v2.0 if ready, otherwise 2.1.
-
-1. Pump, solids, bath, tummy time, custom
-2. Growth graphs
-3. The printed book, the first year, photos, On this day
-4. Moments 3, 7 and 9, and the evening colours
-5. First days, Your turn, the helper's "How we do things"
-6. The milk shelf, week and year room history
-7. Large-screen layouts
-8. A demo that runs in any browser, with an invented family and no Clover
-9. [More than one child](#more-than-one-child)
+**Before v2.0 is released,** all of it has to be tried on a real Clover with real phones, first what's marked `[UNTESTED]`, and a pediatrician has to approve what's marked `[REVIEW]`. [The plan](plan.md#left-in-order) has the order.
 
 **Later:** translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
 
-**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
+**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles of its own, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 
 ## Tests
 
-- **Unit tests** (`node --test`) for the queue, sync, time, units and sentences. They read the same example replies as the C++ tests, in `tests/v2/fixtures/`.
-- **Browser tests** in Chromium, WebKit and Firefox, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
-- **axe** on every screen in every look, by day and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
-- **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
+- **Unit tests** (`npm test`) for the queue, sync, time, units, sentences, and what each screen works out. `npm run test:sim` tries the core on the real firmware code, power cuts included.
+- **Browser tests** (`npm run test:browser`). `phones-…` are phones at the real firmware in the simulator, in Chromium, WebKit and Firefox. A proxy leads them there from `http://clover.local/`, because `localhost` counts as secure and would hide every limit of plain HTTP. `screens-…` open the demo page, with a pretend Clover, in Chromium and WebKit. Sizes: 320×568 to 1100×820, also sideways, and text up to 200 %.
+- **axe** on every screen in every look, by day, in the evening and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
+- **Pictures** of every look around the clock, compared by eye after a change. The demo page shows any time, and days that are hard to draw: `?state=empty`, `nosleep` (a day without sleep) or `busy` (14 feeds). A test also reads the contrast of every word over the sky, every half hour.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;
   - a receipt comes and goes, and no button moves by more than 2 px, in any look, at any size of text;
@@ -1050,7 +1030,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
   - a helper never sees letters, notes between parents, past days, growth or people;
   - a backup restored onto an erased Clover returns every entry and version, even if it was stopped halfway and repeated;
   - no health card changes with the number typed;
-  - tap counts, sizes and request counts hold.
+  - one tap logs, sizes hold, and six requests are enough for Today.
 - **By hand before release:** VoiceOver and TalkBack, and every state on this page on a real iPhone and a real Android phone.
 
 **Ready means:** two parents use it for 14 days without a lost or doubled entry, five new parents each log a feed in under 5 seconds, one-handed in the dark and with no instruction, and a pediatrician has approved every `[REVIEW]` line.

@@ -24,8 +24,8 @@ export const ownerOf = ({ colour, shape }: Pick) =>
   people.value.find((one) => one.id !== mine.value?.id && known(one.id).colour && one.colour === colour && one.shape === shape)
 
 // Someone new, by the number that Clover gives them. Throws ApiError if it doesn't in time.
-export async function newPerson(name: string): Promise<number> {
-  const kept = await clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim() }) } })
+export async function newPerson(name: string, helps?: true): Promise<number> {
+  const kept = await clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), helps }) } })
   const number = await new Promise<number>((tell) => {
     const timer = setTimeout(() => end(0), 8000)
     const stop = effect(() => {
@@ -49,12 +49,12 @@ let waiting: ReturnType<typeof setTimeout> | undefined
 
 interface Wish {
   flower?: FlowerName | 'both'
-  level?: number
+  level?: number // Much dimmer than usual, marigold and peony are the same red on the wall.
   seconds?: number
   after?: number // Milliseconds
   atNight?: boolean // Also in quiet hours. Nobody sleeps beside a Clover that has no baby yet.
 }
-export function light(colour: FlowerColour | 'amber', { flower = 'left', level = 15, seconds = 10, after = 300, atNight = !child.value?.born }: Wish = {}) {
+export function light(colour: FlowerColour | 'amber', { flower = 'left', level = 60, seconds = 10, after = 300, atNight = !child.value?.born }: Wish = {}) {
   clearTimeout(waiting)
   waiting = setTimeout(async () => {
     try {
