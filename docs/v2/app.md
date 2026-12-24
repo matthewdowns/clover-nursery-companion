@@ -647,7 +647,7 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Average time between feeds: 2 h 40 min" |
+| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Typical time between feeds: 2 h 40 min" |
 | Longest sleep | Days, in the totals, and the Doctor report | "longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
 | 3- and 7-day averages | Doctor report only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
@@ -722,7 +722,7 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 | Keepsake | What it is |
 | --- | --- |
 | **Milestones** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
-| **Letters** | [To Wren or to each other](#family), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. "Anyone here can open it early." |
+| **Letters** | [To Wren or to each other](#family), up to 2,000 characters. Opens on a date, at an age, at the next night feed, or right away. Anyone in the family can open one for a child early. One for the other parent is hidden from them until it opens |
 | **Hearts** | One tap in Family, with an optional message of 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
 | **Saved days** | Any day's picture, saved in the Book with a caption of up to 100 characters, or without one |
 | **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, a saved day or a letter to a child. Never a care entry |
@@ -963,7 +963,7 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the slot: "Clover is offline. Last updated 2:14 pm. 3 entries not synced." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is starting up." |
-| The app doesn't load | After 10 s: "Clover is slow to open", and which browsers it needs if this one is too old |
+| The app doesn't load | After 10 s: "Clover isn't loading", and which browsers it needs if this one is too old |
 | **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Add past entries". The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again removes it, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add entry* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. `[UNTESTED]` |
 
