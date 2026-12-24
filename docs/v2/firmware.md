@@ -567,6 +567,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `--app-dir DIR` | Serves that folder instead of `app/dist`. It's compiled in at the start, so restart to see a change. |
 | `--stub` | Serves a page that only says Clover is running, which needs no Node |
 | `--public` | Runs [the image for every Clover](#one-image-for-every-clover), which knows no lights until it's told |
+| `--build FOLDER` | Only compiles the simulator into that folder, for tests that start it themselves |
 
 **Commands:** type console commands exactly as on the device. Commands starting with `!` change the simulated hardware:
 
@@ -597,6 +598,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
 | `!expect current below 150`, `!expect peak below 150` | Stops unless the strip draws less than that now, or drew less at its most since the last peak check. `above` works for `current` too. |
 | `!expect step below 30` | Stops if the strip's current rose by that much from one frame to the next since the last step check: a flash, not a fade |
+
+`!help` lists them all, with a few that mostly tests need: `!cut`, `!garble`, `!lookup`, `!packet`, `!http at hotspot` and `!expect head`.
 
 **Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring, reports 390 ppm for its first 20 s, and keeps the air pressure it was told until its power goes. That pressure doesn't change its simulated CO₂. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
 
