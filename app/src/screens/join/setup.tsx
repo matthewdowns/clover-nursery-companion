@@ -79,6 +79,7 @@ function Questions({ again }: { again: boolean }) {
   const now = ['home', 'there', 'truths', ...all].includes(partOf(step.value)) ? step.value : start
   const nth = asks.indexOf(partOf(now))
   const last = asks.includes('child') ? 'truths' : asks.at(-1)
+  const pages = asks.length + (last === 'truths' ? 1 : 0)
   const before = step.value === 'else' ? now : now === 'there' || (!nth && onIPhone) ? 'home' : now !== partOf(now) ? partOf(now) : now === 'home' ? undefined : asks[(nth < 0 ? asks.length : nth) - 1]
 
   // Today needs to know who this is, and Clover gives everyone their number. Until it has, this page stays.
@@ -102,7 +103,7 @@ function Questions({ again }: { again: boolean }) {
   return (
     <main class="asking" data-step={now} onClickCapture={(e) => { if (justCame()) e.stopPropagation() }}>
       <Picture />
-      <Way.Provider value={{ back, count: nth < 0 ? undefined : [nth + 1, asks.length], note: ends && !known ? waitsForClover : link === 'away' && now !== 'glow' ? waitsHere : undefined }}>
+      <Way.Provider value={{ back, count: now === 'truths' ? [pages, pages] : nth < 0 ? undefined : [nth + 1, pages], note: ends && !known ? waitsForClover : link === 'away' && now !== 'glow' ? waitsHere : undefined }}>
         <One key={now} done={next} first={asks.includes('child')} />
       </Way.Provider>
     </main>

@@ -45,7 +45,7 @@ const wide = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'e
 const sideways: Partial<Record<State, string[]>> = {
   ...wide,
   usual: [
-    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
+    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'settings/key/siri', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
     'wifi/networks', 'us', 'us/letters', 'us/helplines', 'letter', 'letter/{letter}', 'photo/{photo}', 'first', 'month/3', 'poster/2',
   ],
   feeding: ['', 'entry/{breast}'], helper: ['', 'amount', 'temperature'], twins: ['', 'days', 'more'], twinshelper: [''], siblings: [''],

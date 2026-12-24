@@ -1,20 +1,20 @@
 // Keys, so that Siri, stickers or Home Assistant can log and see things too. Each does only what was ticked.
 // docs/v2/connect.md uses the same names for the ticks.
 import { useState } from 'preact/hooks'
-import { isFeed, type Kind, type WayToFeed } from '../../core/index.ts'
+import { isFeed, type Kind, type PhoneInList, type WayToFeed } from '../../core/index.ts'
 import { clover, family, flowers, items, me, off } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
-import { Choice } from '../../ui/kit.tsx'
+import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { kindWords } from '../../words/entries.ts'
-import { keyWords as words, needsClover, seenSay, spelled, together } from '../../words/settings.ts'
+import { keyWords as words, needsClover, seenSay, spelled, together, ways } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
 import { access, lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 import { ask } from './keep.ts'
-import { Fitted, Kept, useLasting } from './line.tsx'
+import { Fitted, Kept, Line, useLasting } from './line.tsx'
 import { TakeOff } from './person.tsx'
-import { fresh, home, inSteps, siri, Steps, thingOf } from './steps.tsx'
+import { fresh, home, inSteps, Steps, thingOf } from './steps.tsx'
 import { keys } from './who.ts'
 
 const feeds: Partial<Record<WayToFeed, Kind[]>> = { bottle: ['bottle'], tube: ['tube', 'bottle'] }
@@ -47,7 +47,22 @@ function Can({ may, onChange }: { may: readonly string[]; onChange: (may: string
   return <>{chips(words.log, logs(), may.filter((one) => !isUse(one)))}{chips(words.use, uses(), may.filter(isUse))}<p class="why">{words.care}</p></>
 }
 
-export const Key = ({ of }: { of: string }) => (of ? <Old of={of} /> : <New />)
+type Way = keyof typeof ways
+export const Key = ({ of }: { of: string }) => (Number(of) ? <Old of={of} /> : of in ways ? <New of={of as Way} /> : <Ways />)
+
+function Ways() {
+  const way = (one: Way) => <Line key={one} name={ways[one][0]} onClick={() => open(`settings/key/${one}`)}><i>{ways[one][1]}</i></Line>
+  return (
+    <Sheet title={words.title} kind="settings">
+      {!reached.value && <p class="aside">{needsClover}</p>}
+      {keys.value.length > 0 && <section><h3>{words.has}</h3>{keys.value.map((one) => <Line key={one.phone} name={usedSay(one)} onClick={() => open(`settings/key/${one.phone}`)}>{one.name}</Line>)}</section>}
+      <section>{way('siri')}{way('stickers')}</section>
+      <section><h3>{words.builders}</h3>{way('home')}{way('other')}</section>
+    </Sheet>
+  )
+}
+// Clover only knows of its use since it last started. Of a key that was made a moment ago, more is known here.
+const usedSay = (one: PhoneInList) => (one.seen === null && fresh.value.has(one.phone) ? words.unused : seenSay(one))
 
 function Old({ of }: { of: string }) {
   const one = useLasting(keys.value.find((is) => is.phone === Number(of)))
@@ -63,7 +78,7 @@ function Old({ of }: { of: string }) {
   }
   return (
     <Sheet title={one.name} kind="settings">
-      <p class="what">{seenSay(one)}</p>
+      <p class="what">{usedSay(one)}</p>
       {inSteps(one.name) && <button class="quiet" onClick={() => setSteps(true)}>{stepWords.again}</button>}
       <fieldset class="needs" disabled={!reached.value}>
         <Can may={one.may ?? []} onChange={(may) => void ask(line, async () => { access.value = await clover.api.changePhone(one.phone, { may }) })} />
@@ -74,17 +89,17 @@ function Old({ of }: { of: string }) {
   )
 }
 
-function New() {
-  const [name, setName] = useState('')
-  const [may, setMay] = useState<string[]>([])
+function New({ of }: { of: Way }) {
+  const isOther = of === 'other'
+  const [thing, , why] = ways[of]
+  const [name, setName] = useState<string>(isOther ? '' : thing)
+  // To begin with, what most families want it for. Siri can take down a sentence.
+  const [may, setMay] = useState<string[]>(() => (isOther ? [] : [
+    ...logs().filter((one) => isFeed(one) || one === 'diaper' || one === 'sleep' || (one === 'note' && of === 'siri')), ...(of === 'home' ? uses() : ['care']),
+  ]))
   const [made, setMade] = useState('')
   const [note, setNote] = useState<string>(words.once)
   const called = name.trim() || words.other
-  const pick = (thing: string) => {
-    setName(thing)
-    const most = logs().filter((one) => isFeed(one) || one === 'diaper' || one === 'sleep' || (one === 'note' && thing === siri)) // Siri can take down a sentence.
-    setMay([...most, ...(thing === home ? uses() : ['care'])])
-  }
   const make = () => ask('key', async () => {
     // It logs for whoever made it. Home Assistant can't know who pressed its button.
     const { phone, key } = await clover.api.makeKey({ name: called, may, ...(me.value && thingOf(called) !== home ? { person: me.value } : {}) })
@@ -102,14 +117,13 @@ function New() {
       </Sheet>
     )
   }
-  const foot = <><Kept of="key" /><button class="wide chief" disabled={!may.length || !reached.value} onClick={() => void make()}>{words.make}</button></>
+  const foot = <><Kept of="key" /><button class="wide chief" disabled={!may.length || !reached.value} onClick={() => void make()}>{inSteps(thing) ? words.set(thing) : words.make}</button></>
   return (
-    <Sheet title={words.title} kind="settings" foot={foot}>
-      <p class="aside">{reached.value ? words.what : needsClover}</p>
-      <Choice title={words.thing} options={words.things.map((one) => ({ value: one, name: one }))} value={words.things.find((one) => one === name)} onChange={pick} />
-      <Fitted name={words.name} hint={words.hint} value={name} onSave={setName} onType={setName} />
+    <Sheet title={thing} kind="settings" foot={foot}>
+      <p class="aside">{reached.value ? why : needsClover}</p>
+      {isOther && <Fitted name={words.name} hint={words.hint} value={name} onSave={setName} onType={setName} />}
       <Can may={may} onChange={setMay} />
-      <p class="aside">{words.here}</p>
+      {inSteps(thing) && <p class="aside">{words.here}</p>}
     </Sheet>
   )
 }

@@ -6,7 +6,7 @@ import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { pickLook } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
-import { flowerName, flowerWhy, hadOne, hello, howLook, lookUp, lookWhy, nameWhy, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, withLights, yourName } from '../../words/join.ts'
+import { flowerName, flowerWhy, hadOne, hello, howLook, lookUp, lookWhy, nameFirst, nameWhy, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, withLights, yourName } from '../../words/join.ts'
 import { lookWords } from '../../words/looks.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
 import { LookChooser } from './looks.tsx'
@@ -29,7 +29,7 @@ export function Name({ done, first }: Step) {
   return (
     <Ask
       lead={hello} title={whoIsThis} why={nameWhy}
-      answers={<><button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{thatsMe}</button>{first && <button class="other" onClick={() => open('restore')}>{hadOne}</button>}</>}
+      answers={<><button class="main" onClick={() => (name.trim() ? save() : startTyping(nameFirst))}>{thatsMe}</button>{first && <button class="other" onClick={() => open('restore')}>{hadOne}</button>}</>}
     >
       <TypedName name={yourName} value={name} onType={setName} onDone={save} own />
     </Ask>

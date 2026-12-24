@@ -7,7 +7,7 @@ import { address } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { keyWords } from '../../words/settings.ts'
-import { forAndroid, forScripts, forShortcuts, forStickers, more, nextOne, nextSticker, olderPhones, stepWords as words, type Step } from '../../words/steps.ts'
+import { forAndroid, forScripts, forShortcuts, forStickers, more, nextOne, nextSticker, olderPhones, others, stepWords as words, type Step } from '../../words/steps.ts'
 import { logAt, scriptCommand, stickerCommand } from './sums.ts'
 
 export const [siri, stickers, home] = keyWords.things
@@ -43,7 +43,12 @@ export function Steps({ of, sent, may }: { of: string; sent: string; may: readon
       {thing === stickers && <Choice options={words.phones.map((one) => ({ value: one, name: one }))} value={on} onChange={setOn} />}
       <List all={android ? forAndroid(stickerCommand(address, sent)) : [...forShortcuts(logAt(address), sent, thing === stickers), ...(thing === stickers ? forStickers : [])]} />
       {thing === stickers && !android && <p class="aside"><Marked say={olderPhones} /></p>}
-      <p class="aside"><Marked say={android ? nextSticker(may) : nextOne(may, thing === stickers)} /></p>
+      {others(may).length > 0 && (
+        <>
+          <p class="aside"><Marked say={android ? nextSticker : nextOne(thing === stickers)} /></p>
+          <dl class="sayings">{others(may).map(([word, logs]) => <div key={word}><dt>{word}</dt><dd>{logs}</dd></div>)}</dl>
+        </>
+      )}
     </>
   )
 }

@@ -5,7 +5,7 @@ import { longestMark, membersOf, waysToFeed } from '../../core/index.ts'
 import { child, children, clover, expecting, now, people } from '../../state.ts'
 import { markHints, markNote, markOf, tellApart } from '../../words/children.ts'
 import {
-  add, babysName, babyWhy, elseWhy, feedsWhy, firstBorn, goOn, here, howFed, justMe, justOne, justUs, theirName, theOne, twins, twinsNames, waiting, ways, weJustKnow, whoElse, whoFor,
+  add, babysName, babyWhy, elseWhy, feedsWhy, firstBorn, goOn, here, howFed, justMe, justOne, justUs, theirName, theOne, twins, twinsNames, waiting, ways, weJustKnow, whoElse, whoFor, theirsFirst, wasAdded,
 } from '../../words/join.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
 import type { Step } from './me.tsx'
@@ -66,18 +66,18 @@ export function Marks({ done }: Step) {
 
 export function Others({ done }: Step) {
   const [name, setName] = useState('')
-  const others = people.value.filter((one) => one.id !== mine.value?.id && one.name)
+  const others = people.value.filter((one) => one.id !== mine.value?.id && one.name).map((one) => one.name)
   const save = () => {
     void clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), shape: otherShape(mine.value?.shape ?? 'round') }) } })
-    done()
+    setName('')
   }
   return (
     <Ask
-      title={whoElse(child.value?.name ?? '', several.value)} why={elseWhy}
-      answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping())}>{add(name.trim())}</button><button class="main" onClick={done}>{others.length ? justUs : justMe}</button></div>}
+      title={whoElse(child.value?.name ?? '', several.value)} why={others.length ? undefined : elseWhy}
+      answers={<div class="pick"><button class="main" onClick={() => (name.trim() ? save() : startTyping(theirsFirst))}>{add(name.trim())}</button><button class="main" onClick={done}>{others.length ? justUs : justMe}</button></div>}
     >
       <TypedName name={theirName} value={name} onType={setName} onDone={save} />
-      {others.length > 0 && <p class="aside">{others.map((one) => one.name).join(', ')}</p>}
+      {others.length > 0 && <p class="aside" role="status">{wasAdded(others)}</p>}
     </Ask>
   )
 }

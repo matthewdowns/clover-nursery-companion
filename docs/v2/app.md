@@ -111,22 +111,22 @@ When it fails, say which, and keep the chosen network:
 
 ### Part B: on the home network
 
-One question on each screen, a Back button, and progress as words ("2 of 9"). Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later.
+One question on each screen, a Back button, and progress as words ("2 of 10"). A button that needs something typed first says what: "Type your name first". Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later.
 
 | Step | Asks | Rules |
 | --- | --- | --- |
-| B1 | On iPhone in Safari only: "Add Clover to your Home Screen", because "It then opens like any other app and stays signed in", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen" | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, it asks to join, and this page lets it in. Both `[UNTESTED]` over HTTP |
-| B2 | "What's your name?" ("Others see it next to what you log"). Then "Choose your flower" ("Marks your entries on all phones"): six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so *My Clover has no lights* is offered here, and nothing speaks of them again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
+| B1 | On iPhone in Safari only: "Add Clover to your Home Screen", because "It then opens like any other app and stays signed in", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen" | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, whoever holds it asks for access there, and this page approves it. Both `[UNTESTED]` over HTTP |
+| B2 | "What's your name?" ("Others see it next to what you log"). Then "Choose your flower" ("It's shown next to what you log"): six colours in two shapes | The real left flower takes the colour as you choose. What somebody else has can't be picked. Clover can't tell whether it has lights, so *My box has no lights* is offered here, and nothing speaks of them again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
 | B3 | "Choose a look": Hills, Bloom or Blocks, as three live pictures of an example day | "Only for this phone. You can change it later in Settings. The pictures show an example day." Each phone picks its own, and the rest of setup is in the look you pick |
-| B4 | "About your baby" ("No name yet? You can add it later in Settings."): a name, then *Already born* (today, yesterday or another day) or *Expecting* (due date, or "Not sure") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
-| B5 | "Who else looks after Wren?": a name, or *Skip* | Says what they get: full access, once somebody approves their phone, and limited access is for helpers. Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
-| B6 | "How is Wren fed?" Breast, bottle, both, tube, or "Not sure yet" | "Sets the feed buttons on Today. You can change it later in Settings." |
-| B7 | "Country and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "After-hours line" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
-| B8 | "Light during feeds" ("While a feed is running, the light on the side in use glows dim amber"): *Turn on* or *Not now*. *Show it on Clover* lights the real flowers | Off at first. Left out on a Clover without lights |
+| B4 | "About your baby" ("No name yet? You can add it later in Settings."): a name, then *Already born* (today, yesterday or another day) or *Not born yet* (due date, or "Not sure") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
+| B5 | "Who else looks after Wren?": a name, or *Skip* | "For example the other parent. Anyone you add here gets full access. For limited access, invite a helper later in Settings." After each name it says that they were added and where to add their phone, and there's room for one more. Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
+| B6 | "How is Wren fed?" "Breast", "Bottle", "Breast and bottle", "Tube" or "Not sure yet" | "Sets the feed buttons on Today. You can change it later in Settings." |
+| B7 | "Country and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "For nights and weekends" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
+| B8 | "Light during feeds" ("When you feed on the left, the left light turns on, dim and orange. For a bottle, both do."): *Use the light* or *Not now*. *Show it on the box* lights the real flowers | Off at first. Left out on a Clover without lights |
 
 Last comes one screen, "Before you start", with three facts:
 
-> **Your data stays at home**<br>It's stored on Clover and on the phones you add. There's no cloud.
+> **Your data stays at home**<br>It's stored on the Clover box and on the phones you add. Your entries aren't sent to the internet.
 >
 > **Not a baby monitor**<br>Clover doesn't monitor breathing, sleep or health.
 >
@@ -138,7 +138,7 @@ Then Today. In Hills the land rises once, and the other two begin with an empty 
 - Everything after B4 can be skipped, and the button for that is as large as the others. Clover asks later, in place, only where a feature needs the answer.
 - A phone that joins later answers only B1 to B3, and its name is known by then. After a backup was restored, only what it doesn't answer is left, such as the look, and that goes for every phone in the middle of setup. Whoever restored it picks who they were, or types a name.
 - A new Clover runs on UTC, so a parent's phone sends its time zone as soon as it's in.
-- If Clover is offline, the answers are saved on the phone and the questions go on. Only *Turn on* in B8 and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
+- If Clover is offline, the answers are saved on the phone and the questions go on. Only *Use the light* in B8 and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
 
 ### Letting phones in
 
@@ -146,15 +146,15 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 
 | Who | How |
 | --- | --- |
-| **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). |
-| **Another parent** | Opens the address, types a name and taps "Ask to join". On a parent's phone Today says "Ash wants to join", and *Review* opens the request. Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap on *Approve* lets them in. For any other name it says "Approve as": someone in the family, "New parent" ("Can see and change everything") or "New helper" ("Can log what you choose next"). |
-| **Helper** | A parent creates a code with a name, what they can log, and access for *Today*, *1 week* or *No end date*. The code works for one phone, within a week, and has a QR code beside it. *Today* lasts until the next day begins, so a late evening isn't cut short. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
+| **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). *I don't have the code* is there after a wrong one too, and shows how the box makes a new one: with the Boot button, as in the last row. |
+| **Another parent** | Opens the address, types a name and taps *Ask for access*. On a parent's phone Today says so, and *Review* opens "Ash asks for access". Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap on *Approve* lets them in. For any other name it says "Approve as": someone in the family, "New parent" ("Can see and change everything") or "New helper" ("Can log what you choose next"). |
+| **Helper** | A parent creates a code with a name, what they can log, and when their access ends: "Tomorrow, 6:00 am", "In 1 week" or "Never". Tomorrow is when the next day begins, so a late evening isn't cut short. The page with the code has a QR code and says two things apart: until when the code works, for one phone and at most a week, and when Jo's access ends. Jo's page in Settings says what they can log and when it ends from then on, also before the code is used. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family it asks "What's your name?" with the people it knows to pick from, then fixes it with [`access/change`](api.md#post-access). |
 
-- A Home Screen app asks to join in the same way, and Safari on that phone can approve it.
+- A Home Screen app asks for access in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
 - Every page leads back to the one before, after a declined request or a wrong code too, and a name that was typed stays. A page that stops someone says what to do next, such as "Wrong code, or it was already used. Check the digits, or ask a parent for a new code."
-- A phone that was removed, and a helper whose time is up, read that what was synced is still on Clover, how many entries only this phone has, and how to join again.
+- A phone that was removed, and a helper whose time is up, read that what was synced is still on Clover, how many entries only this phone has, and how to get access again.
 - Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. A parent's keeps it, and nobody else can clear that.
 - When all 16 places are taken, the parent who approves a phone gets a button to *People and phones*, and finds the request again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can remove one, and where.
 - The page about Clover's Wi-Fi says: "Data on this Wi-Fi isn't encrypted, so everyone on it could read your entries. Give the password only to people you trust."
@@ -772,7 +772,7 @@ The last page of a notebook: small printed words, and what the family chose in l
 | Row | Holds |
 | --- | --- |
 | **Family details** | Names, birthdays, due date, country, units, day start, contacts, care notes. Last: *Hide ages and milestones* |
-| **People and phones** | Who is in, helper codes, what a helper can log and how long, *Remove phone*, and *Integrations*: [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
+| **People and phones** | Who is in, *Invite a helper*, what a helper can log and when their access ends, *Remove phone*, and *Connect other apps and devices*: [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
 | **What to track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
 | **Lights and quiet hours** | Quiet hours, *Night light* and its brightness, *Light during feeds* |
 | **Appearance** | Hills, Bloom or Blocks, night colour, the hand you tap with, text size, time format, and your flower |
@@ -787,7 +787,7 @@ Everything a family sets is "Same on all phones", except the look, night colour,
 
 **Removing a phone** is a step of its own that says what stays and what goes: "The phone loses access, but keeps the copy it already has. Entries by Ash are kept." The last parent's phone says "The last parent's phone can't be removed" instead of having a button. A flower is lit while that person has Clover open.
 
-**Integrations** is where a key is made. *Siri*, *NFC stickers* and *Home Assistant* fill in the name and the ticks they need. Ticking a feed or sleep ticks *Latest entries* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. *Create key* shows it: "Copy the key now. It can't be shown again after you close this page." Then the same page has the steps for Shortcuts, for a sticker, or for a script, with a button to copy each thing that's pasted. *Remove key* ends it. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
+**Connect other apps and devices** has a page for each of them, and a line that says what it does: "Say “Hey Siri, wet diaper” to log it". *Siri* and *NFC stickers* are for everyone. *Home Assistant* and *Another app or script* stand below, "For people who build their own". Each page has the ticks that most families need. Ticking a feed or sleep ticks *Latest entries* as well, because stopping one means knowing what's going on. What a key logs is from whoever made it. Home Assistant's is from nobody, because it can't know who pressed the button. *Set up Siri* makes the key and goes on with the steps in Shortcuts, with a button to copy each thing that's pasted, and a list of what else can be said and what that logs. The key stays in these steps until the app is closed on this phone. For a program there's *Create key*: "Copy the key now. It can't be shown again after you close this page." *Remove access* ends it. They're the steps of [Clover and your other things](connect.md), and a test keeps the two alike.
 
 **Lights and quiet hours** also has "Altitude of your home", because the CO₂ reading depends on it, "Room temperature range", which is the family's own band for the room, and *Hide the lights in the app*. If the temperature seems off, put another thermometer beside Clover and enter what it shows under "Temperature on another thermometer". Clover adds or takes off the difference from then on. Whatever a Clover was built without stays out.
 
@@ -909,7 +909,7 @@ The app reads like any other app on the phone: short, plain and factual.
 | A handoff | "Ash handed off to you", and *Accept* on its page |
 | A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
-**One thing has one name.** *Family* is the people and the babies, and *Clover device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Parent support*, *Helplines*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset Clover*.
+**One thing has one name.** *Family* is the people and the babies, and the *Clover box* is what hangs on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Parent support*, *Helplines*, *Connect other apps and devices*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset the Clover box*.
 
 **After a medicine, a temperature or red in a diaper,** the slot has no letter, no month and no memory for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
@@ -971,7 +971,7 @@ Clover is the record, and each phone holds a copy.
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.
 
-**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Add phone* has the IP beside it as a fallback, and says that a phone that changes to the other address has to join again.
+**One address.** `clover.local` and Clover's IP both work, but storage and the cookie belong to one address. The app shows the name it was opened with, usually `clover.local`. *Add phone* has the IP beside it as a fallback, and says: "Always use the same address on that phone. It's signed in only there."
 
 ## Device and Wi-Fi
 

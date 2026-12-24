@@ -16,8 +16,7 @@
 .settings .field:not(:focus-within) .note { display: none; }
 .sheet.settings :is(.body, .needs, section) > .aside { margin-top: 10px; }
 .sheet.settings .body > .aside:first-child { margin-top: 0; }
-.sheet.settings .choice + .choice { margin-top: 24px; }
-.settings .chips { justify-content: flex-start; }
+.sheet.settings :is(.choice, .aside) + .choice { margin-top: 24px; }
 .settings .chips > * { padding-inline: min(16px, 3.6vw); }
 
 /* A line: what it is, and the answer on it */
@@ -73,10 +72,11 @@
 /* How a change went */
 .settings .went { display: block; }
 .settings .went:empty { display: none; }
-.settings .went.done { display: inline-flex; align-items: center; gap: 5px; }
+/* "Saved" lies over the page. If it took room there, what's below would move once it goes, and the next tap would hit something else. */
+.sheet.settings .went.done { position: fixed; inset: auto 0 calc(18px + var(--bottom)); z-index: 2; display: flex; align-items: center; gap: 6px; width: fit-content; margin: 0 auto; padding: 9px 18px 9px 14px; border-radius: 99px; background: var(--sheet-ink); color: var(--sheet); font-weight: 600; pointer-events: none; }
+.sheet.settings:has(> .foot) .went.done { bottom: calc(104px + var(--bottom)); }
 @media (prefers-reduced-motion: no-preference) { .settings .went.done { animation: went 2.6s both; } }
-.settings .written > .went.done { position: absolute; right: 0; top: 13px; }
-@keyframes went { 0% { opacity: 0; translate: -6px 0; } 8%, 80% { opacity: 1; translate: 0; } to { opacity: 0; } }
+@keyframes went { 0% { opacity: 0; translate: 0 8px; } 8%, 80% { opacity: 1; translate: 0; } to { opacity: 0; } }
 
 /* The family */
 .settings .birth-card .fitted { --most: 1.7; }
@@ -85,7 +85,6 @@
 .settings .birth-card > .fillin small { display: inline-block; padding: 12px 0; font: 600 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .settings .birth-card .wide { margin-top: 18px; font-family: var(--font); letter-spacing: 0; }
 .settings .birth-card .quiet { margin-top: 8px; font-family: var(--font); letter-spacing: 0; }
-.settings .birth-card > .went.done { margin-left: 14px; }
 .settings .pause { text-align: center; }
 .settings .pause p { margin-top: 10px; text-wrap: balance; }
 
@@ -96,7 +95,6 @@
 .settings :is(.number, .removable) { position: relative; }
 .settings .removable { padding-right: 48px; }
 .settings .removable > .shut { position: absolute; right: -10px; top: -2px; background: none; color: var(--sheet-soft); outline-offset: -6px; }
-.settings :is(.number, .removable) > .went.done { position: absolute; top: 100%; left: 0; }
 .settings :is(.till-then, .someone) small { display: block; text-wrap: balance; }
 
 /* People. A flower is lit while they have Clover open. */
@@ -177,6 +175,10 @@
 .settings .way { counter-reset: way; }
 .settings .way li { position: relative; padding-left: 40px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .settings .way li + li { margin-top: 20px; }
+.settings .sayings { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
+.settings .sayings div { display: grid; grid-template-columns: 5em 1fr; gap: 10px; padding: 5px 0; }
+.settings .sayings dt { font-weight: 600; }
+.settings .sayings dd { text-wrap: balance; }
 .settings .way b { font-weight: 700; }
 .sheet.settings .way + .aside { margin-top: 24px; }
 .settings .way li::before { counter-increment: way; content: counter(way); position: absolute; left: 0; top: 0; font: var(--title); font-size: calc(var(--written) * var(--px)); line-height: calc(24 * var(--px)); }

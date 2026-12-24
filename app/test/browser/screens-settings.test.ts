@@ -296,26 +296,25 @@ describe('Settings', { concurrency: 4 }, () => {
       await page.waitForTimeout(400)
       await tap(page, inList ? 'Add phone' : 'Close')
       await tap(page, 'Approve') // By now they're in the family.
-      await says(page, 'Lark joined')
+      await says(page, 'Lark has access now')
     }))
   }
 
   // docs/v2/connect.md counts on these.
-  test('one tap ticks what Siri needs, and what stickers need', () => visit(phone, async (page) => {
-    await open(page, 'settings/key')
+  test('what Siri needs is ticked, and what stickers need', () => visit(phone, async (page) => {
     const ticked = () => sheet(page).getByRole('checkbox').evaluateAll((all) =>
       (all as HTMLInputElement[]).filter((one) => one.checked).map((one) => one.closest('label')!.innerText.trim()))
-    await sheet(page).getByText('Siri', { exact: true }).tap()
+    await open(page, 'settings/key/siri')
     assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Latest entries'])
-    await sheet(page).getByText('NFC stickers', { exact: true }).tap()
+    await go(page, 'settings/key/stickers')
     assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Latest entries'])
   }))
 
   test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
-    await sheet(page).getByText('Siri', { exact: true }).tap()
-    await tap(page, 'Create key')
-    await says(page, /^Keep this page open/)
+    await tap(page, /^Siri/)
+    await tap(page, 'Set up Siri')
+    await says(page, /^You can go to the other app and come back/)
     const steps = () => sheet(page).locator('.way li').count()
     const pasted = () => sheet(page).locator('.paste code').allInnerTexts()
     assert.equal(await steps(), 7)
@@ -333,10 +332,9 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), new RegExp(key!)) // Nothing keeps it.
   }))
   test('the steps for a sticker fit the phone in the hand', () => visit(phone, async (page) => {
-    await open(page, 'settings/key')
-    await sheet(page).getByText('NFC stickers', { exact: true }).tap()
-    await tap(page, 'Create key')
-    await says(page, /^Keep this page open/)
+    await open(page, 'settings/key/stickers')
+    await tap(page, 'Set up NFC stickers')
+    await says(page, /^You can go to the other app and come back/)
     await sheet(page).getByText('iPhone', { exact: true }).tap()
     assert.equal(await sheet(page).locator('.way li').count(), 9)
     await sheet(page).getByText('Android phone', { exact: true }).tap()
@@ -346,7 +344,8 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
     await open(page, 'settings/people')
-    await tap(page, /Integrations/)
+    await tap(page, /^Connect other apps and devices/)
+    await tap(page, /^Another app or script/)
     await page.waitForTimeout(300)
     for (const name of ['Diaper', 'Sleep']) await sheet(page).getByRole('checkbox', { name }).locator('xpath=..').tap()
     await sheet(page).getByRole('textbox').fill('Changing table')
@@ -357,8 +356,8 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual([(await key())?.name, (await key())?.may?.toSorted()], ['Changing table', ['care', 'diaper', 'sleep']])
     await go(page, `settings/key/${(await key())!.phone}`)
     assert.equal(await sheet(page).locator('.secret').count(), 0)
-    await tap(page, /^(Cancel code|Remove key)$/)
-    await tap(page, /^(Cancel code|Remove key)$/)
+    await tap(page, 'Remove access')
+    await tap(page, 'Remove access')
     await page.waitForTimeout(400)
     assert.equal(await key(), undefined)
   }))

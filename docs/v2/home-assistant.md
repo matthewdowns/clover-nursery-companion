@@ -46,7 +46,7 @@ You need Home Assistant 2026.10 or later, and Clover v2 on the same home network
 
 ## Connect
 
-1. In the Clover app, open **Settings**, then **People and phones**, then **Integrations**. Tap **Home Assistant**. This selects what most families use, and you can change it. Tap **Create key**, then **Copy key**.
+1. In the Clover app, open **Settings**, then **People and phones**, then **Connect other apps and devices**. Tap **Home Assistant**. This selects what most families use, and you can change it. Tap **Create key**, then **Copy key**.
 2. In Home Assistant, open **Settings**, then **Devices & services**. **Clover** is under **Discovered**. Choose **Add** and paste the key. With Home Assistant's phone app, you can do both steps on one phone.
 
 If Clover isn't listed, choose **Add integration**, search for Clover, and enter both:

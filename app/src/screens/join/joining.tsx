@@ -6,6 +6,7 @@ import { ApiError } from '../../core/index.ts'
 import { clover, nameOf, people } from '../../state.ts'
 import { Flower } from '../../ui/icons.tsx'
 import * as words from '../../words/join.ts'
+import { Steps } from '../data/button.tsx'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
 import { asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
 import { answers, most, Picture, waits } from './picture.tsx'
@@ -16,7 +17,7 @@ import { goBack, goTo, step, useWay } from './way.ts'
 const every = 2500 // Milliseconds between two looks for an answer
 
 function Who({ name, onType }: { name: string; onType: (words: string) => void }) {
-  const ask = () => (name.trim() ? void askToJoin(name.trim()) : startTyping())
+  const ask = () => (name.trim() ? void askToJoin(name.trim()) : startTyping(words.nameFirst))
   return (
     <Ask title={words.whoIsThere} why={words.joinWhy} answers={<><button class="main" aria-busy={busy.value} onClick={ask}>{words.askToJoin}</button><button class="other" onClick={() => goTo('code')}>{words.haveCode}</button></>}>
       <TypedName name={words.yourName} value={name} onType={onType} onDone={ask} own />
@@ -36,7 +37,12 @@ function Code({ isNew, code, onType }: { isNew: boolean; code: string; onType: (
   return (
     <Ask
       title={words.typeCode} why={<span role="status">{wrong.value ? words.wrongCode(isNew) : isNew ? words.newCode : words.helperCode}</span>}
-      answers={<button class="main" aria-busy={busy.value} onClick={() => (code.length === 8 ? void sendCode(code) : startTyping())}>{words.letMeIn}</button>}
+      answers={
+        <>
+          <button class="main" aria-busy={busy.value} onClick={() => (code.length === 8 ? void sendCode(code) : startTyping(words.codeFirst))}>{words.goOn}</button>
+          {isNew && <button class="other" onClick={() => goTo('nocode')}>{words.noCode}</button>}
+        </>
+      }
     >
       <div class="naming">
         <input
@@ -47,6 +53,13 @@ function Code({ isNew, code, onType }: { isNew: boolean; code: string; onType: (
     </Ask>
   )
 }
+
+// The page that had the code is long closed.
+const NoCode = () => (
+  <Ask title={words.getCode} why={words.getCodeWhy} answers={<button class="main" onClick={() => goBack('code')}>{words.typeCode}</button>}>
+    <div class="body"><Steps last={words.codeThere} /></div>
+  </Ask>
+)
 
 function Asked() {
   const { phrase, name } = asked.value!
@@ -118,7 +131,7 @@ export function Which() {
     }
     setSending(false)
   }
-  const add = () => (name.trim() ? void iAm(newPerson(name)) : startTyping())
+  const add = () => (name.trim() ? void iAm(newPerson(name)) : startTyping(words.nameFirst))
   const note = failed && <p class="aside" role="status">{words.notKept}</p>
   if (step.value === 'else') {
     return (
@@ -154,7 +167,7 @@ export function Join({ onLeave }: { onLeave?: () => void }) {
     if (link?.state === 'failed') void stop(link.error).then(() => { if (wrong.value && step.value !== 'code') goTo('code') })
   }, [link])
 
-  const at = step.value === 'code' || step.value === 'who' ? step.value : first
+  const at = ['code', 'nocode', 'who'].includes(step.value) ? step.value : first
   const page = clover.asksWho.value ? 'which' : link?.state === 'going' ? 'going' : asked.value ? 'asked' : stopped.value ? 'stopped' : at
   answers.value = page === 'asked' || page === 'going' ? 1 : 0
   waits.value = answers.value > 0
@@ -171,7 +184,7 @@ export function Join({ onLeave }: { onLeave?: () => void }) {
       <Picture />
       <Way.Provider value={{ back }}>
         {page === 'which' ? <Which /> : page === 'going' ? <Moment />
-          : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} />
+          : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} /> : page === 'nocode' ? <NoCode />
             : page === 'gone' ? <Gone ended={access === 'ended'} /> : <Who name={name} onType={setName} />}
       </Way.Provider>
     </main>

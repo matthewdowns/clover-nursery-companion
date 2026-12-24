@@ -5,7 +5,7 @@ import { local, me, now } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { keyWords, pages, people as words, seenSay, untilSay } from '../../words/settings.ts'
+import { keyWords, pages, people as words, seenSay, together, untilSay } from '../../words/settings.ts'
 import { lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 import { Line } from './line.tsx'
@@ -16,7 +16,7 @@ const often = 30_000 // Milliseconds
 function One({ number, name, colour, shape }: Person) {
   const all = phonesOf(number)
   const latest = [...all].sort((a, b) => (a.seen ?? Infinity) - (b.seen ?? Infinity))[0]
-  const helps = latest?.role === 'helper' && !latest.waiting && !latest.ended
+  const helps = latest?.role === 'helper' && !latest.ended
   const isMe = number === me.value
   const small = [
     isMe ? words.mine(all.length) : latest && reached.value ? (latest.waiting ? words.unused : seenSay(latest)) : '',
@@ -50,8 +50,7 @@ export function People() {
       {helpers.value.length > 0 && <section><h3>{words.helpers}</h3>{helpers.value.map((one) => <One key={one.id} {...one} />)}</section>}
       {rest.length > 0 && <section><h3>{words.noPhone}</h3>{rest.map((one) => <One key={one.id} {...one} />)}</section>}
       <section>
-        {keys.value.map((one) => <Line key={one.phone} name={seenSay(one)} onClick={() => open(`settings/key/${one.phone}`)}>{one.name}</Line>)}
-        {reached.value && <Line name={keyWords.title} note={keyWords.why} onClick={() => open('settings/key')}><i>{keyWords.things.join(', ')}</i></Line>}
+        <Line name={keyWords.title} onClick={() => open('settings/key')}>{keys.value.length ? together(keys.value.map((one) => one.name)) : <i>{keyWords.things.join(', ')}</i>}</Line>
       </section>
     </Sheet>
   )

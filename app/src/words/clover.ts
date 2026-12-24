@@ -173,7 +173,7 @@ export const buttonWords = {
     'Hold the BOOT pad for 10\u00a0seconds.',
     'Release it when the light turns blue.',
   ],
-  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. The setup page then opens by itself. If it doesn’t:',
+  then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. The setup page then opens by itself. If\u00a0it\u00a0doesn’t:',
   same: 'Then connect your phones to the same Wi-Fi as the box',
   page: '192.168.71.1', open: 'Open 192.168.71.1', pad: 'BOOT',
 } as const

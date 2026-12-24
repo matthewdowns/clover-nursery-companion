@@ -103,8 +103,10 @@ ul.tells li + li { margin-top: 7px; }
 .exact > span { display: block; padding: 0 10px 7px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 
 /* The button, in three small pictures */
+.to-press > * + * { margin-top: 20px; }
+.asking .to-press .tells { padding: 0; color: inherit; }
 .shown { display: grid; gap: 8px; }
-.shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; padding-right: 8px; }
+.shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; text-align: left; padding-right: 8px; }
 @media (max-width: 350px) {
   [data-size=large] .shown li { grid-template-columns: 1fr; padding: 0 10px; }
   [data-size=large] .shown .clover-box { width: calc(100% + 20px); margin-left: -10px; }
