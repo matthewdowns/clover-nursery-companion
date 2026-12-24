@@ -544,3 +544,42 @@ def four_rows(bridge=False, wick=False, width=57):
         tip(d, x, y - .4, -40, .8)
         d.text(43, 13.5, 'wick', 3.8)
     return d
+
+
+def corner_holes():
+    """A screw that goes through a corner hole of the bare board, and the four corners."""
+    d = sheet(170, 40)
+    m = B.Map(62, title=False)
+    d.add(f'<g transform="translate(0 0) scale(.86)">{"".join(m.body)}</g>')
+    for x, y in f.wiring.SCREWS:
+        u, v = m.spot((x - f.wiring.A1_X) / f.wiring.PITCH, 1 + (y - f.wiring.A1_Y) / f.wiring.PITCH)
+        circle(d, u * .86, v * .86, 2.6, 'none', .7, '#c8521a')
+    for x, words, wide in ((88, 'goes through', 2.0), (136, 'too tight: widen it', 1.1)):
+        rect(d, x - 18, 26, 18 - wide, 4, '#eef0ec')
+        rect(d, x + wide, 26, 18 - wide, 4, '#eef0ec')
+        low = 33 if wide > 1.5 else 25.4
+        rect(d, x - 3.6, low - 13, 7.2, 2.4, '#ffcda0', .45, 1)
+        curve(d, f'M{x - 1.7} {low - 10.6}V{low - 1.6}L{x} {low}L{x + 1.7} {low - 1.6}V{low - 10.6}Z', '#ffcda0', width=.45)
+        for k in range(4):
+            d.path([(x - 1.7, low - 8.6 + 2 * k), (x + 1.7, low - 9.4 + 2 * k)], width=.3)
+        d.text(x, 39, words, 3.8)
+        (good if wide > 1.5 else bad)(d, x + 14, 12, 3)
+    return d
+
+
+def side_wires():
+    """The two extras from the side: the wire goes in where the chips are, and is soldered behind."""
+    d = sheet(182, 40)
+    for x, name, cell in ((44, 'air quality', False), (136, 'clock', True)):
+        rect(d, x - 34, 20, 50, 3, '#eef0ec', .45)
+        rect(d, x - 26, 16.4, 16, 3.6, '#5c625e', .3)
+        if cell:
+            rect(d, x - 28, 23, 24, 6, '#fff', .45)
+            d.text(x - 16, 33.4, 'coin cell', 3.6)
+        curve(d, f'M{x + 9} 24.6V14C{x + 9} 6 {x + 16} 6 {x + 30} 6', width=1.5, colour='#1d5fbf')
+        cone(d, x + 9, 23, 2.4, 3.6) if False else curve(d, f'M{x + 6.6} 23H{x + 11.4}L{x + 9.8} 25.4H{x + 8.2}Z', '#c9cec9', width=.35)
+        d.text(x - 18, 13.6, 'chip' if not cell else 'chips', 3.6)
+        d.text(x + 20, 27.6, '1.5 mm at most', 3.6, anchor='start')
+        d.path([(x + 12, 24.6), (x + 19, 26.4)], width=.25)
+        d.text(x - 8, 5, name + ', wires from this side', 3.8)
+    return d

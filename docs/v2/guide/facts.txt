@@ -1,6 +1,6 @@
 # Made by docs/v2/guide/guide.py. What the building guide was made from.
-pdf 75f1bfbdaff74e9d4755c6bf5ee076927e88faa862e60a6c796d400c307f4330
-words 230de813a688c1c365b401e2c27122a72ae40ec2ac7791f4d8212716d6a1bf75
+pdf fbe21f04fe81570da21d037614ebc1eef71e235cfc78b2780458f920ee36b135
+words d9f1565f24ee23ccd439f8f2c05ef787047996a006ff6de5c7955027543c1667
 Parts
 21 | XIAO ESP32-C5 | 1 | 12.99 | https://www.amazon.com/dp/B0GWQ8K461, https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html
 22 | Perfboard | 1 | 2.50 | https://www.adafruit.com/product/4785
@@ -24,7 +24,7 @@ Parts
 41 | Screw M2 × 6 mm | 15 | 5.89 | https://www.amazon.com/dp/B0FJDKDFL6
 42 | Wall screw #8 | 2 | 3.00 | 
 43 | Cable tie | 1 | 3.00 | 
-44 | Black foam or tape | 1 | 3.00 | 
+44 | Black foam | 1 | 3.00 | 
 45 | Cord cover | 1 | 8.99 | https://www.amazon.com/dp/B07D8WVJWF
 46 | PETG filament, white | 1 | 12.34 | https://www.amazon.com/dp/B0BZCXYF8G
 61 | Air quality sensor GY-SGP41 | 1 | 15.99 | https://www.amazon.com/dp/B0FR98V8YT
@@ -144,10 +144,10 @@ Wires
 7 | A9 | C11 | Black | 30 | Ground
 8 | C11 | K10 | Black | 40 | Ground
 9 | K10 | O9 | Black | 30 | Ground
-10 | E2 | Q2 | Black | 50 | Ground
-11 | Q2 | N3 | Black | 30 | Ground
+10 | E2 | N3 | Black | 45 | Ground
+11 | N3 | Q2 | Black | 30 | Ground
 12 | Q2 | Q7 | Black | 30 | Ground
-13 | E3 | Q4 | White | 50 | 3.3 V
+13 | E3 | Q4 | White | 55 | 3.3 V
 14 | K5 | Q5 | Blue | 35 | SDA
 15 | K6 | Q6 | Blue | 35 | SCL
 16 | L9 | A13 | Blue | 55 | Light data, to the lights

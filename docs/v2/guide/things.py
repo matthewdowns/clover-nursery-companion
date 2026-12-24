@@ -229,7 +229,7 @@ ICONS = {
 }
 KIT = e.Kit()
 TOOLS = {
-    'iron': (iron, 'Soldering iron', 'With a fine tip, and a stand'), 'solder': (solder, 'Solder, solder wick', 'Thin solder, and a copper braid that takes solder off'),
+    'iron': (iron, 'Soldering iron', 'Fine tip, a stand, adjustable heat'), 'solder': (solder, 'Solder, solder wick', 'For electronics, with flux inside, 0.6 to 0.8 mm. The wick removes solder.'),
     'cutters': (cutters, 'Side cutters', 'Small ones'), 'strippers': (strippers, 'Wire strippers', 'For 26 AWG wire'),
     'tweezers': (tweezers, 'Tweezers', 'For small hot parts. Small pliers do too.'),
     'goggles': (goggles, 'Eye protection', ''), 'meter': (meter, 'Multimeter', 'It must beep when its tips touch'),

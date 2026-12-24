@@ -23,6 +23,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import zlib
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -39,6 +40,32 @@ OUT = ROOT / 'build' / 'guide'
 def written(words):
     pdf = hashlib.sha256(PDF.read_bytes()).hexdigest()
     return '\n'.join(['# Made by docs/v2/guide/guide.py. What the building guide was made from.', f'pdf {pdf}', f'words {words}', *facts.lines(), *versions.lines()]) + '\n'
+
+
+def slim(path):
+    """Chromium writes the points of a line drawing with up to six decimals. Two are enough, and make the file a fifth smaller."""
+    old = path.read_bytes()
+    table = int(re.search(rb'startxref\s+(\d+)\s+%%EOF\s*$', old)[1])
+    size = int(re.match(rb'xref\s+0 (\d+)', old[table:])[1])
+    places = [int(one) for one in re.findall(rb'^(\d{10}) \d{5} n', old[table:], re.M)]
+    if len(places) != size - 1 or sorted(places)[-1] > table:
+        sys.exit('The PDF is laid out in a way that slim() does not know.')
+    ends = dict(zip(sorted(places), [*sorted(places)[1:], table]))
+    shorter = lambda m: re.sub(rb'\d+\.\d{3,}', lambda n: b'%g' % round(float(n[0]), 2) if float(n[0]) < 9999 else n[0], m[0])
+    out, found = bytearray(old[:min(places)]), []
+    for start in places:
+        one = old[start:ends[start]]
+        found.append(len(out))
+        head = re.match(rb'(\d+ 0 obj\n<<)(.*?)/Filter /FlateDecode\n/Length (\d+)(>> ?stream\r?\n)', one, re.S)
+        if head and b'/Subtype' not in head[2]:
+            body = zlib.decompress(one[head.end():head.end() + int(head[3])])
+            body = zlib.compress(re.sub(rb'^[-\d. ]+ [clm]$', shorter, body, flags=re.M), 9)
+            one = head[1] + head[2] + b'/Filter /FlateDecode\n/Length %d' % len(body) + head[4] + body + one[head.end() + int(head[3]):]
+        out += one
+    at = len(out)
+    out += b'xref\n0 %d\n0000000000 65535 f \n' % size + b''.join(b'%010d 00000 n \n' % n for n in found)
+    out += old[old.index(b'trailer', table):old.rindex(b'startxref')] + b'startxref\n%d\n%%%%EOF\n' % at
+    path.write_bytes(bytes(out))
 
 
 def main():
@@ -70,6 +97,7 @@ def main():
     if args.html:
         return
     subprocess.run(['node', HERE / 'print.mjs', OUT / 'guide.html', PDF], check=True)
+    slim(PDF)
     KEPT.write_text(written(said), encoding='utf-8', newline='\n')
     print(f'{PDF.relative_to(ROOT)}: {count} pages, {PDF.stat().st_size / 1e6:.1f} MB')
 

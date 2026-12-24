@@ -81,7 +81,7 @@ LIST = [
     Part(M2, 'Screw M2 × 6 mm', BASE_SCREWS, 'M2 × 6', 'Self-tapping. Head no wider than 4 mm.'),
     Part(WALL_SCREW, 'Wall screw #8', 2, 'Two #8', 'Pan head, about 32 mm (1¼ in) long, with anchors'),
     Part(TIE, 'Cable tie', 1, 'Two #8', 'Up to 2.5 mm wide. Take a few: you cut it to swap the cable.'),
-    Part(FOAM, 'Black foam or tape', 1, 'Two #8', 'A little, with a sticky side'),
+    Part(FOAM, 'Black foam', 1, 'Two #8', '7 mm thick, hand-sized, with a sticky side. Not tape.'),
     Part(COVER, 'Cord cover', 1, 'Cord cover', 'For the cable on the wall'),
     Part(FILAMENT, 'PETG filament, white', 1, '**White** PETG', 'About 100 g'),
     Part(AIR, 'Air quality sensor GY-SGP41', 1, 'Air quality', 'About 10 × 13 mm'),
@@ -198,6 +198,11 @@ def faults():
     full = round(base + sum(money(r[1])[0] for r in ADDONS[:3]) - 5, 2)          # the CO2 board costs 5 less at DFRobot
     if f'${full}' != BUILDS['Full'][0]:
         out.append(f'The full build adds up to {full}, and wiring.md says {BUILDS["Full"][0]}.')
+    ship, own = 7, sum(money(row_of(PARTS[n])[2])[0] for n in (CHARGER, ORANGE, FILAMENT))
+    for name, sum_, parcels in (('Base', base, 1), ('Full', full, 2)):
+        want = [f'${sum_:.2f}', f'${sum_ + ship * parcels:.2f}', f'${sum_ + ship * parcels - own:.2f}']
+        if BUILDS[name] != want:
+            out.append(f'{name}: the parts, with shipping, and without what you own are {want}, and wiring.md says {BUILDS[name]}.')
     total = 0
     for what, adds, so_far in STAGES:
         total = round(total + float(adds), 2)

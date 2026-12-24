@@ -35,7 +35,7 @@ Prices are in US dollars, read from the shops' pages on 22 December 2026. Packs 
 
 - **Shipping is an estimate:** $7 for each parcel from Adafruit and DFRobot, and none from Amazon, which is free above $35.
 - **The base build uses two shops:** Adafruit ($43.19) and Amazon ($72.04, with $3 for the hardware shop).
-- **The full build uses three.** The clock comes from DFRobot, so the CO₂ board does too, where it costs $5 less.
+- **The full build uses three.** The clock comes from DFRobot, so the CO₂ board does too, where it costs $5 less: 115.23 + 15.99 + 6.90 + 0.95 − 5.00 = 134.07.
 - **Packs leave spares:** 9 fuses, over 80 screws and about 0.9 kg of filament. A second Clover, or a friend's, costs much less.
 
 ### Start small
@@ -70,9 +70,9 @@ The XIAO alone runs the whole app, on any USB-C phone charger. You don't have to
 | Capacitor packs: 100 nF ceramic, and 100 µF 16 V | 1 each | 3.90 | Adafruit [100 nF](https://www.adafruit.com/product/753), [100 µF](https://www.adafruit.com/product/2193) |
 | 26 AWG silicone wire, 2 m each: orange, black, white, blue | 1 each | 3.80 | Adafruit [orange](https://www.adafruit.com/product/1883), [black](https://www.adafruit.com/product/1881), [white](https://www.adafruit.com/product/1882), [blue](https://www.adafruit.com/product/1878) |
 | M2 × 6 mm self-tapping screws, pack of 100. Clover uses 18. | 1 | 5.89 | [Amazon](https://www.amazon.com/dp/B0FJDKDFL6) |
-| **White** PETG filament, 1 kg. Clover uses about 100 g. White alone can print every part. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
+| **White** PETG filament, 1 kg. Clover uses about 100 g. White alone can print every part. The pink planter and the green stems in the pictures each take one more roll. | 1 | 12.34 | [Amazon](https://www.amazon.com/dp/B0BZCXYF8G) |
 | Cord cover | 1 | 8.99 | [Amazon](https://www.amazon.com/dp/B07D8WVJWF) |
-| Two #8 wall screws with anchors, one cable tie up to 2.5 mm wide, a little black foam or tape | - | 3.00 | Hardware shop. This is an allowance, not a price. |
+| Two #8 wall screws with anchors, one cable tie up to 2.5 mm wide, a little black foam about 7 mm thick | - | 3.00 | Hardware shop. This is an allowance, not a price. |
 
 ### Add-ons
 
@@ -110,9 +110,9 @@ This is what you save by leaving it out.
 
 ### Tools
 
-Soldering iron with a fine tip, thin solder, solder wick, tweezers or small pliers for the hot links, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe.
+Soldering iron with a fine tip and a sponge or brass wool to clean it, thin solder with flux inside (0.6 to 0.8 mm, for electronics), solder wick, tweezers or small pliers for the hot links, side cutters, wire strippers, eye protection, a multimeter that beeps for continuity, and a silver or white pen, because the perfboard is black. You also need a computer and a USB-C **data** cable, because the listed charger's cable doesn't come off. The bench checks also need a thermometer probe.
 
-**For the housing:** a 3D printer or a printing service, a small cross-head screwdriver for the M2 screws, and a drill and a screwdriver for the two wall screws.
+**For the housing:** a 3D printer or a printing service, a small cross-head screwdriver for the M2 screws, a 2.5 mm drill bit in case a corner hole of the perfboard is tight, and a drill and a screwdriver for the two wall screws.
 
 ## Circuit
 
@@ -184,7 +184,7 @@ These pictures and the tables below come from one list, in [`tools/v2_wiring.py`
 
 - **Some holes hold no part at first:** A12 to A14, and Q4 to T7. The link or wire lies flat across them, and the hole is filled with solder. Later the new wire's tinned end goes in from the front.
 - **Bare ends** are about 2 mm long. Joints on the back are 2 mm high or less.
-- A **link** is bare wire: a leg cut off a resistor.
+- A **link** is bare wire: a leg cut off a resistor. No wire of another circuit crosses one. `tools/v2_wiring.py` checks that.
 - **Lengths** follow the drawn route, with a little spare. The route can differ. The two ends must match.
 - **Keep clear:** 3 mm round each corner hole, for the screws, and the bare silver pads at the side edges.
 - **Two parts can be the wrong way round.** The chip's notch points left, with pin 1 in E10. The 100 µF capacitor has its long leg in N9 and its stripe at O9. It can burst if it's reversed.
@@ -200,9 +200,9 @@ Before anything is soldered, the XIAO gets Clover's program.
 
 - **In a browser:** plug the XIAO into a computer, open Clover's [install page](firmware.md#the-install-page) there in Chrome or Edge, and follow it. **It isn't published yet,** so use the commands until it is. When it asks for the lights, choose *Not connected yet*.
 - **With the commands,** which the sensors, the lights and the bench checks need too:
-  1. Install [Python](https://www.python.org/downloads/) 3.10 or newer, [Node 24](https://nodejs.org), and the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or Arduino IDE 2. On Windows, type `py` instead of `python3`.
+  1. Install [Python](https://www.python.org/downloads/) 3.10 or newer, [Node 24](https://nodejs.org) or newer, and the [Arduino CLI](https://arduino.github.io/arduino-cli/latest/installation/) or Arduino IDE 2. On Windows, type `py` instead of `python3`.
   2. [Download this project](https://github.com/matthewdowns/clover-nursery-companion/archive/refs/heads/v2.zip), unpack it and open a terminal in its folder.
-  3. Plug in the XIAO. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload --erase`. That clears the program a new XIAO comes with. **Leave `--erase` out from then on:** it erases Clover's records too.
+  3. Plug in the XIAO. Run `python3 tools/v2.py setup`, then `python3 tools/v2.py upload --erase`. That clears the program a new XIAO comes with. If that first upload fails, repeat it with `--erase`: nothing is stored yet. **Leave `--erase` out from then on:** it erases Clover's records, settings, Wi-Fi network and update key too.
   4. Print the card for Clover's setup hotspot, `build/hotspot-card.html`. It has the password.
   5. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works.
 
@@ -231,8 +231,8 @@ The settings fit the listed parts. To change one, copy `device.example.json` to 
 | 7 | A9 | C11 | Black | 30 mm | Ground |
 | 8 | C11 | K10 | Black | 40 mm | Ground |
 | 9 | K10 | O9 | Black | 30 mm | Ground |
-| 10 | E2 | Q2 | Black | 50 mm | Ground |
-| 11 | Q2 | N3 | Black | 30 mm | Ground |
+| 10 | E2 | N3 | Black | 45 mm | Ground |
+| 11 | N3 | Q2 | Black | 30 mm | Ground |
 | 12 | Q2 | Q7 | Black | 30 mm | Ground |
 <!-- /wires-1 -->
 
@@ -258,7 +258,7 @@ The settings fit the listed parts. To change one, copy `device.example.json` to 
 <!-- wires-2: from tools/v2_wiring.py -->
 | Wire | From | To | Colour | Cut to about | Carries |
 | ---: | --- | --- | --- | --- | --- |
-| 13 | E3 | Q4 | White | 50 mm | 3.3 V |
+| 13 | E3 | Q4 | White | 55 mm | 3.3 V |
 | 14 | K5 | Q5 | Blue | 35 mm | SDA |
 | 15 | K6 | Q6 | Blue | 35 mm | SCL |
 | 16 | L9 | A13 | Blue | 55 mm | Light data, to the lights |

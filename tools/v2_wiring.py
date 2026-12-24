@@ -6,7 +6,7 @@ and the tables in docs/v2/wiring.md, come from those lists, so they can't disagr
 
 Run it with no arguments to check everything, then rewrite the pictures and the guide's tables.
 Run it with --check to compare without writing. It stops if two nets share a hole, a net isn't
-fully joined, or a wire joins two nets."""
+fully joined, a wire joins two nets, or a bare link meets a wire or a joint of another net."""
 import argparse
 import heapq
 import html
@@ -89,7 +89,7 @@ LINKS = [
 WIRES = [
     ("E1", "P1", 1), ("A1", "C13", 1), ("C13", "A14", 1), ("E13", "N9", 1),
     ("E2", "A9", 1), ("A9", "A12", 1), ("A9", "C11", 1), ("C11", "K10", 1), ("K10", "O9", 1),
-    ("E2", "Q2", 1), ("Q2", "N3", 1), ("Q2", "Q7", 1),
+    ("E2", "N3", 1), ("N3", "Q2", 1), ("Q2", "Q7", 1),
     ("E3", "Q4", 2), ("K5", "Q5", 2), ("K6", "Q6", 2), ("L9", "A13", 2),
 ]
 STEPS = {1: "5 V and ground", 2: "signals and sensors"}
@@ -222,16 +222,19 @@ def routes(used):
     """A path for each wire that passes no other used hole and never runs along another wire."""
     taken = {(grid(h)[0] * FINE, grid(h)[1] * FINE) for h in used}
     posts = [to_grid(BOARD_X + x, BOARD_Y + y) for x, y in SCREWS]
-    bare = set()  # Every routing step under a bare link. A wire may cross one, but not follow it.
+    bare = {}  # Every routing step under a bare link, and its net. No wire of another net may pass there: only its insulation would keep the two apart.
     for run, _ in LINKS:
         for a, b in pairs(run):
             (ax, ay), (bx, by) = [(grid(h)[0] * FINE, grid(h)[1] * FINE) for h in (a, b)]
-            bare |= {(x, y) for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
+            bare |= {(x, y): used[a][2] for x in range(min(ax, bx), max(ax, bx) + 1) for y in range(min(ay, by), max(ay, by) + 1)}
+    beside = {}  # (node, axis): how many wires already run that way within half a gap of it
     crossing = {}  # node: the one axis another wire runs through it on, or "bend"
 
-    def cost(node):
+    def cost(node, net):
         x, y = node[0] / FINE, node[1] / FINE
         if not -1.6 <= x <= 20.6 or not 0.2 <= y <= ROWS + 0.8:
+            return None
+        if bare.get(node, net) != net:
             return None
         extra = 3.0 if node in bare else 0.0
         if any((x - px) ** 2 + (y - py) ** 2 < POST ** 2 for px, py in posts):
@@ -262,10 +265,10 @@ def routes(used):
                 if to in crossing and to != b and crossing[to] in (turn, "bend"):
                     continue
                 near_end = any(abs(to[0] - e[0]) + abs(to[1] - e[1]) <= 2 for e in (a, b))
-                extra = 0.0 if near_end else cost(to)
+                extra = 0.0 if near_end else cost(to, used[WIRES[i][0]][2])
                 if extra is None:
                     continue
-                total = here + 1 + extra + (4 if axis and turn != axis else 0) + (5 if to in crossing else 0)
+                total = here + 1 + extra + (4 if axis and turn != axis else 0) + (5 if to in crossing else 0) + 3 * beside.get((to, turn), 0)
                 if total < best.get((to, turn), 1e9):
                     best[to, turn] = total
                     back[to, turn] = (node, axis)
@@ -278,9 +281,25 @@ def routes(used):
         path.reverse()
         for k in range(1, len(path) - 1):
             node, axis = path[k]
+            for off in (-2, -1, 1, 2):
+                near = (node[0] + off, node[1]) if axis == "y" else (node[0], node[1] + off)
+                beside[near, axis] = beside.get((near, axis), 0) + 1
             crossing[node] = "bend" if path[k + 1][1] != axis or node in crossing else axis
         found[i] = [(x / FINE, y / FINE) for (x, y), _ in path]
     return [found[i] for i in range(len(WIRES))]
+
+
+def crossings(used, paths):
+    """Every place where a bare link meets a wire of another net. The joints under a link are tested in check()."""
+    faults = []
+    for n, (run, _) in enumerate(LINKS):
+        for a, b in pairs(run):
+            (ax, ay), (bx, by) = grid(a), grid(b)
+            for i, path in enumerate(paths):
+                net = used[WIRES[i][0]][2]
+                if net != used[a][2] and any(min(ax, bx) <= x <= max(ax, bx) and min(ay, by) <= y <= max(ay, by) for x, y in path):
+                    faults.append(f"Link {letter(n)}, {a} to {b}, is bare and crosses wire {i + 1}: {used[a][2]} and {net}")
+    return faults
 
 
 # ------------------------------------------------------------------ pictures
@@ -598,6 +617,9 @@ def main():
     if faults:
         sys.exit("\n".join(faults))
     paths = routes(used)
+    faults = crossings(used, paths)
+    if faults:
+        sys.exit("\n".join(faults))
     turned = "Turned over left to right, cable side still down. Column A is now on the RIGHT."
     files = {PICTURES / "front.svg": front(used),
              PICTURES / "back.svg": back(used, paths, tuple(STEPS), "Back: every wire", turned)}

@@ -268,12 +268,42 @@ def tie_pic():
     return draw([*styled([(KIT.base, PLAIN)], OLD), *styled(tie(), NEW)], TABLE, scale=1.9, window=(0, 12, 6, 96, 44))
 
 
+def without_antenna():
+    """The base on the wall with everything in it but the antenna and its lead."""
+    inside = [piece for group in FULL.values() for piece in group] + [p for one in SEATS for p in screws_at(*SEATS[one])] + key() + foam('slots', 'light', 'rings') + washers(['co2', 'air'])
+    return [(KIT.base, PLAIN)] + inside
+
+
 def wall_screws():
-    new = [(things.wall_screw().rotate((0, 90, 0)).translate((x, y, 40)), DARK) for x, y in (e.LOW_SCREW, e.TOP_SCREW)]
-    d = on_wall(['wall', 'base'], [], extra_new=new, height=88)
-    for x, y in (e.LOW_SCREW, e.TOP_SCREW):
-        d.path([d.at(x, y, 8), d.at(x, y, 3)], INK, .3, dash='1 1')
-        d.arrow(d.at(x + 9, y, 40), d.at(x + 9, y, 14), width=1.5)
+    """The antenna hangs at the side by its own lead, 77 mm from the socket, so that the upper hole is free."""
+    x, y = real.SOCKET
+    z = e.XIAO + 1.6
+    lead = wire([(x, y, z), (x + 3, y + 1, z + 6), (24, y + 5, z + 7), (46, y - 2, z + 4), (55, y - 14, z), (55, y - 18, 8)], .56, 12)
+    aside = [(box(45, 65, y - 58, y - 18, 6, 6.4), WARM), (lead, DARK)]
+    new = [(things.wall_screw().rotate((0, 90, 0)).translate((a, b, 40)), DARK) for a, b in (e.LOW_SCREW, e.TOP_SCREW)]
+    d = on_wall(['wall'], [], extra_old=without_antenna(), extra_new=new + aside, height=150)
+    for a, b in (e.LOW_SCREW, e.TOP_SCREW):
+        d.path([d.at(a, b, 8), d.at(a, b, 3)], INK, .3, dash='1 1')
+        d.arrow(d.at(a + 9, b, 40), d.at(a + 9, b, 14), width=1.5)
+    return d
+
+
+def wall_antenna():
+    """Close by: the antenna's lead through both guides, in front of the upper screw."""
+    head = [(cyl_n(*e.TOP_SCREW, e.BASE_T, e.BASE_T + 3.2, 4.1, 28), MID)]
+    return on_wall(['wall'], [], extra_old=without_antenna() + head, extra_new=antenna(), scale=1.05, window=(0, 108, 8, 116, 84))
+
+
+def foam_places():
+    """The six pieces of foam, with the numbers that the words use."""
+    names = ['co2', 'light', 'board', 'jewels', 'wires', 'clock', 'air']
+    d = on_base(old=names, screwed=['clock', 'co2', 'air', 'light', 'board', 'jewels'], more_old=antenna(), more_new=foam('slots', 'light', 'rings'), height=74, width=None)
+    for n, (x0, x1, y0, y1, z0, z1) in enumerate([*FOAM['slots'], *FOAM['light'], *FOAM['rings']], 1):
+        u, v = d.at((x0 + x1) / 2, (y0 + y1) / 2, z1)
+        side = -1 if x0 < 0 else 1
+        d.path([(u, v), (u + side * 5, v - 4)], INK, .3)
+        d.add(f'<circle cx="{u + side * 6.6:.2f}" cy="{v - 5.4:.2f}" r="2.5" fill="#fff" stroke="{INK}" stroke-width=".35"/>')
+        d.text(u + side * 6.6, v - 4.2, str(n), 3.6, halo=False)
     return d
 
 

@@ -16,16 +16,16 @@ Print the fit test first. It takes little plastic and tells you whether the real
 | --- | --- | --- | --- |
 | [Fit-test.3mf](Fit-test.3mf) | 4 test pieces | the same as the real parts | as placed |
 | [Base.3mf](Base.3mf) | wall base, Boot key, 3 washers | PETG, white | back down |
-| [Arch.3mf](Arch.3mf) | arch, with stems and leaves in a second colour | PLA or PETG, light colour | front down |
-| [Planter.3mf](Planter.3mf) | planter | PLA or PETG, any colour | front down |
-| [Flower-lights.3mf](Flower-lights.3mf) | 2 liner rings, 2 petal masks | PLA or PETG, **white** | flat |
+| [Arch.3mf](Arch.3mf) | arch, with stems and leaves in a second colour | PETG, light colour | front down |
+| [Planter.3mf](Planter.3mf) | planter | PETG, any colour | front down |
+| [Flower-lights.3mf](Flower-lights.3mf) | 2 liner rings, 2 petal masks | PETG, **white** | flat |
 
-One roll of white PETG prints everything. Each colour in the pictures is one more roll. The stems and leaves take less than 1 g.
+One roll of white PETG prints everything, all in white. Each colour in the pictures is one more roll. The stems and leaves take less than 1 g.
 
 - 0.4 mm nozzle, 3 walls, 15 % infill, 0.2 mm layers, **the first one too**. The windows over the lights are three layers thick.
 - **Supports off.** Keep the parts turned the way they are in the files.
 - The plate gives the front its finish, so use a smooth or finely textured one. On smooth PEI, rub glue stick first: PETG can stick so hard that it tears the plate.
-- The base and its small parts must be PETG. PLA can soften next to the electronics.
+- **PETG for every part, not PLA.** PLA softens at about 60 °C. The arch closes over the fuse, which can pass 100 °C when it trips, and the masks and liners sit round the lights. PETG takes more heat, about 80 °C, but [whether the space round the fuse is enough](#unproven-until-printed) isn't measured.
 - The arch needs a light, plain filament. Dark, marble or glitter filament hides the flowers or makes them blotchy.
 - `Arch.3mf` holds the arch and its leaves ("Arch inlay"). If your slicer asks whether they are one object, say yes. Give the leaves the second filament. With one filament, print `stl/arch-plain.stl`.
 
@@ -64,7 +64,7 @@ If another one is better, set `FIT`, `M2_HOLE` or `WINDOW` at the top of [enclos
 - 18 M2 × 6 mm self-tapping screws, with heads no wider than 4 mm. They cut their own thread, straight into the plastic.
 - 2 #8 wall screws with pan heads, about 32 mm (1¼ in) long, and anchors if there is no stud. Their holes are 87.5 mm apart, one straight above the other.
 - 1 cable tie, up to 2.5 mm wide
-- black foam or tape
+- black foam, about 7 mm thick, with a sticky side. Tape alone is too thin.
 
 ![The base with everything in it, and the numbers of the steps, computer render](images/inside.jpg)
 
@@ -75,16 +75,16 @@ The board, sensors and lights go in as one piece, with their wires attached. The
 | 1 | Clock | 2 | The coin cell faces the wall, and the holes point down |
 | 2 | CO₂ sensor, air quality sensor | 2, 1 | Lower left, with its plug up, and lower right, with its wires up. A printed washer under each head. |
 | 3 | Light sensor | 2 | On the left. It looks out to the left. Screws in the holes on its right, cable in the upper socket. |
-| 4 | Perfboard | 4 | The jack points down. The posts take boards with holes 2.0 to 2.4 mm from the edges. |
+| 4 | Perfboard | 4 | The jack points down. The posts take boards with holes 2.0 to 2.4 mm from the edges. Try a screw in each corner hole while the board is bare, and widen a tight one with a 2.5 mm drill bit. |
 | 5 | Jewels | 4 | The left one has the wires from the board. The wires between them pass just above the top wall screw. |
-| 6 | Antenna | | Straight up through the two slotted guides, onto the raised pad |
+| 6 | Antenna | | Straight up through the two slotted guides, onto the raised pad. Hold it with tape at first: its lead crosses the hole of the upper wall screw. |
 | 7 | Wires | | The cables of the CO₂ and the light sensor go up beside the light sensor, along the top edge of the board, and down to columns Q to T. Hold them down with black tape. The lights' wires go round the left Jewel, lower than its LEDs. **None may come within 5 mm of the yellow fuse.** |
 | 8 | Black foam | | In the two slots of the panel, round the light sensor on every side but the left, and where the arch's rings cross the wires |
 | 9 | Boot key | 2 | Over the wires. You should feel the XIAO's button click. |
 | | Planter | 1 | From below. **It locks the arch and the planter, and keeps the coin cell away from children.** |
 
 - **Masks and liners:** the mask's nick and the liner's slit point down.
-- **On the wall,** the base goes up before the cable, because the lower screw sits behind the plug. The cable tie goes in before that.
+- **On the wall,** the base goes up before the cable, because the lower screw sits behind the plug. The cable tie goes in before that. **Take the antenna off its pad and its lead out of both guides before you drive the upper screw.** The lead passes in front of that hole, and it's too short to be pulled aside. Then put it back and stick the antenna down for good.
 - **The arch** goes on 2 mm low and slides up until it clicks. **If a light press isn't enough, don't force it.** A ring is on a wire.
 - **To open it,** unplug it, loosen the screw below until the planter slides down, and pull the arch 2 mm down and then towards you.
 

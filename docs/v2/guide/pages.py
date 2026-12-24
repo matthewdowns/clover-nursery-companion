@@ -28,8 +28,9 @@ def document():
     body = [p.html(n, len(PAGES)) for n, p in enumerate(PAGES, 1)]
     body = [one.replace('<!--stages-->', f'<ol class="stages">{stages}</ol>') for one in body]
     body = [one.replace('<!--routes-->', pages_front.routes()) for one in body]
+    body = [one.replace('<!--growing-->', pages_end.growing()) for one in body]
     named = {'help': next(n for n, p in enumerate(PAGES, 1) if p.title == 'If something is wrong')}
-    named |= {word: n for n, p in enumerate(PAGES, 1) for word, head in (('joint', '<h1>Solder a joint'), ('place', '<h1>Where Clover goes'), ('rescue', '<h2>Rescue'), ('tools', '<h1>Tools'), ('links', '<h1>Links, filled holes'), ('phone', '<h2>Phone and app')) if head in p.body}
+    named |= {word: n for n, p in enumerate(PAGES, 1) for word, head in (('joint', '<h1>Solder a joint'), ('place', '<h1>Where Clover goes'), ('rescue', '<h2>Rescue'), ('tools', '<h1>Tools'), ('later', '<h1>Add something later'), ('fit', '<h3>To change a size'), ('links', '<h1>Links, filled holes'), ('phone', '<h2>Phone and app')) if head in p.body}
     for word, n in named.items():
         body = [one.replace(f'<!--{word}-->', str(n)) for one in body]
     base = (f.ROOT / 'docs' / 'v2' / 'guide').as_uri()

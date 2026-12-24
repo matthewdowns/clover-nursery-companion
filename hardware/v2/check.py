@@ -136,6 +136,7 @@ def check_build(kit):
     for x, y, z in real.screws():
         if overlap(e.cyl(x, y, z + 1.7, 60, 2.2), boards + kit.base) > 0.01:
             bad.append(f'no room for a screwdriver at ({x:.1f}, {y:.1f})')
+    # The antenna's lead passes in front of the upper one, so the guide has the antenna stuck down after that screw.
     for x, y in (e.TOP_SCREW, (e.LOW_SCREW[0], e.LOW_SCREW[1])):
         if overlap(e.cyl(x, y, e.BASE_T + 3.4, 60, 3.5), boards + kit.base + kit.key) > 0.01:
             bad.append(f'no room for a screwdriver at the wall screw ({x:.1f}, {y:.1f})')
