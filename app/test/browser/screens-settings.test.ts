@@ -181,6 +181,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.waitForTimeout(400)
     return longest
   }
+  const quick = 330 // On a busy machine the second of two taps may come later than that.
   for (const text of ['phone', 'largest'] as const) {
     test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
       await open(page, 'settings')
@@ -191,8 +192,11 @@ describe('Settings', { concurrency: 4 }, () => {
         ['settings/family', 'Pause Clover', 'Paused'],
         ['month/3', /^Grandma came to visit/, 'In baby book'],
       ] as const) {
-        await go(page, address)
-        await taps(page, name, 2)
+        for (let tries = 0; tries < 6; tries++) {
+          await go(page, address)
+          if (await taps(page, name, 2) < quick) break
+          await open(page, 'settings') // Too late to be a quick one, so begin again.
+        }
         await says(page, then)
       }
     }))
@@ -206,7 +210,7 @@ describe('Settings', { concurrency: 4 }, () => {
       for (let tries = 0; tries < 6; tries++) {
         await go(page, 'settings')
         await go(page, address)
-        if (await taps(page, name, times, apart) < 330) break // On a busy machine the second one may come too late to be a quick one.
+        if (await taps(page, name, times, apart) < quick) break
       }
       return sheet(page).locator('[aria-pressed=true]').allInnerTexts()
     }
