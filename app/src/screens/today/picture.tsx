@@ -38,7 +38,7 @@ export function floorOf(page: HTMLElement) {
   const [box, slot] = ['.picture', '.slot'].map((one) => page.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
   const [ends, beside] = [box.offsetTop + box.offsetHeight, box.offsetWidth < page.offsetWidth - 40]
   const within = beside && slot.offsetHeight > 0 && slot.offsetLeft < box.offsetWidth
-  return { ends, beside, within, floor: within ? slot.offsetTop : ends }
+  return { ends, beside, within, floor: within ? slot.offsetTop : ends, foot: slot.offsetTop + slot.offsetHeight }
 }
 
 // A running feed breathes, unless it's night or the phone asks for stillness.

@@ -12,15 +12,14 @@ import { clockTime, long } from '../../words/time.ts'
 import { Hold, type Knob } from './hold.tsx'
 import { around, flipped, knobsOf, minutesOn, moved, onSide, shifted, sideToo, stepOf, type Span } from './spells.ts'
 
-// "It was [10 min] [30 min] ago": chips that finish a sentence
-export const Sentence = ({ lead, tail, children }: { lead: string; tail?: string; children: ComponentChildren }) => (
-  <div class="sentence" role="group" aria-label={[lead, tail].filter(Boolean).join(' … ')}>{lead} {children} {tail}</div>
+// "It was [10 min] [30 min] ago": chips that finish a sentence. The `last` ones stay on one line with its tail.
+export const Sentence = ({ lead, tail, last, children }: { lead: string; tail?: string; last?: ComponentChildren; children: ComponentChildren }) => (
+  <div class="sentence" role="group" aria-label={[lead, tail].filter(Boolean).join(' … ')}>{lead} {children} {last ? <span>{last} {tail}</span> : tail}</div>
 )
 
 // Whether it may have gone on for a while. For a bottle, only what was in it matters.
 const lasts = (one: Entry) => canRun(one.kind) && one.kind !== 'bottle' && one.kind !== 'tube' && !(one.kind === 'custom' && one.d.value !== undefined)
 
-const quick = [10, 30, 60, 120, 180]
 const fresh = 15 * 60 // How long the quick ways stay, in seconds
 interface Props {
   entry: Entry
@@ -33,6 +32,8 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
   const { id, at, end, running, loggedAt = at } = entry
   // Logged a moment ago, and as if it had just happened
   const [offer] = useState(time - loggedAt < fresh && Math.abs(loggedAt - at) < 120)
+  const quick = (minutes: number[]) =>
+    minutes.map((one) => <button key={one} aria-pressed={Math.abs(time - one * 60 - at) < 45} onClick={() => edit({ at: time - one * 60 })}>{long(one)}</button>)
   const at0 = (utc: number, which: 'at' | 'end', name: string) =>
     <button class="fact" aria-label={`${name} ${clockTime(utc, local.value)}`} onClick={() => open(`when/${id}/${which}`)}>{clockTime(utc, local.value)}</button>
   const from = at0(at, 'at', end === undefined && !running ? times.when : times.whenStart)
@@ -43,11 +44,7 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
           : end === undefined ? <>{from} {agoWords(at, time, local.value)}</>
           : <>{dayWords(at, time, local.value)}, <span>{from} {times.to} {at0(end, 'end', times.whenEnd)}</span></>}
       </p>
-      {!running && end === undefined && offer && (
-        <Sentence lead={times.was} tail={times.ago}>
-          {quick.map((one) => <button key={one} aria-pressed={Math.abs(time - one * 60 - at) < 45} onClick={() => edit({ at: time - one * 60 })}>{long(one)}</button>)}
-        </Sentence>
-      )}
+      {!running && end === undefined && offer && <Sentence lead={times.was} tail={times.ago} last={quick([60, 120, 180])}>{quick([10, 30])}</Sentence>}
       {!running && end === undefined && lasts(entry) && (
         <Sentence lead={times.took} tail={times.min}>
           {[5, 10, 20, 30].map((one) => <button key={one} onClick={() => edit(lasting(entry, one * 60, time))}>{one}</button>)}

@@ -4,7 +4,7 @@
 .today header button { pointer-events: auto; text-align: left; }
 .today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
-.today header button::before, .fed .baby::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
+.today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
 /* Whatever Today says opens its entry. */
@@ -20,13 +20,13 @@
 
 /* What's in it can be higher than it is. That reaches up over the picture then, so the buttons below never move. */
 .slot { flex: none; height: var(--slot); margin: 0 var(--edge); position: relative; z-index: 1; display: grid; grid-auto-rows: max-content; align-content: end; container: slot / inline-size; }
-.receipt { min-width: 0; min-height: var(--slot); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 7px; padding: 2px 6px 2px 16px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
-.receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 5px; }
+.receipt { min-width: 0; min-height: var(--slot); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 6px; padding: 2px 6px 2px 14px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
+.receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 4px; }
 .receipt .about { align-self: stretch; background: none; padding: 0; text-align: left; }
 .receipt b, .receipt small { display: block; text-wrap: balance; }
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
 .receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
-.receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 13px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
+.receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
 .receipt .round .icon { display: block; margin: auto; }
 .receipt > .icon { flex: none; }
@@ -100,7 +100,7 @@
 [data-hand=left] :is(.feed, .pair, .receipt) { flex-direction: row-reverse; }
 [data-hand=left] .tiles { grid-template-columns: var(--right-tile, 1fr) var(--left-tile, 1fr); }
 [data-hand=left] .tiles .tile:first-child { order: 1; }
-[data-hand=left] .receipt { padding: 2px 16px 2px 6px; }
+[data-hand=left] .receipt { padding: 2px 14px 2px 6px; }
 
 .tabs { position: absolute; z-index: 1; inset: auto 0 0; height: calc(var(--tabs) + var(--bottom)); padding: 0 16px var(--bottom); display: flex; justify-content: space-around; align-items: center; color: var(--tab); }
 .tabs button { position: relative; flex: 0 1 74px; min-height: 46px; display: grid; justify-items: center; align-content: center; gap: 1px; font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); border-radius: 16px; }

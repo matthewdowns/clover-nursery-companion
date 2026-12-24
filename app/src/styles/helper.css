@@ -23,7 +23,10 @@
 .helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
 @container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }
 .helper .helps.lots button { flex-basis: calc(33.3% - var(--gap)); min-height: 56px; }
-@media (min-height: 750px) { [data-time=night] .helper .helps button { min-height: 70px; } }
+@media (min-height: 750px) {
+  [data-time=night] .helper .helps button { min-height: 70px; }
+  [data-look=hills][data-time=night] .helper .glance { margin-top: 18px; } /* Then the title of what's below shows whole. */
+}
 
 .helper .callbar { position: absolute; inset: auto 0 0; height: var(--bar); padding: 6px var(--edge) calc(9px + var(--bottom)); display: flex; gap: var(--gap); background: var(--sheet); color: var(--sheet-ink); }
 .helper .callbar a { position: relative; flex: 1 1 0; min-width: 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 26px; background: var(--line); font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -206,17 +209,20 @@
 /* ---- With more than one child: everyone under their own name, and each button right under the fact it changes ---- */
 .helper .hero.several { padding-bottom: calc(8px + var(--curve)); }
 .helper .several h1 { padding-top: 7px; font-size: calc(30 * var(--px)); line-height: 1.12; }
-.helper .hero.several .slot { min-height: calc(44 * var(--px)); margin: 0; padding: 0; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--soft); }
+.helper .hero.several .slot { align-content: center; min-height: calc(44 * var(--px)); margin: 0; padding: 0; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--soft); }
 .helper .hero.several .slot .line { margin: 0; padding: 0 24px; text-align: left; justify-content: flex-start; }
 .kid { flex: 1 1 auto; max-height: calc(280 * var(--px)); container-type: inline-size; display: flex; flex-wrap: wrap; align-content: stretch; gap: 0 var(--gap); padding: 0 var(--edge); }
 .kid + .kid { margin-top: 8px; }
-.kid header { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(52 * var(--px)); padding: 0 14px; }
-.kid h2 { flex: 1; min-width: 0; font: var(--title); font-size: calc(28 * var(--px)); line-height: calc(31 * var(--px)); letter-spacing: var(--title-space); }
-.kid h2 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 calc(16 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: -.1px; color: var(--soft); }
+.kid header { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(48 * var(--px)); padding: 0 calc(24px - var(--edge)); }
+/* What tells them apart stands beside the name. While there's no room for it, it wraps out of sight. */
+.kid h2 { container-type: inline-size; flex: 1; min-width: 0; height: 1lh; overflow: hidden; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; font: var(--title); font-size: calc(28 * var(--px)); line-height: calc(31 * var(--px)); letter-spacing: var(--title-space); }
+.kid .fits { flex: none; max-width: 100%; container-type: normal; }
+.kid header:not(:has(.took)) .fits { --wide-letter: .7; } /* A long name leaves it room. */
+.kid h2 small { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 calc(16 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: -.1px; color: var(--soft); }
 .took { display: flex; align-items: center; min-width: 0; border-radius: 24px; background: var(--receipt); color: var(--receipt-ink); font-size: min(calc(16 * var(--px)), 5.4cqi); line-height: 1.2; }
 .took > :first-child { min-width: 0; min-height: 48px; padding: 0 10px 0 16px; display: flex; align-items: center; text-align: left; font-weight: 650; letter-spacing: -.2px; }
 .took > :last-child { flex: none; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--receipt-key, var(--key)); font-weight: 650; }
-.kid .col { flex: 1 1 0; min-width: 0; min-height: calc(142 * var(--px)); display: flex; flex-direction: column; --digit: min(calc(30 * var(--px)), 8.3cqi); }
+.kid .col { flex: 1 1 0; min-width: 0; min-height: calc(146 * var(--px)); display: flex; flex-direction: column; --digit: min(calc(30 * var(--px)), 8.3cqi); }
 .kid .col.about-changed { flex-grow: 1.34; }
 .kid .howlong { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 10px; font-size: min(calc(16 * var(--px)), 7.4cqi); line-height: 1.19; }
 .kid .figure { font-size: var(--digit); line-height: 1.05; white-space: nowrap; }
@@ -228,7 +234,7 @@
 .kid .buttons .main { background: var(--card); color: var(--card-ink); }
 .kid .buttons small { display: block; font-size: calc(15 * var(--px)); font-weight: 550; }
 .further { padding: 18px var(--edge) 0; }
-.further h2 { padding: 0 14px 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
+.further h2 { padding: 0 calc(24px - var(--edge)) 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
 @media (max-width: 350px) { .kid .howlong { padding: 4px 7px; } .kid .buttons { gap: 4px; } .kid .buttons button { font-size: min(calc(16 * var(--px)), 5.9cqi); } }
 @media (max-height: 500px) and (min-width: 540px) { /* On its side, a phone has them beside each other. */
   .helper .hero.several { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300 * var(--px))), 1fr)); align-content: start; }
@@ -249,6 +255,8 @@
 /* Three petals, and their buttons on the shelf under them */
 [data-look=bloom] .several { background: var(--niche, linear-gradient(#cfd2c3, #bfc4b2)); }
 [data-look=bloom] .several h1 { color: var(--ink); }
+[data-look=bloom] .helper .hero.several .slot .line { padding: 0 20px; }
+[data-look=bloom] .further h2 { padding-left: calc(20px - var(--edge)); }
 [data-look=bloom] .kid { padding: 6px var(--edge) 9px; border-radius: 42px 42px 0 0; background: linear-gradient(var(--wall, #fbf6ec), var(--wall2, #efe6d8) calc(100% - 79px), var(--shelf, #d9a088) calc(100% - 79px), var(--shelf2, #cf9075)); }
 [data-look=bloom] .kid + .kid { margin-top: 0; }
 [data-look=bloom] .kid header { padding: 0 16px; }
@@ -271,6 +279,7 @@
 
 /* A block for each fact */
 [data-look=blocks] .helper .hero.several .slot .line { padding: 0 13px; }
+[data-look=blocks] .further { padding-inline: 0; }
 [data-look=blocks] .further h2 { padding: 0 13px 8px; }
 [data-look=blocks] .kid { padding: 0; gap: 0 5px; }
 [data-look=blocks] .kid .col { --digit: min(calc(35 * var(--px)), 8.6cqi); border-radius: 30px; padding: 5px 7px 7px; background: var(--back); color: var(--front); }

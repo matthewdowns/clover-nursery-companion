@@ -69,8 +69,8 @@ test('how long ago: just now, minutes, hours, and after a day no more of that', 
     return minutes === undefined ? 'a date' : ago(minutes)
   }
   for (const [seconds, expected] of [
-    [0, 'Just now'], [59, 'Just now'], [60, '1 min ago'], [59 * minute + 59, '59 min ago'], [60 * minute, '1 h ago'], [61 * minute, '1 h 1 min ago'],
-    [day - 1, '23 h 59 min ago'], [day, 'a date'], [-10 * minute, 'Just now'], // Another phone's clock is ahead.
+    [0, 'Just now'], [59, 'Just now'], [60, '1 min ago'], [59 * minute, '59 min ago'], [60 * minute, '1 h ago'], [61 * minute, '1 h 1 min ago'],
+    [day - minute, '23 h 59 min ago'], [day, 'a date'], [-10 * minute, 'Just now'], // Another phone's clock is ahead.
   ] as const) assert.equal(words(seconds), expected)
 })
 
@@ -149,6 +149,15 @@ test('every kind has a name, and says nothing about what nobody noted', () => {
     const one = entry(kind, now)
     assert.deepEqual([title(one), details(one, now, us)], bare[kind], kind)
   }
+})
+
+test('what lasted from 11:23 to 12:43 was 1 h 20 min, whatever the seconds say', () => {
+  const nap = entry('sleep', at('2026-12-22T11:23:40-05:00'), {}, { end: at('2026-12-22T12:43:10-05:00') })
+  assert.equal(details(nap, now, us), '1 h 20 min')
+  const { end, ...still } = nap
+  assert.equal(details({ ...still, running: true }, end!, us), '1 h 20 min', 'and while it runs')
+  assert.equal(since(nap.at, end!), 80)
+  assert.deepEqual([since(nap.at, nap.at + 59), since(nap.at, nap.at + 60), since(nap.at, nap.at - 90)], [0, 1, 0], 'the first minute lasts its 60 seconds')
 })
 
 test('with everything noted, each kind says it in one line', () => {
@@ -272,7 +281,7 @@ test('after a feed, it says how long ago it began and what it was', () => {
 test('a feed more than a day ago has its day, and not how long ago it was', () => {
   const say = feedSentence(here([breast(now - 25 * hour, ['right', 14])]))
   assert.deepEqual(say, { lead: 'Fed', pieces: [{ n: 'Mon 2:00', unit: 'pm' }], ago: false, big: 'Mon 2:00 pm', more: 'Right side, 14 min', time: true })
-  assert.equal(feedSentence(here([entry('bottle', now - day + 1)])).big, '23 h 59 min ago')
+  assert.equal(feedSentence(here([entry('bottle', now - day + minute)])).big, '23 h 59 min ago')
 })
 
 test('a family that writes no feeds down reads about sleep', () => {
@@ -472,6 +481,16 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
 
   assert.deepEqual(receipt('other', entry('medicine', now, { name: 'Tylenol' })), ['Tylenol', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('custom', now), { itemName: 'Vitamin K' }), ['Vitamin K', '3:00 pm', 'Undo'])
+})
+
+test('what was logged later says how long and from when to when, as one tap would have', () => {
+  const past = (minutes: number) => ({ end: now + minutes * minute })
+  assert.deepEqual(receipt('other', breast(now, ['left', 12], ['right', 8])), ['Fed 20 min', '3:00 to 3:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('sleep', now, {}, past(80))), ['Slept 1 h 20 min', '3:00 to 4:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('bath', now, {}, past(15))), ['Bath', '3:00 to 3:15 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 })), ['Bottle, 4 oz', '3:00 pm', '− | + | Undo'])
+  assert.deepEqual(receipt('other', entry('sleep', now, {}, past(80)), { name: 'Lark' }), ['Lark slept 1 h 20 min', '3:00 to 4:20 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('bottle', now, { ml: 118.3 }), { name: 'Lark' }), ['Lark, 4 oz bottle', '3:00 pm', '− | + | Undo'])
 })
 
 test('a receipt for a timer says when it began or how long it was', () => {

@@ -1,5 +1,5 @@
 // What each entry is called and what it says, in the family's units
-import { addVolumes, elapsedMinutes, showTemperature, showVolume, showWeight, showLength, type Entry, type Kind, type Side } from '../core/index.ts'
+import { addVolumes, minutesBetween, showTemperature, showVolume, showWeight, showLength, type Entry, type Kind, type Side } from '../core/index.ts'
 import { bothSides, sideOf, type Diaper, type Feed } from '../day/log.ts'
 import { clockTime, long, spanWords, type Local } from './time.ts'
 
@@ -22,7 +22,7 @@ export const contentsWords: Record<string, string> = { milk: 'Breast milk', form
 export const diaperWords = ({ d }: Diaper) =>
   ({ wet: 'Wet diaper', dirty: 'Dirty diaper', both: 'Wet and dirty diaper', unknown: 'Diaper' })[d.what ?? 'unknown']
 
-export const minutesOf = (one: Entry, now: number) => Math.max(1, elapsedMinutes(one, one.running ? now : (one.end ?? one.at)))
+export const minutesOf = (one: Entry, now: number) => Math.max(1, minutesBetween(one.at, one.end ?? (one.running ? now : one.at)))
 const lasted = (one: Entry, now: number) => (one.running || one.end !== undefined ? long(minutesOf(one, now)) : '')
 
 function whereWords(one: Entry<'breast'>): string {

@@ -52,6 +52,13 @@ test('the ends and the changes of side can be moved, and nobody adds up minutes'
   assert.equal(shifted(feed, now, now).end, now)
 })
 
+test('the minutes of both sides add up to the times beside them', () => {
+  const [start, change, end] = [at('2026-12-22T12:54:40-05:00'), at('2026-12-22T13:06:10-05:00'), at('2026-12-22T13:14:05-05:00')]
+  const feed = entry('breast', start, { sides: [{ side: 'left', at: start, end: change }, { side: 'right', at: change, end }] }, { end })
+  assert.equal(written(spanOf(feed, now)!), 'l12 r8')
+  assert.equal(plain(headline(feed, now, us)), 'Fed 20 min, both sides')
+})
+
 test('sides can be swapped, added and put right', () => {
   assert.equal(written(flipped(spanned('l12 r8'))), 'r12 l8')
   assert.equal(written(flipped(spanned('l12 r8'), 1)), 'l20', 'two on the same side are one')

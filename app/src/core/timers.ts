@@ -3,15 +3,16 @@ import { isFeed } from './kinds.ts'
 import { sidesOf } from './model.ts'
 import type { Entry, SideSpell } from './types.ts'
 
-// Whole minutes. Never below zero, as when another phone's clock is ahead.
-export const minutesBetween = (from: number, to: number) => Math.max(0, Math.floor((to - from) / 60))
+// Minutes go by the clock, so that "11:23 to 12:43" is never 1 h 19 min, and the sides of a feed add up to the whole.
+export const minutesFrom = (at: number, end: number) => Math.floor(end / 60) - Math.floor(at / 60)
 
-export const elapsedMinutes = (entry: Entry, now: number) => minutesBetween(entry.at, entry.end ?? now)
+// The first one lasts its 60 seconds: what was just tapped isn't a minute old. It's zero too when another phone's clock is ahead.
+export const minutesBetween = (from: number, to: number) => (to - from < 60 ? 0 : minutesFrom(from, to))
 
-// Seconds on each side. The open side counts up to `now`.
-export function sideSeconds(entry: Entry, now: number): { left: number; right: number } {
+// Minutes on each side. The open side counts up to `now`.
+export function sideMinutes(entry: Entry, now: number): { left: number; right: number } {
   const out = { left: 0, right: 0 }
-  for (const one of sidesOf(entry)) out[one.side] += Math.max(0, (one.end ?? entry.end ?? now) - one.at)
+  for (const one of sidesOf(entry)) out[one.side] += Math.max(0, minutesFrom(one.at, one.end ?? entry.end ?? now))
   return out
 }
 

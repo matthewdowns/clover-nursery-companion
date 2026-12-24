@@ -297,6 +297,7 @@ Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-t
   | A sleep that ends | How long it was, and *Still asleep* |
 
 - The second line says where the entry is: "3:12 am, on this phone", then "3:12 am, saved".
+- What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
 - Tapping its text opens Entry.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
 - It never leaves while someone looks at it.
@@ -314,7 +315,7 @@ It says exactly what one tap will do. The other ways to feed stand beside it, so
 | "We'll see" | **Feed.** The first tap asks how, and remembers | |
 | A feed is running | **Stop** · Left side, 12 min | *Switch* |
 
-A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't end the last feed, if that feed was within 12 hours. Otherwise the large button reads **Feed** and asks which side. A feed that already happened, a sleep that already happened, and solids are in More.
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, if that feed was within 12 hours, so each side has its turn at being first. Otherwise the large button reads **Feed** and asks which side. A feed that already happened, a sleep that already happened, and solids are in More.
 
 ### Tap counts
 
@@ -425,7 +426,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - **While running:** *Stop* and *Switch* are in Today. Entry adds *Started earlier* and *Stopped earlier* (5, 10, 15 min, type it).
 - **Stopped by accident:** the receipt offers *Keep going*, which reopens the same entry.
 - **Forgotten:** after 2 hours for a feed or pump and 14 hours for a sleep, on the next open: "Still feeding? Started 2 h ago." with *Yes*, *Ended about…* and *Remove*. Clover never ends a timer by itself.
-- Elapsed time shows minutes, not seconds, worked out from the start.
+- Elapsed time shows minutes, not seconds, counted by the clock from the start: at 12:43, a nap that began at 11:23 is 1 h 20 min, whatever the seconds say. The first minute lasts its 60 seconds.
 
 **"Your turn"** in Us passes the watch. There's no rota, no total, and nothing to accept.
 
