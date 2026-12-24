@@ -27,7 +27,9 @@ export const whatToExpect = 'What to expect'
 export const dayNumber = (day: number) => (day ? `Day ${day}` : 'Day of birth')
 export const dayNumberOf = (name: string, day: number) => `${name}, ${day ? `day\u00a0${day}` : 'day of birth'}`
 export const thatDay = 'Logged that day'
-export const noneLogged = 'None logged'
+// "8 feeds", with a mark for each beside it. None says nothing about the baby, only that nobody wrote one down.
+const logged = (one: string) => (n: number) => (n ? many(n, one) : `No ${one}s logged`)
+export const loggedOf = { feeds: logged('feed'), wet: logged('wet diaper'), dirty: logged('dirty diaper') } as const
 export const hard = 'Parent support'
 export const needBreak = 'If you need a break:'
 export const sleepy = 'Safe sleep'

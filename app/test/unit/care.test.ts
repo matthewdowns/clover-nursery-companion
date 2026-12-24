@@ -122,6 +122,12 @@ test('each of the first 15 days has something to read, for every way of feeding'
   assert.doesNotMatch(words('bottle'), /\bbreast\b/i)
 })
 
+test('what was logged that day comes with its number, and a kind nobody logged says so', () => {
+  const { feeds, wet, dirty } = care.loggedOf
+  assert.deepEqual([feeds(12), wet(1), dirty(2)], ['12 feeds', '1 wet diaper', '2 dirty diapers'])
+  assert.equal(dirty(0), 'No dirty diapers logged')
+})
+
 test('a baby born in the evening is still in their first 24 hours on day 1', () => {
   const skin = (country: string, day: number) => plain(health.whatToExpect(country, day, { name: 'Wren', feeds: 'breast', early: false }).parts.find((part) => part.title === 'Skin')!.words)
   for (const day of [0, 1]) assert.match(skin('GB', day), /^Yellow skin or eyes in the first 24 hours: call 999 or go to A&E\./)

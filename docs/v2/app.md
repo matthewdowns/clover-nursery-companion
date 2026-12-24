@@ -242,7 +242,7 @@ A note never comes within 10 seconds of a save. At night there are fewer: a hand
 | **Not born yet** | The land before sunrise, a closed bud on the dial, or one block. "Due Jan 4", or "Not born yet" without a date. The buttons are *Write a letter*, *Room* and *Enter birth date*. No countdown |
 | **Birth date** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". The day has to be chosen, so that nobody is born by a tap on *Save*, and time, weight and length are optional. Today then has "Wren, born December 22" with *Undo*. For the first four weeks, *Not born yet* in Settings, under Family details, deletes the date again |
 | **Empty** | The picture with nothing on it yet, and "No feeds yet". The first tap on *Feed* asks how, and remembers |
-| **Days 0 to 13** | A note, "Day 4: what to expect", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call Wren’s doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
+| **Days 0 to 13** | A note, "Day 4: what to expect", opens what was logged, "8 feeds", "4 wet diapers" and "3 dirty diapers", with a mark for each and without targets, the sourced text for that day `[REVIEW]` and *Call Wren’s doctor*. Today's numbers look back 24 hours, so there's something to see at 2 am. A kind nobody logged says "No wet diapers logged", and a day nobody wrote down has no numbers |
 | **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
 | **Back after a long time** | Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
 
