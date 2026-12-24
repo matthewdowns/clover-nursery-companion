@@ -123,6 +123,7 @@
   .second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
   .over:is([open], .leaving) { align-items: center; }
   .sheet { border-radius: var(--curve); max-height: calc(100% - 48px); }
+  .sheet > .body:last-child { border-radius: 0 0 var(--curve) var(--curve); } /* What goes on below keeps to the round corners. */
   .sheet::after { content: none; }
   .leaving .sheet { translate: 0 40px; opacity: 0; transition: translate .22s, opacity .2s; }
   @keyframes lift { from { translate: 0 40px; opacity: 0; } }
