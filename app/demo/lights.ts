@@ -36,30 +36,30 @@ const scenes: readonly unknown[] = ['off', 'night', 'steady', 'breathing']
 const whole = (value: unknown, low: number, high: number) => Number.isInteger(value) && (value as number) >= low && (value as number) <= high
 
 type Check = [fits: (value: unknown) => boolean, say: string]
-const flower: Check = [(value) => value === 'left' || value === 'right' || value === 'both', "There's no such flower."]
+const flower: Check = [(value) => value === 'left' || value === 'right' || value === 'both', 'Unknown flower.']
 const colour: Check = [
   (value) => Array.isArray(value) && value.length === 4 && value.every((one) => whole(one, 0, 255)) && value.some((one) => one > 0),
-  "That isn't a colour.",
+  'Invalid color.',
 ]
-const level: Check = [(value) => whole(value, 10, 100), 'A level is 10 to 100.']
+const level: Check = [(value) => whole(value, 10, 100), 'The level must be 10 to 100.']
 const wishes: Record<string, Check> = {
   flower,
-  scene: [(value) => scenes.includes(value), "There's no such scene."],
+  scene: [(value) => scenes.includes(value), 'Unknown scene.'],
   colour,
   level,
-  offInMinutes: [(value) => value === null || whole(value, 1, 720), 'The timer can be 1 to 720 minutes.'],
+  offInMinutes: [(value) => value === null || whole(value, 1, 720), 'The timer must be 1 to 720 minutes.'],
 }
 const cues: Record<string, Check> = {
   flower, colour, level,
-  seconds: [(value) => whole(value, 1, 10), 'A cue lasts 1 to 10 seconds.'],
-  atNight: [(value) => typeof value === 'boolean', "The flowers don't have that."],
+  seconds: [(value) => whole(value, 1, 10), 'The cue must be 1 to 10 seconds.'],
+  atNight: [(value) => typeof value === 'boolean', 'Unknown light setting.'],
 }
 
 // Clover's words for the first thing that can't be used, or null
 function wrongIn(asked: object, checks: Record<string, Check>): string | null {
   for (const [name, value] of Object.entries(asked)) {
     const check = checks[name]
-    if (!check) return "The flowers don't have that."
+    if (!check) return 'Unknown light setting.'
     if (!check[0](value)) return check[1]
   }
   return null

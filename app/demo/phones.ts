@@ -91,10 +91,10 @@ export class Phones {
   // `who` is the phone that asks. It's changed in place once it's let in.
   join(who: Place, body: any, utc: number): Response {
     if (this.isIn(who, utc)) return no('joined')
-    if (body.name !== undefined && !nameFits(body.name)) return no('bad_request', "That name can't be used.")
+    if (body.name !== undefined && !nameFits(body.name)) return no('bad_request', "This name can't be used.")
     if (body.code !== undefined) return this.#useCode(who, body.code, body.name ?? '', utc)
     if (body.request !== undefined) return this.#collect(who, body, utc)
-    return body.name ? this.#ask(body.name, utc) : no('bad_request', 'Give this phone a name.')
+    return body.name ? this.#ask(body.name, utc) : no('bad_request', 'Enter a name for this phone.')
   }
 
   #enter(who: Place, place: Pick<Place, 'phone' | 'role' | 'person' | 'name'> & Partial<Place>): Response {
@@ -129,9 +129,9 @@ export class Phones {
   }
 
   #ask(name: string, utc: number): Response {
-    if (!this.claimed) return no('not_allowed', 'This Clover is new. The first phone needs its setup code.')
+    if (!this.claimed) return no('not_allowed', 'The first phone needs the setup code.')
     this.#asked = this.#asked.filter((one) => one.answer !== 'refused' && utc - one.at < requestFor)
-    if (this.#asked.length >= mostRequests) return no('wait', 'Other phones are waiting to join. Try again in a few minutes.')
+    if (this.#asked.length >= mostRequests) return no('wait', 'Too many requests to join. Try again in a few minutes.')
     const secret = this.#token()
     const request = this.#made
     // No two that wait have the same phrase.
@@ -142,7 +142,7 @@ export class Phones {
 
   #collect(who: Place, { request, secret }: { request: unknown; secret: unknown }, utc: number): Response {
     const asked = this.#asked.find((one) => one.request === request && one.secret === secret && utc - one.at < requestFor)
-    if (!asked) return no('not_found', 'Timed out Ask again.')
+    if (!asked) return no('not_found', 'This request has expired. Ask again.')
     if (!asked.answer) return yes({ waiting: true })
     if (asked.answer === 'refused') return no('refused')
     if (this.places.length >= most) return this.#full() // Somebody else was faster.
@@ -157,20 +157,20 @@ export class Phones {
     switch (does) {
       case 'allow': {
         if (body.role !== undefined && body.role !== 'parent' && body.role !== 'helper') {
-          return no('bad_request', "A phone is a parent's or a helper's.")
+          return no('bad_request', 'The role must be parent or helper.')
         }
         const wish = { role: body.role ?? 'parent', person: 0 }
         const wrong = grant(wish, body, utc, isPerson)
         if (wrong) return no('bad_request', wrong)
         const asked = this.#open(utc).find((one) => one.request === body.request)
-        if (!asked) return no('not_found', "That phone isn't waiting anymore.")
+        if (!asked) return no('not_found', 'This request has expired.')
         if (this.places.length >= most) return this.#full()
         Object.assign(asked, { answer: wish, at: utc })
         break
       }
       case 'refuse': {
         const asked = this.#open(utc).find((one) => one.request === body.request)
-        if (!asked) return no('not_found', "That phone isn't waiting anymore.")
+        if (!asked) return no('not_found', 'This request has expired.')
         asked.answer = 'refused'
         break
       }
@@ -178,7 +178,7 @@ export class Phones {
       case 'key': {
         const role = does === 'key' ? 'key' : 'helper'
         const place: Place = { phone: this.#given + 1, role, person: 0, name: '', in: does === 'key', may: [], ends: null, seen: null }
-        const wrong = grant(place, body, utc, isPerson) ?? (place.name ? null : 'Give it a name.')
+        const wrong = grant(place, body, utc, isPerson) ?? (place.name ? null : 'Enter a name.')
         if (wrong) return no('bad_request', wrong)
         if (this.places.length >= most) return this.#full()
         this.add(place)
@@ -188,14 +188,14 @@ export class Phones {
       }
       case 'change': {
         const place = this.find(body.phone)
-        if (!place) return no('not_found', "There's no such phone.")
+        if (!place) return no('not_found', 'Phone not found.')
         const wrong = grant(place, body, utc, isPerson)
         if (wrong) return no('bad_request', wrong)
         break
       }
       case 'remove': {
         const place = this.find(body.phone)
-        if (!place) return no('not_found', "There's no such phone.")
+        if (!place) return no('not_found', 'Phone not found.')
         if (place.role === 'parent' && !this.places.some((one) => one !== place && one.role === 'parent')) return no('last_parent')
         this.places = this.places.filter((one) => one !== place)
         break
@@ -206,7 +206,7 @@ export class Phones {
     return yes(this.list(utc))
   }
 
-  #full = () => no('full', 'Clover knows 16 phones already. Remove one first.')
+  #full = () => no('full', 'Clover supports 16 phones and keys. Remove one first.')
 
   // After an erase only the phone that asked stays, as person 1.
   keepOnly(who: Place) {
@@ -227,14 +227,14 @@ function grant(
   place: { role?: string; person?: number; name?: string; may?: string[]; ends?: number | null },
   { name, person, may, ends }: any, utc: number, isPerson: (number: number) => boolean,
 ): string | null {
-  if (name !== undefined && !nameFits(name)) return "That name can't be used."
-  if (person !== undefined && !(person === 0 ? place.role === 'key' : isPerson(person))) return "There's no such person."
-  if (person === undefined && !place.person && place.role !== 'key') return 'Say whose phone it is.'
-  if (place.role === 'parent' && (may !== undefined || ends !== undefined)) return 'A parent may do everything.'
-  if (may !== undefined && !Array.isArray(may)) return "That isn't a list of what it may do."
-  if (may?.some((one: unknown) => !rights.includes(one as string))) return "That can't be allowed."
-  if (ends != null && !(Number.isInteger(ends) && ends >= earliestTime && ends <= latestTime)) return "That isn't a time."
-  if (ends != null && ends <= utc) return 'That time has passed.'
+  if (name !== undefined && !nameFits(name)) return "This name can't be used."
+  if (person !== undefined && !(person === 0 ? place.role === 'key' : isPerson(person))) return 'Person not found.'
+  if (person === undefined && !place.person && place.role !== 'key') return 'Choose a person.'
+  if (place.role === 'parent' && (may !== undefined || ends !== undefined)) return "A parent's access can't be limited."
+  if (may !== undefined && !Array.isArray(may)) return 'Invalid list of permissions.'
+  if (may?.some((one: unknown) => !rights.includes(one as string))) return 'Unknown permission.'
+  if (ends != null && !(Number.isInteger(ends) && ends >= earliestTime && ends <= latestTime)) return 'Invalid time.'
+  if (ends != null && ends <= utc) return 'This time is in the past.'
   if (name !== undefined) place.name = name
   if (person !== undefined) place.person = person
   if (may) place.may = rights.filter((one) => may.includes(one))

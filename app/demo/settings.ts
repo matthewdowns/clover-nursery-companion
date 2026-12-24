@@ -32,10 +32,10 @@ const checks: Record<keyof Settings, Check> = {
 
 // Clover's words for the first one it can't use, or null
 export function wrongSetting(wish: object, settings: Omit<Settings, 'zone'>): string | null {
-  const wrong = (name: string) => `That can't be used for "${name}".`
+  const wrong = (name: string) => `Invalid value for ${name}.`
   for (const [name, value] of Object.entries(wish)) {
     const check = checks[name as keyof Settings]
-    if (!check) return "There's no such setting."
+    if (!check) return 'Unknown setting.'
     if (!check(value)) return wrong(name)
   }
   const { darkLux, lightLux } = { ...settings, ...wish }

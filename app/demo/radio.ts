@@ -53,7 +53,7 @@ export class Radio {
   // Clover's words for what can't be used, or null once the try is under way
   join({ ssid, bytes, password }: { ssid?: unknown; bytes?: unknown; password?: unknown }): string | null {
     const name = bytes ?? ssid
-    if (typeof name !== 'string' || !name || (bytes === undefined && size(name) > 32)) return "A network's name is 1 to 32 bytes."
+    if (typeof name !== 'string' || !name || (bytes === undefined && size(name) > 32)) return 'The network name must be 1 to 32 characters.'
     if (password !== undefined && (typeof password !== 'string' || size(password) < 8 || size(password) > 63)) {
       return 'The password must be 8 to 63 characters.'
     }
