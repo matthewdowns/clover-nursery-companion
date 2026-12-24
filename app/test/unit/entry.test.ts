@@ -16,7 +16,7 @@ import { anotherWords, changeWords, diaper, endWords, factWords, foot, guessWord
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { openNames, ownOpen, ownTap, tapNames } from '../../src/words/more.ts'
-import { begun, clockTime, saysNothing, type Local } from '../../src/words/time.ts'
+import { begun, clockTime, long, saysNothing, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour] = [60, 3600]
@@ -281,8 +281,9 @@ test('what ends a timer names it, and what changes a side says which into which'
   const running = (kind: Kind, d = {}) => entry(kind, now - 600, d, { running: true })
   assert.deepEqual((['sleep', 'breast', 'pump', 'bath', 'tummy'] as const).map((kind) => endWords(running(kind))), ['End sleep', 'End feed', 'End pumping', 'End bath', 'End tummy time'])
   assert.equal(endWords(running('custom', { what: 'walk' }), 'Walk'), 'End walk\u00a0timer')
-  assert.deepEqual([sides.was('right'), sides.was('left')], ['Change left to right', 'Change right to left'])
-  assert.equal(rest.switch('right'), 'Switch to right')
+  assert.deepEqual([sides.was('right'), sides.wasAll('right'), sides.wasPart('left')], ['Correct side to right', 'It was the right side from the start', 'This part was on the left side'])
+  assert.deepEqual([sides.last('left', 1), sides.last('right', 5)], ['The last minute was on the left side', `The last ${long(5)} were on the right side`])
+  assert.equal(rest.switch('right'), 'Switch to right side')
 })
 
 test('a button that saves says how much, or what and when', () => {
@@ -293,6 +294,13 @@ test('a button that saves says how much, or what and when', () => {
   assert.deepEqual([pump.save('4¼ oz', true), pump.save('2 oz', false), pump.save('', false)], ['Save 4¼ oz in total', 'Save 2 oz', 'Save'])
   assert.equal(late.save(entry('breast', now, {}), '1:50 to 2:10 pm'), 'Save feed, 1:50 to 2:10 pm')
   assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
+  // Before that the title doesn't say it as if it were logged.
+  const title = (kind: Kind, d: object, end?: number) => late.title(entry(kind, now - hour, d, end ? { end } : {}), now, us).replaceAll('\u00a0', ' ')
+  assert.deepEqual([title('sleep', {}, now), title('breast', { sides: [{ side: 'left', at: now - hour, end: now }] }, now - hour / 2)], ['New sleep: 1 h', 'New feed: 30 min, left side'])
+  assert.deepEqual([title('bottle', { ml: 90 }), title('tube', { ml: 90 }), title('bottle', {}), title('diaper', { what: 'both' })], ['New bottle: 3 oz', 'New tube feed: 3 oz', 'New bottle', 'New wet and dirty diaper'])
+  const sleeps = [entry('sleep', now - 2 * hour, {}, { end: now - hour }), entry('sleep', now - hour / 2, {}, { running: true })]
+  assert.equal(late.already(sleeps.slice(0, 1), us), 'A sleep from 1:00 to 2:00 pm is already logged')
+  assert.equal(late.already(sleeps, us), 'Sleeps from 1:00 to 2:00 pm and from 2:30 pm to now are already logged')
   for (const words of [feedAsk.left, feedAsk.right]) assert.match(words, /^Start (left|right) side$/)
   for (const words of [feedAsk.bottle, feedAsk.tube]) assert.match(words, /^Log /)
 })
@@ -323,10 +331,10 @@ test('a choice is clear without the page around it', () => {
   assert.equal(details(entry('diaper', now, { what: 'dirty', size: 'large', colour: 'grey', rash: true }), now, us), 'a lot, gray, rash')
   assert.equal(details(entry('diaper', now), now, us), 'wet or dirty not noted')
   assert.equal(foot.again('wet diaper', '2:10 pm'), 'Added: wet diaper, 2:10 pm')
+  assert.deepEqual((['sleep', 'breast', 'pump'] as const).map((kind) => foot.resume(entry(kind, now))), ['Resume sleep', 'Resume feed', 'Resume timer'])
 })
 
 test('a first time names the new food, as long as something else was in the bowl', () => {
-  assert.equal(solids.first(['Banana'], 2), 'First time trying Banana')
-  assert.equal(solids.first(['Banana'], 1), 'First time trying this food')
-  assert.equal(solids.first(['Banana', 'Pear'], 2), 'First time trying these foods')
+  assert.equal(solids.first(['Banana'], 'Wren'), 'This is the first time Wren has had banana')
+  assert.equal(solids.first(['Banana', 'Pear'], ''), 'This is the first time the baby has had banana and pear')
 })

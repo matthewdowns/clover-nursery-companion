@@ -9,11 +9,10 @@ import { rest } from '../../ui/press.ts'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
-import { catchUp, diaper, headline, late, times } from '../../words/entry.ts'
+import { catchUp, diaper, late, times } from '../../words/entry.ts'
 import { clockTime, spanWords } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { Hold } from './hold.tsx'
-import { Headline } from './page.tsx'
 import { Milk } from './parts.tsx'
 import { likeLast } from './table.ts'
 import { Ways, When } from './times.tsx'
@@ -78,6 +77,7 @@ export function Past() {
   const { at, end } = one
   const tone = toneOf(whatIs(one))
   const same = whats.filter((what) => toneOf(what) === tone)
+  const twice = end === undefined ? [] : [...log.value.sleeps, ...log.value.feeds].filter((each) => each.kind === one.kind && each.at < end && (each.end ?? now.value) > at)
   const save = async () => {
     const { kind, d, assumed } = one
     const done = await other({ kind, at, ...(end === undefined ? {} : { end }), d, ...(assumed?.length ? { assumed } : {}), ...asChosen(kind) } as NewEntry)
@@ -85,7 +85,7 @@ export function Past() {
   }
   return (
     <Sheet
-      kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} />}
+      kind={`entry ${tone}`} title={late.title(one, now.value, local.value)}
       foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value), several.value ? nameChosen(one.kind) : '')}</button>}
     >
       <div class="its">
@@ -100,6 +100,7 @@ export function Past() {
         <div>
           <h3>{late.drag}</h3>
           <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />
+          {twice.length > 0 && <p class="said" role="status">{late.already(twice, local.value)}</p>}
         </div>
         {end !== undefined && (
           <Ways name={times.took}>

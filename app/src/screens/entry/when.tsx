@@ -87,8 +87,8 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const lengths = isFeed(entry.kind) || entry.kind === 'pump' ? [10, 15, 20, 30] : [30, 60, 90, 120]
   return (
     <Sheet
-      kind="clock" title={on === 'long' ? times.howLong : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
-      foot={<button class="wide chief" disabled={!!why || !read || nothing} onClick={() => void done()}>{fresh ? times.done : !read || nothing ? times.save() : end !== undefined ? times.save(spanWords(at, end, local.value)) : (two ? times.saveStart : times.save)(clockTime(at, local.value))}</button>}
+      kind="clock" title={on === 'long' ? times.took : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
+      foot={<button class="wide chief" disabled={!!why || !read || nothing} onClick={() => void done()}>{fresh ? times.done : !read || nothing ? times.save() : end !== undefined ? entry.running && at === entry.at ? times.saveEnd(clockTime(end, local.value)) : times.save(spanWords(at, end, local.value)) : (two ? times.saveStart : times.save)(clockTime(at, local.value))}</button>}
     >
       {two && (
         <Tabs

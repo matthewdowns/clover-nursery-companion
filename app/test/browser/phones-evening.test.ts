@@ -150,7 +150,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await tap(robin, 'Add note')
     await robin.page.getByRole('dialog').getByRole('textbox').fill('Spare clothes are in the second drawer')
     await sees(robin, /Ash can read this in Days/)
-    await tap(robin, /^Pin to Today/)
+    await tap(robin, /^Pin to the Today screen/)
     await sees(robin, /Ash sees this on Today when they open Clover/)
     await tap(robin, 'Save note')
     await sees(ash, /Spare clothes are in the second drawer/)

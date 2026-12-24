@@ -18,7 +18,7 @@ interface Props {
   entry: Entry
   seen: Seen | undefined // Missing once it's removed
   act: (work: Promise<Outcome>) => Promise<Outcome>
-  undo: (() => void) | undefined
+  undo: { does: string; act: () => void } | undefined
 }
 
 export function Foot({ entry, seen, act, undo }: Props) {
@@ -48,7 +48,7 @@ export function Foot({ entry, seen, act, undo }: Props) {
           <span>{foot.logged(nameOf(by), time(loggedAt ?? entry.at))}{here ? <><br />{foot.here}</> : last && <><br />{(last === 'ended' ? foot.ended : foot.changed)(nameOf(editedBy), time(editedAt!))}</>}</span>
           {changes && <Icon name="later" size={18} width={2.4} />}
         </button>
-        {seen && undo && <button class="undo" onClick={undo}>{foot.undo}</button>}
+        {seen && undo && <button class="undo" onClick={undo.act}>{undo.does}</button>}
       </div>
       {all && <History id={id} rev={rev} />}
       {seen && (
@@ -82,7 +82,7 @@ function History({ id, rev }: { id: string; rev: number }) {
     const before = versions[i - 1]
     if (!before) return says.logged
     if (one.removed !== before.removed) return one.removed ? says.removed : says.putBack
-    if (before.running && !one.running) return says.stopped
+    if (before.running !== one.running) return one.running ? says.resumed : says.stopped
     if (before.running && sidesOf(one).length > sidesOf(before).length) return times.changed(sidesOf(one).at(-1)!.side)
     const [time, here] = [now.value, local.value]
     const given = childrenOf(before).join() === childrenOf(one).join() ? [] : [says.for(whose(one))]

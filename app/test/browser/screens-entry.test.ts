@@ -83,7 +83,7 @@ describe('With twins', { concurrency: 4 }, () => {
       const other = button(page, 'Other medicine')
       if (await other.count()) await other.tap()
       await sheet(page).getByLabel('Medicine name').fill(name)
-      await sheet(page).getByLabel('Dose', { exact: true }).fill(amount)
+      await sheet(page).getByLabel('Dose and unit', { exact: true }).fill(amount)
     }
     await turn(page, 'Wren')
     await dose('Gas drops', '0.3 mL')
@@ -283,6 +283,55 @@ describe('An entry’s page', { concurrency: 4 }, () => {
     await page.waitForTimeout(500)
     await sheet(page).getByText('Edited by Robin, 2:55 pm').tap()
     await sheet(page).getByText('Start 2:15 pm (was 2:20 pm)').waitFor()
+  }))
+
+  test('what takes back the end says that it goes on, and so does the history', () => visit(phone, async (page) => {
+    await open(page, '')
+    const id = await start(page, 'sleep')
+    await button(page, 'End sleep').tap()
+    await button(page, 'Resume sleep').tap()
+    await button(page, 'End sleep').waitFor()
+    assert.equal((await entry(page, id))!.running, true)
+    await sheet(page).getByText('Logged by Robin, 2:20 pm').tap()
+    await sheet(page).getByText('Resumed').waitFor()
+    assert.deepEqual((await sheet(page).locator('.versions li').allInnerTexts()).map((one) => one.split('\n')[0]), ['Resumed', 'Ended', 'Logged'])
+  }))
+
+  test('the end of a sleep that goes on isn’t now, and there’s nothing to save until one is typed', () => visit(phone, async (page) => {
+    await open(page, '')
+    const id = await start(page, 'sleep')
+    await page.evaluate((id) => { location.hash = `#/when/${id}/end` }, id)
+    await calm(page)
+    await button(page, 'End Still asleep').waitFor()
+    assert.equal(await sheet(page).getByText(/\bnow\b/).count(), 0)
+    assert.ok(await button(page, 'Save').isDisabled())
+    await type(page, '245')
+    await button(page, 'Save end time 2:45 pm').tap()
+    await page.waitForTimeout(500)
+    assert.equal((await entry(page, id))!.running, undefined)
+  }))
+
+  test('adding a side says which minutes it takes', () => visit(phone, async (page) => {
+    await open(page, '')
+    const id = await start(page, 'breast')
+    await button(page, 'End feed').tap()
+    await button(page, /^Add right side/).waitFor()
+    assert.match(await button(page, /^Add right side/).innerText(), /The last 15 min were on the right side$/)
+    await button(page, /^Add right side/).tap()
+    await button(page, 'Right 15 min').waitFor()
+    const { at, end, d } = (await entry(page, id))!
+    assert.deepEqual((d as { sides: { side: string; at: number; end: number }[] }).sides.map((one) => [one.side, one.end - one.at]), [['left', 900], ['right', end! - at - 900]])
+    assert.match(await button(page, /^Correct side to left/).innerText(), /This part was on the left side$/)
+  }))
+
+  test('a past sleep over one that’s logged says so, and its title doesn’t read as if it were logged', () => visit(phone, async (page) => {
+    await open(page, 'past')
+    await button(page, 'Sleep').tap()
+    assert.match(await title(page).innerText(), /^New\ssleep: 1\sh$/)
+    await calm(page)
+    await button(page, '2 h').tap()
+    await sheet(page).getByText(/^A sleep from .* is already logged$/).waitFor()
+    assert.ok(await button(page, /^Save sleep, /).isEnabled())
   }))
 
   test('whoever else ended it is named', () => visit(phone, async (page) => {

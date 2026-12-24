@@ -1,7 +1,7 @@
 // The first feed, and how much was in the bottle
 
 export const feedAsk = {
-  how: (name = '') => (name ? `Feed ${name}` : 'Feed'),
+  how: (name = '') => (name ? `Feed for ${name}` : 'Feed'),
   left: 'Start left side', right: 'Start right side', bottle: 'Log bottle', tube: 'Log tube feed',
 } as const
 

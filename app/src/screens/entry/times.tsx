@@ -134,12 +134,13 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
 function Sides({ span, which, choose, keep }: { span: Span; which: number | undefined; choose: (i?: number) => void; keep: (span: Span) => void }) {
   const last = span.sides.at(-1)
   if (!last) return <Ways name={words.which}>{(['left', 'right'] as const).map((side) => <button key={side} onClick={() => keep(onSide(span, side))}>{words.short[side]}</button>)}</Ways>
+  const other = otherSide(last.side)
   const single = span.sides.length === 1
   const more = !span.running && sideToo(span)
   if (which === undefined) return (
-    <div class="sides">
-      <button onClick={() => keep(flipped(span))}><Icon name="switch" size={20} />{single ? words.was(otherSide(last.side)) : words.swap}</button>
-      {more && <button onClick={() => { choose(more.sides.length - 1); keep(more) }}>{single ? words.too(otherSide(last.side)) : words.again(otherSide(last.side))}</button>}
+    <div class="sides tall">
+      <button onClick={() => keep(flipped(span))}><Icon name="switch" size={20} /><span>{single ? words.was(other) : words.swap}<small>{single ? words.wasAll(other) : words.swapped}</small></span></button>
+      {more && <button onClick={() => { choose(more.sides.length - 1); keep(more) }}><span>{(single ? words.too : words.again)(other)}<small>{words.last(other, minutesOn(more).at(-1)!)}</small></span></button>}
     </div>
   )
   const one = span.sides[which]!
@@ -147,7 +148,7 @@ function Sides({ span, which, choose, keep }: { span: Span; which: number | unde
   const isLast = which === span.sides.length - 1
   const step = (by: number) => keep(moved(span, which + 1, knobsOf(span)[which + 1]! + by * 60, now.value))
   return (
-    <div class="sides">
+    <div class="sides tall">
       {!(span.running && isLast) && (
         <div class="stepper" role="group" aria-label={words.minutes(one.side, minutes)}>
           <button aria-label={words.less} disabled={minutes < 2} onClick={() => step(-1)}>−</button>
@@ -155,7 +156,7 @@ function Sides({ span, which, choose, keep }: { span: Span; which: number | unde
           <button aria-label={words.more} disabled={isLast && span.end + 60 > now.value} onClick={() => step(1)}>+</button>
         </div>
       )}
-      <button onClick={() => { choose(undefined); keep(flipped(span, which)) }}>{words.was(otherSide(one.side))}</button>
+      <button onClick={() => { choose(undefined); keep(flipped(span, which)) }}><span>{words.was(otherSide(one.side))}<small>{words.wasPart(otherSide(one.side))}</small></span></button>
     </div>
   )
 }

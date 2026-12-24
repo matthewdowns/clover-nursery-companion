@@ -85,7 +85,7 @@ export function Details({ entry, edit, draft }: Its) {
       )}
       {entry.kind === 'pump' && <Pump entry={entry} />}
       <Told entry={entry} />
-      {entry.kind === 'breast' && shows('latch', rest.latch(nameWith(entry)), entry.d.latch) && <Field name={rest.latch(nameWith(entry))} value={entry.d.latch ?? ''} first={wants('latch')} onSave={(words) => edit({ d: { latch: words || null } })} />}
+      {entry.kind === 'breast' && shows('latch', rest.latch(nameWith(entry)), entry.d.latch) && <Field name={rest.latch(nameWith(entry))} hint={rest.latchHint} value={entry.d.latch ?? ''} first={wants('latch')} onSave={(words) => edit({ d: { latch: words || null } })} />}
       {entry.kind === 'note' ? <Words entry={entry} edit={edit} draft={draft} /> : shows('note', rest.note, entry.note) && <Field name={rest.note} value={entry.note ?? ''} long first={wants('note')} onSave={(words) => edit({ note: words || null })} />}
       {(adds.length > 0 || entry.kind === 'pump') && (
         <div class="adds">
@@ -149,7 +149,7 @@ function Words({ entry, edit }: Its<'note'>) {
   return (
     <>
       <div class={paper(entry.note ?? '')}><Field name={rest.note} value={entry.note ?? ''} long onSave={(words) => edit({ note: words || null })} /></div>
-      <Marks question={question} pinned={pinned} set={(mark, on) => edit({ d: { [mark]: on || null } })} />
+      <Marks question={question} pinned={pinned} kept set={(mark, on) => edit({ d: { [mark]: on || null } })} />
     </>
   )
 }

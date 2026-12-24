@@ -171,7 +171,7 @@ export function Medicine({ id }: { id: string }) {
         <div class="form" key={number} ref={box}>
           <div class="pair-fields">
             <Field name={words.whatItWas} value={form.name} most={80} onType={(name) => set({ name })} onSave={(name) => set({ name })} />
-            <Field name={words.howMuch} value={form.amount} most={40} onType={(amount) => set({ amount })} onSave={(amount) => set({ amount })} />
+            <Field name={words.howMuch} hint={words.muchHint} value={form.amount} most={40} onType={(amount) => set({ amount })} onSave={(amount) => set({ amount })} />
           </div>
           <At at={form.at} onChange={(at) => set({ at })} sure={sure} />
           {form.more ? (

@@ -20,14 +20,15 @@ import { askWho, known, others } from '../us/who.ts'
 interface Marked {
   question?: boolean | undefined
   pinned?: boolean | undefined
+  kept?: boolean // The note is there already, so a tap pins it at once.
   set: (mark: 'question' | 'pinned', on: boolean) => void
 }
-export function Marks({ question = false, pinned = false, set }: Marked) {
+export function Marks({ question = false, pinned = false, kept = false, set }: Marked) {
   return (
     <div class="chips tall">
       {/* A helper has no More to find it in, and no Today to pin it to. */}
       <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="question" size={22} /><span>{note.doctor}{!may.value && <small>{note.asks}</small>}</span></button>
-      {!may.value && <button aria-pressed={pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={22} /><span>{pinned ? note.pinned : note.pin}<small>{note.stays}</small></span></button>}
+      {!may.value && <button aria-pressed={kept ? undefined : pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={22} /><span>{kept && pinned ? note.unpin : note.pin}<small>{note.stays}</small></span></button>}
     </div>
   )
 }

@@ -10,7 +10,7 @@ import { rest as everything } from '../../ui/rest.ts'
 import { open, shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { titleInside } from '../../words/entries.ts'
-import { endWords, foot, guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
+import { endWords, foot, guessWords, headline, lost, plain, rest, times, type Part } from '../../words/entry.ts'
 import { amountAsk } from '../../words/feed.ts'
 import { clockTime } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
@@ -91,7 +91,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     return done
   }
   const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
-    ? () => void act(clover.undo(last)).then(() => setLast(undefined))
+    ? { does: last.before.running && !last.after.running ? foot.resume(is) : foot.undoChange, act: () => void act(clover.undo(last)).then(() => setLast(undefined)) }
     : undefined
   const edit = (set: Parameters<typeof clover.edit>[1]) => void act(clover.edit(id, set))
   // What's below moves up, or the button becomes its opposite. A second quick tap would meet that.
@@ -146,7 +146,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
             {side && <button class="wide" onClick={(e) => once(e, clover.switchSide(id, otherSide(side)))}>{rest.switch(otherSide(side))}</button>}
           </div>
         )}
-        {span && !flows && <Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} />}
+        {span && !flows && <div><h3>{times.drag}</h3><Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} /></div>}
         {is.running && <Late entry={is} edit={edit} stop={(e, end) => once(e, clover.stop(id, end))} />}
         <Details entry={entry} edit={edit} draft={setDraft} />
       </div>

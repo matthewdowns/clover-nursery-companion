@@ -53,7 +53,7 @@ export const unnamed = 'Medicine'
 export const logDose = 'Log a dose'
 export const another = 'Other medicine'
 export const whatItWas = 'Medicine name'
-export const howMuch = 'Dose'
+export const howMuch = 'Dose and unit', muchHint = 'ml or mg' // Never an example: somebody could take it for the dose.
 export const reason = 'Reason'
 export const whoGave = 'Given by'
 export const moreAboutIt = (several: boolean) => (several ? 'Add reason and who gave it' : 'Add reason')
@@ -85,7 +85,7 @@ export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
 
 export const temperature = 'Temperature'
 export const howTaken = 'How it was measured'
-export const ways = [['underarm', 'Underarm'], ['ear', 'Ear'], ['forehead', 'Forehead'], ['rectal', 'Rectal'], ['mouth', 'Oral']] as const
+export const ways = [['underarm', 'Underarm'], ['ear', 'Ear'], ['forehead', 'Forehead'], ['rectal', 'Bottom (rectal)'], ['mouth', 'Mouth (oral)']] as const
 export const otherScale = (unit: 'C' | 'F') => `°${unit}. Change to °${unit === 'C' ? 'F' : 'C'}`
 export const reading = (value: number, unit: 'C' | 'F') => `${value.toFixed(1)}\u00a0°${unit}`
 export const range = (low: number, high: number, unit: 'C' | 'F') => `Enter a temperature from ${low} to ${high}\u00a0°${unit}` // In place of Save
