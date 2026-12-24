@@ -27,7 +27,9 @@ export const whatToExpect = 'What to expect'
 export const dayNumber = (day: number) => (day ? `Day ${day}` : 'Day of birth')
 export const dayNumberOf = (name: string, day: number) => `${name}, ${day ? `day\u00a0${day}` : 'day of birth'}`
 export const thatDay = 'Logged that day'
-export const noneLogged = 'None logged'
+// "8 feeds", with a mark for each beside it. None says nothing about the baby, only that nobody wrote one down.
+const logged = (one: string) => (n: number) => (n ? many(n, one) : `No ${one}s logged`)
+export const loggedOf = { feeds: logged('feed'), wet: logged('wet diaper'), dirty: logged('dirty diaper') } as const
 export const hard = 'Parent support'
 export const needBreak = 'If you need a break:'
 export const sleepy = 'Safe sleep'
@@ -77,7 +79,7 @@ export const different = (old = false) => `Yes, ${old ? 'save' : 'log'} it`
 export const nextDose = 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
-  `Clover is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
+  `The Clover box is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
 
 // ---- Temperature ----
 

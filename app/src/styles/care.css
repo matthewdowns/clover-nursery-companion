@@ -17,7 +17,7 @@
 .sleepy .calls > a + button { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent); } /* The call is what wakes somebody. */
 .calls .call svg { flex: none; }
 .from { font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: color-mix(in srgb, var(--sheet-soft) 80%, var(--sheet-ink)); }
-.from summary { min-height: 44px; margin: 0 -8px -10px; padding: 12px 8px; cursor: pointer; list-style: none; }
+.from summary { min-height: 44px; margin: 0 -8px -10px; padding: 12px 8px; cursor: pointer; list-style: none; text-wrap: balance; }
 .from summary::-webkit-details-marker { display: none; }
 .from ul { padding-bottom: 8px; }
 .from a { display: block; min-height: 44px; padding: 5px 0; font-weight: 600; color: var(--sheet-ink); }
@@ -242,12 +242,11 @@
 .care .turn { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
 .care .turn:disabled { opacity: .35; }
 .sheet.care .marks h3 { padding: 0 10px 8px; }
-.care .marks li { display: grid; grid-template-columns: calc(66 * var(--px)) 1fr; align-items: center; min-height: calc(30 * var(--px)); padding: 0 10px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
-.care .marks small { font-weight: 500; color: var(--sheet-soft); font-size: calc(15 * var(--px)); }
-.care .dots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 7px; padding: 6px 0; }
-.care .dots i { width: 13px; height: 13px; background: var(--changed); border-radius: var(--dot-corner, 50%); animation: graph-mark .3s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.care .marks li { display: flex; align-items: center; gap: 12px; padding: calc(5 * var(--px)) 10px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
+.care .dots { flex: 1; display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; } /* The twelve feeds of a newborn's day fit in one row, also with the largest text. */
+.care .dots i { width: 10px; height: 10px; background: var(--changed); border-radius: var(--dot-corner, 50%); animation: graph-mark .3s cubic-bezier(.3, 1.5, .5, 1) backwards; }
 .care .feeds .dots i { background: var(--fed); }
-.care .wet .dots i { background: none; box-shadow: inset 0 0 0 2.5px var(--changed); }
+.care .wet .dots i { background: none; box-shadow: inset 0 0 0 2px var(--changed); }
 [data-look=bloom] .care { --dot-corner: 72% 12% 72% 12%; }
 [data-look=blocks] .care { --dot-corner: 1px; }
 @media (prefers-reduced-motion: reduce) { .care .dots i, .care .parts { animation: none !important; } }
@@ -291,7 +290,7 @@
 @media (forced-colors: active) {
   .care .ask .tick { border: 2px solid; }
   .care .dots i { forced-color-adjust: none; background: CanvasText; }
-  .care .wet .dots i { background: none; box-shadow: inset 0 0 0 2.5px CanvasText; }
+  .care .wet .dots i { background: none; box-shadow: inset 0 0 0 2px CanvasText; }
   .care .sizes [aria-pressed=true] b { border-color: Highlight; }
 }
 

@@ -173,7 +173,7 @@ export const catchUp = {
 // ---- What was removed ----
 
 export const gone = {
-  title: 'Recently deleted', show: 'Show deleted entries', none: 'No deleted entries', away: 'Deleted entries can’t be shown while Clover is offline',
+  title: 'Recently deleted', show: 'Show deleted entries', none: 'No deleted entries', away: 'Deleted entries can’t be shown while the Clover box is offline',
   removed: (by: string) => (by ? `Deleted by ${by}` : 'Deleted'),
   started: (when: string) => `Started ${when}`,
   after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
@@ -197,7 +197,7 @@ export const foot = {
   another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
   kept: 'You can restore it for 30 days: open Days, then Search, then Recently deleted.',
   here: 'Not synced',
-  history: 'Edit history', noHistory: 'Changes can’t be shown while Clover is offline', undo: 'Undo',
+  history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo',
 }
 
 const how: Record<string, string> = { underarm: 'underarm', ear: 'ear', forehead: 'forehead', rectal: 'rectal', mouth: 'oral' }
@@ -250,7 +250,7 @@ export const apart = {
   theirs: (by: string) => (by ? `Keep ${by}’s version` : 'Keep their version'), mine: 'Keep my version',
 }
 
-export const lost = { title: 'Entry not available', why: 'This entry isn’t on this phone, and Clover is offline', gone: 'This entry no longer exists' }
+export const lost = { title: 'Entry not available', why: 'This entry isn’t on this phone, and the Clover box is offline', gone: 'This entry no longer exists' }
 
 // What the headline of a kind with a form of its own leaves out. A letter stays closed here.
 export function told(one: Entry, local: Local): string {

@@ -12,8 +12,8 @@
 ul.tells li + li { margin-top: 7px; }
 /* Side by side, or one under the other where the text is large */
 .halves, .scales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130 * var(--px))), 1fr)); gap: 8px; }
-.halves .wide { padding-inline: 8px; }
-@media (max-width: 340px) { .halves .wide { font-size: calc(15 * var(--px)); } }
+.halves > :not(:only-child) { padding-inline: 8px; }
+@media (max-width: 340px) { .halves > :not(:only-child) { font-size: calc(15 * var(--px)); } }
 
 /* Clover on its wall */
 .clover-wall { height: 264px; margin-inline: -14px; background: var(--wall); transition: height .5s cubic-bezier(.3, .9, .3, 1); overflow: hidden; }

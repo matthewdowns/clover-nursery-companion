@@ -62,7 +62,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     ash.away(true)
     await tap(ash, /^Lark: Start/)
     await sees(ash, /Not synced/)
-    await sees(ash, /Clover is offline.* 1 entry not synced/, 60_000) // Once the receipt has gone
+    await sees(ash, /Clover box is offline.*1\s+entry is only on this phone/s, 60_000) // Once the receipt has gone
     assert.deepEqual(await runs(api), [])
     ash.away(false)
     await sees(robin, /Lark is feeding/, 30_000)
