@@ -106,7 +106,7 @@ export const noon = (date: string) => {
 }
 
 // Without `at` it's today, and a new entry gets the time it's saved. `birth` is there until birth has its own.
-export function OnDay({ at, onChange, birth = false }: { at: number | undefined; onChange: (at: number | undefined) => void; birth?: boolean }) {
+export function OnDay({ at, onChange, birth = false, title = words.whichDay }: { at: number | undefined; onChange: (at: number | undefined) => void; birth?: boolean; title?: string }) {
   const { born, bornAt } = child.value ?? {}
   const yesterday = now.value - DAY
   const on = (one: number) => dateOf(at ?? now.value) === dateOf(one)
@@ -130,7 +130,7 @@ export function OnDay({ at, onChange, birth = false }: { at: number | undefined;
   ]
   return (
     <>
-      <Choice<Which> title={words.whichDay} value={which} options={options} onChange={pick} />
+      <Choice<Which> title={title} value={which} options={options} onChange={pick} />
       {which === 'other' && <Field name={words.pickDay} type="date" value={dateOf(at ?? now.value)} onSave={choose} />}
     </>
   )

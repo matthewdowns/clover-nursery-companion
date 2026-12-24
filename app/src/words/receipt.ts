@@ -35,6 +35,7 @@ export interface Done {
   name?: string // Whose it is, with more than one child
   onShelf?: boolean // Their buttons are on a shelf, which has no other side and no bottle.
   too?: string // Somebody who could have had the same
+  left?: string // What was measured at a visit that's deleted, if it stays. It's an entry of its own. Empty if it's deleted too.
 }
 
 const undo: Fix = { act: 'undo', name: 'Undo' }
@@ -148,7 +149,7 @@ function gone({ entry, itemName, name }: Done, local: Local): string {
 }
 
 export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.entry.at): ReceiptSay {
-  if (one.removed) return { title: gone(one, local), small: isOfDay(one.entry) ? 'Baby book' : one.entry.kind === 'heart' && one.to ? `${one.to} can’t see it anymore` : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
+  if (one.removed) return { title: gone(one, local), small: one.left ? `Measurements still saved: ${one.left.split(', ').map(tied).join(', ')}` : one.left === '' ? 'Measurements deleted too' : isOfDay(one.entry) ? 'Baby book' : one.entry.kind === 'heart' && one.to ? `${one.to} can’t see it anymore` : clockTime(one.entry.at, local), fixes: [{ act: 'putBack', name: 'Restore' }] }
   const plain = said(one, local, now)
   const { small } = plain
   const [name, all] = one.name ? [titleOf(one.entry, one.name, plain.title), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]

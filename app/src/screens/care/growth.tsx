@@ -100,7 +100,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
       <Sizes typed={typed} onType={setTyped} />
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={setWhere} none={() => setWhere(undefined)} />
       <OnDay at={at} onChange={setAt} birth={!hasBirth} />
-      {(where === 'visit' || percentile) && <Field name={words.percentile(percentileOf(read ?? {}))} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
+      {(where === 'visit' || percentile) && <Field name={words.percentile(percentileOf(read ?? {}))} value={percentile} hint={words.percentileHint} most={80} onType={setPercentile} onSave={setPercentile} />}
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
     </Sheet>
   )

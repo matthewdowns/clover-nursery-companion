@@ -57,10 +57,14 @@ function New() {
     for (const { of, one, sizes, measured, next } of full.sort((a, b) => Number(a.of === number) - Number(b.of === number))) {
       const its = { ...childIn(of), ...(one.at === undefined ? {} : { at: one.at }) }
       const d = Object.fromEntries(Object.entries({ said: one.said.trim(), with: one.who.trim(), next: next && noon(next) }).filter(([, value]) => value))
-      const visit = await keep('other', clover.log({ kind: 'visit', ...its, d }))
-      // The numbers go in an entry of their own, so they're on the graph too.
+      const visit = clover.log({ kind: 'visit', ...its, d })
+      // The numbers go in an entry of their own, so they're on the graph too. Undo takes back both.
       const percentile = one.percentile.trim()
-      if (visit.ok && measured) await clover.log({ kind: 'growth', ...its, d: { ...sizes, where: 'visit', visit: visit.id, ...(percentile ? { percentile } : {}) } })
+      const numbers = measured
+        ? visit.then((done) => (done.ok ? clover.log({ kind: 'growth', ...its, d: { ...sizes, where: 'visit', visit: done.id, ...(percentile ? { percentile } : {}) } }) : done))
+        : undefined
+      await keep('other', visit, undefined, numbers)
+      await numbers
     }
   }
 
@@ -75,7 +79,7 @@ function New() {
       <Fields key={number} is={{ ...is, next }} put={put}>
         <Sizes typed={is.typed} onType={(typed) => put({ typed })} />
         <fieldset disabled={!measured}>
-          <Field name={words.percentile(measured ? percentileOf(sizes!) : 'weight')} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} hint={measured ? undefined : words.weightFirst} />
+          <Field name={words.percentile(measured ? percentileOf(sizes!) : 'weight')} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
         </fieldset>
       </Fields>
     </Sheet>
@@ -98,7 +102,8 @@ function Change({ old }: { old: Entry<'visit'> }) {
       <Fields is={is} put={(part) => setIs((was) => ({ ...was, ...part }))}>
         {theirs && <Group title={words.sizes}><Row name={words.sizesLine(theirs.d, local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group>}
       </Fields>
-      <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.removeVisit}{theirs && <small>{words.itsSizes}</small>}</button>
+      <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{theirs ? <>{words.visitOnly}<small>{words.itsSizes}</small></> : words.removeVisit}</button>
+      {theirs && <button class="quiet" onClick={() => { void takeAway(old, clover.remove(theirs.id)); shut() }}>{words.visitAndSizes}<small>{words.sizesLine(theirs.d, local.value)}</small></button>}
     </Sheet>
   )
 }
@@ -112,7 +117,7 @@ function Fields({ is, put, children: before }: { is: Written; put: (part: Partia
       <Field name={words.whatTheySaid} most={2000} long {...field('said')} />
       <Field name={words.nextVisit} type="date" {...field('next')} />
       <Field name={words.whoYouSaw} most={80} {...field('who')} />
-      <OnDay at={is.at} onChange={(at) => put({ at })} />
+      <OnDay title={words.visitDay} at={is.at} onChange={(at) => put({ at })} />
     </>
   )
 }

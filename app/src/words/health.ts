@@ -12,7 +12,7 @@ type Country = string | null // As the family has it, and null until they've sai
 
 export interface Source {
   country: string // Two letters. Empty when it's for every country.
-  by: string // As it reads after "From"
+  by: string
   page: string
   url: string
   checked: string // YYYY-MM-DD
@@ -156,7 +156,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
       return told(`${reading('100.4', '38')} or higher: call the doctor right away, day or night.`, [us.feverBaby, us.fever, us.newborn], [
         under('right away'),
         `Also call the doctor right away for a reading under ${reading('96.8', '36')} that doesn’t go up with warming.`,
-        `Don’t give fever medicine before a doctor has seen ${baby}.`,
+        feverFirst(baby),
         `If how ${baby} looks or acts isn’t normal, call now, whatever the reading.`,
       ])
     }
@@ -175,7 +175,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
       return told(`${reading('100.4', '38')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
         `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
         `In the 2 days after the MenB vaccine, a high temperature is common. For ${reading('100.4', '38')} or higher then, ask for an urgent GP appointment or call 111.`,
-        'No paracetamol under 2 months, and no ibuprofen under 3 months, unless a doctor or nurse has told you to.',
+        feverFirstUk,
         instinct,
       ], calls)
     }
@@ -244,6 +244,17 @@ export const newbornSigns = (country: Country, months: number): readonly Told[] 
   ]
 
 // ---- Medicine ----
+
+// The temperature card has it at this age. Beside medicines it's always there, whatever was typed.
+const feverFirst = (baby: string) => `Don’t give fever medicine before a doctor has seen ${baby}.`
+const feverFirstUk = 'No paracetamol under 2 months, and no ibuprofen under 3 months, unless a doctor or nurse has told you to.'
+export const feverTitle = 'Fever medicine under 3 months'
+export function feverMedicine(country: Country, months: number, name: string): Told | undefined {
+  if (months >= 3) return undefined
+  if (country === 'US') return told('', [us.fever], [feverFirst(who(name))])
+  if (country === 'GB') return told('', [uk.fever], [feverFirstUk])
+  return undefined
+}
 
 export const medicineTrouble = 'Gave too much, or the wrong medicine?'
 
@@ -455,7 +466,10 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
 
 // ---- Where it's from ----
 
-export const saidBy = (from: readonly Source[]) => `From ${[...new Set(from.map((one) => one.by))].join(' and ')}`
+export function saidBy(from: readonly Source[]): string {
+  const all = [...new Set(from.map((one) => one.by.replace(/^the /, '')))]
+  return `${all.length > 1 ? 'Sources' : 'Source'}: ${all.join(' and ')}`
+}
 export const checkedOn = (checked: string, local: Local) => `Checked on ${fullDate(Date.parse(`${checked}T12:00Z`) / 1000, local)}`
 
 // After a year a card says so itself.

@@ -9,7 +9,8 @@ import { fullAge, long, shortDate } from '../../words/time.ts'
 import { countDays, dosesOf, ways, type Counted } from './sums.ts'
 
 export interface Fact {
-  id: string // The entry it opens
+  ids: string[] // The entries it stands for, the latest first
+  title: string // Of the page that has all of them
   what: string
   when: string
 }
@@ -37,7 +38,7 @@ export const dayOfVisit = ({ at }: Entry<'visit'>) => {
 }
 const counts = () => countDays(log.value, now.value, clover.zone.value, clover.dayStart.value, [3, 7])
 // The entries behind one of the footnotes
-export const those = (key: string) => (words.footnotes(counts().notes, local.value).find((one) => one.key === key)?.ids ?? []).flatMap((id) => clover.entries.value.get(id)?.entry ?? [])
+export const those = (key: string) => words.footnotes(counts().notes, local.value).find((one) => one.key === key)?.ids ?? []
 
 // Every day with crying in it, the latest first: how long in all, and when
 function cryingSince(from: number): Fact[] {
@@ -49,11 +50,19 @@ function cryingSince(from: number): Fact[] {
     days.set(day, [...(days.get(day) ?? []), one as Entry])
   }
   return [...days].sort(([a], [b]) => b - a).map(([day, all]) => ({
-    id: all[0]!.id,
+    ids: all.map((one) => one.id),
+    title: words.cryingOn(day, local.value),
     what: long(all.reduce((sum, one) => sum + minutesOf(one, now.value), 0)), // As in Days
     when: words.cried(day, all.map((one) => [one.at, one.end!] as const).sort(([a], [b]) => a - b), local.value),
   }))
 }
+
+const dosesSince = (from: number): Fact[] =>
+  dosesOf(mine('medicine', from), from, (one) => [upper(titleInside(one)), amountOf(one), one.d.reason?.trim()].filter(Boolean).join(', '))
+    .map(({ what, ids, times }) => ({ ids, title: what, what, when: words.givenTimes(times, local.value) }))
+
+// Those that can stand for several entries. No two have the same title.
+export const rowsSince = (from: number) => [...cryingSince(from), ...dosesSince(from)]
 
 export function factsSince(from: number): Facts {
   const { born = null, due = null } = child.value ?? {}
@@ -68,10 +77,9 @@ export function factsSince(from: number): Facts {
     counted: [...(lately ? [lately] : []), ...counted.filter((one, i) => one.days && (!i || wide))],
     footnotes: words.footnotes(notes, local.value),
     crying: cryingSince(from),
-    medicines: dosesOf(mine('medicine', from), from, (one) => [upper(titleInside(one)), amountOf(one), one.d.reason?.trim()].filter(Boolean).join(', '))
-      .map(({ what, ids, times }) => ({ id: ids[0]!, what, when: words.givenTimes(times, local.value) })),
-    temperatures: mine('temperature', from).filter((one) => one.d.value !== undefined).map((one) => ({ id: one.id, what: details(one, now.value, local.value), when: words.dayAndTime(one.at, local.value) })),
-    sizes: mine('growth', from).map((one) => ({ id: one.id, what: words.sizesLine(one.d, local.value), when: shortDate(one.at, local.value) })).filter((one) => one.what),
+    medicines: dosesSince(from),
+    temperatures: mine('temperature', from).filter((one) => one.d.value !== undefined).map((one) => ({ ids: [one.id], title: '', what: details(one, now.value, local.value), when: words.dayAndTime(one.at, local.value) })),
+    sizes: mine('growth', from).map((one) => ({ ids: [one.id], title: '', what: words.sizesLine(one.d, local.value), when: shortDate(one.at, local.value) })).filter((one) => one.what),
   }
 }
 

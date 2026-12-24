@@ -281,6 +281,33 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByText('Visit on Dec 4', { exact: true }).waitFor()
   }))
 
+  test('Undo of a visit takes back what was measured there too, and Restore brings back both', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const weight = sheet(page).getByRole('button', { name: /^55 lb 0 oz/ })
+    await tap(page, 'Add visit results')
+    for (const digit of ['5', '5']) await tap(page, digit)
+    await tap(page, 'Save visit')
+    await weight.waitFor()
+    await tap(page, 'Undo')
+    await sheet(page).getByText('Measurements deleted too').waitFor()
+    await weight.waitFor({ state: 'detached' })
+    await tap(page, 'Restore')
+    await weight.waitFor()
+    await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
+  }))
+
+  for (const [button, said, weights] of [
+    ['Delete visit only', 'Measurements still saved: 10 lb 13 oz, 22.5 in, head 15.1 in', 1], ['Delete visit and measurements', 'Measurements deleted too', 0],
+  ] as const) test(`${button} does that to an older one, and the receipt says so`, () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const last = sheet(page).getByRole('button', { name: /^Last visit/ })
+    await last.tap()
+    await sheet(page).getByRole('button', { name: new RegExp(`^${button}`) }).tap()
+    await sheet(page).getByText(said).waitFor()
+    assert.equal(await last.count(), 0)
+    assert.equal(await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].filter(({ entry }) => entry.kind === 'growth' && entry.d.visit).length), weights)
+  }))
+
   test('saving today’s visit keeps the appointment that’s still to come, and emptying the field removes it', () => visit(phone, async (page) => {
     await open(page, 'doctor')
     const appointment = sheet(page).getByText('Next visit: Thursday, February 4')
@@ -360,8 +387,8 @@ describe('Days and Family', { concurrency: 4 }, () => {
       const of = (kind: string) => versions.filter((one) => one.kind === kind).slice(-2) as unknown as { child?: number[]; id: string; d: { said?: string; grams?: number; visit?: string } }[]
       return { visits: of('visit'), sizes: of('growth') }
     })
-    const own = saved.visits.map((one) => ({ child: one.child, said: one.d.said, grams: Math.round(saved.sizes.find(({ d }) => d.visit === one.id)!.d.grams!) }))
-    assert.deepEqual(own.sort((a, b) => a.child![0]! - b.child![0]!), [{ child: [1], said: 'Growing well.', grams: 4082 }, { child: [2], said: undefined, grams: 3629 }])
+    const own = saved.visits.map((one) => ({ child: one.child ?? [1], said: one.d.said, grams: Math.round(saved.sizes.find(({ d }) => d.visit === one.id)!.d.grams!) }))
+    assert.deepEqual(own.sort((a, b) => a.child[0]! - b.child[0]!), [{ child: [1], said: 'Growing well.', grams: 4082 }, { child: [2], said: undefined, grams: 3629 }])
   }))
 
   test('a footnote leads to the entries it’s about, and what was put right leaves the list', () => visit(phone, async (page) => {

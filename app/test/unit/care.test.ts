@@ -33,7 +33,7 @@ const ways = ['breast', 'bottle', 'both', 'tube', 'see', undefined] as const
 const lines = (told: health.Told) => [told.lead, ...told.signs ?? [], ...told.lines]
 const cards = (country: string | null): health.Told[] => [
   ...[0, 3, 6, 7].flatMap((months) => (['C', 'F'] as const).map((unit) => health.temperatureCard(country, months, 'Wren', unit))),
-  health.medicineFoot(country, 'Wren'), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
+  health.medicineFoot(country, 'Wren'), ...[health.feverMedicine(country, 2, 'Wren') ?? []].flat(), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
   ...health.emergencySigns(country), ...health.newbornSigns(country, 0),
   health.sleepCard(country), health.earlyWeight(country), health.sleepyFeed(country, 'Wren'), health.feelForWarmth(['Wren']),
 ]
@@ -54,6 +54,23 @@ test('every health text says whose words they are, with a page to read and the d
     }
     if (country !== 'FR' && country !== null) for (const one of cards(country)) assert.ok(one.from.length, one.lead)
   }
+})
+
+test('beside medicines stands what the temperature card says about fever medicine, until they’re 3 months old', () => {
+  const words = (country: string | null, months: number, name = 'Wren') => health.feverMedicine(country, months, name)?.lines.join()
+  assert.deepEqual([words('US', 0), words('US', 2, ''), words('US', 3), words(null, 0), words('FR', 0)], [
+    'Don’t give fever medicine before a doctor has seen Wren.', 'Don’t give fever medicine before a doctor has seen your baby.', undefined, undefined, undefined,
+  ])
+  for (const country of ['US', 'GB']) {
+    const [card, here] = [health.temperatureCard(country, 2, 'Wren', 'F'), health.feverMedicine(country, 2, 'Wren')!]
+    assert.ok(here.from.every((one) => card.from.includes(one)) && here.lines.every((one) => card.lines.includes(one)))
+  }
+})
+
+test('the source of a health text is named as a source', () => {
+  assert.deepEqual([health.medicineFoot('US', '').from, health.diaperCard('GB').from, [...health.medicineFoot('US', '').from, ...health.diaperCard('US').from]].map(health.saidBy), [
+    'Source: Poison Control', 'Source: NHS', 'Sources: Poison Control and American Academy of Pediatrics',
+  ])
 })
 
 test('when to call goes by what there is to do: an ambulance first, and the signs of a newborn up to 12 weeks', () => {
@@ -283,15 +300,28 @@ test('what the numbers can’t say by themselves is said below them', () => {
   assert.deepEqual(notes, { milk: [{ way: 'bottle', carried: [guessed], noAmount: [none] }, { way: 'tube', carried: [], noAmount: [] }], noKind: [unknown, unmarked], joined: [guessed], left: [] })
   assert.equal(counted[0]!.feeds, (24 + 2) / 3)
   assert.deepEqual(said(notes), [
-    '1 bottle was logged without an amount, so the amount of the previous bottle is used', '1 bottle was logged without an amount and isn’t in the total',
+    '2 bottles were logged without an amount. For 1 of them, the amount of the bottle before is used. The other isn’t in the total.',
     '2 diapers weren’t marked wet or dirty',
-    '1 feed started within 30 minutes of the previous feed and counts as part of it',
+    '1 feed started less than 30 minutes after another feed ended. Feeds that close count as one.',
   ])
   // Each of them leads to its entries, so that a tap can add what's missing.
   const each = care.footnotes(notes, us)
-  assert.deepEqual(each.map(({ ids }) => ids), [[guessed], [none], [unknown, unmarked], [guessed]])
+  assert.deepEqual(each.map(({ ids }) => ids), [[guessed, none], [unknown, unmarked], [guessed]])
   assert.ok(each.every(({ key }) => care.isFootnote(key) && care.thoseTitle(key) && care.thoseHint(key)))
-  assert.ok(!['', 'after', 'both', 'feeds', '0000000000000001'].some(care.isFootnote))
+  assert.ok(!['', 'after', 'both', 'feeds', '0000000000000001', '0000000000000001-1797969600'].some(care.isFootnote))
+  const without = (carried: number, noAmount: number) =>
+    said({ ...notes, milk: [{ way: 'bottle', carried: Array<string>(carried).fill('1'), noAmount: Array<string>(noAmount).fill('2') }], noKind: [], joined: [] })
+  assert.deepEqual([[2, 0], [0, 1], [0, 2], [2, 3], [0, 0]].map(([a, b]) => without(a!, b!)[0]), [
+    '2 bottles were logged without an amount, so the amount of the bottle before is used',
+    '1 bottle was logged without an amount, so it isn’t in the total', '2 bottles were logged without an amount, so they aren’t in the total',
+    '5 bottles were logged without an amount. For 2 of them, the amount of the bottle before is used. The other 3 aren’t in the total.', undefined,
+  ])
+})
+
+test('a question that was asked says so in Days, and is itself again when it’s put back', () => {
+  const [open, asked] = ['Is the red skin a diaper rash?', 'Asked the doctor: Is the red skin a diaper rash?']
+  assert.deepEqual([care.askedDoctor(open), care.questionIn(asked), care.questionIn(open)], [asked, open, open])
+  assert.equal(care.askedDoctor(asked), asked) // Marked as a question again, and asked again
 })
 
 test('milk by tube is never called a bottle', () => {
@@ -300,7 +330,7 @@ test('milk by tube is never called a bottle', () => {
   const { counted: [three], notes } = count([...household(10), ...more].sort((a, b) => a.at - b.at))
   assert.deepEqual([three!.bottle, three!.tube], [800, 20])
   assert.deepEqual(said(notes), [
-    '1 tube feed was logged without an amount, so the amount of the previous tube feed is used', '1 tube feed was logged without an amount and isn’t in the total',
+    '2 tube feeds were logged without an amount. For 1 of them, the amount of the tube feed before is used. The other isn’t in the total.',
   ])
 })
 
@@ -313,8 +343,8 @@ test('medicines are written out with their times, and never added up', () => {
 })
 
 test('averages are rounded to what a bottle shows', () => {
-  assert.deepEqual([care.milkBy('tube', uk), care.milkADay(801, uk)], ['By tube, ml', '800'])
-  assert.deepEqual([care.milkBy('bottle', us), care.milkADay(800, us), care.milkADay(100, us)], ['By bottle, oz', '27', '3.5'])
+  assert.deepEqual([care.milkBy('tube', uk), care.milkADay(801, uk)], ['Milk by tube,\u00a0ml', '800'])
+  assert.deepEqual([care.milkBy('bottle', us), care.milkADay(800, us), care.milkADay(100, us)], ['Milk by bottle,\u00a0oz', '27', '3.5'])
   assert.equal(care.tenths(8), '8')
   assert.equal(care.tenths(26 / 3), '8.7')
 })
@@ -334,7 +364,7 @@ test('a graph has the family’s own points and nothing else', () => {
   assert.equal(care.sizesLine(visit[0]!.d as never, us).replaceAll('\u00a0', ' '), '10 lb 13 oz (38th percentile), length 22.5 in, head 15.1 in')
   const named = (percentile: string) => care.sizesLine({ grams: 4905, percentile }, us).replaceAll('\u00a0', ' ')
   assert.deepEqual(['38', '22', '3', '11', '50th percentile', 'between 25 and 50'].map(named).map((one) => one.slice(13, -1)), ['38th percentile', '22nd percentile', '3rd percentile', '11th percentile', '50th percentile', 'percentile between 25 and 50'])
-  assert.equal(care.itsSizes, 'The weight and length stay in “For the doctor”, under “Growth”')
+  assert.equal(care.itsSizes, 'The measurements stay in “For the doctor”, under “Growth”')
   assert.deepEqual([[], ['Lark'], ['Wren', 'Lark']].map(care.saveVisit), ['Save visit', 'Save visit for Lark', 'Save visits for Wren and Lark'])
   assert.deepEqual([false, true].map((before) => care.noneSinceVisit(now, before, us)), [
     'No medicine or temperature logged since the visit on Dec 22', 'No medicine or temperature logged since the visit on Dec 22. “7 days ago” shows earlier entries.',

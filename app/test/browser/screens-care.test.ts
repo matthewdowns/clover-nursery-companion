@@ -45,7 +45,7 @@ describe('Health', { concurrency: 4 }, () => {
     const one = all.filter({ hasText: words })
     const is = async (asked: boolean) => assert.equal(await one.getAttribute('aria-checked'), String(asked))
     await sheet(page).getByRole('heading', { name: 'Questions to ask' }).waitFor()
-    await sheet(page).getByText('Tap a question once you’ve asked it.').waitFor()
+    await sheet(page).getByText('After you’ve asked the doctor a question, tap it to cross it out.').waitFor()
     const before = await all.count()
     await is(false)
     await one.tap()
@@ -55,17 +55,38 @@ describe('Health', { concurrency: 4 }, () => {
     await one.getByText('Asked.').waitFor({ state: 'detached' })
     await is(false)
 
-    // Closing the page takes it off the list, and it's still a note in Days.
+    // Closing the page takes it off the list. Days still has it, and says that it was asked.
     await one.tap()
     await one.getByText('Asked.').waitFor()
     await go(page, 'days')
     await go(page, 'doctor')
     assert.deepEqual([await all.count(), await one.count()], [before - 1, 0])
-    const id = await page.evaluate((words) => [...(window.demo as Demo).clover.entries.value.values()].find((each) => each.entry.note === words)!.entry.id, words)
+    await go(page, 'days')
+    await page.waitForTimeout(400)
+    await page.getByRole('button', { name: 'Search' }).first().tap()
+    await sheet(page).getByRole('button', { name: `Asked the doctor: ${words}` }).waitFor()
+    const id = await page.evaluate((words) => [...(window.demo as Demo).clover.entries.value.values()].find((each) => each.entry.note?.endsWith(words))!.entry.id, words)
     await go(page, `entry/${id}`)
     await sheet(page).getByRole('button', { name: 'Question for the doctor' }).tap()
     await go(page, 'doctor')
     await is(false)
+    assert.equal(await one.innerText(), words) // As it was before it was asked
+  }))
+
+  test('a row that stands for several doses opens all of them, each with its day', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const row = sheet(page).getByRole('button', { name: /^Vitamin D, 400 IU/ })
+    assert.match(await row.innerText(), /14 times, Dec 9 to Dec 22/)
+    await row.tap()
+    await sheet(page).getByRole('heading', { name: 'Vitamin D, 400 IU' }).waitFor()
+    const doses = sheet(page).locator('.rows').getByRole('button')
+    assert.equal(await doses.count(), 14)
+    // The rest of them stay when the one that the page was opened with is deleted.
+    await doses.first().tap()
+    await sheet(page).getByRole('button', { name: 'Delete' }).tap()
+    await sheet(page).getByRole('heading', { name: 'Vitamin D, 400 IU' }).waitFor()
+    await page.waitForTimeout(500)
+    assert.equal(await doses.count(), 13)
   }))
 
   // Clover never names the first child, and what came without a name stood on every child's page.

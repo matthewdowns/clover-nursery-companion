@@ -14,7 +14,7 @@ import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
 import { saveWords } from '../../words/days.ts'
 import { amountOf, lower } from '../../words/entries.ts'
-import { medicineFoot, medicineTrouble } from '../../words/health.ts'
+import { cardMonths, feverMedicine, feverTitle, medicineFoot, medicineTrouble } from '../../words/health.ts'
 import { clockTime, lengthPieces, since } from '../../words/time.ts'
 import { whoOf } from '../days/day.ts'
 import { other } from '../today/acts.ts'
@@ -114,6 +114,8 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
     requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }))
   }
 
+  const young = feverMedicine(family.value.country, cardMonths(childOf(old), now.value, local.value), nameWith(old))
+
   const save = () => {
     if (!form) return
     const name = form.name.trim()
@@ -176,6 +178,7 @@ function Doses({ number, old }: { number: number; old: Dose | undefined }) {
           {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
         </div>
       )}
+      {young && <HealthCard title={feverTitle} told={young} />}
       <HealthCard title={medicineTrouble} told={medicineFoot(family.value.country, nameWith(old))} doctor={!family.value.country} />
     </Sheet>
   )
