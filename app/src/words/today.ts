@@ -224,6 +224,7 @@ export const who = (child: Child | undefined, now: number, local: Local): Corner
 
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
 
+export const flowersOn = 'flowers on'
 // Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
 export function room(heard: Now | null, now: number, local: Local, atNight = false): Corner | undefined {
   if (!heard?.room) return undefined

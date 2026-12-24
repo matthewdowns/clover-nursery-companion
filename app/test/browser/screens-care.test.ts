@@ -67,4 +67,14 @@ describe('Health', { concurrency: 4 }, () => {
     await sheet(page).getByText('Up to 78.7 in').waitFor()
     assert.ok(await sheet(page).getByRole('button', { name: 'Save' }).isDisabled())
   }))
+
+  test('beside a reaction to food stands the doctor’s number too, whatever is typed', () => visit(phone, async (page) => {
+    await open(page, '')
+    const id = await page.evaluate(() => {
+      const { ash, clover } = window.demo as Demo
+      return ash.log({ kind: 'solids', at: clover.now() - 60, d: { foods: 'Pear', reaction: 'Red cheeks' } })
+    })
+    await go(page, `entry/${id}`)
+    for (const name of [/^Call 911/, /^Call our doctor/]) await sheet(page).getByRole('link', { name }).waitFor()
+  }))
 })

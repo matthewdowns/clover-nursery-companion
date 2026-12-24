@@ -18,6 +18,7 @@ interface Told {
   day: string
   shown: string[] // That day
   named?: number // The last morning it said who had been up alone
+  sleepy?: { id: string; feed: string } // The feed of that night in which it said where not to fall asleep
 }
 const told = signal<Told>(recall<Told>('clover.told') ?? { gone: [], day: '', shown: [] })
 const remember = (next: Partial<Told>) => {
@@ -40,8 +41,9 @@ const news = computed((): News | undefined => {
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
     zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total,
   })
-  const { gone, day, shown, named } = told.value
-  const one = noteOf(all, gone, day === today.value ? shown : [], night.value)
+  const { gone, day, shown, named, sleepy } = told.value
+  const again = (one: News) => one.is === 'sleepy' && one.id === sleepy?.id && one.feed !== sleepy.feed
+  const one = noteOf(all.filter((it) => !again(it)), gone, day === today.value ? shown : [], night.value)
   return one?.is === 'slept' && !namesOne(one, named) ? { ...one, by: undefined } : one
 })
 
@@ -97,6 +99,7 @@ export function rememberNotes() {
       const before = day === today.value ? shown : []
       if (isCounted(one) && !before.includes(one.id)) remember({ day: today.value, shown: [...before, one.id] })
       if (one.is === 'slept' && one.by) remember({ named: one.to })
+      if (one.is === 'sleepy' && told.peek().sleepy?.feed !== one.feed) remember({ sleepy: { id: one.id, feed: one.feed } })
     })
     if (one.is === 'slept') void askRoom(one)
   })

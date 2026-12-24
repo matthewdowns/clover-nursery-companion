@@ -21,6 +21,7 @@
 [data-size=large] .tile h2 { font-size: min(calc(13 * var(--px)), 15cqw); }
 [data-size=large] .tabs button { font-size: min(calc(13 * var(--px)), 22px); line-height: 1.15; }
 [data-size=large] .today header { font-size: min(calc(17 * var(--px)), 25px); line-height: 1.3; }
+@media (max-height: 500px) { [data-size=large] .today header .flower { display: none; } } /* Beside the buttons, the words need all the room. */
 
 /* What goes with it has two lines, also when it says less, so that the buttons below stay where they are. */
 [data-size=large] .words p:last-of-type { min-height: 2lh; }
@@ -42,7 +43,6 @@
 [data-look=bloom] .plain :is(.detail:empty, .twice) { display: none; }
 [data-size=large][data-look=bloom] .plain .picture { padding-bottom: 8px; } /* A receipt can reach up so far without hiding a word. */
 @media (min-height: 701px) { [data-size=large][data-look=bloom] .plain .picture { padding-bottom: 28px; } }
-@media (min-height: 780px) { [data-size=large][data-look=bloom] .plain .picture { padding-bottom: 188px; } } /* For the flower. On a short screen the buttons need the room more. */
 [data-look=bloom] .plain .words .big { width: auto; align-items: baseline; gap: 0 .3em; font-size: min(calc(20 * var(--px)), 9.6cqw); line-height: 1.1; }
 [data-look=bloom] .plain .words .big b { font-size: min(calc(56 * var(--px)), 17cqw); line-height: 1.1; white-space: nowrap; }
 [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), 11.5cqw); }

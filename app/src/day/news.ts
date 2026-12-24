@@ -6,7 +6,7 @@ import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
   | { is: 'turn'; turn: Entry<'turn'> }
-  | { is: 'sleepy' } // In a feed of yours at night, and where to fall asleep matters
+  | { is: 'sleepy'; feed: string } // In a feed of yours at night, and where to fall asleep matters
   | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
   | { is: 'away'; entries: Entry[]; from: number }
@@ -91,9 +91,11 @@ const turn: Rule = ({ entries, me, now }) => {
   return takenAt && now - takenAt < 2 * HOUR ? { is: 'taken', id: `taken:${one.id}`, turn: one } : undefined
 }
 
-// Once a night. A night is counted by the noon before it.
-const sleepy: Rule = ({ entries, me, now, zone }) =>
-  entries.some((one) => one.kind === 'breast' && one.running && one.by === me) ? { is: 'sleepy', id: `sleepy:${dayNumber(now - DAY / 2, zone)}` } : undefined
+// In one feed a night. A night is counted by the noon before it.
+const sleepy: Rule = ({ entries, me, now, zone }) => {
+  const feed = entries.find((one) => one.kind === 'breast' && one.running && one.by === me)
+  return feed && { is: 'sleepy', id: `sleepy:${dayNumber(now - DAY / 2, zone)}`, feed: feed.id }
+}
 
 // Today's own sentence is about the last feed, and says who gave it.
 const saidAbove = (entries: readonly Entry[]) => entries.find((one) => isFeed(one.kind))

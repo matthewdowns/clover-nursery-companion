@@ -36,12 +36,12 @@
 [data-look=hills] .care { --since: 40; --since-first: 54; }
 [data-look=bloom] .care { --since: 30; --since-first: 42; }
 [data-look=blocks] .care { --since: 38; --since-first: 54; }
-/* In Blocks these two are mint sheets, as a diaper's page is, with what the doctors say on cream. */
+/* In Blocks these two are mint sheets, as a diaper's page is. On a sheet with a colour, what the doctors say is on cream. */
 [data-look=blocks]:not([data-time=night]) .care:is(.medicine, .temperature) {
   --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); --sheet-soft: color-mix(in srgb, var(--diapers-ink) 88%, var(--diapers)); --line: color-mix(in srgb, var(--diapers-ink) 13%, var(--diapers));
   --chief: var(--diapers-ink); --chief-ink: var(--diapers); --focus: var(--diapers-ink);
 }
-[data-look=blocks]:not([data-time=night]) .care:is(.medicine, .temperature) .health {
+[data-look=blocks]:not([data-time=night]) .sheet:not(.expect, .sleepy) .health {
   --sheet-ink: var(--air-ink); --line: color-mix(in srgb, var(--air-ink) 9%, var(--air)); background: var(--air); color: var(--air-ink);
 }
 :is([data-look=bloom], [data-look=blocks]) .care .given { --little: .52em; --little-space: 0; }

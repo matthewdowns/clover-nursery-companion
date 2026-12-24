@@ -11,7 +11,7 @@ import { nameFor } from '../../words/children.ts'
 import { feedThem, keyInFull, shortPieces, tight } from '../../words/shelf.ts'
 import type { Piece } from '../../words/time.ts'
 import { entryAt, feedToTell, keys, mainName, type Tile } from '../../words/today.ts'
-import { aTime, Digits, kindOf, short, Words } from './blocks.tsx'
+import { aTime, Digits, kindOf, markAt, short, Words } from './blocks.tsx'
 import { Over } from './corners.tsx'
 import { belowOf, feedsOf, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
@@ -44,7 +44,7 @@ function Band({ one }: { one: Child }) {
     <section class={`band ${inView ? 'inview' : ''}`} aria-label={name}>
       <div class="byname">
         <h1><button class="turn" aria-pressed={inView} onClick={() => turnTo(number)}>{name}</button></h1>
-        <LookBack number={number} hours={(dx) => (-dx / wide()) * furthest} near={(x) => today.value - Math.min(1, Math.max(0, 1 - x / wide())) * furthest}>
+        <LookBack number={number} hours={(dx) => (-dx / wide()) * furthest} near={(x) => markAt(drawingOf(number), x, wide())}>
           <div class="ago" ref={strip}><Strip day={drawingOf(number)} from={shown - furthest} to={shown} until={shown} mark={at} /></div>
         </LookBack>
       </div>

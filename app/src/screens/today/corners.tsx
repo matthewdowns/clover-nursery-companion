@@ -1,21 +1,28 @@
 // Who this is about, the room, and whatever else Today says. Each opens its sheet.
+import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, clover, local, night, now, said, say } from '../../state.ts'
+import { baby, back, clover, flowers, lit, local, night, now, said, say } from '../../state.ts'
+import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
 import { when } from '../../words/time.ts'
 import { afterName } from '../../words/shelf.ts'
-import { room, type Corner } from '../../words/today.ts'
+import { flowersOn, room, type Corner } from '../../words/today.ts'
 import { inPicture } from './picture.tsx'
 
-const Words = ({ bold, rest }: Corner) => <>{bold && <b>{bold}</b>} <span>{rest}</span></>
+const Words = ({ bold, rest, sign }: Corner & { sign?: ComponentChildren }) => <>{(bold || sign) && <b>{sign}{bold}</b>} <span>{rest}</span></>
 
 export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><Words {...baby.value} /></button>
 // Stuffy air can wait until the morning.
 const air = said(() => room(clover.state.value.now, now.value, local.value, night.value))
-export const Room = () => air.value && <button class="room" aria-haspopup="dialog" onClick={() => open('room')}><Words {...air.value} /></button>
+// The flower has its place there as long as there are any on the wall, so nothing moves as they go on.
+export const Room = () => air.value && (
+  <button class={lit.value ? 'room lit' : 'room'} aria-haspopup="dialog" onClick={() => open('room')}>
+    <Words {...air.value} sign={!!flowers.value.length && <Flower shape="round" />} />{lit.value && <span class="unseen">, {flowersOn}</span>}
+  </button>
+)
 export const Corners = () => <header><Baby /><Room /></header>
 
 // "Fed", or "Wren fed" over the shelves
