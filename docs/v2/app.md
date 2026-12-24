@@ -214,17 +214,16 @@ One place between the picture and the buttons, for one thing at a time. The firs
 8. **A note,** opened with a tap.
 9. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
 
-There are at most three notes in a day, and those about a handoff or a new phone come on top of them. The first match wins:
+There are at most three notes in a day. Those about a handoff or a new phone and pinned notes come on top of them. The first match wins:
 
 | Note | When |
 | --- | --- |
 | "Ash handed off to you" | Until someone accepts, for up to a day |
 | "Ash accepted the handoff" | For 2 hours |
 | "New phone added for Ash" | When a parent's phone has joined and this phone didn't approve it, until it's opened. It opens *People and phones* |
-| The words of a note that the other parent pinned | Since this phone was last open |
+| The words of a note that was just pinned | From the other parent, since this phone was last open. Whoever pinned it sees it for 10 minutes |
 | "Last night: 2 feeds and 1 diaper" | [After quiet hours](#signature-moments) |
 | "Ash logged 2 feeds and 1 diaper" | After 3 hours or more away |
-| The words of any pinned note | Once a day, until it's no longer pinned |
 | "Add past entries" | Back after 3 hours or more of the day in which nobody logged anything |
 | "Clover box storage is 81% full" | From 80 %, and again with every 5 % |
 | "Letter from Ash", "Letter to Wren is ready to open" | When it opens |
@@ -232,8 +231,9 @@ There are at most three notes in a day, and those about a handoff or a new phone
 | "Wren is 3 months old today" | [On that day](#signature-moments). It opens the Book |
 | "Day 4: what to expect" | Days 0 to 13 |
 | "6 months ago: first laugh" | On this day: a milestone, the drawing of a day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
+| The words of a pinned note, or "2 pinned notes" and the words of both | Always, until it's unpinned on its own page. Several open a list |
 
-A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who accepted it, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash logged a wet diaper at 12:40 am".
+With a pinned note, the others have their turn once: until the phone is put away, or for 10 minutes on one that never is. A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who accepted it, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, one line about what the other parent logged since this phone was last open ("Ash logged a wet diaper at 12:40 am"), and pinned notes.
 
 ### States
 

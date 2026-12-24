@@ -139,7 +139,7 @@
 [data-size=large] .across .fed .digits p { left: 0; right: auto; }
 [data-size=large] .across .fed .detail { padding: 0 0 8px; }
 [data-size=large] .factual { min-height: 56px; }
-[data-size=large][data-look=blocks] .shelved .slot { --slot: calc(116px + 37 * var(--px)); } /* With "Also Lark", a receipt has two rows of buttons. */
+[data-size=large][data-look=blocks] .shelved .slot { --slot: calc(88px + 38 * var(--px)); }
 
 /* On its side, a phone has them beside each other. */
 @media (max-height: 500px) and (min-width: 540px) {

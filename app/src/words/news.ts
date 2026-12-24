@@ -52,7 +52,17 @@ const spanWords = (months: number) => `${months % 12 ? many(months, 'month') : m
 export interface NewsWords {
   words: string
   open?: string // The sheet behind it
+  pin?: boolean // Somebody pinned it.
   book?: boolean // It's in the Book.
+}
+
+export const pinned = { title: 'Pinned to Today', none: 'No pinned notes' }
+// "Note from Ash, Dec 13". Whose it is comes with more than one child. Without `now`, the day isn't said.
+export function noteFrom(one: Entry<'note'>, { nameOf, me, whose = () => '', now, local }: Pick<Told, 'nameOf' | 'me' | 'whose' | 'local'> & { now?: number }): string {
+  const from = one.by === me ? '' : nameOf(one.by)
+  const then = dayAt(one.at, local.zone, 0).date
+  const day = now === undefined || then === dayAt(now, local.zone, 0).date ? '' : `, ${monthAndDay(then, local, 'short')}`
+  return `${forOne(from ? `Note from ${from}` : 'Your note', whose(one))}${day}`
 }
 
 export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, whose = () => '', both, now, local, country }: Told): NewsWords {
@@ -77,11 +87,10 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
     }
     case 'out': return { words: `Add past entries ${since(news.from)}`, open: 'catchup' }
     case 'filling': return { words: `Clover box storage is ${Math.floor(news.filled * 100)}% full`, open: 'data' }
-    case 'pinned': {
-      const from = news.note.by === me ? '' : nameOf(news.note.by)
-      const then = dayAt(news.note.at, local.zone, 0).date
-      const day = then === dayAt(now, local.zone, 0).date ? '' : `, ${monthAndDay(then, local, 'short')}`
-      return { words: `${from ? `Note from ${from}` : 'Pinned note'}${day}: “${news.note.note ?? ''}”`, open: `entry/${news.note.id}` }
+    case 'written': case 'pinned': {
+      const [one, ...more] = news.notes
+      if (more.length) return { pin: true, words: `${news.notes.length} pinned notes: ${news.notes.map(({ note }) => `“${note}”`).join(', ')}`, open: 'pinned' }
+      return { pin: true, words: `${noteFrom(one!, { nameOf, me, whose, now, local })}: “${one!.note}”`, open: `entry/${one!.id}` }
     }
     case 'picture': return { words: pictureWords[news.look as LookName].note }
     case 'letter': return { words: news.toYou ? `New letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is ready to open`, open: `letter/${news.letter.id}` }

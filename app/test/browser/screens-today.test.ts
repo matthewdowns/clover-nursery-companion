@@ -157,3 +157,30 @@ test('a save buzzes by day, and never at night', { timeout: 60_000 * patience },
     assert.deepEqual(await page.evaluate(() => (window as unknown as { felt: number[] }).felt), buzzes, at)
   }
 }))
+
+test('a pinned note stays on Today until it is unpinned', { timeout: 90_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+  page.setDefaultTimeout(9000 * patience)
+  await page.goto(`${demo}?at=2026-12-22T14:20&state=usual`)
+  const [slot, top] = [page.locator('.page.today .slot'), page.getByRole('dialog').last()]
+  await slot.getByText('Ash sent you a heart').waitFor()
+  // Whoever pins one sees it there, whatever else there was to say.
+  await page.evaluate(() => { location.hash = '#/note' })
+  await top.getByRole('textbox').fill('Use the bottle in the door')
+  await top.getByRole('button', { name: 'Pin to Today' }).click()
+  await top.getByRole('button', { name: 'Save note' }).click()
+  await slot.getByText('Note pinned to Today').waitFor()
+  await slot.getByText('Your note: “Use the bottle in the door”').waitFor({ timeout: 15_000 * patience })
+  // The heart has its turn, once. Then the pinned ones are back, also after they were opened.
+  await page.evaluate(() => (window.demo as unknown as Demo).move(660))
+  await slot.getByText('Ash sent you a heart').waitFor()
+  await page.evaluate(putAway, 4)
+  const both = slot.getByRole('button', { name: '2 pinned notes: “Use the bottle in the door”, “Spare clothes are in the second drawer now.”' })
+  await both.click()
+  await top.getByRole('button', { name: /Spare clothes/ }).click()
+  await top.getByRole('button', { name: 'Pinned to Today' }).click()
+  await top.getByRole('button', { name: 'Close' }).click()
+  await top.getByRole('button', { name: /Use the bottle/ }).waitFor()
+  assert.equal(await top.getByRole('button', { name: /Spare clothes/ }).count(), 0)
+  await top.getByRole('button', { name: 'Close' }).click()
+  await slot.getByRole('button', { name: 'Your note: “Use the bottle in the door”' }).waitFor()
+}))
