@@ -95,8 +95,9 @@ interface FieldProps {
   note?: ComponentChildren
   long?: boolean // Several lines
   first?: boolean // It has the focus when the sheet opens, or when it comes into one that's open.
+  whose?: string | undefined // For screen readers, where several have the same name
 }
-export function Field({ name, value, onSave, onType, type = 'text', most = 240, hint, note, long = false, first = false }: FieldProps) {
+export function Field({ name, value, onSave, onType, type = 'text', most = 240, hint, note, long = false, first = false, whose }: FieldProps) {
   const [words, setWords] = useState(value)
   const id = useId()
   const box = useRef<HTMLTextAreaElement & HTMLInputElement>(null)
@@ -131,7 +132,7 @@ export function Field({ name, value, onSave, onType, type = 'text', most = 240, 
   const few = most < 40 ? 5 : 20 // From how many on it's worth saying
   return (
     <div class="field">
-      <label for={id}>{name}</label>
+      <label for={id}>{whose && <span class="unseen">{whose}: </span>}{name}</label>
       {long
         ? <textarea rows={3} {...shared} />
         : <input type={type as 'text'} enterKeyHint="done" autoComplete="off" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} {...shared} />}

@@ -12,6 +12,7 @@ import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { pickLook } from '../../ui/looks.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { Strip } from '../../ui/strip.tsx'
+import { howLook } from '../../words/join.ts'
 import { lookWords } from '../../words/looks.ts'
 
 const [morning, evening] = [6.4, 17.35]
@@ -139,7 +140,7 @@ export function LookChooser({ near }: { near?: (look: LookName) => void }) {
     }, 140)
   }
   return (
-    <div class="looks" ref={box} onScroll={scrolled} role="radiogroup">
+    <div class="looks" ref={box} onScroll={scrolled} role="radiogroup" aria-label={howLook}>
       {looks.map((one) => {
         const Picture = pictures[one]
         return (

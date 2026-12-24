@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { utcOf } from '../../core/index.ts'
 import { child, local, look, now } from '../../state.ts'
 import type { LookName } from '../../ui/choices.ts'
-import { atHome, atVisit, bornMark, byAge, graphLabel, readPoint, sizeWords } from '../../words/care.ts'
+import { atHome, atVisit, bornMark, byAge, graphLabel, growth, readPoint, sizeWords } from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
 import { agesOf, scaleOf, type Measure, type Point } from './points.ts'
 
@@ -138,7 +138,7 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
       </svg>
       {onChoose && spots.length > 1 && (
         <input
-          type="range" min={0} max={spots.length - 1} value={spots.indexOf(picked)} aria-label={sizeWords[measure]} aria-valuetext={readPoint(picked, measure, child.value, now.value, local.value)}
+          type="range" min={0} max={spots.length - 1} value={spots.indexOf(picked)} aria-label={`${growth}: ${sizeWords[measure]}`} aria-valuetext={readPoint(picked, measure, child.value, now.value, local.value)}
           onInput={(e) => onChoose(spots[Number(e.currentTarget.value)]!.id)}
         />
       )}

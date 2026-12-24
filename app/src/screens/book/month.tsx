@@ -87,7 +87,7 @@ export function MonthSheet({ id }: { id: string }) {
       )}
       {photos.length > 0 && (
         <div class="shots">
-          {photos.map((one) => <button key={one.id} aria-label={one.d.text || photoWords.alt} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
+          {photos.map((one) => <button key={one.id} aria-label={one.d.text || `${photoWords.alt}, ${on(one.at)}`} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
         </div>
       )}
     </Sheet>

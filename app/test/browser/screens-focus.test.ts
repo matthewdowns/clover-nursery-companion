@@ -1,10 +1,11 @@
-// By keyboard: every button, field and switch is reached and shows that it has the focus, and nobody loses their place.
+// By keyboard and with a screen reader: every button, field and switch is reached, shows that it has the focus and has a name of
+// its own, and nobody loses their place.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
 import { demo, open, screens, tested, times, visit } from './demo.ts'
-import { unseen } from './faults.ts'
+import { unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
 const start = async (page: Page, state: string, at = times.day) => {
@@ -22,14 +23,14 @@ describe('the focus', { concurrency: 3 }, () => {
         for (const address of part.some) {
           await page.evaluate(open, address)
           await page.waitForTimeout(300)
-          for (const one of await unseen(page, known)) wrong.add(`${address || 'today'} (${part.state}): ${one}`)
+          for (const one of [...await unseen(page, known), ...(known ? await unnamed(page) : [])]) wrong.add(`${address || 'today'} (${part.state}): ${one}`)
         }
       }
     })))
     assert.ok(!wrong.size, [...wrong].join('\n'))
   }
   for (const look of tested) {
-    for (const time of ['day', 'night'] as const) test(`shows in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, new Set()))
+    for (const time of ['day', 'night'] as const) test(`shows and tells where it is in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, new Set()))
     test(`is never covered in ${look}, in the largest text and on a phone on its side`, { timeout: 300_000 * patience }, async () => {
       await everywhere({ look, width: 320, height: 568, text: 'largest' }, 'day')
       await everywhere({ look, width: 844, height: 390 }, 'day')

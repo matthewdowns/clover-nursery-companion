@@ -28,7 +28,7 @@ export function How() {
       <List line="how" list={has} blank={blank} name={(one) => one.title} onBlank={setBlank} put={(line, change) => share(line, 'howTo', () => ({ cards: change(now()) }))}>
         {(one, change) => (
           <>
-            <Fitted name={words.about} value={one.title} first={one === blank && !one.title} onSave={(title) => change({ title })} />
+            <Fitted name={words.about} whose={one.title} value={one.title} first={one === blank && !one.title} onSave={(title) => change({ title })} />
             <Field
               name={one.title || words.words} value={one.text} long most={Math.min(1000, one.text.length + left)} hint={words.words}
               first={one === blank && !!one.title} onSave={(text) => change({ text })}

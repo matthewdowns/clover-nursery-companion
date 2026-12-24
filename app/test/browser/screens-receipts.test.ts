@@ -191,7 +191,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
     test(`on a low phone the receipt has the other ways to feed a twin, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 320, height: 568 }, async (page) => {
       await open(page, 'twins')
       assert.equal(await page.getByRole('button', { name: /^Wren: Log .*bottle/ }).count(), 0)
-      await page.getByRole('button', { name: /^Wren: Breastfeed/ }).first().click()
+      await page.getByRole('button', { name: /^Wren: Breastfeed, start/i }).click()
       await says(page, 'Wren: Breastfeed started')
       await page.waitForTimeout(400)
       await receipt(page).getByRole('button', { name: 'Bottle' }).click()

@@ -82,6 +82,7 @@ interface FittedProps {
   type?: 'tel'
   hint?: string
   first?: boolean
+  whose?: string | undefined
   onSave: (value: string) => void
   onType?: (value: string) => void
 }
