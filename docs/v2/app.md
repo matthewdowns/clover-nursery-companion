@@ -162,7 +162,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 
 In Hills and Bloom, from top to bottom:
 
-1. **The header.** Left: "Wren", "11 weeks". It opens Us. Right: "71°", "Fresh". It opens Room. While the real flowers are on, a small lit flower stands beside it, where there's room.
+1. **The header.** Left: "Wren", "11 weeks". It opens Family. Right: "71°", "Fresh". It opens Room. While the real flowers are on, a small lit flower stands beside it, where there's room.
 2. **The picture,** in all the space that's left.
 3. **The sentence,** over the sky in Hills and in the middle of the dial in Bloom.
 4. **The dock,** pinned to the bottom: the slot, the feed button, Diaper and Sleep, the tabs.
@@ -178,10 +178,10 @@ Today doesn't scroll, unless the text is very large. The day's list is one tap a
 | A feed is running | Feeding | **12 min** | Left side |
 | There has been a feed | Fed | **49 min ago** | 2:10 to 2:24 pm, right side |
 | The last one is a day old | Fed | **Mon 12:10 pm** | Left side, 15 min |
-| Nothing yet | | **Whenever you're ready** | |
+| Nothing yet | | **No feeds yet** | |
 
 - A feed counts from its start. The detail has both ends in Hills, and in Blocks how long it took. Bloom's dial has no room for it.
-- With feeds switched off, the sentence is about sleep: "Asleep", **38 min**, "Since 1:05 am".
+- With feeds switched off, the sentence is about sleep: "Asleep", **38 min**, "Since 1:05 am", or "No sleep yet".
 - It never mentions a gap, an average or what comes next.
 
 **Heights of the dock** in Hills and Bloom:
@@ -190,41 +190,58 @@ Today doesn't scroll, unless the text is very large. The day's list is one tap a
 | --- | --- | --- | --- | --- |
 | The slot | 56 px | 56 px | 56 px | 64 px |
 | Feed | 80 px | 66 px | 84 px | 98 px |
-| *Wet*, *Dirty*, *Asleep now* | 56 px | 56 px | 70 px | 70 px |
+| *Wet*, *Dirty*, *Start sleep* | 56 px | 56 px | 70 px | 70 px |
 | The tabs, plus the safe area | 60 px | 50 px | As by day | As by day |
 
 - The diaper and sleep tiles also say how long it has been: "Diaper 28 min ago", "Awake 1 h 2 min".
 - The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller. In Blocks each is at least 56 px high too, and 70 px at night on phones from 640 px.
 - With larger text, the picture gives up its height before any button leaves the screen. At 200 % the page scrolls to the last ones, and those for a feed are still in sight on 390×664.
-- "The hand that holds it", in Settings, swaps the sides of each row.
+- "Hand", in Settings under Look, swaps the sides of each row.
 
 ### The slot
 
 One place between the picture and the buttons, for one thing at a time. The first match wins:
 
-1. **What the last tap led to:** why nothing was logged ("That's still to come."), "Which side?", "Ash logged a wet diaper at 3:42 pm. Same one?", and then [the receipt](#the-receipt) for its first 10 seconds.
-2. **Something is wrong:** an entry that isn't saved, with *Try again* and *Drop it*, "Clover doesn't know the time.", or a phone that no longer belongs to this Clover.
-3. **Someone at the door:** "Jo would like to join." with *Look*.
-4. **Something still runs,** a feed or a pump after an hour, a sleep after 14: "Still feeding? Started 1 h 5 min ago." with *Yes* and *It ended*.
-5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for whatever else the family times, such as a walk. It waits for 20 seconds after anything is saved. If Clover doesn't have that entry yet, the line says "not sent yet".
+1. **What the last tap led to:** why nothing was logged ("This time is in the future."), "Which side?", "Ash also logged a wet diaper at 3:42 pm. Duplicate?" with *Yes* and *No*, and then [the receipt](#the-receipt) for its first 10 seconds.
+2. **Something is wrong:** an entry that isn't saved, with *Try again* and *Discard*, "Clover's clock isn't set." with *Set time*, or a phone that was removed from Clover.
+3. **A phone asks to join:** "Jo wants to join" with *Review*.
+4. **Something still runs,** a feed or a pump after an hour, a sleep after 14: "Still feeding? Started 1 h 5 min ago" with *Yes* and *No*. *No* opens the entry.
+5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for whatever else the family times, such as a walk. It waits for 20 seconds after anything is saved. While Clover is offline and doesn't have that entry yet, the line adds "not synced".
 6. **The receipt,** until the next entry, or until the app has been out of sight for 10 minutes.
-7. **Clover is out of reach:** "Can't reach Clover. This is from 2:14 pm."
-8. **A note,** opened with a tap. At most three in a day, in this order: your turn, a note the other parent has just pinned, while you slept or were away, a pinned note, "Been out? Add the day in one go.", "Clover is 81% full.", a letter that has just opened, a heart, the month's page, First days (until day 14), "Is feeding settled?" in the week after that, On this day, a kind word. Your turn, and "Ash has got it.", come on top of the three.
+7. **Clover is offline:** "Clover is offline. Last updated 2:14 pm."
+8. **A note,** opened with a tap.
 9. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
 
-A note never comes within 10 seconds of a save. At night there are fewer: your turn or who has it, "Feeling sleepy? Not on the couch or armchair." while you breastfeed, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash changed Wren at 12:40 am."
+There are at most three notes in a day, and those about a handoff come on top of them. The first match wins:
+
+| Note | When |
+| --- | --- |
+| "Ash handed off to you" | Until someone accepts, for up to a day |
+| "Ash accepted the handoff" | For 2 hours |
+| The words of a note that the other parent pinned | Since this phone was last open |
+| "Last night: 2 feeds and 1 diaper" | [After quiet hours](#signature-moments) |
+| "Ash logged 2 feeds and 1 diaper" | After 3 hours or more away |
+| The words of any pinned note | Once a day, until it's no longer pinned |
+| "Add past entries" | Back after 3 hours or more of the day in which nobody logged anything |
+| "Clover's storage is 81% full" | From 80 %, and again with every 5 % |
+| "Letter from Ash", "Letter to Wren is open" | When it opens |
+| "Heart from Ash" | For two days |
+| "Wren is 3 months old today" | [On that day](#signature-moments). It opens the Book |
+| "Day 4: what to expect" | Days 0 to 13 |
+| "6 months ago: first laugh" | On this day: a milestone, a saved day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
+
+A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who accepted it, "Tired? Avoid feeding on a couch or armchair." while you breastfeed, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash logged a wet diaper at 12:40 am".
 
 ### States
 
 | State | What it looks like |
 | --- | --- |
-| **Still waiting** | The land before sunrise, a closed bud on the dial, or one block. "Waiting for Wren". The buttons are *Write a letter*, *The room* and *They're here*. No countdown |
-| **They're here** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". Only the day is filled in already, and all the rest can wait |
-| **Empty** | The picture with nothing on it yet, and "Whenever you're ready." The first tap on *Feed* asks how, and remembers |
-| **Days 0 to 13** | A First days note, "Day 4. What to expect.", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
-| **Days 14 to 20** | Said once: "Is feeding settled? You can stop counting whenever you like." |
+| **Not born yet** | The land before sunrise, a closed bud on the dial, or one block. "Due January 4", or "Not born yet" without a date. The buttons are *Write a letter*, *Room* and *Add birth date*. No countdown |
+| **Add birth date** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". Only the day is filled in already. "Time, weight and length are optional." |
+| **Empty** | The picture with nothing on it yet, and "No feeds yet". The first tap on *Feed* asks how, and remembers |
+| **Days 0 to 13** | A note, "Day 4: what to expect", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
 | **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
-| **Back after a long time** | "Lovely to see you." Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
+| **Back after a long time** | Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
 
 ### Missing and old readings
 
@@ -232,12 +249,12 @@ Never show a zero, a dash or a blank in place of a reading.
 
 | `quality` or age | Shows |
 | --- | --- |
-| `good` | "71°", and "Fresh" or "Getting stuffy" |
-| `reduced` | "About 71°", with the reason in Room |
-| `warming` | "Air sensor is waking up" |
+| `good` | "71°", and "Fresh" or "Stuffy" |
+| `reduced` | "About 71°", and Room says that readings may be less accurate |
+| `warming` | "Sensor warming up" |
 | Older than 2 minutes | "71° at 2:14 pm", without "Fresh" |
-| Older than 30 minutes, or `missing` | "No room reading". Room says "Clover can't hear from its air sensor. Everything else works." |
-| Part never fitted | Mentioned only in Settings, Clover itself |
+| Older than 30 minutes, or `missing` | "No room data". Room says "Air sensor not responding" |
+| Part never fitted | Mentioned only in Settings, under Device |
 | No light sensor | Night follows quiet hours alone |
 | No flowers | The light settings hide. Every light moment also happens on screen |
 | Time unknown | The phone gives Clover the time at once, with `POST clock`. Entries until then are marked |
@@ -256,14 +273,14 @@ Night is the same screen with the lights off: black, amber and dim. Every button
 
 ![Hills, Bloom and Blocks at 3:10 in the morning](images/app-night.webp)
 
-**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with the moon or sun button in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open, and night waits until nobody has touched the phone for 10 seconds.
+**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with *Night mode* or *Turn off night mode* in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open, and night waits until nobody has touched the phone for 10 seconds.
 
 - **The page is pure black** and everything on it is amber, or deep red if this phone prefers that.
 - **The picture is a faint outline of itself:** one thin warm line in Hills, petals like embers in Bloom, almost black blocks in Blocks.
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
 - **About 25 words at most** outside the buttons, unless something is wrong.
-- During one's own breast feed, in one feed a night, in the slot: "Feeling sleepy? Not on the couch or armchair." `[REVIEW]` It opens a sheet that says why, with a button to call the other parent. While they have Clover open, *Your turn* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
+- During one's own breast feed, in one feed a night, in the slot: "Tired? Avoid feeding on a couch or armchair." `[REVIEW]` It opens *Safe sleep*, a sheet that says why, with a button to call the other parent. While they have Clover open, *Hand off to Ash* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
 
 The phone's own sleep turns the screen off.
 
