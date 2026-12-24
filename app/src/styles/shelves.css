@@ -26,7 +26,7 @@
 .shelf .byname h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.3px; pointer-events: none; }
 /* How long ago the last feed was stands beside the name. It's as wide as it ever gets, so the length of the name alone says whether it goes below. */
 .shelf .byname p { flex: 1 0 100%; font-size: calc(15 * var(--px)); line-height: calc(18 * var(--px)); letter-spacing: -.15px; color: var(--tile-soft); pointer-events: none; }
-.shelf .byname .fed { flex: 1 0 calc(138 * var(--px)); color: var(--tile-ink); white-space: nowrap; }
+.shelf .byname .fed { flex: 1 1 calc(138 * var(--px)); color: var(--tile-ink); white-space: nowrap; }
 .shelf .byname p > span { position: relative; }
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
