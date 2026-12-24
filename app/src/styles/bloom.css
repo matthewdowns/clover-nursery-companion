@@ -49,7 +49,7 @@
 [data-look=bloom][data-time=night] { --shine: 0; --cast: 0; }
 [data-look=bloom][data-time=night] .receipt { box-shadow: none; }
 [data-look=bloom] .disc { font-weight: 700; font-size: calc(var(--round) * .46); }
-[data-look=bloom][data-time=day] .disc { background-image: radial-gradient(circle at 35% 25%, rgb(255 190 150 / .36), rgb(255 190 150 / 0) 70%); }
+[data-look=bloom][data-time=day] .disc { background-image: radial-gradient(circle at 35% 25%, rgb(255 190 150 / .32), rgb(255 190 150 / 0) 70%); }
 [data-look=bloom] .side { border-radius: 19px; }
 [data-look=bloom] .tile { border-radius: 28px; box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(var(--shine, .9) * .4)); }
 [data-look=bloom] .pair button { border-radius: 22px; }
