@@ -127,15 +127,15 @@ const nhs111: Line = { name: 'Call 111', number: '111', note: 'In Northern Irela
 export function helplines(country: Country): readonly Line[] {
   if (country === 'US') {
     return [
-      { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Free, day and night. Call or text to reach a professional counselor.', from: us.depression },
-      { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Free, day and night, for everyone. Call or text to reach a counselor.', from: us.lifeline },
-      { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Leave a message, or text “Help”. A volunteer gets back to you between 8\u00a0am and 11\u00a0pm Eastern time. Not for emergencies.', from: us.psi },
+      { name: 'National Maternal Mental Health Hotline', number: '1-833-852-6262', note: 'Free, day and night\nCall or text a professional counselor', from: us.depression },
+      { name: '988 Suicide & Crisis Lifeline', number: '988', note: 'Free, day and night, for everyone\nCall or text a counselor', from: us.lifeline },
+      { name: 'Postpartum Support International', number: '1-800-944-4773', note: 'Leave a message, or text “Help”\nA volunteer calls or texts back,\n8 am to 11 pm Eastern time\nNot for emergencies', from: us.psi },
     ]
   }
   if (country === 'GB') {
     return [
-      { name: 'Samaritans', number: '116 123', note: 'Free, day and night. A volunteer answers.', from: uk.samaritans },
-      { name: 'Cry-sis', number: '0800 448 0737', note: 'Free, for parents of crying babies, 9\u00a0am to 10\u00a0pm every day', from: uk.crying },
+      { name: 'Samaritans', number: '116 123', note: 'Free, day and night\nA volunteer answers', from: uk.samaritans },
+      { name: 'Cry-sis', number: '0800 448 0737', note: 'Free, for parents of crying babies\n9 am to 10 pm every day', from: uk.crying },
       { name: 'NHS 111', number: '111', note: 'Choose the mental health option.', from: uk.urgentMind },
     ]
   }
