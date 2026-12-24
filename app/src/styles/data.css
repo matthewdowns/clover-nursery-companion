@@ -6,12 +6,14 @@
 [data-look=hills] :is(.telling > header h2, .on-page h1) { font-size: min(calc(44 * var(--px)), 19vmin); line-height: 1.05; }
 [data-look=bloom] :is(.telling > header h2, .on-page h1) { font-size: min(calc(32 * var(--px)), 14.5vmin); line-height: 1.19; }
 [data-look=blocks] :is(.telling > header h2, .on-page h1) { font-size: min(calc(39 * var(--px)), 14vmin); line-height: 1.05; }
-.telling .halves + .halves { margin-top: 8px; }
+.telling :is(.halves + .halves, .foot > .wide + .wide) { margin-top: 8px; }
 .tells { padding: 0 10px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
 .telling a.wide { display: grid; place-items: center; text-decoration: none; }
 ul.tells li + li { margin-top: 7px; }
 /* Side by side, or one under the other where the text is large */
 .halves, .scales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130 * var(--px))), 1fr)); gap: 8px; }
+.halves .wide { padding-inline: 8px; }
+@media (max-width: 340px) { .halves .wide { font-size: calc(15 * var(--px)); } }
 
 /* Clover on its wall */
 .clover-wall { height: 264px; margin-inline: -14px; background: var(--wall); transition: height .5s cubic-bezier(.3, .9, .3, 1); overflow: hidden; }
@@ -103,8 +105,10 @@ ul.tells li + li { margin-top: 7px; }
 .exact > span { display: block; padding: 0 10px 7px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 
 /* The button, in three small pictures */
+.to-press > * + * { margin-top: 20px; }
+.asking .to-press .tells { padding: 0; color: inherit; }
 .shown { display: grid; gap: 8px; }
-.shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; padding-right: 8px; }
+.shown li { display: grid; grid-template-columns: 128px 1fr; align-items: center; gap: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; text-align: left; padding-right: 8px; }
 @media (max-width: 350px) {
   [data-size=large] .shown li { grid-template-columns: 1fr; padding: 0 10px; }
   [data-size=large] .shown .clover-box { width: calc(100% + 20px); margin-left: -10px; }

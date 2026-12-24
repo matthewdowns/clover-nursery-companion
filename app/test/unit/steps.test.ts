@@ -13,7 +13,7 @@ const all = (key: string): Step[] => [...forShortcuts(url, key, false), ...forSh
 const every = ['breast', 'bottle', 'diaper', 'sleep', 'pump', 'bath', 'tummy', 'care']
 
 test('what stands on a button or gets typed is called the same in the document', () => {
-  const said = [...all(key).map(({ say }) => say), olderPhones, nextOne(every, true), nextSticker(every)]
+  const said = [...all(key).map(({ say }) => say), olderPhones, nextOne(true), nextSticker]
   for (const words of said) {
     const parts = words.split('*')
     assert.equal(parts.length % 2, 1, `A star is missing: ${words}`)
@@ -35,9 +35,9 @@ test('a command holds the key and what Clover takes', () => {
 })
 
 test('every word that a key may send is in the document’s table, and no other', () => {
-  assert.deepEqual(others(['diaper']), ['dirty', 'both'])
-  assert.deepEqual(others(['bottle', 'care']), ['feed', 'bottle'])
-  for (const word of others(every)) assert.ok(page.includes(`\`${word}\``), word)
+  assert.deepEqual(others(['diaper']).map(([word]) => word), ['dirty', 'both'])
+  assert.deepEqual(others(['bottle', 'care']).map(([word]) => word), ['feed', 'bottle'])
+  for (const [word] of others(every)) assert.ok(page.includes(`\`${word}\``), word)
 })
 
 test('another phone finds Clover by the name that worked here', () => {

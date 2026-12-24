@@ -5,20 +5,19 @@
 .sheet.settings > .body:has(+ .foot) { padding-bottom: 14px; }
 .sheet.settings > .foot { padding-inline: 24px; }
 .sheet.settings :is(.body, .needs) > * + * { margin-top: 28px; }
-.sheet.settings :is(.body, .needs) > span.went { margin-top: 8px; }
+.sheet.settings :is(.body > span, .needs > span, section > :is(p, .quiet) + span).went { margin-top: 8px; }
 .sheet.settings .body > .went:first-child:empty + * { margin-top: 0; }
-.sheet.settings :is(.body, .needs, section) > .quiet { margin: 6px 0 0 -18px; text-align: left; } /* Its words begin where the lines do. */
-.sheet.settings :is(.body, .needs) > .quiet + * { margin-top: 16px; }
+.sheet.settings :is(.body, .needs, section) > .quiet { width: fit-content; margin: 14px 0 0; }
 .sheet.settings :is(h3, legend) { padding-inline: 0; }
 .sheet.settings :is(.aside, .why, .went, .note, .pause p, .till-then small, .someone small, .level small) { font: 500 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .settings :is(.what, .off p, .portrait p, .till-then) { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
-.sheet.settings .aside { text-align: left; text-wrap: pretty; }
+.sheet.settings .aside { text-align: left; text-wrap: balance; }
 .sheet.settings .note { padding: 6px 0 0; }
 .settings .field:not(:focus-within) .note { display: none; }
 .sheet.settings :is(.body, .needs, section) > .aside { margin-top: 10px; }
 .sheet.settings .body > .aside:first-child { margin-top: 0; }
-.sheet.settings .choice + .choice { margin-top: 24px; }
-.settings .chips { justify-content: flex-start; }
+.sheet.settings :is(.choice, .aside) + .choice { margin-top: 24px; }
+.settings .chips > * { padding-inline: min(16px, 3.6vw); }
 
 /* A line: what it is, and the answer on it */
 .settings .written { position: relative; width: 100%; padding: 13px 0 11px; display: grid; align-content: end; column-gap: 12px; text-align: left; text-wrap: balance; border-radius: 0; border-bottom: 2px dotted var(--dots); }
@@ -36,7 +35,8 @@
 .settings .written:has(> .whose > :nth-child(4)) { grid-template-columns: 1fr; }
 .settings .written > .whose:has(> :nth-child(4)) { grid-area: 3 / 1; margin-top: 8px; }
 .settings .written > .takes-off { grid-area: 1 / 2 / span 2; align-self: end; }
-.settings .takes-off { min-height: 44px; margin-block: -4px; padding: 0 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
+.settings .takes-off { margin-block: -4px; }
+.settings :is(.takes-off, .body .quiet) { min-height: 44px; padding: 6px 16px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: inherit; }
 
 /* What this phone chose lies on the page as its own small screen, in the look's colours. */
 .settings :is(.screen, .places) { border-radius: calc(var(--corner) + 6px); background: var(--page); color: var(--ink); }
@@ -57,7 +57,8 @@
 .settings .needs:disabled .fillin { pointer-events: none; }
 .settings :is(.birth-card, .say) { font: var(--title); font-size: min(calc(var(--written) * 1.12 * var(--px)), 14vw); line-height: 1.5; letter-spacing: var(--title-space); text-wrap: balance; }
 .settings :is(.birth-card, .say) .fillin b { font-weight: inherit; white-space: nowrap; border-bottom: 2px dotted var(--dots); }
-.settings .say > span { white-space: nowrap; }
+.settings .say > small { display: block; font: 500 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; opacity: .72; }
+.settings :is(.say > span, .at) { white-space: nowrap; }
 .settings .digits-in { width: calc(var(--letters) * .6em); min-width: 44px; padding: 0; text-align: center; border-bottom: 2px dotted var(--dots); border-radius: 0; font: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; }
 .settings .field :is(input, textarea) { padding: 1px 0 9px; min-height: 44px; border-radius: 0; background: none; border-bottom: 2px dotted var(--dots); }
 .settings :is(.field :is(input, textarea), .digits-in):focus { outline: none; border-bottom: 2px solid var(--chief); }
@@ -71,18 +72,19 @@
 /* How a change went */
 .settings .went { display: block; }
 .settings .went:empty { display: none; }
-.settings .went.done { display: inline-flex; align-items: center; gap: 5px; }
+/* "Saved" lies over the page. If it took room there, what's below would move once it goes, and the next tap would hit something else. */
+.sheet.settings .went.done { position: fixed; inset: auto 0 calc(18px + var(--bottom)); z-index: 2; display: flex; align-items: center; gap: 6px; width: fit-content; margin: 0 auto; padding: 9px 18px 9px 14px; border-radius: 99px; background: var(--sheet-ink); color: var(--sheet); font-weight: 600; pointer-events: none; }
+.sheet.settings:has(> .foot) .went.done { bottom: calc(104px + var(--bottom)); }
 @media (prefers-reduced-motion: no-preference) { .settings .went.done { animation: went 2.6s both; } }
-.settings .written > .went.done { position: absolute; right: 0; top: 13px; }
-@keyframes went { 0% { opacity: 0; translate: -6px 0; } 8%, 80% { opacity: 1; translate: 0; } to { opacity: 0; } }
+@keyframes went { 0% { opacity: 0; translate: 0 8px; } 8%, 80% { opacity: 1; translate: 0; } to { opacity: 0; } }
 
 /* The family */
 .settings .birth-card .fitted { --most: 1.7; }
+.settings .birth-card > .fillin { display: block; width: fit-content; }
 .settings .birth-card > .fillin b { white-space: normal; }
 .settings .birth-card > .fillin small { display: inline-block; padding: 12px 0; font: 600 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .settings .birth-card .wide { margin-top: 18px; font-family: var(--font); letter-spacing: 0; }
 .settings .birth-card .quiet { margin-top: 8px; font-family: var(--font); letter-spacing: 0; }
-.settings .birth-card > .went.done { margin-left: 14px; }
 .settings .pause { text-align: center; }
 .settings .pause p { margin-top: 10px; text-wrap: balance; }
 
@@ -93,7 +95,6 @@
 .settings :is(.number, .removable) { position: relative; }
 .settings .removable { padding-right: 48px; }
 .settings .removable > .shut { position: absolute; right: -10px; top: -2px; background: none; color: var(--sheet-soft); outline-offset: -6px; }
-.settings :is(.number, .removable) > .went.done { position: absolute; top: 100%; left: 0; }
 .settings :is(.till-then, .someone) small { display: block; text-wrap: balance; }
 
 /* People. A flower is lit while they have Clover open. */
@@ -107,6 +108,8 @@
 .settings .portrait p { text-align: center; text-wrap: balance; }
 .settings .off { grid-column: 1 / -1; scroll-margin-bottom: calc(24px + var(--bottom)); }
 .settings .off p { padding: 8px 0 14px; outline: none; }
+.settings .off .ways { grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--px)), 1fr)); }
+.settings .off .wide { min-height: 58px; border-radius: 29px; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 .off .ways { animation: rest .8s !important; } /* Two quick taps don't take a phone off. */
 
 /* A small picture of Today */
@@ -117,7 +120,7 @@
 [data-look=blocks] .settings [data-kind=diaper] .fillin { background: var(--diapers); color: var(--diapers-ink); }
 
 /* What we track: as More shows it, with a dotted place for what's off */
-.settings .kinds label, .settings .add-own { position: relative; min-height: 78px; padding: 8px 2px 7px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); border: 2px dotted var(--dots); background: none; color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; text-align: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.settings .kinds label { position: relative; min-height: 78px; padding: 8px 2px 7px; display: grid; justify-items: center; align-content: center; gap: 5px; border-radius: var(--corner); border: 2px dotted var(--dots); background: none; color: var(--sheet-soft); font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; text-align: center; cursor: pointer; transition: background-color .2s, border-color .2s; }
 .settings .kinds label:has(:checked) { border-color: transparent; background: var(--line); color: inherit; }
 .settings .kinds label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .settings .kinds input { position: absolute; inset: 0; opacity: 0; }
@@ -155,6 +158,7 @@
 /* Quiet hours, as a day from noon to noon */
 .sheet.settings .nightly { margin-top: 14px; }
 .settings .nightly .strip { height: 44px; }
+.settings .nightly small { display: block; width: fit-content; margin-left: clamp(0px, calc(var(--at) * 100% - 1em), calc(100% - 2.1em)); font: 500 calc(14 * var(--px))/calc(18 * var(--px)) var(--font); }
 .settings .nightly .strip :is(.track, .slept) { top: 6px; height: 32px; border-radius: 10px; }
 .settings .nightly .strip .mark { top: 8px; width: 28px !important; height: 28px; margin-left: -14px; border-width: 4px; }
 .settings .toggle { padding-inline: 0; }
@@ -166,12 +170,20 @@
 [data-size=large] .settings .written > .takes-off { grid-area: 3 / 1; justify-self: start; margin-top: 8px; }
 [data-size=larger] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(100 * var(--px)), 1fr)); }
 [data-size=large] .settings .kinds { grid-template-columns: repeat(auto-fit, minmax(calc(90 * var(--px)), 1fr)); }
-@media (max-width: 340px) { [data-size=large] .settings .kinds label { font-size: calc(13 * var(--px)); } }
+@media (max-width: 340px) {
+  [data-size=large] .settings .kinds label { font-size: calc(13 * var(--px)); }
+  .settings .written:has(> .takes-off) { grid-template-columns: 1fr; }
+  .settings .written > .takes-off { grid-area: 3 / 1; justify-self: start; margin-top: 8px; }
+}
 
 /* Keys */
 .settings .way { counter-reset: way; }
 .settings .way li { position: relative; padding-left: 40px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .settings .way li + li { margin-top: 20px; }
+.settings .sayings { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
+.settings .sayings div { display: grid; grid-template-columns: 5em 1fr; gap: 10px; padding: 5px 0; }
+.settings .sayings dt { font-weight: 600; }
+.settings .sayings dd { text-wrap: balance; }
 .settings .way b { font-weight: 700; }
 .sheet.settings .way + .aside { margin-top: 24px; }
 .settings .way li::before { counter-increment: way; content: counter(way); position: absolute; left: 0; top: 0; font: var(--title); font-size: calc(var(--written) * var(--px)); line-height: calc(24 * var(--px)); }

@@ -8,17 +8,17 @@ export interface Step {
 }
 export const stepWords = {
   again: 'Setup instructions', copy: 'Copy', copied: 'Copied', phones: ['iPhone', 'Android phone'],
-  stay: 'Keep this page open until setup is finished. The key won’t be shown again.',
+  stay: 'You can go to the other app and come back here. The key in these steps is shown until you close Clover on this phone.',
   cantCopy: 'This browser can’t copy. Select the text instead.',
 } as const
 
 export const forShortcuts = (url: string, key: string, sticker: boolean): Step[] => [
-  { say: `In *Shortcuts*, tap *+*, then *New Shortcut* at the top, and name it${sticker ? '' : '. You’ll say this name to Siri'}, for example *Wet diaper*.` },
+  { say: `Open Apple’s app *Shortcuts* on this iPhone. Tap *+*, then *New Shortcut* at the top, and name it${sticker ? '' : ' what you want to say to Siri'}, for example *Wet diaper*.` },
   { say: 'Add the action *Get Contents of URL* with this URL:', paste: url },
   { say: 'Tap *Show More*. As the method, choose *POST*.' },
   { say: `Add a header. On the left, type *Authorization*. On the right, paste the key${key ? ':' : ' from your first shortcut.'}`, ...(key ? { paste: key } : {}) },
   { say: 'As the request body, choose *JSON*. Add a *Text* field with *what* on the left and *wet* on the right.' },
-  { say: `Add the action *Show Content* to ${sticker ? 'see' : 'hear'} Clover’s response.` },
+  { say: `Add the action *Show Content*. ${sticker ? 'The iPhone then shows' : 'Siri then reads out'} Clover’s answer.` },
   { say: 'Tap the play button and allow both requests. This logs a wet diaper.' },
 ]
 export const forStickers: Step[] = [
@@ -35,12 +35,15 @@ export const forAndroid = (command: string): Step[] => [
 export const forScripts = (command: string): Step[] => [{ say: 'Send the key with each request. This logs a wet diaper:', paste: command }]
 export const more = 'More: docs/v2/connect.md and docs/v2/api.md in Clover’s source code'
 
-// The words that a key with these ticks may send
-const known: readonly (readonly [Kind[], string])[] = [
-  [['diaper'], 'wet, dirty, both'], [['breast', 'bottle', 'tube'], 'feed'], [['breast'], 'left, right, stop'], [['bottle'], 'bottle'],
-  [['sleep'], 'sleep, asleep, awake'], [['pump'], 'pump'], [['bath'], 'bath'], [['tummy'], 'tummy'],
+// The words that a key with these ticks may send, and what each logs
+const known: readonly (readonly [Kind[], readonly (readonly [word: string, logs: string])[]])[] = [
+  [['diaper'], [['wet', 'Wet diaper'], ['dirty', 'Dirty diaper'], ['both', 'Wet and dirty diaper']]],
+  [['breast', 'bottle', 'tube'], [['feed', 'Starts or ends a feed']]],
+  [['breast'], [['left', 'Starts a feed on the left, or switches to it'], ['right', 'Starts a feed on the right, or switches to it'], ['stop', 'Ends the feed']]],
+  [['bottle'], [['bottle', 'Bottle, same amount as last time']]],
+  [['sleep'], [['sleep', 'Starts or ends sleep'], ['asleep', 'Starts sleep'], ['awake', 'Ends sleep']]],
+  [['pump'], [['pump', 'Starts or ends pumping']]], [['bath'], [['bath', 'Bath']]], [['tummy'], [['tummy', 'Tummy time']]],
 ]
-export const others = (may: readonly string[]) => known.flatMap(([kinds, words]) => (kinds.some((kind) => may.includes(kind)) ? words.split(', ') : [])).filter((one) => one !== 'wet')
-const swap = (may: readonly string[]) => (others(may).length > 1 ? `replace *wet* with one of these: ${others(may).join(', ')}` : `replace *wet* with *${others(may).join('')}*`)
-export const nextOne = (may: readonly string[], sticker: boolean) => `For another ${sticker ? 'sticker' : 'shortcut'}, duplicate this one and ${swap(may)}`
-export const nextSticker = (may: readonly string[]) => `For another sticker, ${swap(may)}`
+export const others = (may: readonly string[]) => known.flatMap(([kinds, words]) => (kinds.some((kind) => may.includes(kind)) ? words : [])).filter(([word]) => word !== 'wet')
+export const nextOne = (sticker: boolean) => `For another ${sticker ? 'sticker' : 'shortcut'}, duplicate this one and replace *wet* with one of these:`
+export const nextSticker = 'For another sticker, replace *wet* with one of these:'

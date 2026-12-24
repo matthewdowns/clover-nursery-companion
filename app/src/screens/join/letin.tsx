@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ApiError, type Person } from '../../core/index.ts'
 import { lineAt } from '../../day/line.ts'
-import { address, clover, flowers, me, now, people } from '../../state.ts'
+import { address, clover, flowers, local, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
@@ -11,8 +11,9 @@ import { drawn } from '../../ui/qr.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
-import { pages } from '../../words/settings.ts'
+import { pages, people as peopleWords } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
+import { clockTime, when } from '../../words/time.ts'
 import { access, asking, followAsking, know } from './asking.ts'
 import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
 import { newPerson } from './save.ts'
@@ -22,14 +23,15 @@ interface Wish {
   may: May[]
   length?: Length // Without one, it ends when it did.
 }
-const { lengths } = words
-const lengthNames = Object.keys(lengths) as Length[]
+const lengthNames = Object.keys(words.lengths) as Length[]
+export const endsAt = (length: Length) => endOf(length, lineAt(now.value, clover.zone.value).utc, clover.dayStart.value)
 
-export const Rights = ({ wish, onChange, named }: { wish: Wish; onChange: (wish: Wish) => void; named: boolean }) => (
+// `name` is whose they are, if that's known. Otherwise it's asked for first.
+export const Rights = ({ wish, onChange, name }: { wish: Wish; onChange: (wish: Wish) => void; name?: string | undefined }) => (
   <>
-    {!named && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
+    {!name && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
     <fieldset class="choice">
-      <legend>{words.canLog}</legend>
+      <legend>{words.canLog(name ?? wish.name.trim())}</legend>
       <div class="chips">
         {(Object.keys(mays) as May[]).filter((one) => one !== 'lights' || flowers.value.length).map((one) => (
           <label key={one}>
@@ -39,7 +41,8 @@ export const Rights = ({ wish, onChange, named }: { wish: Wish; onChange: (wish:
         ))}
       </div>
     </fieldset>
-    <Choice title={words.howLong} options={lengthNames.map((value) => ({ value, name: lengths[value] }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
+    <p class="aside">{words.helperSees(name ?? wish.name.trim())}</p>
+    <Choice title={words.howLong(name ?? wish.name.trim())} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
   </>
 )
 
@@ -54,7 +57,7 @@ export function LetIn({ id }: { id: string }) {
   const [helper, setHelper] = useState(id === 'helper')
   const [who, setWho] = useState<Person>() // The helper, if it's someone that Clover knows
   const [other, setOther] = useState(false) // The name isn't who it seems to be.
-  const [made, setMade] = useState<{ phone: number; code: string; name: string }>()
+  const [made, setMade] = useState<{ phone: number; code: string; name: string; at: number; ends: number | null }>()
   const [came, setCame] = useState<{ name: string; is?: Person | undefined }>()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
@@ -91,7 +94,7 @@ export function LetIn({ id }: { id: string }) {
     }
     setBusy(false)
   }
-  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endOf(wish.length ?? 'day', lineAt(now.value, clover.zone.value).utc, clover.dayStart.value) })
+  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endsAt(wish.length ?? 'day') })
   // If Clover goes out of reach halfway, a second try doesn't add them twice.
   const added = useRef(new Map<string, number>())
   const someoneNew = async (name: string) => {
@@ -121,9 +124,13 @@ export function LetIn({ id }: { id: string }) {
   }
   const makeCode = () => act(async () => {
     const name = wish.name.trim()
-    if (!name) return document.querySelector<HTMLElement>('.letin .field input')!.focus()
+    if (!name) {
+      setNote(words.theirsFirst)
+      return document.querySelector<HTMLElement>('.letin .field input')!.focus()
+    }
     const is = people.value.find((one) => sameName(one.name, name) && helps(one))
-    setMade({ name, ...(await clover.invite({ name: phoneName(name), person: is?.number ?? (await someoneNew(name)), ...rights() })) })
+    const has = rights()
+    setMade({ name, at: now.value, ends: has.ends, ...(await clover.invite({ name: phoneName(name), person: is?.number ?? (await someoneNew(name)), ...has })) })
   })
 
   // Once the phone is in, there's nothing left to do here.
@@ -148,7 +155,7 @@ export function LetIn({ id }: { id: string }) {
   }
   if (made) {
     const link = `${address}/#join=${made.code}`
-    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}</>, main(words.done, shut))
+    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}<p class="aside">{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p><p class="aside">{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p></>, main(words.done, shut))
   }
   if (full) {
     const phonesOpen = place.value.over.at(-2) === 'settings/people'
@@ -156,11 +163,12 @@ export function LetIn({ id }: { id: string }) {
   }
   if (helper) {
     const name = request && (who?.name ?? request.name)
-    return show('helper', name ?? words.aHelper, <><Rights wish={wish} onChange={setWish} named={!!name} />{say(words.helperSees)}</>,
+    return show('helper', name ? words.asHelper(name) : words.invite, <><Rights wish={wish} onChange={setWish} name={name} />{say('')}</>,
       <>{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
-    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p>{say(words.onTheirPhone(!!also))}</>,
+    if (clover.state.value.link === 'away') return show('door', words.letSomeoneIn, <p class="aside">{peopleWords.away}</p>)
+    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p><ol class="steps">{words.waysIn(!!also).map((one) => <li key={one}>{one}</li>)}</ol><p class="aside">{words.sameAddress}</p><p class="aside">{words.helperWhy}</p>{say('')}</>,
       <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
   }
   const is = other ? undefined : likely(request.name, people.value, phones)

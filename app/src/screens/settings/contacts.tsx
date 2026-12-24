@@ -19,15 +19,15 @@ interface NumberProps {
   of: string // Whose it is
   one: Contact | null
   line: string
-  ask?: boolean // For their name
+  ask?: string // For their name
   onChange: (one: Contact) => void
 }
-function OneNumber({ of, one, line, ask = false, onChange }: NumberProps) {
+function OneNumber({ of, one, line, ask, onChange }: NumberProps) {
   const { name, phone } = one ?? nobody
   return (
     <div class="number">
       <Fitted name={of} type="tel" value={phone} hint={words.number} onSave={(is) => onChange({ name, phone: is })} />
-      {ask && <Fitted name={words.theirName} value={name} onSave={(is) => onChange({ name: is, phone })} />}
+      {ask && <Fitted name={ask} value={name} onSave={(is) => onChange({ name: is, phone })} />}
       <Kept of={line} />
     </div>
   )
@@ -44,8 +44,9 @@ export function Contacts() {
   })
   return (
     <Sheet title={pages.contacts} kind="settings" foot={<button class="wide" onClick={() => setBlank({ ...nobody })}>{words.add}</button>}>
-      <OneNumber of={doctor} one={has.doctor} line="doctor" ask onChange={(one) => void share('doctor', 'contacts', { doctor: one })} />
-      <OneNumber of={closed} one={has.outOfHours} line="closed" ask onChange={(one) => void share('closed', 'contacts', { outOfHours: one })} />
+      <p class="aside">{words.why}</p>
+      <OneNumber of={doctor} one={has.doctor} line="doctor" ask={words.doctorsName} onChange={(one) => void share('doctor', 'contacts', { doctor: one })} />
+      <OneNumber of={closed} one={has.outOfHours} line="closed" ask={words.theirName} onChange={(one) => void share('closed', 'contacts', { outOfHours: one })} />
       {[...known, ...more].map((one) => <OneNumber key={one.name} of={one.name} one={one} line={`parent ${one.name}`} onChange={(is) => putParent(`parent ${one.name}`, is)} />)}
       <List
         line="other" list={has.others} blank={blank} name={(one) => one.name} onBlank={setBlank}
@@ -58,7 +59,6 @@ export function Contacts() {
           </>
         )}
       </List>
-      <p class="aside">{words.why}</p>
     </Sheet>
   )
 }

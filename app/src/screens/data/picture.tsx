@@ -41,7 +41,7 @@ export function Days({ here, added = [], back }: Props) {
         {added.length > 0 && <path class="added" d={draw(row.all)} />}
         <path class="have" d={draw(row.here)} />
       </svg>
-      <p><span>{shortDate(row.first, local.value)}</span><span>{dataWords.today}</span></p>
+      <p><span>{shortDate(row.first, local.value)}</span><span>{row.weekly ? dataWords.perWeek : dataWords.perDay}</span><span>{dataWords.today}</span></p>
     </div>
   )
 }

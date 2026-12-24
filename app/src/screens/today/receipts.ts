@@ -1,6 +1,6 @@
 // What was just written down for each child, until the next entry. The slot shows it with its quick fixes.
 import { computed, effect, signal, untracked } from '@preact/signals'
-import { childrenOf, partsBetween, type Entry, type Receipt as Undoing, type WayToFeed } from '../../core/index.ts'
+import { childrenOf, partsBetween, type Entry, type Outcome, type Receipt as Undoing, type WayToFeed } from '../../core/index.ts'
 import { nameOfChild, numberInView, several, shelves, twoRows } from '../../children.ts'
 import { canJoin } from '../../day/children.ts'
 import { isFamilys } from '../../day/log.ts'
@@ -17,6 +17,7 @@ export interface Receipt {
   asleep: boolean
   removed?: boolean
   taught?: Taught | undefined
+  along?: Promise<Outcome> | undefined // What the same tap saved as well: Undo takes back both.
   steps?: readonly Step[] // What its buttons changed since. Undo takes back the last one.
 }
 // Three taps on "+½ oz" are one step.

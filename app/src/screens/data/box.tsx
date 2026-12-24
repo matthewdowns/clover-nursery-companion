@@ -26,8 +26,9 @@ export const lamps = (): readonly FlowerName[] => {
 }
 export const lampAt = { left: 'translate(-22.6 46.5)', right: 'translate(22.6 46.5)' } as const
 
-const Lamp = ({ side, light }: { side: FlowerName; light: string }) => (
-  <g class={`glow glow-${side} ${lamps().includes(side) ? '' : 'dark'}`} transform={lampAt[side]}>
+const isOff = (side: FlowerName) => clover.state.value.now?.lights?.flowers[side]?.scene === 'off'
+const Lamp = ({ side, light, dark }: { side: FlowerName; light: string; dark: boolean }) => (
+  <g class={`glow glow-${side} ${dark || !lamps().includes(side) ? 'dark' : ''}`} transform={lampAt[side]}>
     <radialGradient id={light}><stop stop-color="currentColor" stop-opacity=".62" /><stop offset="1" stop-color="currentColor" stop-opacity="0" /></radialGradient>
     <circle r="31" fill={`url(#${light})`} />
     <g transform="translate(-15 -15)"><Flower shape={side === 'left' ? 'round' : 'pointed'} size={30} /></g>
@@ -73,8 +74,8 @@ export function Box({ glow = 'fine', waves, view = '-60 -10 120 172', planter = 
           <path class="stem" d="M0 110.4V85" />
           {[0, 112, -112].map((turn) => <path key={turn} d={heart} transform={`translate(0 85)rotate(${turn})`} />)}
         </g>
-        <Lamp side="left" light={`${id}l`} />
-        <Lamp side="right" light={`${id}r`} />
+        <Lamp side="left" light={`${id}l`} dark={glow === 'fine' && isOff('left')} />
+        <Lamp side="right" light={`${id}r`} dark={glow === 'fine' && isOff('right')} />
         <g class="planter" transform={`translate(0 ${planter})`}>
           <path d="M-48 112h96v34a6 6 0 0 1-6 6h-84a6 6 0 0 1-6-6Z" />
           {named && <text y="136.5">{nameOn()}</text>}

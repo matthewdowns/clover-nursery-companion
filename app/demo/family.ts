@@ -274,7 +274,7 @@ function whoIsIn(state: State, at: number): Pick<Family, 'places' | 'you'> {
 
 const howTo = (metric: boolean) => [
   { title: 'Sleep', text: 'On their back in their own crib, with nothing else in it. No blanket, no pillow, no toys.' },
-  { title: 'Bottles', text: 'About every 3 hours. Use the oldest milk first. Warm it in a bowl of warm water, not in the microwave. Burp halfway.' },
+  { title: 'Bottles', text: 'About 4 oz every 3 hours. Use the oldest milk first. Warm it in a bowl of warm water, not in the microwave. Burp halfway.' },
   { title: 'Fussing', text: 'Try the sling or a walk down the hall. The white noise machine is on the shelf by the crib.' },
   {
     title: 'Where things are',

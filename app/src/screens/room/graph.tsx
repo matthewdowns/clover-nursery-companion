@@ -127,7 +127,7 @@ export function Graph() {
         <p class="readat"><b style={{ left: `${k(noted)}%`, translate: `${-k(noted)}%` }}>{note ?? sinceSay(noted, range.value, local.value)}</b></p>
       )}
       <p class="axis" aria-hidden="true">
-        {marksIn(span.value, range.value, clover.zone.value).filter((utc) => k(utc) > 5 && k(utc) < 93).map((utc) => (
+        {marksIn(span.value, range.value, clover.zone.value).filter((utc) => k(utc) > 7 && k(utc) < 93).map((utc) => (
           <span key={utc} style={{ left: `${k(utc)}%` }}>{markSay(utc, range.value, local.value)}</span>
         ))}
       </p>

@@ -8,10 +8,10 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { howFed, ways } from '../../words/join.ts'
 import { crying, thingNames } from '../../words/more.ts'
-import { pages, track as words } from '../../words/settings.ts'
+import { own as ownWords, pages, track as words } from '../../words/settings.ts'
 import { things } from '../things.ts'
 import { share } from './keep.ts'
-import { Kept, OneOf } from './line.tsx'
+import { Kept, Line, OneOf } from './line.tsx'
 
 const feeds: Kind[] = ['breast', 'bottle', 'tube']
 const all: { kinds: Kind[]; icon: IconName; tone: string; name: string }[] = [
@@ -45,6 +45,7 @@ export function Track() {
         title={howFed(child.value?.name ?? '', !child.value?.born, several.value)} options={waysToFeed.map((value) => ({ value, name: ways[value] }))}
         value={family.value.feeds} onChange={(is: WayToFeed) => void share('feeds', 'family', { feeds: is })}
       />
+      <p class="aside">{words.feedsWhy}</p>
       <Kept of="feeds" />
       <section>
         <h3>{words.below}</h3>
@@ -66,10 +67,13 @@ export function Track() {
               <input type="checkbox" role="switch" checked={on} onChange={(e) => turn(e.currentTarget.checked)} /><Icon name={icon} size={26} />{name}
             </label>
           ))}
-          {own.map(({ id, name }) => <button key={id} class="slept" onClick={() => open(`settings/own/${id}`)}><Icon name="own" size={26} />{name}</button>)}
-          {own.length < 6 && <button class="add-own" onClick={() => open('settings/own')}><Icon name="plus" size={26} />{words.own}</button>}
         </div>
         <Kept of="off" />
+      </section>
+      <section>
+        {own.length > 0 && <h3>{words.yours}</h3>}
+        {own.map((one) => <Line key={one.id} name={ownWords.isLogged(one)} onClick={() => open(`settings/own/${one.id}`)}>{one.name}</Line>)}
+        {own.length < 6 && <button class="quiet" onClick={() => open('settings/own')}>{words.own}</button>}
       </section>
     </Sheet>
   )

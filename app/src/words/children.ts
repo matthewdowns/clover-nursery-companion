@@ -26,8 +26,8 @@ export const eachHad = (amount: string) => `${amount} each`
 export const another = 'Add child'
 export const addThem = (name: string) => `Add ${name || 'child'}`
 export const nameIs = 'Name'
-export const theyAre = { here: 'Born', waiting: 'Expecting' }
-export const noDayYet = 'Choose a date'
+export const theyAre = { here: 'Already born', waiting: 'Not born yet' }
+export const noDayYet = 'Choose the birth date first'
 
 // ---- Two who look alike ----
 

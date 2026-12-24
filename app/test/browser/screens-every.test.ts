@@ -15,7 +15,7 @@ const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'tempe
 const screens: Partial<Record<State, string[]>> = {
   usual: [
     '', 'more', 'feed',
-    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'key'].map((page) => `settings/${page}`),
+    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
     'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'expect/3',
@@ -45,7 +45,7 @@ const wide = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'e
 const sideways: Partial<Record<State, string[]>> = {
   ...wide,
   usual: [
-    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
+    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'settings/key/siri', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
     'wifi/networks', 'us', 'us/letters', 'us/helplines', 'letter', 'letter/{letter}', 'photo/{photo}', 'first', 'month/3', 'poster/2',
   ],
   feeding: ['', 'entry/{breast}'], helper: ['', 'amount', 'temperature'], twins: ['', 'days', 'more'], twinshelper: [''], siblings: [''],

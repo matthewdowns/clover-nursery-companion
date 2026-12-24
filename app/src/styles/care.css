@@ -260,13 +260,11 @@
 .care .parts.back { --from: -18px; }
 @keyframes turn-day { from { opacity: 0; transform: translateX(var(--from, 18px)); } }
 
-/* ---- Hard nights: few words, large and slow ---- */
-.care .steps li { padding: 0 10px; font: var(--title); font-size: calc(var(--step, 32) * var(--px)); line-height: 1.16; letter-spacing: var(--title-space); text-wrap: balance; animation: step 1.4s ease-out backwards; }
-.care .steps li + li { margin-top: 18px; }
-.care .steps li:nth-child(2) { animation-delay: 1.3s; }
-.care .steps li:nth-child(n + 3) { animation-delay: 2.6s; }
-@keyframes step { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .care .steps li { animation: none; } }
+/* ---- Hard nights: few words, and large ---- */
+.care.hard .when { padding: 0 10px; margin-bottom: -10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
+.care .steps { list-style: decimal inside; }
+.care .steps li { padding: 0 10px; font: var(--title); font-size: calc(var(--step, 32) * var(--px)); line-height: 1.16; letter-spacing: var(--title-space); text-wrap: balance; }
+.care .steps li + li { margin-top: 14px; }
 [data-look=hills] .care { --step: 38; }
 [data-look=bloom] .care { --step: 27; }
 .sheet:is(.hard, .helplines) .calls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

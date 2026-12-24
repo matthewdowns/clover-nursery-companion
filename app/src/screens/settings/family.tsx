@@ -11,38 +11,49 @@ import { addBirth, country as countryName, early } from '../../words/join.ts'
 import { cardsSay, contactsSay, daySay, family as words, pages, pause } from '../../words/settings.ts'
 import { hourSay } from '../../words/time.ts'
 import { dayOf } from '../join/day.tsx'
-import { Counting, countries } from '../join/place.tsx'
+import { countries } from '../join/place.tsx'
 import { unitsIn } from '../join/rules.ts'
 import { edit, share } from './keep.ts'
-import { Blank, Fitted, Kept, Line, OneOf } from './line.tsx'
+import { Blank, Fitted, Kept, Line, OneOf, Sure } from './line.tsx'
 import { clockOf, minutesOf } from './sums.ts'
 
 function OnTheCard(child: Child) {
   const { id, name, born, bornAt, due, number } = child
   const line = `child${number}`
   const put = (members: Members) => void edit(line, id, members)
-  const say = (none: string) => (day: string) => (day ? daySay(day, now.value, local.value) : <i>{none}</i>)
-  const sayHour = (at: string) => (at ? hourSay(minutesOf(at), local.value) : <i>{words.noTime}</i>)
-  const today = dayOf(now.value)
-  const dueOn = <Blank name={words.dueOn} type="date" value={due ?? ''} say={say(words.noDay)} onPick={(day) => put({ due: day || null })} />
+  const say = (day: string) => daySay(day, now.value, local.value)
+  // What isn't known yet is a button that says what it adds. After that it's part of the sentence.
+  const time = (
+    <Blank
+      name={words.bornAt} type="time" value={bornAt === null ? '' : clockOf(bornAt)} say={(at) => (at ? hourSay(minutesOf(at), local.value) : <small>{words.addTime}</small>)}
+      onPick={(at) => put({ bornAt: at ? minutesOf(at) : null })}
+    />
+  )
+  const dueOn = (
+    <Blank
+      name={words.dueOn} type="date" value={due ?? ''} least={due ? undefined : born ?? undefined} say={(day) => (day ? say(day) : <small>{born ? early : words.addDue}</small>)}
+      onPick={(day) => put({ due: day || null })}
+    />
+  )
   return (
-    <section class="birth-card">
-      <Fitted name={words.name} value={name} onSave={(is) => put({ name: is })} />
-      {born && (
-        <p>
-          <span>{words.born} <Blank name={words.bornOn} type="date" value={born} most={today} say={say('')} onPick={(day) => { if (day) put({ born: day }) }} /></span>{' '}
-          <span>
-            {words.at}{' '}
-            <Blank name={words.bornAt} type="time" value={bornAt === null ? '' : clockOf(bornAt)} say={sayHour} onPick={(at) => put({ bornAt: at ? minutesOf(at) : null })} />
-          </span>
-        </p>
-      )}
-      {(due || !born) && <p>{words.due} {dueOn}</p>}
-      {born && !due && <Blank name={early} type="date" value="" least={born} say={() => <small>{early}</small>} onPick={(day) => put({ due: day })} />}
-      <Kept of={line} />
-      {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
-      {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
-    </section>
+    <>
+      <section class="birth-card">
+        <Fitted name={words.name} value={name} onSave={(is) => put({ name: is })} />
+        {born && (
+          <p>
+            <span>{words.born} <Blank name={words.bornOn} type="date" value={born} most={dayOf(now.value)} say={say} onPick={(day) => { if (day) put({ born: day }) }} /></span>{' '}
+            {bornAt !== null && <span class="at">{words.at} {time}</span>}
+          </p>
+        )}
+        {due && <p>{words.due} {dueOn}</p>}
+        {born && bornAt === null && time}
+        {!due && dueOn}
+        <Kept of={line} />
+        {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
+        {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
+      </section>
+      {born && born > dayOf(now.value - 28 * 86400) && <Sure class="quiet" name={words.notBorn(name)} says={words.notBornWhy} does={words.deleteBirth} onDo={() => put({ born: null, bornAt: null })} />}
+    </>
   )
 }
 
@@ -56,6 +67,7 @@ export function Family() {
     void share('country', 'family', { country: to })
     if (usual || !country) void clover.share('units', { ...unitsIn(to) })
   }
+  const hide = (is: boolean) => void share('pause', 'family', { paused: is })
   const options = all.map((one) => ({ value: one.code, name: one.name }))
   const marks = children.value.filter((one) => alike(one, children.value)) // Two who look alike
   if (!country) options.unshift({ value: '', name: '' })
@@ -67,19 +79,18 @@ export function Family() {
         <button class="quiet" onClick={() => open('sibling')}>{another}</button>
       </section>
       <section>
-        <OneOf name={countryName} line of="country" value={country ?? ''} options={options} onPick={move}>{country ? nameOf(country) : words.noCountry}</OneOf>
-        <Line name={words.counts} of="units"><Counting units={units} onChange={(is) => void share('units', 'units', { ...is })} /></Line>
+        <OneOf name={countryName} line of="country" value={country ?? ''} options={options} note={words.countryWhy} onPick={move}>{country ? nameOf(country) : words.noCountry}</OneOf>
         <Blank
           name={words.starts} line of="starts" note={words.startsWhy} type="time" value={clockOf(clover.dayStart.value)} say={(at) => hourSay(minutesOf(at), local.value)}
           onPick={(at) => { if (at) void share('starts', 'family', { dayStart: minutesOf(at) }) }}
         />
-        <Line name={pages.contacts} onClick={() => open('settings/contacts')}>{contactsSay(contactsOf(clover.single('contacts')))}</Line>
-        <Line name={pages.how} onClick={() => open('settings/how')}>{cardsSay(howToOf(clover.single('howTo')))}</Line>
+        <Line name={pages.contacts} note={words.contactsWhy} onClick={() => open('settings/contacts')}>{contactsSay(contactsOf(clover.single('contacts')))}</Line>
+        <Line name={pages.how} note={words.howWhy} onClick={() => open('settings/how')}>{cardsSay(howToOf(clover.single('howTo')))}</Line>
       </section>
       <section class="pause">
-        {paused && <h3>{pause.is}</h3>}
-        <button class="wide" onClick={(e) => { rest(e.currentTarget); void share('pause', 'family', { paused: !paused }) }}>{paused ? pause.off : pause.on}</button>
-        <p>{paused ? '' : pause.what}</p>
+        {paused ? <><h3>{pause.is}</h3><button class="wide" onClick={(e) => { rest(e.currentTarget); hide(false) }}>{pause.off}</button></>
+          : <Sure class="wide" name={pause.on} says={pause.sure} does={pause.does} onDo={() => hide(true)} />}
+        <p>{pause.what}</p>
         <Kept of="pause" />
       </section>
     </Sheet>

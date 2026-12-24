@@ -15,7 +15,7 @@ check('a closed app opens away from home, and what was logged there comes home w
   robin.away(true)
   await robin.reopen()
   await sees(robin, /Fed 2 h 1\d min ago 3 oz bottle/)
-  await sees(robin, /Clover is offline/)
+  await sees(robin, /The Clover box is offline/)
   await tap(robin, 'Wet')
   await sees(robin, /Diaper just now/)
   // Closed once more, before Clover has heard of it
