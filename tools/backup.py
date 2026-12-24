@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Save everything Clover has in a file on this computer, with today's date in its name.
+"""Save a backup of Clover in a file on this computer, with today's date in its name.
 
-The first time, a parent lets this computer in on their phone. After that it needs nobody, so it can
-run every night. Each file holds the whole log, and Clover's app can read it back in. The recipe is in
+The first time, a parent approves this computer on their phone. After that it can run by itself every
+night. Each file contains the whole log, and the Clover app can restore it. The steps are in
 docs/v2/connect.md, and the file is described in docs/v2/api.md.
 """
 from argparse import ArgumentParser
@@ -30,7 +30,7 @@ TRIES = 6
 
 
 def ask(clover, path, token=None, body=None):
-    """Clover's answer and its headers. Asks again while Clover is starting, busy or out of reach."""
+    """Clover's answer and its headers. Asks again while Clover is starting, busy or offline."""
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     if body is not None:
         headers |= {"Content-Type": "application/json", "X-Clover": "1", "Origin": clover}
@@ -44,19 +44,19 @@ def ask(clover, path, token=None, body=None):
             if error.code not in (429, 503) or tries == TRIES:
                 raise
             wait = int(error.headers.get("Retry-After") or tries)
-            print(f"{json.load(error)['error']['say']} Asking again in {wait} s.", flush=True)
+            print(f"{json.load(error)['error']['say']} Next attempt in {wait} s.", flush=True)
         except (OSError, HTTPException) as error:
             if tries == TRIES:
-                sys.exit(f"{clover} didn't answer: {error}")
+                sys.exit(f"Can't connect to {clover}: {error}")
             wait = tries
         time.sleep(wait)
 
 
 def join(clover):
-    """The token Clover gives this computer once a parent lets it in."""
-    asked, _ = ask(clover, "join", body={"name": "Nightly copy"})
-    print("Open Clover on your phone. It says that Nightly copy would like to join.\n"
-          f"Let it in, as another phone of yours, if it shows the same two words: {asked['phrase']}", flush=True)
+    """The token Clover gives this computer once a parent approves it."""
+    asked, _ = ask(clover, "join", body={"name": "Nightly backup"})
+    print("Open Clover on your phone. Nightly backup wants to join.\n"
+          f"If your phone shows the same two words, choose Your other phone, then Approve: {asked['phrase']}", flush=True)
     while True:
         time.sleep(2)
         answer, headers = ask(clover, "join", body={name: asked[name] for name in ("request", "secret")})
@@ -76,7 +76,7 @@ def records(clover, token):
     while more:
         page, _ = ask(clover, f"changes?since={since}&versions=all&limit=500", token)
         if store not in (None, page["storeId"]):
-            sys.exit("Clover was started over meanwhile. Run this again.")
+            sys.exit("Clover was reset during the backup. Run this again.")
         store, since, more = page["storeId"], page["next"], page["more"]
         versions += page["entries"]
     return store, versions
@@ -88,11 +88,11 @@ def store_of(path):
 
 
 def save(folder, store, versions, settings):
-    """Write today's file, and let go of the oldest ones."""
+    """Write today's file, and delete the oldest ones."""
     folder.mkdir(parents=True, exist_ok=True)
     today, number = f"clover-{date.today()}", 1
     path = folder / f"{today}.jsonl"
-    while path.exists() and store_of(path) != store:  # From before Clover was started over
+    while path.exists() and store_of(path) != store:  # From before Clover was reset
         number += 1
         path = folder / f"{today}-{number}.jsonl"
 
@@ -110,10 +110,10 @@ def save(folder, store, versions, settings):
 
 
 def every_evening(folder, address):
-    """The line that makes this computer do it again each evening."""
+    """The command that makes this computer do it again each evening."""
     what = [str(Path(__file__).resolve()), str(folder), "--address", address]
     if sys.platform == "win32":
-        return subprocess.list2cmdline(["schtasks", "/create", "/tn", "Clover copy", "/sc", "daily", "/st", "20:00",
+        return subprocess.list2cmdline(["schtasks", "/create", "/tn", "Clover backup", "/sc", "daily", "/st", "20:00",
                                         "/tr", subprocess.list2cmdline([sys.executable, *what])])
     # The path of this very Python can have a version in it, which goes away with the next one.
     return "0 20 * * * " + shlex.join([shutil.which("python3") or sys.executable, *what])
@@ -121,7 +121,7 @@ def every_evening(folder, address):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="where the files go; best a folder of their own")
+    parser.add_argument("folder", type=Path, help="the folder for the backups, with nothing else in it")
     parser.add_argument("--address", default="clover.local", help="Clover's name or address (default: %(default)s)")
     args = parser.parse_args()
     clover = f"http://{args.address}"
@@ -136,12 +136,12 @@ def main():
         settings, _ = ask(clover, "settings", token)
     except HTTPError as error:
         if error.code == 401:
-            sys.exit(f"Clover doesn't know this computer. To ask to be let in, delete {token_file} and run this again.")
+            sys.exit(f"This computer has no access to Clover. To ask for access again, delete {token_file} and run this again.")
         sys.exit(json.load(error)["error"]["say"])
     path = save(folder, store, versions, settings)
     print(f"Saved in {path}. Entries: {len({one['id'] for one in versions}):,}")
     if new:
-        print(f"To do this every evening at eight, use this line:\n{every_evening(folder, args.address)}")
+        print(f"To save a backup every evening at 8 pm, use this command:\n{every_evening(folder, args.address)}")
 
 
 if __name__ == "__main__":

@@ -67,7 +67,7 @@ def test_hey_siri(family) -> None:
     family.afternoon()
     phone = IPhone(family)
     assert phone.log("wet") == WET
-    assert phone.log("wet") == WET.replace("Got it.", "Already written down.")
+    assert phone.log("wet") == WET.replace("Saved.", "Already saved.")
     entry, *_ = family.log()
     assert (entry["kind"], entry["d"]) == ("diaper", {"what": "wet"})
 
@@ -81,16 +81,16 @@ def test_more_to_say(family) -> None:
         phone = IPhone(family, does) if "The key needs" in does else siri
         for word in re.findall(r"`(\w+)`", words):
             said[word] = phone.log(word)
-    assert said["both"].startswith("Got it. A wet and dirty diaper for Wren")
-    assert said["bottle"].startswith("Got it. A bottle for Wren, 3 ounces like last")
-    assert said["stop"].startswith("Wren ate for ")
-    assert said["sleep"].startswith("Wren's awake, after 20 minutes of sleep.")
+    assert said["both"] == "Saved. Wet and dirty diaper, 2:10 pm."
+    assert said["bottle"].endswith("3 ounces, 2:10 pm. Same amount as last time.")
+    assert said["stop"].startswith("Feed ended")
+    assert said["sleep"].startswith("Sleep ended after 20 minutes.")
 
     # They're all the words there are, besides the one on the page's first shortcut and the one for a note.
     with pytest.raises(subprocess.CalledProcessError):
         siri.log("wett")
     _, _, known = family.clover.ask("POST", "/api/v2/log", family.phone, {"what": "?"})
-    words = re.split(", | or ", known.decode().rstrip(".").split("Say ")[1])
+    words = re.split(", | or ", known.decode().rstrip(".").split("Use ")[1])
     assert {*words} == {"wet", "note", *said}
 
 
@@ -102,8 +102,8 @@ def test_size_and_child(family) -> None:
     size, other = PAGE.find(
         r"a \*\*Number\*\* field with `(\w+)` on the left, or `(\w+)`"
     )
-    assert phone.log("bottle", **{size: 4}).endswith("Wren, 4 ounces, at 2:10.")
-    assert phone.log("bottle", **{other: 90}).endswith("Wren, 3 ounces, at 2:10.")
+    assert phone.log("bottle", **{size: 4})== "Saved. Bottle for Wren, 4 ounces, 2:10 pm."
+    assert phone.log("bottle", **{other: 90})== "Saved. Bottle for Wren, 3 ounces, 2:10 pm."
     (child,) = PAGE.find(r"a \*\*Text\*\* field with `(\w+)` on the left and the name")
     assert "diaper for Robin" in phone.log("wet", **{child: "robin"})
 
@@ -113,10 +113,19 @@ def test_ask_clover(family) -> None:
     family.afternoon()
     siri = IPhone(family)
     assert siri.ask("feed") == EATEN
-    for shortcut, word in PAGE.table("Shortcut \\| Word"):
+    answers = {
+        "feed": "Last feed ",
+        "diaper": "Last diaper ",
+        "sleep": "Asleep for ",
+        "medicine": "Last medicine: ",
+        "day": "Today: ",
+        "room": "72 degrees, ",
+    }
+    for _, word in PAGE.table("Shortcut \\| Word"):
         phone = IPhone(family, word) if "The key needs" in word else siri
-        answer = phone.ask(re.match(r"`(\w+)`", word)[1])
-        assert ("Wren" in shortcut) <= ("Wren" in answer), shortcut
+        about = re.match(r"`(\w+)`", word)[1]
+        assert phone.ask(about).startswith(answers.pop(about)), about
+    assert not answers
 
 
 def test_tell_clover(family) -> None:
@@ -151,10 +160,10 @@ def test_android_stickers(family) -> None:
     assert family.log()[0]["source"] == "nfc"
     others = PAGE.find(r"the word at the end is one from .*, such as (.+)\.$")[0]
     for word in re.findall(r"`(\w+)`", others):
-        assert "Wren" in tap(word), word
+        assert word in tap(word).lower(), word
 
     # A short message has room for a number, not for the reason.
-    wrong, unticked = PAGE.find(r"with (\d+), the key .+ with (\d+), this isn't ticked")
+    wrong, unticked = PAGE.find(r"with (\d+), the key is wrong.+ with (\d+), the key isn't allowed")
     for key, status in (("0" * 32, wrong), (family.key("sleep"), unticked)):
         command = re.sub("Authorization: .{32}", f"Authorization: {key}", command)
         with pytest.raises(subprocess.CalledProcessError) as refused:
@@ -206,7 +215,7 @@ def test_nightly_copy(family, tmp_path: Path) -> None:
     family.write({"kind": "bath"})
     subprocess.check_output(command, **how)
 
-    (file,) = (tmp_path / "Clover copies").iterdir()
+    (file,) = (tmp_path / "Clover backups").iterdir()
     assert file.name == strftime("clover-%Y-%m-%d.jsonl")
     head, *entries, _ = map(json.loads, file.read_text(encoding="utf-8").splitlines())
     everything = family.ask("GET", "changes?versions=all")
@@ -215,7 +224,7 @@ def test_nightly_copy(family, tmp_path: Path) -> None:
     app = ["node", "--input-type=module", "-e", READ, ROOT / "app/src/core/backup.ts"]
     assert subprocess.check_output([*app, file], text=True).strip() == "3"
 
-    family.ask("POST", "access/remove", {"phone": family.phones()["Nightly copy"]})
+    family.ask("POST", "access/remove", {"phone": family.phones()["Nightly backup"]})
     refused = subprocess.run(command, check=False, capture_output=True, **how)
     assert refused.returncode == 1
-    assert refused.stderr.startswith("Clover doesn't know this computer.")
+    assert refused.stderr.startswith("This computer has no access to Clover.")
