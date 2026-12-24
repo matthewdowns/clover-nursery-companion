@@ -165,6 +165,9 @@
 }
 /* On the smallest phone, in larger text, there's room for one of them. */
 @media (max-height: 340px) and (min-width: 540px) {
+  html:not([data-look=blocks], [data-size=large]) .shelved .slot > .line.long { --most: 5; font-size: 13px; line-height: 16px; } /* The words have short lines there, so they get more of them. */
+  html[data-look=hills]:not([data-size=large]) .shelved .slot > .line.long { margin-inline: 14px 0; text-wrap: wrap; }
+  [data-look=hills] .shelved:has(.slot > .line.long) .detail { display: none; }
   [data-size=larger] .shelved:has(.slot > .line) :is(.more, [data-look=hills] .detail) { display: none; }
 }
 /* On a small phone in larger text, the note has two lines above the shelves and nothing beside it. */

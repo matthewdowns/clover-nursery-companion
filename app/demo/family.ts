@@ -219,7 +219,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
   const lastMonth = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7)
   keep('month', on(8, 19.7), 1, { month: lastMonth, text: 'First smile, and some longer nights at last.' })
   for (const nightsAgo of [4, 1]) {
-    const turn = keep('turn', on(nightsAgo, 23.9), 2, { text: nightsAgo === 1 ? 'There’s a bottle in the fridge.' : 'White noise helped last night.' })
+    const turn = keep('turn', on(nightsAgo, 23.9), 2, { text: nightsAgo === 1 ? `${metric ? '90 ml' : '3 oz'} of breast milk in the fridge.` : 'White noise helped last night.' })
     change(turn, 1, on(nightsAgo - 1, 2.8), { d: { ...turn.d, takenAt: on(nightsAgo - 1, 2.8), takenBy: 1 } } as Partial<Entry>)
   }
 

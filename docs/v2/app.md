@@ -469,7 +469,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 **Handoff,** in More and in Family, tells the other parent what they need to take over. There's no rota and no total.
 
-1. Robin opens it, can add a note, "There's a bottle in the fridge.", and taps *Ask Ash to take over*.
+1. Robin opens it, can add a note, "3 oz of breast milk in the fridge.", and taps *Ask Ash to take over*.
 2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see your request on opening the app, with the last feed, diaper and sleep. No notification is sent", or "right away". After the tap it says "You asked Ash to take over" and "Ash hasn't answered yet". It stays a question until someone answers, because nobody should go to bed on a handoff that nobody has seen. Until then, *Ask Ash to take over* opens the same one again, and *Cancel handoff* says "Handoff canceled" with *Restore*. Words can still follow: only *Send note* sends them, and until then it says "Your note isn't sent yet". On Ash's phone Today says "Robin asked you to take over at 2:40 am: “There's a bottle in the fridge.”" until someone takes over, for a day at most.
 3. Opened, it says "Robin asked you to take over". Under "Now" it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes. Then Robin's note, under "Robin wrote at 2:40 am". The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Take over*.
 4. *Take over* leaves the page open and says "You took over from Robin at 2:40 am" on *Done*.

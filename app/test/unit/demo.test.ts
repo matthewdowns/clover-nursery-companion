@@ -378,3 +378,8 @@ test("the address says when it is, by the family's clocks", (t) => {
   const later = there.hour * 60 + there.minute - now.getHours() * 60 - now.getMinutes()
   assert.ok([0, 1].includes((later + 1440) % 1440), `${later} minutes later`)
 })
+
+test('the note of a handoff says how much milk is in the fridge, and what it is', () => {
+  const said = (state: State) => familyAt(state, Date.parse(`${date}T18:32Z`) / 1000, homeOf(state)).versions.flatMap((one) => (one.kind === 'turn' && /fridge/.test(one.d.text ?? '') ? [one.d.text] : []))
+  assert.deepEqual([said('usual')[0], said('metric')[0]], ['3 oz of breast milk in the fridge.', '90 ml of breast milk in the fridge.'])
+})
