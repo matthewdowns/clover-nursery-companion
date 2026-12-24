@@ -85,7 +85,7 @@ export function MonthSheet({ id }: { id: string }) {
           {photos.map((one) => <button key={one.id} aria-label={one.d.text || photoWords.alt} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
         </div>
       )}
-      <fieldset>
+      <fieldset class="choice">
         <legend>{book.add}</legend>
         <div class="chips">
           <button onClick={() => open('first')}>{book.aFirst}</button>

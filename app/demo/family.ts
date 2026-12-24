@@ -29,10 +29,10 @@ const chicago: ZoneSetting = { name: 'America/Chicago', rule: 'CST6CDT,M3.2.0,M1
 const london: ZoneSetting = { name: 'Europe/London', rule: 'GMT0BST,M3.5.0/1,M10.5.0' }
 export const homeOf = (state: State) => (state === 'metric' ? london : chicago)
 
-const robin: Place = { phone: 1, person: 1, role: 'parent', in: true, name: "Robin's phone", seen: null }
-const ash: Place = { phone: 2, person: 2, role: 'parent', in: true, name: "Ash's phone", seen: null }
+const robin: Place = { phone: 1, person: 1, role: 'parent', in: true, name: 'Robin', seen: null }
+const ash: Place = { phone: 2, person: 2, role: 'parent', in: true, name: 'Ash', seen: null }
 const jo: Place = {
-  phone: 3, person: 3, role: 'helper', in: true, name: "Jo's phone", may: ['lights', 'bottle', 'diaper', 'sleep', 'tummy'], ends: null, seen: null,
+  phone: 3, person: 3, role: 'helper', in: true, name: 'Jo', may: ['lights', 'bottle', 'diaper', 'sleep', 'tummy'], ends: null, seen: null,
 }
 
 // ---- When the page can be opened ----
@@ -208,7 +208,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     to: 'Wren', opens: on(age - 365, 8),
   })
   const letter = keep('letter', on(7, 14.5), 2, {
-    text: 'You got up so quietly this morning that I only noticed when the kettle clicked. Thank you. I’ve got the next one. Ash', to: 'Robin', opens: on(7, 22),
+    text: 'You got up so quietly this morning that I only noticed when the kettle clicked. Thank you. I’ve got the next one.', to: 'Robin', opens: on(7, 22),
   })
   change(letter, 1, on(6, 2.9), { d: { ...letter.d, openedAt: on(6, 2.9) } } as Partial<Entry>)
   keep('heart', on(3, 14.2), 1, {})

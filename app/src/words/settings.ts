@@ -129,7 +129,7 @@ export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role'
   const days = Math.floor(seen / 86400)
   return `${here} ${days ? `${days > 1 ? `${days} days` : 'a day'} ago` : ago(Math.round(seen / 60))}`
 }
-export const untilSay = (ends: number | null | undefined, now: number, local: Local) => (ends ? `Until ${when(ends, now, local)}` : 'Until you remove them')
+export const untilSay = (ends: number | null | undefined, now: number, local: Local) => (ends ? `Until ${when(ends, now, local)}` : 'Until we remove them')
 // What stays, and what goes, before it goes
 export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>, name: string, mine: boolean): string {
   if (waiting) return 'The code stops working.'

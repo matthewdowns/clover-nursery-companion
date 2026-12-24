@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Details } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { Choice, Field } from '../../ui/kit.tsx'
+import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { own as words } from '../../words/settings.ts'
@@ -49,7 +50,7 @@ export function Own({ of }: { of: string }) {
           {how === 'number' && <Field name={words.unit} value={unit} most={20} hint={words.such} first={wish === 'number'} onSave={(is) => { if (id) void change('own', id, { unit: is || null }) }} />}
         </>
       )}
-      {id && <button class="quiet" onClick={() => void turn()}>{out ? words.putBack : words.takeOut}</button>}
+      {id && <button class="quiet" onClick={(e) => { rest(e.currentTarget); void turn() }}>{out ? words.putBack : words.takeOut}</button>}
     </Sheet>
   )
 }

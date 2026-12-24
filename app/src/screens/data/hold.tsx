@@ -26,13 +26,15 @@ export function Hold({ name, plain, onPlain, onStart, onHeld, onDone }: Props) {
     timer.current = setTimeout(onDone, long)
   }
   useEffect(() => () => clearTimeout(timer.current), [])
-  // Two quick taps never do it. The second one lands on "Not now", and this one is deaf at first.
+  // Two quick taps never do it, and never take it back either. What has just come is deaf at first.
+  const isNew = (time: number) => performance.now() - came.current < time
   const once = () => {
-    if (performance.now() - came.current < 800) return
+    if (isNew(800)) return
     onStart?.()
     onDone()
   }
   const change = () => {
+    if (plain && isNew(400)) return
     came.current = performance.now()
     onPlain(!plain)
   }

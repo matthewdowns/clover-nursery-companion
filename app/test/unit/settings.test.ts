@@ -90,7 +90,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   assert.deepEqual([90, 86400, null].map((one) => seenSay(phone({ role: 'key', seen: one }))), ['Used 2 min ago', 'Used a day ago', 'Not used since Clover started'])
   assert.equal(seenSay(phone({ waiting: true })), 'Not used yet')
   assert.equal(seenSay(phone({ ended: true })), 'Their time is over')
-  assert.equal(untilSay(null, now, us), 'Until you remove them')
+  assert.equal(untilSay(null, now, us), 'Until we remove them')
   assert.match(untilSay(now + 3600, now, us), /^Until .*4:00 pm$/)
   assert.match(offSay({ role: 'helper' }, 'Jo', false), /What Jo wrote stays\. To come back, they need a new code\.$/)
   assert.match(offSay({ role: 'parent' }, 'Ash', false), /What Ash wrote stays\. To come back, they ask to join again\.$/)

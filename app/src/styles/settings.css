@@ -21,17 +21,18 @@
 .settings .chips { justify-content: flex-start; }
 
 /* A line: what it is, and the answer on it */
-.settings .written { position: relative; width: 100%; padding: 13px 0 11px; display: grid; align-content: end; column-gap: 12px; text-align: left; border-radius: 0; border-bottom: 2px dotted var(--dots); }
+.settings .written { position: relative; width: 100%; padding: 13px 0 11px; display: grid; align-content: end; column-gap: 12px; text-align: left; text-wrap: balance; border-radius: 0; border-bottom: 2px dotted var(--dots); }
 .settings .written:has(> .whose, > .takes-off) { grid-template-columns: 1fr auto; }
 .settings .written .fillin { display: grid; }
 .settings .written small, .settings .body .field label { padding: 0; font: 500 calc(15 * var(--px))/calc(20 * var(--px)) var(--font); letter-spacing: 0; color: inherit; opacity: .72; }
 .settings .written b, .settings .field :is(input, textarea) { font: var(--title); font-size: calc(var(--written) * var(--px)); line-height: 1.16; letter-spacing: var(--title-space); }
-.settings .written b { overflow-wrap: anywhere; text-wrap: balance; }
+.settings .written b { overflow-wrap: anywhere; }
 .settings .written b > span { display: inline-block; }
 .settings .word { min-height: 44px; margin: -8px -12px; padding: 0 12px; font: inherit; letter-spacing: inherit; text-decoration: underline 2px dotted var(--dots); text-underline-offset: .2em; }
 .settings .went .word { margin-left: -4px; font-weight: 600; color: var(--sheet-ink); }
 .settings .word:focus-visible { outline-offset: -8px; border-radius: 14px; }
 .settings .written > .whose { grid-area: 1 / 2 / span 2; align-self: end; display: flex; gap: 3px; margin-bottom: 1px; }
+.settings .whose svg { width: min(34px, 14vw - 21px); }
 .settings .written:has(> .whose > :nth-child(4)) { grid-template-columns: 1fr; }
 .settings .written > .whose:has(> :nth-child(4)) { grid-area: 3 / 1; margin-top: 8px; }
 .settings .written > .takes-off { grid-area: 1 / 2 / span 2; align-self: end; }
@@ -93,7 +94,7 @@
 .settings .removable { padding-right: 48px; }
 .settings .removable > .shut { position: absolute; right: -10px; top: -2px; background: none; color: var(--sheet-soft); outline-offset: -6px; }
 .settings :is(.number, .removable) > .went.done { position: absolute; top: 100%; left: 0; }
-.settings :is(.till-then, .someone) small { display: block; }
+.settings :is(.till-then, .someone) small { display: block; text-wrap: balance; }
 
 /* People. A flower is lit while they have Clover open. */
 .settings .someone { width: 100%; min-height: 84px; padding: 8px 0; display: grid; grid-template-columns: min(calc(72 * var(--px)), 26vw) 1fr; column-gap: 18px; align-items: center; text-align: left; border-radius: 0; }
@@ -106,6 +107,7 @@
 .settings .portrait p { text-align: center; text-wrap: balance; }
 .settings .off { grid-column: 1 / -1; scroll-margin-bottom: calc(24px + var(--bottom)); }
 .settings .off p { padding: 8px 0 14px; outline: none; }
+.off .ways { animation: rest .8s !important; } /* Two quick taps don't take a phone off. */
 
 /* A small picture of Today */
 [data-look=blocks] .settings .places { padding: 0; gap: 5px; background: none; }

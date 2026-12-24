@@ -92,7 +92,7 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
       if (!w || !h) return
       if (look.value === 'blocks') await fontsReady(`700 condensed 40px ${numberFont}`)
       if (!on()) return
-      const above = el.nextElementSibling instanceof HTMLElement ? el.nextElementSibling.offsetHeight : 0
+      const above = el.parentElement!.querySelector('header')?.offsetHeight ?? 0
       const draw = (to: HTMLCanvasElement, scale: number, come: Come) => {
         Object.assign(to, { width: Math.round(w * scale), height: Math.round(h * scale) })
         const ctx = to.getContext('2d')!

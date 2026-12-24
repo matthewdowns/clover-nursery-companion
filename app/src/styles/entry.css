@@ -159,7 +159,6 @@ span.guess { padding: 0 .2em; margin: 0 -.1em; border-radius: .34em; }
 .foot .both { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 /* One of a few numbers, and digits to type over it */
-.entry .wide, .clock .wide { text-wrap: balance; }
 .trio { display: flex; flex-wrap: wrap; gap: 4px; }
 .trio button { flex: 1 0 auto; min-height: 60px; padding: 6px 4px 7px; border-radius: 18px; text-align: center; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .trio b { display: block; color: var(--sheet-ink); font-weight: 600; font-size: calc(18 * var(--px)); line-height: calc(23 * var(--px)); white-space: nowrap; }

@@ -42,7 +42,7 @@ export function Scene({ cells, lit = false, closed = false, covered = false, nam
         {tools}
         {acts.length > 0 && (
           <div class="buttons">
-            {acts.map(({ name, icon, go }, i) => <button key={i} class={i ? '' : 'main'} onClick={(e) => go(e.currentTarget)}>{!i && <Icon name={icon} size={26} />}{name}</button>)}
+            {acts.map(({ name, icon, go }, i) => <button key={i && name} class={i ? '' : 'main'} onClick={(e) => go(e.currentTarget)}>{!i && <Icon name={icon} size={26} />}{name}</button>)}
           </div>
         )}
       </section>

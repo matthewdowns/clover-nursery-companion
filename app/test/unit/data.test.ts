@@ -403,7 +403,7 @@ test('how much there is, where it is, and how old this phone’s copy is', () =>
 })
 
 test('what somebody reads before and after everything is erased', () => {
-  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, letters and firsts too | What the sensors measured | Every other phone’s way in | This phone’s copy, and the 1 photo on it')
+  assert.equal(words.goesSay(1770, 1, us).join(' | '), 'All 1,770 entries, letters and firsts too | What the sensors measured | Every other phone’s way in | This phone’s copy and 1 photo')
   assert.match(words.goesSay(0, 0, us)[0]!, /^Every entry/)
   for (const why of ['late', 'restoring', 'unsure', 'damaged', 'no'] as const) {
     fine(words.notErased(why).say)

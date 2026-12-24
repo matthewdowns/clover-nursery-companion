@@ -9,7 +9,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { lower, offSay, people as words, seenSay, untilSay } from '../../words/settings.ts'
 import { access } from '../join/asking.ts'
 import { Rights } from '../join/letin.tsx'
-import { endOf, mays, type Length, type May } from '../join/rules.ts'
+import { endOf, mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
 import { ask, edit } from './keep.ts'
 import { Fitted, Kept, useLasting } from './line.tsx'
@@ -71,7 +71,7 @@ export function PersonPage({ of }: { of: string }) {
         <section>
           {all.map((one) => (
             <div class="written" key={one.phone}>
-              <small>{one.waiting ? words.itsCode : one.name || words.phone}</small> <b>{isMine(one) ? words.thisPhone : seenSay(one)}</b>
+              <small>{one.waiting ? words.itsCode : (!sameName(one.name, name) && one.name) || words.phone}</small> <b>{isMine(one) ? words.thisPhone : seenSay(one)}</b>
               {isLast(one) ? <span class="why">{words.last}</span> : <TakeOff phone={one} name={name} {...(one.waiting ? { button: words.back } : {})} />}
               <Kept of={`phone${one.phone}`} />
             </div>

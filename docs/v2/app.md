@@ -722,7 +722,7 @@ A day without entries is left out. At the end of the Book a line says how to rea
 
 **Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day.
 
-- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "Or press and hold the picture to put it in your photos."
+- A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To put it in your photos, press and hold the picture."
 - *Print* opens the phone's own print dialog. For the printed book, the iPhone's Home Screen app adds "If no printer appears, open Clover in Safari and print it there."
 - A printed page is 182 mm wide, and at most 264 mm high on A4 and 240 mm on Letter. Safari enlarges every page to the width of the paper, so less fits on Letter than its size suggests.
 - No picture, letter or graph is cut in half. This is checked in Chrome and in the Mac's own WebKit.
@@ -743,7 +743,7 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
 | **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
 | **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
-| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Details" |
+| **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Look inside" |
 | **Your data** | Last copied to this phone, download everything, restore, start over |
 
 Everything a family sets is shared, except the look, night colour, hand, text size and clock. Those belong to the phone, so they're on a panel of their own, in the look's colours: "Only on this phone".
@@ -832,6 +832,7 @@ The look of everything is a set of CSS variables: one set for each look by day, 
 - Steps of 4, 8, 12, 16, 24, 32 and 48 px. Words keep 24 px from the edge of the screen, and buttons 5 to 14 px.
 - Corners are 25 to 34 px, and fully round on the feed button. Only Bloom has soft shadows, and none at night.
 - Targets are at least 56 px in logging, 70 px at night and 44 px elsewhere. The quick fixes in the receipt are 44 px.
+- **Two quick taps do what one does.** A sheet that has just opened takes none for 0.4 seconds, so the second one never hits what has just come under the finger. A button that turns into its opposite makes its page rest as long (`rest` in `ui/press.ts`).
 - At 390×664, the whole dock is visible with 130 % text. With 200 % text the feed buttons are, and the page scrolls to the others. The narrowest width supported is 320 px.
 - One icon set, 24 px grid, 2 px line, round ends. Each icon has a word beside it.
 
