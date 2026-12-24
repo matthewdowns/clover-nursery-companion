@@ -21,10 +21,13 @@ export const newPhone = computed(() => {
 })
 
 let again: ReturnType<typeof setTimeout> | undefined
+let looks = 0
 export async function lookWhoAsks() {
   clearTimeout(again)
+  const look = ++looks
   try {
     const all = await clover.api.access()
+    if (look !== looks) return // An answer that comes after a newer question would bring back who has gone, or hide who asks.
     const { phone, until = 0 } = known.peek() ?? {}
     if (phone !== mine() || Date.now() < until) know(all.phones, until)
     access.value = all
