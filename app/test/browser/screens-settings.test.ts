@@ -184,7 +184,7 @@ describe('Settings', { concurrency: 4 }, () => {
         ['settings/person/2', 'Remove', /Entries by Ash are kept/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles'],
         ['settings/family', 'Pause Clover', 'Paused'],
-        ['month/3', /^Sun in the kitchen/, 'In the Book'],
+        ['month/3', /^Grandma came to visit/, 'In the Book'],
       ] as const) {
         await go(page, address)
         await taps(page, name, 2)

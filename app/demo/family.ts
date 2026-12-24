@@ -102,7 +102,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     if (twins || siblings) settle('child', { name: 'Lark', ...birth, bornAt: 266, ...(twins ? { mark: 'Yellow hat' } : {}) }, idFrom(23, 2), 2)
     const feeds = state === 'bottle' || state === 'tube' || state === 'see' ? state : 'both'
     const care = { feeds, country: metric ? 'GB' : 'US', room: metric ? [16, 20] : [20, 22.2], ...(state === 'noroom' ? { flowers: false } : {}) }
-    share('family', { dayStart: 360, ...care, ...(isLong ? { dedication: `For ${twins ? 'Wren and Lark' : 'Wren'}, from the two at the window.` } : {}) })
+    share('family', { dayStart: 360, ...care, ...(isLong ? { dedication: 'Love, Robin and Ash' } : {}) })
     share('units', metric ? { volume: 'ml', temperature: 'C', weight: 'kg', length: 'cm' } : { volume: 'oz', temperature: 'F', weight: 'lb', length: 'in' })
     if (state !== 'empty' && state !== 'waiting') share('display', { off: state === 'tube' ? ['solids'] : ['solids', 'tube'] })
   }
@@ -164,7 +164,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     firstDay('growth', born + 2700, birthDay)
     firstDay('growth', on(1, 10.2), { grams: grams(110), where: 'visit' })
     keep('note', on(1, 10.4), 1, { question: true }, { note: 'How often should we wake them to feed at night?' })
-    keep('first', on(2, 17.25), 2, { title: 'First time home' }, { note: 'It rained the whole way, and they slept through all of it.' })
+    keep('first', on(2, 17.25), 2, { title: 'First time home' }, { note: 'Slept the whole way.' })
   }
   if (siblings) {
     const [wrens, larks] = [{ child: [1] }, { child: [2] }]
@@ -172,14 +172,14 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
     firstDay('growth', born + 2700, birthDay, larks)
     keep('growth', on(7, 10.4), 1, { grams: grams(111), where: 'visit' }, larks)
     keep('growth', on(1, 9.8), 1, { grams: grams(119), where: 'visit' }, larks)
-    keep('first', on(9, 16.4), 2, { title: 'Met Lark' }, { ...wrens, note: 'Looked for a long while, and then went to fetch the good spoon.' })
+    keep('first', on(9, 16.4), 2, { title: 'Met Lark' }, { ...wrens, note: 'Wanted to hold Lark right away.' })
     keep('temperature', on(5, 18.3), 1, { value: 99.3, unit: 'F', how: 'ear' }, wrens)
     keep('bath', on(1, 18.6), 2, {}, { ...wrens, end: on(1, 18.9) })
   }
   if (!isLong) return done()
 
   const visit = firstDay('visit', on(age - 60, 10.5), {
-    said: 'Growing well. Keep going with the vitamin D, and a little tummy time every day. The next shots are at four months.',
+    said: 'Growing well. Keep giving vitamin D. Tummy time every day. Next shots at 4 months.',
     next: on(age - 122, 10.5), with: 'Our doctor',
   })
   const weights: [daysOld: number, ounces: number, more: object][] = [
@@ -192,33 +192,33 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
       firstDay('growth', time, { ...more, grams: grams(ounces - (child?.[0] === 2 ? 7 : 0)) }, child ? { child } : {})
     }
   }
-  const smile = firstDay('first', on(age - 43, 15.6), { title: 'First smile' }, { note: 'At the window, while Ash was singing off key.' })
+  const smile = firstDay('first', on(age - 43, 15.6), { title: 'First smile' }, { note: 'On the changing table, while Ash was singing.' })
   if (!twins) {
     firstDay('photo', smile.at, { on: smile.id, file: photos.morning })
-    keep('photo', on(1, 10.4), 2, { text: 'Snow on the sill, and a very wide stare', file: photos.snow })
+    keep('photo', on(1, 10.4), 2, { text: 'Watching the first snow', file: photos.snow })
   }
-  keep('first', on(3, 11.2), 2, { title: 'Found their own hands' }, { note: 'Both of them, and very surprised about it.' })
+  keep('first', on(3, 11.2), 2, { title: 'Found their hands' }, { note: 'Can’t stop looking at them.' })
   keep('temperature', on(5, 18.3), 1, metric ? { value: 36.8, unit: 'C', how: 'underarm' } : { value: 98.4, unit: 'F', how: 'underarm' })
   keep('note', on(9, 9.8), 2, { pinned: true }, { note: 'Spare clothes are in the second drawer now.' })
   keep('note', on(6, 13.4), 1, { question: true }, { note: 'When do we move up a bottle size?' })
-  keep('note', on(2, 20.6), 1, { question: true }, { note: 'Is it fine that some naps are only 40 minutes?' })
-  keep('note', on(4, 12.1), 1, {}, { note: 'Sneezed three times in a row and then looked at me as if I had done it.' })
+  keep('note', on(2, 20.6), 1, { question: true }, { note: 'Are 40-minute naps okay?' })
+  keep('note', on(4, 12.1), 1, {}, { note: 'Up twice after 3 am. Maybe a growth spurt?' })
   keep('letter', on(10, 21.2), 1, {
-    text: 'Dear Wren, today you held on to my finger for the whole of breakfast. I ate toast with one hand and didn’t mind at all. I hope you’re reading this with jam on your chin. Love, Robin',
+    text: 'Dear Wren, you held my finger all through breakfast today. You smile whenever Ash walks in, and you hate the car seat. I’m writing it down so we remember. Love, Robin',
     to: 'Wren', opens: on(age - 365, 8),
   })
   const letter = keep('letter', on(7, 14.5), 2, {
-    text: 'You got up so quietly this morning that I only noticed when the kettle clicked. Thank you. I’ve got the next one.', to: 'Robin', opens: on(7, 22),
+    text: 'Thanks for doing the early feed all week. I’ll take it tomorrow so you can sleep in.', to: 'Robin', opens: on(7, 22),
   })
   change(letter, 1, on(6, 2.9), { d: { ...letter.d, openedAt: on(6, 2.9) } } as Partial<Entry>)
   keep('heart', on(3, 14.2), 1, {})
   const night = versions.findLast((one) => one.kind === 'breast' && one.at < on(1, 6) && one.at > on(1, 1))
-  keep('heart', on(1, 12.6), 2, { ...(night ? { on: night.id } : {}), text: 'For the three o’clock one.' })
-  keep('pressed', on(4, 16), 2, { text: 'Sun in the kitchen, and nobody in a hurry.' })
+  keep('heart', on(1, 12.6), 2, { ...(night ? { on: night.id } : {}), text: 'Thanks for the 3 am feed' })
+  keep('pressed', on(4, 16), 2, { text: 'Grandma came to visit' })
   const lastMonth = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7)
-  keep('month', on(8, 19.7), 1, { month: lastMonth, text: 'The month of the first smile.' })
+  keep('month', on(8, 19.7), 1, { month: lastMonth, text: 'First smile, and some longer nights at last.' })
   for (const nightsAgo of [4, 1]) {
-    const turn = keep('turn', on(nightsAgo, 23.9), 2, { text: nightsAgo === 1 ? 'Bottle’s in the fridge door.' : 'They only want the little boat song.' })
+    const turn = keep('turn', on(nightsAgo, 23.9), 2, { text: nightsAgo === 1 ? 'There’s a bottle in the fridge.' : 'White noise helped last night.' })
     change(turn, 1, on(nightsAgo - 1, 2.8), { d: { ...turn.d, takenAt: on(nightsAgo - 1, 2.8), takenBy: 1 } } as Partial<Entry>)
   }
 
@@ -272,9 +272,9 @@ function whoIsIn(state: State, at: number): Pick<Family, 'places' | 'you'> {
 }
 
 const howTo = (metric: boolean) => [
-  { title: 'Sleep', text: 'On the back, on their own firm flat surface, with nothing else in it.' },
-  { title: 'Bottles', text: 'Use the one at the front of the fridge door first. Stand it in warm water, never in the microwave. Wren likes a break halfway.' },
-  { title: 'When they fuss', text: 'Try the window seat, then the sling, then a slow walk down the hall. Singing helps, even off key.' },
+  { title: 'Sleep', text: 'On the back, on their own firm, flat surface, with nothing else in it.' },
+  { title: 'Bottles', text: 'Use the oldest one first. Warm it in a bowl of warm water, not in the microwave. Burp halfway.' },
+  { title: 'When they fuss', text: 'Try the sling or a walk down the hall. White noise helps too.' },
   {
     title: 'Where things are',
     text: `${metric ? 'Nappies' : 'Diapers'} under the changing table. Spare clothes in the second drawer. The ${metric ? 'pram' : 'stroller'} is by the back door.`,

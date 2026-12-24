@@ -335,7 +335,7 @@ test('older entries come page by page, with their history and a search', async (
   const there = stillThere(demo.home.versions).length
   assert.deepEqual([all.length, new Set(all.map((one) => one.id)).size], [there, there])
   assert.ok(all.every((one, i) => !i || one.at <= all[i - 1]!.at))
-  assert.deepEqual((await api.entries({ text: 'OFF KEY', kind: 'first' })).entries.map((one) => one.note), ['At the window, while Ash was singing off key.'])
+  assert.deepEqual((await api.entries({ text: 'WAS SINGING', kind: 'first' })).entries.map((one) => one.note), ['On the changing table, while Ash was singing.'])
   const changed = all.find((one) => one.kind === 'diaper' && one.rev === 2)!
   const { versions } = await api.history(changed.id)
   assert.deepEqual(versions.map((one) => [one.rev, one.d]), [[1, { ...versions[0]!.d }], [2, { what: 'both', colour: 'yellow' }]])
