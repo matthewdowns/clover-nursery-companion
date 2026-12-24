@@ -6,8 +6,8 @@ import { isTheirs } from '../../day/log.ts'
 import { clover, entries, local, me, nameOf, now, personAt } from '../../state.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { shortDate, when } from '../../words/time.ts'
-import { heart as say, heartFor, quoted, sentSmall, together, us } from '../../words/us.ts'
+import { shortDate } from '../../words/time.ts'
+import { heart as say, heartFor, heartWords, quoted, sentSmall, together, us } from '../../words/us.ts'
 import { useHeart } from './acts.ts'
 import { Blossom } from './flowers.tsx'
 import { Missing, useEntry } from './kept.tsx'
@@ -45,7 +45,7 @@ function Mine({ id: known }: { id: string }) {
         cells={cells} lit={lit}
         words={<Write name={say.words} hint={say.hint} value={text} most={most} small={sent && sentSmall(sent, one?.save, others.value.length ? to : '')} onType={type} onDone={save} />}
         acts={sent?.id
-          ? [{ name: more ? us.send : one?.save === 'saved' ? say.sent : say.leaving, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(sent.id); shut() } }]
+          ? [{ name: more ? us.send : say.done, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(sent.id); shut() } }]
           : [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button, text.trim()) }]}
       />
     </Sheet>
@@ -55,13 +55,11 @@ function Mine({ id: known }: { id: string }) {
 function Theirs({ heart }: { heart: Entry<'heart'> }) {
   const who = personAt(heart.by)
   const { sent, lit, send } = useHeart(who ? [who] : [])
-  const at = when(heart.at, now.value, local.value)
-  const name = nameOf(heart.by)
   return (
-    <Sheet title={say.from(name)} kind="us heart">
+    <Sheet title={say.name} kind="us heart">
       <Scene
         cells={who ? [{ who, to: true }] : []} lit={lit}
-        words={sent ? <OnItsWay sent={sent} to={name} /> : <Said lines={{ big: heart.d.text ? quoted(heart.d.text) : say.plain, small: at }} />}
+        words={sent ? <OnItsWay sent={sent} to={nameOf(heart.by)} /> : <Said lines={heartWords(heart, nameOf, now.value, local.value)} />}
         acts={[{ name: say.reply, icon: 'heart', go: (button) => void send(button) }]}
       />
       <Earlier than={heart} />

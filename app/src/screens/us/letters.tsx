@@ -21,7 +21,7 @@ export function Letters() {
           const { big, small } = letterRow(one, closed, who?.name ?? '', now.value, local.value)
           return (
             <li key={one.id}>
-              <button onClick={() => open(`letter/${one.id}`)}>{who && <Blossom of={who} closed={closed} />}<span>{big}<small>{small}</small></span></button>
+              <button onClick={() => open(`letter/${one.id}`)}>{who && <Blossom of={who} closed={closed} />}<span><b>{big}</b><small>{small}</small></span></button>
             </li>
           )
         })}

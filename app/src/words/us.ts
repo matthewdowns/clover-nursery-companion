@@ -10,8 +10,11 @@ import { age, ageAt, clockTime, fullDate, many, when, type Local, type Piece } f
 import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
 
 export const us = {
-  title: 'Family', turn: 'Handoff', letter: 'Letter', first: 'Milestone', photo: 'Photo', note: 'Note', heart: 'Heart', help: 'Helplines',
-  write: 'Write a letter', words: 'Add a message', send: 'Send message', here: 'online', baby: 'Baby',
+  title: 'Family', turn: 'Handoff', help: 'Helplines', words: 'Add a message', send: 'Send message', here: 'online', baby: 'Baby',
+  // What there is to do, and what comes of it
+  letter: ['Write a letter', 'To open later'], first: ['Add milestone', 'For the baby book'], photo: ['Add photo', 'This phone only'], note: ['Add note', 'In today’s entries'],
+  seen: (to: string) => `${to} will see it in the app`,
+  sums: 'With last feed, diaper and sleep',
 } as const
 
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
@@ -31,21 +34,26 @@ type Names = (person: number | undefined) => string
 export function betweenWords(one: Between, save: SaveState | undefined, nameOf: Names, to: string, now: number, local: Local): Lines {
   const at = when(one.at, now, local)
   switch (one.is) {
-    case 'turn': return { big: one.turn.d.text ? quoted(one.turn.d.text) : 'Handoff', small: `${nameOf(one.turn.by)}, ${at}` }
-    case 'waits': return { big: turn.tell(to), small: save === 'saved' ? turn.later(to) : sentSmall({ late: true }, save, to) }
-    case 'taken': return { big: turn.taken(nameOf(one.turn.d.takenBy) || to), small: at }
-    case 'heart': {
-      const [by, { text }] = [nameOf(one.heart.by), one.heart.d]
-      return text ? { big: quoted(text), small: `${by}, ${at}` } : { big: `Heart from ${by}`, small: at }
+    case 'turn': {
+      const [says, { text }] = [`${nameOf(one.turn.by)} handed off to you`, one.turn.d]
+      return text ? { big: quoted(text), small: `${says}, ${at}` } : { big: says, small: at }
     }
+    case 'waits': return { big: `Handed off to ${to}`, small: save === 'saved' ? `${at}, not accepted yet` : sentSmall({ late: true }, save, to) }
+    case 'taken': return { big: `${turn.taken(nameOf(one.turn.d.takenBy) || to)} the handoff`, small: at }
+    case 'heart': return heartWords(one.heart, nameOf, now, local)
   }
+}
+// What the other one sent
+export function heartWords({ by, at, d: { text } }: Entry<'heart'>, nameOf: Names, now: number, local: Local): Lines {
+  const [says, sentAt] = [heart.from(nameOf(by)), when(at, now, local)]
+  return text ? { big: quoted(text), small: `${says}, ${sentAt}` } : { big: says, small: sentAt }
 }
 
 export const heart = {
-  name: 'Heart', words: 'Message', hint: 'Add a message', plain: 'Heart',
-  sent: 'Sent', leaving: 'Sending…', back: 'Unsend', reply: 'Send a heart back', earlier: 'Earlier',
+  name: 'Heart', words: 'Message', hint: 'Add a message',
+  done: 'Done', leaving: 'Sending…', back: 'Unsend', reply: 'Send a heart back', earlier: 'Earlier messages',
   to: (name: string) => `Heart for ${name}`,
-  from: (name: string) => (name ? `From ${name}` : 'Heart'),
+  from: (name: string) => (name ? `Heart from ${name}` : 'Heart'),
 } as const
 
 interface Sending {
@@ -57,8 +65,8 @@ interface Sending {
 export function sentSmall({ wrong, glows, late }: Sending, save: SaveState | undefined, to: string): string {
   if (wrong) return wrong
   if (save === 'notSaved') return 'Not saved. Try again.'
-  if (save === 'waiting' && late) return 'Not synced yet'
-  return !to ? '' : glows ? `Sent to ${to}. Their ${to.includes(' and ') ? 'lights are' : 'light is'} on.` : save === 'saved' ? `Sent to ${to}` : ''
+  if (save === 'waiting') return late ? sentences('Not synced yet.', to && `${to} will get it when Clover is back online.`) : heart.leaving
+  return !to ? '' : glows ? `Sent to ${to}. The flowers light up.` : save === 'saved' ? `Sent to ${to}` : ''
 }
 export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
   ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: us.words }) })
@@ -143,8 +151,8 @@ export const away = {
 
 export const letter = {
   title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Continue', toWhom: 'To',
-  opens: 'Opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
-  past: 'Choose a date in the future', unfold: 'Edit letter', read: 'Read now', open: 'Open',
+  opens: 'When it opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
+  past: 'Choose a date in the future', save: 'Save letter', unfold: 'Edit letter', read: 'Read now', open: 'Open',
   dear: (name: string) => `Dear ${name || 'baby'},`,
   to: (name: string) => `To ${name || 'baby'}`,
   from: (name: string) => (name ? `Letter from ${name}` : 'Letter'),
@@ -163,9 +171,8 @@ interface Opening {
 // "It opens when Wren is 18"
 export function opensWords({ way, opens, to, child, paused }: Opening, { local, now, quiet }: { local: Local; now: number; quiet: Quiet }): Lines {
   if (way === 'date' && opens <= now) return { big: letter.past }
-  if (opens <= now && way && to && !child) return { big: `${to} can read it now`, small: turn.later(to) }
-  if (opens <= now) return { big: 'Ready to open', small: 'Everyone in the family can read it' }
-  const day = fullDate(opens, local)
+  if (opens <= now) return { big: way ? 'Opens now' : letter.forName(to), small: to && !child ? us.seen(to) : 'Everyone in the family can read it' }
+  const day = fullDate(opens, local).replace(' ', '\u00a0') // The day stays with its month.
   const early = to && !child ? `Hidden from ${to} until then` : 'Your family can open it early'
   const years = child && !paused ? yearsAt(child, opens, local.zone) : 0
   if (years) {
@@ -176,12 +183,21 @@ export function opensWords({ way, opens, to, child, paused }: Opening, { local, 
   return { big: `Opens on ${day}`, small: early }
 }
 
+// Right after Save. Clover may not have it yet, and `late` is once it had time enough.
+export function savedWords(save: SaveState | undefined, late: boolean, { big, small }: Lines): Lines {
+  const is = save === 'saved' ? 'Letter saved' : save === 'notSaved' ? 'Letter not saved' : late ? 'Letter not synced yet' : kept.keeping
+  return { big: is, small: [big, small].filter(Boolean).join('\n') }
+}
+
 // How a letter is listed: by whom it's for while it waits, and by how it begins once it's read
 export function letterRow({ at, d: { text = '', to, opens = 0 } }: Entry<'letter'>, folded: boolean, by: string, now: number, local: Local): Lines {
-  if (folded) return { big: letter.to(to ?? ''), small: opens <= now ? 'Ready to open' : `Opens ${opens - now < 86_400 ? `at ${clockTime(opens, local)}` : fullDate(opens, local)}` }
+  if (folded) {
+    const when = opens <= now ? 'Ready to open' : `Opens ${opens - now < 86_400 ? `at ${clockTime(opens, local)}` : fullDate(opens, local)}`
+    return { big: letter.forName(to ?? ''), small: by ? `From ${by}, ${lower(when)}` : when }
+  }
   const begins = text.trim().replace(/\s+/g, ' ')
   const whose = by && to ? `${by} to ${to}` : by || to
-  return { big: begins.length > 72 ? `${begins.slice(0, 70).trim()}…` : begins, small: [whose, fullDate(at, local)].filter(Boolean).join(', ') }
+  return { big: begins.length > 140 ? `${begins.slice(0, 139).replace(/\s\S*$/, '')}…` : begins, small: [whose, fullDate(at, local)].filter(Boolean).join(', ') }
 }
 
 // "December 14, 2026, at 10 weeks". `whose` where there's more than one child.
@@ -192,7 +208,7 @@ export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, lo
 
 // ---- Firsts and photos ----
 
-export const kept = { keep: 'Save', keeping: 'Saving…', kept: 'Saved', change: 'Edit', remove: 'Delete', removed: 'Deleted', putBack: 'Restore', missing: 'No longer available' } as const
+export const kept = { keep: 'Save', keeping: 'Saving…', change: 'Edit', remove: 'Delete', removed: 'Deleted', putBack: 'Restore', missing: 'No longer available' } as const
 
 export const first = {
   name: 'Milestone', title: 'Title', what: 'Title', day: 'Date', time: 'Add time', note: 'Note', hint: 'Add a note',

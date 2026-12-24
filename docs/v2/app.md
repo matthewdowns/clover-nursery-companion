@@ -42,7 +42,7 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **More** | The last tab | The other things to log, *Add past entry* and *Parent support*. Below them Room, Family, Doctor report and Settings. *Night mode* is beside its Close button |
 | **Room** | The temperature in Today, or More | The air, its history, the lights |
-| **Family** | The child's name in Today, or More | Heart, Handoff, letters, milestones, photos, a note, who has access, Support |
+| **Family** | The child's name in Today, or More | Heart, handoff, letters, milestones, photos, a note, who has access, Helplines |
 | **Doctor report** | More | [The facts for a visit](#doctor-report) |
 | **Entry** | Any entry, anywhere | Every field of one entry, its edit history, and *Delete* |
 | **Settings** | More | Family, people and phones, tracking, lights and quiet hours, look, Device, data |
@@ -461,7 +461,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 **Handoff,** in Family, tells the other parent what they need to take over. There's no rota and no total.
 
-1. Robin opens *Handoff*, can add a note, "There's a bottle in the fridge.", and taps *Hand off to Ash*.
+1. Robin taps *Hand off to Ash* in Family, which opens *Handoff*, can add a note, "There's a bottle in the fridge.", and taps *Hand off to Ash*.
 2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash is online" or "Ash will see this in the app". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
 3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept*.
 4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
@@ -470,15 +470,16 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 ## Family
 
-It begins with the last thing one parent said to the other, in the look's large letters: "“Thanks for the 3 am feed” Ash, 12:36 pm". When there's nothing from the past two days, it says "Wren, 11 weeks".
+It begins with the last thing one parent said to the other, in the look's large letters, with what it is and whom it's from: "“Thanks for the 3 am feed” Heart from Ash, 12:36 pm", or "Ash handed off to you". When there's nothing from the past two days, it says "Wren, 11 weeks".
 
 - **The parents' flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "online" is under Ash's while Ash has Clover open.
-- **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. Their light is on." is only said if they do. A message can come after, and so can *Unsend*. With two other parents, each of the two real flowers takes the colour of one.
+- **Each button says what comes of it,** in a line under its name, so nobody has to try it to find out: "Send Ash a heart. Ash will see it in the app", "Hand off to Ash. With last feed, diaper and sleep", "Write a letter. To open later", "Add milestone. For the baby book", "Add photo. This phone only", "Add note. In today's entries".
+- **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. The flowers light up." is only said if they do. A message can come after, and so can *Unsend*. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
-- Below are *Letter*, *Milestone*, *Photo* and *Note*, *All letters* once there is one, *Support*, and "Jo has access until 6:00 pm".
+- Under *Hand off to Ash* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
 - While Clover is paused, the ages and *Milestone* stay away here too.
 
-**A letter** is written on paper with nothing else on the screen. *Next* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
+**A letter** is written on paper with nothing else on the screen. *Continue* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. *Save letter* says "Letter saved" once Clover has it, and when it opens. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
 
 - A draft stays on the phone until the letter is saved, so a closed app loses nothing.
 - A letter for a birthday opens at 8 am. Until the birth, ages count from the due date.
