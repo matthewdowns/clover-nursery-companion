@@ -1,6 +1,6 @@
 // What the sheet of one entry says, and the forms for what takes more than a tap
 import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
-import { bothSides, sideOf } from '../day/log.ts'
+import { bothSides, otherSide, sideOf } from '../day/log.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, titleInside, upper, weight } from './entries.ts'
 import { endNames, ownTap } from './more.ts'
 import { forOne, together } from './children.ts'
@@ -264,8 +264,9 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
     case 'end': return one.end === undefined ? '' : when(one.end, now, local)
     case 'sides': {
       if (one.kind !== 'breast' || !one.d.sides?.length) return ''
-      const { left, right } = sideMinutes(one, now)
-      return [left && `left ${long(left)}`, right && `right ${long(right)}`].filter(Boolean).join(', ')
+      const minutes = sideMinutes(one, now)
+      const { side } = one.d.sides[0]!
+      return [side, otherSide(side)].flatMap((on) => (minutes[on] ? `${on} ${long(minutes[on])}` : [])).join(', ') // The first side first, so that a swap shows
     }
     case 'note': return one.note ? quoted(one.note) : ''
     case 'ml': return typeof d.ml === 'number' ? amount(d.ml, local) : ''

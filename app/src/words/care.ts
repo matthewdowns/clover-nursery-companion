@@ -53,7 +53,7 @@ export const unnamed = 'Medicine'
 export const logDose = 'Log a dose'
 export const another = 'Other medicine'
 export const whatItWas = 'Medicine name'
-export const howMuch = 'Dose and unit', muchHint = 'ml or mg' // Never an example: somebody could take it for the dose.
+export const howMuch = 'Dose and unit', muchHint = 'mL or mg' // Never an example: somebody could take it for the dose.
 export const reason = 'Reason'
 export const whoGave = 'Given by'
 export const moreAboutIt = (several: boolean) => (several ? 'Add reason and who gave it' : 'Add reason')

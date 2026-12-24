@@ -9,7 +9,7 @@ import { swap } from '../../ui/route.ts'
 import { anotherWords, changeWords, factWords, foot, times, versions as says } from '../../words/entry.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
-import { again, lastTouch, repeats } from './spells.ts'
+import { again, lastTouch, repeats, spanOf } from './spells.ts'
 
 // What Log again now has just made, and of which one. Its page looks like the first one's.
 export const copied = signal<{ id: string; of: string; receipt: Receipt } | undefined>(undefined)
@@ -86,10 +86,11 @@ function History({ id, rev }: { id: string; rev: number }) {
     if (before.running && sidesOf(one).length > sidesOf(before).length) return times.changed(sidesOf(one).at(-1)!.side)
     const [time, here] = [now.value, local.value]
     const given = childrenOf(before).join() === childrenOf(one).join() ? [] : [says.for(whose(one))]
-    return [...given, ...differs(before, one).map((of) => {
-      const then = of === 'sides' ? one.editedAt ?? time : time // While it ran, its minutes went as far as that.
-      return changeWords(factWords(of, one, then, here), factWords(of, before, then, here), of)
-    })].join('. ')
+    // The same minutes as on the line above. While it ran, they went as far as this change.
+    const then = one.editedAt ?? time
+    const evened = (it: Entry) => ({ ...it, d: { ...it.d, sides: spanOf(it, then)?.sides } }) as Entry
+    const fact = (of: string, it: Entry) => (of === 'sides' ? factWords(of, evened(it), then, here) : factWords(of, it, time, here))
+    return [...given, ...differs(before, one).map((of) => changeWords(fact(of, one), fact(of, before), of))].join('. ')
   }
   return (
     <ol class="versions" aria-label={foot.history}>

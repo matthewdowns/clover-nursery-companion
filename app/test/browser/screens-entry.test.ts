@@ -19,7 +19,10 @@ async function open(page: Page, address: string, state: State = 'usual') {
   await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
   await page.evaluate(() => (window.demo as Demo).ready)
-  await page.evaluate((to) => { location.hash = `#/${to}` }, address)
+  await page.evaluate((to) => {
+    const newest = (kind: string) => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === kind).sort((a, b) => b.at - a.at)[0]!.id
+    location.hash = `#/${to.replace(/{(\w+)}/, (_, kind: string) => newest(kind))}`
+  }, address)
   await calm(page)
 }
 const sheet = (page: Page) => page.locator('dialog[open]').last()
@@ -322,6 +325,14 @@ describe('An entry’s page', { concurrency: 4 }, () => {
     const { at, end, d } = (await entry(page, id))!
     assert.deepEqual((d as { sides: { side: string; at: number; end: number }[] }).sides.map((one) => [one.side, one.end - one.at]), [['left', 900], ['right', end! - at - 900]])
     assert.match(await button(page, /^Correct side to left/).innerText(), /This part was on the left side$/)
+  }))
+
+  test('the history of a feed counts the minutes of its sides as the page does', () => visit(phone, async (page) => {
+    await open(page, 'entry/{breast}')
+    const [left, right] = (await sheet(page).locator('.spell').allInnerTexts()).map((one) => one.replace(/\s+/g, ' ').toLowerCase())
+    await button(page, /^Swap left and right/).tap()
+    await sheet(page).getByText(/^Logged by /).tap()
+    await sheet(page).getByText(new RegExp(`\\(was ${left}, ${right}\\)`)).waitFor()
   }))
 
   test('a past sleep over one that’s logged says so, and its title doesn’t read as if it were logged', () => visit(phone, async (page) => {
