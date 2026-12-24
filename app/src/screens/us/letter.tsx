@@ -186,8 +186,9 @@ function Post({ writer, open, title, tools, lines, ways, acts, children }: PostP
 
 function Paper({ value, isSafe, onType }: { value: string; isSafe: boolean; onType: (text: string) => void }) {
   const box = useRef<HTMLTextAreaElement>(null)
-  // Whoever comes to a letter goes on at its end, from the first key on.
-  useLayoutEffect(() => box.current!.setSelectionRange(value.length, value.length), [])
+  // Whoever comes to a letter goes on at its end, from the first key on. When a
+  // sheet opens, Safari goes to the start of what has the focus, so this comes right after that.
+  useLayoutEffect(() => queueMicrotask(() => box.current?.setSelectionRange(value.length, value.length)), [])
   return (
     <>
       <p class="draft" role="status">{isSafe && say.goOn[1]}</p>
