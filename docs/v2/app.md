@@ -585,34 +585,34 @@ In the last half hour the slot says "Access ends at 6:00 pm". They can't see the
 
 ### Room
 
-1. **One sentence.** It's the title of the sheet.
+1. **What the room is like,** as the title of the sheet.
 
-   | State | Sentence |
-   | --- | --- |
-   | Fine | "Fresh enough. 71 °F at the wall." |
-   | Outside the band | "Warmer than you like it. 75 °F at the wall." |
-   | `stuffy` | "Getting stuffy. A window or an open door would freshen it, if the air outside is good." Outside the band as well, it's "Getting stuffy, and warm." |
-   | Sure of the temperature, but not of the CO₂ | "71 °F at the wall." It never says "fresh" without knowing |
-   | `reduced` | "Fresh enough. About 71 °F at the wall. The air sensor is less sure than usual." |
-   | Waking up | "The air sensor is waking up. That takes less than a minute." |
-   | Older than 2 minutes | "71 °F at 2:51 pm." |
-   | No reading for 30 minutes | "Clover can't hear from its air sensor. Everything else works." |
-   | Out of reach | "Clover is out of reach. It was 71 °F at 1:25 pm." |
-   | Built without the sensor | The sheet is the lights. Without those either: "This Clover has no air sensor and no lights." |
+   | State | Title | Below it |
+   | --- | --- | --- |
+   | Fine | "Fresh air / 71 °F" | |
+   | Outside the band | "Above your range / 75 °F", or "Below your range / 64 °F" | How to check on the baby |
+   | `stuffy` | "Stuffy", or outside the band as well "Stuffy and warm" | "CO₂ is high. Open a window or a door." |
+   | Sure of the temperature, but not of the CO₂ | "71 °F". It never says "fresh" without knowing | |
+   | `reduced` | "Fresh air / About 71 °F" | "Readings may be less accurate right now." |
+   | `warming` | "Air sensor warming up" | "This takes less than a minute." |
+   | Older than 2 minutes | "71 °F at 2:51 pm" | |
+   | No reading for 30 minutes | "Air sensor not responding" | |
+   | Clover is offline | "Clover is offline" | "Last reading: 71 °F at 1:25 pm" |
+   | Built without the sensor | The sheet is the lights. Without those either, it's "No air sensor or lights connected" | |
 
 2. **Now:** temperature, humidity and CO₂ as three figures.
 3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures. It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
    - **Each look draws it as its own thing,** from the same numbers at the same places. Hills has a land under the sky of every hour, with the three days before as the ridges behind it. Bloom has an edge cut into the sheet's own paper, with the wall in that hour's light behind it. Blocks has a block for each hour, from its lowest to its highest. At night, all of them are embers.
-   - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the sentence steps back. When the finger lifts, the marker goes home to now.
-   - **Week and year** sit behind *Longer*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. All three have a list behind one button.
+   - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the title steps back. When the finger lifts, the marker goes home to now.
+   - **Week and year** sit behind *More time*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. All three have a list behind one button.
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
-5. Always there: "Clover doesn't detect carbon monoxide, smoke or gas. Keep your alarms." It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
+5. Always there: "Clover doesn't detect smoke, carbon monoxide or gas." It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
-- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Getting stuffy" too. At night it doesn't.
+- Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Stuffy" too. At night it doesn't.
 - No red, score, exclamation mark or notification.
-- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that: UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the sentence. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
+- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that, "Suggested: 68 to 72 °F" in place of "Your range: 68 to 72 °F": UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the title. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
-- VOC shows change only: "Something in the air changed at 4:10. Paint, cleaning or cooking can do that." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Look inside*.
+- VOC shows change only: "Air quality changed at 4:10 pm. Paint, cleaning or cooking can cause this." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Diagnostics*.
 
 ### Light controls
 
@@ -620,14 +620,14 @@ The lights have a sheet of their own, because a drag on a flower and a sheet tha
 
 - Two flowers drawn large, in the colour and at the brightness of the real ones. While one is off, it's in its parent's own colour. Drag up and down on one for brightness, or tap to switch it. A slider beneath does the same for keyboards and screen readers. *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
 - **Each look lights them as its own thing.** In Hills they're lanterns above a dark ridge, and the brighter they are, the fewer stars there are. In Bloom they're lit paper in front of the wall. In Blocks they fill with light from the bottom, up to their level.
-- Scenes: *Off*, *Night light* (`night`), *Steady* and *Breathing*. While they breathe on the wall they breathe on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
-- *Off in* 15, 30 or 60 minutes. The chosen one counts down, and a second tap takes it back.
-- When `limitedBy` is `night`, say "Night keeps them low. 18% for now.", with the level the flower really comes to (`showing`). For `cap` it's "They're as bright as they go.", and for `supply` "The charger can't give them more."
+- "Mode" is the scene: *Off*, *Night light* (`night`), *Steady* or *Breathing*. While they breathe on the wall they breathe on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
+- "Turn off in" has *15 min*, *30 min* and *1 hour*. The chosen one counts down, and a second tap cancels it.
+- When `limitedBy` is `night`, it says "Dimmed for the night to 18%", with the level the flower really comes to (`showing`). For `cap` it's "Maximum brightness", and for `supply` "Limited by the charger". When a feed turned a flower on, it's "On during the feed".
 - The screen changes at once, then settles on what Clover reports. If they differ, Clover is right.
   - While a finger is on a flower, only the finger moves it. What the other phone does shows when it lifts.
   - One request at a time, with 150 ms of rest after each answer, and only the newest wish is sent. What Clover pushed in the meantime may be from before, so it's asked again once everything is quiet.
-  - After 1.5 s it says "Waiting for Clover". If it fails, the flower goes back and "That didn't reach Clover." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
-  - Out of reach, the controls rest: "Out of reach. The lights stay as they are."
+  - After 1.5 s it says "Connecting to Clover…". If it fails, the flower goes back and "Couldn't change the lights" shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
+  - While Clover is offline, the controls are off and it says "Clover is offline".
 
 **What the flowers do by themselves:**
 
@@ -635,9 +635,9 @@ The lights have a sheet of their own, because a drag on a flower and a sheet tha
 | --- | --- | --- |
 | Quiet hours, with `nightLight` on | Warm white at the family's level | Clover |
 | A feed is running, with `feedingGlow` on | The flower for the side in use glows dimly in amber, if it's off. A bottle or a tube uses both | Clover |
-| A heart, or the watch passed on or taken | Both take the colour of whoever gets it for 4 s, or each that of one of two. Never at night | The phone it happens on, with `lights/cue` |
+| A heart, or a handoff that's sent or accepted | Both take the colour of whoever gets it for 4 s, or each that of one of two. Never at night | The phone it happens on, with `lights/cue` |
 | Choosing a flower, in setup or Settings | The left flower takes the colour | The phone |
-| *They're here* | Both rise to 25 % in amber for 8 s. Never at night | The phone |
+| Adding the birth date | Both rise to 25 % in amber for 8 s. Never at night | The phone |
 
 The first two settings start off. The flowers never flash, never react to the air, and never signal a problem with the baby. The colours for Clover's own [status](firmware.md#service-button-and-status) are separate.
 
@@ -647,14 +647,14 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 | Insight | Where | Rule |
 | --- | --- | --- |
-| Usual gap between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Lately, a feed about every 2 h 40 min." |
-| Longest sleep | Days, in the totals, and the visit sheet | "Longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
-| 3- and 7-day averages | Visit sheet only | With the number of logged days |
+| Time between feeds | Days | Median of the last 24 h, from start to start. Needs 3 gaps. Joins top-ups within 30 min and ignores gaps over 8 h. "Average time between feeds: 2 h 40 min" |
+| Longest sleep | Days, in the totals, and the Doctor report | "longest sleep 3 h 20 min", and only of what was logged. A sleep belongs to the day it started on |
+| 3- and 7-day averages | Doctor report only | With the number of logged days |
 | What's new | The month's page | Counts and first foods, no rise or fall |
 
-- Always say *logged*. A gap is "nothing written", never "missed".
+- Always say *logged*. A gap is "No entries", never "missed".
 - How many feeds other days had by this hour isn't said. Next to today's number it would read like being behind.
-- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the usual gap.
+- Insights live where someone went looking. They never pop up and never follow a save, and at night Days leaves out the time between feeds.
 - No arrows, percentages of change, ranks, best days, or colours for good and bad.
 
 **Never worked out, shown or implied:**
@@ -674,13 +674,13 @@ An insight is a fact from this family's own log, with how much it rests on.
 13. Comparison with other babies, or between twins
 14. Which parent did more
 
-**For you,** in Us, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
+**Support,** in Family, lists helplines by country and is never prompted by what was logged. Every number must be checked before each release.
 
 - US: National Maternal Mental Health Hotline 1-833-852-6262, 988, Postpartum Support International 1-800-944-4773
 - UK: Samaritans 116 123, Cry-sis 0800 448 0737, NHS 111
 - Anywhere else: [findahelpline.com](https://findahelpline.com), which lists them by country
 
-**"This is hard right now,"** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add numbers to call* is at the end. "Crying won't hurt them" was in the first draft, but no official page says it.
+**Help and support,** in More, opens a plain page with no logging `[REVIEW]`. US: "Put Wren down on their back in the crib, with nothing else in it. Leave the room. Take 10 or 15 minutes." The steps come slowly, one after the other. The call buttons are there from the start: the other parent, the doctor, a helpline. Below them, whom to call if somebody might get hurt, and "However hard it gets, never shake a baby." Nothing is recorded. Without a number for the other parent or the doctor, *Add phone numbers* is at the end.
 
 ## Growth
 
@@ -688,8 +688,8 @@ An insight is a fact from this family's own log, with how much it rests on.
 - Where it was measured and when need no title. On a phone of 390 × 664 the numbers, the digits and both of them are in sight above Save.
 - One plain graph for each: the family's own points joined by a line, drawn in the look's own way. In Hills and Bloom it bends, but never past a point. A small change never fills it. No reference curves, bands, averages, arrows or projections. **No WHO percentiles:** their licence is uncertain for a free project, and the data can't be released under MIT.
 - Home and visit weights have different marks and separate lines, because scales differ.
-- A tap on a point, or the arrow keys, puts its number above the graph. *Show the list* opens any of them, to change or remove it.
-- "Percentile your doctor gave you" is optional text beside the point.
+- A tap on a point, or the arrow keys, puts its number above the graph. *Show list* opens any of them, to edit or delete it.
+- "Percentile from your doctor" is optional text beside the point.
 - Under 14 days, the graph waits for 3 weights, and the list says "Babies often lose some weight at first. Your doctor will tell you how it's going." In the UK it's "your midwife or health visitor". `[REVIEW]`
 - Clover never asks for a weight.
 
