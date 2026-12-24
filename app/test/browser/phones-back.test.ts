@@ -378,7 +378,7 @@ check('a full Clover says how much is back, and the rest waits', async (kit) => 
   await sees(robin, /Clover’s storage is full/, 30_000)
   assert.ok((await everything(api)).length >= before)
   await tap(robin, 'End restore')
-  await sees(robin, /Choose a file|Wren.*Today Days Book/)
+  await sees(robin, /Choose a file|Wren.*Today Days Baby book/)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^507 /.test(it)))
 })
 
