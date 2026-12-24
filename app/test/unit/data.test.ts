@@ -128,6 +128,8 @@ test('inside, every part says what it reads, in the family’s units', () => {
   assert.equal(shown.Charger, '5.04 V, Below 4.6 is weak.')
   assert.equal(shown.Clock, '3:00 pm, Set by the internet')
   assert.match(partsInside(well, room, now, uk)[3]!.note!, /^21\.6 °C/)
+  // In its first minute the air sensor says 0 for everything.
+  assert.deepEqual(partsInside(well, { ...room, vocIndex: reading(0), noxIndex: reading(0) } as unknown as Room, now, us)[5], { name: 'Air quality', part: 'SGP41', value: 'Working' })
   for (const state of ['absent', 'starting', 'faulty'] as const) {
     for (const name of partNames) {
       const facts = partsInside({ ...part(name, state), power: { millivolts: 0, lightCapPercent: 50 }, wifi: { address: null, signalDbm: null }, timeQuality: 'unknown' }, undefined, now, us)

@@ -105,7 +105,7 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
     { name: 'Computer', part: 'XIAO ESP32-C5', value: version, note: 'Its version' },
     { name: 'CO₂ and climate', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
     { name: 'Clock', part: 'DS3231', ...sensor('clock', timeQuality !== 'unknown' && clockTime(now, local), `Set by ${timeFrom[timeQuality]}`) },
-    { name: 'Air quality', part: 'SGP41', ...sensor('voc', voc !== undefined && `VOC ${Math.round(voc)}`, nox === undefined ? undefined : `NOx ${Math.round(nox)}`) },
+    { name: 'Air quality', part: 'SGP41', ...sensor('voc', !!voc && `VOC ${Math.round(voc)}`, nox ? `NOx ${Math.round(nox)}` : undefined) }, // Both begin at 1.
     power.millivolts < 1000
       ? { name: 'Charger', value: 'Not measured', ...(lit ? { note: 'So the lights stay at half.' } : {}) }
       : { name: 'Charger', value: `${(power.millivolts / 1000).toFixed(2)} V`, note: `Below 4.6 is weak.${lit && power.lightCapPercent < 100 ? ` The lights stay under ${power.lightCapPercent}%.` : ''}` },
