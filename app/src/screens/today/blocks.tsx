@@ -2,6 +2,8 @@
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { onLines, shelved, shelves } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
+import type { Drawn } from '../../day/drawn.ts'
+import { clamp } from '../../look/day.ts'
 import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, told } from '../../state.ts'
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
@@ -65,6 +67,13 @@ export function Words({ words }: { words: string }) {
 // "1 h 02", without the last unit
 export const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { n: then.n.padStart(2, '0'), unit: '' }] : [first])
 
+// What a finger on the strip means: the feed whose mark is nearest, or that moment. `x` counts from where the strip begins.
+export function markAt({ feeds }: Drawn, x: number, wide: number) {
+  const t = today.value - clamp(1 - x / wide) * furthest
+  const one = feeds.filter((two) => two.t <= today.value).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]
+  return one && Math.abs(one.t - t) < (14 / wide) * furthest ? one.t : t
+}
+
 export const kindOf = (kind: string) => (kind === 'sleep' ? 'nap' : kind === 'diaper' ? 'diaper' : 'thing')
 const Name = ({ name, words }: Tile) => <h2 aria-label={words && `${name} ${words}`}>{name}</h2>
 
@@ -103,7 +112,7 @@ function Today() {
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
-  const near = (x: number) => today.value - Math.min(1, Math.max(0, 1 - (x - strip.current!.offsetLeft) / wide())) * furthest
+  const near = (x: number) => markAt(drawing.value, x + strip.current!.parentElement!.offsetLeft - strip.current!.offsetLeft, wide()) // Both stand in the block.
   return (
     <section aria-label={places.today} class={`page today ${['none', 'fewer'][below.value.length] ?? ''}`}>
       <Others />
