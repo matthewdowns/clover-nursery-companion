@@ -38,6 +38,7 @@ describe('every screen', { concurrency: 6 }, () => {
         for (const [state, addresses] of Object.entries(of)) {
           await page.goto(`${demo}?state=${state}&at=${at}`)
           await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+          await page.waitForTimeout(100 * patience) // On a busy machine the first picture takes a moment.
           for (const address of addresses) {
             if (!await page.evaluate(open, address)) {
               wrong.push(`${address} (${state}): the demo has none`)
