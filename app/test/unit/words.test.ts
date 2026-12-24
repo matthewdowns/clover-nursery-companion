@@ -513,6 +513,9 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('heart', now), { to: 'Ash' }), ['Heart sent to Ash', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('turn', now), { to: 'Ash', name: 'Wren' }), ['Handed off to Ash', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to Today', '3:00 pm', 'Undo'])
+  const born = entry('child', now, { json: JSON.stringify({ name: 'Wren', born: '2026-12-22' }) })
+  assert.deepEqual(receipt('born', born, { name: 'Lark' }), ['Wren, born December 22', 'Birth date', 'Undo'])
+  assert.equal(receipt('born', born, { undoes: 'all' })[2], 'Undo') // An older date comes back, and nobody is deleted.
 })
 
 test('Undo takes back the last tap, and where it would take more it says Delete', () => {

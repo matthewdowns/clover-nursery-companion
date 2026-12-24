@@ -122,7 +122,7 @@
 .announced p { white-space: nowrap; }
 .announced .calendar { display: inline-block; }
 .announced :is(input.blank, .blank input, .calendar span) { border-bottom: 2px dotted color-mix(in srgb, currentColor 45%, transparent); }
-.announced .none span, .announced ::placeholder { opacity: .4; color: inherit; }
+.announced .none span, .announced ::placeholder { opacity: .55; color: inherit; }
 .announced input:not([type]) { height: max(1.22em, 44px); padding: 0; line-height: 1.22; }
 .announced .blank input:not([type]) { width: calc(var(--letters) * .56em + .1em); min-width: 44px; text-align: center; }
 .announced .calendar span { display: inline-block; line-height: 1.18; }

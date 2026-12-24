@@ -14,6 +14,12 @@ export const dayOf = (utc: number) => {
   return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10)
 }
 
+// With the year, if it was another one
+export const dayInWords = (day: string) => {
+  const year = Number(day.slice(0, 4))
+  return `${monthAndDay(day, local.value)}${year === civil(now.value, local.value.zone).year ? '' : `, ${year}`}`
+}
+
 interface CalendarProps {
   children: ComponentChildren
   value: string
@@ -51,7 +57,7 @@ export function Born({ done }: Step) {
     <Ask
       title={whenBorn(one?.name ?? '', !!other)} why={bornWhy}
       answers={day
-        ? <><Calendar kind="other" value={planned} onPick={setPlanned} least={day}>{planned ? dueOn(monthAndDay(planned, local.value)) : early}</Calendar><button class="main" onClick={save}>{goOn}</button></>
+        ? <><Calendar kind="other" value={planned} onPick={setPlanned} least={day}>{planned ? dueOn(dayInWords(planned)) : early}</Calendar><button class="main" onClick={save}>{goOn}</button></>
         : (
           <div class="pick many">
             <button class="main" onClick={() => setDay(first)}>{today}</button><button class="main" onClick={() => setDay(before)}>{yesterday}</button>
@@ -61,11 +67,11 @@ export function Born({ done }: Step) {
     >
       {day && (
         <div class="body">
-          <Calendar kind="picked" value={day} onPick={setDay} most={first}>{monthAndDay(day, local.value)}</Calendar>
+          <Calendar kind="picked" value={day} onPick={setDay} most={first}>{dayInWords(day)}</Calendar>
           <p class="aside">{other && !(later > day) ? bothOld(age(day, now.value, local.value)) : said}</p>
           {other && day < first && (
             <Calendar kind="aside" value={later > day ? later : ''} onPick={(is) => setLater(is > day ? is : '')} least={day} most={first}>
-              {later > day ? onDay(other.name, monthAndDay(later, local.value)) : anotherDayFor(other.name)}
+              {later > day ? onDay(other.name, dayInWords(later)) : anotherDayFor(other.name)}
             </Calendar>
           )}
         </div>
@@ -89,7 +95,7 @@ export function Due({ done }: Step) {
         ? <button class="main" onClick={save}>{goOn}</button>
         : <div class="pick"><Calendar kind="main" value="" onPick={setDay} least={least}>{pickDay}</Calendar><button class="main" onClick={save}>{notSure}</button></div>}
     >
-      {day && <div class="body"><Calendar kind="picked" value={day} onPick={setDay} least={least}>{monthAndDay(day, local.value)}</Calendar></div>}
+      {day && <div class="body"><Calendar kind="picked" value={day} onPick={setDay} least={least}>{dayInWords(day)}</Calendar></div>}
     </Ask>
   )
 }

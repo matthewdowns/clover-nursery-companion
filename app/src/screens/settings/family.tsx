@@ -36,21 +36,24 @@ function OnTheCard(child: Child) {
     />
   )
   return (
-    <section class="birth-card">
-      <Fitted name={words.name} value={name} onSave={(is) => put({ name: is })} />
-      {born && (
-        <p>
-          <span>{words.born} <Blank name={words.bornOn} type="date" value={born} most={dayOf(now.value)} say={say} onPick={(day) => { if (day) put({ born: day }) }} /></span>{' '}
-          {bornAt !== null && <span class="at">{words.at} {time}</span>}
-        </p>
-      )}
-      {due && <p>{words.due} {dueOn}</p>}
-      {born && bornAt === null && time}
-      {!due && dueOn}
-      <Kept of={line} />
-      {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
-      {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
-    </section>
+    <>
+      <section class="birth-card">
+        <Fitted name={words.name} value={name} onSave={(is) => put({ name: is })} />
+        {born && (
+          <p>
+            <span>{words.born} <Blank name={words.bornOn} type="date" value={born} most={dayOf(now.value)} say={say} onPick={(day) => { if (day) put({ born: day }) }} /></span>{' '}
+            {bornAt !== null && <span class="at">{words.at} {time}</span>}
+          </p>
+        )}
+        {due && <p>{words.due} {dueOn}</p>}
+        {born && bornAt === null && time}
+        {!due && dueOn}
+        <Kept of={line} />
+        {!born && <button class="wide" onClick={() => open(several.value ? `born/${number}` : 'born')}>{addBirth}</button>}
+        {canTakeBack(child) && <button class="quiet" onClick={() => void clover.remove(id)}>{words.mistake}</button>}
+      </section>
+      {born && born > dayOf(now.value - 28 * 86400) && <Sure class="quiet" name={words.notBorn} says={words.notBornWhy} does={words.deleteBirth} onDo={() => put({ born: null, bornAt: null })} />}
+    </>
   )
 }
 

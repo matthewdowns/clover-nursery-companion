@@ -23,7 +23,7 @@ function twice(button: string) {
   return again
 }
 
-export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): Promise<Outcome> {
+export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught, along?: Promise<Outcome>): Promise<Outcome> {
   const number = numberInView.value // Until Clover has it, somebody may have turned to the other one.
   const slept = !!asleep.value && !off.value.has('sleep')
   const done = await work
@@ -32,7 +32,7 @@ export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): P
     tick()
     back.value = 0
     refusal.value = undefined
-    leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught })
+    leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught, along })
     if (!night.value) navigator.vibrate?.(10)
   } else {
     refusal.value = { words: refused(done), made: running() }

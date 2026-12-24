@@ -53,6 +53,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
       const last = one.steps?.at(-1)
       if (last) return again(clover.undo(last.undo), { steps: one.steps!.slice(0, -1), asleep: last.asleep })
       if (one.taught) void clover.share('family', { feeds: one.taught.was })
+      void one.along?.then((it) => (it.ok ? clover.undo(it.receipt) : it))
       return again(clover.undo(one.undo), one.undo.before ? null : { removed: true, entry })
     }
     case 'putBack':
