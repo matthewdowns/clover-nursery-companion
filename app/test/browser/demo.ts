@@ -48,7 +48,7 @@ export const screens: Partial<Record<State, string[]>> = {
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'signs', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
     'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
-    'us', 'us/letters', 'us/helplines', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
+    'us', 'us/letters', 'us/helplines', 'pinned', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
     'book', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
   ],
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
