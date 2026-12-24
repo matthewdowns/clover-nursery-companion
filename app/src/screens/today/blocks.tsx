@@ -109,7 +109,7 @@ export function BlocksToday() {
 function Today() {
   const s = say.value
   const { main, beside } = feeds.value
-  const pair = below.value.map(({ tile }) => short(tile.pieces))
+  const pair = below.value.map(({ tile }) => short(tile.pieces)).filter(([one]) => /\d/.test(one?.n ?? '')) // "Just now" makes no number smaller.
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
