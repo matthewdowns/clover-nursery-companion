@@ -33,7 +33,7 @@ export const homeOf = (state: State) => (state === 'metric' ? london : chicago)
 const robin: Place = { phone: 1, person: 1, role: 'parent', in: true, name: 'Robin', seen: null }
 const ash: Place = { phone: 2, person: 2, role: 'parent', in: true, name: 'Ash', seen: null }
 const jo: Place = {
-  phone: 3, person: 3, role: 'helper', in: true, name: 'Jo', may: ['lights', 'bottle', 'diaper', 'sleep', 'tummy'], ends: null, seen: null,
+  phone: 3, person: 3, role: 'helper', in: true, name: 'Jo', may: ['lights', 'bottle', 'diaper', 'sleep', 'tummy', 'note'], ends: null, seen: null,
 }
 
 // ---- When the page can be opened ----

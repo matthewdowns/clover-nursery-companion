@@ -75,9 +75,9 @@ check('from the first question to two parents in Today', async (kit) => {
 
 check('a helper sees their page and nothing else, until a parent ends it', async (kit) => {
   const { robin, api } = await family(kit)
-  await log(api, { kind: 'person', d: { json: JSON.stringify({ name: 'Jo', colour: 'iris', shape: 'round' }) } as never })
+  await log(api, { kind: 'person', d: { json: JSON.stringify({ name: 'Jo', colour: 'iris', shape: 'round', helps: true }) } as never })
   const person = (await kept(api, 'person')).map((one) => personOf(one as Entry<'person'>)).find(({ name }) => name === 'Jo')!.number
-  const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep'] })
+  const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep', 'note'] })
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${code}`)
   await sees(jo, /Today Fed .*, 3 oz bottle/)
@@ -86,6 +86,15 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   await tap(jo, 'Log wet diaper')
   await sees(robin, /Diaper just now/)
   assert.equal((await kept(api, 'diaper'))[0]!.by, person)
+
+  // A note from Jo says before it's sent who reads it, and the parents see on Today whom it's from.
+  await tap(jo, 'Write a note to the parents')
+  await sees(jo, /Note to the parents[\s\S]*The parents see it on Today in their app, as a note from Jo\. Other helpers can\u2019t read it\./)
+  await jo.page.getByRole('textbox', { name: 'Note to the parents' }).fill('Drank less than usual')
+  await tap(jo, 'Send note')
+  await sees(jo, /Note sent to the parents[\s\S]*Saved/)
+  await robin.page.reload()
+  await sees(robin, /Note from Jo: \u201cDrank less than usual\u201d/)
 
   // Nothing of the family's opens, not even from an old link.
   for (const address of ['settings', 'growth', 'us', 'days', 'entry/00000000000b0001']) {

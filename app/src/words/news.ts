@@ -90,7 +90,7 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
     case 'written': case 'pinned': {
       const [one, ...more] = news.notes
       if (more.length) return { pin: true, words: `${news.notes.length} pinned notes: ${news.notes.map(({ note }) => `“${note}”`).join(', ')}`, open: 'pinned' }
-      return { pin: true, words: `${noteFrom(one!, { nameOf, me, whose, now, local })}: “${one!.note}”`, open: `entry/${one!.id}` }
+      return { ...(one!.d.pinned && { pin: true }), words: `${noteFrom(one!, { nameOf, me, whose, now, local })}: “${one!.note}”`, open: `entry/${one!.id}` }
     }
     case 'picture': return { words: pictureWords[news.look as LookName].note }
     case 'letter': return { words: news.toYou ? `New letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is ready to open`, open: `letter/${news.letter.id}` }

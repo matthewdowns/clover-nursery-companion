@@ -29,8 +29,9 @@ export const naps = computed((): Key[] => !may('sleep') ? [] : [
 const ofNobody: ReadonlySet<string> = new Set<Kind>(['pump', 'note', 'photo', 'heart'])
 const keyOf = (id: string, { name, sheet, act }: Tap): Key =>
   ({ id, name: forOne(name, several.value && !ofNobody.has(id) ? nameInView.value : ''), press: () => (sheet ? open(sheet) : act!()) })
+// A note to the parents has its button below, after theirs.
 export const others = computed((): Key[] => [
   ...(unshelved.value ? [...changes.value, ...naps.value] : []),
-  ...things.filter(({ kind }) => may(kind) && !(unshelved.value && ofBabies.has(kind))).map((one) => keyOf(one.kind, tapOf(one))),
+  ...things.filter(({ kind }) => kind !== 'note' && may(kind) && !(unshelved.value && ofBabies.has(kind))).map((one) => keyOf(one.kind, tapOf(one))),
   ...(may('custom') ? items.value : []).map((one) => keyOf(one.id, ownTapOf(one))),
 ])

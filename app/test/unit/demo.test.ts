@@ -302,7 +302,7 @@ test("a helper's phone may do what a parent ticked", async (t) => {
   const demo = open(t, { state: 'helper' })
   await demo.ready
   const { clover } = demo
-  assert.deepEqual([its(demo).you!.role, its(demo).you!.may], ['helper', ['lights', 'bottle', 'diaper', 'sleep', 'tummy']])
+  assert.deepEqual([its(demo).you!.role, its(demo).you!.may], ['helper', ['lights', 'bottle', 'diaper', 'sleep', 'tummy', 'note']])
   await assert.rejects(clover.api.settings(), refusal('not_allowed'))
   const { shared, entries } = await clover.api.shift()
   assert.deepEqual(shared.map((one) => one.kind).sort(), ['child', 'contacts', 'howTo', 'person', 'units'])

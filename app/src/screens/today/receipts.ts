@@ -4,7 +4,7 @@ import { childrenOf, isFeed, partsBetween, type Entry, type Outcome, type Receip
 import { nameOfChild, numberInView, several, shelves, twoRows } from '../../children.ts'
 import { canJoin } from '../../day/children.ts'
 import { during, endOf, isFamilys, lastOf, type Log } from '../../day/log.ts'
-import { canChange, clover, entries, local, logFor, now } from '../../state.ts'
+import { canChange, clover, entries, local, logFor, may, now } from '../../state.ts'
 import { together } from '../../words/children.ts'
 import { details } from '../../words/entries.ts'
 import { goesOnAnew, receiptSay, type Did } from '../../words/receipt.ts'
@@ -128,7 +128,7 @@ export function wordsFor(number: number, beside = false) {
   const sizes = isGone && entries.value.find((each) => each.kind === 'growth' && each.d.visit === entry.id)
   const words = receiptSay({
     did: one.did, entry, removed: one.removed, asleep: !!sleepOver(entry, log), woken: !!slept, steps: one.steps?.map(({ what }) => what) ?? [], last: lastLike(entry), earliest: earliestOf(entry, log),
-    ...(!one.removed && !one.steps?.length && partsBetween(one.undo.after, entry).length ? { changed: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(others.value.map((one) => one.name)) } : {}),
+    ...(!one.removed && !one.steps?.length && partsBetween(one.undo.after, entry).length ? { changed: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(others.value.map((one) => one.name)) } : entry.kind === 'note' && may.value ? { to: 'the parents' } : {}),
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
     ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 && !twoRows.value } : {}),
     ...(too ? { too: nameOfChild(too) } : {}), ...(one.among ? { among: one.among.filter(({ id }) => all.has(id)).length } : {}), ...(sizes ? { left: details(sizes, now.value, local.value) } : isGone && one.along ? { left: '' } : {}),

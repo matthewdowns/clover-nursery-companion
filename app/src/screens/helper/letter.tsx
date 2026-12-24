@@ -129,6 +129,7 @@ export const Letter = () => {
   return (
     <div class="leaflet">
       <HowTo cards={cards} parents={contacts.value.parents.flatMap((one) => one.name || [])} country={family.value.country} until={ends && <p class="until">{openUntil(ends, now.value, local.value, cards.length > 0)}</p>} />
+      {!off.value.has('note') && <section><button class="wide" onClick={() => open('note')}>{helper.write}</button></section>}
       <Numbers />
       {!off.value.has('medicine') && <Medicine />}
       <Own />

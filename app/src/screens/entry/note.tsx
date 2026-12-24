@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { asChosen, nameChosen, several, whose } from '../../children.ts'
-import { clover, items, local, may, now } from '../../state.ts'
+import { clover, items, local, may, me, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { Lately, Pad, useTyped } from '../../ui/pad.tsx'
@@ -13,7 +13,6 @@ import { forOne } from '../../words/children.ts'
 import { lost, note } from '../../words/entry.ts'
 import { amountAsk } from '../../words/feed.ts'
 import { when } from '../../words/time.ts'
-import { contacts } from '../helper/calls.tsx'
 import { other } from '../today/acts.ts'
 import { askWho, known, others } from '../us/who.ts'
 
@@ -26,8 +25,8 @@ interface Marked {
 export function Marks({ question = false, pinned = false, kept = false, set }: Marked) {
   return (
     <div class="chips tall">
-      {/* A helper has no More to find it in, and no Today to pin it to. */}
-      <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="question" size={22} /><span>{note.doctor}{!may.value && <small>{note.asks}</small>}</span></button>
+      {/* A helper has no Today to pin it to. */}
+      <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="question" size={22} /><span>{note.doctor}<small>{may.value ? note.toParents.asks : note.asks}</small></span></button>
       {!may.value && <button aria-pressed={kept ? undefined : pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={22} /><span>{kept && pinned ? note.unpin : note.pin}<small>{note.stays}</small></span></button>}
     </div>
   )
@@ -48,12 +47,13 @@ export function NoteSheet() {
     started.value = blank
     shut()
   }
+  const say = may.value ? { ...note, ...note.toParents } : note
   return (
-    <Sheet kind="entry written" title={note.title} foot={<button class="wide chief" disabled={!words.trim()} onClick={() => void save()}>{forOne(note.save, several.value ? nameChosen('note') : '')}</button>}>
+    <Sheet kind="entry written" title={say.title} foot={<button class="wide chief" disabled={!words.trim()} onClick={() => void save()}>{forOne(say.save, several.value ? nameChosen('note') : '')}</button>}>
       <InView both />
-      <div class={paper(words)}><Field name={note.title} value={words} hint={note.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
+      <div class={paper(words)}><Field name={say.title} value={words} hint={say.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
-      <p class="aside">{note.seen((may.value ? contacts.value.parents : known.value ? others.value : []).flatMap(({ name }) => name || []), pinned)}</p>
+      <p class="aside">{may.value ? note.toParents.seen(nameOf(me.value)) : note.seen((known.value ? others.value : []).flatMap(({ name }) => name || []), pinned)}</p>
     </Sheet>
   )
 }

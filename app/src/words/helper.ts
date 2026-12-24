@@ -9,7 +9,7 @@ import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when,
 import { feedSentence, lastBegan, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
 
 export const helper = {
-  title: 'Today',
+  title: 'Today', write: 'Write a note to the parents',
   call: 'Call', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep', awake: 'End sleep',
   sleep: 'Sleep', numbers: 'Phone numbers', signs: more.signs,
   medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'The Clover box is offline. Some entries may be missing.', dose: 'Log a dose',

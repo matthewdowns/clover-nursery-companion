@@ -24,7 +24,7 @@
 .helper .resting .saying { flex: 0 1 42%; display: inline-block; }
 .sheet.notes .howto p { margin-top: 0; padding: 0 10px; font: inherit; letter-spacing: normal; white-space: pre-line; }
 @container pane (max-width: 345px) { .helper .resting .saying + .saying { display: none; } } /* The sheet below says all of it. */
-[data-size=large] .helper .resting .saying + .saying { display: none; }
+:root:not([data-size=usual]) .helper .resting .saying + .saying { display: none; }
 .helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
 @container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }
@@ -160,7 +160,7 @@
 [data-size=large] .helper .hero .resting { flex-wrap: wrap; gap: 0 1em; }
 [data-size=large] .helper .helps button { flex-basis: calc(50% - var(--gap)); min-height: 56px; padding: 8px; font-size: min(calc(16 * var(--px)), 28px); line-height: 1.15; }
 [data-size=large] .helper .callbar a { padding: 0 10px; font-size: min(calc(18 * var(--px)), 28px, 6.9vw); line-height: 1.1; }
-@media (max-width: 374px) { [data-size=large] .helper .callbar .icon { display: none; } }
+@media (max-width: 374px) { :root:not([data-size=usual]) .helper .callbar .icon { display: none; } }
 [data-size=large] .helper .leaflet { font-size: min(calc(20 * var(--px)), 36px); line-height: 1.4; }
 [data-size=large] .helper .leaflet :is(h2, .howto.short p) { font-size: min(calc(38 * var(--px)), 13cqw); line-height: 1.1; }
 [data-size=large] .helper .leaflet h3 { font-size: min(calc(22 * var(--px)), 38px); line-height: 1.2; }

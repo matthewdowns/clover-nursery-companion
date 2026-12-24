@@ -225,6 +225,7 @@ There are at most three notes in a day. Those about a handoff or a new phone and
 | "Ash took over at 2:45 am" | For 2 hours |
 | "New phone added for Ash" | When a parent's phone has joined and this phone didn't approve it, until it's opened. It opens *People and phones* |
 | The words of a note that was just pinned | From the other parent, since this phone was last open. Whoever pinned it sees it for 10 minutes |
+| "Note from Jo: “Drank less than usual”" | For every parent, for 2 days or until this parent has opened it. The newest first, also beside a pinned note |
 | "Last night: 2 feeds and 1 diaper" | [After quiet hours](#signature-moments) |
 | "Ash logged 2 feeds and 1 diaper" | After 3 hours or more away |
 | "Add past entries" | Back after 3 hours or more of the day in which nobody logged anything |
@@ -236,7 +237,7 @@ There are at most three notes in a day. Those about a handoff or a new phone and
 | "6 months ago: first laugh" | On this day: a milestone, the drawing of a day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
 | The words of a pinned note, or "2 pinned notes" and the words of both | Always, until it's unpinned on its own page. Several open a list |
 
-With a pinned note, the others have their turn once: until the phone is put away, or for 10 minutes on one that never is. A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who took over, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, one line about what the other parent logged since this phone was last open ("Ash logged a wet diaper at 12:40 am"), and pinned notes.
+With a pinned note, the others have their turn once: until the phone is put away, or for 10 minutes on one that never is. A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who took over, a helper's note, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, one line about what the other parent logged since this phone was last open ("Ash logged a wet diaper at 12:40 am"), and pinned notes.
 
 ### States
 
@@ -610,7 +611,7 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
 
 2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Log wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says the baby's name and age, and the room.
 3. **"Notes from Robin and Ash":** the sheet below begins with this title, and it shows on the first screen of every phone. "You can use this app until 6:00 pm today" stands right under it.
-4. **The family's own text,** starting with the one about sleep. Until they write one, a part of its own called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]`
+4. **The family's own text,** starting with the one about sleep. Until they write one, a part of its own called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]` If they may log notes, *Write a note to the parents* stands under it. That page says before anything is sent who reads it: "The parents see it on Today in their app, as a note from Jo. Other helpers can't read it." Then *Send note*, and "Note sent to the parents".
 5. **Phone numbers:** *Call Robin*, *Call Wren's doctor* and the after-hours line under the family's name for it, below "If the doctor asks: Wren is 11 weeks old, born on October 5, 2026". *When to call the doctor* stands above them: a page with every sign, from the same sources as the cards `[REVIEW]`. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
 6. **Medicine,** if they may log it: the last doses first, exactly as for parents.
 7. **What you logged,** to edit or delete for 24 hours, each with its note below it: "Asleep since 2:12 pm", "Slept 1 h 20 min, until 12:43 pm", "Lark: wet and dirty diaper, a lot".

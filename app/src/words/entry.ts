@@ -185,6 +185,8 @@ export const solids = {
 export const note = {
   title: 'Note', hint: 'Add a note', save: 'Save note',
   doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to the Today screen', unpin: 'Unpin from the Today screen', stays: 'Stays there until you unpin it',
+  // A helper's note is for the parents. Clover shows it to nobody else.
+  toParents: { title: 'Note to the parents', hint: 'Write a note', save: 'Send note', asks: 'The parents find it in their questions for the next visit', seen: (me: string) => `The parents see it on Today in their app, as a note from ${me || 'you'}. Other helpers can’t read it.` },
   // Days has every note, and Today the pinned ones.
   seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this on Today when they open Clover` : 'can read this in Days'}`,
 }

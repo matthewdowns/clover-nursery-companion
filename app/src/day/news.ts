@@ -13,7 +13,7 @@ export type News = { id: string } & (
   | { is: 'away'; entries: Entry[]; from: number }
   | { is: 'out'; from: number } // Nobody logged a thing for some hours of the day.
   | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
-  | { is: 'written'; notes: Entry<'note'>[] } // Pinned a moment ago, or by the other parent since this phone was last open
+  | { is: 'written'; notes: Entry<'note'>[] } // Pinned a moment ago, or by the other parent since this phone was last open. Or from a helper
   | { is: 'pinned'; notes: Entry<'note'>[] }
   | { is: 'picture'; look: string } // What Today's picture shows, once on each phone and for each look
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
@@ -36,7 +36,7 @@ export interface Facts {
   visit: Visit
   now: number
   me: number | undefined
-  people: readonly { number: number; name: string }[]
+  people: readonly { number: number; name: string; helps?: boolean }[]
   night: boolean
   quiet: Quiet
   zone: Zone
@@ -46,7 +46,7 @@ export interface Facts {
   newPhone?: { phone: number; person?: number | null | undefined } | undefined
   look?: string | undefined
 }
-type Rule = (facts: Facts) => News | undefined
+type Rule = (facts: Facts) => News | News[] | undefined
 
 const HOUR = 3600
 const DAY = 24 * HOUR
@@ -200,8 +200,14 @@ const thisDay: Rule = ({ entries, people, now, zone }) => {
   return undefined
 }
 
-const byNight: readonly Rule[] = [turn, sleepy, written, letter, latest, pinned, picture]
-const byDay: readonly Rule[] = [turn, newPhone, picture, written, (facts) => slept(facts) ?? away(facts), letter, heart, out, filling, month, firstDay, thisDay, pinned]
+// A helper has nobody to pin a note for, and each is for the parents. It stays until this parent has opened it, for two days.
+const fromHelper: Rule = ({ entries, me, people, now }) => {
+  const helpers = new Set(people.flatMap(({ number, helps }) => (helps && number !== me ? number : [])))
+  return entries.flatMap((one) => (one.kind === 'note' && one.note && !one.d.pinned && helpers.has(one.by!) && now - one.at < 2 * DAY ? { is: 'written' as const, id: `written:${one.id}:${one.editedAt ?? one.at}`, notes: [one] } : []))
+}
+
+const byNight: readonly Rule[] = [turn, sleepy, written, fromHelper, letter, latest, pinned, picture]
+const byDay: readonly Rule[] = [turn, newPhone, picture, written, fromHelper, (facts) => slept(facts) ?? away(facts), letter, heart, out, filling, month, firstDay, thisDay, pinned]
 const cheerful = new Set<Rule>([letter, month, thisDay])
 
 export function newsOf(given: Facts): News[] {
@@ -217,8 +223,8 @@ const mostInDay = 3
 export const isCounted = ({ is }: News) => !['turn', 'taken', 'newPhone', 'written', 'pinned'].includes(is)
 // To read these isn't enough: somebody has to accept, or unpin.
 export const stays = ({ is }: News) => is === 'turn' || is === 'pinned'
-// Where there's a pinned note, the others have their turn once, but for what somebody has to do now.
-export const givesWay = ({ is }: News) => !['turn', 'newPhone', 'sleepy', 'pinned'].includes(is)
+// Where there's a pinned note, the others have their turn once, but for what somebody has to do now and a helper's note.
+export const givesWay = (news: News) => !['turn', 'newPhone', 'sleepy', 'pinned'].includes(news.is) && !(news.is === 'written' && !news.notes[0]!.d.pinned)
 export const noteOf = (news: readonly News[], gone: readonly string[], shown: readonly string[], night: boolean): News | undefined =>
   news.find((one) => !gone.includes(one.id) && (night || !isCounted(one) || shown.includes(one.id) || shown.length < mostInDay))
 

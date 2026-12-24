@@ -206,6 +206,7 @@
 :where(.entry) .first { padding: 0 10px; font-weight: 600; }
 .paper label { position: absolute; opacity: 0; }
 .entry .tall > button { min-height: 56px; padding: 7px 20px 9px 15px; gap: 11px; border-radius: 28px; text-align: left; }
+.entry .tall .icon { flex: none; }
 .entry .tall small { display: block; text-wrap: balance; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
 .paper .field textarea { padding: 4px 10px; border-radius: 0; background: none; box-shadow: none; font: var(--title); letter-spacing: var(--title-space); min-height: calc(150 * var(--px)); }
 .paper .field textarea:focus { outline-color: transparent; box-shadow: 0 3px; }

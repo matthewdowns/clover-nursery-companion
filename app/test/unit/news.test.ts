@@ -5,7 +5,7 @@ import type { Child } from '../../src/core/shared.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american } from '../../src/core/units.ts'
-import { isCounted, monthsSince, namesOne, newsOf, noteOf, type Facts, type News } from '../../src/day/news.ts'
+import { givesWay, isCounted, monthsSince, namesOne, newsOf, noteOf, type Facts, type News } from '../../src/day/news.ts'
 import { counts, newsWords } from '../../src/words/news.ts'
 
 const at = (text: string) => Date.parse(`2026-12-${text}:00-05:00`) / 1000
@@ -108,6 +108,21 @@ test('at night there is one line at most, and only about the other parent', () =
   assert.deepEqual(words(night).map((one) => one.words), ['Ash logged a diaper at 2:40 am', 'Note from Ash, Dec 21: “Bottle in the door”'])
   assert.deepEqual(kinds({ ...night, me: ash }), ['pinned'])
   assert.deepEqual(kinds({ ...night, entries: [...entries, entry('turn', at('22T02:50'), { text: 'Bottle’s in the fridge door.' })] }), ['turn', 'latest', 'pinned'])
+})
+
+test('a helper’s note is for every parent, until it was opened', () => {
+  const jo = 3
+  const people = [{ number: robin, name: 'Robin' }, { number: ash, name: 'Ash' }, { number: jo, name: 'Jo', helps: true }]
+  const note = (time: string, words: string, by = jo) => entry('note', at(time), {}, { by, note: words })
+  const entries = [note('22T12:10', 'Drank less than usual'), note('22T10:00', 'Two walks'), note('22T11:00', 'Mine', ash), note('19T11:00', 'Old')]
+  const visit = { from: at('22T13:00'), at: at('22T14:00') } // It was open since, but nobody opened the note.
+  const all = newsOf(facts({ entries, visit, people }))
+  assert.deepEqual(all.map((one) => one.is), ['written', 'written'])
+  const tell = (one: News) => newsWords(one, { nameOf: () => 'Jo', me: robin, baby: 'Wren', now: visit.at, local: { zone, units: american, twelve: true, language: 'en-US' } })
+  assert.deepEqual(tell(all[0]!), { words: 'Note from Jo: “Drank less than usual”', open: `entry/${entries[0]!.id}` })
+  assert.equal(noteOf(all, [all[0]!.id], [], false), all[1])
+  assert.ok(!givesWay(all[0]!)) // Also beside a pinned one
+  assert.deepEqual(kinds({ entries, visit, people, me: jo }), [])
 })
 
 test('what the other parent just wrote for you comes first', () => {
