@@ -25,7 +25,7 @@ const BenchRun runs[] = {
     {"blue", "blue fully on", oneColour, 10 * minute, BenchRun::Lights::Blue, false},
     {"white", "white fully on", oneColour, 10 * minute, BenchRun::Lights::White, false},
     {"cap", "steady at the normal cap, for the heat check",
-     "Pass: after an hour the skin is at 45 C or less, and no longer rising.", 75 * minute, BenchRun::Lights::Cap, false},
+     "Pass: after an hour the outside is at 45 C or less, and no longer rising.", 75 * minute, BenchRun::Lights::Cap, false},
     {"supply", "steady at the normal cap, with heavy Wi-Fi traffic",
      "This reading misses short dips. The oscilloscope decides: never below 4.75 V.", 10 * minute,
      BenchRun::Lights::Cap, true},

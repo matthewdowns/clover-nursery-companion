@@ -494,7 +494,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | --- | --- | --- |
 | **Fuse** | Bench test on the wall charger, board on the bench: `fuse`, then `yes`. Stay with it. Don't touch the fuse. | Within the minute the lights go out, or sink to a faint glow, while the console keeps counting. After a few minutes unplugged, `cap` lights them again. |
 | **Supply at full load** | Bench test on the wall charger: `band 5`, open the console again, then `supply` and `yes`. Watch E1 and E2 for the 10 minutes with an oscilloscope. A meter misses short dips. | Never below **4.75 V**. `status` said 5 GHz, and the Wi-Fi traffic never stopped. |
-| **One hour at the cap** | Bench test, in the finished housing, both skins on: `cap`, then `yes`. Tape the probe where the skin feels warmest. | **45 °C or less** after an hour, and no longer rising |
+| **One hour at the cap** | Bench test, in the finished housing, with the arch and the planter on: `cap`, then `yes`. Tape the probe where the outside feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
 | **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
 | **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If Clover reads 1.2 °C too much, `api device {"room":{"temperatureOffsetC":-1.2}}` in the monitor corrects it. |
@@ -511,7 +511,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 **What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
-Unplug at once if anything smells, softens or changes shape, or if the skin reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
+Unplug at once if anything smells, softens or changes shape, or if the outside reaches 50 °C. The 45 and 50 °C limits are our own margins, not a safety standard.
 
 ## If something is wrong
 
