@@ -53,6 +53,7 @@
 .care .before .chips button { min-height: 52px; max-width: 100%; border-radius: 26px; flex-direction: column; padding: 6px 18px; text-align: center; }
 .care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .92; }
 .care .pair-fields { display: grid; align-items: end; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+[data-size^=large] .care .pair-fields { grid-template-columns: minmax(0, 1fr); }
 .care .form > * + * { margin-top: 14px; }
 .care .row.at { border-radius: 19px; background: var(--line); }
 .sheet.care .body > h3 + .given { margin-top: 6px; }

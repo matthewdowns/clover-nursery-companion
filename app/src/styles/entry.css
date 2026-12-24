@@ -192,13 +192,13 @@
 .was { top: 30px; height: 44px; min-width: 7px; border-radius: 5px; background: var(--fed); opacity: .65; }
 .was.slept { top: 45px; height: 14px; border-radius: 7px; background: var(--slept); }
 .was.changed { top: 12px; width: 10px !important; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--changed); }
-[data-look=blocks] .entry:is(.fed, .slept, .changed) .was { background: var(--sheet-ink); opacity: .42; }
+[data-look=blocks] .was { background: var(--sheet-ink); opacity: .42; }
 .logged { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 10px; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .logged + .said { margin-top: 10px; }
 .logged span { display: flex; align-items: center; gap: 6px; }
 .logged .was { height: 16px; width: 7px; margin: 0; }
-.logged .was.slept { width: 20px; height: 9px; }
-.logged .was.changed { height: 10px; }
+.logged .slept { width: 20px; height: 9px; }
+.logged .changed { height: 10px; }
 
 /* What they ate, and what someone wrote */
 .foods button { min-height: 56px !important; border-radius: 28px !important; padding: 0 20px !important; font-size: calc(18 * var(--px)) !important; }
