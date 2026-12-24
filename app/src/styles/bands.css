@@ -32,7 +32,7 @@
 .quilt.none { grid-template: 'fed' minmax(0, 1fr) / minmax(0, 1fr); }
 .band .block { border-radius: 30px; }
 .band .block.fed { grid-area: fed; display: flex; flex-direction: column; padding: 11px 8px 8px; }
-.band .fed h2 { margin: 0 10px; }
+.band .fed h2 { margin: 0 10px; white-space: normal; text-wrap: balance; } /* "Last feed started" */
 .band .fed .digits { margin: 7px 8px; }
 .band .fed .digits small { font-size: max(.19em, calc(13 * var(--px))); margin: 0 .42em 0 .3em; }
 .band .fed .detail { margin: 0 10px; padding: 0 0 8px; }
@@ -47,7 +47,7 @@
 .band .block h2 { font-size: min(calc(18 * var(--px)), 9.4cqi); line-height: calc(23 * var(--px)); }
 .factual { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 9px 0 10px; }
 .factual h2 { margin: 0; }
-.factual b { font-weight: 750; font-size: calc(30 * var(--px)); line-height: 1; font-stretch: 84%; letter-spacing: -.01em; white-space: nowrap; color: var(--number, inherit); }
+.factual b { font-weight: 750; font-size: min(calc(30 * var(--px)), 7.4cqi); line-height: 1; font-stretch: 84%; letter-spacing: -.01em; white-space: nowrap; color: var(--number, inherit); }
 .factual small { font-size: calc(13 * var(--px)); font-stretch: 100%; font-weight: 650; margin: 0 2px; }
 .factual b > :last-child small { margin-right: 0; }
 .factual .opens { inset: -7px -8px 0; }
@@ -74,27 +74,25 @@
   .band :is(.nap, .diaper, .thing) .buttons { flex: 1; margin: 0; gap: 4px; }
   .band :is(.nap, .diaper, .thing) .buttons button { padding: calc(23 * var(--px)) 4px 3px; border-radius: 23px; line-height: calc(20 * var(--px)); }
   .factual { position: absolute; z-index: 3; inset: 8px 6px auto; margin: 0 6px; pointer-events: none; } /* Over the buttons, and "Diaper" keeps to the first of them. */
-  .band .factual h2 { font-size: min(calc(16 * var(--px)), 5.2cqi); }
+  .band :is(.fed, .factual) h2 { font-size: clamp(13px, 5.2cqi, calc(16 * var(--px))); line-height: calc(20 * var(--px)); }
   .factual b, .fewer .factual b { font-size: min(calc(22 * var(--px)), 6.4cqi); }
   .nap .factual { color: var(--main-ink); --number: var(--main-ink); }
   .factual .opens { display: none; }
 }
 /* A block that's too narrow for a number beside its name has it below. */
-@container band (max-width: 18.5em) and (min-height: 15.5em) {
+@container band (max-width: 16.5em) or ((max-width: max(344px, 18.5em)) and (min-height: 15.5em)) {
   .factual { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .band .factual h2 { line-height: calc(20 * var(--px)); }
   .factual b { font-size: calc(24 * var(--px)); line-height: .92; }
 }
-/* With even less height, as for three children on a small phone, the feed's number stands beside its name too. */
+@container band (max-width: 16.5em) and (max-height: 15.5em) { .band :is(.nap, .diaper, .thing) .buttons button { padding-top: calc(43 * var(--px)); } }
+/* With even less height, as for three children on a small phone, the feed's number is small too, and then what went on has no room. */
+@container band (max-height: 11em) { .band .fed .detail { display: none; } }
 @container band (max-height: 12.5em) {
-  .band .block.fed { display: grid; grid-template: 'lead look' calc(28 * var(--px)) 'detail detail' minmax(0, 1fr) 'buttons buttons' auto / auto minmax(0, 1fr); }
-  .band .fed h2 { grid-area: lead; }
-  .band .fed .digits { grid-area: look; margin: 2px 8px 3px 14px; }
-  .band .fed .digits p { left: auto; right: 0; }
-  .band .fed .digits.words { grid-column: 1 / -1; margin: 2px 10px; }
+  .band .fed .digits { margin: 3px 8px 4px; }
+  .band .fed .digits.words { margin: 2px 10px; }
   .band .fed .digits.words p { position: static; flex-direction: row; gap: .3em; margin: 0; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); letter-spacing: -.02em; }
-  .band .fed .detail { grid-area: detail; padding: 0; }
-  .band .fed .buttons { grid-area: buttons; }
+  .band .fed .detail { padding: 0 0 3px; }
   .quilt:not(.fewer) > .thing .factual b { display: none; }
   .quilt:not(.fewer) > .thing .buttons button { padding-top: calc(23 * var(--px)); }
 }
@@ -109,7 +107,7 @@
 @media (max-height: 640px) {
   [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { inset: 0 0 calc(var(--tabs) + var(--bottom)); padding-bottom: 5px; overflow: hidden auto; overscroll-behavior: contain; }
   .shelved:has(.band ~ .band ~ .band) .band { min-height: 10em; }
-  :root:not([data-size=large]) .band ~ .slot { position: sticky; bottom: 0; z-index: 2; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
+  :root:not([data-size=large]) .band ~ .slot { position: sticky; bottom: 0; background: var(--page); box-shadow: 0 0 0 5px var(--page); }
 }
 
 /* Text so large that nothing fits beside anything: the page scrolls. */
@@ -133,10 +131,4 @@
   [data-look=blocks] .waiting:has(> .olders) .block.fed { grid-area: 2 / 1 / 3 / -1; }
   @media (max-width: 640px) { [data-look=blocks] .page.shelved:has(.band ~ .band ~ .band) { grid-template: 205px 205px auto / minmax(0, 1fr) minmax(0, 1fr); } } /* The third one's name can be seen. */
   .band .block .buttons button { font-size: clamp(13px, 6.8cqi, calc(17 * var(--px))); }
-  @container band (max-width: 15em) and (max-height: 12.5em) { /* The number needs a line of its own. */
-    .band .block.fed { display: flex; }
-    .band .fed .digits { margin: 5px 8px; }
-    .band .fed .digits p { left: 0; right: auto; }
-    .band .fed .detail { display: none; }
-  }
 }
