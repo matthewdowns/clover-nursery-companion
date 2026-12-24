@@ -56,7 +56,7 @@ const Hello = () => (
         ))}</ul>
       </Paper>
     }
-    doing={<><p class="ask">{words.plugIn}</p><Main onClick={go({ at: 'list' })}>{words.pluggedIn}</Main></>}
+    doing={<><p class="ask">{words.plugIn}</p><Main onClick={go({ at: 'list' })}>{words.goOn}</Main></>}
   />
 )
 
@@ -82,7 +82,7 @@ const Help = ({ why }: { why: 'list' | 'silent' | 'stopped' }) => (
         {why !== 'list' && <Details />}
       </Paper>
     }
-    doing={<Main onClick={find}>{why === 'list' ? words.lookAgain : words.tryAgain}</Main>}
+    doing={<Main onClick={find}>{why === 'list' ? words.openAgain : words.tryAgain}</Main>}
   />
 )
 
@@ -92,7 +92,7 @@ const Busy = () => (
   </Screen>
 )
 const Looking = () => <Screen big={words.looking} why={<span role="status">{words.lookingWhy}</span>} />
-const Lost = () => <Screen big={words.lost} why={words.lostWhy} doing={<Main onClick={find}>{words.pluggedIn}</Main>} />
+const Lost = () => <Screen big={words.lost} why={words.lostWhy} doing={<Main onClick={find}>{words.goOn}</Main>} />
 const Wrong = ({ chip, megabytes }: { chip: string; megabytes?: number | undefined }) => (
   <Screen
     big={megabytes === undefined ? words.wrongBoard : words.smallBoard} why={megabytes === undefined ? words.wrongBoardWhy(chip) : words.smallBoardWhy(megabytes)}
@@ -107,12 +107,12 @@ function OnIt({ found }: { found: Found }) {
   const [why, doing] = found.is === 'new' ? [words.foundWhy.new, <Main onClick={() => install('new')}>{words.putOn}</Main>]
     : found.is === 'clover' ? [words.foundWhy.clover(found.version, version.value), <><Main onClick={() => install('update')}>{words.updateIt}</Main>{freshOne}</>]
       : found.is === 'newer' ? [words.foundWhy.newer(found.version, version.value), <Main onClick={goOn}>{words.goOn}</Main>]
-        : [words.foundWhy[found.is], <><Main onClick={found.is === 'damaged' ? goOn : leave}>{words.leaveIt}</Main>{freshOne}</>]
+        : [words.foundWhy[found.is], <><Main onClick={found.is === 'damaged' ? goOn : leave}>{words.leaveIt[found.is]}</Main>{freshOne}</>]
   return <Screen big={words.found[found.is]} why={why} doing={doing} />
 }
 
 const Fresh = ({ before }: { before: View }) => (
-  <Screen big={words.fresh} why={words.freshWhy} doing={<><Main onClick={go(before)}>{words.keepAll}</Main><Other onClick={() => install('fresh')}>{words.eraseAll}</Other></>}>
+  <Screen big={words.fresh} why={words.freshWhy} doing={<><Main onClick={go(before)}>{words.cancel}</Main><Other onClick={() => install('fresh')}>{words.startFresh}</Other></>}>
     <ul class="loses">{words.freshLoses.map((one) => <li key={one}>{one}</li>)}</ul>
     <p class="why">{words.freshFirst}</p>
   </Screen>
@@ -135,7 +135,7 @@ function Writing({ update }: { update: boolean }) {
 const Waking = ({ replug }: { replug: boolean }) => (
   <Screen
     big={replug ? words.replug : words.waking} why={<span role="status">{replug ? words.replugWhy : words.wakingWhy}</span>}
-    doing={replug && <Main onClick={find}>{words.pluggedIn}</Main>}
+    doing={replug && <Main onClick={find}>{words.goOn}</Main>}
   />
 )
 const Back = () => <Screen big={words.wentBack} why={words.wentBackWhy} doing={<><Main onClick={goOn}>{words.goOn}</Main><Quiet onClick={() => install('update')}>{words.tryAgain}</Quiet></>} />
@@ -156,7 +156,7 @@ function Kinds() {
           ))}
         </fieldset>
       }
-      doing={<>{kind && <Main onClick={() => tellLights(kind)}>{kind === 'none' ? words.kinds.none[0] : words.these}</Main>}<Quiet onClick={lightsLater}>{words.notYet}</Quiet></>}
+      doing={<>{kind && <Main onClick={() => tellLights(kind)}>{words.goOn}</Main>}<Quiet onClick={lightsLater}>{words.notYet}</Quiet></>}
     />
   )
 }
@@ -179,7 +179,7 @@ const Wires = ({ side }: { side: Side }) => (
   <Screen
     big={words.wires} why={words.wiresThen}
     paper={<Paper class="tries"><ol>{words.wiresWhy[side].map((one) => <li key={one}><p>{one}</p></li>)}</ol></Paper>}
-    doing={<><Main onClick={find}>{words.pluggedIn}</Main><Quiet onClick={() => seen(undefined)}>{words.wiresSkip}</Quiet></>}
+    doing={<><Main onClick={find}>{words.wiresAgain}</Main><Quiet onClick={() => seen(undefined)}>{words.wiresSkip}</Quiet></>}
   />
 )
 
@@ -215,7 +215,7 @@ function Networks({ missed }: { missed?: string }) {
             <li key={one.bytes ?? one.ssid}><button type="button" onClick={() => pick(one)}><span>{one.ssid}</span> <small>{words.strength(one.signal!)}{one.open && `, ${words.open}`}</small></button></li>
           ))}</ul>
           <button type="button" class="row" onClick={() => pick(null)}>{words.unlisted}</button>
-          {!looks && <button type="button" class="row" onClick={() => setRound(round + 1)}>{words.lookAgain}</button>}
+          {!looks && <button type="button" class="row" onClick={() => setRound(round + 1)}>{words.searchAgain}</button>}
         </Paper>
       }
     />
@@ -247,10 +247,10 @@ function Password({ network, problem: came }: { network: Network | null; problem
   const about = { 'aria-describedby': problem ? `${id}p` : undefined, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, onInput: () => setProblem(undefined) } as const
   return (
     <Screen
-      big={network ? network.ssid : words.yourNetwork}
+      big={network ? network.ssid : words.unlisted}
       paper={
         <Paper class="typing">
-          <form ref={form} onSubmit={send} noValidate aria-label={network?.ssid ?? words.yourNetwork}>
+          <form ref={form} onSubmit={send} noValidate aria-label={network?.ssid ?? words.unlisted}>
             <p class="problem" role="alert" id={`${id}p`}>{problem}</p>
             {!network && <label>{words.networkName}<input name="ssid" type="text" {...about} /></label>}
             {!network?.open && (
@@ -315,7 +315,7 @@ function Home() {
         <>
           <Other onClick={() => printCard(own)}>{words.print}</Other>
           <p class="small">{words.printWhy}</p>
-          <div class="more"><Quiet onClick={pickLights}>{words.changeLights}</Quiet><Quiet onClick={pickNetwork}>{words.changeNetwork}</Quiet>{way === 'family' && <Quiet onClick={go({ at: 'fresh', before: view.value })}>{words.eraseAll}</Quiet>}</div>
+          <div class="more"><Quiet onClick={pickLights}>{words.changeLights}</Quiet><Quiet onClick={pickNetwork}>{words.changeNetwork}</Quiet>{way === 'family' && <Quiet onClick={go({ at: 'fresh', before: view.value })}>{words.startFresh}</Quiet>}</div>
         </>
       )}
     />

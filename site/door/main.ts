@@ -24,7 +24,7 @@ function open() {
   for (const one of screen.querySelectorAll('iframe')) if (one !== shown?.frame) one.remove()
   const wanted = address()
   const frame = document.createElement('iframe')
-  frame.title = 'Clover’s app, with an invented family'
+  frame.title = 'Clover app with sample data'
   frame.name = wanted // When somebody comes back to this page, Safari opens what was in the frame of that name.
   frame.src = wanted
   frame.inert = !beside.matches

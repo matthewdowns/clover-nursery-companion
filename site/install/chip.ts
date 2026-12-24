@@ -72,7 +72,7 @@ export class Chip implements Reader {
 
   async read(at: number, size: number) {
     const data = await this.#loader.readFlash(at, size)
-    if (await this.#loader.flashMd5sum(at, size) !== md5(data)) throw new Error('What it read isn’t what’s there')
+    if (await this.#loader.flashMd5sum(at, size) !== md5(data)) throw new Error('The data read back doesn’t match')
     return data
   }
 

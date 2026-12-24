@@ -161,7 +161,7 @@ export const leave = () => run(async (way) => {
 // To the first thing that's still open
 async function onward(way: Way) {
   const device = (await way.ask('device'))?.reply
-  if (!device) throw new NoAnswer('It stopped answering')
+  if (!device) throw new NoAnswer('Clover stopped responding')
   if (testing) return way.go({ at: 'flower', side: testing, swapped })
   if (!device.lightsKnown && !later) return way.go({ at: 'kinds' })
   // After a start, it takes a moment to join.
@@ -173,7 +173,7 @@ async function onward(way: Way) {
     if (wifi) way.go({ at: 'joining', ssid: wifi.network.ssid })
     await way.wait(1000)
   }
-  throw new NoAnswer('It stopped answering')
+  throw new NoAnswer('Clover stopped responding')
 }
 
 // ---- Putting Clover on it ----
@@ -225,7 +225,7 @@ async function wake(way: Way) {
       return hello
     }
     last = at ?? last
-    if (Date.now() - began > 90_000) throw new NoAnswer('It never started')
+    if (Date.now() - began > 90_000) throw new NoAnswer('Clover didn’t start')
     if (Date.now() - began > 12_000) way.go({ at: 'waking', replug: true, place })
   }
 }
@@ -260,7 +260,7 @@ const lights = { white: { ...jewels, byteOrder: 'GRBW' }, colors: { ...jewels, b
 let picked: Kind | undefined
 const tell = (kind: Kind, other: boolean) => run(async (way) => {
   const answer = await way.ask('device', { lights: lights[kind] })
-  if (answer?.status !== 200) throw new Error('It didn’t take the lights')
+  if (answer?.status !== 200) throw new Error('The light settings weren’t saved')
   picked = kind
   testing = kind === 'none' ? undefined : 'left'
   swapped = other
