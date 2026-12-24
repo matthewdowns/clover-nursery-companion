@@ -35,7 +35,7 @@ test('three facts: fed, changed, and asleep or awake since when', () => {
     entry('sleep', now - 3 * hour, {}, { end: now - 95 * minute }),
   ]
   assert.deepEqual(factsOf(here(log), all).map(said), [
-    ['Fed', '1 h 20 min ago', '1:40 pm', '3 oz bottle'], ['Diaper', '40 min ago', '2:20 pm', 'wet and dirty'], ['Awake', '1 h 35 min', 'since 1:25 pm', ''],
+    ['Fed', '1 h 20 min ago', '1:40 pm', '3 oz bottle'], ['Diaper, wet and dirty', '40 min ago', '2:20 pm', ''], ['Awake', '1 h 35 min', 'since 1:25 pm', ''],
   ])
   const asleep = factsOf(here([...log, entry('sleep', now - 12 * minute, {}, { running: true })]), all)[2]!
   assert.deepEqual(said(asleep), ['Asleep', '12 min', 'since 2:48 pm', ''])
@@ -52,7 +52,7 @@ test('what just happened is now, and a feed that runs says since when', () => {
     entry('breast', now - 10 * minute, { sides: [{ side: 'left', at: now - 10 * minute }] }, { running: true }), entry('diaper', now - 5, { what: 'wet' }),
     entry('sleep', now - 20, {}, { running: true }),
   ]), all)
-  assert.deepEqual(facts.map(({ lead, pieces, at: time }) => [lead, pieces[0]!.n, time]), [['Feeding', '10', 'since 2:50 pm'], ['Diaper', 'Just now', '2:59 pm'], ['Asleep', 'Just now', 'since 2:59 pm']])
+  assert.deepEqual(facts.map(({ lead, pieces, at: time }) => [lead, pieces[0]!.n, time]), [['Feeding', '10', 'since 2:50 pm'], ['Diaper, wet', 'Just now', '2:59 pm'], ['Asleep', 'Just now', 'since 2:59 pm']])
   assert.ok(facts.every((one) => !one.pieces.some(({ n }) => n === '0')))
 })
 

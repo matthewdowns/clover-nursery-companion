@@ -356,9 +356,9 @@ describe('Settings', { concurrency: 4 }, () => {
     const ticked = () => sheet(page).getByRole('checkbox').evaluateAll((all) =>
       (all as HTMLInputElement[]).filter((one) => one.checked).map((one) => one.closest('label')!.innerText.trim()))
     await open(page, 'settings/key/siri')
-    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Latest entries'])
+    assert.deepEqual(await ticked(), ['Breastfeed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Latest entries'])
     await go(page, 'settings/key/stickers')
-    assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Latest entries'])
+    assert.deepEqual(await ticked(), ['Breastfeed', 'Bottle', 'Diaper', 'Sleep', 'Latest entries'])
   }))
 
   test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {

@@ -21,7 +21,7 @@ async function twins(kit: Kit) {
     { kind: 'child', at: now, d: { json: JSON.stringify({ name: 'Lark', born: '2026-10-05', mark: 'Yellow hat' }) } },
     { kind: 'breast', child: [2], at: now - 120 * minute, end: now - 100 * minute, d: { sides: [{ side: 'right', at: now - 120 * minute, end: now - 100 * minute }] } },
   )
-  for (const one of [all.robin, all.ash]) await sees(one, /Wren fed .* ago Start feed Right side.*Lark fed .* ago Start feed Left side/)
+  for (const one of [all.robin, all.ash]) await sees(one, /Wren fed .* ago Breastfeed Start right side.*Lark fed .* ago Breastfeed Start left side/)
   return { ...all, now }
 }
 
@@ -38,13 +38,13 @@ const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => 
 describe('Twins, on two phones', { concurrency: true }, () => {
   check('both are fed at once from two phones, and two that were mixed up trade', async (kit) => {
     const { robin, ash, api } = await twins(kit)
-    await Promise.all([tap(robin, /^Wren: Start/), tap(ash, /^Lark: Start/)])
+    await Promise.all([tap(robin, /^Wren: Breastfeed/), tap(ash, /^Lark: Breastfeed/)])
     await Promise.all([sees(robin, /Wren is feeding .*Right side/), sees(ash, /Lark is feeding .*Left side/)])
     for (const one of [robin, ash]) await sees(one, /Wren feeding .* End feed Right side.*Lark feeding .* End feed Left side/)
     assert.deepEqual(await runs(api), ['1 right runs', '2 left runs'])
 
     // It was the other way around.
-    await tap(ash, /^Lark, feed started/)
+    await tap(ash, /^Lark: Breastfeed started/)
     await pick(ash, 'Wren')
     await sees(ash, /Swapped feeds: Wren and Lark/)
     await robin.page.waitForTimeout(1500)
@@ -53,14 +53,14 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     assert.doesNotMatch(await words(robin), /wasn’t saved|Not saved|already running/)
 
     await tap(robin, /^Lark: End feed/)
-    await sees(ash, /Wren feeding .* End feed Left side.*Lark .* Start feed/)
+    await sees(ash, /Wren feeding .* End feed Left side.*Lark .* Breastfeed Start/)
     assert.deepEqual(await runs(api), ['1 left runs'])
   })
 
   check('a feed that isn’t on Clover yet says so for as long as it runs', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     ash.away(true)
-    await tap(ash, /^Lark: Start/)
+    await tap(ash, /^Lark: Breastfeed/)
     await sees(ash, /Not synced/)
     await sees(ash, /Clover box is offline.*1\s+entry is only on this phone/s, 60_000) // Once the receipt has gone
     assert.deepEqual(await runs(api), [])
@@ -73,14 +73,14 @@ describe('Twins, on two phones', { concurrency: true }, () => {
   check('one tap says that the other one had it too, and Undo is about one of them', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     await tap(robin, 'Wren, wet diaper')
-    await sees(robin, /Wren, wet diaper .* · Saved/)
-    await tap(robin, 'Also Lark')
-    await sees(robin, /Lark, wet diaper .* · Saved/)
+    await sees(robin, /Wren: Wet diaper .* · Saved/)
+    await tap(robin, 'Same for Lark')
+    await sees(robin, /Lark: Wet diaper .* · Saved/)
     await sees(ash, /Wren fed [^A-Z]*diaper just now .*Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual((await on(api, 'diaper')).sort(), ['1 wet', '2 wet'])
 
     await tap(robin, /^Wren, fed/)
-    await sees(robin, /Wren, wet diaper .* · Saved/)
+    await sees(robin, /Wren: Wet diaper .* · Saved/)
     await tap(robin, 'Undo')
     await sees(ash, /^(?!.*Wren fed [^A-Z]*diaper just now).*Lark fed [^A-Z]*diaper just now/)
     assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
@@ -90,7 +90,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const { robin, ash, api } = await twins(kit)
     await tap(ash, 'Lark, dirty diaper')
     await sees(ash, saved)
-    await tap(ash, /^Lark, dirty diaper .*Saved/)
+    await tap(ash, /^Lark: Dirty diaper .*Saved/)
     await pick(ash, 'Wren')
     await sees(robin, /Wren fed [^A-Z]*diaper just now/)
     assert.doesNotMatch(await words(robin), /Lark fed [^A-Z]*diaper just now/)
@@ -109,7 +109,7 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     const all = await kept(api, 'sleep')
     assert.deepEqual(all.map((one) => [childrenOf(one), !!one.running, one.at]).sort(), [[[1], false, now - 40 * minute], [[2], true, now - 40 * minute]])
     // And if that was the wrong button
-    await tap(ash, 'Resume')
+    await tap(ash, /^Resume/)
     await sees(robin, /Wren .*asleep 4\d min .*Lark .*asleep 4\d min/)
   })
 

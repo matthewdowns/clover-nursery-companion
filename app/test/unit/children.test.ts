@@ -115,29 +115,29 @@ test('“Lark too” is only offered for what Lark could have had, and hasn’t'
 const us: Local = { zone: posixZone('EST5EDT,M3.2.0,M11.1.0')!, units: american, twelve: true, language: 'en-US' }
 const here = (...entries: Entry[]): Here => ({ log: logs(...entries), now, local: us, me: 1, nameOf: () => 'Robin' })
 const say = (did: Did, one: Entry, more: object = {}) => receiptSay({ did, entry: one, name: 'Wren', ...more }, us)
-const fixes = (did: Did, one: Entry, more: object = {}) => say(did, one, more).fixes.map((fix) => fix.name)
+const fixes = (did: Did, one: Entry, more: object = {}) => say(did, one, more).fixes.map((fix) => fix.name.replaceAll('\u00a0', ' '))
 
 test('every receipt says whose it is', () => {
-  assert.equal(say('started', breast('left', 0)).title, 'Wren, feed started')
-  assert.equal(say('diaper', entry('diaper', { d: { what: 'wet' } })).title, 'Wren, wet diaper')
-  assert.equal(say('bottle', entry('bottle', { d: { ml: 88.72 } })).title, 'Wren, 3 oz bottle')
-  assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren, sleep started')
-  assert.equal(say('woke', entry('sleep', { at: minutes(45), end: now })).title, 'Wren slept 45 min')
-  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren fed for 20 min')
-  assert.equal(say('other', entry('bath')).title, 'Wren, bath')
-  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).title, /^Wren, wet diaper deleted$/)
+  assert.equal(say('started', breast('left', 0)).title, 'Wren: Breastfeed started')
+  assert.equal(say('diaper', entry('diaper', { d: { what: 'wet' } })).title, 'Wren: Wet diaper')
+  assert.equal(say('bottle', entry('bottle', { d: { ml: 88.72 } })).title, 'Wren: 3 oz bottle')
+  assert.equal(say('asleep', entry('sleep', { at: now, running: true })).title, 'Wren: Sleep started')
+  assert.equal(say('woke', entry('sleep', { at: minutes(45), end: now })).title, 'Wren: Slept 45 min')
+  assert.equal(say('stopped', breast('left', 20, 0)).title, 'Wren: Breastfed for 20 min')
+  assert.equal(say('other', entry('bath')).title, 'Wren: Bath')
+  assert.match(say('diaper', entry('diaper', { d: { what: 'wet' } }), { removed: true }).title, /^Wren: Wet diaper deleted$/)
   // With one child there's no name anywhere.
-  assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Feed started')
+  assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Breastfeed started')
 })
 
 test('on a shelf, the receipt first offers what the shelf has no button for', () => {
-  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Right', 'Bottle', 'Also Lark', 'Undo'])
+  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Right', 'Bottle', 'Same for Lark', 'Undo'])
   assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['Left', 'Bottle', 'Undo'])
-  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Also dirty', 'Also Lark', 'Undo'])
-  // A name that's too long for a small phone has a short form, a longer one has nothing else, and whoever hears it gets both.
+  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Also dirty', 'Same for Lark', 'Undo'])
+  // A name that's too long for a small phone has a short form, and whoever hears it gets the name.
   const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!
-  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Also Maxwell', 'Both', 'Also for Maxwell'])
-  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Both', undefined, 'Also for Nightingale'])
+  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Same\u00a0for Maxwell', undefined, 'Same for Maxwell'])
+  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Same\u00a0for Nightingale', 'Same\u00a0for both', 'Same for Nightingale'])
 })
 
 test('a key says what it does and whose it is, and beside the name stands how long ago they were fed', () => {
@@ -145,10 +145,10 @@ test('a key says what it does and whose it is, and beside the name stands how lo
     const { before, name, after, small } = feedKey('Wren', feedSay(here(...entries), { feeds }, 'right'), here(...entries))
     return `${before}[${name}]${after} (${small}) ${fedLine(here(...entries))}`
   }
-  assert.equal(key('breast', breast('left', 95, 75)), 'Wren: [Start feed] (Right side) fed 1 h 35 min ago')
-  assert.equal(key('breast', breast('left', 0.4, 0)), 'Wren: [Start feed] (Right side) fed just now')
+  assert.equal(key('breast', breast('left', 95, 75)), 'Wren: [Breastfeed] (Start right side) fed 1 h 35 min ago')
+  assert.equal(key('breast', breast('left', 0.4, 0)), 'Wren: [Breastfeed] (Start right side) fed just now')
   assert.equal(key('breast', breast('left', 12)), 'Wren: [End feed] (Left side) feeding 12 min')
-  assert.equal(key('breast'), 'Wren: [Start feed] (Right side) ')
+  assert.equal(key('breast'), 'Wren: [Breastfeed] (Start right side) ')
   const milk = (kind: 'bottle' | 'tube', ml?: number) => entry(kind, { at: minutes(70), d: { what: 'formula', ...(ml && { ml }) } })
   assert.equal(key('bottle', milk('bottle', 90)), 'Wren: [Log bottle] (3 oz) fed 1 h 10 min ago')
   assert.equal(key('bottle', milk('bottle')), 'Wren: [Log bottle] () fed 1 h 10 min ago')

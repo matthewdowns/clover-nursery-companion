@@ -96,7 +96,7 @@ export function familyAt(state: State, at: number, zoneSetting: ZoneSetting, day
   if (state !== 'new') {
     settle('person', { name: 'Robin', colour: 'marigold', shape: 'round' }, idFrom(22, 1), 1)
     settle('person', { name: 'Ash', colour: 'peony', shape: 'pointed' }, idFrom(22, 2), 2)
-    if (isLong) settle('person', { name: 'Jo', colour: 'iris', shape: 'round' }, idFrom(22, 3), 3)
+    if (isLong) settle('person', { name: 'Jo', colour: 'iris', shape: 'round', helps: true }, idFrom(22, 3), 3)
     const due = state === 'waiting' ? dateOf(-21) : state === 'tube' ? dateOf(age - 35) : undefined
     const birth = state === 'waiting' ? { born: null } : { born: dateOf(age), bornAt: state === 'day4' ? 876 : 252 }
     settle('child', { name: 'Wren', ...(siblings ? { born: dateOf(915) } : birth), ...(due ? { due } : {}), ...(twins ? { mark: 'Green hat' } : {}) }, idFrom(23, 1), 1)

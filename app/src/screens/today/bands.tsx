@@ -11,7 +11,7 @@ import { nameFor } from '../../words/children.ts'
 import { feedThem, keyInFull, shortPieces, tight } from '../../words/shelf.ts'
 import type { Piece } from '../../words/time.ts'
 import { entryAt, feedToTell, inFull, keys, type Tile } from '../../words/today.ts'
-import { aTime, Digits, kindOf, markAt, short, Words } from './blocks.tsx'
+import { aTime, Digits, kindOf, MainWords, markAt, short, Words } from './blocks.tsx'
 import { Over } from './corners.tsx'
 import { belowOf, feedsOf, press } from './dock.tsx'
 import { LookBack } from './picture.tsx'
@@ -33,7 +33,8 @@ function Band({ one }: { one: Child }) {
   const here = hereOf(number)
   const inView = number === numberInView.value
   const s = inView ? say.value : sentence(here)
-  const { main, beside, running } = feedsOf(here, number)
+  const feeds = feedsOf(here, number)
+  const { main, beside, running } = feeds
   const rows = belowOf(here).filter(({ kind }) => !ofUsAll.has(kind))
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
@@ -54,7 +55,7 @@ function Band({ one }: { one: Child }) {
           {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
           {!noFeeds.value && (
             <div class="buttons">
-              <button class="main" aria-label={feedThem(name) + (main.line ?? inFull(main))} onClick={forThem(number, () => press(main.act, true))}>{main.line ?? main.name}</button>
+              <button class="main" aria-label={feedThem(name) + inFull(main, true)} onClick={forThem(number, () => press(main.act, true))}><MainWords of={feeds} /></button>
               {twoRows.value && beside.map((one) => <button key={one.act} aria-label={feedThem(name) + inFull(one, true)} onClick={forThem(number, () => press(one.act))}><span>{one.name}</span> {one.small && <small>{one.small}</small>}</button>)}
             </div>
           )}
