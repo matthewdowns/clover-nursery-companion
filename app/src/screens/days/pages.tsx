@@ -34,7 +34,8 @@ export function Pages({ children }: { children: (days: number[], page: number) =
     if (Math.abs(flow.value - to) < 0.02 && to !== page.value) turn(to - page.value)
   }
   const scrolled = () => {
-    flow.value = Math.max(0, -box.current!.scrollLeft / wide())
+    if (!box.current) return // It comes with the next frame, and by then somebody may have gone elsewhere.
+    flow.value = Math.max(0, -box.current.scrollLeft / wide())
     clearTimeout(settling.current)
     settling.current = setTimeout(settle, 140)
   }

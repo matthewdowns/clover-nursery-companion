@@ -33,10 +33,19 @@ function show(next: Place, add: boolean) {
   place.value = next
 }
 
+// Going back takes a moment. The second of two quick taps would go back once more then, and that can lead out of the app.
+let leaving = -Infinity
+export function back() {
+  if (performance.now() - leaving < 500) return
+  leaving = performance.now()
+  history.back()
+}
+window.addEventListener('popstate', () => { leaving = -Infinity })
+
 // Today is home, so the other two are one step away from it, and never from each other.
 export function go(tab: Tab, day?: string) {
   const was = place.value
-  if (tab === 'today' && was.tab !== 'today' && step()?.added && !was.over.length) history.back()
+  if (tab === 'today' && was.tab !== 'today' && step()?.added && !was.over.length) back()
   else show({ tab, day, over: [] }, was.tab === 'today' && tab !== 'today')
 }
 
@@ -50,7 +59,7 @@ export const swap = (sheet: string) => show({ ...place.value, over: [...place.va
 
 export function shut() {
   if (!place.value.over.length) return
-  if (step()?.added) history.back()
+  if (step()?.added) back()
   else show({ ...place.value, over: place.value.over.slice(0, -1) }, false)
 }
 
