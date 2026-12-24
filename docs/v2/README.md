@@ -117,7 +117,7 @@ The case is smaller than a paperback: 96 × 152 × 19 mm. It hangs on two screws
 
 ## It works with what you have
 
-Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each of them gets [a key](connect.md#a-key-for-each-thing) that can do only what you ticked.
+Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each of them gets [a key](connect.md#a-key-for-each-thing) that can do only what you ticked. The app shows you the steps for Siri and stickers.
 
 ## It's yours
 
