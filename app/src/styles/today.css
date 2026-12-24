@@ -79,7 +79,7 @@ button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-a
 .side > span:only-child { width: min-content; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); }
 .side::before { content: ''; position: absolute; inset: calc((var(--round) - var(--pill)) / 2) -3px; } /* The whole height of the row reacts. */
 .running .side { min-width: 84px; }
-@container dock (max-width: 330px) { .feed .main { gap: 9px; } .feed .text b { font-size: calc(18 * var(--px)); line-height: calc(20 * var(--px)); } .feed:not(.running) .side { min-width: 54px; padding: 0 4px; } }
+@container dock (max-width: 330px) { .feed .main { gap: 9px; } .feed .text b { font-size: calc(18 * var(--px)); line-height: calc(20 * var(--px)); } .today .feed:not(.running) .side { min-width: 54px; padding: 0 4px; } }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
 .much { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); white-space: nowrap; }
 /* Two buttons get a little more room than one. */

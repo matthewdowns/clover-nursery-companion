@@ -11,7 +11,7 @@ import { between, readyOf, sinceThen } from '../../src/day/us.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 import {
-  betweenWords, factsOf, factsReady, firstsFor, heartFor, letterRow, livedWith, opensWords, sentSmall, sentWords, together, tookIn, whoIsIn, writtenAt,
+  away, betweenWords, factsOf, factsReady, firstsFor, heartFor, letterRow, livedWith, opensWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
 } from '../../src/words/us.ts'
 
 const [minute, hour, day] = [60, 3600, 86400]
@@ -44,6 +44,23 @@ test('the last thing one of you said stands first, and a turn that waits for you
   assert.deepEqual(said([entry('turn', now - hour)]), { big: 'Handoff', small: 'Ash, 1:00 pm' })
   assert.deepEqual(said([entry('heart', now - 30 * hour)]), { big: 'Heart from Ash', small: 'Mon 8:00 am' })
   assert.equal(said([]), undefined)
+})
+
+test('a handoff says who gets what and when, and then what has become of it', () => {
+  assert.equal(turn.tell('Ash'), 'Hand off to Ash')
+  assert.equal(turn.gets('Ash', true), 'Ash will see it right away, with the last feed, diaper and sleep')
+  assert.equal(turn.gets('Ash', false), 'Ash will see it when they open the app, with the last feed, diaper and sleep')
+  assert.equal(turn.told('Ash'), 'Handed off to Ash')
+  assert.equal(turn.waits('Ash', true), 'Not accepted yet')
+  assert.equal(turn.waits('Ash', false), 'Not accepted yet. Ash will see it when they open the app.')
+  assert.equal(turn.from('Ash'), 'Handoff from Ash')
+  assert.equal(turn.at('2:09 pm'), 'Handed off at 2:09 pm')
+})
+
+test('what happened while somebody was away says whose entries they are and since when', () => {
+  assert.equal(away.since('8:00 pm', ['Ash']), 'Logged by Ash since 8:00 pm')
+  assert.equal(away.since('8:00 pm', ['Ash', 'Jo']), 'Logged by Ash and Jo since 8:00 pm')
+  assert.equal(away.all(8), 'Show all 8 entries')
 })
 
 test('your own turn says how far it has come', () => {

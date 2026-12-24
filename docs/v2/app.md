@@ -463,11 +463,11 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 **Handoff,** in Family, tells the other parent what they need to take over. There's no rota and no total.
 
 1. Robin opens *Handoff*, can add a note, "There's a bottle in the fridge.", and taps *Hand off to Ash*.
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says which: "Ash is online" or "Ash will see this in the app". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
-3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept*.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see it when they open the app, with the last feed, diaper and sleep", or "right away". After the tap it says "Handed off to Ash" and "Not accepted yet". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
+3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept handoff*.
 4. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
 
-**While you were away** is a note without a tap from anyone: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash logged a wet diaper at 12:51 pm", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the newest 6 entries, then "+4 more", then *Add entry*. The note about the night opens the same page, called "Last night".
+**While you were away** is a note without a tap from anyone: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash logged a wet diaper at 12:51 pm", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the hours as a strip, with both ends and what its colours mean, then the newest 6 entries, then *Show all 10 entries*, then *Add several entries*. The note about the night opens the same page, called "Last night".
 
 ## Family
 
@@ -906,7 +906,7 @@ The app reads like any other app on the phone: short, plain and factual.
 | Both parents edited one entry | "Ash also edited this", with both versions |
 | The air is stuffy | "Stuffy", with "CO₂ is high. Open a window or a door." |
 | A wrong Wi-Fi password | "Wrong password", with "Passwords are case-sensitive" |
-| A handoff | "Ash handed off to you", and *Accept* on its page |
+| A handoff | "Ash handed off to you", and *Accept handoff* on its page |
 | A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
 **One thing has one name.** *Family* is the people and the babies, and *Device* is the box on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *Doctor report*, *Parent support*, *Helplines*, *Integrations*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Pause Clover*, *Backup*, *Restore* and *Reset Clover*.

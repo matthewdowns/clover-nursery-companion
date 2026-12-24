@@ -83,13 +83,18 @@ export function whoIsIn(helpers: readonly { name: string; ends?: number | null |
 // ---- Your turn ----
 
 export const turn = {
-  known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept', passed: 'Sent', back: 'Cancel handoff',
+  known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept handoff', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
   tell: (to: string) => (to ? `Hand off to ${to}` : 'Hand off'),
+  told: (to: string) => (to ? `Handed off to ${to}` : 'Handed off'),
+  // Before that tap, and after it. `here`: somebody has the app open.
+  gets: (to: string, here: boolean) => `${to} will see it ${here ? 'right away' : 'when they open the app'}, with the last feed, diaper and sleep`,
+  waits: (to: string, here: boolean) => `Not accepted yet${here ? '' : `. ${to} will see it when they open the app.`}`,
   open: (to: string) => `${to} is online`,
   later: (to: string) => `${to} will see this in the app`,
   taken: (by: string) => `${by} accepted`,
   over: (by: string) => `${by || 'Someone'} canceled the handoff`,
-  from: (name: string) => (name ? `From ${name}` : ''),
+  from: (name: string) => (name ? `Handoff from ${name}` : 'Handoff'),
+  at: (time: string) => `Handed off at ${time}`, // Where there's no note
 } as const
 
 export interface Fact {
@@ -135,8 +140,9 @@ export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Rea
 // ---- While you were away ----
 
 export const away = {
-  title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add several entries', more: (n: number) => `+${n} more`,
+  title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add several entries', all: (n: number) => `Show all ${n} entries`,
   since: (at: string, names: readonly string[]) => (names.length ? `Logged by ${together(names)} since ${at}` : `Since ${at}`),
+  key: [['fed', 'Feed'], ['slept', 'Sleep'], ['changed', 'Diaper']], now: 'Now', // Below the strip
 } as const
 
 // ---- Letters ----

@@ -75,7 +75,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await tap(robin, /Hand off to Ash/)
     await sees(ash, /Robin handed off to you/)
     await tap(ash, /handed off to you/)
-    await tap(ash, 'Accept')
+    await tap(ash, 'Accept handoff')
     await sees(robin, /Ash accepted/)
     await tap(robin, 'Close')
     await sees(robin, /Ash accepted/) // In Today, where the receipt was
