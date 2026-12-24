@@ -398,8 +398,8 @@ An entry can name [more than one child](#more-than-one-child).
 It always opens on what has been given: every dose of anything in the past 24 hours (`GET doses`), large, with the name, amount, clock time, time since and who.
 
 - Until Clover has answered, it says "Loading the last 24 hours…". While Clover is offline, it says "No medicine logged on this phone in the last 24 hours", and never that nothing was given.
-- Under "Log a dose", chips with what was given before fill the form, then the parent taps *Save dose*. The amount is text the parent wrote and is never worked out.
-- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged Tylenol at 2:10 pm. Did you give it a second time?" with *No, it's already logged* and *Yes, log it* in place of *Save dose*. With another name the question is "Did you give Vitamin D as well?" "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
+- Under "Log a dose", chips with what was given before fill the form, then the parent taps *Save Tylenol, 2.5 mL*. The amount is text the parent wrote and is never worked out.
+- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged Tylenol at 2:10 pm. Did you give it a second time?" with *No, it's already logged* and *Yes, log it* in place of Save. With another name the question is "Did you give Vitamin D as well?" "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
 - **Clover offline,** by the list, or above Save once the form is open: "The Clover box is offline. Some entries after 1:15 pm may be missing." It's saved with `unsent`.
 - **Uncertain clock:** "Time unknown", no time since, and the parent is asked to enter the time.
 - **At the foot:** "Gave too much, or the wrong medicine?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
@@ -407,7 +407,7 @@ It always opens on what has been given: every dose of anything in the past 24 ho
 
 ### Temperature
 
-An age card goes with every reading. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. The card's first sentence stands right under the number, where whoever types it has it before them, and the rest follows below. Once the number is typed, whichever it is, the phone numbers to call take the place of the digits.
+An age card goes with every reading. It depends on the baby's age and **never on the number typed.** It's large, never collapsed and never behind a link. There's one for under 3 months, by whichever of actual and corrected age is younger, one up to 6 months, and one after that. The number itself is never coloured or labelled. The card's first sentence stands right under the number, where whoever types it has it before them, and the rest follows below. The phone numbers to call come right under the digits. Typing moves nothing on the page: a number that no thermometer shows is said in place of Save, "Enter a temperature from 86 to 110 °F".
 
 US card, under 3 months `[REVIEW]`:
 
@@ -517,7 +517,9 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **In an entry,** the first row is *Wren · Lark · Wren and Lark*, with three children *All 3*. One tap gives the entry to the other one, and says so under the names: "Moved to Wren · Saved", or "Now for Wren and Lark · Saved". If each has a feed or a sleep running, the two trade. The last one isn't there while something runs, nor at the breast, where each has a side. An entry for both that ends for one of them, such as a nap that one wakes up from, becomes two.
 
-**Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours and *Save for Wren*. Turning to Lark empties the form. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago".
+**Medicine and temperature** are only ever for one: "Medicine for Wren", with Wren's doses of the past 24 hours. What the other one had within the hour stands right above the button: "Lark had Infant Tylenol, 1.25 mL, 20 min ago".
+
+**Numbers typed for one child stay theirs.** On the pages for medicine, temperature, and weight and length, turning to Lark begins without a number, and turning back finds Wren's again. The button names everything it saves and for whom: *Save 9 lb 4 oz for Wren and 8 lb 14 oz for Lark*. If something typed for the other one can't be saved as it is, that stands in its place: "Check what you entered for Wren".
 
 **Everything else about a child** is about the one this phone looks at: More, Days, the Book, growth and the page for the doctor. Each has the same switch on top, and the name wherever somebody might print or show it. *What to expect* is about whoever is new, and *Parent support* about every baby at once. An entry for both stands in both days. Where entries mix, as in search, While you were away and a helper's own entries, the name stands with each. A phone remembers whom it looks at, and begins with the youngest.
 

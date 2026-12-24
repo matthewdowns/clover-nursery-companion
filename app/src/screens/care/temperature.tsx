@@ -1,12 +1,12 @@
 // Temperature: digits, and right under them what the doctors say for the baby's age, whatever the number is.
-// Then how it was taken, and the rest of the card.
-import { useEffect, useState } from 'preact/hooks'
+// Then the keys and whom to call, how it was taken, and the rest of the card. Typing moves none of it.
+import { useState } from 'preact/hooks'
 import { childOf, logWith, nameWith, several } from '../../children.ts'
 import { readTemperature } from '../../core/index.ts'
-import { clover, family, local, now } from '../../state.ts'
+import { childIn, clover, family, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, Group, Row } from '../../ui/kit.tsx'
-import { Pad, useTyped } from '../../ui/pad.tsx'
+import { after, Pad } from '../../ui/pad.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView, ItsChild } from '../../ui/whose.tsx'
@@ -17,68 +17,74 @@ import { cardMonths, temperatureCard } from '../../words/health.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
+import { SaveEach, useEach } from './each.tsx'
 import { fits, inRange, isWhole, pointed, range, type Scale } from './reading.ts'
 import { Calls, Country, HealthCard } from './told.tsx'
 import { At } from './when.tsx'
 
 type Way = (typeof words.ways)[number][0]
+interface Draft {
+  typed: string
+  unit: Scale
+  how?: Way | undefined
+  at?: number | undefined
+}
+const readingOf = ({ typed, unit }: Draft) => {
+  const read = readTemperature(pointed(typed, unit))
+  return 'value' in read && inRange(read.value, unit) ? read.value : undefined
+}
 const week = 7 * 86400
 
 export function Temperature({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
   const old = entry?.kind === 'temperature' ? entry : undefined
-  const [unit, setUnit] = useState<Scale>(old?.d.unit ?? clover.units.value.temperature)
-  const [typed, press] = useTyped(fits[unit], old?.d.value?.toFixed(1))
-  const [how, setHow] = useState(old?.d.how === 'unknown' ? undefined : old?.d.how)
-  const [at, setAt] = useState(old?.at)
-  const [folded, setFolded] = useState(!!old)
+  const [first] = useState<Draft>(() => ({
+    typed: old?.d.value?.toFixed(1) ?? '', unit: old?.d.unit ?? clover.units.value.temperature, how: old?.d.how === 'unknown' ? undefined : old?.d.how, at: old?.at,
+  }))
+  const { number, mine, set, all } = useEach(first, (was) => ({ ...was, typed: '', how: undefined }), !!old)
+  const { typed, unit, how, at } = mine
+  const put = (some: Partial<Draft>) => set((was) => ({ ...was, ...some }))
+  const press = (key: string) => set((was) => ({ ...was, typed: after(was.typed, key, fits[was.unit]) }))
 
   const shown = pointed(typed, unit)
-  const read = readTemperature(shown)
-  const value = 'value' in read && inRange(read.value, unit) ? read.value : undefined
-  const slipped = value === undefined && !!typed && isWhole(typed, unit)
+  const slipped = readingOf(mine) === undefined && !!typed && isWhole(typed, unit)
+  const said = (one: Draft) => {
+    const value = readingOf(one)
+    return one.typed && (value === undefined ? undefined : words.reading(value, one.unit))
+  }
   const [its, name] = [childOf(old), nameWith(old)]
   const whose = several.value ? name : ''
   const months = cardMonths(its, now.value, local.value)
   const before = logWith(old).others.filter((one) => one.kind === 'temperature' && one.id !== id && one.at <= now.value && now.value - one.at < week).reverse().slice(0, 5)
 
-  // Once there's a digit after the point the pad has done its work. It waits a moment, so that a second tap still lands on it.
-  const complete = value !== undefined && /\.\d/.test(shown)
-  useEffect(() => {
-    const wait = complete && setTimeout(() => setFolded(true), 350)
-    return () => clearTimeout(wait || undefined)
-  }, [typed])
-
   const told = temperatureCard(family.value.country, months, name, unit)
   const save = () => {
-    if (value === undefined) return
-    const d = { value, unit, how: how ?? ('unknown' as const) }
-    if (old) void rewrite(old, { ...(at === undefined ? {} : { at }), d })
-    else void other({ kind: 'temperature', ...(at === undefined ? {} : { at }), d })
+    for (const [number, one] of all) {
+      const value = readingOf(one)
+      if (value === undefined) continue
+      const { unit, how = 'unknown' as const, at } = one
+      const its = { ...(at === undefined ? {} : { at }), d: { value, unit, how } }
+      void (old ? rewrite(old, its) : other({ kind: 'temperature', ...childIn(number), ...its }))
+    }
     shut()
   }
-  const number = <>{shown || <span class="none">0.0</span>}</> // Never an example: somebody could take it for a reading
 
   return (
     <Sheet
       title={old && !whose ? words.changeReading : forOne(words.temperature, whose)} kind="care temperature"
-      foot={<button class="wide chief" disabled={value === undefined} onClick={save}>{forOne(`${words.save}${value === undefined ? '' : ` ${value.toFixed(1)} °${unit}`}`, whose)}</button>}
+      foot={<SaveEach all={all.map(([number, one]) => ({ number, words: said(one) }))} name={whose} wrong={slipped && words.range(...range[unit], unit)} onSave={save} />}
     >
       {old ? <ItsChild entry={old} /> : <InView />}
       <div class="reading">
-        {folded ? <button class="typed" aria-label={`${shown}. ${words.changeDigits}`} onClick={() => setFolded(false)}>{number}</button> : <p class="typed" aria-live="polite">{number}</p>}
-        <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}<Icon name="switch" size={16} width={2.2} /></button>
-        {slipped && <p class="aside" role="status">{words.range(...range[unit], unit)}</p>}
+        <p class="typed" aria-live="polite">{shown || <span class="none">0.0</span>}</p>{/* Never an example: somebody could take it for a reading. */}
+        <button class="half" aria-label={words.otherScale(unit)} onClick={() => put({ unit: unit === 'C' ? 'F' : 'C' })}>°{unit}<Icon name="switch" size={16} width={2.2} /></button>
         <p class="fever">{told.lead}</p>
       </div>
-      <div class={`padfold ${folded ? 'folded' : ''}`} inert={folded}><div><Pad press={press} point /></div></div>
-      {folded && <Calls lines={told.calls} />}
-      <Choice<Way>
-        title={words.howTaken} value={how} options={words.ways.map(([value, name]) => ({ value, name }))}
-        onChange={(way) => { setHow(way); if (value !== undefined) setFolded(true) }} none={() => setHow(undefined)}
-      />
-      <At at={at} onChange={setAt} />
-      <HealthCard told={{ ...told, lead: '', calls: folded ? [] : told.calls }} doctor={!folded}><Country /></HealthCard>
+      <Pad press={press} point />
+      <Calls lines={told.calls} />
+      <Choice<Way> title={words.howTaken} value={how} options={words.ways.map(([value, name]) => ({ value, name }))} onChange={(how) => put({ how })} none={() => put({ how: undefined })} />
+      <At key={number} at={at} onChange={(at) => put({ at })} />
+      <HealthCard told={{ ...told, lead: '', calls: [] }}><Country /></HealthCard>
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
       {!old && before.length > 0 && (
         <Group title={words.earlier}>
