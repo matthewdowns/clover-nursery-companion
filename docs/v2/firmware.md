@@ -284,7 +284,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
   - all the log's files gone: that counts as storage that can't be read, not as a new Clover.
 - **A damaged link inside a file** would make every save fail, because littlefs reads them all to find free space. At start, Clover walks every file. It removes room history it can't read, and makes the log read-only if the log is what's damaged.
 - A file from newer firmware, or one that can't be read, makes the log read-only. What did load can still be seen and downloaded.
-- Records get about 1.4 MB, which grows once room history gives up its older months. As it fills, new entries are refused first, then edits. The last of the space is kept for removals.
+- Records get about 1.4 MB, which grows once room history gives up its older months. As it fills, new entries are refused first, then edits. The last 28 KB is kept for removals. Each of them writes an entry too, so that space also runs out.
 - [Kinds.h](../../firmware/Clover/src/store/Kinds.h) is the one table of what each kind of entry holds. Its numbers are what flash holds, so they are never used again for anything else.
 
 **Settings:**
