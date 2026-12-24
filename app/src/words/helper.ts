@@ -15,7 +15,7 @@ export const helper = {
   medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'The Clover box is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'What you logged', rest: 'Show all entries',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', edit: 'Edit entry',
-  looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Dark screen', lights: 'Lights',
+  looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Night mode', lights: 'Lights',
 } as const
 
 // ---- The three facts ----
