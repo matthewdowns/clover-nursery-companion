@@ -6,6 +6,8 @@
 // A family in the UK reads the NHS, in the UK's own words. Everyone else reads the American Academy of Pediatrics, and
 // outside the US without American numbers.
 import type { Child, WayToFeed } from '../core/index.ts'
+import { together } from './children.ts'
+import { upper } from './entries.ts'
 import { ageAt, fullDate, type Local } from './time.ts'
 
 type Country = string | null // As the family has it, and null until they've said
@@ -29,6 +31,7 @@ export interface Line {
 
 export interface Told {
   lead: string // Read first, and largest
+  then?: string // What to do about the signs, where the lead only names them
   signs?: readonly string[] // Right below it, a line for each
   lines: readonly string[]
   calls: readonly Line[] // Beside the family's own doctor
@@ -40,6 +43,7 @@ export interface Told {
 const site = (country: string, by: string, root: string) => (page: string, path: string, checked: string): Source => ({ country, by, page, url: root + path, checked })
 const aap = site('US', 'the American Academy of Pediatrics', 'https://www.healthychildren.org/English/')
 const checker = (about: string, symptom: string, checked: string) => aap(`Symptom checker: ${about}`, `tips-tools/Symptom-Checker/Pages/symptomviewer.aspx?symptom=${symptom}`, checked)
+const cdc = site('US', 'the CDC', 'https://www.cdc.gov/infant-toddler-nutrition/')
 const nhs = site('GB', 'the NHS', 'https://www.nhs.uk/')
 
 const us = {
@@ -59,13 +63,19 @@ const us = {
   mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-23'),
   enoughMilk: aap('How to Tell if Your Breastfed Baby is Getting Enough Milk', 'ages-stages/baby/breastfeeding/Pages/How-to-Tell-if-Baby-is-Getting-Enough-Milk.aspx', '2026-12-23'),
   milkWarnings: aap('Warning Signs of Breastfeeding Problems', 'ages-stages/baby/breastfeeding/Pages/Warning-Signs-of-Breastfeeding-Problems.aspx', '2026-12-23'),
-  milkQuestions: checker('Breast-Feeding Questions', 'Breast-Feeding+Questions', '2026-12-23'),
+  milkQuestions: checker('Breast-Feeding Questions', 'Breast-Feeding+Questions', '2026-12-24'),
+  bottleQuestions: checker('Bottle-Feeding (Formula) Questions', 'Bottle-Feeding+(Formula)+Questions', '2026-12-24'),
+  formulaAmount: aap('Amount and Schedule of Baby Formula Feedings', 'ages-stages/baby/formula-feeding/Pages/amount-and-schedule-of-formula-feedings.aspx', '2026-12-24'),
+  breastOften: cdc('How Much and How Often to Breastfeed', 'breastfeeding/how-much-and-how-often.html', '2026-12-24'),
+  formulaOften: cdc('How Much and How Often to Feed Infant Formula', 'formula-feeding/how-much-and-how-often.html', '2026-12-24'),
   howMuch: aap('How Often and How Much Should Your Baby Eat?', 'ages-stages/baby/feeding-nutrition/Pages/how-often-and-how-much-should-your-baby-eat.aspx', '2026-12-23'),
   firstDiapers: aap('Baby’s First Days: Bowel Movements & Urination', 'ages-stages/baby/Pages/babys-first-days-bowel-movements-and-urination.aspx', '2026-12-23'),
-  firstWeek: aap('Your Newborn’s First Week', 'ages-stages/prenatal/delivery-beyond/Pages/Bringing-Baby-Home.aspx', '2026-12-23'),
+  firstWeek: aap('Your Newborn’s First Week', 'ages-stages/prenatal/delivery-beyond/Pages/Bringing-Baby-Home.aspx', '2026-12-24'),
+  conditions: aap('11 Common Conditions in Newborns', 'ages-stages/baby/Pages/Common-Conditions-in-Newborns.aspx', '2026-12-24'),
+  movement: aap('Movement Milestones: Birth to 3 Months', 'ages-stages/baby/Pages/Movement-Birth-to-Three-Months.aspx', '2026-12-24'),
   jaundice: aap('Jaundice in Newborns', 'ages-stages/baby/Pages/jaundice.aspx', '2026-12-23'),
-  jaundiced: checker('Jaundiced Newborn', 'Jaundiced+Newborn', '2026-12-23'),
-  cord: aap('Umbilical Cord Care in Newborns', 'ages-stages/baby/bathing-skin-care/Pages/Umbilical-Cord-Care.aspx', '2026-12-23'),
+  jaundiced: checker('Jaundiced Newborn', 'Jaundiced+Newborn', '2026-12-24'),
+  cord: aap('Umbilical Cord Care in Newborns', 'ages-stages/baby/bathing-skin-care/Pages/Umbilical-Cord-Care.aspx', '2026-12-24'),
   depression: site('US', 'the Office on Women’s Health', 'https://womenshealth.gov/')('Postpartum depression', 'mental-health/mental-health-conditions/postpartum-depression', '2026-12-23'),
   psi: site('US', 'Postpartum Support International', 'https://postpartum.net/')('PSI HelpLine', 'get-help/psi-helpline/', '2026-12-23'),
   lifeline: site('US', 'the 988 Lifeline', 'https://988lifeline.org/')('988 Suicide & Crisis Lifeline', '', '2026-12-23'),
@@ -79,7 +89,7 @@ const uk = {
   poisoning: nhs('Poisoning', 'conditions/poisoning/', '2026-12-23'),
   nappies: nhs('How to change your baby’s nappy', 'baby/caring-for-a-newborn/how-to-change-your-babys-nappy/', '2026-12-23'),
   blood: nhs('Bleeding from the bottom', 'symptoms/bleeding-from-the-bottom-rectal-bleeding/', '2026-12-23'),
-  jaundice: nhs('Jaundice in babies', 'conditions/jaundice-in-babies/', '2026-12-23'),
+  jaundice: nhs('Jaundice in babies', 'conditions/jaundice-in-babies/', '2026-12-24'),
   allergy: nhs('Anaphylaxis', 'conditions/anaphylaxis/', '2026-12-23'),
   safeSleep: nhs('Sudden infant death syndrome (SIDS)', 'baby/caring-for-a-newborn/sudden-infant-death-syndrome-sids/', '2026-12-23'),
   crying: nhs('Soothing a crying baby', 'baby/caring-for-a-newborn/soothing-a-crying-baby/', '2026-12-23'),
@@ -87,7 +97,10 @@ const uk = {
   enoughMilk: nhs('Is my baby getting enough milk?', 'baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/', '2026-12-23'),
   firstFeeds: nhs('Breastfeeding: the first few days', 'baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/', '2026-12-23'),
   bottles: nhs('Bottle feeding advice', 'baby/breastfeeding-and-bottle-feeding/bottle-feeding/advice/', '2026-12-23'),
-  newborn: nhs('Getting to know your newborn', 'pregnancy/labour-and-birth/getting-to-know-your-newborn/', '2026-12-23'),
+  newborn: nhs('Getting to know your newborn', 'pregnancy/labour-and-birth/getting-to-know-your-newborn/', '2026-12-24'),
+  // Two maternity units, for what the pages for everyone don't say about the first days
+  rotherham: site('GB', 'the NHS', 'https://www.therotherhamft.nhs.uk/')('After you have had your baby (Rotherham)', 'patients-and-visitors/patient-information/after-you-have-had-your-baby', '2026-12-24'),
+  cambridge: site('GB', 'the NHS', 'https://www.cuh.nhs.uk/')('Going home (Cambridge)', 'rosie-hospital/maternity/going-home/', '2026-12-24'),
   bloodSpot: nhs('Newborn blood spot test', 'baby/newborn-screening/blood-spot-test/', '2026-12-23'),
   mood: nhs('Postnatal depression', 'mental-health/conditions/postnatal-depression/', '2026-12-23'),
   urgentMind: nhs('Where to get urgent help for mental health', 'nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/', '2026-12-23'),
@@ -128,10 +141,13 @@ export function helplines(country: Country): readonly Line[] {
 }
 
 const emergency = (country: Country) => (country === 'US' ? 'call 911' : country === 'GB' ? 'call 999 or go to A&E' : 'call your emergency number')
+const emergencyRoom = (country: Country) => (country === 'US' ? 'go to the emergency room' : 'go to a hospital’s emergency department')
 
 // A number never stands alone at the start of a line.
 const tie = (words: string) => words.replace(/ (?=°)|(?<=\bcall|\d to|\d and) (?=\d)|(?<=\d) (?=[a-z])/g, '\u00a0')
 const told = (lead: string, from: readonly Source[], lines: readonly string[] = [], calls: readonly Line[] = []): Told => ({ lead: tie(lead), lines: lines.map(tie), calls, from })
+// The same with signs right below the first sentence
+const listed = (one: Told, signs: readonly string[], then?: string): Told => ({ ...one, ...(then ? { then: tie(then) } : {}), signs: signs.map(tie) })
 const who = (name: string) => name || 'your baby'
 
 // ---- Temperature ----
@@ -200,48 +216,107 @@ export function temperatureCard(country: Country, months: number, name: string, 
 
 // The page that has everything in one place, by what there is to do. Each line is a sign, and one is enough.
 // A temperature, a diaper and its colours have cards of their own.
-export const emergencySigns = (country: Country): readonly Told[] =>
-  country === 'GB' ? [
-    told('Call 999 or go to A&E for any of these:', [uk.urgent], [
-      'Can’t be woken up, is difficult to wake, or has fainted',
-      'Breathing very fast, or with difficulty',
-      'Blue, grey, pale or blotchy skin, lips or tongue',
-      'Cold or damp skin',
-      'A rash that doesn’t fade when you press it',
-      'Swollen lips, tongue or throat, with difficulty swallowing or talking',
-      'A weak, high-pitched or continuous cry',
-      'A seizure',
-    ], [emergencyUk]),
-    told('If you’re worried about any symptom, or don’t know what to do: call 111.', [uk.urgent], [], [nhs111]),
-  ] : [
-    told(`${country === 'US' ? 'Call 911' : 'Call your emergency number'} for any of these:`, [us.newborn, us.fever], [
-      'Can’t be woken up, isn’t moving, or is very weak',
-      'Struggles for each breath, or can barely cry',
-      'Moans or grunts with each breath',
-      'Bluish or gray lips, tongue or face',
-      'Purple or blood-colored spots or dots on the skin',
-      'Anything else you think is life-threatening',
+//
+// A sign that stands on more than one page has the same words there and the same thing to do, so that nobody reads one
+// page against the other. The four that are easy to mix up are about waking: a sleepy newborn may have to be woken for
+// feeds, one who used to wake up alone needs a doctor, one who's hard to wake needs a hospital, and one who can't be
+// woken an ambulance.
+const signsUs = (name: string) => {
+  const its = upper(who(name))
+  return {
+    asleep: `${its} can’t be woken up, isn’t moving, or is very weak`,
+    grunts: `${its} makes a new noise with each breath, like moaning or grunting`,
+    blue: `${its}’s lips, tongue or face look blue or gray`,
+    wakes: `${its} used to wake up to eat, and now has to be woken`,
+    eats: `${its} is too tired to eat, or doesn’t want to eat`,
+    fast: `${its} breathes unusually fast`,
+  }
+}
+const signsUk = (name: string) => {
+  const its = upper(who(name))
+  return {
+    asleep: `${its} can’t be woken up, is hard to wake up, or has fainted`,
+    breath: `${its} is breathing very fast, has difficulty breathing, or makes grunting noises`,
+    skin: `${its}’s skin, lips or tongue are blue, grey, pale or blotchy`,
+    cry: `${its}’s cry is weak, high-pitched or doesn’t stop`,
+  }
+}
+const sinceBirth = (baby: string) => `It’s different if ${baby} has been sleepy since birth`
+const whenToWake = 'when the last feed was more than 3 hours ago during the day, or more than 4 hours ago at night'
+const worried = (baby: string) => `If you’re worried about how much ${baby} sleeps or eats, ask the doctor.`
+
+export const emergencySigns = (country: Country, name = ''): readonly Told[] => {
+  const baby = who(name)
+  const its = upper(baby)
+  if (country === 'GB') {
+    const { asleep, breath, skin, cry } = signsUk(name)
+    return [
+      told('Call 999 or go to A&E for any of these:', [uk.urgent], [
+        asleep, breath, skin,
+        `${its}’s skin feels cold or damp`,
+        `${its} has a rash that doesn’t fade when you press it`,
+        `${its} has swollen lips, tongue or throat, with difficulty swallowing or talking`,
+        cry,
+        `${its} is having a seizure (fit)`,
+      ], [emergencyUk]),
+      told('Call 111 if you’re worried about any symptom, or don’t know what to do.', [uk.urgent], [], [nhs111]),
+    ]
+  }
+  const { asleep, grunts, blue } = signsUs(name)
+  return [
+    told(`${upper(emergency(country))} for any of these:`, [us.newborn, us.fever], [
+      asleep,
+      `${its} struggles for each breath, or can hardly cry`,
+      grunts, blue,
+      `${its} has purple or blood-colored spots or dots on the skin`,
+      `You think ${baby}’s life is in danger for any other reason`,
     ], country === 'US' ? [emergencyUs] : []),
   ]
+}
 
-// The AAP has these for a newborn, up to 12 weeks. The NHS has one list for every age.
-export const newbornSigns = (country: Country, months: number): readonly Told[] =>
-  country === 'GB' || months >= 3 ? [] : [
-    told(`Go to ${country === 'US' ? 'the ER' : 'a hospital’s emergency department'} for any of these:`, [us.newborn], [
-      'Green vomit',
-      'Floppy, or moves less than usual',
-      'Sucks weakly, or can’t suck for long',
-      'A weak or strange cry',
+// The AAP has these for a newborn, up to 12 weeks. The NHS has one list for every age, and more for the first days.
+export function newbornSigns(country: Country, months: number, name = '', byTube = false): readonly Told[] {
+  const baby = who(name)
+  const its = upper(baby)
+  if (country === 'GB') {
+    return months >= 1 ? [] : [
+      listed(told('Ask for an urgent GP or midwife appointment, or call 111, for any of these:', [uk.rotherham, uk.cambridge, uk.jaundice], [
+        ...(byTube ? [] : [`${sinceBirth(baby)} but feeds well. In the first few days, some babies need to be woken for feeds.`]),
+        `Call 999 or go to A&E if ${baby}’s skin or eyes turned yellow in the first 24 hours after the birth, or if ${baby} is yellow and also sleepier than normal or not feeding.`,
+      ]), [
+        `${its} used to wake up for feeds, and now has to be woken`,
+        `${its} is sleepy and isn’t feeding well`,
+        `${its}’s skin or eyes look yellow (jaundice)`,
+      ]),
+    ]
+  }
+  const { wakes, eats, fast } = signsUs(name)
+  return months >= 3 ? [] : [
+    told(`${upper(emergencyRoom(country))} for any of these:`, [us.newborn, us.milkQuestions, us.jaundiced, us.movement], [
+      `${its} is hard to wake up`,
+      `${its}’s vomit is green`,
+      `${its} feels more limp (floppy) or moves less than usual`,
+      `${its} sucks weakly, or can’t suck for very long`,
+      `${its}’s cry has changed, and sounds weak or strange`,
+      `${its}’s skin or eyes are yellow, and ${baby} doesn’t finish feeds`,
     ]),
-    told('Call the doctor right away for any of these:', [us.newborn], [
-      'Has to be woken for feeds, or can’t finish them',
-      'Sweats during feeds',
-      'Sleeps more than normal',
-      'Pale, bluish or gray arms or legs',
-      'The soft spot on top of the head looks swollen',
-      'Any sign of illness, such as coughing, vomiting or diarrhea',
+    listed(told('Call the doctor right away for any of these:', [us.newborn, us.firstWeek, us.conditions, us.firstDiapers, us.milkQuestions, us.breastOften, us.cord], [
+      ...(months || byTube ? [] : [`${sinceBirth(baby)} but drinks enough milk. In the first month, you may need to wake a newborn for feeds: ${whenToWake}. ${worried(baby)}`]),
+    ]), [
+      wakes,
+      `${its} used to finish feeds, and now can’t`,
+      eats,
+      `${its} sweats during feeds`,
+      `${its} sleeps more than usual, or is rarely awake and alert`,
+      fast,
+      `${its}’s arms or legs turn pale, blue or gray`,
+      `${its}’s skin or eyes turn yellow, or get more yellow`,
+      `The soft spot on top of ${baby}’s head (where the skull hasn’t closed yet) looks swollen`,
+      `${its}’s belly button bleeds more than a few drops`,
+      `${its} has any sign of illness, such as coughing, vomiting or diarrhea (poop suddenly more often and more watery than usual)`,
     ]),
   ]
+}
 
 // ---- Medicine ----
 
@@ -351,7 +426,7 @@ export const earlyWeight = (country: Country): Told =>
     ? told('Babies often lose some weight at first. Your midwife or health visitor will tell you how it’s going.', [uk.weight])
     : told('Babies often lose some weight at first. Your doctor will tell you how it’s going.', [us.enoughMilk])
 
-type About = 'milk' | 'diapers' | 'weight' | 'skin' | 'cord' | 'test' | 'you'
+type About = 'milk' | 'waking' | 'diapers' | 'weight' | 'skin' | 'cord' | 'test' | 'you'
 interface Fact {
   days: readonly [number, number] // After the day of birth, both counted
   about: About
@@ -359,6 +434,11 @@ interface Fact {
   words: string
   from: readonly Source[]
 }
+
+const wakingUs = (baby: string) =>
+  `Some newborns are sleepy, and you may need to wake ${baby} for feeds: ${whenToWake}. If ${baby} used to wake up to eat and now has to be woken, call the doctor right away. ${worried(baby)}`
+const wakingUk = (baby: string) =>
+  `In the first few days, some babies need to be woken for feeds. If ${baby} used to wake up for feeds and now has to be woken, ask for an urgent GP or midwife appointment, or call 111.`
 
 const factsUs = (baby: string): readonly Fact[] => [
   { days: [0, 1], about: 'milk', way: 'breast', words: 'At the breast, about a teaspoon at each feed on the first day. Small and often: 8 to 12 feeds in 24 hours.', from: [us.jaundice, us.enoughMilk] },
@@ -368,7 +448,8 @@ const factsUs = (baby: string): readonly Fact[] => [
   { days: [0, 1], about: 'milk', way: 'bottle', words: 'From a bottle, about half an ounce (15 ml) at each feed, every 2 to 3 hours.', from: [us.howMuch] },
   { days: [2, 14], about: 'milk', way: 'bottle', words: 'From a bottle, usually 1 to 2 ounces (30 to 60 ml) at each feed, every 2 to 3 hours.', from: [us.howMuch] },
   { days: [7, 14], about: 'milk', way: 'bottle', words: 'By the end of the first month, most babies take at least 3 or 4 ounces (90 to 120 ml) at a feed.', from: [us.howMuch] },
-  { days: [0, 14], about: 'milk', way: 'breast', words: `If ${baby} sleeps longer than 4 hours at night, wake them for a feed.`, from: [us.milkWarnings] },
+  { days: [0, 14], about: 'waking', way: 'breast', words: wakingUs(baby), from: [us.breastOften, us.milkQuestions, us.newborn] },
+  { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUs(baby), from: [us.formulaOften, us.bottleQuestions, us.formulaAmount, us.newborn] },
   { days: [0, 1], about: 'diapers', words: 'Two or three wet diapers a day, and one or two black, sticky poops.', from: [us.howMuch, us.enoughMilk] },
   { days: [2, 3], about: 'diapers', words: 'Two or three wet diapers a day. The poop turns from black to green and yellow, at least twice a day.', from: [us.howMuch, us.enoughMilk] },
   { days: [4, 4], about: 'diapers', words: 'The poop is turning yellow and loose. From now on there are more wet diapers: at least 5 or 6 a day.', from: [us.howMuch, us.enoughMilk] },
@@ -390,6 +471,8 @@ const factsUk = (baby: string): readonly Fact[] => [
   { days: [2, 4], about: 'milk', way: 'breast', words: 'Your milk comes in about 2 to 4 days after the birth, and your breasts feel fuller.', from: [uk.firstFeeds] },
   { days: [0, 14], about: 'milk', way: 'breast', words: 'As a very rough guide, 8 to 12 feeds or more in 24 hours.', from: [uk.firstFeeds] },
   { days: [0, 14], about: 'milk', way: 'bottle', words: `From a bottle, follow ${baby}’s lead. Some babies want to feed more often than others.`, from: [uk.bottles] },
+  { days: [0, 14], about: 'waking', way: 'breast', words: wakingUk(baby), from: [uk.rotherham] },
+  { days: [0, 14], about: 'waking', way: 'bottle', words: wakingUk(baby), from: [uk.rotherham] },
   { days: [0, 1], about: 'diapers', words: 'Only 2 or 3 wet nappies in the first 48 hours. The first poo is sticky and greenish-black.', from: [uk.enoughMilk, uk.nappies] },
   { days: [0, 1], about: 'diapers', words: 'No poo within 24 hours of the birth: call your midwife.', from: [uk.postnatal] },
   { days: [2, 3], about: 'diapers', words: 'The poo changes to yellow after a few days.', from: [uk.nappies] },
@@ -409,7 +492,7 @@ const factsUk = (baby: string): readonly Fact[] => [
 ]
 
 const titles: Record<About, readonly [us: string, uk: string]> = {
-  milk: ['Milk', 'Milk'], diapers: ['Diapers', 'Nappies'], weight: ['Weight', 'Weight'], skin: ['Skin', 'Skin'],
+  milk: ['Milk', 'Milk'], waking: ['Waking your baby for feeds', 'Waking your baby for feeds'], diapers: ['Diapers', 'Nappies'], weight: ['Weight', 'Weight'], skin: ['Skin', 'Skin'],
   cord: ['Umbilical cord', 'Umbilical cord'], test: ['First checkup', 'Heel prick test'], you: ['Your health', 'Your health'],
 }
 
@@ -435,18 +518,21 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
   const fits = ({ days: [from, to], way, about }: Fact) =>
     day >= from && day <= to && (!way || feeds === way || feeds === 'both' || feeds === 'see') && (about !== 'test' || inUk || country === 'US')
   const facts = (inUk ? factsUk : factsUs)(baby).filter(fits)
+  const its = upper(baby)
+  const { asleep, breath, skin, cry } = signsUk(name)
+  const { wakes, eats, fast } = signsUs(name)
   const call = inUk
-    ? told('If you’re worried or not sure, call your midwife or 111, day or night.', [uk.newborn, uk.urgent], [
-      'Call 999 or go to A&E for 38 °C or higher, under 36 °C, trouble breathing or grunting, blue, grey or blotchy skin, a weak or high-pitched cry, no pee in the past 12 hours, or if they’re hard to wake.',
-    ], [nhs111, emergencyUk])
-    : told(`If how ${baby} looks or acts isn’t normal, call the doctor now, day or night.`, [us.newborn, us.firstWeek], [
-      'The same for 100.4 °F (38 °C) or higher, unusually fast breathing, or if they won’t wake for feeds or don’t want to eat.',
-      `Can’t be woken, not moving or very weak, grunting with each breath, or bluish lips, tongue or face: ${emergency(country)}.`,
-    ], country === 'US' ? [emergencyUs] : [])
+    ? listed(told('If you’re worried or not sure, call your midwife or 111, day or night.', [uk.newborn, uk.urgent], [], [nhs111, emergencyUk]), [
+      `${its}’s temperature is 38 °C or higher, or under 36 °C`, breath, skin, cry, asleep, `${its} hasn’t peed in the past 12 hours`,
+    ], 'Call 999 or go to A&E for any of these:')
+    : listed(told(`If ${baby} starts to look or act in a way that isn’t normal, call the doctor right away, day or night.`, [us.newborn, us.firstWeek, us.conditions, us.milkQuestions], [
+      `${upper(emergencyRoom(country))} if ${baby} is hard to wake up.`,
+      `${upper(emergency(country))} if ${baby} can’t be woken up, isn’t moving or is very weak, makes a new noise with each breath, like moaning or grunting, or has blue or gray lips, tongue or face.`,
+    ], country === 'US' ? [emergencyUs] : []), [`${its}’s temperature is 100.4 °F (38 °C) or higher`, ...(feeds === 'tube' ? [] : [wakes, eats]), fast], 'Also call right away for any of these:')
   return {
     ...(early ? { early: `This applies to babies born at term. For ${baby}, follow your care team’s advice.` } : {}),
     parts: [...new Set(facts.map((one) => one.about))].map((about) => ({
-      title: titles[about][inUk ? 1 : 0], words: tie(facts.filter((one) => one.about === about).map((one) => one.words).join(' ')),
+      title: titles[about][inUk ? 1 : 0], words: tie([...new Set(facts.filter((one) => one.about === about).map((one) => one.words))].join(' ')),
     })),
     call,
     from: [...new Set([...facts.flatMap((one) => one.from), ...call.from])],
@@ -455,7 +541,7 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
 
 // ---- Where it's from ----
 
-export const saidBy = (from: readonly Source[]) => `From ${[...new Set(from.map((one) => one.by))].join(' and ')}`
+export const saidBy = (from: readonly Source[]) => `From ${together([...new Set(from.map((one) => one.by))])}`
 export const checkedOn = (checked: string, local: Local) => `Checked on ${fullDate(Date.parse(`${checked}T12:00Z`) / 1000, local)}`
 
 // After a year a card says so itself.

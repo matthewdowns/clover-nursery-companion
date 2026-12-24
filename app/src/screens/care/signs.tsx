@@ -1,4 +1,6 @@
 // When to call the doctor, or an ambulance: everything in one place, for whoever is with the child. A helper's phone has it too.
+import { onlyName, several } from '../../children.ts'
+import type { Family } from '../../core/index.ts'
 import { children, clover, family, local, now } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { signs } from '../../words/care.ts'
@@ -10,12 +12,12 @@ import { CallDoctor, Country, From, HealthCard } from './told.tsx'
 const bare = (one: Told): Told => ({ ...one, calls: [], from: [] })
 
 // Children of the same age share their cards. Where the ages differ, a card says whose it is, and the youngest comes first.
-function byAge(country: string | null) {
+function byAge({ country, feeds }: Family) {
   const { temperature: scale } = clover.units.value
   const all = children.value.length ? children.value : [undefined]
   const cards = all.map((one) => {
-    const [months, name] = [cardMonths(one, now.value, local.value), one ? nameFor(one) : '']
-    const made = (called: string) => [...newbornSigns(country, months), temperatureCard(country, months, called, scale)]
+    const [months, name] = [cardMonths(one, now.value, local.value), one && several.value ? nameFor(one) : onlyName.value]
+    const made = (called: string) => [...newbornSigns(country, months, called, feeds === 'tube'), temperatureCard(country, months, called, scale)]
     return { name, months, made, same: JSON.stringify(made('')) }
   }).sort((a, b) => a.months - b.months)
   return [...new Set(cards.map((one) => one.same))].map((same) => {
@@ -26,14 +28,14 @@ function byAge(country: string | null) {
 
 export function Signs() {
   const { country } = family.value
-  const [first, ages, rest] = [emergencySigns(country), byAge(country), [diaperCard(country), coloursWorthACall(country)]]
+  const [first, ages, rest] = [emergencySigns(country, onlyName.value), byAge(family.value), [diaperCard(country), coloursWorthACall(country)]]
   const from = [...new Set([...first, ...ages.flatMap((one) => one.told), ...rest].flatMap((one) => one.from))]
   return (
     <Sheet title={signs} kind="care urgent">
       <Country />
       {first.map((one) => <HealthCard key={one.lead} told={{ ...one, from: [] }} list />)}
       <div class="calls"><CallDoctor /></div>
-      {ages.map(({ told, whose }) => told.map((one, i) => <HealthCard key={whose + one.lead} title={whose} told={bare(one)} list={i < told.length - 1} />))}
+      {ages.map(({ told, whose }) => told.map((one, i) => <HealthCard key={whose + one.lead} title={whose} told={bare(one)} list={i < told.length - 1 && !one.signs} />))}
       {rest.map((one) => <HealthCard key={one.lead} told={bare(one)} />)}
       <From from={from} />
     </Sheet>
