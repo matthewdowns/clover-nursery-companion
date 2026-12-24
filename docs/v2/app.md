@@ -360,8 +360,8 @@ The fields and limits are in the [API](api.md#kinds). What the app adds:
 | **Pump** | Left and right amounts, and whether it was kept |
 | **Diaper** | Wet, dirty, both or unknown, and optional colour, size and rash. The colour picker always shows a "worth a call" card for white, grey, red, and black after the first days (`coloursWorthACall`) `[REVIEW]` |
 | **Sleep** | The place, in the family's own words |
-| **Note** | Can be starred as a question for the doctor, or pinned for the other parent. Up to 240 characters, as on every kind |
-| **Custom** | A name and symbol the family makes, instant or timed, with an optional number and unit. Up to 6 |
+| **Note** | Can be a question for the doctor, or pinned on Today for the other parent. Up to 240 characters, as on every kind |
+| **Custom** | A name the family gives, logged with a tap, a timer or a number and its unit. Up to 6, and crying, the one with a `symbol` |
 
 An entry can name [more than one child](#more-than-one-child).
 
