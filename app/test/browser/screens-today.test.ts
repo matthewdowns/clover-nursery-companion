@@ -1,4 +1,4 @@
-// Today in a browser: looking back on the picture, and the flower beside the room
+// Today in a browser: looking back on the picture, the buttons that log, and the flower beside the room
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
@@ -50,6 +50,43 @@ describe('looking back', { concurrency: 6 }, () => {
       await page.locator('.receipt', { hasText: '2:10 pm' }).waitFor()
       assert.equal(await slider(page).getAttribute('aria-valuenow'), '0')
     }))
+  }
+})
+
+// The buttons that log, row by row, each with the height that reacts to a finger. What a time reacts to may not lie over them.
+const rows = () => {
+  const found = new Map<number, { x: number; name: string; high: number }[]>()
+  for (const button of document.querySelectorAll<HTMLElement>(':is(.dock, .shelf, .buttons) button')) {
+    const name = button.innerText.replace(/\s+/g, ' ').trim()
+    if (!name) continue // It lies over a fact.
+    const { left, top, width, height } = button.getBoundingClientRect()
+    const [x, y] = [left + width / 2, top + height / 2]
+    const reacts = (at: number) => button.contains(document.elementFromPoint(x, at))
+    let [above, below] = [0, 0]
+    while (reacts(y - above - 1)) above++
+    while (reacts(y + below + 1)) below++
+    const row = Math.round(y / 8)
+    found.set(row, [...(found.get(row) ?? []), { x, name, high: above + below + 1 }])
+  }
+  return [...found].sort(([a], [b]) => a - b).map(([, row]) => row.sort((a, b) => a.x - b.x))
+}
+
+describe('the buttons that log', { concurrency: 6 }, () => {
+  const phones = [[320, 568, '14:10', 56], [390, 844, '14:10', 56], [390, 844, '03:10', 70]] as const
+  for (const look of tested) for (const state of ['usual', 'twins']) for (const [width, height, time, least] of phones) {
+    test(`${look}, ${state}, ${width} by ${height} at ${time}`, { timeout: 60_000 * patience }, async () => {
+      const names: string[][][] = []
+      for (const hand of ['right', 'left'] as const) await visit({ look, width, height, hand }, async (page) => {
+        await page.goto(`${demo}?state=${state}&at=2026-12-22T${time}`)
+        await slider(page).first().waitFor()
+        const seen = await page.evaluate(rows)
+        assert.ok(seen.flat().length > 5)
+        for (const { name, high } of seen.flat()) assert.ok(high >= least, `${name} reacts to ${high} px`)
+        names.push(seen.map((row) => row.map(({ name }) => name)))
+      })
+      // For the left hand each row begins at the other end.
+      assert.deepEqual(names[1], names[0]!.map((row) => row.toReversed()))
+    })
   }
 })
 

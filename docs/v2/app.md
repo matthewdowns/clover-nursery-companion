@@ -758,7 +758,7 @@ Everything a family sets is shared, except the look, night colour, hand, text si
 
 **Lights and quiet hours** also has how high Clover hangs above the sea, because the CO₂ reading depends on it, the temperatures the family likes, and "This Clover has no lights". Whatever a Clover was built without stays out.
 
-**The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand, Hills and Bloom show the two the other way round. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
+**The two buttons on Today** are `tiles` in the shared `display` settings: two kinds, the left one first, such as `["medicine", "sleep"]`. Without it, Hills and Bloom have diapers on the left, and Blocks has sleep. For the left hand the two change places. Feeds always have the large button. Crying is one of the family's own kinds, made by its first tap, so what switches it off is `crying: false` there.
 
 **Pause Clover:** "Stop the celebrations, ages and memories for now. Everything is kept." One tap, no question. It hides ages, On this day, the month's page, letter arrivals and kind words on every phone. Logging still works.
 
