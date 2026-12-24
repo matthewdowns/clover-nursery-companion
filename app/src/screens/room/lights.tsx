@@ -5,20 +5,22 @@ import { useEffect, useRef } from 'preact/hooks'
 import type { Flower, FlowerName } from '../../core/index.ts'
 import { ease, Moves } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
-import { clover, flowers, look, night, people } from '../../state.ts'
+import { isQuiet } from '../../day/night.ts'
+import { clover, flowers, local, look, night, now, people, quiet } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Flower as Shape, Icon } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import {
-  brightness, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, litByFeed, noLights, offIn,
-  offTimes, scene, sceneWords, shortAway, showThem, timeSay, waitingFor, warmWords, which, whichWords, type Which,
+  brightness, everyNight, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, litByFeed, noLights, offIn,
+  offTimes, scene, sceneWords, shortAway, showThem, theirColor, timeSay, waitingFor, warmWords, which, whichWords, type Which,
 } from '../../words/room.ts'
+import { hourSay } from '../../words/time.ts'
 import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
 import { hold, lights, minutesLeft, trouble, wishFor } from './lamp.ts'
-import { amber, flowerLight, onScreen, sameLight, warm, type Wish } from './light.ts'
+import { amber, candle, flowerLight, onScreen, sameLight, warm, type Wish } from './light.ts'
 
 const away = computed(() => clover.state.value.link === 'away')
 const chosen = signal<Which>('both')
@@ -154,7 +156,7 @@ const note = computed(() =>
   away.value ? lampAway
   : trouble.value === 'failed' ? lampFailed
   : trouble.value === 'slow' ? waitingFor
-  : lights.value ? limitSay(lights.value) : '')
+  : lights.value ? limitSay(lights.value, isQuiet(now.value, clover.zone.value, quiet.value) ? hourSay(quiet.value.quietEndMinute, local.value) : undefined) : '')
 
 // The dusk of the look is around the flowers, whatever the hour. At night they have the night.
 export const dusk = () => (night.value ? {} : { 'data-look': look.value, 'data-time': 'evening' })
@@ -176,16 +178,18 @@ export function Lamp() {
   if (!lights.value) return <p class="more" role="status">{flowers.value.length ? note : showThem}</p>
   const one = shown()
   const to = target()
+  const byHand = areNow.value && !note.value && one.scene === 'night' && clover.state.value.you?.role === 'parent' && clover.state.value.settings?.nightLight === 'off'
+  const next = one.scene === 'off' && night.value ? candle : one.colour // At night a tap turns on the night light.
   const set = (wish: Wish) => wishFor(to, { ...lit(one), ...wish })
   const colours: { id: string; light: Flower['colour']; name: string; picture: ComponentChildren }[] = [
     ...Object.entries(warm).map(([id, light]) => ({ id, light, name: warmWords[id as keyof typeof warm], picture: <i /> })),
-    ...owners.value.map(({ id, name, shape, colour }) => ({ id, light: flowerLight[colour].light, name, picture: <Shape shape={shape} size={40} /> })),
+    ...owners.value.map(({ id, name, shape, colour }) => ({ id, light: flowerLight[colour].light, name: theirColor(name), picture: <Shape shape={shape} size={40} /> })),
   ]
   const left = minutesLeft(one)
   const chip = left === undefined ? undefined : asked.value !== undefined && left <= asked.value ? asked.value : offTimes.find((time) => left <= time) ?? 60
   return (
     <fieldset class="lamps" disabled={away.value}>
-      <p class="note">{areNow}{areNow.value && note.value && ' · '}<span role="status">{note}</span></p>
+      <p class="note">{areNow}{areNow.value && note.value && ', '}<span role="status">{note}</span>{byHand && `. ${everyNight}.`}</p>
       <Flowers />
       <div class="lampwork">
         {flowers.value.length > 1 && (
@@ -196,12 +200,14 @@ export function Lamp() {
             />
           </div>
         )}
-        <input
-          class="dimmer" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level}
-          aria-label={brightness} aria-valuetext={levelSay(one)}
-          style={{ '--far': one.scene === 'off' ? 0 : (one.level - 5) / 95, '--light': onScreen(one.colour) }}
-          onInput={(e) => dim(to, e.currentTarget.valueAsNumber <= 5 ? 0 : e.currentTarget.valueAsNumber, one)}
-        />
+        <label class="bright">
+          <span>{brightness}</span>
+          <input
+            class="dimmer" type="range" min={5} max={100} step={5} value={one.scene === 'off' ? 5 : one.level} aria-valuetext={levelSay(one)}
+            style={{ '--far': one.scene === 'off' ? 0 : (one.level - 5) / 95, '--light': onScreen(one.colour) }}
+            onInput={(e) => dim(to, e.currentTarget.valueAsNumber <= 5 ? 0 : e.currentTarget.valueAsNumber, one)}
+          />
+        </label>
         <div class="scenes">
           <Choice
             title={scene} value={one.scene} onChange={(value) => wishFor(to, { scene: value })}
@@ -210,7 +216,7 @@ export function Lamp() {
         </div>
         <div class="hues">
           <Choice
-            title={lightColor} value={colours.find(({ light }) => sameLight(light, one.colour))?.id}
+            title={lightColor} value={colours.find(({ light }) => sameLight(light, next))?.id}
             onChange={(id) => set({ colour: colours.find((other) => other.id === id)!.light })}
             options={colours.map(({ id, light, name, picture }) => (
               { value: id, name: <><span style={{ '--hue': onScreen(light) }}>{picture}</span>{name}</> }

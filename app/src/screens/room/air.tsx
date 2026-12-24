@@ -1,13 +1,13 @@
 // The air: one sentence, three figures, and the last day of whichever is picked
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { children, expecting, family, local, now } from '../../state.ts'
+import { children, clover, expecting, family, local, now } from '../../state.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { asList, bandSay, graphSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
+import { asList, bandSay, changeRange, graphSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
 import { feelForWarmth } from '../../words/health.ts'
 import { Graph } from './graph.tsx'
 import { ask, failed, pasts } from './history.ts'
-import { airSentence, heard, picked, pieceOf, range, reached, reading } from './reading.ts'
+import { airSentence, freshness, heard, picked, pieceOf, range, reached, reading, whose } from './reading.ts'
 import { bands } from './sums.ts'
 
 export function Air() {
@@ -28,7 +28,7 @@ export function Air() {
   return (
     <div class={`air ${reading.value === undefined ? '' : 'reading'}`}>
       {more && <p class="more">{more}</p>}
-      {outside && !expecting.value && <p class="more">{check}</p>}
+      {outside === 'above' && !expecting.value && <p class="more">{check}</p>}
       <fieldset class="airnow">
         {measures.map((one) => {
           const piece = pieceOf(one)
@@ -37,14 +37,17 @@ export function Air() {
               <input type="radio" name="measure" checked={picked.value === one} onChange={() => (picked.value = one)} />
               {piece ? <b>{piece.n}<small>{piece.unit}</small></b>
               : <b class="silent">{reading.value === undefined && heard.value?.room?.[one].quality === 'warming' ? waking : noReading}</b>}
-              <span>{measureWords[one]}</span>
+              <span>{measureWords[one]}{one === 'co2Ppm' && freshness() && `, ${freshness()}`}</span>
             </label>
           )
         })}
       </fieldset>
       {gone ? <p class="always">{noHistory(reached.value)}</p> : (
         <>
-          <p class="graphname"><b>{graphSay(picked.value, range.value)}</b> {bandSay(picked.value, bands(family.value.room)[picked.value], local.value, family.value.own)}</p>
+          <p class="graphname">
+            <b>{graphSay(picked.value, range.value)}</b> {bandSay(picked.value, bands(family.value.room)[picked.value], local.value, whose.value)}
+            {picked.value === 'temperatureC' && clover.state.value.you?.role === 'parent' && <> <button class="word" onClick={() => open('settings/sensor')}>{changeRange}</button></>}
+          </p>
           <Graph />
         </>
       )}
@@ -57,7 +60,7 @@ export function Air() {
           />
         ) : !gone && <button class="quiet" onClick={() => { range.value = 'week'; setLong(true) }}>{longer}</button>}
       </div>
-      {!outside && !expecting.value && <p class="always">{check}</p>}
+      {outside !== 'above' && !expecting.value && <p class="always">{check}</p>}
       <p class="always">{notDetected}</p>
     </div>
   )

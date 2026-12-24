@@ -39,4 +39,35 @@ describe('Room', { concurrency: 4 }, () => {
     await sheet.getByText('Left at 40% brightness, right off').waitFor()
     if (place === 'lights') assert.ok(await sheet.getByLabel('Right', { exact: true }).isChecked())
   }))
+
+  test('while a finger reads the graph, the title says what time its numbers are from', () => visit(phone, async (page) => {
+    await open(page, '2026-12-22T14:20')
+    await page.evaluate(() => { location.hash = '#/room' })
+    const sheet = page.locator('dialog[open]').last()
+    const title = sheet.getByRole('heading', { level: 2 })
+    await title.waitFor()
+    await page.waitForTimeout(800) // Until it has come up
+    const { x, y, width } = (await sheet.getByRole('slider').boundingBox())!
+    assert.match(await title.innerText(), /^Room \d+\s°F\nFresh air$/)
+    await page.mouse.move(x + width / 2, y + 60)
+    await page.waitForTimeout(100)
+    assert.match(await title.innerText(), /^Room \d+\s°F\nat \d+:\d\d\sam$/)
+    await page.mouse.move(x + width / 2, y - 60)
+    await page.waitForTimeout(800)
+    assert.match(await title.innerText(), /Fresh air$/)
+  }))
+
+  test('at night the color is marked that a tap will turn on, and the brightness is the one that’s there now', () => visit(phone, async (page) => {
+    await open(page, '2026-12-23T02:40')
+    await page.evaluate(() => { location.hash = '#/lights' })
+    const sheet = page.locator('dialog[open]').last()
+    await sheet.getByText('Both off').waitFor()
+    const marked = () => sheet.locator('.hues label:has(:checked)').innerText()
+    const before = await marked()
+    await sheet.getByRole('button', { name: 'Left light' }).tap()
+    await sheet.getByText(/^Night light at \d+% brightness/).waitFor()
+    assert.deepEqual([before.replace(/\s/, ' '), await marked()], ['Warm white', before])
+    await sheet.getByText('Slow fade', { exact: true }).tap()
+    await sheet.getByText(/^Slow fade at 2\d% brightness, 40% after quiet hours end at 6:30\sam$/).waitFor()
+  }))
 })

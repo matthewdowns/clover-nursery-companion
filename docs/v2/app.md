@@ -587,49 +587,49 @@ In the last half hour the slot says "Access ends at 6:00 pm". They can't see the
 
 ### Room
 
-1. **What the room is like,** as the title of the sheet.
+1. **What the room is like,** as the title of the sheet. It begins with "Room", so nobody takes it for the weather.
 
    | State | Title | Below it |
    | --- | --- | --- |
-   | Fine | "Fresh air / 71 °F" | |
-   | Outside the band | "Above your range / 75 °F", or "Below your range / 64 °F" | How to check on the baby |
-   | `stuffy` | "Stuffy", or outside the band as well "Stuffy and warm" | "CO₂ is high. Open a window or a door." |
-   | Sure of the temperature, but not of the CO₂ | "71 °F". It never says "fresh" without knowing | |
-   | `reduced` | "Fresh air / About 71 °F" | "Readings may be less accurate right now" |
+   | Fine | "Room 71 °F / Fresh air" | |
+   | Outside the band | "Room 75 °F / Above your range", or "Room 64 °F / Below your range". A helper reads "the family's range" | Above it, how to check whether the baby is too warm |
+   | `stuffy` | "Room 71 °F / Stuffy", or outside the band as well "Stuffy and warm" | "CO₂ is high. Open a window or a door." |
+   | Sure of the temperature, but not of the CO₂ | "Room 71 °F". It never says "fresh" without knowing | |
+   | `reduced` | "Room about 71 °F / Fresh air" | "Readings may be less accurate right now" |
    | `warming` | "Air sensor warming up" | "This takes less than a minute" |
-   | Older than 2 minutes | "71 °F at 2:51 pm" | "No newer reading yet" |
-   | No reading for 30 minutes | "Air sensor not responding" | "Last reading 1:09 pm. Restart Clover in Settings, under Clover device." |
-   | Clover is offline | "Clover is offline" | "Last reading: 71 °F at 1:25 pm" |
-   | Built without the sensor | The sheet is the lights. Without those either, it's "No air sensor or lights connected" | "If your Clover has them, check their plugs inside it" |
+   | Older than 2 minutes | "Room 71 °F at 2:51 pm" | "No newer reading yet" |
+   | No reading for 30 minutes | "Air sensor not responding" | "Last reading 1:09 pm. Restart the box in Settings, under Clover box." |
+   | Clover is offline | "The Clover box is offline" | "Last reading: 71 °F at 1:25 pm" |
+   | Built without the sensor | The sheet is the lights. Without those either, it's "No air sensor or lights connected" | "If your Clover box has them, check their plugs inside it" |
 
-2. **Now:** temperature, humidity and CO₂ as three figures.
-3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures, with its name and what it's compared with above it: "Temperature, last 24 hours" and "Your range: 68 to 72 °F". It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
+2. **Now:** temperature, humidity and CO₂ as three figures. The CO₂ says what it means: "fresh" or "stuffy".
+3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures, with its name and what it's compared with above it: "Temperature, last 24 hours" and "Your range: 68 to 72 °F", with *Change* for parents, which opens [Room sensor](#settings). It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
    - **Each look draws it as its own thing,** from the same numbers at the same places. Hills has a land under the sky of every hour, with the three days before as the ridges behind it. Bloom has an edge cut into the sheet's own paper, with the wall in that hour's light behind it. Blocks has a block for each hour, from its lowest to its highest. At night, all of them are embers.
-   - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the title steps back. When the finger lifts, the marker goes home to now.
+   - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the title says it too: "Room 70 °F / at 2:55 am". When the finger lifts, the marker goes home to now.
    - **Week and year** sit behind *Show week*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. *Show list* has the same as a table, for each of the three.
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
 5. Always there: "Clover doesn't detect smoke, carbon monoxide or gas". It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
 - Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Stuffy" too. At night it doesn't.
 - No red, score, exclamation mark or notification.
-- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that, "Suggested: 68 to 72 °F" in place of "Your range: 68 to 72 °F": UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the title. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
+- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that, "The suggested range: 68 to 72 °F" in place of "Your range: 68 to 72 °F": UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the title. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
 - VOC shows change only: "Air quality changed at 4:10 pm. Paint, cleaning or cooking can cause this." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Diagnostics*.
 
 ### Light controls
 
-The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Below its title is what they're set to: "Both at 40% brightness", "Left at 40% brightness, right off", "Night light at 16% brightness". It's dusk around them at any hour, so their light can be seen, and dark at night.
+The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Below its title is how bright they are now: "Both at 40% brightness", "Left at 40% brightness, right off", "Night light at 16% brightness". The night light adds "Settings can turn it on every night" as long as it isn't set to. It's dusk around them at any hour, so their light can be seen, and dark at night.
 
-- Two flowers drawn large, in the colour and at the brightness of the real ones. While one is off, it's in its parent's own colour. Drag up and down on one for brightness, or tap to switch it. A slider beneath does the same for keyboards and screen readers. *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
+- Two flowers drawn large, in the colour and at the brightness of the real ones. While one is off, it's in its parent's own colour. Drag up and down on one for brightness, or tap to switch it. *Brightness* beneath does the same as a slider. *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
 - **Each look lights them as its own thing.** In Hills they're lanterns above a dark ridge, and the brighter they are, the fewer stars there are. In Bloom they're lit paper in front of the wall. In Blocks they fill with light from the bottom, up to their level.
-- "Mode" is the scene: *Off*, *Night light* (`night`), *Steady* or *Slow fade* (`breathing`), which isn't called breathing because that means something else beside a baby. While they fade on the wall they fade on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
+- "Mode" is the scene: *Off*, *Night light* (`night`), *Steady* or *Slow fade* (`breathing`), which isn't called breathing because that means something else beside a baby. While they fade on the wall they fade on screen too, except at night. Colour is candle, honey or amber, or a parent's own: "Warm white", "Robin's color". The one that's marked is the one the lights have or will come on with. At night that's the night light's. No colour wheel.
 - "Turn off in" has *15 min*, *30 min* and *1 hour*. The chosen one counts down, and a second tap cancels it.
-- When `limitedBy` is `night`, it says "Dimmed to 18% for a dark room or quiet hours", with the level the flower really comes to (`showing`). For `cap` it's "Kept at 73% by Clover's power limit", and for `supply` "Dimmed to 60%, because the charger is weak". When a feed turned a flower on, it's "The right light is on for this feed".
+- When a limit holds them down, it says the level they really come to (`showing`), and then when or why: "Slow fade at 22% brightness, 40% after quiet hours end at 6:30 am", "40% when the room isn't dark", "not 100%, because of the Clover box's power limit" (`cap`), "not 100%, because the charger is weak" (`supply`). If the two are set differently, it's "brighter" in place of the number. When a feed turned a flower on, it's "The right light is on for this feed".
 - The screen changes at once, then settles on what Clover reports. If they differ, Clover is right.
   - While a finger is on a flower, only the finger moves it. What the other phone does shows when it lifts.
   - One request at a time, with 150 ms of rest after each answer, and only the newest wish is sent. What Clover pushed in the meantime may be from before, so it's asked again once everything is quiet.
-  - After 1.5 s it says "Connecting to Clover…". If it fails, the flower goes back and "The lights didn't change. Try again." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
-  - While Clover is offline, the controls are off and it says "Clover is offline. You can change the lights when it's back online."
+  - After 1.5 s it says "Connecting to the Clover box…". If it fails, the flower goes back and "The lights didn't change. Try again." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
+  - While Clover is offline, the controls are off and it says "The Clover box is offline. You can change the lights when it's back online."
 
 **What the flowers do by themselves:**
 
