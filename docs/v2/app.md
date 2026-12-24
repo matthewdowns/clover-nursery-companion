@@ -36,18 +36,18 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **Today** | What just happened, and what do I do now? | The picture of the day, one sentence, the dock |
 | **Days** | What happened then? | Every past day, drawn and listed, with search |
-| **Book** | What do we want to keep? | A page for each month, with firsts, letters, growth and photos |
+| **Book** | What do we want to keep? | A page for each month, with firsts, letters, kept days and photos |
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
-| **More** | The last tab | The other things to log, then Room, Us, For the doctor, Settings, and "This is hard right now" |
-| **Room** | The temperature, top right, or More | The air, its history, the lights |
-| **Us** | The child's name, top left, or More | Heart, "Your turn", letters, firsts, photos, a note, who's helping, For you |
+| **More** | The last tab | "Something else": the other things to log, "Add something earlier" and "This is hard right now". Below them Room, Us, For the doctor and Settings. Night by hand is beside its Close button |
+| **Room** | The temperature in Today, or More | The air, its history, the lights |
+| **Us** | The child's name in Today, or More | Heart, "Your turn", letters, firsts, photos, a note, who's helping, For you |
 | **For the doctor** | More | [The visit sheet](#the-visit-sheet) |
 | **Entry** | Any entry, anywhere | Every field of one entry, its history, and Remove |
-| **Settings** | More | Family, tracking, look, lights, device, data, help |
+| **Settings** | More | Family, people and phones, tracking, lights and quiet hours, look, Clover itself, data |
 
-- There are four tabs, each with a name: Today, Days, Book, More. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number.
+- There are four tabs, each with a name: Today, Days, Book, More. More opens its sheet and leaves the place under it. There's never a fifth tab, a badge or a number. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
 - A sheet rises no higher than it needs. It closes with the Close button in its header, a swipe down, or a tap outside it.
 - The phone's Back gesture closes the top sheet. Places and open days have addresses (`#/days/2026-12-22`), so Back and reload work.
