@@ -23,7 +23,7 @@ export function Calls() {
   if (!quick.value.length) return null
   return (
     <nav class="callbar" aria-label={helper.call}>
-      {quick.value.map(({ words, phone }) => <a key={phone + words} href={dial(phone)}><Icon name="call" size={22} /><span>{words}</span></a>)}
+      {quick.value.map(({ words, phone }) => <a key={phone + words} href={dial(phone)}><span class="fits-in"><span>{words}</span><Icon name="call" size={22} /></span></a>)}
     </nav>
   )
 }

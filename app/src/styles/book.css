@@ -116,7 +116,7 @@
 .proof > span { display: block; padding: 8px 14px 13px; }
 .which-day span { width: min(calc(207 * var(--px)), 100% - 110px); } /* The longest date, so that the arrows keep their places */
 .sheet .shots button { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; }
-.pair-up { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.pair-up { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .sheet .sleeve { display: grid; place-items: center; text-align: center; width: min(100%, 56vh); margin: 0 auto; background: var(--line); }
 .sleeve img { display: block; width: 100%; -webkit-touch-callout: default; user-select: auto; animation: appear .3s; }
 [data-look=bloom] .proof canvas { aspect-ratio: 1; width: min(100% - 28px, clamp(110px, 100dvh - 440px, 40vh)); margin: 14px auto 0; }

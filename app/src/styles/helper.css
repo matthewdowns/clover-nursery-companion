@@ -37,6 +37,8 @@
 .helper .callbar { position: absolute; inset: auto 0 0; height: var(--bar); padding: 6px var(--edge) calc(9px + var(--bottom)); display: flex; gap: var(--gap); background: var(--sheet); color: var(--sheet-ink); }
 .helper .callbar a { position: relative; flex: 1 1 0; min-width: 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 26px; background: var(--line); font-weight: 650; font-size: calc(18 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .helper .callbar a::before { content: ''; position: absolute; inset: -6px calc(var(--gap) / -2) -9px; } /* The whole height of the bar reacts. */
+/* Where the whole name has no room beside it, as in a phone's wide letters, the receiver wraps out of sight. */
+.helper .callbar .fits-in { flex: 1; height: max(22px, 1lh); display: flex; flex-flow: row-reverse wrap; justify-content: center; align-items: center; align-content: flex-start; gap: 24px 9px; }
 .helper .callbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .helper .callbar .icon, .helper .numbers .icon { flex: none; }
 

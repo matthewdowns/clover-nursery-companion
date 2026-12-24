@@ -25,7 +25,7 @@ export function AirList() {
     <Sheet title={title} kind="airlist">
       <table aria-label={title}>
         <thead>
-          <tr><th scope="col">{onAverage[which]}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one]}</th>)}</tr>
+          <tr><th scope="col">{onAverage[which]}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one].replace('erat', 'er\u00adat')}</th>)}</tr>
         </thead>
         <tbody>
           {Array.from({ length: rows.length ? count - first : 0 }, (_, i) => count - 1 - i).map((i) => {

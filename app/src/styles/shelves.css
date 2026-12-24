@@ -67,7 +67,7 @@
 @container shelf (max-width: 16.5em) { .shelf .byname p:not(.fed) { min-height: 2lh; } } /* There it can need two, and then it always has them. */
 @container shelf (max-width: 20.6em) {
   .shelf .pair { gap: 5px; }
-  .shelf .pair .eat { flex-basis: 37%; justify-content: center; }
+  .shelf .pair .eat { flex-basis: 41%; justify-content: center; }
   .eat .does small { font-size: min(calc(15 * var(--px)), max(13px, 4.6cqi)); }
   .eat .disc, .shelf .pair .nod:not(.odd) .icon { display: none; } /* The words say it all. */
   .shelf .pair .nod { flex: 1.2; text-align: center; }
