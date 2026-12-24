@@ -356,7 +356,7 @@ The reply has one result for each change, in the same order:
 
 **503 `damaged`:** the log can be read but not added to, because newer firmware wrote part of it or a file couldn't be read. Nothing is changed or erased.
 
-**When it's nearly full,** new entries are refused first, then edits. Space is kept back so removals still work. `storage` in `now` and `health` shows it coming, with `used` and `total` in bytes: an entry that would take `used` past `total` is `full`.
+**When it's nearly full,** new entries are refused first, then edits. About 28 KB is kept back so removals still work. Each writes its entry once more, so that runs out too. `storage` in `now` and `health` shows it coming, with `used` and `total` in bytes: an entry that would take `used` past `total` is `full`.
 
 ### `POST log`
 
