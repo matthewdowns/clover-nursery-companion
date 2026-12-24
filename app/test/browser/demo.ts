@@ -44,10 +44,10 @@ export const screens: Partial<Record<State, string[]>> = {
     '', 'more', 'feed',
     'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
-    'past', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
+    'past', 'past > Feed, both sides', 'past > Bottle', 'past > Wet diaper', 'past > Sleep', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'signs', 'expect/3',
     'days', 'days/2026-12-19', 'search', 'join',
-    'clover', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
+    'clover', 'clover > Technical details', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
     'us', 'us/letters', 'us/helplines', 'pinned', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
     'book', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
   ],
@@ -58,7 +58,7 @@ export const screens: Partial<Record<State, string[]>> = {
   away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'],
   // More than one child
   twins: [
-    '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
+    '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'past > Bottle', 'past > Wet diaper', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
     'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book', 'settings/family', 'data', 'clover',
     'us', 'turn', 'away/1797904800', 'letter', 'first', 'first/{first}', 'photo',
   ],
@@ -67,13 +67,27 @@ export const screens: Partial<Record<State, string[]>> = {
 }
 export const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
 
-// Goes there as a link does. False if the demo family has no such entry.
-export async function open(address: string) {
+// Goes there as a link does, and on from there with a tap on each button that's named after it. False if the demo family has
+// no such entry or button.
+export async function open(wanted: string) {
+  const [address, ...taps] = wanted.split(' > ') as [string, ...string[]]
   const { clover, ready } = window.demo as unknown as Demo
   await ready
   const newest = (kind: Kind) => [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === kind && !one.removed).sort((a, b) => b.at - a.at)[0]
   let there = true
+  if (taps.length && location.hash) { // The same page may be open, further on.
+    location.hash = '#/'
+    dispatchEvent(new PopStateEvent('popstate'))
+    await new Promise((then) => setTimeout(then, 500))
+  }
   location.hash = `#/${address.replace(/{(\w+)}/, (_, kind: Kind) => newest(kind)?.id ?? (there = false, ''))}`
   dispatchEvent(new PopStateEvent('popstate'))
+  for (const name of taps) {
+    await new Promise((then) => setTimeout(then, 150))
+    const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!
+    const button = [...top.querySelectorAll<HTMLElement>('button')].find((one) => one.textContent.replaceAll('\u00a0', ' ').startsWith(name))
+    if (button) button.click()
+    else there = false
+  }
   return there
 }

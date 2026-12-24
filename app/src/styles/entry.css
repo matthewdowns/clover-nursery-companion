@@ -121,6 +121,7 @@
 :where(.entry) .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 :where(.entry) .three button { min-height: 64px; padding: 4px; line-height: 1.15; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(19 * var(--px)); }
 .entry :is(.three, .tight) [aria-pressed=true] { background: var(--tone); color: var(--on); }
+.entry.fed .tight [aria-pressed=true] { background: var(--chief); color: var(--chief-ink); } /* A feed's own color is too near the others. */
 .colours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 4px; }
 .colours button { display: grid; justify-items: center; gap: 6px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 [data-size=large] .colours button { font-size: calc(13 * var(--px)); }
@@ -193,12 +194,12 @@
 .was.slept { top: 45px; height: 14px; border-radius: 7px; background: var(--slept); }
 .was.changed { top: 12px; width: 10px !important; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--changed); }
 [data-look=blocks] .was { background: var(--sheet-ink); opacity: .42; }
-.logged { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 10px; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.logged + .said { margin-top: 10px; }
-.logged span { display: flex; align-items: center; gap: 6px; }
-.logged .was { height: 16px; width: 7px; margin: 0; }
-.logged .slept { width: 20px; height: 9px; }
-.logged .changed { height: 10px; }
+.beside-it { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 10px; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.beside-it + .said { margin-top: 10px; }
+.beside-it span { display: flex; align-items: center; gap: 6px; }
+.beside-it .was { height: 16px; width: 7px; margin: 0; }
+.beside-it .slept { width: 20px; height: 9px; }
+.beside-it .changed { height: 10px; }
 
 /* What they ate, and what someone wrote */
 .foods button { min-height: 56px !important; border-radius: 28px !important; padding: 0 20px !important; font-size: calc(18 * var(--px)) !important; }

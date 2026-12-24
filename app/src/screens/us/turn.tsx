@@ -80,7 +80,8 @@ const waiting = () => entries.value.find((one) => one.kind === 'turn' && !isThei
 function Passing({ id: known }: { id: string }) {
   const [id, setId] = useState(known)
   const seen = clover.entries.value.get(id)
-  const one = seen?.entry.kind === 'turn' ? seen.entry : undefined
+  const [canceled, cancel] = useState<Entry<'turn'>>() // While the page closes, it doesn't ask again.
+  const one = canceled ?? (seen?.entry.kind === 'turn' ? seen.entry : undefined)
   const [words, type] = useState<string>()
   const [wrong, setWrong] = useState('')
   const [late, setLate] = useState(!!known) // Clover had time enough to answer.
@@ -109,7 +110,7 @@ function Passing({ id: known }: { id: string }) {
           : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} />}
         acts={!one ? [{ name: say.tell(to), icon: 'switch', go: () => once(pass) }]
           : takenAt ? [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button) }]
-          : [more ? { name: say.more, icon: 'letter', go: () => void clover.edit(id, { d: { text: text.trim() || null } }) } : { name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void takeAway(one); shut() } }]}
+          : [more ? { name: say.more, icon: 'letter', go: () => void clover.edit(id, { d: { text: text.trim() || null } }) } : { name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { cancel(one); void takeAway(one); shut() } }]}
       />
     </Sheet>
   )

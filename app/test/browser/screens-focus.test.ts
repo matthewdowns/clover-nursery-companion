@@ -83,14 +83,22 @@ describe('the focus', { concurrency: 3 }, () => {
     { keys: ['More', 'Add medicine', 'Escape'], then: 'More' },
     { keys: ['More', /^Settings/, /^Family/, 'Escape'], then: /^Family/ },
     { keys: ['More', /^Settings/, /^Family/, 'Escape', 'Escape'], then: 'More' },
-    { keys: ['More', 'Add past entry', 'Bottle'], then: /bottle$/ },
+    { keys: ['More', 'Add past entry', 'Bottle'], then: /^New bottle/ },
+    { keys: ['More', 'Add past entry', 'Wet diaper', /^Save/], then: 'More' },
+    { keys: ['More', /^Family/, /^Ask Ash/, /^Ask Ash/], then: 'Done' },
+    { keys: ['More', /^Family/, /^Ask Ash/, /^Ask Ash/, 'Cancel handoff'], then: /^Ask Ash/ },
+    { address: 'book', keys: ['Edit cover or print book', 'Escape'], then: 'Edit cover or print book' },
+    { address: 'book', keys: ['Edit cover or print book', /^Print/, 'Escape'], then: /^Print/ },
+    { address: 'book', keys: ['Edit or add to month 2', 'Escape'], then: 'Edit or add to month 2' },
+    { state: 'helper', keys: ['Start sleep', 'End sleep'], then: 'Start sleep' },
+    { state: 'helper', keys: ['Other amount', 'Escape'], then: 'Other amount' },
     { address: 'days', keys: [/Wet diaper/, 'Delete'], then: 'Restore' },
-    { address: 'days', keys: [/Wet diaper/, 'Log again now', 'Escape'], then: /Wet diaper/ },
+    { address: 'days', keys: [/Wet diaper/, 'Log another wet diaper', 'Escape'], then: /Wet diaper/ },
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
-    { address: 'month/3', keys: ['Show this month in Days'], then: /^Today, December 22, 3 feeds/ },
-    { address: 'keep/2026-12-18', keys: ['Show this day in Days'], then: /^Friday, December 18, 9 feeds/ },
-    { address: 'cover', keys: ['Show the first full day in Days'], then: /^Thursday, December 10, 9 feeds/ },
-    { address: 'poster/year', keys: ['Show this year in Days'], then: /^Today, December 22, 3 feeds/ },
+    { address: 'month/3', keys: ['Show this month in Days'], then: /^Today, December 22, 3 breastfeeds/ },
+    { address: 'keep/2026-12-18', keys: ['Show this day in Days'], then: /^Friday, December 18, 9 breastfeeds/ },
+    { address: 'cover', keys: ['Show the first full day in Days'], then: /^Thursday, December 10, 9 breastfeeds/ },
+    { address: 'poster/year', keys: ['Show this year in Days'], then: /^Today, December 22, 3 breastfeeds/ },
   ]
   for (const look of tested) test(`goes on from what goes away in ${look}`, { timeout: 120_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     const at = () => page.evaluate(() => { const one = document.activeElement as HTMLElement; return one === document.body ? '' : (one.ariaLabel || one.textContent)!.replace(/\s+/g, ' ').trim() })
@@ -139,7 +147,7 @@ describe('the focus', { concurrency: 3 }, () => {
     await page.getByRole('button', { name: 'Weight, 0 lb' }).press('Enter')
     while (await page.evaluate(() => document.activeElement!.textContent !== '1')) await page.keyboard.press(tab)
     await page.keyboard.press('Enter')
-    assert.deepEqual(await page.locator('.sizes button').evaluateAll((all) => all.map((one) => one.ariaLabel)), ['Weight, 1 lb', 'Weight, 0 oz', 'Length, 0 in', 'Head, 0 in'])
+    assert.deepEqual(await page.locator('.sizes button').evaluateAll((all) => all.map((one) => one.ariaLabel)), ['Weight, 1 lb', 'Weight, 0 oz', 'Length, 0 in', 'Head size, 0 in'])
   }))
 
   test('keeps what was just saved in its place', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {

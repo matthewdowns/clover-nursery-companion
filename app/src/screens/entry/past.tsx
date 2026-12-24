@@ -148,7 +148,7 @@ function Hours({ one, move }: { one: Entry; move: (at: number) => void }) {
           </>
         )}
       </Hold>
-      {near.length > 0 && <p class="logged" aria-hidden="true">{near.map(([as]) => <span key={as}><i class={`was ${as}`} />{late.marks[as]}</span>)}</p>}
+      {near.length > 0 && <p class="beside-it" aria-hidden="true">{near.map(([as]) => <span key={as}><i class={`was ${as}`} />{late.marks[as]}</span>)}</p>}
     </>
   )
 }
