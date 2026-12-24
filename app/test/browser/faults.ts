@@ -30,10 +30,24 @@ export const misfits = (page: Page, within = '.app') => page.evaluate(async (wit
     }
     return false
   }
+  // What a clip takes away from a word. A dot between two facts may go, where a line begins with it.
+  const clips = (el: Element) => {
+    const inset = /^inset\(([-\d.px ]+)\)$/.exec(getComputedStyle(el).clipPath)?.[1]?.split(' ').map(parseFloat) // In %, it hides a label from the eye alone.
+    if (!inset) return
+    const [top = 0, right = top, bottom = top, left = right] = inset, box = el.getBoundingClientRect(), one = document.createRange()
+    const all = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let text = all.nextNode() as Text | null; text; text = all.nextNode() as Text | null) for (const { index } of text.data.matchAll(/[\p{L}\p{N}]/gu)) {
+      one.setStart(text, index), one.setEnd(text, index + 1)
+      const at = one.getBoundingClientRect(), [x, y] = [(at.left + at.right) / 2, (at.top + at.bottom) / 2]
+      if (at.width && (x < box.left + left || x > box.right - right || y < box.top + top || y > box.bottom - bottom)) return text.data.slice(0, 40)
+    }
+  }
   for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
     if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
+    const lost = style.clipPath !== 'none' && clips(el)
+    if (lost) found.add(`clipped: ${lost}`)
     const says = [...el.childNodes].map((one) => (one instanceof Text ? one.data : '')).join('').trim()
     let strip = el.parentElement // A row that scrolls sideways goes on past the edge, and shows it.
     while (strip && !(/auto|scroll/.test(getComputedStyle(strip).overflowX) && strip.scrollWidth > strip.clientWidth + 1)) strip = strip.parentElement
