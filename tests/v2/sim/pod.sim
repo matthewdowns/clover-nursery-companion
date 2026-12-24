@@ -21,7 +21,7 @@ sensors
 !wait 45
 status
 !expect said Parts: pod ok
-!expect said Status: green, all good
+!expect said Status: green, no problems found
 !press
 !expect light green
 !wait 5
@@ -45,4 +45,4 @@ reboot
 !wait 3
 status
 !expect said light absent
-!expect said Status: green, all good
+!expect said Status: green, no problems found

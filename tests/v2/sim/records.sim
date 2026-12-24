@@ -17,7 +17,7 @@ join
 !http GET /api/v2/now
 !expect status 200
 join
-!expect said No setup code: a phone has already joined. A parent's phone can let in others.
+!expect said No setup code: a phone has already joined. A parent's phone can add others.
 !http forget
 !http POST /api/v2/join {"code":"$CODE"}
 !expect status 403

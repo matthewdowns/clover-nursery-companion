@@ -27,7 +27,7 @@ key set 1234
 !wait 1
 update
 !expect said Running: app0
-!expect said Last update: the sender stopped partway through
+!expect said Last update: the upload stopped partway through
 
 # Nine letters fill a file of records and begin another.
 !http POST /api/v2/join {"code":"$CODE"}
