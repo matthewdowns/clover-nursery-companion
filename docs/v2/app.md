@@ -273,38 +273,42 @@ From two hours before quiet hours, or whenever the phone itself is set to dark, 
 
 ### Rules
 
-1. **A tap on a button in Today saves at once.** Only medicine and temperature open a form first.
+1. **A tap on a button in Today saves at once.** Only what needs words or a number opens a form first: medicine, temperature, solids, a note, a photo and a heart.
 2. **The receipt fixes it.** It shows what was saved, up to three quick fixes, the time, and Undo.
-3. **What was assumed is stored as assumed.** A carried-over amount, a suggested side and an unnoted diaper kind go in `assumed`. Tapping the value confirms it. The visit sheet counts them.
+3. **What was assumed is stored as assumed.** A carried-over amount and a suggested side go in `assumed`. *Yes, 4 oz* in Entry confirms them, and so does setting another. The visit sheet says how many amounts were carried over, and how many diapers have no kind.
 4. **Unknown is its own value,** never a zero. Leave the field out.
 5. **Undo stays until the next entry.** "Removed. Put back" then takes its place. There is no countdown. Afterwards, Remove lives in Entry, and "Recently removed" lists entries for 30 days.
-6. **Saved means stored.** The receipt reads "on this phone" until Clover answers, then "saved". "Not saved" gives the reason and *Try again*.
+6. **Saved means stored.** The receipt reads "not sent yet" until Clover answers, then "saved". If Clover turns it down, it reads "not saved", and after 10 seconds [the slot](#the-slot) says so with *Try again* and *Drop it*.
 7. **Two taps on one button within 1.5 seconds** make one entry. *Wet* and then *Dirty* within 10 seconds are one diaper.
-8. **No confirmation questions,** except for restore, start over, and removing a person.
+8. **No confirmation questions,** except for restore, start over, and taking a phone or a key off.
 
-Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and the phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too. The phone keeps nothing of a removed entry, so "Recently removed" asks Clover, and says so when it's out of reach.
+Removing hides an entry. Clover [erases its text 30 days later](api.md#removed-text), and each phone then drops its own copy. Don't say it's deleted before that. Backups already downloaded keep the text, so say that too. "Recently removed" asks Clover, because a phone may not have heard of everything, and says so when Clover is out of reach.
 
 ### The receipt
 
 > **Bottle, 4 oz**   [−] [+]   [Undo]
 > 3:12 am, saved
 
-- It sits in [the slot](#the-slot): two short lines, up to two fixes, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows.
+- It sits in [the slot](#the-slot): two short lines, up to two fixes, three for twins, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows.
 - The fixes, after:
 
   | Entry | Fixes |
   | --- | --- |
   | A diaper | *Dirty too*, or *Wet too* |
-  | A feed that starts | *5 min earlier* |
-  | A feed that stops | *Keep going* |
-  | A bottle | *−* and *+*, or a number pad if no amount is known |
-  | A sleep that ends | How long it was, and *Still asleep* |
+  | A feed or a sleep that starts | *5 min earlier*. If the baby was asleep as the feed began, *End sleep* |
+  | A feed that stops | *−5 min* and *Keep going*, which is the Undo |
+  | A bottle | *−* and *+*, or *How much?* if no amount is known |
+  | A sleep that ends | *−5 min* and *Still asleep*, which is the Undo |
+  | A pump that stops | *How much?* and *Keep going* |
+  | One of twins | *It's the left*, *A bottle*, *Lark too* |
 
-- The second line says where the entry is: "3:12 am, on this phone", then "3:12 am, saved".
+  After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Earlier* opens its page in place of *−5 min*.
+
+- The second line says where the entry is: "3:12 am, not sent yet", if Clover takes more than a second, then "3:12 am, saved".
 - What was logged later says so in the same words, with its times: "Fed 20 min / 1:50 to 2:10 pm, saved".
 - Tapping its text opens Entry.
 - **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture. In Blocks there's no picture, so the slot is always as high as a receipt.
-- It never leaves while someone looks at it.
+- It stays while someone looks at it, and follows what the other parent corrects. It leaves if they remove, stop or continue that entry.
 
 ### The feed button
 
