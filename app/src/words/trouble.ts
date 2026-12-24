@@ -40,10 +40,12 @@ export function notSaved(one: Waiting, seen: Seen | undefined, by: string, whose
   const plain = seen && seen.entry.kind !== 'custom' ? titleInside(seen.entry) : 'an entry'
   const inside = `${whose ? `${of(whose)} ${plain.replace(/^(an?|the) /i, '')}` : plain}${from && ` from ${from}`}`
   const it = whose || /^(an?|the|your) /i.test(inside) ? inside : `the ${inside}`
-  const what = {
-    create: `${upper(inside)} wasn’t saved.`, edit: `The change to ${it} wasn’t saved.`, stop: `${upper(it)} wasn’t ended.`,
-    switch: 'The side change wasn’t saved.', remove: `${upper(it)} wasn’t deleted.`, putBack: `${upper(it)} wasn’t restored.`,
-  }[one.change.op]
+  const here = 'It’s only on this phone.'
+  const [what, where] = {
+    create: [`${upper(inside)} wasn’t saved.`, here], edit: [`The change to ${it} wasn’t saved.`, here], switch: ['The side change wasn’t saved.', here],
+    stop: [`${upper(it)} wasn’t ended.`, 'It’s still running on other phones.'], remove: [`${upper(it)} wasn’t deleted.`, 'Other phones still show it.'],
+    putBack: [`${upper(it)} wasn’t restored.`, 'Other phones don’t show it.'],
+  }[one.change.op] as [string, string]
   const who = by || 'Someone'
   if (why === 'conflict') {
     return { words: `${who} also edited ${it}. Which version do you want to keep?`, grave: true, n: one.n, remedies: [{ act: 'letGo', name: by ? `Keep ${by}’s` : 'Keep theirs' }, { act: 'keepMine', name: 'Keep mine' }] }
@@ -54,7 +56,7 @@ export function notSaved(one: Waiting, seen: Seen | undefined, by: string, whose
     const other = theirs ?? seen?.entry
     return { words: `${what} ${running(other)}`, grave: true, n: one.n, remedies: [{ act: 'stopOther', name: `End the other ${nameOf(other)}` }, letGo] }
   }
-  return { words: `${what} ${why === 'unknown' ? 'The entry no longer exists.' : 'It’s only on this phone.'}`, grave: true, n: one.n, remedies: [{ act: 'tryAgain', name: 'Try again' }, letGo] }
+  return { words: `${what} ${why === 'unknown' ? 'The entry no longer exists.' : where}`, grave: true, n: one.n, remedies: [{ act: 'tryAgain', name: 'Try again' }, letGo] }
 }
 
 // Whether this phone and Clover can do their work, and what it means for the entries. The first that's true is the one to
@@ -73,10 +75,11 @@ export function wrong(
   if (records === 'notSaving') return say('The Clover box can’t save right now. New entries stay on this phone.', true, { act: 'settings', name: 'Details' })
   if (storage === 'full') return say('This phone’s storage is full. Free up space to save new entries.', true)
   // Private windows and some settings keep nothing. That only matters while something waits.
-  if (storage !== 'kept' && waiting) return say(`This browser can’t store entries. Keep this page open until ${waiting === 1 ? '1 entry is' : `${waiting} entries are`} synced.`, true)
+  const theyAre = waiting === 1 ? '1\u00a0entry is' : `${waiting}\u00a0entries are`
+  if (storage !== 'kept' && waiting) return say(`This browser can’t store entries. Keep this page open until ${theyAre} synced.`, true)
   if (link === 'waking') return say('The Clover box is starting up. New entries sync after that.', false)
   if (link === 'away') {
-    const here = waiting ? `${waiting === 1 ? '1 entry is' : `${waiting} entries are`} only on this phone.` : heardAt === null && 'New entries sync later.'
+    const here = waiting ? `${theyAre} only on this phone.` : heardAt === null && 'New entries sync later.'
     return say(sentences('The Clover box is offline.', heardAt !== null && `Last updated ${when(heardAt, now, local)}.`, here), false)
   }
   if (timeQuality === 'unknown') return say('The clock in the Clover box isn’t set. Siri and stickers can’t log.', true, { act: 'settings', name: 'Set the clock' })
@@ -85,4 +88,4 @@ export function wrong(
 
 // While a backup goes back, what Today says may be older than what the family knows.
 export const comingBack = (state: 'going' | 'asking' | 'paused'): Trouble =>
-  ({ words: state === 'going' ? 'Restoring entries. Some are missing here until it’s done.' : 'The restore isn’t finished. Some entries are missing here.', grave: false, remedies: [{ act: 'restore', name: 'Details' }] })
+  ({ words: state === 'going' ? 'Restoring entries. Some are still missing here.' : 'The restore isn’t finished. Some entries are missing here.', grave: false, remedies: [{ act: 'restore', name: 'Details' }] })

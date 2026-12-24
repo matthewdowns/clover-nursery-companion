@@ -653,7 +653,8 @@ test('a change that Clover turned down says what it was about', () => {
   assert.equal(words(held('refused'), wet), 'Wet diaper wasn’t saved')
   assert.equal(words(held('unknown'), dose('iron')), 'Iron wasn’t saved. The entry no longer exists.')
   assert.equal(words(held('refused', undefined, 'edit'), wet), 'The change to the wet diaper wasn’t saved')
-  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper wasn’t deleted')
+  assert.equal(words(held('refused', undefined, 'remove'), wet), 'The wet diaper wasn’t deleted. Other phones still show it.')
+  assert.equal(words(held('refused', undefined, 'stop'), wet), 'The wet diaper wasn’t ended. It’s still running on other phones.')
   assert.equal(words(held('refused', undefined, 'edit')), 'The change to an entry wasn’t saved')
   assert.equal(words(held('unknown', undefined, 'stop'), entry('breast', now)), 'The breast feed wasn’t ended. The entry no longer exists.')
   assert.equal(words(held('refused')), 'An entry wasn’t saved')
@@ -702,8 +703,8 @@ test('every state that keeps Clover or the phone from working has a full sentenc
   check(trouble({ link: 'away', heardAt: null }), true, 'never heard from')
   const away = (waiting: number) => trouble({ link: 'away' }, 'kept', waiting)!.words
   assert.deepEqual([away(0), away(1), away(2)], [
-    'The Clover box is offline. Last updated 3:00 pm.', 'The Clover box is offline. Last updated 3:00 pm. 1 entry is only on this phone.',
-    'The Clover box is offline. Last updated 3:00 pm. 2 entries are only on this phone.',
+    'The Clover box is offline. Last updated 3:00 pm.', 'The Clover box is offline. Last updated 3:00 pm. 1\u00a0entry is only on this phone.',
+    'The Clover box is offline. Last updated 3:00 pm. 2\u00a0entries are only on this phone.',
   ])
   // A phone that keeps nothing is only in trouble while something waits.
   for (const [value, expected] of Object.entries({ kept: false, notAllowed: true, broken: true })) {
