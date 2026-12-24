@@ -100,6 +100,24 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })
 
+check('on an iPhone, Safari lets in the app on the Home Screen, and then rests', async (kit) => {
+  const [safari, app] = [await kit.phone(), await kit.phone()]
+  await safari.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' }))
+  await safari.page.goto(`${home}#join=${await kit.board.code()}`)
+  await sees(safari, /Put Clover on your Home Screen/)
+  await safari.page.waitForTimeout(450)
+  await tap(safari, 'It’s there')
+  await sees(safari, /Now open Clover from there/)
+  await app.page.goto(home)
+  await sees(app, /Who’s there/)
+  await app.page.getByRole('textbox').fill('Robin')
+  await tap(app, 'Ask to join')
+  await sees(safari, /Robin wants to join/)
+  await tap(safari, 'Let Robin in')
+  await sees(app, /Pick your flower, Robin/)
+  await sees(safari, /^Back Now open Clover from there\. Clover Stay in Safari$/)
+})
+
 check('a helper whose phone was taken off comes back as a helper', async (kit) => {
   const { robin, api } = await family(kit)
   await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })

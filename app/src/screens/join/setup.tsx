@@ -55,8 +55,8 @@ export function Setup() {
     setUpTo(undefined)
     setAgain(true)
   })
-  // Another phone asks to join, and nothing else here says so.
-  const asks = useComputed(() => personAt(me.value) && asking.value[0]?.request)
+  // Another phone asks to join, and nothing else here says so. On `there` it's this phone's own app on the Home Screen.
+  const asks = useComputed(() => (step.value === 'there' || personAt(me.value)) && asking.value[0]?.request)
   useSignalEffect(() => { if (asks.value) untracked(() => { if (place.value.over.at(-1) !== 'join') open('join') }) })
   const job = clover.restorer.state.value
   if ((child.value || job?.state !== 'going') && (settingUp.value || isKnown.value || clover.state.value.caughtUp)) return <Questions key={String(again)} again={!!job || (again && !was)} />

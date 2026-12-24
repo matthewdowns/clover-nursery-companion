@@ -1,10 +1,8 @@
 // On an iPhone, Clover is best kept on the Home Screen. Only a person can put it there, so this shows them what to tap.
 import type { ComponentChildren } from 'preact'
-import { useEffect, useState } from 'preact/hooks'
-import { clover } from '../../state.ts'
+import { useState } from 'preact/hooks'
 import { Mark } from '../../ui/flowers.tsx'
 import { Icon } from '../../ui/icons.tsx'
-import { open } from '../../ui/route.ts'
 import { appName, apples, itsThere, later, onlyPictures, openThere, putHome, stayHere, tapThese } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
@@ -43,12 +41,9 @@ export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void })
   )
 }
 
-// The app on the Home Screen may ask to join like any other phone. Then this page can let it in.
-export function There({ done }: Step) {
-  useEffect(() => clover.onEvent((event) => { if (event === 'access') open('join') }), [])
-  return (
-    <Ask title={openThere} answers={<button class="main" onClick={done}>{stayHere}</button>}>
-      <div class="body apple"><p class="placed"><Mark />{appName}</p></div>
-    </Ask>
-  )
-}
+// The app on the Home Screen may ask to join like any other phone. Then this page lets it in: see `Setup`.
+export const There = ({ done }: Step) => (
+  <Ask title={openThere} answers={<button class="main" onClick={done}>{stayHere}</button>}>
+    <div class="body apple"><p class="placed"><Mark />{appName}</p></div>
+  </Ask>
+)
