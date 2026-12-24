@@ -3,14 +3,14 @@
 import { batch, computed, effect, signal } from '@preact/signals'
 import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
-import { isCounted, namesOne, newsOf, noteOf, type News } from '../../day/news.ts'
+import { isCounted, namesOne, newsOf, givesWay, noteOf, stays, type News } from '../../day/news.ts'
 import { child, children, clover, entries, family, items, keep, local, look, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { nameFor, together } from '../../words/children.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
 import { access, know, newPhone } from '../join/asking.ts'
-import { receipt } from './acts.ts'
+import { isNew, receipt } from './acts.ts'
 
 // ---- What this phone told already ----
 
@@ -36,16 +36,18 @@ const heard = computed(() => {
   return link === 'away' || (caughtUp && !!settings)
 })
 
-const news = computed((): News | undefined => {
-  if (!heard.value) return undefined
+const all = computed((): News[] => {
+  if (!heard.value) return []
   const { used = 0, total = 0 } = clover.state.value.now?.storage ?? {}
-  const all = newsOf({
+  return newsOf({
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
     zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total, newPhone: newPhone.value, look: look.value,
   })
+})
+const news = computed((): News | undefined => {
   const { gone, day, shown, named, sleepy } = told.value
   const again = (one: News) => one.is === 'sleepy' && one.id === sleepy?.id && one.feed !== sleepy.feed
-  const one = noteOf(all.filter((it) => !again(it)), gone, day === today.value ? shown : [], night.value)
+  const one = noteOf(all.value.filter((it) => !again(it)), gone, day === today.value ? shown : [], night.value)
   return one?.is === 'slept' && !namesOne(one, named) ? { ...one, by: undefined } : one
 })
 
@@ -57,35 +59,47 @@ const sameDay = computed(() => {
 
 export interface Note extends NewsWords {
   id: string
+  stays: boolean
+  givesWay: boolean
 }
 const itemOf = (one: Entry) => (one.kind === 'custom' && items.value.find(({ id }) => id === one.d.what)?.name) || ''
 export const note = computed((): Note | undefined => {
   const one = news.value
   if (!one) return undefined
-  return { id: one.id, ...newsWords(one, { nameOf, me: me.value, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), now: now.value, local: local.value, country: family.value.country }) }
+  return { id: one.id, stays: stays(one), givesWay: givesWay(one), ...newsWords(one, { nameOf, me: me.value, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), now: now.value, local: local.value, country: family.value.country }) }
 })
-// A turn stays until somebody has it.
 export function opened(one: Note) {
   if (one.id.startsWith('phone:')) know(access.value?.phones ?? [])
-  else if (!one.id.startsWith('turn:')) leave(one.id)
+  else if (!one.stays) leave(one.id)
 }
 
 // What notes can be about, and may be older than the days that Today needs
 const older = ['first', 'letter', 'heart', 'turn', 'pressed', 'month', 'photo', 'growth', 'note'] as const
 
+// For a minute after a tap, what was just logged stands in its place.
+const covered = () => isNew.value && !!receipt.value
+
 export function rememberNotes() {
   whenIdle(() => void clover.loadKinds(...older))
   // What has nothing behind it was read, and that was all.
+  const pinned = () => all.value.some((one) => one.is === 'pinned')
   const hide = () => {
     const one = note.value
-    if (one && !one.open && !one.book && !receipt.value) leave(one.id)
+    if (one && !covered() && ((one.givesWay && pinned()) || (!one.open && !one.book))) leave(one.id)
   }
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && hide())
   window.addEventListener('pagehide', hide)
+  // A tablet on a wall is never put away.
+  const which = computed(() => note.value?.id)
+  effect(() => {
+    if (!which.value) return
+    const timer = setTimeout(hide, 600_000)
+    return () => clearTimeout(timer)
+  })
 
   effect(() => {
     const one = news.value
-    if (!one || receipt.value) return
+    if (!one || covered()) return
     batch(() => {
       const { day, shown, named } = told.peek()
       const before = day === today.value ? shown : []
