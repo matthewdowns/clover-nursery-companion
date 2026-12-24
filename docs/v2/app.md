@@ -526,7 +526,7 @@ For twins, and for a newborn with an older one. Nothing may be logged for the wr
 
 **Adding one:** in setup, with *Add twin* under the first name. The first one named is child 1, and both have the same birthday unless someone says otherwise. Later, *Add child* in Settings, Family asks for a name, and whether they're born. "Added by mistake? Remove" is there for a day, as long as nothing was logged for them. While a family expects two, Today names both.
 
-They're never charted together, and no sentence sets one beside the other.
+They're never charted together, and nothing compares them.
 
 ## Days
 
@@ -889,18 +889,20 @@ The look of everything is a set of CSS variables: for each look one set by day, 
 
 ## Words
 
-The app reads like any other app on the phone: short, plain and factual.
+The app reads like any other app on the phone: plain, factual and complete. Clear comes before short, because most people read a page for the first time, tired, and in a hurry.
 
-1. A label comes before a sentence: "Amount", "No entries".
-2. Buttons have the usual verbs, such as *Save*, *Cancel*, *Edit*, *Delete*, *Restore*, *Undo*, *Discard* and *Continue*. Never "OK", "Submit" or "Are you sure?"
-3. Say what's true, then what to do, if there's anything to do. No error codes and no blame.
-4. Numbers are digits: "2 feeds and 1 diaper". One sentence has no period at its end, and two sentences both have one. The health texts are paragraphs and keep theirs.
-5. No coaching, comfort, praise or jokes, and nothing that the page already shows. A line that nobody would miss is left out.
-6. Clover is a device. It's offline, starting up, not responding, being reset or full. It never hears, waits or wakes up.
-7. No word that judges, such as *should*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The health texts keep to the words of their sources.
-8. The baby is named, or "they". No "mommy" or "daddy".
-9. No exclamation marks, except in what the family writes.
-10. "Saved" means that Clover has it. Before that it's "Not synced", and if Clover turns it down, "Not saved".
+1. A button says what a tap does: *Add milestone*, *Show deleted entries*. A name alone only opens the page with that name, or is one choice under a heading that can be seen.
+2. What saves at once says what it saves. Then a whole phrase says what was done, with the way back beside it: "Moved to Wren · Saved".
+3. A line by itself says what it is and whom it's from: "Note from Ash". A number has its noun, a stretch of time its start, and a picture or a graph has a line or a key that says what it shows.
+4. Buttons have the usual verbs, such as *Save*, *Cancel*, *Edit*, *Delete*, *Restore*, *Undo*, *Discard* and *Continue*. Never "OK", "Submit" or "Are you sure?"
+5. Say what's true, then what to do, if there's anything to do. No error codes and no blame.
+6. Numbers are digits: "2 feeds and 1 diaper". One sentence has no period at its end, and two sentences both have one. The health texts are paragraphs and keep theirs.
+7. No coaching, comfort, praise or jokes, and nothing that the page already shows. A line that nobody would miss is left out.
+8. Clover is a device. It's offline, starting up, not responding, being reset or full. It never hears, waits or wakes up.
+9. No word that judges, such as *should*, *still hasn't*, *missed*, *overdue*, *too much*, *too little*, *at risk*, *great job* or *don't forget*. The health texts keep to the words of their sources.
+10. The baby is named, or "they". No "mommy" or "daddy".
+11. No exclamation marks, except in what the family writes.
+12. "Saved" means that Clover has it. Before that it's "Not synced", and if Clover turns it down, "Not saved".
 
 | Situation | Text |
 | --- | --- |
@@ -922,7 +924,7 @@ The app reads like any other app on the phone: short, plain and factual.
 
 **After a medicine, a temperature or red in a diaper,** the slot has no letter, no month and no memory for 12 hours. A vitamin that's given once a day, on six of the last seven days, doesn't count.
 
-All of it is in one folder, `src/words`, ready for translation. A test keeps exclamation marks and the words of rules 7 and 8 out of it. v2.0 is in English, with American spelling. The health texts use the words of the family's country, such as "nappies" in the UK.
+All of it is in one folder, `src/words`, ready for translation. A test keeps exclamation marks and the words of rules 9 and 10 out of it. v2.0 is in English, with American spelling. The health texts use the words of the family's country, such as "nappies" in the UK.
 
 ## Accessibility
 
