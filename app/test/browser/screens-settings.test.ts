@@ -172,7 +172,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Hide on all phones')
     await says(page, 'Age, milestones and baby book are hidden')
     assert.ok(await hidden())
-    for (const address of ['', 'more', 'us', 'days', 'book', 'settings']) assert.doesNotMatch(await said(address), old, address)
+    for (const address of ['', 'more', 'us', 'days', 'book', 'settings']) assert.doesNotMatch((await said(address)).replace('Average per day, last 7 days', ''), old, address)
     await go(page, '')
     await page.locator('.today').getByRole('button', { name: 'Wet', exact: true }).tap()
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
@@ -224,7 +224,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await weight.tap()
     await weight.getByText('Off').waitFor()
     await go(page, 'more')
-    await sheet(page).getByRole('button', { name: 'Add temperature' }).waitFor()
+    await sheet(page).getByRole('button', { name: 'Add body temperature' }).waitFor()
     assert.equal(await sheet(page).getByRole('button', { name: 'Add weight and length' }).count(), 0)
   }))
 

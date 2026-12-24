@@ -110,7 +110,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'us')
     await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'turn', d: { text: 'There’s a bottle in the fridge' } }))
     await tap(page, /There’s a bottle in the fridge/)
-    await tap(page, 'Accept handoff')
+    await tap(page, 'Take over')
     await tap(page, /^Done/)
     await sheet(page).getByRole('button', { name: /^“There’s a bottle in the fridge”\s*You took over from Ash at/ }).waitFor()
   }))

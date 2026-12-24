@@ -153,14 +153,14 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 
 - A Home Screen app asks for access in the same way, and Safari on that phone can approve it.
 - Ask for `hello` straight after joining.
-- Every page leads back to the one before, after a declined request or a wrong code too, and a name that was typed stays. A page that stops someone says what to do next, such as "Wrong code, or it was already used. Check the digits, or ask a parent for a new code."
+- Every page leads back to the one before, after a declined request or a wrong code too, and a name that was typed stays. A page that stops someone says what to do next, such as "Wrong code, or it was already used or has expired. Check the digits, or ask a parent for a new code."
 - A phone that was removed reads that what was synced is still on the Clover box, how many entries only this phone has, and how to get access again.
 - A helper whose time is over reads when it ended, who can add time and where, and gets the buttons to call the parents, the doctor and the after-hours line, then *Ask for more time*. The parents may be late, and the helper still has the baby. When a parent adds time, the phone opens Clover again by itself within 15 seconds.
 - *Cancel request* takes a request back, so the parents' phones stop showing it too.
 - When a parent changes what a helper can log, or until when, an open page follows at once.
 - Removing a phone takes effect at once. Its entries keep its name. A helper's phone clears its copy as soon as it hears of it. When their time is over, it keeps only the numbers on those buttons, with the names on them. They go the first time the app is opened a day after the end that Clover knows, and at once if a parent removes the phone. A parent's phone keeps its copy, and nobody else can clear that.
 - When all 16 places are taken, the parent who approves a phone gets a button to *People and phones*, and finds the request again after making room. A 17th place is kept for the button's code. If that's taken too, the new phone says that a parent can remove one, and where.
-- The page about Clover's Wi-Fi says: "Data on this Wi-Fi isn't encrypted, so everyone on it could read your entries. Give the password only to people you trust."
+- The page about Clover's Wi-Fi says: "Clover sends your entries over this Wi-Fi without encryption, so anyone who has the password could read them. Give it only to people you trust."
 
 ## Today
 
@@ -954,7 +954,7 @@ The app reads like any other app on the phone: plain, factual and complete. Clea
 | The air is stuffy | "Stuffy", with "CO₂ is high. Open a window or a door." |
 | A wrong Wi-Fi password | "Wrong password", with "Passwords are case-sensitive" |
 | A handoff | "Ash asked you to take over", and *Take over* on its page |
-| A helper | "Jo has access until 6:00 pm", and later "Access ended" |
+| A helper | "Jo can use Clover until 6:00 pm", and later "Access ended" |
 
 **One thing has one name.** *Family* is the people and the babies, and the *Clover box* is what hangs on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *For the doctor*, *Parent support*, *Helplines*, *Connect other apps and devices*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset the Clover box*.
 

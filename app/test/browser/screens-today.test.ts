@@ -167,7 +167,7 @@ test('a pinned note stays on Today until it is unpinned', { timeout: 90_000 * pa
   // Whoever pins one sees it there, whatever else there was to say.
   await page.evaluate(() => { location.hash = '#/note' })
   await top.getByRole('textbox').fill('Use the bottle in the door')
-  await top.getByRole('button', { name: 'Pin to Today' }).click()
+  await top.getByRole('button', { name: 'Pin to the Today screen' }).click()
   await top.getByRole('button', { name: 'Save note' }).click()
   await slot.getByText('Note pinned to Today').waitFor()
   await slot.getByText('Your note: “Use the bottle in the door”').waitFor({ timeout: 15_000 * patience })
@@ -178,7 +178,7 @@ test('a pinned note stays on Today until it is unpinned', { timeout: 90_000 * pa
   const both = slot.getByRole('button', { name: '2 pinned notes: “Use the bottle in the door”, “Spare clothes are in the second drawer now.”' })
   await both.click()
   await top.getByRole('button', { name: /Spare clothes/ }).click()
-  await top.getByRole('button', { name: 'Pinned to Today' }).click()
+  await top.getByRole('button', { name: 'Unpin from the Today screen' }).click()
   await top.getByRole('button', { name: 'Close' }).click()
   await top.getByRole('button', { name: /Use the bottle/ }).waitFor()
   assert.equal(await top.getByRole('button', { name: /Spare clothes/ }).count(), 0)

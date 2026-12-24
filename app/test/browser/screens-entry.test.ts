@@ -37,11 +37,11 @@ async function tapOn(page: Page, one: Locator) {
 async function type(page: Page, digits: string) {
   for (const key of digits) await tapOn(page, button(page, key === '.' ? 'Decimal point' : key))
 }
-// What was logged since the page was opened, the first one first
+// What was logged since the page was opened, the first one first. Clover leaves out the first child's number.
 const logged = (page: Page, kind: Kind) => page.evaluate((kind) => {
   const { clover } = window.demo as Demo
   const all = [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === kind && (one.loggedAt ?? one.at) >= clover.now() - 60)
-  return all.map(({ child, d }) => ({ child: child?.join(), d: d as Record<string, unknown> })).sort((a, b) => (a.child ?? '').localeCompare(b.child ?? ''))
+  return all.map(({ child, d }) => ({ child: child?.join() ?? '1', d: d as Record<string, unknown> })).sort((a, b) => (a.child ?? '').localeCompare(b.child ?? ''))
 }, kind)
 
 describe('With twins', { concurrency: 4 }, () => {
@@ -125,16 +125,21 @@ describe('Both twins', { concurrency: 4 }, () => {
   test('can be chosen on More for a bath, and for a timer that ends for each', () => visit(phone, async (page) => {
     await open(page, 'more', 'twins')
     await turn(page, 'Wren and Lark')
-    await button(page, 'Log bath').tap()
+    await button(page, 'Log bath for Wren and Lark').tap()
     await page.waitForTimeout(500)
     assert.deepEqual(await children(page, 'bath'), ['1,2'])
     await page.evaluate(() => { location.hash = '#/more' })
     await calm(page)
     assert.equal(await sheet(page).getByRole('radio', { name: 'Wren and Lark' }).isChecked(), false) // The choice was for that one.
     await turn(page, 'Wren and Lark')
-    await button(page, 'Start tummy time').tap()
+    await button(page, 'Start tummy time for Wren and Lark').tap()
     await page.waitForTimeout(500)
     assert.deepEqual(await children(page, 'tummy'), ['1,2'])
+    // Whoever is chosen, it ends for whom it began.
+    await page.evaluate(() => { location.hash = '#/more' })
+    await calm(page)
+    await turn(page, 'Lark')
+    await button(page, 'End tummy time for Wren and Lark').waitFor()
   }))
 
   test('are kept for a past diaper, and a feed at the breast is for one', () => visit(phone, async (page) => {
